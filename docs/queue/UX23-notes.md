@@ -22,6 +22,15 @@ the retained main control is `main2-*`. Four fresh PagePictures walks follow,
 `main3-young`, `main3-big`, `branch3-young`, `branch3-big`, at the same 115 and
 2400+1 months. Their completion and findings are recorded below when judged.
 
+The first box run found two new fixture setup faults: PolicyPagesCheck's
+1900 research town and KeptCheck 114's dock town used the default fullscreen
+preference before their benches resized the windows. Monocle threw buffer
+overflows at each first draw; the research town's retired graph then failed
+the lifecycle assertion. Both scratch preferences now start windowed with
+the construction drawer closed, as the existing fixtures do. The renderer,
+collection, kept-node and scroll assertions are unchanged; the unmodified
+box run is the red evidence (`%TEMP%/ux23cx-checks/target/named-kept`).
+
 ### Paused, 2026-12-05 13:50 (Claude's budget stop): where the next builder starts
 
 - Code: every slice of the brief is done (1 to 19; the list below). No slice is left and nothing is half-written:

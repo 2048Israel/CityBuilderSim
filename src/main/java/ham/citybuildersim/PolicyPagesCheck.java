@@ -1865,6 +1865,10 @@ public class PolicyPagesCheck {
         if (b != null) b.frame.shut();
         quietly(() -> {
             g = ResearchViewCheck.researchTown();
+            GamePrefs prefs = GamePrefs.load(g.getGameFiles());
+            prefs.setFullScreen(false);
+            prefs.setConstructionOpen(false);
+            prefs.save(g.getGameFiles());
             b = new PolicyBench(g);
         });
         grown = true;

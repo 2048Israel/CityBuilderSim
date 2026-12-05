@@ -13310,6 +13310,10 @@ public class KeptCheck {
     static void dockedKept() throws Exception {
         System.out.println("\n--- 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the dock's scroll at its pixel ---");
         GameFiles files = GameFiles.scratch("keptcheck-docks");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
         Game town = fx(() -> LongPlaytest.probeTodayCity(files, null));
         fx(() -> {
             LongPlaytest.probePlay(town, 14);
