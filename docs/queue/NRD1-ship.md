@@ -10,3 +10,5 @@ such a month moves no hot money: the stock stands and last month's spread holds 
 mutation). KeptTimingCheck costs every page of the fund, one since UX22, and fails at once on an exception: section 68's
 two-page index had thrown and hung the night's hard timing to its 1,740 s timeout. The layout watch's m2002 move
 is BMV1's class, red on 0.9.273 too; its case and a lead are in BMV1's brief.
+## queued
+| NAN1 | A month that is not a figure, the rest of it (NRD1, REV-NRD1): the debt market priced on a cash position that is not a figure, mended at the source (the curve book keeps a NaN month's row 25 months and refuses saves); DataSave.describeUnwritable's blind spot for 2-D arrays; CapitalFlows.carryTakeMonth's sticky Math.max(0, NaN); each red by a fixture | [NAN1](docs/queue/NAN1.md) |

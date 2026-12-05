@@ -167,7 +167,22 @@ in the pick is green. KeptTimingCheck's changes are a harness's.
 
 **Review.** The pick's line says "not needed" (CapitalFlows is not on its money list), but the brief owes a stranger's
 review: CapitalFlows is the city's hot money, which reaches the bank's sheet, and a check is restated (KeptTimingCheck
-section 68).
+section 68). **REV-NRD1** (2026-12-05, on `4aefe405f`): SHIP, no P1.
+- The place is right, and holding the stock is the right economics; the NaN stays visible at `DebtManager.getRate`.
+- The trace cannot move, so no 80 is owed (measured below).
+- No old save can carry the NaN (Gson refuses NaN), so no format bump.
+- Section 10 causes its condition; KeptTimingCheck 68 makes the same claim, stronger.
+- Nit, noted, not mended: `depositShare` (CapitalFlows.java:472, the report of which offer is pulling) falls to .5 in a
+  NaN month instead of holding last month's (`Math.max(0, NaN)` is NaN, so the sum is not above 0); it is report-only
+  and the next finite month sets it again.
+- The curve book is queued now as its own row, **NAN1** (`docs/queue/NAN1.md`, through this ship file's `## queued`):
+  the debt market priced on a cash position that is not a figure, mended at the source; `describeUnwritable`'s blind
+  spot for 2-D arrays; `carryTakeMonth`'s same sticky `Math.max(0, NaN)`; each red by a fixture.
+
+**The PrizeCheck known-reds row leaves at this gate.** UX21's row ("game code throws ... Invalid housing quantity",
+naming NRD1) shows `!` under `sh tools/known-reds.sh NRD1 docs/queue/NRD1-ship.md`. `ship.sh` (lines 336-338) writes
+those `!` rows to its `removed` list and deletes them from `docs/notes/known-reds.txt` before the gate's checks, so the
+row leaves the record and does not excuse PrizeCheck at NRD1's own gate (it passes: "all 283 ok").
 
 **Logs** (laptop, `target/` of the worktree, not committed): `target/bisect/PrizeCheck-<commit>.txt` (the bisect),
 `target/bisect/CapitalFlowCheck-mutation.log`, `target/bisect/KeptTimingCheck-{main,NRD1}-hard.log`,
