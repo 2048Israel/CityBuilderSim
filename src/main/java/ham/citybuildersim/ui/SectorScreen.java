@@ -241,9 +241,21 @@ final class SectorScreen {
         return economy ? TOP_PAGES[0] : topPage;
     }
 
-    /** The row of chips, the open one in the accent: at the head of The economy, the list and the chain, wide and in the panel. */
-    javafx.scene.layout.FlowPane topStrip() {
-        return Pieces.chipStrip(TOP_PAGES, TOP_ICONS, topOpen(), Palette.SIZE_LABEL, this::openTop);
+    /**
+     * The row of three tabs, the open one picked with its icon in the accent: at the head of The economy, the list and the chain, wide and
+     * in the panel. Step chips, as the list's sorts are: a click on one is a player's click (BooksBench.press() finds its handler).
+     */
+    HBox topStrip() {
+        HBox row = Kept.row(6);
+        String open = topOpen();
+        for (int i = 0; i < TOP_PAGES.length; i++) {
+            String name = TOP_PAGES[i], svg = TOP_ICONS[i];
+            boolean on = name.equals(open);
+            row.getChildren().add(Kept.scope(name, () -> stepChip(name, () -> openTop(name), false, on,
+                    icon(svg, on ? Palette.ACCENT : Palette.TEXT_LABEL, 13), Palette.SIZE_LABEL)));
+        }
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** The tab lands here: what every business in the city earned. */
