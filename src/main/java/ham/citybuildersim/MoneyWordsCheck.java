@@ -187,7 +187,7 @@ public class MoneyWordsCheck {
         out.add(page(bench, "the Bank Overview", bench.bank(), null));
         for (String p : KeptBench.bankPages()) {
             out.add(page(bench, "the Bank, " + p, bench.bank("the Bank, " + p, "pages", p, false), null));
-            if (p.equals("Profit") || p.equals("Balance sheet")) {
+            if (p.equals("Its books")) {
                 out.add(page(bench, "the Bank, " + p + " as a statement", bench.bank("the Bank, " + p + " as a statement", "pages", p, true), null));
             }
         }

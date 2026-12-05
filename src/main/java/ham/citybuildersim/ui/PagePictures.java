@@ -174,6 +174,15 @@ public final class PagePictures {
         for (String p : CentralBankScreen.PAGES) {
             out.add(new Page("bank-central-" + slug(p), () -> { ui.pressRail("bank"); ui.bankScreen.openCentral(p); }));
         }
+        // (UX22) The bond market, the Bank's third place (it stood in Finances): every issue, and the largest bond's book picked (docked in the panel, in the page's own column wide).
+        out.add(new Page("bank-bonds", () -> { ui.pressRail("bank"); ui.bankScreen.openBonds(); }));
+        out.add(new Page("bank-bonds-a-bond", () -> {
+            ui.pressRail("bank");
+            ham.citybuildersim.CorporateBond most = null;
+            for (ham.citybuildersim.CorporateBond c : g.getBondMarket().getBonds()) if (most == null || c.face() > most.face()) most = c;
+            if (most != null) ui.financesScreen.openBondBook(most.id());
+            else ui.bankScreen.openBonds();
+        }));
         for (String p : TradeScreen.PAGES) {
             // (UX24) -Dpictures.river=true draws The month as the river rather than the steps; without it the walk is as it was.
             out.add(new Page("trade-" + slug(p), () -> {
@@ -193,9 +202,14 @@ public final class PagePictures {
         }
         out.add(new Page("history", () -> ui.pressRail("reports")));
         out.add(new Page("rankings", () -> ui.pressRail("rankings")));
-        // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund.
+        // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund. (UX22) A line's page and Close it now are one ticket on the book now: the first is the book with the longest line's ticket open, the second the same ticket with half its face asked (the names stay, so a picture is the same picture before and after).
         out.add(new Page("finances-line", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openLine(longest(g)); }));
-        out.add(new Page("finances-close", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openClose(longest(g)); }));
+        out.add(new Page("finances-close", () -> {
+            ui.pressRail("finances");
+            if (g.getDebtManager().getDebt().isEmpty()) return;
+            ui.financesScreen.openClose(longest(g));
+            ui.financesScreen.askHalf(longest(g));
+        }));
         out.add(new Page("finances-security", () -> {
             ui.pressRail("finances");
             ui.financesScreen.open(FundScreen.AREA, "Portfolio", null);

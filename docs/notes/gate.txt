@@ -1,8 +1,8 @@
-# gate of Merge batch/UX20: after UX24, beside UX22: People, Household money (everyone's month as one matrix you can click, Jerus 12-02, and a household's month as a Sankey), Services and Government (the month as a Sankey) redone to UX19A's picks; Output moves to Sectors > The economy; read-only getters, and one model change: the household statement's fee parts (it charges home fuel and parking and prints neither, so it does not foot), 0.9.278
+# gate of Merge batch/UX22: after UX24: Finances, the Bank, the central bank and Trade redrawn to UX19C's picks (Jerus, 12-02: "yes do the recommended"): the hub as the city's balance sheet, one page each for the position, the book, the fund, the bank's books and the vault and the $, the Bank's switch (the commercial bank, the central bank, the bond market moved from Finances), the dials as one home for the rate and the currency, the Statement view kept (Jerus: "still showing as an accounting statement"), the bank's sheet and Trade's goods by partner as Sankeys; two model changes, both built (the fund's What it earns, the floor under the vault), 0.9.279
 # date: 2026-12-05
 # earth-2.bin: named
 # nightly: 2026-12-04 03:08 0.9.273 e6f327d91 4,000 months: RED, exit 1 in 551 s: FAIL a building on the map moved 1 time(s), months 1002-1002; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-04-e6f327d91-j5KUvMgz
-# suite: 292 harnesses run in 3112s: 281 passed, 11 failed
+# suite: 295 harnesses run in 3093s: 283 passed, 12 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -31,6 +31,9 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+KeptCheck | exit 1
+KeptCheck | Government in the panel, Spending: ...its scroller and content are the same and the scroll is where it was put after every month (3 of 4, scrolled to the middle; [month 5898: the place moved from 194.0 px to 197.0 px]) FAIL
+KeptCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,315 L past them: "the city could staff 33% of a Filling Station now and 80% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED

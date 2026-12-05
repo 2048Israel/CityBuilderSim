@@ -794,7 +794,8 @@ public final class ConsoleBench {
             if (console) press(bench, () -> console(bench).wings, "Buy back");
             else bench.read(() -> { bench.ui().financesScreen.openClose(paper); return null; });
             settle(bench);
-            Supplier<Node> root = () -> console ? console(bench).card : bench.ui().frame.sheet;
+            // The panel docks the book's ticket beside it (UX22: PageDock), the sheet holds it where there is no dock: read it where it stands.
+            Supplier<Node> root = () -> console ? console(bench).card : bench.ui().frame.dock.showing() ? bench.ui().frame.dock.box : bench.ui().frame.sheet;
             if (console) {
                 enter(bench, () -> bench.ui().financesScreen.closeMaxField, "99");
                 checks.that("Enter on the buyback's price limit retains 99 and stays over the map", "ground".equals(bench.mode())

@@ -96,6 +96,9 @@ final class Frame {
     final VBox borrowDock = new VBox();
     final Kept.Pool borrowPool = new Kept.Pool();
 
+    /** Every other page's docked cards (UX22): beside the borrow dock, the same place over the map, shown by its own page's draw. */
+    final PageDock dock;
+
     /** The borrow ticket (UX15): the strip over the map the console's Borrow opens, at the stage's foot. */
     final BorrowTicket ticket;
 
@@ -161,6 +164,7 @@ final class Frame {
         this.needs = new NeedsBar(ui);
         this.ticket = new BorrowTicket(ui, this);
         this.console = new BottomConsole(ui, this);
+        this.dock = new PageDock(ui);
         // Under the alert row, right of the panel; its own height and no more than the stage has.
         borrowDock.setMinSize(0, 0);
         borrowDock.setPrefWidth(BorrowScreen.QUOTE_WIDTH);
@@ -303,6 +307,7 @@ final class Frame {
                 AlertRow.CLOSE_ROOM + (narrowPage() ? AlertRow.FOLD_ROOM : 0));
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
         Pieces.showIf(borrowDock, now == PANEL && borrowing() && !cinematic);
+        dock.place();
         ticket.place(now == ON_GROUND && GROUND.equals(screen) && !tools && !cinematic, now == PANEL || now == WIDE);
         cards.place(modeName());
         console.place(grounded && !cinematic && !tools && (now == ON_GROUND || now == PANEL), now == PANEL);
@@ -466,6 +471,7 @@ final class Frame {
         alerts.unpoint();
         borrowPool.forget();
         borrowDock.getChildren().clear();
+        dock.forget();
         console.forget(keepsCards);
         if (keepsCards) {
             ticket.redrawn();
@@ -642,7 +648,7 @@ final class Frame {
             }
             case "bank" -> {
                 BankScreen s = ui.bankScreen;
-                p.add(new Crumb("Bank", "bank", s::openChoice));
+                p.add(new Crumb("Bank", "bank", s::openOverview));
                 if (BankScreen.COMMERCIAL.equals(s.side)) {
                     p.add(new Crumb(BankScreen.COMMERCIAL, "bank|commercial", s::openOverview));
                     String page = s.bankPage;
@@ -651,13 +657,15 @@ final class Frame {
                     String top = CentralBankScreen.OVERVIEW, page = s.central.page;
                     p.add(new Crumb(BankScreen.CENTRAL, "bank|central|" + top, () -> s.openCentral(top)));
                     if (page != null && !top.equals(page)) p.add(new Crumb(page, "bank|central|" + page, () -> s.openCentral(page)));
+                } else if (BankScreen.BONDS.equals(s.side)) {
+                    p.add(new Crumb(BankScreen.BONDS, "bank|bonds", s::openBonds));
                 }
             }
             case "trade" -> {
                 TradeScreen s = ui.tradeScreen;
                 String page = s.tradePage;
                 p.add(new Crumb("Trade", "trade|" + TradeScreen.TRADE_HOME, s::openOverview));
-                if (page != null && !TradeScreen.TRADE_HOME.equals(page)) p.add(new Crumb(page, "trade|" + page, () -> s.open(page)));
+                if (page != null && !TradeScreen.TRADE_HOME.equals(page)) p.add(new Crumb(TradeScreen.pageWords(page), "trade|" + page, () -> s.open(page)));
             }
             case "policy" -> {
                 PolicyScreen s = ui.policyScreen;

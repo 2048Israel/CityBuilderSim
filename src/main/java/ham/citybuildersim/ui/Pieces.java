@@ -381,6 +381,32 @@ public final class Pieces {
         return cell;
     }
 
+    /**
+     * A table whose columns are as wide as their widest cell (UX22): `least` is each column's least width, a floor a figure may outgrow and never a
+     * ceiling - grid() holds each column to the width it is given, and a figure written in full ("$376,361,067,238") was cut to fit it.
+     * Fill it with fitCell().
+     */
+    public static javafx.scene.layout.GridPane fittedGrid(double[] least, javafx.geometry.HPos[] align) {
+        javafx.scene.layout.GridPane table = Kept.grid();
+        table.setHgap(6);
+        table.setVgap(2);
+        for (int i = 0; i < least.length; i++) {
+            javafx.scene.layout.ColumnConstraints spec = new javafx.scene.layout.ColumnConstraints();
+            spec.setMinWidth(least[i]);
+            spec.setHalignment(align[i]);
+            Kept.columns(table).add(spec);
+        }
+        table.setStyle("-fx-padding: 2 0 8 0;");
+        return table;
+    }
+
+    /** One cell of such a table: gridCell(), held to the width of its own words, so its column grows to it rather than cutting it. */
+    public static Label fitCell(String text, String tone, int size, boolean rightAlign) {
+        Label cell = gridCell(text, tone, size, rightAlign);
+        cell.setMinWidth(Region.USE_PREF_SIZE);
+        return cell;
+    }
+
     public static Label monoLabel(String text) {
         Label label = Kept.label(text);
         label.setStyle("-fx-font-family: " + Palette.mono() + ";");
