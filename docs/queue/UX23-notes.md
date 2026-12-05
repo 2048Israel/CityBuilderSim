@@ -51,10 +51,26 @@ of what a screen draws) and read-only getters; no save change.
   nothing of UX23's), 108's scroll and 101's payroll row, both restated since; ReplayCheck 273 OK, MoneyWordsCheck 59,
   AlertsCheck green; PolicyPagesCheck's only reds Money > The policy rate's (main's page, leaving with UX22).
 - Merged main at 0.9.278 (UX20; dbf7670ca): the ladder is Education's After school now, so Wages is the floor alone.
-- Next: the run after the merge (KeptCheck, PolicyPagesCheck, PanelPagesCheck, NewGameCheck, UiSteadyCheck); then
-  the map card after UX22 lands (it changes MapCards, MapLit, UserInterface, Pieces, KeptCheck, and brings PageDock and
-  CentralDials; then Money's three pages leave for CentralDials, and Who pays, Promises' pages and Construction's Pull
-  down dock by PageDock); UX21's Zoning and Statement doors; the trace, the pictures, the ship file.
+- Merged main at 0.9.279 (UX22; b9fdfb3df). ee5107042: Money's policy rate and currency reform open UX22's The dials
+  (Bank > Central bank, CentralDials.RATE and REFORM): open(MONEY, the rate's or reform's name or none), the hub's two
+  needs, MOVED_RATE, the vitals' rate cell, the aim card's autopilot door; Finances, Government, Sectors and Summary
+  open The dials directly. Slice 16 (001ff576f): ratePage and reformPage gone with every member only they used; the
+  harnesses restated to The dials (KeptCheck's dials through holdDialOn, KeptTimingCheck's Policy page the currency
+  page under the same budget, PolicyPagesCheck's names landing at their rows). PolicyPagesCheck's four known reds were
+  Money > The policy rate's words over words: they went with the page. KeptCheck 102's drag on The dials was red from
+  a staged set Policy's bench page drops at its open (The dials share Policy's staged set): dropped before its draw.
+- Merged main at 0.9.280 (UX21; d3931c34e). 6d5ed01f9: Zoning leaves Policy for the Land office: open(ZONING, page)
+  opens ui.landScreen.openZoning(page) (the ground, the forest law on it, a zone's page), and so do the hub's zoning
+  need (its words name the Land office) and MOVED_ZONING; Policy's draw has no Zoning branch; OLD_DOORS is Money's
+  alone. Slice 16b (2e901792a): the harnesses restated to the office (PolicyBench.landAt, onTheLand; KeptCheck's zone
+  dials on the office's Zoning tab through landZoningDial); PolicyPagesCheck 1086 OK, ZoningViewCheck, PanelPagesCheck
+  green.
+- Slice 17 (8df7f0b29): the map card and the lit card (mockups 15, 16), the dim (MapLit.DIM_ALPHA, in MapLit, not
+  MapView: UXM1's), CHECK 3's row on Pull down; MapHooksCheck section 18 (36 OK; 247 OK in all), ConstructionPageCheck
+  156 OK, FrameCheck and NewGameCheck green. Its one red, MapHooksCheck 10, was slice 13's: AlertRow.compact unnamed
+  in NewGameCheck.SHOWN (named now, with the window's fields set at each redraw).
+- Next: slice 18 (Who pays, a promise's page and Pull down docked by PageDock, target/ux23-slice18.md); then the
+  whole run (KeptCheck, UiSteadyCheck, the pick's), the trace, the pictures, the ship file.
 
 ## The calls (★ a design choice)
 
@@ -152,3 +168,21 @@ of what a screen draws) and read-only getters; no save change.
   preferences file's keys are GamePrefs', not an interface batch's to retire.
 - ★ After UX20 the ladder's old door (Policy > Wages > The ladder) lands on the floor, whose line "What every course
   pays against its cost, the ladder, is Education's, After school" is the door to Services > Education > After school.
+- ★ The currency's anchor cards stay on Policy > Money > The currency, the one old door left: UX22's The dials draw
+  the rate, its rule, the target, how strict, the holdings, the advances, the currency's five ways and the reform, but
+  nothing there sets the peg, band or par, who buys at the strong edge, what the dial aims at or the deal, and neither
+  UX22's brief nor UX23's moves them. A queued row (the ship file's) moves them to The dials; until then The dials'
+  currency card opens this page, and Frame.policyPanel keeps it wide, as today.
+- UX21's ZoningScreen host seam: the office's own ZoningScreen stages on Policy's one proposal; Policy's instance
+  (PolicyScreen.zoning) is read now only for its names of zones (BuildScreen, Frame, ZoningViewCheck): left as UX21
+  laid it, its seam to retire, not this batch's.
+- Forestry's line for a city with no forest zone names the Land office's Zoning (a sentence the model hands the
+  screen; the trace's CSVs carry figures, not words: the trace proof covers it).
+- ★ The map card's investors' lead is how the sector runs as the sector list reads it (SectorsView.rows' plant): the
+  shops' share handed over, the landlords' homes let, else the plant's rate and the throttle under
+  SectorsView.GATE_SAID in SectorFlow.THROTTLES' word. The brief's runningCell and handedCell went with UX21's sector
+  page, and its banner line too; the builders' queue (ConstructionScreen.queueMonths, Construction's own) is the one
+  line under the books' figures.
+- CHECK 3: Pull down's row says "17 of 18 can go: the last one builds" (or the port's linking words) from read-only
+  Game.standingToDemolish and demolishHeldBack, the reason demolishable() already keeps. ConstructionPageCheck's young
+  town stood five depots, so nothing was held back there: its fixture scraps all but four yards' worth to cause it.
