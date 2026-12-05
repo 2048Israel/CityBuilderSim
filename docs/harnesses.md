@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**307 harness files, 38,202 labelled assertions.** AllChecks runs 307 of them.
+**307 harness files, 38,192 labelled assertions.** AllChecks runs 307 of them.
 
 ## Which harnesses read which class
 
@@ -32424,7 +32424,7 @@ _(no printed sections or labelled assertions found)_
   - L773 an unchanged redraw on
   - L775 a month on
 
-## NeutralRateCheck.java - 85 labelled assertions
+## NeutralRateCheck.java - 75 labelled assertions
 
 > The rate rule's neutral is the city's own estimate, revised as the evidence moves, and bounded (ASH2-N).
 > 
@@ -32440,98 +32440,88 @@ _(no printed sections or labelled assertions found)_
 > annual inflation evidence and neither signal opposing it; it holds still at a stop, is bounded real and is saved.
 > ...
 
-- **L241 1. the estimate alone: it opens at the fixed neutral, moves by the miss the rule answers, holds at the stops, and is bounded**
-  - L243 a new manager's estimate is NEUTRAL_RATE to the bit, its real rate the neutral less the default target
-  - L263 at NEUTRAL_RATE the rule, its advice and the neutral are the fixed rule's to the bit, every strictness and target (
-  - L269 a month three points over the target would lift the estimate NEUTRAL_LEARNING of the three points
-  - L272 ...and one a point under would lower it NEUTRAL_LEARNING of the point
-  - L274 ...and on target it holds
-  - L279 fixture: a loose bank has a band over its aim
-  - L280 inside a loose bank's band it holds (the rule answers nothing there)
-  - L281 ...past it, it moves by the miss past the band
-  - L284 ...and under its aim by Standard's whole gap, as its rule is Standard's there
-  - L288 fixture: at this inflation the rule says under the floor
-  - L290 at the floor's advice it holds, to the bit: the miss there is the floor's
-  - L294 ...and at the cap's
-  - L295 ...and at an inflation that is not a number
-  - L303 the rule's month sets the dial ruledDial() read before it, to the bit: the month's own neutral sets the month's dial
-  - L305 ...and moves the estimate after it, as revisedNeutral() said
-  - L306 ...and the rule, its advice and the neutral read the moved estimate
-  - L312 a mix's month (a currency's term in the dial) leaves it
-  - L315 ...and the hand's months, which never run the rule's month, leave it
-  - L337 a lasting miss over the target stops it at the ceiling exactly, and never past (
-  - L339 ...and one under it at the floor exactly (
-  - L344 an estimate set to not a number (a save from before) is NEUTRAL_RATE
-  - L346 ...and one set past the bounds is held inside them
-  - L356 fixture: struck, the rule holding the dial
-  - L362 the estimate moved, nothing else: the market's expected path moves (its cache keys on the estimate)
-  - L364 ...and put back, the path is the first one to the bit
-- **L372 2. a bare economy whose neutral is over the rule's: on the city's estimate the core settles on target; on the fixed neutral over it**
-  - L377 fixture: the independent labour and annual-price signals supply corroboration and the estimate moves
-  - L382 on the city's estimate the core's last decade settles on the target
-  - L383 ...and the estimate on the economy's own neutral
-  - L384 ...inside its bounds every month
-  - L386 on the fixed neutral the core settles over the target by the neutral's error over (phi - 1)
-  - L387 ...more than a point over: the proof can fail
-  - L389 ...and the fixed run's estimate never moved off NEUTRAL_RATE
-  - L393 an economy whose neutral is past the ceiling stops the estimate at the ceiling exactly
-  - L395 ...and the core settles over the target by what the bound leaves, over (phi - 1)
-- **L404 3. the floor: the estimate holds still while the rule is at it, and the rule leaves it sooner than a bank that learned there**
-  - L417 fixture: the fall sends the rule to the floor
-  - L418 through every month the rule is at the floor the estimate holds still, to the bit
-  - L419 ...the rule leaves the floor, and the economy comes back to its target
-  - L422 ...and it spends fewer months at the floor than a bank that learned there too: the proof can fail
-- **L448 4. the save: the estimate crosses to the bit and plays on as the city it was saved from; a save from before opens at NEUTRAL_RATE**
-  - L469 fixture: the town's rule holds the dial and its estimate has moved off NEUTRAL_RATE
-  - L479 saved and loaded fresh, the estimate is the saved one to the bit
-  - L480 ...and so is the labour gate's trend, a number once the town has played
-  - L482 the signed inflation-persistence state crosses to the bit
-  - L486 ...and the month after, the two cities' estimates, trends, dials and shadows are the same to the bit
-  - L499 fixture: the save carries the estimate
-  - L500 fixture: ...and the labour gate's trend
-  - L501 fixture: the save carries nonzero inflation persistence
-  - L507 an old save without the inflation spell starts at zero and keeps neutral and trend
-  - L513 ...and the missing spell clears a warm game's previous persistence
-  - L518 a save with its neutral but no labour trend keeps that neutral to the bit and waits for its first labour reading
-  - L523 ...and loading it over a played trend clears that trend too
-  - L527 ...and the first labour reading opens the trend without inventing a gap
-  - L533 a save from before ASH2-N (no key) opens the estimate at NEUTRAL_RATE, its trend waiting for a reading
-  - L539 ...and so it does loaded into a game whose estimate stood elsewhere
-  - L541 ...and its first month runs the rule from there, the month's unemployment its trend's first reading
-  - L544 every month played held the money audit (
-- **L571 5. either labour or persistent annual inflation corroborates; neither may oppose; disagreement and both neutral hold**
-  - L573 a new manager's trend waits for a reading, its gap nothing
-  - L575 the first reading is the trend, a gap of nothing
-  - L577 the next is read against the trend as it stood, then the trend closes NAIRU_SMOOTHING of its distance
-  - L581 a reading that is not a number changes nothing
-  - L588 labour alone corroborates an upward core miss when annual inflation is on target
-  - L590 ...and slack alone corroborates a downward miss
-  - L595 persistent inflation alone corroborates upward learning with a zero labour gap
-  - L597 ...and persistent inflation below target alone corroborates downward learning
-  - L602 reviewer's disagreement: 6.25% unemployment against a 6% trend and 3% inflation must not lift the 3% neutral
-  - L609 opposing labour and inflation hold above the prior, in either direction: no learning or prior relaxation
-  - L614 opposing annual inflation vetoes otherwise corroborating labour, in either direction
-  - L620 both signals inside their bands hold even when their signs match the core miss
-  - L623 annual inflation at either exact edge is neutral with a zero labour gap
-  - L626 labour at either exact edge cannot corroborate
-  - L633 at the estimate's ceiling, disagreeing evidence holds it exactly
-  - L635 ...then corroborated downward evidence leaves the ceiling at once, with no windup
-- **L640 6. independent labour and annual prices: a core miss alone cannot teach the neutral**
-  - L647 600 months of on-target annual inflation and zero labour gap teach nothing despite an upward core miss
-  - L653 ...and a downward core miss alone teaches nothing either
-- **L656 7. a large annual miss for a full year overrides lagged labour, preserving the reviewer's case**
-  - L664 eleven large opposing annual readings still hold, in both directions
-  - L669 reading the twelfth-month revision is pure and already predicts the override
-  - L673 on the full year large upward inflation overrides opposing labour
-  - L674 ...and large downward inflation overrides opposing labour symmetrically
-  - L677 the reviewer's one-point annual miss never qualifies for the large override, even after two years
-  - L682 the exact large-band edge is neutral for persistence, even after two years
-  - L685 one reading inside the large band breaks the spell and restores the labour veto
-  - L689 a direction reversal starts a new downward year
-  - L692 a currency mix breaks consecutiveness
-  - L695 a non-rule month breaks consecutiveness
-  - L698 a changed target requires a new year of evidence
-  - L702 even the persistent override preserves the original freeze at the policy stop
+- **L262 1. the estimate alone: it opens at the fixed neutral, moves by the miss the rule answers, holds at the stops, and is bounded**
+  - L264 a new manager's estimate is NEUTRAL_RATE to the bit, its real rate the neutral less the default target
+  - L284 at NEUTRAL_RATE the rule, its advice and the neutral are the fixed rule's to the bit, every strictness and target (
+  - L290 a month three points over the target would lift the estimate NEUTRAL_LEARNING of the three points
+  - L293 ...and one a point under would lower it NEUTRAL_LEARNING of the point
+  - L295 ...and on target it holds
+  - L300 fixture: a loose bank has a band over its aim
+  - L301 inside a loose bank's band it holds (the rule answers nothing there)
+  - L302 ...past it, it moves by the miss past the band
+  - L305 ...and under its aim by Standard's whole gap, as its rule is Standard's there
+  - L309 fixture: at this inflation the rule says under the floor
+  - L311 at the floor's advice it holds, to the bit: the miss there is the floor's
+  - L315 ...and at the cap's
+  - L316 ...and at an inflation that is not a number
+  - L324 the rule's month sets the dial ruledDial() read before it, to the bit: the month's own neutral sets the month's dial
+  - L326 ...and moves the estimate after it, as revisedNeutral() said
+  - L327 ...and the rule, its advice and the neutral read the moved estimate
+  - L333 a mix's month (a currency's term in the dial) leaves it
+  - L336 ...and the hand's months, which never run the rule's month, leave it
+  - L358 a lasting miss over the target stops it at the ceiling exactly, and never past (
+  - L360 ...and one under it at the floor exactly (
+  - L365 an estimate set to not a number (a save from before) is NEUTRAL_RATE
+  - L367 ...and one set past the bounds is held inside them
+  - L377 fixture: struck, the rule holding the dial
+  - L383 the estimate moved, nothing else: the market's expected path moves (its cache keys on the estimate)
+  - L385 ...and put back, the path is the first one to the bit
+- **L393 2. a bare economy whose neutral is over the rule's: on the city's estimate the core settles on target; on the fixed neutral over it**
+  - L398 fixture: the original one-price economy supplies annual corroboration and the estimate moves
+  - L403 on the city's estimate the core's last decade settles on the target
+  - L404 ...and the estimate on the economy's own neutral
+  - L405 ...inside its bounds every month
+  - L407 on the fixed neutral the core settles over the target by the neutral's error over (phi - 1)
+  - L408 ...more than a point over: the proof can fail
+  - L410 ...and the fixed run's estimate never moved off NEUTRAL_RATE
+  - L414 an economy whose neutral is past the ceiling stops the estimate at the ceiling exactly
+  - L416 ...and the core settles over the target by what the bound leaves, over (phi - 1)
+- **L425 3. the floor: the estimate holds still while the rule is at it, and the rule leaves it sooner than a bank that learned there**
+  - L438 fixture: the fall sends the rule to the floor
+  - L439 through every month the rule is at the floor the estimate holds still, to the bit
+  - L440 ...the rule leaves the floor, and the economy comes back to its target
+  - L443 ...and it spends fewer months at the floor than a bank that learned there too: the proof can fail
+- **L469 4. the save: the estimate crosses to the bit and plays on as the city it was saved from; a save from before opens at NEUTRAL_RATE**
+  - L490 fixture: the town's rule holds the dial and its estimate has moved off NEUTRAL_RATE
+  - L498 saved and loaded fresh, the estimate is the saved one to the bit
+  - L499 ...and so is the labour gate's trend, a number once the town has played
+  - L504 ...and the month after, the two cities' estimates, trends, dials and shadows are the same to the bit
+  - L516 fixture: the save carries the estimate
+  - L517 fixture: ...and the labour gate's trend
+  - L522 a save with its neutral but no labour trend keeps that neutral to the bit and waits for its first labour reading
+  - L527 ...and loading it over a played trend clears that trend too
+  - L531 ...and the first labour reading opens the trend without inventing a gap
+  - L537 a save from before ASH2-N (no key) opens the estimate at NEUTRAL_RATE, its trend waiting for a reading
+  - L543 ...and so it does loaded into a game whose estimate stood elsewhere
+  - L545 ...and its first month runs the rule from there, the month's unemployment its trend's first reading
+  - L548 every month played held the money audit (
+- **L575 5. either labour or persistent annual inflation corroborates; neither may oppose; disagreement and both neutral hold**
+  - L577 a new manager's trend waits for a reading, its gap nothing
+  - L579 the first reading is the trend, a gap of nothing
+  - L581 the next is read against the trend as it stood, then the trend closes NAIRU_SMOOTHING of its distance
+  - L585 a reading that is not a number changes nothing
+  - L592 labour alone corroborates an upward core miss when annual inflation is on target
+  - L594 ...and slack alone corroborates a downward miss
+  - L599 persistent inflation alone corroborates upward learning with a zero labour gap
+  - L601 ...and persistent inflation below target alone corroborates downward learning
+  - L606 reviewer's disagreement: 6.25% unemployment against a 6% trend and 3% inflation must not lift the 3% neutral
+  - L613 opposing labour and inflation hold above the prior, in either direction: no learning or prior relaxation
+  - L618 opposing annual inflation vetoes otherwise corroborating labour, in either direction
+  - L624 both signals inside their bands hold even when their signs match the core miss
+  - L627 annual inflation at either exact edge is neutral with a zero labour gap
+  - L630 labour at either exact edge cannot corroborate
+  - L637 at the estimate's ceiling, disagreeing evidence holds it exactly
+  - L639 ...then corroborated downward evidence leaves the ceiling at once, with no windup
+- **L644 6. independent labour and annual prices: a core miss alone cannot teach the neutral**
+  - L651 600 months of on-target annual inflation and zero labour gap teach nothing despite an upward core miss
+  - L657 ...and a downward core miss alone teaches nothing either
+- **L660 7. separate finding: an endogenous labour stock puts both old and new gates into a zero-bound trap**
+  - L664 matched-stock replay of 180e6e1dc stays at the floor: 547 months
+  - L666 ...and the corroborating 53af gate stays there too: 546 months
+  - L668 both remain at the raw stop in the last month, with inflation still falling below the zero-dial recovery boundary
+  - L672 the current gate still freezes at every stop
+  - L673 even the counterfactual that learns at stops has the identical core and dial path
+  - L676 ...despite taking its estimate to the lower bound
 
 ## NewGameCheck.java - 184 labelled assertions
 
@@ -38802,72 +38792,72 @@ _(no printed sections or labelled assertions found)_
   - L897 fixture: the regime is neither a peg nor gold nor a band, so the inflation rule has the dial
   - L904 fixture: the player's hand put the dial over the rule's rate, so the rule has a gap to close
   - L907 fixture: handed back to the rule, its shadow is the dial
-  - L956 the town's dial, shadow, neutral, labour trend and gap after each of
-  - L957 ...and the town's dial moved no more than the bound in any of them
-  - L958 fixture: the rule was exercised: the dial moved in more than one month, and the shadow stood apart from it in most
-  - L960 under the autopilot the town's expected path, every month, is the rule's recurrence from its shadow for the first
-  - L962 fixture (the call can fail): in most of those months the DRIFT_MONTHS path stands apart from it
-  - L978 fixture: the player's hand turned the rule off and holds the dial where it left it
-  - L979 with the autopilot off for
-  - L980 ...and the town's expected path is the hand's (DRIFT_MONTHS) after every one, to the bit
-  - L997 fixture: the rule has the dial again and its shadow stands apart from it by more than a millionth
-  - L1026 a save made while a currency aim holds the dial carries the dial less its term (policyRuleShadow), not a stale shadow
-  - L1035 a save made after a hand-over, before the rule's first month, carries no shadow (heldRuleShadow() NaN, policyRuleShadow null), and the shadow reads as the dial
-  - L1044 fixture: the save carries the shadow under policyRuleShadow and the price index's array whole, with the core's tail
-  - L1051 the shadow comes back from the save to the bit
-  - L1052 the dial comes back to the bit
-  - L1053 coreInflation() comes back to the bit
-  - L1054 getCoreIndex() comes back to the bit
-  - L1055 hasCoreRate() comes back, and the rule still reads the core
-  - L1056 the rule's other settings come back: the autopilot, the target and the strictness
-  - L1060 one month played on both gives the same dial to the bit
-  - L1062 ...the same shadow
-  - L1063 ...and the same core, its year and its level
-  - L1085 fixture: the town's rule holds the dial, struck, its shadow off the dial
-  - L1087 fixture: the town's path is the rule's recurrence from its shadow (read, so it is held)
-  - L1091 the player takes the town's dial where it stands, no month and no strike: the path is the hand's at once, to the bit
-  - L1096 ...saved and loaded on a fresh game: the hand on the dial, and the hand's path to the bit, the town's own
-  - L1101 handed back, no month and no strike: the rule holds the dial from the dial (the hand-over's shadow), its path at once, to the bit
-  - L1103 fixture: ...which is not the hand's path
-  - L1106 ...saved and loaded on a fresh game: the rule on the dial from the dial, and its path to the bit, the town's own
-  - L1128 fixture: the copied save carries the shadow and the price index's array with the core's tail
-  - L1131 fixture: the old save has no shadow, and the price index's array is CORE_TAIL slots shorter
-  - L1138 a save from before ASH2 loads with the dial it saved, the autopilot still on
-  - L1139 ...its shadow is the loaded dial
-  - L1140 ...the core has no year of its own, so the rule reads the headline's: ruleInflation() equals inflation() to the bit
-  - L1142 ...and the headline's year is the saved city's, the array's ring intact
-  - L1153 fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial
-  - L1158 fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save
-  - L1159 loaded into it, the save from before ASH2 leaves the shadow the loaded dial, not the one the game held (heldRuleShadow() NaN)
-  - L1166 fixture (the finding, caused): the old rule would jump this save's dial in its first month by more than twice the bound
-  - L1168 its first month moves the dial no more than the bound
-  - L1170 ...and the warm load's first month is the cold load's to the bit: the dial and the shadow
-  - L1172 ...the core has begun its year, and the rule still reads the headline's until it has one
-  - L1182 a bare index restored from its whole array has the core's year, level and rate to the bit
-  - L1186 fixture: the array less CORE_TAIL restores as a based index with a headline year of its own
-  - L1188 a bare index restored from its array less CORE_TAIL has no core rate, and ruleInflation() equals inflation() to the bit
-  - L1200 ...and after WINDOW months more it still has none, reading the headline each month
-  - L1201 ...and after WINDOW + 1 months more fed it has one
-  - L1202 ...and that core's year is the steady path's
-  - L1277 fixture: the rule held the dial once there was a year of prices, and the miss stood over the tolerance in most of its months
-  - L1279 at Standard, while the rule holds the dial, holding the target on its path is the rule's shadow, to the bit, every month (it closes from neutral)
-  - L1280 at Loose, the path is the Standard advice closed by the share of the way its shadow has come toward its own, every month
-  - L1282 the proof can fail: main's measure, the smoothed dial against the Standard rule's whole advice, takes trust the rule's own rate keeps
-  - L1284 measured on the rule's path, the smoothed dial keeps the trust the rule's own rate keeps: it loses under a LEAN_SHARE of what main's measure takes
-  - L1286 a looser rule still leans less: at Loose on its path, the lean averages under the Standard's and credibility ends under it
-  - L1322 at
-  - L1323 ...and its credibility after the year is at least the Standard's
-  - L1325 Very strict's first month (REV-ASH2's case): its path stands over neutral and its lean is whole
-  - L1342 fixture: with the rule on the dial and its shadow at neutral, the path stands apart from the whole advice
-  - L1343 the city not letting the rule hold the dial (a peg, gold, a band's currency aim): the path is holdingRate() itself, to the bit
-  - L1344 the player's hand on the dial: the path is holdingRate() itself, to the bit
-  - L1356 fixture: the town's hand put the dial at neutral, at Standard under the lowest target, and handed it back: the rule holds it, the advice over it by more than...
-  - L1375 fixture: the miss was fought in every one of those months: the town's inflation stayed over the target
-  - L1376 the town's lean each month is struck against the rule's path (DebtManager.holdingPath() at the core), to the bit, every month
-  - L1377 fixture (the call can fail): in most of those months the lean against the whole advice would have been another
-  - L1388 every month the town played has a money audit
-  - L1389 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
-  - L1390 every month the reloaded towns played has an audit, and each one's residual is within the tolerance too
+  - L954 the town's dial, shadow, neutral, labour trend and gap after each of
+  - L955 ...and the town's dial moved no more than the bound in any of them
+  - L956 fixture: the rule was exercised: the dial moved in more than one month, and the shadow stood apart from it in most
+  - L958 under the autopilot the town's expected path, every month, is the rule's recurrence from its shadow for the first
+  - L960 fixture (the call can fail): in most of those months the DRIFT_MONTHS path stands apart from it
+  - L976 fixture: the player's hand turned the rule off and holds the dial where it left it
+  - L977 with the autopilot off for
+  - L978 ...and the town's expected path is the hand's (DRIFT_MONTHS) after every one, to the bit
+  - L995 fixture: the rule has the dial again and its shadow stands apart from it by more than a millionth
+  - L1024 a save made while a currency aim holds the dial carries the dial less its term (policyRuleShadow), not a stale shadow
+  - L1033 a save made after a hand-over, before the rule's first month, carries no shadow (heldRuleShadow() NaN, policyRuleShadow null), and the shadow reads as the dial
+  - L1042 fixture: the save carries the shadow under policyRuleShadow and the price index's array whole, with the core's tail
+  - L1049 the shadow comes back from the save to the bit
+  - L1050 the dial comes back to the bit
+  - L1051 coreInflation() comes back to the bit
+  - L1052 getCoreIndex() comes back to the bit
+  - L1053 hasCoreRate() comes back, and the rule still reads the core
+  - L1054 the rule's other settings come back: the autopilot, the target and the strictness
+  - L1058 one month played on both gives the same dial to the bit
+  - L1060 ...the same shadow
+  - L1061 ...and the same core, its year and its level
+  - L1083 fixture: the town's rule holds the dial, struck, its shadow off the dial
+  - L1085 fixture: the town's path is the rule's recurrence from its shadow (read, so it is held)
+  - L1089 the player takes the town's dial where it stands, no month and no strike: the path is the hand's at once, to the bit
+  - L1094 ...saved and loaded on a fresh game: the hand on the dial, and the hand's path to the bit, the town's own
+  - L1099 handed back, no month and no strike: the rule holds the dial from the dial (the hand-over's shadow), its path at once, to the bit
+  - L1101 fixture: ...which is not the hand's path
+  - L1104 ...saved and loaded on a fresh game: the rule on the dial from the dial, and its path to the bit, the town's own
+  - L1126 fixture: the copied save carries the shadow and the price index's array with the core's tail
+  - L1129 fixture: the old save has no shadow, and the price index's array is CORE_TAIL slots shorter
+  - L1136 a save from before ASH2 loads with the dial it saved, the autopilot still on
+  - L1137 ...its shadow is the loaded dial
+  - L1138 ...the core has no year of its own, so the rule reads the headline's: ruleInflation() equals inflation() to the bit
+  - L1140 ...and the headline's year is the saved city's, the array's ring intact
+  - L1151 fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial
+  - L1156 fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save
+  - L1157 loaded into it, the save from before ASH2 leaves the shadow the loaded dial, not the one the game held (heldRuleShadow() NaN)
+  - L1164 fixture (the finding, caused): the old rule would jump this save's dial in its first month by more than twice the bound
+  - L1166 its first month moves the dial no more than the bound
+  - L1168 ...and the warm load's first month is the cold load's to the bit: the dial and the shadow
+  - L1170 ...the core has begun its year, and the rule still reads the headline's until it has one
+  - L1180 a bare index restored from its whole array has the core's year, level and rate to the bit
+  - L1184 fixture: the array less CORE_TAIL restores as a based index with a headline year of its own
+  - L1186 a bare index restored from its array less CORE_TAIL has no core rate, and ruleInflation() equals inflation() to the bit
+  - L1198 ...and after WINDOW months more it still has none, reading the headline each month
+  - L1199 ...and after WINDOW + 1 months more fed it has one
+  - L1200 ...and that core's year is the steady path's
+  - L1275 fixture: the rule held the dial once there was a year of prices, and the miss stood over the tolerance in most of its months
+  - L1277 at Standard, while the rule holds the dial, holding the target on its path is the rule's shadow, to the bit, every month (it closes from neutral)
+  - L1278 at Loose, the path is the Standard advice closed by the share of the way its shadow has come toward its own, every month
+  - L1280 the proof can fail: main's measure, the smoothed dial against the Standard rule's whole advice, takes trust the rule's own rate keeps
+  - L1282 measured on the rule's path, the smoothed dial keeps the trust the rule's own rate keeps: it loses under a LEAN_SHARE of what main's measure takes
+  - L1284 a looser rule still leans less: at Loose on its path, the lean averages under the Standard's and credibility ends under it
+  - L1320 at
+  - L1321 ...and its credibility after the year is at least the Standard's
+  - L1323 Very strict's first month (REV-ASH2's case): its path stands over neutral and its lean is whole
+  - L1340 fixture: with the rule on the dial and its shadow at neutral, the path stands apart from the whole advice
+  - L1341 the city not letting the rule hold the dial (a peg, gold, a band's currency aim): the path is holdingRate() itself, to the bit
+  - L1342 the player's hand on the dial: the path is holdingRate() itself, to the bit
+  - L1354 fixture: the town's hand put the dial at neutral, at Standard under the lowest target, and handed it back: the rule holds it, the advice over it by more than...
+  - L1373 fixture: the miss was fought in every one of those months: the town's inflation stayed over the target
+  - L1374 the town's lean each month is struck against the rule's path (DebtManager.holdingPath() at the core), to the bit, every month
+  - L1375 fixture (the call can fail): in most of those months the lean against the whole advice would have been another
+  - L1386 every month the town played has a money audit
+  - L1387 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
+  - L1388 every month the reloaded towns played has an audit, and each one's residual is within the tolerance too
 
 ## ReadPathCheck.java - 59 labelled assertions
 

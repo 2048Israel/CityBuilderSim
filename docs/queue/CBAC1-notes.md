@@ -26,6 +26,20 @@ not recovery: once core is below the unstable zero-dial threshold, no change to 
 The prior overrides and failed trials below are historical, superseded by this explicit scope decision. Rerun NeutralRateCheck,
 RateRuleCheck and full SaveFileCheck, branch mutations, seed-0 probe and fast checks before sending mends for delta review.
 
+**Final named checks green:** NeutralRateCheck **75 assertions, exit0** (11.1 seconds locally), original floor **131 versus
+146**; the separate old/current stock traps **547 / 546**. RateRuleCheck **exit0** (box trip21 seconds) and full SaveFileCheck
+**exit0** (box trip79 seconds), including native saved trend, next-month equality and missing-key/warm-load defaults. Parent
+runner36932 exited0; launch OS/counter52.84/52.82%. Logs `target/cbac1/restored/NAME.txt`, `NAME-suite.txt`, and copied native
+logs under `target/checks`. Each named call runs one harness. Main was fetched again and remains102e9d5de/0.9.284.
+
+**Final isolated mutation proof:** unchanged control **exit0 / 0 failures**; removing the annual inflation leg **3 failures**;
+inverting it **4**; allowing disagreement learning **3**, including the exact reviewer case; bypassing positive evidence **6**,
+including the no-evidence counterexample; returning no saved trend on load **2** in the full native fixture; omitting the
+stock reading **5** in the separate trap section. All mutants exit1. Counts come from anchored final summaries, not a word grep.
+Sources/classes stayed isolated ahead of stable `target/classes`, under `target/cbac1/final-mutations/`. Every JVM passed
+normal admission or the documented box-busy override and both memory readings below80%, with PIDs retained in that directory.
+Parent35132 exited0 after all expected reds; no mutation remains running. Final fast and requested seed-0 probe follow.
+
 ## Sustained-deviation threshold: observed m84 reset; second variant remains red (12-05, 18:56)
 
 The delegated 5a1b23ebb trace matches every row of both compiled candidate runs to the bit, including the actual private
@@ -556,6 +570,5 @@ share is the ensemble's to show (AUTO2's "share of months at 0%" and A3).
   amortisation; a sale or a call books its gain against what it carried the paper at.
 - (ASH2-N) The rate rule's neutral rate is the city's own estimate, bounded and revised slowly as core inflation misses the
   target while the rule holds the dial. Labour or year-over-year inflation must corroborate the direction past its band;
-  neither may oppose it, except a miss greater than one point sustained for twelve rule months overrides labour. Other
-  disagreement or two neutral signals hold the estimate, as do the dial's stops. This is a game heuristic. The estimate,
-  unemployment trend and signed inflation spell are saved; missing spell state in an old save starts at zero.
+  neither may oppose it. Disagreement or two neutral signals hold the estimate, as do the dial's stops. This two-signal guard
+  is a game heuristic, not a full statistical estimate of the natural rate. The estimate and unemployment trend are saved.
