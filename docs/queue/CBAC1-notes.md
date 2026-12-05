@@ -30,8 +30,19 @@ SaveFileCheck, PolicyPreviewCheck, HomeMarketCheck, CentralBankCostCheck, BondPr
 CentralBankStatementCheck and CentralBankPaceCheck exit 0**. **ScaleCheck exits 3**, only the already registered HL2 line,
 `...savings: the copy is K times the city's within 0.0160 in all 6 months`, worst 0.0222; no new red. Its keys/own-discount checks
 remain unchanged. Logs are under `target/cbac1/finish/NAME.txt` and `NAME-suite.txt`. Calls used the box when admitted and the
-laptop under the memory guard otherwise; the checks paused while HF1's dry run occupied the machines. CentralBankCheck and
-LongPlaytest are queued for the box only, never the laptop. All mutation jobs and the read-only helper have finished.
+laptop under the memory guard otherwise; the checks paused while HF1's dry run occupied the machines. All mutation jobs and the
+read-only helper have finished.
+
+**Long-check dispatch exception, orchestrator's explicit instruction at 15:15 12-05** (bus message
+`20261205-151519-144-orchestrator-78bf`): UX25's final checks and HF1's dry run/gate now own the box for about two hours;
+"run CentralBankCheck and LongPlaytest on the laptop now, both at once", directly with the batch classpath and long timeouts.
+The owned guarded runner (PID 33124) was stopped by its PID tree, including its box client, without touching another session.
+Final direct starts at 15:21: CentralBankCheck **29124**, memory **52.41%**; LongPlaytest **32532**, **53.62%**. Both use main's data,
+AllChecks' 64 MB initial / 2048 MB maximum heap, fatal real OOM, diagnostic unlock and GCLocker retry 100, soft timing, and a
+two-hour timeout per owned process. Logs: `target/checks/CBAC1-CentralBankCheck.txt` and `CBAC1-LongPlaytest.txt` (stderr beside
+each); PID and exit records: `target/cbac1/long-pids.txt`, `long-verdicts.txt`. An initial launch lacked the diagnostic unlock and
+never entered the harnesses; the next launch was stopped within a minute to match the heap limit too. Neither is counted as
+validation. The final two long runs are in progress; this is the starter's dispatch override, not a general process change.
 
 ### Reading the gated probe against the real law (the delta review's evidence)
 
