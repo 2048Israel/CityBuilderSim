@@ -181,6 +181,7 @@ adds its line here, not in `CLAUDE.md`.
         HeldQuotesCheck.java       AP10: the auctions, bidders and orders one reading of the advice holds (WorksValue, THE QUOTES HELD FOR ONE READING) are the bare ones to the bit and go at its end; a households' cap that cannot bind reads no table (Auction.Dearest)
         MoneyPagesCheck.java       UX12: the Bank, the central bank and Trade in the panel - every page fits at two windows, after a month, in a city of millions, with its banks in danger, on a peg and in a band; each dial is one control that says the value the model holds, its ends, its step and what the law refuses; the doors land; danger coloured at the model's own lines; one alert once; nothing held or earned one line (ui.MoneyBench); Trade's figures and doors, and the bank's home book
         SankeyCheck.java           UX24: the one Sankey drawer - the arithmetic on fixtures, the layout to scale, every width summed to the figures it splits on the young town month by month and on the city of millions (Trade's river and every sector's Operations), and with SankeyPaneSections.java the pane kept across the clock and its camera (fit, 200%, 400%, the hairlines, a double-click)
+        SectorPictureCheck.java    UX25: every sector's picture - each key taken by exactly one of the refinery's, the ten industries' and SectorView's; every works and good footing, again by its own sums; every figure the model's (the input and output rows, the trade record's fills, the build card's one more, the plant's ratios); from where, the study's rows with no counterpart drawn as they say; the layout to scale at 1,200, Wide's and 2,400; the money form footing to SectorFlow and the income statement; after a load; the pane kept on the bench with its camera held - on the young town given every sector and the big city
         YieldCurve.java            the city's curve (0.8.15, batch CD1; docs/studies/spec-city-debt.md 3): a
                                    discount factor for every month to fifty years, the forward the dial the
                                    market expects plus the credit spreads, compounded, with the term
@@ -348,6 +349,20 @@ adds its line here, not in `CLAUDE.md`.
                                    furnace, kiln, mill); the takers; one scale, in tonnes (the forest's m3) -
                                    and the strip of cells under it; pure, ui/SectorScreen's OPERATIONS paints
                                    it with the refinery's painter, IndustryViewCheck 12 holds it
+        SectorView.java            every other sector's month as a picture's figures (UX25): fourteen sectors
+                                   with no picture of their own (not the refinery, not IndustryView's ten),
+                                   the goods makers in units and tonnes, the rest in money; each feed by
+                                   seller off the trade record, the world, its own works and its store; each
+                                   kind of works at its run with one more weighed by BuildCard.investors();
+                                   each product by taker; the closing bands (recipe, store, fleet, idle,
+                                   added) that make every works and good foot; the tank; the added value in
+                                   the income statement's rows; booksGap(), the books' sales less the
+                                   record's, named and not mended - pure, SectorPictureCheck holds it
+        SectorPicture.java         SectorView laid out to one scale (UX25): feeds by seller, the works filled
+                                   to their run, the tank under the sector's roof (shop, kitchen, office,
+                                   site, depot and the materials' five), the takers; ribbon tips, the strip
+                                   and the words - pure, ui/SectorScreen's The month paints it first on the
+                                   page (SectorPane, on UX24's camera), SectorPictureCheck 5 holds it
         Sankey.java                one flow as nodes and links (UX24): the links put by the builder (a zero
                                    draws nothing, a negative is refused and listed, close() adds the one
                                    CLOSING band a node needs to foot), what does not foot (foot()), and the
