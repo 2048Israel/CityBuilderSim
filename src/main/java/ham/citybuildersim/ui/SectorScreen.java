@@ -77,6 +77,9 @@ final class SectorScreen {
         booksCamera.fit();
         drawnAt.clear();
         flowCamera.fit();
+        underRow = null;        // (UXM1) no row of the last city's is under the pointer
+        underLit = null;
+        underWords = List.of();
     }
 
     /* =====================================================================
@@ -895,8 +898,64 @@ final class SectorScreen {
         top.setAlignment(Pos.TOP_LEFT);
         VBox row = Kept.column(0, top);
         row.setId("sectors.row." + x.key());
-        opens(row, opener(x), "-fx-padding: 8 10 8 8; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;");
+        // (UXM1) Under the pointer it lights the sector's plants on the map beside the panel, red where it is losing (mockup 1).
+        String losing = SectorsView.LOSING.equals(r.news()) ? "losing " + m(Math.abs(r.kept())) + " a month" : null;
+        opensLighting(row, opener(x), "-fx-padding: 8 10 8 8; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;", () -> {
+            MapBuildings.Lit works = MapBuildings.works(ui.game, x);
+            return works == null || losing == null ? works : works.toned(Palette.BAD);
+        }, losing == null ? List.of() : List.of(losing));
         return row;
+    }
+
+    /* ----- UXM1: the row under the pointer lights its buildings on the map -----
+
+       The list's row lights its sector's plants on the map beside the panel, red for a losing sector (mockup 1), and The
+       month's building row its kind alone (mockup 4's ITS BUILDINGS, "lit on the map"): what MapCards lights for the page
+       (pageSet()) while the pointer is on the row, read again from the model's getters at each draw. Only in the panel, where
+       the map is beside the page: wide, the map is under it. Nothing is drawn per pointer move: the map is lit again when the
+       pointer comes onto a row or leaves it (MapCards.relight()), and a set of the same kinds keeps what MapLit read. */
+
+    /** The row under the pointer that lights the map, what it lights, and the lines the legend says under a set in a tone; none. */
+    private Region underRow;
+    private java.util.function.Supplier<MapBuildings.Lit> underLit;
+    private List<String> underWords = List.of();
+
+    /**
+     * What the row under the pointer lights on the map (MapCards.pageSet()), or null: none is, the row has left the window
+     * or the pointer, or the page is wide.
+     */
+    MapBuildings.Lit underPointer() {
+        Region row = underRow;
+        if (row == null || underLit == null) return null;
+        if (!row.isHover() || row.getScene() == null || !ui.narrowNow()) return null;
+        return underLit.get();
+    }
+
+    /** Whether The chain is the page on show (MapLenses' call-outs stand at the town's edge beside it): Sectors' tab, no sector open, The chain at its top. */
+    boolean chainOnShow() {
+        return "sector".equals(ui.replayTabOf(ui.currentScreen)) && openSector == null && TOP_PAGES[2].equals(topOpen());
+    }
+
+    /** The legend's lines under a set the row under the pointer lights in a tone (MapCards.toneLines()): "losing $12.2k a month". */
+    List<String> underWords() { return underPointer() == null ? List.of() : underWords; }
+
+    /** The row now under the pointer and what it lights, or (lights null) the pointer gone from it: the map beside the panel lit again. */
+    private void lightUnder(Region row, java.util.function.Supplier<MapBuildings.Lit> lights, List<String> words) {
+        // A row's leaving that comes after its neighbour's entering leaves the neighbour lit.
+        if (lights == null && underRow != row) return;
+        underRow = lights == null ? null : row;
+        underLit = lights;
+        underWords = words == null ? List.of() : words;
+        if (ui.frame != null) ui.frame.cards.relight();
+    }
+
+    /** A row that opens something, lit under the pointer as opens() lights it, and lighting what it is about on the map while the pointer is on it. */
+    private void opensLighting(Region row, Runnable go, String rest, java.util.function.Supplier<MapBuildings.Lit> lights, List<String> words) {
+        String hand = rest + " -fx-cursor: hand;", over = hand + " -fx-background-color: " + Palette.RAISED + ";";
+        row.setStyle(row.isHover() ? over : hand);
+        Kept.give(row.onMouseEnteredProperty(), e -> { row.setStyle(over); lightUnder(row, lights, words); });
+        Kept.give(row.onMouseExitedProperty(), e -> { row.setStyle(hand); lightUnder(row, null, null); });
+        Kept.give(row.onMouseClickedProperty(), e -> go.run());
     }
 
     /** A row that opens something, lit under the pointer (chosen from isHover() where it is set: KP2). */
@@ -5435,7 +5494,8 @@ final class SectorScreen {
         VBox rows = Kept.column(2);
         for (BuildingsTemplate t : mine) rows.getChildren().add(Kept.scope("building:" + t.getName(), () -> buildingRow(sector, t)));
         return card(head("ITS BUILDINGS", "One row for each building the business owns: how many stand and how many are on site, and what one adds "
-                + "to the city's output a month at today's prices where it makes something. A row opens its card on Build.",
+                + "to the city's output a month at today's prices where it makes something. A row opens its card on Build. In the panel "
+                + "they are lit on the map beside it, and the row under the pointer lights its own kind alone.",
                 StatementView.narrow() ? null : hint("a row opens its card on Build")), rows);
     }
 
@@ -5468,6 +5528,9 @@ final class SectorScreen {
         Kept.give(row.onMouseClickedProperty(), e -> {
             if (cat != null) ui.buildScreen.openOnBuilding(cat.name(), t.getName());
         });
+        // (UXM1) Under the pointer its kind alone is lit on the map beside the panel, where the page lights all its works.
+        Kept.give(row.onMouseEnteredProperty(), e -> lightUnder(row, () -> MapBuildings.kind(ui.game, t), null));
+        Kept.give(row.onMouseExitedProperty(), e -> lightUnder(row, null, null));
         Kept.tip(row, t.getName() + " on Build", 500);
         return row;
     }
