@@ -1,6 +1,6 @@
-# PanelPieces.java - 413 lines · 26 methods · 17 constants · interface
+# PanelPieces.java - 550 lines · 34 methods · 17 constants · interface
 
-`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its
 > cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide.
@@ -15,9 +15,9 @@
 > the same view of the model. The narrow form keeps every figure: what is a table of many columns is
 > {@link #openWide a line and "Open wide"}, which opens the same page over the map.
 
-**Uses:** [Palette](Palette.md) (58), [Kept](Kept.md) (51), [Pieces](Pieces.md) (8), [UserInterface](UserInterface.md) (4), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1)
+**Uses:** [Palette](Palette.md) (95), [Kept](Kept.md) (72), [Pieces](Pieces.md) (19), [UserInterface](UserInterface.md) (4), [Icons](Icons.md) (3), [ServicesScreen](ServicesScreen.md) (2), [Frame](Frame.md) (1)
 
-**Used by (26):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
+**Used by (27):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [EconomyPage](EconomyPage.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
 
 ## Sections
 
@@ -28,6 +28,7 @@
 | 142 | THE FIGURES: the page's own, in one row |
 | 225 | THE ROW: a ring, a name and its build button, a line and a bar |
 | 311 | THE LINE FOR A LONG TABLE, and a page with nothing on it |
+| 414 | THE GROUPS (UX20, People's mockup 1): a head with its icon, a row of tiles, an alarm |
 
 ## Constants
 
@@ -55,7 +56,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 381 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
+| 33 | 518 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
 | 59 | 1 | `private PanelPieces()` |  |
 
 ### THE PAGE: a head that stays, and a body that scrolls under it (lines 61-115)
@@ -108,4 +109,18 @@
 | 368 | 15 | `static HBox line(String name, String figure, String tone, boolean total)` | One line of a statement in the panel: its name at the left and its figure at the right, as wide as the column; a total has a rule over it and its name in the head's colour. |
 | 385 | 15 | `static HBox lead(String name, String figure, String tone)` | The first line of a statement in the panel, the one it comes to: the heading's size in the head's colour, with no rule over it. |
 | 402 | 11 | `static Region cards(boolean narrow, int across, List<? extends Node> cards)` | Cards in a grid of `across` on the wide page, and one under another in the panel. |
+
+### THE GROUPS (UX20, People's mockup 1): a head with its icon, a row of tiles, an alarm (lines 414-550)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 426 | 23 | `static HBox groupHead(String svg, String colour, String title, String hint, Node right)` | A group's head (UX20): its icon in the area's colour, its title, and at the right either what the caller puts there (a switch, a link) or, quiet, the hint of what the group says; `right` and `hint` may each be null. |
+| 454 | 7 | **type** `record Tile(String icon, String name, String value, String tone, String note, String tip, Consumer<Node> go)` | One tile of a group's row of tiles (UX20): an icon and a name over the figure in its tone, a note under it, what hovering says and what a click does (given the tile, to anchor a popover to); tip and go null for none. |
+| 455 | 3 | `static Tile of(String icon, String name, String value, String tone, String note)` _(in PanelPieces.Tile)_ |  |
+| 459 | 1 | `Tile to(String tip, Consumer<Node> go)` _(in PanelPieces.Tile)_ |  |
+| 463 | 8 | `static GridPane tiles(List<Tile> tiles)` | A group's tiles in one row of equal cells, each a small card of its own: the verdict tones (amber, red) tint the card they are on. |
+| 472 | 32 | `private static VBox tile(Tile t)` |  |
+| 510 | 22 | `static HBox alarm(String svg, String tone, String figure, String words, String why, Node door)` | One alarm of a page (UX20): an icon square in its tone, the figure and its words on a line, what lies behind it under that, and at the right the door that mends it (any node: a link, the page's one build pill). |
+| 534 | 8 | `static Label iconChip(String text, String colour, String svg)` | A chip with its pictogram before the words (UX20), at label size: Pieces.chip's look, at the size the panel's words are held to. |
+| 544 | 6 | `static HBox allWell(String words)` | The line an alarm row gives way to when nothing is wrong (UX20): one tick and the words. |
 

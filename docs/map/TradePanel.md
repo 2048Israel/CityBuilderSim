@@ -1,6 +1,6 @@
 # TradePanel.java - 62 lines · 4 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/TradePanel.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/TradePanel.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Trade &amp; the world in the panel (UX12): its six pages in the panel's 560 px. What stays at the top is the tab's five figures in one
 > strip of cells, each a door, and its six chips in one row; under them is TradeScreen's own page ({@link TradeScreen#sections}), drawn

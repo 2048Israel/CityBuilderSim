@@ -1,6 +1,6 @@
 # PowerView.java - 95 lines · 4 methods · 0 constants · model
 
-`ham/citybuildersim/PowerView.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerView.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The power screen's pure projection of a retained dispatch and its struck tariff.
 > WHY. Ending fleet, fuel prices and the next dispatch cannot explain an earlier month's clearing receipts.
@@ -9,7 +9,7 @@
 
 **Uses:** [UtilitiesHandler](UtilitiesHandler.md) (9), [PowerDispatch](PowerDispatch.md) (5), [Game](Game.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (5):** [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [PowerViewCheck](PowerViewCheck.md), [ReadPathCheck](ReadPathCheck.md), [ServicesScreen](ServicesScreen.md)
+**Used by (6):** [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [PanelPagesCheck](PanelPagesCheck.md), [PowerViewCheck](PowerViewCheck.md), [ReadPathCheck](ReadPathCheck.md), [ServicesScreen](ServicesScreen.md)
 
 ## Methods, in file order
 

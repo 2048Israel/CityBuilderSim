@@ -639,6 +639,16 @@ public final class PanelBench {
         });
     }
 
+    /** The shapes the homes group names: mosaic()'s retired and families strips (the outside strip is the OUTSIDE group's tiles). */
+    public List<HouseholdShape> homesShapes() throws Exception {
+        return frame.read(() -> {
+            List<HouseholdShape> out = new ArrayList<>();
+            List<List<PeopleScreen.Piece>> strips = frame.ui.peopleScreen.mosaic();
+            for (int i = 0; i < 2; i++) for (PeopleScreen.Piece p : strips.get(i)) out.add(new HouseholdShape(p.name(), Money.people(p.count()), p.tiers() != null));
+            return out;
+        });
+    }
+
     /** How many shown nodes hold, among their own children, a label reading exactly `name` and one reading exactly `count`: a shape's row or tile. */
     public int rowsHolding(String name, String count) throws Exception {
         return frame.read(() -> {
@@ -863,20 +873,6 @@ public final class PanelBench {
         });
     }
 
-    /** A pay tier with earners as the model has it: its name and wage, how many kinds are short, what its households keep as the page writes it. */
-    public record TierFacts(String name, String wage, String kinds, String keeps, boolean any) { }
-
-    public List<TierFacts> tiers() throws Exception {
-        return frame.read(() -> {
-            List<TierFacts> out = new ArrayList<>();
-            for (PeopleScreen.TierLine t : frame.ui.peopleScreen.tierLines(g.getHouseholds(), g.getHouseholdBalance(), g.getFamilies())) {
-                out.add(new TierFacts(t.name(), t.name() + " · " + Money.tightMoney(Money.toDollars(t.wage())) + " a wage", t.kindsWords(),
-                        t.homes() >= .5 ? Money.tightMoney(t.keeps()) : "—", t.homes() >= .5));
-            }
-            return out;
-        });
-    }
-
     /** The tiers the grid heads with a column, by name, and the one line that names those it leaves out (null when none). */
     public List<String> tierHeads() throws Exception {
         return frame.read(() -> {
@@ -943,8 +939,7 @@ public final class PanelBench {
         });
     }
 
-    /** The grid's one line for the table behind Wide, and what stands over the default books. */
-    public static String gridWide() { return PeopleScreen.GRID_WIDE; }
+    /** What stands over the default books. */
     public static String commonHousehold() { return PeopleScreen.COMMON_HOUSEHOLD; }
 
     /** Whether a label that reads exactly this is on the page on show and clickable (it has a mouse handler or a parent that has). */
@@ -1371,5 +1366,350 @@ public final class PanelBench {
             took[0] = frame.ui.landScreen.mapView().clickOnPlot(own[0], own[1]);
         });
         return took[0];
+    }
+
+    /* =====================================================================
+       UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; none changes an old one)
+       ===================================================================== */
+
+    /** The SVG paths of the icons drawn in a subtree. */
+    private static List<String> iconsIn(Node n) {
+        List<String> out = new ArrayList<>();
+        FrameBench.walk(n, k -> { if (k instanceof javafx.scene.shape.SVGPath p) out.add(p.getContent()); });
+        return out;
+    }
+
+    /** The first shown label that reads exactly this (or, `start`, starts with it), or null. */
+    private Labeled firstLabel(String text, boolean start) {
+        Labeled[] at = {null};
+        FrameBench.walk(frame.ui.rootMenu, n -> {
+            if (at[0] == null && PagePictures.shown(n) && n instanceof Labeled l && l.getText() != null && (start ? l.getText().startsWith(text) : text.equals(l.getText()))) at[0] = l;
+        });
+        return at[0];
+    }
+
+    /** The icons of the nearest row or column that holds the first shown label reading exactly this (or starting with it): within three levels above it, empty when it has none. */
+    public List<String> iconsBeside(String text, boolean start) throws Exception {
+        return frame.read(() -> {
+            Node n = firstLabel(text, start);
+            for (int up = 0; n != null && up < 4; up++, n = n.getParent()) {
+                List<String> icons = iconsIn(n);
+                if (!icons.isEmpty()) return icons;
+            }
+            return List.<String>of();
+        });
+    }
+
+    /** The tooltip of the nearest node at or above the first shown label that reads exactly this, or null. */
+    public String tipNear(String exact) throws Exception {
+        return frame.read(() -> {
+            for (Node n = firstLabel(exact, false); n != null; n = n.getParent()) {
+                javafx.scene.control.Tooltip t = Kept.tipOf(n);
+                if (t != null) return t.getText();
+            }
+            return null;
+        });
+    }
+
+    /** One of the town's alarms as People finds them (PeopleScreen.alarms()): the page draws the first three. */
+    public record AlarmFacts(String kind, int level, String icon, String tone, String figure, String line, String why, String door) { }
+
+    public List<AlarmFacts> alarms() throws Exception {
+        return frame.read(() -> {
+            List<AlarmFacts> out = new ArrayList<>();
+            for (PeopleScreen.Alarm a : frame.ui.peopleScreen.alarms()) out.add(new AlarmFacts(a.kind(), a.level(), a.icon(), a.tone(), a.figure(), a.line(), a.why(), a.door()));
+            return out;
+        });
+    }
+
+    /** The first shown label that starts with these words, clicked through the nearest node above it with a click of its own (a door, "light the homes on the map"). */
+    public void pressStarting(String start) throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && PagePictures.shown(n) && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(start)) at[0] = l;
+            });
+            Node n = at[0];
+            while (n != null && n.getOnMouseClicked() == null) n = n.getParent();
+            if (n == null) throw new IllegalArgumentException("no door " + start);
+            FrameBench.click(n);
+        });
+    }
+
+    /** Where Services stands, {the screen, the system, the page}, and where Policy does. */
+    public String[] servicesAt() throws Exception {
+        return frame.read(() -> new String[] {frame.ui.currentScreen, frame.ui.servicesScreen.serviceArea, frame.ui.servicesScreen.servicePage});
+    }
+
+    public String[] policyAt() throws Exception {
+        return frame.read(() -> new String[] {frame.ui.currentScreen, frame.ui.policyScreen.policyArea, frame.ui.policyScreen.policyPage});
+    }
+
+    /** Services' overview page, as a door names it. */
+    public static String overviewPage() { return ServicesScreen.OVERVIEW; }
+
+    /** What the map has lit (null for none), and the words of its legend. */
+    public ham.citybuildersim.MapBuildings.Lit litNow() throws Exception { return frame.read(() -> frame.ui.landScreen.mapView().lit().lit()); }
+
+    public List<String> legendWords() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            if (!PagePictures.shown(frame.ui.frame.cards.legend)) return out;
+            FrameBench.walk(frame.ui.frame.cards.legend, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** One row of the matrix grid as drawn: its line, whether it is a band's head, its name and icons, then each tier column's words, tooltip and style. */
+    public record MatrixRow(int line, boolean band, String name, List<String> icons, List<String> cells, List<String> tips, List<String> styles) { }
+
+    /** A tier's head over its column: its words, its wage line and its icons. */
+    public record MatrixHead(int column, String name, String wage, List<String> icons) { }
+
+    private GridPane matrixGrid() {
+        GridPane[] found = {null};
+        FrameBench.walk(frame.ui.rootMenu, n -> {
+            if (!(n instanceof GridPane grid) || !PagePictures.shown(n)) return;
+            FrameBench.walk(grid, k -> { if (k instanceof Labeled l && "every household".equals(l.getText())) found[0] = grid; });
+        });
+        return found[0];
+    }
+
+    private static int at(Integer i) { return i == null ? 0 : i; }
+
+    public List<MatrixRow> matrixRows() throws Exception {
+        return frame.read(() -> {
+            GridPane grid = matrixGrid();
+            java.util.TreeMap<Integer, java.util.TreeMap<Integer, Node>> rows = new java.util.TreeMap<>();
+            for (Node n : grid.getChildren()) rows.computeIfAbsent(at(GridPane.getRowIndex(n)), r -> new java.util.TreeMap<>()).put(at(GridPane.getColumnIndex(n)), n);
+            List<MatrixRow> out = new ArrayList<>();
+            for (var row : rows.entrySet()) {
+                if (row.getKey() == 0) continue;
+                Node first = row.getValue().get(0);
+                if (first == null) continue;
+                Labeled[] name = {null};
+                FrameBench.walk(first, k -> { if (name[0] == null && k instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) name[0] = l; });
+                List<String> cells = new ArrayList<>(), tips = new ArrayList<>(), styles = new ArrayList<>();
+                for (var c : row.getValue().entrySet()) {
+                    if (c.getKey() == 0) continue;
+                    String text = c.getValue() instanceof Labeled l && l.getText() != null ? l.getText() : "";
+                    javafx.scene.control.Tooltip tip = Kept.tipOf(c.getValue());
+                    cells.add(text);
+                    tips.add(tip == null ? "" : tip.getText());
+                    styles.add(c.getValue().getStyle());
+                }
+                Integer span = GridPane.getColumnSpan(first);
+                out.add(new MatrixRow(row.getKey(), span != null && span > 1, name[0] == null ? "" : name[0].getText(), iconsIn(first), cells, tips, styles));
+            }
+            return out;
+        });
+    }
+
+    public List<MatrixHead> matrixHeads() throws Exception {
+        return frame.read(() -> {
+            List<MatrixHead> out = new ArrayList<>();
+            for (Node n : matrixGrid().getChildren()) {
+                if (at(GridPane.getRowIndex(n)) != 0) continue;
+                List<String> words = new ArrayList<>();
+                FrameBench.walk(n, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) words.add(l.getText()); });
+                out.add(new MatrixHead(at(GridPane.getColumnIndex(n)), words.isEmpty() ? "" : words.get(0), words.size() > 1 ? words.get(1) : "", iconsIn(n)));
+            }
+            out.sort(java.util.Comparator.comparingInt(MatrixHead::column));
+            return out;
+        });
+    }
+
+    /** A cell of the matrix clicked as the mouse clicks it (its line, its column in the grid), or a tier's head (line 0). */
+    public void pressMatrix(int line, int column) throws Exception {
+        frame.act(() -> {
+            for (Node n : matrixGrid().getChildren()) {
+                if (at(GridPane.getRowIndex(n)) == line && at(GridPane.getColumnIndex(n)) == column) { FrameBench.click(n); return; }
+            }
+            throw new IllegalArgumentException("no cell " + line + "," + column);
+        });
+    }
+
+    /** Whether the matrix shows its months of cover, and the words a cell says of a number of months (null for none: blank). */
+    public boolean coverView() throws Exception { return frame.read(() -> frame.ui.peopleScreen.coverView); }
+
+    public static String coverWords(double months) { return PeopleScreen.coverWords(months); }
+
+    /** A shape's name as the matrix's rows say it: whole in Wide, short in the panel. */
+    public static String matrixShapeName(ham.citybuildersim.FamilyStructure shape, boolean wide) { return wide ? shape.getLabel() : PeopleScreen.shortShape(shape); }
+
+    /** The start of the wash's rgba for the verdict's red, or its green: a cell's style holds it when the cell is on that side of the scale. */
+    public static String washOf(boolean red) {
+        javafx.scene.paint.Color c = javafx.scene.paint.Color.web(red ? Palette.BAD : Palette.GOOD);
+        return String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,", Math.round(c.getRed() * 255), Math.round(c.getGreen() * 255), Math.round(c.getBlue() * 255));
+    }
+
+    /** The cost words as a statement line says a figure of dollars. */
+    public String costWords(double dollars) throws Exception { return frame.read(() -> frame.ui.peopleScreen.costMoney(dollars)); }
+
+    /** The smallest type (px) of the shown labels from the first that starts with `from` down to the first that starts with `to` (-1: none), leaving out what a Sankey drawer draws. */
+    public double leastTypeOutsideFlow(String from, String to) throws Exception {
+        double top = downPage(from), bottom = downPage(to);
+        if (top < 0) return -1;
+        return frame.read(() -> {
+            double[] least = {-1};
+            Node sheet = frame.ui.frame.sheet;
+            double base = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !(n instanceof Labeled l) || l.getText() == null || l.getText().isEmpty() || inFlow(n)) return;
+                double y = n.localToScene(n.getLayoutBounds()).getMinY() - base;
+                if (y < top - 0.5 || (bottom >= 0 && y >= bottom)) return;
+                if (least[0] < 0 || l.getFont().getSize() < least[0]) least[0] = l.getFont().getSize();
+            });
+            return least[0];
+        });
+    }
+
+    /** The smallest type (px) of the books beside Wide's matrix (the second half of the page's Books pane), leaving out what a Sankey drawer draws; -1 where there are none. */
+    public double booksTypeWide() throws Exception {
+        return frame.read(() -> {
+            double[] least = {-1};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!(n instanceof PeopleScreen.Books books) || !PagePictures.shown(n) || books.getChildren().size() < 2) return;
+                FrameBench.walk(books.getChildren().get(1), k -> {
+                    if (!PagePictures.shown(k) || !(k instanceof Labeled l) || l.getText() == null || l.getText().isEmpty() || inFlow(k)) return;
+                    if (least[0] < 0 || l.getFont().getSize() < least[0]) least[0] = l.getFont().getSize();
+                });
+            });
+            return least[0];
+        });
+    }
+
+    /** Whether a node is drawn by a Sankey drawer (UX24's own labels, SankeyCheck's to guard). */
+    private static boolean inFlow(Node n) {
+        for (Node k = n; k != null; k = k.getParent()) if (k instanceof SankeyPane) return true;
+        return false;
+    }
+
+    /** The matrix's two views and the books' two halves, as the switches name them. */
+    public static String coverViewName() { return PeopleScreen.COVER_VIEW; }
+    public static String leftViewName() { return PeopleScreen.LEFT_VIEW; }
+    public static String flowHalf() { return PeopleScreen.FLOW_HALF; }
+    public static String statementHalf() { return PeopleScreen.STATEMENT_HALF; }
+
+    /** Whether a fold of People's Wide page ("today-homes") is open. */
+    public boolean peopleFoldOpen(String key) throws Exception { return frame.read(() -> frame.ui.peopleScreen.detailsOpen.contains(key)); }
+
+    /** A fold of People's Wide page ("today-work") opened or shut, as a click on its toggle would; the page is drawn again. */
+    public void foldPeople(String key, boolean open) throws Exception {
+        frame.act(() -> {
+            PeopleScreen ps = frame.ui.peopleScreen;
+            if (open) ps.detailsOpen.add(key);
+            else ps.detailsOpen.remove(key);
+            ps.showPopulationInfoMenu();
+        });
+    }
+
+    /**
+     * The box of the shown flow's node with this key (HouseholdFlow's keys) clicked once, as the player's click opens its door
+     * (REV-UX20, P2). False where no such box is on show, and nothing is pressed.
+     */
+    public boolean pressFlowNode(String key) throws Exception {
+        Node box = frame.read(() -> {
+            Node[] hit = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (hit[0] == null && n instanceof javafx.scene.shape.Rectangle && key.equals(n.getUserData()) && inFlow(n) && PagePictures.shown(n)) hit[0] = n;
+            });
+            return hit[0];
+        });
+        if (box == null) return false;
+        frame.act(() -> javafx.event.Event.fireEvent(box, FrameBench.mouse(box, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false)));
+        return true;
+    }
+
+    /** The Government page open (GovernmentScreen's govPage), whatever screen is on show. */
+    public String governmentPage() throws Exception { return frame.read(() -> frame.ui.governmentScreen.govPage); }
+
+    /**
+     * Where People's homes group stands in its scroller (REV-UX20, P2): {its top's distance below the viewport's top, the viewport's
+     * height, the scroller's vvalue}; null when the group is not on show.
+     */
+    public double[] homesInView() throws Exception {
+        return frame.read(() -> {
+            PeopleScreen ps = frame.ui.peopleScreen;
+            Node homes = ps.homesAt;
+            ScrollPane sc = ps.scroller();
+            if (homes == null || sc == null || sc.getContent() == null || homes.getScene() == null || !PagePictures.shown(homes)) return null;
+            // In the content's own frame, as PeopleScreen.scrollTo() places it: the viewport's top is vvalue of the span the scroller can travel.
+            Node content = sc.getContent();
+            Bounds at = content.sceneToLocal(homes.localToScene(homes.getBoundsInLocal()));
+            double span = Math.max(0, content.getBoundsInLocal().getHeight() - sc.getViewportBounds().getHeight());
+            return new double[] {at.getMinY() - sc.getVvalue() * span, sc.getViewportBounds().getHeight(), sc.getVvalue()};
+        });
+    }
+
+    /** The first words the group homesInView() measures says, its head's title (REV-UX20's delta look: the field is the homes group, not another); null when it is not on show. */
+    public String homesTitle() throws Exception {
+        return frame.read(() -> {
+            Node homes = frame.ui.peopleScreen.homesAt;
+            if (homes == null || homes.getScene() == null) return null;
+            String[] first = {null};
+            FrameBench.walk(homes, n -> {
+                if (first[0] == null && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) first[0] = l.getText();
+            });
+            return first[0];
+        });
+    }
+
+    /** Whether the page on show carries a Sankey drawing. */
+    public boolean hasFlow() throws Exception {
+        return frame.read(() -> {
+            boolean[] has = {false};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (n instanceof SankeyPane && PagePictures.shown(n)) has[0] = true; });
+            return has[0];
+        });
+    }
+
+    /* =====================================================================
+       UX20, slice H-B: Services > Health and Education's new pages
+       ===================================================================== */
+
+    /** Whether the page on show is drawn in the panel (and not laid wide). */
+    public boolean inPanel() throws Exception { return frame.read(() -> frame.ui.narrowNow()); }
+
+    /** A share as Services writes it ("86%"), and a factor ("x0.0262"). */
+    public static String pct(double share) { return ServicesScreen.pct(share); }
+
+    public static String times(double factor) { return ServicesScreen.times(factor); }
+
+    /** A system's page opened by the door a link's code uses (ServicesScreen.open): a page name of today, or an old one that has gone to a new home. */
+    public void openServices(String area, String page) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.servicesScreen.open(area, page); });
+    }
+
+    /** The most unbuilt schools the Education overview's group draws as rows (the rest are one line). */
+    public static int wouldComeRows() { return ServicesScreen.WOULD_COME_ROWS; }
+
+    /** The pages of Policy > Wages. */
+    public static List<String> policyWagePages() { return List.of(PolicyScreen.POLICY_WAGE_PAGES); }
+
+    /** How many charts, rings and bars the page on show draws below the first label that reads exactly this (the sheet's figures row, above its tabs, draws its own); -1 with no such label. */
+    public int picturesBelow(String label) throws Exception {
+        double top = downPage(label);
+        if (top < 0) return -1;
+        return frame.read(() -> {
+            int[] n = {0};
+            Node sheet = frame.ui.frame.sheet;
+            double base = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            FrameBench.walk(frame.ui.rootMenu, k -> {
+                if (!PagePictures.shown(k)) return;
+                String c = k.getClass().getSimpleName();
+                boolean picture = k instanceof javafx.scene.canvas.Canvas || k instanceof TimeChart || c.equals("SegmentBar") || c.equals("CauseBar") || c.equals("Sparkline");
+                if (picture && k.localToScene(k.getLayoutBounds()).getMinY() - base > top) n[0]++;
+            });
+            return n[0];
+        });
+    }
+
+    /** The posts open to a band as People > Work's ladder has them (PeopleScreen.ladder(): the rung's open), or -1. */
+    public double peopleWorkOpen(ham.citybuildersim.WageBand band) throws Exception {
+        return frame.read(() -> {
+            for (PeopleScreen.Rung r : frame.ui.peopleScreen.ladder()) if (r.band() == band) return r.open();
+            return -1.0;
+        });
     }
 }

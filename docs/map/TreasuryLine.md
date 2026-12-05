@@ -1,6 +1,6 @@
 # TreasuryLine.java - 185 lines · 2 methods · 0 constants · model
 
-`ham/citybuildersim/TreasuryLine.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TreasuryLine.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Every kind of payment the treasury makes, and whether it is a promise.
 > 
@@ -26,7 +26,7 @@
 > named in TreasuryJournal's list), which reads these two flags and nothing
 > else. A constant's sentence says why it sits on its side.
 
-**Used by (12):** [BankCheck](BankCheck.md), [CentralBankCheck](CentralBankCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [EducationCheck](EducationCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GapFundingCheck](GapFundingCheck.md), [GovernmentScreen](GovernmentScreen.md), [GroceryCheck](GroceryCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PrizeCheck](PrizeCheck.md)
+**Used by (11):** [BankCheck](BankCheck.md), [CentralBankCheck](CentralBankCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [EducationCheck](EducationCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GapFundingCheck](GapFundingCheck.md), [GroceryCheck](GroceryCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PrizeCheck](PrizeCheck.md)
 
 ## Enum constants
 

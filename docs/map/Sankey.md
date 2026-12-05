@@ -1,6 +1,6 @@
 # Sankey.java - 528 lines · 42 methods · 3 constants · model
 
-`ham/citybuildersim/Sankey.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Sankey.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A flow as data (UX24, docs/queue/UX24.md; study UX19, set C, mockups 18 and 19): nodes standing in
 > columns, the links between them each a figure the model keeps, and their layout to scale, which
@@ -28,7 +28,7 @@
 > <p>Pure: built from figures handed in; reads nothing and changes nothing. Records compare by value,
 > so a pane told the same Sankey twice paints nothing.
 
-**Used by (8):** [MoneyBench](MoneyBench.md), [SankeyCheck](SankeyCheck.md), [SankeyPane](SankeyPane.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlow](SectorFlow.md), [SectorScreen](SectorScreen.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md)
+**Used by (14):** [GovernmentFlow](GovernmentFlow.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlow](HouseholdFlow.md), [MoneyBench](MoneyBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [SankeyCheck](SankeyCheck.md), [SankeyPane](SankeyPane.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlow](SectorFlow.md), [SectorScreen](SectorScreen.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 

@@ -1,6 +1,6 @@
 # MapCards.java - 526 lines · 30 methods · 4 constants · interface
 
-`ham/citybuildersim/ui/MapCards.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapCards.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the
 > buildings a page has lit, at the map's top left under the alert row.
