@@ -142,12 +142,12 @@ final class PolicyScreen {
     static final String[] AREA_ICONS = {Icons.COIN, Icons.STAFF, Icons.SAFE, Icons.POPULATION, Icons.FLASK};
 
     /**
-     * The areas that stay reachable only by their old doors, open(MONEY, page) and open(ZONING, page), drawing today's pages until the batches that
-     * take them land (UX21 for Zoning). Money's rate and reform landed on The dials with UX22, so its names open there (onTheDials); its one page
-     * left is the currency's anchor - the peg, band or par, who buys at the strong edge, what the dial aims at, the deal - which The dials' currency
-     * card opens, since nothing on The dials sets them yet.
+     * The area that stays reachable only by its old doors, open(MONEY, page): Money's rate and reform landed on The dials with UX22, so their names
+     * open there (onTheDials); its one page left is the currency's anchor - the peg, band or par, who buys at the strong edge, what the dial aims
+     * at, the deal - which The dials' currency card opens, since nothing on The dials sets them yet. Zoning left with UX21: open(ZONING, page)
+     * lands on the Land office's Zoning.
      */
-    static final String[] OLD_DOORS = {MONEY, ZONING};
+    static final String[] OLD_DOORS = {MONEY};
 
     /** Whether an old door names Money's policy rate or its reform (or Money with no page), which are set on The dials now (UX22): open() lands there. */
     static boolean onTheDials(String area, String page) {
@@ -322,8 +322,6 @@ final class PolicyScreen {
             String[] pages = pagesOf(policyArea);
             boolean page = false;
             for (String p : pages) page |= p.equals(policyPage);
-            // ...and a zone's own page, "zone:<sector>" (0.7.109).
-            if (ZONING.equals(policyArea)) page = zoning.knows(policyPage);
             if (!page) policyPage = pages[0];
         }
 
@@ -342,7 +340,6 @@ final class PolicyScreen {
                         // Money's one page left, the currency's anchor: its rate and reform are The dials' (UX22; open() sends their names there).
                         case MONEY -> currencyPage(p);
                         case CREDIT -> creditPage(p);
-                        case ZONING -> zoning.page(p);
                         case RESEARCH -> research.page(p);
                         case PROMISES -> {
                             switch (policyPage) {
@@ -371,19 +368,17 @@ final class PolicyScreen {
 
             VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head));
             String[] pages = pagesOf(policyArea);
-            // A strip of one tab does nothing; Zoning adds a tab per zone.
-            if (ZONING.equals(policyArea)) {
-                frame.getChildren().add(Kept.scope("tabs", () -> zoning.tabs()));
-            } else if (pages.length > 1 && !redrawn()) {
+            // A strip of one tab does nothing.
+            if (pages.length > 1 && !redrawn()) {
                 frame.getChildren().add(Kept.scope("tabs",
                         () -> chipStrip(pages, iconsOf(policyArea), policyPage, Palette.SIZE_LABEL, this::openPage)));
             }
             // The hub has no strip of four (UX23): its tiles are the way in; the pages below it keep theirs until their own slices.
             if (policyArea != null && !redrawn()) {
-                frame.getChildren().add(Kept.scope("vitals", () -> ZONING.equals(policyArea) ? zoning.vitals() : vitals()));
+                frame.getChildren().add(Kept.scope("vitals", this::vitals));
             }
             // ...the tray last, after the page, since it names the dials the page registered.
-            Region tray = Kept.scope("tray", () -> ZONING.equals(policyArea) ? zoning.tray() : tray());
+            Region tray = Kept.scope("tray", this::tray);
             frameOver(frame, page, tray);
         });
     }
@@ -399,6 +394,11 @@ final class PolicyScreen {
 
     /** An area, on its first page or the one named, at its top (every door on this tab, and the shell's). */
     void open(String area, String page) {
+        // Zoning is the Land office's (UX21): its names, the ground's, the forest law's and a zone's, open the office's Zoning there.
+        if (ZONING.equals(area)) {
+            ui.landScreen.openZoning(page);
+            return;
+        }
         // Money's rate and reform are The dials' (UX22): their names open the central bank's page there, a tab of its own.
         if (onTheDials(area, page)) {
             ui.bankScreen.openCentral(CentralBankScreen.DIALS, dialsRow(page));
@@ -520,14 +520,12 @@ final class PolicyScreen {
     /**
      * The head: "Policy" with the money blue's swatch and nothing at its right on the hub - the tiles are the way in (UX23) - or the breadcrumb
      * "Policy › Taxes" with "Policy" a way back to the hub and the five areas as chips at its right, the open one lit (the spec's D14: the
-     * breadcrumb and the chips replace "All of policy"). An old door's area (Money, Zoning) lights no chip.
+     * breadcrumb and the chips replace "All of policy"). An old door's area (Money) lights no chip.
      */
     HBox head() {
         if (policyArea == null) return pageHead("Policy", Palette.MONEY, null, null, LEAD_INFO);
         FlowPane areas = chipStrip(AREAS, AREA_ICONS, policyArea, Palette.SIZE_LABEL, this::openArea);
-        HBox head = pageHead("Policy", Palette.MONEY, this::openHub, policyArea, areaInfo(policyArea), areas);
-        // ..."Policy › Zoning › Agriculture" on a zone's page (0.7.109).
-        return ZONING.equals(policyArea) ? zoning.head(head) : head;
+        return pageHead("Policy", Palette.MONEY, this::openHub, policyArea, areaInfo(policyArea), areas);
     }
 
     /* ------------------------------ the four figures ------------------------------ */
@@ -1498,7 +1496,7 @@ final class PolicyScreen {
             String alone = shortZones.rows().size() == 1 ? shortZones.rows().get(0).sector() : null;
             out.add(new Need(Palette.WARN, Icons.ZONING, String.valueOf(shortZones.rows().size()),
                     alone != null ? "zone short of the ground it wants" : "zones short of the ground they want", shortZones.heading(), ZONING,
-                    alone != null ? ZoningScreen.possessive(zoning.nameOf(alone)) + " zone" : ZoningScreen.THE_GROUND,
+                    (alone != null ? ZoningScreen.possessive(zoning.nameOf(alone)) + " zone" : ZoningScreen.THE_GROUND) + " · Land office",
                     new Door(ZONING, alone != null ? ZoningScreen.zonePage(alone) : ZoningScreen.THE_GROUND), null, false));
         }
 
@@ -1644,7 +1642,7 @@ final class PolicyScreen {
         else open(d.area(), d.page());
     }
 
-    /** The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and Zoning's old door until the Land office's lands (UX21). */
+    /** The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and the Land office's Zoning (UX21; open() sends Zoning's names there). */
     static final Door MOVED_RATE = new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScreen.PAGES[0]);
 
     void hubPage(VBox page) {
@@ -1823,7 +1821,7 @@ final class PolicyScreen {
         return c;
     }
 
-    /** The line that says where Money and Zoning went: the rate, the currency and reform to the central bank's dials, the ground and the forest law to the Land office - both links open the old doors until the batches that draw them there land (MOVED_RATE, MOVED_ZONING). */
+    /** The line that says where Money and Zoning went: the rate, the currency and reform to the central bank's dials, the ground and the forest law to the Land office - each link opens the new home (MOVED_RATE, MOVED_ZONING). */
     FlowPane movedLine() {
         FlowPane line = flowOf(4, 2, muted("Moved: the rate, the currency and reform are the central bank's"), hubLink("The dials ›", MOVED_RATE),
                 muted("· zoning and the forest law the Land office's"), hubLink("Zoning ›", MOVED_ZONING));
