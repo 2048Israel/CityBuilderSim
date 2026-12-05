@@ -584,6 +584,20 @@ for the people run the other way: 0.66 to 0.93 of the base's on 0.9.282 and 0.68
 - No changes to `ui/Kept.java`, harnesses, fixture premises, conservation, saves or threading. Only the two `ui/`
   files above changed since takeover: the model trace is unchanged, so the 80's PASS at `479f18b84` against
   `docs/ensemble/0.9.282.md` and REV-HF1's SHIP stand; no new ensemble or review is owed for these local screen mends.
-- Next verification: KeptCheck by name on the gate box only, then `./batch-check.sh --fast`. The full batch's pick
-  remains ALL (305 harnesses, Game has 261 readers); do not run --pick. Keep the provisional marker until the
-  orchestrator's go and a green dry run. No new manual work.
+- KeptCheck PASS on the gate box at `0d032dfdc`: `bash tools/check-box.sh KeptCheck`, exit 0, 571 s in the
+  suite (591 s round trip), 1 harness passed and 0 failed. Its own log ends ALL OK; the three exact former red
+  comparisons (Retail Investors, Freight Investors, the bond short-buy panel) each read OK. Box check folder:
+  `/home/jerus/cbs/runs/check-HF1.WeM0v2` (the check removes its remote scratch); kept local evidence:
+  `target/HF1cx-kept-evidence/KeptCheck.log`, `suite.txt`, and outer log `target/HF1cx-kept-box.txt`.
+- `./batch-check.sh --fast` PASS, exit 0: compile OK (115 s), maps regenerated, Stale 0 firm findings and 240 soft,
+  four changed generated docs only (`docs/dials.md`, `docs/map/LandScreen.md`, `README.md`, `SectorScreen.md`).
+  Outer log: `target/HF1cx-fast.txt`. Both launchers have recorded PIDs and 7,200 s timeouts; all runs have ended.
+- Fresh fetch after the checks still gives main `86e6984b5`. `sh tools/pick.sh origin/main HEAD` picks ALL,
+  305 harnesses (Game has 261 readers), review line `needed - saves: HistorySave.java`. That is the original reviewed
+  batch; REV-HF1's SHIP on `e6cd96e3d` and its later approved P3s stand. These mends restate no check and add no
+  money, save or threading change. No --pick run: the authorized dry run is the ALL check.
+- `git diff --check` and `sh tools/known-reds.sh HF1 docs/queue/HF1-ship.md` PASS; LF endings retained. Existing
+  MonetaryCheck/RTS1 rows stay; no new exemption. Publication: HF2 and CW1's queued rows land before `### UI`.
+- Next: push the provisional ship file and mail the orchestrator "HF1 mends at" with the pick and review line,
+  then wait for its go. No ensemble is owed: the two UI files above do not move the trace, and the 80 stands.
+  Keep the marker until a green authorized dry run; merge main first if it moves. No new manual work.

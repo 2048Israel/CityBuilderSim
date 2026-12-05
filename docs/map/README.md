@@ -4,7 +4,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 788 files, 847,479 lines, 38,938 methods, 8,621 constants. `GameVersion.VERSION` is "0.9.283", `SAVE_FORMAT` 68.
+**The tree:** 788 files, 847,494 lines, 38,938 methods, 8,621 constants. `GameVersion.VERSION` is "0.9.283", `SAVE_FORMAT` 68.
 
 ## model (322 files)
 
@@ -428,7 +428,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Kept.java](Kept.md) | 1,235 | 109 | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the... | 71 |
 | [KeptBench.java](KeptBench.md) | 7,494 | 764 | The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck. | 14 |
 | [Ladder.java](Ladder.md) | 455 | 32 | One dial, drawn the one way: a "−" worth one step, a slider that snaps to the step, a "+" worth one step, the reading, and a line under them saying... | 24 |
-| [LandScreen.java](LandScreen.md) | 3,530 | 181 | The land office: whether the city has room to grow, and which ground to buy - since 0.7.61 round the city's map (batch J4; the project's spec-land.... | 7 |
+| [LandScreen.java](LandScreen.md) | 3,537 | 181 | The land office: whether the city has room to grow, and which ground to buy - since 0.7.61 round the city's map (batch J4; the project's spec-land.... | 7 |
 | [Levers.java](Levers.md) | 166 | 4 | The pieces a policy lever is drawn with: the dial card (dialCard(), 0.7.36) - the dial on a card with what it does beside it, which every dial on t... | 4 |
 | [MapBench.java](MapBench.md) | 1,077 | 138 | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where i... | 2 |
 | [MapCards.java](MapCards.md) | 556 | 32 | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at... | 3 |
@@ -463,7 +463,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SankeyPane.java](SankeyPane.md) | 660 | 38 | The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms and pans. | 12 |
 | [SchoolingProbe.java](SchoolingProbe.md) | 63 | 2 | Reads the qualification ladder's actual drawing inputs without starting a JavaFX window. | 1 |
 | [SectorPanel.java](SectorPanel.md) | 186 | 12 | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list, and a business's five pages under its five figures. | 2 |
-| [SectorScreen.java](SectorScreen.md) | 8,452 | 388 | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with la... | 19 |
+| [SectorScreen.java](SectorScreen.md) | 8,460 | 388 | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with la... | 19 |
 | [ServicesScreen.java](ServicesScreen.md) | 5,350 | 305 | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one p... | 15 |
 | [Settings.java](Settings.md) | 158 | 7 | A setting drawn as a setting (batch UX11): a choice of a few as rows with a ring, the one chosen filled, and what each does under its name; and a s... | 8 |
 | [SheetTable.java](SheetTable.md) | 568 | 41 | The wide sheet's table (batch UX11, mockup 3): a first column that stays where it is, the others in named groups with their unit under their headin... | 4 |
