@@ -404,3 +404,13 @@ SectorPictureCheck and KeptCheck, mutations, and REV-UX25d's short look before a
   all three freight pairings. This proves the WORLD fallback causes the young town's returned payment
   and retains the HOME path in the big city. Log: `target/ux25-hf1-negative-mutation-harness.log`.
   The clamp is restored; `SectorView.java` has no diff from the reviewed production code.
+
+Both corrections are committed in **e38455f88**; their mutations and the inherited-red owners are recorded
+in **f8346737c**. Final restored SectorPictureCheck on the box: **214 assertions, zero failures, 181.3 s**,
+Monocle started with no display skip. Big-city pairing covers Haulage **8 / 8** shippers/takers, Rail freight
+**10 / 10**, Port handling **9 / 9**; each exercises one shipper outside SectorView. The young city covers
+Haulage **5 / 5** and Rail freight **9 / 9**, with no Port handling bill in that city. Young WORLD / Diesel and
+big HOME / Bread fixtures both pass. Observed money reads: young **22 views / 4 shortfalls / 4 negative
+views**, big **7 / 0 / 2**. Final lines: bill equality **960**, additional-picture coverage **962**, selected-origin
+negative fixture **1052**. Log: `target/ux25-hf1-final-sector-harness.log`; wrapper:
+`target/ux25-hf1-final-sector.txt` (box returned in 199 s, maps regenerated, Stale **0 firm findings**).

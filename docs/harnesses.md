@@ -42340,10 +42340,10 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L891 the row occurs:
   - L893 the row occurs in a drawn view of a city:
 - **L897 Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name**
-  - L948 the rows pair:
-  - L949 the rows pair in a drawn view of a city:
-  - L1572 section 8 skipped: the JavaFX toolkit cannot start here (
-  - L1576 the first of KeptBench.sectorPages() is The month (
+  - L970 the rows pair:
+  - L971 the rows pair in a drawn view of a city:
+  - L1607 section 8 skipped: the JavaFX toolkit cannot start here (
+  - L1611 the first of KeptBench.sectorPages() is The month (
 
 ## SectorStatementCheck.java - 43 labelled assertions
 
