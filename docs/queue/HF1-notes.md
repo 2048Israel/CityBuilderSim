@@ -169,6 +169,16 @@ directions above stand as written. Hard criteria 10/10, 23 of 25 counted; its ba
   - SHOCK's T2 PASS to FAIL.
   - A2 (yoy over 10%) fails on both, 18 [13 to 57] months against 19 [13 to 31].
 
+### The 80 again, against docs/ensemble/0.9.282.md: the direction expected, written before it runs (12-05)
+DK1 (0.9.282) moved the playtest, so by the serial rule the 80 above no longer stands on the main HF1 ships onto (the
+orchestrator, 11:39). This run is HF1 at 0.9.282, label HF1-282. The baseline is DK1's. Since the first 80, HF1's month
+has not moved: FIT_ZERO never fires on the trace (its counter, "The checks restated"), and `incomeParts` adds in main's
+order. Everything else is checks. So I expect what the first one read, on DK1's base:
+- M1 and F1 at 0 and 0, and the hard criteria passing.
+- The people below the base's medians, about as before (0.68 to 0.93), each within 1.5x, so by "Reading a lag" alone
+  they say nothing.
+- HIGH's R2 at or over the base's points over its twin, as before (+0.54 against +0.40).
+
 ## On main, and here
 
 | check | main | HF1 |
