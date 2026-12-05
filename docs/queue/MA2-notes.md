@@ -2,7 +2,7 @@
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
-`docs/ensemble/0.9.276.md` (LE1's, the orchestrator's 12-04 16:51 mail; before it
+`docs/ensemble/0.9.282.md` (DK1's, the orchestrator's 12-05 11:40 mail; before it 0.9.276,
 0.9.274, 0.9.267, then
 0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
 the ten MonetaryCheck rows, the restated fixtures and star call 5; the 80 runs
@@ -38,8 +38,8 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
   - The OOM does not come back on the current tree. 0.9.273's KFS1 (the
     chart's own-pane memory) came between the two runs.
 - Next: "MA2 80 ready" mailed. The 80 waits for the orchestrator's go
-  (HF1, DK1, CBAC1, then MA2, each 80, dry run and gate on the main it
-  ships onto), against 0.9.276.md. On the go's merge, PriceLevelCheck and
+  (HF1, CBAC1, then MA2, each 80, dry run and gate on the main it
+  ships onto), against 0.9.282.md, main merged just before the go. On the go's merge, PriceLevelCheck and
   MonetaryCheck run again.
 - Main 0.9.275 (EDU3 with TG1) is merged (7ff1ba1d2). On the laptop,
   PriceLevelCheck and MonetaryCheck give exit 3: the town reads the same
@@ -334,7 +334,7 @@ is strict.** The playtest's city to m605 with the autopilot, one draw each:
   does.
 - The people counts part at any change (WON_MONTHS 36 had moved them to
   10,700 and 6,984).
-- The 80 against 0.9.276 (LE1's baseline, since 12-04 16:51) is the judge.
+- The 80 against 0.9.282 (DK1's baseline, since 12-05 11:40) is the judge.
 
 ★ 9. **Saved as the anchor's tenth slot, with no format bump.** A save from
 before MA2 reads no stance. It builds from the load at a twelfth of the gap
