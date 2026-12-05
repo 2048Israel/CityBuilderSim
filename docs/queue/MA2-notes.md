@@ -63,6 +63,35 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
   (1a5ab96f0). It saves two new options, the fund's payout and the vault
   floor, beside MA2's stance in the expectations' last slot. SaveFileCheck
   and ExpectationsCheck pass on the laptop (exit 0).
+- Main 0.9.281 (NRD1; UX21 and GCL1 before it) is merged (e2ef54d75).
+  NRD1 took PrizeCheck's known-reds row out, so PrizeCheck must pass on
+  this tree. It read one red, the fixture of section 12: "the default-way
+  village's model would want a lab at the same prize". Main reads all 283
+  OK.
+  - The cause is the fixture's premise, not a law. Section 12 sets the
+    default-way village's prize to the 1900 village's least prize (the
+    least at which that village's model wants a lab). A lab's want weighs
+    the prize against a post's cost at the city's own wages
+    (`Research.chase`, `postCost`). So the other village wants one at that
+    prize only while its posts cost no more.
+  - A scratch trace (`target/ma2prize`, the two villages built as section
+    12 builds them, month 80) gives the figures. On main a post costs 0.457
+    in the 1900 village and 0.409 in the default one, and the least prizes
+    are 323.28 and 289.24. On MA2 they are 0.374 and 0.417, and 264.64 and
+    295.34. The 1900 village pays about 18% less on MA2's path: it expects
+    4.4% inflation where main's expects 7.2%. The default village's wages
+    barely move (0.417 against 0.409).
+  - The village with the higher wages wanting the higher prize is the
+    model's own law. Which of two different villages pays more is
+    incidental. So the fixture now causes its premise (fa39fc6e0). The
+    default-way village gets the larger of the two villages' least prizes,
+    at which its model wants a lab, and its owners' liquidity buffer at its
+    own lab's cost and stake where those are larger. The check that
+    matters, that it orders none (it was not founded the 1900 way), then
+    reads the founding gate alone.
+  - On main the larger prize is the 1900 village's (323.28), so section
+    12 reads as before. The restated harness, run on main 0.9.281 in
+    `ma2-control`: all 283 OK. On MA2: all 283 OK.
 
 ## The question: why the prototype lets fabricated steel go
 
