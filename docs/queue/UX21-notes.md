@@ -305,3 +305,10 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
     waits out a panic: `piecesOnTheBooksAfterAPanic` (beside `piecesOnTheBooks`) plays a month and asks again while the
     books are empty and the world panicking, at most `PAPER_WAIT_MONTHS` (PANIC_MONTHS and six). A refusal outside a panic,
     or past the wait, is still hard red.
+  - Section 92 on the laptop at e39608c6f (the nightly took the box; the box's verdict is the dry run's): the same months
+    as the box to 5543 (cash 4.01465e14 to the box's 4.01451e14), the world in a panic there, refused at 5543 and 5544,
+    sold at 5545 once the panic lifted: "the books' piece came at month 5546, 3 months after 5543", premise OK. Three
+    laptop reds, the laptop's own (main's HT1-H paper fixtures and section 83's pixels are red there too): section 83's
+    picture at 3 months, and the line choices' room at 5784 (the bank on 0.65% of its weighted book, 1.2e17 to 1.84e19;
+    its preferred bought, 8.7e14 of new shares from the households, none from the world, whose test is the dividend
+    against its own rate, Equity.offer) and so their six papers. Box run 3 read 6.0% there at 5781 and passed.
