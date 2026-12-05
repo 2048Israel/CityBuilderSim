@@ -161,6 +161,29 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
   with a template) on one forecast. The list's draws, folded or opened, still weigh none and build none; the Investors
   page and the statement's every gate are as they were.
 
+## The checks (2026-12-05, on the laptop: the box held DK1's dry run, then an ensemble, then UXM1's gate)
+
+- **The named, before the mends** (04cdc938e): SectorPictureCheck all passed on both cities (853 s), IndustryViewCheck
+  (100 OK), RefineryViewCheck, SectorFlowCheck, SankeyCheck ("all OK", less sankey's lines), UiSteadyCheck and
+  PanelPagesCheck green; BooksPanelCheck one red and KeptCheck section 47's two, both this batch's and mended (E).
+- **After the mends and main's merge** (a57a91e8f, NRD1's 0.9.281 in): SectorPictureCheck all passed, BooksPanelCheck
+  all OK, PanelPagesCheck green, PrizeCheck "all 283 ok" (NRD1 retired its known-reds row), KeptCheck 47 green, and four
+  KeptCheck reds, all the laptop's:
+  - section 60's two paper fixtures: box-tuned, red on main on the laptop (NRD1's control, the memory's note);
+  - section 83, Household money's pixels: red on the laptop in UXM1's and UX23's trees too, a page this batch leaves alone;
+  - section 48, Construction's The month's pixels (558 and 551 px at months 1528 and 1541, in the picture's band) ★. A
+    helper ran KeptCheck's own city to section 48 in a probe (`target/probe-src/ham/citybuildersim/UX25Kept48.java`, not
+    committed): with `-Dprism.order=sw`, the box's renderer, the kept and the new page are the same pixels at 1517, 1528
+    and 1541, and every node of the picture is equal, property by property. On the laptop's D3D it comes back (560 and
+    549 px), and with `-Dprism.cacheshapes=false` on D3D it is gone. D3D draws a Path or SVGPath from a cached mask once
+    it has been drawn twice unchanged (`CachingShapeRep`, threshold 2): the kept picture's icons (`Pieces.makeIcon`,
+    stroked SVGPaths, the same each month) come from the cache, the new page's are drawn afresh. Section 109 (Retail's
+    The month) shows the same band within SHADE_LEVELS. Not mended here: `AllChecks.command` is everyone's, and a
+    `-Dprism.cacheshapes=false` for the laptop's display harnesses is the orchestrator's call (it may clear 83 too;
+    not tried).
+- **`./batch-check.sh --fast`**: compile OK, the maps regenerated, Stale 0 firm findings. **The pick**: ALL (AllChecks
+  changed), so the dry run owes the go.
+
 ## The pictures (before and after, on one main)
 
 `ui.PagePictures` at 1,920 x 1,080, `-Dprism.order=sw`, 2026-12-05, the before on main e379d7ed8 (0.9.281, a spare
