@@ -2,9 +2,9 @@
 
 Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,599 constants in 787 files.**
+**8,603 constants in 787 files.**
 
-## model (3418 constants)
+## model (3419 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -1689,16 +1689,17 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1239 | `FamilyModel.CHILD_BANDS` | `3` | The bands of the children in a stage's pool, in its order (babies, children, teens). |
 | 1408 | `FamilyModel.SHAPE_TAKE` | `.5` | The share of what is still possible a shape takes in one pass of the builder, every shape but the last: half, so a large family does not eat every child and the couples leave single adults behind. |
 | 1460 | `FamilyModel.HOME_PASSES` | `64` | The most passes the children who came back are placed in: each places at least SHAPE_TAKE of every band while the adults last, so this leaves under a child in 10^19. |
-| 1920 | `FamilyModel.STUDIO_MAX_SIZE` | `2` | The largest unit that counts as a studio. |
-| 2652 | `FamilyModel.MAX_SHARING` | `.85` | Not everybody doubles up, however dear the rent. |
-| 2724 | `FamilyModel.COUPLED_SENIORS` | `.55` | What share of a retired band lives as a couple rather than alone. |
-| 2725 | `FamilyModel.COUPLED_ELDERS` | `.25` |  |
-| 2847 | `FamilyModel.LEGACY_SHAPES` | `{ "SENIOR_ALONE", "SENIOR_COUPLE", "SINGLE_ADULT", "COUPLE", "SINGLE_PARENT", "COUPLE_B...` | The shapes a save written before the names travelled must be read with. |
-| 2869 | `FamilyModel.OUTSIDE_SLOTS` | `outsideSlots(AgeBand.values().length)` | What the people outside the families add to the save: see toSaveArray(). |
-| 2914 | `FamilyModel.KIN_SLOTS` | `kinSlots(AgeBand.values().length)` |  |
-| 2931 | `FamilyModel.MEMORY_SLOTS` | `FamilyStructure.values().length * PayTier.values().length + 1 + 4` | ...and what the households remember: the formed matrix, whether there is one, the month's four counts. |
-| 3039 | `FamilyModel.STAGE_SLOTS` | `2 * FamilyStructure.values().length * PayTier.values().length` | ...and the young part of the matrix and of the record (HS2): shapes by tiers, twice. |
-| 3046 | `FamilyModel.ALONE_SLOTS` | `aloneSlots(AgeBand.values().length)` |  |
+| 1693 | `FamilyModel.FIT_ZERO` | `1e-200` | A cell fitTiers() leaves under this share of its stage's households holds none: where the jobs' mix and the shapes' totals cannot both be met with it, the fit's limit is zero, and 500 passes leave ... |
+| 1933 | `FamilyModel.STUDIO_MAX_SIZE` | `2` | The largest unit that counts as a studio. |
+| 2665 | `FamilyModel.MAX_SHARING` | `.85` | Not everybody doubles up, however dear the rent. |
+| 2737 | `FamilyModel.COUPLED_SENIORS` | `.55` | What share of a retired band lives as a couple rather than alone. |
+| 2738 | `FamilyModel.COUPLED_ELDERS` | `.25` |  |
+| 2860 | `FamilyModel.LEGACY_SHAPES` | `{ "SENIOR_ALONE", "SENIOR_COUPLE", "SINGLE_ADULT", "COUPLE", "SINGLE_PARENT", "COUPLE_B...` | The shapes a save written before the names travelled must be read with. |
+| 2882 | `FamilyModel.OUTSIDE_SLOTS` | `outsideSlots(AgeBand.values().length)` | What the people outside the families add to the save: see toSaveArray(). |
+| 2927 | `FamilyModel.KIN_SLOTS` | `kinSlots(AgeBand.values().length)` |  |
+| 2944 | `FamilyModel.MEMORY_SLOTS` | `FamilyStructure.values().length * PayTier.values().length + 1 + 4` | ...and what the households remember: the formed matrix, whether there is one, the month's four counts. |
+| 3052 | `FamilyModel.STAGE_SLOTS` | `2 * FamilyStructure.values().length * PayTier.values().length` | ...and the young part of the matrix and of the record (HS2): shapes by tiers, twice. |
+| 3059 | `FamilyModel.ALONE_SLOTS` | `aloneSlots(AgeBand.values().length)` |  |
 
 ### FloatingRateNote.java ([map](map/FloatingRateNote.md))
 
@@ -2338,11 +2339,11 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 562 | `HouseholdAccounts.OWNERS` | `Household.OWNER_ROW` | ...and the owner families, one two-adult household a company that has listed (BO1). |
 | 563 | `HouseholdAccounts.ROWS` | `Household.ROWS` |  |
 | 566 | `HouseholdAccounts.ROWS_BEFORE_OUTSIDE` | `RETIRED + 1` | The rows a save from before 2026-09-11 carries: the tiers and the retired. |
-| 1281 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
-| 1284 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
-| 1287 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
-| 1290 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
-| 1293 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
+| 1307 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
+| 1310 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
+| 1313 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
+| 1316 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
+| 1319 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
 
 ### HouseholdBalance.java ([map](map/HouseholdBalance.md))
 
@@ -2412,11 +2413,11 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 27 | `HouseholdFlow.WAGES` | `"wages", PENSION = "pension", BENEFITS = "benefits", TAX = "tax", TAKE_HOME = "take-hom...` | The nodes' keys. |
-| 32 | `HouseholdFlow.FEE_PARTS` | `List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING)` | The fee parts' keys, in the order the flow stacks them and the statement prints them. |
-| 34 | `HouseholdFlow.TAX_DOOR` | `"Taxes", HOMES_DOOR = "Homes"` | The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). |
-| 36 | `HouseholdFlow.SHORT_WORDS` | `"Short: savings or loans"` | The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). |
-| 38 | `HouseholdFlow.HEADS` | `List.of("COMES IN", "", "GOES OUT", "THE FEES")` | The heads over its four columns. |
+| 28 | `HouseholdFlow.WAGES` | `"wages", PENSION = "pension", BENEFITS = "benefits", TAX = "tax", TAKE_HOME = "take-hom...` | The nodes' keys. |
+| 33 | `HouseholdFlow.FEE_PARTS` | `List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING)` | The fee parts' keys, in the order the flow stacks them and the statement prints them. |
+| 35 | `HouseholdFlow.TAX_DOOR` | `"Taxes", HOMES_DOOR = "Homes"` | The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). |
+| 37 | `HouseholdFlow.SHORT_WORDS` | `"Short: savings or loans"` | The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). |
+| 39 | `HouseholdFlow.HEADS` | `List.of("COMES IN", "", "GOES OUT", "THE FEES")` | The heads over its four columns. |
 
 ### HousingChoice.java ([map](map/HousingChoice.md))
 
@@ -5175,8 +5176,8 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 293 | `BooksBench.READING` | `Palette.SIZE_BODY` | The smallest size words a player reads are drawn in. |
 | 296 | `BooksBench.NOTHING` | `Money.NOTHING` | The least an amount with a line of its own is. |
 | 305 | `BooksBench.CONSTRUCTION_HEAVY` | `EconomyPage.CONSTRUCTION_HEAVY` | The share of a month's output that is construction put up, from which The economy says the town is mostly building. |
-| 436 | `BooksBench.SPENT` | `Palette.TEXT_SPENT` | The tone of a figure that is nothing (a side of the chain that is $0), as the screens write it. |
-| 496 | `BooksBench.PICTURE` | `StatementView.PICTURE, SUMMARY = StatementView.SUMMARY` | The switch's first word on The books (UX22's) and on Investors. |
+| 480 | `BooksBench.SPENT` | `Palette.TEXT_SPENT` | The tone of a figure that is nothing (a side of the chain that is $0), as the screens write it. |
+| 540 | `BooksBench.PICTURE` | `StatementView.PICTURE, SUMMARY = StatementView.SUMMARY` | The switch's first word on The books (UX22's) and on Investors. |
 
 ### BorrowScreen.java ([map](map/BorrowScreen.md))
 
@@ -7045,44 +7046,44 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 4360 | `SectorScreen.SHARE_LABEL` | `220, SHARE_FIGURE = 120` | The report's columns. |
 | 4567 | `SectorScreen.ShareLadder.LANE` | `15, ZONE = 18, BAND = 10, GAP = 8, HEIGHT = 3 * LANE + ZONE` |  |
 | 4569 | `SectorScreen.ShareLadder.LANES` | `{ { 0, 1, 2 }, { 0, 1, 2 }, { 1, 2, 0 }, { 1, 2, 0 }, { 1, 2, 0 } }` | The lanes a mark's label may stand in, best first: 0 over the line, 1 and 2 under it. |
-| 4683 | `SectorScreen.CONTROL_INFO` | `"None of this is yours to set.These are private companies deciding for " + "themselves ...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
-| 4688 | `SectorScreen.WAITING_INFO` | `"This business wants to build and there is nowhere to put it.It is the one " + "refusal...` | The waiting-on-ground alert's (i). |
-| 5073 | `SectorScreen.EQUIPMENT_INFO` | `"A piece is fitted only when it pays over its own life: what it saves a month, counted ...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
-| 5278 | `SectorScreen.FLOW_INFO` | `"Each row's money is the month the books closed on - the Income page's - and its " + "u...` | The flow's money and units: which month each is (SectorFlow's two months). |
-| 5343 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, the road, he...` | The (i) of WHAT HOLDS THE PLANT. |
-| 5348 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid gives it ...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
-| 5516 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it " + "boug...` | What the strip's (i) says. |
-| 5526 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses...` | The siding line's (i) is its own sentence; the plant card's. |
-| 5533 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
-| 5623 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
-| 5865 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
-| 5867 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
-| 5869 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the world." + "...` | ...and the (i)'s words: the picture read from left to right. |
-| 6180 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
-| 6296 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled to " + "wh...` | What the materials card's (i) says: the picture read from left to right. |
-| 6524 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under the city's ...` | What the oil industry's (i)s say. |
-| 6530 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its feed, less" ...` | ...THE REFINERY's, its units' table... |
-| 6535 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, the" + " wor...` | ...PRODUCTS', crude's and the nine products' table... |
-| 6539 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for the next"...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
-| 6545 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot take lapses"` | The Fill card's caveat under its effects... |
-| 6547 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the" + " refi...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
-| 6551 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
-| 6554 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
-| 6977 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
-| 6980 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
-| 7123 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "railway an...` | What the division strip's (i) says. |
-| 7129 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "world's lo...` | The legs card's (i). |
-| 7137 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each sector's is ...` | The shippers card's (i). |
-| 7344 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
-| 7383 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
-| 7532 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " + "carry t...` | Haulage's fleet card's (i). |
-| 7537 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "cost plus a...` | Haulage's price card's (i). |
-| 7684 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." + "The tra...` | The railway's fleet card's (i). |
-| 7691 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " + "same ton...` | The railway's price card's (i). |
-| 7721 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + "against w...` | The berths card's (i). |
-| 7865 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of the way " + ...` | THE SHELF's (i). |
-| 8009 | `SectorScreen.FLOW_TALL` | `200` | The least the flow's Sankey stands, px; taller where its rows' labels need it. |
-| 8050 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
+| 4689 | `SectorScreen.CONTROL_INFO` | `"None of this is yours to set.These are private companies deciding for " + "themselves ...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
+| 4694 | `SectorScreen.WAITING_INFO` | `"This business wants to build and there is nowhere to put it.It is the one " + "refusal...` | The waiting-on-ground alert's (i). |
+| 5079 | `SectorScreen.EQUIPMENT_INFO` | `"A piece is fitted only when it pays over its own life: what it saves a month, counted ...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
+| 5284 | `SectorScreen.FLOW_INFO` | `"Each row's money is the month the books closed on - the Income page's - and its " + "u...` | The flow's money and units: which month each is (SectorFlow's two months). |
+| 5349 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, the road, he...` | The (i) of WHAT HOLDS THE PLANT. |
+| 5354 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid gives it ...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
+| 5522 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it " + "boug...` | What the strip's (i) says. |
+| 5532 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses...` | The siding line's (i) is its own sentence; the plant card's. |
+| 5539 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
+| 5629 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
+| 5871 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
+| 5873 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
+| 5875 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the world." + "...` | ...and the (i)'s words: the picture read from left to right. |
+| 6186 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
+| 6302 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled to " + "wh...` | What the materials card's (i) says: the picture read from left to right. |
+| 6530 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under the city's ...` | What the oil industry's (i)s say. |
+| 6536 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its feed, less" ...` | ...THE REFINERY's, its units' table... |
+| 6541 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, the" + " wor...` | ...PRODUCTS', crude's and the nine products' table... |
+| 6545 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for the next"...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
+| 6551 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot take lapses"` | The Fill card's caveat under its effects... |
+| 6553 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the" + " refi...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
+| 6557 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
+| 6560 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
+| 6983 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
+| 6986 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
+| 7129 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "railway an...` | What the division strip's (i) says. |
+| 7135 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "world's lo...` | The legs card's (i). |
+| 7143 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each sector's is ...` | The shippers card's (i). |
+| 7350 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
+| 7389 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
+| 7538 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " + "carry t...` | Haulage's fleet card's (i). |
+| 7543 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "cost plus a...` | Haulage's price card's (i). |
+| 7690 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." + "The tra...` | The railway's fleet card's (i). |
+| 7697 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " + "same ton...` | The railway's price card's (i). |
+| 7727 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + "against w...` | The berths card's (i). |
+| 7871 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of the way " + ...` | THE SHELF's (i). |
+| 8015 | `SectorScreen.FLOW_TALL` | `200` | The least the flow's Sankey stands, px; taller where its rows' labels need it. |
+| 8056 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
 
 ### ServicesScreen.java ([map](map/ServicesScreen.md))
 
@@ -7466,7 +7467,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2947 constants)
+## harnesses (2950 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -7611,6 +7612,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 152 | `AuctionCheck.FACE` | `3e8` | D$300M of face, the table's issue. |
 | 738 | `AuctionCheck.QUIET` | `new PrintStream(java.io.OutputStream.nullOutputStream())` | A stream that prints nothing: System.out and LongPlaytest's out while a fixture city runs. |
 | 794 | `AuctionCheck.HANDED_SPARE` | `32 * 100 * PriceLevel.FACTOR` | The savings past their cushion sections 7 and 8 hand the lineup city's households at least (FS15): thirty-two of the smallest asks, about what the city played sixty months held on 0.9.166's path (3... |
+| 821 | `AuctionCheck.ROOM_OF_SPARE` | `1` | The bank's room for the city's paper (face) sections 7 and 8 hand the lineup city at least, as a share of the households' savings past their cushion (HF1): all of it, twenty of section 7's sales (5... |
 
 ### AutoBuildCheck.java ([map](map/AutoBuildCheck.md))
 
@@ -7722,21 +7724,21 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 69 | `BooksPanelCheck.FAULTS_SHOWN` | `Integer.getInteger("panel.max", 4)` | How many of a page's faults a failing line prints. |
-| 72 | `BooksPanelCheck.ROW_OFF` | `.005, HEADLINE_OFF =.05` | A row's share of GDP is written to two places: what one may be off by, and a headline's to one. |
-| 75 | `BooksPanelCheck.SAME` | `1e-6` | Two sums of a budget's doubles are the same to this (founding thousands: under a cent). |
-| 78 | `BooksPanelCheck.OWNED_OFF` | `8 * BooksBench.NOTHING` | A part of what a business owns that is too small for a line has none: what its eight parts may come to. |
-| 81 | `BooksPanelCheck.CITY_BUILDS` | `{ { "Elementary School", "3" }, { "High School", "1" }, { "Police Station", "2" } }` | What the city itself runs in the stocked town: lines of Spending, and more than one month's taxes. |
-| 84 | `BooksPanelCheck.BORROWS` | `2000` | What the stocked town borrows (founding thousands). |
-| 87 | `BooksPanelCheck.GAIN` | `40` | An exchange gain the books carry (founding thousands). |
-| 90 | `BooksPanelCheck.CUSTODY` | `25` | ...a gain on the city's own paper come to it unclaimed, which no month of the town has (founding thousands). |
-| 93 | `BooksPanelCheck.FOLDS` | `40` | How many folds of a page are opened, which is more than any page has. |
-| 95 | `BooksPanelCheck.GOV_PAGES` | `List.of("Overview", "Revenue", "Spending")` |  |
-| 96 | `BooksPanelCheck.PAGES` | `List.of("Operations", "Income", "Balance sheet", "Cash & debt", "Investors")` |  |
-| 626 | `BooksPanelCheck.SHARE_OF_GDP` | `Pattern.compile("([−-]?[0-9.]+)% of(?:annual \|annualised)?GDP")` |  |
-| 728 | `BooksPanelCheck.RATE` | `Pattern.compile("[0-9]+\\.[0-9]{2}%")` | A tax's rate as a row writes it: two decimals and a per cent, and nothing else in the cell. |
-| 844 | `BooksPanelCheck.GDP_FIELDS` | `{ "consumptionGoods", "consumptionHousing", "investmentConstruction", "investmentInvent...` | The private figures of the accounts that make GDP and its imports, by their field's names. |
-| 1091 | `BooksPanelCheck.DOORS` | `{ { "Operations", "The month", null }, { "Income", "The books", "Income" }, { "Balance ...` | Today's five page names, which stay doors, and where each lands: the page of the three, and the statement of The books it lands at (null for none). |
+| 71 | `BooksPanelCheck.FAULTS_SHOWN` | `Integer.getInteger("panel.max", 4)` | How many of a page's faults a failing line prints. |
+| 74 | `BooksPanelCheck.ROW_OFF` | `.005, HEADLINE_OFF =.05` | A row's share of GDP is written to two places: what one may be off by, and a headline's to one. |
+| 77 | `BooksPanelCheck.SAME` | `1e-6` | Two sums of a budget's doubles are the same to this (founding thousands: under a cent). |
+| 80 | `BooksPanelCheck.OWNED_OFF` | `8 * BooksBench.NOTHING` | A part of what a business owns that is too small for a line has none: what its eight parts may come to. |
+| 83 | `BooksPanelCheck.CITY_BUILDS` | `{ { "Elementary School", "3" }, { "High School", "1" }, { "Police Station", "2" } }` | What the city itself runs in the stocked town: lines of Spending, and more than one month's taxes. |
+| 86 | `BooksPanelCheck.BORROWS` | `2000` | What the stocked town borrows (founding thousands). |
+| 89 | `BooksPanelCheck.GAIN` | `40` | An exchange gain the books carry (founding thousands). |
+| 92 | `BooksPanelCheck.CUSTODY` | `25` | ...a gain on the city's own paper come to it unclaimed, which no month of the town has (founding thousands). |
+| 95 | `BooksPanelCheck.FOLDS` | `40` | How many folds of a page are opened, which is more than any page has. |
+| 97 | `BooksPanelCheck.GOV_PAGES` | `List.of("Overview", "Revenue", "Spending")` |  |
+| 98 | `BooksPanelCheck.PAGES` | `List.of("Operations", "Income", "Balance sheet", "Cash & debt", "Investors")` |  |
+| 641 | `BooksPanelCheck.SHARE_OF_GDP` | `Pattern.compile("([−-]?[0-9.]+)% of(?:annual \|annualised)?GDP")` |  |
+| 743 | `BooksPanelCheck.RATE` | `Pattern.compile("[0-9]+\\.[0-9]{2}%")` | A tax's rate as a row writes it: two decimals and a per cent, and nothing else in the cell. |
+| 859 | `BooksPanelCheck.GDP_FIELDS` | `{ "consumptionGoods", "consumptionHousing", "investmentConstruction", "investmentInvent...` | The private figures of the accounts that make GDP and its imports, by their field's names. |
+| 1106 | `BooksPanelCheck.DOORS` | `{ { "Operations", "The month", null }, { "Income", "The books", "Income" }, { "Balance ...` | Today's five page names, which stay doors, and where each lands: the page of the three, and the statement of The books it lands at (null for none). |
 
 ### BorrowCheck.java ([map](map/BorrowCheck.md))
 
@@ -7913,7 +7915,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 649 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
 | 655 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76633, 73859...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
 | 662 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
-| 990 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
+| 995 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.4 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
 
 ### CementConcreteCheck.java ([map](map/CementConcreteCheck.md))
 
@@ -8568,13 +8570,13 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 25 | `EssentialWorksCheck.out` | `System.out` |  |
 | 26 | `EssentialWorksCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
 | 27 | `EssentialWorksCheck.HIGHWAYS` | `BuildAdvice.Measure.of(BuildAdvice.Kind.HIGHWAYS)` |  |
-| 364 | `EssentialWorksCheck.PROFESSIONAL_TOWN_HOUSES` | `2_000` | The Houses each copy of the professional-demand town stands with (RES3): a door holds one household, so the 900 of a copy hold 2,900 people and 1,100 workers for about 3,000 posts, and the builders... |
-| 580 | `EssentialWorksCheck.SERVED_STREETS` | `.5` | The share of their traffic currentLossPriority()'s streets serve: under full, over power's quarter (FS15). |
-| 650 | `EssentialWorksCheck.INTERIM_GROWTH_CAP` | `1.198` | The growth cap interimPower()'s town is scaled to (RES3): main's 4,590 people under 5,500 beds, where one household to a door left 3,021 under them (1.82). |
-| 653 | `EssentialWorksCheck.EARLY_WIND_GROWTH_CAP` | `1.094` | The growth cap earlyWind()'s town is scaled to (RES3): main's town after its years to the Steam Station's retirement, where RES3's (1.60 at the wind's opening) let five Diesel Stations close the ga... |
-| 665 | `EssentialWorksCheck.SCHOOL_DEMAND_OVER_FIRST_WORK` | `1.36` | The elementary school's unmet demand over its first-work threshold (BuildAdvice.FIRST_WORK_SHARE of an Elementary School's places) that fundingPriority()'s ranked town is scaled to (RES3): main's t... |
-| 951 | `EssentialWorksCheck.MANY_STATIONS` | `1_000` | interimPower()'s search for the fewest stations that close its gap stops here. |
-| 1320 | `EssentialWorksCheck.PENDING_DEPOTS` | `28` | The Construction Depots overduePending() stands (RES3): one household to a door left the town's builders 494 to 468 points a month where main's made 723 to 747, and once the repairs of the roads on... |
+| 374 | `EssentialWorksCheck.PROFESSIONAL_TOWN_HOUSES` | `2_000` | The Houses each copy of the professional-demand town stands with (RES3): a door holds one household, so the 900 of a copy hold 2,900 people and 1,100 workers for about 3,000 posts, and the builders... |
+| 590 | `EssentialWorksCheck.SERVED_STREETS` | `.5` | The share of their traffic currentLossPriority()'s streets serve: under full, over power's quarter (FS15). |
+| 660 | `EssentialWorksCheck.INTERIM_GROWTH_CAP` | `1.198` | The growth cap interimPower()'s town is scaled to (RES3): main's 4,590 people under 5,500 beds, where one household to a door left 3,021 under them (1.82). |
+| 663 | `EssentialWorksCheck.EARLY_WIND_GROWTH_CAP` | `1.094` | The growth cap earlyWind()'s town is scaled to (RES3): main's town after its years to the Steam Station's retirement, where RES3's (1.60 at the wind's opening) let five Diesel Stations close the ga... |
+| 675 | `EssentialWorksCheck.SCHOOL_DEMAND_OVER_FIRST_WORK` | `1.36` | The elementary school's unmet demand over its first-work threshold (BuildAdvice.FIRST_WORK_SHARE of an Elementary School's places) that fundingPriority()'s ranked town is scaled to (RES3): main's t... |
+| 961 | `EssentialWorksCheck.MANY_STATIONS` | `1_000` | interimPower()'s search for the fewest stations that close its gap stops here. |
+| 1330 | `EssentialWorksCheck.PENDING_DEPOTS` | `28` | The Construction Depots overduePending() stands (RES3): one household to a door left the town's builders 494 to 468 points a month where main's made 723 to 747, and once the repairs of the roads on... |
 
 ### ExchangeCheck.java ([map](map/ExchangeCheck.md))
 
@@ -8860,14 +8862,15 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 125 | `FrameCheck.STILL_PX` | `0.5` | How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. |
 | 128 | `FrameCheck.IDLE_MS` | `5000` | How long the map on the ground is given to draw what it has and stop its pump (ms). |
 | 131 | `FrameCheck.GROW_PX` | `60` | How much taller a month makes the page in section 13's fixture (px): a card's worth. |
-| 134 | `FrameCheck.HEAD_PX` | `30` | How much taller a month makes the path line over the page in section 13's fixture (px), so its window that much shorter: a line of a head. |
-| 137 | `FrameCheck.TOAST_PLACES` | `8` | How many places down the page section 13's toast comes and goes at: the skin's own step is off by how the place falls on the pixel grid. |
-| 140 | `FrameCheck.TOAST_STEP` | `2.125` | How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. |
-| 143 | `FrameCheck.TOAST_PX` | `0.1` | How far a toast may leave the place from where it was (px): the hold puts the pixel back, and the skin's own step is off by up to 0.8. |
-| 146 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
-| 825 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
-| 828 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
-| 831 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Kind.DEAD, A...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
+| 134 | `FrameCheck.FOOT_GROW_PX` | `4 * GROW_PX` | How much taller a month makes the page at its foot in section 13 (px): more than a month of HF1's city took from People (68 px, so the page at its foot shrank under GROW_PX's 60). |
+| 137 | `FrameCheck.HEAD_PX` | `30` | How much taller a month makes the path line over the page in section 13's fixture (px), so its window that much shorter: a line of a head. |
+| 140 | `FrameCheck.TOAST_PLACES` | `8` | How many places down the page section 13's toast comes and goes at: the skin's own step is off by how the place falls on the pixel grid. |
+| 143 | `FrameCheck.TOAST_STEP` | `2.125` | How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. |
+| 146 | `FrameCheck.TOAST_PX` | `0.1` | How far a toast may leave the place from where it was (px): the hold puts the pixel back, and the skin's own step is off by up to 0.8. |
+| 149 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
+| 830 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
+| 833 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
+| 836 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Kind.DEAD, A...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
 
 ### FreightViewCheck.java ([map](map/FreightViewCheck.md))
 
@@ -9164,8 +9167,8 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1903 | `HoldersCheck.BILL_FLOORS_CARRIED` | `2` | How many times the least discount a bill can carry the bank is made to carry on 13c's first sale, so the bill it sells back is not bigger than what the bank carries (the accretion of the month in b... |
 | 2094 | `HoldersCheck.CITY_FIGURES` | `{ "net income", "tax", "dividends", "gains on paper", "the treasury's cash", "the bank'...` |  |
 | 2263 | `HoldersCheck.PREMIUM_RISE` | `.04` | 13a's rise in the policy rate for the line's first sale, taken back off for its reopening. |
-| 3034 | `HoldersCheck.MONTHS_FIRST` | `24, MONTHS_MOST = 120` | The months the section 16 city runs before the bank's book is looked at, and the most it may run on for the condition (two sectors in debt). |
-| 3037 | `HoldersCheck.MONTHS_LOOKED` | `12` | The months after, one at a time, in each of which the figures are read again: a year, the book changing under them. |
+| 3042 | `HoldersCheck.MONTHS_FIRST` | `24, MONTHS_MOST = 120` | The months the section 16 city runs before the bank's book is looked at, and the most it may run on for the condition (two sectors in debt). |
+| 3045 | `HoldersCheck.MONTHS_LOOKED` | `12` | The months after, one at a time, in each of which the figures are read again: a year, the book changing under them. |
 
 ### HomeMarketCheck.java ([map](map/HomeMarketCheck.md))
 
@@ -9461,23 +9464,23 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 6194 | `KeptCheck.FUND_PAY_IN_ISSUES` | `200` | What 61 pays into a fund that holds nothing, in the city's smallest bond issues: a fund with something to buy whatever the treasury holds (FS5). |
 | 6197 | `KeptCheck.FUND_HELD_DUES` | `3` | How many months of the fund's transfer its cash is kept over while 63's choices are watched: the transfer is paid from cash, and nothing is sold for it (KF63). |
 | 6731 | `KeptCheck.SHOW_MORE_PRESSES` | `2, SHOW_MORE_MONTHS = 3` | The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). |
-| 7091 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
-| 7267 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
-| 7270 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
-| 7280 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
-| 7283 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
-| 7468 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "BuybackLadder")` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
-| 8440 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
-| 8664 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
-| 8667 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
-| 8670 | `KeptCheck.PINNED_BAND` | `"Your rate is pinned at the top of the curve"` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
-| 9192 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
-| 11371 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
-| 11945 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
-| 12168 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
-| 12280 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
-| 12858 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
-| 13266 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
+| 7095 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
+| 7271 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
+| 7274 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
+| 7284 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
+| 7287 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
+| 7472 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "BuybackLadder")` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
+| 8444 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
+| 8668 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
+| 8671 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
+| 8674 | `KeptCheck.PINNED_BAND` | `"Your rate is pinned at the top of the curve"` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
+| 9196 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
+| 11375 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
+| 11949 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
+| 12187 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
+| 12299 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
+| 12877 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
+| 13285 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
 
 ### KeptTimingCheck.java ([map](map/KeptTimingCheck.md))
 
@@ -10401,30 +10404,31 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 135 | `PanelPagesCheck.TABS` | `List.of("people", "services", "infrastructure", "land")` | The four tabs, by the walk's names. |
 | 138 | `PanelPagesCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
-| 141 | `PanelPagesCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
-| 236 | `PanelPagesCheck.NOT_YET` | `java.util.Set.of()` | The pages whose slice is not done, which open wide and have no panel form yet (Frame.NARROW): the walk leaves them out until it is. |
-| 298 | `PanelPagesCheck.MILLIONS` | `1e6` | The people a city of millions has at the least. |
-| 301 | `PanelPagesCheck.TIMES` | `10_000` | The multiple of the young town the big one is: its people in the millions and its money with them. |
-| 304 | `PanelPagesCheck.EACH` | `400` | How many of each of the city's own buildings it has besides. |
-| 364 | `PanelPagesCheck.OVERVIEW` | `"services-health-overview", GENERAL = "services-health-general-care", CHILDCARE = "serv...` |  |
-| 368 | `PanelPagesCheck.HEALTH_PAGES` | `{ { OVERVIEW, "Overview" }, { GENERAL, "General care" }, { CHILDCARE, "Childcare" }, { ...` | Health's pages: the walk's name and the page the system's own strip names. |
-| 397 | `PanelPagesCheck.DEAD` | `9` | The dead of the fixtures' months under a full ground. |
-| 710 | `PanelPagesCheck.E_OVERVIEW` | `"services-education-overview", E_SCHOOLS = "services-education-schools", E_AFTER = "ser...` |  |
-| 713 | `PanelPagesCheck.EDUCATION_PAGES` | `{ { E_OVERVIEW, "Overview" }, { E_SCHOOLS, "Schools" }, { E_AFTER, "After school" } }` | Education's pages: the walk's name and the page the system's own strip names. |
-| 1096 | `PanelPagesCheck.U_OVERVIEW` | `"services-utilities-overview", U_POWER = "services-utilities-power", U_WATER = "service...` |  |
-| 1099 | `PanelPagesCheck.U_BOOKS` | `"services-utilities-books"` | The sheet's name in a label: Utilities has no Books page of the walk, it is opened by the money line's "The books, wide" (booksOf). |
-| 1145 | `PanelPagesCheck.UTILITIES_PAGES` | `{ { U_OVERVIEW, "Overview" }, { U_POWER, "Power" }, { U_WATER, "Water" } }` | Utilities' pages: the walk's name and the page the system's own strip names. |
-| 1355 | `PanelPagesCheck.S_OVERVIEW` | `"services-safety-overview"` |  |
-| 1358 | `PanelPagesCheck.S_POLICE` | `"services-safety-police", S_PRISONS = "services-safety-prisons", S_BOOKS = "services-sa...` | Safety is one page (UX20): the names of its old Police, Prisons and Books pages stand for their old doors, which open the overview and the sheet. |
-| 1361 | `PanelPagesCheck.SAFETY_PAGES` | `{ { S_OVERVIEW, "Overview" } }` | Safety's pages: the walk's name and the page the system's own strip names. |
-| 1553 | `PanelPagesCheck.I_ROADS` | `"infrastructure-roads", I_TRANSIT = "infrastructure-transit"` |  |
-| 1800 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
-| 2113 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
-| 2126 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
-| 2147 | `PanelPagesCheck.GROUPS` | `{ { "WHO LIVES HERE", Icons.POPULATION }, { "THIS MONTH", Icons.ARRIVE }, { "WHY THEY C...` | The groups' heads in the page's order, each with the icon the page gives it. |
-| 2151 | `PanelPagesCheck.NOTHING_NEEDS` | `"Nothing needs you here"` | The line People draws when no alarm stands. |
-| 2555 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
-| 3308 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
+| 141 | `PanelPagesCheck.ALARM_ROW` | `40` | A door stands on a drawn alarm's row when it is within this of the alarm's line down the page (px): an alarm row's height. |
+| 144 | `PanelPagesCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
+| 239 | `PanelPagesCheck.NOT_YET` | `java.util.Set.of()` | The pages whose slice is not done, which open wide and have no panel form yet (Frame.NARROW): the walk leaves them out until it is. |
+| 301 | `PanelPagesCheck.MILLIONS` | `1e6` | The people a city of millions has at the least. |
+| 304 | `PanelPagesCheck.TIMES` | `10_000` | The multiple of the young town the big one is: its people in the millions and its money with them. |
+| 307 | `PanelPagesCheck.EACH` | `400` | How many of each of the city's own buildings it has besides. |
+| 367 | `PanelPagesCheck.OVERVIEW` | `"services-health-overview", GENERAL = "services-health-general-care", CHILDCARE = "serv...` |  |
+| 371 | `PanelPagesCheck.HEALTH_PAGES` | `{ { OVERVIEW, "Overview" }, { GENERAL, "General care" }, { CHILDCARE, "Childcare" }, { ...` | Health's pages: the walk's name and the page the system's own strip names. |
+| 400 | `PanelPagesCheck.DEAD` | `9` | The dead of the fixtures' months under a full ground. |
+| 713 | `PanelPagesCheck.E_OVERVIEW` | `"services-education-overview", E_SCHOOLS = "services-education-schools", E_AFTER = "ser...` |  |
+| 716 | `PanelPagesCheck.EDUCATION_PAGES` | `{ { E_OVERVIEW, "Overview" }, { E_SCHOOLS, "Schools" }, { E_AFTER, "After school" } }` | Education's pages: the walk's name and the page the system's own strip names. |
+| 1099 | `PanelPagesCheck.U_OVERVIEW` | `"services-utilities-overview", U_POWER = "services-utilities-power", U_WATER = "service...` |  |
+| 1102 | `PanelPagesCheck.U_BOOKS` | `"services-utilities-books"` | The sheet's name in a label: Utilities has no Books page of the walk, it is opened by the money line's "The books, wide" (booksOf). |
+| 1148 | `PanelPagesCheck.UTILITIES_PAGES` | `{ { U_OVERVIEW, "Overview" }, { U_POWER, "Power" }, { U_WATER, "Water" } }` | Utilities' pages: the walk's name and the page the system's own strip names. |
+| 1358 | `PanelPagesCheck.S_OVERVIEW` | `"services-safety-overview"` |  |
+| 1361 | `PanelPagesCheck.S_POLICE` | `"services-safety-police", S_PRISONS = "services-safety-prisons", S_BOOKS = "services-sa...` | Safety is one page (UX20): the names of its old Police, Prisons and Books pages stand for their old doors, which open the overview and the sheet. |
+| 1364 | `PanelPagesCheck.SAFETY_PAGES` | `{ { S_OVERVIEW, "Overview" } }` | Safety's pages: the walk's name and the page the system's own strip names. |
+| 1556 | `PanelPagesCheck.I_ROADS` | `"infrastructure-roads", I_TRANSIT = "infrastructure-transit"` |  |
+| 1803 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
+| 2116 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
+| 2129 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
+| 2150 | `PanelPagesCheck.GROUPS` | `{ { "WHO LIVES HERE", Icons.POPULATION }, { "THIS MONTH", Icons.ARRIVE }, { "WHY THEY C...` | The groups' heads in the page's order, each with the icon the page gives it. |
+| 2154 | `PanelPagesCheck.NOTHING_NEEDS` | `"Nothing needs you here"` | The line People draws when no alarm stands. |
+| 2558 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
+| 3334 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
 
 ### ParkingCheck.java ([map](map/ParkingCheck.md))
 
@@ -11211,8 +11215,8 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 33 | `SectorsViewCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
 | 36 | `SectorsViewCheck.MONTHS` | `3` | The playtest's young town, as LongPlaytest.probeTodayCity founds it, is played this many months more before it is read. |
 | 39 | `SectorsViewCheck.NEAR` | `1e-9` | Two figures that are one sum worked in two ways differ by a billionth at most. |
-| 104 | `SectorsViewCheck.HEADED` | `new HashSet<>()` | The headings already printed: a section runs once for each city and says its heading once. |
-| 288 | `SectorsViewCheck.NO_CAUSE` | `Set.of(BuildCard.WordKind.ENOUGH, BuildCard.WordKind.NONE, BuildCard.WordKind.OTHER, Bu...` | The kinds that are no cause to say once, as the list's alarm is defined: there is enough, no word yet, none of the kinds, a building going up, a sale. |
+| 123 | `SectorsViewCheck.HEADED` | `new HashSet<>()` | The headings already printed: a section runs once for each city and says its heading once. |
+| 307 | `SectorsViewCheck.NO_CAUSE` | `Set.of(BuildCard.WordKind.ENOUGH, BuildCard.WordKind.NONE, BuildCard.WordKind.OTHER, Bu...` | The kinds that are no cause to say once, as the list's alarm is defined: there is enough, no word yet, none of the kinds, a building going up, a sale. |
 
 ### ShortSellingCheck.java ([map](map/ShortSellingCheck.md))
 

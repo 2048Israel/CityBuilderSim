@@ -1,4 +1,4 @@
-# FamilyModel.java - 3,350 lines · 170 methods · 19 constants · model
+# FamilyModel.java - 3,363 lines · 170 methods · 20 constants · model
 
 `ham/citybuildersim/FamilyModel.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -47,7 +47,7 @@
 >     because a household with no tier has nowhere to sit in the matrix.
 >   - Households do not persist. Nobody has a family they keep.
 
-**Uses:** [FamilyStructure](FamilyStructure.md) (138), [AgeBand](AgeBand.md) (81), [PayTier](PayTier.md) (50), [AdultStage](AdultStage.md) (28), [PopulationCohorts](PopulationCohorts.md) (8), [Household](Household.md) (5), [HousingChoice](HousingChoice.md) (5), [StudentHousehold](StudentHousehold.md) (3), [UnemployedHousehold](UnemployedHousehold.md) (3), [MoneyAudit](MoneyAudit.md) (2), [HousingInventory](HousingInventory.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [WorkingHousehold](WorkingHousehold.md) (1)
+**Uses:** [FamilyStructure](FamilyStructure.md) (139), [AgeBand](AgeBand.md) (81), [PayTier](PayTier.md) (50), [AdultStage](AdultStage.md) (28), [PopulationCohorts](PopulationCohorts.md) (8), [Household](Household.md) (5), [HousingChoice](HousingChoice.md) (5), [StudentHousehold](StudentHousehold.md) (3), [UnemployedHousehold](UnemployedHousehold.md) (3), [MoneyAudit](MoneyAudit.md) (2), [HousingInventory](HousingInventory.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [WorkingHousehold](WorkingHousehold.md) (1)
 
 **Used by (45):** [ArrivalMixCheck](ArrivalMixCheck.md), [AshbourneCheck](AshbourneCheck.md), [BusinessInvestment](BusinessInvestment.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CrimeCheck](CrimeCheck.md), [DeathRecordCheck](DeathRecordCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [EconomyManager](EconomyManager.md), [EducationCheck](EducationCheck.md), [Game](Game.md), [HealthCheck](HealthCheck.md), [HistorySave](HistorySave.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlow](HouseholdFlow.md), [HouseholdMemoryCheck](HouseholdMemoryCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingCheck](HousingCheck.md), [HousingChoice](HousingChoice.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [Migration](Migration.md), [MoneyWordsCheck](MoneyWordsCheck.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [RealEstate](RealEstate.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [StaffingDrawCheck](StaffingDrawCheck.md)
 
@@ -67,12 +67,12 @@
 | 1223 | · the children one stage cannot place (HS2, 2026-11-19) |
 | 1410 | THE CHILDREN COME HOME WITH THEIR PARENTS (OX1, 2026-11-17) |
 | 1541 | THE ARRIVALS' CHILDREN COME WITH THEIR ADULTS (OX2, 2026-11-29) |
-| 1682 | WHEN THERE ARE NOT ENOUGH HOMES |
-| 1847 | PUTTING HOUSEHOLDS BEHIND DOORS THAT FIT |
-| 1876 | TWO SEGMENTS, BECAUSE A STUDIO AND A THREE-BED ARE NOT THE SAME GOOD |
-| 2503 | THE ROOM THE PLACEMENT HAS LEFT (0.7.17) |
-| 2628 | AND WHEN THEY CANNOT AFFORD ONE |
-| 2836 | · saving |
+| 1695 | WHEN THERE ARE NOT ENOUGH HOMES |
+| 1860 | PUTTING HOUSEHOLDS BEHIND DOORS THAT FIT |
+| 1889 | TWO SEGMENTS, BECAUSE A STUDIO AND A THREE-BED ARE NOT THE SAME GOOD |
+| 2516 | THE ROOM THE PLACEMENT HAS LEFT (0.7.17) |
+| 2641 | AND WHEN THEY CANNOT AFFORD ONE |
+| 2849 | · saving |
 
 ## Enum constants
 
@@ -94,16 +94,17 @@
 | 1239 | `FamilyModel.CHILD_BANDS` | `3` | The bands of the children in a stage's pool, in its order (babies, children, teens). |
 | 1408 | `FamilyModel.SHAPE_TAKE` | `.5` | The share of what is still possible a shape takes in one pass of the builder, every shape but the last: half, so a large family does not eat every child and the couples leave single adults behind. |
 | 1460 | `FamilyModel.HOME_PASSES` | `64` | The most passes the children who came back are placed in: each places at least SHAPE_TAKE of every band while the adults last, so this leaves under a child in 10^19. |
-| 1920 | `FamilyModel.STUDIO_MAX_SIZE` | `2` | The largest unit that counts as a studio. |
-| 2652 | `FamilyModel.MAX_SHARING` | `.85` | Not everybody doubles up, however dear the rent. |
-| 2724 | `FamilyModel.COUPLED_SENIORS` | `.55` | What share of a retired band lives as a couple rather than alone. |
-| 2725 | `FamilyModel.COUPLED_ELDERS` | `.25` |  |
-| 2847 | `FamilyModel.LEGACY_SHAPES` | `{ "SENIOR_ALONE", "SENIOR_COUPLE", "SINGLE_ADULT", "COUPLE", "SINGLE_PARENT",...` | The shapes a save written before the names travelled must be read with. |
-| 2869 | `FamilyModel.OUTSIDE_SLOTS` | `outsideSlots(AgeBand.values().length)` | What the people outside the families add to the save: see toSaveArray(). |
-| 2914 | `FamilyModel.KIN_SLOTS` | `kinSlots(AgeBand.values().length)` |  |
-| 2931 | `FamilyModel.MEMORY_SLOTS` | `FamilyStructure.values().length * PayTier.values().length + 1 + 4` | ...and what the households remember: the formed matrix, whether there is one, the month's four counts. |
-| 3039 | `FamilyModel.STAGE_SLOTS` | `2 * FamilyStructure.values().length * PayTier.values().length` | ...and the young part of the matrix and of the record (HS2): shapes by tiers, twice. |
-| 3046 | `FamilyModel.ALONE_SLOTS` | `aloneSlots(AgeBand.values().length)` |  |
+| 1693 | `FamilyModel.FIT_ZERO` | `1e-200` | A cell fitTiers() leaves under this share of its stage's households holds none: where the jobs' mix and the shapes' totals cannot both be met with it, the fit's limit is zero, and 500 passes leave a residue that divid... |
+| 1933 | `FamilyModel.STUDIO_MAX_SIZE` | `2` | The largest unit that counts as a studio. |
+| 2665 | `FamilyModel.MAX_SHARING` | `.85` | Not everybody doubles up, however dear the rent. |
+| 2737 | `FamilyModel.COUPLED_SENIORS` | `.55` | What share of a retired band lives as a couple rather than alone. |
+| 2738 | `FamilyModel.COUPLED_ELDERS` | `.25` |  |
+| 2860 | `FamilyModel.LEGACY_SHAPES` | `{ "SENIOR_ALONE", "SENIOR_COUPLE", "SINGLE_ADULT", "COUPLE", "SINGLE_PARENT",...` | The shapes a save written before the names travelled must be read with. |
+| 2882 | `FamilyModel.OUTSIDE_SLOTS` | `outsideSlots(AgeBand.values().length)` | What the people outside the families add to the save: see toSaveArray(). |
+| 2927 | `FamilyModel.KIN_SLOTS` | `kinSlots(AgeBand.values().length)` |  |
+| 2944 | `FamilyModel.MEMORY_SLOTS` | `FamilyStructure.values().length * PayTier.values().length + 1 + 4` | ...and what the households remember: the formed matrix, whether there is one, the month's four counts. |
+| 3052 | `FamilyModel.STAGE_SLOTS` | `2 * FamilyStructure.values().length * PayTier.values().length` | ...and the young part of the matrix and of the record (HS2): shapes by tiers, twice. |
+| 3059 | `FamilyModel.ALONE_SLOTS` | `aloneSlots(AgeBand.values().length)` |  |
 
 ## Fields (state)
 
@@ -140,30 +141,30 @@
 | 1462 | `private double lastBackAdults, lastBackChildren, lastBackChildrenHome` |  |
 | 1578 | `private double lastArrivedAdults, lastArrivedChildren, lastArrivedChildrenHome` |  |
 | 1579 | `private double lastAloneAdultsNeeded, lastAloneAdultsLeft, lastAloneAdultsKept, lastAloneAdultsTakingIn, la...` |  |
-| 1706 | `private double doubledUp` |  |
-| 1845 | `private long[] lastHomesBySize` | The latest door census from house() or the typed clearing/load projection. |
-| 1874 | `private double rentWeight` | What the landlords can bill for, in person-equivalents. |
-| 1906 | `private double studioRentWeight` | The part of rentWeight billed on units of size 1-2. |
-| 1909 | `private double familyRentWeight` | ...and on units of size 3 and up. |
-| 1963 | `private double crowdedHouseholds` | Households living somewhere too small for them. |
-| 1966 | `private double refusedByStudio` | Households a studio turned away because they have a child. |
-| 2224 | `private double[] occupiedBySize` | Books a let: its weight to the whole, and to the segment the DOOR is in. |
-| 2397 | `private double stillUnplaced` | Households both valves failed to place. |
-| 2544 | `public final double familyDoorsFree, studiosFree` | Doors of size three and up, and studios, that nobody would be behind. |
-| 2546 | `public final double doublingRoom` | Households the families' doubling valve could still take. |
-| 2548 | `public final double seeking, withADoor` | Households that want a door (householdsSeekingDoors()), and those that would have one of their own. |
-| 2550 | `public final double withDependants, peoplePerHousehold` | The arrivals' mix: the share of their households with a dependant, and people to a household. |
-| 2595 | `private java.util.function.Function<Room, Room> typedRoom` | The room the placement has left against a door census, asked of the match rather than worked out from totals (see the banner above). |
-| 2654 | `private double pricedOutShares` |  |
-| 3264 | `private double carriedUnplaced` | What the save said was left with nowhere, or -1 on a save from before it was carried. |
-| 3270 | `private double carriedDoubledUp` | ...and what it said was crowded. |
-| 3271 | `private double[] carriedSeekersDoubled` |  |
+| 1719 | `private double doubledUp` |  |
+| 1858 | `private long[] lastHomesBySize` | The latest door census from house() or the typed clearing/load projection. |
+| 1887 | `private double rentWeight` | What the landlords can bill for, in person-equivalents. |
+| 1919 | `private double studioRentWeight` | The part of rentWeight billed on units of size 1-2. |
+| 1922 | `private double familyRentWeight` | ...and on units of size 3 and up. |
+| 1976 | `private double crowdedHouseholds` | Households living somewhere too small for them. |
+| 1979 | `private double refusedByStudio` | Households a studio turned away because they have a child. |
+| 2237 | `private double[] occupiedBySize` | Books a let: its weight to the whole, and to the segment the DOOR is in. |
+| 2410 | `private double stillUnplaced` | Households both valves failed to place. |
+| 2557 | `public final double familyDoorsFree, studiosFree` | Doors of size three and up, and studios, that nobody would be behind. |
+| 2559 | `public final double doublingRoom` | Households the families' doubling valve could still take. |
+| 2561 | `public final double seeking, withADoor` | Households that want a door (householdsSeekingDoors()), and those that would have one of their own. |
+| 2563 | `public final double withDependants, peoplePerHousehold` | The arrivals' mix: the share of their households with a dependant, and people to a household. |
+| 2608 | `private java.util.function.Function<Room, Room> typedRoom` | The room the placement has left against a door census, asked of the match rather than worked out from totals (see the banner above). |
+| 2667 | `private double pricedOutShares` |  |
+| 3277 | `private double carriedUnplaced` | What the save said was left with nowhere, or -1 on a save from before it was carried. |
+| 3283 | `private double carriedDoubledUp` | ...and what it said was crowded. |
+| 3284 | `private double[] carriedSeekersDoubled` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 49 | 3302 | **type** `public class FamilyModel implements HouseholdBalance.Census` | How the city's people are arranged into households, and what each earns. |
+| 49 | 3315 | **type** `public class FamilyModel implements HouseholdBalance.Census` | How the city's people are arranged into households, and what each earns. |
 
 ### THE TWO ADULT STAGES FORM THEIR OWN HOUSEHOLDS (HS2, 2026-11-19) (lines 64-119)
 
@@ -313,7 +314,7 @@
 | 1526 | 8 | `private double adultsFormed()` | The adults in last month's formed households: the families' adults when the builder last ran, since the single adults take every adult the other shapes leave. |
 | 1535 | 5 | `private static double childrenIn(double[] group)` |  |
 
-### THE ARRIVALS' CHILDREN COME WITH THEIR ADULTS (OX2, 2026-11-29) (lines 1541-1681)
+### THE ARRIVALS' CHILDREN COME WITH THEIR ADULTS (OX2, 2026-11-29) (lines 1541-1694)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -326,101 +327,101 @@
 | 1593 | 1 | `public double getLastAloneAdultsTakingIn()` | ...less these: the adults of kept households of adults alone let go to take in the children left over (ORB1, takeInLeftOver()). |
 | 1595 | 1 | `public double getLastAloneLetGo()` | ...and those households, let go: in getLastNoLongerFit() beside the households short of their own bands. |
 | 1598 | 16 | `private double arrive(PopulationCohorts cohorts, FamilyStructure[][] orders, double[] tierShare, double[][] rem, double[][][] b...` | Places the month's arrivals in the families with their children, before the kept households; returns the arrivals' adults. |
-| 1632 | 49 | `private static void fitTiers(FamilyStructure[] shapes, double[] tierShare, double[][] households)` | THE PAY TIERS FOLLOW THE JOBS, and each shape keeps its total. |
+| 1632 | 54 | `private static void fitTiers(FamilyStructure[] shapes, double[] tierShare, double[][] households)` | THE PAY TIERS FOLLOW THE JOBS, and each shape keeps its total. |
 
-### WHEN THERE ARE NOT ENOUGH HOMES (lines 1682-1846)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1709 | 5 | `public double getDoubledUpHouseholds()` | Households with no door of their own, living in somebody else's: the families', and the seekers' with their own kind. |
-| 1715 | 3 | `public double getSharedHouseholds()` |  |
-| 1720 | 1 | `public double getDoubledUpFamilies()` | The families' own doubled-up households - guests in somebody else's home - without the seekers'. |
-| 1728 | 4 | `public double doubledUpShare()` | The share of the families' households living crowded because of doubling up: every guest and the host they moved in with. |
-| 1737 | 7 | `public double seekerCrowdedShare(Seeker g)` | The share of a seeker group WITH a door who are crowded: five to a home with their own kind, or two to a door - guest and host alike. |
-| 1746 | 7 | `public double homesNeeded()` | Homes actually occupied, counting doubled-up households as one home. |
-| 1776 | 12 | `public double minimumHomesTolerable()` | The fewest homes this household mix could crowd into before somebody would genuinely have nowhere to go. |
-| 1822 | 17 | `private double doorsThatCannotHelp()` | Doors the city has that the households who need one cannot enter. |
-
-### PUTTING HOUSEHOLDS BEHIND DOORS THAT FIT (lines 1847-1875)
-
-### TWO SEGMENTS, BECAUSE A STUDIO AND A THREE-BED ARE NOT THE SAME GOOD (lines 1876-2502)
+### WHEN THERE ARE NOT ENOUGH HOMES (lines 1695-1859)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1911 | 1 | `public double studioRentWeight()` |  |
-| 1912 | 1 | `public double familyRentWeight()` |  |
-| 1915 | 3 | `public static boolean needsFamilyDoor(FamilyStructure shape)` | Whether a household of this shape needs a door a child is allowed in. |
-| 1923 | 8 | `public double studioSeekers()` | Households that could live in a studio: adults only, one or two of them - the seekers outside the families among them. |
-| 1933 | 7 | `public double familySeekers()` | Households that need a door of size three or more. |
-| 1949 | 1 | `public double studioSeekerHeads()` | The PEOPLE in each segment, as opposed to the households. |
-| 1951 | 1 | `public double familySeekerHeads()` |  |
-| 1953 | 8 | `private double seekerHeads(boolean family)` |  |
-| 1983 | 1 | `public double rentWeight()` | The rent base: what the let homes add up to, in people of capacity. |
-| 1998 | 1 | `public void setRentWeight(double weight)` | Puts back the weight the month was actually billed on. |
-| 2007 | 5 | `public void setRentWeight(double studio, double family)` | Puts back BOTH weights the month was billed on. |
-| 2014 | 5 | `void restoreRentWeight(double total, double studio, double family)` | Restore the three saved aggregates without changing their accumulation rounding. |
-| 2019 | 1 | `public double getCrowdedHouseholds()` |  |
-| 2020 | 1 | `public double getRefusedByStudio()` |  |
-| 2023 | 3 | `public static double rentWeightOf(int unitSize)` | What one let home of this size bills, whoever is in it. |
-| 2042 | 10 | `public double marginalRentWeight(int unitSize)` | What one more home of this size would earn, in person-equivalents. |
-| 2059 | 16 | `public double house(long[] homesBySize)` | Matches households to homes by size, and reports what would not fit. |
-| 2086 | 4 | `static double packingRounding(double households)` | What the packing's own arithmetic may leave of households it placed exactly, at a size of `households` (OE1): MoneyAudit's rule in households for dollars, RELATIVE_TOLERANCE of the size and never under ULP_STEPS of a ... |
-| 2102 | 113 | `private double[] match(long[] homesBySize, double[] free, boolean record)` | The match itself: house() when it records, and the room the placement has left when it does not (roomLeft(), 0.7.17) - one loop, so the two cannot come to disagree about who fits where. |
-| 2227 | 1 | `public double[] occupiedBySize()` | Actual lets by door size; BO1-H's owner-family seekers belong in the match. |
-| 2230 | 1 | `public void beginTypedHousing(long[] homes)` | Starts the single typed housing pass; the existing bare-model valves remain available to their fixtures. |
-| 2233 | 15 | `public double shareForTypedHousing(Household source, double groups)` | Only unplaced singles enter a newly funded sharing group; financial stocks move by the existing census path. |
-| 2250 | 43 | `public void acceptTypedHousing(java.util.List<HousingChoice.Demand> demand, HousingChoice.Result result, java.util.List<Househo...` | RES3 projects the single typed clearing into the existing crowding and rent readers. |
-| 2294 | 7 | `private void bill(int unitSize, double homes)` |  |
-| 2307 | 7 | `public void squeeze(long homesAvailable)` | Crowds households until they fit the homes available. |
-| 2322 | 63 | `public void squeezeUnplaced(double excess)` | The same two valves, on households house() could not place. |
-| 2398 | 1 | `public double getStillUnplaced()` |  |
-| 2408 | 94 | `public void noteUnplaced(double left)` | Records what the FINAL match left over, after both valves have run. |
+| 1722 | 5 | `public double getDoubledUpHouseholds()` | Households with no door of their own, living in somebody else's: the families', and the seekers' with their own kind. |
+| 1728 | 3 | `public double getSharedHouseholds()` |  |
+| 1733 | 1 | `public double getDoubledUpFamilies()` | The families' own doubled-up households - guests in somebody else's home - without the seekers'. |
+| 1741 | 4 | `public double doubledUpShare()` | The share of the families' households living crowded because of doubling up: every guest and the host they moved in with. |
+| 1750 | 7 | `public double seekerCrowdedShare(Seeker g)` | The share of a seeker group WITH a door who are crowded: five to a home with their own kind, or two to a door - guest and host alike. |
+| 1759 | 7 | `public double homesNeeded()` | Homes actually occupied, counting doubled-up households as one home. |
+| 1789 | 12 | `public double minimumHomesTolerable()` | The fewest homes this household mix could crowd into before somebody would genuinely have nowhere to go. |
+| 1835 | 17 | `private double doorsThatCannotHelp()` | Doors the city has that the households who need one cannot enter. |
 
-### THE ROOM THE PLACEMENT HAS LEFT (0.7.17) (lines 2503-2627)
+### PUTTING HOUSEHOLDS BEHIND DOORS THAT FIT (lines 1860-1888)
+
+### TWO SEGMENTS, BECAUSE A STUDIO AND A THREE-BED ARE NOT THE SAME GOOD (lines 1889-2515)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2542 | 46 | **type** `public static final class Room` | What the placement could still take, and the arithmetic it was struck from. |
-| 2552 | 10 | `Room(double familyDoorsFree, double studiosFree, double doublingRoom, double seeking, double withADoor, double withDependants, ...` _(in FamilyModel.Room)_ |  |
-| 2576 | 6 | `public double households()` _(in FamilyModel.Room)_ | Households of the arrivals' mix the placement could still take. |
-| 2584 | 3 | `public double people()` _(in FamilyModel.Room)_ | ...and as people, at the arrivals' own people to a household. |
-| 2597 | 1 | `public void setTypedRoom(java.util.function.Function<Room, Room> projection)` | Derived city context; bare fixtures keep the size-only projection. |
-| 2598 | 29 | `public Room roomLeft(long[] homesBySize)` |  |
+| 1924 | 1 | `public double studioRentWeight()` |  |
+| 1925 | 1 | `public double familyRentWeight()` |  |
+| 1928 | 3 | `public static boolean needsFamilyDoor(FamilyStructure shape)` | Whether a household of this shape needs a door a child is allowed in. |
+| 1936 | 8 | `public double studioSeekers()` | Households that could live in a studio: adults only, one or two of them - the seekers outside the families among them. |
+| 1946 | 7 | `public double familySeekers()` | Households that need a door of size three or more. |
+| 1962 | 1 | `public double studioSeekerHeads()` | The PEOPLE in each segment, as opposed to the households. |
+| 1964 | 1 | `public double familySeekerHeads()` |  |
+| 1966 | 8 | `private double seekerHeads(boolean family)` |  |
+| 1996 | 1 | `public double rentWeight()` | The rent base: what the let homes add up to, in people of capacity. |
+| 2011 | 1 | `public void setRentWeight(double weight)` | Puts back the weight the month was actually billed on. |
+| 2020 | 5 | `public void setRentWeight(double studio, double family)` | Puts back BOTH weights the month was billed on. |
+| 2027 | 5 | `void restoreRentWeight(double total, double studio, double family)` | Restore the three saved aggregates without changing their accumulation rounding. |
+| 2032 | 1 | `public double getCrowdedHouseholds()` |  |
+| 2033 | 1 | `public double getRefusedByStudio()` |  |
+| 2036 | 3 | `public static double rentWeightOf(int unitSize)` | What one let home of this size bills, whoever is in it. |
+| 2055 | 10 | `public double marginalRentWeight(int unitSize)` | What one more home of this size would earn, in person-equivalents. |
+| 2072 | 16 | `public double house(long[] homesBySize)` | Matches households to homes by size, and reports what would not fit. |
+| 2099 | 4 | `static double packingRounding(double households)` | What the packing's own arithmetic may leave of households it placed exactly, at a size of `households` (OE1): MoneyAudit's rule in households for dollars, RELATIVE_TOLERANCE of the size and never under ULP_STEPS of a ... |
+| 2115 | 113 | `private double[] match(long[] homesBySize, double[] free, boolean record)` | The match itself: house() when it records, and the room the placement has left when it does not (roomLeft(), 0.7.17) - one loop, so the two cannot come to disagree about who fits where. |
+| 2240 | 1 | `public double[] occupiedBySize()` | Actual lets by door size; BO1-H's owner-family seekers belong in the match. |
+| 2243 | 1 | `public void beginTypedHousing(long[] homes)` | Starts the single typed housing pass; the existing bare-model valves remain available to their fixtures. |
+| 2246 | 15 | `public double shareForTypedHousing(Household source, double groups)` | Only unplaced singles enter a newly funded sharing group; financial stocks move by the existing census path. |
+| 2263 | 43 | `public void acceptTypedHousing(java.util.List<HousingChoice.Demand> demand, HousingChoice.Result result, java.util.List<Househo...` | RES3 projects the single typed clearing into the existing crowding and rent readers. |
+| 2307 | 7 | `private void bill(int unitSize, double homes)` |  |
+| 2320 | 7 | `public void squeeze(long homesAvailable)` | Crowds households until they fit the homes available. |
+| 2335 | 63 | `public void squeezeUnplaced(double excess)` | The same two valves, on households house() could not place. |
+| 2411 | 1 | `public double getStillUnplaced()` |  |
+| 2421 | 94 | `public void noteUnplaced(double left)` | Records what the FINAL match left over, after both valves have run. |
 
-### AND WHEN THEY CANNOT AFFORD ONE (lines 2628-2835)
+### THE ROOM THE PLACEMENT HAS LEFT (0.7.17) (lines 2516-2640)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2657 | 1 | `public double getPricedOutShares()` | Flatshares formed because a wage could not cover a home, not because there was none. |
-| 2662 | 21 | `public void shareByAffordability(double[] pressure)` |  |
-| 2685 | 10 | `private void shareSingles(int t, double moving)` | Five singles at a tier into one flatshare, the young among them in the share they hold of the tier's singles, so each stage's flatshares are its own singles' (HS2). |
-| 2704 | 8 | `public void shareSeekersByAffordability(double[] pressure)` | The seekers' own affordability valve: the share of each group living alone who share five to a home rather than go short. |
-| 2735 | 24 | `private void placeRetired(AgeBand band, FamilyStructure coupleShape, FamilyStructure aloneShape, double people, boolean keep, d...` | One retired band into its own two shapes. |
-| 2761 | 10 | `private static double capacityFor(FamilyStructure shape, double[] remaining)` | How many of this shape the remaining people could fill. |
-| 2773 | 14 | `private static void place(FamilyStructure shape, double count, double[] tierShare, double[] remaining, double[][] m)` | Commits a number of households of one shape, split across the tiers, to one stage's matrix. |
-| 2796 | 8 | `private static FamilyStructure[] byDependantsDescending()` | Working-age shapes, most dependants first, then most adults. |
-| 2820 | 3 | `private static FamilyStructure[] formableShapes()` | The shapes rebuild() may actually form, in the order it forms them. |
-| 2825 | 10 | `private static FamilyStructure[] formableShapes(AdultStage stage)` | ...the shapes one adult stage forms, in the same order (HS2): the young form none with a teen and no two-child family, and SINGLE_ADULT stays last in both. |
+| 2555 | 46 | **type** `public static final class Room` | What the placement could still take, and the arithmetic it was struck from. |
+| 2565 | 10 | `Room(double familyDoorsFree, double studiosFree, double doublingRoom, double seeking, double withADoor, double withDependants, ...` _(in FamilyModel.Room)_ |  |
+| 2589 | 6 | `public double households()` _(in FamilyModel.Room)_ | Households of the arrivals' mix the placement could still take. |
+| 2597 | 3 | `public double people()` _(in FamilyModel.Room)_ | ...and as people, at the arrivals' own people to a household. |
+| 2610 | 1 | `public void setTypedRoom(java.util.function.Function<Room, Room> projection)` | Derived city context; bare fixtures keep the size-only projection. |
+| 2611 | 29 | `public Room roomLeft(long[] homesBySize)` |  |
 
-### saving (lines 2836-3350)
+### AND WHEN THEY CANNOT AFFORD ONE (lines 2641-2848)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2854 | 6 | `public static String[] saveShapes()` | The shape names this build would write beside the matrix. |
-| 2862 | 5 | `private static FamilyStructure shapeNamed(String name)` | The shape of that name, or null if this build has no such shape. |
-| 2886 | 3 | `private static int outsideSlots(int bands)` | The same block measured against a SAVE's band count, not this build's. |
-| 2890 | 3 | `private static int outsideSlots(int bands, int shapes)` |  |
-| 2895 | 3 | `private static int memorySlots(int shapes)` | The formed-household memory, measured against a SAVE's shape count. |
-| 2910 | 3 | `private static int kinSlots(int bands)` | The children who went out of work with their parent, appended 2026-09-15 as a TAIL rather than widened into the outside block. |
-| 2926 | 3 | `public static int slotsBeforeMemory()` | Slots a save carries before the formed-household memory. |
-| 2944 | 93 | `public double[] toSaveArray()` | Flattened row by row. |
-| 3042 | 3 | `static int aloneSlots(int bands)` | The out of work's own households (HF1), at a save's own band count: the housed, the alone, their children by band. |
-| 3049 | 3 | `static int stageSlots(int shapes)` | The stages' block, at a save's own shape count. |
-| 3090 | 3 | `public void restore(double[] saved)` | Puts the households back. |
-| 3094 | 3 | `public void restore(String[] bands, double[] saved)` |  |
-| 3108 | 144 | `public void restore(String[] bands, String[] shapes, double[] saved)` | BOTH AXES COME FROM THE SAVE. |
-| 3254 | 5 | `private static AgeBand bandNamed(String name)` | The band of that name, or null if this build has no such band. |
-| 3283 | 3 | `public void adoptCarriedUnplaced()` | The saved residual wins over the load path's one-pass re-derivation. |
-| 3312 | 7 | `public void adoptCarriedDoubling()` | The saved crowding wins over the load path's one-pass re-derivation. |
-| 3320 | 30 | `public void reset()` |  |
+| 2670 | 1 | `public double getPricedOutShares()` | Flatshares formed because a wage could not cover a home, not because there was none. |
+| 2675 | 21 | `public void shareByAffordability(double[] pressure)` |  |
+| 2698 | 10 | `private void shareSingles(int t, double moving)` | Five singles at a tier into one flatshare, the young among them in the share they hold of the tier's singles, so each stage's flatshares are its own singles' (HS2). |
+| 2717 | 8 | `public void shareSeekersByAffordability(double[] pressure)` | The seekers' own affordability valve: the share of each group living alone who share five to a home rather than go short. |
+| 2748 | 24 | `private void placeRetired(AgeBand band, FamilyStructure coupleShape, FamilyStructure aloneShape, double people, boolean keep, d...` | One retired band into its own two shapes. |
+| 2774 | 10 | `private static double capacityFor(FamilyStructure shape, double[] remaining)` | How many of this shape the remaining people could fill. |
+| 2786 | 14 | `private static void place(FamilyStructure shape, double count, double[] tierShare, double[] remaining, double[][] m)` | Commits a number of households of one shape, split across the tiers, to one stage's matrix. |
+| 2809 | 8 | `private static FamilyStructure[] byDependantsDescending()` | Working-age shapes, most dependants first, then most adults. |
+| 2833 | 3 | `private static FamilyStructure[] formableShapes()` | The shapes rebuild() may actually form, in the order it forms them. |
+| 2838 | 10 | `private static FamilyStructure[] formableShapes(AdultStage stage)` | ...the shapes one adult stage forms, in the same order (HS2): the young form none with a teen and no two-child family, and SINGLE_ADULT stays last in both. |
+
+### saving (lines 2849-3363)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2867 | 6 | `public static String[] saveShapes()` | The shape names this build would write beside the matrix. |
+| 2875 | 5 | `private static FamilyStructure shapeNamed(String name)` | The shape of that name, or null if this build has no such shape. |
+| 2899 | 3 | `private static int outsideSlots(int bands)` | The same block measured against a SAVE's band count, not this build's. |
+| 2903 | 3 | `private static int outsideSlots(int bands, int shapes)` |  |
+| 2908 | 3 | `private static int memorySlots(int shapes)` | The formed-household memory, measured against a SAVE's shape count. |
+| 2923 | 3 | `private static int kinSlots(int bands)` | The children who went out of work with their parent, appended 2026-09-15 as a TAIL rather than widened into the outside block. |
+| 2939 | 3 | `public static int slotsBeforeMemory()` | Slots a save carries before the formed-household memory. |
+| 2957 | 93 | `public double[] toSaveArray()` | Flattened row by row. |
+| 3055 | 3 | `static int aloneSlots(int bands)` | The out of work's own households (HF1), at a save's own band count: the housed, the alone, their children by band. |
+| 3062 | 3 | `static int stageSlots(int shapes)` | The stages' block, at a save's own shape count. |
+| 3103 | 3 | `public void restore(double[] saved)` | Puts the households back. |
+| 3107 | 3 | `public void restore(String[] bands, double[] saved)` |  |
+| 3121 | 144 | `public void restore(String[] bands, String[] shapes, double[] saved)` | BOTH AXES COME FROM THE SAVE. |
+| 3267 | 5 | `private static AgeBand bandNamed(String name)` | The band of that name, or null if this build has no such band. |
+| 3296 | 3 | `public void adoptCarriedUnplaced()` | The saved residual wins over the load path's one-pass re-derivation. |
+| 3325 | 7 | `public void adoptCarriedDoubling()` | The saved crowding wins over the load path's one-pass re-derivation. |
+| 3333 | 30 | `public void reset()` |  |
 

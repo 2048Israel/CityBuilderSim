@@ -1,4 +1,4 @@
-# OutsideCheck.java - 951 lines · 6 methods · 9 constants · harnesses
+# OutsideCheck.java - 982 lines · 6 methods · 9 constants · harnesses
 
 `ham/citybuildersim/OutsideCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 > hand, and the college town is put through a university with its students
 > seeded (EducationCheck.seeded()) for a few months.
 
-**Uses:** [AgeBand](AgeBand.md) (45), [Unemployment](Unemployment.md) (30), [FamilyModel](FamilyModel.md) (19), [PayTier](PayTier.md) (17), [FamilyStructure](FamilyStructure.md) (17), [HouseholdBalance](HouseholdBalance.md) (13), [PopulationCohorts](PopulationCohorts.md) (11), [HouseholdAccounts](HouseholdAccounts.md) (10), [PriceLevel](PriceLevel.md) (8), [UnemployedHousehold](UnemployedHousehold.md) (8), [Game](Game.md) (7), [EducationCheck](EducationCheck.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [JobType](JobType.md) (5), [StudentHousehold](StudentHousehold.md) (5), [Bank](Bank.md) (5), [CellSpread](CellSpread.md) (4), [Health](Health.md) (4), [EducationType](EducationType.md) (4), [PopulationManager](PopulationManager.md) (3), [WageBand](WageBand.md) (3), [OrphanHousehold](OrphanHousehold.md) (3), [Household](Household.md) (3), [GameFiles](GameFiles.md) (3), [MoneyAudit](MoneyAudit.md) (3), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Healthcare](Healthcare.md) (1), [Founding](Founding.md) (1)... and 3 more
+**Uses:** [AgeBand](AgeBand.md) (45), [Unemployment](Unemployment.md) (30), [PayTier](PayTier.md) (19), [FamilyModel](FamilyModel.md) (19), [FamilyStructure](FamilyStructure.md) (19), [HouseholdBalance](HouseholdBalance.md) (13), [HouseholdAccounts](HouseholdAccounts.md) (12), [PopulationCohorts](PopulationCohorts.md) (11), [PriceLevel](PriceLevel.md) (8), [UnemployedHousehold](UnemployedHousehold.md) (8), [Game](Game.md) (7), [EducationCheck](EducationCheck.md) (7), [HouseholdFlow](HouseholdFlow.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [JobType](JobType.md) (5), [StudentHousehold](StudentHousehold.md) (5), [Bank](Bank.md) (5), [CellSpread](CellSpread.md) (4), [Health](Health.md) (4), [EducationType](EducationType.md) (4), [PopulationManager](PopulationManager.md) (3), [WageBand](WageBand.md) (3), [OrphanHousehold](OrphanHousehold.md) (3), [Household](Household.md) (3), [GameFiles](GameFiles.md) (3), [MoneyAudit](MoneyAudit.md) (3), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Healthcare](Healthcare.md) (1)... and 6 more
 
 ## Sections
 
@@ -33,7 +33,7 @@
 | 435 | · 5. the books |
 | 564 | · 6. health |
 | 589 | · 7. a real city: the treasury and the books agree |
-| 788 | · 8. a city with a college: the students' money, and a save |
+| 819 | · 8. a city with a college: the students' money, and a save |
 
 ## Constants
 
@@ -59,11 +59,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 930 | **type** `public class OutsideCheck` | The people outside the families: the out of work, the students, the unhoused and the orphans (2026-09-11). |
+| 22 | 961 | **type** `public class OutsideCheck` | The people outside the families: the out of work, the students, the unhoused and the orphans (2026-09-11). |
 | 26 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 32 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 37 | 5 | `static void quietly(Runnable work)` |  |
 | 43 | 6 | `static BuildingsTemplate t(Game g, String name)` |  |
-| 73 | 868 | `public static void main(String[] args)` |  |
-| 946 | 5 | `static double outOfWorkCredited(HouseholdAccounts books)` | What the out of work were credited in the month: the out-of-work row's EI, and since HF1 the EI of those at a family's table, on their family's tier row (HouseholdAccounts: every tier row's benefit is that EI and noth... |
+| 73 | 899 | `public static void main(String[] args)` |  |
+| 977 | 5 | `static double outOfWorkCredited(HouseholdAccounts books)` | What the out of work were credited in the month: the out-of-work row's EI, and since HF1 the EI of those at a family's table, on their family's tier row (HouseholdAccounts: every tier row's benefit is that EI and noth... |
 
