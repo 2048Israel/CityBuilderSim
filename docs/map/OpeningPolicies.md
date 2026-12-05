@@ -1,6 +1,6 @@
 # OpeningPolicies.java - 310 lines · 18 methods · 9 constants · interface
 
-`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions,
 > EI, food assistance and subsidies - are set or skipped (FO2, 2026-11-30).

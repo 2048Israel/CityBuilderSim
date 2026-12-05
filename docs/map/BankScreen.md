@@ -1,6 +1,6 @@
 # BankScreen.java - 6,123 lines · 259 methods · 57 constants · interface
 
-`ham/citybuildersim/ui/BankScreen.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BankScreen.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The bank tab: whether the city's bank is healthy and what it charges, on
 > an Overview - its state in a sentence, its capital in its band, eight

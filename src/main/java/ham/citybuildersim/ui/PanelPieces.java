@@ -473,4 +473,141 @@ final class PanelPieces {
                 + (docked ? " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 18, 0, 0, 4);" : ""));
         return card;
     }
+
+    /* =====================================================================
+       THE GROUPS (UX20, People's mockup 1): a head with its icon, a row of tiles, an alarm
+
+       A page of groups is read top to bottom: an alarm row where the eye goes first, then
+       groups that each open with their own icon and hold a row of tiles. Added beside the
+       figures strip above, never in place of it; the panel and Wide draw the same pieces.
+       ===================================================================== */
+
+    /**
+     * A group's head (UX20): its icon in the area's colour, its title, and at the right either what the caller puts there
+     * (a switch, a link) or, quiet, the hint of what the group says; `right` and `hint` may each be null.
+     */
+    static HBox groupHead(String svg, String colour, String title, String hint, Node right) {
+        Label name = Kept.label(title.toUpperCase());
+        name.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        HBox head = Kept.row(8, Pieces.icon(svg, colour, 15), name);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        head.getChildren().add(gap);
+        if (right != null) {
+            head.getChildren().add(right);
+        } else if (hint != null && !hint.isEmpty()) {
+            Label said = Kept.label(hint);
+            said.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            said.setWrapText(true);
+            said.setMinWidth(0);
+            said.setMinHeight(Region.USE_PREF_SIZE);
+            said.setAlignment(Pos.CENTER_RIGHT);
+            said.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+            head.getChildren().add(said);
+        }
+        head.setAlignment(Pos.CENTER_LEFT);
+        return head;
+    }
+
+    /**
+     * One tile of a group's row of tiles (UX20): an icon and a name over the figure in its tone, a note under it, what hovering
+     * says and what a click does (given the tile, to anchor a popover to); tip and go null for none.
+     */
+    record Tile(String icon, String name, String value, String tone, String note, String tip, Consumer<Node> go) {
+        static Tile of(String icon, String name, String value, String tone, String note) {
+            return new Tile(icon, name, value, tone, note, null, null);
+        }
+
+        Tile to(String tip, Consumer<Node> go) { return new Tile(icon, name, value, tone, note, tip, go); }
+    }
+
+    /** A group's tiles in one row of equal cells, each a small card of its own: the verdict tones (amber, red) tint the card they are on. */
+    static GridPane tiles(List<Tile> tiles) {
+        GridPane grid = Pieces.equalColumns(Math.max(1, tiles.size()), 6);
+        for (int i = 0; i < tiles.size(); i++) {
+            Tile t = tiles.get(i);
+            grid.add(Kept.scope(t.name(), () -> tile(t)), i, 0);
+        }
+        return grid;
+    }
+
+    private static VBox tile(Tile t) {
+        Label name = Kept.label(t.name());
+        name.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        HBox top = Kept.row(4, Pieces.icon(t.icon(), Palette.TEXT_LABEL, 12), name);
+        top.setAlignment(Pos.CENTER_LEFT);
+        Label value = Kept.label(t.value());
+        int size = t.value().length() <= 5 ? Palette.SIZE_LEAD : t.value().length() <= 8 ? Palette.SIZE_SECTION : Palette.SIZE_HEADING;
+        value.setStyle(Palette.figure(size, t.tone()));
+        value.setMinWidth(Region.USE_PREF_SIZE);
+        VBox tile = Kept.column(2, top, value);
+        if (t.note() != null && !t.note().isEmpty()) tile.getChildren().add(Kept.scope("note", () -> sentence(t.note(), Palette.TEXT_MUTED)));
+        tile.setMinWidth(0);
+        tile.setMaxWidth(Double.MAX_VALUE);
+        tile.setMaxHeight(Double.MAX_VALUE);
+        boolean verdict = Palette.WARN.equals(t.tone()) || Palette.BAD.equals(t.tone());
+        String edge = verdict ? Pieces.tint(t.tone(), .55) : Palette.EDGE;
+        String rest = "-fx-padding: 7 7 7 9; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + edge + ";"
+                + " -fx-background-color: " + (verdict ? Pieces.tint(t.tone(), .08) : Palette.PANEL) + ";"
+                + (t.go() == null ? "" : " -fx-cursor: hand;");
+        String over = rest + " -fx-border-color: " + Palette.ACCENT + ";";
+        tile.setStyle(t.go() != null && tile.isHover() ? over : rest);
+        if (t.go() != null) {
+            Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(over));
+            Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest));
+            Kept.give(tile.onMouseClickedProperty(), e -> t.go().accept(tile));
+        }
+        if (t.tip() != null) Kept.tip(tile, t.tip(), 300);
+        return tile;
+    }
+
+    /**
+     * One alarm of a page (UX20): an icon square in its tone, the figure and its words on a line, what lies behind it under
+     * that, and at the right the door that mends it (any node: a link, the page's one build pill). The tones are the alert's:
+     * red for what is going wrong, amber for what is straining.
+     */
+    static HBox alarm(String svg, String tone, String figure, String words, String why, Node door) {
+        Label f = Kept.label(figure);
+        f.setStyle(Palette.figure(Palette.SIZE_SECTION, tone));
+        f.setMinWidth(Region.USE_PREF_SIZE);
+        Label w = Kept.label(words);
+        w.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        w.setWrapText(true);
+        w.setMinWidth(0);
+        w.setMinHeight(Region.USE_PREF_SIZE);
+        HBox line = Kept.row(6, f, w);
+        line.setAlignment(Pos.TOP_LEFT);
+        VBox said = Kept.column(2, line, sentence(why, Palette.TEXT_LABEL));
+        said.setMinWidth(0);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        HBox row = Kept.row(10, Pieces.iconSquare(svg, tone, 30, 16), said, door);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setMaxWidth(Double.MAX_VALUE);
+        boolean red = Palette.BAD.equals(tone);
+        row.setStyle("-fx-padding: 8 12 8 10; " + Palette.block(red ? Palette.ALERT_GROUND : Pieces.tint(tone, .12),
+                red ? Palette.ALERT_EDGE : Pieces.tint(tone, .55)));
+        return row;
+    }
+
+    /** A chip with its pictogram before the words (UX20), at label size: Pieces.chip's look, at the size the panel's words are held to. */
+    static Label iconChip(String text, String colour, String svg) {
+        Label l = Kept.label(text, Pieces.icon(svg, colour, 11));
+        l.setGraphicTextGap(4);
+        l.setStyle(Palette.words(Palette.SIZE_LABEL, colour) + " -fx-background-color: " + Pieces.tint(colour, .16)
+                + "; -fx-background-radius: 10; -fx-padding: 2 8 2 8;");
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        return l;
+    }
+
+    /** The line an alarm row gives way to when nothing is wrong (UX20): one tick and the words. */
+    static HBox allWell(String words) {
+        HBox row = Kept.row(8, Pieces.icon(Icons.TICK, Palette.GOOD, 14), sentence(words, Palette.TEXT_LABEL));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 6 10 6 10; " + Palette.block(Palette.RAISED, Palette.EDGE));
+        return row;
+    }
 }

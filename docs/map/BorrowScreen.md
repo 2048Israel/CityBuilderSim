@@ -1,6 +1,6 @@
 # BorrowScreen.java - 1,509 lines · 113 methods · 9 constants · interface
 
-`ham/citybuildersim/ui/BorrowScreen.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BorrowScreen.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The borrow screen (UX15): an amount, a term, a kind and one button, with the quote and what it does to the city beside them.
 > 

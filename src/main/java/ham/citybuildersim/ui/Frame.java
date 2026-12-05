@@ -604,6 +604,7 @@ final class Frame {
                 Sector open = s.openSector;
                 String page = s.sectorPage;
                 p.add(new Crumb("Sectors", "sector", s::backToList));
+                if (open == null && s.economy) p.add(new Crumb(SectorScreen.TOP_PAGES[0], "sector|economy", null));
                 if (open != null) {
                     String name = open.label();
                     p.add(new Crumb(name, "sector|" + name + "|" + SectorScreen.SECTOR_HOME,
