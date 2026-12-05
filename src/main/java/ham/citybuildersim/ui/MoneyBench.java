@@ -17,6 +17,8 @@ import javafx.scene.control.Slider;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
@@ -33,8 +35,21 @@ public final class MoneyBench {
     /** Words may lie over others by this much before it is a fault (px): a line's own leading, which holds no ink. */
     private static final double OVER_WIDE = 2, OVER_TALL = 4;
 
-    /** A node may stand this far past the page's side (px): a layout's rounding. */
-    private static final double EDGE = 1;
+    /** Ink (a stroke, a fill, a canvas) may stand this far past the page's or the dock's side (px): none (REV-UX22 4; it was 1, a layout's rounding). */
+    static final double EDGE = 0;
+
+    /**
+     * Words stand at least this far inside the page's or the dock's side (px). WHY (REV-UX22 4, Jerus 12-04: "some words are right
+     * on the edge, and sometimes outside, which is unprofessional"): at EDGE's old pixel a word flush to the side, or one pixel past
+     * it, passed; a few pixels in is the least a page's margin gives.
+     */
+    static final double INSET = 3;
+
+    /** Neighbouring columns' words stand at least this far apart (px), their ink measured (REV-UX22 4): touching, or half a pixel over, passed before. */
+    static final double COLUMN_GAP = 6;
+
+    /** A door's card may land this far above the view's top and still be in view (px): a layout's rounding of a scroll, not ink. */
+    private static final double LANDING = 1;
 
     /** The dials' cards, by the key a door names. */
     public static final String RATE = CentralDials.RATE, TARGET = CentralDials.TARGET, STRICT = CentralDials.STRICT, HOLDINGS = CentralDials.HOLDINGS,
@@ -43,9 +58,9 @@ public final class MoneyBench {
     /** The colours of danger, and of none. */
     public static final String BAD = Palette.BAD, WARN = Palette.WARN, GOOD = Palette.GOOD, NONE = Danger.NONE;
 
-    /** The pages of the dials, of nothing held and of nothing earned. */
+    /** The pages of the dials, of nothing held, its books (the Picture; STATEMENT is the same page in the Statement view) and its history. */
     public static final String DIALS = "central/" + CentralBankScreen.DIALS, HOLDS = "central/" + CentralBankScreen.HOLDINGS,
-            INCOME = "central/" + CentralBankScreen.INCOME, HISTORY = "central/" + CentralBankScreen.HISTORY;
+            BOOKS_PAGE = "central/" + CentralBankScreen.BOOKS, STATEMENT = BOOKS_PAGE + "/statement", HISTORY = "central/" + CentralBankScreen.HISTORY;
 
     public final FrameBench frame;
     private final Game g;
@@ -55,13 +70,13 @@ public final class MoneyBench {
         frame = new FrameBench(g);
     }
 
-    /** Every page of the two tabs: the choice, the commercial bank's (its two with a Statement, both ways), the central bank's, Trade's, and the first partner's. */
+    /** Every page of the two tabs: the Bank's bond market, the commercial bank's (Its books both ways, Picture and Statement), the central bank's, Trade's, and the first partner's. */
     public List<String> pages() {
-        List<String> out = new ArrayList<>(List.of("bank", "bank/" + BankScreen.OVERVIEW));
+        List<String> out = new ArrayList<>(List.of("bonds", "bank/" + BankScreen.OVERVIEW));
         for (String p : BankScreen.BANK_PAGE_NAMES) out.add("bank/" + p);
-        out.add("bank/Profit/statement");
-        out.add("bank/Balance sheet/statement");
+        out.add("bank/" + BankScreen.BOOKS + "/statement");
         for (String p : CentralBankScreen.PAGES) out.add("central/" + p);
+        out.add(STATEMENT);
         for (String p : TradeScreen.PAGES) out.add("trade/" + p);
         out.add("trade/nation");
         return out;
@@ -70,13 +85,15 @@ public final class MoneyBench {
     /** ...and what a page of Trade is with a choice made on it: the river, by business, every line of a table, the year, an ask, a sale, a nation nothing was traded with. */
     public List<String> states() {
         List<String> out = new ArrayList<>(pages());
-        out.add("trade/" + TradeScreen.MONTH + "/river");
+        out.add("trade/" + TradeScreen.OVERVIEW + "/river");
         out.add("trade/" + TradeScreen.GOODS + "/business");
+        out.add("trade/" + TradeScreen.GOODS + "/month");
         out.add("trade/" + TradeScreen.GOODS + "/all");
         out.add("trade/" + TradeScreen.PARTNERS + "/year");
         out.add("trade/" + TradeScreen.PARTNERS + "/all");
-        out.add("trade/" + TradeScreen.RESERVES + "/ask");
-        out.add("trade/" + TradeScreen.RESERVES + "/sell");
+        out.add("trade/" + TradeScreen.VAULT + "/ask");
+        out.add("trade/" + TradeScreen.VAULT + "/sell");
+        out.add("trade/" + TradeScreen.VAULT + "/floor");
         out.add("trade/nation/nothing");
         return out;
     }
@@ -87,23 +104,31 @@ public final class MoneyBench {
         act(() -> {
             frame.ui.frame.file();
             switch (at[0]) {
+                case "bonds" -> frame.ui.bankScreen.openBonds();
                 case "bank" -> {
                     frame.ui.sectorScreen.statementView = at.length == 3;
-                    if (at.length == 1) frame.ui.bankScreen.openChoice();
+                    if (at.length == 1) frame.ui.bankScreen.openBonds();
                     else if (BankScreen.OVERVIEW.equals(at[1])) frame.ui.bankScreen.openOverview();
                     else frame.ui.bankScreen.openPage(at[1]);
                 }
-                case "central" -> frame.ui.bankScreen.openCentral(at[1]);
+                case "central" -> {
+                    frame.ui.sectorScreen.statementView = at.length == 3;
+                    frame.ui.bankScreen.openCentral(at[1]);
+                }
                 default -> {
                     TradeScreen s = frame.ui.tradeScreen;
                     String state = at.length == 3 ? at[2] : "";
                     s.showRiver = "river".equals(state);
                     s.byBusiness = "business".equals(state);
+                    if ("month".equals(state)) s.openLines.add(TradeScreen.GOODS_MONTH);
+                    else s.openLines.remove(TradeScreen.GOODS_MONTH);
                     for (String key : List.of("goods:all", "band:all", "partners:all")) {
                         if ("all".equals(state)) s.openLines.add(key);
                         else s.openLines.remove(key);
                     }
                     s.partners.span = "year".equals(state) ? ham.citybuildersim.PartnersView.Span.YEAR : ham.citybuildersim.PartnersView.Span.MONTH;
+                    s.floorOpen = "floor".equals(state);
+                    if (s.floorOpen) { s.floorMonths = 0; s.floorShare = ham.citybuildersim.VaultFloor.DEFAULT_SHARE; }
                     s.tradeBuying = !"sell".equals(state);
                     s.tradeMoney = null;
                     s.tradeExchange = "ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0;
@@ -163,7 +188,7 @@ public final class MoneyBench {
     public String bankAt() throws Exception {
         return FollowBench.fx(() -> {
             BankScreen s = frame.ui.bankScreen;
-            return s.side == null ? "bank" : BankScreen.CENTRAL.equals(s.side) ? "central/" + s.central.page
+            return BankScreen.BONDS.equals(s.side) ? "bonds" : BankScreen.CENTRAL.equals(s.side) ? "central/" + s.central.page
                     : "bank/" + (s.bankArea == null ? BankScreen.OVERVIEW : s.bankPage);
         });
     }
@@ -190,7 +215,7 @@ public final class MoneyBench {
     private static boolean inView(Node card, ScrollPane sp) {
         if (card == null || sp == null || card.getScene() == null) return false;
         Bounds c = card.localToScene(card.getLayoutBounds()), v = sp.localToScene(sp.getLayoutBounds());
-        return c.getMinY() >= v.getMinY() - EDGE && c.getMinY() < v.getMaxY();
+        return c.getMinY() >= v.getMinY() - LANDING && c.getMinY() < v.getMaxY();
     }
 
     /** The nodes that write these words on the page, in order. */
@@ -271,7 +296,7 @@ public final class MoneyBench {
         return i < 0 ? "" : s.substring(i + 14, s.indexOf(';', i) < 0 ? s.length() : s.indexOf(';', i)).strip();
     }
 
-    /** What is wrong with the page in the width it has: what stands past its side, words cut short, words over words. */
+    /** What is wrong with the page in the width it has: what stands past its side, words cut short, words over words; in the panel, the same of the cards docked beside it. */
     public List<String> faults() throws Exception {
         return FollowBench.fx(() -> {
             List<String> out = new ArrayList<>();
@@ -289,8 +314,9 @@ public final class MoneyBench {
                 boolean ink = n instanceof Text || n instanceof Shape s && (s.getFill() != null || s.getStroke() != null) || n instanceof javafx.scene.canvas.Canvas;
                 if (!ink || clipped(n)) return;
                 Bounds b = n.localToScene(n.getLayoutBounds());
-                if (b.getWidth() > 0 && (b.getMaxX() > right + EDGE || b.getMinX() < left - EDGE)) {
-                    out.add("past the page by " + Math.round(Math.max(b.getMaxX() - right, left - b.getMinX())) + ": " + name(n));
+                if (b.getWidth() > 0 && pastSide(n, b, left, right)) {
+                    double margin = Math.min(right - b.getMaxX(), b.getMinX() - left);
+                    out.add((n instanceof Text ? "words " + Math.round(margin) + " px in from the page's side (at least " + Math.round(INSET) + "): " : "past the page by " + Math.round(-margin) + ": ") + name(n));
                 }
             });
             every(root, n -> {
@@ -300,8 +326,19 @@ public final class MoneyBench {
                 }
             });
             over(texts, out);
+            // The cards docked beside the panel are the page's own, though the stage holds them: swept as the page is (UX22, the dock scrolls).
+            if (frame.ui.frame.dock.showing()) dockInto(out);
             return out;
         });
+    }
+
+    /** Where a node stands in the dock, for a fault's line: its sides and the dock's, and the classes and widths of the nodes it is in, nearest first. */
+    private static String at(Node n, Bounds side) {
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        StringBuilder s = new StringBuilder(String.format(" (%.0f to %.0f, the dock %.0f to %.0f, in", b.getMinX(), b.getMaxX(), side.getMinX(), side.getMaxX()));
+        int k = 0;
+        for (Node up = n.getParent(); up != null && k < 6; up = up.getParent(), k++) s.append(' ').append(up.getClass().getSimpleName()).append(String.format("(%.0f)", up.getLayoutBounds().getWidth()));
+        return s.append(')').toString();
     }
 
     /** Which words lie over others. */
@@ -466,6 +503,465 @@ public final class MoneyBench {
         return done[0];
     }
 
+    /* ----- the commercial bank's Its books, Picture | Statement (UX22) ----- */
+
+    /** The page an old name of the commercial bank's is on (Profit, Balance sheet and Capital & owners are Its books), and the part of it a door by that name lands on. */
+    public static String pageOf(String name) { return BankScreen.pageOf(name); }
+    public static String partOf(String name) { return BankScreen.partOf(name); }
+
+    /** Its books' three parts as the jump chips land on them, and the page's own name. */
+    public static final String BOOKS = BankScreen.BOOKS, PROFIT_PART = BankScreen.PROFIT_PART, SHEET_PART = BankScreen.SHEET_PART, CAPITAL_PART = BankScreen.CAPITAL_PART;
+
+    /** The dock Its books' Picture docks its cards under. */
+    public static final String BOOKS_DOCK = BankScreen.BOOKS_DOCK;
+
+    /** The words of the jump chips over the Picture and over the Statement, and the heads of the two statements' comparison column. */
+    public static final List<String> PICTURE_JUMPS = List.of(BankScreen.PICTURE_JUMPS), STATEMENT_JUMPS = List.of(BankScreen.STATEMENT_JUMPS);
+    public static final String LAST_MONTH = BankScreen.LAST_MONTH, A_YEAR_AGO = BankScreen.A_YEAR_AGO;
+
+    /** The keys of the two statements' "lines at nothing". */
+    public static final String NIL_INCOME = BankScreen.NIL_INCOME, NIL_SHEET = BankScreen.NIL_SHEET;
+
+    /** How faint a line at nothing is drawn when it is shown: the model's own constant for it, StatementView's. */
+    public static final double AT_NOTHING = StatementView.AT_NOTHING;
+
+    /** The names of the Overview's doors, in its order. */
+    public List<String> doors() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (BankScreen.PageCard p : frame.ui.bankScreen.pageCards()) out.add(p.name());
+            return out;
+        });
+    }
+
+    /** Whether the top of one of Its books' parts stands in the window of the page's scroller: where a jump chip or a door lands. */
+    public boolean partInView(String part) throws Exception { return dialInView(part); }
+
+    /** The view the switch is on: whether it is the Statement. */
+    public boolean statementView() throws Exception { return FollowBench.fx(() -> frame.ui.sectorScreen.statementView); }
+
+    /** Which part the jump chips have lit. */
+    public String partLit() throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.booksPart); }
+
+    /** The switch's segment pressed, as a click on it would (BankScreen.pickView). */
+    public void pickView(boolean statement) throws Exception { act(() -> frame.ui.bankScreen.pickView(statement)); }
+
+    /** Whether a statement's "lines at nothing" is open (its key in the screen's open set). */
+    public boolean nilOpen(String key) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.openLines.contains(key)); }
+
+    /** The id of every statement row on the page, in the order drawn. */
+    public List<String> rowIds() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            every(frame.ui.frame.sheet, n -> { if (n.getProperties().get(StatementView.ROW_ID) instanceof String id) out.add(id); });
+            return out;
+        });
+    }
+
+    /** The words of the first row on the page that has this id, in the order they are laid: its note, its label, then its figures; its opacity first, as "0.45" or "1". */
+    public List<String> rowWords(String id) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node[] row = {null};
+            every(frame.ui.frame.sheet, n -> { if (row[0] == null && id.equals(n.getProperties().get(StatementView.ROW_ID))) row[0] = n; });
+            if (row[0] == null) return out;
+            out.add(String.valueOf(row[0].getOpacity()));
+            every(row[0], n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** The nth button of the page whose words start so (a "lines at nothing" fold), pressed; false with none. */
+    public boolean pressButton(String starts, int nth) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            int[] seen = {0};
+            every(frame.ui.frame.sheet, n -> {
+                if (done[0] || !(n instanceof Button k) || k.getText() == null || !k.getText().startsWith(starts)) return;
+                if (seen[0]++ != nth) return;
+                done[0] = true;
+                k.fire();
+            });
+        });
+        return done[0];
+    }
+
+    /** Every Sankey the page draws, or the dock draws, as it was handed to its pane. */
+    public List<ham.citybuildersim.Sankey> sankeys(boolean docked) throws Exception {
+        return FollowBench.fx(() -> {
+            List<ham.citybuildersim.Sankey> out = new ArrayList<>();
+            every(docked ? frame.ui.frame.dock.box : frame.ui.frame.sheet, n -> { if (n instanceof SankeyPane p) out.add(p.sankey()); });
+            return out;
+        });
+    }
+
+    /** What the first Sankey on the page, or in the dock, has painted: its bands, boxes and labels (the pane's own parts). */
+    public int sankeyParts(boolean docked) throws Exception {
+        return FollowBench.fx(() -> {
+            int[] n = {0};
+            boolean[] got = {false};
+            every(docked ? frame.ui.frame.dock.box : frame.ui.frame.sheet, x -> { if (!got[0] && x instanceof SankeyPane p) { got[0] = true; n[0] = KeptBench.partsOf(p).size(); } });
+            return n[0];
+        });
+    }
+
+    /** A capital ratio's gauge as the page measures it: {the ratio, its minimum, its target, the top of its band}, and the colour of its figure; the leverage ratio's or the risk-weighted. */
+    public double[] gaugeLines(boolean leverage) throws Exception {
+        return FollowBench.fx(() -> {
+            BankScreen.Gauge g = frame.ui.bankScreen.measureGauge(leverage);
+            return new double[] {g.value(), g.min(), g.target(), g.top()};
+        });
+    }
+    public String gaugeTone(boolean leverage) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.measureGauge(leverage).tone()); }
+    public String gaugeFigure(boolean leverage) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.measureGauge(leverage).figure()); }
+
+    /** What is wrong with the cards docked beside the panel: words cut short, words over words, and ink past the dock's side. */
+    public List<String> dockFaults() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            dockInto(out);
+            return out;
+        });
+    }
+
+    /**
+     * The faults of the docked cards, added to `out`: the dock's side is its scroller's, and a word scrolled out of the scroller's own
+     * window (the dock scrolls where the cards are taller than the room above the console) is none, as a word of the page under its own scroller.
+     */
+    private void dockInto(List<String> out) {
+        PageDock dock = frame.ui.frame.dock;
+        VBox box = dock.box;
+        Node root = dock.scroller.getScene() == null ? dock.scroller : dock.scroller.getScene().getRoot();
+        root.applyCss();
+        if (root instanceof Parent p) p.layout();
+        Bounds side = dock.scroller.localToScene(dock.scroller.getLayoutBounds());
+        List<Text> texts = new ArrayList<>();
+        every(box, n -> {
+            if (n instanceof Text t && t.getText() != null && !t.getText().isBlank()) {
+                Bounds at = t.localToScene(t.getLayoutBounds());
+                if (at.getMaxY() >= side.getMinY() && at.getMinY() <= side.getMaxY()) texts.add(t);
+            }
+            boolean ink = n instanceof Text || n instanceof Shape s && (s.getFill() != null || s.getStroke() != null) || n instanceof javafx.scene.canvas.Canvas;
+            if (!ink || clipped(n) || side.getWidth() <= 0) return;
+            Bounds b = n.localToScene(n.getLayoutBounds());
+            if (b.getWidth() > 0 && pastSide(n, b, side.getMinX(), side.getMaxX())) out.add("past the dock: " + name(n) + at(n, side));
+        });
+        every(box, n -> {
+            if (!(n instanceof Label l) || l.getText() == null || l.getText().isBlank()) return;
+            for (Node c : l.getChildrenUnmodifiable()) {
+                if (c instanceof Text t && !flat(t.getText()).equals(flat(l.getText()))) out.add("cut short in the dock: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
+            }
+        });
+        over(texts, out);
+    }
+
+    /** A gauge's key line as the page says it: the minimum, the target and the top of its band. */
+    public String gaugeKey(boolean leverage) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.measureGauge(leverage).key()); }
+
+    /** A fold of the Bank opened by its key, as a click on it would, the page drawn again. */
+    public void openFold(String key) throws Exception {
+        act(() -> {
+            frame.ui.bankScreen.openLines.add(key);
+            frame.ui.bankScreen.showBankMenu();
+        });
+    }
+
+    /**
+     * The id of every row of the bank's income statement (`income`) or of its statement of financial position that the statement keeps:
+     * StatementView.nil() reads each against the comparison column the statement always has. `all` lists every row of the table instead.
+     */
+    public List<String> statementRows(boolean income, boolean all) throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.Bank bank = g.getBank();
+            ham.citybuildersim.SectorStatements.Table t = income ? ham.citybuildersim.SectorStatements.bankIncome(bank)
+                    : ham.citybuildersim.SectorStatements.bankSheet(bank);
+            StatementView.Columns c = new StatementView.Columns(true, false, false, null);
+            ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
+            List<String> out = new ArrayList<>();
+            for (ham.citybuildersim.SectorStatements.Row r : t.rows()) {
+                if (all || r.shown() && !StatementView.nil(r, t, c, unit)) out.add(r.id());
+            }
+            return out;
+        });
+    }
+
+    /* ----- the central bank's Its books, Picture | Statement (UX22) ----- */
+
+    /** Its books' three parts as the jump chips land on them, the words of the chips over the Picture and over the Statement, and the keys of the three "lines at nothing". */
+    public static final String CB_PROFIT_PART = CentralBankScreen.PROFIT_PART, CB_SHEET_PART = CentralBankScreen.SHEET_PART, CB_MONEY_PART = CentralBankScreen.MONEY_PART;
+    public static final List<String> CB_PICTURE_JUMPS = List.of(CentralBankScreen.PICTURE_JUMPS), CB_STATEMENT_JUMPS = List.of(CentralBankScreen.STATEMENT_JUMPS);
+    public static final List<String> CB_NILS = List.of(CentralBankScreen.NIL_INCOME, CentralBankScreen.NIL_SHEET, CentralBankScreen.NIL_MONEY);
+
+    /** The page an old name of the central bank's (Income, Balance sheet, Money) is on, and the part of Its books a door by that name lands on (null for a name that is none of the three). */
+    public static String cbPageOf(String name) { return CentralBankScreen.pageNamed(name); }
+    public static String cbPartOf(String name) { return CentralBankScreen.partOf(name); }
+
+    /** Which part of the central bank's Its books the jump chips have lit. */
+    public String centralPartLit() throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.central.booksPart); }
+
+    /** Whether one of the central bank's statements' "lines at nothing" is open (its key in the screen's open set). */
+    public boolean centralNilOpen(String key) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.central.openLines.contains(key)); }
+
+    /** One of the central bank's three statements - 0 its income, 1 its sheet, 2 its money - as its page passes it to the view. */
+    public ham.citybuildersim.SectorStatements.Table centralTable(int which) throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.CentralBank cb = g.getCentralBank();
+            return which == 0 ? ham.citybuildersim.CentralBankStatements.income(cb, g.getForeignAccounts().getVaultInterest())
+                    : which == 1 ? ham.citybuildersim.CentralBankStatements.sheet(cb, g.getDebtManager().centralBankMarketValue(), g.getDebtManager().centralBankMarkGain())
+                    : ham.citybuildersim.CentralBankStatements.money(cb);
+        });
+    }
+
+    /**
+     * The id of every row of one of the central bank's statements (0 income, 1 sheet, 2 money) that the statement keeps - StatementView.nil() reads each
+     * against the comparison column the statement always has - or, with `all`, of every row of the table.
+     */
+    public List<String> centralRows(int which, boolean all) throws Exception {
+        ham.citybuildersim.SectorStatements.Table t = centralTable(which);
+        return FollowBench.fx(() -> {
+            StatementView.Columns c = new StatementView.Columns(true, false, false, null);
+            ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
+            List<String> out = new ArrayList<>();
+            for (ham.citybuildersim.SectorStatements.Row r : t.rows()) {
+                if (all || r.shown() && !StatementView.nil(r, t, c, unit)) out.add(r.id());
+            }
+            return out;
+        });
+    }
+
+    /** A figure as the statement writes it, in the one unit the table's largest needs: what a drawn row says. */
+    public static String figure(ham.citybuildersim.SectorStatements.Table t, double thousands) {
+        return StatementView.figure(thousands, ham.citybuildersim.SectorStatements.unit(t));
+    }
+
+    /** A node of the first Sankey on the page tapped, as a click on it would; false with no Sankey there. */
+    public boolean tapSankey(String key) throws Exception {
+        boolean[] done = {false};
+        act(() -> every(frame.ui.frame.sheet, n -> {
+            if (done[0] || !(n instanceof SankeyPane p)) return;
+            done[0] = true;
+            KeptBench.sankeyClick(p, key, 1);
+        }));
+        return done[0];
+    }
+
+    /* ----- the Bank's switch and the bond market (UX22) ----- */
+
+    /** The switch's three places, in its order, and the dock the bond market shows a bond's book under. */
+    public static final List<String> PLACES = List.of(BankScreen.PLACES);
+    public static final String COMMERCIAL = BankScreen.COMMERCIAL, CENTRAL = BankScreen.CENTRAL, BONDS = BankScreen.BONDS, BOND_DOCK = FinancesScreen.BOND_DOCK;
+
+    /** What the tab is on when it is first opened, the rail's way: the screen's own start. */
+    public String tabOpensOn() throws Exception { return FollowBench.fx(() -> new BankScreen(frame.ui).side); }
+
+    /** A place of the Bank's switch pressed by its name; false with none. */
+    public boolean pickPlace(String name) throws Exception {
+        boolean[] done = {false};
+        act(() -> every(frame.ui.frame.sheet, n -> {
+            if (done[0] || !(n instanceof Button k) || !name.equals(k.getText())) return;
+            done[0] = true;
+            k.fire();
+        }));
+        return done[0];
+    }
+
+    /** A bond picked from the bond market, as a click on its row would (the page redraws). */
+    public void pickBond(int id) throws Exception { act(() -> frame.ui.financesScreen.openBondBook(id)); }
+
+    /** The bond picked put back, as the book's close mark does: none picked, nothing asked for. */
+    public void closeBook() throws Exception { act(() -> frame.ui.financesScreen.closeBondBook()); }
+
+    /** What the bond market's box was asked for, as the page holds it. */
+    public String asked() throws Exception { return FollowBench.fx(() -> frame.ui.financesScreen.bondAsked); }
+
+    /** The Finances hub opened. */
+    public void hub() throws Exception { act(() -> frame.ui.financesScreen.open(null, null, null)); }
+
+    /** The page whose cards are docked beside the panel, or null with none on show. */
+    public String docked() throws Exception { return FollowBench.fx(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }
+
+    /** Every word of the docked cards. */
+    public List<String> dockedWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            if (frame.ui.frame.dock.showing()) every(frame.ui.frame.dock.box, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** The businesses with a bond out, largest first as the market lists them, and every bond by the name its row has. */
+    public List<String> issuers() {
+        List<String> out = new ArrayList<>();
+        for (ham.citybuildersim.BondMarket.Issuer is : g.getBondMarket().byIssuer()) out.add(is.issuer());
+        return out;
+    }
+
+    public List<String> bondNames() {
+        List<String> out = new ArrayList<>();
+        for (ham.citybuildersim.CorporateBond bond : g.getBondMarket().getBonds()) out.add(FinanceSheets.bondName(bond));
+        return out;
+    }
+
+    /** The bond that is owed most, by its number, and its name as its book's title says it. */
+    public int largestBond() {
+        ham.citybuildersim.CorporateBond most = null;
+        for (ham.citybuildersim.CorporateBond bond : g.getBondMarket().getBonds()) if (most == null || bond.face() > most.face()) most = bond;
+        return most.id();
+    }
+
+    public String bondTitle(int id) { return FinanceSheets.bondName(g.getBondMarket().bond(id)).toUpperCase(java.util.Locale.ROOT); }
+
+    /* ----- the commercial bank's Overview and Lending (UX22) ----- */
+
+    /** The verdict's chip and the gauge's figure, as the page says them. */
+    public static String stanceWord(ham.citybuildersim.Bank bank) { return BankScreen.stanceWord(bank); }
+    public static String capital(ham.citybuildersim.Bank bank) { return BankScreen.capitalFigure(bank); }
+
+    /** A spread over prime as a borrower's row says it: "+2.06 pts". */
+    public static String pts(double spread) { return BankScreen.pts(spread); }
+
+    /** The most borrowers the panel lists one by one, and how a leverage reads in a row. */
+    public static final int BORROWERS_LISTED = BankScreen.BORROWERS_LISTED;
+    public static final String OVERVIEW_DOCK = BankScreen.OVERVIEW_DOCK, LENDING_DOCK = BankScreen.LENDING_DOCK, CREDIT_TITLE = BankScreen.CREDIT_TITLE;
+
+    /** The sectors' names, in the order Lending's rows are drawn in: a row is a box with a click, its second child the name over what it says. */
+    public List<String> borrowerRows() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            every(frame.ui.frame.sheet, n -> { String key = rowKey(n); if (key != null) out.add(key); });
+            return out;
+        });
+    }
+
+    /** The key of the borrower a node is the row of, or null for any other node. */
+    private static String rowKey(Node n) {
+        return n instanceof javafx.scene.layout.HBox h && h.getOnMouseClicked() != null && h.getChildren().size() == 5
+                && h.getChildren().get(1) instanceof javafx.scene.layout.VBox who && !who.getChildren().isEmpty()
+                && who.getChildren().get(0) instanceof Labeled l ? l.getText() : null;
+    }
+
+    private Node rowOf(String key) {
+        Node[] at = {null};
+        every(frame.ui.frame.sheet, n -> { if (at[0] == null && key.equals(rowKey(n))) at[0] = n; });
+        return at[0];
+    }
+
+    /** Every word of one borrower's row, in order; empty with none. */
+    public List<String> borrowerRow(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node row = rowOf(key);
+            if (row != null) every(row, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** The borrower picked on Lending forgotten: the worst is the one docked again. */
+    public void unpick() throws Exception { act(() -> frame.ui.bankScreen.borrowerPicked = null); }
+
+    /** A borrower's row pressed; false with none. */
+    public boolean pressBorrower(String key) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            Node row = rowOf(key);
+            if (row == null) return;
+            Bounds box = row.getLayoutBounds();
+            javafx.event.Event.fireEvent(row, new MouseEvent(MouseEvent.MOUSE_CLICKED, box.getCenterX(), box.getCenterY(), 0, 0, MouseButton.PRIMARY, 1,
+                    false, false, false, false, false, false, false, true, false, true, null));
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /**
+     * A borrower's leverage bar as it is laid: where its two lines stand and where its fill ends, each as a share of the bar's track
+     * ({the watch line, the default point, the fill}); null with no bar there.
+     */
+    public double[] leverageBar(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            Node row = rowOf(key);
+            Pieces.SegmentBar[] bar = {null};
+            if (row != null) every(row, n -> { if (bar[0] == null && n instanceof Pieces.SegmentBar s) bar[0] = s; });
+            if (bar[0] == null || bar[0].getChildren().size() < 5) return null;
+            bar[0].applyCss();
+            bar[0].layout();
+            List<Node> kids = bar[0].getChildren();
+            double track = ((javafx.scene.layout.Region) kids.get(0)).getWidth();
+            javafx.scene.layout.Region watch = (javafx.scene.layout.Region) kids.get(kids.size() - 2), point = (javafx.scene.layout.Region) kids.get(kids.size() - 1),
+                    fill = (javafx.scene.layout.Region) kids.get(1);
+            return new double[] {(watch.getLayoutX() + watch.getWidth() / 2) / track, (point.getLayoutX() + point.getWidth() / 2) / track, fill.getWidth() / track};
+        });
+    }
+
+    /** A door of the Overview's six pressed, by its page's name: the card whose second row says it, and has the click; false with none. */
+    public boolean pressDoor(String page) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            Node[] at = {null};
+            every(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && n instanceof javafx.scene.layout.VBox v && v.getOnMouseClicked() != null && v.getChildren().size() > 1
+                        && v.getChildren().get(1) instanceof Labeled l && page.equals(l.getText())) at[0] = v;
+            });
+            if (at[0] == null) return;
+            Bounds box = at[0].getLayoutBounds();
+            javafx.event.Event.fireEvent(at[0], new MouseEvent(MouseEvent.MOUSE_CLICKED, box.getCenterX(), box.getCenterY(), 0, 0, MouseButton.PRIMARY, 1,
+                    false, false, false, false, false, false, false, true, false, true, null));
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /** What the page on show asks the map to light (MapCards.pageSet()), or null with nothing. */
+    public ham.citybuildersim.MapBuildings.Lit pageSet() throws Exception { return FollowBench.fx(() -> frame.ui.frame.cards.pageSet()); }
+
+    /** What the map has lit now (MapCards.lit()), or null with nothing. */
+    public ham.citybuildersim.MapBuildings.Lit lit() throws Exception { return FollowBench.fx(() -> frame.ui.frame.cards.lit()); }
+
+    /** Every word of the map's legend, in order; empty while it is not shown. */
+    public List<String> legendWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            if (PagePictures.shown(frame.ui.frame.cards.legend)) {
+                every(frame.ui.frame.cards.legend, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            }
+            return out;
+        });
+    }
+
+    /** Every word of the page under the Bank's switch, in order: its figures, its chips and its cards, without the head and the switch's own three names. */
+    public List<String> pageWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            boolean[] below = {false};
+            every(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank()) return;
+                if (below[0]) out.add(l.getText());
+                else below[0] = n instanceof Button && BankScreen.PLACES[BankScreen.PLACES.length - 1].equals(l.getText());
+            });
+            return out;
+        });
+    }
+
+    /** Where a dial's card stands against its page's window, for a failing check to say: the card's top, the window's top and bottom (scene px) and how far it is scrolled. */
+    public String dialWhere(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            Node card = frame.ui.bankScreen.targets.get(key);
+            ScrollPane sp = frame.ui.bankScreen.body;
+            if (card == null || sp == null || card.getScene() == null) return "no card on show";
+            Bounds c = card.localToScene(card.getLayoutBounds()), v = sp.localToScene(sp.getLayoutBounds());
+            return String.format("card top %.0f, window %.0f to %.0f, scrolled %.3f", c.getMinY(), v.getMinY(), v.getMaxY(), sp.getVvalue());
+        });
+    }
+
+    private FinancesBench desk;
+
+    /** The tables, boxes and figures of the page on show read as Finances' were: FinancesBench over this bench's own window (the bond market's, UX22). */
+    public FinancesBench desk() throws Exception {
+        if (desk == null) desk = new FinancesBench(frame, g);
+        return desk;
+    }
+
+
     /** The lines of the page that have an "Open wide" beside them. */
     public List<String> wideLines() throws Exception {
         return FollowBench.fx(() -> {
@@ -553,16 +1049,85 @@ public final class MoneyBench {
         if (!pageChip(buy ? "Buy \u2014 cash into the vault" : "Sell \u2014 the vault into cash")) throw new IllegalStateException("no toggle");
     }
 
-    /** What Trade's five figures say in the panel, as the model has them. */
+    /** What the Overview's four figures say in the panel, as the model has them (UX22; five over every page until then). */
     public List<String[]> tradeFigures() throws Exception {
         return FollowBench.fx(() -> {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"SOLD ABROAD", t.d(fx.getExports())}, new String[] {"BOUGHT ABROAD", t.d(fx.tradeImports())},
-                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {"THE CURRENCY", Money.write(Money.fxRate(fx.getRate()))},
-                    new String[] {"IN THE VAULT", Money.usd(fx.getReservesUsd())});
+                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))});
         });
     }
+
+    /** ...and the vault page's four (UX22): what it holds, what it must pay for, the $, what can leave. */
+    public List<String[]> vaultFigures() throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
+            TradeScreen t = frame.ui.tradeScreen;
+            return List.of(new String[] {"THE VAULT", Money.usd(fx.getReservesUsd())}, new String[] {"IMPORTS", t.d(fx.monthlyImports())},
+                    new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
+        });
+    }
+
+    /** A button or chip of the cards docked beside the panel pressed, by the start of its words; false with none. */
+    public boolean pressDocked(String starts) throws Exception { return pressIn(() -> frame.ui.frame.dock.box, starts); }
+
+    /** The verdict as the screen words it: its headline, its tag and its colour ("" for none). */
+    public String[] verdictWords() throws Exception {
+        return FollowBench.fx(() -> {
+            TradeScreen.Verdict v = frame.ui.tradeScreen.verdict(TradeScreen.VAULT.equals(frame.ui.tradeScreen.tradePage));
+            return new String[] {v.head(), v.tag(), v.tone() == null ? "" : v.tone()};
+        });
+    }
+
+    /** The three gauges of Trade's verdict as the screen reads them, cover first: {reading, verdict word, colour} each (UX22). */
+    public List<String[]> gauges() throws Exception {
+        return FollowBench.fx(() -> {
+            TradeScreen t = frame.ui.tradeScreen;
+            List<String[]> out = new ArrayList<>();
+            for (TradeScreen.Gauge x : List.of(t.cover(), t.backing(), t.parity())) {
+                out.add(new String[] {x.reading(), x.chip() == null ? "" : x.chip(), x.chipTone() == null ? "" : x.chipTone()});
+            }
+            return out;
+        });
+    }
+
+    /** Local money as Trade writes it, plain and signed ("$76.0B", "+$76.0B"). */
+    public String tradeD(double thousands) throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.d(thousands)); }
+    public String tradeSigned(double thousands) throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.signedD(thousands)); }
+
+    /**
+     * A button or chip of the floor under the vault pressed, by the start of its words: on the card docked beside the panel, or on the
+     * card of the wide page's column (the one that holds "Keep the floor"); false with none.
+     */
+    public boolean pressFloor(String starts) throws Exception {
+        boolean[] done = {false};
+        // A chip of the card is a Button (chipStrip) and fires; the buttons that are regions are pressed as a click on them is.
+        act(() -> every(floorCard(), n -> {
+            if (!done[0] && n instanceof Button k && k.getText() != null && k.getText().startsWith(starts)) {
+                done[0] = true;
+                k.fire();
+            }
+        }));
+        return done[0] || pressIn(this::floorCard, starts);
+    }
+
+    /** The card of the floor under the vault: the one docked beside the panel, or the wide page's own (the card that holds "Keep the floor"). */
+    private Node floorCard() {
+        if (frame.ui.frame.dock.showing()) return frame.ui.frame.dock.box;
+        Node[] head = {null};
+        every(frame.ui.frame.sheet, n -> { if (head[0] == null && n instanceof Labeled l && "A FLOOR UNDER THE VAULT".equals(l.getText())) head[0] = l; });
+        for (Node up = head[0]; up != null; up = up.getParent()) {
+            boolean[] has = {false};
+            every(up, n -> { if (n instanceof Labeled l && l.getText() != null && l.getText().startsWith("Keep the floor")) has[0] = true; });
+            if (has[0]) return up;
+        }
+        return frame.ui.frame.sheet;
+    }
+
+    /** Trade's cards and docks, as the vault page and the Overview key them. */
+    public static final String RATE_CARD = TradeScreen.RATE_CARD, FLOOR_DOCK = TradeScreen.FLOOR_DOCK, TRADE_DOCK = TradeScreen.OVERVIEW_DOCK,
+            STATEMENT_CARD = TradeScreen.STATEMENT_CARD, CURRENCY_DIAL = CentralDials.CURRENCY;
 
     /** A nation's figures as the strip has them, {label, figure}, of the map card's rows; and a row to give it. */
     public static List<String[]> nationFigures(List<ham.citybuildersim.NationsMap.Row> rows) {
@@ -607,6 +1172,129 @@ public final class MoneyBench {
             List<String> faults = new ArrayList<>();
             over(texts, faults);
             return faults;
+        });
+    }
+
+
+    /* ----- What we trade, by partner (UX22, mockup 19) ----- */
+
+    /** What we trade's Sankey draws the month (the chip's Month) rather than the year. */
+    public boolean tradeMonth() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.openLines.contains(TradeScreen.GOODS_MONTH)); }
+
+    /** The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "we sold it"; null with none. */
+    private GridPane partnersTable(String first) {
+        GridPane[] found = {null};
+        every(frame.ui.frame.sheet, n -> {
+            if (found[0] != null || !(n instanceof GridPane g)) return;
+            boolean head = false, figures = false;
+            for (Node c : g.getChildren()) {
+                if (c instanceof Label l && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) == 0) {
+                    head |= first.equals(l.getText());
+                    figures |= "we sold it".equals(l.getText());
+                }
+            }
+            if (head && figures) found[0] = g;
+        });
+        return found[0];
+    }
+
+    /** The widest figure of the panel's Partners table, px: what its figure columns must be at the least (the cells' own widths, as laid out). */
+    public double partnersFigureWidth(String first) throws Exception {
+        return FollowBench.fx(() -> {
+            GridPane g = partnersTable(first);
+            double widest = 0;
+            if (g != null) for (Node c : g.getChildren()) {
+                if (c instanceof Label l && GridPane.getColumnIndex(c) != null && GridPane.getColumnIndex(c) > 0 && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) > 0) widest = Math.max(widest, l.prefWidth(-1));
+            }
+            return widest;
+        });
+    }
+
+    /**
+     * What is wrong with the columns of the panel's Partners table (the grid under the head `first`): a cell standing over the one beside it in its row, or a
+     * figure whose right edge is not its column's (a column narrower than its widest figure puts the figure over its neighbour or pushes it out of line).
+     */
+    public List<String> partnersColumnFaults(String first) throws Exception {
+        return FollowBench.fx(() -> columnFaults(first));
+    }
+
+    /**
+     * ...with the first figure of the table's first row written in `words` for the length of the call, and the table laid out again: what the fit is worth (a fault too if the words are not wider than `wider` px).
+     * The city's money is written short (a figure is "D$376.4B"), so no real figure outgrows the 76 px the columns were held to; this one does.
+     */
+    public List<String> partnersColumnFaultsWith(String first, String words, double wider) throws Exception {
+        return FollowBench.fx(() -> {
+            GridPane g = partnersTable(first);
+            Label cell = null;
+            if (g != null) for (Node c : g.getChildren()) {
+                if (cell == null && c instanceof Label l && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) == 1 && GridPane.getColumnIndex(c) != null && GridPane.getColumnIndex(c) == 1) cell = l;
+            }
+            if (cell == null) return List.of("no figure in the table's first row");
+            String was = cell.getText();
+            cell.setText(words);
+            relayout();
+            List<String> out = columnFaults(first);
+            if (cell.prefWidth(-1) <= wider) out.add("the figure is " + Math.round(cell.prefWidth(-1)) + " px, not wider than " + Math.round(wider));
+            cell.setText(was);
+            relayout();
+            return out;
+        });
+    }
+
+    private void relayout() {
+        Parent root = (Parent) frame.ui.frame.sheet;
+        root.applyCss();
+        root.layout();
+    }
+
+    private List<String> columnFaults(String first) {
+        {
+            List<String> out = new ArrayList<>();
+            GridPane g = partnersTable(first);
+            if (g == null) {
+                out.add("no table with the head \"" + first + "\"");
+                return out;
+            }
+            java.util.Map<Integer, java.util.Map<Integer, Bounds>> at = new java.util.TreeMap<>(), ink = new java.util.TreeMap<>();
+            for (Node c : g.getChildren()) {
+                if (!(c instanceof Label l) || l.getText() == null || GridPane.getRowIndex(c) == null || GridPane.getColumnIndex(c) == null) continue;
+                at.computeIfAbsent(GridPane.getRowIndex(c), k -> new java.util.TreeMap<>()).put(GridPane.getColumnIndex(c), l.localToScene(l.getLayoutBounds()));
+                ink.computeIfAbsent(GridPane.getRowIndex(c), k -> new java.util.TreeMap<>()).put(GridPane.getColumnIndex(c), inkOf(l));
+            }
+            java.util.Map<Integer, Double> edge = new java.util.TreeMap<>();
+            for (java.util.Map.Entry<Integer, java.util.Map<Integer, Bounds>> row : at.entrySet()) {
+                java.util.Map<Integer, Bounds> cells = row.getValue();
+                for (java.util.Map.Entry<Integer, Bounds> cell : cells.entrySet()) {
+                    Bounds mine = ink.get(row.getKey()).get(cell.getKey()), next = ink.get(row.getKey()).get(cell.getKey() + 1);
+                    if (next != null && next.getMinX() - mine.getMaxX() < COLUMN_GAP) out.add("row " + row.getKey() + ": column " + cell.getKey() + (mine.getMaxX() > next.getMinX() ? " runs over" : " stands " + Math.round(next.getMinX() - mine.getMaxX()) + " px from") + " column " + (cell.getKey() + 1));
+                    if (cell.getKey() > 0) {
+                        double right = edge.computeIfAbsent(cell.getKey(), k -> cell.getValue().getMaxX());
+                        if (Math.abs(cell.getValue().getMaxX() - right) > 1.5) out.add("row " + row.getKey() + ": column " + cell.getKey() + " ends " + Math.round(cell.getValue().getMaxX() - right) + " px from its column's edge");
+                    }
+                }
+            }
+            return out;
+        }
+    }
+
+    /** Where a label's words are drawn, in the scene: its skin's Text, or the label itself before it has one. */
+    private static Bounds inkOf(Label l) {
+        for (Node c : l.getChildrenUnmodifiable()) if (c instanceof Text t && t.getText() != null && !t.getText().isEmpty()) return t.localToScene(t.getLayoutBounds());
+        return l.localToScene(l.getLayoutBounds());
+    }
+
+    /** The names on the page's Sankeys that wrap to a second line (SankeyPane's label box is two lines, a name over a figure: a wrapped name cuts the figure under it). */
+    public List<String> sankeyWraps() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            every(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof SankeyPane pane)) return;
+                every(pane, t -> {
+                    if (!(t instanceof VBox tag) || tag.getChildren().size() != 2 || !(tag.getChildren().get(0) instanceof Label name) || !(tag.getChildren().get(1) instanceof Label figure)) return;
+                    if (name.getText() != null && name.getHeight() > 1.5 * figure.getHeight()) out.add(name.getText());
+                });
+            });
+            return out;
         });
     }
 
@@ -658,10 +1346,42 @@ public final class MoneyBench {
     public static double falling() { return UserInterface.STRIP_DEFLATION_ALARM; }
     public static String hand(boolean rules) { return rules ? CentralDials.RULES : CentralDials.YOURS; }
     public static final String EXCHANGE = TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEAVE, DEBT = TradeScreen.DEBT,
-            MONTH = "trade/" + TradeScreen.MONTH, GOODS = "trade/" + TradeScreen.GOODS, PARTNERS = "trade/" + TradeScreen.PARTNERS,
-            THE_RATE = "trade/" + TradeScreen.CURRENCY, RESERVES = "trade/" + TradeScreen.RESERVES;
+            MONTH = "trade/" + TradeScreen.OVERVIEW, GOODS = "trade/" + TradeScreen.GOODS, PARTNERS = "trade/" + TradeScreen.PARTNERS,
+            THE_RATE = "trade/" + TradeScreen.VAULT, RESERVES = "trade/" + TradeScreen.VAULT, VAULT = "trade/" + TradeScreen.VAULT;
     public static String you() { return CentralDials.YOU; }
     public static String rule() { return CentralDials.RULE; }
+
+    /* ----- the central bank's Overview and its dials (UX22) ----- */
+
+    /** The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. */
+    public static final String INFLATION_CARD = CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_DOCK, DIALS_DOCK = CentralDials.DOCK,
+            VERDICT = CentralDials.VERDICT, EXPECT = CentralDials.EXPECT, REFORM = CentralDials.REFORM;
+
+    /** The Overview's verdict as the screen words it: its headline, its tone, its tag and its sentence. */
+    public String[] verdict() throws Exception {
+        return FollowBench.fx(() -> {
+            CentralBankScreen.Verdict v = frame.ui.bankScreen.central.verdict();
+            return new String[] {v.head(), v.tone(), v.tag(), v.says()};
+        });
+    }
+
+    /** The dials' verdict, the gap between the dial and its rule: headline, tone, tag and sentence. */
+    public String[] dialsVerdict() throws Exception {
+        return FollowBench.fx(() -> {
+            CentralDials.Verdict v = frame.ui.bankScreen.central.dials.verdict();
+            return new String[] {v.head(), v.tone(), v.tag(), v.says()};
+        });
+    }
+
+    /** A reform factor's chip, and the formatters the cells and the previews are written with. */
+    public static String factor(double f) { return CentralDials.factorWords(f); }
+    public static String trust(double credibility) { return Money.trust(credibility); }
+    public static String share1(double share) { return Money.share1(share); }
+    public static String points(double spread) { return Money.points(spread); }
+    public static String moved(double thousands) { return BankScreen.mv(thousands); }
+    public static String unitPrice(double thousands) { return Money.unitPrice(thousands); }
+    public static String fxRate(double rate) { return Money.fxRate(rate); }
+    public static String expectWords(ham.citybuildersim.DebtManager l, double credibility) { return FinancesScreen.expectWords(l, credibility); }
 
     /* ----- the nodes ----- */
 
@@ -723,6 +1443,12 @@ public final class MoneyBench {
         see.accept(n);
         if (n instanceof ScrollBar) return;
         if (n instanceof Parent p) for (Node c : List.copyOf(p.getChildrenUnmodifiable())) every(c, see);
+    }
+
+    /** A node's ink, at `b` in the scene, past a side (left, right): words nearer it than INSET, other ink past it by more than EDGE. */
+    static boolean pastSide(Node n, Bounds b, double left, double right) {
+        double in = n instanceof Text ? INSET : -EDGE;
+        return b.getMaxX() > right - in || b.getMinX() < left + in;
     }
 
     /** Whether something under the page's scroller clips a node (a chart's window). */

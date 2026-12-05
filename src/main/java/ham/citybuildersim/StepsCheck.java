@@ -355,6 +355,8 @@ public final class StepsCheck {
                         check("...and one typed with commas", bench.buildType("12,500") && bench.buildOrdered(building) == 12_500);
                         check("...and what is no count is none", bench.buildType("many") && bench.buildOrdered(building) == 0);
                     }
+                    // UX22: in the panel the fund's rules, and with them PAY IN, DRAW OUT's steps, are docked beside it, which a bench without a frame cannot draw; wide they stand in the page's own column.
+                    bench.narrow(false);
                     KeptBench.Page fund = bench.finances("SZ1 fund", "The city's fund", "Rules & cash");
                     bench.home(fund);
                     bench.fundAsk(3.4e9);

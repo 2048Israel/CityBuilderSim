@@ -118,6 +118,20 @@ final class StatementView {
         });
     }
 
+    /** The switch's first word where the page's other view is a picture (UX22: the bank's Its books, "Picture | Statement"), not a Summary. */
+    static final String PICTURE = "Picture";
+
+    /** The switch with its first segment in words of the page's own (UX22): "Picture | Statement" on the bank's books; viewSwitch() says Summary. */
+    static HBox viewSwitch(String first, boolean statement, Consumer<Boolean> pick) {
+        return Kept.scope("viewSwitch:" + first, () -> {
+            HBox box = Kept.row(0, segment(first, !statement, true, () -> pick.accept(false)),
+                    segment(STATEMENT, statement, false, () -> pick.accept(true)));
+            box.setAlignment(Pos.CENTER_RIGHT);
+            box.setMinWidth(Region.USE_PREF_SIZE);
+            return box;
+        });
+    }
+
     private static Button segment(String word, boolean on, boolean left, Runnable go) {
         Button b = Kept.of(Button.class, Button::new);
         b.setText(word);
@@ -130,6 +144,15 @@ final class StatementView {
         b.setMinWidth(Region.USE_PREF_SIZE);
         Kept.give(b.onActionProperty(), e -> { if (!on) go.run(); });
         return b;
+    }
+
+    /** A page strip with the switch at its right end, its first segment in `first`'s words (UX22); `statement` null leaves the switch off. */
+    static HBox stripWithSwitch(Node strip, String first, Boolean statement, Consumer<Boolean> pick) {
+        HBox row = Kept.row(Palette.GAP_LOOSE, strip);
+        HBox.setHgrow(strip, Priority.ALWAYS);
+        if (statement != null) row.getChildren().add(viewSwitch(first, statement, pick));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** A page strip with the switch at its right end; `statement` null leaves the switch off (Operations, a bank page without one). */
@@ -274,13 +297,37 @@ final class StatementView {
     static VBox table(SectorStatements.Table t, String table, String nowWord, String thenWord, Columns c,
                       double base, double baseThen, Set<String> open, IntFunction<Node> notes,
                       Function<String, String> info, Runnable redraw) {
+        return table(t, table, nowWord, thenWord, c, base, baseThen, open, notes, info, redraw, false);
+    }
+
+    /**
+     * ...with the lines at nothing drawn too, dimmed in their places, when `showNil` is set (UX22: the bank's Its books, the fold "lines at
+     * nothing"): every row of the statement, not only those nil() keeps. Each drawn row carries its id (ROW_ID).
+     */
+    static VBox table(SectorStatements.Table t, String table, String nowWord, String thenWord, Columns c,
+                      double base, double baseThen, Set<String> open, IntFunction<Node> notes,
+                      Function<String, String> info, Runnable redraw, boolean showNil) {
         // Kept (KP4): a scope of its own, keyed by the table, since two tables on a page share no node.
-        return Kept.scope("table:" + table, () -> tableOf(t, table, nowWord, thenWord, c, base, baseThen, open, notes, info, redraw));
+        return Kept.scope("table:" + table, () -> tableOf(t, table, nowWord, thenWord, c, base, baseThen, open, notes, info, redraw, showNil));
+    }
+
+    /** How faint a line at nothing is drawn when it is shown (UX22): readable, and plainly not one of the statement's own. */
+    static final double AT_NOTHING = .45;
+
+    /** The key a drawn row carries its id under, in its node's properties (UX22): what a harness finds a row by. */
+    static final String ROW_ID = "statement.row";
+
+    /** How many of a statement's rows the statement leaves off as lines at nothing (nil(), or a line the model's own rule does not show). */
+    static int nilCount(SectorStatements.Table t, Columns c) {
+        Formats.Unit unit = SectorStatements.unit(t);
+        int n = 0;
+        for (SectorStatements.Row r : t.rows()) if (!r.shown() || nil(r, t, c, unit)) n++;
+        return n;
     }
 
     private static VBox tableOf(SectorStatements.Table t, String table, String nowWord, String thenWord, Columns c,
                       double base, double baseThen, Set<String> open, IntFunction<Node> notes,
-                      Function<String, String> info, Runnable redraw) {
+                      Function<String, String> info, Runnable redraw, boolean showNil) {
         Formats.Unit unit = SectorStatements.unit(t);
         VBox box = Kept.column(0);
         box.setMinWidth(wide);
@@ -288,19 +335,24 @@ final class StatementView {
         box.setMaxWidth(wide);
         box.getChildren().add(Kept.scope("heads", () -> heads(nowWord, thenWord, c)));
         for (SectorStatements.Row r : t.rows()) {
-            if (!r.shown() || nil(r, t, c, unit)) continue;
+            boolean atNothing = !r.shown() || nil(r, t, c, unit);
+            if (atNothing && !showNil) continue;
             // Kept (KP4): a row is a scope keyed by its id, and the note it opens is made in a scope of its own whether or
             // not it is open, so a line that comes and goes takes its own nodes and shifts no other's.
             Kept.scope("row:" + r.id(), () -> {
                 Node detail = r.note() > 0 && notes != null ? Kept.scope("note", () -> notes.apply(r.note())) : null;
                 if (detail instanceof javafx.scene.layout.Pane p && p.getChildren().isEmpty()) detail = null;
                 boolean opened = detail != null && open.contains(noteKey(table, r.note()));
-                box.getChildren().add(row(r, t.thenKnown(), unit, c, base, baseThen, detail != null, opened,
+                Node drawn = row(r, t.thenKnown(), unit, c, base, baseThen, detail != null, opened,
                         () -> {
                             String k = noteKey(table, r.note());
                             if (!open.remove(k)) open.add(k);
                             redraw.run();
-                        }, info == null ? null : info.apply(r.id())));
+                        }, info == null ? null : info.apply(r.id()));
+                // Given at every draw (Kept.give): a row kept from a draw that dimmed it is handed back as it was, and a value set by code alone is put back by Kept.
+                Kept.give(drawn.opacityProperty(), (Number) (atNothing ? AT_NOTHING : 1.0));
+                drawn.getProperties().put(ROW_ID, r.id());
+                box.getChildren().add(drawn);
                 if (detail != null && !NOTE_ROOM.equals(VBox.getMargin(detail))) VBox.setMargin(detail, NOTE_ROOM);
                 if (opened) box.getChildren().add(detail);
             });

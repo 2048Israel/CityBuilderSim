@@ -553,14 +553,19 @@ public final class KeptTimingCheck {
         List<KeptBench.Page> bankPages = new ArrayList<>();
         bankPages.add(bankOverview);
         for (String p : KeptBench.bankPages()) bankPages.add(fx(() -> bench.bank("the Bank's " + p + " page", "pages", p, false)));
-        bankPages.add(fx(() -> bench.bank("the Bank's Profit page as a statement", "pages", "Profit", true)));
-        bankPages.add(fx(() -> bench.bank("the Bank's Balance sheet as a statement", "pages", "Balance sheet", true)));
+        bankPages.add(fx(() -> bench.bank("the Bank's Its books page as a statement", "pages", "Its books", true)));
+        // UX22: the bond market and the central bank's Its books (Money is its third part) moved here from Finances, their cost counted with the Bank's.
+        bankPages.add(fx(() -> bench.central("the Bank's bond market", null)));
+        bankPages.add(fx(() -> bench.central("the central bank's Its books page", "Its books")));
         pageCost(g, bench, heaviest(bench, "the Bank", bankPages), 68, KEPT_BANK_MS, "KEPT_BANK_MS");
         // ...and in the panel (UX12), where each page has a form of its own.
         fx(() -> { bench.narrow(true); return null; });
         try {
             List<KeptBench.Page> panel = new ArrayList<>(List.of(fx(() -> bench.bank("the Bank's Overview in the panel", null, null, false))));
             for (String p : KeptBench.bankPages()) panel.add(fx(() -> bench.bank("the Bank's " + p + " page in the panel", "pages", p, false)));
+            // UX22: the bond market and the central bank's Its books (Money is its third part) moved here from Finances, their cost counted with the Bank's.
+            panel.add(fx(() -> bench.central("the Bank's bond market in the panel", null)));
+            panel.add(fx(() -> bench.central("the central bank's Its books page in the panel", "Its books")));
             pageCost(g, bench, heaviest(bench, "the Bank in the panel", panel), 68, KEPT_BANK_MS, "KEPT_BANK_MS");
         } finally {
             fx(() -> { bench.narrow(false); return null; });
@@ -572,7 +577,6 @@ public final class KeptTimingCheck {
         for (String area : KeptBench.financeAreas()) {
             if (area.equals("The city's fund")) continue;
             for (String p : KeptBench.financePages(area)) {
-                if (p.equals("A bond's book")) continue;
                 financePages.add(fx(() -> bench.finances(area + ", " + p, area, p)));
             }
         }
