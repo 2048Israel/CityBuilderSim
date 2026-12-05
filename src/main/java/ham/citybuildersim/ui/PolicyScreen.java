@@ -144,8 +144,23 @@ final class PolicyScreen {
     /** ...and each one's icon: the coin, the staff, the safe, the people, the flask. */
     static final String[] AREA_ICONS = {Icons.COIN, Icons.STAFF, Icons.SAFE, Icons.POPULATION, Icons.FLASK};
 
-    /** The areas that stay reachable only by their old doors, open(MONEY, page) and open(ZONING, page), drawing today's pages until the batches that take them land (UX22 for Money, UX21 for Zoning). */
+    /**
+     * The areas that stay reachable only by their old doors, open(MONEY, page) and open(ZONING, page), drawing today's pages until the batches that
+     * take them land (UX21 for Zoning). Money's rate and reform landed on The dials with UX22, so its names open there (onTheDials); its one page
+     * left is the currency's anchor - the peg, band or par, who buys at the strong edge, what the dial aims at, the deal - which The dials' currency
+     * card opens, since nothing on The dials sets them yet.
+     */
     static final String[] OLD_DOORS = {MONEY, ZONING};
+
+    /** Whether an old door names Money's policy rate or its reform (or Money with no page), which are set on The dials now (UX22): open() lands there. */
+    static boolean onTheDials(String area, String page) {
+        return MONEY.equals(area) && !CURRENCY_PAGE.equals(page) && !BANK_RULES_PAGE.equals(page);
+    }
+
+    /** ...and the row of The dials it lands on: the reform's, or the rate's. */
+    static String dialsRow(String page) {
+        return REFORM_PAGE.equals(page) ? CentralDials.REFORM : CentralDials.RATE;
+    }
 
     /**
      * Where a thing that has moved now lives: the area and page an old door's names stand for (UX23's moves, docs/studies/ux19/d/moves.md).
@@ -206,7 +221,10 @@ final class PolicyScreen {
     static final String[] POLICY_WAGE_PAGES    = {FLOOR_PAGE};
     /** Money's middle page (XR2): how the D$ is held - its regime, the peg or the band, who pays at the strong edge, what the dial aims at. */
     static final String CURRENCY_PAGE = "The currency";
-    static final String[] POLICY_MONEY_PAGES   = {"The policy rate", CURRENCY_PAGE, "Currency reform"};
+    /** Money's one page left (UX23 after UX22): the policy rate and the currency reform are set on The dials, and open() sends their names there (onTheDials). */
+    static final String[] POLICY_MONEY_PAGES   = {CURRENCY_PAGE};
+    /** The names of Money's two pages that left for The dials: their old doors land on its rows. */
+    static final String RATE_PAGE = "The policy rate", REFORM_PAGE = "Currency reform";
     /** Credit's page (UX23): the bank's rules, the central bank's rules for its holdings and the rules for lending to households, moved from Money's Bank rules page; a later slice redraws it. */
     static final String BANK_RULES_PAGE = "Bank rules";
     static final String[] POLICY_CREDIT_PAGES  = {BANK_RULES_PAGE};
@@ -218,8 +236,8 @@ final class PolicyScreen {
     static final String[] TAX_ICONS = {Icons.COIN, Icons.POPULATION, Icons.ofTax("fuel"), Icons.ofTax("port"), Icons.ofTax("gains")};
     /** ...Wages' floor (the qualification ladder moved to Services > Education > After school, UX20). */
     static final String[] WAGE_ICONS = {Icons.STAFF};
-    /** ...Money's: the bank for the policy rate, the two arrows for the currency (XR2), the banknote for the currency reform. */
-    static final String[] MONEY_ICONS = {Icons.BANK, Icons.EXCHANGE, Icons.BANKNOTE};
+    /** ...Money's one page: the two arrows for the currency (XR2). */
+    static final String[] MONEY_ICONS = {Icons.EXCHANGE};
     /** ...Credit's one page: the bank. */
     static final String[] CREDIT_ICONS = {Icons.BANK};
     /** ...and the promises': the people for the list, the cane, the briefcase, food, health, the schoolhouse and the sector icon for the subsidies (the page's own list, then each row's). */
@@ -324,11 +342,8 @@ final class PolicyScreen {
                 } else {
                     switch (policyArea) {
                         case WAGES -> wagesPage(p);
-                        case MONEY -> {
-                            if ("Currency reform".equals(policyPage)) reformPage(p);
-                            else if (CURRENCY_PAGE.equals(policyPage)) currencyPage(p);
-                            else                                      ratePage(p);
-                        }
+                        // Money's one page left, the currency's anchor: its rate and reform are The dials' (UX22; open() sends their names there).
+                        case MONEY -> currencyPage(p);
                         case CREDIT -> creditPage(p);
                         case ZONING -> zoning.page(p);
                         case RESEARCH -> research.page(p);
@@ -387,6 +402,11 @@ final class PolicyScreen {
 
     /** An area, on its first page or the one named, at its top (every door on this tab, and the shell's). */
     void open(String area, String page) {
+        // Money's rate and reform are The dials' (UX22): their names open the central bank's page there, a tab of its own.
+        if (onTheDials(area, page)) {
+            ui.bankScreen.openCentral(CentralBankScreen.DIALS, dialsRow(page));
+            return;
+        }
         // A name that has moved lands where the thing is now (homeOf): Money's Bank rules open Credit.
         String[] home = homeOf(area, page);
         policyArea = home[0];
@@ -538,11 +558,11 @@ final class PolicyScreen {
         double unskilled = labour.getWage(JobType.NO_DIPLOMA);
         out.add(new Cell("THE FLOOR", moneyFull(floor), "a month · " + (unskilled <= floor * (1 + LabourMarket.PINNED_TOLERANCE)
                         ? "the unskilled job is paid it" : "the unskilled job is paid " + moneyFull(unskilled)),
-                levelTone(needLevel(needs, CityNeeds.Kind.WAGES)), "Wages: the ladder against the floor"));
+                levelTone(needLevel(needs, CityNeeds.Kind.WAGES)), "Wages: the floor"));
         String savers = "savers " + ratePct(ui.game.getBank().depositRate());
         out.add(new Cell("THE POLICY RATE", pct2(market.getPolicyRate()), px.hasRate()
                         ? "the rule says " + pct2(market.advisedPolicyRate(px.ruleInflation())) + " · " + savers : savers,
-                Palette.TEXT_HEAD, "Money: the rate line, the rule and the central bank"));
+                Palette.TEXT_HEAD, "The dials, on Bank: the rate line and the rule"));
         PolicyPreview.Promises p = PolicyPreview.promises(ui.game);
         out.add(new Cell("PROMISES", money(p.total()), p.pensionGap() > 0
                         ? money(p.pensionGap()) + " of it the pension gap" : "a month, out of the treasury",
@@ -554,7 +574,7 @@ final class PolicyScreen {
     HBox vitals() {
         List<Cell> four = vitalCells();
         Runnable[] go = {() -> open(TAXES, POLICY_HOME), () -> open(WAGES, null),
-                () -> open(MONEY, "The policy rate"), () -> open(PROMISES, "Pensions")};
+                () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE), () -> open(PROMISES, "Pensions")};
         VBox[] cells = new VBox[four.size()];
         for (int i = 0; i < cells.length; i++) {
             Cell c = four.get(i);
@@ -1427,7 +1447,7 @@ final class PolicyScreen {
             out.add(new Need(tone, Icons.BANK,
                     disagrees ? pct2(rule).replace('-', '−') : trust(ui.game.getCredibility()),
                     disagrees ? "the rule wants" + (Math.abs(rule - advised) > 1e-9 ? "; the dial stops at " + pct2(advised) : "") : "trust in the bank, and falling",
-                    "the dial holds " + pct2(market.getPolicyRate()) + falling, MONEY, DIALS_WORDS, new Door(BANK, CentralBankScreen.DIALS), null, true));
+                    "the dial holds " + pct2(market.getPolicyRate()) + falling, MONEY, DIALS_WORDS, new Door(BANK, CentralDials.RATE), null, true));
         }
 
         /* ------------------------------- the peg and the gold (XR2, the study's alerts) ------------------------------- */
@@ -1456,8 +1476,8 @@ final class PolicyScreen {
         if (ui.game.canReformCurrency()) {
             out.add(new Need(Palette.ACCENT, Icons.BANKNOTE, String.format("%.1f", ui.game.getPriceIndex().getIndex()),
                     "times what prices were at founding: the money could be reformed",
-                    "a reform restates every number in the city at once and changes nothing else", MONEY, "Currency reform",
-                    new Door(MONEY, "Currency reform"), null, false));
+                    "a reform restates every number in the city at once and changes nothing else", MONEY, DIALS_WORDS,
+                    new Door(BANK, CentralDials.REFORM), null, false));
         }
 
         /* ------------------------------- at the stops ------------------------------- */
@@ -1620,15 +1640,15 @@ final class PolicyScreen {
                         null, ov.fields().size() + " fields"), 0, null);
     }
 
-    /** Where a hub button lands: another tab's door (the central bank's dials, a category of Build), or a Policy area and page. */
+    /** Where a hub button lands: another tab's door (the central bank's dials, at the row a BANK door names: CentralDials.RATE, REFORM; a category of Build), or a Policy area and page. */
     void go(Door d) {
-        if (BANK.equals(d.area())) ui.bankScreen.openCentral(d.page(), CentralDials.RATE);
+        if (BANK.equals(d.area())) ui.bankScreen.openCentral(CentralBankScreen.DIALS, d.page());
         else if (BUILD.equals(d.area())) ui.buildScreen.openCategory(d.page());
         else open(d.area(), d.page());
     }
 
-    /** The hub's two links to Money's and Zoning's old doors, for the line that says where they went: a later slice points each at the new home (The dials on Bank, the Land office's Zoning). */
-    static final Door MOVED_RATE = new Door(MONEY, POLICY_MONEY_PAGES[0]), MOVED_ZONING = new Door(ZONING, ZoningScreen.PAGES[0]);
+    /** The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and Zoning's old door until the Land office's lands (UX21). */
+    static final Door MOVED_RATE = new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScreen.PAGES[0]);
 
     void hubPage(VBox page) {
         // Kept (KP6): each part is a scope of its own, the rows and tiles inside it each a scope keyed by their place, so the clock's redraw sets the month
@@ -5957,7 +5977,7 @@ final class PolicyScreen {
                         ? "The autopilot is on: the dial follows the aim."
                         : "The autopilot is off, so the dial is in your hand and the aim waits.",
                         Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
-                doorPill("Policy rate · the autopilot", Icons.BANK, Palette.MONEY, () -> open(MONEY, "The policy rate")));
+                doorPill("The autopilot · The dials, Bank", Icons.BANK, Palette.MONEY, () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
         hand.setAlignment(Pos.CENTER_LEFT);
         c.getChildren().add(hand);
         c.getChildren().addAll(currencyFoot(want == DebtManager.Aim.GOLD ? "The dial defends the gold" : "The dial aims at " + want.words.toLowerCase(),

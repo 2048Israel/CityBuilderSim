@@ -4236,7 +4236,7 @@ final class SectorScreen {
                     controlDoor(Icons.LAND, "the ground it can buy: Land office", () -> ui.landScreen.showLandMenu()),
                     controlDoor(Icons.POLICY, "the tax it pays: Policy › Taxes", () -> openPolicy("Taxes", "Everything")),
                     controlDoor(Icons.STAFF, "the wages it competes against: Policy › Wages", () -> openPolicy("Wages", "The floor")),
-                    controlDoor(Icons.BANK, "the rate it borrows at: Policy › Money", () -> openPolicy("Money", "The policy rate")));
+                    controlDoor(Icons.BANK, "the rate it borrows at: Bank › The dials", () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
             return doors;
         }));
     }

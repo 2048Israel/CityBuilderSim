@@ -3271,7 +3271,7 @@ final class FinancesScreen {
         }
         GridPane cells = equalColumns(3, TILE_GAP);
         cells.add(rateCell("THE FLOOR", pct2(floor), "the dial, or what the bank's money costs it, whichever is higher",
-                door("Policy rate", Palette.ACCENT, () -> openPolicy("Money", "The policy rate")), Palette.MONEY_DARK), 0, 0);
+                door(PolicyScreen.DIALS_WORDS, Palette.ACCENT, () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE)), Palette.MONEY_DARK), 0, 0);
         cells.add(rateCell("DEBT AGAINST A YEAR OF OUTPUT", pts(gdp), gdp <= 0 ? "nothing owed" : "grow, or owe less",
                 door("The economy", Palette.ACCENT, () -> ui.sectorScreen.openEconomy()), Palette.MONEY), 1, 0);
         cells.add(rateCell("DEBT AGAINST A YEAR OF TAX", pts(rev), rev <= 0 ? "nothing owed" : "tax more, or owe less",

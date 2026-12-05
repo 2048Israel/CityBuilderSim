@@ -356,7 +356,8 @@ public final class PagePictures {
             case PolicyScreen.TAXES -> PolicyScreen.POLICY_TAX_PAGES;
             case PolicyScreen.WAGES -> PolicyScreen.POLICY_WAGE_PAGES;
             case PolicyScreen.CREDIT -> PolicyScreen.POLICY_CREDIT_PAGES;
-            case PolicyScreen.MONEY -> PolicyScreen.POLICY_MONEY_PAGES;
+            // Money's rate and reform left for The dials (UX22): their old names open it there, so their pictures show where they went and keep their names.
+            case PolicyScreen.MONEY -> new String[] {PolicyScreen.RATE_PAGE, PolicyScreen.CURRENCY_PAGE, PolicyScreen.REFORM_PAGE};
             case PolicyScreen.PROMISES -> PolicyScreen.POLICY_PROMISE_PAGES;
             case PolicyScreen.ZONING -> ZoningScreen.PAGES;
             case PolicyScreen.RESEARCH -> ResearchScreen.PAGES;
