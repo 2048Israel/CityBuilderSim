@@ -362,3 +362,35 @@ Merged that main before the dry run. Only generated indexes conflicted; `--fast`
 `pictureCamera.fit()`, UXM1's reset/lighting hooks and the picture-first month remain; HF1's ladder skin/bounds
 changes and its KeptCheck search/wait changes arrive together. UX25's section 47 assertions are retained.
 No additional model or save change was made. The dry run's exact pair and retained directory are recorded below.
+
+### First dry run: HF1 exposes two harness gaps
+
+The orchestrator-authorized dry run of UX25 `994c22910` against main `102e9d5de` exited **1**. Retained on
+the box at `/home/jerus/cbs/runs/cbs-gate-UX25-WT2PlXFE`, copied home at
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-UX25-WT2PlXFE`. The full `unnamed.txt` is 24 lines: four actual
+SectorPictureCheck assertions, its exit/tally, and passing section summaries. There is no exception. The other
+ten red harnesses are inherited named classes; no exemption was added for UX25's four failures.
+
+Three failures were the big city's Haulage, Rail freight and Port handling reverse pairing: Freight billed
+Forestry, whose picture is IndustryView's, outside the harness's SectorView-only buyer map. The fourth was the
+young city's negative-payment fixture: HF1's city has imported inputs but no qualifying HOME input.
+Natural intermediate-month shortfalls and negative parts still passed.
+
+★ Keep each shipper's money law: obtain reverse buyer rows from every sector's SectorFlow inputs, compare
+each to Freight's named taker to the cent, and require the reverse counterpart too. Retain the drawn-feed
+party checks and explicitly compare each drawn feed with that model input. The big city must exercise
+shippers with another kind of picture for each of the three bills; no unmapped row is dropped.
+
+★ Cause the negative payment on HOME when its units exist, otherwise WORLD. Require its original payment
+to be nonnegative, then make that same good and origin negative and compensate on the opposite side.
+Hold both the split total and SectorFlow's total inputs fixed; restore both fields in finally. Test the chosen
+good and origin specifically, so an unrelated natural negative cannot satisfy the fixture.
+The orchestrator's 20261205-180244 mail agrees with both diagnoses and requires new box runs of
+SectorPictureCheck and KeptCheck, mutations, and REV-UX25d's short look before another dry run.
+
+- Reverse-pair mutation: omit Forestry from `SectorView.workProduct`'s named Freight takers. The existing
+  unnamed residual still carries its money, so the product total stays fixed. The box reports **exactly three
+  failures**, all the big city's amended pairing lines: Forestry's Haulage **971.23693**, Rail freight **5.72183**,
+  Port handling **5,372.19886**, each against Freight's `none`. Every other line passes, including the young
+  WORLD fixture (Retail / Diesel) and the big city's retained HOME fixture (Retail / Bread). Log:
+  `target/ux25-hf1-freight-mutation-harness.log`. The Forestry mutation is restored.
