@@ -601,3 +601,44 @@ for the people run the other way: 0.66 to 0.93 of the base's on 0.9.282 and 0.68
 - Next: push the provisional ship file and mail the orchestrator "HF1 mends at" with the pick and review line,
   then wait for its go. No ensemble is owed: the two UI files above do not move the trace, and the 80 stands.
   Keep the marker until a green authorized dry run; merge main first if it moves. No new manual work.
+
+### Dry run 4: transport interruption, no suite verdict (2026-12-05)
+- Orchestrator authorized `5084774ee` against main `86e6984b5`, explicitly preserving REV-HF1's SHIP and the 80.
+  Normal launcher, 7,200 s timeout, PID recorded: `/home/jerus/cbs/runs/cbs-gate-HF1-Ox6rdCbn`.
+- A connection loss cancelled the gate at 19:03:47 UTC (exit 130). The wrapper later ended 1: SSH "Network is
+  unreachable", failed tar, no returned gate exit. Box answered again at 15:06 local and no HF1 run was active.
+- Read-only helper `HF1-dry-trace` recovered the run/check logs to `target/HF1cx-dry-recovered`, verified the
+  ship.log/unnamed.txt/suite.txt hashes against the box, and read unnamed.txt in full (0 bytes; initialized before
+  checks, so not a green verdict). The suite was incomplete: no receipt/checks.complete/times.tsv or suite summary.
+- The only recovered assertion FAIL is MonetaryCheck's existing RTS1 common-basket floor line; no NEW red was
+  established. BorrowScreenCheck logged render buffer exceptions but ended all OK. No source mend is indicated.
+- Original and recovered refs still name branch `5084774ee`, main `86e6984b5`; rollback left origin unmoved.
+  Outer log/PID preserved as `target/HF1cx-dry-attempt1.txt` and `.pid`. The partial run cannot be used for readiness.
+- 15:13 orchestrator's order: UX25's SectorPictureCheck and KeptCheck go first (about 12 minutes); wait until box
+  status has no UX25 check before retrying the same authorized dry run. Never force past another job or reservation.
+
+### Dry run 5: GREEN, ready (2026-12-05)
+- The orchestrator's 14:32 go on `5084774ee` explicitly kept REV-HF1's SHIP; no review owed for the UI mends.
+  After the interrupted run, its 15:13 order put UX25's final named checks ahead of the retry. A guard waited until
+  box status listed no UX25 check, fetched main, and checked the branch and clean worktree before launching.
+  It started at 15:32:19 local: branch `5084774eed9df1385b8595b5a73c52a426aa015d`, main
+  `86e6984b55e01068330db9c7013ee558f3999b77` (still 0.9.283). No reservation was released or forced.
+- Kept run: `/home/jerus/cbs/runs/cbs-gate-HF1-MwcjbaGp`; home copy:
+  `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-HF1-MwcjbaGp`. Outer log: `target/HF1cx-dry.txt`;
+  guard log: `target/HF1cx-retry-wait.txt`. Gate exit 0 at 20:27:18 UTC; wrapper ended 0 at 16:27:26 local.
+- Fresh-clone receipt `cbs-gate-v1` and checks.complete present. Pick ALL 305; suite exit 3, 294 run, 284 passed,
+  10 known failed, 3,191 s (check wrapper 3,214 s). All 23 display harnesses started; none may skip. Compile OK,
+  maps regenerated, Stale 0 firm findings and 240 soft. Timing's three soft assertions and three observed path
+  assertions are not counted. No NEW reds. Known-only: DenominationCheck, GroundSkipCheck, HealthCheck,
+  HousingDoorCheck, MonetaryCheck, OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck and RoadCheck.
+- `HF1-dry-verdict` read unnamed.txt in full (0 bytes), checked the complete receipt and suite, and verified all
+  1,107 artifact SHA256 entries. I also read unnamed.txt in full: 0 bytes/characters. suite-new/new-reds empty.
+  KeptCheck is ALL OK, exit 0 in 522.8 s: Retail Investors, Freight Investors and the Land office's bond short-buy
+  panel all equal pages built new in this full suite too. Fresh main still `86e6984b5`; original review and 80 stand.
+- Only these notes and the ship file changed after the completed dry run. Its gate-run comment is the ship file's
+  FIRST line. Drop readiness's provisional marker last in its own commit; validate rows, push and verify origin.
+  All parent launchers/waits and the log helper have ended. No new harness exemption or queued fix.
+- Publication reminders: settle/delete DRC1 and ORB1 along with HF1; put HF2 and CW1 before `### UI`. Main's
+  DeathRecordCheck wave known-red rows (gate.txt and known-reds.txt's FS11) become stale when HF1 ships: the
+  restated fixture prints that line, so retire those exemptions. With NRD1 merged, HF1's PrizeCheck was 283 OK.
+  No manual edit or further ensemble: final mends touch only the two UI files and leave the model trace unchanged.

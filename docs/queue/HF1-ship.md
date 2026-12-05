@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HF1-MwcjbaGp -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — HF1, the families keep their own: a lost job, an eviction, the newcomers — 2026-12-02, ready, see docs/queue/HF1-notes.md
