@@ -172,6 +172,20 @@ the geometry control. No picture set has been published as the final record.
 
 ## The calls (★ a design choice)
 
+- KeptCheck 63's remaining red was the fixture's incomplete law, not a trade
+  caused by a screen: Agriculture's physical market shares and total shares
+  both multiplied by 100,000, exposing a previously owned holding above
+  `FundLedger.DUST`. Its ledger recorded only splits, no purchase, with no
+  hand or automatic order outstanding. Stock splits preserve ownership
+  interests ([SEC, Stock Splits](https://www.sec.gov/answers/stocksplit.htm)).
+  The guard now reads all physical holdings, including dust, and accounts
+  for native split factors; other security kinds keep the original membership
+  law. Independent per-month ledger coverage and lifetime purchase counters
+  catch buys despite a full ledger, same-month aggregation or currency-unit
+  changes. No DUST, budget, kept-node, scroll, save or conservation check moves.
+  A native consolidation and split cause the hide/reappear condition; actual
+  unbooked-stake, unowned-purchase and same-month repeat-purchase mutations
+  turn the guards red, and restoring them returns green.
 - ★ Who pays' dock keeps each payer's name and rate together on its first
   line, the common-scale bar and amount on the next. The first true panel
   pictures exposed names squeezed below the old 88 px preference into word

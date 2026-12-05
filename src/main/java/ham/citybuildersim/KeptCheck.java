@@ -6392,6 +6392,187 @@ public class KeptCheck {
         return cancelled;
     }
 
+    /** Raw ownership, including a holding below the screen's DUST, and its share-unit denomination. */
+    record FundShare(double units, double total, double split) { }
+
+    /** A split may expose old dust; it cannot explain an increase in the fund's economic holding. */
+    static boolean heldFundShare(FundShare before, double units, double total, double splitSince) {
+        if (before == null || !(before.units() > 0 && before.total() > 0 && total > 0 && splitSince > 0)) return false;
+        double stake = units / total, explained = before.units() * splitSince / total;
+        // Only the rounding tails of the measured inputs and operations, never DUST as an ownership tolerance.
+        double rounding = Math.ulp(units) / total + Math.ulp(before.units()) * splitSince / total
+                + Math.ulp(stake) + Math.ulp(explained);
+        return Double.isFinite(stake) && Double.isFinite(explained) && stake <= explained + rounding;
+    }
+
+    /** Section 63's held watch: physical ownership and every appended ledger row, observed before trimming can hide a buy. */
+    static final class HeldFundWatch {
+        final Map<String, FundShare> shares = new LinkedHashMap<>();
+        final Map<String, Double> purchased = new LinkedHashMap<>();
+        final List<String> buys = new ArrayList<>();
+        long sequence;
+        int openRows, month;
+        final long openingBuys;
+        boolean covered = true;
+
+        HeldFundWatch(Game g) {
+            for (int c = 0; c < Equity.COMPANIES.length; c++) {
+                double total = g.getEquity().getShares(c), split = g.getExchange().getSplitFactor(c);
+                shares.put(FundLedger.shareKey(Equity.COMPANIES[c]), new FundShare(g.getEquity().getCityMarketShares(c), total, split));
+                shares.put(FundLedger.rescueKey(Equity.COMPANIES[c]), new FundShare(g.getEquity().getCityRescueShares(c), total, split));
+            }
+            FundLedger ledger = g.getFund().getLedger();
+            for (FundLedger.Lot lot : ledger.getLots()) purchased.put(lot.key(), lot.bought() * g.getDenomination().getUnit());
+            sequence = (long) ledger.getDropped() + ledger.getActivity().size();
+            openRows = (int) ledger.getActivity().stream().filter(FundLedger.Activity::open).count();
+            openingBuys = ledger.getActivity().stream().filter(a -> a.open() && a.buy()).count();
+            month = g.getMonth();
+        }
+
+        void observe(Game g) {
+            FundLedger ledger = g.getFund().getLedger();
+            List<FundLedger.Activity> rows = ledger.getActivity();
+            // Lifetime lot purchases survive activity trimming and increase even when a same-month BUY row aggregates.
+            double unit = g.getDenomination().getUnit();
+            for (FundLedger.Lot lot : ledger.getLots()) {
+                double paid = lot.bought() * unit, before = purchased.getOrDefault(lot.key(), 0.0);
+                double rounding = Math.ulp(paid) + Math.ulp(before);
+                covered &= Double.isFinite(paid) && paid + rounding >= before;
+                if (paid > before + rounding) buys.add(g.getMonth() + " " + lot.key() + " cumulative purchases " + before + " -> " + paid);
+                purchased.put(lot.key(), paid);
+            }
+            long now = (long) ledger.getDropped() + rows.size(), appended = now - sequence;
+            // With this much room beyond the preceding open rows, every newly appended row is retained at the tail.
+            boolean complete = appended >= 0 && appended <= rows.size() && appended + openRows <= FundLedger.ACTIVITY_ROWS;
+            covered &= complete && g.getMonth() >= month;
+            if (complete) for (int i = rows.size() - (int) appended; i < rows.size(); i++) {
+                FundLedger.Activity row = rows.get(i);
+                if (FundLedger.BUY.equals(row.kind())) buys.add(row.month() + " " + row.key() + " hand=" + row.hand() + " money=" + row.money());
+            }
+            // Native automatic fills aggregate within one month; a later month always has its own row.
+            for (FundLedger.Activity row : rows) if (row.month() > month && FundLedger.BUY.equals(row.kind())) {
+                String bought = row.month() + " " + row.key() + " hand=" + row.hand() + " money=" + row.money();
+                if (!buys.contains(bought)) buys.add(bought);
+            }
+            sequence = now;
+            openRows = (int) rows.stream().filter(FundLedger.Activity::open).count();
+            month = g.getMonth();
+        }
+
+        List<String> unexplained(Game g, List<String> opening, List<String> closing) {
+            List<String> changed = new ArrayList<>(closing);
+            changed.removeAll(opening);
+            List<String> bad = new ArrayList<>();
+            for (String key : changed) {
+                FundShare before = shares.get(key);
+                if (before == null) { bad.add(key); continue; } // Bonds, preferred and warrants keep the old membership law.
+                boolean explained = false;
+                for (int c = 0; c < Equity.COMPANIES.length; c++) {
+                    boolean market = key.equals(FundLedger.shareKey(Equity.COMPANIES[c]));
+                    if (!market && !key.equals(FundLedger.rescueKey(Equity.COMPANIES[c]))) continue;
+                    double units = market ? g.getEquity().getCityMarketShares(c) : g.getEquity().getCityRescueShares(c);
+                    explained = heldFundShare(before, units, g.getEquity().getShares(c), g.getExchange().getSplitFactor(c) / before.split());
+                }
+                if (!explained) bad.add(key);
+            }
+            return bad;
+        }
+    }
+
+    /** Native register splits cross the UI threshold without buying; real buys and an unbooked increase remain red. */
+    static void heldFundOwnershipFixture() throws Exception {
+        System.out.println("\n--- 63: a split exposes old fund dust, never a new purchase ---");
+        Game g = ShortSellingCheck.lineOff(new Game(GameFiles.scratch("kept-fund-ownership")));
+        quietly(() -> { g.run(); return null; });
+        double capital = 50_000 * PriceLevel.FACTOR;
+        for (int c : new int[]{0, 1}) {
+            double raised = g.getEquity().offer(c, capital, 0, g.getHouseholdBalance(), DebtManager.WORLD_BASE_RATE);
+            Sector issuer = g.getSectors().byKey(Equity.COMPANIES[c]);
+            issuer.addCash(raised);
+            check("fixture: native offering lists " + Equity.COMPANIES[c] + " with its actual capital", raised == capital && g.getEquity().getShares(c) > 0);
+        }
+        g.getFund().setWithdrawal((TreasuryFund.DEFAULT_WITHDRAWAL_STEPS + 1) * TreasuryFund.WITHDRAWAL_STEP);
+        g.fundPayIn(2 * TreasuryFund.OWNERSHIP_LIMIT * capital);
+        quietly(() -> { g.toggleNextMonth(); return null; });
+        Equity register = g.getEquity();
+        Exchange exchange = g.getExchange();
+        exchange.bookOf(0).withdrawAll();
+        double price = exchange.fair(0), cash = g.getFund().getCash(), world = register.getForeignShares(0);
+        exchange.tradeForCheck(0, Exchange.WORLD, OrderBook.Side.SELL, price, 1);
+        List<OrderBook.Fill> fills = exchange.tradeForCheck(0, Exchange.FUND_HAND, OrderBook.Side.BUY, price, 1);
+        double bought = fills.stream().mapToDouble(OrderBook.Fill::quantity).sum();
+        check("fixture: one share is bought natively, with cash, world holding and ledger counterparts", bought == 1
+                && register.getCityMarketShares(0) == 1 && g.getFund().getCash() == cash - price && register.getForeignShares(0) == world - 1
+                && g.getFund().getLedger().lot(FundLedger.shareKey(Equity.COMPANIES[0])) != null);
+        double stake = register.getCityMarketShares(0) / register.getShares(0), paid = g.getFund().getSharesBought();
+        double down = FundLedger.DUST / (4 * register.getCityMarketShares(0));
+        register.split(0, down);
+        g.getFund().noteSplit(0, down, g.getMonth());
+        check("native consolidation hides a still-owned share below the screen's DUST", register.getCityMarketShares(0) > 0
+                && register.getCityMarketShares(0) < FundLedger.DUST && FundView.sharePosition(g, 0, false) == null);
+        FundShare hidden = new FundShare(register.getCityMarketShares(0), register.getShares(0), exchange.getSplitFactor(0));
+        double up = 8;
+        register.split(0, up);
+        g.getFund().noteSplit(0, up, g.getMonth());
+        check("native split exposes the same owned share above DUST", register.getCityMarketShares(0) > FundLedger.DUST && FundView.sharePosition(g, 0, false) != null);
+        check("the native splits preserve proportional ownership and record no purchase", Math.abs(register.getCityMarketShares(0) / register.getShares(0) - stake) <= Math.ulp(stake)
+                && g.getFund().getSharesBought() == paid);
+        double extra = register.getCityMarketShares(0);
+        boolean unbooked = "unbooked".equals(System.getProperty("keptcheck.fundMutation"));
+        if (unbooked) { register.moveForeign(0, -extra); register.moveCity(0, extra); }
+        check("old dust exposed by a split has no unexplained normalized ownership increase", heldFundShare(hidden, register.getCityMarketShares(0), register.getShares(0), up));
+        if (unbooked) { register.moveCity(0, -extra); register.moveForeign(0, extra); }
+
+        // Fill the real ledger to its bound using real treasury transfers, so a new row keeps its length unchanged.
+        double pay = g.getCash() / (4 * (FundLedger.ACTIVITY_ROWS + 2));
+        quietly(() -> { for (int i = 0; i <= FundLedger.ACTIVITY_ROWS; i++) g.fundPayIn(pay); return null; });
+        FundLedger ledger = g.getFund().getLedger();
+        check("fixture: the native ledger has dropped rows and is at its bounded length", ledger.getDropped() > 0 && ledger.getActivity().size() == FundLedger.ACTIVITY_ROWS);
+        HeldFundWatch watch = new HeldFundWatch(g);
+        List<String> opening = FundView.positions(g).stream().map(FundView.Position::key).toList();
+        int length = ledger.getActivity().size();
+        if ("buy".equals(System.getProperty("keptcheck.fundMutation"))) {
+            exchange.bookOf(1).withdrawAll();
+            double at = exchange.fair(1);
+            exchange.tradeForCheck(1, Exchange.WORLD, OrderBook.Side.SELL, at, 1);
+            double filled = exchange.tradeForCheck(1, Exchange.FUND_HAND, OrderBook.Side.BUY, at, 1).stream().mapToDouble(OrderBook.Fill::quantity).sum();
+            check("mutation fixture: a native buy fills into a previously unowned company", filled == 1 && register.getCityMarketShares(1) == 1);
+        } else g.fundPayIn(pay);
+        watch.observe(g);
+        check("appending at the bound leaves the ledger length unchanged while its sequence advances", ledger.getActivity().size() == length && watch.covered);
+        check("held watch records no new BUY activity, even when the bounded ledger drops a row", watch.buys.isEmpty());
+        List<String> unexplained = watch.unexplained(g, opening, FundView.positions(g).stream().map(FundView.Position::key).toList());
+        check("held watch acquires no previously unowned security", unexplained.isEmpty());
+
+        // The automatic book can fill twice into one existing monthly BUY row: no append and no change of list length.
+        exchange.bookOf(1).withdrawAll();
+        double at = exchange.fair(1);
+        exchange.tradeForCheck(1, Exchange.WORLD, OrderBook.Side.SELL, at, 1);
+        double first = exchange.tradeForCheck(1, Exchange.FUND, OrderBook.Side.BUY, at, 1).stream().mapToDouble(OrderBook.Fill::quantity).sum();
+        FundLedger.Activity automatic = ledger.getActivity().stream().filter(a -> FundLedger.BUY.equals(a.kind()) && !a.hand()
+                && FundLedger.shareKey(Equity.COMPANIES[1]).equals(a.key()) && a.month() == g.getMonth()).findFirst().orElse(null);
+        check("fixture: a native automatic buy creates its current-month row", first == 1 && automatic != null);
+        HeldFundWatch aggregate = new HeldFundWatch(g);
+        long beforeSequence = (long) ledger.getDropped() + ledger.getActivity().size();
+        double rowMoney = automatic == null ? 0 : automatic.money();
+        exchange.tradeForCheck(1, Exchange.WORLD, OrderBook.Side.SELL, at, 1);
+        double second = exchange.tradeForCheck(1, Exchange.FUND, OrderBook.Side.BUY, at, 1).stream().mapToDouble(OrderBook.Fill::quantity).sum();
+        check("a second native buy aggregates into that SAME row without appending", second == 1 && automatic != null && automatic.money() > rowMoney
+                && ledger.getActivity().contains(automatic) && (long) ledger.getDropped() + ledger.getActivity().size() == beforeSequence);
+        aggregate.observe(g);
+        check("the cumulative purchase guard detects that native same-month fill", !aggregate.buys.isEmpty());
+        HeldFundWatch finalHeld = new HeldFundWatch(g);
+        if ("aggregate".equals(System.getProperty("keptcheck.fundMutation"))) {
+            long prior = (long) ledger.getDropped() + ledger.getActivity().size();
+            exchange.tradeForCheck(1, Exchange.WORLD, OrderBook.Side.SELL, at, 1);
+            double third = exchange.tradeForCheck(1, Exchange.FUND, OrderBook.Side.BUY, at, 1).stream().mapToDouble(OrderBook.Fill::quantity).sum();
+            check("mutation fixture: a THIRD native automatic buy fills the existing row without appending", third == 1
+                    && (long) ledger.getDropped() + ledger.getActivity().size() == prior && ledger.getActivity().contains(automatic));
+        } else g.fundPayIn(pay);
+        finalHeld.observe(g);
+        check("the final held watch records no BUY, including growth of an existing monthly row", finalHeld.buys.isEmpty());
+    }
+
     /** Sections 61 to 63: the city's fund kept. */
     static void fund(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The city's fund (KP5) ===");
@@ -6474,6 +6655,13 @@ public class KeptCheck {
         }
         int bondLeft = bond == null ? 0 : monthsLeft(g, bond);
         check("fixture: the fund holds a bond, " + bond + ", that runs " + bondLeft + " months, past the 2 months its pages are watched", bondLeft > 2);
+        HeldFundWatch heldWatch = fx(() -> new HeldFundWatch(g));
+        check("fixture: no previously opened BUY can fill during the held watch", heldWatch.openingBuys == 0);
+        Runnable beforeWatch = afterMonth;
+        afterMonth = () -> {
+            if (beforeWatch != null) beforeWatch.run();
+            heldWatch.observe(g);
+        };
         for (String page : KeptBench.financePages("The city's fund")) {
             // (Activity's rows are the month's events: see the Activity choices below.)
             pages.add(page.equals("Activity") ? acting("the fund's " + page, fundOn(page)) : choice("the fund's " + page, fundOn(page)));
@@ -6577,9 +6765,13 @@ public class KeptCheck {
         }
         pageReshapedCaused(g, bench, tab, 63, security);
         List<String> lotsAfter = fx(bench::fundHoldings);
-        List<String> bought = new ArrayList<>(lotsAfter);
-        bought.removeAll(lots);
-        check("fixture: the fund's rule held still through 63's choices, no lot it did not hold before (" + lots.size() + " lots, then "
+        fx(() -> { heldWatch.observe(g); return null; });
+        afterMonth = beforeWatch;
+        final List<String> openingLots = lots;
+        List<String> bought = fx(() -> heldWatch.unexplained(g, openingLots, lotsAfter));
+        check("the held watch observes every appended ledger row before it could be trimmed", heldWatch.covered);
+        check("the held rule records no new BUY activity through 63's choices (" + heldWatch.buys + ")", heldWatch.buys.isEmpty());
+        check("fixture: the fund's rule held still through 63's choices, no security it did not already own (" + lots.size() + " lots, then "
                 + lotsAfter.size() + (bought.isEmpty() ? "" : "; new " + bought) + ")", bought.isEmpty());
 
         // KF63 (PO1-notes: "a newly settled holding exposing book fields must receive deliberate coverage"; the 88.7% red was a lot settling
@@ -13258,6 +13450,11 @@ public class KeptCheck {
     }
 
     public static void main(String[] args) throws Exception {
+        if (Boolean.getBoolean("keptcheck.fundOnly")) {
+            heldFundOwnershipFixture();
+            System.out.println(fails == 0 ? "KeptCheck: fund ownership fixture ALL OK" : "KeptCheck: " + fails + " FAILED");
+            System.exit(fails);
+        }
         System.out.println("=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===");
         String down = startJavaFx();
         if (down != null) {
@@ -14089,6 +14286,7 @@ public class KeptCheck {
         ux20GovernmentKept(g, bench);
         // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
         ux20ServicesKept(g, bench);
+        heldFundOwnershipFixture();
 
         System.out.println("\nKRT1, held still: " + heldReadings + " differences only of place or size did not repeat with the model and the clock held still (each printed above, none failed)");
         System.out.println("KBP1, held still: " + blocks + " month's redraws made a block; " + blocksRepeated + " repeated drawn again with the clock held (each failed above), "
