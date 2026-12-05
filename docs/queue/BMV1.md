@@ -70,8 +70,9 @@ The nightly of 2026-12-05 (0.9.279 `1612482c0`, 4,000 months on the box, 629 s) 
 pair (s+1, s+2) is in 6 of the 8 cases known: m2001-m2002 and m1001-m1002 (the windows after m2000 and m1000), the
 12-01 night's m3988-m3989 (after m3987), the 11-29 night's m3001-m3002 among its six, PFR1's m601-m602 (a 2,400-month
 run: after m600), and the brief's m1203-m1204 (2,405 months: after m1202). By chance it would be about one in twelve.
-So look first at what differs between a window's first snapshot and its second: the months before a window are played
-through `skipWatchingGround` without the watch, and the first snapshot is the first plan after them.
+So look first at what differs between a window's first snapshot and its second: outside its windows the watch plans no
+district (`layoutMonth` snapshots only in a window), so a window's first plan is the first in hundreds of months and its
+second is a month after a plan. NRD1 did not trace it; a lead, not a finding.
 
 **Reproduce on the box.** The playtest's city depends on the machine: the laptop's run of `1612482c0` parts from the
 box's at m1102 by a last digit (`Physical relief 97182.4` against `97182.3`), so this case reproduces only on the box.
