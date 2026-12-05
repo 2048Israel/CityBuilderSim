@@ -321,4 +321,11 @@ decisions, checks, records and commits.
   P2 and both P3 checks stay green. The laptop ran it one at a time under the script's 57% admission because
   UX26 reserved the box. Kept in `target/ux25-p1-origin-harness.log`.
 
-Remaining mutation and final-check evidence follows before the provisional ship is pushed.
+- **P2:** change the ADDED band's `a >= 0` to `true`. The named run exits 4 with exactly the new observed-month
+  balance line red in the young town: 22 views, 5 shortfalls and 4 negative-part views still counted. Freight,
+  Luxury Retail and Restaurants at m31, and Freight and Luxury Retail at m35 fail; Freight/Rail Spur at m31
+  has 94.83888 in / 14.24589 out. The final-month-only checks stay green, proving why intermediate reads are
+  needed. Big city, geometry, negative fixtures, P1 and both P3 lines stay green. The script used the laptop
+  while UX26 held the box. Kept in `target/ux25-p2-short-harness.log`.
+
+All four mutations are restored, with `git diff --exit-code -- SectorView.java` clean. Final positive checks follow.
