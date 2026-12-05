@@ -45,7 +45,16 @@ import java.nio.file.StandardCopyOption;
  *   4. THE SAVE. A town stood up on scratch is played with the rule on the dial until its estimate has moved; saved and loaded
  *      fresh, the estimate is the saved one to the bit, and the month after the two cities' estimates, dials and shadows are
  *      the same to the bit; a save from before ASH2-N (no key) opens at NEUTRAL_RATE, loaded cold and loaded into a game whose
- *      estimate stood elsewhere. Every month played holds the money audit.
+ *      estimate stood elsewhere. Every month played holds the money audit. The labour gate's trend crosses to the bit too, and
+ *      a save from before it reads its first month's unemployment as the trend.
+ *   5. THE LABOUR GATE (REV-CBAC1 P2-2). Learning on the miss alone wound the played city's estimate onto its ceiling (AUTO2
+ *      seed 0: 890 of 2,161 months there from m240); HLW keep a miss the labour market contradicts out of r*. On bare managers:
+ *      readLabour() sets the trend on its first reading and the gap against the trend as it stood; a miss the gap contradicts
+ *      past LABOUR_GAP_BAND (a cost push with slack, a shortfall with a tight market) learns nothing, to the bit, and relaxes
+ *      NEUTRAL_RELAX of the way to NEUTRAL_RATE; a miss the gap agrees with, or inside its band, learns NEUTRAL_LEARNING of it as
+ *      before; and no windup holds the ceiling: a cost push leaves it on its first month and closes on the prior as
+ *      (1 - NEUTRAL_RELAX) to the n, and one agreeing month under target moves it at once. Each rule's assertion was shown red
+ *      by a mutation of DebtManager (the batch's notes).
  *
  * Every city lives in GameFiles.scratch(); none touches a save slot 1-9 (the one save is slot 10 of a scratch folder).
  */
@@ -201,6 +210,7 @@ public class NeutralRateCheck {
         theBareEconomy();
         theFloor();
         theSave();
+        theLabourGate();
 
         out.printf("%n%d assertions, run in %.1f s%n", asserted, (System.nanoTime() - started) / 1e9);
         out.println(fails == 0 ? "\nAll NeutralRateCheck assertions passed." : "\n" + fails + " FAILED");
@@ -414,17 +424,20 @@ public class NeutralRateCheck {
         check("fixture: the town's rule holds the dial and its estimate has moved off NEUTRAL_RATE",
                 dm.ruleHoldsTheDial() && !bits(dm.getNeutralEstimate(), DebtManager.NEUTRAL_RATE),
                 String.format("month %d, the estimate %.8f", town.getMonth(), dm.getNeutralEstimate()));
-        double saved = dm.getNeutralEstimate();
+        double saved = dm.getNeutralEstimate(), savedTrend = dm.getUnemploymentTrend();
         quietly(() -> town.saveGame(SLOT, "the rule's own neutral"));
 
         Game twin = new Game(files);
         quietly(() -> twin.loadGameSave(SLOT));
         check("saved and loaded fresh, the estimate is the saved one to the bit", bits(twin.getDebtManager().getNeutralEstimate(), saved));
+        check("...and so is the labour gate's trend, a number once the town has played", Double.isFinite(savedTrend)
+                && bits(twin.getDebtManager().getUnemploymentTrend(), savedTrend), String.format("%.12g against %.12g", twin.getDebtManager().getUnemploymentTrend(), savedTrend));
         play(town);
         play(twin);
         DebtManager td = twin.getDebtManager();
-        check("...and the month after, the two cities' estimates, dials and shadows are the same to the bit",
-                bits(td.getNeutralEstimate(), dm.getNeutralEstimate()) && bits(td.getPolicyRate(), dm.getPolicyRate()) && bits(td.getRuleShadow(), dm.getRuleShadow()),
+        check("...and the month after, the two cities' estimates, trends, dials and shadows are the same to the bit",
+                bits(td.getNeutralEstimate(), dm.getNeutralEstimate()) && bits(td.getUnemploymentTrend(), dm.getUnemploymentTrend())
+                        && bits(td.getPolicyRate(), dm.getPolicyRate()) && bits(td.getRuleShadow(), dm.getRuleShadow()),
                 String.format("estimate %.12f against %.12f", td.getNeutralEstimate(), dm.getNeutralEstimate()));
 
         GameFiles old = GameFiles.scratch("neutralratecheck-before");
@@ -435,20 +448,111 @@ public class NeutralRateCheck {
         Path file = old.saveFile(SLOT);
         JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         check("fixture: the save carries the estimate", json.has("policyNeutral") && bits(json.get("policyNeutral").getAsDouble(), saved));
+        check("fixture: ...and the labour gate's trend", json.has("policyUnemploymentTrend") && bits(json.get("policyUnemploymentTrend").getAsDouble(), savedTrend));
         json.remove("policyNeutral");
+        json.remove("policyUnemploymentTrend");
         Files.writeString(file, json.toString());
         Game cold = new Game(old);
         quietly(() -> cold.loadGameSave(SLOT));
-        check("a save from before ASH2-N (no key) opens the estimate at NEUTRAL_RATE", cold.getLoadFailure() == null
-                && bits(cold.getDebtManager().getNeutralEstimate(), DebtManager.NEUTRAL_RATE));
+        check("a save from before ASH2-N (no key) opens the estimate at NEUTRAL_RATE, its trend waiting for a reading", cold.getLoadFailure() == null
+                && bits(cold.getDebtManager().getNeutralEstimate(), DebtManager.NEUTRAL_RATE) && Double.isNaN(cold.getDebtManager().getUnemploymentTrend()));
         Game warm = new Game(old);
         quietly(() -> warm.loadGameSave(SLOT));
         warm.getDebtManager().setNeutralEstimate(ELSEWHERE);
         quietly(() -> warm.loadGameSave(SLOT));
         check("...and so it does loaded into a game whose estimate stood elsewhere", bits(warm.getDebtManager().getNeutralEstimate(), DebtManager.NEUTRAL_RATE));
         play(cold);
-        check("...and its first month runs the rule from there", cold.getLoadFailure() == null && cold.getDebtManager().ruleHoldsTheDial(),
-                String.format("the estimate %.12f", cold.getDebtManager().getNeutralEstimate()));
+        check("...and its first month runs the rule from there, the month's unemployment its trend's first reading",
+                cold.getLoadFailure() == null && cold.getDebtManager().ruleHoldsTheDial() && Double.isFinite(cold.getDebtManager().getUnemploymentTrend()),
+                String.format("the estimate %.12f, the trend %.6f", cold.getDebtManager().getNeutralEstimate(), cold.getDebtManager().getUnemploymentTrend()));
         check("every month played held the money audit (" + audited + " months)", auditBroken == 0, firstBroken);
+    }
+
+    /* =====================================================================
+       5. THE LABOUR GATE
+       ===================================================================== */
+
+    /** Fixture: the natural unemployment the bare managers' trend is set at, and a core a point over the target (a miss Standard answers whole). */
+    static final double NATURAL = .06, OVER = TARGET + .01, UNDER = TARGET - .01;
+
+    /** Fixture: unemployment twice the gate's band from the trend, slack and tight, and half the band, inside it. */
+    static final double SLACK = NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager.LABOUR_GAP_BAND,
+            INSIDE = NATURAL + DebtManager.LABOUR_GAP_BAND / 2;
+
+    /** Fixture: the months of cost push the manager at its ceiling takes, and how near the closed form they land: a rule's month to the bit, compounded. */
+    static final int PUSH_MONTHS = 120;
+    static final double CLOSED_NEAR = 1e-12;
+
+    /** A bare manager on the rule at this estimate, its trend set at NATURAL, the month's labour read at this unemployment. */
+    static DebtManager gated(double estimate, double unemployment) {
+        DebtManager d = new DebtManager();
+        d.setInflationTarget(TARGET);
+        d.setPolicyRate(DebtManager.NEUTRAL_RATE);
+        d.setAutopilot(true);
+        d.setNeutralEstimate(estimate);
+        d.setUnemploymentTrend(NATURAL);
+        d.readLabour(unemployment);
+        return d;
+    }
+
+    static void theLabourGate() {
+        out.println("\n--- 5. the labour gate: a miss the labour market contradicts learns nothing and the prior pulls; agreement learns; no windup holds the ceiling ---");
+        DebtManager r = new DebtManager();
+        check("a new manager's trend waits for a reading, its gap nothing", Double.isNaN(r.getUnemploymentTrend()) && bits(r.getLabourGap(), 0));
+        r.readLabour(NATURAL);
+        check("the first reading is the trend, a gap of nothing", bits(r.getUnemploymentTrend(), NATURAL) && bits(r.getLabourGap(), 0));
+        r.readLabour(SLACK);
+        check("the next is read against the trend as it stood, then the trend closes NAIRU_SMOOTHING of its distance",
+                bits(r.getLabourGap(), NATURAL - SLACK) && bits(r.getUnemploymentTrend(), NATURAL + DebtManager.NAIRU_SMOOTHING * (SLACK - NATURAL)));
+        double trend = r.getUnemploymentTrend(), gap = r.getLabourGap();
+        r.readLabour(Double.NaN);
+        check("a reading that is not a number changes nothing", bits(r.getUnemploymentTrend(), trend) && bits(r.getLabourGap(), gap));
+
+        double miss = DebtManager.answeredMiss(OVER, TARGET, STANDARD);
+        DebtManager prior = gated(DebtManager.NEUTRAL_RATE, SLACK);
+        prior.ruleMonth(OVER, 0);
+        check("a cost push (over target, the market slack past the band) learns nothing: at the prior the estimate holds to the bit",
+                bits(prior.getNeutralEstimate(), DebtManager.NEUTRAL_RATE), String.format("%.12f", prior.getNeutralEstimate()));
+        double high = TARGET + .03;
+        DebtManager above = gated(high, SLACK);
+        above.ruleMonth(OVER, 0);
+        check("...and above the prior it does not rise: it closes NEUTRAL_RELAX of its distance to NEUTRAL_RATE, to the bit",
+                bits(above.getNeutralEstimate(), high + DebtManager.NEUTRAL_RELAX * (DebtManager.NEUTRAL_RATE - high)),
+                String.format("%.12f, the miss alone would have set %.12f", above.getNeutralEstimate(), high + DebtManager.NEUTRAL_LEARNING * miss));
+        DebtManager shortfall = gated(high, TIGHT);
+        shortfall.ruleMonth(UNDER, 0);
+        check("a shortfall with the market tight learns nothing either: it relaxes the same way",
+                bits(shortfall.getNeutralEstimate(), high + DebtManager.NEUTRAL_RELAX * (DebtManager.NEUTRAL_RATE - high)));
+
+        DebtManager hot = gated(DebtManager.NEUTRAL_RATE, TIGHT);
+        hot.ruleMonth(OVER, 0);
+        check("agreement learns: over target with the market tight lifts it NEUTRAL_LEARNING of the miss, to the bit",
+                bits(hot.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * miss));
+        double under = DebtManager.answeredMiss(UNDER, TARGET, STANDARD);
+        DebtManager cold = gated(DebtManager.NEUTRAL_RATE, SLACK);
+        cold.ruleMonth(UNDER, 0);
+        check("...and under target with the market slack lowers it the same way",
+                bits(cold.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * under));
+        DebtManager quiet = gated(DebtManager.NEUTRAL_RATE, INSIDE);
+        quiet.ruleMonth(OVER, 0);
+        check("a gap inside its band neither confirms nor contradicts: the miss learns as before (the bare economy's case, sections 2 and 3)",
+                bits(quiet.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * miss));
+
+        double ceiling = TARGET + DebtManager.NEUTRAL_REAL_CEILING;
+        DebtManager wound = gated(ceiling, SLACK);
+        wound.ruleMonth(OVER, 0);
+        check("no windup holds the ceiling: a cost push takes the estimate off it on its first month",
+                wound.getNeutralEstimate() < ceiling, String.format("%.12f against the ceiling %.12f", wound.getNeutralEstimate(), ceiling));
+        for (int m = 1; m < PUSH_MONTHS; m++) {
+            wound.setUnemploymentTrend(NATURAL);
+            wound.readLabour(SLACK);
+            wound.ruleMonth(OVER, 0);
+        }
+        near("...and after " + PUSH_MONTHS + " months of it stands where the prior's pull compounds to, (1 - NEUTRAL_RELAX) to the n of the way",
+                wound.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + (ceiling - DebtManager.NEUTRAL_RATE) * Math.pow(1 - DebtManager.NEUTRAL_RELAX, PUSH_MONTHS), CLOSED_NEAR);
+        DebtManager top = gated(ceiling, SLACK);
+        top.ruleMonth(UNDER, 0);
+        check("...and one month under target with the market slack moves it off at once, NEUTRAL_LEARNING of the miss: the ceiling holds nothing back",
+                bits(top.getNeutralEstimate(), ceiling + DebtManager.NEUTRAL_LEARNING * under));
     }
 }

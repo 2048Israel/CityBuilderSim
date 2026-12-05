@@ -3,6 +3,57 @@
 Builder: Claude (Opus), headless, batch/CBAC1 cut from origin/main 2323f9252 (0.9.256). Briefs: `docs/queue/BPM1-notes.md` (call 4,
 section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
+## Paused (14:05 12-05, the budget stop; Codex carries it from here)
+
+**The orchestrator's instruction (13:27 12-05), the task:** gate ASH2-N's learning before the 80; don't ship it bounded. An
+estimate on its own ceiling 890 of 2,161 months, never below 5.6% after m240 (even at 1.71% yoy), is windup, not learning; HLW's
+r* reads about 0-2.5% real. Mend it as HLW does: the estimate learns only when the core miss and the labour (or output) gap
+agree; a cost-push miss with slack learns nothing; the estimate may relax toward its prior when they disagree, if the literature
+backs it (say which). Rerun the one-seed probe (AUTO2 seed 0, 2,400 months) and report the median estimate, the months at the
+ceiling and at the floor, and the per-era readings, with a fixture red by mutation for each rule: a cost push learns nothing,
+agreement learns, no windup holds the ceiling. Merge origin/main on the way (done: 0.9.283, `88bd57244`). A mechanism change
+owes REV-CBAC1's delta look: mail "mends at" with the probe's figures. The 80 runs once, on the mended tree, against the newest
+baseline (`docs/ensemble/0.9.282.md` at 11:39 12-05; ask the orchestrator).
+
+**What is built (this commit; compiles, `--fast` exit 0; NOT yet run: NeutralRateCheck, the mutations, any other harness).**
+`DebtManager`, a paragraph "THE LABOUR GATE" in the banner "the rule's own neutral", three dials and a reading:
+`readLabour(u)` (Game, every month just before the dial block, `populationManager.getUnemploymentRate()`): the gap is the trend
+as it stood less u (above nothing when tight), then the trend closes `NAIRU_SMOOTHING` (1/120) of its distance (a one-sided
+time-varying NAIRU, Staiger, Stock and Watson 1997); the first reading is the trend. `revisedNeutral()`: at a stop it holds as
+before; when `labourContradicts(miss, gap)` (over target with the gap under -`LABOUR_GAP_BAND` (.005), or under target with it
+over +.005) it learns nothing and relaxes `NEUTRAL_RELAX` (1/120) of its distance to `NEUTRAL_RATE`; otherwise (agreement, or a
+gap inside the band) it learns `NEUTRAL_LEARNING` x miss as before. ★ Why a gap inside the band learns: at a steady state with
+the neutral wrong the economy sits at its natural rate with inflation steadily off target (NeutralRateCheck's bare economy,
+sections 2-3, reads no labour, gap 0), the case the estimate was built for; a strict "only on agreement" never learns there.
+★ The relaxation's literature: a stationary natural rate reverts to its steady state (Barsky, Justiniano and Melosi 2014, AER
+P&P; Curdia, Ferrero, Ng and Tambalotti 2015, JME); HLW 2017's r* is a random walk and would hold still, and offline (below)
+holding still left the played city on its ceiling. The trend is saved (`DataSave.policyUnemploymentTrend`, Game's save and
+load beside `policyNeutral`; null reads NaN: the first month's unemployment is the trend). NeutralRateCheck: section 4 gains
+the trend's save assertions; a new section 5, "the labour gate" (header item 5): the reading, a cost push learns nothing (at
+the prior to the bit; above it relaxes, does not rise), a tight-market shortfall relaxes too, agreement learns both ways, a gap
+inside the band learns, and no windup holds the ceiling (off it on the first cost-push month, then the closed form
+(1 - NEUTRAL_RELAX)^120; one agreeing month under target moves it at once).
+
+**The probe on this tree (laptop, local, `target/cbac1/enstest/cbac1-gate1`, AUTO2 seed 0, 2,400 months, the neutral, the gap
+and the trend as `-Densemble.extra` columns):** median 5.54% nominal (3.54% real; ungated 5.98%); at the ceiling 195 of 2,161
+months from m240 (ungated 890); at the floor 0; A1 2.66% (ungated 2.68%); yoy off the floor 2.76%; no months at 0%; the dial
+averages 7.26% (ungated 7.72%). Per 480-month era from m240, the neutral's mean, months at the ceiling, yoy, the dial: 5.21%,
+82/480, 4.34%, 8.49% | 5.61%, 29/480, 2.56%, 5.85% | 5.59%, 51/480, 1.48%, 6.81% | 4.59%, 0/480, 3.64%, 8.16% | 5.74%,
+33/241, 0.83%, 6.70%. Read: the gate takes the windup off the ceiling (890 to 195), but the estimate still sits about 3.5% real,
+over HLW's 0-2.5%; the young city's boom (tight labour, high inflation, a 5% real rate) is agreement, so it learns up there.
+Offline on the ungated run's CSV (`target/cbac1/gatesim2.py`, no feedback, the headline for the core): relaxation 0 left 790
+months on the ceiling, 1/240 300, 1/120 185, 1/60 137 (medians 5.85%, 5.49%, 4.90%, 4.15%).
+
+**Next (whoever resumes):** 1. run NeutralRateCheck (`./batch-check.sh NeutralRateCheck`), fix what is red; 2. the mutations,
+one at a time on a copy of DebtManager compiled into `target/cbac1/mut` ahead of target/classes: `labourContradicts` always
+false (the cost-push assertions go red), the gate inverted (agreement goes red), `NEUTRAL_RELAX` 0 (no-windup goes red); write
+which went red into section 4 of these notes; 3. decide with the orchestrator whether 3.5% real is the city's or the gate's
+(a stronger relaxation, or the gap's band, moves it; the offline table above); 4. the harnesses the change reads: NeutralRateCheck,
+CurrencyCheck, RateRuleCheck, SaveFileCheck, PolicyPreview's checks, HomeMarket's, CentralBankCheck (box, ~17 min), then the
+pick; 5. mail "CBAC1 mends at <commit>" with the probe's figures (REV-CBAC1's delta look); 6. the 80 on the go
+(`JAVA_OPTS=-Densemble.extra=neutral=getDebtManager.getNeutralEstimate;ugap=getDebtManager.getLabourGap`, the newest baseline,
+counted by `target/cbac1/neutral80.py`), then "dry run?".
+
 ## Where it stands (17:50 12-03, the 80 next)
 
 REV-CBAC1 (Claude, a stranger, on `38abddab3`): SHIP, two P2s and two P3s, none blocking. Mended in `d4f0697f3`, strings and one

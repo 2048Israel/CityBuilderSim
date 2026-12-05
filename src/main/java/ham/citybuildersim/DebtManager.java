@@ -436,7 +436,33 @@ public class DebtManager {
        NEUTRAL_REAL_FLOOR and NEUTRAL_REAL_CEILING. Held at the default
        target, so the target's own term stays the rule's (ruleRate()), and
        at NEUTRAL_RATE the rule is the fixed one to the bit. Saved; a save
-       from before opens it at NEUTRAL_RATE. */
+       from before opens it at NEUTRAL_RATE.
+
+       THE LABOUR GATE (REV-CBAC1 P2-2, 2026-12-05). Learning on the miss
+       alone wound the played city's estimate up to its ceiling: AUTO2 seed 0
+       sat there 890 of 2,161 months from m240, and never fell below 5.6% even
+       in a stretch at 1.71% a year, since a miss the rate barely moves (a
+       cost push, the founding's boom) moved it as surely as a wrong neutral.
+       Holston, Laubach and Williams (2017) read r* off the IS curve and keep
+       such misses out of it through the Phillips curve: inflation over target
+       says the neutral is too low only when the economy is running hot. So
+       the rule reads the labour market too (readLabour(), every month):
+       unemployment against its own trend, the city's natural rate, a
+       one-sided smoother of NAIRU_SMOOTHING (a time-varying NAIRU, as
+       Staiger, Stock and Watson 1997 have it). A miss the labour gap
+       contradicts past LABOUR_GAP_BAND (over target with slack: a cost push;
+       under it with a tight market) teaches nothing about the neutral, and
+       the estimate relaxes NEUTRAL_RELAX of its distance to its prior,
+       NEUTRAL_RATE, as a stationary natural rate does where the evidence is
+       silent (the natural rate of Barsky, Justiniano and Melosi 2014 and of
+       Curdia, Ferrero, Ng and Tambalotti 2015 reverts to its steady state;
+       HLW's random walk would hold still, and held still the played city
+       stayed on its ceiling). A miss the gap agrees with learns as before,
+       and so does one the gap neither confirms nor contradicts (inside its
+       band): at a steady state with the neutral wrong the economy sits at its
+       natural rate with inflation steadily off target, the case the estimate
+       was built for. The trend is saved; a save from before reads its first
+       month's unemployment as the trend, a gap of nothing. */
 
     /** The share of the month's answered miss the rule's neutral moves by (ASH2-N): 1/120, a time constant of five years at phi 1.5 and 0.23 points a year at main's 2.3-point miss, about the FOMC's longer-run dot's 1.75 points from 2012 to 2019 (est.). */
     public static final double NEUTRAL_LEARNING = 1.0 / 120;
@@ -446,6 +472,47 @@ public class DebtManager {
 
     /** The highest neutral real rate the city's estimate takes (ASH2-N): 4%, twice Taylor's 1993 2% and twice the replays' 2.1%, a bound on the estimate rather than a figure from the world (est.). */
     public static final double NEUTRAL_REAL_CEILING = .04;
+
+    /** How fast the city's natural unemployment, the trend of the rate, follows it (the labour gate): 1/120 of the gap a month, a ten-year one-sided smoother, as slow as the time-varying NAIRU's drift over decades (Staiger, Stock and Watson 1997, est.). */
+    public static final double NAIRU_SMOOTHING = 1.0 / 120;
+
+    /** How far unemployment must stand from its trend before the labour market says anything about the neutral (the labour gate): half a point, either side (est.). */
+    public static final double LABOUR_GAP_BAND = .005;
+
+    /** The share of its distance to NEUTRAL_RATE the estimate closes in a month the labour gap contradicts the miss (the labour gate): 1/120, the pace it learns at (est.). */
+    public static final double NEUTRAL_RELAX = 1.0 / 120;
+
+    /** The city's natural unemployment, the trend of the rate (the labour gate): not a number until the first month's reading sets it. */
+    private double unemploymentTrend = Double.NaN;
+
+    /** The labour gap the month's rule reads: the trend before the month less the month's unemployment, above nothing when the market runs tight. */
+    private double labourGap;
+
+    /**
+     * The month's labour market (the labour gate; Game, every month before the dial): the gap is the trend as it stood less this
+     * unemployment, then the trend closes NAIRU_SMOOTHING of its distance to it; the first reading is the trend, a gap of nothing.
+     * A reading that is not a number changes nothing.
+     */
+    public void readLabour(double unemployment) {
+        if (!Double.isFinite(unemployment)) return;
+        if (!Double.isFinite(unemploymentTrend)) unemploymentTrend = unemployment;
+        labourGap = unemploymentTrend - unemployment;
+        unemploymentTrend += NAIRU_SMOOTHING * (unemployment - unemploymentTrend);
+    }
+
+    /** The city's natural unemployment, the trend the labour gate reads the gap against; not a number before the first reading. Pure. */
+    public double getUnemploymentTrend() { return unemploymentTrend; }
+
+    /** Sets the trend, from a save or a fixture; one that is not a number (a save from before) waits for the first reading. */
+    public void setUnemploymentTrend(double trend) { unemploymentTrend = Double.isFinite(trend) ? trend : Double.NaN; }
+
+    /** The labour gap the month's rule reads (the labour gate): above nothing when the market runs tight. Pure. */
+    public double getLabourGap() { return labourGap; }
+
+    /** Whether the labour gap contradicts the miss past LABOUR_GAP_BAND (the labour gate): over target with slack, under it with a tight market. Pure. */
+    public static boolean labourContradicts(double miss, double gap) {
+        return miss > 0 && gap < -LABOUR_GAP_BAND || miss < 0 && gap > LABOUR_GAP_BAND;
+    }
 
     /** The rule's neutral nominal rate at the default target (ASH2-N): the city's estimate, NEUTRAL_RATE until the rule's months move it. */
     private double neutralEstimate = NEUTRAL_RATE;
@@ -478,12 +545,14 @@ public class DebtManager {
         return Math.abs(gap) <= band ? 0 : gap - Math.copySign(band, gap);
     }
 
-    /** What the rule's month does to the estimate (ASH2-N): what reviseNeutral() would set at this inflation, read without setting it. Pure. */
+    /** What the rule's month does to the estimate (ASH2-N): what reviseNeutral() would set at this inflation and the month's labour gap, read without setting it. Pure. */
     public double revisedNeutral(double inflation) {
         double rule = ruleRate(inflation);
         if (!(rule > MIN_POLICY_RATE && rule < MAX_POLICY_RATE)) return neutralEstimate;   // at a stop the miss is the dial's, not the neutral's
         double miss = answeredMiss(inflation, inflationTarget, strictness);
-        return Double.isFinite(miss) ? boundNeutral(neutralEstimate + NEUTRAL_LEARNING * miss) : neutralEstimate;
+        if (!Double.isFinite(miss)) return neutralEstimate;
+        if (labourContradicts(miss, labourGap)) return neutralEstimate + NEUTRAL_RELAX * (NEUTRAL_RATE - neutralEstimate);   // the labour gate: a miss the market contradicts is not the neutral's; the prior pulls
+        return boundNeutral(neutralEstimate + NEUTRAL_LEARNING * miss);
     }
 
     /** The rule's month revises the estimate by its miss (ASH2-N; ruleMonth(), after the dial is set). */
