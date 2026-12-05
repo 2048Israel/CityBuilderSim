@@ -116,7 +116,7 @@ final class Frame {
         return "showFinanceMenu".equals(ui.currentScreen) && ui.financesScreen != null && "Borrow".equals(ui.financesScreen.financeArea);
     }
 
-    /** Whether the page on show is Policy's hub or a page of one of its areas (PolicyScreen.AREAS), drawn in the panel (UX23): an old door's page (Money and Zoning, PolicyScreen.OLD_DOORS, and Wages' ladder) stays wide, as today, until what draws it lands (PolicyScreen.oldDoorPage). */
+    /** Whether the page on show is Policy's hub or a page of one of its areas (PolicyScreen.AREAS), drawn in the panel (UX23): an old door's page (Money's currency page, PolicyScreen.OLD_DOORS) stays wide, as today, until what draws it lands (PolicyScreen.oldDoorPage). */
     boolean policyPanel() {
         return "showPolicyMenu".equals(ui.currentScreen) && ui.policyScreen != null && !ui.policyScreen.oldDoorPage();
     }
