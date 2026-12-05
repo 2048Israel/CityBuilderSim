@@ -59,7 +59,8 @@ Also not built, and not in the brief: mockup 9's queue pips under the investors'
 
 ## Checks
 
-- SectorsViewCheck 74/0, with section 8 holding the month cache. ChainViewCheck all OK.
+- SectorsViewCheck all OK: section 8 holds the month cache, and section 9 (REV-UX21) holds it through a rezone and a buy
+  within the month. ChainViewCheck all OK.
 - BooksPanelCheck: sections 1 and 5-7 rewritten; the old fit sections are now 9 and 10.
 - SankeyCheck: section 6, 113/0.
 - PanelPagesCheck: sections 9, 10 and 13 rewritten. The moved doors are asserted at Books → Roads, Freight's row, and the
@@ -87,7 +88,9 @@ Every ★ in Progress. Each is listed here once:
 - Luxury shops and restaurants stand with the shops and services. Oil and Refining stand at the ground and in the works.
 - CHAIN_VIEWS is By stage alone until UX26 adds the Picture. A break's figure is what is paid abroad.
 - Landlords draw no gates card. Investors' Construction door opens Build's construction page.
-- The list's folds weigh each bare sector's best building once a month (`SectorsView.bestOfMonth`).
+- The list's folds and The chain weigh each sector's best building once a month (`SectorsView.bestOfMonth`). It is
+  weighed afresh when its own free ground or deposit moves within the month (REV-UX21). Any other move, a policy put in
+  place say, shows in the folds from the next month.
 - Investors keeps its Summary | Statement switch for the investor report.
 - The books' cash bridge grows on a fresh month, as the income waterfall did.
 - The Land office's Zoning stages on Policy's one proposal. The forest law's two dials sit on the ground page.
@@ -217,3 +220,21 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
 - S8b cab9ca844: KeptCheck section 113 (The books kept across months, an unfolded statement, the doors and the scroll);
   48, 49, 51 and kp2bSets repointed to The books. Section 51 was red (the income waterfall that grew went with S5b): ★
   the Picture's cash bridge grows on a fresh month at counting speeds as the income waterfall did. KeptCheck ALL OK (box).
+- REV-UX21 (21:58, on f54bc94aa): HOLD on one P1, the month cache. Mended at f563ea687, all five findings:
+  1. P1. `SectorsView.bestOfMonth` now holds each best building together with the free ground (`Game.freeGroundFor`)
+     and the deposit answer (`hasDepositFor`) that its gates read. Every later reading compares the two and weighs
+     afresh if either moved: a plot bought, ground rezoned, an order taking ground, or a parcel with ore. A redraw still
+     weighs nothing (KeptCheck section 47).
+     - New section 9 of SectorsViewCheck, on the city of millions: Retail's Commercial Bank is clear until 16.13 km² is
+       zoned for Food Processing in the same month. The bare reading then says land, and so does the held one. One plot
+       bought gives the ground back, and both readings say "nothing stops it" again.
+     - Mutation: with `Held.stands()` returning true, the section is red at two lines. After the rezone the held reading
+       says "nothing stops it" against the bare "land"; before the buy it still says "nothing stops it". The log is
+       target/svc-mutation.log. No bare sector qualified for the fixture: in the city of millions each meets staff, ore
+       or a licence first. So the fixture takes any sector, as The chain's breaks do.
+  2. P3. The WeakReference is gone. The cache is keyed on the city's `Sectors` and the month: a load makes a new
+     `Sectors` (buildWorld() builds a new EconomyManager), and the next reading lets the old city go. The comment now
+     says it is held strongly, and for which city.
+  3. P3. `ChainView`'s breaks and `bareReasons` read `bestOfMonth`, so the clock's redraws of The chain weigh nothing.
+  4. P3. Transit's chip reads `getRiderShare()`.
+  5. P3. PanelPagesCheck's Ports fixture asks for a transit bill above 0 again.
