@@ -130,7 +130,6 @@ final class ConstructionScreen {
     /** A new city or a load: nothing of the last city's page is kept. */
     void forget() {
         pool.forget();
-        pickerList = null;
     }
 
     /** Another city opened (UserInterface.leaveTheLastCity()): nothing of it is picked to come down, and no site is open. */
@@ -1077,9 +1076,6 @@ final class ConstructionScreen {
        (Construction > Pull down; the map card's Pull down is a later slice's.)
        ===================================================================== */
 
-    /** The picker's list of rows as the last draw made it, which the find box refills in place as it is typed in. */
-    private VBox pickerList;
-
     /** Whether Pull down is docked beside the panel (UX23, slice 18): its level is on and the panel is the form drawn; wide it is the page. */
     boolean docked() { return PULL_DOWN.equals(homeOf(tab)) && ui.frame != null && ui.narrowNow(); }
 
@@ -1125,18 +1121,18 @@ final class ConstructionScreen {
         // ---- the picker ----
         // Kept (KP3): the box is the one the last draw made, its text set only where it differs and never while it has the
         // focus (the player typing owns it), its listener added once and reading the screen when it fires; typed in, it
-        // refills the list in place as it always did, and a draw sets the box to what the screen says without saying it was typed.
+        // draws the page (UX23, slice 19: it refilled the list outside a draw, which made the rows' and headings' nodes outside the
+        // pool, and the month's draw handed the pool's back in their place), and a draw sets the box to what the screen says without saying it was typed.
         TextField find = Kept.of(TextField.class, TextField::new);
         Kept.text(find, filter);
         find.setPromptText("Find a building");
         find.setMaxWidth(Double.MAX_VALUE);
         VBox list = Kept.column(2);
-        pickerList = list;
         if (Kept.isNew(find)) {
             find.textProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 filter = now == null ? "" : now;
-                fillPicker(pickerList);
+                draw();
             });
         }
         fillPicker(list);

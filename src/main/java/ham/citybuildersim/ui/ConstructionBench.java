@@ -519,7 +519,13 @@ public final class ConstructionBench {
         });
     }
 
-    /** How many nodes are the ones they had across a month played and drawn: {the panel's, those kept, the dock's, those kept}. */
+    /** The dock's nodes that monthKeeps() found new, each as its class, its text and its style classes: what a failed count says it was. */
+    private List<String> newInDock = List.of();
+
+    /** The dock's nodes the last monthKeeps() found were not there before the month. */
+    public List<String> newInDock() { return newInDock; }
+
+    /** How many nodes are the ones they had across a month played and drawn: {the panel's, those kept, the dock's, those kept}; newInDock() names the dock's new ones. */
     public int[] monthKeeps() throws Exception {
         java.util.Set<Node> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         frame.act(() -> walkPage(before::add));
@@ -533,10 +539,14 @@ public final class ConstructionBench {
                 out[0]++;
                 if (before.contains(n)) out[1]++;
             });
+            List<String> made = new ArrayList<>();
             if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> {
                 out[2]++;
                 if (before.contains(n)) out[3]++;
+                else made.add(n.getClass().getSimpleName() + (n instanceof Labeled l && l.getText() != null ? " \"" + l.getText() + "\"" : "")
+                        + (n.getStyleClass().isEmpty() ? "" : " " + n.getStyleClass()));
             });
+            newInDock = made;
         });
         return out;
     }

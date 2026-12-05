@@ -13174,6 +13174,10 @@ public class KeptCheck {
             bench.home(p);
             // Nothing staged, as Policy's page opened (KeptBench.policyOpen drops the staged set): The dials share Policy's, and keep what was staged.
             bench.policyDrop();
+            // A release on the dial redraws the screen registered last (UserInterface.redraw()), which for a player is the Bank tab the dial is on: the Bank tab is shown through its
+            // real show, as section 91 does (UX23, slice 19: left to the section before, Build, the release drew Build, the next kept draw met another screen and forgot the pool, and the
+            // thumb read was the retired node's).
+            bench.showBank();
             bench.drawKept(p);
             bench.passes();
             javafx.scene.control.Slider bar = bench.policySliders().get(0);
@@ -13327,12 +13331,16 @@ public class KeptCheck {
         try {
             c.size(1280, 560);
             String own = fx(() -> {
-                for (BuildingsTemplate t : town.getBuildingManager().getTemplates()) {
-                    if (t != null && town.demolishable(t) > 0 && town.isCitysToDemolish(t)) return t.getName();
-                }
-                return null;
+                // The young town has no building of the city's own to pull down, and stands builders' yards and no other depot, so the last is kept (PT1-M4): as ConstructionPageCheck's
+                // section 6 does, its depots are scrapped (BuildingsStacks.removeQuantity()) and yards stood to ConstructionPageCheck.YARDS. A yard is the Construction sector's, so Pull down
+                // lists it for a buy-out, and a pick of it stages as any kind does.
+                BuildingManager bm = town.getBuildingManager();
+                BuildingsTemplate yard = bm.getTemplateByName("Builders' Yard"), depot = bm.getTemplateByName("Construction Depot");
+                bm.getStack(depot).removeQuantity(bm.getQuantity(depot.getId()));
+                if (town.standingToDemolish(yard) < ConstructionPageCheck.YARDS) bm.addStack(yard, ConstructionPageCheck.YARDS - town.standingToDemolish(yard), true);
+                return town.demolishable(yard) > 0 && (town.isCitysToDemolish(yard) || town.isBuyOutable(yard)) ? yard.getName() : null;
             });
-            check("fixture: the city has a kind of its own to pull down (" + own + ")", own != null);
+            check("fixture: the city has a kind to pull down, its builders' yards for a buy-out (" + own + ")", own != null);
             c.fresh();
             c.size(1280, 560);
             c.open();
@@ -13340,12 +13348,12 @@ public class KeptCheck {
             String word = own == null ? "road" : own.substring(0, Math.min(3, own.length())).toLowerCase();
             c.type(word);
             javafx.scene.control.TextField box = c.find();
-            dockHeld("Pull down's picker", ConstructionBench.PULL_DOCK, c::docked, c::dockScroll, c::dockScrollTo, c::monthKeeps);
+            dockHeld("Pull down's picker", ConstructionBench.PULL_DOCK, c::docked, c::dockScroll, c::dockScrollTo, c::monthKeeps, c::newInDock);
             check("...and the find box is the same box with what was typed in it (" + word + ")", box != null && box == c.find() && word.equals(c.found()), String.valueOf(c.found()));
             if (own != null) {
                 c.type("");
                 c.pick(own, false, 1);
-                dockHeld("Pull down's staging card (" + own + ")", ConstructionBench.STAGED_DOCK, c::docked, c::dockScroll, c::dockScrollTo, c::monthKeeps);
+                dockHeld("Pull down's staging card (" + own + ")", ConstructionBench.STAGED_DOCK, c::docked, c::dockScroll, c::dockScrollTo, c::monthKeeps, c::newInDock);
                 check("...and the staging card's pick stands through the month", own.equals(c.picked()) && ConstructionBench.STAGED_DOCK.equals(c.docked()), String.valueOf(c.picked()));
             }
         } finally {
@@ -13355,6 +13363,11 @@ public class KeptCheck {
 
     /** One docked page: docked under its key, kept across a month as the same nodes, its scroll (where it has a run) at its pixel. */
     static void dockHeld(String what, String key, Callable<String> docked, Callable<double[]> scroll, Put put, Callable<int[]> keeps) throws Exception {
+        dockHeld(what, key, docked, scroll, put, keeps, null);
+    }
+
+    /** The same, with a failed count printing the dock's nodes that were new after the month (the page's own reader of them: class, words, style classes). */
+    static void dockHeld(String what, String key, Callable<String> docked, Callable<double[]> scroll, Put put, Callable<int[]> keeps, Callable<java.util.List<String>> made) throws Exception {
         String at = docked.call();
         check(what + " docks beside the panel under its own key (" + key + ")", key.equals(at), String.valueOf(at));
         double[] run = scroll.call();
@@ -13362,7 +13375,7 @@ public class KeptCheck {
         double[] stood = scroll.call();
         int[] kept = quietly(keeps);
         check("...a month played keeps every node of the dock as the one it had (" + kept[3] + " of " + kept[2] + "; the page under it " + kept[1] + " of " + kept[0] + ")",
-                kept[2] > 0 && kept[3] == kept[2], kept[3] + " of " + kept[2]);
+                kept[2] > 0 && kept[3] == kept[2], kept[3] + " of " + kept[2] + (made == null || kept[3] == kept[2] ? "" : "; new: " + made.call()));
         double[] after = scroll.call();
         if (run != null && run[1] > 0) {
             check("...and the dock's scroll is at its pixel (" + String.format("%.0f", stood[0]) + " before, " + (after == null ? "none" : String.format("%.0f of a run of %.0f", after[0], after[1])) + " after)",
