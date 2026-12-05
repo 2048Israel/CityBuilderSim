@@ -275,3 +275,42 @@ mutation shown red, then "mends at <commit>" for a short delta look, then the dr
 it (`./batch-check.sh SectorPictureCheck`, then each mutation in turn, reverted after), KeptCheck 47 still green (P3
 narrows what a goods maker's The month weighs; 47 counts only the landlords), then `--fast`; push; mail the orchestrator
 "UX25 mends at <commit>" with each finding's line and mutation. After REV-UX25's delta look: "UX25 dry run?".
+
+## REV-UX25 mends (Codex takeover, 2026-12-05)
+
+The Paused work above is finished by the checks below. The two view mends are a8f2486b8; the added guard is
+cb682dd60, `SectorPictureCheck` sections 3 and 6. No simulation, save, shared screen method, or UX26 banner changed.
+
+- **P3, kinds weighed (:473).** Section 3 measures `BuildCard.weighings` around a fresh `SectorView.of` and holds
+  the increase to the templated works listed, each built or on site. Both cities have eleven unbuilt goods kinds,
+  so the premise is present. The null-template service block keeps its existing meaning. The initial box run
+  passed both cities (157.6 s).
+- **P3, the store gap (:640).** `storeRecordFixture` picks a drawn goods feed with named home sellers above
+  twice `UNIT`, halves `Input.boughtLocal`, reads a fresh view, and restores the field in `finally`. Home parts
+  must still equal the sellers' record and `foot()` must stay empty. Young: Automotive/Fabricated steel,
+  82.984 in the buyer row against 165.968 in the record; big: Industry/Crops, 16.963 against 33.927. Both pass.
+- **P1, money by origin.** Section 3 separately sums HOME and WORLD money for every feed and product against
+  `moneyHome()` and `moneyAbroad()`, within `CENT`. The earlier total-money checks remain and now say "their sum".
+- **P2, the shortfall.** `readMonth` reads every drawn money view after each of the young town's three AFTER months
+  and on the big city's last month. `readMoneyView` counts shortfalls from the model's inputs exceeding revenue,
+  independently of the ADDED band's direction; it counts negative-part views too. Every observed view holds
+  section 2's works balance, section 6's parts and added-row totals, and empty `foot()`. A shortfall or negative
+  part also runs the existing scale, endpoints, stacks, figures, and frame checks at all three sizes.
+  ★ A returned home payment, offset abroad in the same statement split, supplies a deterministic negative-part
+  fixture without changing total inputs or income rows; both fields are restored in `finally`. The young town's
+  shortfalls must come from its played months. No premise or conservation assertion was weakened.
+- **First full run of all mends:** on the box, all passed (158.4 s). Young: 22 money views, 5 shortfalls,
+  4 negative-part views; big: 7 money views, 0 shortfalls, 3 negative-part views (each count includes its returned-payment
+  fixture). Negative fixtures: Restaurants/Bakery goods and Retail/Bread. Every affected picture passed all three sizes.
+
+### Mutation evidence (uncommitted mutations, each restored immediately after its run)
+
+- **P3 :473:** restore the exception for a goods kind with a recipe and nothing standing or on site. Named
+  `SectorPictureCheck` on the box exits 4: exactly the two new fresh-draw/built-kinds lines fail (one per city,
+  `all built false`). P1, P2 and the store fixture stay green. Kept in `target/ux25-p3-weigh-harness.log`.
+- **P3 :640:** change `bought = captive + city + landed` back to `captive + home + landed`. The box exits 4:
+  exactly the two new half-boughtLocal fixture lines fail. Young, Fabricated steel: 307.06 in / 224.08 out;
+  big, Crops: 244.24 in / 227.28 out. Home parts still hold the record; the store accounting is what fails.
+  All other new checks stay green. Kept in `target/ux25-p3-store-harness.log`.
+
+Remaining mutation and final-check evidence follows before the provisional ship is pushed.
