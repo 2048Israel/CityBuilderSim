@@ -312,3 +312,13 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
     picture at 3 months, and the line choices' room at 5784 (the bank on 0.65% of its weighted book, 1.2e17 to 1.84e19;
     its preferred bought, 8.7e14 of new shares from the households, none from the world, whose test is the dividend
     against its own rate, Equity.offer) and so their six papers. Box run 3 read 6.0% there at 5781 and passed.
+- The dry run at e39608c6f (box, /home/jerus/cbs/runs/cbs-gate-UX21-fSq3jgoD, suite 3027 s): exit 1, two NEW reds, every
+  other red in gate.txt. KeptCheck green there: section 92's panic lifted at 5545 ("2 months after 5543"), section 60's room
+  before the line choices OK.
+  - MoneyWordsCheck, mine: "pages head their tables with a unit" found 2 of the 4 it needs. Main's four were the Bank's
+    Its books in both views and Sectors' Real Estate and Industry Balance sheet; those tables are The books' Statement now,
+    behind the switch, which the walk never pressed. It walks The books as a statement now, as it walks the Bank's: 5 pages
+    on the box (a714f31f0), each saying its figures are rounded.
+  - PrizeCheck, main's: "IllegalArgumentException: Invalid housing quantity" (HousingChoice.quantity from
+    Game.clearTypedHousing in advanceDemographics), red on tonight's nightly of 0.9.279 (1612482c0) on the same line.
+    UX21 changes no housing code. A known-reds row in the ship file names NRD1, its fix, queued and building.
