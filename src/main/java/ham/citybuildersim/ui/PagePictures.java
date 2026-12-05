@@ -116,9 +116,9 @@ public final class PagePictures {
             }));
         }
         // (UX23) Construction is one page in the panel (020), wide (021), and its Pull down (022): Sites and Timeline are the one list, Demolish is Pull down.
-        out.add(new Page("construction", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.LIST); }));
+        out.add(new Page("construction", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.LIST); ui.frame.widen(false); }));
         out.add(new Page("construction-wide", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.LIST); ui.frame.widen(true); }));
-        out.add(new Page("construction-pull-down", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.PULL_DOWN); }));
+        out.add(new Page("construction-pull-down", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.PULL_DOWN); ui.frame.widen(false); }));
         // (UX16) Build's funding page for a run the town is short for, at the default terms, and with the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
         out.add(new Page("build-funding", () -> buildFunding(ui, g, GapFunding.defaultTerm(GapFunding.Way.BILL), GapFunding.defaultTerm(GapFunding.Way.BOND), null)));
         out.add(new Page("build-funding-term", () -> buildFunding(ui, g, 12, 10, GapFunding.Way.BOND)));
@@ -199,17 +199,18 @@ public final class PagePictures {
                 ui.tradeScreen.open(p);
             }));
         }
-        out.add(new Page("policy", () -> { ui.pressRail("policy"); ui.policyScreen.openHub(); }));
+        // Each new panel starts in its panel form: Construction's explicit Wide picture must not choose the rest of the walk's view.
+        out.add(new Page("policy", () -> { ui.pressRail("policy"); ui.policyScreen.openHub(); ui.frame.widen(false); }));
         // The five areas, then the old doors (Money, Zoning) that draw today's pages until UX22 and UX21 take them.
         List<String> policyAreas = new ArrayList<>(List.of(PolicyScreen.AREAS));
         policyAreas.addAll(List.of(PolicyScreen.OLD_DOORS));
         for (String a : policyAreas) {
             for (String p : policyPages(a)) {
-                out.add(new Page("policy-" + slug(a) + "-" + slug(p), () -> { ui.pressRail("policy"); ui.policyScreen.open(a, p); }));
+                out.add(new Page("policy-" + slug(a) + "-" + slug(p), () -> { ui.pressRail("policy"); ui.policyScreen.open(a, p); ui.frame.widen(false); }));
             }
         }
         out.add(new Page("history", () -> ui.pressRail("reports")));
-        out.add(new Page("rankings", () -> ui.pressRail("rankings")));
+        out.add(new Page("rankings", () -> { ui.pressRail("rankings"); ui.frame.widen(false); }));
         // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund. (UX22) A line's page and Close it now are one ticket on the book now: the first is the book with the longest line's ticket open, the second the same ticket with half its face asked (the names stay, so a picture is the same picture before and after).
         out.add(new Page("finances-line", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openLine(longest(g)); }));
         out.add(new Page("finances-close", () -> {
@@ -285,7 +286,7 @@ public final class PagePictures {
     }
 
     /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
-    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances", "bank", "trade");
+    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances", "bank", "trade", "policy", "rankings");
 
     /** The line of the city's paper with the longest to run: the one a page of its own says most of. */
     private static ham.citybuildersim.Debt longest(Game g) {

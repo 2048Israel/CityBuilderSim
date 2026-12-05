@@ -7,8 +7,7 @@ house main2=d8e57c2945816aa7c50133108321d53a branch3=d8e57c2945816aa7c5013310832
 labour main2=6c8be3d37104b21f1fc754272ce5750e branch3=6c8be3d37104b21f1fc754272ce5750e lines=2405/2405 equal=True
 month main2=26812aec909b232c8c08b55aa5c7c5a4 branch3=26812aec909b232c8c08b55aa5c7c5a4 lines=2405/2405 equal=True
 pop main2=25f74eea083dab3a5da23a3887cb8653 branch3=25f74eea083dab3a5da23a3887cb8653 lines=2405/2405 equal=True
-Trace body completed: LongPlaytest log ends All checks passed. Wrapper TRACE_EXIT not yet printed; final wrapper verdict is pending.
-Body FAIL lines:
-Actual failing finding: 
+Trace body completed: LongPlaytest log ends All checks passed.
+Only failing finding (main's CL7):
   FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
-Final wrapper TRACE_EXIT 3: known-only LongPlaytest CL7 finding; main3-young pictures began.
+Final wrapper TRACE_EXIT 3: known-only LongPlaytest CL7 finding.
