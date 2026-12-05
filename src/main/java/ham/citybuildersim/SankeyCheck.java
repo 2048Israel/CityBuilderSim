@@ -87,6 +87,8 @@ public class SankeyCheck {
                 if (down != null) out.println("sections 4 and 5 skipped: the JavaFX toolkit cannot start here (" + down + "); the pane needs it to be laid out");
                 else SankeyPaneSections.run();
             }
+            if (runs(6)) bankSheet();
+            if (runs(7)) tradeByPartner();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -451,6 +453,14 @@ public class SankeyCheck {
         final List<String> refused = new ArrayList<>(), foot = new ArrayList<>(), river = new ArrayList<>(), inputs = new ArrayList<>(),
                 outputs = new ArrayList<>(), rows = new ArrayList<>(), closing = new ArrayList<>(), layout = new ArrayList<>(), tones = new ArrayList<>();
 
+        /** The laws a Sankey that is not the river keeps (UX22's sheet and trade by partner): the river's own are not theirs. */
+        void reportLaws(String where) {
+            check(where + ": refused() is empty for every Sankey drawn (" + sankeys + ")", refused.isEmpty(), refused);
+            check(where + ": foot() is empty for every Sankey drawn: every node foots within a cent", foot.isEmpty(), foot);
+            check(where + ": every Sankey laid out to scale at the panel's width and Wide's", layout.isEmpty(), layout);
+            check(where + ": every tone is a Palette colour", tones.isEmpty(), tones);
+        }
+
         void report(String where) {
             check(where + ": refused() is empty for every Sankey drawn (" + sankeys + ")", refused.isEmpty(), refused);
             check(where + ": foot() is empty for every Sankey drawn: THE MONTH and every plant foot within a cent", foot.isEmpty(), foot);
@@ -607,6 +617,189 @@ public class SankeyCheck {
                     : margin < -CENT ? Math.abs(right + margin) <= CENT && left == 0 : left == 0 && right == 0;
             if (!ok) t.note(t.closing, m + ": margin " + margin + ", in " + left + ", out " + right);
         }
+    }
+
+    /* =====================================================================
+       6 AND 7 (UX22): THE BANK'S SHEET AND TRADE BY PARTNER
+       ===================================================================== */
+
+    /** The months sections 6 and 7 hold their laws on: the playtest's young town, as section 3 founds it, played this many months (each a sheet and a year to date). */
+    static final int MONTHS_67 = 18;
+
+    /** The city sections 6 and 7 read, month by month: section 3's young town founded again, so either runs alone (-Dsankey.only=6). */
+    static List<Game> months67() throws Exception {
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        Game g;
+        try {
+            g = LongPlaytest.probeTodayCity(GameFiles.scratch("sankeycheck-67"), null);
+        } finally {
+            System.setOut(real);
+        }
+        played67 = g;
+        return List.of(g);
+    }
+
+    static Game played67;
+
+    /** Whether section 6 played the city its months: section 7 then plays a few more, not all of them again. */
+    static boolean sheetRan;
+
+    /** Plays the sections' city a month, quietly. */
+    static void play67(Game g) {
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try {
+            LongPlaytest.probePlay(g, g.getMonth() + 1);
+        } finally {
+            System.setOut(real);
+        }
+    }
+
+    static void bankSheet() throws Exception {
+        out.println("--- 6. the bank's sheet (UX22, mockup 18): each band its row's figure by id, the bank its TOTAL ASSETS, the loans their gross, every node footed ---");
+        Game g = played67 != null ? played67 : months67().get(0);
+        Tally t = new Tally();
+        List<String> rows = new ArrayList<>(), bank = new ArrayList<>(), loans = new ArrayList<>();
+        int months = 0, flipped = 0, withYearAgo = 0;
+        for (int m = 0; m < MONTHS_67; m++) {
+            play67(g);
+            SectorStatements.Table sheet = SectorStatements.bankSheet(g.getBank());
+            for (boolean then : new boolean[] { false, true }) {
+                if (then && !sheet.thenKnown()) continue;
+                if (then) withYearAgo++;
+                Sankey s = then ? BankSheetFlow.yearAgo(sheet) : BankSheetFlow.of(sheet);
+                String what = "month " + g.getMonth() + (then ? " a year ago" : "");
+                common(s, what + " sheet", t);
+                months++;
+                double below = sheetBands(s, sheet, then, what, rows);
+                if (below > 0) flipped++;
+                double assets = fig(sheet.row(SectorStatements.BS_ASSETS), then);
+                if (Math.abs(s.in(BankSheetFlow.BANK) - (assets + below)) > CENT)
+                    note(bank, what + ": the bank " + s.in(BankSheetFlow.BANK) + " vs TOTAL ASSETS " + assets + " + below nothing " + below);
+                double gross = fig(sheet.row(SectorStatements.BS_GROSS), then), negLoans = 0;
+                for (Sankey.Link l : s.links()) if (l.to().equals(BankSheetFlow.LOANS) && !l.from().equals(BankSheetFlow.BANK)
+                        && !l.from().equals(BankSheetFlow.ALLOWANCE)) negLoans += l.amount();
+                if (Math.abs(s.value(BankSheetFlow.LOANS) - (gross + negLoans)) > CENT)
+                    note(loans, what + ": the loans " + s.value(BankSheetFlow.LOANS) + " vs gross " + gross);
+            }
+        }
+        sheetRan = true;
+        out.printf("the young town, %d sheets (%d of them a year ago), %d with a line below nothing%n", months, withYearAgo, flipped);
+        check("fixture: the months drew sheets this month and a year ago", months > MONTHS_67 && withYearAgo > 0);
+        t.reportLaws("the bank's sheet");
+        check("every band is its row's figure, by the row's id: each line, the allowance's closing band, TOTAL EQUITY", rows.isEmpty(), rows);
+        check("the bank's node is TOTAL ASSETS (and what a line below nothing drew on the other side)", bank.isEmpty(), bank);
+        check("the loans' node is their gross", loans.isEmpty(), loans);
+    }
+
+    /** A row's figure, this month's or a year ago's. */
+    static double fig(SectorStatements.Row r, boolean then) {
+        return r == null ? Double.NaN : then ? r.then() : r.now();
+    }
+
+    static void note(List<String> list, String what) {
+        if (list.size() < 6) list.add(what);
+    }
+
+    /**
+     * Section 6's band law, restated from the statement: every line of the sheet's assets, loans and liabilities that is not nothing is one band
+     * touching the node named by its id, carrying |its figure|; the allowance a closing band into the loans; TOTAL EQUITY one band into the bank
+     * (or out of it, a hole). Returns what lines below nothing added to the bank's in-side: the assets below nothing and the liabilities' and
+     * equity's that go out, which are drawn on the other side (TOTAL ASSETS + this is the bank's node).
+     */
+    static double sheetBands(Sankey s, SectorStatements.Table sheet, boolean then, String what, List<String> faults) {
+        String section = "";
+        boolean inLoans = false;
+        double below = 0;
+        for (SectorStatements.Row r : sheet.rows()) {
+            String id = r.id();
+            if (id.equals(SectorStatements.BS_ASSETS_HEAD)) section = "assets";
+            if (id.equals(SectorStatements.BS_LOANS_HEAD)) inLoans = true;
+            if (id.equals(SectorStatements.BS_GROSS)) inLoans = false;
+            if (id.equals(SectorStatements.BS_LIABILITIES_HEAD)) section = "liabilities";
+            if (id.equals(SectorStatements.BS_EQUITY_HEAD)) section = "equity";
+            if (id.equals(SectorStatements.BS_MEMO_HEAD)) section = "memo";
+            double v = fig(r, then);
+            boolean equity = id.equals(SectorStatements.BS_EQUITY);
+            if (!equity && (r.kind() != SectorStatements.Kind.LINE || section.equals("equity") || section.equals("memo") || section.isEmpty())) continue;
+            if (!Double.isFinite(v) || v == 0) {
+                for (Sankey.Link l : s.links()) if (l.from().equals(id) || l.to().equals(id)) note(faults, what + ": " + id + " at nothing has a band");
+                continue;
+            }
+            double drawn = 0;
+            String key = equity && v < 0 ? BankSheetFlow.EQUITY_HOLE : id;
+            for (Sankey.Link l : s.links()) if (l.from().equals(key) || l.to().equals(key)) drawn += l.amount();
+            boolean allowance = id.equals(BankSheetFlow.ALLOWANCE);
+            if (allowance && s.sum(Sankey.Kind.CLOSING) < Math.abs(v) - CENT) note(faults, what + ": the allowance is not a closing band");
+            if (Math.abs(drawn - Math.abs(v)) > CENT) note(faults, what + ": " + id + " drawn " + drawn + " vs its row " + v);
+            if (v < 0 && !allowance && !inLoans) below += Math.abs(v);
+        }
+        return below;
+    }
+
+    static void tradeByPartner() throws Exception {
+        out.println("--- 7. trade by partner (UX22, mockup 19): every ribbon a cell, each nation its year's value, the city footed by its closing band ---");
+        Game g = played67 != null ? played67 : months67().get(0);
+        Tally t = new Tally();
+        List<String> cells = new ArrayList<>(), nations = new ArrayList<>(), city = new ArrayList<>(), month = new ArrayList<>();
+        int years = 0, monthsDrawn = 0, namedRest = 0;
+        for (int m = 0; m < (sheetRan ? 3 : MONTHS_67); m++) {
+            play67(g);
+            PartnerTrade.Snapshot snap = g.getPartnerTrade();
+            if (snap == null) continue;
+            for (boolean isMonth : new boolean[] { false, true }) {
+                List<PartnerTrade.Cell> cs = isMonth ? snap.monthCells() : snap.yearCells();
+                if (cs.isEmpty()) continue;
+                Sankey s = isMonth ? TradeFlow.byPartnerMonth(snap) : TradeFlow.byPartner(snap);
+                String what = "month " + g.getMonth() + (isMonth ? " the month" : " the year");
+                common(s, what + " by partner", t);
+                if (isMonth) monthsDrawn++; else years++;
+                List<Good> namedIn = TradeFlow.named(cs, false), namedOut = TradeFlow.named(cs, true);
+                if (s.node(TradeFlow.REST_IN) != null || s.node(TradeFlow.REST_OUT) != null) namedRest++;
+                double[][] rest = new double[2][snap.nations() + 1];
+                double sold = 0, bought = 0;
+                for (PartnerTrade.Cell c : cs) {
+                    sold += Math.max(0, c.valueOut());
+                    bought += Math.max(0, c.valueIn());
+                    if (c.valueIn() > 0) {
+                        if (namedIn.contains(c.good())) ribbon(s, TradeFlow.from(c.nation()), TradeFlow.in(c.good()), c.valueIn(), what, cells);
+                        else rest[0][c.nation()] += c.valueIn();
+                    }
+                    if (c.valueOut() > 0) {
+                        if (namedOut.contains(c.good())) ribbon(s, TradeFlow.out(c.good()), TradeFlow.to(c.nation()), c.valueOut(), what, cells);
+                        else rest[1][c.nation()] += c.valueOut();
+                    }
+                }
+                for (int n = 1; n <= snap.nations(); n++) {
+                    if (rest[0][n] > 0) ribbon(s, TradeFlow.from(n), TradeFlow.REST_IN, rest[0][n], what + " (the rest)", cells);
+                    if (rest[1][n] > 0) ribbon(s, TradeFlow.REST_OUT, TradeFlow.to(n), rest[1][n], what + " (the rest)", cells);
+                    double imp = isMonth ? snap.importValue()[n - 1] : snap.yearImportValue()[n - 1];
+                    double exp = isMonth ? snap.exportValue()[n - 1] : snap.yearExportValue()[n - 1];
+                    if (Math.abs(s.out(TradeFlow.from(n)) - imp) > CENT) note(nations, what + ": nation " + n + " bought from " + s.out(TradeFlow.from(n)) + " vs " + imp);
+                    if (Math.abs(s.in(TradeFlow.to(n)) - exp) > CENT) note(nations, what + ": nation " + n + " sold to " + s.in(TradeFlow.to(n)) + " vs " + exp);
+                }
+                double closing = s.sum(Sankey.Kind.CLOSING);
+                if (Math.abs(closing - Math.abs(sold - bought)) > CENT || Math.abs(s.in(TradeFlow.CITY) - s.out(TradeFlow.CITY)) > CENT
+                        || Math.abs(s.in(TradeFlow.CITY) - Math.max(sold, bought)) > CENT)
+                    note(isMonth ? month : city, what + ": the city in " + s.in(TradeFlow.CITY) + ", out " + s.out(TradeFlow.CITY) + ", closing " + closing
+                            + " vs sold " + sold + " and bought " + bought);
+            }
+        }
+        out.printf("%d years to date and %d months drawn by partner; %d with goods beyond the named%n", years, monthsDrawn, namedRest);
+        check("fixture: the town traded with partners: years to date and months were drawn, some with goods beyond the named", years > 0 && monthsDrawn > 0 && namedRest > 0);
+        t.reportLaws("trade by partner");
+        check("every ribbon is a cell of PartnerTrade's (a named good's alone, the rest's summed by nation)", cells.isEmpty(), cells);
+        check("each nation's node is its yearImportValue or yearExportValue (the month's: its month's value)", nations.isEmpty(), nations);
+        check("the city foots with its closing band, sold past bought or bought past sold", city.isEmpty(), city);
+        check("...and so does the month's, off PartnerTrade.monthCells()", month.isEmpty(), month);
+    }
+
+    /** One ribbon's law: the band between these two nodes carries this much. */
+    static void ribbon(Sankey s, String from, String to, double amount, String what, List<String> faults) {
+        double drawn = 0;
+        for (Sankey.Link l : s.links()) if (l.from().equals(from) && l.to().equals(to)) drawn += l.amount();
+        if (Math.abs(drawn - amount) > CENT) note(faults, what + ": " + from + " -> " + to + " drawn " + drawn + " vs " + amount);
     }
 
     /** One row's band: the links of this kind between the plant and the row's node (or its "back" node) carry |money|. */

@@ -1731,7 +1731,9 @@ public class NewGameCheck {
                 "CentralBankScreen.page", "BuildScreen.pageTitle", "ConstructionScreen.tab", "FinancesScreen.financeArea", "FinancesScreen.financePage",
                 "GovernmentScreen.govPage", "InfrastructureScreen.infraPage", "PolicyScreen.policyArea", "PolicyScreen.policyPage", "SectorScreen.sectorPage",
                 "ServicesScreen.serviceArea", "ServicesScreen.servicePage", "TradeScreen.tradeArea", "TradeScreen.tradePage", "SummaryScreen.needsView");
-        windows("what a view shows, folds or sorts by, as the player set it", "BankScreen.profitYear", "FinancesScreen.borrowMore", "FundScreen.activityMonths", "FundScreen.filter", "FundScreen.group",
+        // UX22: the jump chip last landed on in the Bank's and the central bank's books and in the central bank's dials, and the order Lending's rows are in, are the player's own choices of a view.
+        windows("what a view shows, folds or sorts by, as the player set it", "BankScreen.booksPart", "BankScreen.lendingBy", "BankScreen.profitYear", "CentralBankScreen.booksPart", "CentralDials.lit",
+                "FinancesScreen.borrowMore", "FundScreen.activityMonths", "FundScreen.filter", "FundScreen.group",
                 "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers", "HistoryScreen.historyFilter",
                 "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
                 "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",

@@ -16,7 +16,7 @@ import javafx.scene.layout.VBox;
 /**
  * Finances in the panel (batch UX11): the page's figures in a row and its tabs, which stay, and under them the page in
  * one column, a card's width. The pages are {@link FinancesScreen}'s own, which lay themselves in one column here and
- * in two on the wide sheet; this is the frame round them, and the hub's doors.
+ * in two on the wide sheet; this is the frame round them, and the hub's four doors.
  *
  * <p>WHY. Finances opened over the whole map at any size of the window. Its hub put the way on at the foot: the six
  * cards were under the ladder and the two settings, cut off at 1600 by 1000 until the page was scrolled, so the first
@@ -24,7 +24,7 @@ import javafx.scene.layout.VBox;
  */
 final class FinancesPanel {
 
-    /** How many of the hub's seven doors stand in a row of the panel; the last takes the two cells left over. */
+    /** How many of the hub's four doors (UX22; seven until then) stand in a row of the panel: all of them. */
     static final int DOORS_ACROSS = 4;
 
     private final FinancesScreen fin;
@@ -36,6 +36,8 @@ final class FinancesPanel {
     /** The page on show: its figures and its tabs, which stay, and the page under them in its scroller. */
     void draw(String[] pages, String current, List<CityNeeds.Need> all, Consumer<VBox> drawn) {
         List<List<FinanceFigures.Fig>> figures = new ArrayList<>(1);
+        // UX22: a page docks cards beside the panel only through its own draw (the hub's standing orders); every other page has none.
+        if (fin.ui.frame != null) fin.ui.frame.dock.hide();
         VBox column = Kept.scope("page", () -> {
             VBox c = PanelPieces.column();
             drawn.accept(c);
@@ -79,17 +81,17 @@ final class FinancesPanel {
 
     /* ----- the hub's doors ----- */
 
-    /** The seven, at the top of the hub: a tile each, its figure and its line, four in a row and three. */
-    GridPane doors() {
+    /**
+     * The four, under "what you can do" on the hub (UX22; seven tiles until then): a tile each, its figure and its line, in one row of the
+     * panel and of the wide sheet. `words` are FinancesScreen.areaWords(): each tile says the figures it is given and computes none.
+     */
+    GridPane doors(List<FinancesScreen.AreaCard> words) {
         GridPane grid = Pieces.equalColumns(DOORS_ACROSS, 8);
-        List<FinancesScreen.AreaCard> words = fin.areaWords();
         for (int i = 0; i < words.size(); i++) {
             FinancesScreen.AreaCard w = words.get(i);
             FinancesScreen.Door d = FinancesScreen.DOORS.get(i);
             VBox tile = Kept.scope(d.name(), () -> tile(d, w));
             GridPane.setFillHeight(tile, true);
-            boolean last = i == words.size() - 1;
-            GridPane.setColumnSpan(tile, last ? DOORS_ACROSS - i % DOORS_ACROSS : 1);
             grid.add(tile, i % DOORS_ACROSS, i / DOORS_ACROSS);
         }
         return grid;
@@ -103,7 +105,7 @@ final class FinancesPanel {
         HBox top = Kept.row(6, Pieces.icon(d.icon(), d.tint(), 13), name);
         top.setAlignment(Pos.TOP_LEFT);
         Label figure = Kept.label(w.figure());
-        figure.setStyle(Palette.figure(Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        figure.setStyle(Palette.figure(Palette.SIZE_SECTION, w.figureTone()));
         VBox tile = Kept.column(2, top, figure, PanelPieces.note(w.line(), w.lineTone()));
         if (w.chip() != null) tile.getChildren().add(Kept.scope("chip", () -> PanelPieces.note(w.chip(), Palette.WARN)));
         tile.setMinWidth(0);

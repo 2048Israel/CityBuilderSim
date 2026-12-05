@@ -67,7 +67,10 @@ final class FinanceFigures {
 
     /* ----- the position ----- */
 
-    /** THE POSITION's: the cash, what is owed as the books carry it, the net of the two, and what the city borrows at. */
+    /**
+     * THE POSITION's, one page since UX22 (mockup 3): the cash, what is owed at face with what the books carry it at, the net of the cash and
+     * the carried paper, and the debt against a year of output. What the city borrows at is the Your rate card's, not the head's.
+     */
     static List<Fig> position(Game g) {
         DebtManager ledger = g.getDebtManager();
         NationalAccounts na = g.getEconomyManager().getNationalAccounts();
@@ -75,12 +78,11 @@ final class FinanceFigures {
         double net = g.getNetPositionAtCarrying();
         return List.of(
                 money("treasury", "TREASURY", g.getCash(), "in cash").in(g.getCash() < 0 ? Palette.BAD : Palette.TEXT_HEAD),
-                money("carried", "OWED, AS CARRIED", ledger.getCarryingValue(), Money.money(face) + " at face")
+                money("owed", "OWED", face, "at face · carried " + Money.money(ledger.getCarryingValue()))
                         .to("The book: every line of the city's paper", "The book", null),
                 Fig.of("net", "NET", net, Money.signed(net, false), "cash less what is owed"),
-                annual > 0 ? share("ofGdp", "OF GDP", face / annual, "the paper at face")
-                        : Fig.of("ofGdp", "OF GDP", Double.NaN, "—", "no output to compare"),
-                yourRate(g));
+                annual > 0 ? share("ofGdp", "DEBT TO GDP", face / annual, "of " + Money.money(annual) + " a year")
+                        : Fig.of("ofGdp", "DEBT TO GDP", Double.NaN, "—", "no output to compare"));
     }
 
     /** What the city borrows at: one figure, wherever it stands. */
@@ -138,32 +140,6 @@ final class FinanceFigures {
                 money("interest", "INTEREST", na.getInterestExpense(), "charged last month"));
     }
 
-    /* ----- home and abroad ----- */
-
-    /** HOME & ABROAD's: the paper owed at home and abroad, the share abroad, and the reserves behind it. */
-    static List<Fig> holders(Game g) {
-        DebtManager ledger = g.getDebtManager();
-        double home = ledger.getDomesticPrincipal(), away = ledger.getForeignPrincipal(), all = home + away;
-        return List.of(
-                money("home", "OWED AT HOME", home, "in " + Money.ours()),
-                money("abroad", "OWED ABROAD", away, away > 0 ? usd(ledger.getForeignPrincipalUsd()) : "nothing"),
-                Fig.of("awayShare", "ABROAD", all > 0 ? away / all : Double.NaN, all > 0 ? pc1(away / all) : "—", "of all that is owed"),
-                money("reserves", "RESERVES", g.getForeignAccounts().getReserves(), coverMonths(ledger.getImportCover()) + " of imports"));
-    }
-
-    /* ----- your rate ----- */
-
-    /** YOUR RATE's: what the city borrows at and the dial it is built on, named apart; the ten-year; its real rate; the inflation priced. */
-    static List<Fig> rate(Game g) {
-        DebtManager ledger = g.getDebtManager();
-        return List.of(
-                rate("yourRate", YOUR_RATE, g.getInterestRate(), "rated " + g.getCreditRating()).in(ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD),
-                policyRate(g),
-                rate("ten", "10-YEAR", ledger.curveRate(120), "the zero rate"),
-                rate("real", "REAL 10-YEAR", ledger.fairRealCoupon(120, 0), "a new linked bond"),
-                rate("priced", "INFLATION PRICED", ledger.breakevenInflation(120, 0), "a year, over ten"));
-    }
-
     /* ----- the book ----- */
 
     /** THE BOOK's five (mockup 3): the desk's own, so each is the total of its column. What closing it would book is the totals row's. */
@@ -197,22 +173,6 @@ final class FinanceFigures {
                 l.coupon() < Money.NOTHING ? Fig.of("coupon", "COUPON", l.coupon(), "discount", "wears off as interest")
                         : money("coupon", "COUPON", l.coupon(), "a month, at " + FinanceSheets.coupon(l)),
                 rate("yield", "YIELD", yield, linker ? "real, today" : floater ? "expected, today" : "today"));
-    }
-
-    /* ----- money ----- */
-
-    /** MONEY's: what the public holds, what the central bank has made, its equity, and what it has advanced the treasury. */
-    static List<Fig> moneyPage(Game g) {
-        CentralBank cb = g.getCentralBank();
-        List<Fig> out = new ArrayList<>(List.of(
-                money("m2", "M2", g.getM2(), "what the public holds"),
-                money("m0", "M0", cb.m0(), "what the central bank made"),
-                money("assets", "IT HOLDS", cb.totalAssets(), "the central bank's book"),
-                money("equity", "ITS EQUITY", cb.equity(), "holds less owes").in(cb.equity() < 0 ? Palette.BAD : Palette.TEXT_HEAD)));
-        if (cb.getAdvancesToTreasury() > 0) {
-            out.add(money("advanced", "ADVANCED", cb.getAdvancesToTreasury(), "to the treasury").in(Palette.WARN));
-        }
-        return out;
     }
 
     /* ----- the bond market ----- */

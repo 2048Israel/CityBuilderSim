@@ -214,7 +214,7 @@ final class SheetTable {
         double wide = 0;
         for (Column c : s.columns()) wide += c.wide();
         // A table of one nameless group has no row of groups' headings.
-        double groups = s.groups().stream().allMatch(g -> g.name() == null || g.name().isEmpty()) ? 0 : GROUPS;
+        double groups = groupsHigh(s.groups());
         firsts.add(Kept.scope("first head", () -> firstHead(s.first(), groups)));
         rests.add(Kept.scope("heads", () -> heads(s.groups(), groups)));
         double high = groups + HEADS;
@@ -324,6 +324,29 @@ final class SheetTable {
         return both;
     }
 
+    /**
+     * How high the row of groups' headings is: none for one nameless group, GROUPS where every name fits its columns, else as
+     * tall as the tallest name wrapped in its group's width. WHY (UX22): a name wider than its group's columns was cut short
+     * ("A GROUP NOT WRITTE..."), unseen while FinancesBench read only "…" as a cut; the row is one height for every group and
+     * the first column's head, so it is measured here, before either is drawn.
+     */
+    static double groupsHigh(List<Group> groups) {
+        if (groups.stream().allMatch(g -> g.name() == null || g.name().isEmpty())) return 0;
+        double high = GROUPS;
+        for (Group g : groups) {
+            if (g.name() == null || g.name().isEmpty()) continue;
+            double room = -2 * PAD;
+            for (Column c : g.columns()) room += c.wide();
+            javafx.scene.text.Text t = new javafx.scene.text.Text(g.name());
+            t.setFont(Palette.Fonts.sansStrongFont(Palette.SIZE_CAPTION));
+            if (t.getLayoutBounds().getWidth() <= room || room <= 0) continue;
+            double line = t.getLayoutBounds().getHeight();
+            t.setWrappingWidth(room);
+            high = Math.max(high, Math.ceil(GROUPS + t.getLayoutBounds().getHeight() - line));
+        }
+        return high;
+    }
+
     /** The groups' headings over the columns' with their units. */
     private static Region heads(List<Group> groups, double named) {
         HBox row = Kept.row(0);
@@ -341,6 +364,7 @@ final class SheetTable {
                 Label name = Kept.label(g.name() == null ? "" : g.name());
                 name.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                 name.setMinWidth(0);
+                if (!name.isWrapText()) name.setWrapText(true);   // a name wider than its columns takes a second line (groupsHigh)
                 HBox over = Kept.row(0, name);
                 over.setAlignment(Pos.CENTER_LEFT);
                 fix(over, -1, named);

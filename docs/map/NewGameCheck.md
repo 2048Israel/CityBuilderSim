@@ -1,6 +1,6 @@
 # NewGameCheck.java - 1,858 lines · 33 methods · 10 constants · harnesses
 
-`ham/citybuildersim/NewGameCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NewGameCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Does "Start New Game" actually start a new game?
 > 
@@ -64,7 +64,7 @@
 > FS17 (the flaky-suite sweep): section 2's used city is made used by hand
 > ... (6 more lines in the source)
 
-**Uses:** [Game](Game.md) (178), [Founding](Founding.md) (162), [Currency](Currency.md) (42), [WorldEconomy](WorldEconomy.md) (27), [SaveFileCheck](SaveFileCheck.md) (17), [World](World.md) (13), [FoundingName](FoundingName.md) (10), [GameFiles](GameFiles.md) (8), [Nations](Nations.md) (8), [Rollover](Rollover.md) (7), [MoneyAudit](MoneyAudit.md) (6), [EarthData](EarthData.md) (6), [ForeignAccounts](ForeignAccounts.md) (5), [DebtQuote](DebtQuote.md) (5), [Auction](Auction.md) (4), [EarthCheck](EarthCheck.md) (4), [Denomination](Denomination.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (3), [LongTermBond](LongTermBond.md) (3), [EarthSite](EarthSite.md) (3), [UserInterface](UserInterface.md) (3), [Good](Good.md) (2), [ClockPace](ClockPace.md) (2), [EconomyManager](EconomyManager.md) (1), [PopulationManager](PopulationManager.md) (1), [Retail](Retail.md) (1), [RealEstate](RealEstate.md) (1), [ServicesManager](ServicesManager.md) (1), [Construction](Construction.md) (1)... and 13 more
+**Uses:** [Game](Game.md) (178), [Founding](Founding.md) (162), [Currency](Currency.md) (42), [WorldEconomy](WorldEconomy.md) (27), [SaveFileCheck](SaveFileCheck.md) (16), [World](World.md) (13), [FoundingName](FoundingName.md) (10), [GameFiles](GameFiles.md) (8), [Nations](Nations.md) (8), [Rollover](Rollover.md) (7), [MoneyAudit](MoneyAudit.md) (6), [EarthData](EarthData.md) (6), [ForeignAccounts](ForeignAccounts.md) (5), [DebtQuote](DebtQuote.md) (5), [Auction](Auction.md) (4), [EarthCheck](EarthCheck.md) (4), [Denomination](Denomination.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (3), [LongTermBond](LongTermBond.md) (3), [EarthSite](EarthSite.md) (3), [UserInterface](UserInterface.md) (3), [Good](Good.md) (2), [ClockPace](ClockPace.md) (2), [EconomyManager](EconomyManager.md) (1), [PopulationManager](PopulationManager.md) (1), [Retail](Retail.md) (1), [RealEstate](RealEstate.md) (1), [ServicesManager](ServicesManager.md) (1), [Construction](Construction.md) (1)... and 13 more
 
 **Used by (5):** [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapHooksCheck](MapHooksCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md)
 
@@ -97,8 +97,8 @@
 | 1368 | 15. A NEW CITY AFTER A REFORMED ONE (FX4, 2026-10-19) |
 | 1406 | 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1, 2026-10-30). Jerus: "remove |
 | 1484 | 17. A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30) |
-| 1654 | 18. A FIELD THAT DOES NOT SAY IT OUTLIVES THE CITY IS PUT BACK (NGR1) |
-| 1715 | 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) |
+| 1652 | 18. A FIELD THAT DOES NOT SAY IT OUTLIVES THE CITY IS PUT BACK (NGR1) |
+| 1713 | 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) |
 
 ## Constants
 
@@ -111,8 +111,8 @@
 | 1383 | `NewGameCheck.AFTER_REFORM_BAND` | `0.05` | How far apart, as a ratio, the two cities' parity and rate may sit: the runaway put them a hundredfold apart. |
 | 1501 | `NewGameCheck.USED_SLOT` | `10` |  |
 | 1503 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
-| 1699 | `NewGameCheck.POISON` | `77` |  |
-| 1727 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
+| 1697 | `NewGameCheck.POISON` | `77` |  |
+| 1725 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
 | 1759 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
 
 ## Fields (state)
@@ -174,33 +174,33 @@
 |---:|---:|---|---|
 | 1414 | 69 | `static void theNameOnThePage() throws Exception` |  |
 
-### 17. A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30) (lines 1484-1653)
+### 17. A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30) (lines 1484-1651)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1506 | 6 | `static java.util.Set<String> kept()` | The fields a founding leaves standing, whole: each says why at its declaration. |
 | 1514 | 8 | `static void town(Game g)` | A town of three hundred homes: its shops sell, its plants burn, its bank lends. |
-| 1523 | 62 | `static void aFoundingFindsNoOtherCity(Path root) throws Exception` |  |
-| 1587 | 13 | `static void after(Path root, String said, Founding lived, Founding next, java.util.function.Consumer<Game> life, java.util.func...` | One life lived in a game, and the founding after it beside the same founding in a game of its own. |
-| 1602 | 19 | `static void standsAsFresh(String said, Game fresh, Game used) throws Exception` | Every field of the two games but the kept, then two months of each. |
-| 1623 | 5 | `static com.google.gson.JsonElement saveOf(Game g) throws Exception` | The city's own save, as it is written. |
-| 1629 | 4 | `static void none(String label, java.util.List<String> off)` |  |
-| 1634 | 9 | `static Object read(Object o, String field)` |  |
-| 1644 | 9 | `static void put(Object o, String field, Object value)` |  |
+| 1523 | 60 | `static void aFoundingFindsNoOtherCity(Path root) throws Exception` |  |
+| 1585 | 13 | `static void after(Path root, String said, Founding lived, Founding next, java.util.function.Consumer<Game> life, java.util.func...` | One life lived in a game, and the founding after it beside the same founding in a game of its own. |
+| 1600 | 19 | `static void standsAsFresh(String said, Game fresh, Game used) throws Exception` | Every field of the two games but the kept, then two months of each. |
+| 1621 | 5 | `static com.google.gson.JsonElement saveOf(Game g) throws Exception` | The city's own save, as it is written. |
+| 1627 | 4 | `static void none(String label, java.util.List<String> off)` |  |
+| 1632 | 9 | `static Object read(Object o, String field)` |  |
+| 1642 | 9 | `static void put(Object o, String field, Object value)` |  |
 
-### 18. A FIELD THAT DOES NOT SAY IT OUTLIVES THE CITY IS PUT BACK (NGR1) (lines 1654-1714)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1663 | 35 | `static void everyFieldIsPutBack(Path root) throws Exception` |  |
-| 1702 | 12 | `static Object poison(Class<?> type, Object was)` | A value no city has, for a number, a flag, a word or a choice; null for an object. |
-
-### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1715-1858)
+### 18. A FIELD THAT DOES NOT SAY IT OUTLIVES THE CITY IS PUT BACK (NGR1) (lines 1652-1712)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1728 | 1 | `static void windows(String kind, String...names)` |  |
-| 1729 | 28 | `static { ... }` |  |
+| 1661 | 35 | `static void everyFieldIsPutBack(Path root) throws Exception` |  |
+| 1700 | 12 | `static Object poison(Class<?> type, Object was)` | A value no city has, for a number, a flag, a word or a choice; null for an object. |
+
+### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1713-1858)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1726 | 1 | `static void windows(String kind, String...names)` |  |
+| 1727 | 30 | `static { ... }` |  |
 | 1760 | 1 | `static void shown(String kind, String...names)` |  |
 | 1761 | 16 | `static { ... }` |  |
 | 1778 | 64 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |

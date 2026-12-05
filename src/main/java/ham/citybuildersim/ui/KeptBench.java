@@ -3509,7 +3509,7 @@ public final class KeptBench {
     }
 
     /**
-     * The Bank tab on its other sides as a Page, as the screen draws it from its pool (CBK1): the choice of the two banks when `page`
+     * The Bank tab on its other places as a Page, as the screen draws it from its pool (CBK1; UX22): the bond market when `page`
      * is null, else the central bank's page `page` names (one of centralPages()), with nothing opened on its statements.
      */
     public Page central(String name, String page) {
@@ -3518,7 +3518,7 @@ public final class KeptBench {
             s.forget();
             s.central.openLines.clear();
             s.openLines.clear();
-            if (page == null) bankChoice();
+            if (page == null) bankBonds();
             else centralOpen(page);
         });
     }
@@ -3528,9 +3528,9 @@ public final class KeptBench {
         ui.bankScreen.openCentral(page);
     }
 
-    /** The Bank's choice of the two banks picked, as a click on "Bank" in a bank's head would: the choice at its top (BankScreen.openChoice). */
-    public void bankChoicePick() {
-        ui.bankScreen.openChoice();
+    /** "Bank" in a bank's head picked, as a click on it would: the commercial bank's Overview at its top (BankScreen.openOverview; the choice of the two banks until UX22). */
+    public void bankHomePick() {
+        ui.bankScreen.openOverview();
     }
 
     /** The six pages behind the Overview, in the chip strip's order. */
@@ -3552,9 +3552,9 @@ public final class KeptBench {
         ui.sectorScreen.statementView = statement;
     }
 
-    /** The Bank tab on its choice of the two banks, as the rail's icon would put it (the next draw shows it). */
-    public void bankChoice() {
-        ui.bankScreen.side = null;
+    /** The Bank tab on its bond market, the switch's third place, as the switch would put it (the next draw shows it). */
+    public void bankBonds() {
+        ui.bankScreen.side = BankScreen.BONDS;
     }
 
     /** The Bank tab on one page of the central bank, as a chip would put it (the next draw shows it). */
@@ -3708,6 +3708,14 @@ public final class KeptBench {
         return new javafx.scene.control.TextField[] {ui.financesScreen.closeFaceField, ui.financesScreen.closeMaxField};
     }
 
+    /**
+     * The hub's standing order "the highest yield it will take" opened, or every standing order closed, as a press on its chip would (UX22: the
+     * rollover's yield box is on that order's card, and the card shows only while it is open); the next draw shows it.
+     */
+    public void financesRolloverCap(boolean open) {
+        ui.financesScreen.standing = open ? FinancesScreen.STANDING_CAP : null;
+    }
+
     /** A "details" fold on a Finances page opened or closed, by its key, as a click on it would. */
     public void financesFold(String key, boolean open) {
         fold(ui.financesScreen.open, key, open);
@@ -3796,12 +3804,11 @@ public final class KeptBench {
         return out;
     }
 
-    /** A bond's book opened, as a click on its issuer's card would (the next draw shows it). */
+    /** A bond's book opened on the Bank's bond market, as a click on its issuer's row would (the next draw shows it). */
     public void financesBondBook(int id) {
         FinancesScreen s = ui.financesScreen;
         s.bookBondId = id;
-        s.financeArea = "The bond market";
-        s.financePage = "A bond's book";
+        ui.bankScreen.side = BankScreen.BONDS;
         s.fundScreen.security = null;
     }
 
@@ -4562,9 +4569,9 @@ public final class KeptBench {
         return out;
     }
 
-    /** Trade's Month page on the river, as Trade's chip and the river's chip would open it: at fit. */
+    /** Trade's Overview with its month card on the river (UX22: The month is the Overview's card), as the card's chip would open it: at fit. */
     public Page tradeRiverPage(String name) {
-        Page p = trade(name, TradeScreen.MONTH);
+        Page p = trade(name, TradeScreen.OVERVIEW);
         Runnable home = p.home;
         return new Page(name, p.screen, p.pool, p.draw, () -> {
             home.run();
@@ -4921,7 +4928,7 @@ public final class KeptBench {
         });
     }
 
-    /** The six pages, in the strip's order. */
+    /** The four pages, in the strip's order (UX22; six until then). */
     public static List<String> tradePages() {
         return List.of(TradeScreen.PAGES);
     }
@@ -4929,11 +4936,10 @@ public final class KeptBench {
     /** The keys of the "details" folds and "more" lines a page of the tab has, outermost first (a fold inside a fold needs the one it is in open). */
     public static List<String> tradeFolds(String page) {
         return switch (page) {
-            case TradeScreen.MONTH    -> List.of("month:ledger");
+            case TradeScreen.OVERVIEW -> List.of("month:ledger");
             case TradeScreen.GOODS    -> List.of("goods:all", "goods:prices", "goods:band", "band:all");
             case TradeScreen.PARTNERS -> List.of("partners:all", "partners:goods");
-            case TradeScreen.CURRENCY -> List.of("currency:rule");
-            case TradeScreen.RESERVES -> List.of("reserves:eight", "reserves:claims");
+            case TradeScreen.VAULT    -> List.of("currency:rule", "reserves:eight", "reserves:claims");
             default                   -> List.of();
         };
     }
