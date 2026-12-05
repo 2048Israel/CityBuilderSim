@@ -115,6 +115,8 @@ laptop, one at a time (timing soft there); the hard timing is the gate's.
 - Stale: one firm finding (CLAUDE.md's count of the interface's files, 106, now 107 with MapLenses): fixed. 0 firm since.
 - After merging main 0.9.281 (NRD1): `--fast` green; KeptCheck the three lines above; PrizeCheck "all 283 ok" (NRD1's
   row retired); MapHooksCheck all OK, 252; TimingCheck (KeptTimingCheck with it) green, soft on the laptop.
+- After merging main 0.9.282 (DK1, no interface): `--fast` green. The orchestrator's go (no review owed: interface
+  only, every changed file in ui/ or a check; the pick is 5, so no dry run).
 - Timing on the laptop: the pick's MapCheck read nine timing lines soft, among them 18's month of map work at 5B, 67.2
   ms median against 19, with the full redraw it is measured against at 131.0 in the same run: the laptop's load.
   18 draws no MapView or lens; the lens's streets are one boolean read with the lens out (★9). No budget
