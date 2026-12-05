@@ -59,6 +59,10 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
 - Main 0.9.278 (UX20, the interface only, its trace identical) is merged
   (3f9195fb9). It moves parts of PolicyScreen; MA2's sentence merged
   clean beside them, and DrawnEdgeCheck is all OK again.
+- Main 0.9.279 (UX22, the interface only, its trace identical) is merged
+  (1a5ab96f0). It saves two new options, the fund's payout and the vault
+  floor, beside MA2's stance in the expectations' last slot. SaveFileCheck
+  and ExpectationsCheck pass on the laptop (exit 0).
 
 ## The question: why the prototype lets fabricated steel go
 
