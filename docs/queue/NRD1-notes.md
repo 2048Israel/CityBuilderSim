@@ -46,8 +46,9 @@ NaN reaches the bank's sheet; the treasury's own guard keeps its cash a figure.
 **The mend** (`CapitalFlows.takeMonth`): a month whose offered spread or GDP is not a finite figure moves no hot money:
 nothing comes or goes, the stock is what it was, and last month's spread stands. ★ Mended at the stock, where the NaN
 became permanent and saved, not in `wholesaleSpread()` or `fundsTransferPrice` (that would hide a NaN bank) nor in the
-housing guard (the check). The blocked month's city rate stays NaN, as before: it is that month's own figure and every
-other reader recomputes it the next month. A finite month moves exactly as before, so the default trace cannot move.
+housing guard (the check). The blocked month's city rate stays NaN, as before: it is that month's own figure, and the
+rate is recomputed the next month (but see "Found, not mended" below: the curve book keeps the month's row). A finite
+month moves exactly as before, so the default trace cannot move.
 
 **The fixture** (gate-run, not only nightly): `CapitalFlowCheck` section 10, "a month that is not a figure moves
 nothing (NRD1)", header item 6.
@@ -62,6 +63,23 @@ nothing (NRD1)", header item 6.
   budgets do not reach the guard), so the household rate's own assertion is the throw's cause, caught at a gate.
 - With the mend: CapitalFlowCheck all passed; PrizeCheck "all 283 ok", the same 283 and the same one SKIPPED line as
   0.9.273 and EDU3 had.
+
+**Found, not mended: the curve book keeps the blocked month for 25 months.** A save assertion tried for the fixture
+("...and the city saves") was red with the mend in place. A scratch probe (the fixture's city; the save serialized with
+NaN allowed; every non-finite JSON path listed) found:
+- before the blocked month, none;
+- in the blocked month: `cash`, `treasuryMonth[1]`, `debtMarket[2]` and `[4]`, and `curveBook[24][2..11]`;
+- a month later: `treasuryMonth[0]` (the opening is the last closing) and `curveBook[23][2..11]`;
+- two months on, and 14 months on (`curveBook[10]`), only the curve book's row.
+
+So `DebtManager`'s curve book (`curveBookToSave()`, the "a year ago" and "two years ago" lines of Your rate) holds the
+NaN rate's row until it rolls off, and DataSave's Gson refuses it: every save, the autosave too, fails ("the city's
+numbers cannot be written down", with no field named, since `describeUnwritable()` reads no 2-D array). It is reached
+only by a fixture's hand: the cash update's guard (`finalUpdateEconomy`, "Cash update blocked due to invalid value")
+keeps a player's cash finite, and only `setCashForTest(NaN)` (this fixture, PrizeCheck section 19) makes it NaN. It
+throws nothing, and no check reads it. Not this batch's (the red was the throw, and NRD1 mends where it lives); a
+mend would be at the source, the debt market priced on a cash position that is not a figure, for a row if the
+orchestrator wants one. The assertion was taken out: it tested the curve book, not the hot money.
 
 ## 2. LongPlaytest's layout watch at m2002: BMV1's class, not a new red - left to BMV1
 
