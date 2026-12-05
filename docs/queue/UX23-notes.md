@@ -6,6 +6,22 @@ of what a screen draws) and read-only getters; no save change.
 
 ## Where it stands (kept current; a resumed session reads this first)
 
+### Finishing, 2026-12-05 (UX23cx takeover)
+
+Codex took over aa12ba2da on main 86e6984b5. The code review confirms no save
+or month-order change: the added model members read existing books; the bank
+rules still use their own limits and immediate setters. The stranger's review
+is owed for money (`ui/BankRulesPane.java`) and threading/UI-wide
+(`ui/UserInterface.java`). The pick remains ALL; no dry run has been started.
+
+Checks are delegated to an isolated aa12ba2da worktree at
+`%TEMP%/ux23cx-checks`: the eight named harnesses on the box, then hard timing,
+and main controls for any unjudged Kept line. The branch trace is rerunning as
+`%TEMP%/ux23-trace/branch3-*`, through `batch-check.sh --here LongPlaytest`;
+the retained main control is `main2-*`. Four fresh PagePictures walks follow,
+`main3-young`, `main3-big`, `branch3-young`, `branch3-big`, at the same 115 and
+2400+1 months. Their completion and findings are recorded below when judged.
+
 ### Paused, 2026-12-05 13:50 (Claude's budget stop): where the next builder starts
 
 - Code: every slice of the brief is done (1 to 19; the list below). No slice is left and nothing is half-written:
