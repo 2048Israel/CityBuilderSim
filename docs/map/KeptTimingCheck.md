@@ -62,13 +62,13 @@
 | 166 | `KeptTimingCheck.KEPT_FUND_MS` | `92` | The PC's budget for the kept month on the fund's heaviest page is twice the median in five sequential money-section runs, rounded up (FP1's Activity 41.7 to 47.1 ms, 45.8 between them, built new 93.5 to 129.7, and Sea... |
 | 173 | `KeptTimingCheck.KEPT_GOVERNMENT_MS` | `7` | The budget for the kept Government month - its draw, then the pulse's CSS and layout - on the Overview, at month 3,500 of a played city (about where KeptCheck is when it comes to the Government tab), on the PC: twice ... |
 | 181 | `KeptTimingCheck.KEPT_TRADE_MS` | `10` | The budget for the kept Trade month - its draw, then the pulse's CSS and layout - on the Overview and on the heaviest of its pages (the reserves), the larger of the two being the figure, at month 3,500 of a played cit... |
-| 189 | `KeptTimingCheck.KEPT_POLICY_MS` | `10` | The budget for the kept Policy month - its draw, then the pulse's CSS and layout - on the hub and on the pages heavy with dials (Taxes' Profit page and the policy rate's), the largest of them being the figure, at mont... |
-| 197 | `KeptTimingCheck.KEPT_HOUSEHOLD_MS` | `8` | The budget for the kept Household money month - its draw, then the pulse's CSS and layout - on the page as it opens and with the first family cell's books open (the larger of the two being the figure), at month 3,400 ... |
-| 205 | `KeptTimingCheck.KEPT_RANKINGS_MS` | `7` | The budget for the kept Rankings month - its draw, then the pulse's CSS and layout - on the tab as it opens and with every measure unfolded (Browse all: a line a measure; the larger of the two being the figure), at mo... |
-| 266 | `KeptTimingCheck.WARM_MONTHS` | `KeptCheck.MONTHS` | The months a page is drawn, untimed, before its rounds are timed: KeptCheck's MONTHS, the months its correctness section drew the page across, kept and then built new to compare, before the cost was taken there. |
-| 269 | `KeptTimingCheck.SAMPLES` | `9, FUND_SAMPLES = 5` | The months timed, kept and then built new, whose medians are a line's figures; the fund's two list pages', FUND_SAMPLES. |
-| 272 | `KeptTimingCheck.FRESH_HELD` | `3` | The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. |
-| 275 | `KeptTimingCheck.HELD_SECONDS` | `5` | How long the count waits for those pages to be let go (seconds; patience, not a budget: no figure is judged by it): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLI... |
+| 190 | `KeptTimingCheck.KEPT_POLICY_MS` | `10` | The budget for the kept Policy month - its draw, then the pulse's CSS and layout - on the hub and on the pages heavy with dials (Taxes' Profit page and Money's currency page; the policy rate's page, measured here unti... |
+| 198 | `KeptTimingCheck.KEPT_HOUSEHOLD_MS` | `8` | The budget for the kept Household money month - its draw, then the pulse's CSS and layout - on the page as it opens and with the first family cell's books open (the larger of the two being the figure), at month 3,400 ... |
+| 206 | `KeptTimingCheck.KEPT_RANKINGS_MS` | `7` | The budget for the kept Rankings month - its draw, then the pulse's CSS and layout - on the tab as it opens and with every measure unfolded (Browse all: a line a measure; the larger of the two being the figure), at mo... |
+| 267 | `KeptTimingCheck.WARM_MONTHS` | `KeptCheck.MONTHS` | The months a page is drawn, untimed, before its rounds are timed: KeptCheck's MONTHS, the months its correctness section drew the page across, kept and then built new to compare, before the cost was taken there. |
+| 270 | `KeptTimingCheck.SAMPLES` | `9, FUND_SAMPLES = 5` | The months timed, kept and then built new, whose medians are a line's figures; the fund's two list pages', FUND_SAMPLES. |
+| 273 | `KeptTimingCheck.FRESH_HELD` | `3` | The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. |
+| 276 | `KeptTimingCheck.HELD_SECONDS` | `5` | How long the count waits for those pages to be let go (seconds; patience, not a budget: no figure is judged by it): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLI... |
 
 ## Fields (state)
 
@@ -83,15 +83,15 @@
 | 51 | 688 | **type** `public final class KeptTimingCheck` | What the kept pages cost: KeptCheck's timed sections, each kept month on a page against the same month built new, within its budget through Timing. |
 | 53 | 1 | `private KeptTimingCheck()` |  |
 | 57 | 4 | `static void check(String label, boolean ok)` |  |
-| 207 | 39 | `public static void main(String[] args) throws Exception` |  |
-| 248 | 11 | `static void playTo(Game g, int to) throws Exception` | The city played on to `to` with no page drawn, a chunk of months to a call on the toolkit's thread, as KeptCheck's sections play it (KeptCheck.month()). |
-| 278 | 3 | **type** `interface Redraw` | A page's redraw and its passes, and what they cost (ms); it may throw as the bench's draws do. |
-| 279 | 1 | `double run() throws Exception` _(in KeptTimingCheck.Redraw)_ |  |
-| 292 | 24 | `private static double[] cost(Game g, int samples, Redraw kept, Redraw fresh) throws Exception` | What a month on a page costs, kept and built new: WARM_MONTHS months with nothing timed, each the page's kept redraw, its CSS and layout passed, then the page built new and the kept one put back, as a correctness sect... |
-| 318 | 5 | `private static void timed(double figure, double budget, String label)` | One timed line: the figure against its budget through Timing, printed with its verdict, counted when it fails. |
-| 325 | 19 | `static void peopleCost(Game g, KeptBench bench) throws Exception` | Section 5: what the kept People month costs, against the same month built new. |
-| 346 | 23 | `static void chromeCost(Game g, KeptBench bench) throws Exception` | Section 10: what the kept chrome's month costs (the header and the rail), with the clock running at the third rung on the People tab. |
-| 371 | 30 | `static void wholeChromeCost(Game g, KeptBench bench) throws Exception` | Section 13: what the whole chrome costs kept, the header, the rail and the three panels, the city panel on its dashboard with its economy section open. |
+| 208 | 39 | `public static void main(String[] args) throws Exception` |  |
+| 249 | 11 | `static void playTo(Game g, int to) throws Exception` | The city played on to `to` with no page drawn, a chunk of months to a call on the toolkit's thread, as KeptCheck's sections play it (KeptCheck.month()). |
+| 279 | 3 | **type** `interface Redraw` | A page's redraw and its passes, and what they cost (ms); it may throw as the bench's draws do. |
+| 280 | 1 | `double run() throws Exception` _(in KeptTimingCheck.Redraw)_ |  |
+| 293 | 24 | `private static double[] cost(Game g, int samples, Redraw kept, Redraw fresh) throws Exception` | What a month on a page costs, kept and built new: WARM_MONTHS months with nothing timed, each the page's kept redraw, its CSS and layout passed, then the page built new and the kept one put back, as a correctness sect... |
+| 319 | 5 | `private static void timed(double figure, double budget, String label)` | One timed line: the figure against its budget through Timing, printed with its verdict, counted when it fails. |
+| 326 | 19 | `static void peopleCost(Game g, KeptBench bench) throws Exception` | Section 5: what the kept People month costs, against the same month built new. |
+| 347 | 23 | `static void chromeCost(Game g, KeptBench bench) throws Exception` | Section 10: what the kept chrome's month costs (the header and the rail), with the clock running at the third rung on the People tab. |
+| 372 | 29 | `static void wholeChromeCost(Game g, KeptBench bench) throws Exception` | Section 13: what the whole chrome costs kept, the header, the rail and the two panels (the inbox's list, a third, went with UX23), the city panel on its dashboard with its economy section open. |
 | 403 | 22 | `static void historyCost(Game g, KeptBench bench) throws Exception` | Section 20: what the kept City History month costs, against the same month built new. |
 | 427 | 6 | `static void kp2Cost(Game g, KeptBench bench) throws Exception` | Sections 24, 28 and 32: the kept month on Infrastructure (with transit on it, as KeptCheck's 21 causes it), on Services and on the land office. |
 | 439 | 30 | `static void kp3Cost(Game g, KeptBench bench) throws Exception` | Sections 39 and 43: the kept month on Build's Overview and on a city category with two orders dialled up and one's card and details open (UX7), in the panel they stand in, on Industry's every tile and, wide, its every... |

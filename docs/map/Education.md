@@ -1,4 +1,4 @@
-# Education.java - 1,278 lines · 74 methods · 21 constants · model
+# Education.java - 1,285 lines · 75 methods · 21 constants · model
 
 `ham/citybuildersim/Education.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -62,9 +62,9 @@
 > many diplomas as the high school can seat, and the People screen can say
 > which stage is the bottleneck.
 
-**Uses:** [EducationType](EducationType.md) (99), [WageBand](WageBand.md) (14), [LabourMarket](LabourMarket.md) (13), [PopulationCohorts](PopulationCohorts.md) (10), [AgeBand](AgeBand.md) (10), [FoundingSchools](FoundingSchools.md) (6), [TaxPolicy](TaxPolicy.md) (5), [AdultStage](AdultStage.md) (5), [DecisionLog](DecisionLog.md) (5), [JobType](JobType.md) (4), [PopulationManager](PopulationManager.md) (4), [SchoolingLadder](SchoolingLadder.md) (2), [SchoolAttendance](SchoolAttendance.md) (2), [PriceLevel](PriceLevel.md) (1), [Healthcare](Healthcare.md) (1), [PayTier](PayTier.md) (1)
+**Uses:** [EducationType](EducationType.md) (102), [WageBand](WageBand.md) (14), [LabourMarket](LabourMarket.md) (13), [PopulationCohorts](PopulationCohorts.md) (10), [AgeBand](AgeBand.md) (10), [FoundingSchools](FoundingSchools.md) (6), [TaxPolicy](TaxPolicy.md) (5), [AdultStage](AdultStage.md) (5), [DecisionLog](DecisionLog.md) (5), [JobType](JobType.md) (4), [PopulationManager](PopulationManager.md) (4), [SchoolingLadder](SchoolingLadder.md) (2), [SchoolAttendance](SchoolAttendance.md) (2), [PriceLevel](PriceLevel.md) (1), [Healthcare](Healthcare.md) (1), [PayTier](PayTier.md) (1)
 
-**Used by (24):** [AutoBuildCheck](AutoBuildCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [CityNeeds](CityNeeds.md), [EducationCheck](EducationCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FoundingSchools](FoundingSchools.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [LongPlaytest](LongPlaytest.md), [MoneyAudit](MoneyAudit.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [SchoolAttendance](SchoolAttendance.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [ServicesScreen](ServicesScreen.md), [SummaryScreen](SummaryScreen.md), [Village1900Check](Village1900Check.md)
+**Used by (26):** [AutoBuildCheck](AutoBuildCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [CityNeeds](CityNeeds.md), [EducationCheck](EducationCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FoundingSchools](FoundingSchools.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [LongPlaytest](LongPlaytest.md), [MoneyAudit](MoneyAudit.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [PromisesFlow](PromisesFlow.md), [PromisesFlowCheck](PromisesFlowCheck.md), [SchoolAttendance](SchoolAttendance.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [ServicesScreen](ServicesScreen.md), [SummaryScreen](SummaryScreen.md), [Village1900Check](Village1900Check.md)
 
 ## Sections
 
@@ -79,9 +79,9 @@
 | 622 | · · the basic ladder |
 | 701 | · · adult study |
 | 915 | READING |
-| 947 | · the basic stages' ages (EDU3): this month's, NaN until a month has run since the founding or a load |
-| 1077 | WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL |
-| 1154 | SAVE AND RESTORE |
+| 954 | · the basic stages' ages (EDU3): this month's, NaN until a month has run since the founding or a load |
+| 1084 | WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL |
+| 1161 | SAVE AND RESTORE |
 
 ## Constants
 
@@ -107,7 +107,7 @@
 | 415 | `Education.MAX_PARTICIPATION` | `.90` | However good the return, this share of the eligible is the most that go. |
 | 433 | `Education.ENROLMENT_RATE` | `1 / 60.0` | What fraction of the willing eligible pool starts a course in any month. |
 | 442 | `Education.ELEMENTARY_SHARE` | `4 / 7.0` | Ages 6-10 out of the CHILD band's 6-13. |
-| 1206 | `Education.MONTH_FIELDS` | `4` | Scalars appended to the state array on 2026-09-09. |
+| 1213 | `Education.MONTH_FIELDS` | `4` | Scalars appended to the state array on 2026-09-09. |
 
 ## Fields (state)
 
@@ -143,7 +143,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 1215 | **type** `public class Education` | Who the city teaches, what it costs, and why anybody bothers. |
+| 64 | 1222 | **type** `public class Education` | Who the city teaches, what it costs, and why anybody bothers. |
 | 72 | 6 | `public void setStudyFinance(TaxPolicy tax, java.util.function.DoubleSupplier policyRate, PopulationCohorts stages)` | Game binds these live owners when it constructs Education, including on a load. |
 | 80 | 1 | `public void setStudyStages(PopulationCohorts stages)` | Both HS2 adult stages may study; their remaining working lives differ. |
 | 89 | 1 | `public void setAttendance(java.util.function.ToDoubleFunction<EducationType> of)` | Game binds the year's attendance when it constructs Education (buildWorld(), which a load keeps). |
@@ -207,7 +207,7 @@
 | 906 | 4 | `private static double cover(double have, double need)` |  |
 | 911 | 3 | `private static double clamp(double v)` |  |
 
-### READING (lines 915-946)
+### READING (lines 915-953)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -217,52 +217,53 @@
 | 942 | 1 | `public double getNewDiplomas()` | The school leavers' diplomas this month, gross (0.7.28) - see diplomasThisMonth; NaN until a month has run since the founding or a load. |
 | 944 | 1 | `public double getCoverage(EducationType type)` |  |
 | 945 | 1 | `public double getEnrolled(EducationType type)` |  |
+| 948 | 5 | `public double getTotalEnrolled()` | Everyone enrolled, every course together (UX23: Policy › Promises' students row reads it, so no screen sums the courses itself). |
 
-### the basic stages' ages (EDU3): this month's, NaN until a month has run since the founding or a load (lines 947-1076)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 950 | 1 | `public double getAgeHeads(EducationType type)` | A basic stage's heads of its age this month: the elementary years' share of the children, the middle years', or the teens. |
-| 953 | 1 | `public double getAttending(EducationType type)` | ...of them, the ones the year sends: the age times attendance(). |
-| 956 | 1 | `public double getUnseated(EducationType type)` | ...of the ones the year sends, those with no seat (the high school's include those an earlier stage's seats held back). |
-| 959 | 1 | `public double getNotAttending(EducationType type)` | ...and those the year does not send: the age less the ones who would go. |
-| 962 | 8 | `static double ageOfStage(EducationType type, double children, double teens)` | The heads of a basic stage's age in this pyramid, as advanceMonth() splits the children: the one split, so BuildAdvice and the month cannot disagree. |
-| 972 | 4 | `public double basicNeed(EducationType type, PopulationCohorts pyramid)` | The heads a basic stage would seat in this pyramid at this month's attendance (EDU3): what the build advice sizes a school for. |
-| 976 | 1 | `public double getTuitionSubsidy()` |  |
-| 978 | 7 | `public void setTuitionSubsidy(double value)` |  |
-| 1016 | 1 | `public double getGrossCost()` | What leaves the treasury: staff and buildings. |
-| 1017 | 1 | `public double getPayroll()` |  |
-| 1018 | 1 | `public double getUpkeep()` |  |
-| 1021 | 1 | `public double getSubsidy()` | Fees the city waived. |
-| 1024 | 1 | `public double getFees()` | ...and what comes back from the households. |
-| 1025 | 1 | `public double getNetCost()` |  |
-| 1027 | 4 | `public double getCostRecovery()` |  |
-| 1038 | 1 | `public double getCostOf(EducationType type)` | What one kind's standing buildings cost the treasury this month: staffed payroll plus upkeep (0.7.6). |
-| 1041 | 1 | `public double getFeesOf(EducationType type)` | The tuition households paid for one kind this month (0.7.6); across the kinds, getFees(). |
-| 1050 | 4 | `public void setCostOf(EducationType type, double payroll, double upkeep)` | Hands in one kind's cost for the month: its staffed payroll plus its upkeep, off BuildingManager.getSchoolPayroll() and getSchoolUpkeep(). |
-| 1063 | 8 | `public double billedAt(java.util.function.ToDoubleFunction<EducationType> scaleOf)` | What this month's students would be billed at another set of scales, before the subsidy (0.7.6): each kind's enrolled at the founding fee in today's money times the scale asked for it. |
-| 1072 | 1 | `public double[] getEverGraduated()` |  |
-| 1075 | 1 | `public double getFinished()` | Adults who finished a course this month - the gross flow out of getStudying(). |
-
-### WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL (lines 1077-1153)
+### the basic stages' ages (EDU3): this month's, NaN until a month has run since the founding or a load (lines 954-1083)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1089 | 3 | `public double[] cohortsInFlight(EducationType type)` | Everybody part way through this course, cohort by cohort, nearest first. |
-| 1094 | 3 | `public double outOfPocket(EducationType type)` | What a household actually pays for a seat, after the subsidy. |
-| 1099 | 3 | `public double studyReturn(EducationType type, LabourMarket market)` | How much better off somebody is for doing it - 0 means not worth it. |
-| 1104 | 4 | `public double studyReturn(EducationType type, LabourMarket market, AdultStage stage)` | One stage's after-cost gain through the original return curve, with the original cap. |
-| 1110 | 3 | `public double studyAffordability(EducationType type, LabourMarket market)` | What share of the eligible could pay the un-subsidised part. |
-| 1115 | 3 | `public double willingShare(EducationType type, LabourMarket market)` | The two above, multiplied and capped: who actually enrols. |
-| 1125 | 9 | `public double eligibleFor(EducationType type, PopulationManager people)` | The pool this course draws on, before anything else is applied. |
-| 1141 | 8 | `public EducationType basicBottleneck()` | Which stage of the basic ladder is holding the rest up. |
-| 1150 | 3 | `public double basicCoverage()` |  |
+| 957 | 1 | `public double getAgeHeads(EducationType type)` | A basic stage's heads of its age this month: the elementary years' share of the children, the middle years', or the teens. |
+| 960 | 1 | `public double getAttending(EducationType type)` | ...of them, the ones the year sends: the age times attendance(). |
+| 963 | 1 | `public double getUnseated(EducationType type)` | ...of the ones the year sends, those with no seat (the high school's include those an earlier stage's seats held back). |
+| 966 | 1 | `public double getNotAttending(EducationType type)` | ...and those the year does not send: the age less the ones who would go. |
+| 969 | 8 | `static double ageOfStage(EducationType type, double children, double teens)` | The heads of a basic stage's age in this pyramid, as advanceMonth() splits the children: the one split, so BuildAdvice and the month cannot disagree. |
+| 979 | 4 | `public double basicNeed(EducationType type, PopulationCohorts pyramid)` | The heads a basic stage would seat in this pyramid at this month's attendance (EDU3): what the build advice sizes a school for. |
+| 983 | 1 | `public double getTuitionSubsidy()` |  |
+| 985 | 7 | `public void setTuitionSubsidy(double value)` |  |
+| 1023 | 1 | `public double getGrossCost()` | What leaves the treasury: staff and buildings. |
+| 1024 | 1 | `public double getPayroll()` |  |
+| 1025 | 1 | `public double getUpkeep()` |  |
+| 1028 | 1 | `public double getSubsidy()` | Fees the city waived. |
+| 1031 | 1 | `public double getFees()` | ...and what comes back from the households. |
+| 1032 | 1 | `public double getNetCost()` |  |
+| 1034 | 4 | `public double getCostRecovery()` |  |
+| 1045 | 1 | `public double getCostOf(EducationType type)` | What one kind's standing buildings cost the treasury this month: staffed payroll plus upkeep (0.7.6). |
+| 1048 | 1 | `public double getFeesOf(EducationType type)` | The tuition households paid for one kind this month (0.7.6); across the kinds, getFees(). |
+| 1057 | 4 | `public void setCostOf(EducationType type, double payroll, double upkeep)` | Hands in one kind's cost for the month: its staffed payroll plus its upkeep, off BuildingManager.getSchoolPayroll() and getSchoolUpkeep(). |
+| 1070 | 8 | `public double billedAt(java.util.function.ToDoubleFunction<EducationType> scaleOf)` | What this month's students would be billed at another set of scales, before the subsidy (0.7.6): each kind's enrolled at the founding fee in today's money times the scale asked for it. |
+| 1079 | 1 | `public double[] getEverGraduated()` |  |
+| 1082 | 1 | `public double getFinished()` | Adults who finished a course this month - the gross flow out of getStudying(). |
 
-### SAVE AND RESTORE (lines 1154-1278)
+### WHAT THE SCREEN NEEDS TO EXPLAIN AN EMPTY SCHOOL (lines 1084-1160)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1163 | 41 | `public double[] getState()` |  |
-| 1214 | 51 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded. |
-| 1267 | 10 | `public void redenominate(double scale)` | Tuition and this month's bill, in the new unit. |
+| 1096 | 3 | `public double[] cohortsInFlight(EducationType type)` | Everybody part way through this course, cohort by cohort, nearest first. |
+| 1101 | 3 | `public double outOfPocket(EducationType type)` | What a household actually pays for a seat, after the subsidy. |
+| 1106 | 3 | `public double studyReturn(EducationType type, LabourMarket market)` | How much better off somebody is for doing it - 0 means not worth it. |
+| 1111 | 4 | `public double studyReturn(EducationType type, LabourMarket market, AdultStage stage)` | One stage's after-cost gain through the original return curve, with the original cap. |
+| 1117 | 3 | `public double studyAffordability(EducationType type, LabourMarket market)` | What share of the eligible could pay the un-subsidised part. |
+| 1122 | 3 | `public double willingShare(EducationType type, LabourMarket market)` | The two above, multiplied and capped: who actually enrols. |
+| 1132 | 9 | `public double eligibleFor(EducationType type, PopulationManager people)` | The pool this course draws on, before anything else is applied. |
+| 1148 | 8 | `public EducationType basicBottleneck()` | Which stage of the basic ladder is holding the rest up. |
+| 1157 | 3 | `public double basicCoverage()` |  |
+
+### SAVE AND RESTORE (lines 1161-1285)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1170 | 41 | `public double[] getState()` |  |
+| 1221 | 51 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded. |
+| 1274 | 10 | `public void redenominate(double scale)` | Tuition and this month's bill, in the new unit. |
 

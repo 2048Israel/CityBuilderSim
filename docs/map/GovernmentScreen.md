@@ -25,7 +25,7 @@
 > behind an (i). The rail opens showGovernmentMenu(); open() is every other
 > door in.
 
-**Uses:** [Palette](Palette.md) (235), [Kept](Kept.md) (171), [Icons](Icons.md) (69), [Money](Money.md) (44), [NationalAccounts](NationalAccounts.md) (36), [CityNeeds](CityNeeds.md) (23), [CareType](CareType.md) (16), [EconomyManager](EconomyManager.md) (12), [GovernmentView](GovernmentView.md) (12), [GovernmentFlow](GovernmentFlow.md) (10), [BudgetLines](BudgetLines.md) (9), [HouseholdAccounts](HouseholdAccounts.md) (7), [EducationType](EducationType.md) (6), [BuildScreen](BuildScreen.md) (5), [TaxPolicy](TaxPolicy.md) (4), [PolicyScreen](PolicyScreen.md) (3), [FinancesScreen](FinancesScreen.md) (3), [HistorySave](HistorySave.md) (3), [ServicesScreen](ServicesScreen.md) (3), [SankeyPane](SankeyPane.md) (3), [Pieces](Pieces.md) (3), [PanelPieces](PanelPieces.md) (3), [TreasuryJournal](TreasuryJournal.md) (3), [Sector](Sector.md) (3), [TreasuryFund](TreasuryFund.md) (3), [DebtManager](DebtManager.md) (3), [UserInterface](UserInterface.md) (2), [GovernmentPanel](GovernmentPanel.md) (2), [Sankey](Sankey.md) (2), [CentralBank](CentralBank.md) (2)... and 18 more
+**Uses:** [Palette](Palette.md) (235), [Kept](Kept.md) (171), [Icons](Icons.md) (69), [Money](Money.md) (44), [NationalAccounts](NationalAccounts.md) (36), [CityNeeds](CityNeeds.md) (23), [CareType](CareType.md) (16), [EconomyManager](EconomyManager.md) (12), [GovernmentView](GovernmentView.md) (12), [GovernmentFlow](GovernmentFlow.md) (10), [BudgetLines](BudgetLines.md) (9), [HouseholdAccounts](HouseholdAccounts.md) (7), [EducationType](EducationType.md) (6), [PolicyScreen](PolicyScreen.md) (5), [BuildScreen](BuildScreen.md) (5), [CentralBankScreen](CentralBankScreen.md) (5), [CentralDials](CentralDials.md) (4), [TaxPolicy](TaxPolicy.md) (4), [FinancesScreen](FinancesScreen.md) (3), [HistorySave](HistorySave.md) (3), [ServicesScreen](ServicesScreen.md) (3), [SankeyPane](SankeyPane.md) (3), [Pieces](Pieces.md) (3), [PanelPieces](PanelPieces.md) (3), [TreasuryJournal](TreasuryJournal.md) (3), [Sector](Sector.md) (3), [TreasuryFund](TreasuryFund.md) (3), [DebtManager](DebtManager.md) (3), [UserInterface](UserInterface.md) (2), [GovernmentPanel](GovernmentPanel.md) (2)... and 19 more
 
 **Used by (11):** [AlertsScreen](AlertsScreen.md), [BooksBench](BooksBench.md), [EconomyPage](EconomyPage.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [GovernmentPanel](GovernmentPanel.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PeopleScreen](PeopleScreen.md), [UserInterface](UserInterface.md)
 
@@ -38,13 +38,13 @@
 | 436 | · the screen's own pieces |
 | 475 | · the month and the year, said once (UX10) |
 | 677 | · the doors (D15) |
-| 793 | THE OVERVIEW (0.7.31) |
-| 819 | · UX20: the head, the alarm and the month as a flow (mockups 9 and 14) |
-| 1082 | · government wealth (GV1) |
-| 1194 | · the rings and the balance |
-| 1205 | · the books (CD3) |
-| 1289 | · from EARNED to BANKED |
-| 1316 | · the books (CD3) |
+| 792 | THE OVERVIEW (0.7.31) |
+| 818 | · UX20: the head, the alarm and the month as a flow (mockups 9 and 14) |
+| 1081 | · government wealth (GV1) |
+| 1193 | · the rings and the balance |
+| 1204 | · the books (CD3) |
+| 1288 | · from EARNED to BANKED |
+| 1315 | · the books (CD3) |
 | 1604 | · against the economy |
 | 1669 | THE TWO LISTS (0.7.31: ranked bars). |
 | 1910 | · who pays what |
@@ -72,17 +72,17 @@
 | 559 | `GovernmentScreen.RETIRED_GAIN_KEY` | `"retiredGain"` | ...the gain (loss) on debt retired, which the balance carries and spending does not (CD4, CD3's ★5). |
 | 562 | `GovernmentScreen.DEBT_EXCHANGE_KEY` | `"debtExchange"` | ...and the exchange gain (loss) on the city's foreign-currency paper, which the balance carries and spending does not (CD7). |
 | 565 | `GovernmentScreen.CUSTODY_GAIN_KEY` | `"custodyDebtGain"` | ...and the gain (loss) on the city's own paper come to it unclaimed, the third of them (HT1's series; UX10). |
-| 825 | `GovernmentScreen.IN_TONES` | `{ Palette.MONEY, Palette.MONEY_LIGHT, Palette.MONEY_DARK }, OUT_TONES = { Pal...` | The money tones the lines take in turn, in (the money blue's steps) and out (the spending orange's): Revenue's rows, Spending's and their openings. |
-| 1197 | `GovernmentScreen.SURPLUS_INFO` | `"It took in more than it spent.A surplus pays down debt or buys the next " + ...` | P1's rest: what a surplus is for. |
-| 1201 | `GovernmentScreen.DEFICIT_INFO` | `"It spent more than it took in.That gap is borrowed, and next month's " + "in...` | ...and what a deficit costs. |
-| 1308 | `GovernmentScreen.DIALS_INFO` | `"EARNED is read at today's tax rates; the budget was struck at the month's." ...` | The dials' step's tooltip (the spec's B7). |
-| 1313 | `GovernmentScreen.RESIDUAL_INFO` | `"What the named steps do not explain: timing between the books and the money,...` | The "not accounted for" step's tooltip. |
-| 1319 | `GovernmentScreen.NOT_CASH_INTEREST_INFO` | `"The budget charges the discount wearing off the city's paper as " + "interes...` | The not-cash interest step's tooltip: the discount wearing off the city's paper, charged to the budget and paid to nobody yet. |
-| 1325 | `GovernmentScreen.NOT_CASH_GAIN_INFO` | `"Buying paper back for less than it is carried at books a gain, and for " + "...` | The not-cash gain step's tooltip: the gain on paper bought back, booked against what it was carried at, paid by nobody. |
-| 1330 | `GovernmentScreen.CUSTODY_GAIN_INFO` | `"The city's own paper in an estate nobody came for comes to the city, and wha...` | The gain (loss) on the city's own paper come to it unclaimed (UX10): what its line and its row say of it. |
-| 1335 | `GovernmentScreen.NOT_CASH_CUSTODY_INFO` | `"The city's own paper that came to it unclaimed is taken off what it owes, an...` | ...and the bridge's step for it. |
-| 1339 | `GovernmentScreen.NOT_CASH_UPLIFT_INFO` | `"A linked bond's principal follows the price index, and the budget " + "charg...` | The not-cash uplift step's tooltip (CD5): the indexation of the linked bonds, charged to the budget and paid in the bond's last month. |
-| 1346 | `GovernmentScreen.RETIRED_GAIN_INFO` | `"Paper bought back before it falls due is booked at what it was carried " + "...` | The gain (loss) on debt retired: the line under the budget's operating lines, and what is in the balance. |
+| 824 | `GovernmentScreen.IN_TONES` | `{ Palette.MONEY, Palette.MONEY_LIGHT, Palette.MONEY_DARK }, OUT_TONES = { Pal...` | The money tones the lines take in turn, in (the money blue's steps) and out (the spending orange's): Revenue's rows, Spending's and their openings. |
+| 1196 | `GovernmentScreen.SURPLUS_INFO` | `"It took in more than it spent.A surplus pays down debt or buys the next " + ...` | P1's rest: what a surplus is for. |
+| 1200 | `GovernmentScreen.DEFICIT_INFO` | `"It spent more than it took in.That gap is borrowed, and next month's " + "in...` | ...and what a deficit costs. |
+| 1307 | `GovernmentScreen.DIALS_INFO` | `"EARNED is read at today's tax rates; the budget was struck at the month's." ...` | The dials' step's tooltip (the spec's B7). |
+| 1312 | `GovernmentScreen.RESIDUAL_INFO` | `"What the named steps do not explain: timing between the books and the money,...` | The "not accounted for" step's tooltip. |
+| 1318 | `GovernmentScreen.NOT_CASH_INTEREST_INFO` | `"The budget charges the discount wearing off the city's paper as " + "interes...` | The not-cash interest step's tooltip: the discount wearing off the city's paper, charged to the budget and paid to nobody yet. |
+| 1324 | `GovernmentScreen.NOT_CASH_GAIN_INFO` | `"Buying paper back for less than it is carried at books a gain, and for " + "...` | The not-cash gain step's tooltip: the gain on paper bought back, booked against what it was carried at, paid by nobody. |
+| 1329 | `GovernmentScreen.CUSTODY_GAIN_INFO` | `"The city's own paper in an estate nobody came for comes to the city, and wha...` | The gain (loss) on the city's own paper come to it unclaimed (UX10): what its line and its row say of it. |
+| 1334 | `GovernmentScreen.NOT_CASH_CUSTODY_INFO` | `"The city's own paper that came to it unclaimed is taken off what it owes, an...` | ...and the bridge's step for it. |
+| 1338 | `GovernmentScreen.NOT_CASH_UPLIFT_INFO` | `"A linked bond's principal follows the price index, and the budget " + "charg...` | The not-cash uplift step's tooltip (CD5): the indexation of the linked bonds, charged to the budget and paid in the bond's last month. |
+| 1345 | `GovernmentScreen.RETIRED_GAIN_INFO` | `"Paper bought back before it falls due is booked at what it was carried " + "...` | The gain (loss) on debt retired: the line under the budget's operating lines, and what is in the balance. |
 | 1607 | `GovernmentScreen.ECONOMY_INFO` | `"A year of revenue against a year of output is the only honest way to " + "co...` | P8: why a month against a year. |
 | 1614 | `GovernmentScreen.NO_YEAR` | `"There is no output recorded yet, so nothing here can be put in " + "proporti...` | P7: no month of output yet. |
 | 1703 | `GovernmentScreen.LIST_COLUMNS` | `{ 100, 60, 70 }` | The column heads' widths: a month, of the budget, of GDP. |
@@ -113,7 +113,7 @@
 | 123 | `final java.util.Map<String, Node> targets` | The nodes a door on this tab can scroll to, by the same keys, as the page draws them. |
 | 126 | `javafx.scene.control.ScrollPane body` | The page's scroller: the wide page's, or the panel's (GovernmentPanel). |
 | 129 | `private final GovernmentPanel panel` | The tab as the panel draws it (UX10). |
-| 822 | `final SankeyPane.Camera flowCamera` | Where the month's flow is looked at from: the clock's redraw never moves it. |
+| 821 | `final SankeyPane.Camera flowCamera` | Where the month's flow is looked at from: the clock's redraw never moves it. |
 
 ## Methods, in file order, under their sections
 
@@ -188,82 +188,82 @@
 | 665 | 3 | `static HBox noteLine(String shown, String whole, double wide)` | A muted line with its whole behind an (i), wrapping at `wide`. |
 | 670 | 6 | `static VBox column(Node...rows)` | A statement column, for a fold or an opened line: the old rows at their old width (D14). |
 
-### the doors (D15) (lines 677-792)
+### the doors (D15) (lines 677-791)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 680 | 7 | `void openPolicy(String area, String page)` | Policy, on one of its areas and pages, at its top (SectorScreen.openPolicy()'s). |
 | 689 | 6 | `void openFinances(String area, String page)` | Finances, on one of its subjects and pages. |
-| 701 | 27 | `static String[] policyPlace(String line)` | Where a budget line is decided (0.7.31, the spec's D15), as Policy's {area, page} - each a page in PolicyScreen's own lists - or null for a line no dial on Policy sets. |
-| 730 | 1 | **type** `record Door(String words, Runnable go)` | A budget line's door: its words and where it goes - a dial on Policy, or the screen the line is decided on; null for none. |
-| 732 | 27 | `Door doorOf(String line)` |  |
-| 761 | 31 | `static String iconOf(String line)` | Each budget line's icon (the spec's section 6): every one an icon the rail and Build already draw. |
+| 701 | 22 | `static String[] policyPlace(String line)` | Where a budget line is decided (0.7.31, the spec's D15), as Policy's {area, page} - each a page in PolicyScreen's own lists - or null for a line no dial on Policy sets. |
+| 725 | 1 | **type** `record Door(String words, Runnable go)` | A budget line's door: its words and where it goes - a dial on Policy, or the screen the line is decided on; null for none. |
+| 727 | 31 | `Door doorOf(String line)` |  |
+| 760 | 31 | `static String iconOf(String line)` | Each budget line's icon (the spec's section 6): every one an icon the rail and Build already draw. |
 
-### THE OVERVIEW (0.7.31) (lines 793-818)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 803 | 15 | `void overviewPage(VBox page, EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all)` |  |
-
-### UX20: the head, the alarm and the month as a flow (mockups 9 and 14) (lines 819-1081)
+### THE OVERVIEW (0.7.31) (lines 792-817)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 829 | 12 | `static HBox flowKey(String colour, String text)` | A key to a colour: a swatch and its words, a scope by the colour so the clock's redraw hands it back. |
-| 843 | 13 | `static HBox titled(String svg, String colour, String title, String right)` | A section's head with its pictogram, its words and a figure at the right. |
-| 862 | 61 | `VBox headCard(NationalAccounts na, List<CityNeeds.Need> all)` | THE BUDGET, THIS MONTH (UX20, mockup 9): the month's result as the head, in NEEDS YOU's colour, what came in and what went out in the money tones, what the two leave and the gains the balance carries; and beside it th... |
-| 928 | 14 | `Node withoutCard(NationalAccounts na)` | ...and what the surplus leans on: the month's result without the lines that are not tax (GovernmentView.withoutNonTax(): the taxes less all that was paid out), the lines named, a door to Revenue where they stand apart... |
-| 947 | 24 | `HBox wealthScale(GovernmentView view)` | Where the government stands on one scale from broke to hoarding (UX20, mockup 9): the five bands GovernmentView names, the one it is in lit in its verdict's colour and the rest dimmed; null before a comparable year of... |
-| 976 | 44 | `VBox countsLine(List<Anchor> anchors, List<List<BridgeStep>> steps)` | EARNED, the budget and BANKED in one line with the steps between (UX20, mockup 9): three tiles, and under them the three largest steps of the bridge (Game.getEarnedToBudget() and the cash's) as chips, the rest counted. |
-| 1026 | 17 | `VBox flowCard(NationalAccounts na)` | THE MONTH, AS A FLOW (UX20, mockups 9 and 14; Jerus, 12-02: "diagrams like sankey diagrams"): GovernmentFlow's Sankey, every band a BudgetLines figure, in place of the two rings; each node its pictogram (iconOf for a ... |
-| 1045 | 3 | `private void flowDoor(String door)` | A node of the flow opens its row: the door names the page and the line (GovernmentFlow.door()). |
-| 1050 | 8 | `static String flowIcon(Sankey.Node n)` | A node's pictogram: the lines' own (iconOf), what was taken in the government's, the gains and the result the treasury's. |
-| 1063 | 12 | `VBox centralLine()` | The central bank, in one line (UX20; the box went to the Bank, UX19C): what the city owes it against its ceiling, the arrears if any, and the door to the Bank's central bank page. |
-| 1077 | 4 | `boolean showsCentralBank()` | Whether the Overview has a central bank's line: the city owes it, has ever been advanced anything by it, or has arrears. |
+| 802 | 15 | `void overviewPage(VBox page, EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all)` |  |
 
-### government wealth (GV1) (lines 1082-1193)
+### UX20: the head, the alarm and the month as a flow (mockups 9 and 14) (lines 818-1080)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1085 | 25 | `VBox wealthCard()` | The government's net financial wealth and three existing doors for returning it; every amount comes from the pure view. |
-| 1112 | 29 | `VBox waysBack(GovernmentView view, boolean narrow)` | The three doors that return wealth, each with what it would return a month. |
-| 1143 | 7 | `static Region spring()` | A gap that takes the room left in a row. |
-| 1152 | 6 | `static String wealthWords(GovernmentView view)` | A full year's comparable wealth, or the reason the ratio cannot yet be measured. |
-| 1160 | 8 | `static String wealthColour(GovernmentView.Band band)` | Both too little and too much wealth call for attention; no band is drawn before a comparable year exists. |
-| 1170 | 23 | `Region wealthAdvice(String key, boolean narrow, String text, String monthly, String action, Runnable go, String info)` | One kept advice row, with an illustrative monthly amount and a door only while that action is available. |
+| 828 | 12 | `static HBox flowKey(String colour, String text)` | A key to a colour: a swatch and its words, a scope by the colour so the clock's redraw hands it back. |
+| 842 | 13 | `static HBox titled(String svg, String colour, String title, String right)` | A section's head with its pictogram, its words and a figure at the right. |
+| 861 | 61 | `VBox headCard(NationalAccounts na, List<CityNeeds.Need> all)` | THE BUDGET, THIS MONTH (UX20, mockup 9): the month's result as the head, in NEEDS YOU's colour, what came in and what went out in the money tones, what the two leave and the gains the balance carries; and beside it th... |
+| 927 | 14 | `Node withoutCard(NationalAccounts na)` | ...and what the surplus leans on: the month's result without the lines that are not tax (GovernmentView.withoutNonTax(): the taxes less all that was paid out), the lines named, a door to Revenue where they stand apart... |
+| 946 | 24 | `HBox wealthScale(GovernmentView view)` | Where the government stands on one scale from broke to hoarding (UX20, mockup 9): the five bands GovernmentView names, the one it is in lit in its verdict's colour and the rest dimmed; null before a comparable year of... |
+| 975 | 44 | `VBox countsLine(List<Anchor> anchors, List<List<BridgeStep>> steps)` | EARNED, the budget and BANKED in one line with the steps between (UX20, mockup 9): three tiles, and under them the three largest steps of the bridge (Game.getEarnedToBudget() and the cash's) as chips, the rest counted. |
+| 1025 | 17 | `VBox flowCard(NationalAccounts na)` | THE MONTH, AS A FLOW (UX20, mockups 9 and 14; Jerus, 12-02: "diagrams like sankey diagrams"): GovernmentFlow's Sankey, every band a BudgetLines figure, in place of the two rings; each node its pictogram (iconOf for a ... |
+| 1044 | 3 | `private void flowDoor(String door)` | A node of the flow opens its row: the door names the page and the line (GovernmentFlow.door()). |
+| 1049 | 8 | `static String flowIcon(Sankey.Node n)` | A node's pictogram: the lines' own (iconOf), what was taken in the government's, the gains and the result the treasury's. |
+| 1062 | 12 | `VBox centralLine()` | The central bank, in one line (UX20; the box went to the Bank, UX19C): what the city owes it against its ceiling, the arrears if any, and the door to the Bank's central bank page. |
+| 1076 | 4 | `boolean showsCentralBank()` | Whether the Overview has a central bank's line: the city owes it, has ever been advanced anything by it, or has arrears. |
 
-### the rings and the balance (lines 1194-1204)
-
-### the books (CD3) (lines 1205-1288)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1212 | 6 | `static Node retiredGainLine(NationalAccounts na, double wide)` | The gain (below nothing, a loss) on debt retired as a muted line with its (i), or null at nothing: the balance takes it and the lines above it do not (NationalAccounts.getRetiredGain()), so a month it is not zero the ... |
-| 1224 | 6 | `static Node debtExchangeLine(NationalAccounts na, double wide)` | CD7: the exchange gain (loss) on the city's foreign-currency paper as a muted line with its (i), or null at nothing: the balance takes it (NationalAccounts.getDebtExchangeGain()) and the lines above it do not, so a mo... |
-| 1232 | 6 | `static Node custodyGainLine(NationalAccounts na, double wide)` | UX10: the gain (loss) on the city's own paper among what came to it unclaimed, as a muted line with its (i), or null at nothing: the third of the gains in the balance and not in the two bars. |
-| 1240 | 12 | `static Node retiredGainRow(NationalAccounts na)` | ...and as a row under the Spending page's total, its own line below the operating lines: the words, an (i), the figure on the right. |
-| 1254 | 12 | `static Node debtExchangeRow(NationalAccounts na)` | CD7: ...and the same exchange gain (loss) as a row under the Spending page's total, beside the retired gain's. |
-| 1268 | 12 | `static Node custodyGainRow(NationalAccounts na)` | UX10: ...and the gain (loss) on the city's own paper come to it, the third such row. |
-| 1282 | 6 | `static void place(Region r, double x, double w, double h)` | A region held at a size, at x along a plain Pane (which sizes its children to their preferred size). |
-
-### from EARNED to BANKED (lines 1289-1315)
+### government wealth (GV1) (lines 1081-1192)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1292 | 14 | `static String bridgeInfo()` | The bridge card's (i): P2, rewritten, and P3. |
+| 1084 | 25 | `VBox wealthCard()` | The government's net financial wealth and three existing doors for returning it; every amount comes from the pure view. |
+| 1111 | 29 | `VBox waysBack(GovernmentView view, boolean narrow)` | The three doors that return wealth, each with what it would return a month. |
+| 1142 | 7 | `static Region spring()` | A gap that takes the room left in a row. |
+| 1151 | 6 | `static String wealthWords(GovernmentView view)` | A full year's comparable wealth, or the reason the ratio cannot yet be measured. |
+| 1159 | 8 | `static String wealthColour(GovernmentView.Band band)` | Both too little and too much wealth call for attention; no band is drawn before a comparable year exists. |
+| 1169 | 23 | `Region wealthAdvice(String key, boolean narrow, String text, String monthly, String action, Runnable go, String info)` | One kept advice row, with an illustrative monthly amount and a door only while that action is available. |
 
-### the books (CD3) (lines 1316-1603)
+### the rings and the balance (lines 1193-1203)
+
+### the books (CD3) (lines 1204-1287)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1352 | 6 | `static String debtExchangeInfo()` | CD7: the exchange gain (loss) on the city's foreign-currency paper: the line under the budget's operating lines, and what is in the balance. |
-| 1360 | 4 | `static String notCashExchangeInfo()` | CD7: the exchange step's tooltip: the D$'s move on the dollar paper, booked in the budget, paid by nobody. |
-| 1372 | 50 | `VBox bridgeCard(NationalAccounts na)` | FROM EARNED TO BANKED: three tiles - the header's figure, the budget, the cash - and the steps between each pair, every one a model figure by name (Game.getEarnedToBudget() and its residual; the bridge's raised and re... |
-| 1424 | 13 | `List<BridgeStep> earnedSteps()` | The steps from EARNED to the budget: Game.getEarnedToBudget() a line each, and what they leave - today's dials. |
-| 1439 | 35 | `List<BridgeStep> cashSteps()` | The steps from the budget to the cash: paper raised and repaid, the journal's lines in the player's words, and what is not accounted for. |
-| 1476 | 9 | `BridgeStep mostly(double balance)` | The biggest step from the budget to the cash, when the cash moved more by those steps than by the budget (P4's alert, as a chip) - or null. |
-| 1487 | 12 | `static String journalIcon(String label)` | A journal line's icon, by the words TreasuryJournal records it in. |
-| 1501 | 12 | `Runnable journalDoor(String label)` | ...and where it is decided (the spec's section 4): reserves on Trade, the fund on Finances, the bank's shares on Bank, the central bank on Policy, repairs and salvage on Build's construction page, fares on Infrastruct... |
+| 1211 | 6 | `static Node retiredGainLine(NationalAccounts na, double wide)` | The gain (below nothing, a loss) on debt retired as a muted line with its (i), or null at nothing: the balance takes it and the lines above it do not (NationalAccounts.getRetiredGain()), so a month it is not zero the ... |
+| 1223 | 6 | `static Node debtExchangeLine(NationalAccounts na, double wide)` | CD7: the exchange gain (loss) on the city's foreign-currency paper as a muted line with its (i), or null at nothing: the balance takes it (NationalAccounts.getDebtExchangeGain()) and the lines above it do not, so a mo... |
+| 1231 | 6 | `static Node custodyGainLine(NationalAccounts na, double wide)` | UX10: the gain (loss) on the city's own paper among what came to it unclaimed, as a muted line with its (i), or null at nothing: the third of the gains in the balance and not in the two bars. |
+| 1239 | 12 | `static Node retiredGainRow(NationalAccounts na)` | ...and as a row under the Spending page's total, its own line below the operating lines: the words, an (i), the figure on the right. |
+| 1253 | 12 | `static Node debtExchangeRow(NationalAccounts na)` | CD7: ...and the same exchange gain (loss) as a row under the Spending page's total, beside the retired gain's. |
+| 1267 | 12 | `static Node custodyGainRow(NationalAccounts na)` | UX10: ...and the gain (loss) on the city's own paper come to it, the third such row. |
+| 1281 | 6 | `static void place(Region r, double x, double w, double h)` | A region held at a size, at x along a plain Pane (which sizes its children to their preferred size). |
+
+### from EARNED to BANKED (lines 1288-1314)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1291 | 14 | `static String bridgeInfo()` | The bridge card's (i): P2, rewritten, and P3. |
+
+### the books (CD3) (lines 1315-1603)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1351 | 6 | `static String debtExchangeInfo()` | CD7: the exchange gain (loss) on the city's foreign-currency paper: the line under the budget's operating lines, and what is in the balance. |
+| 1359 | 4 | `static String notCashExchangeInfo()` | CD7: the exchange step's tooltip: the D$'s move on the dollar paper, booked in the budget, paid by nobody. |
+| 1371 | 50 | `VBox bridgeCard(NationalAccounts na)` | FROM EARNED TO BANKED: three tiles - the header's figure, the budget, the cash - and the steps between each pair, every one a model figure by name (Game.getEarnedToBudget() and its residual; the bridge's raised and re... |
+| 1423 | 13 | `List<BridgeStep> earnedSteps()` | The steps from EARNED to the budget: Game.getEarnedToBudget() a line each, and what they leave - today's dials. |
+| 1438 | 35 | `List<BridgeStep> cashSteps()` | The steps from the budget to the cash: paper raised and repaid, the journal's lines in the player's words, and what is not accounted for. |
+| 1475 | 9 | `BridgeStep mostly(double balance)` | The biggest step from the budget to the cash, when the cash moved more by those steps than by the budget (P4's alert, as a chip) - or null. |
+| 1486 | 12 | `static String journalIcon(String label)` | A journal line's icon, by the words TreasuryJournal records it in. |
+| 1500 | 13 | `Runnable journalDoor(String label)` | ...and where it is decided (the spec's section 4): reserves on Trade, the fund on Finances, the bank's shares on Bank, the central bank on its dials (Bank, UX22), repairs and salvage on Build's construction page, fare... |
 | 1521 | 45 | `VBox treasuryStatement()` | The treasury's month as the old page said it, in the fold: opened with, closed with, grew or fell by; the budget, the paper and every journal line with what was not accounted for; and the change. |
 | 1568 | 10 | `static Node outsideRows(NationalAccounts na)` | CD7: the rows under the Spending page's total that the balance carries and the total does not: the retired gain's, the exchange gain's and, since UX10, the one on its own paper come to it; null at none. |
 | 1583 | 6 | `VBox subsidiesSpendDetail(double total, String colour)` | The Subsidies line, opened (R3b): what the city paid to keep its sectors alive (Game.getTotalSubsidyPaid()) and the labs' share of a find's purse (Game.getPrizePaid(), TreasuryLine.PRIZES), which the books strike in t... |

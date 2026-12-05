@@ -43,7 +43,7 @@
 
 **Uses:** [JavaScan](JavaScan.md) (9), [Stale](Stale.md) (5), [SourceTree](SourceTree.md) (4)
 
-**Used by (1):** [StaleCheck](StaleCheck.md)
+**Used by (3):** [AlertRow](AlertRow.md), [AlertsBench](AlertsBench.md), [StaleCheck](StaleCheck.md)
 
 ## Sections
 

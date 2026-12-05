@@ -1,4 +1,4 @@
-# DecisionLog.java - 237 lines · 30 methods · 10 constants · model
+# DecisionLog.java - 248 lines · 31 methods · 10 constants · model
 
 `ham/citybuildersim/DecisionLog.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -46,15 +46,15 @@
 
 **Uses:** [Currency](Currency.md) (6), [Formats](Formats.md) (3)
 
-**Used by (49):** [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankCheck](BankCheck.md), [BankRules](BankRules.md), [BankScreen](BankScreen.md), [CardCheck](CardCheck.md), [CentralBank](CentralBank.md), [CentralBankCheck](CentralBankCheck.md), [ChartCheck](ChartCheck.md), [ChartModel](ChartModel.md), [CreditRules](CreditRules.md), [CurrencyCheck](CurrencyCheck.md), [DataSave](DataSave.md), [DebtManager](DebtManager.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [Education](Education.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [HistoryScreen](HistoryScreen.md), [HoldingsRules](HoldingsRules.md), [Icons](Icons.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LabourMarket](LabourMarket.md), [LongPlaytest](LongPlaytest.md), [OilCheck](OilCheck.md), [PegAnchorCheck](PegAnchorCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [TaxPolicy](TaxPolicy.md), [TimeChart](TimeChart.md), [TimeSkipReport](TimeSkipReport.md), [TradeScreen](TradeScreen.md), [WorksValue](WorksValue.md), [YearBook](YearBook.md), [YearBookCheck](YearBookCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (51):** [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankCheck](BankCheck.md), [BankRules](BankRules.md), [BankScreen](BankScreen.md), [CardCheck](CardCheck.md), [CentralBank](CentralBank.md), [CentralBankCheck](CentralBankCheck.md), [ChartCheck](ChartCheck.md), [ChartModel](ChartModel.md), [CreditRules](CreditRules.md), [CurrencyCheck](CurrencyCheck.md), [DataSave](DataSave.md), [DebtManager](DebtManager.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [Education](Education.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [HoldingsRules](HoldingsRules.md), [Icons](Icons.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LabourMarket](LabourMarket.md), [LongPlaytest](LongPlaytest.md), [OilCheck](OilCheck.md), [PegAnchorCheck](PegAnchorCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [TaxPolicy](TaxPolicy.md), [TimeChart](TimeChart.md), [TimeSkipReport](TimeSkipReport.md), [TradeScreen](TradeScreen.md), [WorksValue](WorksValue.md), [YearBook](YearBook.md), [YearBookCheck](YearBookCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 54 | · the kinds a decision comes in: what its flag is coloured by |
-| 174 | · the save (DataSave.decisionLog) |
-| 193 | · the words a line is written in |
+| 185 | · the save (DataSave.decisionLog) |
+| 204 | · the words a line is written in |
 
 ## Constants
 
@@ -87,9 +87,9 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 186 | **type** `public final class DecisionLog` | What the player decided, and when: every change of a policy and every spend at scale, one short line each, at the month it was made (0.7.23). |
+| 52 | 197 | **type** `public final class DecisionLog` | What the player decided, and when: every change of a policy and every spend at scale, one short line each, at the month it was made (0.7.23). |
 
-### the kinds a decision comes in: what its flag is coloured by (lines 54-173)
+### the kinds a decision comes in: what its flag is coloured by (lines 54-184)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -113,25 +113,26 @@
 | 160 | 1 | `public List<Entry> entries()` | Every decision, oldest first. |
 | 162 | 1 | `public int size()` |  |
 | 165 | 5 | `public List<Entry> inMonth(int month)` | The decisions of one month, in the order they were made. |
-| 172 | 1 | `public Entry last()` | The newest decision, or null. |
+| 176 | 5 | `public List<Entry> latest(int n)` | The last {@code n} decisions, newest first (a copy, so the caller may keep it): what a screen that shows the latest few reads instead of walking {@link #entries()} from the end itself (UX23, the Policy hub's latest th... |
+| 183 | 1 | `public Entry last()` | The newest decision, or null. |
 
-### the save (DataSave.decisionLog) (lines 174-192)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 177 | 5 | `public List<Entry> toState()` | For the save: a copy, so the save never holds the live list. |
-| 184 | 8 | `public void restore(List<Entry> saved)` | ...and back; null - a save from before 0.7.23 (format 28 and older) - is an empty log. |
-
-### the words a line is written in (lines 193-237)
+### the save (DataSave.decisionLog) (lines 185-203)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 196 | 3 | `public static String pct(double share)` | A share as a percentage, as few places as it needs and never more than two: "17%", "17.5%", "0.25%". |
-| 201 | 3 | `public static String pct2(double share)` | A rate to two places, as the central bank's dial reads: "0.00%", "3.25%". |
-| 206 | 5 | `public static String points(double share)` | Points over or under a base: "+2 pts", "-1.5 pts", "0 pts". |
-| 213 | 3 | `public static String times(double scale)` | A multiplier: "x1.2", "x0". |
-| 218 | 3 | `public static String money(double thousands)` | Money, in the model's thousands, as the screens print it: "$58.7M". |
-| 223 | 3 | `private static String amount(double thousands, Currency own)` | A decision's amount may be a fare or the treasury: its cents are kept under a thousand dollars, as they always were here. |
-| 228 | 3 | `public static boolean moved(double was, double now)` | Whether two dial readings differ by more than a rounding hair. |
-| 232 | 5 | `private static String trim(String s)` |  |
+| 188 | 5 | `public List<Entry> toState()` | For the save: a copy, so the save never holds the live list. |
+| 195 | 8 | `public void restore(List<Entry> saved)` | ...and back; null - a save from before 0.7.23 (format 28 and older) - is an empty log. |
+
+### the words a line is written in (lines 204-248)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 207 | 3 | `public static String pct(double share)` | A share as a percentage, as few places as it needs and never more than two: "17%", "17.5%", "0.25%". |
+| 212 | 3 | `public static String pct2(double share)` | A rate to two places, as the central bank's dial reads: "0.00%", "3.25%". |
+| 217 | 5 | `public static String points(double share)` | Points over or under a base: "+2 pts", "-1.5 pts", "0 pts". |
+| 224 | 3 | `public static String times(double scale)` | A multiplier: "x1.2", "x0". |
+| 229 | 3 | `public static String money(double thousands)` | Money, in the model's thousands, as the screens print it: "$58.7M". |
+| 234 | 3 | `private static String amount(double thousands, Currency own)` | A decision's amount may be a fare or the treasury: its cents are kept under a thousand dollars, as they always were here. |
+| 239 | 3 | `public static boolean moved(double was, double now)` | Whether two dial readings differ by more than a rounding hair. |
+| 243 | 5 | `private static String trim(String s)` |  |
 

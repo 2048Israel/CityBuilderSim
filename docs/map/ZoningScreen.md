@@ -40,7 +40,7 @@
 
 **Uses:** [Palette](Palette.md) (85), [PolicyScreen](PolicyScreen.md) (83), [Kept](Kept.md) (69), [ZoningView](ZoningView.md) (65), [Zoning](Zoning.md) (55), [LandManager](LandManager.md) (40), [Icons](Icons.md) (19), [Pieces](Pieces.md) (16), [PolicyPreview](PolicyPreview.md) (9), [Money](Money.md) (9), [Ladder](Ladder.md) (6), [TaxPolicy](TaxPolicy.md) (6), [Sector](Sector.md) (4), [PanelPieces](PanelPieces.md) (4), [Game](Game.md) (4), [BuildCard](BuildCard.md) (4), [UserInterface](UserInterface.md) (3), [Formats](Formats.md) (2), [Forestry](Forestry.md) (2), [LandMap](LandMap.md) (1), [Sectors](Sectors.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (5):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [PagePictures](PagePictures.md), [PolicyScreen](PolicyScreen.md)
+**Used by (6):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md)
 
 ## Sections
 

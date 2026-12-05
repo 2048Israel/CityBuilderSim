@@ -30,7 +30,7 @@
 
 **Uses:** [DecisionLog](DecisionLog.md) (20), [CityCalendar](CityCalendar.md) (13), [PriceIndex](PriceIndex.md) (9), [YearBook](YearBook.md) (6), [HistorySave](HistorySave.md) (4)
 
-**Used by (22):** [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [ChartBench](ChartBench.md), [ChartCheck](ChartCheck.md), [ChartFitBench](ChartFitBench.md), [EdgeBench](EdgeBench.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [OilView](OilView.md), [Pieces](Pieces.md), [ReadPathCheck](ReadPathCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [TimeChart](TimeChart.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
+**Used by (23):** [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [ChartBench](ChartBench.md), [ChartCheck](ChartCheck.md), [ChartFitBench](ChartFitBench.md), [EdgeBench](EdgeBench.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [OilView](OilView.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [ReadPathCheck](ReadPathCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [TimeChart](TimeChart.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
 
 ## Sections
 

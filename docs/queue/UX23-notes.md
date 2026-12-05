@@ -305,6 +305,17 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
 
 ## The trace
 
+Re-proved on the merged 0.9.283 model by UX23cx: fresh `branch3-*` against
+main 86e6984b5's retained `main2-*` (not the interrupted `branch2-*`). All
+eight files are byte-identical by MD5: bank, bonds, build, house, labour,
+month and pop have 2,405 lines each; borrow has 28. The branch ran through
+`batch-check.sh --here LongPlaytest`, 2,019.5 seconds, exit 3: only main's
+CL7 finding, industry farther out than homes at month 2400. The body ends
+"All checks passed." The code is aa12ba2da's model, unchanged by f92483dc1's
+two window-fixture preferences. [The hashes](UX23/trace-comparison.txt) are
+kept with the pictures; the local wrapper log is `target/ux23-trace3-check.log`
+and its suite is `target/ux23-trace3-suite.txt`. No ensemble is owed.
+
 The playtest's trace, unchanged: LongPlaytest (2,400 months, -Dplaytest.trace, on the laptop) on main 58fc408b7
 (0.9.280 with GCL1, from a spare worktree, cl-UX23-main) and on this branch at 43a88cebb (that main merged, slice 18
 the last of the model-touching code; run from a copy of its classes): all eight files byte-identical by md5 - bank,

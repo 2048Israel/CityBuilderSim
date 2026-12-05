@@ -1,4 +1,4 @@
-# CapitalFlows.java - 923 lines · 58 methods · 20 constants · model
+# CapitalFlows.java - 942 lines · 59 methods · 21 constants · model
 
 `ham/citybuildersim/CapitalFlows.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -31,7 +31,7 @@
 
 **Uses:** [PriceLevel](PriceLevel.md) (1)
 
-**Used by (28):** [Alerts](Alerts.md), [Auction](Auction.md), [AuctionCheck](AuctionCheck.md), [BankScreen](BankScreen.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BondPremiumCheck](BondPremiumCheck.md), [Buyback](Buyback.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CarryTradeCheck](CarryTradeCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [Danger](Danger.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [HoldersCheck](HoldersCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReloadCheck](ReloadCheck.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md)
+**Used by (29):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [Auction](Auction.md), [AuctionCheck](AuctionCheck.md), [BankScreen](BankScreen.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BondPremiumCheck](BondPremiumCheck.md), [Buyback](Buyback.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CarryTradeCheck](CarryTradeCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [Danger](Danger.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [HoldersCheck](HoldersCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReloadCheck](ReloadCheck.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 
@@ -50,7 +50,7 @@
 | 533 | · reading |
 | 535 | · * |
 | 672 | THE RISK-OFF UNWINDS THEM (XR4, 2026-10-31; spec-exchange-rates 3.8) |
-| 765 | · carrying |
+| 784 | · carrying |
 
 ## Constants
 
@@ -73,9 +73,10 @@
 | 697 | `CapitalFlows.RISK_OFF_HOT_UNWIND` | `.05` | The share of the hot money's stock that runs home in a month of a risk-off of size one, scaled by the risk-off's level as it fades: a size-one risk-off takes about a fifth of the stock over the year after it, a size-1... |
 | 700 | `CapitalFlows.RISK_OFF_CARRY_UNWIND` | `.50` | The share of the carry book repaid in a month of a risk-off of size one, scaled by the level (est.: the yen carry of July 2024, at a risk-off smaller than one, was mostly gone in six weeks). |
 | 707 | `CapitalFlows.RISK_OFF_FELT` | `.05` | The risk-off level under which money no longer runs home, nor is a month of one counted (getRiskOffMonths()) or logged (est.: WorldMoneys.riskOff() fades by half in three months and never reaches 0, so a size-one risk... |
-| 768 | `CapitalFlows.PEAK_STOCK_SLOT` | `24` | Saved slot of the most that was ever here (FB3, FW6-C). |
-| 770 | `CapitalFlows.PEAK_SPREAD_SLOT` | `25` | Saved slot of the widest the gap ever got (FB3, FW6-C). |
-| 772 | `CapitalFlows.SAVE_SLOTS` | `PEAK_SPREAD_SLOT + 1` | Exact length of toSaveArray(), through the peaks. |
+| 751 | `CapitalFlows.FELL_BEFORE` | `"the currency fell ", FELL_AFTER = "% in a year"` | The words a run's reason says of the currency's fall: the one place they are written, and the one place they are read back (stopFall()). |
+| 787 | `CapitalFlows.PEAK_STOCK_SLOT` | `24` | Saved slot of the most that was ever here (FB3, FW6-C). |
+| 789 | `CapitalFlows.PEAK_SPREAD_SLOT` | `25` | Saved slot of the widest the gap ever got (FB3, FW6-C). |
+| 791 | `CapitalFlows.SAVE_SLOTS` | `PEAK_SPREAD_SLOT + 1` | Exact length of toSaveArray(), through the peaks. |
 
 ## Fields (state)
 
@@ -109,13 +110,13 @@
 | 713 | `private double carryRiskRepaid, carryRiskRepaidLifetime` |  |
 | 714 | `private int riskOffMonths` |  |
 | 716 | `private boolean riskOffCounted` | Whether this month's unwinding has been counted in riskOffMonths already (the carry's month and the hot money's are both in it). |
-| 759 | `private int lastMonth` | Told the month, so isStopped() can be asked outside takeMonth(). |
+| 778 | `private int lastMonth` | Told the month, so isStopped() can be asked outside takeMonth(). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 891 | **type** `public class CapitalFlows` | Hot money: what comes in chasing a spread, and what happens when it leaves. |
+| 33 | 910 | **type** `public class CapitalFlows` | Hot money: what comes in chasing a spread, and what happens when it leaves. |
 
 ### HOW MUCH WANTS TO COME (lines 35-135)
 
@@ -179,7 +180,7 @@
 | 668 | 1 | `public double getDoubtDeparted()` | What left on doubt this month, inside getDeparted(). |
 | 670 | 1 | `public double getDoubtDepartedLifetime()` | ...and since founding. |
 
-### THE RISK-OFF UNWINDS THEM (XR4, 2026-10-31; spec-exchange-rates 3.8) (lines 672-764)
+### THE RISK-OFF UNWINDS THEM (XR4, 2026-10-31; spec-exchange-rates 3.8) (lines 672-783)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -194,24 +195,25 @@
 | 745 | 1 | `public double getDepositShare()` | Share of the pull that is the bank's deposit rate rather than the city's paper. |
 | 747 | 1 | `public boolean isStopped()` |  |
 | 748 | 1 | `public String getStopReason()` |  |
-| 749 | 1 | `public int getStopsSuffered()` |  |
-| 752 | 1 | `public double getPeakStock()` | The most that was ever here, and the widest the gap ever got. |
-| 753 | 1 | `public double getPeakSpread()` |  |
-| 755 | 1 | `public double getLifetimeArrived()` |  |
-| 756 | 1 | `public double getLifetimeDeparted()` |  |
-| 760 | 1 | `public void setMonth(int month)` |  |
-| 763 | 1 | `public int stopMonthsLeft()` | Months of the stop still to run, or 0. |
+| 758 | 10 | `public double stopFall()` | The fall in the currency the stop's reason names, as a share (0.29 for "the currency fell 29% in a year"), or not a number where the run was something else: a default, or the bank that stopped lending. |
+| 768 | 1 | `public int getStopsSuffered()` |  |
+| 771 | 1 | `public double getPeakStock()` | The most that was ever here, and the widest the gap ever got. |
+| 772 | 1 | `public double getPeakSpread()` |  |
+| 774 | 1 | `public double getLifetimeArrived()` |  |
+| 775 | 1 | `public double getLifetimeDeparted()` |  |
+| 779 | 1 | `public void setMonth(int month)` |  |
+| 782 | 1 | `public int stopMonthsLeft()` | Months of the stop still to run, or 0. |
 
-### carrying (lines 765-923)
+### carrying (lines 784-942)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 774 | 19 | `public double[] toSaveArray()` |  |
-| 794 | 42 | `public void restore(double[] saved)` |  |
-| 841 | 3 | `public void setStockForTest(double stock)` | A harness's stock, set by the field's name (HZ1): SaveFileCheck held it at half its target through raw slots of toSaveArray(), which a reordering of that array would have moved to another field without a word. |
-| 849 | 6 | `public void placeArrivalForTest(double amount)` | ...and a month's arrival placed, by name (HZ1): the stock, the arrivals since founding and the month's, each grown by it, as takeMonth() leaves them when that much came in. |
-| 857 | 5 | `public void startStopForTest(String reason)` | A harness's stop, by name (FB3, FW6-C): starts a break as takeMonth() does when a new one begins, with the reason given, for PANIC_MONTHS from the month last told. |
-| 868 | 3 | `public void restoreStopReason(String reason)` | The words the stop gave, put back on load (FW6, 2026-10-25): a String, so it cannot ride in the array above, and a city saved during a stop showed a blank reason on the Trade screen's card for the rest of it (PANIC_MO... |
-| 872 | 19 | `public void reset()` |  |
-| 893 | 29 | `public void redenominate(double scale)` | Hot money, in the new unit. |
+| 793 | 19 | `public double[] toSaveArray()` |  |
+| 813 | 42 | `public void restore(double[] saved)` |  |
+| 860 | 3 | `public void setStockForTest(double stock)` | A harness's stock, set by the field's name (HZ1): SaveFileCheck held it at half its target through raw slots of toSaveArray(), which a reordering of that array would have moved to another field without a word. |
+| 868 | 6 | `public void placeArrivalForTest(double amount)` | ...and a month's arrival placed, by name (HZ1): the stock, the arrivals since founding and the month's, each grown by it, as takeMonth() leaves them when that much came in. |
+| 876 | 5 | `public void startStopForTest(String reason)` | A harness's stop, by name (FB3, FW6-C): starts a break as takeMonth() does when a new one begins, with the reason given, for PANIC_MONTHS from the month last told. |
+| 887 | 3 | `public void restoreStopReason(String reason)` | The words the stop gave, put back on load (FW6, 2026-10-25): a String, so it cannot ride in the array above, and a city saved during a stop showed a blank reason on the Trade screen's card for the rest of it (PANIC_MO... |
+| 891 | 19 | `public void reset()` |  |
+| 912 | 29 | `public void redenominate(double scale)` | Hot money, in the new unit. |
 

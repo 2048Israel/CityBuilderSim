@@ -1,12 +1,14 @@
-# BankRulesPane.java - 32 lines · 1 methods · 0 constants · interface
+# BankRulesPane.java - 21 lines · 1 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/BankRulesPane.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
-> The same saved banking dials on Policy and the central bank's page.
+> A saved banking rule's knob: one Ladder, set at once, its ends, step and reading the dial's.
 > WHY (CBK3): two screens must set one rule, with Kept retaining the nodes
-> and Ladder retaining the player's thumb when a month redraws the page.
+> and Ladder retaining the player's thumb when a month redraws the page. Its
+> page of every rule as a card (build) went with UX23, when Policy › Credit
+> drew each rule on a track with this Ladder as its knob.
 
-**Uses:** [Palette](Palette.md) (7), [BankRules](BankRules.md) (4), [PolicyScreen](PolicyScreen.md) (4), [Kept](Kept.md) (2), [Ladder](Ladder.md) (2), [Game](Game.md) (1)
+**Uses:** [BankRules](BankRules.md) (3), [Ladder](Ladder.md) (2)
 
 **Used by (1):** [PolicyScreen](PolicyScreen.md)
 
@@ -14,6 +16,6 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12 | 21 | **type** `final class BankRulesPane` | The same saved banking dials on Policy and the central bank's page. |
-| 13 | 19 | `static VBox build(Game game, Runnable redraw)` |  |
+| 12 | 10 | **type** `final class BankRulesPane` | A saved banking rule's knob: one Ladder, set at once, its ends, step and reading the dial's. |
+| 15 | 6 | `static Ladder ladder(BankRules rules, BankRules.Dial dial, Runnable redraw, double wide)` | One rule's Ladder, set at once, its ends, step and reading the dial's (UX23: Credit draws each rule on a track, and the Ladder is the knob). |
 

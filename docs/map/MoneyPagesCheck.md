@@ -66,7 +66,7 @@
 
 **Uses:** [MoneyBench](MoneyBench.md) (473), [ForeignAccounts](ForeignAccounts.md) (65), [Danger](Danger.md) (37), [DebtManager](DebtManager.md) (35), [Bank](Bank.md) (29), [SectorStatements](SectorStatements.md) (21), [KeptBench](KeptBench.md) (20), [Sankey](Sankey.md) (20), [FinancesBench](FinancesBench.md) (17), [HoldingsRules](HoldingsRules.md) (16), [CentralBank](CentralBank.md) (13), [CorporateBond](CorporateBond.md) (13), [Money](Money.md) (11), [FollowBench](FollowBench.md) (10), [CentralBankStatements](CentralBankStatements.md) (9), [KeptCheck](KeptCheck.md) (8), [BusinessDebtManager](BusinessDebtManager.md) (8), [Game](Game.md) (7), [MapBuildings](MapBuildings.md) (7), [PriceIndex](PriceIndex.md) (6), [Expectations](Expectations.md) (6), [CapitalFlows](CapitalFlows.md) (6), [PartnerTrade](PartnerTrade.md) (6), [PartnersView](PartnersView.md) (5), [BondMarket](BondMarket.md) (5), [CityCalendar](CityCalendar.md) (5), [BankSheetFlow](BankSheetFlow.md) (5), [NationsMap](NationsMap.md) (5), [VaultFloor](VaultFloor.md) (5), [TradeFlow](TradeFlow.md) (5)... and 17 more
 
-**Used by (4):** [ChainViewCheck](ChainViewCheck.md), [GovernmentViewCheck](GovernmentViewCheck.md), [SankeyCheck](SankeyCheck.md), [SectorsViewCheck](SectorsViewCheck.md)
+**Used by (9):** [AlertsCheck](AlertsCheck.md), [ChainViewCheck](ChainViewCheck.md), [ConstructionPageCheck](ConstructionPageCheck.md), [GovernmentViewCheck](GovernmentViewCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [RankingsCheck](RankingsCheck.md), [SankeyCheck](SankeyCheck.md), [SectorsViewCheck](SectorsViewCheck.md)
 
 ## Sections
 

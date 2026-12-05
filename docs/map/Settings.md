@@ -12,7 +12,7 @@
 
 **Uses:** [Kept](Kept.md) (25), [Palette](Palette.md) (23), [Pieces](Pieces.md) (2), [FinancesScreen](FinancesScreen.md) (1)
 
-**Used by (8):** [CapChips](CapChips.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [KeptBench](KeptBench.md), [Rankings](Rankings.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md)
+**Used by (9):** [CapChips](CapChips.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [KeptBench](KeptBench.md), [Rankings](Rankings.md), [RankingsBench](RankingsBench.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md)
 
 ## Constants
 
