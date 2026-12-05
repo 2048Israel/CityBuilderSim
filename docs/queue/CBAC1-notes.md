@@ -3,6 +3,25 @@
 Builder: Claude (Opus), headless, batch/CBAC1 cut from origin/main 2323f9252 (0.9.256). Briefs: `docs/queue/BPM1-notes.md` (call 4,
 section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
+## Resumed by Codex (CBAC1cx, 12-05)
+
+The labour-gated tree's first NeutralRateCheck and CurrencyCheck passed on the gate box. The new save fixture also covers a
+save with `policyNeutral` still present but `policyUnemploymentTrend` absent: the neutral survives to the bit, the missing trend
+clears even a previously played trend, and the first labour reading opens a zero gap. SaveFileCheck borrows this native fixture;
+its wrapper initializes and restores the harness streams independently of NeutralRateCheck.main.
+
+Red by mutation, isolated copies compiled ahead of a stable classes snapshot under `target/cbac1/mut-gate/` (every local JVM
+started below 85% committed, PIDs recorded there): `labourContradicts` always false fails **5** assertions, including both
+contradicting misses and release from the ceiling; the gate inverted fails **23**, including agreement in both directions and
+learning inside the band; `NEUTRAL_RELAX = 0` fails **1**, the explicit first-month departure from the ceiling (its closed-form
+assertion still reads the mutated constant); dropping the restored trend (`setUnemploymentTrend` always NaN) fails **7**, including
+the saved trend and the following month's bitwise equality. All four runs exited 1. Counts are the harness's final FAILED count,
+not a case-insensitive grep, which also matches labels saying "the proof can fail". The original unmutated section 5 passed.
+
+RateRuleCheck found a new snapshot-replay mismatch at m67: dial and shadow agree, the town's neutral .0306093066 against the bare
+manager's .0307640802. A read-only helper is tracing it before any restatement. SaveFileCheck's first borrowed-fixture attempt
+exposed uninitialized harness streams and was corrected; its rerun and the remaining named checks are in progress.
+
 ## Paused (14:05 12-05, the budget stop; Codex carries it from here)
 
 **The orchestrator's instruction (13:27 12-05), the task:** gate ASH2-N's learning before the 80; don't ship it bounded. An

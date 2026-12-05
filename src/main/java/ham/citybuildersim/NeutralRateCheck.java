@@ -399,6 +399,21 @@ public class NeutralRateCheck {
 
     static GameFiles files;
 
+    /** SaveFileCheck borrows the native save fixture, including the labour trend and missing-key loads. */
+    static boolean savedTrendChecks() throws Exception {
+        int before = fails;
+        PrintStream previousOut = out, previousQuiet = quiet;
+        out = System.out;
+        try (PrintStream sink = new PrintStream(OutputStream.nullOutputStream())) {
+            quiet = sink;
+            theSave();
+        } finally {
+            out = previousOut;
+            quiet = previousQuiet;
+        }
+        return fails == before;
+    }
+
     static void theSave() throws Exception {
         out.println("\n--- 4. the save: the estimate crosses to the bit and plays on as the city it was saved from; a save from before opens at NEUTRAL_RATE ---");
         files = GameFiles.scratch("neutralratecheck");
@@ -449,8 +464,22 @@ public class NeutralRateCheck {
         JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         check("fixture: the save carries the estimate", json.has("policyNeutral") && bits(json.get("policyNeutral").getAsDouble(), saved));
         check("fixture: ...and the labour gate's trend", json.has("policyUnemploymentTrend") && bits(json.get("policyUnemploymentTrend").getAsDouble(), savedTrend));
-        json.remove("policyNeutral");
         json.remove("policyUnemploymentTrend");
+        Files.writeString(file, json.toString());
+        Game beforeGate = new Game(old);
+        quietly(() -> beforeGate.loadGameSave(SLOT));
+        check("a save with its neutral but no labour trend keeps that neutral to the bit and waits for its first labour reading",
+                beforeGate.getLoadFailure() == null && bits(beforeGate.getDebtManager().getNeutralEstimate(), saved)
+                        && Double.isNaN(beforeGate.getDebtManager().getUnemploymentTrend()));
+        beforeGate.getDebtManager().setUnemploymentTrend(savedTrend);
+        quietly(() -> beforeGate.loadGameSave(SLOT));
+        check("...and loading it over a played trend clears that trend too",
+                bits(beforeGate.getDebtManager().getNeutralEstimate(), saved)
+                        && Double.isNaN(beforeGate.getDebtManager().getUnemploymentTrend()));
+        beforeGate.getDebtManager().readLabour(NATURAL);
+        check("...and the first labour reading opens the trend without inventing a gap",
+                bits(beforeGate.getDebtManager().getUnemploymentTrend(), NATURAL) && bits(beforeGate.getDebtManager().getLabourGap(), 0));
+        json.remove("policyNeutral");
         Files.writeString(file, json.toString());
         Game cold = new Game(old);
         quietly(() -> cold.loadGameSave(SLOT));
