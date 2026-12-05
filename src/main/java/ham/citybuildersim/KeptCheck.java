@@ -9947,20 +9947,16 @@ public class KeptCheck {
 
     /**
      * Section 78's dial on the land office's Zoning tab (UX21: a zone's page moved there from Policy), held as holdDial holds one on the office drawn through
-     * its own show method (bench.showLand). The tab is put on the zone's page by hand first, its picker folded: landZoning's home leaves the tab where it is
-     * (the page is set by its draw, which againstNewHeld builds the page new by). The tray is as the office really draws it: ZoningScreen.tray under the page
+     * its own show method (bench.showLand). The Page is landZoningHeld's, whose home puts the tab back on the zone's page, its picker folded: landZoning's
+     * home forgets the office, which leaves the Zoning tab (LandScreen.forget), so holdDialOn's home then show drew Buy ground and found no dial (UX23; its
+     * draw sets the page, which againstNewHeld builds the page new by). The tray is as the office really draws it: ZoningScreen.tray under the page
      * in the one proposal that is Policy's, the third top node of the wide form (LandScreen.zoningFrame hands ui.setPage the frame, the scroller and the tray;
      * the tray is absent with nothing staged), which is where holdDialOn reads it as it read Policy's. So `trayed` is true and a released dial shows it.
      */
     static void landZoningDial(Game g, KeptBench bench, String what, String page,
                                java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick, String key) throws Exception {
         System.out.println("\n--- 78: the controls: " + what + " ---");
-        KeptBench.Page p = fx(() -> bench.landZoning(what, page));
-        fx(() -> {
-            bench.landZoningOpen(page);
-            bench.landZoningLine("zoning:pick", false);
-            return null;
-        });
+        KeptBench.Page p = fx(() -> bench.landZoningHeld(what, page));
         holdDialOn(g, bench, what, p, bench::showLand, true, pick, key, true, true, null, null);
     }
 

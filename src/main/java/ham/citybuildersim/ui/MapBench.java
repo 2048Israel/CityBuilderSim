@@ -398,6 +398,25 @@ public final class MapBench {
     /** The lit legend's words, in order. */
     public List<String> legendWords() throws Exception { return fx(() -> words(ui.frame.cards.legend)); }
 
+    /**
+     * The card's (false) or the lit legend's (true) words drawn shorter than their own (EdgeBench.cutOf: an ellipsis, or nothing where not even that
+     * fits), as "the words -> as drawn", laid out first; empty where every word on it is whole (UX23: the lit card's line and its door were cut at 320 px).
+     */
+    public List<String> cutWords(boolean legend) throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node box = legend ? ui.frame.cards.legend : ui.frame.cards.card;
+            if (!PagePictures.shown(box)) return out;
+            box.applyCss();
+            if (box instanceof Parent p) p.layout();
+            walk(box, n -> {
+                String cut = n.isVisible() ? EdgeBench.cutOf(n) : null;
+                if (cut != null) out.add(((javafx.scene.control.Labeled) n).getText() + " -> " + cut);
+            });
+            return out;
+        });
+    }
+
     private static double[] placed(Region r) {
         return !PagePictures.shown(r) ? null : new double[] { r.getTranslateX(), r.getTranslateY(), r.getWidth(), r.getHeight() };
     }

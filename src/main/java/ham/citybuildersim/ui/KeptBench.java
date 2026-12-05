@@ -1267,6 +1267,19 @@ public final class KeptBench {
     }
 
     /**
+     * landZoning(name, page) whose home leaves the Zoning tab on its page, the picker folded, nothing staged (UX23): a dial held there is drawn after the
+     * home by the office's own show method, and landZoning's home forgets the office, which leaves the tab (LandScreen.forget), so the show drew Buy ground.
+     */
+    public Page landZoningHeld(String name, String page) {
+        Page p = landZoning(name, page);
+        return new Page(name, p.screen, p.pool, p.draw, () -> {
+            p.home.run();
+            landZoningOpen(page);
+            landZoningLine("zoning:pick", false);
+        });
+    }
+
+    /**
      * The land office's Zoning tab on whatever page it stands at (UX21 S8a): landZoning(page) draws the page it was made for, so a choice cannot
      * move it; this one's draw leaves the page to the hands (landZoningOpen, landZoningLine, the policy proposal), so a reshaping section walks
      * the ground, a zone's page and its picker through one Page. It opens on the ground with nothing unfolded and nothing staged.

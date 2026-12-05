@@ -369,9 +369,19 @@ public final class OpeningBench {
     /** Where the presses look: the popup or the founding screen while one is up, else the page in the city's sheet. */
     private Node root() { return ui.replayGameMenuUp() ? ui.titleContent() : ui.frame.sheet; }
 
+    /** The page beside the panel while one is docked there and no popup is up, else null (UX23: a promise's page docks beside Policy's list, its cards there). */
+    private Node dock() { return !ui.replayGameMenuUp() && ui.frame.dock.showing() ? ui.frame.dock.box : null; }
+
+    /** The first node that is, on the page in the sheet or the popup (root()), then in the page docked beside the panel. */
+    private Node onShow(java.util.function.Predicate<Node> is) {
+        Node at = under(root(), is);
+        return at != null || dock() == null ? at : under(dock(), is);
+    }
+
     private Button button(String words) {
         Button[] at = {null};
         walk(root(), n -> { if (n instanceof Button b && words.equals(b.getText())) at[0] = b; });
+        if (at[0] == null && dock() != null) walk(dock(), n -> { if (at[0] == null && n instanceof Button b && words.equals(b.getText())) at[0] = b; });
         if (at[0] == null) throw new IllegalStateException("no button " + words);
         return at[0];
     }
@@ -399,7 +409,7 @@ public final class OpeningBench {
 
     /** What a card says whose figures come off the wages while none is paid (EIF1), and whether any word on show reads exactly this. */
     public static String noPayroll() { return PolicyScreen.NO_PAYROLL; }
-    public boolean says(String word) throws Exception { return read(() -> words(root()).contains(word)); }
+    public boolean says(String word) throws Exception { return read(() -> words(root()).contains(word) || dock() != null && words(dock()).contains(word)); }
 
     /** The contribution card's "Covered" bars, before and after, at the thumb where it stands: the figures its bars are drawn to. */
     public double[] covered() throws Exception {
@@ -421,12 +431,12 @@ public final class OpeningBench {
 
     /** A card's own action pressed (its "Set ..." on the policy screen), by the first of its words. */
     public void action(String starts) throws Exception {
-        act(() -> click(under(root(), n -> n instanceof Pieces.ActionButton && words(n).stream().anyMatch(w -> w.startsWith(starts)))));
+        act(() -> click(onShow(n -> n instanceof Pieces.ActionButton && words(n).stream().anyMatch(w -> w.startsWith(starts)))));
     }
 
     /** Whether a card's own action stands anywhere on the page, by the first of its words. */
     public boolean hasAction(String starts) throws Exception {
-        return read(() -> under(root(), n -> n instanceof Pieces.ActionButton && words(n).stream().anyMatch(w -> w.startsWith(starts))) != null);
+        return read(() -> onShow(n -> n instanceof Pieces.ActionButton && words(n).stream().anyMatch(w -> w.startsWith(starts))) != null);
     }
 
     /** A staged chip's × clicked, by the chip's words. */
@@ -439,7 +449,7 @@ public final class OpeningBench {
 
     /** The card a title stands in: the nearest box with a ground of its own that holds a dial or an action. */
     private Node cardOf(String title) {
-        Node at = under(root(), n -> n instanceof Label l && title.equals(l.getText()));
+        Node at = onShow(n -> n instanceof Label l && title.equals(l.getText()));
         if (at == null) throw new IllegalStateException("no card " + title);
         while (at != null && !(at instanceof javafx.scene.layout.VBox && at.getStyle().contains("-fx-background-color")
                 && under(at, n -> n instanceof javafx.scene.control.Slider || n instanceof Pieces.ActionButton) != null)) at = at.getParent();

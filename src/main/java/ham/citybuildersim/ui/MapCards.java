@@ -661,6 +661,8 @@ final class MapCards {
         titled.setAlignment(Pos.BASELINE_LEFT);
         long standing = set.standing();
         Label sub = muted(standing > 0 ? Money.people(standing) + " standing · the rest of the map dims" : "none stands yet");
+        // Beside the page's door the line has less than its width: it wraps under the title rather than cut a word (UX23).
+        sub.setWrapText(true);
         sub.setMinWidth(0);
         VBox words = Kept.column(1, titled, sub);
         words.setMinWidth(0);
@@ -669,7 +671,10 @@ final class MapCards {
         // The page's door, where today's "Back to ..." went; the × that puts a set lit by hand out.
         if (back != null && held != null) head.add(Kept.scope("back", () -> {
             Runnable go = back;
-            return wayChip((backWords == null ? "The page" : backWords) + " ›", go, null);
+            Label door = wayChip((backWords == null ? "The page" : backWords) + " ›", go, null);
+            // The door is read whole: the head's words give way to it, never its name.
+            door.setMinWidth(Region.USE_PREF_SIZE);
+            return door;
         }));
         if (held != null) head.add(Kept.scope("out", () -> cross("Put it out  (Esc)", this::putOut)));
         HBox top = Kept.row(8);

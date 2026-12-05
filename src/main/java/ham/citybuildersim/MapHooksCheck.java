@@ -1087,6 +1087,8 @@ public class MapHooksCheck {
         check("...the need it serves, as the sidebar's circle says it" + (need == null ? " (none)" : " (" + need[0] + " " + need[1] + ")"),
                 need == null ? words.stream().noneMatch(w -> w.endsWith(", the need")) : words.contains(need[0]) && words.contains(need[1]), words.toString());
         check("...its staff with the posts empty: " + MapBench.people(sc.empty()), sc.posts() == 0 || words.contains(MapBench.people(sc.empty()) + (Math.round(sc.empty()) == 1 ? " post" : " posts") + " empty"), words.toString());
+        List<String> cutCity = b.cutWords(false);
+        check("...and every word on the city's card is whole, none cut short", cutCity.isEmpty(), cutCity.toString());
 
         long had = bm.getQuantity(station.getId()), standing = g.standingToDemolish(station), may = g.demolishable(station);
         b.press(false, "Pull down");
@@ -1114,6 +1116,8 @@ public class MapHooksCheck {
                         && (binds ? words.stream().anyMatch(w -> w.startsWith("cut most by") && w.endsWith("(" + MapBench.pct(plant.ratios()[low]) + ")")) : words.stream().noneMatch(w -> w.startsWith("cut most by"))), words.toString());
         check("...what the sector kept after tax, its account and what it owes, the sector page's own (" + MapBench.sectorKept(g, manuf) + ", " + MapBench.sectorAccount(g, manuf) + ")",
                 words.contains("Kept, after tax") && words.contains(MapBench.sectorKept(g, manuf)) && words.contains(MapBench.sectorAccount(g, manuf)), words.toString());
+        List<String> cutTheirs = b.cutWords(false);
+        check("...and every word on the investors' card is whole, none cut short", cutTheirs.isEmpty(), cutTheirs.toString());
         boolean buyOut = g.isBuyOutable(shop);
         check("...its foot says what the model says: bought out first where a buy-out can, never \"cannot\" there", buyOut && !g.isCitysToDemolish(shop)
                 && words.stream().anyMatch(w -> w.startsWith("Investors own it: it is bought out first")) && words.stream().noneMatch(w -> w.contains("cannot")), words.toString());
@@ -1163,6 +1167,8 @@ public class MapHooksCheck {
         check("the lit card's head says what is lit and how many stand, the rest dimming: Lit: " + set.title() + ", " + MapBench.people(set.standing()) + " standing",
                 legend.contains("Lit:") && legend.contains(set.title()) && legend.contains(MapBench.people(set.standing()) + " standing · the rest of the map dims")
                         && set.standing() == rows.stream().mapToLong(MapBuildings.Kind::standing).sum(), legend.toString());
+        List<String> cutLit = b.cutWords(true);
+        check("...and every word on the lit card is whole, its line and its door's name too, none cut short", cutLit.isEmpty(), cutLit.toString());
         boolean listed = true;
         for (int i = 0; i < Math.min(rows.size(), MapBench.legendRows()); i++) {
             listed &= legend.contains(rows.get(i).template().getName()) && legend.contains(MapBench.people(rows.get(i).standing()));
