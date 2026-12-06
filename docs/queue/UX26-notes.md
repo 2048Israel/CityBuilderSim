@@ -1,6 +1,8 @@
 # UX26 — The chain's Picture
 
-Base: batch/UX25 at 1d26b8d20; main comparison 86e6984b5 (0.9.283).
+Final main baseline: d76c762e4 (0.9.285), after UX25 shipped. Final source evidence:
+a1ebccbc4. Original dependency base: batch/UX25 at 1d26b8d20; historical main
+comparison 86e6984b5 (0.9.283).
 Initial dependency exception: wait for UX25 before main. The later orchestrator main-move instruction is recorded below and was followed at the clean checkpoint.
 
 ## Findings and decisions
@@ -305,3 +307,88 @@ simulation baseline and incorporating UX25's mends once it ships.
   is fully restored before final-code guards; true outer verdicts and every original
   failed assertion are retained, including any inherited CL7 name-classification
   effect. Neither LongPlaytest, its defaults nor the whitelist is changed.
+
+## Final PagePictures evidence on the same main
+
+Before is exact main d76c762e40468eb6dc363e242d1137e99a2613e5; after is
+a1ebccbc426cd1c2515d0b9b4185a13e2b0cda23, containing that same main. Each city
+starts in its own fresh JVM at probe cadence zero, through the actual
+PagePictures.pages entry and PagePictures.shoot, software rendering at 1920×1080.
+The first caller attempt matched bare names rather than PagePictures' numbered
+names, and Monocle's default headless screen was too small. The retry corrected
+only the temporary selector and headless.geometry=1920x1080 before toolkit startup.
+The failed attempt and complete returned suite remain under
+`../cl-UX26-baseline/target/UX26-final-evidence/before/pictures/UX26YoungPictureCheck`.
+
+Both before callers are red solely on the missing Picture API and Only abroad
+entry, **after** writing their real PNGs; each harness exits 1, outer judge 4.
+Both after callers exit 0 with the same contract green. Nothing was restated.
+Corrected run roots are `target/UX26-final-evidence/{before,after}/pictures-retry1/`
+in the baseline/after worktrees respectively; each contains commands, native PIDs,
+source pins, temporary caller sources and the full returned suite/log/verdict.
+The helper restored both tracked trees completely after capture and ended all jobs.
+
+| Fixture | Initial → played → measured | Fills / seller-buyer-good edges | Record imports, model thousands | Record exports, model thousands |
+|---|---|---|---:|---:|
+| Young | 19 → 27 → 27 | 51 / 48 | 20.297581262788 | 5.511827832319 |
+| Big | 19 → 2405 → 2406 | 95 / 62 | 215651472.395839000000 | 558094773.370334100000 |
+
+The raw measurements and sale-edge files are byte-identical between before/after
+for **each** fixture, independently verified again when copying the evidence.
+They are retained beside the images as `UX26/{before,after}-{young,big}-measurements.txt`
+and `-sale-edges.csv`. Their two ForeignAccounts getters are recorded separately;
+the picture does not reconcile those measures. The real fixtures have zero nodes
+with stocks but no works; the new independent renderer case uses the big city's
+genuine Materials tank, draws its one held-good mark, and passes its empty control.
+
+### Young town, month 27
+
+Main before:
+
+![Young town before](UX26/before-young.png)
+
+Picture at fit:
+
+![Young town Picture](UX26/after-young.png)
+
+Only abroad:
+
+![Young town Only abroad](UX26/after-young-abroad.png)
+
+### Big city, month 2406
+
+Main before:
+
+![Big city before](UX26/before-big.png)
+
+Picture at fit:
+
+![Big city Picture](UX26/after-big.png)
+
+Only abroad:
+
+![Big city Only abroad](UX26/after-big-abroad.png)
+
+By stage also remains captured: [young](UX26/after-young-by-stage.png),
+[big](UX26/after-big-by-stage.png). All eight originals are unedited 1920×1080 PNGs;
+[images.sha256](UX26/images.sha256) verifies the committed copies. Parent inspected
+all six required images at original resolution: the stage order, hatched trade ends,
+works, unit-and-money labels, dimming, tiles and foot fit; no visual mend was needed.
+UX24's actual MIN_PX is 2, rather than the brief's illustrative 1 px: the foot reads
+that constant and the actual camera layout, as the guard requires.
+
+### Actual big-page timing
+
+Fifteen FX-thread redraw + CSS + layout samples after the real page settled; these
+measure the whole page, not only ChainView.picture. Raw samples and timing reports
+are beside the images as `{before,after}-big-page-perf.{csv,txt}`.
+
+| Page | First open, ms | Median, ms | p95 / max, ms |
+|---|---:|---:|---:|
+| Main By stage | 153.557 | 19.584 | 38.817 |
+| Picture at fit | 453.550 | 52.520 | 89.369 |
+| Picture, Only abroad | 179.253 | 44.938 | 65.228 |
+
+★ Retain the measured layout and its detail. The new picture's warm complete redraw
+is about 53 ms on this big city, and its existing drawer handles camera movement.
+No KeptTimingCheck budget is raised. Final Kept/Timing harness results follow below.
