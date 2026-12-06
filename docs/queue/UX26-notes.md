@@ -802,3 +802,18 @@ The helper ended at the decision boundary with no owned job; the parent gave
 explicit continuation for native pictures and both official traces, on the
 same ED9/0aa pair. Parent still owns no JVM. PID 35448 had been reused after
 the helper's ChainView process exited; that unrelated process was left alone.
+
+## Native paired pictures: ED9 / 0aa
+
+The first baseline capture is the actual PagePictures young-city chain page,
+1920×1080, native Windows 11 / JDK 21.0.4 / software renderer, output scale 1.25.
+Its fresh fixture starts at 19 and reaches 27 with the required play loop.
+The expected missing-Picture contract returns 1 only after the PNG is written.
+The parent inspected [before young](UX26/native-ed9-0aa/before-young.png): the old
+chain page sits beside the map and provides the direct visual baseline.
+Its host, dimensions, measurements and actual redraw samples are beside it.
+Documentation text copies use LF; original runtime artifacts are untouched.
+Big-city baseline and both final Picture variants remain pending here; the old
+D76/Monocle images above retain their original pins and are not relabelled.
+
+![Native baseline, young city, ED9](UX26/native-ed9-0aa/before-young.png)
