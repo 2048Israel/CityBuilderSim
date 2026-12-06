@@ -23,7 +23,7 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 00:55):** SectorPicture, PriceLevel label and VaultMoneys
+**Resume point (12-06 01:12):** SectorPicture, PriceLevel label and VaultMoneys
 are committed/pushed through source 19a946f73 (stars 13-15). Root has now
 reviewed/applied Kept's harness-only lifecycle patch (star 16); its caused
 regression/mutation pass, but the full final named Kept is PENDING the box.
@@ -58,8 +58,15 @@ quote in `Bank.recapitalisationNeeded`, then use it in `Game.resolveBank`.
 Keep `Bank.resolutionExitEquity` unchanged as the current on-sheet threshold;
 verify quote callers and overdraft/risk/floor/leverage, sufficient capital,
 affordable/partial/unfunded transfers with truthful state and conservation.
-No production patch is accepted yet. Once
-mended, the old 80 cannot support the final source: obtain a fresh final-
+Root has now reviewed/applied both production methods plus CreditCrunch's
+44 caused checks (star 18): final named and actual-strike replay 94/94,
+both mutations six reds. MA2-g-credit ended idle/exit 0, all jobs ended.
+Its source was 54e5c8a29; do not mistake that pre-mend pin for the final
+model. BankCheck is the next validation delegate after committing this
+step. The remaining original gate reds must still be traced against the
+original model 54e5c8a29 and main d76c762e4, then verified on the combined
+final model; a changed played path alone cannot dispose of a finding.
+The old 80 cannot support this changed final source: obtain a fresh final-
 model 80 on the orchestrator's box go, plus the CBAC1 baseline obligation
 if it ships first. Review 5b80cef22 does not cover this new model mend.
 Do not remove the provisional marker on the earlier 80. CBAC1 now has a
@@ -99,7 +106,7 @@ untouched and will not be used as a working directory.
 | SectorPictureCheck | Mended: caused freight fixture, original pairing/book equalities retained; named check exit 0 and exclusion mutation gives three pairing reds. No production change. |
 | PriceLevelCheck | Mended exact label: existing judge replay accounts for its three lines, all other 48 unmatched lines unchanged; no check/source change. |
 | VaultMoneysCheck | Mended floor premise, retaining the positive residual and every money path; final named 294 OK/0 FAIL, main 288 OK/0 FAIL, three mutations red. Harness only. |
-| CreditCrunchCheck | Origin traced: rescue payment raises leverage exposure after old exit was quoted, leaving bank in resolution. Delegate mending Game.resolveBank plus caused regression; fresh final-model 80 and review needed. |
+| CreditCrunchCheck | Mended Bank quote/Game rescue at origin; 94/94 with every original law/month retained, both old-code mutations six reds. MODEL CHANGED: wider bank checks, fresh final-model 80 and money review needed. |
 | LargeExposureCheck | One of the other three largest exposures exceeds the limit; pending own delegate/control. |
 | KeptCheck | Harness repaired to invoke the real Government show lifecycle; caused regression 21/21 and bypass mutation two reds. Full final named PENDING box; no weakened law or production edit. |
 | HousingCheck | Landlords fail to order a home the city could not staff; pending own delegate/control. |
@@ -332,6 +339,69 @@ clean. Short routing was below the five-second box trip floor and used
 the authorized guarded laptop lane while CBAC1's ensemble occupied the box.
 No model/month/save/production change or exception; prior 80 remains valid
 on its recorded source, subject to the new-baseline obligation above.
+
+★ 18. **Fund the bank's exit on the balance sheet the payment creates.**
+MA2-g-credit reproduced the original 49/50, only the month-163 band finding;
+retained equivalent-main control is 50/50, all original sections. Both
+faulty production methods are byte-identical on source 54e5c8a29 and main
+d76c762e4 (`method-controls.json`). The actual month-162 native rescue
+pays hole 4308.111921005107 plus old exit 1264.3240822775217, total
+5572.436003282629. Cash raises exposure to 29385.53291101711 and the exit
+to 1322.34898099577; paid equity 1264.3240822775224 is insufficient, so
+the native bank correctly stays frozen. Later foreign-deposit reset raises
+capital, but the fixture's next hold occurs before recovery sees it. Its
+actual month-163 ratio .030030740632946754 is in band; the unresolved state
+causes `keepGoing`. No ratio, tax or band-parameter defect.
+
+Root chose the actual funded-cash quote in `Bank.recapitalisationNeeded`
+and its use by `Game.resolveBank`, keeping `resolutionExitEquity` unchanged.
+For current equity E, exposure X, overdraft B and exit leverage ratio r,
+payment P adds P to equity and max(0, P-B) to exposure. The quote is the
+maximum of the original current exit/risk/floor shortfall and
+`(r * (X - B) - E) / (1 - r)`. It credits existing positive equity, clears
+overdraft before adding cash exposure, and retains the standing bank's
+original minimum/target quote. No new real-world rule is inferred: this
+enforces the existing modeled leverage/cash law algebraically.
+
+Game uses the quote after the existing preferred cancellation, records
+exit capital as payment less the hole, and retains all treasury, shares,
+fund and money channels. The existing treasury promise remains cash first
+plus its recorded advance, including an empty treasury. Before sale, native
+`resolveIfFailed` lets already-sufficient retained earnings recover a frozen
+bank without another payment, owner wipe or rescue record. No flag is forced.
+No saved field, field meaning, format, threshold or numerical tolerance
+changes; old rescue records still carry their actual historical transfers.
+Quote callers and the unchanged standing-bank branch were checked.
+
+CreditCrunch adds 44 caused checks: cash/exposure, overdraft crossing and
+remaining, risk/floor binding, a cent-short payment still frozen, positive
+capital already held, standing-bank quotes, full/half/zero treasury cash,
+actual cash/advance/hole/exit and pool/sheet equalities, one payment only,
+and native earned recovery without another ownership change. All original
+50 labels/laws remain, same seed 13 and 120 months 151-270, no fixture hold,
+bound or model constant change. Final named 94/94, exit 0; passive actual-
+strike replay 94/94, exit 0, all 120 actual strikes solvent, leverage binding,
+in band, finite positive growth and no `keepGoing`. Ratio range
+.030030740632946314-.030030740632946928; growth .009999999999694146-
+.010000000000093675. Old-Bank quote mutation 38/44, six reds; old-Game
+payment/recovery mutation 38/44, six reds; both exit 1 and compile 0.
+
+Root diff-reviewed/applied exactly Bank.recapitalisationNeeded,
+Game.resolveBank and CreditCrunchCheck. File SHA256s: Bank
+a8fbc45e8a1d40570e8e8d23ff86d425b8af25df750da207dceeff1dc14b2bc4;
+Game 877085a63a3a7da5de8af279b0923503f34d159f44562b147dbf7bcfbcc199ec;
+CreditCrunch edb32ac03dfacaa3e5dc2ca4759acd7557495b796f0c09a0ddea0310c2d44b8f.
+Evidence `../ma2cx-gate-fix/target/gate-credit/`: scoped `mend.patch`,
+`evidence.md`, `summary.json`, `method-controls.json`, `actual-strikes.csv`,
+named/original/mutation outputs and all guards/PID/Handle/exits. All 33 owned
+JVMs/launchers ended, no overlap, max OS/counter 52.16%/52.12%; main clean.
+Short laptop override used while CBAC1 held the box. No other harness run.
+
+**This changes the model** (the same played fixture has 614 homes at 270,
+formerly 612; owners contribute 495, formerly 526). No known red is added.
+Run wider bank checks, final combined-model fast/named verification, fresh
+80 on the current shipping baseline, and obtain stranger money review.
+The earlier 80 and review cover their recorded sources, not this mend.
 
 **Pre-gate finishing handoff (12-05, historical, MA2cx).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
@@ -1433,6 +1503,11 @@ autopilot expects about a sixth of a point less than before; a Strict bank
 buys lower inflation and keeps more of its credibility.
 
 ## For the manual
+
+Bank resolution's quoted payment now covers the cash it adds to the bank's
+leverage exposure, including clearing an overdraft first. A bank whose
+earnings already restore its capital reopens through the normal recovery
+rule without another payment or ownership change. Thresholds are unchanged.
 
 The world prices what a city makes from what goes into it. Fabricated steel,
 machinery, cars, vans, rolling stock and trucks sell at the cost of their
