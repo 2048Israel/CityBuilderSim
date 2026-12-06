@@ -513,7 +513,7 @@ public final class SankeyPane extends Pane {
                 });
                 Kept.scope("labels", () -> {
                     for (Sankey.Tag t : L.tags()) {
-                        Node tag = tag(t);
+                        Node tag = Kept.scope(t.key(), () -> tag(t));
                         shown.add(tag);
                         nodeMarks.get(t.key()).add(tag);
                     }

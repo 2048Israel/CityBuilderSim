@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**308 harness files, 38,156 labelled assertions.** AllChecks runs 308 of them.
+**308 harness files, 38,157 labelled assertions.** AllChecks runs 308 of them.
 
 ## Which harnesses read which class
 
@@ -29820,7 +29820,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L17119 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
   - L17122 ...and none sent on, or a count fallen to none, is no term (0)
 
-## MapHooksCheck.java - 208 labelled assertions
+## MapHooksCheck.java - 209 labelled assertions
 
 > The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page
 > that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT STANDS WHERE, ui/MapLit,
@@ -29986,85 +29986,86 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1204 The chain laid wide has none on the map under it
   - L1207 ...folded back, they are there again
   - L1210 the page put away, none
-- **L1226 8. a need lights the kinds that answer it**
-  - L1244 every need of the city's that a building answers lights its measure's kinds (
-  - L1250 fixture: the schools' need is measured
-  - L1252 the schools' need lights the schools on the ground
-  - L1254 ...and tints no district for it
-  - L1257 the homes' need lights the landlords'
-  - L1258 none, and nothing lit, for no need
-- **L1262 9. the map's key folds to its button by the zoom**
-  - L1264 folded to begin with
-  - L1266 the button opens it
-  - L1268 its own head folds it to the button again
-  - L1272 ...which opens it, and folds it
-- **L1298 11. a grown city's lit frames and pointer cost what is in view**
-  - L1310 fixture: every plan of a city of
-  - L1339 fixture: more than the most outlined are in view (
-  - L1340 past the most outlined their tiles are tinted, each that holds any (
-  - L1342 ...each box of the tiles in view looked at, twice at most: lit, and whose
-  - L1346 the same frame drawn again looks at no box, makes no building and indexes nothing
-  - L1350 the view panned a tile looks at the new column's boxes alone
-  - L1361 near, every one in view is outlined and no other (
-  - L1366 ...and drawn again none is made or looked at
-  - L1378 fixture: one building more is in one district's counts
-  - L1383 fixture: its plan is drawn again
-  - L1393 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
-  - L1413 the pointer on a building looks at its own tile's boxes alone (
-  - L1477 fixture: a coast of
-  - L1501 fixture: a view with a work on the shore
-  - L1543 fixture:
-  - L1545 fixture:
-  - L1550 one more than the most outlined: the tiles that hold any are tinted (
-  - L1552 ...each box of the tiles in view looked at, twice at most: lit, and whose (
-  - L1556 ...and drawn again it looks at no box, makes none and indexes nothing
-  - L1562 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
-  - L1567 at the most outlined each in view is outlined once and no other (
-  - L1572 ...and drawn again none is made or looked at
-  - L1582 with the sites' lists let go, those held stand and nothing is indexed
-  - L1601 the pointer on one of them looks at its own tile's boxes alone (
-  - L1634 fixture: works on several sites stand, with sites in districts that count none of them (
-  - L1635 far out every district with a site of theirs is tinted
-- **L1642 12. a sitting on the plain ground replays to the buildings that were clicked**
-  - L1660 fixture: two buildings of two kinds to click, neither in the other's view
-  - L1709 fixture: the wheel, the drag and the key held moved the view, and a building was clicked after each gesture (
-  - L1721 fixture: a sitting of
-  - L1748 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
-  - L1752 ...the gestures' too
-  - L1753 ...and the cards as they opened
-  - L1760 followed, the same five cards open in their turn, and a month loaded closes none
-  - L1763 ...and each is the building under the recorded click in the copy's own view
-  - L1766 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
-  - L1768 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
-  - L1774 ...and no view on the way is one the sitting did not have (
-  - L1781 with no card logged the clicks after the gestures open their buildings in the copy
-  - L1787 fixture: stopped mid-month where a click has opened a card the log has not
-  - L1788 a Follow joined again mid-month has the log's card, whatever the clicks it caught up on opened
-  - L1796 ...which a log without the views and the cards does not (what they are kept for)
-- **L1828 13. the globe hides the card, and the plane shows it again**
-  - L1841 fixture: a house's card is open over the city on Earth, the clock stopped
-  - L1846 on the globe, which draws no building, the card is not shown, and not closed
-  - L1849 ...and back on the plane it is, with its building
-  - L1860 a notch inside the handoff, the globe's picture laid over the plane at
-- **L1906 15. a neighbouring district's site on a tile partly in view is counted and tints it**
-  - L1923 the coast's sites stand once each on their boxes (MSB1):
-  - L1975 fixture: sites that reach over a district's edge toward a view with it on its
-  - L1976 the
-  - L1977 ...at the most, those in view are outlined and no other
-  - L1978 ...and so once the view has the site in it
-- **L1988 16. what stands on the sea is lit, and indexed once a change of it**
-  - L1999 fixture: the catalog's platform and platform well, and a map of a coast
-  - L2050 ...drawn again nothing is made or indexed
-  - L2055 ...one more than the most outlined: the tiles that hold any are tinted (
-  - L2074 the oil at sea handed over changed: the next frame has the well sunk and not the platform gone, indexed once
-  - L2080 ...and the same handed over again indexes nothing
-  - L2086 a set with no platform and no well lights nothing on the sea
-- **L2092 17. a sitting on the ground of a city on Earth is followed in its own views**
-  - L2139 fixture: a sitting near and far out on a city on Earth, each gesture moving the globe's view (
-  - L2156 the view each gesture left is in the log as the plain ground's and the globe's (
-  - L2166 followed, no view of the ground is one the sitting did not have (
-  - L2177 ...each gesture's view comes in its turn
-  - L2179 ...and the sitting ends in the view its last gesture left
+  - L1214 fixture: real small sector box, works and held-tank hit targets are all present
+- **L1251 8. a need lights the kinds that answer it**
+  - L1269 every need of the city's that a building answers lights its measure's kinds (
+  - L1275 fixture: the schools' need is measured
+  - L1277 the schools' need lights the schools on the ground
+  - L1279 ...and tints no district for it
+  - L1282 the homes' need lights the landlords'
+  - L1283 none, and nothing lit, for no need
+- **L1287 9. the map's key folds to its button by the zoom**
+  - L1289 folded to begin with
+  - L1291 the button opens it
+  - L1293 its own head folds it to the button again
+  - L1297 ...which opens it, and folds it
+- **L1323 11. a grown city's lit frames and pointer cost what is in view**
+  - L1335 fixture: every plan of a city of
+  - L1364 fixture: more than the most outlined are in view (
+  - L1365 past the most outlined their tiles are tinted, each that holds any (
+  - L1367 ...each box of the tiles in view looked at, twice at most: lit, and whose
+  - L1371 the same frame drawn again looks at no box, makes no building and indexes nothing
+  - L1375 the view panned a tile looks at the new column's boxes alone
+  - L1386 near, every one in view is outlined and no other (
+  - L1391 ...and drawn again none is made or looked at
+  - L1403 fixture: one building more is in one district's counts
+  - L1408 fixture: its plan is drawn again
+  - L1418 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
+  - L1438 the pointer on a building looks at its own tile's boxes alone (
+  - L1502 fixture: a coast of
+  - L1526 fixture: a view with a work on the shore
+  - L1568 fixture:
+  - L1570 fixture:
+  - L1575 one more than the most outlined: the tiles that hold any are tinted (
+  - L1577 ...each box of the tiles in view looked at, twice at most: lit, and whose (
+  - L1581 ...and drawn again it looks at no box, makes none and indexes nothing
+  - L1587 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
+  - L1592 at the most outlined each in view is outlined once and no other (
+  - L1597 ...and drawn again none is made or looked at
+  - L1607 with the sites' lists let go, those held stand and nothing is indexed
+  - L1626 the pointer on one of them looks at its own tile's boxes alone (
+  - L1659 fixture: works on several sites stand, with sites in districts that count none of them (
+  - L1660 far out every district with a site of theirs is tinted
+- **L1667 12. a sitting on the plain ground replays to the buildings that were clicked**
+  - L1685 fixture: two buildings of two kinds to click, neither in the other's view
+  - L1734 fixture: the wheel, the drag and the key held moved the view, and a building was clicked after each gesture (
+  - L1746 fixture: a sitting of
+  - L1773 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
+  - L1777 ...the gestures' too
+  - L1778 ...and the cards as they opened
+  - L1785 followed, the same five cards open in their turn, and a month loaded closes none
+  - L1788 ...and each is the building under the recorded click in the copy's own view
+  - L1791 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
+  - L1793 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
+  - L1799 ...and no view on the way is one the sitting did not have (
+  - L1806 with no card logged the clicks after the gestures open their buildings in the copy
+  - L1812 fixture: stopped mid-month where a click has opened a card the log has not
+  - L1813 a Follow joined again mid-month has the log's card, whatever the clicks it caught up on opened
+  - L1821 ...which a log without the views and the cards does not (what they are kept for)
+- **L1853 13. the globe hides the card, and the plane shows it again**
+  - L1866 fixture: a house's card is open over the city on Earth, the clock stopped
+  - L1871 on the globe, which draws no building, the card is not shown, and not closed
+  - L1874 ...and back on the plane it is, with its building
+  - L1885 a notch inside the handoff, the globe's picture laid over the plane at
+- **L1931 15. a neighbouring district's site on a tile partly in view is counted and tints it**
+  - L1948 the coast's sites stand once each on their boxes (MSB1):
+  - L2000 fixture: sites that reach over a district's edge toward a view with it on its
+  - L2001 the
+  - L2002 ...at the most, those in view are outlined and no other
+  - L2003 ...and so once the view has the site in it
+- **L2013 16. what stands on the sea is lit, and indexed once a change of it**
+  - L2024 fixture: the catalog's platform and platform well, and a map of a coast
+  - L2075 ...drawn again nothing is made or indexed
+  - L2080 ...one more than the most outlined: the tiles that hold any are tinted (
+  - L2099 the oil at sea handed over changed: the next frame has the well sunk and not the platform gone, indexed once
+  - L2105 ...and the same handed over again indexes nothing
+  - L2111 a set with no platform and no well lights nothing on the sea
+- **L2117 17. a sitting on the ground of a city on Earth is followed in its own views**
+  - L2164 fixture: a sitting near and far out on a city on Earth, each gesture moving the globe's view (
+  - L2181 the view each gesture left is in the log as the plain ground's and the globe's (
+  - L2191 followed, no view of the ground is one the sitting did not have (
+  - L2202 ...each gesture's view comes in its turn
+  - L2204 ...and the sitting ends in the view its last gesture left
 
 ## MapWaitCheck.java - 273 labelled assertions
 

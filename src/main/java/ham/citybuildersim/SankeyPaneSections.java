@@ -50,6 +50,7 @@ final class SankeyPaneSections {
         int was = KeptCheck.fails;
         if (SankeyCheck.runs(4)) kept(g, bench, river, picture);
         if (SankeyCheck.runs(5)) camera(g, bench, river, picture, key, other, books);
+        if (SankeyCheck.runs(5)) tagOwnership();
         SankeyCheck.fails += KeptCheck.fails - was;
     }
 
@@ -276,6 +277,19 @@ final class SankeyPaneSections {
             at = z;
         }
         return null;
+    }
+
+    /** A real rendered, model-free transition that used to leave Label.graphic detached from its skin. */
+    static void tagOwnership() throws Exception {
+        KeptBench.SankeyTagOwnership r = fx(KeptBench::sankeyTagOwnership);
+        check("an iconless first-column refund tag comes and goes with unique tag keys", r.condition(), r);
+        check("...the same Sankey pane survives all three transitions", r.samePane(), r);
+        check("...all four graphics remain attached to their owning labels at every transition",
+                java.util.Arrays.equals(r.graphics(), new int[]{4, 4, 4})
+                        && java.util.Arrays.equals(r.detached(), new int[]{0, 0, 0}),
+                java.util.Arrays.toString(r.graphics()) + " attached counts, detached " + java.util.Arrays.toString(r.detached()));
+        check("...kept and fresh signatures agree after each transition", r.signatures(), r);
+        check("...kept and fresh pixels are identical after each transition", r.pixels(), r);
     }
 
     /** A Sankey with a band too thin to see at fit: the zoom opens it, and the pane's count is its layout's. */

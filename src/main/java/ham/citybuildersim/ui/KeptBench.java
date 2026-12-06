@@ -4785,6 +4785,79 @@ public final class KeptBench {
 
     /* ----- UX24: the Sankey drawer's hands ----- */
 
+    /** An iconless first-column refund comes and goes while the sector icons stay put. */
+    public record SankeyTagOwnership(boolean condition, int[] graphics, int[] detached,
+                                     boolean samePane, boolean signatures, boolean pixels) { }
+
+    public static SankeyTagOwnership sankeyTagOwnership() throws Exception {
+        Palette.Fonts.load();
+        VBox host = new VBox();
+        host.setStyle("-fx-background-color:" + Palette.STAGE);
+        Scene scene = new Scene(host, WIDTH, 450);
+        Kept.Pool pool = new Kept.Pool();
+        SankeyPane pane = tagOwnershipPane(pool, true), first = pane;
+        host.getChildren().setAll(pane);
+        passes(scene, host);
+        pixelsOf(host); // give the initial labels real skins before their ordinal moves
+        boolean condition = tagKeys(pane, true), samePane = true, signatures = true, pixels = true;
+        int[] graphics = new int[3], detached = new int[3];
+        for (int i = 0; i < 3; i++) {
+            boolean returned = i == 1;
+            pane = tagOwnershipPane(pool, returned);
+            host.getChildren().setAll(pane);
+            passes(scene, host);
+            int[] keptPixels = pixelsOf(host);
+            String keptSignature = pictureSignature(pane);
+            condition &= tagKeys(pane, returned);
+            samePane &= pane == first;
+            int[] owners = tagGraphicOwners(pane);
+            graphics[i] = owners[0]; detached[i] = owners[1];
+            SankeyPane fresh = tagOwnershipPane(new Kept.Pool(), returned);
+            host.getChildren().setAll(fresh);
+            passes(scene, host);
+            int[] freshPixels = pixelsOf(host);
+            signatures &= keptSignature.equals(pictureSignature(fresh));
+            pixels &= java.util.Arrays.equals(keptPixels, freshPixels);
+            host.getChildren().setAll(pane);
+        }
+        return new SankeyTagOwnership(condition, graphics, detached, samePane, signatures, pixels);
+    }
+
+    private static SankeyPane tagOwnershipPane(Kept.Pool pool, boolean returned) {
+        ham.citybuildersim.Sankey.Builder b = ham.citybuildersim.Sankey.builder(ham.citybuildersim.Sankey.Unit.MONEY)
+                .style(ham.citybuildersim.Sankey.Style.WIDE).showEmpty();
+        if (returned) b.node("refund", "Returned work", 0, "MONEY", ham.citybuildersim.Sankey.Icon.WORK, null, false, null);
+        for (int i = 0; i < 4; i++) b.node("icon" + i, "Fixed label " + i, i + 1, "BUSINESS",
+                ham.citybuildersim.Sankey.Icon.SECTOR, null, false, null);
+        for (int i = 0; i < 3; i++) b.flow("icon" + i, "icon" + (i + 1), 100);
+        SankeyPane[] pane = new SankeyPane[1];
+        Kept.draw(pool, () -> pane[0] = SankeyPane.of(b.build(), SankeyPane.WIDE, SankeyPane.TALL, null,
+                new SankeyPane.Camera(), n -> n.icon() == ham.citybuildersim.Sankey.Icon.SECTOR ? Icons.SECTOR : null, null));
+        return pane[0];
+    }
+
+    private static boolean tagKeys(SankeyPane pane, boolean returned) {
+        java.util.Set<String> expected = new java.util.HashSet<>(java.util.List.of("icon0", "icon1", "icon2", "icon3"));
+        if (returned) expected.add("refund");
+        java.util.List<ham.citybuildersim.Sankey.Tag> tags = pane.laidOut().tags();
+        java.util.Set<String> actual = new java.util.HashSet<>();
+        for (ham.citybuildersim.Sankey.Tag tag : tags) actual.add(tag.key());
+        return tags.size() == expected.size() && actual.equals(expected);
+    }
+
+    private static int[] tagGraphicOwners(Node node) {
+        int graphics = 0, detached = 0;
+        if (node instanceof Label label && label.getGraphic() != null) {
+            graphics++;
+            if (label.getGraphic().getParent() != label || label.getGraphic().getScene() != label.getScene()) detached++;
+        }
+        if (node instanceof javafx.scene.Parent parent) for (Node child : parent.getChildrenUnmodifiable()) {
+            int[] part = tagGraphicOwners(child);
+            graphics += part[0]; detached += part[1];
+        }
+        return new int[]{graphics, detached};
+    }
+
     /** Every Sankey drawn on the page (ui.SankeyPane: Trade's river, a business's Operations). */
     public List<Pane> sankeyPanes() {
         List<Pane> out = new ArrayList<>();

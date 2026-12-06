@@ -1,8 +1,8 @@
 # UX26 — The chain's Picture
 
 Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
-54f98a125, pending the required click-interaction mend and remaining pixel finding
-below. Runtime is paused for those mends after the completed checks below; the
+60ebf567f plus the label-ownership mend below, compiled by fast15 and pending final guards.
+The click interaction and pixel findings have concrete source repairs; the
 evidence refresh uses authorized serial laptop guards,
 traces and native pictures while Kept and hard timing await the gate-box nightly.
 Earlier same-main evidence
@@ -672,3 +672,38 @@ ChainPictureCheck then passed on 54f98. UiSteadyCheck passed all 195 pages,
 move/rebuild/grow/lost-place checks and zero renderer faults. All local and box
 JVMs/drivers had ended by the completed-result report. SectorPicture/MapHooks/
 Frame, native pictures, both fresh default traces and hard timing remain pending.
+
+## Label ownership: condition fired and smallest repair
+
+The independent pixel helper pinned 54f98a125. An optional, iconless refund-source
+node in the first column changes the ordinals of later labels. Labels and their
+icon Regions were pooled separately: a later Label skin could detach an icon
+from an earlier label, although its graphic property and the page signature
+still matched. A 32-node rendering reproduced 1,293 changed pixels and 17 orphan
+graphics among 24. Removing works/tanks and holding money constant still fired;
+stable ordering or icons on every node gave zero changed pixels.
+
+The minimal model-free control makes one iconless prefix disappear and return:
+five unique tags become four, five, four. Before the repair it has detached
+graphic counts [3,0,3], equal signatures, and differing pixels. ★ Scope each
+label by its existing unique tag key, keeping the label and its icon under the
+same owner. The one-line target overlay gives [0,0,0] detached graphics and
+byte-identical pixels; the larger fixture also gives 24 attached icons and zero
+changed pixels across 25 redraws. No reset, signature, shade tolerance, camera,
+layout, model or fixture in the full Kept check changed.
+
+Added beside the existing shared hands: `KeptBench.sankeyTagOwnership`, with its
+model-free fixture, and five additional assertions in `SankeyPaneSections`.
+The proposed compiled guard failed without the production repair and passed with
+it. The parent reviewed and applied both patches. Full unchanged Kept remains
+required on the final combined source. Reports, raw pixel pairs, negative
+controls, overlay callers and PID journal are retained under
+`../cl-UX26-pixels/target/pixels/`; all 48 helper JVM/compiler/Where PIDs were
+verified exited, serial start readings 49–52%. The helper ended with no job.
+
+The combined source passed `./batch-check.sh --fast` (fast15, exit 0): compile
+81 s, regenerated maps, Stale zero firm findings. Driver 19204 and JVMs 29988,
+20292, 15964 and 24156 all ended. The immediate start readings were 48.6–48.7%.
+`target/UX26-fast15.{txt,err,exit}` and the memory/PID journal retain the calls.
+No final named/runtime result is inferred from compilation. A fresh fetch still
+has main at ed9b03600; the final paired evidence therefore keeps that baseline.
