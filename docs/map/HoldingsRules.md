@@ -16,7 +16,7 @@
 
 **Uses:** [DecisionLog](DecisionLog.md) (3)
 
-**Used by (10):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CentralBank](CentralBank.md), [CentralBankCostCheck](CentralBankCostCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralDials](CentralDials.md), [Game](Game.md), [HoldingsRulesPane](HoldingsRulesPane.md), [IssueCapCheck](IssueCapCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PolicyScreen](PolicyScreen.md)
+**Used by (9):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CentralBank](CentralBank.md), [CentralBankCostCheck](CentralBankCostCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralDials](CentralDials.md), [Game](Game.md), [IssueCapCheck](IssueCapCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PolicyScreen](PolicyScreen.md)
 
 ## Enum constants
 
