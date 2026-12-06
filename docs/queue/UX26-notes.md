@@ -727,3 +727,31 @@ successfully (retry1, PID 33200 exited; failed PID 36080 exited, start 49.09%).
 The parent pick on ED9 / daa605e8a is ALL 308 because AllChecks registers the new
 harness. Its review floor is `not needed - no money, saves or threading in the
 diff`; the shared UI and guard adaptations will still be named for review.
+
+## Final combined-source verification (0aa5fc6aa)
+
+These completed results use the exact combined source; pending work is not
+inferred green from the earlier source's runs.
+
+| Check | Host | Result |
+|---|---|---|
+| `--fast` | laptop | 0; compile 81 s, maps regenerated, Stale zero firm |
+| MapHooksCheck | native laptop | 0; real click1/click2 and all cancellation cases included |
+| FrameCheck | native laptop | 0 |
+| SankeyCheck | native laptop | 0; stable label/icon ownership regression included |
+| ChainViewCheck | native laptop | 0 |
+| KeptCheck | box | 0; unchanged full guard, 545 s, `check-check.2FCISE` |
+| KeptTimingCheck | box, hard | 0; 196 s, `check-check.DYi3Xf` |
+
+The Kept pixel finding is now mended under the unchanged full played-city guard.
+No signature, shade tolerance, conservation assertion, fixture or timing budget
+was relaxed. Hard timing used direct `tools/check-box.sh KeptTimingCheck --timing`,
+whose actual batch call sets `-Dcbs.timing=hard` and selects that one harness.
+Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/full.log) and
+[hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/full.log) include the
+source pins and commands beside them. The complete returned runs remain in
+`../cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/`.
+Remaining at this checkpoint: ChainPictureCheck, UiSteadyCheck, SectorPictureCheck,
+separate hard TimingCheck, native paired pictures/page measurement and both
+official default traces. One local JVM overlaps at most one independent box job;
+there is no laptop Kept/timing fallback or reservation.
