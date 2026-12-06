@@ -509,3 +509,12 @@ cities, including all camera/layout/stock-without-works and load assertions.
 Native PID 8712 was admitted at 49.12% committed and ended before either Where
 lookup or the next compile. Its driver 29452 also ended. This guard precedes the
 navigation-only mend; the real-Frame guard verifies that additional behavior.
+
+The first compile of the added map guard stopped on three diagnostic arguments:
+its check helper takes a String, not List<String>. Converting only those printed
+crumb lists to strings mended the compile; no predicate changed. fast12's exit 1
+is preserved and its serial driver correctly started no harness. fast13 then
+passed: compile 82 s, maps regenerated, zero firm Stale findings. Generated map
+line shifts and the additional MapBench reader are committed from that run.
+The initial fast12 launcher had started only an empty shell because of argument
+quoting; it exited without a JVM and was corrected before the actual compile.

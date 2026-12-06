@@ -1,4 +1,4 @@
-# MapHooksCheck.java - 2,143 lines · 57 methods · 22 constants · harnesses
+# MapHooksCheck.java - 2,189 lines · 57 methods · 22 constants · harnesses
 
 `ham/citybuildersim/MapHooksCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -79,13 +79,13 @@
 | 823 | · 7: what a page lights |
 | 903 | · 14: nothing is placed on the map, and land is still bought from it (UX18) |
 | 974 | · 18 to 21: a row under the pointer, the traffic lens and The chain's call-outs (UXM1) |
-| 1177 | · 8 and 9 |
-| 1229 | · 11: a grown city |
-| 1592 | · 12: a sitting recorded and followed |
-| 1779 | · 13: the globe |
-| 1822 | · 15: a tile in view is counted whole (EDL1) |
-| 1936 | · 16: what stands on the sea (EDL1) |
-| 2043 | · 17: the globe's view is held too (EDL1) |
+| 1223 | · 8 and 9 |
+| 1275 | · 11: a grown city |
+| 1638 | · 12: a sitting recorded and followed |
+| 1825 | · 13: the globe |
+| 1868 | · 15: a tile in view is counted whole (EDL1) |
+| 1982 | · 16: what stands on the sea (EDL1) |
+| 2089 | · 17: the globe's view is held too (EDL1) |
 
 ## Constants
 
@@ -125,7 +125,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 111 | 2033 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
+| 111 | 2079 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
 | 116 | 1 | `static void check(String label, boolean ok)` |  |
 | 118 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 189 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -185,7 +185,7 @@
 | 914 | 11 | `static long[] offerPlot(Game g, LandParcel p)` | A plot of an offer's free ground, as the map's click picks it (LandMap.pick(), from the city's records alone); null where none is found. |
 | 926 | 47 | `static void buyingStays(Game g, MapBench b) throws Exception` |  |
 
-### 18 to 21: a row under the pointer, the traffic lens and The chain's call-outs (UXM1) (lines 974-1176)
+### 18 to 21: a row under the pointer, the traffic lens and The chain's call-outs (UXM1) (lines 974-1222)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -193,65 +193,65 @@
 | 1024 | 8 | `static MapBench.Row rowOf(MapBench b, String id, String word) throws Exception` | A row on show with this id and these words, scrolled into the page's view; null where there is none. |
 | 1033 | 25 | `static void monthRows(Game g, MapBench b) throws Exception` |  |
 | 1059 | 76 | `static void trafficLens(Game g, MapBench b) throws Exception` |  |
-| 1136 | 30 | `static void callouts(Game g, MapBench b) throws Exception` |  |
-| 1168 | 3 | `static boolean within(double[] box, double[] room)` | Whether a box {x, y, w, h} lies inside {left, top, right, bottom}. |
-| 1173 | 3 | `static boolean meet(double[] a, double[] c)` | Whether two boxes {x, y, w, h} overlap. |
+| 1136 | 76 | `static void callouts(Game g, MapBench b) throws Exception` |  |
+| 1214 | 3 | `static boolean within(double[] box, double[] room)` | Whether a box {x, y, w, h} lies inside {left, top, right, bottom}. |
+| 1219 | 3 | `static boolean meet(double[] a, double[] c)` | Whether two boxes {x, y, w, h} overlap. |
 
-### 8 and 9 (lines 1177-1228)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1179 | 35 | `static void needs(Game g, MapBench b) throws Exception` |  |
-| 1215 | 13 | `static void key(MapBench b) throws Exception` |  |
-
-### 11: a grown city (lines 1229-1591)
+### 8 and 9 (lines 1223-1274)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1232 | 7 | `static MapBuildings.Lit every(List<BuildingsTemplate> catalog, long[] counts)` | A set of every kind a map counts, as a page's would be. |
-| 1241 | 4 | `static long[] read(CityMap m, long[] before)` | What was read since: {boxes, buildings made, times the yards and the shore's works were indexed, times sites were}. |
-| 1247 | 3 | `static CityMap.Standing tileOf(CityMap.Standing s)` | The tile a box's first plot is on, as a box of plots. |
-| 1251 | 122 | `static void grown() throws Exception` |  |
-| 1375 | 4 | `static long[] tilesOf(double[] v)` | The tiles a view's plots {left, top, right, bottom} lie on: {first column, first row, last column, last row}. |
-| 1381 | 4 | `static boolean onTiles(CityMap.Standing s, long[] t)` | Whether a box reaches over any tile of these. |
-| 1386 | 1 | `static boolean inView(CityMap.Standing s, double[] v)` |  |
-| 1389 | 168 | `static void inNoPlan(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | What stands in no plan - mines and wells on their sites, the shore's works, the railway's yard - is counted by the tile too, and made only to be outlined (REV-UX5 2). |
-| 1559 | 32 | `static void laterSites(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | Far out, every district with a site of a works that stands on several, not its first one's alone (REV-UX5 7). |
+| 1225 | 35 | `static void needs(Game g, MapBench b) throws Exception` |  |
+| 1261 | 13 | `static void key(MapBench b) throws Exception` |  |
 
-### 12: a sitting recorded and followed (lines 1592-1778)
+### 11: a grown city (lines 1275-1637)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1595 | 159 | `static Path followed(Game g, MapBench b) throws Exception` | Its recording's folder, or null. |
-| 1755 | 1 | `static List<Double> asList(double[] v)` |  |
-| 1758 | 1 | `static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception` | A copy of a recording whose log has none of the kinds. |
-| 1761 | 17 | `static Path without(Path folder, List<InputLog.Event> log, java.util.function.Predicate<InputLog.Event> left) throws Exception` | A copy of a recording whose log has none of the events left out. |
+| 1278 | 7 | `static MapBuildings.Lit every(List<BuildingsTemplate> catalog, long[] counts)` | A set of every kind a map counts, as a page's would be. |
+| 1287 | 4 | `static long[] read(CityMap m, long[] before)` | What was read since: {boxes, buildings made, times the yards and the shore's works were indexed, times sites were}. |
+| 1293 | 3 | `static CityMap.Standing tileOf(CityMap.Standing s)` | The tile a box's first plot is on, as a box of plots. |
+| 1297 | 122 | `static void grown() throws Exception` |  |
+| 1421 | 4 | `static long[] tilesOf(double[] v)` | The tiles a view's plots {left, top, right, bottom} lie on: {first column, first row, last column, last row}. |
+| 1427 | 4 | `static boolean onTiles(CityMap.Standing s, long[] t)` | Whether a box reaches over any tile of these. |
+| 1432 | 1 | `static boolean inView(CityMap.Standing s, double[] v)` |  |
+| 1435 | 168 | `static void inNoPlan(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | What stands in no plan - mines and wells on their sites, the shore's works, the railway's yard - is counted by the tile too, and made only to be outlined (REV-UX5 2). |
+| 1605 | 32 | `static void laterSites(List<BuildingsTemplate> catalog, BuildingVisual.Type[] types, World w) throws Exception` | Far out, every district with a site of a works that stands on several, not its first one's alone (REV-UX5 7). |
 
-### 13: the globe (lines 1779-1821)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1781 | 40 | `static void onTheGlobe() throws Exception` |  |
-
-### 15: a tile in view is counted whole (EDL1) (lines 1822-1935)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1825 | 16 | `static boolean planned(CityMap m, double[] v)` | Whether the plans of a view's districts and of those about it are drawn, drawing them: a map keeps CityMap.PLANS_KEPT of them, fewer than section 15's coast has. |
-| 1843 | 15 | `static CityMap worked(BuildingVisual.Type[] types) throws Exception` | A coast with every site of its ground worked and nothing else. |
-| 1859 | 76 | `static void pastTheEdge() throws Exception` |  |
-
-### 16: what stands on the sea (EDL1) (lines 1936-2042)
+### 12: a sitting recorded and followed (lines 1638-1824)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1939 | 1 | `static long plotOf(long x, long y)` | A plot as a jacket's wells are kept. |
-| 1941 | 101 | `static void atSea() throws Exception` |  |
+| 1641 | 159 | `static Path followed(Game g, MapBench b) throws Exception` | Its recording's folder, or null. |
+| 1801 | 1 | `static List<Double> asList(double[] v)` |  |
+| 1804 | 1 | `static Path without(Path folder, List<InputLog.Event> log, Set<InputLog.Kind> kinds) throws Exception` | A copy of a recording whose log has none of the kinds. |
+| 1807 | 17 | `static Path without(Path folder, List<InputLog.Event> log, java.util.function.Predicate<InputLog.Event> left) throws Exception` | A copy of a recording whose log has none of the events left out. |
 
-### 17: the globe's view is held too (EDL1) (lines 2043-2143)
+### 13: the globe (lines 1825-1867)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2045 | 92 | `static void heldOnTheGlobe() throws Exception` |  |
-| 2138 | 5 | `static List<Double> listed(double[] v)` |  |
+| 1827 | 40 | `static void onTheGlobe() throws Exception` |  |
+
+### 15: a tile in view is counted whole (EDL1) (lines 1868-1981)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1871 | 16 | `static boolean planned(CityMap m, double[] v)` | Whether the plans of a view's districts and of those about it are drawn, drawing them: a map keeps CityMap.PLANS_KEPT of them, fewer than section 15's coast has. |
+| 1889 | 15 | `static CityMap worked(BuildingVisual.Type[] types) throws Exception` | A coast with every site of its ground worked and nothing else. |
+| 1905 | 76 | `static void pastTheEdge() throws Exception` |  |
+
+### 16: what stands on the sea (EDL1) (lines 1982-2088)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1985 | 1 | `static long plotOf(long x, long y)` | A plot as a jacket's wells are kept. |
+| 1987 | 101 | `static void atSea() throws Exception` |  |
+
+### 17: the globe's view is held too (EDL1) (lines 2089-2189)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2091 | 92 | `static void heldOnTheGlobe() throws Exception` |  |
+| 2184 | 5 | `static List<Double> listed(double[] v)` |  |
 
