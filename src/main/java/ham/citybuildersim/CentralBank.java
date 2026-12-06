@@ -47,8 +47,9 @@ package ham.citybuildersim;
  *
  * ASSETS: advances to the commercial bank (the window), advances to the
  * treasury (the overdraft - what "printed" means on the screens), the city's
- * paper it holds (its open-market book since 0.7.1, at face - see THE
- * HOLDINGS DIAL), and the vault. The vault is READ from
+ * paper it holds (its open-market book since 0.7.1, at amortised cost since
+ * CBAC1: its face, and the premium it paid over it net of discounts, not yet
+ * amortised - see THE HOLDINGS DIAL), and the vault. The vault is READ from
  * ForeignAccounts, not moved: foreign reserves are a central bank's asset and
  * the page lists them as this one's, but the treasury still buys and sells
  * them and the field stays where the currency's code can see it.
@@ -166,11 +167,23 @@ public final class CentralBank {
 
     /**
      * The city's paper this bank holds, AT FACE - principal, the one
-     * convention for every holder; the premium or discount it paid to face is
-     * its gain or loss the month it pays it (see THE HOLDINGS DIAL). Zero
-     * until 0.7.1 filled it; an old save reads zero.
+     * convention for every holder, and the figure the holdings dial is a
+     * share of. What it carries the paper at is this less paperDiscount (CBAC1,
+     * THE HOLDINGS DIAL). Zero until 0.7.1 filled it; an old save reads zero.
      */
     private double paperHeld;
+
+    /**
+     * ITS OWN DISCOUNT ON THAT PAPER (CBAC1): its face less what this bank
+     * carries it at, signed - a premium it paid over face below nothing, a
+     * discount above - every line's own (Debt.centralBankAccrete(), the
+     * book's DebtManager.centralBankUnearnedDiscount()), moved by each
+     * purchase at its cost, each sale and call by what leaves with the face,
+     * and each month's step by the interest method (takeAccretion()). Appended
+     * to the save; an older save reads nothing, its paper at face, the figure
+     * it carried it at then, and its lines read nothing of their own either.
+     */
+    private double paperDiscount;
 
     /**
      * The holdings dial (0.7.1): the share of the city's outstanding domestic
@@ -239,6 +252,8 @@ public final class CentralBank {
     private double remitted;
     /** The holdings' month (0.7.1): paid for paper and received for it, the coupons and principal on it, what a buyback redeemed, and the gains and losses against face. */
     private double boughtPaper, soldPaper, paperCoupons, paperRedeemed, boughtBack, paperGains;
+    /** ...and its premium amortised (below nothing) or discount accreted, by the interest method, every line's (CBAC1): not cash, in the profit. */
+    private double paperAccreted;
     /** ...and of what it paid for paper, what it paid the households for theirs (0.7.15): money made and paid straight into their savings. */
     private double boughtFromHouseholds;
     /** ...and what it paid the world for the city's paper it holds (CD2, slice 5): money made and paid abroad. A month's, not saved. */
@@ -318,6 +333,7 @@ public final class CentralBank {
         windowInterestDueChange = 0;
         remitted = 0;
         boughtPaper = soldPaper = paperCoupons = paperRedeemed = boughtBack = paperGains = 0;
+        paperAccreted = 0;
         boughtFromHouseholds = boughtFromWorld = 0;
         boughtAtIssue = parAtIssue = 0;
         boughtAtAuction = parAtAuction = 0;
@@ -513,9 +529,10 @@ public final class CentralBank {
      * Strikes the month's profit and decides what is owed to the treasury.
      *
      * Interest on the window and on the advances, and since 0.7.1 the coupons
-     * on the paper held and the gains and losses against face on what it
-     * bought, sold and was bought back from it; less interest paid on
-     * reserves. A profit first makes good
+     * on the paper held and the gains and losses on what it sold and was
+     * bought back from it - against what it carried the paper at since CBAC1,
+     * with the month's premium amortised or discount accreted beside them, and
+     * nothing for what it bought; less interest paid on reserves. A profit first makes good
      * any loss still carried and the rest is remitted next month; a loss is
      * carried. Called once, at the bottom of the month, after the commercial
      * bank has settled.
@@ -538,7 +555,7 @@ public final class CentralBank {
 
     /** This month's income less what reserves cost, so far. */
     public double monthProfit() {
-        return windowInterest + advancesInterest + paperCoupons + paperGains - interestOnReserves;
+        return windowInterest + advancesInterest + paperCoupons + paperAccreted + paperGains - interestOnReserves;
     }
 
     /* ======================== THE HOLDINGS DIAL (0.7.1) ========================
@@ -587,31 +604,46 @@ public final class CentralBank {
      * (Jerus: "Surplus pays everyone"; Game, THE CENTRAL BANK ROLLS ITS OWN,
      * AT ISSUE).
      *
-     * AT FACE, and the difference is profit. The paper is carried at its
-     * principal, like every holder's; what it paid under face is a gain the
-     * month it paid it, and over face a loss, taken into the month's profit
-     * beside the interest - so the remittance carries it to the treasury, and
-     * a central bank that keeps nothing keeps nothing here either. The
-     * coupons on its share are paid it by the treasury and destroyed, and
-     * come back as the remittance the month after: "debt to itself".
+     * AT AMORTISED COST (CBAC1, 2026-12-02). Until CBAC1 the paper was carried
+     * at face and what it paid over face was a loss the month it paid it (under
+     * face a gain), so a purchase at a premium took the whole premium out of
+     * that month's profit and the remittance: BPM1's call 4 found it beside
+     * the commercial bank's floor. A real central bank carries its bonds at
+     * amortised cost: the Federal Reserve's balance sheet has "unamortized
+     * premiums on securities held outright" and "unamortized discounts" beside
+     * the face, amortised on an effective-interest basis over the life
+     * (docs/queue/CBAC1-notes.md). So what it pays is its cost: the face goes
+     * on the book at face, and the premium or discount past it is its own
+     * discount on each line (paperDiscount, Debt.centralBankCostDiscount),
+     * amortised into its profit by the interest method each month
+     * (takeAccretion(), Debt.centralBankAccrete()) - over the paper's life the
+     * profit is the coupons less the premium, or plus the discount, and the
+     * remittance carries it to the treasury as it is earned. Nothing is booked
+     * the day it buys. A sale or a call books the price less what it carried
+     * the face at; at maturity it carries the face, to the cent. The coupons on
+     * its share are paid it by the treasury and destroyed, and come back as the
+     * remittance the month after: "debt to itself".
      * ==================================================================== */
 
-    /** Buys this much face for this price, in money made for it. The commercial bank is paid the price. */
+    /**
+     * Buys this much face for this price, in money made for it. The commercial bank is paid the price. At its cost (CBAC1): the
+     * face less the price joins its own discount (a premium below nothing), and nothing is booked to the month's profit.
+     */
     public double buyPaper(double price, double face) {
         if (!(price > 0) || !(face > 0)) return 0;
         issue(price);
         paperHeld += face;
+        paperDiscount += face - price;
         boughtPaper += price;
         boughtPaperLifetime += price;
-        paperGains += face - price;
         return price;
     }
 
     /**
      * Buys this much face from the households for this price, in money made
      * for them (0.7.15): the paper the bank could not sell it. The same
-     * purchase as buyPaper() - the money made, the face on the book at face,
-     * the gain against face into the month's profit - and counted apart, so
+     * purchase as buyPaper() - the money made, the face on the book at its
+     * cost (CBAC1) - and counted apart, so
      * MoneyAudit can declare the money made arriving (MONEY, with the rest of
      * boughtPaper) and leaving the pools for the households' savings
      * (DOMESTIC), as a sale of theirs to the desk leaves them.
@@ -662,9 +694,10 @@ public final class CentralBank {
      * Its add-on at issue (0.7.15, round 2): this much face of the city's new
      * paper for this price - the issue's own price on each unit of face -
      * paid to the treasury in money made for it. The same purchase as
-     * buyPaper(): the money made, the face on the book at face, the gain
-     * against face into the month's profit and so back to the treasury as
-     * the remittance. Counted apart, for the playtest and the screens.
+     * buyPaper(): the money made, the face on the book at its cost, the
+     * premium or discount earned off over the life into the month's profit
+     * and so back to the treasury as the remittance (CBAC1). Counted apart,
+     * for the playtest and the screens.
      * MoneyAudit's "+ centralbank BoughtPaper" carries it with the rest: the
      * money arrives in the treasury's pool, and nothing else is declared.
      */
@@ -679,15 +712,41 @@ public final class CentralBank {
         return paid;
     }
 
-    /** ...and sells it back, which destroys the price. */
+    /** ...and sells it back, which destroys the price; its own discount on the face leaves with it pro rata to the book (see the next). */
     public double sellPaper(double price, double face) {
+        return sellPaper(price, face, ownOn(face));
+    }
+
+    /**
+     * ...with `own`, its own discount on the face sold, the lines' (Debt.sell() returns it): the gain is the price less what it
+     * carried the face at, the face less its own (CBAC1; against face until then).
+     */
+    public double sellPaper(double price, double face, double own) {
         if (!(price > 0) || !(face > 0)) return 0;
         retire(price);
         paperHeld = Math.max(0, paperHeld - face);
+        paperDiscount -= own;
         soldPaper += price;
         soldPaperLifetime += price;
-        paperGains += price - face;
+        paperGains += price - (face - own);
         return price;
+    }
+
+    /** Its own discount on this much of its face, pro rata to the book, and all of it on the whole book: for a caller with no lines. */
+    private double ownOn(double face) {
+        if (!(face > 0) || !(paperHeld > 0)) return 0;
+        return face >= paperHeld ? paperDiscount : paperDiscount * face / paperHeld;
+    }
+
+    /**
+     * ITS PREMIUM AMORTISED, ITS DISCOUNT ACCRETED (CBAC1): the month's step on its own discount by the interest method, every line's
+     * (DebtManager.getAccretedForCentralBank(), struck in processAllDebts() before the month's payments), into the month's profit: a
+     * discount accretes above nothing, a premium amortises below it. Not cash: the money follows as the remittance.
+     */
+    public void takeAccretion(double step) {
+        if (!(step != 0) || !Double.isFinite(step)) return;
+        paperDiscount -= step;
+        paperAccreted += step;
     }
 
     /** The coupon on its share, from the treasury: income here, and money destroyed. */
@@ -698,7 +757,7 @@ public final class CentralBank {
         return x;
     }
 
-    /** Principal repaid on its share: off the book at face, and destroyed. */
+    /** Principal repaid on its share: off the book at face, and destroyed. Its own discount stays on what is left (the interest method's, to nothing by maturity). */
     public double takePrincipal(double x) {
         if (!(x > 0)) return 0;
         paperHeld = Math.max(0, paperHeld - x);
@@ -714,9 +773,15 @@ public final class CentralBank {
      * where the audit can see the money destroyed.
      */
     public void paperBoughtBack(double price, double face) {
+        paperBoughtBack(price, face, ownOn(face));
+    }
+
+    /** ...with `own`, its own discount on the face bought back, the line's: the gain is the price less what it carried it at (CBAC1). */
+    public void paperBoughtBack(double price, double face, double own) {
         if (face > 0) paperHeld = Math.max(0, paperHeld - face);
+        paperDiscount -= own;
         if (price > 0) redemptionDue += price;
-        redemptionGainDue += Math.max(0, price) - Math.max(0, face);
+        redemptionGainDue += Math.max(0, price) - (Math.max(0, face) - own);
     }
 
     /** ...and settled: the price destroyed, the gain into this month's profit. Called at the top of the month, inside the audit's window. */
@@ -1012,13 +1077,17 @@ public final class CentralBank {
     public double getAdvancesToBank()     { return advancesToBank; }
     public double getAdvancesToTreasury() { return advancesToTreasury; }
     public double getPaperHeld()          { return paperHeld; }
+    /** CBAC1: its own discount on its paper, signed (a premium below nothing): the face less what it carries it at. */
+    public double getPaperDiscount()      { return paperDiscount; }
+    /** ...and what it carries the paper at: amortised cost, the face less its own discount. */
+    public double getPaperCarried()       { return paperHeld - paperDiscount; }
     /** The vault, at today's rate, read from ForeignAccounts. */
     public double getVault()              { return vault.getAsDouble(); }
     public double getReserves()           { return reserves; }
     public double getCurrency()           { return currency; }
 
     public double totalAssets() {
-        return advancesToBank + advancesToTreasury + paperHeld + redemptionDue + getVault() + windowInterestDue;
+        return advancesToBank + advancesToTreasury + paperHeld - paperDiscount + redemptionDue + getVault() + windowInterestDue;
     }
 
     /** M0: everything this bank owes, which is every dollar it has made and not taken back. */
@@ -1066,6 +1135,8 @@ public final class CentralBank {
     public double getPaperRedeemed()      { return paperRedeemed; }
     /** What a buyback redeemed of its paper, settled this month. */
     public double getBoughtBack()         { return boughtBack; }
+    /** CBAC1: the month's premium amortised (below nothing) or discount accreted on its paper, in its profit. */
+    public double getPaperAccreted()      { return paperAccreted; }
     public double getPaperGains()         { return paperGains; }
     public double getBoughtPaperLifetime() { return boughtPaperLifetime; }
     public double getSoldPaperLifetime()   { return soldPaperLifetime; }
@@ -1155,13 +1226,17 @@ public final class CentralBank {
         DEFENDED, ISSUED, RETIRED, M0_AT_START,
         WINDOW_INTEREST_DUE_CHANGE,
         // CBK2: the auction share, after every line before it (a save keeps its lines in this order, led by their count).
-        BOUGHT_AT_AUCTION, PAR_AT_AUCTION
+        BOUGHT_AT_AUCTION, PAR_AT_AUCTION,
+        // CBAC1: its premium amortised or discount accreted, in the profit, after every line before it.
+        PAPER_ACCRETED
     }
 
     /** ...and a line of its balance sheet, as they read it: this month's and a year ago's (yearAgo()). */
     public enum Sheet {
         WINDOW, TREASURY, PAPER, REDEMPTION_DUE, VAULT, ASSETS, RESERVES, CURRENCY, LIABILITIES, EQUITY,
-        LOSS_CARRIED, REMITTANCE_DUE, WINDOW_INTEREST_DUE
+        LOSS_CARRIED, REMITTANCE_DUE, WINDOW_INTEREST_DUE,
+        // CBAC1: the premium on its paper not yet amortised, net of discounts (its own discount, the sign turned), an asset beside PAPER's face.
+        PAPER_PREMIUM
     }
 
     private static final Line[] LINES = Line.values();
@@ -1234,6 +1309,7 @@ public final class CentralBank {
             case WINDOW_INTEREST_DUE_CHANGE -> windowInterestDueChange;
             case BOUGHT_AT_AUCTION      -> boughtAtAuction;
             case PAR_AT_AUCTION         -> parAtAuction;
+            case PAPER_ACCRETED         -> paperAccreted;
         };
     }
 
@@ -1273,6 +1349,7 @@ public final class CentralBank {
             case WINDOW_INTEREST_DUE_CHANGE -> windowInterestDueChange = v;
             case BOUGHT_AT_AUCTION      -> boughtAtAuction = v;
             case PAR_AT_AUCTION         -> parAtAuction = v;
+            case PAPER_ACCRETED         -> paperAccreted = v;
         }
     }
 
@@ -1315,6 +1392,7 @@ public final class CentralBank {
             case EQUITY         -> equity();
             case LOSS_CARRIED   -> lossCarried;
             case REMITTANCE_DUE -> remittanceDue;
+            case PAPER_PREMIUM  -> -paperDiscount;
         };
     }
 
@@ -1348,7 +1426,7 @@ public final class CentralBank {
      * two dials, the holdings and the ceiling, are under keys of their own.
      */
     public double[] toSaveArray() {
-        double[] out = new double[13 + REVENUE_MONTHS + 15 + 3 + 2 * LINES.length + SHEET_MONTHS * SHEETS.length + 2 + 3];
+        double[] out = new double[13 + REVENUE_MONTHS + 15 + 3 + 2 * LINES.length + SHEET_MONTHS * SHEETS.length + 2 + 3 + 1];
         int i = 0;
         out[i++] = advancesToBank;
         out[i++] = advancesToTreasury;
@@ -1393,6 +1471,8 @@ public final class CentralBank {
         out[i++] = boughtAtAuctionLifetime;
         out[i++] = parAtAuctionLifetime;
         out[i++] = financedLately;
+        // CBAC1's: its own discount on its paper, what it carries it at against face.
+        out[i++] = paperDiscount;
         return out;
     }
 
@@ -1454,11 +1534,14 @@ public final class CentralBank {
         if (i < saved.length) boughtAtAuctionLifetime = Math.max(0, saved[i++]);
         if (i < saved.length) parAtAuctionLifetime = Math.max(0, saved[i++]);
         if (i < saved.length) financedLately = Math.max(0, saved[i++]);
+        // ...and CBAC1's: an older save carried its paper at face, and reads nothing of its own discount (nor do its lines).
+        if (i < saved.length) paperDiscount = saved[i++];
     }
 
     /** An empty bank: nothing lent, nothing made. */
     public void reset() {
         advancesToBank = advancesToTreasury = paperHeld = 0;
+        paperDiscount = 0;
         windowDeferred = 0;
         windowInterestDue = 0;
         reserves = currency = 0;
@@ -1486,7 +1569,7 @@ public final class CentralBank {
      * ForeignAccounts' and reforms with it.
      */
     public void redenominate(double scale) {
-        advancesToBank *= scale;  advancesToTreasury *= scale;  paperHeld *= scale;
+        advancesToBank *= scale;  advancesToTreasury *= scale;  paperHeld *= scale;  paperDiscount *= scale;  paperAccreted *= scale;
         windowDeferred *= scale;
         windowInterestDue *= scale;
         windowInterestDueChange *= scale;

@@ -15122,6 +15122,9 @@ public class Game {
          */
         bank.takeDiscount(debtManager.getAccretedForBank() + legacyDiscountDue);
         legacyDiscountDue = 0;
+        // CBAC1: ...and the central bank's, struck beside it: its paper at amortised cost, the premium it paid amortised (a
+        // discount accreted) into its profit by the interest method, before closeMonth() strikes it. Not cash.
+        centralBank.takeAccretion(debtManager.getAccretedForCentralBank());
         // Settled: the bank has paid for the paper, so it owes nothing for it
         // and MoneyAudit's closing pool is its cash. See THE BANK PAYS FOR THE
         // CITY'S PAPER at the top of the month.
@@ -20490,14 +20493,15 @@ public class Game {
         if (plan.isEmpty()) return;
         double move = plan.move(), face = plan.face();
         if (face > 0) {
-            double unearned = 0;
+            double unearned = 0, centralOwn = 0;
             for (int i = 0; i < plan.pieces().size(); i++) {
                 Debt d = plan.pieces().get(i);
                 // BPM1: the bank sells its slice against what it carries it at, and buys at its cost, the piece's market value.
+                // CBAC1: the central bank the same, both ways: it buys at its cost, and sells against what it carries the slice at.
                 if (move > 0) {
-                    unearned += d.pass(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, plan.faceOf()[i]);
+                    unearned += d.sell(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, plan.faceOf()[i], plan.priceOf()[i]);
                 } else {
-                    d.sell(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, plan.faceOf()[i], plan.priceOf()[i]);
+                    centralOwn += d.sell(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, plan.faceOf()[i], plan.priceOf()[i]);
                     unearned += plan.faceOf()[i] - plan.priceOf()[i];
                 }
             }
@@ -20505,7 +20509,7 @@ public class Game {
                 centralBank.buyPaper(plan.price(), face);
                 bank.sellPaperToCentralBank(plan.price(), face, unearned);
             } else {
-                centralBank.sellPaper(plan.price(), face);
+                centralBank.sellPaper(plan.price(), face, centralOwn);
                 bank.buyPaperFromCentralBank(plan.price(), face, unearned);
             }
         }
@@ -20674,16 +20678,18 @@ public class Game {
         double face = Math.min(wanted, pool);
         if (!(face > 0)) return 0;
         double price = 0;
-        double[] faceOf = new double[pieces.size()];
+        double[] faceOf = new double[pieces.size()], priceOf = new double[pieces.size()];
         for (int i = 0; i < pieces.size(); i++) {
             Debt d = pieces.get(i);
             double available = d.householdPrincipal();
             double f = face >= pool ? available : face * available / pool;
             faceOf[i] = f;
-            price += debtManager.marketValue(d) * f / d.getOustandingPrincipal();
+            priceOf[i] = debtManager.marketValue(d) * f / d.getOustandingPrincipal();
+            price += priceOf[i];
         }
+        // CBAC1: each piece at its cost, the central bank's own discount on it the face less what it paid (Debt.sell()).
         for (int i = 0; i < pieces.size(); i++) {
-            pieces.get(i).pass(Debt.Holder.HOUSEHOLDS, Debt.Holder.CENTRAL_BANK, faceOf[i]);
+            pieces.get(i).sell(Debt.Holder.HOUSEHOLDS, Debt.Holder.CENTRAL_BANK, faceOf[i], priceOf[i]);
         }
         centralBank.buyPaperFromHouseholds(price, face);
         householdBalance.creditPaperBuyback(face, price);
@@ -20715,16 +20721,18 @@ public class Game {
         double face = Math.min(wanted, pool);
         if (!(face > 0)) return 0;
         double price = 0;
-        double[] faceOf = new double[pieces.size()];
+        double[] faceOf = new double[pieces.size()], priceOf = new double[pieces.size()];
         for (int i = 0; i < pieces.size(); i++) {
             Debt d = pieces.get(i);
             double available = d.firmPrincipal();
             double f = face >= pool ? available : face * available / pool;
             faceOf[i] = f;
-            price += debtManager.marketValue(d) * f / d.getOustandingPrincipal();
+            priceOf[i] = debtManager.marketValue(d) * f / d.getOustandingPrincipal();
+            price += priceOf[i];
         }
+        // CBAC1: each piece at its cost, the central bank's own discount on it the face less what it paid (Debt.sell()).
         for (int i = 0; i < pieces.size(); i++) {
-            pieces.get(i).pass(Debt.Holder.FIRMS, Debt.Holder.CENTRAL_BANK, faceOf[i]);
+            pieces.get(i).sell(Debt.Holder.FIRMS, Debt.Holder.CENTRAL_BANK, faceOf[i], priceOf[i]);
         }
         centralBank.buyPaper(price, face);
         outward.creditPaperBuyback(face, price, economyManager);
@@ -20757,16 +20765,18 @@ public class Game {
         double face = Math.min(wanted, pool);
         if (!(face > 0)) return 0;
         double price = 0;
-        double[] faceOf = new double[pieces.size()];
+        double[] faceOf = new double[pieces.size()], priceOf = new double[pieces.size()];
         for (int i = 0; i < pieces.size(); i++) {
             Debt d = pieces.get(i);
             double available = d.worldPrincipal();
             double f = face >= pool ? available : face * available / pool;
             faceOf[i] = f;
-            price += debtManager.marketValue(d) * f / d.getOustandingPrincipal();
+            priceOf[i] = debtManager.marketValue(d) * f / d.getOustandingPrincipal();
+            price += priceOf[i];
         }
+        // CBAC1: each piece at its cost, the central bank's own discount on it the face less what it paid (Debt.sell()).
         for (int i = 0; i < pieces.size(); i++) {
-            pieces.get(i).pass(Debt.Holder.WORLD, Debt.Holder.CENTRAL_BANK, faceOf[i]);
+            pieces.get(i).sell(Debt.Holder.WORLD, Debt.Holder.CENTRAL_BANK, faceOf[i], priceOf[i]);
         }
         centralBank.buyPaperFromWorld(price, face);
         hotMoney.sellPaper(face, price);
@@ -22257,6 +22267,7 @@ public class Game {
         double firmFace = debt.firmPrincipal(), worldFace = debt.worldPrincipal();
         double bankFace = debt.bankPrincipal();
         double bankUnearned = debt.unaccretedOn(Debt.Holder.BANK, bankFace);
+        double centralOwn = debt.unaccretedOn(Debt.Holder.CENTRAL_BANK, cbFace);   // CBAC1: what it carries the face at is the face less it
         double carried = debt.getCarryingValue();
         if (!debtManager.retire(debt)) return 0;   // not on the books; do not charge for it
 
@@ -22274,7 +22285,7 @@ public class Game {
             householdBalance.creditPaperBuyback(hhFace, hhFace);
             buybackToHouseholdsUnsettled += hhFace;
         }
-        if (cbFace > 0) centralBank.paperBoughtBack(cbFace, cbFace);
+        if (cbFace > 0) centralBank.paperBoughtBack(cbFace, cbFace, centralOwn);
         if (firmFace > 0) outward.creditPaperBuyback(firmFace, firmFace, economyManager);
         if (worldFace > 0) {
             hotMoney.paperRepaid(worldFace);

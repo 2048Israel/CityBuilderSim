@@ -36,11 +36,12 @@ public final class CentralBankStatements {
             I_RESERVES = "cb.reserves", I_EXPENSE = "cb.expense", I_PROFIT_REST = "cb.profitRest", I_PROFIT = "cb.profit",
             I_USE_HEAD = "cb.useHead", I_RECOVERED = "cb.recovered", I_TO_REMIT = "cb.toRemit", I_CARRIED = "cb.carried",
             I_KEPT = "cb.kept", I_MEMO_HEAD = "cb.memoHead", I_REMITTED = "cb.remitted", I_LOSS_CARRIED = "cb.lossCarried",
-            I_VAULT_INTEREST = "cb.vaultInterest";
+            I_VAULT_INTEREST = "cb.vaultInterest", I_ACCRETED = "cb.accreted";
 
     /**
      * Its statement of profit or loss, this month against last: interest earned at the window, on the treasury's advances
-     * and on the paper it holds, and the gains against face on that paper; less the interest it pays on reserves; the
+     * and on the paper it holds, the premium on that paper amortised by the interest method (a discount accreted; CBAC1),
+     * and the gains on what of it it sold or was called, against what it carried it at; less the interest it pays on reserves; the
      * PROFIT closeMonth() struck; and what the strike did with it - made good a loss carried, owed the rest to the
      * treasury, or carried a loss - to KEPT, which is nothing in every month: a central bank keeps nothing. Below, for the
      * record: the remittance paid this month (last month's profit), the loss still carried, and what the vault earned,
@@ -55,17 +56,18 @@ public final class CentralBankStatements {
         line(b, cb, I_WINDOW, "On its advances to the commercial bank, at the window", CentralBank.Line.WINDOW_INTEREST, 1);
         line(b, cb, I_ADVANCES, "On its advances to the treasury", CentralBank.Line.ADVANCES_INTEREST, 1);
         line(b, cb, I_COUPONS, "Coupons on the city's paper it holds", CentralBank.Line.PAPER_COUPONS, 1);
-        line(b, cb, I_GAINS, "Gains on its paper against face (losses below nothing)", CentralBank.Line.PAPER_GAINS, 1);
+        line(b, cb, I_ACCRETED, "Its premium on that paper amortised (a discount accreted above nothing)", CentralBank.Line.PAPER_ACCRETED, 1);
+        line(b, cb, I_GAINS, "Gains on its paper sold or called, against what it carried it at", CentralBank.Line.PAPER_GAINS, 1);
         b.groupTotal(I_INCOME, "Earned");
         b.head(I_EXPENSE_HEAD, "Interest paid").group();
         line(b, cb, I_RESERVES, "On the commercial bank's reserves here", CentralBank.Line.RESERVES_INTEREST, -1);
         b.groupTotal(I_EXPENSE, "Paid");
         double named = cb.thisMonth(CentralBank.Line.WINDOW_INTEREST) + cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST)
-                + cb.thisMonth(CentralBank.Line.PAPER_COUPONS) + cb.thisMonth(CentralBank.Line.PAPER_GAINS)
-                - cb.thisMonth(CentralBank.Line.RESERVES_INTEREST);
+                + cb.thisMonth(CentralBank.Line.PAPER_COUPONS) + cb.thisMonth(CentralBank.Line.PAPER_ACCRETED)
+                + cb.thisMonth(CentralBank.Line.PAPER_GAINS) - cb.thisMonth(CentralBank.Line.RESERVES_INTEREST);
         double namedThen = cb.lastMonth(CentralBank.Line.WINDOW_INTEREST) + cb.lastMonth(CentralBank.Line.ADVANCES_INTEREST)
-                + cb.lastMonth(CentralBank.Line.PAPER_COUPONS) + cb.lastMonth(CentralBank.Line.PAPER_GAINS)
-                - cb.lastMonth(CentralBank.Line.RESERVES_INTEREST);
+                + cb.lastMonth(CentralBank.Line.PAPER_COUPONS) + cb.lastMonth(CentralBank.Line.PAPER_ACCRETED)
+                + cb.lastMonth(CentralBank.Line.PAPER_GAINS) - cb.lastMonth(CentralBank.Line.RESERVES_INTEREST);
         b.residual(I_PROFIT_REST, "NOT ACCOUNTED FOR", cb.getStruckProfit() - named,
                 cb.lastMonth(CentralBank.Line.PROFIT) - namedThen);
         b.total(I_PROFIT, "PROFIT FOR THE MONTH");
@@ -97,16 +99,18 @@ public final class CentralBankStatements {
             S_CURRENCY = "cbs.currency", S_LIABILITIES_REST = "cbs.liabilitiesRest", S_LIABILITIES = "cbs.liabilities",
             S_EQUITY_HEAD = "cbs.equityHead", S_EQUITY_LINE = "cbs.equityLine", S_EQUITY = "cbs.equity",
             S_CLAIMS = "cbs.claims", S_MEMO_HEAD = "cbs.memoHead", S_DUE = "cbs.due", S_LOSS = "cbs.loss",
-            S_AT_MARKET = "cbs.atMarket", S_MARK = "cbs.mark", S_WINDOW_INTEREST_DUE = "cbs.windowInterestDue";
+            S_AT_MARKET = "cbs.atMarket", S_MARK = "cbs.mark", S_WINDOW_INTEREST_DUE = "cbs.windowInterestDue",
+            S_PREMIUM = "cbs.premium";
 
     /**
      * Its statement of financial position, this month against a year ago: what it has lent and holds, what it owes - M0,
      * every dollar it has made and not taken back - and its equity, what it owns past that. Below, for the record: of the
      * equity, the remittance owed the treasury and a loss carried; its paper at market, and the gain or loss the market
-     * shows against face, unbooked (DebtManager.centralBankMarketValue()).
+     * shows against what it carries it at, unbooked (DebtManager.centralBankMarketValue()). The paper is at amortised cost since
+     * CBAC1: its face, and beside it the premium it paid over face not yet amortised, net of discounts.
      *
      * @param atMarket its paper at market today (DebtManager.centralBankMarketValue())
-     * @param mark     ...and against face (DebtManager.centralBankMarkGain())
+     * @param mark     ...and against what it carries it at (DebtManager.centralBankMarkGain())
      */
     public static SectorStatements.Table sheet(CentralBank cb, double atMarket, double mark) {
         SectorStatements.Builder b = new SectorStatements.Builder(cb.knowsYearAgo());
@@ -115,10 +119,12 @@ public final class CentralBankStatements {
         sheetLine(b, cb, S_WINDOW_INTEREST_DUE, "Interest on window advances, still to collect", CentralBank.Sheet.WINDOW_INTEREST_DUE);
         sheetLine(b, cb, S_TREASURY, "Advances to the treasury: what it has printed", CentralBank.Sheet.TREASURY);
         sheetLine(b, cb, S_PAPER, "The city's paper it holds, at face", CentralBank.Sheet.PAPER);
+        sheetLine(b, cb, S_PREMIUM, "...and the premium it paid over face, not yet amortised (less discounts)", CentralBank.Sheet.PAPER_PREMIUM);
         sheetLine(b, cb, S_REDEMPTION, "Its paper the treasury bought back, still to settle", CentralBank.Sheet.REDEMPTION_DUE);
         sheetLine(b, cb, S_VAULT, "The vault: the foreign reserves, at the month's rate", CentralBank.Sheet.VAULT);
         CentralBank.Sheet[] assets = { CentralBank.Sheet.WINDOW, CentralBank.Sheet.TREASURY, CentralBank.Sheet.PAPER,
-                CentralBank.Sheet.REDEMPTION_DUE, CentralBank.Sheet.VAULT, CentralBank.Sheet.WINDOW_INTEREST_DUE };
+                CentralBank.Sheet.PAPER_PREMIUM, CentralBank.Sheet.REDEMPTION_DUE, CentralBank.Sheet.VAULT,
+                CentralBank.Sheet.WINDOW_INTEREST_DUE };
         b.residual(S_ASSETS_REST, "NOT ACCOUNTED FOR", cb.sheet(CentralBank.Sheet.ASSETS) - sum(cb, assets, false),
                 cb.yearAgo(CentralBank.Sheet.ASSETS) - sum(cb, assets, true));
         b.total(S_ASSETS, "TOTAL ASSETS");
@@ -143,7 +149,7 @@ public final class CentralBankStatements {
         b.memo(S_LOSS, "Of its equity: a loss carried, to make good from profit", -cb.sheet(CentralBank.Sheet.LOSS_CARRIED),
                 -cb.yearAgo(CentralBank.Sheet.LOSS_CARRIED));
         b.memo(S_AT_MARKET, "The city's paper it holds, at what the market would pay", atMarket, Double.NaN);
-        b.memo(S_MARK, "...against face: the gain or loss the market shows, unbooked", mark, Double.NaN);
+        b.memo(S_MARK, "...against what it carries it at: the gain or loss the market shows, unbooked", mark, Double.NaN);
         return b.table("Statement of financial position");
     }
 
@@ -244,20 +250,28 @@ public final class CentralBankStatements {
 
     /* ===================== THE HOLDINGS' LADDER ===================== */
 
-    /** One rung of the ladder: its words, what it holds there at face and at market, and the gain or loss between. */
-    public record Rung(String label, double face, double market, double gain) { }
+    /**
+     * One rung of the ladder: its words, what it holds there at face, what it carries it at (its face less its own discount, at
+     * amortised cost since CBAC1) and at market, and the gain or loss the market shows against what it carries.
+     */
+    public record Rung(String label, double face, double carried, double market, double gain) { }
 
-    /** Its holdings by months left (DebtManager.CENTRAL_BANK_LADDER), each at face and at market; then the whole book as a last rung, "Every piece". */
+    /**
+     * Its holdings by months left (DebtManager.CENTRAL_BANK_LADDER), each at face, as it carries it and at market; then the whole book
+     * as a last rung, "Every piece", whose gain is DebtManager.centralBankMarkGain()'s: the market less what it carries (CBAC1; the
+     * market less face until then, when it carried at face).
+     */
     public static List<Rung> ladder(DebtManager market) {
-        double[] face = market.centralBankLadder(false), value = market.centralBankLadder(true);
+        double[] face = market.centralBankLadder(false), value = market.centralBankLadder(true), carried = market.centralBankCarriedLadder();
         List<Rung> out = new ArrayList<>();
-        double f = 0, v = 0;
+        double f = 0, c = 0, v = 0;
         for (int k = 0; k < face.length; k++) {
-            out.add(new Rung(rungWords(k), face[k], value[k], value[k] - face[k]));
+            out.add(new Rung(rungWords(k), face[k], carried[k], value[k], value[k] - carried[k]));
             f += face[k];
+            c += carried[k];
             v += value[k];
         }
-        out.add(new Rung("Every piece", f, v, v - f));
+        out.add(new Rung("Every piece", f, c, v, v - c));
         return out;
     }
 

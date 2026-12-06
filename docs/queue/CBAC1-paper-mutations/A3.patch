@@ -1,0 +1,8 @@
+--- a/src/main/java/ham/citybuildersim/CentralBank.java
++++ b/src/main/java/ham/citybuildersim/CentralBank.java
+@@ -731 +731 @@
+-        paperGains += price - (face - own);
++        paperGains += price - face; // MUTATION A3: sale against face
+@@ -784 +784 @@
+-        redemptionGainDue += Math.max(0, price) - (Math.max(0, face) - own);
++        redemptionGainDue += Math.max(0, price) - Math.max(0, face); // MUTATION A3: buyback against face

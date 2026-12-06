@@ -1764,6 +1764,7 @@ public class DebtManager {
 
         Iterator<Debt> iterator = debts.iterator();
         accretedForBank = 0;
+        accretedForCentralBank = 0;
         interestBooked = amortisedBooked = 0;
         upliftBooked = upliftPaidBooked = 0;
         java.util.Arrays.fill(interestByKind, 0);
@@ -1808,8 +1809,12 @@ public class DebtManager {
              * interest at the settle, the households' is theirs at maturity
              * (their paper is carried at market), and the central bank's was
              * taken when it bought, at face. Since BK2 each holder has its own discount and accrete() returns the bank's step. See Debt.accrete().
+             * Since CBAC1 the central bank's is its profit's, by the interest method: its paper at amortised cost (Debt.centralBankAccrete()).
              */
-            if (!debt.isForeign()) accretedForBank += debt.accrete();   // the bank's own step (BK2): each holder has its own discount
+            if (!debt.isForeign()) {
+                accretedForBank += debt.accrete();   // the bank's own step (BK2): each holder has its own discount
+                accretedForCentralBank += debt.centralBankAccrete();
+            }
 
             debt.processMonth(game);
 
@@ -3189,6 +3194,16 @@ public class DebtManager {
         return out;
     }
 
+    /** ...and what it carries each rung at (CBAC1): the face less its own discount on every line there, its paper at amortised cost. */
+    public double[] centralBankCarriedLadder() {
+        double[] out = new double[CENTRAL_BANK_LADDER.length + 1];
+        for (Debt d : debts) {
+            if (!(d.centralBankPrincipal() > 0)) continue;
+            out[ladderRung(d.getRemainingMonths())] += d.centralBankPrincipal() - d.discountOf(Debt.Holder.CENTRAL_BANK);
+        }
+        return out;
+    }
+
     /** Its whole book at market: what the market would pay for every share it holds today. */
     public double centralBankMarketValue() {
         double total = 0;
@@ -3196,9 +3211,23 @@ public class DebtManager {
         return total;
     }
 
-    /** ...and the gain (a loss negative) the market shows on it against face, unbooked: centralBankMarketValue() less centralBankPrincipal(). */
+    /**
+     * ...and the gain (a loss negative) the market shows on it against what it carries it at, unbooked: centralBankMarketValue() less
+     * its amortised cost, the face less its own discount on every line (CBAC1; against face until then, when it carried at face).
+     */
     public double centralBankMarkGain() {
-        return centralBankMarketValue() - centralBankPrincipal();
+        return centralBankMarketValue() - (centralBankPrincipal() - centralBankUnearnedDiscount());
+    }
+
+    /**
+     * CBAC1: the central bank's own discount on its paper, every line's, signed (a premium below nothing): its face less what it
+     * carries it at. CentralBank.getPaperDiscount() is the same figure from the other side, moved by each purchase, sale, call and
+     * month's step (CentralBankCostCheck holds the pair).
+     */
+    public double centralBankUnearnedDiscount() {
+        double total = 0;
+        for (Debt d : debts) total += d.discountOf(Debt.Holder.CENTRAL_BANK);
+        return total;
     }
 
     /** Its holdings' average months left, weighted by face; 0 holding nothing. */
@@ -3340,6 +3369,11 @@ public class DebtManager {
     private double accretedForBank;
 
     public double getAccretedForBank() { return accretedForBank; }
+
+    /** CBAC1: this month's step on the central bank's own discount, every line's, struck beside the bank's; handed to it at the settle (CentralBank.takeAccretion()). */
+    private double accretedForCentralBank;
+
+    public double getAccretedForCentralBank() { return accretedForCentralBank; }
 
     /* ===================================================================
        THE RATE, TAKEN APART - for the Finances screen and nothing else.

@@ -166,7 +166,7 @@ public class CentralBankPaceCheck {
     }
 
     /** One piece of the city's term paper as a reading found it. */
-    record Piece(Debt d, double cb, double face, double market, double settleDue, double unsettled) { }
+    record Piece(Debt d, double cb, double face, double market, double settleDue, double unsettled, double own) { }
 
     /** The central bank's holding, the term paper and its lines of the month, and each piece, as one reading found them. */
     record Snap(double held, double term, double sold, double gains, double parIssue, double boughtIssue,
@@ -188,7 +188,7 @@ public class CentralBankPaceCheck {
         for (Debt d : dm.getDebt()) {
             if (!DebtManager.isTermPaper(d)) continue;
             pieces.add(new Piece(d, d.centralBankPrincipal(), d.getOustandingPrincipal(), dm.marketValue(d),
-                    d.getSettleDue(), d.unsettledFace()));
+                    d.getSettleDue(), d.unsettledFace(), d.discountOf(Debt.Holder.CENTRAL_BANK)));
         }
         return new Snap(cb.getPaperHeld(), dm.termPrincipal(), cb.thisMonth(CentralBank.Line.SOLD_PAPER),
                 cb.thisMonth(CentralBank.Line.PAPER_GAINS), cb.thisMonth(CentralBank.Line.PAR_AT_ISSUE),
@@ -222,20 +222,22 @@ public class CentralBankPaceCheck {
         return waiting(g);
     }
 
-    /** What a sale month was paid and gave up, read at the probe against the book before it. */
-    record Sale(double paid, double expectedPaid, double faceSold, double gains, double term) { }
+    /** What a sale month was paid and gave up, read at the probe against the book before it; carried, what it carried the face it gave up at, the face less its own discount that went with it (CBAC1: at amortised cost). */
+    record Sale(double paid, double expectedPaid, double faceSold, double gains, double term, double carried) { }
 
     /** A month played, with each piece's face given up by the central bank priced at its market value per face at the window. */
     static Sale saleMonth(Game g) {
         Month m = probedMonth(g);
-        double expected = 0, face = 0;
+        double expected = 0, face = 0, carried = 0;
         for (Piece p : m.probed().pieces()) {
             double gave = m.going().cbOf(p.d()) - p.cb();
             if (gave <= 0) continue;
             face += gave;
             expected += gave * p.market() / p.face();
+            Piece before = m.going().of(p.d());
+            carried += gave - (before == null ? 0 : before.own() - p.own());
         }
-        return new Sale(m.probed().sold(), expected, face, m.probed().gains(), m.probed().term());
+        return new Sale(m.probed().sold(), expected, face, m.probed().gains(), m.probed().term(), carried);
     }
 
     /** Whether the central bank's paper, at each piece's market value per face, is worth under its face by that share of it. */
@@ -507,7 +509,10 @@ public class CentralBankPaceCheck {
         near("it gave up the pace of the term paper in face", s.faceSold(), PACE * s.term(), 1e-6);
         near("the face it gave up of each piece, at that piece's market value per face, is what the SOLD_PAPER line says it was paid (to the curve's drift to the probe)",
                 s.expectedPaid(), s.paid(), CURVE_DRIFT);
-        near("the PAPER_GAINS line is that price less the face it gave up: the gain or loss, realised", s.gains(), s.paid() - s.faceSold(),
+        // CBAC1: against what it carried the face at, its paper at amortised cost, as the Fed books a sale (its face less the own
+        // discount that went with it, the premium it paid not yet earned off); against face it would count that premium again.
+        out.printf("   it carried that face at $%,.6fk; against face the gain would be $%,.6fk%n", s.carried(), s.paid() - s.faceSold());
+        near("the PAPER_GAINS line is that price less what it carried the face it gave up at: the gain or loss, realised", s.gains(), s.paid() - s.carried(),
                 Math.max(1, s.faceSold()), 1e-9);
 
         /* ---- the rates up: the paper is under face, and it is sold at a loss ---- */
@@ -524,7 +529,7 @@ public class CentralBankPaceCheck {
         check("fixture: with the rate up the paper sold was worth less than its face", l.faceSold() > 0 && l.paid() < l.faceSold());
         near("the price is the face given up at each piece's market value per face (to the curve's drift)", l.expectedPaid(), l.paid(), CURVE_DRIFT);
         check("the loss is realised: the PAPER_GAINS line is negative", l.gains() < 0);
-        near("...and it is the same price less the face", l.gains(), l.paid() - l.faceSold(), Math.max(1, l.faceSold()), 1e-9);
+        near("...and it is the same price less what it carried it at", l.gains(), l.paid() - l.carried(), Math.max(1, l.faceSold()), 1e-9);
 
         /* ---- the rates down: the paper is over face, and it is sold at a gain ---- */
         Game gain = copy();
@@ -537,7 +542,7 @@ public class CentralBankPaceCheck {
         check("fixture: with the rate halved the paper sold was worth more than its face", w.faceSold() > 0 && w.paid() > w.faceSold());
         near("the price is the face given up at each piece's market value per face (to the curve's drift)", w.expectedPaid(), w.paid(), CURVE_DRIFT);
         check("the gain is realised: the PAPER_GAINS line is positive", w.gains() > 0);
-        near("...and it is the price less the face", w.gains(), w.paid() - w.faceSold(), Math.max(1, w.faceSold()), 1e-9);
+        near("...and it is the price less what it carried it at", w.gains(), w.paid() - w.carried(), Math.max(1, w.faceSold()), 1e-9);
     }
 
     /* =====================================================================
@@ -1021,24 +1026,33 @@ public class CentralBankPaceCheck {
         GameFiles old = copiedTo("centralbankpacecheck-before");
         java.nio.file.Path file = old.saveFile(SLOT);
         com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
-        Game now = copy();
-        double[] withThem = now.getCentralBank().toSaveArray();
-        int lines = CentralBank.Line.values().length;
+        double[] asSaved = copy().getCentralBank().toSaveArray();
+        int all = CentralBank.Line.values().length;
         check("fixture: the save carries the rules, the premium and the bank's array with CBK2's lines and three slots",
                 json.has("holdingsRules") && json.getAsJsonArray("expectations").size() == Expectations.SAVE_SLOTS
-                        && json.getAsJsonArray("centralBank").size() == withThem.length);
+                        && json.getAsJsonArray("centralBank").size() == asSaved.length);
         check("fixture: the bank's array is laid out as read here - its line count where CBK1 put it, its sheets' count after the two line blocks",
-                withThem[LINES_AT] == lines && withThem[LINES_AT + 2 * lines + 2] == CentralBank.Sheet.values().length);
-        check("fixture: CBK2's two lines are the last of the enum, so a build before it wrote every line before them",
-                CentralBank.Line.values()[lines - 2] == CentralBank.Line.BOUGHT_AT_AUCTION && CentralBank.Line.values()[lines - 1] == CentralBank.Line.PAR_AT_AUCTION);
+                asSaved[LINES_AT] == all && asSaved[LINES_AT + 2 * all + 2] == CentralBank.Sheet.values().length);
+        check("fixture: CBK2's two lines are the last of the enum before CBAC1's, so a build before it wrote every line before them",
+                CentralBank.Line.values()[all - CentralBankCostCheck.CBAC1_LINES - 2] == CentralBank.Line.BOUGHT_AT_AUCTION
+                        && CentralBank.Line.values()[all - CentralBankCostCheck.CBAC1_LINES - 1] == CentralBank.Line.PAR_AT_AUCTION
+                        && CentralBank.Line.values()[all - 1] == CentralBank.Line.PAPER_ACCRETED);
+        // CBAC1 came after CBK2, so a save from before CBK2 is from before CBAC1 too: both sides of the comparison are cut to main
+        // 0.9.256's width first (CentralBankCostCheck.beforeCbac1()), its paper carried at face, and only CBK2's parts differ.
+        CentralBankCostCheck.beforeCbac1(json);
+        GameFiles withFolder = copiedTo("centralbankpacecheck-with");
+        java.nio.file.Files.writeString(withFolder.saveFile(SLOT), json.toString());
+        Game now = loaded(withFolder);
+        double[] withThem = now.getCentralBank().toSaveArray();
+        int lines = all - CentralBankCostCheck.CBAC1_LINES, cut = json.getAsJsonArray("centralBank").size();
         json.remove("holdingsRules");
         json.getAsJsonArray("expectations").remove(Expectations.SAVE_SLOTS - 1);
         String misread = json.toString();
         com.google.gson.JsonObject wrongWidth = com.google.gson.JsonParser.parseString(misread).getAsJsonObject();
-        beforeCbk2(json.getAsJsonArray("centralBank"), lines - CBK2_LINES);
-        beforeCbk2(wrongWidth.getAsJsonArray("centralBank"), lines);
-        check("fixture: the bank's array is CBK1's width, four lines and three slots short",
-                json.getAsJsonArray("centralBank").size() == withThem.length - 2 * CBK2_LINES - 3
+        beforeCbk2(json.getAsJsonArray("centralBank"), lines - CBK2_LINES, lines);
+        beforeCbk2(wrongWidth.getAsJsonArray("centralBank"), lines, lines);
+        check("fixture: the bank's array is CBK1's width, four lines and three slots short of main 0.9.256's",
+                json.getAsJsonArray("centralBank").size() == cut - 2 * CBK2_LINES - 3
                         && json.getAsJsonArray("centralBank").get(LINES_AT).getAsInt() == lines - CBK2_LINES);
         java.nio.file.Files.writeString(file, json.toString());
         Game was = loaded(old);
@@ -1073,10 +1087,10 @@ public class CentralBankPaceCheck {
     /**
      * The bank's saved array as a build before CBK2 wrote it: CBK2's three trailing slots gone, and its two lines gone from
      * this month's block and from last month's; the blocks led by `count` - the old count for a real old save, the new one
-     * for the array a loader that misread the old width would see.
+     * for the array a loader that misread the old width would see. `lines` is the width the array was written at: main 0.9.256's,
+     * CBAC1's line already cut (CentralBankCostCheck.beforeCbac1()).
      */
-    static void beforeCbk2(com.google.gson.JsonArray bank, int count) {
-        int lines = CentralBank.Line.values().length;
+    static void beforeCbk2(com.google.gson.JsonArray bank, int count, int lines) {
         for (int k = 0; k < 3; k++) bank.remove(bank.size() - 1);
         int thisMonth = LINES_AT + 1, lastMonth = thisMonth + lines;
         for (int k = lines - 1; k >= lines - CBK2_LINES; k--) bank.remove(lastMonth + k);

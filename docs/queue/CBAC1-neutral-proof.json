@@ -1,0 +1,675 @@
+{
+  "generated_utc": "2026-12-06T02:24:49.839853+00:00",
+  "head": "5f41fee52588cee739a46ec9f5839d0facc47f8a",
+  "origin_main": "d76c762e40468eb6dc363e242d1137e99a2613e5",
+  "tracked_clean_before_detach": true,
+  "no_jvm_or_tests": true,
+  "method": "Exact raw LF bytes. Shared files equal origin/main with ONLY the reviewed cost hunks from HEAD reapplied; all 18 restored neutral ranges also compare directly to main bytes. SHA-256 records are byte hashes, not whitespace-normalized hashes.",
+  "exclusive_files": [
+    {
+      "file": "src/main/java/ham/citybuildersim/CurrencyCheck.java",
+      "main_blob_sha1": "cc4973b2a44703be2035a0a18b1f037ec9186c5f",
+      "main_sha256": "b671db009211f164532caaaeda592f85ac6fac0eecdc1906a2c5bee6996b8e2b",
+      "split_sha256": "b671db009211f164532caaaeda592f85ac6fac0eecdc1906a2c5bee6996b8e2b",
+      "bytes": 87896,
+      "equal": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/DataSave.java",
+      "main_blob_sha1": "a427135cf33f4bb7786e8e93f41f05b9da9a0f87",
+      "main_sha256": "2a8800d285cdda6759f849fce5e1cf572e0738e12bc0ebd51595ef8bee37eaaa",
+      "split_sha256": "2a8800d285cdda6759f849fce5e1cf572e0738e12bc0ebd51595ef8bee37eaaa",
+      "bytes": 170770,
+      "equal": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/NeutralRateCheck.java",
+      "main_absent": true,
+      "split_absent": true,
+      "equal": true,
+      "reason": "Whole ASH2-N harness absent on main; no paper-cost assertion or stub retained"
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/PolicyPreview.java",
+      "main_blob_sha1": "3f2546b763b2f0f6ac372b1ea8e1ebb92b212cc3",
+      "main_sha256": "64a9c25b01d795c21e9d7e231c458aeb0ef97e102194b4af0f985677e9af3af9",
+      "split_sha256": "64a9c25b01d795c21e9d7e231c458aeb0ef97e102194b4af0f985677e9af3af9",
+      "bytes": 42448,
+      "equal": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/RateRuleCheck.java",
+      "main_blob_sha1": "d8e872fbc7f222a5022ca266341f619efd5a1217",
+      "main_sha256": "83731a0c8b3530b216e228c7dd8854c1d4d13a0d0cdd888606b309869c0fbe9a",
+      "split_sha256": "83731a0c8b3530b216e228c7dd8854c1d4d13a0d0cdd888606b309869c0fbe9a",
+      "bytes": 100364,
+      "equal": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/SaveFileCheck.java",
+      "main_blob_sha1": "d6cbf81d7e54752fd2ca394f646981d15d3cbb24",
+      "main_sha256": "2dae06fa8c62fa33dc09fc29dfb7f04693ec0250f8fe42a184e419c7c7950265",
+      "split_sha256": "2dae06fa8c62fa33dc09fc29dfb7f04693ec0250f8fe42a184e419c7c7950265",
+      "bytes": 506005,
+      "equal": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/ui/PolicyScreen.java",
+      "main_blob_sha1": "677f9119cd754779c908a46189715e9cc828ba20",
+      "main_sha256": "69b35a497a98940e9086b52ac125a5687782eefa62f24223752ad092a2c3ef9e",
+      "split_sha256": "69b35a497a98940e9086b52ac125a5687782eefa62f24223752ad092a2c3ef9e",
+      "bytes": 440518,
+      "equal": true
+    }
+  ],
+  "shared_files": [
+    {
+      "file": "src/main/java/ham/citybuildersim/DebtManager.java",
+      "split_sha256": "64334466ffb882a5bc39cfb03b1d0a00e9cfacc7a48929e46f722e40d64997c5",
+      "main_plus_cost_only_equals_split_bytes": true,
+      "remaining_cost_hunks": [
+        {
+          "main_start_line": 1764,
+          "main_line_count": 6,
+          "split_line_count": 7,
+          "before_sha256": "9bcf09366bb4e13c42d33fcdd72c976ad4cc573da77ae3463f92663677f8a29c",
+          "after_sha256": "a75f045b2d9ae5236bad3d706ebcc9edc123bc8b208bbf5af0a65ecb54578a59",
+          "patch_body_sha256": "f3fb3952b7278ff3af10fabffa3734f2df673c80b1588a6bd67ea0fbd202e868"
+        },
+        {
+          "main_start_line": 1808,
+          "main_line_count": 8,
+          "split_line_count": 12,
+          "before_sha256": "3d4b9d7c0a0f662faf45840d024e956ff72da8add466ad57c0ae88e204af9671",
+          "after_sha256": "fb5afe33868dcae613a8b994be6ea7366a9e2628862f08bf304d982db6733248",
+          "patch_body_sha256": "15e6d310cad3eac8d203277a68a2cd6809141d42ed18f4a030ecb711c7c64cf0"
+        },
+        {
+          "main_start_line": 3189,
+          "main_line_count": 6,
+          "split_line_count": 16,
+          "before_sha256": "47b37474c49e05ac72e60686edc315c3ac7dbefec16d936e4658372549edbbfd",
+          "after_sha256": "b1a8965d796510e82629c1f577b377fa7f5ca1f68fc6b43dee0ad7677300d0f6",
+          "patch_body_sha256": "a5f15a33e95bae2504831e93a230ffabda7eeac9b10f52e3166e9a085e7aa3c1"
+        },
+        {
+          "main_start_line": 3196,
+          "main_line_count": 9,
+          "split_line_count": 23,
+          "before_sha256": "def50ac8dd78a9a80cb8b80aac77c6416f1eb4d638741c00a640ff9ef76a9211",
+          "after_sha256": "dbe5829e71f229b83fde3583602e96436106266dff2c46f6c038c79b9a2783a0",
+          "patch_body_sha256": "42eafcc2fed9617fcace604d296bb3cdcda926c2cde15ab134638a73d2addfd9"
+        },
+        {
+          "main_start_line": 3341,
+          "main_line_count": 6,
+          "split_line_count": 11,
+          "before_sha256": "0e5300bf8df8b80dfdf7ea4d1ceb8f7199b6a7a0964631b8e446ee1148214a81",
+          "after_sha256": "71e8c114583bb1a985c42def68bc503822337170937639f72cef5de75b077cec",
+          "patch_body_sha256": "ab0cdd90b78c204dc15903a2a1dc64293faf70491abce7d20cf20b85e1e8fe02"
+        }
+      ],
+      "restored_neutral_ranges": [
+        {
+          "label": "ruleMonth: original two-argument body; annual overload and learning update removed",
+          "main_start_line": 239,
+          "split_start_line": 239,
+          "line_count": 9,
+          "main_text": "     * after the first month a hand-over from a dial off the grid. Returns the\n     * dial it set.\n     */\n    public double ruleMonth(double inflation, double extra) {\n        ruleShadow = nextShadow(inflation);\n        setPolicyRate(onTheGrid(ruleShadow + extra));\n        return baseRate;\n    }\n\n",
+          "split_text": "     * after the first month a hand-over from a dial off the grid. Returns the\n     * dial it set.\n     */\n    public double ruleMonth(double inflation, double extra) {\n        ruleShadow = nextShadow(inflation);\n        setPolicyRate(onTheGrid(ruleShadow + extra));\n        return baseRate;\n    }\n\n",
+          "main_sha256": "3ece0ac771b4aa6f967e5d0e28343b381369938b7c5b073d36b7e89c868ec326",
+          "split_sha256": "3ece0ac771b4aa6f967e5d0e28343b381369938b7c5b073d36b7e89c868ec326",
+          "equal_bytes": true
+        },
+        {
+          "label": "NEUTRAL_RATE original documentation; all ASH2-N neutral/labour state, constants, evidence/revision methods removed",
+          "main_start_line": 402,
+          "split_start_line": 402,
+          "line_count": 9,
+          "main_text": "        }\n    }\n\n    /** Where the rate sits when nobody is leaning on it either way, at the default 2% target: a one-point real rate (ruleRate() adds the target's distance from the default since 0.7.42 - its aim's, at a strict setting, since 0.7.52). */\n    public static final double NEUTRAL_RATE = .03;\n\n    /** Where the inflation target opens, and what a save from before the dial reads: two per cent, the constant it was until 0.7.4. */\n    public static final double DEFAULT_INFLATION_TARGET = .02;\n\n",
+          "split_text": "        }\n    }\n\n    /** Where the rate sits when nobody is leaning on it either way, at the default 2% target: a one-point real rate (ruleRate() adds the target's distance from the default since 0.7.42 - its aim's, at a strict setting, since 0.7.52). */\n    public static final double NEUTRAL_RATE = .03;\n\n    /** Where the inflation target opens, and what a save from before the dial reads: two per cent, the constant it was until 0.7.4. */\n    public static final double DEFAULT_INFLATION_TARGET = .02;\n\n",
+          "main_sha256": "47b16ce0c5cfaef4c231ac609cd754876c9296ba316c8b6b9c7f1a173f43def0",
+          "split_sha256": "47b16ce0c5cfaef4c231ac609cd754876c9296ba316c8b6b9c7f1a173f43def0",
+          "equal_bytes": true
+        },
+        {
+          "label": "advisedPolicyRate(double,Strictness): main fixed-neutral call",
+          "main_start_line": 615,
+          "split_start_line": 615,
+          "line_count": 7,
+          "main_text": "\n    /** ...at a strictness of the caller's, at the city's target (0.7.52): the Policy tab's preview of the dial (PolicyPreview.ruleAt()) and holdingRate(). */\n    public double advisedPolicyRate(double inflation, Strictness s) {\n        return Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, ruleRate(inflation, inflationTarget, s)));\n    }\n\n    /**\n",
+          "split_text": "\n    /** ...at a strictness of the caller's, at the city's target (0.7.52): the Policy tab's preview of the dial (PolicyPreview.ruleAt()) and holdingRate(). */\n    public double advisedPolicyRate(double inflation, Strictness s) {\n        return Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, ruleRate(inflation, inflationTarget, s)));\n    }\n\n    /**\n",
+          "main_sha256": "27a51a6758b4bedc00763ede4587a835b3c123c47c577dc92f4b33a4bc7e8d90",
+          "split_sha256": "27a51a6758b4bedc00763ede4587a835b3c123c47c577dc92f4b33a4bc7e8d90",
+          "equal_bytes": true
+        },
+        {
+          "label": "ruleRate(double,double): main call; ruleRateAt removed",
+          "main_start_line": 680,
+          "split_start_line": 680,
+          "line_count": 7,
+          "main_text": "     * At the city's strictness since 0.7.52 (HOW STRICT, above).\n     */\n    public double ruleRate(double inflation, double target) {\n        return ruleRate(inflation, target, strictness);\n    }\n\n    /**\n",
+          "split_text": "     * At the city's strictness since 0.7.52 (HOW STRICT, above).\n     */\n    public double ruleRate(double inflation, double target) {\n        return ruleRate(inflation, target, strictness);\n    }\n\n    /**\n",
+          "main_sha256": "7babb36d6fd1c73949c34f3c3428a899e9c23b88c35e553758a7d2b48c60baf2",
+          "split_sha256": "7babb36d6fd1c73949c34f3c3428a899e9c23b88c35e553758a7d2b48c60baf2",
+          "equal_bytes": true
+        },
+        {
+          "label": "static ruleRate(double,double,Strictness) and neutralRate: original main bodies; custom-neutral overload removed",
+          "main_start_line": 694,
+          "split_start_line": 694,
+          "line_count": 16,
+          "main_text": "     * A gap that is not a number stays not a number. Pure.\n     */\n    public static double ruleRate(double inflation, double target, Strictness s) {\n        double aim = s.aim(target);\n        double gap = inflation - aim;\n        double band = s.band();\n        if (band > 0 && gap < 0) return ruleRate(inflation, target, Strictness.STANDARD);\n        double answered = Math.abs(gap) <= band ? 0 : gap - Math.copySign(band, gap);\n        return NEUTRAL_RATE + (aim - DEFAULT_INFLATION_TARGET) + s.weight * answered;\n    }\n\n    /** The neutral nominal rate at the city's target: the neutral real rate plus the target - what the Standard rule sets on target, at any strictness (0.7.45, for the screens; Expectations' lean is measured from it). Pure. */\n    public double neutralRate() { return ruleRate(inflationTarget, inflationTarget, Strictness.STANDARD); }\n\n    /**\n     * ...and why, in words, for the screen. Past either stop it names both\n",
+          "split_text": "     * A gap that is not a number stays not a number. Pure.\n     */\n    public static double ruleRate(double inflation, double target, Strictness s) {\n        double aim = s.aim(target);\n        double gap = inflation - aim;\n        double band = s.band();\n        if (band > 0 && gap < 0) return ruleRate(inflation, target, Strictness.STANDARD);\n        double answered = Math.abs(gap) <= band ? 0 : gap - Math.copySign(band, gap);\n        return NEUTRAL_RATE + (aim - DEFAULT_INFLATION_TARGET) + s.weight * answered;\n    }\n\n    /** The neutral nominal rate at the city's target: the neutral real rate plus the target - what the Standard rule sets on target, at any strictness (0.7.45, for the screens; Expectations' lean is measured from it). Pure. */\n    public double neutralRate() { return ruleRate(inflationTarget, inflationTarget, Strictness.STANDARD); }\n\n    /**\n     * ...and why, in words, for the screen. Past either stop it names both\n",
+          "main_sha256": "63f64a0754cc8cf2673fdbfc425a858f2d7a67da8e69936e587bcb2a09f53abf",
+          "split_sha256": "63f64a0754cc8cf2673fdbfc425a858f2d7a67da8e69936e587bcb2a09f53abf",
+          "equal_bytes": true
+        },
+        {
+          "label": "PathEntry fields, constructor and assignments: main cache key",
+          "main_start_line": 2513,
+          "split_start_line": 2518,
+          "line_count": 12,
+          "main_text": "     * matches itself.\n     */\n    private static final class PathEntry {\n        final double floor, inflation, expected, target, tie, shadow;\n        final Strictness strictness;\n        final double[] path;\n        PathEntry(double floor, double inflation, double expected, double target, double tie, double shadow, Strictness strictness, double[] path) {\n            this.floor = floor; this.inflation = inflation; this.expected = expected;\n            this.target = target; this.tie = tie; this.shadow = shadow; this.strictness = strictness; this.path = path;\n        }\n    }\n\n",
+          "split_text": "     * matches itself.\n     */\n    private static final class PathEntry {\n        final double floor, inflation, expected, target, tie, shadow;\n        final Strictness strictness;\n        final double[] path;\n        PathEntry(double floor, double inflation, double expected, double target, double tie, double shadow, Strictness strictness, double[] path) {\n            this.floor = floor; this.inflation = inflation; this.expected = expected;\n            this.target = target; this.tie = tie; this.shadow = shadow; this.strictness = strictness; this.path = path;\n        }\n    }\n\n",
+          "main_sha256": "303f17be524e2c850192b46326d754e6ef4633c01f4959101622c296dcdee4fc",
+          "split_sha256": "303f17be524e2c850192b46326d754e6ef4633c01f4959101622c296dcdee4fc",
+          "equal_bytes": true
+        },
+        {
+          "label": "pathFor cache lookup: main key without learned neutral",
+          "main_start_line": 2560,
+          "split_start_line": 2565,
+          "line_count": 9,
+          "main_text": "        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the\n        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.\n        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;\n        PathEntry e = pathCache;\n        if (e != null && same(e.floor, floor) && same(e.inflation, inflation) && same(e.expected, expected)\n                && same(e.target, target) && same(e.tie, dial) && same(e.shadow, shadow) && e.strictness == strict) {\n            return e.path;\n        }\n        final double now = inflation, settle = expected;\n",
+          "split_text": "        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the\n        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.\n        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;\n        PathEntry e = pathCache;\n        if (e != null && same(e.floor, floor) && same(e.inflation, inflation) && same(e.expected, expected)\n                && same(e.target, target) && same(e.tie, dial) && same(e.shadow, shadow) && e.strictness == strict) {\n            return e.path;\n        }\n        final double now = inflation, settle = expected;\n",
+          "main_sha256": "a47cbb85023d37d0c31dd0ac153e94f372d0f4eb1fb38ee216a36a9114079343",
+          "split_sha256": "a47cbb85023d37d0c31dd0ac153e94f372d0f4eb1fb38ee216a36a9114079343",
+          "equal_bytes": true
+        },
+        {
+          "label": "pathFor cache generation: main PathEntry arguments",
+          "main_start_line": 2571,
+          "split_start_line": 2576,
+          "line_count": 7,
+          "main_text": "                        : !Double.isNaN(shadow) ? YieldCurve.ruledPath(floor, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)\n                        : YieldCurve.expectedPath(floor, x -> advisedPolicyRate(x), now, settle))\n                : YieldCurve.flatPath(floor);\n        pathCache = new PathEntry(floor, inflation, expected, target, dial, shadow, strict, path);\n        return path;\n    }\n\n",
+          "split_text": "                        : !Double.isNaN(shadow) ? YieldCurve.ruledPath(floor, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)\n                        : YieldCurve.expectedPath(floor, x -> advisedPolicyRate(x), now, settle))\n                : YieldCurve.flatPath(floor);\n        pathCache = new PathEntry(floor, inflation, expected, target, dial, shadow, strict, path);\n        return path;\n    }\n\n",
+          "main_sha256": "ce060ff340170fb588588120627c6e443c850fb9d9f95a330160156c8695cbd1",
+          "split_sha256": "ce060ff340170fb588588120627c6e443c850fb9d9f95a330160156c8695cbd1",
+          "equal_bytes": true
+        },
+        {
+          "label": "expected-policy-path cache lookup: main key without learned neutral",
+          "main_start_line": 2771,
+          "split_start_line": 2776,
+          "line_count": 9,
+          "main_text": "        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the\n        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.\n        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;\n        PathEntry e = policyPathCache;\n        if (e != null && same(e.floor, dial) && same(e.inflation, inflation) && same(e.expected, expected)\n                && same(e.target, target) && same(e.tie, tie) && same(e.shadow, shadow) && e.strictness == strict) {\n            return e.path;\n        }\n        final double now = inflation, settle = expected;\n",
+          "split_text": "        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the\n        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.\n        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;\n        PathEntry e = policyPathCache;\n        if (e != null && same(e.floor, dial) && same(e.inflation, inflation) && same(e.expected, expected)\n                && same(e.target, target) && same(e.tie, tie) && same(e.shadow, shadow) && e.strictness == strict) {\n            return e.path;\n        }\n        final double now = inflation, settle = expected;\n",
+          "main_sha256": "8abc83208a31ef63f4209e9edc633e43ac8462fa4b230a09adb1c44f15c26598",
+          "split_sha256": "8abc83208a31ef63f4209e9edc633e43ac8462fa4b230a09adb1c44f15c26598",
+          "equal_bytes": true
+        },
+        {
+          "label": "expected-policy-path cache generation: main PathEntry arguments",
+          "main_start_line": 2781,
+          "split_start_line": 2786,
+          "line_count": 7,
+          "main_text": "                ? (!Double.isNaN(shadow) ? YieldCurve.ruledPath(dial, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)\n                        : YieldCurve.expectedPath(dial, x -> advisedPolicyRate(x), now, settle))\n                : YieldCurve.flatPath(dial);\n        policyPathCache = new PathEntry(dial, inflation, expected, target, tie, shadow, strict, path);\n        return path;\n    }\n\n",
+          "split_text": "                ? (!Double.isNaN(shadow) ? YieldCurve.ruledPath(dial, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)\n                        : YieldCurve.expectedPath(dial, x -> advisedPolicyRate(x), now, settle))\n                : YieldCurve.flatPath(dial);\n        policyPathCache = new PathEntry(dial, inflation, expected, target, tie, shadow, strict, path);\n        return path;\n    }\n\n",
+          "main_sha256": "b5ea5993b030d209d424980613ecb01d9c23c4f7027e945155f33ca9f7fec033",
+          "split_sha256": "b5ea5993b030d209d424980613ecb01d9c23c4f7027e945155f33ca9f7fec033",
+          "equal_bytes": true
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/Game.java",
+      "split_sha256": "8d88f9cd1be16c9a629f8ad2e0ab937b0c1aec9e3693f8423dbaed5b1d17b603",
+      "main_plus_cost_only_equals_split_bytes": true,
+      "remaining_cost_hunks": [
+        {
+          "main_start_line": 15103,
+          "main_line_count": 6,
+          "split_line_count": 9,
+          "before_sha256": "c70b7f01bcfdc04c0b70db3f53cfc8cc92cbf6a23fde9517360779529b277329",
+          "after_sha256": "28635a2d838b8d79d6e0e4330485aaaffce87c2afad31bcc6231820e10529d33",
+          "patch_body_sha256": "8cb9bea2f81408474d5608b7b3cf98be8bb580caed62e9f5192f136cc35a77a7"
+        },
+        {
+          "main_start_line": 20471,
+          "main_line_count": 14,
+          "split_line_count": 15,
+          "before_sha256": "fb396328f50c3efd5f69be1d9ce7c64db31503bb4061cd0502e29ac6bce895aa",
+          "after_sha256": "44523043d40213ceaa3ecf7b1faeeb9b31169a30769abee4dc2eee372d3c6e1b",
+          "patch_body_sha256": "b2ab124a22f0e4a4632242b9d97a9d194b88452d1c3c5a1357a4889035724caa"
+        },
+        {
+          "main_start_line": 20486,
+          "main_line_count": 7,
+          "split_line_count": 7,
+          "before_sha256": "7143e0278c2c99af77c0fe6bdeeadffe35b76ffe37a2919de83f08c01f6891de",
+          "after_sha256": "7bf1722dee5a1191c44552701cc73b580f473bf013b10802b200aedc6baa12ac",
+          "patch_body_sha256": "339669de9f4638e07a05a5164af53b9c6366949fe2fcdd851072c7e1e6d0975b"
+        },
+        {
+          "main_start_line": 20655,
+          "main_line_count": 16,
+          "split_line_count": 18,
+          "before_sha256": "c1154ed123cae341faa6be70e65747ae734589a5dede060485015064d4d25230",
+          "after_sha256": "2736ff813a8743dafca6a14da2a858bca2c2de941825e3a67c4da62195d07fb9",
+          "patch_body_sha256": "fbe7b78408876b5a5e7f136788831cb1fb2d113fad3146cf6bb6f139aff5f7f9"
+        },
+        {
+          "main_start_line": 20696,
+          "main_line_count": 16,
+          "split_line_count": 18,
+          "before_sha256": "d27a77daadd7c15ed17085c5d92598ece11c81da61c13bfccf69de223145c153",
+          "after_sha256": "f15e685b990fbd96e6d2e9c823160566c2809cfd9d6e534870babcae2d7821a2",
+          "patch_body_sha256": "29058348f3d1a9b13b0096af7cd1ec161ddae599fd313fbdac1d4265b6b20d53"
+        },
+        {
+          "main_start_line": 20738,
+          "main_line_count": 16,
+          "split_line_count": 18,
+          "before_sha256": "8f0a48d0d6cc83a79dc32a7672904b0f657dd28eeb56bafac1cda2b9ae04ebe8",
+          "after_sha256": "43b5baee6dcba31692f613fe092052400c67583bbe518ba671d9ba7bef89d28a",
+          "patch_body_sha256": "0595973b9934a2f11bf441d93a0c5da8c9789ceefc0587a73742364c0757aabd"
+        },
+        {
+          "main_start_line": 22238,
+          "main_line_count": 6,
+          "split_line_count": 7,
+          "before_sha256": "74571d8d20d9487f7a7bf17b8802bea05c764833d8debfb03cb88e3e227f5ebf",
+          "after_sha256": "bfa0350e8a1edf9d84b0740097894a10e41134f316530a95efaf424e0c6ce6ab",
+          "patch_body_sha256": "b7daedc43b1417eb77f33e967a9d930813c44a3dc38e8d40887db40ddb1c53a5"
+        },
+        {
+          "main_start_line": 22255,
+          "main_line_count": 7,
+          "split_line_count": 7,
+          "before_sha256": "49f8dc98fa6e9421422417a385c6a2b9433f13d1db17da749b34945df2368165",
+          "after_sha256": "195225a50c995f74faf349c4355cff74bcfd02cbf95250fac6a55ac75e80cfba",
+          "patch_body_sha256": "1ecf36b2ecccd6bb39f51f47fe536d7e1576f3f311e7e97f87c32fecc1e629a9"
+        }
+      ],
+      "restored_neutral_ranges": [
+        {
+          "label": "autopilot: no added readLabour call",
+          "main_start_line": 14952,
+          "split_start_line": 14952,
+          "line_count": 6,
+          "main_text": "         * and counts the gap's term once, today's. Whether the rule has the dial is theRuleCanHoldTheDial(), the one\n         * answer the market's path reads too (DebtManager.ruleHoldsTheDial()).\n         */\n        ForeignAccounts.Regime fxRegime = foreign.getRegime();\n        if (fxRegime == ForeignAccounts.Regime.PEG) {   // Canada's gold (R0f) is a peg to the US$ at par, so it is tied here too (OP1)\n            debtManager.setPolicyRate(debtManager.tiedRate(foreign.currencyGap()));\n",
+          "split_text": "         * and counts the gap's term once, today's. Whether the rule has the dial is theRuleCanHoldTheDial(), the one\n         * answer the market's path reads too (DebtManager.ruleHoldsTheDial()).\n         */\n        ForeignAccounts.Regime fxRegime = foreign.getRegime();\n        if (fxRegime == ForeignAccounts.Regime.PEG) {   // Canada's gold (R0f) is a peg to the US$ at par, so it is tied here too (OP1)\n            debtManager.setPolicyRate(debtManager.tiedRate(foreign.currencyGap()));\n",
+          "main_sha256": "d3c22cac8a58eb9376923cbac5fa0e6ff52ff80c9ea679d8ff97239196d30761",
+          "split_sha256": "d3c22cac8a58eb9376923cbac5fa0e6ff52ff80c9ea679d8ff97239196d30761",
+          "equal_bytes": true
+        },
+        {
+          "label": "autopilot: original two-argument ruleMonth call",
+          "main_start_line": 14967,
+          "split_start_line": 14967,
+          "line_count": 7,
+          "main_text": "        } else if (debtManager.isAutopilot() && theRuleCanHoldTheDial()) {\n            debtManager.ruleMonth(priceIndex.ruleInflation(),\n                    fxRegime == ForeignAccounts.Regime.BAND && debtManager.getAim() == DebtManager.Aim.MIX\n                            ? DebtManager.CURRENCY_WEIGHT * foreign.currencyGap() : 0);\n        } else {\n            debtManager.followDial();\n        }\n",
+          "split_text": "        } else if (debtManager.isAutopilot() && theRuleCanHoldTheDial()) {\n            debtManager.ruleMonth(priceIndex.ruleInflation(),\n                    fxRegime == ForeignAccounts.Regime.BAND && debtManager.getAim() == DebtManager.Aim.MIX\n                            ? DebtManager.CURRENCY_WEIGHT * foreign.currencyGap() : 0);\n        } else {\n            debtManager.followDial();\n        }\n",
+          "main_sha256": "8b4b29058c4b52105926aff81b04389bc344d7ba7b5bab0f51b090e37c5c0490",
+          "split_sha256": "8b4b29058c4b52105926aff81b04389bc344d7ba7b5bab0f51b090e37c5c0490",
+          "equal_bytes": true
+        },
+        {
+          "label": "policy save: main shadow/aim hooks; neutral/trend hooks removed",
+          "main_start_line": 19138,
+          "split_start_line": 19141,
+          "line_count": 6,
+          "main_text": "        dataSave.setPolicyRate(debtManager.getPolicyRate());\n        dataSave.setPolicyAutopilot(debtManager.isAutopilot());   // the rule's hand on the dial (from R1d to OP1 a 1900 city's rule could be saved still waiting for its bank)\n        dataSave.setPolicyRuleShadow(debtManager.heldRuleShadow());   // ...and where the rule has the rate, its shadow (ASH2; none while it does not hold the dial)\n        // ...and what the autopilot aims at and the spread the dial stands at under a peg (XR2).\n        dataSave.setPolicyAim(debtManager.getAim().name());\n        dataSave.setPegSpread(debtManager.getPegSpread());\n",
+          "split_text": "        dataSave.setPolicyRate(debtManager.getPolicyRate());\n        dataSave.setPolicyAutopilot(debtManager.isAutopilot());   // the rule's hand on the dial (from R1d to OP1 a 1900 city's rule could be saved still waiting for its bank)\n        dataSave.setPolicyRuleShadow(debtManager.heldRuleShadow());   // ...and where the rule has the rate, its shadow (ASH2; none while it does not hold the dial)\n        // ...and what the autopilot aims at and the spread the dial stands at under a peg (XR2).\n        dataSave.setPolicyAim(debtManager.getAim().name());\n        dataSave.setPegSpread(debtManager.getPegSpread());\n",
+          "main_sha256": "4a4c94901052f7b26b26c3d765a08ba10c1f0057d067074d7f374cd0dd033ce5",
+          "split_sha256": "4a4c94901052f7b26b26c3d765a08ba10c1f0057d067074d7f374cd0dd033ce5",
+          "equal_bytes": true
+        },
+        {
+          "label": "policy load: main shadow/aim hooks; neutral/trend hooks removed",
+          "main_start_line": 23260,
+          "split_start_line": 23271,
+          "line_count": 6,
+          "main_text": "            // ...and where the rule has the rate (ASH2), after the hand: a save without one (older, or made after a hand-over\n            // before the rule's first month) is the dial, set so whatever this game held before the load (REV-ASH2 P1-1).\n            debtManager.setRuleShadow(loaded.getPolicyRuleShadow() != null ? loaded.getPolicyRuleShadow() : Double.NaN);\n            // ...and what it aims at, and the spread under a peg (XR2): an older\n            // save reads Inflation and none, the rule it was played under.\n            debtManager.setAim(loaded.getPolicyAim());\n",
+          "split_text": "            // ...and where the rule has the rate (ASH2), after the hand: a save without one (older, or made after a hand-over\n            // before the rule's first month) is the dial, set so whatever this game held before the load (REV-ASH2 P1-1).\n            debtManager.setRuleShadow(loaded.getPolicyRuleShadow() != null ? loaded.getPolicyRuleShadow() : Double.NaN);\n            // ...and what it aims at, and the spread under a peg (XR2): an older\n            // save reads Inflation and none, the rule it was played under.\n            debtManager.setAim(loaded.getPolicyAim());\n",
+          "main_sha256": "931422ac5b7689d8fbe1bfdaf43f36ae86db09473e9afbf905ec830e4d9ff841",
+          "split_sha256": "931422ac5b7689d8fbe1bfdaf43f36ae86db09473e9afbf905ec830e4d9ff841",
+          "equal_bytes": true
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/CentralBankCheck.java",
+      "split_sha256": "2921705abf6f0c4ca0eb5519d0b00c0f0a3810bc86cda004768be0439e7ae39a",
+      "main_plus_cost_only_equals_split_bytes": true,
+      "remaining_cost_hunks": [
+        {
+          "main_start_line": 1151,
+          "main_line_count": 7,
+          "split_line_count": 7,
+          "before_sha256": "d5ba06608947d2bd738d22a2a92f2da5b8a0295727fee0e93dea444fbf12d792",
+          "after_sha256": "a8458b40ab08ab29538eca90cc0cd3a10eed70eb58607f1800dde056472c3255",
+          "patch_body_sha256": "667826702ae3da7a172bc9a4aaf48e1808e8c6981a01b7a75720a34e2e710cd6"
+        },
+        {
+          "main_start_line": 1167,
+          "main_line_count": 8,
+          "split_line_count": 12,
+          "before_sha256": "1b5326d8d7cddc95a326d9e79f95315aefb765d5e9c617a5f5b885e8d3bb43ae",
+          "after_sha256": "49f6095d41a1a4a66151408afdce3ae8966b1ed59ecf92d6f280c2341b47294e",
+          "patch_body_sha256": "7c984b85c6e59ad1715a456a8e58710f67165eb7b9c4615254aeaba50860ebbe"
+        },
+        {
+          "main_start_line": 1189,
+          "main_line_count": 7,
+          "split_line_count": 7,
+          "before_sha256": "a606ffd160fc4046717cdd15e81d085608936e90d9a360b5c9714e26baaf9a58",
+          "after_sha256": "ab99a79a376764566d55d4fd21d03183971043c7f85774ee38fd9755c5eac845",
+          "patch_body_sha256": "0a75bc31e4a088f602692b08ac4b9581f486898d64decdccd195bd4d35dd14fc"
+        }
+      ],
+      "restored_neutral_ranges": [
+        {
+          "label": "LooseMonths documentation/signature/body: main holding-rate timing",
+          "main_start_line": 2314,
+          "split_start_line": 2318,
+          "line_count": 14,
+          "main_text": "     * band the neutral rate. One game's tally; howStrict() keeps one for the twin of the three and one for the\n     * fourth game, met by a fall in the world's prices. ASH2: the rule smooths, so the rate is the one its shadow\n     * closes on (advisedPolicyRate() at the reading, read before the month), and the dial, the rule's month toward\n     * it, is tallied apart (ruledDial(), read before the month).\n     */\n    static final class LooseMonths {\n        int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past;\n\n        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. */\n        void take(Game g, double read, double aimed, double said, double target, int month) {\n            double set = g.getDebtManager().getPolicyRate(), holding = g.getDebtManager().holdingRate(read);\n            months++;\n            if (bits(set, said)) ruled++;\n            if (read < target) {\n",
+          "split_text": "     * band the neutral rate. One game's tally; howStrict() keeps one for the twin of the three and one for the\n     * fourth game, met by a fall in the world's prices. ASH2: the rule smooths, so the rate is the one its shadow\n     * closes on (advisedPolicyRate() at the reading, read before the month), and the dial, the rule's month toward\n     * it, is tallied apart (ruledDial(), read before the month).\n     */\n    static final class LooseMonths {\n        int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past;\n\n        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. */\n        void take(Game g, double read, double aimed, double said, double target, int month) {\n            double set = g.getDebtManager().getPolicyRate(), holding = g.getDebtManager().holdingRate(read);\n            months++;\n            if (bits(set, said)) ruled++;\n            if (read < target) {\n",
+          "main_sha256": "5bcbcb54b06c434faa6ae77e085d38cdc1632a6653b273abe4ba23ac5fccb803",
+          "split_sha256": "5bcbcb54b06c434faa6ae77e085d38cdc1632a6653b273abe4ba23ac5fccb803",
+          "equal_bytes": true
+        },
+        {
+          "label": "plain LooseMonths call: main timing/arguments",
+          "main_start_line": 2486,
+          "split_start_line": 2490,
+          "line_count": 8,
+          "main_text": "                // What the autopilot reads at the top of the month (Game.nextMonth(), THE AUTOPILOT): the core since ASH2.\n                double read = g.getPriceIndex().ruleInflation();\n                double aimed = g.getDebtManager().advisedPolicyRate(read), said = g.getDebtManager().ruledDial(read, 0);\n                strictMonth(g);\n                if (ends[i] == loosest) plain.take(g, read, aimed, said, target, m);\n                topRate[i] = Math.max(topRate[i], g.getDebtManager().getPolicyRate());\n                meanRate[i] += g.getDebtManager().getPolicyRate() / STRICT_HORIZON;\n                trust[i] += g.getExpectations().getCredibility() / STRICT_HORIZON;\n",
+          "split_text": "                // What the autopilot reads at the top of the month (Game.nextMonth(), THE AUTOPILOT): the core since ASH2.\n                double read = g.getPriceIndex().ruleInflation();\n                double aimed = g.getDebtManager().advisedPolicyRate(read), said = g.getDebtManager().ruledDial(read, 0);\n                strictMonth(g);\n                if (ends[i] == loosest) plain.take(g, read, aimed, said, target, m);\n                topRate[i] = Math.max(topRate[i], g.getDebtManager().getPolicyRate());\n                meanRate[i] += g.getDebtManager().getPolicyRate() / STRICT_HORIZON;\n                trust[i] += g.getExpectations().getCredibility() / STRICT_HORIZON;\n",
+          "main_sha256": "c65c5f766018e8a92cd42a14812657570d6de2fcf1b07130c6bbc92ce179b2d2",
+          "split_sha256": "c65c5f766018e8a92cd42a14812657570d6de2fcf1b07130c6bbc92ce179b2d2",
+          "equal_bytes": true
+        },
+        {
+          "label": "fallen LooseMonths call: main timing/arguments",
+          "main_start_line": 2529,
+          "split_start_line": 2533,
+          "line_count": 8,
+          "main_text": "        for (int m = 1; m <= STRICT_HORIZON; m++) {\n            double read = fallen[0].getPriceIndex().ruleInflation();\n            double aimed = fallen[0].getDebtManager().advisedPolicyRate(read), said = fallen[0].getDebtManager().ruledDial(read, 0);\n            strictMonth(fallen[0]);\n            fall.take(fallen[0], read, aimed, said, target, m);\n            fallTop = Math.max(fallTop, fallen[0].getDebtManager().getPolicyRate());\n        }\n        out.printf(\"   %-11s after a %.0f%% fall in the world's prices: under its target in %d months of %d (%d of them in the first %d)\"\n",
+          "split_text": "        for (int m = 1; m <= STRICT_HORIZON; m++) {\n            double read = fallen[0].getPriceIndex().ruleInflation();\n            double aimed = fallen[0].getDebtManager().advisedPolicyRate(read), said = fallen[0].getDebtManager().ruledDial(read, 0);\n            strictMonth(fallen[0]);\n            fall.take(fallen[0], read, aimed, said, target, m);\n            fallTop = Math.max(fallTop, fallen[0].getDebtManager().getPolicyRate());\n        }\n        out.printf(\"   %-11s after a %.0f%% fall in the world's prices: under its target in %d months of %d (%d of them in the first %d)\"\n",
+          "main_sha256": "02b0e22e8c3e34fc5d4b9fe2d61225a242c6d6f3a57e44cdaec045075a4a0352",
+          "split_sha256": "02b0e22e8c3e34fc5d4b9fe2d61225a242c6d6f3a57e44cdaec045075a4a0352",
+          "equal_bytes": true
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/AllChecks.java",
+      "split_sha256": "a253251e20b890a05dfa61b5ad1880ff0ad7c96688c91f852e7615dffd5b214f",
+      "main_plus_cost_only_equals_split_bytes": true,
+      "remaining_cost_hunks": [
+        {
+          "main_start_line": 43,
+          "main_line_count": 7,
+          "split_line_count": 7,
+          "before_sha256": "ec3c27ba8eeb681a7b4c2ee34355b3b9587d35be56e95429f4feb94a92b50363",
+          "after_sha256": "7a2317c245c0f60a588e6a546112a153a32bf109a8ec815f18190610b87849b8",
+          "patch_body_sha256": "07b03fe31d6c74947436501cfa26cb5b54967627500c1eb28981d538c74eae99"
+        }
+      ],
+      "restored_neutral_ranges": [
+        {
+          "label": "main RateRuleCheck row without NeutralRateCheck registry entry",
+          "main_start_line": 56,
+          "split_start_line": 56,
+          "line_count": 7,
+          "main_text": "        \"ForeignChoiceCheck\",\n        \"SchoolingLadderCheck\", \"SchoolingPageCheck\", \"CentralBankStatementCheck\",\n        \"UiSteadyCheck\", \"NeedsBarCheck\", \"TownGridCheck\", \"PowerWiresCheck\", \"CentralBankPaceCheck\", \"HungerCheck\", \"AshbourneCheck\",\n        \"RateRuleCheck\", \"AshbourneMendsCheck\", \"FrameCheck\", \"IssueCapCheck\", \"OpeningPoliciesCheck\", \"MapHooksCheck\",\n        \"HeldQuotesCheck\", \"BooksPanelCheck\", \"PanelPagesCheck\",\n        \"MoneyPagesCheck\", \"SankeyCheck\", \"SchoolAttendanceCheck\", \"PlantFreightCheck\", \"PowerFloorCheck\", \"DrawnEdgeCheck\"\n    };\n",
+          "split_text": "        \"ForeignChoiceCheck\",\n        \"SchoolingLadderCheck\", \"SchoolingPageCheck\", \"CentralBankStatementCheck\",\n        \"UiSteadyCheck\", \"NeedsBarCheck\", \"TownGridCheck\", \"PowerWiresCheck\", \"CentralBankPaceCheck\", \"HungerCheck\", \"AshbourneCheck\",\n        \"RateRuleCheck\", \"AshbourneMendsCheck\", \"FrameCheck\", \"IssueCapCheck\", \"OpeningPoliciesCheck\", \"MapHooksCheck\",\n        \"HeldQuotesCheck\", \"BooksPanelCheck\", \"PanelPagesCheck\",\n        \"MoneyPagesCheck\", \"SankeyCheck\", \"SchoolAttendanceCheck\", \"PlantFreightCheck\", \"PowerFloorCheck\", \"DrawnEdgeCheck\"\n    };\n",
+          "main_sha256": "62ac0c2653fb96c7d938918942201432078e32b57c389aaa01bd5b6a8dbf7a0a",
+          "split_sha256": "62ac0c2653fb96c7d938918942201432078e32b57c389aaa01bd5b6a8dbf7a0a",
+          "equal_bytes": true
+        }
+      ]
+    }
+  ],
+  "cost_only_files": [
+    {
+      "file": "src/main/java/ham/citybuildersim/CentralBank.java",
+      "head_sha256": "5a38996c43702ace0210e0364496048ce291b72d3a3e3261e74783e11a7cc7ca",
+      "split_sha256": "5a38996c43702ace0210e0364496048ce291b72d3a3e3261e74783e11a7cc7ca",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/Debt.java",
+      "head_sha256": "d36572136d0910045871760bc740547bad6e8c7f23dd4a988fd5f94c6a570182",
+      "split_sha256": "d36572136d0910045871760bc740547bad6e8c7f23dd4a988fd5f94c6a570182",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/CentralBankStatements.java",
+      "head_sha256": "5643ad5701b9e50b987e361353d7b61920aad93caba83cb0b5eb49e2f3bb5207",
+      "split_sha256": "5643ad5701b9e50b987e361353d7b61920aad93caba83cb0b5eb49e2f3bb5207",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/CentralBankCostCheck.java",
+      "head_sha256": "6623fc2dff4a0a94ed2c571594e30da54baba9052e6c688287dc87563cec74d3",
+      "split_sha256": "6623fc2dff4a0a94ed2c571594e30da54baba9052e6c688287dc87563cec74d3",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/CentralBankPaceCheck.java",
+      "head_sha256": "a96c8cd11df0214e32c053f2df359d048a7df7887f39374b71d24c2aae05f37b",
+      "split_sha256": "a96c8cd11df0214e32c053f2df359d048a7df7887f39374b71d24c2aae05f37b",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/CentralBankStatementCheck.java",
+      "head_sha256": "de7c9fd6896dd322cf3ffce2d58bcb6933600e9768dc42812e8a6a6ba59bb54e",
+      "split_sha256": "de7c9fd6896dd322cf3ffce2d58bcb6933600e9768dc42812e8a6a6ba59bb54e",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/HoldersCheck.java",
+      "head_sha256": "20104bc21d33010ceaaaeaf025cd21adb32c78dfb3c75c43e04cb0726235c92f",
+      "split_sha256": "20104bc21d33010ceaaaeaf025cd21adb32c78dfb3c75c43e04cb0726235c92f",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/LongPlaytest.java",
+      "head_sha256": "0176d7c7fd31f05172a46abf210bd46bec97bdb266096892dced57f5eb9bad59",
+      "split_sha256": "0176d7c7fd31f05172a46abf210bd46bec97bdb266096892dced57f5eb9bad59",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/ScaleCheck.java",
+      "head_sha256": "fa2b255d7790099773a9b1c8f0c9cd3ca57fe666eceae3164d5a147fd834adee",
+      "split_sha256": "fa2b255d7790099773a9b1c8f0c9cd3ca57fe666eceae3164d5a147fd834adee",
+      "equal_bytes": true
+    },
+    {
+      "file": "src/main/java/ham/citybuildersim/ui/CentralBankScreen.java",
+      "head_sha256": "f1e0cf52c881b3efb7775f5d1c4d179552d3204b52610f1e523b35dd46ff5a59",
+      "split_sha256": "f1e0cf52c881b3efb7775f5d1c4d179552d3204b52610f1e523b35dd46ff5a59",
+      "equal_bytes": true
+    }
+  ],
+  "removed_neutral_member_inventory": [
+    {
+      "member": "NEUTRAL_LEARNING",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "NEUTRAL_REAL_FLOOR",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "NEUTRAL_REAL_CEILING",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "NAIRU_SMOOTHING",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "LABOUR_GAP_BAND",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "NEUTRAL_INFLATION_BAND",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "unemploymentTrend",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "labourGap",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "readLabour",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "getUnemploymentTrend",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "setUnemploymentTrend",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "getLabourGap",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "labourContradicts",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "labourCorroborates",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "neutralEstimate",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "getNeutralEstimate",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "neutralReal",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "setNeutralEstimate",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "boundNeutral",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "answeredMiss",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "revisedNeutral",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "neutralEvidence",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    },
+    {
+      "member": "ruleRateAt",
+      "main_occurrences": 0,
+      "split_occurrences": 0
+    }
+  ],
+  "restored_existing_neutral_members": [
+    "NEUTRAL_RATE declaration/documentation",
+    "ruleMonth(double,double)",
+    "advisedPolicyRate(double,Strictness)",
+    "ruleRate(double,double)",
+    "ruleRate(double,double,Strictness)",
+    "neutralRate()",
+    "PathEntry fields/constructor/assignments",
+    "pathFor(double) lookup/generation",
+    "expected-policy-path lookup/generation"
+  ],
+  "removed_overloads": [
+    "ruleMonth(double,double,double)",
+    "revisedNeutral(double)",
+    "revisedNeutral(double,double)",
+    "ruleRate(double,double,Strictness,double)"
+  ],
+  "accounting_repairs_6ca15e9c3": {
+    "commit": "6ca15e9c3444f56025a5a30cad709013d47f5378",
+    "preserved_whole_files": [
+      "src/main/java/ham/citybuildersim/CentralBankCostCheck.java",
+      "src/main/java/ham/citybuildersim/CentralBankPaceCheck.java",
+      "src/main/java/ham/citybuildersim/CentralBankStatementCheck.java",
+      "src/main/java/ham/citybuildersim/CentralBankStatements.java",
+      "src/main/java/ham/citybuildersim/HoldersCheck.java",
+      "src/main/java/ham/citybuildersim/LongPlaytest.java",
+      "src/main/java/ham/citybuildersim/ui/CentralBankScreen.java"
+    ],
+    "preserved_shared": "All 3 CentralBankCheck purchase/discount/profit hunks and the CentralBankCostCheck registry hunk remain verbatim from HEAD. No paper/save/conservation assertion edited."
+  },
+  "patch": {
+    "file": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1\\target\\cbac1\\split-code.patch",
+    "bytes": 92810,
+    "sha256": "8daca87f6c94a690c65a04ea1d12358b8ba0d9efe97ec939993646c291bbeec0",
+    "files": [
+      "src/main/java/ham/citybuildersim/AllChecks.java",
+      "src/main/java/ham/citybuildersim/CentralBankCheck.java",
+      "src/main/java/ham/citybuildersim/CurrencyCheck.java",
+      "src/main/java/ham/citybuildersim/DataSave.java",
+      "src/main/java/ham/citybuildersim/DebtManager.java",
+      "src/main/java/ham/citybuildersim/Game.java",
+      "src/main/java/ham/citybuildersim/NeutralRateCheck.java",
+      "src/main/java/ham/citybuildersim/PolicyPreview.java",
+      "src/main/java/ham/citybuildersim/RateRuleCheck.java",
+      "src/main/java/ham/citybuildersim/SaveFileCheck.java",
+      "src/main/java/ham/citybuildersim/ui/PolicyScreen.java"
+    ],
+    "reverse_apply_check": true,
+    "diff_check": true,
+    "insertions": 32,
+    "deletions": 993
+  },
+  "summary": {
+    "exclusive_main_equal": 7,
+    "neutral_ranges_main_equal": 18,
+    "shared_cost_hunks_retained": 17,
+    "cost_only_files_head_equal": 10,
+    "ambiguity": "None in the authorized code split. Notes/maps/records left to parent; no compile or runtime validation performed."
+  }
+}

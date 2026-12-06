@@ -1,0 +1,39 @@
+{
+  "parent": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1",
+  "mutations": {
+    "A1": {
+      "file": "CentralBank.java",
+      "exact_match_counts": [
+        1
+      ],
+      "sha256": "f5a80d347463d93938cbb39a81c4c367b15e312638769988c971a1cf20eab8b2"
+    },
+    "A2": {
+      "file": "Debt.java",
+      "exact_match_counts": [
+        1
+      ],
+      "sha256": "cb560a3dac334a4e2b0c67cfef350118680ccb4637c7fe2fc87300a293e96c0f"
+    },
+    "A3": {
+      "file": "CentralBank.java",
+      "exact_match_counts": [
+        1,
+        1
+      ],
+      "sha256": "bf49004aa227e15ceb2daf17fad7b3ea0b940ad55b87173d516b29a68083e965"
+    },
+    "A4": {
+      "file": "CentralBank.java",
+      "exact_match_counts": [
+        1
+      ],
+      "sha256": "f8f4dcb154ad82e10c099e994574d9a4a8d1c2255d66404b70e28d076ad0f6b4"
+    }
+  },
+  "sources": {
+    "CentralBank.java": "5a38996c43702ace0210e0364496048ce291b72d3a3e3261e74783e11a7cc7ca",
+    "Debt.java": "d36572136d0910045871760bc740547bad6e8c7f23dd4a988fd5f94c6a570182",
+    "CentralBankCostCheck.java": "6623fc2dff4a0a94ed2c571594e30da54baba9052e6c688287dc87563cec74d3"
+  }
+}
