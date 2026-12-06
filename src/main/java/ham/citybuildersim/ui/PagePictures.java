@@ -144,7 +144,11 @@ public final class PagePictures {
         // (UX20) Sectors' first chip, what the city makes: it was Government's Output page.
         out.add(new Page("sectors-economy", () -> { ui.pressRail("sector"); ui.sectorScreen.openEconomy(); }));
         // (UX21) ...and its third, the chain.
-        out.add(new Page("sectors-chain", () -> { ui.pressRail("sector"); ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[2]); }));
+        out.add(new Page("sectors-chain", () -> {
+            ui.pressRail("sector"); ui.sectorScreen.chainView = "Picture";
+            ui.sectorScreen.chainState.onlyAbroad = false;
+            ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[2]);
+        }));
         out.add(new Page("sectors-chain-abroad", () -> {
             ui.pressRail("sector"); ui.sectorScreen.chainView = "Picture";
             ui.sectorScreen.chainState.onlyAbroad = true;

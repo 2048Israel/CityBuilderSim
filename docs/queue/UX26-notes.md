@@ -225,3 +225,21 @@ simulation baseline and incorporating UX25's mends once it ships.
 - Diff review found a missing registration of our own: ChainPictureCheck belongs in
   AllChecks.DISPLAY as well as HARNESSES (TimingCheck10 checks the list). Added it;
   the structural TimingCheck is owed on the box, with existing budgets unchanged.
+
+### Unchanged-redraw finding and mend
+
+- UiSteadyCheck-final1 found exactly three geometry failures: pages 050-sectors-chain,
+  051-sectors-chain-abroad and 142-sectors-chain-abroad-wide. Each was the same footer
+  shrinking from 1443.2 to 1420.0 px on an unchanged redraw; no scroller moved and
+  there were no Prism renderer faults. Helper UX26-guardread traced the source:
+  ChainPane.of reset the footer to the caller's width even when the drawer already
+  had the actual pane width. The layout correction therefore ran only the first time.
+- The footer now uses the same actual width as its drawer. The drawer's equality
+  guard and every UiSteady assertion stay intact; the affected guard is rerun below.
+- ★ The named PagePictures Picture entry now explicitly selects Picture and clears
+  Only abroad before opening. Its capture previously inherited By stage from earlier
+  entries in the walk and could miss the Picture in Wide. This fixes the artifact
+  walk only; the player's retained camera and switch behaviour are unchanged.
+- An exact-main SectorPictureCheck control is running on detached d76c762e4, using
+  the same laptop launcher and data. Its result will distinguish an inherited local
+  fixture trajectory from a UX26 effect; no coverage premise has been changed.

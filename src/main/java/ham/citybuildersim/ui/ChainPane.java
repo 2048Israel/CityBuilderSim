@@ -74,7 +74,7 @@ public final class ChainPane extends VBox {
                     new Paint(chain.nodes().stream().collect(Collectors.toMap(ChainView.Node::key, n -> n)))));
             pane.foot = Kept.label("");
             pane.foot.setWrapText(true);
-            pane.foot.setMaxWidth(width);
+            pane.foot.setMaxWidth(actualWidth);
             pane.foot.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
             pane.drawer.onLink(pane::light);
             pane.drawer.linkTip(pane::tip);
