@@ -67,6 +67,8 @@ public class RES5Check {
         noDuplicate();
         section("7. tenants buy their own homes or refuse and stay; a vacant home sold is its buyer's to live in");
         tenants();
+        letQuote();
+        tenantAsk();
         section("8. an exit sells under the lender's value, and Real Estate bids on no lot in a class it is selling");
         noSelfBid();
         section("9. a short sale: Real Estate's spare cash pays the gap or the sale is refused; no claim, no bank loss");
@@ -474,6 +476,76 @@ public class RES5Check {
                 vac.homes() == 1 && Math.abs(inv.vacant(key, Owner.REAL_ESTATE) - (reVac0 - 1)) <= 1e-9
                         && Math.abs(inv.occupied(key, Owner.HOUSEHOLD) - (hhOcc0 + 2)) <= 1e-9);
         close("...and both came off the exit's row", hm.exitHomes(key), out - 2, 1e-12);
+    }
+
+    /**
+     * An exit's let homes are offered to their own tenants alone: not the class's supply, so a class all let and all up for sale keeps its
+     * twin's quote, month by month; its vacant homes are the market's, and a class all empty and all up for sale leans its quote down (the
+     * played city, notes 5: counted, 98,000 let homes held the pressure at -1 and the quote fell 4% a month).
+     */
+    static void letQuote() {
+        double[] let = twinQuotes("let", true), empty = twinQuotes("empty", false);
+        if (let == null || empty == null) return;
+        System.out.printf("   six months, nobody buying: all let, the quote %.6f with the exit, %.6f without; all empty, %.6f and %.6f (%,.0f listed, the twin %,.0f at its pace)%n",
+                let[0], let[1], empty[0], empty[1], empty[2], empty[3]);
+        check("a class all let and all up for sale keeps its twin's quote, to the bit: its tenants are not the class's market", let[0] == let[1] && let[2] == 0);
+        check("...a class all empty and all up for sale leans its quote under its twin's, listing at its pace: an empty home for sale is anyone's",
+                empty[0] < empty[1] && empty[2] > empty[3]);
+    }
+
+    /**
+     * ...and a tenant's ask of its own exit home is not the class's demand either (counted, the tenants buying theirs, a thousand a month
+     * in a class of 100,000, would hold the pressure at +1 and lift the quote 4% a month); an ask of an empty one is.
+     */
+    static void tenantAsk() {
+        Game g = city("res5-tenant-ask");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory inv = HomeMarketCheck.invOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        inv.list(key, Owner.REAL_ESTATE, 0, 0);
+        inv.occupy(key, Owner.REAL_ESTATE, Math.floor(inv.owned(key, Owner.REAL_ESTATE) / 2));
+        hm.exit(g, templateOf(g, key), 1_000_000, HomeMarket.Intent.ORDINARY);
+        Household buyer = HomeMarketCheck.workingCell(g, 0, 1000, 50 * hm.quote(key));
+        HomeMarketCheck.bankRoom(g, 100 * hm.quote(key));
+        double[] wanted = new double[2];
+        for (int let = 0; let < 2; let++) {
+            HomeMarket.MonthContext m = new HomeMarket.MonthContext(g, hm.infos(g));
+            List<HomeMarket.Listing> ls = hm.list(m);
+            int at = -1;
+            for (int i = 0; i < ls.size(); i++)
+                if (ls.get(i).exit != null && ls.get(i).key.equals(key) && ls.get(i).occupied == (let == 1)) at = i;
+            if (at < 0) { check("fixture: the exit lists its homes " + (let == 1 ? "with their tenants" : "vacant"), false); return; }
+            hm.ration(m, ls, List.of(new HomeMarket.Purchase(at, buyer.key(), 0, 1)));
+            wanted[let] = hm.classRow(key).wanted;
+        }
+        System.out.printf("   one home asked of the exit: the class's demand %.0f for an empty one, %.0f for a let one (its tenant's)%n", wanted[0], wanted[1]);
+        check("a tenant's ask of its own exit home is not the class's demand; an ask of an empty one is", wanted[0] == 1 && wanted[1] == 0);
+    }
+
+    /** Two twin cities, a freehold class all let (or all empty), the first putting all of it up; six months of the market: {its quote, the twin's, the first's vacant homes listed, the twin's listed}. */
+    static double[] twinQuotes(String label, boolean let) {
+        Game a = city("res5-" + label + "-exit"), b = city("res5-" + label + "-twin");
+        HousingInventory.Stock s = freehold(a);
+        if (s == null) { check("fixture: a freehold class", false); return null; }
+        Key key = s.key();
+        for (Game g : new Game[] {a, b}) {
+            HousingInventory inv = HomeMarketCheck.invOf(g);
+            inv.list(key, Owner.REAL_ESTATE, 0, 0);
+            inv.occupy(key, Owner.REAL_ESTATE, let ? inv.owned(key, Owner.REAL_ESTATE) : 0);
+        }
+        HomeMarket ha = HomeMarketCheck.marketOf(a), hb = HomeMarketCheck.marketOf(b);
+        ha.exit(a, templateOf(a, key), 1_000_000, HomeMarket.Intent.ORDINARY);
+        double twinListed = 0, offered = 0;
+        for (int month = 0; month < 6; month++) {
+            ha.month(a);
+            hb.month(b);
+            twinListed += hb.classRow(key).listedVacant + hb.classRow(key).listedOccupied;
+            offered += ha.classRow(key).listedVacant;
+        }
+        check("fixture (" + label + "): the exit holds the class" + (let ? ", the twin lists none of it" : ""), ha.exitHomes(key) > 0 && (!let || twinListed == 0));
+        return new double[] { ha.quote(key), hb.quote(key), offered, twinListed };
     }
 
     static void noSelfBid() {

@@ -2058,7 +2058,10 @@ public final class HomeMarket {
                 if (v > 0) out.add(Listing.exitLot(e, false, v));
                 if (o > 0) out.add(Listing.exitLot(e, true, o));
             }
-            r.offered += lv + lo + ev + eo;
+            // ...an exit's let homes are offered to their own tenants alone (★8): not the class's supply, so neither they nor their tenants'
+            // asks lean its quote (ration()). WHY (the played city, notes 5): counted, 98,000 let homes for sale to 1,000 tenants a month
+            // held the pressure at -1 and the quote fell EPS / QUOTE_LAG (4%) a month, to a third in 33 months, every estate in the class asking that
+            r.offered += lv + lo + ev;
         }
         for (Owner o : new Owner[] {Owner.ESTATE, Owner.OUTBOUND}) {
             Map<Key, Double> held = new LinkedHashMap<>();
@@ -2143,8 +2146,9 @@ public final class HomeMarket {
             if (p.listing() < 0 || p.listing() >= nl || !(p.quantity() > 0) || p.tier() < 0 || p.tier() >= HomeLoan.DOWN_TIERS.length) continue;
             q[k] = p.quantity();
             want[p.listing()] += q[k];
-            Info i = m.infos.get(listings.get(p.listing()).key);
-            if (i != null) row(i).wanted += q[k];
+            Listing l = listings.get(p.listing());
+            Info i = m.infos.get(l.key);
+            if (i != null && !(l.exit != null && l.occupied)) row(i).wanted += q[k];   // a tenant's ask of its own exit home: not the class's demand (list())
         }
         for (int k = 0; k < n; k++) {
             if (!(q[k] > 0)) continue;
