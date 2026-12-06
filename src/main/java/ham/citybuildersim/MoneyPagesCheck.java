@@ -13,6 +13,10 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Labeled;
 
 /**
  * The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other,
@@ -879,20 +883,23 @@ public class MoneyPagesCheck {
         for (KeptBench.Page p : pages) {
             KeptCheck.arrive(bench, p);
             Object[] r = FollowBench.fx(() -> {
+                IncomeOpening opening = incomeOpening(g, bench.nodesOnPage());
                 KeptCheck.month(g);
                 bench.drawKept(p);
                 bench.passes();
                 int[] month = bench.counts(p);
+                int growth = incomeGrowth(g, opening, bench.nodesOnPage(), month[0]);
                 java.util.Set<javafx.scene.Node> before = bench.nodesOnPage();
                 bench.drawKept(p);
                 bench.passes();
                 int again = bench.counts(p)[0];
                 java.util.Set<javafx.scene.Node> after = new java.util.HashSet<>(bench.nodesOnPage());
                 after.removeAll(before);
-                return new Object[] {again, month[0], month[1], KeptCheck.againstNew(bench, p), after.size()};
+                return new Object[] {again, month[0], month[1], KeptCheck.againstNew(bench, p), after.size(), growth};
             });
             check(p.name() + ": a redraw of the same month leaves every node of it, a month hands back nine in ten (" + r[2] + " of " + ((int) r[1] + (int) r[2]) + ")",
-                    (int) r[0] == 0 && (int) r[4] == 0 && (int) r[1] * 10L <= (int) r[1] + (int) r[2], r[0] + " made again, " + r[4] + " other, " + r[1] + " made by the month");
+                    (int) r[0] == 0 && (int) r[4] == 0 && ((int) r[1] - (int) r[5]) * 10L <= (int) r[1] - (int) r[5] + (int) r[2],
+                    r[0] + " made again, " + r[4] + " other, " + r[1] + " made by the month, " + r[5] + " required first-income nodes");
             check("...and it is equal to the page built new", r[3] == null, String.valueOf(r[3]));
         }
         // The panel and the wide page share no node: there and back, equal to one built new.
@@ -912,6 +919,131 @@ public class MoneyPagesCheck {
             check(p.name() + ": wide and back in the panel, equal to one built new", differs == null, differs);
         }
         comesAndGoes(bench);
+        firstIncome();
+    }
+
+    /** Only a genuinely empty income summary can retire when its first real statement arrives. */
+    record IncomeOpening(Set<Node> before, Set<Node> summary, Node part) {}
+
+    static SectorStatements.Table centralIncome(Game city) {
+        return CentralBankStatements.income(city.getCentralBank(), city.getForeignAccounts().getVaultInterest());
+    }
+
+    static boolean earnsOrPays(SectorStatements.Table t) {
+        return either(t, CentralBankStatements.I_INCOME) || either(t, CentralBankStatements.I_EXPENSE) || either(t, CentralBankStatements.I_PROFIT);
+    }
+
+    static boolean under(Node node, Node ancestor) {
+        for (Node n = node; n != null; n = n.getParent()) if (n == ancestor) return true;
+        return false;
+    }
+
+    static List<Node> subtree(Node root) {
+        List<Node> nodes = new ArrayList<>();
+        nodes.add(root);
+        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) nodes.addAll(subtree(child));
+        return nodes;
+    }
+
+    static List<String> words(Node root) {
+        return subtree(root).stream().filter(n -> n instanceof Labeled).map(n -> ((Labeled) n).getText()).toList();
+    }
+
+    static IncomeOpening incomeOpening(Game city, Set<Node> nodes) {
+        if (earnsOrPays(centralIncome(city))) return null;
+        // A central-bank sheet row identifies the actual Statement; an empty sentence on another screen cannot opt in.
+        if (nodes.stream().noneMatch(n -> CentralBankStatements.S_ASSETS.equals(n.getProperties().get("statement.row")))) return null;
+        for (Node n : nodes) if (n instanceof Labeled l && (l.getText().equals("Nothing earned or paid yet.")
+                || l.getText().equals("Nothing earned or paid, this month or last."))) {
+            // folded(): the sentence's box, inside the summary's column; its parent is the retained profit part.
+            Node summary = n.getParent().getParent();
+            return new IncomeOpening(Set.copyOf(nodes), nodes.stream().filter(x -> under(x, summary)).collect(java.util.stream.Collectors.toSet()), summary.getParent());
+        }
+        return null;
+    }
+
+    /** A larger, required statement is growth, not discarded rows. Every other month keeps the original 90% test.
+     * The only allowance is new nodes inside the verified income part; every old node outside its retired summary
+     * must survive. The ordinary money rows/ratios remain in the original denominator, and no node is preallocated. */
+    static int incomeGrowth(Game city, IncomeOpening opening, Set<Node> after, int made) {
+        SectorStatements.Table t = centralIncome(city);
+        if (opening == null || !earnsOrPays(t)) return 0;
+        boolean retained = after.contains(opening.part()) && opening.before().stream()
+                .filter(n -> !opening.summary().contains(n)).allMatch(after::contains);
+        check("first income keeps every prior node outside its retired nothing-summary", retained);
+        boolean reusedInside = opening.summary().stream().filter(after::contains).allMatch(n -> under(n, opening.part()));
+        check("old summary nodes retire or are reused inside the real income statement", reusedInside);
+        List<Node> part = after.stream().filter(n -> under(n, opening.part())).toList();
+        List<String> said = words(opening.part());
+        boolean title = said.contains(t.title()) && said.stream().noneMatch(s -> s.startsWith("Nothing earned or paid"));
+        check("first income replaces the summary with the actual statement title", title);
+        List<String> expected = new ArrayList<>(), drawn = new ArrayList<>();
+        boolean figures = true;
+        for (Node n : subtree(opening.part())) if (n.getProperties().get("statement.row") instanceof String id) drawn.add(id);
+        for (SectorStatements.Row row : t.rows()) {
+            boolean plain = row.kind() == SectorStatements.Kind.LINE || row.kind() == SectorStatements.Kind.MEMO;
+            boolean nil = plain && row.showFrom() <= 0 && MoneyBench.figure(t, row.now()).equals("-")
+                    && (!t.thenKnown() || MoneyBench.figure(t, row.then()).equals("-"));
+            if (!row.shown() || nil) continue;
+            expected.add(row.id());
+            Node drawnRow = part.stream().filter(n -> row.id().equals(n.getProperties().get("statement.row"))).findFirst().orElse(null);
+            if (drawnRow == null) { figures = false; continue; }
+            List<String> rowWords = words(drawnRow);
+            int at = rowWords.indexOf(row.label());
+            if (row.kind() != SectorStatements.Kind.HEAD) figures &= at >= 0 && at + 2 < rowWords.size()
+                    && rowWords.get(at + 1).equals(MoneyBench.figure(t, row.now()))
+                    && rowWords.get(at + 2).equals(MoneyBench.figure(t, t.thenKnown() ? row.then() : Double.NaN));
+        }
+        boolean rows = drawn.equals(expected);
+        check("first income draws every required row in order, with none suppressed", rows, drawn + " expected " + expected);
+        check("first income draws every required current and comparison figure", figures);
+        boolean footing = Math.abs(t.now(CentralBankStatements.I_INCOME) + t.now(CentralBankStatements.I_EXPENSE)
+                - t.now(CentralBankStatements.I_PROFIT)) < SAME
+                && Math.abs(t.now(CentralBankStatements.I_PROFIT) - city.getCentralBank().getStruckProfit()) < SAME;
+        check("first income's statement foots to the actual booked profit", footing);
+        int growth = (int) part.stream().filter(n -> !opening.before().contains(n)).count();
+        boolean bounded = growth >= 0 && growth <= made;
+        check("new income nodes reconcile with the pool's actual month-new count", bounded, growth + " income nodes, " + made + " pool nodes");
+        out.println("  first-income growth: " + opening.before().size() + " prior, " + after.size() + " now, "
+                + opening.before().stream().filter(after::contains).count() + " retained, " + growth + " new income nodes");
+        return retained && reusedInside && title && rows && figures && footing && bounded ? growth : 0;
+    }
+
+    /** Isolated central-bank unit fixture with supplied collateral and native funded/collected bookings.
+     * It proves the UI transition, not whole-Game collateral; the unchanged played path above supplies that integration. */
+    static void firstIncome() throws Exception {
+        out.println("--- first income is necessary growth, while existing statement nodes stay ---");
+        FollowBench.fx(() -> {
+            Game city = new Game(GameFiles.scratch("moneypages-first-income"));
+            CentralBank cb = city.getCentralBank();
+            cb.setWindowCapacity(() -> 100.0); // This isolated window's supplied collateral; no simulation or model dial is changed.
+            cb.settleWindow(cb.getWindowCapacity() / 2);
+            double reserves = cb.getReserves(), m0 = cb.m0();
+            check("first-income fixture has funded window principal and no income yet", cb.getAdvancesToBank() > 0
+                    && reserves > 0 && !earnsOrPays(centralIncome(city)));
+            KeptBench bench = new KeptBench(city);
+            bench.narrow(true); bench.clock(false, null); bench.speed(0); bench.bankPickView(true);
+            KeptBench.Page page = bench.central("the native first-income statement", "Its books");
+            bench.home(page); bench.drawKept(page); bench.passes();
+            IncomeOpening opening = incomeOpening(city, bench.nodesOnPage());
+            check("first-income fixture actually starts on the nothing-earned summary", opening != null);
+            double bill = reserves / 100, paid = cb.chargeWindow(bill);
+            cb.closeMonth();
+            check("the native window bill was collected and struck as real income", paid == bill && paid > 0
+                    && cb.thisMonth(CentralBank.Line.WINDOW_INTEREST) == paid && cb.getStruckProfit() == paid);
+            check("collected interest retires that money and leaves principal unchanged", Math.abs(cb.getReserves() - (reserves - paid)) < SAME
+                    && Math.abs(cb.m0() - (m0 - paid)) < SAME && cb.getAdvancesToBank() == cb.getWindowCapacity() / 2);
+            bench.drawKept(page); bench.passes();
+            int[] counts = bench.counts(page);
+            int growth = incomeGrowth(city, opening, bench.nodesOnPage(), counts[0]);
+            check("first-income fixture causes the original growth denominator to fail", counts[0] * 10L > counts[0] + counts[1], counts[0] + " new, " + counts[1] + " kept");
+            check("first income keeps the original nine-in-ten law on all ordinary content", growth > 0
+                    && (counts[0] - growth) * 10L <= counts[0] - growth + counts[1]);
+            Set<Node> before = bench.nodesOnPage();
+            bench.drawKept(page); bench.passes();
+            check("first-income same-month redraw keeps every node exactly", bench.counts(page)[0] == 0 && before.equals(bench.nodesOnPage()));
+            return null;
+        });
     }
 
     /** A nation nothing was traded with, then something, then nothing again: its card and its line are scopes of their own. */

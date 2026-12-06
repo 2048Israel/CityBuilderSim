@@ -23,7 +23,15 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Latest orchestrator order (12-06 02:03):** mail
+**Finishing checkpoint (12-06 04:14):** all original stopped-gate source
+mends are accepted, including star23's hardened MoneyPages patch. Full
+KeptCheck and FINAL MoneyPages verification remain pending. Next merge latest
+main, run guarded fast and named checks on that exact shipping source, then
+request the80 slot. Latest03:03 box order requires `MA2 80? <commit>` after
+mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
+claim. New Bank/Game rescue also needs a stranger's money review.
+
+**Orchestrator order (12-06 02:03):** mail
 20261206-020334-119-orchestrator-28e0 says CBAC1 shipped 0.9.286 at main
 ed9b03600. Finish the gate mends, THEN merge origin/main, then run the fresh
 80 against `docs/ensemble/CBAC1.md`. Its CSVs are byte-identical to 0.9.284;
@@ -1802,6 +1810,48 @@ no source applied to root and no final green claimed. Evidence stays worker
 The orchestrator's brief explicitly permits real-behavior law restatement
 with a caused fixture/mutation; this is that correction, not a lower90%
 threshold or new production policy. Full result remains pending.
+
+### Star 23 final scoped acceptance (12-06 04:14)
+
+Accepted the MoneyPagesCheck-only patch after reviewing the final hardening
+against the retained intermediate diff. The central-bank S_ASSETS row
+identifies the real Statement, growth must be between zero and the actual
+month-new pool count, and old summary nodes may retire or remain inside the
+verified new income part. Every old node outside that summary must remain.
+All required row identities/order, current/comparison figures and native
+profit footing are checked before any growth allowance is accepted. Ordinary
+content retains the original90% inequality, same-month every-node identity,
+and every original page/picture/accounting case. KeptCheck is unchanged.
+
+Final source SHA256
+`db1feb3fe800f435135703ecee334deca01076e6a4e520a26562e4ba2e2c9367`,
+patch `74e7a0aa8b0fc2c284ed3caa39f0ff8fb66944955dfccaa94f404b348efeeeb8`,
+delivered relative to fd8680783 and verified identical in the builder tree.
+Final fresh compile exit0; native first-income14/14 and exact played-path
+8/8, both exit0. Raw332/490 and dynamically verified139 income nodes remain
+printed. Old-denominator, discarded-pool, suppressed-income and underreported
+pool-count mutations fail1,5,5,2 assertions respectively, each exit1.
+The native fixture is an isolated central-bank ledger with explicitly supplied
+collateral: it proves the UI transition, not whole-Game collateral. The
+unchanged played path supplies the integrated first-income case.
+
+Provenance correction: the original54 full named BOX run actually completed
+exit1,1764 OK/1 FAIL,460s. Ending its Windows wrapper14920 did not end the
+Git/MSYS descendant. The helper recovered complete output and cleaned only
+the owned remote check-check.w4R68N serve using its captured PID/cwd evidence.
+No canceled/full-green claim is made for that run. The INTERMEDIATE combined
+patch's full BOX run check-check.IRjoQ2 completed1784/1784 exit0,449s;
+its exact source/hash/log are retained separately. The hardened FINAL patch
+has NO full-run claim yet. By root's04:09:45 instruction, consolidate that
+full run and the still-pending full KeptCheck onto the final shipping source
+after merging latest main; complete them before the80 request/readiness.
+
+Evidence: worker `target/gate-money/report.txt`, `final-source.sha256`,
+`mend.patch`, native/scoped/mutation logs and intermediate-combined files.
+Helper final mail20261206-041409-618-MA2-g-money-d535;109 owned starts all
+ended, both owned remote run directories gone; session idle exit0 at04:14:45.
+No model/save/month change from this patch. Bank/Game rescue still requires
+fresh80 and a new money review; original REV-MA2 SHIP does not cover it.
 
 ## What a player sees
 
