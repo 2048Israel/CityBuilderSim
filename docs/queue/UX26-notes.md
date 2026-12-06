@@ -457,3 +457,7 @@ the graphic but not either property. The fix declares both existing Kept.give va
 on every tag draw. This stays local to the drawer; no global Kept reset, pool forget,
 assertion, fixture or budget changes. The existing section108 signatures, pixels and
 recovery assertions are the guard, and are rerun unchanged on the final source.
+--fast11 is green with that mend: 83 s compile, regenerated maps and zero firm Stale
+findings. The following final run refreshes Kept and the affected shared-drawer
+guards, after pictures and the official after trace; the unchanged main baseline is
+retained. No new result is claimed until those jobs finish.

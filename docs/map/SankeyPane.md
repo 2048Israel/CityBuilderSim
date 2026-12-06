@@ -1,6 +1,6 @@
-# SankeyPane.java - 777 lines · 46 methods · 14 constants · interface
+# SankeyPane.java - 775 lines · 46 methods · 14 constants · interface
 
-`ham/citybuildersim/ui/SankeyPane.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SankeyPane.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms
 > and pans. Trade's river and a sector's Operations are drawn on it, and every flow a later screen adds (the Bank's sheet,
@@ -37,7 +37,7 @@
 | 185 | THE PANE |
 | 399 | THE CAMERA'S MOVES |
 | 451 | THE PAINT |
-| 715 | THE TONES AND THE ONE RIBBON PAINTER |
+| 713 | THE TONES AND THE ONE RIBBON PAINTER |
 
 ## Constants
 
@@ -56,7 +56,7 @@
 | 127 | `SankeyPane.LIT` | `1, DIM =.15` | ...lit: the bands of the node under the pointer, and the rest dimmed. |
 | 130 | `SankeyPane.TIP_MILLIS` | `1000` | A tooltip's wait, JavaFX's own default (what Tooltip.install gave the river's bars). |
 | 133 | `SankeyPane.TAG_ICON` | `Palette.SIZE_CAPTION + 3` | A node's picture beside its name, px: the label's own size (Palette.SIZE_CAPTION) and the stroke's room round it. |
-| 720 | `SankeyPane.TONES` |  | Palette's colours by their fields' names: a Sankey's tones. |
+| 718 | `SankeyPane.TONES` |  | Palette's colours by their fields' names: a Sankey's tones. |
 
 ## Fields (state)
 
@@ -97,7 +97,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 721 | **type** `public final class SankeyPane extends Pane` | The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms and pans. |
+| 57 | 719 | **type** `public final class SankeyPane extends Pane` | The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms and pans. |
 | 60 | 1 | **type** `public interface NodePainter` | Extra marks beside a node, drawn in the drawer's kept paint scope. |
 | 60 | 1 | `List<Node> paint(Sankey.Node node, Sankey.Box box)` _(in SankeyPane.NodePainter)_ |  |
 | 71 | 1 | `public void lit(Collection<Sankey.Link> links)` | Lights these exact links and their ends; null restores the ordinary pointer light. |
@@ -151,7 +151,7 @@
 | 428 | 5 | `private void clamp()` | The camera held inside the zoomed picture. |
 | 435 | 15 | `private void place()` | The picture moved under the view, and the overview's frame with it: no shape painted again. |
 
-### THE PAINT (lines 451-714)
+### THE PAINT (lines 451-712)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -159,19 +159,19 @@
 | 567 | 33 | `private Path band(Sankey.Ribbon r)` | A band: the one painter, in its outer node's colour (a source's on the left, a use's on the right), hatched abroad, outlined when it closes. |
 | 602 | 31 | `private Rectangle box(Sankey.Box b)` | A node's box: filled in its tone, or outlined and hatched where it is a difference; under the pointer it lifts its own bands. |
 | 635 | 9 | `private Map<String, String> iconsOf()` | The picture each node wears now, by key: none where there is no function, or where it answers null. |
-| 646 | 29 | `private VBox tag(Sankey.Tag t)` | A node's words: its name over its figure, beside the first and last columns and over the middle ones on a halo. |
-| 677 | 10 | `private Label head(Sankey.Head h)` | A column's head, centred over it. |
-| 689 | 4 | `private void light(String key)` | The bands' light: the node under the pointer lifts its own and dims the rest. |
-| 694 | 9 | `private void refreshLight()` |  |
-| 704 | 5 | `private double light(Sankey.Link l)` |  |
-| 711 | 3 | `private String figure(double v)` | A figure in the Sankey's unit: money as the game writes it, units counted. |
+| 646 | 27 | `private VBox tag(Sankey.Tag t)` | A node's words: its name over its figure, beside the first and last columns and over the middle ones on a halo. |
+| 675 | 10 | `private Label head(Sankey.Head h)` | A column's head, centred over it. |
+| 687 | 4 | `private void light(String key)` | The bands' light: the node under the pointer lifts its own and dims the rest. |
+| 692 | 9 | `private void refreshLight()` |  |
+| 702 | 5 | `private double light(Sankey.Link l)` |  |
+| 709 | 3 | `private String figure(double v)` | A figure in the Sankey's unit: money as the game writes it, units counted. |
 
-### THE TONES AND THE ONE RIBBON PAINTER (lines 715-777)
+### THE TONES AND THE ONE RIBBON PAINTER (lines 713-775)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 722 | 14 | `static { ... }` |  |
-| 738 | 3 | `public static boolean isTone(String tone)` | Whether a tone names a Palette colour (SankeyCheck: every tone drawn is one). |
-| 743 | 3 | `static String colour(Sankey.Node n)` | A node's colour: its tone's. |
-| 753 | 24 | `static Path ribbon(double x1, double a0, double a1, double x2, double b0, double b1, String from, String to, double opacity, bo...` | THE ONE RIBBON PAINTER: a path of two curves with their handles at the middle x, from {@code (x1, a0..a1)} to {@code (x2, b0..b1)}, filled in its colours at this opacity (a gradient where the two differ), hatched wher... |
+| 720 | 14 | `static { ... }` |  |
+| 736 | 3 | `public static boolean isTone(String tone)` | Whether a tone names a Palette colour (SankeyCheck: every tone drawn is one). |
+| 741 | 3 | `static String colour(Sankey.Node n)` | A node's colour: its tone's. |
+| 751 | 24 | `static Path ribbon(double x1, double a0, double a1, double x2, double b0, double b1, String from, String to, double opacity, bo...` | THE ONE RIBBON PAINTER: a path of two curves with their handles at the middle x, from {@code (x1, a0..a1)} to {@code (x2, b0..b1)}, filled in its colours at this opacity (a gradient where the two differ), hatched wher... |
 
