@@ -23,18 +23,18 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 00:19):** SectorPicture, PriceLevel label and VaultMoneys
+**Resume point (12-06 00:46):** SectorPicture, PriceLevel label and VaultMoneys
 are committed/pushed through source 19a946f73 (stars 13-15). Root has now
 reviewed/applied Kept's harness-only lifecycle patch (star 16); its caused
 regression/mutation pass, but the full final named Kept is PENDING the box.
 MA2-g-kept ended idle/exit 0 with every job ended; its source was 19a946f73.
-Kept's patch is committed/pushed d8116ce71. Active MA2-g-freight now owns
-`ma2cx-gate-fix` refreshed to that pin, host PID 32304; main control
-`ma2cx-gate-main` stays d76c762e4. Dispatch memory OS 49.2153% / counter
-49.6377%. Its brief is `target/MA2-g-freight-brief.md`; wait for its report
-and all jobs ended before reusing the checkout. This short PlantFreight
-trace proceeds while CBAC1 occupies the box. MoneyPages, CreditCrunch,
-LargeExposure, Housing, DeathRecord
+Kept's patch is committed/pushed d8116ce71. MA2-g-freight finished idle/exit 0,
+all jobs ended, on that source; root reviewed/applied its PlantFreight-only
+patch (star 17), final named 66/66 and late-read mutation four reds.
+Main control `ma2cx-gate-main` stays d76c762e4. The reusable worker checkout
+must be refreshed after this patch is committed, then CreditCrunch is next
+while CBAC1 occupies the box. MoneyPages, CreditCrunch, LargeExposure,
+Housing, DeathRecord
 and Village1900 also remain. Draft briefs are `target/MA2-g-*-draft.md`,
 common rules `target/MA2-gate-delegate-base.md`. Full Kept verification must
 return when the box is free. No dry-run go has been requested yet.
@@ -80,7 +80,7 @@ untouched and will not be used as a working directory.
 | DeathRecordCheck | Fixture fails to cause child arrivals at every start; pending own delegate/control. |
 | Village1900Check | Diploma posts 139 against 93.8 workers, below the promised 1.5x; pending own delegate/control. |
 | MoneyPagesCheck | Central-bank Statement returns 332/490 nodes (158 monthly new), below nine in ten; pending own delegate/control. |
-| PlantFreightCheck | plantsNeed() equality 4104.47783 against 4105.91783; pending own delegate/control. |
+| PlantFreightCheck | Mended time-aligned observer: 66/66, late-read mutation four reds; six time-premise guards and exact origin comparison, original money/1e-9 laws retained. Harness only. |
 
 One foreground delegate per harness, one at a time, with main d76c762e4
 as control (`ma2cx-gate-main`); active worker owns `ma2cx-gate-fix`.
@@ -261,7 +261,53 @@ both were memory-admitted, and no later overlap occurred. No model/month/
 save/money edit, exception or new 80. The prior 80 remains valid on its
 recorded source, subject to the CBAC1 baseline obligation above.
 
-**Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
+★ 17. **Compare the freight need with the nameplates that stood at its haul.**
+MA2-g-freight reproduced the original 47/48, exit 1; retained equivalent-main
+UX25 qtf28hzb has all seven sections, 48/48. Its source versus control
+d76c762e4 differs only in VERSION. At MA2 month 9 the haul saves need
+98146.94447631913t = sectors 94041.02664889293t + plants
+4105.9178274261885t. A Convenience Store opens later, adding its own 1.44t
+of grain nameplate; the old harness subtracts closing sector nameplates
+and reports 4104.47783 against 4105.91783. The actual served cargo is
+68843.32859157094t, bill 3.200029866806549 = sector lines
+3.0091753577753575 + plant line .1908545090311915. Money audit residual
+7.275957614183426e-12 is within the original rule. No production omission.
+
+Root accepted a fixture-scoped time-aligned observer: `Nameplate` copies
+raw input/output capacities, captive flags and goods sets; `month()` applies
+the real `Haulage.nameplateNeed` with the haul's struck trade weights.
+This is not a general pre-month-read claim. Earlier mutation paths exist:
+auto-building, historical recipe/form reset and closing demolition. Six
+new fixture guards assert they are inactive, without changing fixture
+economic state or skipping a finding. The delegate's isolated actual-origin
+probe verifies all six measured snapshots at production's true nameplate
+read: 24 sectors x 69 goods x three values x six months = 29,808 exact
+bit/boolean comparisons, plus 288 goods-set comparisons; zero mismatches.
+Freight itself is excluded by the production need definition. No live
+mutable view, duplicated freight formula, balancing plug or bound change.
+
+The caused `opening()` scratch case orders a normal unfinished store and
+stages its earlier work to leave exactly the last point. The real month
+must perform positive construction and open it, adding its own grain legs.
+Assert the closing-nameplate read breaks the original equality, the full
+cargo/bill/utility/money laws, and all six original fleet laws on this case.
+Every original 48 assertion remains. Final plain named check 66/66,
+exit 0 (70 printed OK including four borrowed fixture findings). Isolated
+late-read mutation 62/66, exit 4: four reds including the original equality
+on both the original and forced-opening towns. Compile/diff-check green.
+
+Root reviewed/applied only `PlantFreightCheck.java`; SHA256
+2973f8b7d0eeadebd4854a78afaf99beff48421cca354866518cbaed92179f79.
+Evidence `../ma2cx-gate-fix/target/gate-freight/`: `evidence.md`, `mend.patch`,
+`report.txt`, source hashes, phase snapshots, controls, isolated observer/
+mutation outputs, guards and captured PID/Handle/exits. Final named output
+`target/checks/PlantFreightCheck.txt`. All owned jobs ended; main control
+clean. Short routing was below the five-second box trip floor and used
+the authorized guarded laptop lane while CBAC1's ensemble occupied the box.
+No model/month/save/production change or exception; prior 80 remains valid
+on its recorded source, subject to the new-baseline obligation above.
+
+**Pre-gate finishing handoff (12-05, historical, MA2cx).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
 HF1's 102e9d5de in eab77d947. Both merges' conflicts were generated indexes
 only, resolved by regeneration. REV-MA2's
