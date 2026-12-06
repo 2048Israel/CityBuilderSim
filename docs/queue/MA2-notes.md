@@ -24,14 +24,17 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Finishing checkpoint (12-06 05:14):** all original stopped-gate source
+**Finishing checkpoint (12-06 05:37):** all original stopped-gate source
 mends are accepted, including star23's hardened MoneyPages patch. Merged
 main0.9.286; guarded fast passed and pushed938a9bc9b. Full final named
 verification is running on that shipping source. Full KeptCheck passed7843
 OK/0 FAIL, hardened FINAL MoneyPages1787 OK/0 FAIL and WorldMarket143/143.
 PriceLevel finished85959 OK/one exact PLT1 known red, judge/batch3 with no
-new reds; its post-m70 equality skips are a coverage limit. Remaining17 named
-checks are pending; Monetary next. Then
+new reds; its post-m70 equality skips are a coverage limit. Monetary768 OK/
+three exact known reds, Expectations78/78, CreditCrunch94/94 and Bank637/637
+are accepted. Bank has a documented selector/concurrency deviation below;
+its native child and saved-log judge are0, broad group incomplete. Remaining
+13 named checks are pending. Then
 request the80 slot. Latest03:03 box
 order requires `MA2 80? <commit>` after
 mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
@@ -2002,6 +2005,55 @@ remain distinct. Mail20261206-051425-676-MA2-final-verify-5a74; complete
 source-bound synthesized counts/observations in worker
 `target/final-verify/{report.md,summary.json}`. Monetary next,17 remaining
 named checks;80/review/dry run still pending.
+
+### Core money checks and selector deviation (12-06 05:37)
+
+Final shipping938a9bc9b: MonetaryCheck768 OK/three registered FAIL, official
+batch/judge3 and new-reds empty. Exactly main's common-floor row, RTS1 town21
+and MTW1 whole-window timing; no broadened waiver. BOX check-check.UBoN9W,
+134s box. Expectations78/78 exit0, including stance/save fixtures, and
+CreditCrunch94/94 exit0, including all original played and funded rescue/
+conservation cases. Complete outputs read, no toolkit skip or new assertion
+red. CreditCrunch check-check.9mZi90 finished25s before its independent live
+class audit arrived; fresh source-bound official compile/run logs remain,
+but no separate remote synthetic/class snapshot was captured for that one.
+This provenance limit is explicit; no repeat solely for an optional audit.
+
+BankCheck's native selector uses substring matching, not exact matching.
+One NAME accidentally selected BankCheck, CentralBankCheck and YoungBankCheck
+with the runner's default parallel3. Briefly three own box JVMs overlapped,
+contrary to the one-JVM lane rule. No gate/heavy job at initial admission.
+Bank and Young finished before discovery; only Central remained. Root's
+first instruction selectively canceled the extra; its later instruction to
+await the sole remaining JVM reached the helper one second after TERM.
+No model/source/publisher change. Retain this operational deviation, rather
+than describe the broad invocation as green.
+
+Bank's complete46 sections/footer637 pass/0 FAIL and authoritative native
+times.tsv `14.4 BankCheck 0` prove native child exit0 (successful headers are
+suppressed by -f). Guarded official isolated Bank saved-log judge0. This
+complete required harness is accepted; broad native group exit1/batch4
+remains INCOMPLETE due cancellation. Young12 complete/native0 is extra;
+Central463 pass before cancellation is partial, NO full verdict and no
+known-red waiver or rerun. No actual assertion FAIL before/after cancellation.
+The ALL dry run still owes the full CentralBank harness.
+
+Canceled ONLY own CentralBank PID2757798, command/class/cwd/source/start
+09:22:36/startticks140568579 verified, TERM then absent. Own serve2753803,
+wrapper15076, observer38460, guard JVMs and full group ended/run gone by
+09:34:57 box. Bank/Young individual child PIDs were not captured before
+completion; wrapper/serve ownership and native completion are retained.
+No process-name filter or other lane touched. Preserved pre/post raw logs
+and native cancellation exits, and the initial isolated-judge UTF8 setup
+failure occurred before any JVM. Runtime reporting encoding was corrected.
+
+Remaining13 native names statically preflighted to one selected harness;
+actual remote `-Dcbs.parallel=1` must be verified for every next dispatch.
+No unsupported anchor or source/publisher edit. Source remains938a9bc9b,
+all complete named proofs/data/classes/logs in worker `target/final-verify/`.
+Final acceptance mail20261206-053716-199-MA2-final-verify-559a. Eight of21
+required harnesses accepted, including Bank with deviation;13 remain,
+then fresh80, stranger money review and ALL dry run. No readiness claim.
 
 ## What a player sees
 
