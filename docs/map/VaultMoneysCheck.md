@@ -1,6 +1,6 @@
-# VaultMoneysCheck.java - 1,202 lines · 27 methods · 8 constants · harnesses
+# VaultMoneysCheck.java - 1,239 lines · 27 methods · 8 constants · harnesses
 
-`ham/citybuildersim/VaultMoneysCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/VaultMoneysCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault
 > moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, revalues across the moneys when the
@@ -52,7 +52,7 @@
 > balance, so a deficit month sold and a surplus month bought and a peg moved to 1.6 on balanced trade dealt nothing; now the hold
 > deals the lift the peg and the shadow ask, so the fixtures move the peg to cause the sale or the purchase they stand on.
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (126), [VaultFloor](VaultFloor.md) (16), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (15), [WorldMoneysCheck](WorldMoneysCheck.md) (15), [WorldData](WorldData.md) (14), [WorldMoneys](WorldMoneys.md) (12), [Game](Game.md) (10), [GoldPrice](GoldPrice.md) (4), [Nations](Nations.md) (2), [MoneyAudit](MoneyAudit.md) (2), [CurrencyCheck](CurrencyCheck.md) (1), [Denomination](Denomination.md) (1), [PartnerTrade](PartnerTrade.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (126), [VaultFloor](VaultFloor.md) (18), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (15), [WorldMoneysCheck](WorldMoneysCheck.md) (15), [WorldData](WorldData.md) (14), [WorldMoneys](WorldMoneys.md) (12), [Game](Game.md) (10), [GoldPrice](GoldPrice.md) (4), [Nations](Nations.md) (2), [MoneyAudit](MoneyAudit.md) (2), [CurrencyCheck](CurrencyCheck.md) (1), [Denomination](Denomination.md) (1), [PartnerTrade](PartnerTrade.md) (1)
 
 ## Sections
 
@@ -65,11 +65,11 @@
 | 579 | 5. MATCH_TRADE'S MAPPING - on the full file |
 | 636 | 6. THE SAVE |
 | 743 | 7. IN A CITY |
-| 924 | 8. GOLD, THE NINTH |
-| 997 | 9. GOLD EARNS NOTHING |
-| 1031 | 10. GOLD IS REVALUED |
-| 1085 | 11. THE SAVE, WITH GOLD |
-| 1161 | 12. GOLD IN A CITY |
+| 961 | 8. GOLD, THE NINTH |
+| 1034 | 9. GOLD EARNS NOTHING |
+| 1068 | 10. GOLD IS REVALUED |
+| 1122 | 11. THE SAVE, WITH GOLD |
+| 1198 | 12. GOLD IN A CITY |
 
 ## Constants
 
@@ -94,7 +94,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 1145 | **type** `public class VaultMoneysCheck` | The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, ... |
+| 58 | 1182 | **type** `public class VaultMoneysCheck` | The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, ... |
 | 82 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 88 | 5 | `static void same(String label, double actual, double expected)` | Equal to the bit (and so a -0.0 is not a 0.0). |
 | 95 | 5 | `static void near(String label, double actual, double expected, double tol)` | Equal within a share of the expected (or an absolute 1e-12 about zero). |
@@ -146,40 +146,40 @@
 |---:|---:|---|---|
 | 640 | 102 | `static void theSave()` |  |
 
-### 7. IN A CITY (lines 743-923)
+### 7. IN A CITY (lines 743-960)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 754 | 110 | `static void theFloor()` | 13. |
-| 865 | 58 | `static void inACity()` |  |
+| 756 | 145 | `static void theFloor()` | 13. |
+| 902 | 58 | `static void inACity()` |  |
 
-### 8. GOLD, THE NINTH (lines 924-996)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 928 | 68 | `static void goldTheNinth()` |  |
-
-### 9. GOLD EARNS NOTHING (lines 997-1030)
+### 8. GOLD, THE NINTH (lines 961-1033)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1001 | 29 | `static void goldEarnsNothing()` |  |
+| 965 | 68 | `static void goldTheNinth()` |  |
 
-### 10. GOLD IS REVALUED (lines 1031-1084)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1035 | 49 | `static void goldIsRevalued()` |  |
-
-### 11. THE SAVE, WITH GOLD (lines 1085-1160)
+### 9. GOLD EARNS NOTHING (lines 1034-1067)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1089 | 71 | `static void theSaveWithGold()` |  |
+| 1038 | 29 | `static void goldEarnsNothing()` |  |
 
-### 12. GOLD IN A CITY (lines 1161-1202)
+### 10. GOLD IS REVALUED (lines 1068-1121)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1165 | 37 | `static void goldInACity()` |  |
+| 1072 | 49 | `static void goldIsRevalued()` |  |
+
+### 11. THE SAVE, WITH GOLD (lines 1122-1197)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1126 | 71 | `static void theSaveWithGold()` |  |
+
+### 12. GOLD IN A CITY (lines 1198-1239)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1202 | 37 | `static void goldInACity()` |  |
 

@@ -1,6 +1,6 @@
-# CentralBankStatementCheck.java - 537 lines · 20 methods · 8 constants · harnesses
+# CentralBankStatementCheck.java - 544 lines · 20 methods · 8 constants · harnesses
 
-`ham/citybuildersim/CentralBankStatementCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBankStatementCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The central bank's own statements (CBK1): CentralBankStatements' income statement, balance sheet and money made and
 > destroyed held to the central bank's own figures, every month of two played cities, and across a save.
@@ -47,8 +47,8 @@
 |---:|---|
 | 127 | · the cities |
 | 222 | · one month |
-| 416 | · 5. reading changes nothing |
-| 453 | · 6. a save and a load |
+| 419 | · 5. reading changes nothing |
+| 456 | · 6. a save and a load |
 
 ## Constants
 
@@ -60,8 +60,8 @@
 | 130 | `CentralBankStatementCheck.QE_FROM` | `100, QE_BACK = 220, MONTHS = 300` | The month the holdings dial goes up in the test player's city, the month it comes down, and the settings. |
 | 131 | `CentralBankStatementCheck.QE_UP` | `.30, QE_DOWN =.05` |  |
 | 133 | `CentralBankStatementCheck.DRY_AT` | `60, REFILLED_AT = 84` | ...and the months its treasury is emptied, and filled again. |
-| 431 | `CentralBankStatementCheck.PLAIN_MONTHS` | `120` |  |
-| 511 | `CentralBankStatementCheck.BEFORE_CBK1` | `13 + CentralBank.REVENUE_MONTHS + 14` | The slots of the central bank's array before CBK1's: 13, the revenue ring, and the fourteen 0.7.1 to FB14 appended. |
+| 434 | `CentralBankStatementCheck.PLAIN_MONTHS` | `120` |  |
+| 514 | `CentralBankStatementCheck.BEFORE_CBK1` | `13 + CentralBank.REVENUE_MONTHS + 14` | The slots of the central bank's array before CBK1's: 13, the revenue ring, and the fourteen 0.7.1 to FB14 appended. |
 
 ## Fields (state)
 
@@ -81,7 +81,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 490 | **type** `public class CentralBankStatementCheck` | The central bank's own statements (CBK1): CentralBankStatements' income statement, balance sheet and money made and destroyed held to the central bank's own figures, every month of two played cities, and across a save. |
+| 48 | 497 | **type** `public class CentralBankStatementCheck` | The central bank's own statements (CBK1): CentralBankStatements' income statement, balance sheet and money made and destroyed held to the central bank's own figures, every month of two played cities, and across a save. |
 | 56 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 61 | 5 | `static void quietly(Runnable r)` |  |
 | 68 | 22 | **type** `static final class Tally` | One identity's tally over a run: how many times it was checked, how many missed by more than a cent, and the worst miss. |
@@ -101,27 +101,27 @@
 | 208 | 1 | `static String thousands(double v)` | Money in the model's thousands, as a line of the log says it. |
 | 210 | 11 | `static void months(Game g, int n, Memory mem)` |  |
 
-### one month (lines 222-415)
+### one month (lines 222-418)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 225 | 149 | `static void audit(Game g, Memory mem)` | Sections 1 to 5 on the month just played. |
-| 376 | 6 | `static void lastMonthIs(SectorStatements.Table now, SectorStatements.Table before, String label, String at)` | Every row of `now` whose last-month column is known is the same row of the statement a month before. |
-| 384 | 3 | `static void lineIs(SectorStatements.Table table, String id, double getter, String at)` | A line of a statement is the getter it names. |
-| 389 | 26 | `static void everyMonth()` | Sections 1 to 5's verdicts: each identity's tally, then what the city caused. |
+| 225 | 152 | `static void audit(Game g, Memory mem)` | Sections 1 to 5 on the month just played. |
+| 379 | 6 | `static void lastMonthIs(SectorStatements.Table now, SectorStatements.Table before, String label, String at)` | Every row of `now` whose last-month column is known is the same row of the statement a month before. |
+| 387 | 3 | `static void lineIs(SectorStatements.Table table, String id, double getter, String at)` | A line of a statement is the getter it names. |
+| 392 | 26 | `static void everyMonth()` | Sections 1 to 5's verdicts: each identity's tally, then what the city caused. |
 
-### 5. reading changes nothing (lines 416-452)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 419 | 11 | `static void readChangesNothing(Path root)` | A plain founding read every month as the pages read it, against its twin never read: the same city to the bit. |
-| 433 | 19 | `static Game plain(Path dir, boolean readEveryMonth)` |  |
-
-### 6. a save and a load (lines 453-537)
+### 5. reading changes nothing (lines 419-455)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 455 | 46 | `static void savedAndLoaded(Game g)` |  |
-| 502 | 7 | `static void sameTable(Tally x, SectorStatements.Table a, SectorStatements.Table b, String which)` |  |
-| 513 | 24 | `static void anOlderSave(Game g)` |  |
+| 422 | 11 | `static void readChangesNothing(Path root)` | A plain founding read every month as the pages read it, against its twin never read: the same city to the bit. |
+| 436 | 19 | `static Game plain(Path dir, boolean readEveryMonth)` |  |
+
+### 6. a save and a load (lines 456-544)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 458 | 46 | `static void savedAndLoaded(Game g)` |  |
+| 505 | 7 | `static void sameTable(Tally x, SectorStatements.Table a, SectorStatements.Table b, String which)` |  |
+| 516 | 28 | `static void anOlderSave(Game g)` |  |
 

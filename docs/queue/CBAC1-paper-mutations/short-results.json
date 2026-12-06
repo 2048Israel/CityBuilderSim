@@ -1,0 +1,82 @@
+[
+  {
+    "check": "fast",
+    "exit": 0,
+    "stages": [
+      "compile   OK (82s)",
+      "maps      regenerated",
+      "stale     0 firm findings, 244 soft - report: target/checks/stale.txt",
+      "tree      851 changed (793 of them the generated docs)"
+    ]
+  },
+  {
+    "check": "CentralBankCostCheck",
+    "exit": 0,
+    "suite_final": "1 harness run in 18s: 1 passed, 0 failed",
+    "native_final": "All checks passed.",
+    "printed_ok_lines": 85,
+    "printed_ok_status_lines": 92,
+    "printed_fail_lines": 0,
+    "native_sha256": "495c2d5576bd6eff6b0203e236de14853bcd543cc8e6d5249d2a3440cd92b386"
+  },
+  {
+    "check": "BondPremiumCheck",
+    "exit": 0,
+    "suite_final": "1 harness run in 79s: 1 passed, 0 failed",
+    "native_final": "All checks passed.",
+    "printed_ok_lines": 109,
+    "printed_ok_status_lines": 193,
+    "printed_fail_lines": 0,
+    "native_sha256": "e340220d295bdc09ab4501aca9c66255448e5f512bff162960405ce8f4e4801b"
+  },
+  {
+    "check": "HoldersCheck",
+    "exit": 0,
+    "suite_final": "1 harness run in 58s: 1 passed, 0 failed",
+    "native_final": "All checks passed.",
+    "printed_ok_lines": 687,
+    "printed_ok_status_lines": 694,
+    "printed_fail_lines": 0,
+    "native_sha256": "ca2e3f69c468f3b20c705441842005099ee69feefc73961c829ff713c0aeccbc"
+  },
+  {
+    "check": "CentralBankStatementCheck",
+    "exit": 0,
+    "suite_final": "1 harness run in 50s: 1 passed, 0 failed",
+    "native_final": "All checks passed.",
+    "printed_ok_lines": 72,
+    "printed_ok_status_lines": 72,
+    "printed_fail_lines": 0,
+    "native_sha256": "0a43d376f960c332f49545072eb48ed318104acf1a622e3c01e544571063cce3"
+  },
+  {
+    "check": "RateRuleCheck",
+    "exit": 0,
+    "suite_final": "1 harness run in 13s: 1 passed, 0 failed",
+    "native_final": "All RateRuleCheck assertions passed.",
+    "printed_ok_lines": 55,
+    "printed_ok_status_lines": 190,
+    "printed_fail_lines": 0,
+    "native_sha256": "b0c3965fd204dc2c8ec0e3bb724c6cd32aacbe725d1454ef111c0abcf5fd3543"
+  },
+  {
+    "check": "SaveFileCheck",
+    "exit": 0,
+    "suite_final": "1 harness run in 245s: 1 passed, 0 failed",
+    "native_final": "All checks passed.",
+    "printed_ok_lines": 2228,
+    "printed_ok_status_lines": 2228,
+    "printed_fail_lines": 0,
+    "native_sha256": "dd5de37990678d2bb118753aaaf6a93ec8af9a188fb80e397ed5b4666a713aa2"
+  },
+  {
+    "check": "CentralBankPaceCheck",
+    "exit": 0,
+    "suite_final": "1 harness run in 29s: 1 passed, 0 failed",
+    "native_final": "All checks passed.",
+    "printed_ok_lines": 112,
+    "printed_ok_status_lines": 157,
+    "printed_fail_lines": 0,
+    "native_sha256": "3474b49541268c0b5a3cc2a345d44d2f2487f7f8ed840759d2ebe6158a9bb46b"
+  }
+]

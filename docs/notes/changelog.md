@@ -18,6 +18,15 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.286 — CBAC1, the central bank's paper at amortised cost — 2026-12-06, ready, see docs/queue/CBAC1-notes.md
+
+The central bank carries the city's paper at amortised cost. A purchase premium or discount is earned off by the interest
+method over the paper's life, to the first call on a callable line. A sale or call books its gain against carrying amount;
+at maturity the paper carries par. The balance sheet keeps face and unamortised premium separately, and income shows the
+month's amortisation. The ladder's gain, book card and ratios read cost, including the paper-amortisation ratio.
+Old saves carry their paper at face, the figure they carried before; fixtures prove purchases, yields, sales, calls,
+maturity, saves, the held pair, remittances and conservation to the cent. The rule's neutral remains main's.
+
 ### 0.9.285 — UX25, every sector its own picture, as full as the steelworks' — 2026-12-05, ready, see docs/queue/UX25-notes.md
 The fourteen sectors with no picture of their own (every one but the refinery and the materials industries) now open their
 The month on one: what each bought and from whom (each seller off the trade record, the world, its own works, its store),

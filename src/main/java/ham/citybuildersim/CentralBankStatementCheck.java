@@ -352,8 +352,10 @@ public class CentralBankStatementCheck {
         for (int k = 0; k < ladder.size() - 1; k++) {
             face += ladder.get(k).face();
             market += ladder.get(k).market();
-            t("5 each rung's gain is its market less its face").near(ladder.get(k).gain(),
-                    ladder.get(k).market() - ladder.get(k).face(), at);
+            // CBAC1: against what it carries the rung at, its paper at amortised cost (the Fed's "unamortized premiums" beside face).
+            t("5 each rung's gain is its market less what it carries it at").near(ladder.get(k).gain(),
+                    ladder.get(k).market() - ladder.get(k).carried(), at);
+            t("5 ...which is its face less its own discount there").near(ladder.get(k).carried(), dm.centralBankCarriedLadder()[k], at);
         }
         CentralBankStatements.Rung whole = ladder.get(ladder.size() - 1);
         t("5 the ladder adds to what it holds at face (getPaperHeld())").near(face, cb.getPaperHeld(), at);
@@ -361,8 +363,9 @@ public class CentralBankStatementCheck {
         t("5 ...and at market to centralBankMarketValue()").near(market, dm.centralBankMarketValue(), at);
         t("5 its last rung is the whole book, at face and at market").near(Math.abs(whole.face() - face)
                 + Math.abs(whole.market() - market), 0, at);
-        t("5 the mark is the book at market less face (centralBankMarkGain())").near(dm.centralBankMarkGain(),
-                dm.centralBankMarketValue() - dm.centralBankPrincipal(), at);
+        t("5 the mark is the book at market less what it carries it at, its amortised cost (centralBankMarkGain(), CBAC1)")
+                .near(dm.centralBankMarkGain(), dm.centralBankMarketValue() - cb.getPaperCarried(), at);
+        t("5 ...and the ladder's last rung shows it").near(whole.gain(), dm.centralBankMarkGain(), at);
         count("a mark on its book that is not nothing", Math.abs(dm.centralBankMarkGain()) > CENT);
 
         mem.income = inc;
@@ -524,8 +527,12 @@ public class CentralBankStatementCheck {
                 !older.knowsLastMonth() && !older.knowsYearAgo() && cb.knowsLastMonth() && cb.knowsYearAgo());
         assertTrue("...and none of the month's lines: it made and destroyed nothing that it knows of",
                 older.getIssued() == 0 && older.getRetired() == 0 && older.getStruckProfit() == 0);
-        assertTrue("...its sheet, its loss carried, its remittance due and its lifetimes are what they were",
-                older.m0() == cb.m0() && older.totalAssets() == cb.totalAssets() && older.getLossCarried() == cb.getLossCarried()
+        // CBAC1: an array from before it has no slot for its book's own discount, so it carries its paper at face, its saved figure:
+        // its assets are the bank's with that discount put back, and the rest as it was.
+        assertTrue("...its sheet (its paper at face, as a save from before CBAC1 carried it), its loss carried, its remittance due and its lifetimes are what they were",
+                older.m0() == cb.m0() && older.getPaperDiscount() == 0 && older.getPaperCarried() == older.getPaperHeld()
+                        && Math.abs(older.totalAssets() - (cb.totalAssets() + cb.getPaperDiscount())) <= 1e-9 * Math.max(1, cb.totalAssets())
+                        && older.getLossCarried() == cb.getLossCarried()
                         && older.getRemittanceDue() == cb.getRemittanceDue() && older.getIssuedLifetime() == cb.getIssuedLifetime()
                         && older.getGoldRedeemedLifetime() == cb.getGoldRedeemedLifetime());
         older.startMonth();

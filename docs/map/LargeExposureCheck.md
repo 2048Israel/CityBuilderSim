@@ -1,6 +1,6 @@
-# LargeExposureCheck.java - 742 lines · 25 methods · 26 constants · harnesses
+# LargeExposureCheck.java - 751 lines · 25 methods · 26 constants · harnesses
 
-`ham/citybuildersim/LargeExposureCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LargeExposureCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door.
 > WHY: the bank's books name an industry, not a firm, and twice an industry read as one borrower broke the
@@ -29,7 +29,7 @@
 >      room, and a resting bid filled after other lending took the room buys only what is left.
 > and, for the notes (no assertion), the largest borrower and group a city played 120 months with the dial off reached.
 
-**Uses:** [LargeExposures](LargeExposures.md) (118), [Sectors](Sectors.md) (26), [BankRules](BankRules.md) (25), [Game](Game.md) (17), [Bank](Bank.md) (10), [BankRulesCheck](BankRulesCheck.md) (10), [BusinessDebtManager](BusinessDebtManager.md) (9), [BondMarket](BondMarket.md) (8), [CorporateBond](CorporateBond.md) (7), [GameFiles](GameFiles.md) (6), [MoneyAudit](MoneyAudit.md) (3), [BankCheck](BankCheck.md) (2), [OrderBook](OrderBook.md) (2), [Mortgage](Mortgage.md) (1), [BondCheck](BondCheck.md) (1)
+**Uses:** [LargeExposures](LargeExposures.md) (120), [Sectors](Sectors.md) (26), [BankRules](BankRules.md) (25), [Game](Game.md) (17), [Bank](Bank.md) (10), [BankRulesCheck](BankRulesCheck.md) (10), [BusinessDebtManager](BusinessDebtManager.md) (9), [BondMarket](BondMarket.md) (8), [CorporateBond](CorporateBond.md) (7), [GameFiles](GameFiles.md) (6), [MoneyAudit](MoneyAudit.md) (3), [BankCheck](BankCheck.md) (2), [OrderBook](OrderBook.md) (2), [Mortgage](Mortgage.md) (1), [BondCheck](BondCheck.md) (1)
 
 ## Sections
 
@@ -42,10 +42,10 @@
 | 337 | · the played towns |
 | 373 | · 5 |
 | 420 | · 6 |
-| 535 | · 7 |
-| 594 | · 8 |
-| 633 | · 9 |
-| 693 | · the figure |
+| 544 | · 7 |
+| 603 | · 8 |
+| 642 | · 9 |
+| 702 | · the figure |
 
 ## Constants
 
@@ -88,7 +88,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 701 | **type** `public final class LargeExposureCheck` | The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door. |
+| 42 | 710 | **type** `public final class LargeExposureCheck` | The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door. |
 | 46 | 5 | `static void check(String label, boolean ok)` |  |
 | 103 | 1 | `static LargeExposures.Borrower first(String sector)` |  |
 | 106 | 5 | `static LargeExposures bare(Map<String, Double> book, double limit)` | A ledger with no game: Tier 1 capital T1, the limit the given share of it, and the exposures from a map the fixture keeps. |
@@ -135,39 +135,39 @@
 |---:|---:|---|---|
 | 375 | 44 | `static void everyInstrument(Game g)` |  |
 
-### 6 (lines 420-534)
+### 6 (lines 420-543)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 423 | 1 | **type** `record Gate(String sector, double dial, double project, double asked, boolean ok)` | What section 6 chose and found, for section 7. |
-| 425 | 109 | `static Gate theGate(Game g)` |  |
+| 425 | 118 | `static Gate theGate(Game g)` |  |
 
-### 7 (lines 535-593)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 537 | 8 | `static double farthest(LargeExposures a, LargeExposures b)` |  |
-| 546 | 8 | `static double offTheSizes(LargeExposures a)` |  |
-| 555 | 38 | `static void saved(Game g, Gate gate) throws Exception` |  |
-
-### 8 (lines 594-632)
+### 7 (lines 544-602)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 597 | 6 | `static boolean moneyHolds(Game g)` | The money audits a playtest holds a month to: the pools' and the households', each to a cent or a part in ten million. |
-| 604 | 28 | `static void moneyIdentity()` |  |
+| 546 | 8 | `static double farthest(LargeExposures a, LargeExposures b)` |  |
+| 555 | 8 | `static double offTheSizes(LargeExposures a)` |  |
+| 564 | 38 | `static void saved(Game g, Gate gate) throws Exception` |  |
 
-### 9 (lines 633-692)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 636 | 5 | `static double bankBid(BondMarket bm, CorporateBond b, double costBefore)` | What the bank bid this month for one bond, in money: its resting bids at their prices and what it bought. |
-| 642 | 50 | `static void bondDesk()` |  |
-
-### the figure (lines 693-742)
+### 8 (lines 603-641)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 695 | 27 | `static void mainFigure()` |  |
-| 723 | 19 | `public static void main(String[] args) throws Exception` |  |
+| 606 | 6 | `static boolean moneyHolds(Game g)` | The money audits a playtest holds a month to: the pools' and the households', each to a cent or a part in ten million. |
+| 613 | 28 | `static void moneyIdentity()` |  |
+
+### 9 (lines 642-701)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 645 | 5 | `static double bankBid(BondMarket bm, CorporateBond b, double costBefore)` | What the bank bid this month for one bond, in money: its resting bids at their prices and what it bought. |
+| 651 | 50 | `static void bondDesk()` |  |
+
+### the figure (lines 702-751)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 704 | 27 | `static void mainFigure()` |  |
+| 732 | 19 | `public static void main(String[] args) throws Exception` |  |
 

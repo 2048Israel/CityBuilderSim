@@ -1,6 +1,6 @@
 # KnownRedsCheck.java - 447 lines · 15 methods · 11 constants · harnesses
 
-`ham/citybuildersim/KnownRedsCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/KnownRedsCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The harness for AllChecks' known reds, time limit and resource admission.
 > 

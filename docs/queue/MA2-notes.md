@@ -2,7 +2,8 @@
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
-is `docs/ensemble/CBAC1.md` (0.9.286, the latest orchestrator order below).
+is `docs/ensemble/0.9.286.md` (CBAC1's published baseline; its branch file
+was `docs/ensemble/CBAC1.md`, as named in the orchestrator order below).
 The earlier 80 used `docs/ensemble/0.9.284.md` (HF1's; before it 0.9.282, 0.9.276,
 0.9.274, 0.9.267, then
 0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
@@ -1852,6 +1853,50 @@ Helper final mail20261206-041409-618-MA2-g-money-d535;109 owned starts all
 ended, both owned remote run directories gone; session idle exit0 at04:14:45.
 No model/save/month change from this patch. Bank/Game rescue still requires
 fresh80 and a new money review; original REV-MA2 SHIP does not cover it.
+
+### Main integration (12-06 04:24; final verification pending)
+
+Fetched main ed9b03600 after all original stopped-gate source mends, as
+ordered. MA2-final-read's scoped d76..ed9 comparison found only CBAC1's
+0.9.286 merge and the ASH2-N queue/brief update. CBAC1 changes central-bank
+paper cost/profit timing and old-save widths; its neutral-rate learning was
+split out. No later model batch, no main Bank/HouseholdBalance change and
+no save-format bump. Use its published `docs/ensemble/0.9.286.md`; the
+publisher renamed the branch's CBAC1.md. No baseline rerun.
+
+The sole source conflict was CentralBankPaceCheck's pre-CBK2 save fixture.
+Kept CBAC1's normalized pre-CBAC1 face-carry books, enum-width assertions,
+three-argument old-width helper and misread proof. Then reset MA2's stance
+on the normalized comparison Game, preserving MA2's exact eight-slot legacy
+anchor truncation and premium/stance assertions. Neither migration's checks
+are dropped or relaxed. Root reviewed the union against main after the
+reader's phase1 recommendation20261206-042336-340-MA2-final-read-a44e.
+Five generated documentation conflicts took main for regeneration by fast.
+Guarded fast passed on that resolved source; full final named results and
+fresh80 remain pending. Ship paragraph compressed to eleven physical lines
+including its heading, still explicitly provisional.
+
+Final reader mail20261206-042834-408-MA2-final-read-72c9 confirms the source
+sections stayed identical throughout fast and both rescue methods are
+byte-identical to accepted26dc1f172 (Game.resolveBank3201 bytes,
+Bank.recapitalisationNeeded927). The full fast log1324 bytes/30 lines,
+SHA256 `c042bfc2d531851f783c5d73652b75b364a4af0b7d164e603a9aa4e6ae822917`,
+reports exit0, compile77s, maps regenerated, Stale0 firm/244 informational
+soft; tree832 changed/796 generated. No warnings/errors; harness suite
+intentionally skipped by --fast, so no named-green claim. Capture
+`target/ma2-final-fast/working.patch` SHA256
+`a946a0da6bfe2ffa9283dd5f16384392cd8e633f5aa2e536638f3dc3b11d3074`,
+full diff HEAD before fast, pins26dc1f172+ed9b03600. Wrapper38212 and every
+guarded JVM ended; reader started no JVM and all its owned jobs ended.
+Generated Markdown's intentional hard-break spaces are retained. Publisher
+records and GameVersion match main exactly; no builder change to them.
+
+Reader verified all59 actual measurement rows and full policy/seed summary
+JSON are identical in0.9.284/0.9.286; SHOCK/T2 alone rescored FAIL->PASS
+against the unchanged population baseline. CBAC1's report records byte-equal
+80 CSVs; raw directories were unavailable locally, so this is recorded
+provenance, not a fresh byte rehash. No trace improvement is attributed to
+that rescore. Reader evidence `../ma2cx-inspect/target/final-read/report.md`.
 
 ## What a player sees
 

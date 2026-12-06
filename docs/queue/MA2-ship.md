@@ -1,19 +1,16 @@
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — MA2, a manufactured good's world band held to its chain — 2026-12-03, ready, see docs/queue/MA2-notes.md
-Fabricated steel, machinery, cars, vans, rolling stock and trucks now sell where the city stands at their chain's price: their inputs' bands at the
-city's own site and berth by their shares, plus their own part on the manufactures level (MA1's star 4, `WorldMarket.HELD`). The prototype's hold
-slipped because it held at Halifax with no berth: a city's first sea terminal raises a one-sided good's export floor about 35% while its two-sided
-inputs barely move, so on main fabricated steel stood up to 2.2 times its chain at a berth, and the study's tip months were each city's berth. The
-hold is the city's view, made in `refill`: the nations' January, their mill and buyer prices and every other good's band are main's to the bit,
-and main's berth law stands. The BLS indexes agree: fabricated structural metal rose 70% in 2020-22 to steel mill products' 140%. `WorldMarketCheck`
-section 16, red under three mutations of the change. The real policy rate's gap from neutral now builds a stance over a year, lowering expected
-inflation under tightening and raising it under easing (MTR1 folded in); ExpectationsCheck covers the channel and its saved state.
+Fabricated steel, machinery, cars, vans, rolling stock and trucks sell at their chain's price where the city stands:
+their input bands at the city's site and berth by their shares, plus their own part on the manufactures level (MA1's star4).
+The hold is the city's view in refill; nations' January, mill and buyer prices and every other band's formula are unchanged.
+The real policy rate's gap from neutral builds a stance over a year, lowering expected inflation under tightening and raising it under easing (MTR1).
 The stance is saved in the anchor's tenth slot; older saves start with none, with no format bump.
-Bank resolution now quotes the payment against the leverage exposure its cash creates, accounting for clearing an overdraft first. A bank whose
-earnings have already restored its capital recovers through the native rule without another payment or ownership change; the existing thresholds stand.
-The earlier 80 passed M1/F1 10/10 (24/25 active criteria) against 0.9.284 on snapshot `094b95b32`; `docs/ensemble/MA2.md`.
-Fresh final-model 80 and money review are pending after the reached bank-rescue mend; this ship file remains provisional.
+Bank resolution quotes the payment against the leverage exposure its cash creates, accounting for clearing an overdraft first.
+A bank whose earnings have restored its capital recovers through the native rule without another payment or ownership change; thresholds stand.
+WorldMarketCheck's held-band mutations, ExpectationsCheck's channel/save cases and CreditCrunchCheck's native rescue cases cover the model.
+The earlier80 passed M1/F1 10/10 (24/25 active criteria) against0.9.284 on snapshot094b95b32; docs/ensemble/MA2.md records that source.
+Fresh shipping-source named checks, final-model80 and a new money review remain pending; this ship file is provisional.
 ## queued
 | HMD1 | The home market's closing dust (after MA2): a month's closings applied in aggregate (`HomeMarket`, the summed transfer clipped to the holding, step 4) leave 3.8e-22 homes in a title the one-by-one closes sell out exactly (each sale clipped to what is left), and `HousingInventory.nothing()` prunes only exact zeros, so `HomeMarketCheck` 29's twins differ by one dust row (class 160/L, OUTBOUND) on MA2's path, where the buyers sell lots 12 and 16 out (main's 160/L keeps 1.83e-7; main already carries dust rows, 158/D90 at 3.1e-23). Snap a summed transfer within DUST of its holding to the holding, or prune a title row at a ulp-scale tolerance, so the two ways keep the same rows; then MA2's known-reds row goes | [MA2's notes](docs/queue/MA2-notes.md) |
 | PLT1 | PriceLevelCheck's twin onset reads a rounding fork a month wide as the factor's (after MA2): on MA2's played city merged with 0.9.270, FS2's rule failed a parting with no same-level pair apart, the exchange rate (`rate`, a real series) parting the founding-level twins from today's at month 85 by 1.38e-9 (1.4e-9 of the month's value, so it parts by LE1's measure too) while today's nudged pairs part on it at month 86 (main 0.9.271: month 73, 3 same-level pairs and 13 across); count a same-level parting in the same series within a month (or more nudges a level) as rounding, shown on `comparisonMachinery()`'s hand-made cities as FS2's was. The second way MA2 met, the onset reading a real series against its running size where the comparison reads the month's value (ScaleCheck's town merged with 0.9.274: meat's exports 8.2e-9 apart at month 54, inside 1e-9 of their 2,144.56 peak), LE1 mended at source (0.9.276, `parting()` by `gap()`), and its rows are gone; on 0.9.284 the played twins instead have a transient VANS demand/import onset at month 71 (0 same-level pairs, 1 across, gap 1.1183e-9), traced to smooth working-capital cancellation/credit feedback after the first demand gap >1e-12 at 66, with no effective MA2 band branch change and all existing audits clean through 72. PLT1 also needs a reduced credit-feedback fixture distinguishing this accumulated normalized-state effect from a unit/value discontinuity; the old next-month-fork explanation does not establish this case, and no tolerance is changed here | [MA2's notes](docs/queue/MA2-notes.md) |

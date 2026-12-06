@@ -1,0 +1,15 @@
+CBAC1-paper DONE: frozen source 55e70ef381e58d7d59df34af552888b88b7571be; no tracked edits/commits/push.
+Parent exact final: split short done; fast exit0 (0 firm/244 soft stale); all seven named exits0, exact suite 1 passed/0 failed, exact native success markers (RateRuleCheck uses its named marker).
+Printed OK status counts (no FAIL): CentralBankCost=92, BondPremium=193, Holders=694, CentralBankStatement=72, RateRule=190, SaveFile=2228, CentralBankPace=157.
+Money: Cost 60 months audited, pair gap <=2.84e-14k; Pace 79 months, worst residual 0.000000; Statements 299 each, zero off by more than a cent.
+Saves: Cost own discount/book and every line cross to the bit; live/reloaded next month match; SaveFile cash survives three loads unchanged at 66376.6592.
+Unmutated full control exit0, exact All checks passed., 92 OK statuses; purchase premium $0.500070k on $37.466314k face.
+A1 immediate purchase gains: exit1, 24 FAILED/24 actual FAIL labels; e.g. bought at 105 for 100: no gain, its cost carried (gains -5, own 0).
+A2 straight-line: exit1, 5 FAILED/5 FAIL labels; e.g. each month interest method, level yield, first step not straight-line.
+A3 realise against face: exit1, 4 FAILED/4 FAIL labels; sale gain against carrying and call discount/premium realisation both caught.
+A4 discard saved paperDiscount in CentralBank.restore(double[]): exit1, 3 FAILED/3 FAIL labels; saved book discount to the bit / next month / held pair.
+Exact match counts A1=1,A2=1,A3=1+1,A4=1; unchanged fixtures/laws/tolerances. Source hashes: source-manifest.json; patches: A*/mutation.patch.
+Explicit JDK21, sequential 9 JVMs; dual committed admission maxima OS=51.331%, counter=51.402%; all below 80%.
+All owned jobs exited; JVM PIDs 37516,25420,33680,6780,21924,36432,13592,37208,36540; classes released. No CentralBankCheck, gate, ensemble, or probe started.
+Saves isolated under target/paper-mutations/scratch/citybuildersim-tmp/<PID>/cbcost-*; actual paths in scratch-directories.txt/scratch-paths.jsonl; parent authorized unchanged scratch slots3/4.
+3336 stable parent class/resource hashes unchanged; full short/native logs, driver arguments, admissions, PID exits, mutation sources/classes and hashes retained here.

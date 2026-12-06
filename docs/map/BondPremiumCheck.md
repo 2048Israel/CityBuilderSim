@@ -1,6 +1,6 @@
 # BondPremiumCheck.java - 1,382 lines · 53 methods · 16 constants · harnesses
 
-`ham/citybuildersim/BondPremiumCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BondPremiumCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and
 > amortised over the paper's life by the interest method, and not a loss to its equity the month it buys.
@@ -50,6 +50,8 @@
 > runs section 7 alone.
 
 **Uses:** [HoldersCheck](HoldersCheck.md) (50), [Game](Game.md) (49), [Debt](Debt.md) (31), [Bank](Bank.md) (30), [LongPlaytest](LongPlaytest.md) (29), [Pieces](Pieces.md) (14), [LongTermBond](LongTermBond.md) (12), [DebtManager](DebtManager.md) (10), [MoneyAudit](MoneyAudit.md) (9), [PriceLevel](PriceLevel.md) (8), [HouseholdBalance](HouseholdBalance.md) (7), [BuildingManager](BuildingManager.md) (3), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (3), [UserInterface](UserInterface.md) (3), [DebtQuote](DebtQuote.md) (2), [Auction](Auction.md) (2), [Buyback](Buyback.md) (2), [ShortSellingCheck](ShortSellingCheck.md) (2), [Sectors](Sectors.md) (2), [Founding](Founding.md) (2), [CentralBank](CentralBank.md) (2), [TreasuryFund](TreasuryFund.md) (2), [MediumTermBond](MediumTermBond.md) (1), [CapitalFlows](CapitalFlows.md) (1), [CallCheck](CallCheck.md) (1), [LandParcel](LandParcel.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
+
+**Used by (1):** [CentralBankCostCheck](CentralBankCostCheck.md)
 
 ## Sections
 

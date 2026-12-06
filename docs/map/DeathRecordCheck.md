@@ -1,6 +1,6 @@
-# DeathRecordCheck.java - 955 lines · 25 methods · 7 constants · harnesses
+# DeathRecordCheck.java - 977 lines · 25 methods · 7 constants · harnesses
 
-`ham/citybuildersim/DeathRecordCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DeathRecordCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The running totals of the dead, by age and for the orphans and the unhoused.
 > 
@@ -9,16 +9,16 @@
 > graphs only. The months are recorded, the totals derived. Every claim sets
 > its own cause.
 
-**Uses:** [AgeBand](AgeBand.md) (44), [FamilyModel](FamilyModel.md) (30), [PopulationCohorts](PopulationCohorts.md) (21), [Game](Game.md) (18), [PayTier](PayTier.md) (16), [Unemployment](Unemployment.md) (7), [HistorySave](HistorySave.md) (5), [GameFiles](GameFiles.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [FamilyStructure](FamilyStructure.md) (2), [OwnerHousehold](OwnerHousehold.md) (2), [BuildingManager](BuildingManager.md) (1), [UnemployedHousehold](UnemployedHousehold.md) (1), [TempDirs](TempDirs.md) (1)
+**Uses:** [AgeBand](AgeBand.md) (44), [FamilyModel](FamilyModel.md) (30), [PopulationCohorts](PopulationCohorts.md) (21), [Game](Game.md) (20), [PayTier](PayTier.md) (16), [Unemployment](Unemployment.md) (7), [HistorySave](HistorySave.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [GameFiles](GameFiles.md) (3), [BuildingManager](BuildingManager.md) (2), [FamilyStructure](FamilyStructure.md) (2), [OwnerHousehold](OwnerHousehold.md) (2), [UnemployedHousehold](UnemployedHousehold.md) (1), [TempDirs](TempDirs.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 718 | · 1. who among the dead |
-| 748 | · 2. the running total |
-| 758 | · 3. a city whose employer closes |
-| 783 | · CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES. |
+| 740 | · 1. who among the dead |
+| 770 | · 2. the running total |
+| 780 | · 3. a city whose employer closes |
+| 805 | · CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES. |
 
 ## Constants
 
@@ -42,7 +42,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11 | 945 | **type** `public class DeathRecordCheck` | The running totals of the dead, by age and for the orphans and the unhoused. |
+| 11 | 967 | **type** `public class DeathRecordCheck` | The running totals of the dead, by age and for the orphans and the unhoused. |
 | 15 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 21 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 26 | 5 | `static void quietly(Runnable work)` |  |
@@ -65,7 +65,7 @@
 | 557 | 44 | `static void familiesKeptFirst()` | 6. |
 | 610 | 6 | `static double[] takeInGaps(FamilyModel f)` | THE TAKE-IN'S LAW (REV-HF1 P2, 2026-12-03). |
 | 617 | 5 | `static void takeInLaws(double[] worst)` |  |
-| 635 | 64 | `static void laterStarts(java.nio.file.Path root) throws java.io.IOException` |  |
-| 701 | 14 | `static Game copyOf(Game g, java.nio.file.Path root, String name) throws java.io.IOException` | The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. |
-| 716 | 239 | `public static void main(String[] args) throws Exception` |  |
+| 635 | 86 | `static void laterStarts(java.nio.file.Path root) throws java.io.IOException` |  |
+| 723 | 14 | `static Game copyOf(Game g, java.nio.file.Path root, String name) throws java.io.IOException` | The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. |
+| 738 | 239 | `public static void main(String[] args) throws Exception` |  |
 
