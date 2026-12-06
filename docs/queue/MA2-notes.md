@@ -23,7 +23,7 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 01:53):** SectorPicture, PriceLevel label, VaultMoneys
+**Resume point (12-06 02:00):** SectorPicture, PriceLevel label, VaultMoneys
 and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
 patch is committed d8116ce71; caused regression/mutation green, final full
 named PENDING box (star 16). CreditCrunch's production rescue mend is
@@ -34,13 +34,13 @@ MA2-g-large ended idle/exit 0 with all jobs ended. Root reviewed/applied
 its LargeExposure-only fixture-order mend (star 19), committed/pushed
 22654b0ba: original54+mend and combined f9d77ad72+mend both 105/105;
 old-order mutation two reds with the accepted rescue intact.
-Active MA2-g-kept-final exclusively owns `ma2cx-gate-fix` at 22654b0ba,
-host PID 36396, dispatch OS/counter 48.6465%/48.3274%; brief
-`target/MA2-g-kept-final-brief.md`. Wait for report/all jobs ended before
-reuse. It attempts deferred full Kept on the box only: status 05:47 had
-no heavy/check/reservation, but admission must be rechecked immediately
-before launch. If busy, return promptly with no owned job so the remaining
-short traces can continue. Four original traces remain:
+MA2-g-kept-final returned PENDING at 22654b0ba: the wrapper started after a
+free-box status, but CBAC1's gate took the box during compilation and no
+fresh Kept assertion executed. All check jobs ended; source tree clean.
+The earlier start notice described the wrapper, not actual harness admission.
+Full Kept remains PENDING. Next is Housing: original54 versus main d76,
+then combined 4de7f8bcf verification under the two-source protocol.
+Four original traces remain:
 MoneyPages, Housing, DeathRecord and Village1900. The safe two-source
 protocol is `target/MA2-original-red-two-source.md`.
 Previous delegates ended idle, all jobs ended; their evidence persists.
@@ -413,6 +413,22 @@ formerly 612; owners contribute 495, formerly 526). No known red is added.
 Run wider bank checks, final combined-model fast/named verification, fresh
 80 on the current shipping baseline, and obtain stranger money review.
 The earlier 80 and review cover their recorded sources, not this mend.
+
+**Kept full follow-up blocked at admission (12-06 01:57):** source22654b0ba,
+exact reviewed Kept hash unchanged. Box05:54 was free; the local guarded
+compile took 80s and exited 0, then CBAC1's gate held the box at05:56.
+The box-only wrapper refused laptop fallback and exited 1 at01:57:04.
+No full Kept JVM or fresh harness assertion ran, no remote run directory,
+no JavaFX/coverage/verdict claim. All captured Bash/Maven/judge/Maps/Stale
+processes ended (PIDs29184/26096/38840/22832/14052, retained handles/exits),
+OS49.05-49.45%/counter49.07-49.45%, no overlap. No source/model edit.
+Evidence `../ma2cx-gate-fix/target/gate-kept/final-provenance.txt`,
+`final-data.txt`, `named.log`, `named.exit`, `final-await.txt` and process
+records. A copied harness log matched the OLD trace hash4361d1f3; it was
+renamed `final-excluded-stale-KeptCheck.log` and excluded. The untracked
+wrapper now copies logs only when newer than its `.started` marker. The
+old focused21/0, mutation19/2 and Revenue10/0 remain earlier evidence;
+this admission failure adds no new green. Return to full named when free.
 
 **Wider BankCheck after star 18:** MA2-g-bank verified clean source
 08c715b85 with the accepted rescue model: Maven compile 0, full BankCheck
