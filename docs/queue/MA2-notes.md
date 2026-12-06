@@ -48,7 +48,7 @@ main, mail `MA2 80? <commit>`; wait for that go. This supersedes the earlier
 02:03 instruction to ask only if busy. Active short Village verification
 continues guarded locally; its combined pin remainsb33. No new80 started.
 
-**Resume point (12-06 02:53):** SectorPicture, PriceLevel exact label,
+**Resume point (12-06 03:13):** SectorPicture, PriceLevel exact label,
 VaultMoneys, PlantFreight, CreditCrunch, LargeExposure, Housing and
 DeathRecord are mended (stars13-15/17-21). BankCheck637/637 on rescue model.
 Root reviewed/applied DeathRecord's narrow caused-arrival fixture (star21):
@@ -56,11 +56,15 @@ original54 finding controlled against d76, combinedc1 full90/90, both
 mutations red, all32 owned processes ended. DeathRecord is committed/pushedb33a5d268. Its helper ended idle/exit0;
 root verified the complete saved patch/source hash against that committed
 source, restored only the reviewed source, then detached worker original54,
-clean. Active MA2-g-village exclusively owns `ma2cx-gate-fix`: original54 vs
-frozen d76, then combinedb33a5d268, preserving every accepted mend. Host
-PID27312, dispatch OS/counter50.5075%/50.4990%; brief
-`target/MA2-g-village-brief.md`. Wait for final report/all jobs ended/idle
-before reuse. Root has no other running job.
+clean. MA2-g-village original turn ended idle/exit0, all39 processes ended;
+its first proposed patch is NOT accepted (star22). Root reviewed its diff,
+held the weaker standing aggregate check, and requested a caused aggregate
+fixture retaining original1.5 and coverage. The SAME exclusive delegate now
+runs revision turn2 at combinedb33 with its saved proposed source, host
+PID23440; revision dispatch OS/counter55.2223%/55.2533%, brief
+`target/MA2-g-village-revision-brief.md`. No Village source applied to root.
+Root keeps decisions; no blanket threshold reduction. Wait for revised
+report/all jobs ended/idle before reuse. Root has no other running job.
 
 Kept's harness-only lifecycle mend (star16) has focused regression/mutation
 green, full named PENDING box. All final attempts produced zero fresh
@@ -1677,6 +1681,36 @@ JVMs, maximum OS/counter55.1348%/55.1332%; all owned jobs ended. Named short
 laptop authorized while nightly admission NO. No production/month/save/
 play trace effect, other harness or exception. Rescue's fresh80 and money
 review still owed.
+
+? 22. **Village1900 first proposal HELD: retain or genuinely cause the
+aggregate finding, rather than lower it and reuse the plant ratio.** The
+delegate reproduced original54 full57 OK/one FAIL139/93.75606, main full58/0
+155/84.12585. Actual native diploma flows account for all heads/workers;
+no lost school/migration/cohort event. Different bakery/farm/diner/bus
+investment and arrivals cause a legitimate changed path. Original harness
+on combinedb33 still has the same sole red, so rescue does not dispose of it.
+
+Its first proposed harness-only patch got62/62 with a dated-recipe mutation
+two reds, but lowered standing aggregate `p1900 > 1.5*w1900` to `p1900 >
+w1900`, moving1.5 to the first proposed Fabrication Shop (248/93.756 versus
+modern62/632.252). Root HOLD after scoped diff/evidence review: a legitimate
+path establishes the old premise was not caused, but does not by itself
+justify losing the original aggregate margin and partly duplicating the
+existing dated-crew/gate finding. No source from that proposal is applied.
+Its62/62 is not a final accepted green. Evidence is worker
+`target/gate-village/evidence.md`, original/main native flow captures and
+saved proposed patch; all39 first-turn processes ended,23 JVMs.
+
+Revision requested in bus dispatch20261206-031204-042-MA2-a4cc: prefer a
+bounded actual deterministic aggregate-shortage fixture retaining the
+original1.5 finding, seed/year/month/cases and every schooling/apprentice/
+cohort/save/money law. Use native mechanisms/model constants, not fabricated
+headcount/counters or selected path; do not build an exporter through its
+staffing gate. If real behavior instead requires a restatement, give a
+model-independent counterexample/primary evidence and a caused regression
+preserving aggregate education/staffing coverage for root's decision.
+No unilateral weaker aggregate law. Same delegate revision active; final
+fresh named and mutation evidence pending.
 
 ## What a player sees
 
