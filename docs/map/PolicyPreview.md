@@ -1,6 +1,6 @@
 # PolicyPreview.java - 718 lines · 56 methods · 2 constants · model
 
-`ham/citybuildersim/PolicyPreview.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyPreview.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What a staged set of the Policy tab's dials would do, by the model's own
 > arithmetic (0.7.36): the tax take under another policy, line by line, and
@@ -54,7 +54,7 @@
 > fills; that arrives in the month's own books, and every card on the tab
 > says so behind its (i). Pure: it reads the city and changes nothing.
 
-**Uses:** [Game](Game.md) (42), [TaxPolicy](TaxPolicy.md) (17), [TreasuryFund](TreasuryFund.md) (10), [HomeLoan](HomeLoan.md) (10), [WageBand](WageBand.md) (8), [EconomyManager](EconomyManager.md) (8), [Ports](Ports.md) (6), [Sectors](Sectors.md) (6), [Zoning](Zoning.md) (5), [Freight](Freight.md) (4), [JobType](JobType.md) (4), [DebtManager](DebtManager.md) (4), [Sector](Sector.md) (3), [Healthcare](Healthcare.md) (3), [LandManager](LandManager.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [Retail](Retail.md) (2), [PortDivision](PortDivision.md) (2), [LabourMarket](LabourMarket.md) (2), [BuildingType](BuildingType.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [Bank](Bank.md) (2), [Unemployment](Unemployment.md) (1), [Research](Research.md) (1), [EducationType](EducationType.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [Resource](Resource.md) (1), [PriceIndex](PriceIndex.md) (1), [CreditRules](CreditRules.md) (1)
+**Uses:** [Game](Game.md) (42), [TaxPolicy](TaxPolicy.md) (17), [TreasuryFund](TreasuryFund.md) (10), [HomeLoan](HomeLoan.md) (10), [WageBand](WageBand.md) (8), [EconomyManager](EconomyManager.md) (8), [Ports](Ports.md) (6), [Sectors](Sectors.md) (6), [Zoning](Zoning.md) (5), [DebtManager](DebtManager.md) (5), [Freight](Freight.md) (4), [JobType](JobType.md) (4), [Sector](Sector.md) (3), [Healthcare](Healthcare.md) (3), [LandManager](LandManager.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [Retail](Retail.md) (2), [PortDivision](PortDivision.md) (2), [LabourMarket](LabourMarket.md) (2), [BuildingType](BuildingType.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [Bank](Bank.md) (2), [Unemployment](Unemployment.md) (1), [Research](Research.md) (1), [EducationType](EducationType.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [Resource](Resource.md) (1), [PriceIndex](PriceIndex.md) (1), [CreditRules](CreditRules.md) (1)
 
 **Used by (23):** [BankStanceCheck](BankStanceCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralDials](CentralDials.md), [CreditRulesPane](CreditRulesPane.md), [DiscoveryCheck](DiscoveryCheck.md), [FloorView](FloorView.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroceryCheck](GroceryCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
 

@@ -42,7 +42,7 @@ remains. DataSave, PolicyPreview, RateRuleCheck, SaveFileCheck,
 CurrencyCheck and ui/PolicyScreen are main's whole bytes. The paper's native
 save/old-width and accounting-check repairs from6ca15e9c3 remain unchanged.
 
-Runtime validation is pending below.
+Runtime validation follows below.
 The ship file retires CBAC1 alone; ASH2-N already has its own queued row.
 The publisher appends queued rows and cannot update an existing one in place,
 so no duplicate ASH2-N row is added: its proposed wording is in the brief and
@@ -135,14 +135,74 @@ fails 6 (the step struck apart, the yield level, not straight-line's).
 
 ## Validation on the split tree
 
-Pending: neutral members byte-equal to main; CentralBankCheck on the free
-box; CentralBankCostCheck, BondPremiumCheck, HoldersCheck,
-CentralBankStatementCheck, RateRuleCheck, SaveFileCheck and --fast.
+The static neutral proof above passes. On the source at55e70ef38, local
+**--fast and all seven named short calls exit0**: CentralBankCostCheck,
+BondPremiumCheck, HoldersCheck, CentralBankStatementCheck, RateRuleCheck,
+full SaveFileCheck and CentralBankPaceCheck. Each named suite reports
+**1 passed,0 failed** and its exact native success marker. Parent26664
+exits0; it ran one named harness per call. Logs are
+target/cbac1/split-checks/NAME.txt, NAME-suite.txt and NAME-native.txt;
+PID/admission records are beside them. The fresh paper helper's exact-marker
+reports are20261205-224509-208-CBAC1-paper-fc29 and
+20261205-224532-416-CBAC1-paper-4802.
+
+The printed native OK-status counts are92,193,694,72,190,2228 and157 in
+that order. CostCheck audits60 months, its held-pair gap at most
+2.84e-14k; Pace audits79 months with worst residual0.000000; Statements'
+299 comparisons have none off by more than a cent. Current cost
+and every line's own discount cross the save to the bit and play on equally;
+SaveFileCheck preserves its cash value through three loads.
+
+**Paper laws red by mutation:** the full unmodified control exits0 with92
+OK statuses. Restoring immediate premium booking gives **24 failures**;
+straight-line accretion **5**; sale/call gains against face **4**; discarding
+saved paperDiscount **3**. Each mutant exits1 on actual assertions, with
+no fixture, tolerance or law changed. The control causes a0.500070k purchase
+premium on37.466314k face. [Patches, manifest and report](CBAC1-paper-mutations/README.md)
+are retained; complete sources/classes, PID/admission records and native
+logs are in ../cl-CBAC1-paper/target/paper-mutations/.
+
+All nine mutation JVMs finish (explicit JDK21); OS/counter maxima
+51.331/51.402%, all below80% at start. PIDs37516,25420,33680,6780,21924,
+36432,13592,37208,36540;3336 frozen class/resource hashes remain unchanged.
+Helper report20261205-225121-334-CBAC1-paper-e2e3. No live class/source was
+mutated.
+
+**CentralBankCheck exits0 on gatebox**, with the exact native success marker,
+**490 OK statuses,0 FAIL**, and suite **1 passed,0 failed in585s**. Box
+round trip603s; local/box compiles7s/11s. Remote Earth2/World1 and scratch
+tmp=/home/jerus/cbs/runs/check-CBAC1.XAL4pj verify actual box execution,
+without fallback. Money/M0 audits pass through the original flow, arrears,
+holdings, ceiling, rollover and surplus cases; section22's cumulative119
+months are green. Term-face conservation, saves and reform assertions pass.
+
+Parent26692 exits0. Server3798685, runner3798723, watchdog3798724,
+AllChecks3800465 and CentralBankCheck3800489 have all exited. The two
+status rows were one run's server/watchdog, not duplicate checks; no process
+was ended. Other builders' checks were left alone. Native/suite/client logs
+are in target/cbac1/split-checks/CentralBankCheck*.txt. Final delegated
+report20261205-231610-332-CBAC1-paper-600e.
+
+All requested retained harnesses and --fast exit0, with four meaningful
+paper mutants red. Every owned runner/helper JVM has ended. NeutralRateCheck
+does not remain in the source or registry. Final pick is **ALL307**;
+the money review line names CentralBank, CentralBankStatements, Debt,
+DebtManager and ui/CentralBankScreen. Paper serialization is also explicitly
+part of the split review despite DataSave being main's whole bytes.
+No full --pick,80 or dry run has run in this split. Regenerated indexes
+retain15 semantic map changes;774 date-only changes are restored. Introduced
+Markdown hard breaks use equivalent backslashes where needed for clean
+whitespace checks. Source has not changed after validation.
 NeutralRateCheck is entirely ASH2-N and is removed rather than run from
 stale compiled classes. Paper mutations are rerun after compilation.
 No conservation, money or save check is weakened. Long checks run on the
 box; the starter's17:20 override covers short local starts below80% on
 both committed-memory measures. Every owned runner retains its PID.
+The borrowed native save fixtures keep their scratch-local file numbers3/4:
+each Game is constructed with a unique GameFiles.scratch directory and every
+read/write/reload uses that passed directory. They never address Jerus's
+real slots or save folder. The helper verified those paths; the fixtures
+and their save laws remain unmodified.
 
 ## Publication still owed
 

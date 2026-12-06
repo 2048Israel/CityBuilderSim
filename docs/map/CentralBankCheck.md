@@ -1,6 +1,6 @@
-# CentralBankCheck.java - 3,028 lines · 56 methods · 18 constants · harnesses
+# CentralBankCheck.java - 3,024 lines · 56 methods · 18 constants · harnesses
 
-`ham/citybuildersim/CentralBankCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBankCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Proves the central bank's books: that money is made and destroyed on them
 > and nowhere else, every price 0.7.0 hangs off the policy rate, and its two
@@ -66,7 +66,7 @@
 
 **Uses:** [DebtManager](DebtManager.md) (130), [Game](Game.md) (102), [Debt](Debt.md) (82), [CentralBank](CentralBank.md) (46), [LongPlaytest](LongPlaytest.md) (29), [PriceLevel](PriceLevel.md) (24), [Bank](Bank.md) (22), [GameFiles](GameFiles.md) (21), [Rollover](Rollover.md) (15), [MoneyAudit](MoneyAudit.md) (14), [PriceIndex](PriceIndex.md) (10), [TreasuryLine](TreasuryLine.md) (9), [Expectations](Expectations.md) (8), [HouseholdBalance](HouseholdBalance.md) (5), [BankRulesCheck](BankRulesCheck.md) (5), [MediumTermBond](MediumTermBond.md) (5), [TreasuryJournal](TreasuryJournal.md) (4), [SectorBooks](SectorBooks.md) (3), [SectorStatements](SectorStatements.md) (3), [ShortTermTBill](ShortTermTBill.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [Household](Household.md) (2), [LongTermBond](LongTermBond.md) (2), [WorldEconomy](WorldEconomy.md) (2), [PolicyPreview](PolicyPreview.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Buyback](Buyback.md) (1), [Sector](Sector.md) (1), [Founding](Founding.md) (1), [Equity](Equity.md) (1)... and 2 more
 
-**Used by (4):** [BankRulesCheck](BankRulesCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [NeutralRateCheck](NeutralRateCheck.md), [RateRuleCheck](RateRuleCheck.md)
+**Used by (3):** [BankRulesCheck](BankRulesCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [RateRuleCheck](RateRuleCheck.md)
 
 ## Sections
 
@@ -123,13 +123,13 @@
 | 215 | `static PrintStream quiet` |  |
 | 302 | `static int monthsPlayed, monthsBroken, mostKindsInAMonth` |  |
 | 303 | `static double worstResidual` |  |
-| 2326 | `int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past` |  |
+| 2324 | `int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 207 | 2822 | **type** `public class CentralBankCheck` | Proves the central bank's books: that money is made and destroyed on them and nowhere else, every price 0.7.0 hangs off the policy rate, and its two dials - the holdings (0.7.1) and the advances ceiling (0.7.2). |
+| 207 | 2818 | **type** `public class CentralBankCheck` | Proves the central bank's books: that money is made and destroyed on them and nowhere else, every price 0.7.0 hangs off the policy rate, and its two dials - the holdings (0.7.1) and the advances ceiling (0.7.2). |
 | 217 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 222 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 232 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
@@ -202,7 +202,7 @@
 |---:|---:|---|---|
 | 2076 | 147 | `static void theSurplusPaysEveryone() throws Exception` |  |
 
-### 21. HOW STRICT (0.7.52) - the dial beside the target (DebtManager, (lines 2224-3028)
+### 21. HOW STRICT (0.7.52) - the dial beside the target (DebtManager, (lines 2224-3024)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -210,24 +210,24 @@
 | 2242 | 7 | `static double rule052(double inflation, double target, DebtManager.Strictness s)` | The rule at a step as it was from 0.7.52 to 0.7.80, written out: struck at the aim, on the gap past the band either side of it, at the step's weight. |
 | 2251 | 1 | `static boolean bits(double a, double b)` | Equal to the bit (a NaN as any NaN). |
 | 2307 | 7 | `static void worldPricesFall(Game g, double fall)` | A fall in the world's price level by `fall` (a fraction of it), at once: the level and the newest of the thirteen months it keeps (WorldEconomy.toSaveArray(), the level first, the ring oldest first, then the mean, the... |
-| 2325 | 19 | **type** `static final class LooseMonths` | The very loose twin's months by the side of its target the rule read (0.7.81): in a month under it the rate is Standard's, to the bit; in one over it, money cheaper than Standard's rule at that reading - inside the ba... |
-| 2329 | 14 | `void take(Game g, double read, double aimed, double holding, double said, double target, int month)` _(in CentralBankCheck.LooseMonths)_ | One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it, `holding` Standard's and `said` the rule's month, all read before it. |
-| 2345 | 331 | `static void howStrict() throws Exception` |  |
-| 2785 | 10 | `static Game probeCity(GameFiles files)` | The probe city: the playtest's founding (LongPlaytest.founding()) in its seed 7's shape since FR7 - 43 houses, then four months before the next 20 (seed 5's, 41 and four months, from 0.7.139; seed 8's, 40 and five mon... |
-| 2800 | 3 | `static Game shapedCity(GameFiles files, int houses, int months)` | A city founded in the given shape - `houses` before the next twenty, `months` played before them - and played as the probe city is (probeCity()) to STRICT_BRANCH. |
-| 2805 | 3 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff)` | ...with the causes of 1900 held off from the first month where asked (probeCity()). |
-| 2810 | 44 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff, int laterHouses)` | ...with the second House tranche of the playtest's seed, preserving the first twelve cities at twenty. |
-| 2856 | 3 | `static void playTo(Game g, int months)` | Up to `months` of the playtest's months, never past STRICT_BRANCH. |
-| 2861 | 9 | `static void strictMonth(Game g)` | One of a twin's months: the playtest's month, with nothing built. |
-| 2872 | 4 | **type** `record CityGap(int houses, int months, int laterHouses, long people, double strict, double standard)` | One city's very strict and Standard inflation a year over STRICT_HORIZON, and its people at the branch. |
-| 2874 | 1 | `double gap()` _(in CentralBankCheck.CityGap)_ | How far under Standard very strict ran, in a year's inflation: negative when it held prices lower. |
-| 2878 | 19 | `static double[] strictAgainstStandard(Game city, GameFiles files)` | The city saved at its branch, then its very strict and its Standard twin played STRICT_HORIZON months: their inflation a year, {strict, standard}. |
-| 2899 | 1 | `static int strictNeed(int cities)` | How many of `cities` must hold the claim: STRICT_SHARE of them, rounded up. |
-| 2902 | 6 | `static double median(double[] xs)` | The median of `xs`, of a sorted copy: the mean of the two middle values when there is an even number. |
-| 2910 | 5 | `static boolean strictHolds(double[] gaps)` | Whether very strict held prices lower than Standard over the set: the median gap under zero and at least strictNeed() of the gaps under it. |
-| 2924 | 28 | `static void strictRuleHalf()` | Very strict's half of "it holds prices lower than Standard" (CB2's median and share over STRICT_SHAPES, FS10): the rule's own, on ruleRate() at every target, from both sides of the reading where very strict's line and... |
-| 2954 | 5 | `static double crossing(double target)` | The reading at which very strict's rule and Standard's set the same rate at `target`, from the constants (strictRuleHalf()). |
-| 2966 | 13 | `static void noSpiralHalf(DebtManager.Strictness s)` | "No spiral" at an end of the dial (FS10): the rule's half of "its last year is within a full miss of the target". |
-| 2985 | 21 | `static double[] trustOnAPath(DebtManager.Strictness s, double annual)` | A bank at `s` over STRICT_HORIZON months of a basket rising `annual` a year (FS10): a bare PriceIndex, Expectations and DebtManager, the bank setting its rule's advice each month as the autopilot does (Game.nextMonth(... |
-| 3012 | 16 | `static void looseCostsTrust()` | "Very loose costs trust, through the lean measured against holding the target" (FS10): on a basket rising inside very loose's band and over the tolerance, Standard's rate is what holding the target takes (lean all the... |
+| 2323 | 19 | **type** `static final class LooseMonths` | The very loose twin's months by the side of its target the rule read (0.7.81): in a month under it the rate is Standard's, to the bit; in one over it, money cheaper than Standard's rule at that reading - inside the ba... |
+| 2327 | 14 | `void take(Game g, double read, double aimed, double said, double target, int month)` _(in CentralBankCheck.LooseMonths)_ | One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. |
+| 2343 | 329 | `static void howStrict() throws Exception` |  |
+| 2781 | 10 | `static Game probeCity(GameFiles files)` | The probe city: the playtest's founding (LongPlaytest.founding()) in its seed 7's shape since FR7 - 43 houses, then four months before the next 20 (seed 5's, 41 and four months, from 0.7.139; seed 8's, 40 and five mon... |
+| 2796 | 3 | `static Game shapedCity(GameFiles files, int houses, int months)` | A city founded in the given shape - `houses` before the next twenty, `months` played before them - and played as the probe city is (probeCity()) to STRICT_BRANCH. |
+| 2801 | 3 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff)` | ...with the causes of 1900 held off from the first month where asked (probeCity()). |
+| 2806 | 44 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff, int laterHouses)` | ...with the second House tranche of the playtest's seed, preserving the first twelve cities at twenty. |
+| 2852 | 3 | `static void playTo(Game g, int months)` | Up to `months` of the playtest's months, never past STRICT_BRANCH. |
+| 2857 | 9 | `static void strictMonth(Game g)` | One of a twin's months: the playtest's month, with nothing built. |
+| 2868 | 4 | **type** `record CityGap(int houses, int months, int laterHouses, long people, double strict, double standard)` | One city's very strict and Standard inflation a year over STRICT_HORIZON, and its people at the branch. |
+| 2870 | 1 | `double gap()` _(in CentralBankCheck.CityGap)_ | How far under Standard very strict ran, in a year's inflation: negative when it held prices lower. |
+| 2874 | 19 | `static double[] strictAgainstStandard(Game city, GameFiles files)` | The city saved at its branch, then its very strict and its Standard twin played STRICT_HORIZON months: their inflation a year, {strict, standard}. |
+| 2895 | 1 | `static int strictNeed(int cities)` | How many of `cities` must hold the claim: STRICT_SHARE of them, rounded up. |
+| 2898 | 6 | `static double median(double[] xs)` | The median of `xs`, of a sorted copy: the mean of the two middle values when there is an even number. |
+| 2906 | 5 | `static boolean strictHolds(double[] gaps)` | Whether very strict held prices lower than Standard over the set: the median gap under zero and at least strictNeed() of the gaps under it. |
+| 2920 | 28 | `static void strictRuleHalf()` | Very strict's half of "it holds prices lower than Standard" (CB2's median and share over STRICT_SHAPES, FS10): the rule's own, on ruleRate() at every target, from both sides of the reading where very strict's line and... |
+| 2950 | 5 | `static double crossing(double target)` | The reading at which very strict's rule and Standard's set the same rate at `target`, from the constants (strictRuleHalf()). |
+| 2962 | 13 | `static void noSpiralHalf(DebtManager.Strictness s)` | "No spiral" at an end of the dial (FS10): the rule's half of "its last year is within a full miss of the target". |
+| 2981 | 21 | `static double[] trustOnAPath(DebtManager.Strictness s, double annual)` | A bank at `s` over STRICT_HORIZON months of a basket rising `annual` a year (FS10): a bare PriceIndex, Expectations and DebtManager, the bank setting its rule's advice each month as the autopilot does (Game.nextMonth(... |
+| 3008 | 16 | `static void looseCostsTrust()` | "Very loose costs trust, through the lean measured against holding the target" (FS10): on a basket rising inside very loose's band and over the tolerance, Standard's rate is what holding the target takes (lean all the... |
 

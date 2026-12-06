@@ -1,0 +1,5 @@
+--- a/src/main/java/ham/citybuildersim/CentralBank.java
++++ b/src/main/java/ham/citybuildersim/CentralBank.java
+@@ -636 +636 @@
+-        paperDiscount += face - price;
++        paperGains -= price - face; // MUTATION A1: immediate purchase gain/loss
