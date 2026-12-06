@@ -56,8 +56,16 @@ native funded-work aggregate fixture: full76/76, trigger-removal68 OK/eight
 FAIL including EXACT original1.5 aggregate red. No production change or
 threshold reduction. All60 delegate processes ended,37 JVMs; host idle/exit0.
 Final reviewed source committed/pushedfa9cdfb4f, hash/provenance below.
-Worker atb33 with only that reviewed Village edit. Verify saved final source
-against root before scoped restore/reuse; no root job/helper currently runs.
+Root verified worker/final/root bytes and revision hash ledger before
+restoring only the reviewed Village source, detached worker54 clean, then
+dispatched MA2-g-money for the LAST original finding. This sole delegate now
+exclusively owns `ma2cx-gate-fix`, original54 vs frozen d76 then combined
+fd8680783, preserving every accepted mend. Host PID24440; admission OS/
+counter51.4795%/51.4774%; brief `target/MA2-g-money-brief.md`. Box07:37
+reported no jobs/reservations, admissionYES; recheck before named start and
+respect UX23 timing/UX26 Kept priority. Full MoneyPages includes pictures,
+so named BOX only; short nonpicture scoped diagnostics guarded local if
+busy. Wait for report/all jobs ended/idle before reuse. Root no other job.
 
 MoneyPages is the LAST original trace, one delegate. Protocol
 `target/MA2-original-red-two-source.md`: original54 vs frozen d76, then
