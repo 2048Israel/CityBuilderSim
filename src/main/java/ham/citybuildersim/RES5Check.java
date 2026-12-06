@@ -58,6 +58,7 @@ public class RES5Check {
         distressedExit();
         section("3. an unsold row's ask falls a markdown a month with no inflow and no trade, and the quote does not lift it");
         declining();
+        cohortsDecline();
         section("4. a dearer inflow moves a class's mean ask by composition only: the older row keeps falling");
         inflow();
         section("5. an ask at the tick sells nothing a buyer cannot fund: the homes are held and the row kept");
@@ -74,6 +75,7 @@ public class RES5Check {
         partialAndLast();
         section("11. a city saved mid-marketing and loaded asks and closes the next month as the city that saved");
         reload();
+        unbuilt();
         section("12. a redenomination scales the asks and the tick together");
         redenomination();
         section("13. bounded rows: months of exits, and a thousand times the homes, make no more rows than the bands");
@@ -278,6 +280,51 @@ public class RES5Check {
         check("an ask falls no lower than the tick, and stays there with its homes held (" + last.ask + ")",
                 atTick == hm.tick() && last.ask == hm.tick() && last.homes == homes && HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE) == owned0);
         check("...the tick is a cent of today's money", hm.tick() == HomeMarket.ASK_TICK);
+    }
+
+    /** ...and a seller who must sell (an estate's homes, as the month takes them in) the same: its own ask, marked down, not the quote's. */
+    static void cohortsDecline() {
+        Game g = city("res5-cohorts");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        double quote = hm.quote(key);
+        Household cell = HomeMarketCheck.workingCell(g, 0, 1000, 0);
+        HomeMarketCheck.giveTitles(g, key, 3);
+        hm.takeIn(g, List.of(new HouseholdBalance.HomeFlow(cell.key(), new Household.HomeKey(key.recipe(), key.dwelling(), false),
+                HomeMarketCheck.totalPosition(3, quote, 0, .05, 0, 0, 0, 0))), HomeMarket.Kind.ESTATE);
+        HomeMarket.Cohort c0 = estateOf(hm, key);
+        check("fixture: an estate's three homes taken in, asking the class's quote (" + quote + ")", c0 != null && Math.abs(c0.ask - quote) <= 1e-12 * quote);
+        close("...what came in is its own flow: three homes at the quote", hm.flow(HomeMarket.COHORT_VALUE_IN), 3 * quote, 1e-12);
+        if (c0 == null) return;
+        double ask = c0.ask, value0 = hm.cohortValue();
+        boolean exact = true, flows = true, identity = true;
+        for (int month = 1; month <= 6; month++) {
+            if (month == 3) {
+                HomeMarket.Snapshot snap = hm.snapshot();
+                for (HomeMarket.ClassRow r : snap.classes) r.quote *= 1.1;
+                hm.restore(snap);
+            }
+            double before = hm.cohortValue();
+            hm.month(g);
+            HomeMarket.Cohort c = estateOf(hm, key);
+            if (c == null) { exact = false; break; }
+            double want = ask * (1 - HomeMarket.MARKDOWN);
+            exact &= Math.abs(c.ask - want) <= 1e-12 * want && c.homes == 3;
+            flows &= Math.abs(hm.flow(HomeMarket.MARKDOWN_COHORTS) - 3 * (ask - c.ask)) <= 1e-9 * value0;
+            double sold = hm.closedValue(1) + hm.closedValue(2) + hm.closedValue(3) + hm.closedValue(4);
+            identity &= Math.abs(hm.cohortValue() - (before + hm.flow(HomeMarket.COHORT_VALUE_IN) - sold - hm.flow(HomeMarket.MARKDOWN_COHORTS))) <= 1e-9 * value0;
+            ask = c.ask;
+        }
+        System.out.printf("   the estate's ask from %,.4f to %,.4f in six months unsold, the quote up 10%% in the third%n", c0.ask, ask);
+        check("an estate's homes unsold ask MARKDOWN less each month, and the quote's rise did not lift them", exact);
+        check("...the cut is the cohorts' markdown flow, and what they ask is what they asked, plus what came in, less sales and markdown", flows && identity);
+    }
+
+    static HomeMarket.Cohort estateOf(HomeMarket hm, Key key) {
+        for (HomeMarket.Cohort c : hm.cohorts()) if (c.kind == HomeMarket.Kind.ESTATE && c.key().equals(key)) return c;
+        return null;
     }
 
     static void inflow() {
@@ -566,6 +613,29 @@ public class RES5Check {
         System.out.printf("   the next month: %,.2f exit homes asking %,.4f, %,.2f sold; loaded: %,.2f asking %,.4f, %,.2f sold%n",
                 hm.exitHomes(), hm.exitValue(), hm.flow(HomeMarket.EXIT_HOMES_SOLD), bm.exitHomes(), bm.exitValue(), bm.flow(HomeMarket.EXIT_HOMES_SOLD));
         check("...and the next month asks and closes the same, to the bit", HomeMarketCheck.identical(hm.snapshot(), bm.snapshot()));
+    }
+
+    /** A form Real Estate never built: none held, none put up, and the planner's questions of it answer without a fault (the played city, 12-06: the inventory refuses a class it does not know). */
+    static void unbuilt() {
+        Game g = HomeMarketCheck.ownerVillage("res5-unbuilt", HomeMarketCheck.VACANT_BLOCKS);
+        ham.citybuildersim.sectors.RealEstate re = g.getSectors().realEstate();
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        java.util.Set<Integer> built = new java.util.HashSet<>();
+        for (HousingInventory.Stock s : HomeMarketCheck.invOf(g).stock()) built.add(s.key().recipe());
+        int forms = 0;
+        boolean none = true;
+        String fault = null;
+        try {
+            for (BuildingsTemplate t : g.getBuildingManager().getTemplatesBySector(re.key())) {
+                if (t.getHousingRecipe() == null || built.contains(t.getId())) continue;
+                forms++;
+                none &= re.sellsStanding(t) && re.standingHeld(t) == 0 && re.limitSpareRetirement(t, 5, 0) == 0
+                        && hm.exit(g, t, 5, HomeMarket.Intent.ORDINARY) == 0;
+            }
+        } catch (RuntimeException e) { fault = e.toString(); }
+        System.out.printf("   %d forms of Real Estate's never built in the village (%d built); fault: %s%n", forms, built.size(), fault);
+        check("fixture: the village leaves forms of Real Estate's unbuilt", forms > 0);
+        check("a form never built holds no standing homes and puts none up, without a fault", fault == null && none && hm.exits().isEmpty());
     }
 
     static List<String> rows(HomeMarket hm) {

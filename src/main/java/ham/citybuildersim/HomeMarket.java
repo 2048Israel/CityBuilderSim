@@ -107,6 +107,7 @@ public final class HomeMarket {
     public static final String EXIT_HOMES_IN = "homes put up by Real Estate's exits", EXIT_VALUE_IN = "exits' asks put up",
             EXIT_HOMES_SOLD = "homes sold from Real Estate's exits", EXIT_VALUE_SOLD = "exits' sales",
             EXIT_MONTHS_SOLD = "homes x months listed, exits sold", EXIT_HOMES_GONE = "homes gone from Real Estate's exits",
+            COHORT_HOMES_IN = "homes put up by the sellers who must", COHORT_VALUE_IN = "cohorts' asks put up",
             COHORT_MONTHS_SOLD = "homes x months listed, cohorts sold",
             MARKDOWN_EXITS = "exits' asks marked down", MARKDOWN_COHORTS = "cohorts' asks marked down";
 
@@ -491,9 +492,10 @@ public final class HomeMarket {
         if (r == null || !(t.getCapacity() > 0) || !(r.capacity() > 0)) return 0;
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         double free = 0;
-        for (HousingRecipe.Dwelling d : r.mix()) {
-            Key key = new Key(t.getId(), d.id());
-            free += Math.max(0, inv.owned(key, Owner.REAL_ESTATE) - exitHomes(key)) * d.capacity();
+        // ...of the classes the inventory holds: a recipe never built has none, and the inventory refuses a class it does not know
+        for (HousingInventory.Stock s : inv.stock()) {
+            if (s.key().recipe() != t.getId()) continue;
+            free += Math.max(0, inv.owned(s.key(), Owner.REAL_ESTATE) - exitHomes(s.key())) * s.dwelling().capacity();
         }
         return (long) Math.floor(free / r.capacity() * (1 + DUST));
     }
@@ -1076,11 +1078,12 @@ public final class HomeMarket {
                 n.kind = kind; n.cell = cell; n.recipe = k.recipe(); n.dwelling = k.dwelling(); n.insured = k.insured();
                 return n;
             });
-            double fresh = quote(new Key(f.key().recipe(), f.key().dwelling()));
+            double fresh = quote(new Key(f.key().recipe(), f.key().dwelling())), was = c.homes * c.ask;
             if (!(c.ask > 0)) c.ask = fresh;
             c.ask = meanAsk(c.homes, c.ask, homes, fresh);
             // ...and what they cost and owe whole: a title short by a rounding takes no loan off the bank's book.
             c.homes += homes; c.basis += p.basis; c.balance += p.balance; c.rateWeight += p.rateWeight;
+            add(COHORT_HOMES_IN, homes); add(COHORT_VALUE_IN, c.homes * c.ask - was);   // what came in, its asks apart from the markdown
             c.owedLoan += p.owedLoan; c.owedFee += p.owedFee; c.owedTax += p.owedTax; c.owedCost += p.owedCost;
         }
         if (onLost.calls > 0) post(game, onLost);
@@ -1126,19 +1129,20 @@ public final class HomeMarket {
         if (r == null || structures <= 0 || intent == null) return 0;
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         double put = 0;
-        for (HousingRecipe.Dwelling d : r.mix()) {
-            Key key = new Key(t.getId(), d.id());
-            double take = Math.min(structures * (double) d.count(), Math.max(0, inv.owned(key, Owner.REAL_ESTATE) - exitHomes(key)));
+        for (HousingInventory.Stock s : inv.stock()) {                    // the classes it holds (standingHeld())
+            if (s.key().recipe() != t.getId()) continue;
+            Key key = s.key();
+            double take = Math.min(structures * (double) s.dwelling().count(), Math.max(0, inv.owned(key, Owner.REAL_ESTATE) - exitHomes(key)));
             if (!(take > DUST)) continue;
-            Exit e = exits.computeIfAbsent(new ExitKey(t.getId(), d.id(), intent, 0), k -> {
+            Exit e = exits.computeIfAbsent(new ExitKey(t.getId(), key.dwelling(), intent, 0), k -> {
                 Exit n = new Exit();
                 n.recipe = k.recipe(); n.dwelling = k.dwelling(); n.intent = k.intent();
                 return n;
             });
-            double fresh = quote(key);
+            double fresh = quote(key), was = e.homes * e.ask;
             e.ask = meanAsk(e.homes, e.ask, take, fresh);
             e.homes += take;
-            add(EXIT_HOMES_IN, take); add(EXIT_VALUE_IN, take * fresh);
+            add(EXIT_HOMES_IN, take); add(EXIT_VALUE_IN, e.homes * e.ask - was);
             put += take;
         }
         return put;
@@ -2048,7 +2052,7 @@ public final class HomeMarket {
             if (lo > 0) out.add(new Listing(null, i.key, true, lo, r.quote));
             for (Exit e : ex) {
                 if (!(e.homes > 0)) continue;
-                if (!(e.ask > 0)) e.ask = Math.max(tick, r.quote);
+                if (!(e.ask > 0)) { e.ask = Math.max(tick, r.quote); add(EXIT_VALUE_IN, e.homes * e.ask); }   // put up with no quote: its ask is struck now
                 e.offered = true;
                 double v = e.homes * ev / out1, o = e.homes * eo / out1;
                 if (v > 0) out.add(Listing.exitLot(e, false, v));
@@ -2071,7 +2075,7 @@ public final class HomeMarket {
             Info i = infos.get(c.key());
             if (i == null || !(c.homes > 0)) continue;
             ClassRow r = row(i);
-            if (!(c.ask > 0)) c.ask = Math.max(tick, r.quote);
+            if (!(c.ask > 0)) { c.ask = Math.max(tick, r.quote); add(COHORT_VALUE_IN, c.homes * c.ask); }   // ...the same for a cohort (or a save from before RES5)
             c.offered = true;
             lots.computeIfAbsent(new LotKey(c.key(), c.kind, c.band), k -> new ArrayList<>()).add(c);
             r.offered += c.homes;
