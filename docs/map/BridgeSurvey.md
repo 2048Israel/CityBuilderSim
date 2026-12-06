@@ -1,4 +1,4 @@
-# BridgeSurvey.java - 438 lines · 25 methods · 11 constants · model
+# BridgeSurvey.java - 457 lines · 27 methods · 11 constants · model
 
 `ham/citybuildersim/BridgeSurvey.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -32,19 +32,19 @@
 | line | section |
 |---:|---|
 | 54 | THE GROUND - what the survey reads |
-| 106 | THE ANSWER |
-| 149 | THE SEARCH |
+| 122 | THE ANSWER |
+| 165 | THE SEARCH |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 113 | `BridgeSurvey.Why.OK` | A chain was found, no longer than the cap. |
-| 115 | `BridgeSurvey.Why.SAME_LANDMASS` | Both ends would be on one landmass: the far landmass is the only one the city has linked (or the city owns one). |
-| 117 | `BridgeSurvey.Why.NOT_DRY` | The city owns no dry ground on the far landmass touching water a bridge can cross. |
-| 119 | `BridgeSurvey.Why.DEEP` | The bridgeable water is walled in by deep water: deepM() deep, deepOutM() out from the far shore. |
-| 121 | `BridgeSurvey.Why.TOO_LONG` | Longer than the cap: lengthM() found within the window, or over the window (over()) with no chain found in it. |
-| 123 | `BridgeSurvey.Why.NO_LANDING` | The water ends at ground that is no landing: not owned, steep, or on a landmass the city has not linked. |
+| 129 | `BridgeSurvey.Why.OK` | A chain was found, no longer than the cap. |
+| 131 | `BridgeSurvey.Why.SAME_LANDMASS` | Both ends would be on one landmass: the far landmass is the only one the city has linked (or the city owns one). |
+| 133 | `BridgeSurvey.Why.NOT_DRY` | The city owns no dry ground on the far landmass touching water a bridge can cross. |
+| 135 | `BridgeSurvey.Why.DEEP` | The bridgeable water is walled in by deep water: deepM() deep, deepOutM() out from the far shore. |
+| 137 | `BridgeSurvey.Why.TOO_LONG` | Longer than the cap: lengthM() found within the window, or over the window (over()) with no chain found in it. |
+| 139 | `BridgeSurvey.Why.NO_LANDING` | The water ends at ground that is no landing: not owned, steep, or on a landmass the city has not linked. |
 
 ## Constants
 
@@ -57,10 +57,10 @@
 | 46 | `BridgeSurvey.DIAGONAL_DM` | `(int) Math.round(World.PLOT_M * 10 * Math.sqrt(2))` | A step along a diagonal, in decimetres: 30 x sqrt(2) m, 424.26 rounded. |
 | 49 | `BridgeSurvey.LIMIT_DM` | `(int) Math.round(SEARCH_LIMIT_M * 10)` | The cost limit in decimetres. |
 | 52 | `BridgeSurvey.MARGIN_PLOTS` | `(long) Math.ceil(SEARCH_LIMIT_M / World.PLOT_M)` | The margin the window is widened by, in plots. |
-| 154 | `BridgeSurvey.WALL` | `0, WATER = 1, DEEP = 2, FAR = 3, NEAR = 4` | The plot codes the search reads a classified plot by. |
-| 157 | `BridgeSurvey.DX` | `{ 1, 1, 0, - 1, - 1, - 1, 0, 1 }` | The direction's step in plots and its cost in decimetres: E, SE, S, SW, W, NW, N, NE (index 8 marks a source). |
-| 158 | `BridgeSurvey.DY` | `{ 0, 1, 1, 1, 0, - 1, - 1, - 1 }` |  |
-| 159 | `BridgeSurvey.SOURCE` | `8` |  |
+| 170 | `BridgeSurvey.WALL` | `0, WATER = 1, DEEP = 2, FAR = 3, NEAR = 4` | The plot codes the search reads a classified plot by. |
+| 173 | `BridgeSurvey.DX` | `{ 1, 1, 0, - 1, - 1, - 1, 0, 1 }` | The direction's step in plots and its cost in decimetres: E, SE, S, SW, W, NW, N, NE (index 8 marks a source). |
+| 174 | `BridgeSurvey.DY` | `{ 0, 1, 1, 1, 0, - 1, - 1, - 1 }` |  |
+| 175 | `BridgeSurvey.SOURCE` | `8` |  |
 
 ## Fields (state)
 
@@ -70,71 +70,74 @@
 | 63 | `public final byte[] relief` | The relief (World.FLAT to World.VERY_STEEP); read only for owned dry plots. |
 | 65 | `public final int[] landmass` | The landmass of a dry plot (home's where the data says none); read only for owned dry plots, anything for water. |
 | 67 | `public final boolean[] owned` | Whether the city owns the plot. |
-| 163 | `final byte[] code` |  |
-| 164 | `final int[] cost` |  |
-| 165 | `final byte[] dir` |  |
-| 172 | `long[] a` |  |
-| 173 | `int n` |  |
-| 218 | `final Ground g` |  |
-| 219 | `final int far` |  |
-| 220 | `final int[] linked` |  |
-| 221 | `final Tile scratch` |  |
-| 222 | `final Map<Long, Cell> cells` |  |
-| 223 | `long wx0, wy0, wx1, wy1` | the window, in plots, half-open |
-| 224 | `long tilesRead, expanded` | the window, in plots, half-open |
-| 226 | `long lastKey` | The last cell asked for. |
-| 227 | `Cell last` |  |
+| 179 | `final byte[] code` |  |
+| 180 | `final int[] cost` |  |
+| 181 | `final byte[] dir` |  |
+| 188 | `long[] a` |  |
+| 189 | `int n` |  |
+| 220 | `static int surveysRun` | How many surveys have run in this process (AP13): a harness reads that a survey kept by the game is not run again. |
+| 238 | `final Ground g` |  |
+| 239 | `final int far` |  |
+| 240 | `final int[] linked` |  |
+| 241 | `final Tile scratch` |  |
+| 242 | `final Map<Long, Cell> cells` |  |
+| 243 | `long wx0, wy0, wx1, wy1` | the window, in plots, half-open |
+| 244 | `long tilesRead, expanded` | the window, in plots, half-open |
+| 246 | `long lastKey` | The last cell asked for. |
+| 247 | `Cell last` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 410 | **type** `public final class BridgeSurvey` | The survey of a long bridge's crossing: the shortest chain of plots from the city's own dry ground on a far landmass to its own buildable ground on a linked one, across water that is FRESH or SHALLOW all the way - fou... |
+| 29 | 429 | **type** `public final class BridgeSurvey` | The survey of a long bridge's crossing: the shortest chain of plots from the city's own dry ground on a far landmass to its own buildable ground on a linked one, across water that is FRESH or SHALLOW all the way - fou... |
 | 31 | 1 | `private BridgeSurvey()` |  |
 
-### THE GROUND - what the survey reads (lines 54-105)
+### THE GROUND - what the survey reads (lines 54-121)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 59 | 18 | **type** `public static final class Tile` | One tile's plots as the survey reads them: World.TILE x World.TILE, row by row (index py x World.TILE + px). |
 | 70 | 6 | `public void clear()` _(in BridgeSurvey.Tile)_ | Clears the tile to open sea, nothing owned. |
-| 79 | 23 | **type** `public interface Ground` | What the survey needs of the world and the city: its home landmass, its linked set, where it owns ground, a tile of terrain and a water plot's depth. |
+| 79 | 39 | **type** `public interface Ground` | What the survey needs of the world and the city: its home landmass, its linked set, where it owns ground, a tile of terrain and a water plot's depth. |
 | 81 | 1 | `int home()` _(in BridgeSurvey.Ground)_ | The home landmass's id. |
 | 84 | 1 | `int[] linkedIds()` _(in BridgeSurvey.Ground)_ | The landmasses the city's buildings may stand on, ids ascending (Landmasses.closure()). |
 | 87 | 1 | `long[] ownedTiles()` _(in BridgeSurvey.Ground)_ | The tiles the city owns some ground in, as keys (tx << 32 ^ ty & 0xffffffff): see key(). |
 | 94 | 1 | `default boolean mayHold(long tx, long ty, int landmass)` _(in BridgeSurvey.Ground)_ | Whether a tile's plots can include dry ground of this landmass: false only where the ground knows they cannot (the Earth's landmass layer names no such cell near the tile), so that the search for the far landmass's gr... |
-| 97 | 1 | `void tile(long tx, long ty, Tile out)` _(in BridgeSurvey.Ground)_ | Fills a tile (clearing it first): cover, ownership, and for an owned dry plot its relief and landmass. |
-| 100 | 1 | `double depthM(long x, long y)` _(in BridgeSurvey.Ground)_ | The depth, metres, of the water at a plot: 0 on fresh water, which the World holds no depth for. |
-| 104 | 1 | `public static long key(long tx, long ty)` | A tile's key as ownedTiles() gives it. |
+| 101 | 1 | `default long[] seedTiles(int landmass)` _(in BridgeSurvey.Ground)_ | The tiles the survey of this landmass seeds from: ownedTiles() that mayHold() it, in ownedTiles()'s order (seedTilesOf()). |
+| 104 | 7 | `static long[] seedTilesOf(Ground g, int landmass)` _(in BridgeSurvey.Ground)_ | What seedTiles() is: ownedTiles() filtered by mayHold(), in order - each owned tile asked once. |
+| 113 | 1 | `void tile(long tx, long ty, Tile out)` _(in BridgeSurvey.Ground)_ | Fills a tile (clearing it first): cover, ownership, and for an owned dry plot its relief and landmass. |
+| 116 | 1 | `double depthM(long x, long y)` _(in BridgeSurvey.Ground)_ | The depth, metres, of the water at a plot: 0 on fresh water, which the World holds no depth for. |
+| 120 | 1 | `public static long key(long tx, long ty)` | A tile's key as ownedTiles() gives it. |
 
-### THE ANSWER (lines 106-148)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 111 | 14 | **type** `public enum Why` | Why a crossing is refused, or OK. |
-| 134 | 14 | **type** `public record Result(Why why, int far, double lengthM, boolean over, double deepestM, double meanM, double ...` | A surveyed crossing. |
-| 139 | 1 | `public boolean ok()` _(in BridgeSurvey.Result)_ | Whether the crossing can be ordered. |
-| 142 | 1 | `public boolean found()` _(in BridgeSurvey.Result)_ | The nearest-landing figures are real (OK, or TOO_LONG with a chain found). |
-| 144 | 3 | `static Result refused(Why why, int far)` _(in BridgeSurvey.Result)_ |  |
-
-### THE SEARCH (lines 149-438)
+### THE ANSWER (lines 122-164)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 162 | 7 | **type** `private static final class Cell` | One tile of the search: what each plot is, the cost to reach it (decimetres) and the direction it was reached by. |
-| 167 | 1 | `Cell()` _(in BridgeSurvey.Cell)_ |  |
-| 171 | 31 | **type** `private static final class Heap` | A binary min-heap of longs. |
-| 175 | 11 | `void push(long v)` _(in BridgeSurvey.Heap)_ |  |
-| 187 | 14 | `long pop()` _(in BridgeSurvey.Heap)_ |  |
-| 208 | 8 | `public static Result survey(Ground g, int far)` | Surveys the crossing from the city's ground on landmass `far` to its buildable ground on a linked landmass other than it. |
-| 217 | 221 | **type** `private static final class Search` |  |
-| 229 | 5 | `Search(Ground g, int far, int[] linked)` _(in BridgeSurvey.Search)_ |  |
-| 235 | 4 | `boolean isLinked(int id)` _(in BridgeSurvey.Search)_ |  |
-| 241 | 9 | `byte classify(int i)` _(in BridgeSurvey.Search)_ | What a plot of the scratch tile is, as the search sees it. |
-| 251 | 15 | `Cell cell(long tx, long ty)` _(in BridgeSurvey.Search)_ |  |
-| 267 | 3 | `static int at(long x, long y)` _(in BridgeSurvey.Search)_ |  |
-| 271 | 3 | `long pack(int cost, long x, long y)` _(in BridgeSurvey.Search)_ |  |
-| 275 | 97 | `Result run(long started)` _(in BridgeSurvey.Search)_ |  |
-| 374 | 5 | `Result finish(Result r, long started)` _(in BridgeSurvey.Search)_ | The answer with the record of the search filled in. |
-| 381 | 56 | `Result chain(long gx, long gy)` _(in BridgeSurvey.Search)_ | The chain back from the near landing to the far shore it began on: OK, or TOO_LONG when longer than the cap. |
+| 127 | 14 | **type** `public enum Why` | Why a crossing is refused, or OK. |
+| 150 | 14 | **type** `public record Result(Why why, int far, double lengthM, boolean over, double deepestM, double meanM, double ...` | A surveyed crossing. |
+| 155 | 1 | `public boolean ok()` _(in BridgeSurvey.Result)_ | Whether the crossing can be ordered. |
+| 158 | 1 | `public boolean found()` _(in BridgeSurvey.Result)_ | The nearest-landing figures are real (OK, or TOO_LONG with a chain found). |
+| 160 | 3 | `static Result refused(Why why, int far)` _(in BridgeSurvey.Result)_ |  |
+
+### THE SEARCH (lines 165-457)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 178 | 7 | **type** `private static final class Cell` | One tile of the search: what each plot is, the cost to reach it (decimetres) and the direction it was reached by. |
+| 183 | 1 | `Cell()` _(in BridgeSurvey.Cell)_ |  |
+| 187 | 31 | **type** `private static final class Heap` | A binary min-heap of longs. |
+| 191 | 11 | `void push(long v)` _(in BridgeSurvey.Heap)_ |  |
+| 203 | 14 | `long pop()` _(in BridgeSurvey.Heap)_ |  |
+| 227 | 9 | `public static Result survey(Ground g, int far)` | Surveys the crossing from the city's ground on landmass `far` to its buildable ground on a linked landmass other than it. |
+| 237 | 220 | **type** `private static final class Search` |  |
+| 249 | 5 | `Search(Ground g, int far, int[] linked)` _(in BridgeSurvey.Search)_ |  |
+| 255 | 4 | `boolean isLinked(int id)` _(in BridgeSurvey.Search)_ |  |
+| 261 | 9 | `byte classify(int i)` _(in BridgeSurvey.Search)_ | What a plot of the scratch tile is, as the search sees it. |
+| 271 | 15 | `Cell cell(long tx, long ty)` _(in BridgeSurvey.Search)_ |  |
+| 287 | 3 | `static int at(long x, long y)` _(in BridgeSurvey.Search)_ |  |
+| 291 | 3 | `long pack(int cost, long x, long y)` _(in BridgeSurvey.Search)_ |  |
+| 295 | 96 | `Result run(long started)` _(in BridgeSurvey.Search)_ |  |
+| 393 | 5 | `Result finish(Result r, long started)` _(in BridgeSurvey.Search)_ | The answer with the record of the search filled in. |
+| 400 | 56 | `Result chain(long gx, long gy)` _(in BridgeSurvey.Search)_ | The chain back from the near landing to the far shore it began on: OK, or TOO_LONG when longer than the cap. |
 

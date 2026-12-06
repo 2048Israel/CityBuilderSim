@@ -1,4 +1,4 @@
-# IslandLinkCheck.java - 814 lines · 26 methods · 7 constants · harnesses
+# IslandLinkCheck.java - 815 lines · 26 methods · 7 constants · harnesses
 
 `ham/citybuildersim/IslandLinkCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -50,7 +50,7 @@
 > 
 > Every premise is asserted before what rests on it.
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (83), [LandmassCheck](LandmassCheck.md) (71), [Landmasses](Landmasses.md) (34), [BridgeCheck](BridgeCheck.md) (34), [AutoBuilder](AutoBuilder.md) (29), [LongPlaytest](LongPlaytest.md) (29), [Game](Game.md) (27), [Bridges](Bridges.md) (14), [World](World.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (13), [BridgeSurvey](BridgeSurvey.md) (4), [Founding](Founding.md) (3), [EarthCheck](EarthCheck.md) (3), [BridgeView](BridgeView.md) (3), [Timing](Timing.md) (2), [Traffic](Traffic.md) (2), [Ports](Ports.md) (2), [EarthData](EarthData.md) (2), [BuildingType](BuildingType.md) (2), [GameFiles](GameFiles.md) (2), [ChildcareCheck](ChildcareCheck.md) (2), [EarthTerrain](EarthTerrain.md) (1), [TempDirs](TempDirs.md) (1), [AutoBuildCheck](AutoBuildCheck.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (83), [LandmassCheck](LandmassCheck.md) (71), [Landmasses](Landmasses.md) (34), [BridgeCheck](BridgeCheck.md) (34), [AutoBuilder](AutoBuilder.md) (29), [LongPlaytest](LongPlaytest.md) (29), [Game](Game.md) (27), [Bridges](Bridges.md) (14), [World](World.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (13), [BridgeSurvey](BridgeSurvey.md) (6), [Founding](Founding.md) (3), [EarthCheck](EarthCheck.md) (3), [BridgeView](BridgeView.md) (3), [Timing](Timing.md) (2), [Traffic](Traffic.md) (2), [Ports](Ports.md) (2), [EarthData](EarthData.md) (2), [BuildingType](BuildingType.md) (2), [GameFiles](GameFiles.md) (2), [ChildcareCheck](ChildcareCheck.md) (2), [EarthTerrain](EarthTerrain.md) (1), [TempDirs](TempDirs.md) (1), [AutoBuildCheck](AutoBuildCheck.md) (1)
 
 ## Sections
 
@@ -58,14 +58,14 @@
 |---:|---|
 | 232 | MAIN |
 | 269 | 1. THE RULE, A CROSSING ALLOWED |
-| 321 | 2. THE RULE, DEEP SEA |
-| 387 | 3. NO LINK, OR NOTHING TO LINK |
-| 451 | 4. THE AUTO-BUILDER, A CROSSING |
-| 535 | 5. THE AUTO-BUILDER, DEEP SEA |
-| 594 | 6. THE MONEY |
-| 646 | 7. THE BRIDGE STANDS AND LINKS |
-| 685 | 8. THE TEST PLAYER LINKS AS THE AUTO-BUILDER DOES |
-| 734 | 9. COUNTED IN A PLAYED RUN |
+| 322 | 2. THE RULE, DEEP SEA |
+| 388 | 3. NO LINK, OR NOTHING TO LINK |
+| 452 | 4. THE AUTO-BUILDER, A CROSSING |
+| 536 | 5. THE AUTO-BUILDER, DEEP SEA |
+| 595 | 6. THE MONEY |
+| 647 | 7. THE BRIDGE STANDS AND LINKS |
+| 686 | 8. THE TEST PLAYER LINKS AS THE AUTO-BUILDER DOES |
+| 735 | 9. COUNTED IN A PLAYED RUN |
 
 ## Constants
 
@@ -84,14 +84,14 @@
 | line | field | says |
 |---:|---|---|
 | 61 | `static int fails` |  |
-| 456 | `static LandmassCheck.City bridged` | The city section 4 played and section 7 stands the bridge of. |
-| 457 | `static int bridgedIsland` |  |
+| 457 | `static LandmassCheck.City bridged` | The city section 4 played and section 7 stands the bridge of. |
+| 458 | `static int bridgedIsland` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 756 | **type** `public class IslandLinkCheck` | The island link checked (AL1, 2026-11-09; docs/queue/AL1.md): the rule that says what the city should order to link an island it owns ground on, the automatic builder that orders it once its orders lack ground, and th... |
+| 59 | 757 | **type** `public class IslandLinkCheck` | The island link checked (AL1, 2026-11-09; docs/queue/AL1.md): the rule that says what the city should order to link an island it owns ground on, the automatic builder that orders it once its orders lack ground, and th... |
 | 76 | 4 | `static void check(String label, boolean ok)` |  |
 | 81 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 87 | 1 | `static boolean near(double a, double b)` | Two figures are one within a part in a billion. |
@@ -116,57 +116,57 @@
 |---:|---:|---|---|
 | 236 | 32 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. THE RULE, A CROSSING ALLOWED (lines 269-320)
+### 1. THE RULE, A CROSSING ALLOWED (lines 269-321)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 273 | 47 | `static void ruleWithACrossing(BridgeCheck.Island isle)` |  |
+| 273 | 48 | `static void ruleWithACrossing(BridgeCheck.Island isle)` |  |
 
-### 2. THE RULE, DEEP SEA (lines 321-386)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 325 | 61 | `static void ruleOnDeepSea(LandmassCheck.Fixtures f, BridgeCheck.Island isle)` |  |
-
-### 3. NO LINK, OR NOTHING TO LINK (lines 387-450)
+### 2. THE RULE, DEEP SEA (lines 322-387)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 391 | 59 | `static void noLink(LandmassCheck.Fixtures f, BridgeCheck.Island isle, BridgeCheck.Island dry, Path root)` |  |
+| 326 | 61 | `static void ruleOnDeepSea(LandmassCheck.Fixtures f, BridgeCheck.Island isle)` |  |
 
-### 4. THE AUTO-BUILDER, A CROSSING (lines 451-534)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 459 | 75 | `static void autoBuilderOnACrossing(LandmassCheck.Fixtures f, BridgeCheck.Island isle)` |  |
-
-### 5. THE AUTO-BUILDER, DEEP SEA (lines 535-593)
+### 3. NO LINK, OR NOTHING TO LINK (lines 388-451)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 539 | 54 | `static void autoBuilderOnDeepSea(LandmassCheck.Fixtures f, BridgeCheck.Island isle)` |  |
+| 392 | 59 | `static void noLink(LandmassCheck.Fixtures f, BridgeCheck.Island isle, BridgeCheck.Island dry, Path root)` |  |
 
-### 6. THE MONEY (lines 594-645)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 598 | 47 | `static void theMoney(BridgeCheck.Island isle)` |  |
-
-### 7. THE BRIDGE STANDS AND LINKS (lines 646-684)
+### 4. THE AUTO-BUILDER, A CROSSING (lines 452-535)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 650 | 34 | `static void theBridgeStands(BridgeCheck.Island isle)` |  |
+| 460 | 75 | `static void autoBuilderOnACrossing(LandmassCheck.Fixtures f, BridgeCheck.Island isle)` |  |
 
-### 8. THE TEST PLAYER LINKS AS THE AUTO-BUILDER DOES (lines 685-733)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 689 | 44 | `static void testPlayer(LandmassCheck.Fixtures f, BridgeCheck.Island isle, BridgeCheck.Island dry)` |  |
-
-### 9. COUNTED IN A PLAYED RUN (lines 734-814)
+### 5. THE AUTO-BUILDER, DEEP SEA (lines 536-594)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 738 | 76 | `static void playedRun(LandmassCheck.Fixtures f, Path root)` |  |
+| 540 | 54 | `static void autoBuilderOnDeepSea(LandmassCheck.Fixtures f, BridgeCheck.Island isle)` |  |
+
+### 6. THE MONEY (lines 595-646)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 599 | 47 | `static void theMoney(BridgeCheck.Island isle)` |  |
+
+### 7. THE BRIDGE STANDS AND LINKS (lines 647-685)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 651 | 34 | `static void theBridgeStands(BridgeCheck.Island isle)` |  |
+
+### 8. THE TEST PLAYER LINKS AS THE AUTO-BUILDER DOES (lines 686-734)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 690 | 44 | `static void testPlayer(LandmassCheck.Fixtures f, BridgeCheck.Island isle, BridgeCheck.Island dry)` |  |
+
+### 9. COUNTED IN A PLAYED RUN (lines 735-815)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 739 | 76 | `static void playedRun(LandmassCheck.Fixtures f, Path root)` |  |
 
