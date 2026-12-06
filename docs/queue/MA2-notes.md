@@ -33,6 +33,16 @@ before reusing that checkout. Then MoneyPages, PlantFreight, CreditCrunch,
 LargeExposure, Housing, DeathRecord and Village1900 still need their own
 delegates and main controls. No dry-run go has been requested yet.
 
+**Box order (23:55):** orchestrator mail
+20261205-235512-465-orchestrator-ef96 gives CBAC1's 80 the next turn while
+MA2 mends. Named checks continue as before, with availability checked
+before each box start. If CBAC1 ships first, its central-bank-profit model
+change requires a new MA2 80 on that main; the orchestrator will notify us.
+Main remains d76c762e4 at the 23:53 fetch. The running Kept trace has not
+changed any model source; its equivalent-main control has 7,894 OK/0 FAIL
+against the frozen MA2 7,820 OK/1 FAIL. The relevant Kept/Government/UI
+production source is identical across the two trees; no mend is decided yet.
+
 Kept run: `/home/jerus/cbs/runs/cbs-gate-MA2-twWlUYBr`, copied to
 `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-MA2-twWlUYBr`. The builder read
 all 51 `unnamed.txt` lines and `ship.log` lines 154-200 as instructed.
