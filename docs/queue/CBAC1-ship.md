@@ -1,8 +1,9 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-CBAC1-EFIN9hdW -->
 <!-- readiness: provisional -->
-<!-- validation: REV-CBAC1d SHIP at38fe0d524; named checks/fast0; paper mutants red24/5/4/3;80/80 hard10/10 PASS againstHF1 0.9.284; dry pending -->
+<!-- validation: REV-CBAC1d SHIP at 38fe0d524; named checks and --fast exit 0; paper mutants red 24/5/4/3; 80/80 hard 10/10 PASS against HF1 0.9.284; ALL dry exit 0, 291 passed and 10 registered known reds, unnamed.txt empty -->
 <!-- ensemble: CBAC1-285-paper on gatebox, snapshot38fe0d524, baseline docs/ensemble/CBAC1.md; all80 CSVs identical to HF1 -->
 ## changelog
-### {next} — CBAC1, the central bank's paper at amortised cost — 2026-12-05, ready, see docs/queue/CBAC1-notes.md
+### {next} — CBAC1, the central bank's paper at amortised cost — 2026-12-06, ready, see docs/queue/CBAC1-notes.md
 
 The central bank carries the city's paper at amortised cost. A purchase premium or discount is earned off by the interest
 method over the paper's life, to the first call on a callable line. A sale or call books its gain against carrying amount;

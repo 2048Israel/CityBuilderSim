@@ -185,7 +185,7 @@ report20261205-231610-332-CBAC1-paper-600e.
 
 All requested retained harnesses and --fast exit0, with four meaningful
 paper mutants red. Every owned runner/helper JVM has ended. NeutralRateCheck
-does not remain in the source or registry. Final pick is **ALL307**;
+does not remain in the source or registry. Final pick is **ALL**;
 the money review line names CentralBank, CentralBankStatements, Debt,
 DebtManager and ui/CentralBankScreen. Paper serialization is also explicitly
 part of the split review despite DataSave being main's whole bytes.
@@ -204,7 +204,7 @@ read/write/reload uses that passed directory. They never address Jerus's
 real slots or save folder. The helper verified those paths; the fixtures
 and their save laws remain unmodified.
 
-## Publication still owed
+## Review and eighty
 
 REV-CBAC1d said **SHIP on38fe0d524**: the paper is whole, neutral is
 main's bytes, old saves read at face and nothing is weakened. The starter's
@@ -253,6 +253,58 @@ Report20261206-003956-120-CBAC1-ensemble-6764; no new controls or reruns.
 
 The passing80 reading/baseline is pushed before the already-authorized
 ALL dry run. Keep the provisional marker until its green result.
+
+## Authorized ALL dry run (12-06)
+
+The80/baseline/reading commit is **9588dd793872c7bee3321584bba5cc330d7db8eb**,
+pushed after a transient GitHub connection/DNS failure recovered on retry.
+Main was fetched again and stayed **d76c762e4 /0.9.285**, already merged.
+The starter explicitly authorized this dry run in the80 go; no additional
+permission was needed. Ensemble verdict mail20261206-004457-605-CBAC1-7b39.
+
+Hidden controller **18568**, started00:45:05, runs
+sh tools/gate.sh CBAC1 --dry-run on gatebox with a7200000ms timeout.
+The retained run is **/home/jerus/cbs/runs/cbs-gate-CBAC1-EFIN9hdW**,
+branch9588dd793 / main d76c762e4. Helper verification is
+20261206-004916-737-CBAC1-dry-40e9. The controller log is
+target/cbac1/CBAC1-dry.txt; PID/admission records are beside it.
+Source and baseline stayed unchanged. The gate completed at01:41:23
+Halifax on12-06, **exit0**; its check stage took3335s. The exact snapshots
+are branch **9588dd793872c7bee3321584bba5cc330d7db8eb** and main
+**d76c762e40468eb6dc363e242d1137e99a2613e5**.
+
+The final runner reports **301 harnesses:291 passed,10 registered known
+reds**, in3313s (batch-check exit3, gate exit0). The inventory has307;
+the existing selection excludes15 nightly harnesses and adds9 direct
+picks, leaving301. The six not run are GlobeCheck, MainLineCheck,
+BridgeMapCheck, GatewayCheck, TruckRouteCheck and PrizeCheck. No check
+selection was changed by this batch. The gate accepted only registered reds:
+DenominationCheck, GroundSkipCheck, HealthCheck, HousingDoorCheck,
+MonetaryCheck, OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck
+and RoadCheck. No new known-red row or weakened assertion is introduced.
+All24 display harnesses started under Monocle with no allowed skip.
+There were99 CPU-admission holds, no memory-admission holds;3 timing
+assertions were soft and3 path assertions observed under the runner's
+existing policy. These are not additional passed assertions.
+
+**unnamed.txt was read in full and is empty (0 bytes).** The copied run is
+**C:/Users/Jerus/AppData/Local/Temp/cbs-gate-CBAC1-EFIN9hdW**, including
+ship.log, checks/suite.txt, commits, hashes and the empty unnamed.txt.
+The remote run above is the reusable gate-run; its path goes on the ship
+file's first line. Parent18568 and final waiter34516 have exited0 and
+their unified sessions are reaped. Only the notes and ship file change
+after this dry run; the readiness marker is dropped last in its own commit.
+Final delegated report20261206-014919-352-CBAC1-dry-4a87 verifies the full
+147-row ship.log and empty unnamed.txt against both retained copies.
+All10 known harnesses'22 assertions match the existing registered parts;
+owners are FS11, FS12, HT1-H3, SW6, LP-G2, PW2-T, PW2-B, RTS1 and HCT2.
+The helper preserves the exact causes and queued owners in
+../cl-CBAC1-paper/target/cbac1-dry-reading/EFIN9hdW/report.txt; no residual
+cause is invented for DenominationCheck's unlocated decade drift.
+Box gate516236, ship517737, guardian517738 and AllChecks521633 have ended;
+guardian exit is unrecorded. The verifier owns no ongoing jobs and ran
+no checks, city, JVM or process stop. The full-read artifacts are beside
+its report; all four CentralBank harnesses are green in this dry run.
 
 ## For the manual
 
