@@ -1,10 +1,12 @@
 # UX26 — The chain's Picture
 
 Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
-0aa5fc6aa (the click and label-ownership mends), compiled by fast15 and pending final guards.
-The click interaction and pixel findings have concrete source repairs; the
-evidence refresh uses authorized serial laptop guards,
-traces and native pictures while Kept and hard timing await the gate-box nightly.
+0aa5fc6aa (the click and label-ownership mends). Fast15 and the final named
+guards are complete, including unchanged full Kept and hard Kept timing on the
+box; the native SectorPicture coverage failure is retained separately below.
+Native paired pictures and both official default traces remain in progress.
+See [final guards](#final-combined-source-verification-0aa5fc6aa) and
+[native pictures](#native-paired-pictures-ed9--0aa) for the current evidence.
 Earlier same-main evidence
 uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
 Original dependency base: batch/UX25 at 1d26b8d20; historical main comparison
@@ -813,7 +815,19 @@ The parent inspected [before young](UX26/native-ed9-0aa/before-young.png): the o
 chain page sits beside the map and provides the direct visual baseline.
 Its host, dimensions, measurements and actual redraw samples are beside it.
 Documentation text copies use LF; original runtime artifacts are untouched.
-Big-city baseline and both final Picture variants remain pending here; the old
-D76/Monocle images above retain their original pins and are not relabelled.
+The parent also inspected the native big-city baseline and the final young-city
+fit, Only abroad and By stage captures. Fit shows the combined six-stage diagram
+in Wide; Only abroad keeps the same three tiles and dims the other flows; By
+stage and the breaks remain available. No visual mend was needed. Final big-city
+captures remain pending here; the old D76/Monocle images above retain their
+original pins and are not relabelled.
 
 ![Native baseline, young city, ED9](UX26/native-ed9-0aa/before-young.png)
+
+![Native baseline, big city, ED9](UX26/native-ed9-0aa/before-big.png)
+
+![Native final Picture at fit, young city, 0aa](UX26/native-ed9-0aa/after-young.png)
+
+![Native final Only abroad, young city, 0aa](UX26/native-ed9-0aa/after-young-abroad.png)
+
+[Native young By stage](UX26/native-ed9-0aa/after-young-by-stage.png).
