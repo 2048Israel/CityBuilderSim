@@ -740,8 +740,10 @@ inferred green from the earlier source's runs.
 | FrameCheck | native laptop | 0 |
 | SankeyCheck | native laptop | 0; stable label/icon ownership regression included |
 | ChainViewCheck | native laptop | 0 |
+| ChainPictureCheck | native laptop | 0; both cities on final combined source |
 | KeptCheck | box | 0; unchanged full guard, 545 s, `check-check.2FCISE` |
 | KeptTimingCheck | box, hard | 0; 196 s, `check-check.DYi3Xf` |
+| TimingCheck | box, plain named | 0; actual meta guard in corrected attempt2, 19 s total |
 
 The Kept pixel finding is now mended under the unchanged full played-city guard.
 No signature, shade tolerance, conservation assertion, fixture or timing budget
@@ -751,7 +753,25 @@ Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/receipt.txt) and
 [hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/receipt.txt) include the
 source pins and commands beside them. The complete returned runs remain in
 `../cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/`.
-Remaining at this checkpoint: ChainPictureCheck, UiSteadyCheck, SectorPictureCheck,
-separate hard TimingCheck, native paired pictures/page measurement and both
+Remaining at this checkpoint: UiSteadyCheck, SectorPictureCheck,
+native paired pictures/page measurement and both
 official default traces. One local JVM overlaps at most one independent box job;
 there is no laptop Kept/timing fallback or reservation.
+
+The attempted `TimingCheck --timing` call returned zero but selected only
+KeptTimingCheck again (192 s): AllChecks' timing selection requires membership
+of Timing.HARNESSES, which excludes the meta TimingCheck, and its name also
+matches the KeptTimingCheck substring. The helper caught this before any meta
+verdict was recorded. ★ Correct my requested command to the existing plain
+named `tools/check-box.sh TimingCheck`, using a supported exact filter if one
+exists. The required hard Kept timing is already green. No registry, selector,
+guard or packed source is changed to force a meta check into the timing list.
+The mistaken call is retained explicitly without a TimingCheck verdict.
+
+The corrected plain call (attempt2) returned zero and actually ran the meta
+TimingCheck, plus the substring-matched soft KeptTimingCheck companion: two
+harnesses, 19 s. [Corrected receipt](UX26/final-0aa5fc6/TimingCheck/receipt.txt).
+Both earlier hard KeptTiming runs have zero SLOWER, SOFT or over-budget lines.
+There is no active box job. The committed receipts normalise line endings and
+trim trailing formatting spaces; their original logs remain untouched in the
+returned run folders. No trace or image bytes are treated that way.
