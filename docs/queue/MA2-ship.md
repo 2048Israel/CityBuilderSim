@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — MA2, a manufactured good's world band held to its chain — 2026-12-03, ready, see docs/queue/MA2-notes.md
 Fabricated steel, machinery, cars, vans, rolling stock and trucks now sell where the city stands at their chain's price: their inputs' bands at the
