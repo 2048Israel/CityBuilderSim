@@ -11,6 +11,7 @@ the queue's own gauge, Sites and Timeline one list, Pull down docked. The map ca
 its ways on (Pull down, Light it); the lit card dims the rest of the map. The opening is one page. Money's policy rate
 and reform open UX22's The dials, Zoning UX21's Land office. Interface only: the playtest's trace is byte-identical.
 The full native picture sets are kept in the trailer folder; nine representative pairs and every SHA-256 are in docs/queue/UX23.
+Compact marks commit once per redraw; restored Letters checks cover notice reuse, fresh-page equality and scroll through new mail.
 ## queued
 | ANC1 | The currency's anchor cards to The dials: the peg, band or par, who buys at the strong edge, what the dial aims at and the deal still stand on Policy > Money > The currency, the one old door UX23 leaves (UX22's The dials draw the rest of the currency, and neither brief moved these); draw them on The dials beside the currency's five ways, then retire Policy's Money door (PolicyScreen.OLD_DOORS, currencyPage, Frame.policyPanel's wide exception) | [UX23 notes, The calls](docs/queue/UX23-notes.md) |
 | KSV1 | Services' kept fixtures: distinguish native outbreak news/running row identities and draw Power through the real page hold; matching scratch replays prove both failures on main and UX23, with the existing identity and pixel laws preserved | [brief](docs/queue/KSV1.md) |
