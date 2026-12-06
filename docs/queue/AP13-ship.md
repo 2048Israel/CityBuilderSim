@@ -1,4 +1,4 @@
-<!-- readiness: provisional -->
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-AP13-ChPxwUjH -->
 ## changelog
 ### {next} — AP13, a played city's islands: each island's bridge survey kept, and its seeds found once — 2026-12-06, ready, see docs/queue/AP13-notes.md
 Jerus's slot 6 (19.1 million people, 42 islands no bridge or port links) took 14-19 s a month, 86% of it the islands
