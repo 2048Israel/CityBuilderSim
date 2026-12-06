@@ -24,11 +24,12 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Finishing checkpoint (12-06 04:14):** all original stopped-gate source
-mends are accepted, including star23's hardened MoneyPages patch. Full
-KeptCheck and FINAL MoneyPages verification remain pending. Next merge latest
-main, run guarded fast and named checks on that exact shipping source, then
-request the80 slot. Latest03:03 box order requires `MA2 80? <commit>` after
+**Finishing checkpoint (12-06 04:30):** all original stopped-gate source
+mends are accepted, including star23's hardened MoneyPages patch. Merged
+main0.9.286; guarded fast passed and pushed938a9bc9b. Full final named
+verification is running on that shipping source, including pending full
+KeptCheck and FINAL MoneyPages. Then request the80 slot. Latest03:03 box
+order requires `MA2 80? <commit>` after
 mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
 claim. New Bank/Game rescue also needs a stranger's money review.
 
@@ -1897,6 +1898,28 @@ against the unchanged population baseline. CBAC1's report records byte-equal
 80 CSVs; raw directories were unavailable locally, so this is recorded
 provenance, not a fresh byte rehash. No trace improvement is attributed to
 that rescore. Reader evidence `../ma2cx-inspect/target/final-read/report.md`.
+
+### Shipping-source named verification dispatched (12-06 04:30)
+
+Pushed merge938a9bc9b onto ed9b03600, tracked tree clean. Released the idle
+Money worker only after final saved source, worker source and root committed
+source matched star23's hash; restored its sole owned edit and detached it
+to938a9bc9b. MA2-final-read and MA2-g-money both idle exit0/all jobs ended.
+Started ONE verification-only helper MA2-final-verify in that worktree,
+dual memory admission OS51.5405%/counter51.5248%. No model/source edits
+authorized; new unmatched red stops the lane for one-harness tracing.
+Twenty-one named calls are sequential, full Kept/MoneyPages and picture/
+timing checks on the box only, shorts under the guarded laptop override if
+needed. Official exact known-red inputs include shipping main plus this ship
+file; no detached-worktree waiver loss. Source-bound complete logs required.
+No older partial/intermediate result substitutes for these final runs.
+
+`sh tools/pick.sh origin/main HEAD` on938a9bc9b vs ed9b03600: ALL307
+harnesses, Bank.java60 readers,56 changed files. Review needed: money,
+Bank.java and Expectations.java. New rescue also changes Game.resolveBank;
+new stranger money review required, not covered by original5b80 SHIP.
+No full --pick run: ALL's dry run must wait for orchestrator go. Fresh80
+against published CBAC1 baseline0.9.286 also waits for the requested slot.
 
 ## What a player sees
 
