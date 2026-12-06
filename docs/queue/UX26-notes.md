@@ -518,3 +518,23 @@ passed: compile 82 s, maps regenerated, zero firm Stale findings. Generated map
 line shifts and the additional MapBench reader are committed from that run.
 The initial fast12 launcher had started only an empty shell because of argument
 quoting; it exited without a JVM and was corrected before the actual compile.
+
+MapHooksCheck and FrameCheck then both passed on the navigation mend, sequentially.
+The map run admitted native PID 28444 at 48.07% committed; Frame PID 15628 at
+48.79%. All eight added map guards fired, including both dirty-camera fixtures,
+and all nine original call-out assertions remained green. The serial driver
+27416 and both harness/child drivers ended before the next JVM. Receipts are
+`target/UX26-nav2-local-sequence.*` and
+`target/UX26-direct-{MapHooksCheck,FrameCheck}-navfix-final.*`.
+
+Main then shipped CBAC1 as 0.9.286, ed9b03600. It is merged at ff9dd513e; only
+generated documents conflicted, resolved from main pending full regeneration.
+The main model and its additional check are retained exactly. The final evidence
+baseline therefore advances to ed9b03600: both pictures and both official default
+traces are refreshed on that same main, preserving the earlier D76 evidence as
+historical proof. No UX26 model or save change is introduced by this integration.
+
+Post-merge fast14 passes: compile 81 s, all maps regenerated, zero firm Stale
+findings. This completes the generated-conflict resolution on the actual merged
+source. Final named box checks and same-main pictures/trace now follow; earlier
+passes and preserved failures remain attributed to their own source pins.
