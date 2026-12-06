@@ -5,6 +5,72 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## Final mends evidence (12-05, 20:00)
+
+**Model final at b8aad84a0**, merged main **102e9d5de / 0.9.284**. The original experiments and the reviewer/HOLD law pass,
+with the endogenous stock trap preserved separately. NeutralRateCheck **75 assertions**, RateRuleCheck **190 assertions**,
+and full SaveFileCheck all exit0; all six isolated mutants go red (3/4/3/6/2/5 failures), control green. Final **`--fast` exit0**:
+compile4s, maps regenerated, **0 firm stale findings** (240 soft). Parent31692 started at OS/counter54.50/54.58% and ended.
+No check, tolerance or conservation/save law was weakened. The reviewer-case mutant wrongly raises .03 to .030083333333,
+while the unmutated exact 6.25%/6%/3% fixture holds .03. Missing-trend load mutation fails saved and next-month equality.
+
+**Requested AUTO2 seed0 probe complete**, one actual city run: `target/cbac1/enstest/cbac1-final53af-local2/`, snapshot commit
+**b8aad84a06060efe3cba8dd067da09d8e553affa**, main's earth-2/world-1 data, 2,400 months in **1,191.1s**, exit0. The retained
+[analysis and JSON](CBAC1-probe/README.md) verify **2,399** consecutive export rows (m2-2400), all audits present and passing,
+**zero findings**, and the full m240-2400 window (**2,161** observations). The scorer's counted hard **M1 passes**. Its F1 entry
+is informational against this run's own baseline, **not** an asserted comparative F1 pass; the other four policies and the
+80-run ensemble have not run. Full A1's twelve-seed count is not met by a one-seed diagnostic.
+
+| requested measure, m240-2400 | result |
+|---|---:|
+| median neutral, nominal / real | **5.939726% / 3.939726%** |
+| neutral ceiling6% | **871 / 2,161 months (40.31%)** |
+| ceiling labour tight / in-band / slack | **687 / 52 / 132** (band **0.2 points**) |
+| neutral floor2% | **0 months** |
+| longest ceiling spell | **94 months**, m420-513 |
+| recorded estimate changes up / down / hold | **165 / 221 / 1,775** (386 moves) |
+| A1 endpoint CPI CAGR | **2.635426%** |
+| arithmetic headline year-over-year mean | **2.713901%** |
+| headline mean outside the policy's zero-rate months | **2.762865%**, n2,136 |
+| policy at zero | **25 months** |
+| headline greater than target+1 point | **915 / 2,161 months** |
+| longest headline-over-10% spell | **14 months**, m398-411 |
+
+| era | mean real neutral | ceiling months | mean headline yoy | labour tight / in-band / slack |
+|---|---:|---:|---:|---:|
+| 240-719 | 3.013932% | 262/480 | 3.063233% | 430 / 16 / 34 |
+| 720-1199 | 3.965687% | 287/480 | 2.151539% | 331 / 29 / 120 |
+| 1200-1679 | 3.934418% | 276/480 | 3.316333% | 325 / 40 / 115 |
+| 1680-2159 | 3.524646% | 46/480 | 3.291582% | 51 / 20 / 409 |
+| 2160-2400 | 2.992117% | 0/241 | .787761% | 17 / 40 / 184 |
+
+**Reading against the law:** this seed's CAGR lies in the 1%-3% band, and its mean headline outside the zero-rate spells is
+within one point of target. Those two diagnostic readings meet the brief here; one seed proves no ensemble result. Published
+main0.9.284 has A1 median **2.66% [1.96%-3.04%]** and mean-yoy median **2.75% [2.03%-3.12%]**. This seed is close to those
+medians; it establishes no batch improvement. The estimate remains high and its ceiling binds often. Recorded moves compare each exported estimate to the preceding full-data row (including m239 for m240); holds include binding bounds. They are not reconstructed gate eligibility. Occupancy is not a
+count of learning: disagreement now HOLDs, so a ceiling can be retained while labour is slack. The third and fourth eras
+still have headline inflation over3%; the fifth is under1%. A bounded filtered proxy is not an identified equilibrium rate,
+and a high realized policy rate or tight labour alone cannot establish r*. The HLW1990 real3.5% US /3.2% Canada and BoC2025
+nominal2.25%-3.25% comparisons below remain historical context with different dates/objects, not a fitted target for this city.
+★ Keep the committed calibration for the delta review, report the binding bound and eras, and do not fit one seed. The
+separate stock experiment remains a policy-tools finding, not a reason to remove a conservation/save check or bend the original.
+
+**Dispatch record:** the first remote probe queued behind UX25's dry run before starting a city. Own client29072 ended; its
+waiting remote serve/controller/tail/sed remained, so their exact PIDs **2143772/2145224/2145225/2145226** were captured and
+verified against command, start time and checkout before ending only those PIDs. Box status then confirmed that ensemble gone.
+The first local wrapper38464 inherited `CBS_GATE_HOST=` into the status query and therefore waited before **any JVM**; it was
+stopped by its captured PID tree. The corrected local guard queries box status with that variable unset, while actual execution
+uses the starter's **17:20 laptop override** because UX25 holds the box. Fresh local2 parent **7048**, OS/counter53.83/53.78%;
+java-version/javac/game start checks all about54%, game POSIX443966 = **Windows18780**. Every JVM start read both committed
+measures and stayed below80%. All actual game data come only from the completed local2 run; no failed dispatch is counted.
+Kept PID/admission/parent logs are under `target/cbac1/`; full snapshot and raw CSV remain at the run path above.
+
+The read-only validation/probe reports are bus `20261205-192959-541-CBAC1-fixture-d66b` and
+`20261205-195824-090-CBAC1-fixture-d493`, with move-count addendum `20261205-200140-809-CBAC1-fixture-2ffc`. Parent7048 and its JVM have ended; the analysis helper has ended. Final pick metadata
+is **ALL, 307 harnesses**, requiring review for money (CentralBank, CentralBankStatements, Debt, DebtManager,
+ui/CentralBankScreen) and saves (DataSave). No full `--pick` suite, 80 or dry run was run. The provisional ship marker remains
+for the stranger's delta look; SHIP and the orchestrator's subsequent ensemble/dry-run order still govern readiness.
+
 ## Final scope decision: original experiments, separate stock finding (12-05, 19:15)
 
 The starter's go at 19:04 (bus `20261205-190411-779-orchestrator-a3e9`) resolves the scope: the labour stock was my addition,

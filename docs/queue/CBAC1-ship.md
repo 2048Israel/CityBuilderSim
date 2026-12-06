@@ -1,5 +1,5 @@
 <!-- readiness: provisional -->
-<!-- validation: named checks and branch mutations green; seed-0 probe pending -->
+<!-- validation: named checks, mutations and AUTO2 seed-0 probe complete; delta review pending -->
 ## changelog
 ### {next} — CBAC1, the central bank's paper at amortised cost, and the rule's own neutral rate (with ASH2-N) — 2026-12-05, ready, see docs/queue/CBAC1-notes.md
 
