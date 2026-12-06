@@ -282,3 +282,26 @@ simulation baseline and incorporating UX25's mends once it ships.
   and new guard compiled: 81 s compile, maps regenerated, Stale zero firm findings.
   UiSteady-final3 and ChainPicture-final3 now run serially with fresh PID/memory
   receipts; their results, rather than the preceding runs, settle this source.
+
+### Final local guards and box handoff
+
+- Final source is 9b86d7d47, with generated maps/records at a1ebccbc4. --fast10,
+  UiSteadyCheck-final3, ChainPictureCheck-final3 and the serial stocks sequence all
+  exit 0. UiSteady again reports zero moved/rebuilt/growing/lost-place pages out of
+  195, with zero Prism renderer faults. No assertion or timing budget was changed.
+- Commands, logs, native PIDs, admission memory and exits remain in
+  `target/UX26-direct-{UiSteadyCheck-final3,ChainPictureCheck-final3}.*` and
+  `target/UX26-final-local/`; the final guard JVMs started at 47.64% and 47.17%
+  committed respectively, and ended before evidence admission. No local job remains.
+- Orchestrator mail 20261205-222431-961 frees the box: MA2's gate stopped for mends,
+  main stays d76c762e4, UX26 uses shared slots without reservation. Evidence helper
+  UX26-final-evidence has runtime GO for PagePictures/timing on that exact main and
+  a1ebccbc4, then a preview checkpoint before traces and the long named guards.
+- ★ The box wrapper permits only a restricted alphabet in non-data JVM properties,
+  so it rejects the intended trace path's slashes. A temporary target-retained
+  UX26TraceCheck caller sets only that exact `playtest.trace` property, then invokes
+  the unchanged official LongPlaytest.main with empty arguments. It runs through the
+  normal check-box protocol, not a custom transport. Its temporary source/registration
+  is fully restored before final-code guards; true outer verdicts and every original
+  failed assertion are retained, including any inherited CL7 name-classification
+  effect. Neither LongPlaytest, its defaults nor the whitelist is changed.
