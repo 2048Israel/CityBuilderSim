@@ -2242,7 +2242,7 @@ public class Bank {
         // MA2: cash paid in first clears an overdraft, then adds zero-weighted exposure.
         // Solve held + payment >= exitRatio * (exposure + max(0, payment - borrowings))
         // as well as the unchanged risk-weighted requirement and one-branch floor above.
-        double exitRatio = LEVERAGE_RATIO_MIN * RESOLUTION_EXIT_BUFFER;
+        double exitRatio = leverageMinimum() * RESOLUTION_EXIT_BUFFER;
         double withCash = (exitRatio * (exposure() - borrowings()) - held) / (1 - exitRatio);
         return Math.max(need, withCash);
     }

@@ -1,5 +1,15 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
+**Current, 12-06 07:01:** REV-MA2d's sole P1 is mended and accepted below
+at star24: the resolution quote reads the live saved leverage minimum.
+CreditCrunch108, exact Bank and SaveFile pass raw0/official-judge0; both
+bound regressions fail on the old quote. Root's final fast and the reviewer's
+delta look remain owed. The fresh80 on30a550c84 finished06:59, wrapper0;
+its full reading is pending. The orchestrator allows this80 to stand after
+the default-preserving dial mend with proof that all80 retain the default;
+the independent static proof and validation are recorded below. The ALL307
+dry run still needs its go. Marker stays; this is not a readiness claim.
+
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
 is `docs/ensemble/0.9.286.md` (CBAC1's published baseline; its branch file
@@ -2208,3 +2218,101 @@ A central bank's rate now pulls on what people expect: hold it above
 neutral, after inflation, and over about a year the city expects less
 inflation, and its shops, wages and builders price that in; hold it below,
 and it expects more.
+
+## 12-06 07:01: REV-MA2d's live leverage dial (star24)
+
+The orchestrator's06:34 mail20261206-063416-661-orchestrator-72ef relayed
+REV-MA2d HOLD, oneP1: recapitalisationNeeded used the default leverage
+minimum while resolutionExitEquity uses the saved live dial. At the10%
+bound, an actual failed bank with equity=-0.1F and exposure100F, no overdraft
+or weighted book, was quoted15.1F; its payment raised the exit to17.265F
+against equity15F. At1% it overpaid. The review otherwise found the nine
+harness mends and saved-field meanings clean; original old-Bank/old-Game
+mutations each retained six reds.
+
+**★24 — one exit law at the saved dial.** Accepted the review's recommendation:
+Bank.recapitalisationNeeded now multiplies leverageMinimum() by the existing
+RESOLUTION_EXIT_BUFFER. No other production expression, exit floor, risk
+requirement, exposure definition, cash/share/treasury channel, tolerance,
+save field/format or resolution flag changes. The default expression operands
+remain exactly the same. Delegated the one-harness trace/mend to
+MA2-rescue-dial in its own detached worktree at30a550c84; root reviewed the
+complete two-file diff, corrected the new fixture's scratch slot, verified
+before/after hashes and accepted the patch5a97367b073af255805af16c002a0096c7cfce2056bf41676bccbdd7dfcda313.
+
+CreditCrunchCheck adds14 findings to the original94, whose source and
+assertion lines are unchanged. Both native dial limits (min1%, max10%) are
+actually saved and loaded, with guards proving the saved array/live dial,
+failed bank, leverage binding, zero weighted book/overdraft and exit above
+the branch floor. Native Game.resolveBank must meet its own post-payment
+exit without excess capital, remain frozen a cent short, and pay zero on a
+second rescue. Cash/equity/sheet, pooled money, cash-first advance, hole/exit
+and rescue shares reconcile by the existing cent law. No quote formula is
+copied into an expectation. At1% the native quote is1345.41456726954 and
+exit/equity1262.58748297201; at10% quote14713.9879163849 and
+exit/equity14631.1608320874, including native advance12125.6415320871.
+
+Final explicit scratch-slot10 full CreditCrunch: native0, official
+batch-check --judge0,108 findings. Exact direct BankCheck and SaveFileCheck:
+complete native footers, raw0 and judge0 separately. They ran against the
+identical final Bank class; subsequent fixture-only Credit compile changed
+no Bank class. No broad Bank selector, AllChecks JVM, new waiver or hidden
+incomplete call. Original30a Bank isolated ahead of final classes: full
+CreditCrunch raw1/judge4, exactly four new failed assertions:1% cent-short
+and no-excess/native-exit equality;10% reopen/native-exit equality and
+second-charge eligibility. All four fixture guards and all original94 pass
+on the mutation. Final classes/source are unchanged by the mutation.
+
+Operational limits retained: the first new fixture used existing twin slot1
+inside GameFiles.scratch only, never the real save folder. Root changed ONLY
+the new calls to explicit10, leaving original twin tests unchanged; full
+Credit and mutation reran on10. Prior evidence is archived under
+slot1-evidence/. The first mutation judge adapter wrongly indented full
+stdout and overcounted red records; that attempt is retained separately.
+The corrected canonical saved-log input uses actual FAIL/footer and native
+exit; the unchanged official KnownReds judge reports4, with four substantive
+assertions plus native header/footer records. No assertions or results were
+altered. The helper used21 JVMs, each immediate OS<=80% and counter<85%,
+with UTC/PID/creation/retained handle, one at a time; all end records and
+final live-identity audit clear. Helper idle exit0 at07:00:24.
+
+Evidence: ../ma2cx-rescue-dial/target/rescue-dial/{mend.patch,result.json,
+source-manifest.json,process-audit.jsonl,final-pid-audit.json,
+default-proof-validation.json,judges/}. Final source SHA256:
+Bank07c2abc21cd3c810e8d1b22278956e7175d27dfb77aee10b0c8aaa0a69adeed3;
+Credit05c25d1970c09f16adb6d2217a0e75f41854a00d263a13b8f920e1a3bbc1e974.
+Official known-reds input remains
+e17d50fd77104dcc802477b94a6847d49084088d1932dec0de62a6311950f8c4.
+
+### Why the running80 can stand after this mend
+
+The same06:34 order explicitly says let the80 finish and retain it if no run
+sets the leverage minimum away from default (otherwise rerun). The fresh
+immutable BOX snapshot is30a550c84, all80 configured jobs, mained9b03600,
+baseline docs/ensemble/0.9.286.md. Root's wrapper35788 completed06:59:35
+exit0 and is absent; full outputs/criteria/policy reading remain delegated,
+so this wrapper exit alone is not the final recorded ensemble verdict.
+
+Read-only MA2-final80-read proved the configured path; the mend helper
+independently validated all seven source hashes and scoped call routes.
+Bank's per-instance BankRules constructor/reset copies LEVERAGE_MINIMUM's
+initial Bank.LEVERAGE_RATIO_MIN=.03; leverageMinimum() reads that exact
+value. All five Ensemble policies/16 seeds found fresh scratch games,
+run/foundAndPlay and never save/reload or open UI. Policy changes affect
+DebtManager target/autopilot/held rate and SHOCK world level, never bank
+rules. The exhaustive production BankRules writer inventory finds nondefault
+setters in BankRulesPane/CentralDials and restore in Game load; none is
+entered. No alternate bank assignment on this production path. Captured
+startup arguments contain only data settings, not defaultPlaytest or a dial
+override. This is a source/configuration reachability proof, not an inference
+from missing CSV fields or a claim of instrumented per-month dial capture.
+Replacing the default constant with its equal live reading therefore changes
+no default quote operand on any of these80; no separate trace-equivalence
+run is claimed. Original source citations, hashes and route inventory:
+../ma2cx-inspect/target/ma2-final80-default-leverage-proof.{md,json}; independent
+validation at the mend-helper path above. The orchestrator-authorized reuse
+is conditional on the full80 reading and the reviewer's delta SHIP.
+
+Fresh fetch07:00: main still ed9b03600. Root fast, final80 reading, provisional
+record/push and MA2 mends mail are next; ALL307 dry run remains on go after
+review SHIP. No real ship, ready state or marker drop.
