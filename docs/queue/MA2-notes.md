@@ -41,6 +41,13 @@ box) and takes about an hour; UX23 pictures/timing have the next slot,
 then MA2's80. Mends and short checks continue on the guarded laptop.
 No preemption, full Kept/UI-picture laptop fallback or premature80 claim.
 
+**Latest box order (12-06 03:03):** mail
+20261206-030333-073-orchestrator-9b7a: nightly ended03:02. UX23 timing and
+UX26 KeptCheck go first, then MA2's80. After all mends and merging/pushing
+main, mail `MA2 80? <commit>`; wait for that go. This supersedes the earlier
+02:03 instruction to ask only if busy. Active short Village verification
+continues guarded locally; its combined pin remainsb33. No new80 started.
+
 **Resume point (12-06 02:53):** SectorPicture, PriceLevel exact label,
 VaultMoneys, PlantFreight, CreditCrunch, LargeExposure, Housing and
 DeathRecord are mended (stars13-15/17-21). BankCheck637/637 on rescue model.
