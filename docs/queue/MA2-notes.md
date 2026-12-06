@@ -24,7 +24,7 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Finishing checkpoint (12-06 05:37):** all original stopped-gate source
+**Finishing checkpoint (12-06 05:45):** all original stopped-gate source
 mends are accepted, including star23's hardened MoneyPages patch. Merged
 main0.9.286; guarded fast passed and pushed938a9bc9b. Full final named
 verification is running on that shipping source. Full KeptCheck passed7843
@@ -34,7 +34,9 @@ new reds; its post-m70 equality skips are a coverage limit. Monetary768 OK/
 three exact known reds, Expectations78/78, CreditCrunch94/94 and Bank637/637
 are accepted. Bank has a documented selector/concurrency deviation below;
 its native child and saved-log judge are0, broad group incomplete. Remaining
-13 named checks are pending. Then
+SaveFile2262/2262, HomeMarket1603/1603 and CentralBankPace157/157 also pass;
+all ten merged migration assertions are green. Eleven of21 accepted, ten
+remaining named checks pending (Prize active). Then
 request the80 slot. Latest03:03 box
 order requires `MA2 80? <commit>` after
 mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
@@ -2054,6 +2056,27 @@ all complete named proofs/data/classes/logs in worker `target/final-verify/`.
 Final acceptance mail20261206-053716-199-MA2-final-verify-559a. Eight of21
 required harnesses accepted, including Bank with deviation;13 remain,
 then fresh80, stranger money review and ALL dry run. No readiness claim.
+
+### Merged save/migration checks green (12-06 05:43)
+
+On exact source938a9bc9b, BOX SaveFileCheck2262 pass/0 FAIL, official
+batch/judge0, complete24296-line raw read; HomeMarketCheck1603/1603,
+46 section headers/1826 raw lines, official0; CentralBankPace157/157,
+8 sections/188 raw lines, official0. No new unmatched red, source edits or
+toolkit skip. Actual remote parallel1 confirmed for each, own invocation/
+observer awaited and ended. Full counts/provenance in worker
+`target/final-verify/summary.json` and each harness folder.
+
+Pace's migration proof specifically checks TEN existing assertion labels
+(delegate's initial seven count corrected in mail
+20261206-054359-384-MA2-final-verify-24b9), allVerified=true, all five source
+guards true. Old rules/premium, every-slot same save, all other figures,
+next-month bit equality and wrong-width misread control pass. Preserved
+CBAC1 beforeCbac1 normalization, MA2 zero-stance comparator, EXACT eight
+legacy anchor slots and three-argument old-width helper. No assertion or
+threshold changed in verification. Evidence
+`target/final-verify/CentralBankPaceCheck/migration-proof.json`, source/data/
+class pinned938. The sole source merge conflict is now fully checked.
 
 ## What a player sees
 
