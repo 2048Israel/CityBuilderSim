@@ -6,46 +6,35 @@ of what a screen draws) and read-only getters; no save change.
 
 ## Where it stands (kept current; a resumed session reads this first)
 
-### Finishing, 2026-12-05 (UX23cx takeover)
+### Finishing, 2026-12-06 (UX23cx takeover)
 
-Codex took over aa12ba2da on main 86e6984b5. The code review confirms no save
-or month-order change: the added model members read existing books; the bank
-rules still use their own limits and immediate setters. The stranger's review
-is owed for money (`ui/BankRulesPane.java`) and threading/UI-wide
-(`ui/UserInterface.java`). The pick remains ALL; no dry run has been started.
+Codex took over aa12ba2da, merged HF1 at f5dfcec8d and UX25 at 831d1d18e
+(main d76c762e4, 0.9.285). Product work is complete; no month or save change.
+The fast check is green. Final named eight on the box: seven green, including
+PolicyPagesCheck 1,278 assertions, PrizeCheck 283, UiSteadyCheck, FrameCheck,
+MapHooksCheck, ConstructionPageCheck and OpeningPoliciesCheck. Kept's only
+two reds are matched on main with the same native scratch checkpoint and
+zero renderer faults; KSV1 is queued in the ship file. The guards stay strict.
 
-Checks are delegated to an isolated aa12ba2da worktree at
-`%TEMP%/ux23cx-checks`: the eight named harnesses on the box, then hard timing,
-and main controls for any unjudged Kept line. The branch trace is rerunning as
-`%TEMP%/ux23-trace/branch3-*`, through `batch-check.sh --here LongPlaytest`;
-the retained main control is `main2-*`. Four fresh PagePictures walks follow,
-`main3-young`, `main3-big`, `branch3-young`, `branch3-big`, at the same 115 and
-2400+1 months. Their completion and findings are recorded below when judged.
+Hard timing ran the exact 18 harnesses without raised budgets. Fifteen green,
+PlanCheck's existing PW2-B, and three now-proved main costs: SaveSlot's due
+clock (FS3) and the two compressed-map workloads (new MSC1). Quiet main and
+branch controls each ran alone and reproduce them. Both named and hard runs
+are judged against these precise ship-file rows; no conservation or save
+correctness assertion is waived. Full receipts are under
+`%TEMP%/ux23cx-recheck/target/{named-kept,timing-kept}` and
+`target/ux23-timing-causal/`; compact evidence is kept in `UX23/`.
 
-The first box run found two new fixture setup faults: PolicyPagesCheck's
-1900 research town and KeptCheck 114's dock town used the default fullscreen
-preference before their benches resized the windows. Monocle threw buffer
-overflows at each first draw; the research town's retired graph then failed
-the lifecycle assertion. Both scratch preferences now start windowed with
-the construction drawer closed, as the existing fixtures do. The renderer,
-collection, kept-node and scroll assertions are unchanged; the unmodified
-box run is the red evidence (`%TEMP%/ux23cx-checks/target/named-kept`).
+The merged HF1-model default trace is byte-identical in all eight files,
+both runs exit 0. UX25 afterward changes the interface only. No ensemble is
+owed. Final pictures are native Windows `main8-*` / `branch8-*`, retaken on
+main d76 and branch 831 after UX25, 214 PNGs; box `*7-*` captures are rejected
+because their logs contained Monocle upload faults. Pictures 3–6 are history.
 
-Checkpoint after the picture review: 1c901a170 includes the docked payer
-layout and its word-width guard; `--fast` is green (83 seconds compile,
-0 firm Stale findings). The preferences mend was proved on the box by
-PolicyPagesCheck 8 (262 assertions) and then the whole harness (1,212), both
-green with all retired windows released and 0 Prism faults. The final code
-still awaits the old-layout geometry red control, final Policy/Kept/steadiness
-and frame checks, fund-63 diagnostics, and hard timing: machine admission
-withholds them while HF1's dry run runs. Main's Kept control was wholly green.
-
-All four first picture walks completed without a failed page. Main's before
-sets `main3-young` (45 + 1 whole PNG, month 120) and `main3-big` (45 + 2,
-month 2406) are retained. Branch sets 3 and 4 are superseded: the first missed
-panels; the second exposed the payer-name defect mended in 1c901a170. Final
-`branch5-*` walks are prepared, not yet started; they wait for admission and
-the geometry control. No picture set has been published as the final record.
+The stranger's review is owed: money `ui/BankRulesPane.java`, threading/UI-wide
+`ui/UserInterface.java`. Pick ALL; the provisional marker remains. Push and
+mail “UX23 mends at <commit>”; the review and
+orchestrator's dry-run go follow. No dry run has been started by UX23cx.
 
 ### Paused, 2026-12-05 13:50 (Claude's budget stop): where the next builder starts
 
@@ -331,6 +320,57 @@ the geometry control. No picture set has been published as the final record.
   Game.standingToDemolish and demolishHeldBack, the reason demolishable() already keeps. ConstructionPageCheck's young
   town stood five depots, so nothing was held back there: its fixture scraps all but four yards' worth to cause it.
 
+## The checks
+
+Final source 831d1d18e, main d76c762e4: the eight-name box run took 863 seconds.
+PolicyPagesCheck is 1,278/1,278; PrizeCheck 283/283. MapHooksCheck,
+ConstructionPageCheck, UiSteadyCheck, FrameCheck and OpeningPoliciesCheck
+are green. KeptCheck's only two failures are the matched main benchmark
+defects queued as KSV1; its renderer is clean, and the fund split guard is green.
+[Native-state controls](UX23/services-controls.txt) and
+[all 112 normalized diagnostic rows](UX23/services-112-normalized.txt) are kept.
+Reload does not reproduce every original severity decimal, a documented limit;
+both compared replays use the same five-file scratch input and reproduce the
+same failures and geometry. No Services assertion or pixel allowance changed.
+
+Hard timing ran the exact 18 harnesses in 542 seconds: 15 green, existing
+PlanCheck PW2-B, SaveSlot's FS3 clock and Map's two MSC1 workloads.
+KeptTimingCheck is green (175 seconds). Quiet hard main/branch controls
+reproduce every new timing miss with one distinct process cwd throughout;
+these are not attributed to load. [The timings and controls](UX23/timing-controls.txt)
+retain their unchanged 25 ms and 500 ms budgets. The two Map rows deliberately
+have the same match text because the harness prints the same label for both
+native workloads; each is recorded separately and MSC1 requires distinct labels.
+
+The common judge, using the provisional ship file's exact known-red rows,
+returns **3 (known-only)** for both the eight-name run and hard timing.
+Original logs are unchanged; copies and judgement outputs are
+`target/ux23-final-{named,timing}` and `target/ux23-judge-{named,timing}`.
+KSV1 and MSC1 are new queued follow-ups; FS5 and FS6 have shipped and are not reused.
+The publisher inserts the ship file's Queued rows before `### UI`.
+
+## Pictures
+
+[The comparison index and every PNG](UX23/README.md): 214 native Windows
+PagePictures captures, main d76c762e4 before and UX23 831d1d18e after, after
+the last merge (UX25). At 1920 × 1080, young `playtest 115 0` draws month 117;
+big `playtest 2400 1` draws month 2406. Main has 45 pages per city plus one/two
+whole-scroll companions; UX23 has 60 plus zero/one. The index pairs the old
+instrument views with the consolidated pages and keeps every old view too.
+Policy and Rankings include panel and Wide forms; Who pays and Pull down
+show their docks; Promises' money is explicitly captured in both forms.
+
+All four native walks exit 0 with zero exception, failure or renderer-error
+tokens. All 214 PNG CRCs and IEND chunks pass; all 210 ordinary shots are
+1920 × 1080. The currency standard/Wide pair is intentionally identical:
+the retained old currency door is always wide. [The audit](UX23/final-picture-receipt.txt)
+and [image MD5s](UX23/md5.tsv) are kept. Full-resolution inspection covered
+the city, hub, Taxes/Who pays, Credit, Promises including its flow, Research,
+History, Rankings, Construction/Pull down, map cards/lit panel and the opening.
+The payer names now remain whole. Native `*8-*` sets are the trailer record;
+box `*7-*` sets were rejected for Monocle upload faults despite exit 0, and
+earlier sets predate merges or the picture/row mends.
+
 ## For the manual
 
 Not this batch's to edit (the manual changes at a milestone or at Jerus's word); what its pages now say:
@@ -367,6 +407,17 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
 
 ## The trace
 
+Final HF1-model proof: main 102e9d5de against merged branch f5dfcec8d,
+both named LongPlaytest runs on the box, both exit 0 (346/342 seconds).
+All eight MD5s match: seven files have 2,405 lines, borrow has 31. Temporary
+isolated probes add only the child JVM's trace-output flag in AllChecks;
+simulation sources are unchanged. The dispatcher rejects slash-valued JVM
+environment options, so this identical flag-only probe puts CSVs in its
+normal returned `target/checks` artifacts. No probe code is in this branch.
+[The final hashes](UX23/trace-comparison.txt) and the prior
+[0.9.283 proof](UX23/trace-0.9.283.txt) are kept. Later UX25 is interface-only;
+it does not move the model or require an 80.
+
 Re-proved on the merged 0.9.283 model by UX23cx: fresh `branch3-*` against
 main 86e6984b5's retained `main2-*` (not the interrupted `branch2-*`). All
 eight files are byte-identical by MD5: bank, bonds, build, house, labour,
@@ -374,7 +425,7 @@ month and pop have 2,405 lines each; borrow has 28. The branch ran through
 `batch-check.sh --here LongPlaytest`, 2,019.5 seconds, exit 3: only main's
 CL7 finding, industry farther out than homes at month 2400. The body ends
 "All checks passed." The code is aa12ba2da's model, unchanged by f92483dc1's
-two window-fixture preferences. [The hashes](UX23/trace-comparison.txt) are
+two window-fixture preferences. [Those earlier hashes](UX23/trace-0.9.283.txt) are
 kept with the pictures; the local wrapper log is `target/ux23-trace3-check.log`
 and its suite is `target/ux23-trace3-suite.txt`. No ensemble is owed.
 

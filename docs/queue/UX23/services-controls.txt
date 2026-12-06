@@ -1,0 +1,21 @@
+Source ux23-causal-831; replay-input is the same original branch month7147 scratch slot10 native save, history, map, actual bench prefs.
+No source/harness-law fixes; original full branch capture exact Health25/26 and Power6.0to4.2 reds.
+Strict existing ux20ServicesKept replays reproduce both exact reds on branch831 and maind76.
+Normalized all Services state diagnostics: 112 lines, 0 differences branch/main after removing node identity addresses.
+Full snapshot reload shifts some severity decimals from original run, but same outbreak predicates/start month and exact red labels/geometry recur; both controls use identical loaded state.
+Health news outbreak:7161 becomes native-events empty/running at7162, and Row(after the top) aliases different native scopes; next running row remains same when severity changes.
+Power both bounds equal in failure, no effect extents; measured H789->805 viewportH783->784 v1->.2 px6->4.2, sceneAnchorY96->97 identically on both.
+Places.PENDING empty in bench direct Kept.draw path, no hold/run/end target captured by this harness.
+Matched diagnostic rows: 112/112, byte identical after stripping node identity addresses only.
+Root normalized report: target/ux23-services-causal-112-normalized.txt
+Original full831 capture: C:\Users\Jerus\AppData\Local\Temp\ux23-causal-831\target\capture-kept
+Branch831 replay: C:\Users\Jerus\AppData\Local\Temp\ux23-causal-831\target\replay-kept
+Main d76 replay: C:\Users\Jerus\AppData\Local\Temp\ux23-causal-main\target\replay-kept
+Snapshot input remains outside repository: C:\Users\Jerus\AppData\Local\Temp\ux23-causal-831\replay-input
+Snapshot SHA256 (both inputs match):
+month.txt	4	2542d2e97f798ab59ac6ebaba7b80771774d6c5d4a170ca571938aa742d1de07
+settings.json	294	97d7c9bd0ae351a9323357781eaec641e50432d30f3fbd03fee9967550c351ea
+slot-10-history.json	86361140	d4dc6dd165d37fdd8007ed517c15b6009e3a7b1528e6b38329d52c4c5d166e33
+slot-10-map.bin	2506	e5dd3cbde4511c58ffedd3031fedfea43e3301ee683944a8519ec33be32115bf
+slot-10.json	10015722	e56abb2e50bd858b27b1f58154456e3e9f0b45ac84e356161e4d40c14745bc8c
+FS5 and FS6 are shipped; root plans fresh queued KSV1 for the Services benchmark defects.

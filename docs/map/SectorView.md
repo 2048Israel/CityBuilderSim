@@ -1,6 +1,6 @@
 # SectorView.java - 871 lines · 42 methods · 5 constants · model
 
-`ham/citybuildersim/SectorView.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorView.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25):
 > what it bought and from whom, each kind of its works with its run and the gate one more would fail, what it made
