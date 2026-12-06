@@ -23,7 +23,7 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 01:50):** SectorPicture, PriceLevel label, VaultMoneys
+**Resume point (12-06 01:53):** SectorPicture, PriceLevel label, VaultMoneys
 and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
 patch is committed d8116ce71; caused regression/mutation green, final full
 named PENDING box (star 16). CreditCrunch's production rescue mend is
@@ -31,13 +31,16 @@ committed 924eec078, provisional ship updated 08c715b85 (star 18).
 MA2-g-bank ended idle/exit 0, all jobs ended: full BankCheck 637/637, all 46
 sections, no skips/source change, on 08c715b85 (same model as f9d77ad72).
 MA2-g-large ended idle/exit 0 with all jobs ended. Root reviewed/applied
-its LargeExposure-only fixture-order mend (star 19): original54+mend and
-combined f9d77ad72+mend both 105/105; old-order mutation two reds with the
-accepted rescue intact. Worker is at combined f9d77ad72 plus this patch;
-refresh after committing. Next attempt deferred full Kept verification:
-box status 05:47 had no heavy job/check/reservation and admitted checks;
-recheck immediately before launch. If busy, return promptly with no owned
-job so the remaining short traces can continue. Four original traces remain:
+its LargeExposure-only fixture-order mend (star 19), committed/pushed
+22654b0ba: original54+mend and combined f9d77ad72+mend both 105/105;
+old-order mutation two reds with the accepted rescue intact.
+Active MA2-g-kept-final exclusively owns `ma2cx-gate-fix` at 22654b0ba,
+host PID 36396, dispatch OS/counter 48.6465%/48.3274%; brief
+`target/MA2-g-kept-final-brief.md`. Wait for report/all jobs ended before
+reuse. It attempts deferred full Kept on the box only: status 05:47 had
+no heavy/check/reservation, but admission must be rechecked immediately
+before launch. If busy, return promptly with no owned job so the remaining
+short traces can continue. Four original traces remain:
 MoneyPages, Housing, DeathRecord and Village1900. The safe two-source
 protocol is `target/MA2-original-red-two-source.md`.
 Previous delegates ended idle, all jobs ended; their evidence persists.
