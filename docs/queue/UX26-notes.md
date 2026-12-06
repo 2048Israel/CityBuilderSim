@@ -747,8 +747,8 @@ The Kept pixel finding is now mended under the unchanged full played-city guard.
 No signature, shade tolerance, conservation assertion, fixture or timing budget
 was relaxed. Hard timing used direct `tools/check-box.sh KeptTimingCheck --timing`,
 whose actual batch call sets `-Dcbs.timing=hard` and selects that one harness.
-Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/full.log) and
-[hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/full.log) include the
+Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/receipt.txt) and
+[hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/receipt.txt) include the
 source pins and commands beside them. The complete returned runs remain in
 `../cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/`.
 Remaining at this checkpoint: ChainPictureCheck, UiSteadyCheck, SectorPictureCheck,
