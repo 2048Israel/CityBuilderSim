@@ -714,6 +714,16 @@ Committed focused evidence: [helper report](UX26/label-ownership/report.txt),
 [fixed guard](UX26/label-ownership/regression-fixed1.txt),
 [minimal overlay](UX26/label-ownership/capture12-fixed-tiny.txt) and
 [25-redraw overlay](UX26/label-ownership/capture13-fixed-mixed.txt).
-A fresh evidence helper received runtime GO at 48.87% committed, with the parent
-owning no JVM. It verifies this exact source against ED9, using serial native
+A fresh evidence helper launch at 48.87% was refused because its name already
+existed; no job started. The fresh `UX26-finalpass` launch at 48.71% succeeded,
+with the parent owning no JVM. It verifies this exact source against ED9, using serial native
 guards/pictures/traces and a separate clean checkout for shared-box Kept/timing.
+
+Its first fresh compile emitted no classes: an inherited javac argument file
+contained unescaped Windows backslashes, so the classpath lost its separators.
+That infrastructure failure is retained, not a source/check red. Normalising
+only the target argument paths to `C:/...` compiled the same final source
+successfully (retry1, PID 33200 exited; failed PID 36080 exited, start 49.09%).
+The parent pick on ED9 / daa605e8a is ALL 308 because AllChecks registers the new
+harness. Its review floor is `not needed - no money, saves or threading in the
+diff`; the shared UI and guard adaptations will still be named for review.
