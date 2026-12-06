@@ -23,15 +23,17 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 01:16):** SectorPicture, PriceLevel label, VaultMoneys
+**Resume point (12-06 01:26):** SectorPicture, PriceLevel label, VaultMoneys
 and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
 patch is committed d8116ce71; caused regression/mutation green, final full
 named PENDING box (star 16). CreditCrunch's production rescue mend is
 committed 924eec078, provisional ship updated 08c715b85 (star 18).
-Active MA2-g-bank exclusively owns `ma2cx-gate-fix` refreshed to 08c715b85,
-host PID 3468; dispatch OS/counter 50.5410%/50.4960%. Its brief is
-`target/MA2-g-bank-brief.md`; wait for report/all jobs ended before reuse.
-This is wider validation of the new bank mend, not another original red.
+MA2-g-bank ended idle/exit 0, all jobs ended: full BankCheck 637/637, all 46
+sections, no skips/source change, on 08c715b85 (same model as f9d77ad72).
+The next delegate is LargeExposure. Release its checkout at original
+54e5c8a29, then validate its scoped mend against combined f9d77ad72 per
+`target/MA2-original-red-two-source.md`. Do not use the current compiled
+new-bank classes for original-model reproduction; rebuild each source.
 Previous delegates ended idle, all jobs ended; their evidence persists.
 Main control `ma2cx-gate-main` stays d76c762e4, current at the 01:13 fetch.
 MoneyPages, LargeExposure, Housing, DeathRecord and Village1900 still need
@@ -62,7 +64,7 @@ Root has now reviewed/applied both production methods plus CreditCrunch's
 44 caused checks (star 18): final named and actual-strike replay 94/94,
 both mutations six reds. MA2-g-credit ended idle/exit 0, all jobs ended.
 Its source was 54e5c8a29; do not mistake that pre-mend pin for the final
-model. BankCheck validation is now active as above. The remaining original
+model. BankCheck validation is now green as above. The remaining original
 gate reds must still be traced against the
 original model 54e5c8a29 and main d76c762e4, then verified on the combined
 final model; a changed played path alone cannot dispose of a finding.
@@ -402,6 +404,20 @@ formerly 612; owners contribute 495, formerly 526). No known red is added.
 Run wider bank checks, final combined-model fast/named verification, fresh
 80 on the current shipping baseline, and obtain stranger money review.
 The earlier 80 and review cover their recorded sources, not this mend.
+
+**Wider BankCheck after star 18:** MA2-g-bank verified clean source
+08c715b85 with the accepted rescue model: Maven compile 0, full BankCheck
+637 OK/0 FAIL, all 46 source sections, no skips or soft results, JVM exit 0.
+No source/test change and no control rerun needed for a green regression.
+Box admission refused CBAC1's dry run; this short non-timing/non-picture
+check used the authorized laptop lane. OS/counter before Maven 49.1560%/
+49.2542%, before BankCheck 49.1167%/49.1217%. Captured Bash/Maven/BankCheck
+PIDs 29176/34372/36032 and handles/exits; all jobs ended/reaped. Evidence
+`../ma2cx-gate-fix/target/gate-bank/evidence.md`, `sections.csv`, `summary.json`,
+complete named output, source/class hashes and process records. Log hash
+f01bab69e1a91c3c4f11dc90038dde4e8a2af6c18af9fd495bca8e0fbeeaf807;
+also `target/checks/BankCheck.txt`. Main control remains clean d76c762e4.
+Fresh final-model 80, money review and later final-source checks still owed.
 
 **Pre-gate finishing handoff (12-05, historical, MA2cx).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
