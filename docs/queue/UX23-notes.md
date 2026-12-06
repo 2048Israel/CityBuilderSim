@@ -6,7 +6,60 @@ of what a screen draws) and read-only getters; no save change.
 
 ## Where it stands (kept current; a resumed session reads this first)
 
-### Finishing after first ALL dry run, 2026-12-06
+### Final ALL dry run, 2026-12-06
+
+REV-UX23 said SHIP on 34e3215f3, and the orchestrator gave DRY RUN GO at
+09:52. Freshly fetched main remained ed9b03600 and was already an ancestor;
+no merge was needed. The official gate ran the complete ALL pick on the box:
+`/home/jerus/cbs/runs/cbs-gate-UX23-OUW5RZ6I`, copied home to
+`%TEMP%/cbs-gate-UX23-OUW5RZ6I`. The tested commits are
+34e3215f3c212575a1489db0d7ca7c8502c19f57 and
+ed9b03600c8ccb35886cbf734273a75c2907cc60. The suite measured 3,409 s
+(3,431 s including the publisher's check wrapper), with exit 3 (known reds
+only); the gate exited 0. The builder personally
+read the complete retained `unnamed.txt`: zero bytes, no unnamed lines.
+
+The suite ran 304 harnesses: 293 passed and 11 had only known reds. Every
+one of the 24 failed assertions matches exactly one current harness/known-row
+fragment; no new failure or exclusion. All 1,129 sealed manifest entries
+match their SHA-256 hashes, with `checks.complete` present. The passing run
+is eligible for the gate's reuse on these tested commits; its files are
+left untouched. The audit is `target/ux23-dry2-audit.txt`.
+The manifest's own SHA-256 is
+097beef3d7e9368fb4fbd4e2281f9d32d2b2a49750f0f574d22319a64c6fc49e.
+
+The 24 known assertions are PowerPlan 1, HousingDoor 1, OrderDoor 1,
+Road 2, Monetary 4, Denomination 9, Health 1, RailDraw 1, Plan 1,
+Kept 2 and GroundSkip 1. No known-row fragment was missing or ambiguous.
+
+MapHooks and MapWait both passed on this fresh Linux run, including the
+140-field inventory, visible-right/hidden-left boundaries and the formerly
+red typed-panel/generated-listed fixtures. PrizeCheck ended `all 283 ok`;
+its section 20 lab-stake condition was explicitly OBSERVED/not reached and
+skipped, not counted as a tested lab-stake premise. The earlier stopped
+gvO9AXtE remains immutable and failed; only OUW5RZ6I is the passing gate run.
+
+UiSteady ended `all OK`. Both unchanged compact-alert redraws in the ALL
+run measured zero allocations, one committed draw, zero child changes and
+zero property writes, with ignored writes zero.
+
+All 28 display harnesses started on Monocle, with no toolkit/display skips.
+Coverage limits are explicit: 16 soft timing skip lines across 10 harnesses,
+three uncounted soft assertions (SaveSlot 1, Map 2), four OBSERVED paths
+(PriceLevel 2, Scale 1, Prize 1), and three dependent not-reached skips
+(PriceLevel 2, Prize 1). No budget was raised. UiSteady reported zero Prism
+renderer faults; elsewhere there were 35 BufferOverflowException stack
+headers (BorrowScreen 19, FundingPage 12, MapWait 4), with each harness's
+assertions passing. These are the already traced main Monocle class owned
+by PPF1 below, not a claim of clean render logs.
+
+The gate-run comment is the ship file's first line. After this run only
+these notes and the ship file change; the provisional marker is removed
+last in its own commit. The eight-file trace proof and both full native
+picture archives remain intact. No model or save change, no new exclusion,
+and no ensemble is owed by this interface batch.
+
+### Mend after first ALL dry run (before delta SHIP), 2026-12-06
 
 REV-UX23 said SHIP on 880b59a39, closing the four P1s. The first ALL dry run
 then stopped on three new assertions; its immutable receipt and full unnamed
