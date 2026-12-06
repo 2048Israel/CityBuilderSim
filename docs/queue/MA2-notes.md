@@ -35,38 +35,24 @@ model). This supersedes merging each main ship mid-trace: complete the
 original d76-controlled mends first, then merge. Money review for the newly
 added rescue methods remains required by the contract; no review claim.
 
-**Resume point (12-06 02:02):** SectorPicture, PriceLevel label, VaultMoneys
-and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
-patch is committed d8116ce71; caused regression/mutation green, final full
-named PENDING box (star 16). CreditCrunch's production rescue mend is
-committed 924eec078, provisional ship updated 08c715b85 (star 18).
-MA2-g-bank ended idle/exit 0, all jobs ended: full BankCheck 637/637, all 46
-sections, no skips/source change, on 08c715b85 (same model as f9d77ad72).
-MA2-g-large ended idle/exit 0 with all jobs ended. Root reviewed/applied
-its LargeExposure-only fixture-order mend (star 19), committed/pushed
-22654b0ba: original54+mend and combined f9d77ad72+mend both 105/105;
-old-order mutation two reds with the accepted rescue intact.
-MA2-g-kept-final returned PENDING at 22654b0ba: the wrapper started after a
-free-box status, but CBAC1's gate took the box during compilation and no
-fresh Kept assertion executed. All check jobs ended; source tree clean.
-The earlier start notice described the wrapper, not actual harness admission.
-Full Kept remains PENDING. Active MA2-g-housing exclusively owns
-`ma2cx-gate-fix`: original54 versus main d76, then combined 4de7f8bcf
-verification under the two-source protocol. Brief
-`target/MA2-g-housing-brief.md`, host PID35212, dispatch OS/counter
-51.1079%/51.0999%. Wait for its report/all jobs ended before reuse.
-Four original traces remain:
-MoneyPages, Housing, DeathRecord and Village1900. The safe two-source
-protocol is `target/MA2-original-red-two-source.md`.
-Previous delegates ended idle, all jobs ended; their evidence persists.
-Main control `ma2cx-gate-main` stays d76c762e4, current at the 01:13 fetch.
-MoneyPages, Housing, DeathRecord and Village1900 still need
-individual original-red traces. Their original model is 54e5c8a29 versus
-main d76c762e4; final combined-model verification follows all mends.
-Draft briefs `target/MA2-g-*-draft.md`, common rules
-`target/MA2-gate-delegate-base.md`. Full Kept, final fast/named, fresh 80,
-money review and the orchestrator-authorized whole-pick dry run remain.
-No ensemble/dry-run go has been requested for the new model.
+**Resume point (12-06 02:23):** SectorPicture, PriceLevel label, VaultMoneys,
+PlantFreight, CreditCrunch, LargeExposure and Housing are mended (stars
+13-15/17-20); BankCheck is 637/637 on the rescue model. Kept's harness-only
+lifecycle mend (star 16) has its caused regression/mutation green, but full
+final named remains PENDING box: the previous wrapper was not admitted and
+executed no fresh assertion. MA2-g-housing ended idle/exit 0, all 63 owned
+process starts matched with exits; root reviewed/applied its HousingCheck-
+only two-sided supply-quote fixture (star 20). Original54 and combined4de7
+full named each 78 printed OK/0 FAIL; both original-law mutations bite.
+Three original traces remain: MoneyPages, DeathRecord and Village1900.
+No helper or root job is running at this checkpoint. Safe two-source protocol
+`target/MA2-original-red-two-source.md`: each original54 finding is traced
+against frozen d76, then the proposed mend is verified on the supplied
+combined pin with the rescue retained. Worker `ma2cx-gate-fix` is at combined
+4de7 with only the reviewed Housing source edit and generated maps; save
+and verify before restoring/reusing. Final fast/named, fresh80 against CBAC1,
+money review and authorized whole-pick dry run remain. Merge latest main
+only after gate mends, as the latest order says.
 
 **New model work, fresh 80 required:** MA2-g-credit has traced the bank-band
 finding to a reached latent `Game.resolveBank` defect. At month 162 the
@@ -1587,6 +1573,46 @@ RTS1's three green and the timing line under a new MTW1.**
   of the headline, because their growth indexes on expected inflation, and
   because Dias and Duarte's sign shows only as a tenure shift the village
   barely has.
+
+? 20. **HousingCheck: cause the separate profitable-rent premise before
+judging the unchanged staffing decision.** MA2-g-housing traced original
+54e5c8a29 against frozen d76c762e4; these Housing/RealEstate/HousingMarket/
+EconomyManager sources are identical. Original named reproduces 69 printed
+OK/one FAIL, retained equivalent-main UX25 control 70/0, exact-d76 scoped
+20/20. Both offered forms have zero staffing against the unchanged .80 gate,
+but original54 Studio receipts 1.923913159361 are below current carry hurdle
+1.925993129931, and Low-Rise 2.189336209860 below 2.191697896005. The
+planner correctly refuses; main's held asks happen to sit above its current
+hurdle. Wage/carry moves after the held class ask was struck. The missing
+order establishes no production staffing/payroll/rent fault.
+
+Root accepts the narrow harness-only mend after reviewing its diff and
+origin/control evidence: keep the same city, months, both offered forms,
+all original laws and constants. Prove both forms are unbuilt with no tenant
+or pipeline; in a bounded scratch market snapshot quote only those classes
+using the native whole-project build hurdle and recipe cost weights. At
+half cost, actual affordable receipts stay positive but the real planner
+must refuse. At the unchanged full hurdle, the native forecast must realize
+the receipts with compatible demand, then the ORIGINAL zero-staff order
+assertion must pass. No paid rent, wage, budget, threshold or model changes.
+Restore the complete market and menu in finally before all later original
+payroll, capacity, rent billing/floor and other identities. Target-only
+serialized-state comparison proves exact restoration (29/29).
+
+Original54+mend and combined4de7f8bcf+mend full named each 78 printed OK/
+zero FAIL, exit0; monthly silent laws also executed. All 103 original literal
+labels remain, eight checks added. Combined scoped28/28. Old-fixture
+mutation with accepted rescue intact is 25 OK/three FAIL: original order
+and both viability guards. Ordinary staffing-gate mutation is 27/one FAIL,
+the original order line. Neither mutation changes green tracked production
+or final classes. Source hash 89be2a15ed72b455825e81aa44e6d76f9da27dd58022641e4f28b3e6807bf3df;
+patch relative4de7 hash3da00ef6695fd60e83ed3c02fef01d3a95dae1eda824a63c81e1df259d16c901.
+Bank/Game rescue and accepted LargeExposure blobs match the combined pin.
+Evidence: `../ma2cx-gate-fix/target/gate-housing/evidence.md`, counts,
+provenance, complete named logs and final hashes. Helper idle/exit0, all63
+owned process IDs ended, sequential guarded JVMs, no other harness/known-red
+choice or production/save/model change. The rescue's fresh80 and money
+review remain owed; this fixture adds no model invalidation.
 
 ## What a player sees
 

@@ -756,9 +756,41 @@ public class HousingCheck {
         staffed.getBuildingManager().setTemplateKnown(t->staffingMenu.contains(t.getId())&&t.getId()!=house.getId());
         assertTrue("fixture: every offered home for this staffing decision has posts",
                 staffed.getBuildingManager().getTemplatesBySector(landlords.key()).stream().allMatch(t->t.getTotalJobs()>0));
+        // This is a staffing contrast, so cause its separate rent premise too.
+        // Last clearing's asks can sit below today's carry after wages change.
+        // Quote only the two unbuilt forms, at their native supply hurdle, and
+        // let the real forecast check suitability, budgets and incoming demand.
+        // No lease or receipt is changed; restore the complete market afterwards.
+        HousingMarket.State staffingMarket = landlords.housingMarket().forSave();
+        BuildingsTemplate[] offeredBlocks = {studio, lowRise};
         BusinessInvestment.Decision ordered;
-        try{ordered=landlords.plan(staffed.getBusinessInvestment(), staffed);}
-        finally{staffed.getBuildingManager().setTemplateKnown(t->staffingMenu.contains(t.getId()));}
+        try {
+            assertTrue("fixture: both offered forms are unbuilt, with no sitting tenant's rent to change",
+                    staffingMarket.classes.stream().filter(c -> c.recipe == studio.getId() || c.recipe == lowRise.getId())
+                            .allMatch(c -> c.homes == 0 && c.occupied == 0)
+                    && staffingMarket.pipeline.stream().noneMatch(o -> o.key().recipe() == studio.getId()
+                            || o.key().recipe() == lowRise.getId()));
+            staffingQuotes(staffed, offeredBlocks, .5);
+            var cheap = landlords.forecast();
+            for (BuildingsTemplate t : offeredBlocks) {
+                double income = cheap.income(t, 1);
+                assertTrue("fixture: affordable rent below the build hurdle for " + t.getName(),
+                        income > 0 && income < staffed.getEconomyManager().housingBuildHurdle(t));
+            }
+            assertTrue("the landlords still refuse blocks whose rent cannot cover their cost",
+                    !landlords.plan(staffed.getBusinessInvestment(), staffed).build);
+            staffingQuotes(staffed, offeredBlocks, 1);
+            var viable = landlords.forecast();
+            for (BuildingsTemplate t : offeredBlocks) {
+                isNear("fixture: affordable receipts meet the unchanged build hurdle for " + t.getName(),
+                        viable.income(t, 1), staffed.getEconomyManager().housingBuildHurdle(t));
+                assertTrue("fixture: actual compatible demand remains for " + t.getName(), viable.quantityNeeded(t) > 0);
+            }
+            ordered = landlords.plan(staffed.getBusinessInvestment(), staffed);
+        } finally {
+            landlords.housingMarket().restore(staffingMarket, staffed.getBuildingManager());
+            staffed.getBuildingManager().setTemplateKnown(t -> staffingMenu.contains(t.getId()));
+        }
         System.out.println("   " + ordered.reason
                 + (ordered.template == null ? "" : " -> " + ordered.quantity + " x " + ordered.template.getName()));
         assertTrue("the landlords still order a home the city could not staff",
@@ -809,6 +841,24 @@ public class HousingCheck {
                 : "\n" + fails + " FAILED");
 
         if (fails > 0) System.exit(1);
+    }
+
+    /** Current-cost supply asks for this scratch staffing contrast, never paid rents. */
+    static void staffingQuotes(Game game, BuildingsTemplate[] offered, double carryShare) {
+        HousingMarket market = game.getSectors().realEstate().housingMarket();
+        HousingMarket.State quoted = market.forSave();
+        for (BuildingsTemplate t : offered) {
+            HousingRecipe recipe = t.getHousingRecipe();
+            double gross = game.getEconomyManager().housingBuildHurdle(t) * carryShare;
+            for (var dwelling : recipe.mix()) {
+                for (HousingMarket.ClassState c : quoted.classes) {
+                    if (c.recipe == t.getId() && c.dwelling.equals(dwelling.id())) {
+                        c.ask = gross * dwelling.costWeight() / recipe.costWeight();
+                    }
+                }
+            }
+        }
+        market.restore(quoted, game.getBuildingManager());
     }
 
     static void homesKeepHeadroomOverDemand() {
