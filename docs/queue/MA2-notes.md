@@ -1,9 +1,9 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
-star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
-`docs/ensemble/0.9.284.md` (HF1's, the orchestrator's finishing brief to MA2cx;
-before it 0.9.282, 0.9.276,
+star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
+is `docs/ensemble/CBAC1.md` (0.9.286, the latest orchestrator order below).
+The earlier 80 used `docs/ensemble/0.9.284.md` (HF1's; before it 0.9.282, 0.9.276,
 0.9.274, 0.9.267, then
 0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
 the ten MonetaryCheck rows, the restated fixtures and star call 5; the 80 runs
@@ -22,6 +22,18 @@ mail 20261205-222424-548-orchestrator-14f7 reports the gate on 0a29a96c5
 merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
+
+**Latest orchestrator order (12-06 02:03):** mail
+20261206-020334-119-orchestrator-28e0 says CBAC1 shipped 0.9.286 at main
+ed9b03600. Finish the gate mends, THEN merge origin/main, then run the fresh
+80 against `docs/ensemble/CBAC1.md`. Its CSVs are byte-identical to 0.9.284;
+no baseline rerun. The box was free; the 80 is authorized when free, mail
+`MA2 80? <commit>` only if busy. Then dry-run the pick, read `unnamed.txt`
+in full, gate-run comment FIRST in the ship file, push, mail `MA2 READY`.
+Keep PLT1's label exact (already corrected in star 14; verify on final
+model). This supersedes merging each main ship mid-trace: complete the
+original d76-controlled mends first, then merge. Money review for the newly
+added rescue methods remains required by the contract; no review claim.
 
 **Resume point (12-06 02:02):** SectorPicture, PriceLevel label, VaultMoneys
 and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
