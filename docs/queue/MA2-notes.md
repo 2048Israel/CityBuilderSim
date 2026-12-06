@@ -24,23 +24,27 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Finishing checkpoint (12-06 05:45):** all original stopped-gate source
-mends are accepted, including star23's hardened MoneyPages patch. Merged
-main0.9.286; guarded fast passed and pushed938a9bc9b. Full final named
-verification is running on that shipping source. Full KeptCheck passed7843
-OK/0 FAIL, hardened FINAL MoneyPages1787 OK/0 FAIL and WorldMarket143/143.
-PriceLevel finished85959 OK/one exact PLT1 known red, judge/batch3 with no
-new reds; its post-m70 equality skips are a coverage limit. Monetary768 OK/
-three exact known reds, Expectations78/78, CreditCrunch94/94 and Bank637/637
-are accepted. Bank has a documented selector/concurrency deviation below;
-its native child and saved-log judge are0, broad group incomplete. Remaining
-SaveFile2262/2262, HomeMarket1603/1603 and CentralBankPace157/157 also pass;
-all ten merged migration assertions are green. Eleven of21 accepted, ten
-remaining named checks pending (Prize active). Then
-request the80 slot. Latest03:03 box
-order requires `MA2 80? <commit>` after
-mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
-claim. New Bank/Game rescue also needs a stranger's money review.
+**Finishing checkpoint (12-06 06:19):** all original stopped-gate source
+mends are accepted. Main0.9.286 ed9b03600 is merged into938a9bc9b;
+guarded fast passed. All21 final named harnesses are accepted on that exact
+source:18 green, Bank637 native-child0/saved-judge0 with its documented
+scope deviation, and two exact known-only exit3. No new assertion red or
+new waiver. Full final Kept7843/Money1787 and all ten merged Pace migration
+findings pass. Price post-m70 equalities and Prize20 lab stake remain
+explicit coverage limits; the canceled extra CentralBank is incomplete.
+
+Final audit: source/data/3338 local classes unchanged, tracked worker clean,
+all captured jobs ended; helper idle exit0 at06:18:45. Root fetch06:19
+confirms main STILL ed9b03600 and current production/test source matches
+938a9bc9b. The final table and operational limits are below.
+
+**Next:** push this provisional record and mail `MA2 80? <commit>` per the
+03:03 order, then await the box go. Fresh80 against published CBAC1 baseline
+`docs/ensemble/0.9.286.md` is still owed after the bank-rescue model mend;
+the old094b95b32 result is historical. A new stranger money review is also
+required: original5b80cef22 SHIP does not cover the rescue. Pick ALL307
+(Bank60 readers), so a full dry run follows the80 on orchestrator go,
+including the full CentralBank harness. Marker stays; no readiness claim.
 
 **Orchestrator order (12-06 02:03):** mail
 20261206-020334-119-orchestrator-28e0 says CBAC1 shipped 0.9.286 at main
@@ -2077,6 +2081,99 @@ legacy anchor slots and three-argument old-width helper. No assertion or
 threshold changed in verification. Evidence
 `target/final-verify/CentralBankPaceCheck/migration-proof.json`, source/data/
 class pinned938. The sole source merge conflict is now fully checked.
+
+### Final named verification complete (12-06 06:18)
+
+Source938a9bc9b923ecfb3ee3c89bb5bbdcdae70819a8, shipping main
+ed9b03600c8ccb35886cbf734273a75c2907cc60. All21 required harnesses accepted:
+18 green, Bank's complete child/judge0 with the scope deviation above,
+and two registered known-only exit3. No new actual assertion red and no new
+waiver. Every complete raw output was read; no toolkit skip. Root fetch
+06:19 confirms main unchanged and a scoped diff confirms current source,
+pom and tools identical to tested938. Notes/ship changes do not alter it.
+
+| Harness | Pass checks/lines | Actual FAIL | Accepted result/route |
+|---|---:|---:|---|
+| KeptCheck | 7843 | 0 | BOX, batch/judge0 |
+| MoneyPagesCheck | 1787 | 0 | BOX, batch/judge0 |
+| WorldMarketCheck | 143 | 0 | BOX, batch/judge0, full section16 |
+| PriceLevelCheck | 85959 | 1 known | BOX, batch/judge3, exact PLT1 |
+| MonetaryCheck | 768 | 3 known | BOX, batch/judge3 |
+| ExpectationsCheck | 78 | 0 | BOX, batch/judge0 |
+| CreditCrunchCheck | 94 | 0 | BOX, batch/judge0 |
+| BankCheck | 637 | 0 | BOX child0/saved-judge0; broader batch4 incomplete |
+| SaveFileCheck | 2262 | 0 | BOX, batch/judge0 |
+| HomeMarketCheck | 1603 | 0 | BOX, batch/judge0 |
+| CentralBankPaceCheck | 157 | 0 | BOX, batch/judge0; ten migration findings |
+| PrizeCheck | 283 | 0 | BOX, batch/judge0; lab-stake coverage limit |
+| LargeExposureCheck | 105 | 0 | BOX, batch/judge0 |
+| HousingCheck | 78 | 0 | BOX, batch/judge0; silent laws retained |
+| VaultMoneysCheck | 294 | 0 | guarded direct class0/judge0 |
+| PlantFreightCheck | 66 native / 70 emitted | 0 | guarded direct class0/judge0 |
+| DeathRecordCheck | 90 | 0 | BOX, batch/judge0 |
+| Village1900Check | 76 | 0 | BOX, batch/judge0; original aggregate1.5 retained |
+| SectorPictureCheck | 217 actual / 236 raw OK | 0 | BOX, batch/judge0 |
+| ManufacturingCheck | 175 | 0 | guarded direct class0/judge0 |
+| CarCheck | 75 | 0 | guarded direct class0/judge0 |
+
+Seventeen required BOX routes and four authorized short direct routes.
+Vault/Plant/Manufacturing retain native startup1 after the local AllChecks
+guard refused, ZERO assertions in those attempts; each real direct class
+and official saved-log judge independently exits0. Car retains admission8
+because the box was full (four named jobs/three lanes); no model JVM from
+that attempt, then direct75/75. Original classpath/data/native soft-timing,
+observation and UTF8 flags preserved. Each direct run and judge separately
+passed immediate OS<=80% and committed-counter<85% admission. Remote
+parallel1 is N/A for direct classes, not a failed remote configuration.
+
+SectorPicture's19 uppercase FAIL tokens are ALL zero-valued section
+summaries, not assertions or expected-negative fixtures. Source formatter
+at218 prints COUNTS; assertion/report152-169 increments/prints actual
+failure only on false. Nineteen exact lines/locations, source/raw hashes and
+footer proof in `SectorPictureCheck/fail-token-classification.json`.
+Typed217 passed/0 failed, native child0 in150.4s and All checks passed;
+236 raw OK markers include19 summaries. No source/threshold/fixture change,
+rerun or waiver cleared that reporting false positive.
+
+Coverage limits remain explicit: Price's post-m70 nominal/real/count
+equalities skipped by its path observation; Prize20's lab stake was not
+reached (232 raised/36months, stakeNaN, still-needed0), OBSERVED/SKIPPED.
+JavaFX unnamed-module warnings in Kept/MoneyPages/Sector, with Monocle
+actually running and no renderer/toolkit skip. Bank's unintended Central
+partial463 is NOT green; the whole native1/batch4 cancellation, brief3-JVM
+overlap and missing Bank/Young individual PID capture remain above. Young12
+complete is extra. Full CentralBank remains owed by the ALL dry run.
+CreditCrunch's independent live class snapshot miss remains a provenance
+limit, supported by its fresh source-bound official run/compile logs.
+
+Authoritative exact-known input SHA256
+`e17d50fd77104dcc802477b94a6847d49084088d1932dec0de62a6311950f8c4`:
+shipping-main gate plus official MA2 registry/ship rows. PLT1 matches EXACT
+month71 label; Monetary matches main's common-floor, RTS1 town21 and MTW1
+whole-window rows. No broadened exception or changed bound.
+
+Final audit confirms source/native data and3338 local classes unchanged,
+tracked worker clean, all76 laptop JVM starts passed BOTH immediate memory
+guards/required flags and paired ends. All119 captured Windows identities
+and owned remote runs ended, with PID reuse distinguished by creation time;
+Bank/Young uncaptured child-PID limit remains explicit. Helper final mail
+20261206-061815-650-MA2-final-verify-3d04, idle exit0 at06:18:45. No helper
+or test job remains running. Root started no competing JVM.
+
+Evidence worker `target/final-verify/`: complete per-harness raw logs,
+source/data/class/args/PID manifests, `report.md`, `summary.json` SHA256
+`a14ac8d2bb8d56b903ac1212f402d58d00e2efd3c00afd97368246952862cac3`,
+`final-audit.json` SHA256
+`15da180f1f4058a65841a95bf8fedc3dece54e25f32f20bcea5b8c466261c1d3`,
+`process-end-audit.json` SHA256
+`cdddcafc34fee27308a68a3e2cc445944dba3ce563a78f228474c7b77c110caf`.
+Interrupted attempts, canceled scope and operational reporting/setup errors
+are retained; none are mislabeled green or hidden by a known-red row.
+
+Provisional record only: new stranger money review for Bank/Game rescue,
+fresh80 against published CBAC1 baseline0.9.286, then ALL307 dry run on
+orchestrator go still remain. Old80 source094 is not final-model evidence.
+No ready marker drop or gate-run reuse claim.
 
 ## What a player sees
 
