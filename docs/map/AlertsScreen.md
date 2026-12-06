@@ -19,7 +19,7 @@
 
 **Uses:** [Palette](Palette.md) (171), [Kept](Kept.md) (153), [Alerts](Alerts.md) (78), [Icons](Icons.md) (24), [Inbox](Inbox.md) (18), [CityCalendar](CityCalendar.md) (13), [BuildAdvice](BuildAdvice.md) (13), [Pieces](Pieces.md) (10), [TimeChart](TimeChart.md) (6), [AlertRow](AlertRow.md) (5), [PolicyScreen](PolicyScreen.md) (5), [TradeScreen](TradeScreen.md) (4), [Notice](Notice.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Frame](Frame.md) (1), [HistoryScreen](HistoryScreen.md) (1), [FinancesScreen](FinancesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [LandmassView](LandmassView.md) (1)
 
-**Used by (5):** [AlertRow](AlertRow.md), [AlertsBench](AlertsBench.md), [Frame](Frame.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
+**Used by (6):** [AlertRow](AlertRow.md), [AlertsBench](AlertsBench.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

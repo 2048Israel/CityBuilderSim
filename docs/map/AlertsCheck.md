@@ -1,4 +1,4 @@
-# AlertsCheck.java - 1,936 lines · 69 methods · 10 constants · harnesses
+# AlertsCheck.java - 1,947 lines · 69 methods · 10 constants · harnesses
 
 `ham/citybuildersim/AlertsCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -45,7 +45,7 @@
 > 
 > Every fixture CAUSES its condition on a city founded for it; none reads a played city.
 
-**Uses:** [Alerts](Alerts.md) (468), [CityNeeds](CityNeeds.md) (106), [Inbox](Inbox.md) (77), [Game](Game.md) (55), [AlertsBench](AlertsBench.md) (43), [BuildAdvice](BuildAdvice.md) (20), [Notice](Notice.md) (12), [CareType](CareType.md) (11), [FrameBench](FrameBench.md) (11), [GameFiles](GameFiles.md) (9), [CityCalendar](CityCalendar.md) (7), [GovernmentView](GovernmentView.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [Money](Money.md) (4), [EducationType](EducationType.md) (3), [LandmassView](LandmassView.md) (2), [Founding](Founding.md) (2), [PriceIndex](PriceIndex.md) (2), [Formats](Formats.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [Substations](Substations.md) (1), [WageBand](WageBand.md) (1), [Bank](Bank.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [HistorySave](HistorySave.md) (1)... and 4 more
+**Uses:** [Alerts](Alerts.md) (468), [CityNeeds](CityNeeds.md) (106), [Inbox](Inbox.md) (77), [Game](Game.md) (55), [AlertsBench](AlertsBench.md) (44), [BuildAdvice](BuildAdvice.md) (20), [Notice](Notice.md) (12), [CareType](CareType.md) (11), [FrameBench](FrameBench.md) (11), [GameFiles](GameFiles.md) (9), [CityCalendar](CityCalendar.md) (7), [GovernmentView](GovernmentView.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [Money](Money.md) (4), [EducationType](EducationType.md) (3), [LandmassView](LandmassView.md) (2), [Founding](Founding.md) (2), [PriceIndex](PriceIndex.md) (2), [Formats](Formats.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [Substations](Substations.md) (1), [WageBand](WageBand.md) (1), [Bank](Bank.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [HistorySave](HistorySave.md) (1)... and 4 more
 
 **Used by (3):** [FrameCheck](FrameCheck.md), [KeptCheck](KeptCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -103,7 +103,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1875 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
+| 62 | 1886 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
 | 68 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 73 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 78 | 5 | `static void quietly(Runnable r)` |  |
@@ -264,7 +264,7 @@
 | 1447 | 130 | `static void openList(String label) throws Exception` |  |
 | 1578 | 69 | `static void lettersAndHistory(String label) throws Exception` |  |
 
-### 19. THE CITY'S ALERT MARKS, THE CHIP OF AMBERS AND THE CARD (UX23, mockup 11) (lines 1647-1936)
+### 19. THE CITY'S ALERT MARKS, THE CHIP OF AMBERS AND THE CARD (UX23, mockup 11) (lines 1647-1947)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -273,6 +273,6 @@
 | 1691 | 1 | `static boolean grownCity(String label)` |  |
 | 1693 | 3 | `static boolean meet(double[] a, double[] b)` |  |
 | 1697 | 5 | `static List<String> kindsOf(List<String> says)` |  |
-| 1703 | 153 | `static void cityMarks(String label) throws Exception` |  |
-| 1857 | 79 | `static void cityStrip(String label) throws Exception` |  |
+| 1703 | 164 | `static void cityMarks(String label) throws Exception` |  |
+| 1868 | 79 | `static void cityStrip(String label) throws Exception` |  |
 

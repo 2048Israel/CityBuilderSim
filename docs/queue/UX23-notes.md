@@ -6,38 +6,59 @@ of what a screen draws) and read-only getters; no save change.
 
 ## Where it stands (kept current; a resumed session reads this first)
 
-### Finishing, 2026-12-06 (UX23cx takeover)
+### Finishing, 2026-12-06 (UX23cx takeover and review mends)
 
-Codex took over aa12ba2da, merged HF1 at f5dfcec8d, UX25 at 831d1d18e,
-and CBAC1 main ed9b03600 (0.9.286) at tested source 59ebb60af. After the
-picture-only unpublished-history rewrite, its equivalent is 85eae69dd.
-The source tree remains `eaa357705ede75be8952178d70a8e4c322e0edd1`. Product work is
-complete; UX23 changes no month or save. Main was fetched again and is
-included. The fast check is green, Stale 0 firm. Final named eight are
-**3 (known-only)**: seven native checks green, including Policy 1,278 and
-Prize 283; Kept on the box has exactly the two KSV1 Services assertions,
-matched on main. Renderer/startup faults are zero. No guard was loosened.
+The four REV-UX23 P1s on 24329255b are mended at code a7fd0f100. Fast is green,
+Stale 0firm. Required box checks: Alerts, Rankings, Timing and UiSteady green;
+Kept has exactly the two accepted KSV1 Services failures, no NEW and zero
+renderer/startup faults. The automatic extra KeptTiming result is explicitly
+soft-skipped, not a measured timing pass. [Final review receipt](UX23/review-checks.txt).
 
-Fresh exact hard timing on the box exits **3 (known-only)**: 15/18 green,
-PlanCheck PW2-B, SaveSlot FS3 and Map MSC1, with no new red and no budget
-raised. The matched-main controls apply; no save/conservation correctness
-assertion is waived. [The final check receipt](UX23/current-checks.txt) gives
-all source, machine, result and artifact provenance.
+The reviewer found money, threading confinement, numerical trace and known
+reds clean. This round changes UI, its bench/checks and display metadata;
+no model, save or numerical trace path. The preceding eight-file identical
+trace proof remains applicable, and no ensemble is owed. Main 0.9.286 is
+included; merge main again before a dry run if it moves.
 
-The fresh default trace pair exits 0 with all eight files byte-identical;
-no ensemble is owed. All four final picture9 walks are complete on main
-ed9b03600 and branch source 59ebb60af: 214 native Windows PNGs at months
-117/2406, zero renderer faults, all CRCs/hashes verified. Every actual start
-was below 80% committed. Rejected box pictures7 logged 817 Monocle faults;
-PPF1 is queued, and the previous clean receipts are preserved separately.
-The full 214 pictures are SHA256-verified in the trailer and kept-run folders;
-only nine representative pairs (4.440 MiB) remain in Git, as the orchestrator
-ordered at04:39. See Pictures for the archives and history proof.
+All 214 native picture9 originals remain in both SHA256-verified trailer and
+kept-run archives; Git holds nine representative pairs, 4.440 MiB, with every
+original filename/SHA256. Pictures retain their original capture provenance;
+this review round changes no 1920px design. No new PNG blob was introduced.
 
-The stranger's review is owed: money `ui/BankRulesPane.java`, threading/UI-wide
-`ui/UserInterface.java`. Pick ALL 310; the provisional marker remains. Push
-and mail ?UX23 mends at <commit>?; the review and orchestrator's dry-run go
-follow. No dry run or ensemble has been started. All owned jobs are finished.
+Pick ALL 310. The provisional marker stays. Push and mail UX23 mends at the
+final commit for the same reviewer's delta look. No dry run until SHIP and
+the orchestrator's go. No dry run or ensemble has been started.
+
+### REV-UX23: four P1 mends
+
+1. AlertRow chooses its whole/compact form from actual font metrics before
+   committing one kept draw. The bounded cache stores only the latest width
+   per alert kind; mark padding/borders and group gaps share drawing constants.
+   A native 1536x864 city-of-millions panel regression measures all committed
+   allocation passes, temporary child changes and property writes. Both
+   unchanged redraws on the reviewed row were red: 80 nodes, 2 draws, 34 child
+   changes, 112 writes each. Both now report 0/1/0/0. Pool lifetime totals cannot
+   hide the first pass; no property sources are ignored.
+2. The former notices laws now run on Letters. A/B insertions are actually
+   caused and retain 132/132 and 136/136 nodes against the original .9 law.
+   Raised/read/unfolded/removed A/B compare kept versus empty-pool native
+   signatures and pixels, with cross-notice read/fold/removal premises. The
+   original nodes restore without a healing redraw. Recreated scopes turn
+   reuse red 8/132; an actual notice-row opacity defect turns all 16 state
+   comparisons red; restored runs are green. Pixel/signature tolerances stay.
+3. The month really grows Letters 31->32, run 1148->1199px. It must keep the
+   clamped physical scroll pixel, 400->400, at the original 2px tolerance; no
+   count-change exemption. Actual fractional-position and to-top mutations
+   produce 418px and 0px and make the new guard red.
+4. RankingsCheck is registered in AllChecks.DISPLAY. The unmodified
+   TimingCheck metadata assertion was red on the reviewed registry and is
+   green after registration, covering all 28 toolkit starters.
+
+[The proof summary](UX23/review-mends.txt) and [the causal Letters proofs](UX23/review-letters-proof.txt)
+name the native mutations and receipts. Final required named run on the
+box has no new red; UiSteady's 206 pages have no move/rebuild/grow/place-loss.
+The repeated fast check passes, and generated maps are current. All old
+main-red budgets/exclusions remain unchanged; no new known-red row is added.
 
 ### Paused, 2026-12-05 13:50 (Claude's budget stop): where the next builder starts
 
@@ -325,8 +346,8 @@ follow. No dry run or ensemble has been started. All owned jobs are finished.
 
 ## The checks
 
-Final source 59ebb60af includes CBAC1 main ed9b03600; subsequent commits
-change records only. Fast is green with Stale 0 firm. Seven short native
+Pre-review source 59ebb60af includes CBAC1 main ed9b03600; the picture-prune follow-ups
+changed records only, before the review mends above. Fast is green with Stale 0 firm. Seven short native
 checks pass, common judge 0, 1,911 seconds, zero technical faults: Prize
 283/283, Policy 1,278/1,278, MapHooks, ConstructionPage, UiSteady, Frame and
 OpeningPolicies. JDK 21.0.4 uses GCL1's retry-allocation flag 100. Each laptop
