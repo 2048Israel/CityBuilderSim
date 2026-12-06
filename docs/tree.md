@@ -1238,10 +1238,6 @@ adds its line here, not in `CLAUDE.md`.
                                    a two-year line carried to its face at maturity, a sale and a call against what it carried,
                                    a discount accreted, every purchase path at cost, a save and an old save, the held pair, its
                                    statements, and the audit and the remittance every month
-        NeutralRateCheck.java      the rate rule's own neutral (ASH2-N): the city's estimate, at NEUTRAL_RATE the fixed rule to
-                                   the bit, moved by the miss the rule answers, still at the dial's stops, bounded; a bare
-                                   economy over the rule's neutral settles on target on it and over it on the fixed one; the
-                                   floor; a save and an old save
         DebtMoneysCheck.java       the city's paper in any of the eight moneys (batch CD8): a euro bond and a yen bill each priced
                                    on its money's curve (its bank's policy rate, the country premium, the term premium), kept in
                                    its own money and read in D$ at the month's rate, its coupons paid, revalued, bought back,

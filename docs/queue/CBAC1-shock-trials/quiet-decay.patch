@@ -1,9 +1,0 @@
---- a/src/main/java/ham/citybuildersim/DebtManager.java
-+++ b/src/main/java/ham/citybuildersim/DebtManager.java
-@@ -575,0 +576,6 @@
-+        // DIAGNOSTIC ONLY: the single authorized quiet-decay candidate.
-+        if (Double.isFinite(yearInflation)
-+                && Math.abs(yearInflation - inflationTarget) <= NEUTRAL_INFLATION_BAND
-+                && Math.abs(labourGap) <= LABOUR_GAP_BAND
-+                && Math.abs(miss) <= NEUTRAL_INFLATION_BAND)
-+            return boundNeutral(neutralEstimate + NEUTRAL_LEARNING * (NEUTRAL_RATE - neutralEstimate));
