@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**310 harness files, 38,420 labelled assertions.** AllChecks runs 310 of them.
+**310 harness files, 38,423 labelled assertions.** AllChecks runs 310 of them.
 
 ## Which harnesses read which class
 
@@ -30246,7 +30246,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2329 ...each gesture's view comes in its turn
   - L2331 ...and the sitting ends in the view its last gesture left
 
-## MapWaitCheck.java - 273 labelled assertions
+## MapWaitCheck.java - 276 labelled assertions
 
 > Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
 > is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
@@ -30504,48 +30504,51 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1709 real Enter on a cold retained current card reads no field sites or types on FX
   - L1711 ready Enter completes and routes the actual selected offer to funding
   - L1712 the unaffordable Enter route makes no land purchase or cash change
-- **L1805 11. the land office's rows: a real click in each form of the office and a real purchase read nothing of the Earth's file on FX**
-  - L1807 fixture: JavaFX starts for the office's rows
-  - L1813 fixture: the office-rows city has a real free field
-  - L1818 fixture: the office-rows window settles
-  - L1820 fixture: the normal market lists a positive-id offer containing the real field
-  - L1824 fixture: the city pays its land in cash, and has the cash to buy
-  - L1825 fixture: the office is drawn in the panel beside the plain ground map
-  - L1828 fixture: an offer whose side holds a typed deposit is on the panel's map
-  - L1830 fixture: the office's map takes its land tools, as Expand does, and can pick
-  - L1833 fixture: an offer whose side holds a typed deposit is on the expanded map
-  - L1852 fixture: the
-  - L1854 fixture: the
-  - L1855 fixture: the
-  - L1862 the
-  - L1863 the
-  - L1864 the
-  - L1867 the
-  - L1868 the
-  - L1870 the
-  - L1873 the
-  - L1874 the
-  - L1875 the
-  - L1876 the
-  - L1912 fixture: the office is drawn in the panel again for the purchase
-  - L1920 fixture: an affordable offer beside a typed deposit's offer is on the office's side
-  - L1926 fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it
-  - L1935 the row's real Buy returns while the office's rows are held in the worker
-  - L1937 the purchase completed: the cash fell by its price and the blocks purchased rose
-  - L1940 the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground
-  - L1944 fixture: the purchase's own office still has typed deposits on its side (
-  - L1945 the office after the purchase: each typed deposit of the side's rows says
-  - L1946 the office after the purchase: no row keeps a complete count from before it
-  - L1949 the purchase's input finishes after the read is let go
-  - L1953 the office after the purchase draws itself again with the worker's complete answer and no further event
-  - L1954 the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them
-  - L1955 the office after the purchase: no row says
-  - L1956 the office's answered draw after the purchase read nothing on the screen's thread either
-  - L1968 fixture: the generated world's city is no Earth's, and lists offers
-  - L1971 fixture: the generated world's window settles, its office drawn in the panel
-  - L1974 fixture: a listed offer is on the generated world's map
-  - L1980 a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says
-  - L1982 a generated world's real click draws every row of the clicked side, each tooltip with its listing
+  - L1813 fixture: a listed typed-side offer exists for the native panel-boundary check
+  - L1820 the real typed-side offer 80px inside the map's visible right edge is admitted
+  - L1824 the same real offer behind the left panel is excluded
+- **L1846 11. the land office's rows: a real click in each form of the office and a real purchase read nothing of the Earth's file on FX**
+  - L1848 fixture: JavaFX starts for the office's rows
+  - L1854 fixture: the office-rows city has a real free field
+  - L1859 fixture: the office-rows window settles
+  - L1861 fixture: the normal market lists a positive-id offer containing the real field
+  - L1865 fixture: the city pays its land in cash, and has the cash to buy
+  - L1866 fixture: the office is drawn in the panel beside the plain ground map
+  - L1871 fixture: an offer whose side holds a typed deposit is on the panel's map
+  - L1873 fixture: the office's map takes its land tools, as Expand does, and can pick
+  - L1876 fixture: an offer whose side holds a typed deposit is on the expanded map
+  - L1895 fixture: the
+  - L1897 fixture: the
+  - L1898 fixture: the
+  - L1905 the
+  - L1906 the
+  - L1907 the
+  - L1910 the
+  - L1911 the
+  - L1913 the
+  - L1916 the
+  - L1917 the
+  - L1918 the
+  - L1919 the
+  - L1955 fixture: the office is drawn in the panel again for the purchase
+  - L1963 fixture: an affordable offer beside a typed deposit's offer is on the office's side
+  - L1969 fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it
+  - L1978 the row's real Buy returns while the office's rows are held in the worker
+  - L1980 the purchase completed: the cash fell by its price and the blocks purchased rose
+  - L1983 the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground
+  - L1987 fixture: the purchase's own office still has typed deposits on its side (
+  - L1988 the office after the purchase: each typed deposit of the side's rows says
+  - L1989 the office after the purchase: no row keeps a complete count from before it
+  - L1992 the purchase's input finishes after the read is let go
+  - L1996 the office after the purchase draws itself again with the worker's complete answer and no further event
+  - L1997 the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them
+  - L1998 the office after the purchase: no row says
+  - L1999 the office's answered draw after the purchase read nothing on the screen's thread either
+  - L2011 fixture: the generated world's city is no Earth's, and lists offers
+  - L2014 fixture: the generated world's window settles, its office drawn in the panel
+  - L2018 fixture: a listed offer is on the generated world's map
+  - L2024 a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says
+  - L2026 a generated world's real click draws every row of the clicked side, each tooltip with its listing
 
 ## MarketCheck.java - 117 labelled assertions
 
@@ -32867,14 +32870,14 @@ _(no printed sections or labelled assertions found)_
   - L1676 no field of the city's is final, for a founding could not put it back
   - L1677 every field the game keeps says why
   - L1694 the fixture: all
-- **L1782 19. what the window keeps of a city (NGR1)**
-  - L1808 the fixture: the window, its tabs and their parts are found (
-  - L1834 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1835 ...and every one so named is there to be
-  - L1836 nothing is dialled up, staged or read of the new city
-  - L1837 the caps are the defaults
-  - L1838 the business open is the new city's, of the same trade
-  - L1840 the clock is paused, on the city's first day
+- **L1784 19. what the window keeps of a city (NGR1)**
+  - L1810 the fixture: the window, its tabs and their parts are found (
+  - L1836 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L1837 ...and every one so named is there to be
+  - L1838 nothing is dialled up, staged or read of the new city
+  - L1839 the caps are the defaults
+  - L1840 the business open is the new city's, of the same trade
+  - L1842 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 95 labelled assertions
 

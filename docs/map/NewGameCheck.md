@@ -1,4 +1,4 @@
-# NewGameCheck.java - 1,859 lines · 33 methods · 10 constants · harnesses
+# NewGameCheck.java - 1,861 lines · 33 methods · 10 constants · harnesses
 
 `ham/citybuildersim/NewGameCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -125,7 +125,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1784 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
+| 76 | 1786 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
 | 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 85 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
 | 93 | 189 | `static Map<String, Double> snapshot(Game g)` | Everything a previous city could possibly leave behind. |
@@ -195,15 +195,15 @@
 | 1663 | 35 | `static void everyFieldIsPutBack(Path root) throws Exception` |  |
 | 1702 | 12 | `static Object poison(Class<?> type, Object was)` | A value no city has, for a number, a flag, a word or a choice; null for an object. |
 
-### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1715-1859)
+### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1715-1861)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1728 | 1 | `static void windows(String kind, String...names)` |  |
 | 1729 | 31 | `static { ... }` |  |
 | 1763 | 1 | `static void shown(String kind, String...names)` |  |
-| 1764 | 16 | `static { ... }` |  |
-| 1781 | 62 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |
-| 1845 | 6 | `static boolean aScreens(Object o)` | A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. |
-| 1852 | 7 | `static void cleanUp(Path root)` |  |
+| 1764 | 18 | `static { ... }` |  |
+| 1783 | 62 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |
+| 1847 | 6 | `static boolean aScreens(Object o)` | A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. |
+| 1854 | 7 | `static void cleanUp(Path root)` |  |
 

@@ -6,28 +6,149 @@ of what a screen draws) and read-only getters; no save change.
 
 ## Where it stands (kept current; a resumed session reads this first)
 
-### Finishing, 2026-12-06 (UX23cx takeover and review mends)
+### Finishing after first ALL dry run, 2026-12-06
 
-The four REV-UX23 P1s on 24329255b are mended at code a7fd0f100. Fast is green,
-Stale 0firm. Required box checks: Alerts, Rankings, Timing and UiSteady green;
-Kept has exactly the two accepted KSV1 Services failures, no NEW and zero
-renderer/startup faults. The automatic extra KeptTiming result is explicitly
-soft-skipped, not a measured timing pass. [Final review receipt](UX23/review-checks.txt).
+REV-UX23 said SHIP on 880b59a39, closing the four P1s. The first ALL dry run
+then stopped on three new assertions; its immutable receipt and full unnamed
+read are recorded below. The orchestrator authorized a focused mend round
+and another delta review before a fresh ALL run.
 
-The reviewer found money, threading confinement, numerical trace and known
-reds clean. This round changes UI, its bench/checks and display metadata;
-no model, save or numerical trace path. The preceding eight-file identical
-trace proof remains applicable, and no ensemble is owed. Main 0.9.286 is
-included; merge main again before a dry run if it moves.
+Code bde7293bf changes only MapWaitCheck, its bench, and NewGameCheck's window
+inventory. Two count-keyed font metrics are honestly named as window data.
+MapWait now uses the real free viewport's x origin, causes an existing
+positive-ID typed/listed offer to be visible through native panning, and
+retains the 40px margin and native click/read/purchase laws. All three final
+named checks are green: 1,134 assertions, zero new/known reds. Fast is green,
+Stale 0 firm. No production UI,
+model, save or numerical trace path changed in this round. No new exclusion.
 
-All 214 native picture9 originals remain in both SHA256-verified trailer and
-kept-run archives; Git holds nine representative pairs, 4.440 MiB, with every
-original filename/SHA256. Pictures retain their original capture provenance;
-this review round changes no 1920px design. No new PNG blob was introduced.
+The viewport restatement is supported by a native causal control, not a
+claimed replay of the Linux failure: only restoring GDP's removed ` / yr`
+changes header/canvas width by 45px and flips the same offer's old positive
+room assertion, with a bit-identical camera. The corrected guard passes
+actual visible-right/covered-left boundaries; an actual map displacement
+after setup makes four unchanged positive assertions red, then restores green.
 
-Pick ALL 310. The provisional marker stays. Push and mail UX23 mends at the
-final commit for the same reviewer's delta look. No dry run until SHIP and
-the orchestrator's go. No dry run or ensemble has been started.
+MA2 owns the box for its dry run. Required mend checks run one at a time on
+the authorized PC lane, below 80% committed, on Monocle/software. After fast
+and all three named checks, push and mail UX23 mends at the final commit for
+delta review. A fresh ALL run follows only on SHIP and the orchestrator's go;
+merge MA2's main first if it has shipped, with no 80 owed by this UI batch.
+The provisional marker stays. No passing gate-run reuse is claimed.
+
+The original eight-file numerical trace proof and both full native-picture
+archives remain intact: 214 original PNGs, nine representative pairs in Git
+(4.440 MiB), every original filename/SHA256 retained. No new PNG was added.
+
+### First ALL dry run: stopped, 2026-12-06
+
+REV-UX23 said SHIP on880b59a39 and the orchestrator authorized the dry run.
+The retained run is `/home/jerus/cbs/runs/cbs-gate-UX23-gvO9AXtE`, with its
+home copy in `%TEMP%/cbs-gate-UX23-gvO9AXtE`; branch880b59a39, main ed9b03600.
+Gate exits1, suite4:304 harnesses,291 passed,13 failed;11 failed harnesses
+are exact-known, while MapWait's two visible-offer fixtures and MapHooks'
+two unclassified cache fields are NEW. All1,129 sealed hashes match. This
+failed run is immutable and is not offered as passing reuse evidence.
+I read all26 unnamed lines (8,092 bytes), including the expected read-failure
+premises and MapWait's renderer/CSS context, as well as all three assertions.
+No new exclusion was added. The four review-mend regressions still pass.
+
+The Monocle faults appear in BorrowScreenCheck (18 stacks), FundingPageCheck
+(14), and MapWaitCheck (4); the orchestrator traced the same faults in main's
+kept HF1, UX25 and CBAC1 runs. CBAC1 EFIN9hdW includes these three logs under
+`%TEMP%/cbs-kept-CBAC1/cbs-gate-CBAC1-EFIN9hdW/checks`; runtime faults alone
+move no verdict. PPF1's queued row names them. MapWait's two assertions pass
+on that control, so the renderer fault is not used to excuse them.
+
+At08:07 the orchestrator authorized a causal viewport probe and honest
+window-metric classification, then MapWaitCheck/MapHooksCheck/AlertsCheck,
+a mends handoff, delta review and a fresh ALL dry run. The count-keyed widths
+are named as window metrics with their reason; the reset law stays intact.
+A city's identity reaches neither width nor its key: the same count draws
+the same glyphs in any city. The MapWait probe must distinguish a moved
+coordinate premise from offers truly missing before any restatement.
+
+### MapWait restatement and window inventory after the stopped gate
+
+The initial hypothesis of a moved sheet was rejected: Frame.sheet is
+TOP_LEFT on both main ed9b03600 and 880b59a39, with unchanged panel width.
+MapWaitCheck and its bench were also unchanged. The old screenOf removes
+left-panel width from the right bound but leaves x relative to the whole
+canvas. A real typed-side point at raw 1081 in free interval [560,1161] is
+wrongly rejected, while the same real offer behind the panel at 480 is
+wrongly accepted. These are native camera/scene measurements, not arrays
+invented for the guard.
+
+The actual exposing UX23 change is UserInterface.headlines removing GDP's
+` / yr`. Main's focused native control has headerMin 1404/canvas 1328, versus
+880's 1359/1283. In ONE 880 window, restoring ONLY the actual GDP label suffix
+then restoring UX23's amount-only label moves the same real offer from x605
+to 582.5 and flips the SAME positive room assertion OK to FAIL. The camera
+centre/scale arrays are bit-identical. This isolates the 45px viewport change.
+Default PC fixtures pass even with the old guard, so these controls are not
+misrepresented as reproducing the Linux default-camera misses.
+
+The restatement subtracts the same left inset from x and width. The 40px
+margin is unchanged. Correct bounds also expose that typed-side first cells
+can genuinely be behind the panel; section 11's law is read-free real clicks
+and purchase, not a promise that the initial camera exposes a typed side.
+Its setup now uses native MapView.lookAt to place an EXISTING positive-ID
+typed/listed offer in the actual free viewport before the ORIGINAL positive
+assertion and click. Seeds, model offers, deposits, counts and prices are not
+altered. Native purchase/answer checks remain; only setup causes the condition.
+
+The old helper fails both real boundary laws; the correction passes both.
+AFTER the normal setup, a temporary actual-MapView mutation moves the view
+ten widths east, producing real raw x values around -10700. Four unchanged
+positive panel/wide/affordable/generated assertions then fail. Restoring
+normal view makes them green. Temporary GDP/control/mutation selectors are
+removed from the final two-file patch. There is no opposing assertion,
+fabricated projection or production UI edit.
+
+Raw causal proof/source: `target/ux23-mapwait-office-header-cause.raw.log`
+and `target/ux23-mapwait-office-cause-proof-source.patch`; actual-off-map
+proof/source: `target/ux23-mapwait-office-offmap-mutant.raw.log` and
+`target/ux23-mapwait-office-mutant-proof-source.patch`. Full proof report is
+`target/ux23-mapwait-report.txt`. The restored helper full run passes 329
+assertions in 123.1s. The final root full run likewise passes 329 in 122.5s;
+native boundary/read/click/purchase assertions pass. The model's separately
+allowed purchase recount remains 51 Earth reads; screen event reads remain 0.
+
+NewGameCheck.SHOWN explicitly names AlertRow.measuredAmbers/watchMinimum:
+window font widths keyed by count, the same glyph width for the same count
+in any city. No city identity, book or model object is cached. The reset law
+and reverse inventory assertion are unchanged. The stopped gate proves the
+unclassified fields red; the mended full MapHooks check passes 290 assertions,
+including all 140 reset-or-declared-window laws and reverse inventory.
+
+### Final checks for the stopped-gate mend
+
+Source bde7293bf: three serial official named calls on the PC's mandatory
+Monocle/software lane, each launched below 80% committed, all exit 0:
+MapWaitCheck 329 assertions/122.5s, MapHooksCheck 290/379.3s, AlertsCheck 515/165.9s.
+All 1,134 assertions pass; new-reds and used-reds files are empty. No exclusion
+is used. The repeated fast check passes with Stale 0 firm and current maps.
+Receipts: `target/ux23-postdry-{MapWaitCheck,MapHooksCheck,AlertsCheck}-checks`;
+independent read-only audit: `target/ux23-postdry-summary.txt`.
+
+MapWait's right/left laws use the actual view: raw 1081 admitted, raw 480 hidden
+behind the panel excluded. Existing typed 7/generated 1 are placed at raw 860.5
+in free interval [560,1161]; the original positive fixtures and native clicks
+pass. FX screen event reads remain 0; the model's allowed purchase recount 51
+is distinguished, not called zero. Every 140-field reset-or-declared-window
+law and reverse inventory passes on MapHooks. Alerts reaches 16 compact marks
+at 1536x864 beside the panel: right 1408 before needs 1414, no overlaps/cuts,
+whole-name fallback intact. Both unchanged redraws remain 0/1/0/0, ignored 0.
+No BufferOverflow, timeout, startup failure or display skip occurs. MapWait
+retains 13 existing CSS warnings; these are not turned into exclusions. No
+OBSERVED/SKIPPED verdict appears in these three receipts.
+
+This remains a provisional mends handoff: same reviewer delta look, then a
+fresh ALL dry run. The failed gvO9AXtE cannot stand in for checks on changed
+source. Only tests/benches and window inventory changed after 880b59a39; no
+model/save or numerical trace path. Prior numerical trace and picture
+provenance remain, with no ensemble or 80 owed by these mends. All own jobs
+have finished; no gate or other session was stopped.
 
 ### REV-UX23: four P1 mends
 
