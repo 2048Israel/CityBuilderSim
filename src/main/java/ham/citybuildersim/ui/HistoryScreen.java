@@ -31,18 +31,20 @@ import static ham.citybuildersim.ui.Levers.*;
  * Since 0.7.37 the page is laid out at its own width, in Build's style
  * (THE PAGE AT ITS WIDTH): a head with "Write the year book" in it, a strip
  * about the city's life - its age, its hard times, what is running now and
- * the decisions it has made - then two pinned charts as cards, the big
- * chart, a card per line it draws, the hard times and decisions in view
- * (each a click that moves the chart there), the picker, and the month's
- * prices against the world's, folded.
+ * the decisions it has made - then, since UX23 (THE TOPICS), the topics
+ * grouped down the side with the big chart beside them, a card per line it
+ * draws, the hard times and decisions in view (each a click that moves the
+ * chart there), and the month's prices against the world's, folded. The two
+ * pinned charts, the row of presets and the folded picker went: a topic is a
+ * preset that fills the chart's own picker, and the chart's controls
+ * (window, strip, "+ a series", index, full screen) are TimeChart's.
  *
- * The charts: two small pinned ones, then one big chart with lines
- * overlaid - one unit on a real axis, two on two real axes, three or more
- * mapped onto 0-100 by their own range over the window - with recessions
- * shaded and named, the episodes on a lane under it and the player's
- * decisions as flags; a legend that carries the real values, presets for
- * the questions a player usually has, a picker folded into its groups, and
- * the year book written out on request (the page as of 0.7.5 is under THE
+ * The chart: one big chart with lines overlaid - one unit on a real
+ * axis, two on two real axes, a third or a line that would be drawn flat in a
+ * pane of its own (UX23-C) - with recessions shaded and named, the episodes
+ * on a lane under it and the player's decisions as flags; a legend that
+ * carries the real values, presets for the questions a player usually has,
+ * and the year book written out on request (the page as of 0.7.5 is under THE
  * PAGE, REDRAWN; real GDP drawn in layers on a toggle since 0.7.6, under
  * GDP IN LAYERS). Since 0.7.23 the charts are TimeCharts - dragged, wheeled
  * and ranged like a market chart, with an overview and a full screen - over
@@ -99,6 +101,13 @@ final class HistoryScreen implements TimeChart.Source {
     /** What the player has ticked, and how far back they are looking. */
     final java.util.LinkedHashSet<String> historyPicked = new java.util.LinkedHashSet<>();
 
+    /**
+     * The lines the player added from the chart's picker, or put on with a tick, in the order added (UX23): a topic fills the chart with
+     * its preset's lines and keeps these; a cross, an untick or "clear all" takes one off. Always a subset of historyPicked once the
+     * page has drawn. Screen state, like the picks: kept while the game runs, never saved.
+     */
+    final java.util.LinkedHashSet<String> historyAdded = new java.util.LinkedHashSet<>();
+
     /** Whether the first-visit preset has been handed over; see showHistoryMenu. */
     boolean historySeeded = false;
 
@@ -130,16 +139,6 @@ final class HistoryScreen implements TimeChart.Source {
      * touched by it. See GDP IN LAYERS.
      */
     boolean gdpLayers = false;
-
-    /** What is typed in the picker's filter box, kept so a month's redraw does not wipe it. */
-    String historyFilter = "";
-
-    /**
-     * Which of the picker's groups the player has opened or closed, by name.
-     * A group nobody has touched is open when one of its lines is picked and
-     * closed otherwise. Screen state, not saved.
-     */
-    final java.util.Map<String, Boolean> groupOpen = new java.util.HashMap<>();
 
     /**
      * The folds this page keeps open - the hard times by kind, and every
@@ -182,7 +181,6 @@ final class HistoryScreen implements TimeChart.Source {
         // Every chart's window back on its range too (UX23-C): a window typed for one city's years means nothing in another's.
         ChartModel.windowsBackOnRange();
         if (bigChart != null) bigChart.unpin();
-        for (TimeChart c : smallCharts) if (c != null) c.unpin();
     }
 
     /**
@@ -210,9 +208,6 @@ final class HistoryScreen implements TimeChart.Source {
      * the 1,389-pixel window's 1,234.
      */
     private double pageWidth = 1234;
-
-    /** The preset row's flow, so a resize can rewrap it. */
-    private javafx.scene.layout.FlowPane presetFlow;
 
     /**
      * One plottable line: where it comes from and how to read it.
@@ -767,12 +762,9 @@ final class HistoryScreen implements TimeChart.Source {
         // pointer. The release redraws the page.
         if (bigChart != null && bigChart.isDragging()) return;
 
-        // Whether the player was typing in the filter box when this redraw came:
-        // the month rebuilds the page under them, and the new box takes the
-        // focus back, or the next key they press is a shortcut.
-        boolean typing = filterField != null && filterField.isFocused();
-        // ...or in a box of the big chart (UX23-C: its From, its To, its picker's search), which the redraw
-        // keeps and leaves the focus in.
+        // Whether the player was typing in a box of the big chart when this redraw came (UX23-C: its From, its To,
+        // its picker's search, the page's one filter since UX23): the redraw keeps the box and leaves the focus in it,
+        // or the next key they press is a shortcut.
         boolean typingInChart = bigChart != null && bigChart.typing();
         // Whether the page is being redrawn where it stands - a month landing,
         // a click on it - rather than arrived at: only then do figures count on.
@@ -820,11 +812,8 @@ final class HistoryScreen implements TimeChart.Source {
             pressed = null;
             pressedAt = Double.NaN;
         }
-        if (typing && filterField != null) {
-            filterField.requestFocus();
-            filterField.positionCaret(filterField.getText().length());
-        } else if (!typingInChart) {
-            // ...and the focus is the page's (0.7.20), as the filter's Enter hands it
+        if (!typingInChart) {
+            // ...and the focus is the page's (0.7.20), as a box's Enter hands it
             // back, so a redraw never leaves it to be found by traversal.
             page.requestFocus();
         }
@@ -885,31 +874,38 @@ final class HistoryScreen implements TimeChart.Source {
         // Kept: each part is a scope of its own, so a part that comes and goes (the readings, the layers
         // key, the book card) does not slide the rest onto its neighbours' nodes. The two charts are the
         // screen's own, made once, and are only added to the boxes that hold them.
+        // UX23 (mockup 8): the topics down the side, the chart beside them. The chart's own picker, its window, index
+        // and full screen are the chart's (UX23-C); what the page adds is the topics, which fill the picker, and the
+        // chart's heading with "clear all" and "log". The two pinned charts and the folded picker went.
         VBox body = widePage();
         TimeChart big = bigChart(h, bands, episodes, flags);
-        body.getChildren().add(Kept.scope("pins", () -> pins(h, bands, fresh)));
-        HBox controls = Kept.scope("controls", () -> chartControls(h));
-        chartTop = controls;
-        body.getChildren().add(controls);
+        VBox chartColumn = Kept.column(Palette.GAP);
+        chartColumn.setMinWidth(0);
+        HBox.setHgrow(chartColumn, Priority.ALWAYS);
+        chartColumn.getChildren().add(Kept.scope("controls", () -> chartControls(h)));
         if (chartFull) {
-            body.getChildren().add(Kept.scope("away", () -> {
+            chartColumn.getChildren().add(Kept.scope("away", () -> {
                 Label away = Kept.label("The chart is open over the whole window. Esc brings it back here.");
                 away.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-padding: 8 0 8 0;");
                 return away;
             }));
             refreshFullScreen();
         } else {
-            body.getChildren().add(big);
+            chartColumn.getChildren().add(big);
             // Real GDP alone, in layers (0.7.6): the key under the chart, as it always had.
             if (bigInLayers()) {
-                body.getChildren().add(Kept.scope("layers key",
-                        () -> layersKey(gdpStack(h, traceFor(LAYERED).unit()).layers(), pageWidth)));
+                chartColumn.getChildren().add(Kept.scope("layers key",
+                        () -> layersKey(gdpStack(h, traceFor(LAYERED).unit()).layers(), pageWidth - TOPICS_WIDE - Palette.GAP)));
             }
         }
+        VBox side = Kept.scope("topics", () -> topics(episodes.size(), ui.game.getDecisions().size()));
+        HBox chartRow = Kept.row(Palette.GAP, side, chartColumn);
+        chartRow.setAlignment(Pos.TOP_LEFT);
+        chartTop = chartRow;
+        body.getChildren().add(chartRow);
         // Nothing picked, no section: the chart's own empty words say what to do (the spec's R3).
         if (!historyPicked.isEmpty()) body.getChildren().add(Kept.scope("readings", () -> readings(h, fresh)));
         body.getChildren().add(Kept.scope("hard times", () -> hardTimes(h, episodes, flags)));
-        body.getChildren().add(Kept.scope("picker", this::historyPickerRows));
         body.getChildren().add(Kept.scope("prices", this::prices));
 
         VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head));
@@ -1023,19 +1019,13 @@ final class HistoryScreen implements TimeChart.Source {
     }
 
     /**
-     * The page laid out at a new width (0.7.37, D1): the big chart, the two
-     * pins and the preset row follow it, without a redraw. The cards and the
-     * picker's rows are laid out at whatever width they are given already.
+     * The page laid out at a new width (0.7.37, D1): the big chart follows it, without a redraw. The cards under it are laid out at
+     * whatever width they are given already; the topics keep their column (TOPICS_WIDE).
      */
     private void follow(double width) {
         if (!(width > 0) || Math.abs(width - pageWidth) < 1) return;
         pageWidth = width;
         if (bigChart != null && !chartFull) bigChart.setSize(bigChartWidth(), BIG_CHART);
-        for (TimeChart small : smallCharts) if (small != null) small.setSize(pinChartWidth(), SMALL_CHART);
-        if (presetFlow != null) {
-            presetFlow.setPrefWrapLength(pageWidth - CONTROLS);
-            presetFlow.setMaxWidth(pageWidth - CONTROLS);
-        }
     }
 
     /** Scrolls the page so `target` is at its top, once laid out (InfrastructureScreen's and Trade's way). */
@@ -1063,14 +1053,32 @@ final class HistoryScreen implements TimeChart.Source {
         moveChartTo(e.fromMonth() - 12, e.toMonth() + 12);
     }
 
+    /** How many months either side of a month the chart is opened on, as a decision's row on this page moves it (five years). */
+    static final int AT_MONTH_EITHER_SIDE = 60;
+
+    /**
+     * History opened with the big chart's window centred on a month (Policy's hub: a recent decision opens History at its month): five
+     * years either side of it, held inside the data, by ChartModel.setExact(); the lines picked stay as they were. The window is told
+     * the history's ends first, since a chart not yet drawn this session knows none.
+     */
+    void openAtMonth(int month) {
+        List<Integer> axis = ui.game.getHistorySave().getMonth();
+        if (axis.size() >= 2) {
+            chartWindow.setData(axis.get(0), axis.get(axis.size() - 1));
+            chartWindow.setExact(month - AT_MONTH_EITHER_SIDE, month + AT_MONTH_EITHER_SIDE);
+        }
+        if (ui.isShowing("showHistoryMenu")) scrollTarget = TO_CHART;
+        showHistoryMenu();
+    }
+
     /* ----------------------------- the head ----------------------------- */
 
     /** The title's (i): the old lead, and how the big chart is read. */
     static final String LEAD_INFO = "Every month the city has lived, and what it did. The big chart draws the lines "
             + "you pick, with the recessions shaded on it and named; under it the named hard times run on their "
             + "lane and your decisions stand as flags. Drag it, wheel it, pick a range, type its months, or drag a span "
-            + "on the strip under it; \"+ a series\" puts any figure on it, here or on any chart. The two small charts "
-            + "above it and the cards under it follow its window.";
+            + "on the strip under it; \"+ a series\" puts any figure on it, here or on any chart. The topics down the side "
+            + "are presets that fill it: a topic puts its lines on the chart and keeps the ones you added. The cards under it follow its window.";
 
     /** What "Write the year book" writes (the old SEND THIS RUN TO SOMEBODY paragraph). */
     static final String YEAR_BOOK_INFO = "Writes the whole run out as plain text - every series the history "
@@ -1402,9 +1410,6 @@ final class HistoryScreen implements TimeChart.Source {
     /** This build's chips by name, so the rebuild can find the one that was pressed. */
     private final java.util.Map<String, javafx.scene.Node> named = new java.util.HashMap<>();
 
-    /** The picker's filter box, so a redraw can hand the focus back to it; see showHistoryMenu. */
-    private TextField filterField;
-
     /**
      * A chip on this page: pickChip, remembered by name, and held where it was
      * on the screen when pressed. Every act given here redraws the page, which
@@ -1503,7 +1508,7 @@ final class HistoryScreen implements TimeChart.Source {
     }
 
     /* =====================================================================
-       THE PINS (0.7.5)
+       THE PINS (0.7.5; gone with UX23's page: mockup 8 draws the lines on the big chart alone)
 
        Jerus: "there are two graphs always displayed on the graph rail, the
        real gdp yearly figure, and the other is the population" - and then
@@ -1513,26 +1518,8 @@ final class HistoryScreen implements TimeChart.Source {
        pinned in, and the older of the two pins is the one that goes, so
        there are always two. Which two is a preference (GamePrefs), not a
        fact about this city, so it follows the player from city to city and
-       never reaches a save.
+       never reaches a save. What is left of the pins is `known()`: the lines this page draws.
        ===================================================================== */
-
-    /** How tall a pinned chart's plot is: 150 until 0.7.37, 120 since, so the big plot ends above the fold at 1,389 x 868 (D2). */
-    static final double SMALL_CHART = 120;
-
-    /**
-     * The line on a small chart. A pin naming a line this page does not draw
-     * - a series renamed or dropped since the preference was written - falls
-     * back to that side's default, and the right never repeats the left.
-     */
-    String pinned(boolean left) {
-        String key = left ? ui.prefs.getPinnedLeft() : ui.prefs.getPinnedRight();
-        if (!known(key)) key = left ? GamePrefs.DEFAULT_PINNED_LEFT : GamePrefs.DEFAULT_PINNED_RIGHT;
-        if (!left && key.equals(pinned(true))) {
-            key = key.equals(GamePrefs.DEFAULT_PINNED_RIGHT)
-                    ? GamePrefs.DEFAULT_PINNED_LEFT : GamePrefs.DEFAULT_PINNED_RIGHT;
-        }
-        return key;
-    }
 
     /** Whether this page draws a line by that name. */
     static boolean known(String key) {
@@ -1546,13 +1533,11 @@ final class HistoryScreen implements TimeChart.Source {
      * arrival first), the Infrastructure tab's "The road over the years ›",
      * the Government tab's "Over the years ›" (the revenue and the surplus;
      * real GDP from its output card), Finances' and the Bank's, Policy's
-     * "History" and Trade's - and a pin's name on this page. The big chart's
+     * "History" and Trade's. The big chart's
      * picks become those lines - the first visit's preset spent, every line
      * shown, the last ten years in view; a key History does not know is left
-     * out, and with none it knows the picks stay as they were; and NOT
-     * pinned, because pin() writes the preferences file, and a door should
-     * not change what the player pinned. From another tab the page opens at
-     * its top; from this one, at the chart.
+     * out, and with none it knows the picks stay as they were. From another
+     * tab the page opens at its top; from this one, at the chart.
      */
     void openOn(String... keys) {
         historySeeded = true;
@@ -1560,6 +1545,7 @@ final class HistoryScreen implements TimeChart.Source {
         for (String key : keys) any |= known(key);
         if (any) {
             historyPicked.clear();
+            historyAdded.clear();
             hiddenLines.clear();
             for (String key : keys) if (known(key)) historyPicked.add(key);
             chartWindow.showRange(UserInterface.SPARK_MONTHS);
@@ -1569,177 +1555,19 @@ final class HistoryScreen implements TimeChart.Source {
     }
 
     /**
-     * Pins a line. THE OLDER PIN GOES, and the right is always the newer: the
-     * right-hand line moves over to the left, the left-hand one is dropped,
-     * and the new one takes the right. Saved at once, the way fullScreen is.
+     * The big chart's canvas: the page, less the topics' column and the gap beside it (UX23), its padding and edge (TimeChart's 30)
+     * and SLACK, in whole pixels (0.7.40); never under MIN_CHART, so a narrow stage is cut at its edge, not squeezed to nothing.
      */
-    void pin(String key) {
-        String left = pinned(true), right = pinned(false);
-        if (key.equals(left) || key.equals(right)) return;
-        ui.prefs.setPinnedLeft(right);
-        ui.prefs.setPinnedRight(key);
-        ui.prefs.save(ui.game.getGameFiles());
-    }
-
-    /** What unpinning a side would put back: its default, or the other default if that one is showing beside it. */
-    String unpinned(boolean left) {
-        String back = left ? GamePrefs.DEFAULT_PINNED_LEFT : GamePrefs.DEFAULT_PINNED_RIGHT;
-        if (back.equals(pinned(!left))) {
-            back = left ? GamePrefs.DEFAULT_PINNED_RIGHT : GamePrefs.DEFAULT_PINNED_LEFT;
-        }
-        return back;
-    }
-
-    void unpin(boolean left) {
-        String back = unpinned(left);
-        if (left) ui.prefs.setPinnedLeft(back);
-        else ui.prefs.setPinnedRight(back);
-        ui.prefs.save(ui.game.getGameFiles());
-    }
-
-    /**
-     * The two pins as cards side by side (0.7.37; two bare charts at 374
-     * wide until then), each half the page, on the big chart's window.
-     */
-    GridPane pins(HistorySave h, List<YearBook.Band> bands, boolean fresh) {
-        GridPane row = equalColumns(2, 10);
-        // Kept: a card a scope, by its side.
-        VBox left = Kept.scope("left", () -> pinCard(h, true, bands, fresh)),
-             right = Kept.scope("right", () -> pinCard(h, false, bands, fresh));
-        for (VBox card : new VBox[] {left, right}) {
-            GridPane.setFillHeight(card, true);
-            card.setMaxHeight(Double.MAX_VALUE);
-        }
-        row.add(left, 0, 0);
-        row.add(right, 1, 0);
-        return row;
-    }
-
-    /** A pin's chart: its card's half of the page, less the card's padding and edge - in whole pixels, less SLACK (0.7.40). */
-    double pinChartWidth() {
-        return Math.max(200, Math.floor((pageWidth - 10) / 2) - 26 - SLACK);
-    }
-
-    /** The big chart's canvas: the page, less its padding and edge (TimeChart's 30) and SLACK, in whole pixels (0.7.40). */
     double bigChartWidth() {
-        return Math.floor(pageWidth) - 30 - SLACK;
+        return Math.max(MIN_CHART, Math.floor(pageWidth) - TOPICS_WIDE - Palette.GAP - 30 - SLACK);
     }
 
-    /**
-     * The two small charts' nodes, kept from one redraw to the next, as the
-     * big chart is: each follows the big chart's window as it is dragged,
-     * which a chart rebuilt every month could not (0.7.23).
-     */
-    private final TimeChart[] smallCharts = new TimeChart[2];
+    /** The narrowest the big chart's canvas is laid, beside the topics. */
+    static final double MIN_CHART = 240;
 
-    /** The charts the page holds, for KeptBench: the big chart, then the two pins' (null where not made yet). */
+    /** The charts the page holds, for KeptBench: the big chart alone (the two small pinned ones went with UX23's page; the array is the bench's way to it). */
     TimeChart[] charts() {
-        return new TimeChart[] {bigChart, smallCharts[0], smallCharts[1]};
-    }
-
-    /** One pin's head, as words (0.7.37): its line, its figure in the window's last month, and how far it moved over the window. Pure. */
-    record PinHead(String key, String label, String figure, String move, String moveTip, double last, boolean recorded) { }
-
-    PinHead pinHead(HistorySave h, boolean left) {
-        String key = pinned(left);
-        Trace t = traceFor(key);
-        Span s = span(historyValues(h, key), shownIndices(h));
-        boolean recorded = !Double.isNaN(s.last());
-        return new PinHead(key, t.label(), recorded ? shown(t.unit(), s.last()) : "not recorded",
-                recorded ? moveWords(t.unit(), s.first(), s.last()) : "",
-                recorded ? "Over the chart's view: " + shown(t.unit(), s.first()) + " → " + shown(t.unit(), s.last()) : null,
-                s.last(), recorded);
-    }
-
-    /**
-     * One pin as a card (0.7.37): its head - the line's name, a click that
-     * draws it alone on the big chart (openOn(), which never pins), its
-     * figure, its move over the window in neutral ink, "unpin" and "layers"
-     * - and the line in its own units under it, 120 tall (D2), its years
-     * under that.
-     */
-    VBox pinCard(HistorySave h, boolean left, List<YearBook.Band> bands, boolean fresh) {
-
-        PinHead p = pinHead(h, left);
-        String key = p.key();
-        Trace t = traceFor(key);
-        List<Integer> months = h.getMonth();
-        double[] all = historyValues(h, key);
-        boolean never = true;
-        for (double v : all) if (!Double.isNaN(v)) { never = false; break; }
-
-        // Jerus: "pinnable defaults, but not fixed" - so a pin can be taken
-        // off, and taking it off puts the default back.
-        // Kept: what a card shows only sometimes (the unpin and layers chips, the empty frame, the key) is a scope of its own.
-        String back = unpinned(left);
-        Label unpin = back.equals(key) ? null : Kept.scope("unpin", () -> {
-            Label u = chip(left ? "unpin:left" : "unpin:right", "unpin", false,
-                    () -> { unpin(left); showHistoryMenu(); });
-            tip(u, "Puts " + traceFor(back).label() + " back here.");
-            return u;
-        });
-        // Real GDP can be drawn in layers (0.7.6), whichever side it is pinned to.
-        boolean layered = LAYERED.equals(key) && gdpLayers;
-        Label layers = LAYERED.equals(key) ? Kept.scope("layers", () -> layersChip(left ? "left" : "right")) : null;
-
-        Pieces.CardHead head = Kept.scope("head",
-                () -> chartCardHead(p.label(), p.figure(), p.move(), () -> openOn(key), layers, unpin));
-        tip(head.name, "Draws " + p.label() + " on the big chart, over the last ten years.");
-        if (p.moveTip() != null) tip(head.change, p.moveTip());
-        if (!p.recorded()) head.figure.setStyle(Palette.figure(Palette.SIZE_LEAD, Palette.TEXT_SPENT));
-        String was = (left ? "pin:left:" : "pin:right:") + key;
-        stopCounting(head.figure);
-        if (fresh && p.recorded() && shownBefore.containsKey(was)) {
-            SectorScreen.countUp(head.figure, shownBefore.get(was), p.last(), v -> shown(t.unit(), v));
-        }
-        if (p.recorded()) shownBefore.put(was, p.last());
-
-        double wide = pinChartWidth();
-        /*
-         * NOTHING RECORDED, SAID IN ONE LINE (0.7.20) - not an empty frame with
-         * a flat line in it, which is what "GDP, real (yr) - not recorded"
-         * drew through a city's first year. A line kept over a rolling year
-         * has its first point when the first year ends; the rest say they
-         * have nothing yet. Held at the chart's height, so the page does not
-         * move when the line arrives.
-         */
-        VBox card;
-        if (never) {
-            StackPane empty = Kept.scope("empty", () -> {
-                Label none = Kept.label(t.label().endsWith("(yr)")
-                        ? "from the end of the first year" : "nothing recorded yet");
-                none.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_SPENT));
-                StackPane frame = Kept.stack(none);
-                frame.setMinHeight(SMALL_CHART + 26);
-                frame.setPrefHeight(SMALL_CHART + 26);
-                frame.setMaxWidth(Double.MAX_VALUE);
-                frame.setStyle(Palette.block(Palette.FIELD));
-                return frame;
-            });
-            card = Kept.column(6, head, empty);
-        } else {
-            // The line in its area's colour (0.7.23; it was the accent for every
-            // line), over the big chart's window, with its years under it.
-            int side = left ? 0 : 1;
-            if (smallCharts[side] == null) {
-                smallCharts[side] = new TimeChart(chartWindow, java.util.Set.of(), false);
-                smallCharts[side].follow(bigChart);
-            }
-            TimeChart chart = smallCharts[side];
-            TimeChart.Stack stack = layered ? gdpStack(h, t.unit()) : null;
-            chart.setData(months,
-                    List.of(new TimeChart.Line(key, t.label(), layered ? LAYERED_LINE : areaOf(t), 0, all,
-                            v -> plotScale(t.unit(), v), v -> fmtUnit(t.unit(), v), "")),
-                    axisFor(t.unit()), null, false, false, stack, bands, List.of(), List.of(),
-                    t.label().endsWith("(yr)") ? "from the end of the first year" : "nothing recorded yet");
-            chart.setYearly(h.yearlyPoints());
-            chart.setSize(wide, SMALL_CHART);
-            card = Kept.column(6, head, chart);
-            if (layered) card.getChildren().add(Kept.scope("layers key", () -> layersKey(stack.layers(), wide)));
-        }
-        card.setMaxWidth(Double.MAX_VALUE);
-        card.setStyle(Palette.block(Palette.RAISED, Palette.EDGE) + " -fx-padding: 10 12 10 12;");
-        return card;
+        return new TimeChart[] {bigChart};
     }
 
     /* =====================================================================
@@ -1850,39 +1678,135 @@ final class HistoryScreen implements TimeChart.Source {
     /** How tall the big chart's plot is on the page; the lanes and the overview are under it. */
     static final double BIG_CHART = 380;
 
-    /** Room kept at the right of the preset row for "clear all" and "log". */
-    static final double CONTROLS = 130;
+    /* =====================================================================
+       THE TOPICS (UX23, mockup 8)
+
+       The sixteen tabs of the preset row are gone. Their presets stand down the
+       side of the chart, grouped, and each is what it always was - a set of lines
+       that belong on one chart - but a preset FILLS the chart's picker now; it
+       is not the only choice. Pressing a topic puts its lines on the big chart
+       in place of the last topic's, and KEEPS the lines the player added from the
+       chart's picker (historyAdded): a topic REPLACES its preset's lines and
+       KEEPS the player's own. The picker, its search over every TRACES series,
+       the window, the index and the full screen are the chart's (UX23-C), not
+       the page's; the page adds the topics, the chart's heading with "clear all"
+       and "log", and under "WHAT HAPPENED" two doors to the lists below.
+       ===================================================================== */
+
+    /** One group of the topics down the side: its heading's words, icon and area colour, and the presets in it by name, in the order shown. */
+    record TopicGroup(String name, String icon, String area, List<String> topics) { }
+
+    /** The topics in their groups (mockup 8): every one of PRESETS in exactly one, each by its name. */
+    static final List<TopicGroup> TOPIC_GROUPS = List.of(
+            new TopicGroup("THE ECONOMY", Icons.FINANCES, Palette.MONEY,
+                    List.of("How it is going", "The market", "The budget", "Money and credit", "What money costs", "What people expect")),
+            new TopicGroup("PRICES", Icons.COIN, Palette.BUSINESS, List.of("The basket", "Groceries")),
+            new TopicGroup("THE PEOPLE", Icons.POPULATION, Palette.PEOPLE,
+                    List.of("The people", "The households", "Outside the families", "Can people live here", "Who has died")),
+            new TopicGroup("SAFETY", Icons.SAFETY, Palette.PEOPLE, List.of("Crime", "Why there is crime")),
+            new TopicGroup("THE WORLD", Icons.TRADE, Palette.BUSINESS, List.of("The world")));
+
+    /** The topics' column's width, and so how much of the page the chart gives up. */
+    static final double TOPICS_WIDE = 200;
+
+    /** The preset with this name, or null. */
+    static Preset presetNamed(String name) {
+        for (Preset p : PRESETS) if (p.name().equals(name)) return p;
+        return null;
+    }
+
+    /** The preset whose lines are exactly these, in this order (what the chart's own picker's topic chips hand back), or null. */
+    static Preset presetOf(List<String> keys) {
+        for (Preset p : PRESETS) if (List.of(p.keys()).equals(keys)) return p;
+        return null;
+    }
 
     /**
-     * The row above the big chart: the presets on the left, "clear all" and
-     * "log" on the right. Jerus: "'clear all' should just be beside the graph".
+     * The topic the chart is on, as an index into PRESETS, or -1: the one whose lines are all drawn and which draws nothing besides
+     * but what the player added. A line taken off a topic, or a line ticked that the player did not add (a door's), unlights it.
      */
-    HBox chartControls(HistorySave h) {
-
-        javafx.scene.layout.FlowPane presets = Kept.flow(6, 6);
-        presets.setPrefWrapLength(pageWidth - CONTROLS);
-        presets.setMaxWidth(pageWidth - CONTROLS);
-        presetFlow = presets;
+    int litTopic() {
         for (int i = 0; i < PRESETS.length; i++) {
-            Preset p = PRESETS[i];
-            boolean on = historyPicked.size() == p.keys().length
-                    && historyPicked.containsAll(java.util.Arrays.asList(p.keys()));
-            Label c = chip("preset:" + i, p.name(), on, () -> {
-                historyPicked.clear();
-                historyPicked.addAll(java.util.Arrays.asList(p.keys()));
-                hiddenLines.clear();
-                showHistoryMenu();
-            });
-            tip(c, p.blurb());
-            presets.getChildren().add(c);
+            List<String> keys = List.of(PRESETS[i].keys());
+            if (!historyPicked.containsAll(keys)) continue;
+            boolean only = true;
+            for (String k : historyPicked) if (!keys.contains(k) && !historyAdded.contains(k)) { only = false; break; }
+            if (only) return i;
         }
+        return -1;
+    }
 
-        Label clear = chip("clear", "clear all", false, () -> {
-            historyPicked.clear();
-            hiddenLines.clear();
-            showHistoryMenu();
-        });
-        tip(clear, "Takes every line off the big chart. The two small ones stay.");
+    /**
+     * A topic pressed (or one of the chart picker's topic chips): its preset's lines, then the lines the player added, in place of what
+     * was on the chart. The legend's hidden lines go, but a hidden line of the player's own stays hidden.
+     */
+    void showTopic(Preset p) {
+        historyPicked.clear();
+        historyPicked.addAll(java.util.Arrays.asList(p.keys()));
+        historyPicked.addAll(historyAdded);
+        hiddenLines.retainAll(historyAdded);
+        showHistoryMenu();
+    }
+
+    /** A line ticked in the chart's picker or taken off by its chip's cross: a line put on is the player's own (kept across topics), a line taken off is gone. */
+    void toggleLine(String key) {
+        if (historyPicked.remove(key)) {
+            historyAdded.remove(key);
+        } else {
+            historyPicked.add(key);
+            historyAdded.add(key);
+        }
+        showHistoryMenu();
+    }
+
+    /** What the chart's own picker's topic chips hand back: a topic pressed, as any preset's lines are, else exactly those lines and the player's own. */
+    void fillWith(List<String> keys) {
+        Preset p = presetOf(keys);
+        if (p != null) {
+            showTopic(p);
+            return;
+        }
+        historyPicked.clear();
+        historyPicked.addAll(keys);
+        historyPicked.addAll(historyAdded);
+        hiddenLines.retainAll(historyAdded);
+        showHistoryMenu();
+    }
+
+    /** Every line off the chart, the player's own too. */
+    void clearAll() {
+        historyPicked.clear();
+        historyAdded.clear();
+        hiddenLines.clear();
+        showHistoryMenu();
+    }
+
+    /** The chart's heading in words, pure: the topic it is on, or what is on it when it is on none. */
+    String chartTitle() {
+        int lit = litTopic();
+        if (lit >= 0) return PRESETS[lit].name();
+        return historyPicked.isEmpty() ? "Nothing on the chart" : "Your own lines";
+    }
+
+    /** ...and what it says under it: the topic's line, and how many lines of the player's are on it; or how to fill an empty chart. */
+    String chartBlurb() {
+        int lit = litTopic();
+        if (lit < 0) {
+            return historyPicked.isEmpty() ? "press a topic, or add a series" : historyPicked.size() + " line" + (historyPicked.size() == 1 ? "" : "s") + ", put here by you or by a door";
+        }
+        int yours = 0;
+        List<String> keys = List.of(PRESETS[lit].keys());
+        for (String k : historyAdded) if (!keys.contains(k)) yours++;
+        return PRESETS[lit].blurb() + (yours == 0 ? "" : " · and " + yours + " of yours");
+    }
+
+    /**
+     * The chart's heading: the topic it is on and its line, the (i) on how lines share axes, and at the right "clear all" and "log".
+     * (The chart's own range buttons, window boxes, strip, "+ a series", index and full screen are TimeChart's.)
+     */
+    VBox chartControls(HistorySave h) {
+        Label clear = chip("clear", "clear all", false, this::clearAll);
+        tip(clear, "Takes every line off the big chart, the ones you added too.");
 
         String refused = logRefusal(h);
         Label log;
@@ -1902,12 +1826,69 @@ final class HistoryScreen implements TimeChart.Source {
         HBox right = Kept.row(6, clear, log);
         right.setAlignment(Pos.TOP_RIGHT);
         right.setMinWidth(Region.USE_PREF_SIZE);
+        VBox head = Kept.column(2, sectionHead(chartTitle().toUpperCase(java.util.Locale.ROOT), AXES_INFO, right), hint(chartBlurb()));
+        head.setMaxWidth(Double.MAX_VALUE);
+        return head;
+    }
 
+    /**
+     * The topics down the side: each group's heading and its presets as rows, the lit one marked, then WHAT HAPPENED's two doors to
+     * the lists under the chart (the strip's cells go there too), with how many each holds.
+     */
+    VBox topics(int hardTimes, int decisions) {
+        int lit = litTopic();
+        VBox column = Kept.column(1);
+        column.setMinWidth(TOPICS_WIDE);
+        column.setPrefWidth(TOPICS_WIDE);
+        column.setMaxWidth(TOPICS_WIDE);
+        for (TopicGroup g : TOPIC_GROUPS) {
+            column.getChildren().add(Kept.scope("group:" + g.name(), () -> topicHead(g.name(), g.icon(), g.area())));
+            for (String name : g.topics()) {
+                Preset p = presetNamed(name);
+                boolean on = lit >= 0 && PRESETS[lit] == p;
+                column.getChildren().add(Kept.scope("topic:" + name,
+                        () -> topicRow(name, p.blurb() + ". Puts these lines on the chart; the lines you added stay.", null, on, () -> showTopic(p))));
+            }
+        }
+        column.getChildren().add(Kept.scope("group:WHAT HAPPENED", () -> topicHead("WHAT HAPPENED", Icons.REPORTS, Palette.MONEY)));
+        column.getChildren().add(Kept.scope("door:hard times", () -> topicRow("Hard times",
+                "The hard times in view, and every one since founding, under the chart.", String.format("%,d", hardTimes), false,
+                () -> scrollTo(hardTimesTop))));
+        column.getChildren().add(Kept.scope("door:decisions", () -> topicRow("Your decisions",
+                "Your decisions in view, under the chart; each is a flag on it.", String.format("%,d", decisions), false,
+                () -> scrollTo(hardTimesTop))));
+        return column;
+    }
+
+    /** A group's heading among the topics: its icon in its area's colour, and its name. */
+    Label topicHead(String name, String svg, String area) {
+        Label head = Kept.label(name, icon(svg, area, 12));
+        head.setGraphicTextGap(6);
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL) + " -fx-padding: 10 0 3 2;");
+        return head;
+    }
+
+    /** One topic among the side's rows: its name and, at its right, a count when it has one; lit when it is the chart's topic. */
+    HBox topicRow(String name, String why, String count, boolean lit, Runnable act) {
+        Label words = Kept.label(name);
+        words.setStyle(Palette.words(Palette.SIZE_BODY, lit ? Palette.TEXT_HEAD : Palette.TEXT_BODY));
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox row = Kept.row(Palette.GAP, presets, gap, right);
+        HBox row = Kept.row(6, words, gap);
+        if (count != null) {
+            row.getChildren().add(Kept.scope("count", () -> {
+                Label n = Kept.label(count);
+                n.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                return n;
+            }));
+        }
+        row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(Double.MAX_VALUE);
-        row.setStyle("-fx-padding: 4 0 0 0;");
+        row.setStyle("-fx-padding: 5 8 5 14; -fx-cursor: hand; -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
+                + " -fx-background-color: " + (lit ? Palette.RAISED : "transparent") + ";"
+                + " -fx-border-color: " + (lit ? Palette.ACCENT : "transparent") + "; -fx-border-width: 0 0 0 2;");
+        tip(row, why);
+        Kept.give(row.onMouseClickedProperty(), e -> act.run());
         return row;
     }
 
@@ -1980,17 +1961,10 @@ final class HistoryScreen implements TimeChart.Source {
                        List<ChartModel.Flag> flags) {
         if (bigChart == null) {
             // The chart every screen has (UX23-C), keyed and with this screen as its picker's source; its
-            // lines are the picks, so the picker and the presets fill historyPicked, as the page's own do.
+            // lines are the picks, so the picker and the topics fill historyPicked: a tick is a line the player
+            // added (toggleLine), a topic chip in the picker is the topic pressed (fillWith).
             bigChart = new TimeChart(BIG_CHART_KEY, this, chartWindow, hiddenLines, true);
-            bigChart.picks(() -> historyPicked, key -> {
-                if (!historyPicked.remove(key)) historyPicked.add(key);
-                showHistoryMenu();
-            }, keys -> {
-                historyPicked.clear();
-                historyPicked.addAll(keys);
-                hiddenLines.clear();
-                showHistoryMenu();
-            });
+            bigChart.picks(() -> historyPicked, this::toggleLine, this::fillWith);
             bigChart.onRefit(this::fitFull);
             // Only while City History is still the screen (after the docs pass): a rail
             // button or the menu inside the settle's 280 ms is not drawn over.
@@ -2020,7 +1994,7 @@ final class HistoryScreen implements TimeChart.Source {
 
         String empty = "";
         if (keys.isEmpty()) {
-            empty = "Nothing picked: a preset above the chart, or a line below.";
+            empty = "Nothing on the chart: press a topic on the left, or \"+ a series\" above.";
         } else if (!recorded) {
             boolean yearly = true;
             for (String key : keys) yearly &= traceFor(key).label().endsWith("(yr)") || key.equals("debtToGdp");
@@ -2454,8 +2428,8 @@ final class HistoryScreen implements TimeChart.Source {
     }
 
     /**
-     * One line's card: its swatch, name and axis, "pin" or "pinned" (and
-     * "layers" for real GDP alone); its figure and its move; its range bar;
+     * One line's card: its swatch, name and axis (and "layers" for real
+     * GDP alone); its figure and its move; its range bar;
      * the caption. A line switched off in the chart's legend is still read
      * here, at half strength. A month landing counts the figure on from the
      * last one and slides the dot (§5 of the spec).
@@ -2491,17 +2465,6 @@ final class HistoryScreen implements TimeChart.Source {
         if (LAYERED.equals(key) && historyPicked.size() == 1) {
             top.getChildren().add(Kept.scope("layers", () -> layersChip("reading")));
         }
-        // Jerus: "pinnable defaults, but not fixed" - any line here can go up
-        // onto a small chart, and one already there says so.
-        boolean up = key.equals(pinned(true)) || key.equals(pinned(false));
-        top.getChildren().add(Kept.scope("pin", () -> {
-            Label pin = up
-                    ? stillChip("pinned", true, "Already on a small chart above.")
-                    : chip("pin:" + key, "pin", false, () -> { pin(key); showHistoryMenu(); });
-            if (!up) tip(pin, "Puts this line on a small chart above, in place of the older of the two.");
-            pin.setMinWidth(Region.USE_PREF_SIZE);
-            return pin;
-        }));
 
         Label latest = Kept.label(r.latest());
         latest.setStyle(Palette.figure(Palette.SIZE_TITLE, r.never() ? Palette.TEXT_SPENT : Palette.TEXT_HEAD));
@@ -2566,169 +2529,6 @@ final class HistoryScreen implements TimeChart.Source {
                 double share = delta / Math.abs(first);
                 return Formats.INSTANCE.change(share, 0, "%+.1f%%");
         }
-    }
-
-    /**
-     * The chips, one heading per group - each group closed until it is
-     * wanted, and a box over them that finds a line by name (0.7.5).
-     *
-     * Jerus: "have it be a collapsable list ... and you can then expand the
-     * list to click on the specific stuff you want." A hundred chips in ten
-     * groups was the whole bottom of the page, and a player looking for one
-     * line read all of them. So a group shows its name and how many of its
-     * lines are picked, and opens on a click; a group with a line picked
-     * opens by itself, so what is on the chart is always in view. Typing in
-     * the box narrows every group to the lines whose names match and opens
-     * the ones that have any. Open and closed is screen state, like the
-     * picks: kept while the game runs, never saved.
-     *
-     * BUCKETED RATHER THAN WALKED IN ORDER, and that is a fix rather than a
-     * preference. The old version started a new heading whenever the group
-     * changed from one entry to the next, which is only correct while the array
-     * happens to be sorted by group - and it was not: schoolBill sat between two
-     * PEOPLE entries, so the screen drew MONEY, PEOPLE, MONEY, PEOPLE and the
-     * player got two boxes with the same name.
-     *
-     * A LinkedHashMap keeps the groups in the order they are first mentioned, so
-     * the layout is still decided by the TRACES array and nothing had to be
-     * reordered to fix it.
-     *
-     * A SECTION SINCE 0.7.37, PICK WHAT TO DRAW: the axes' paragraph in its
-     * (i), and at its right how many lines are drawn of how many the page
-     * offers (the old strip's DRAWING, which said "of 148 the city keeps"
-     * when the history kept 69 more than the picker offered: D9 offers them
-     * all) and the box; every group's heading with its icon, its rows as
-     * wide as the page.
-     */
-    VBox historyPickerRows() {
-
-        // Kept: the box is the one the last draw made, its text set only where it differs (a set marks it
-        // edited, and moves the caret), and its listeners added once.
-        TextField find = Kept.of(TextField.class, TextField::new);
-        if (!java.util.Objects.equals(find.getText(), historyFilter)) find.setText(historyFilter);
-        find.setPromptText("type to find a line");
-        find.setMinWidth(260);
-        find.setPrefWidth(260);
-        find.setMaxWidth(260);
-        find.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_HEAD) + " -fx-padding: 4 8 4 8;");
-        // Never handed the focus by the window - only by a click into it. The
-        // page is rebuilt every month, and when the button that had the focus
-        // goes with it JavaFX gives the focus to the first control that will
-        // take it; a text box that took it would switch off every shortcut
-        // (space, the arrows, P) on this page without the player touching it.
-        find.setFocusTraversable(false);
-
-        VBox groups = Kept.column(2);
-        groups.setMaxWidth(Double.MAX_VALUE);
-        pickerGroups = groups;
-        fillPicker(groups);
-
-        // Refilled IN PLACE as the box is typed in, not by redrawing the page:
-        // a redraw makes a new box, and the key after next would go to
-        // whatever had the focus instead. The box itself is held where it was
-        // while the groups under it open and close.
-        if (Kept.isNew(find)) {
-            find.textProperty().addListener((o, was, now) -> {
-                String typed = now == null ? "" : now;
-                // The page setting the box to what it already says (a kept draw) is not a key typed.
-                if (typed.equals(historyFilter)) return;
-                double wasAt = find.localToScene(0, 0).getY();
-                historyFilter = typed;
-                fillPicker(pickerGroups);
-                holdInPlace(find, wasAt);
-            });
-        }
-        // Enter hands the keys back to the page, so the window's shortcuts work again.
-        Kept.give(find.onActionProperty(), e -> { if (page != null) page.requestFocus(); });
-        filterField = find;
-
-        Label drawn = hint(historyPicked.size() + " drawn · " + TRACES.length + " lines");
-        HBox right = Kept.row(10, drawn, find);
-        right.setAlignment(Pos.CENTER_RIGHT);
-        VBox all = Kept.column(4, sectionHead("PICK WHAT TO DRAW", AXES_INFO, right), groups);
-        all.setMaxWidth(Double.MAX_VALUE);
-        return all;
-    }
-
-    /** The picker's groups box, the one the last draw made, so the filter box's listener (added once) refills the right one. */
-    private VBox pickerGroups;
-
-    /** The groups, as the filter and the player have left them. */
-    void fillPicker(VBox groups) {
-
-        groups.getChildren().clear();
-        String find = historyFilter.trim().toLowerCase(java.util.Locale.ROOT);
-        boolean finding = !find.isEmpty();
-
-        java.util.Map<String, List<Trace>> byGroup = new java.util.LinkedHashMap<>();
-        for (Trace t : TRACES) byGroup.computeIfAbsent(t.group(), g -> new ArrayList<>()).add(t);
-
-        for (java.util.Map.Entry<String, List<Trace>> entry : byGroup.entrySet()) {
-            String group = entry.getKey();
-            List<Trace> traces = entry.getValue();
-
-            int picked = 0;
-            List<Trace> matching = new ArrayList<>();
-            for (Trace t : traces) {
-                if (historyPicked.contains(t.key())) picked++;
-                if (!finding || t.label().toLowerCase(java.util.Locale.ROOT).contains(find)) matching.add(t);
-            }
-            if (matching.isEmpty()) continue;
-            // Kept: a group a scope, by its name, so one opening or closing moves no other group's nodes.
-            int pickedHere = picked;
-            Kept.scope("group:" + group, () -> pickerGroup(groups, group, traces.size(), pickedHere, matching, finding));
-        }
-
-        if (groups.getChildren().isEmpty()) {
-            groups.getChildren().add(Kept.scope("none", () -> sentence("No line is called that.", Palette.TEXT_MUTED)));
-        }
-    }
-
-    /** One group of the picker: its heading and how many of its lines are picked, and - open - its chips. */
-    private void pickerGroup(VBox groups, String group, int size, int picked, List<Trace> matching, boolean finding) {
-        boolean open = finding || groupOpen.getOrDefault(group, picked > 0);
-        String heading = (open ? "\u25BE  " : "\u25B8  ") + group;
-        // ...with its icon (0.7.37).
-        javafx.scene.Node mark = icon(groupIcon(group), groupArea(group), 12);
-        // While a filter is typed every match is open, so the heading has nothing to toggle.
-        Label head = finding
-                ? stillChip(heading, mark, true, "Open while the box above has something in it.")
-                : chip("group:" + group, heading, mark, open, () -> {
-                    groupOpen.put(group, !open);
-                    showHistoryMenu();
-                });
-        // The heading in its area's colour (0.7.23), as the rail and the lines are.
-        head.setStyle(head.getStyle() + " -fx-text-fill: " + groupArea(group) + ";");
-        head.setGraphicTextGap(6);
-        Label count = Kept.label(picked + " of " + size + " picked");
-        count.setStyle(Palette.words(Palette.SIZE_CAPTION,
-                picked > 0 ? Palette.TEXT_MUTED : Palette.TEXT_FAINT));
-        HBox header = Kept.row(Palette.GAP, head, count);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.setStyle("-fx-padding: 6 0 2 0;");
-        groups.getChildren().add(header);
-
-        if (!open) return;
-        javafx.scene.layout.FlowPane row = Kept.flow(5, 5);
-        row.setPrefWrapLength(pageWidth - 14);
-        row.setMaxWidth(Double.MAX_VALUE);
-        row.setStyle("-fx-padding: 2 0 6 14;");
-        String[] colours = pickedColours();
-        List<String> order = new ArrayList<>(historyPicked);
-        for (Trace t : matching) {
-            Label c = chip("line:" + t.key(), t.label(), historyPicked.contains(t.key()),
-                    () -> {
-                        if (!historyPicked.remove(t.key())) historyPicked.add(t.key());
-                        // stays open under the pointer, even when its last line goes
-                        groupOpen.put(group, true);
-                        showHistoryMenu();
-                    });
-            // A picked line is underlined in the colour it is drawn in (0.7.23).
-            int at = order.indexOf(t.key());
-            if (at >= 0) c.setStyle(c.getStyle() + " -fx-border-color: " + colours[at] + ";");
-            row.getChildren().add(c);
-        }
-        groups.getChildren().add(row);
     }
 
     /** PICK WHAT TO DRAW's (i): how the lines share axes. */

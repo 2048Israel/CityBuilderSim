@@ -61,4 +61,12 @@ final class CreditRulesPane {
                 + String.format(Locale.ROOT, "%.1f", c.loanToIncome()) + " years' gross income, before the home's tax, heat and fees; other debts may take "
                 + PolicyScreen.pct0(c.tdsRoom()) + " of gross income before they cut it.";
     }
+
+    /** One rule's Ladder as build() makes it, set at once, its ends, step and reading the dial's (UX23: Credit draws each rule on a track, and the Ladder is the knob). */
+    static Ladder ladder(CreditRules rules, CreditRules.Dial dial, Runnable redraw, double wide) {
+        return Ladder.of(dial.min, dial.max, dial.step, v -> CreditRules.reading(dial, v))
+                .current(rules.get(dial))
+                .appliesAtOnce(v -> { rules.set(dial, v); redraw.run(); })
+                .wide(wide);
+    }
 }

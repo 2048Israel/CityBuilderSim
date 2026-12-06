@@ -1,0 +1,11 @@
+UX23 post-CBAC trace proof: main ed9b03600c8ccb35886cbf734273a75c2907cc60 vs branch 59ebb60afa3bbcfa6953f0cff961a41e1a5751c7; both registered LongPlaytest gate-box exits 0.
+Each isolated probe adds the exact same single child-JVM flag line; production source and budgets unchanged.
+bank main9=1eb2465b859f3bb29e271d6785c41a97 branch9=1eb2465b859f3bb29e271d6785c41a97 lines=2405/2405 bytes=902829/902829 equal=True
+bonds main9=48b43ed19669e0106a081e3f11d299e6 branch9=48b43ed19669e0106a081e3f11d299e6 lines=2405/2405 bytes=5425634/5425634 equal=True
+borrow main9=e97cee2931f2477168bf64597e55d782 branch9=e97cee2931f2477168bf64597e55d782 lines=31/31 bytes=2270/2270 equal=True
+build main9=1dcb0f03b857c8224f3a6fd5aaad74cc branch9=1dcb0f03b857c8224f3a6fd5aaad74cc lines=2405/2405 bytes=683580/683580 equal=True
+house main9=836b083f1a8cedfbe6a9b220947e3103 branch9=836b083f1a8cedfbe6a9b220947e3103 lines=2405/2405 bytes=925148/925148 equal=True
+labour main9=59f19b417c339cec213aec147fdbe306 branch9=59f19b417c339cec213aec147fdbe306 lines=2405/2405 bytes=786436/786436 equal=True
+month main9=cead6902e41623291e19a0d026eee5fd branch9=cead6902e41623291e19a0d026eee5fd lines=2405/2405 bytes=942030/942030 equal=True
+pop main9=2e35db2637bfb6c58d98514bba3cd5ad branch9=2e35db2637bfb6c58d98514bba3cd5ad lines=2405/2405 bytes=450922/450922 equal=True
+byte-identical 8/8; combined main CSV SHA256=d3aefd7f3543aeef5b86948ae96492697c8b0e468067c87739a9081afcdfe12d

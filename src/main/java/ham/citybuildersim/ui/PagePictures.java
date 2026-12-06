@@ -100,8 +100,10 @@ public final class PagePictures {
         out.add(new Page("city", () -> ui.frame.showGround()));
         out.add(new Page("city-alert", () -> { ui.frame.showGround(); ui.alertsScreen.openFirst(); }));
         out.add(new Page("city-alerts", () -> { ui.frame.showGround(); ui.alertsScreen.openList(); }));
-        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
-        out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
+        // (UX23) the inbox is the Alerts page's Letters tab and its History: pictured where they are.
+        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.alertsScreen.openLetters(); }));
+        out.add(new Page("city-alerts-history", () -> { ui.frame.showGround(); ui.alertsScreen.openTab(AlertsScreen.HISTORY); }));
+        out.add(new Page("map", () -> { ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
         // -Dpictures.pick=NAME (UX18): the category of that kind opened with its tile picked, its card at the foot (BuildScreen.openOnBuilding()); unset, no tile is picked.
         String pick = System.getProperty("pictures.pick", "");
@@ -113,9 +115,10 @@ public final class PagePictures {
                 else if (!c.equals("Overview")) ui.buildScreen.openCategory(c);
             }));
         }
-        for (String t : new String[] {"Sites", "Timeline", "Demolish"}) {
-            out.add(new Page("construction-" + slug(t), () -> { ui.pressRail("build"); ui.constructionScreen.showTab(t); }));
-        }
+        // (UX23) Construction is one page in the panel (020), wide (021), and its Pull down (022): Sites and Timeline are the one list, Demolish is Pull down.
+        out.add(new Page("construction", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.LIST); ui.frame.widen(false); }));
+        out.add(new Page("construction-wide", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.LIST); ui.frame.widen(true); }));
+        out.add(new Page("construction-pull-down", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.PULL_DOWN); ui.frame.widen(false); }));
         // (UX16) Build's funding page for a run the town is short for, at the default terms, and with the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
         out.add(new Page("build-funding", () -> buildFunding(ui, g, GapFunding.defaultTerm(GapFunding.Way.BILL), GapFunding.defaultTerm(GapFunding.Way.BOND), null)));
         out.add(new Page("build-funding-term", () -> buildFunding(ui, g, 12, 10, GapFunding.Way.BOND)));
@@ -196,14 +199,29 @@ public final class PagePictures {
                 ui.tradeScreen.open(p);
             }));
         }
-        out.add(new Page("policy", () -> { ui.pressRail("policy"); ui.policyScreen.openHub(); }));
-        for (String a : PolicyScreen.AREAS) {
+        // Each new panel starts in its panel form: Construction's explicit Wide picture must not choose the rest of the walk's view.
+        out.add(new Page("policy", () -> { ui.pressRail("policy"); ui.policyScreen.openHub(); ui.frame.widen(false); }));
+        // The five areas, then the old doors (Money, Zoning) that draw today's pages until UX22 and UX21 take them.
+        List<String> policyAreas = new ArrayList<>(List.of(PolicyScreen.AREAS));
+        policyAreas.addAll(List.of(PolicyScreen.OLD_DOORS));
+        for (String a : policyAreas) {
             for (String p : policyPages(a)) {
-                out.add(new Page("policy-" + slug(a) + "-" + slug(p), () -> { ui.pressRail("policy"); ui.policyScreen.open(a, p); }));
+                out.add(new Page("policy-" + slug(a) + "-" + slug(p), () -> {
+                    ui.pressRail("policy");
+                    if (PolicyScreen.PROMISES.equals(a)) ui.policyScreen.promisesView = PolicyScreen.BY_WHOM;
+                    ui.policyScreen.open(a, p);
+                    ui.frame.widen(false);
+                }));
             }
         }
+        out.add(new Page("policy-promises-money", () -> {
+            ui.pressRail("policy");
+            ui.policyScreen.open(PolicyScreen.PROMISES, PolicyScreen.PROMISES_HOME);
+            ui.policyScreen.chooseView(PolicyScreen.THE_MONEY);
+            ui.frame.widen(false);
+        }));
         out.add(new Page("history", () -> ui.pressRail("reports")));
-        out.add(new Page("rankings", () -> ui.pressRail("rankings")));
+        out.add(new Page("rankings", () -> { ui.pressRail("rankings"); ui.frame.widen(false); }));
         // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund. (UX22) A line's page and Close it now are one ticket on the book now: the first is the book with the longest line's ticket open, the second the same ticket with half its face asked (the names stay, so a picture is the same picture before and after).
         out.add(new Page("finances-line", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openLine(longest(g)); }));
         out.add(new Page("finances-close", () -> {
@@ -240,10 +258,9 @@ public final class PagePictures {
         out.add(new Page("console-gauges", () -> console(ui, null, GamePrefs.ConsoleWing.GAUGES, GamePrefs.ConsoleWing.LENSES)));
         out.add(new Page("console-swapped", () -> console(ui, null, GamePrefs.ConsoleWing.DEBT, GamePrefs.ConsoleWing.QUICK_BUILD)));
         // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
-        for (String p : OpeningPolicies.PAGES) {
-            out.add(new Page("opening-" + slug(p), () -> { ui.replayCinematic(false); ui.openingPolicies.show(); ui.openingPolicies.open(p); }));
-        }
+        out.add(new Page("opening-the-page", () -> { ui.replayCinematic(false); ui.openingPolicies.show(); }));
         out.add(new Page("opening-staged", () -> {
+            ui.replayCinematic(false);
             ui.openingPolicies.show();
             ui.policyScreen.stage("contrib", SocialSecurity.DEFAULT_CONTRIBUTION_RATE);
             ui.policyScreen.stage("pension", SocialSecurity.DEFAULT_PENSION_REPLACEMENT);
@@ -280,7 +297,7 @@ public final class PagePictures {
     }
 
     /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
-    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances", "bank", "trade");
+    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government", "finances", "bank", "trade", "policy", "rankings");
 
     /** The line of the city's paper with the longest to run: the one a page of its own says most of. */
     private static ham.citybuildersim.Debt longest(Game g) {
@@ -362,7 +379,9 @@ public final class PagePictures {
         return switch (area) {
             case PolicyScreen.TAXES -> PolicyScreen.POLICY_TAX_PAGES;
             case PolicyScreen.WAGES -> PolicyScreen.POLICY_WAGE_PAGES;
-            case PolicyScreen.MONEY -> PolicyScreen.POLICY_MONEY_PAGES;
+            case PolicyScreen.CREDIT -> PolicyScreen.POLICY_CREDIT_PAGES;
+            // Money's rate and reform left for The dials (UX22): their old names open it there, so their pictures show where they went and keep their names.
+            case PolicyScreen.MONEY -> new String[] {PolicyScreen.RATE_PAGE, PolicyScreen.CURRENCY_PAGE, PolicyScreen.REFORM_PAGE};
             case PolicyScreen.PROMISES -> PolicyScreen.POLICY_PROMISE_PAGES;
             case PolicyScreen.ZONING -> ZoningScreen.PAGES;
             case PolicyScreen.RESEARCH -> ResearchScreen.PAGES;

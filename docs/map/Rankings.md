@@ -1,4 +1,4 @@
-# Rankings.java - 736 lines · 39 methods · 11 constants · model
+# Rankings.java - 764 lines · 41 methods · 11 constants · model
 
 `ham/citybuildersim/Rankings.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -26,7 +26,7 @@
 
 **Uses:** [WorldMeasures](WorldMeasures.md) (53), [Settings](Settings.md) (32), [Nations](Nations.md) (21), [CityMeasures](CityMeasures.md) (18), [RealDollar](RealDollar.md) (10), [World](World.md) (7), [CityCalendar](CityCalendar.md) (5), [Money](Money.md) (4), [AgeBand](AgeBand.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [HistorySave](HistorySave.md) (2), [Game](Game.md) (1), [LandManager](LandManager.md) (1)
 
-**Used by (6):** [KeptBench](KeptBench.md), [PriceLevelCheck](PriceLevelCheck.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [RealDollar](RealDollar.md), [SavedCities](SavedCities.md)
+**Used by (7):** [KeptBench](KeptBench.md), [PriceLevelCheck](PriceLevelCheck.md), [RankingsBench](RankingsBench.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [RealDollar](RealDollar.md), [SavedCities](SavedCities.md)
 
 ## Sections
 
@@ -41,7 +41,7 @@
 | 391 | · THE REAL WORLD, 2025 (spec-leaderboards 3 and LB1-notes 5) |
 | 450 | · YOUR WORLD (spec-leaderboards 3 and 4) |
 | 571 | · THE TABLE (spec-leaderboards 4 and 9) |
-| 690 | · THE DRAWER (spec-leaderboards 7: opening a row) |
+| 718 | · THE DRAWER (spec-leaderboards 7: opening a row) |
 
 ## Enum constants
 
@@ -90,7 +90,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 702 | **type** `public final class Rankings` | The Rankings board as the screen draws it: a measure's table of ranked places, the active city among the real world's 196 nations and 62 city regions or among the nations of its own world, in the money and at the pric... |
+| 35 | 730 | **type** `public final class Rankings` | The Rankings board as the screen draws it: a measure's table of ranked places, the active city among the real world's 196 nations and 62 city regions or among the nations of its own world, in the money and at the pric... |
 | 37 | 1 | `private Rankings()` |  |
 | 40 | 1 | **type** `public enum Board` | The two boards: the real world's latest year (spec-leaderboards 4), and the nations of the city's own world at its month. |
 | 43 | 1 | **type** `public enum Money` | The money a figure is shown in: the city's own, the game's US dollars, or real US dollars at 2015 prices. |
@@ -177,7 +177,7 @@
 | 545 | 20 | `Cell region(WorldMeasures.Place r, WorldMeasures.Measure m, Settings eff)` _(in Rankings.World)_ | A city region as a cell: its nation's path times its 2025 share of the nation's people and output, rates held, so every figure is an estimate (spec-leaderboards 4). |
 | 566 | 3 | `private String rule(String id)` _(in Rankings.World)_ |  |
 
-### THE TABLE (spec-leaderboards 4 and 9) (lines 571-689)
+### THE TABLE (spec-leaderboards 4 and 9) (lines 571-717)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -187,12 +187,14 @@
 | 636 | 21 | `private static Table rank(WorldMeasures.Measure m, Settings s, List<Row> unranked, boolean ranked, boolean realFigures)` | Orders the rows (DOWN ascending, otherwise descending, ties by name), gives ties one rank and the next rank skips, and counts the marks. |
 | 659 | 3 | `static boolean tied(double a, double b)` | Whether two figures, next to each other in rank order, are one figure: equal, or within TIE of each other. |
 | 664 | 13 | `public static List<Row> around(Table t)` | The rows Around you shows (spec-leaderboards 1, 11): the top three, then the city and six either side, none twice, in rank order; the first ten when the city is off the board. |
-| 679 | 10 | `public static List<Row> yourSize(Table t)` | Your size: the places with people within YOUR_SIZE_FACTOR times the city's, either way, and the city; empty when the city is off the board or its people are not known. |
+| 682 | 18 | `public static Row[] neighbours(Table t)` | The places either side of the city on a board (UX23, the rank card): the nearest above with a better rank and the nearest below with a worse one (a tie shares a rank, and is neither); null for none, and both null when... |
+| 702 | 3 | `public static double gap(Row above, Row me)` | What it takes to pass the place above (UX23, the rank card): the distance between the two shown figures, in the measure's own unit. |
+| 707 | 10 | `public static List<Row> yourSize(Table t)` | Your size: the places with people within YOUR_SIZE_FACTOR times the city's, either way, and the city; empty when the city is off the board or its people are not known. |
 
-### THE DRAWER (spec-leaderboards 7: opening a row) (lines 690-736)
+### THE DRAWER (spec-leaderboards 7: opening a row) (lines 718-764)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 699 | 3 | `public static List<Line> drawer(WorldMeasures wm, Nations nations, City city, Settings s, String placeId)` | Every measure for one place: placeId is a nation's or a region's id in the file, or PLACE_CITY for the active city. |
-| 708 | 28 | `public static List<Line> drawer(WorldMeasures wm, Nations nations, City city, List<Saved> saved, Settings s, String placeId)` | drawer() that also opens a saved city (LB3): placeId is then its row's id, "saved:" + slot (Saved.id()), and its lines are its own figures pivoted by its own rate and price level (savedCell), on both boards as the act... |
+| 727 | 3 | `public static List<Line> drawer(WorldMeasures wm, Nations nations, City city, Settings s, String placeId)` | Every measure for one place: placeId is a nation's or a region's id in the file, or PLACE_CITY for the active city. |
+| 736 | 28 | `public static List<Line> drawer(WorldMeasures wm, Nations nations, City city, List<Saved> saved, Settings s, String placeId)` | drawer() that also opens a saved city (LB3): placeId is then its row's id, "saved:" + slot (Saved.id()), and its lines are its own figures pivoted by its own rate and price level (savedCell), on both boards as the act... |
 

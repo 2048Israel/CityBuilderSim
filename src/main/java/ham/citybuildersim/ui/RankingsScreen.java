@@ -52,6 +52,10 @@ import javafx.scene.text.TextAlignment;
  * LB3 puts the player's other saved cities on the board (Your cities, Your cities at Now / Your age, a row and a drawer of their
  * own, Prices open beside them: D2, D3, D5), read off the screen's thread by SavedCities, and the city's rank over the
  * years on its card (D12).
+ *
+ * UX23 (mockup 9) draws it in the panel (Frame.NARROW), as one page: the rank card of the measure shown, the pinned measures as rank tiles, who the
+ * city is ranked among as one switch, and the whole list wide on request ("THE PANEL" below). The three columns are the wide form, drawn where the
+ * page is wide (the path line's Wide, See the whole list, the main menu's Compare) and in the benches that draw no frame.
  */
 final class RankingsScreen {
 
@@ -111,6 +115,7 @@ final class RankingsScreen {
         cityNamed = null;
         cityMonth = -1;
         overKey = "";
+        settingsOpen = false;
     }
 
     // (KP7: the choices are package-private, for KeptBench's hands: what a click on a chip, a line or a row would set.)
@@ -121,6 +126,8 @@ final class RankingsScreen {
     final Set<String> pinned = new LinkedHashSet<>(PINNED_AT_FIRST);
     String drawer;
     boolean browseAll;
+    /** The panel's settings (the money, the prices and the rate) open under the line on top (UX23): Change opens them, Done folds them. */
+    boolean settingsOpen;
 
     private Rankings.City city;
     private Game cityOf;
@@ -305,6 +312,8 @@ final class RankingsScreen {
         filter = Filter.YOUR_CITIES;
         readSaved();
         showRankingsMenu();
+        // The saved cities are the list's (UX23): Compare opens the page wide, where the filter chips and the rows are, as it always has.
+        if (ui.frame != null) ui.frame.widen(true);
     }
 
     /* =====================================================================
@@ -361,6 +370,11 @@ final class RankingsScreen {
         placeSaved(now);
         WorldMeasures.Measure m = wm.measure(measure);
         Rankings.Table table = Rankings.table(wm, nations, now, onBoard, settings, measure);
+        // In the panel (UX23) it is the one page of the card and the tiles; wide (the path line's Wide, the whole list, Compare) it is the three columns below.
+        if (ui.narrowNow()) {
+            drawPanel(wm, nations, now, m, table);
+            return;
+        }
 
         // Kept (KP7): the frame's three parts and the page are scopes of their own, so what one makes shifts none of another's nodes.
         VBox frame = Kept.column(Palette.GAP, Kept.scope("head", () -> head(wm, now)),
@@ -515,20 +529,28 @@ final class RankingsScreen {
         return Kept.column(2, title, line);
     }
 
+    /** The board's two chips (Real world 2025 | Your world): the wide page's first control, and the panel's one switch for who the city is ranked among. */
+    private HBox boardStrip(boolean haveNations) {
+        String[] boards = {"Real world 2025", "Your world"};
+        HBox strip = strip(boards, boards[settings.board().ordinal()], name -> !haveNations && name.equals(boards[1]),
+                i -> with(Rankings.Board.values()[i], settings.money(), settings.prices(), settings.convert()));
+        if (!haveNations) {
+            grey(strip, 1, "Your world needs the nations of the game's world, and this city has none to show.");
+        }
+        return strip;
+    }
+
     private Node controls(Rankings.City now, WorldMeasures.Measure m, boolean haveNations) {
+        return controls(now, m, haveNations, true);
+    }
+
+    /** ...without the board where `withBoard` is false: the panel's settings (UX23) keep it as the one switch under the tiles. */
+    private Node controls(Rankings.City now, WorldMeasures.Measure m, boolean haveNations, boolean withBoard) {
         FlowPane row = Kept.flow(22, 6);
         row.setAlignment(Pos.CENTER_LEFT);
 
         // Kept (KP7): each control is a scope of its own.
-        Node board = Kept.scope("board", () -> {
-            String[] boards = {"Real world 2025", "Your world"};
-            HBox strip = strip(boards, boards[settings.board().ordinal()], name -> !haveNations && name.equals(boards[1]),
-                    i -> with(Rankings.Board.values()[i], settings.money(), settings.prices(), settings.convert()));
-            if (!haveNations) {
-                grey(strip, 1, "Your world needs the nations of the game's world, and this city has none to show.");
-            }
-            return control("BOARD", strip);
-        });
+        Node board = withBoard ? Kept.scope("board", () -> control("BOARD", boardStrip(haveNations))) : null;
 
         Node money = Kept.scope("money", () -> {
             String[] moneys = {now.currency(), "Game US$", "Real US$"};
@@ -555,7 +577,8 @@ final class RankingsScreen {
                     i -> with(settings.board(), settings.money(), settings.prices(), Rankings.Convert.values()[i])));
         });
 
-        row.getChildren().addAll(board, money, price, convert);
+        if (board != null) row.getChildren().add(board);
+        row.getChildren().addAll(money, price, convert);
         return row;
     }
 
@@ -722,7 +745,7 @@ final class RankingsScreen {
     }
 
     /** A gap between two figures of a measure: money as money, a percent in points, any other figure with its unit. */
-    private String gapText(WorldMeasures.Measure m, double gap) {
+    String gapText(WorldMeasures.Measure m, double gap) {
         if (m.money()) return figure(m, gap);
         if (m.unit().startsWith("%")) return plain("", gap) + " points";
         return plain(m.unit(), gap) + " " + m.unit();
@@ -1439,26 +1462,14 @@ final class RankingsScreen {
                 return List.<Node>of(place, words(withUnit(m, me.shown()), Palette.SIZE_BODY, Palette.TEXT_LABEL));
             }));
 
-            Rankings.Row aboveRow = null, belowRow = null;
-            for (int i = t.you() - 1; i >= 0; i--) {
-                if (t.rows().get(i).rank() < me.rank()) {
-                    aboveRow = t.rows().get(i);
-                    break;
-                }
-            }
-            for (int i = t.you() + 1; i < t.rows().size(); i++) {
-                if (t.rows().get(i).rank() > me.rank()) {
-                    belowRow = t.rows().get(i);
-                    break;
-                }
-            }
-            final Rankings.Row above = aboveRow, below = belowRow;
+            Rankings.Row[] beside = Rankings.neighbours(t);
+            final Rankings.Row above = beside[0], below = beside[1];
             card.getChildren().add(Kept.scope("above:" + (above == null), () -> neighbour("Above you", above, m, "Nobody: you lead the board.")));
             card.getChildren().add(Kept.scope("below:" + (below == null), () -> neighbour("Below you", below, m, "Nobody: you are last.")));
             if (above != null) {
                 boolean down = m.arrow() == WorldMeasures.Arrow.DOWN;
                 card.getChildren().add(Kept.scope("toPass", () -> wrapped("To pass " + above.name() + ", " + m.name() + " has to " + (down ? "fall" : "rise")
-                        + " by " + gapText(m, Math.abs(above.shown() - me.shown())) + ".", Palette.SIZE_BODY, Palette.TEXT_BODY)));
+                        + " by " + gapText(m, Rankings.gap(above, me)) + ".", Palette.SIZE_BODY, Palette.TEXT_BODY)));
             }
         }
 
@@ -1500,13 +1511,9 @@ final class RankingsScreen {
 
     /** The city's rank on a pinned measure, "5 of 259", on the board and the money shown; a click shows that measure. */
     private Node pinnedRank(WorldMeasures wm, Nations nations, Rankings.City now, Rankings.Table shownTable, WorldMeasures.Measure p) {
-        Rankings.Table pt = p.key().equals(shownTable.measure().key()) ? shownTable : Rankings.table(wm, nations, now, onBoard, settings, p.key());
-        String text = "—";
-        String why = null;
-        if (!pt.ranked()) why = "Ranked on Real world 2025 only";
-        else if (!pt.realFigures()) why = "No real place publishes this one";
-        else if (pt.you() < 0) why = now.name() + " has no figure for this one yet";
-        else text = pt.rows().get(pt.you()).rank() + " of " + pt.rows().size();
+        TileSays says = tileSays(wm, nations, now, shownTable, p);
+        String text = says.rank() > 0 ? says.rank() + " of " + says.of() : "—";
+        String why = says.why();
 
         boolean lit = p.key().equals(measure);
         Label name = words(up(p.name()), Palette.SIZE_BODY, lit ? Palette.TEXT_HEAD : Palette.TEXT_BODY);
@@ -1695,10 +1702,21 @@ final class RankingsScreen {
             return card;
         }
 
-        card.getChildren().add(Kept.scope("columns", () -> Kept.row(4,
-                fixed("", D_NAME, Pos.CENTER_LEFT, ""),
-                fixed("Real world 2025", D_REAL + D_MARK + 4 + D_SOURCE, Pos.CENTER_LEFT, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED)),
-                fixed("Your world", D_YOURS + D_MARK + 4, Pos.CENTER_LEFT, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED)))));
+        boolean panel = ui.narrowNow();
+        // In the panel (UX23) the name takes what the figures leave, and the source goes under it: no word is cut to a column.
+        card.getChildren().add(Kept.scope("columns", () -> {
+            Node first;
+            if (panel) {
+                Region spacer = Kept.region();
+                HBox.setHgrow(spacer, Priority.ALWAYS);
+                first = spacer;
+            } else {
+                first = fixed("", D_NAME, Pos.CENTER_LEFT, "");
+            }
+            return Kept.row(4, first,
+                    fixed("Real world 2025", D_REAL + D_MARK + 4 + (panel ? 0 : D_SOURCE), Pos.CENTER_LEFT, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED)),
+                    fixed("Your world", D_YOURS + D_MARK + 4, Pos.CENTER_LEFT, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
+        }));
 
         // Kept (KP7): a group's caption and each measure's line are a scope of their own, keyed by what they show.
         String group = null;
@@ -1728,7 +1746,13 @@ final class RankingsScreen {
     private Node drawerLine(WorldMeasures wm, Rankings.City owner, Rankings.Line line) {
         boolean mine = owner != null;
         WorldMeasures.Measure p = line.measure();
-        Label name = fixed(up(p.name()), D_NAME, Pos.CENTER_LEFT, Palette.words(Palette.SIZE_LABEL, p.key().equals(measure) ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+        boolean panel = ui.narrowNow();
+        String nameStyle = Palette.words(Palette.SIZE_LABEL, p.key().equals(measure) ? Palette.TEXT_HEAD : Palette.TEXT_LABEL);
+        Label name = panel ? Kept.label(up(p.name())) : fixed(up(p.name()), D_NAME, Pos.CENTER_LEFT, nameStyle);
+        if (panel) {
+            name.setStyle(nameStyle);
+            name.setMinWidth(0);
+        }
         String figureStyle = Palette.figureRegular(Palette.SIZE_LABEL, Palette.TEXT);
         String quiet = Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED);
 
@@ -1741,12 +1765,28 @@ final class RankingsScreen {
             how = f == null ? null : f.how();
         }
         String sourceText = !Double.isFinite(line.real2025()) ? "" : mine && how != null && !how.isBlank() ? how : sourceName(wm, line.realSource());
-        Label source = fixedMaybe("source", sourceText, D_SOURCE, Pos.CENTER_LEFT, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        if (!sourceText.isEmpty()) HistoryScreen.tip(source, mine && how != null ? how : sourceFull(wm, line.realSource()));
+        String sourceTip = sourceText.isEmpty() ? null : mine && how != null ? how : sourceFull(wm, line.realSource());
         Label yours = fixed(figure(p, line.yourWorld()), D_YOURS, Pos.CENTER_RIGHT, Double.isFinite(line.yourWorld()) ? figureStyle : quiet);
         Label yoursMark = fixedMaybe("yoursMark", glyph(wm, line.yourMark()), D_MARK, Pos.CENTER, quiet);
 
-        HBox row = Kept.row(4, name, real, realMark, source, yours, yoursMark);
+        HBox row;
+        if (panel) {
+            VBox said = Kept.column(1, name);
+            if (sourceTip != null) {
+                said.getChildren().add(Kept.scope("source", () -> {
+                    Label source = wrapped(sourceText, Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+                    HistoryScreen.tip(source, sourceTip);
+                    return source;
+                }));
+            }
+            said.setMinWidth(0);
+            HBox.setHgrow(said, Priority.ALWAYS);
+            row = Kept.row(4, said, real, realMark, yours, yoursMark);
+        } else {
+            Label source = fixedMaybe("source", sourceText, D_SOURCE, Pos.CENTER_LEFT, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            if (sourceTip != null) HistoryScreen.tip(source, sourceTip);
+            row = Kept.row(4, name, real, realMark, source, yours, yoursMark);
+        }
         row.setAlignment(Pos.CENTER_LEFT);
         row.setStyle("-fx-cursor: hand;");
         Kept.give(row.onMouseClickedProperty(), e -> {
@@ -1775,5 +1815,362 @@ final class RankingsScreen {
         if (Rankings.SOURCE_SAVE.equals(id)) return "A city you saved, worked out from its own save, converted by its own rate and prices";
         WorldMeasures.Source s = wm.sources().get(id);
         return s == null ? id : s.name() + " (" + s.licence() + ")";
+    }
+
+    /* =====================================================================
+       THE PANEL (UX23, mockup 9)
+
+       Rankings in the 560 px beside the map: one page where the wide sheet has three
+       columns. Under the line on top - what the figures are, in the model's own sentence,
+       and Change, which opens the money, the prices and the rate - comes the card of the
+       measure shown: the city's rank big, "of N", the place above with what it takes to
+       pass it, the place below; then the pinned measures as rank tiles, each its place from
+       first to last on a small track, a tile picking the measure the card shows, and Browse
+       for the rest of the file's measures (today's list, every group, a pin on each line);
+       then who the city is ranked among, one switch (today's board); then the whole list,
+       which is the wide page (the path line's Wide).
+
+       NOTHING HERE IS WORKED OUT. The rank, the count, the figures and the places either
+       side are the model's (Rankings.neighbours), and the gap to the place above is the
+       difference of two of its shown figures, as the wide card has always written it
+       (Rankings.gap, beside Rankings.neighbours); and a track puts the mark where the rank
+       falls between 1 and the count, which is where a drawing puts it and no figure.
+       ===================================================================== */
+
+    /** How many tiles stand side by side in the panel. */
+    static final int TILES_ACROSS = 3;
+
+    /**
+     * What the card says of the city on one measure, from the board's table: its rank and the count of places ranked (rank 0, and the reason in `why`,
+     * where the board holds no place for the city), the places beside it (null for none) and what it takes to pass the one above, in figures and in words.
+     */
+    record CardSays(String key, String name, String unit, int rank, int of, String figure, Rankings.Row above, Rankings.Row below, double gap,
+                    String gapWords, String why) {
+        boolean placed() { return rank > 0; }
+    }
+
+    /** A pinned measure's tile: its place of the count, 0 and the reason in `why` where the board holds none; `graded` where first is better than last. */
+    record TileSays(String key, String name, int rank, int of, boolean graded, String why) { }
+
+    /** What the card says of the city on `m`, from its table `t`. */
+    CardSays cardSays(WorldMeasures.Measure m, Rankings.City now, Rankings.Table t) {
+        String why = null;
+        if (t.you() < 0) why = !t.ranked() ? "Your world does not rank this measure." : now.name() + " has no figure for this one yet.";
+        else if (!t.realFigures()) why = "Only your cities rank on this one.";
+        if (why != null) return new CardSays(m.key(), m.name(), unitText(m), 0, t.rows().size(), "—", null, null, 0, "", why);
+        Rankings.Row me = t.rows().get(t.you());
+        Rankings.Row[] beside = Rankings.neighbours(t);
+        double gap = beside[0] == null ? 0 : Rankings.gap(beside[0], me);
+        String words = beside[0] == null ? "" : (m.arrow() == WorldMeasures.Arrow.DOWN ? "fall" : "rise") + " by " + gapText(m, gap);
+        return new CardSays(m.key(), m.name(), unitText(m), me.rank(), t.rows().size(), withUnit(m, me.shown()), beside[0], beside[1], gap, words, null);
+    }
+
+    /** What the tile of a pinned measure says: the city's place on it, on the board and in the money shown (`shown` is the table of the measure on the card). */
+    TileSays tileSays(WorldMeasures wm, Nations nations, Rankings.City now, Rankings.Table shown, WorldMeasures.Measure p) {
+        Rankings.Table pt = p.key().equals(shown.measure().key()) ? shown : Rankings.table(wm, nations, now, onBoard, settings, p.key());
+        boolean graded = p.arrow() != WorldMeasures.Arrow.NONE;
+        if (!pt.ranked()) return new TileSays(p.key(), p.name(), 0, 0, graded, "Ranked on Real world 2025 only");
+        if (!pt.realFigures()) return new TileSays(p.key(), p.name(), 0, 0, graded, "No real place publishes this one");
+        if (pt.you() < 0) return new TileSays(p.key(), p.name(), 0, 0, graded, now.name() + " has no figure for this one yet");
+        return new TileSays(p.key(), p.name(), pt.rows().get(pt.you()).rank(), pt.rows().size(), graded, null);
+    }
+
+    /** The card as the page on show says it (RankingsBench): the measure shown, on the board and in the money picked. */
+    CardSays card() {
+        WorldMeasures wm = WorldMeasures.load();
+        Rankings.City now = cityNow();
+        return cardSays(wm.measure(measure), now, Rankings.table(wm, ui.game.getNations(), now, onBoard, settings, measure));
+    }
+
+    /** The pinned measures' tiles as the page on show says them, in the order they are pinned (RankingsBench). */
+    List<TileSays> tiles() {
+        WorldMeasures wm = WorldMeasures.load();
+        Nations nations = ui.game.getNations();
+        Rankings.City now = cityNow();
+        Rankings.Table shown = Rankings.table(wm, nations, now, onBoard, settings, measure);
+        List<TileSays> out = new ArrayList<>();
+        for (String key : pinned) {
+            WorldMeasures.Measure p = wm.measure(key);
+            if (p != null) out.add(tileSays(wm, nations, now, shown, p));
+        }
+        return out;
+    }
+
+    /** A measure's name as a tile and a list line write it (RankingsBench). */
+    static String nameOf(String name) { return up(name); }
+
+    private void drawPanel(WorldMeasures wm, Nations nations, Rankings.City now, WorldMeasures.Measure m, Rankings.Table t) {
+        // Kept (UX12): the panel and the wide page share no node, so the panel is a scope of its own (the scroller is the first of them: the wide page's is bound to its frame).
+        Kept.scope("panel", () -> drawPanelIn(wm, nations, now, m, t));
+    }
+
+    private void drawPanelIn(WorldMeasures wm, Nations nations, Rankings.City now, WorldMeasures.Measure m, Rankings.Table t) {
+        // Kept (KP7): the page's parts are scopes of their own, keyed apart from the wide page's, so a width that changes the form shares no node between the two.
+        VBox column = Kept.scope("pbody", () -> {
+            VBox c = PanelPieces.column();
+            if (settingsOpen) c.getChildren().add(Kept.scope("settings", () -> settingsFold(now, m, nations != null)));
+            if (drawer != null) {
+                Node open = Kept.scope("drawer:" + drawer, () -> drawerCard(wm, nations, now, t));
+                if (open != null) c.getChildren().add(open);
+            }
+            c.getChildren().add(Kept.scope("card", () -> panelCard(wm, now, t, m)));
+            c.getChildren().add(Kept.scope("tiles", () -> tiles(wm, nations, now, t)));
+            if (browseAll) c.getChildren().add(Kept.scope("browse", () -> browseList(wm, m)));
+            c.getChildren().add(Kept.scope("among", () -> among(nations != null)));
+            c.getChildren().add(Kept.scope("whole", () -> wholeList(t)));
+            return c;
+        });
+        ScrollPane body = PanelPieces.body(ui, column);
+        VBox head = Kept.scope("phead", () -> PanelPieces.head(Kept.scope("line", () -> settingsLine(now, m, nations))));
+        ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
+    }
+
+    /** The line on top: the model's sentence of what is on screen (the money, the prices, the rate, the board), and Change beside it. */
+    private Node settingsLine(Rankings.City now, WorldMeasures.Measure m, Nations nations) {
+        Label says = Kept.label(Rankings.sentence(now, settings, m, nations == null ? null : nations.path(), onBoard, atAge));
+        says.setWrapText(true);
+        says.setMinWidth(0);
+        says.setMaxWidth(Double.MAX_VALUE);
+        says.setMinHeight(Region.USE_PREF_SIZE);
+        says.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        HBox.setHgrow(says, Priority.ALWAYS);
+        Label change = Kept.scope("change", () -> {
+            Label chip = Pieces.stepChip(settingsOpen ? "Done" : "Change", () -> {
+                settingsOpen = !settingsOpen;
+                showRankingsMenu();
+            }, true);
+            chip.setMinWidth(Region.USE_PREF_SIZE);
+            return chip;
+        });
+        HBox line = Kept.row(10, says, change);
+        line.setAlignment(Pos.TOP_LEFT);
+        return line;
+    }
+
+    /** The settings Change opens: the money, the prices and the rate (the board is the switch under the tiles). */
+    private Node settingsFold(Rankings.City now, WorldMeasures.Measure m, boolean haveNations) {
+        VBox box = panel(6);
+        box.getChildren().add(Kept.scope("controls", () -> controls(now, m, haveNations, false)));
+        return box;
+    }
+
+    /** The card: what the city stands at on the measure shown, the places either side, and its rank over the years. */
+    private Node panelCard(WorldMeasures wm, Rankings.City now, Rankings.Table t, WorldMeasures.Measure m) {
+        CardSays s = cardSays(m, now, t);
+        VBox card = raised();
+        Label title = wrapped((now.name() + " on " + m.name()).toUpperCase(Locale.ROOT), Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        Label unit = wrapped(s.unit() + " · " + arrowWords(m), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+        VBox said = Kept.column(1, title, unit);
+        said.setMinWidth(0);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        HBox top = Kept.row(10, Pieces.icon(Icons.TROPHY, Palette.MONEY, 18), said);
+        top.setAlignment(Pos.CENTER_LEFT);
+        card.getChildren().add(top);
+
+        // Kept (KP7): what the card says of the city's place is one of two shapes, and its lines are a scope each.
+        if (!s.placed()) {
+            card.getChildren().add(Kept.scope("none", () -> wrapped(s.why(), Palette.SIZE_BODY, Palette.TEXT_MUTED)));
+        } else {
+            Rankings.Row me = t.rows().get(t.you());
+            card.getChildren().add(Kept.scope("place", () -> {
+                Label rank = Kept.label(String.valueOf(s.rank()));
+                rank.setStyle(Palette.figure(Palette.SIZE_TITLE, Palette.TEXT_HEAD));
+                rank.setMinWidth(Region.USE_PREF_SIZE);
+                Label of = wrapped("of " + s.of() + " places · " + s.figure(), Palette.SIZE_HEADING, Palette.TEXT_LABEL);
+                of.setMinWidth(0);
+                HBox.setHgrow(of, Priority.ALWAYS);
+                HBox big = Kept.row(8, rank, of);
+                big.setAlignment(Pos.BASELINE_LEFT);
+                return big;
+            }));
+            card.getChildren().add(Kept.scope("above:" + (s.above() == null), () -> s.above() == null
+                    ? words("Nobody: you lead the board.", Palette.SIZE_LABEL, Palette.TEXT_MUTED) : placeLine(s.above(), m, false)));
+            if (s.above() != null) {
+                card.getChildren().add(Kept.scope("toPass", () -> wrapped("To pass " + s.above().name() + ", " + m.name() + " has to " + s.gapWords() + ".",
+                        Palette.SIZE_LABEL, Palette.TEXT_BODY)));
+            }
+            card.getChildren().add(Kept.scope("you", () -> placeLine(me, m, true)));
+            card.getChildren().add(Kept.scope("below:" + (s.below() == null), () -> s.below() == null
+                    ? words("Nobody: you are last.", Palette.SIZE_LABEL, Palette.TEXT_MUTED) : placeLine(s.below(), m, false)));
+        }
+        card.getChildren().add(Kept.scope("years", () -> rankOverYears(wm, now, m)));
+        return card;
+    }
+
+    /** One place on the card: its rank, the pictogram of its kind, its name and its figure; the city's own is lit, and a click on any opens its drawer. */
+    private Node placeLine(Rankings.Row r, WorldMeasures.Measure m, boolean you) {
+        Label rank = Kept.label(String.valueOf(r.rank()));
+        rank.setStyle(Palette.figureRegular(Palette.SIZE_BODY, you ? Palette.TEXT_HEAD : Palette.TEXT_MUTED));
+        rank.setMinWidth(34);
+        rank.setPrefWidth(34);
+        Label name = words(you ? r.name() + ", you" : r.name(), Palette.SIZE_BODY, you ? Palette.TEXT_HEAD : Palette.TEXT_BODY);
+        name.setMinWidth(0);
+        name.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(name, Priority.ALWAYS);
+        Label value = Kept.label(figure(m, r.shown()));
+        value.setStyle(Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT));
+        value.setMinWidth(Region.USE_PREF_SIZE);
+        HBox line = Kept.row(8, rank, Pieces.icon(kindIcon(r.kind()), you ? Palette.ACCENT : Palette.TEXT_MUTED, 12), name, value);
+        line.setAlignment(Pos.CENTER_LEFT);
+        line.setStyle("-fx-padding: 4 8 4 8; -fx-cursor: hand; -fx-background-radius: " + Palette.RADIUS + ";"
+                + (you ? " -fx-background-color: " + Palette.CONTROL + "; -fx-border-color: transparent transparent transparent " + Palette.ACCENT + "; -fx-border-width: 0 0 0 2;" : ""));
+        Kept.give(line.onMouseClickedProperty(), e -> {
+            drawer = r.id();
+            showRankingsMenu();
+        });
+        return line;
+    }
+
+    /** The pinned measures as rank tiles, and the line under them that opens the rest. */
+    private Node tiles(WorldMeasures wm, Nations nations, Rankings.City now, Rankings.Table t) {
+        VBox box = Kept.column(6);
+        box.getChildren().add(Kept.scope("head", () -> PanelPieces.heading("YOUR RANKS", null,
+                "The measures you pinned: first place at the left of each track, last at the right.")));
+        javafx.scene.layout.GridPane grid = Pieces.equalColumns(TILES_ACROSS, 8);
+        int at = 0;
+        for (String key : pinned) {
+            WorldMeasures.Measure p = wm.measure(key);
+            if (p == null) continue;
+            TileSays says = tileSays(wm, nations, now, t, p);
+            grid.add(Kept.scope("tile:" + key, () -> tile(says, key.equals(measure))), at % TILES_ACROSS, at / TILES_ACROSS);
+            at++;
+        }
+        final int pins = at;
+        if (pins > 0) box.getChildren().add(grid);
+        box.getChildren().add(Kept.scope("foot", () -> {
+            Label count = wrapped(pins == 0 ? "Nothing is pinned: pin a measure from Browse to give it a tile."
+                    : wm.measures().size() + " measures: pin one from Browse to give it a tile.", Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+            count.setMinWidth(0);
+            HBox.setHgrow(count, Priority.ALWAYS);
+            Label browse = Pieces.stepChip(browseAll ? "Fold" : "Browse", () -> {
+                browseAll = !browseAll;
+                showRankingsMenu();
+            }, true);
+            browse.setMinWidth(Region.USE_PREF_SIZE);
+            HBox row = Kept.row(8, count, browse);
+            row.setAlignment(Pos.CENTER_LEFT);
+            return row;
+        }));
+        return box;
+    }
+
+    /** A rank tile: the measure's name, the city's place of the count, and the track from first to last; pressed, it is the measure the card shows. */
+    private Node tile(TileSays says, boolean lit) {
+        Label name = wrapped(up(says.name()), Palette.words(Palette.SIZE_LABEL, lit ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+        VBox tile = Kept.column(4, name);
+        if (says.rank() > 0) {
+            Label rank = Kept.label(String.valueOf(says.rank()));
+            rank.setStyle(Palette.figure(Palette.SIZE_LEAD, Palette.TEXT_HEAD));
+            rank.setMinWidth(Region.USE_PREF_SIZE);
+            Label of = words("of " + says.of(), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+            of.setMinWidth(Region.USE_PREF_SIZE);
+            HBox place = Kept.row(5, rank, of);
+            place.setAlignment(Pos.BASELINE_LEFT);
+            tile.getChildren().add(place);
+            Track track = Kept.of(Track.class, Track::new);
+            track.set(says.rank(), says.of(), says.graded());
+            tile.getChildren().add(track);
+        } else {
+            Label none = Kept.label("—");
+            none.setStyle(Palette.figure(Palette.SIZE_LEAD, Palette.TEXT_MUTED));
+            none.setMinWidth(Region.USE_PREF_SIZE);
+            tile.getChildren().addAll(none, wrapped(says.why(), Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        }
+        tile.setMaxWidth(Double.MAX_VALUE);
+        tile.setMaxHeight(Double.MAX_VALUE);
+        tile.setStyle("-fx-padding: 8 10 8 10; -fx-cursor: hand;" + Palette.block(Palette.RAISED, lit ? Palette.ACCENT : Palette.EDGE));
+        HistoryScreen.tip(tile, says.why() != null ? says.why() : "Show " + says.name() + " on the card");
+        Kept.give(tile.onMouseClickedProperty(), e -> {
+            measure = says.key();
+            showRankingsMenu();
+        });
+        return tile;
+    }
+
+    /** A place from first to last on a short track: a bar, graded from good to bad where first is better than last, and a mark where the rank falls between 1 and the count. */
+    private static final class Track extends Region {
+
+        static final double H = 10, BAR = 4, MARK = 4;
+
+        private final Region bar = new Region(), mark = new Region();
+        private int rank, of;
+        private boolean graded;
+
+        Track() {
+            setMinHeight(H);
+            setPrefHeight(H);
+            setMaxHeight(H);
+            setPrefWidth(10);
+            mark.setStyle("-fx-background-color: " + Palette.TEXT_HEAD + "; -fx-background-radius: 1;");
+            bar.setStyle(look(false));
+            getChildren().addAll(bar, mark);
+        }
+
+        private static String look(boolean graded) {
+            return "-fx-background-radius: 2; -fx-background-color: " + (graded
+                    ? "linear-gradient(to right, " + Palette.GOOD + " 0%, " + Palette.CONTROL_EDGE + " 30%, " + Palette.CONTROL_EDGE + " 70%, " + Palette.BAD + " 100%);"
+                    : Palette.CONTROL_EDGE + ";");
+        }
+
+        /** The place told: laid out again only where it is not the one drawn. */
+        void set(int rank, int of, boolean graded) {
+            if (rank == this.rank && of == this.of && graded == this.graded) return;
+            if (graded != this.graded) bar.setStyle(look(graded));
+            this.rank = rank;
+            this.of = of;
+            this.graded = graded;
+            requestLayout();
+        }
+
+        @Override protected void layoutChildren() {
+            double w = getWidth();
+            bar.resizeRelocate(0, (H - BAR) / 2, w, BAR);
+            boolean placed = rank > 0 && of > 0;
+            mark.setVisible(placed);
+            if (placed) mark.resizeRelocate((of <= 1 ? 0 : (rank - 1.0) / (of - 1)) * (w - MARK), 0, MARK, H);
+        }
+    }
+
+    /** Browse: every measure of the file by its group, each a line that shows it on the card and pins or unpins it (today's list, whole). */
+    private Node browseList(WorldMeasures wm, WorldMeasures.Measure shown) {
+        VBox box = panel(2);
+        boolean yours = settings.board() == Rankings.Board.YOUR_WORLD;
+        Map<String, List<WorldMeasures.Measure>> groups = new LinkedHashMap<>();
+        for (WorldMeasures.Measure p : wm.measures()) groups.computeIfAbsent(p.group(), k -> new ArrayList<>()).add(p);
+        for (Map.Entry<String, List<WorldMeasures.Measure>> g : groups.entrySet()) {
+            box.getChildren().add(Kept.scope("caption:" + g.getKey(), () -> caption(GROUPS.getOrDefault(g.getKey(), up(g.getKey())).toUpperCase(Locale.ROOT))));
+            for (WorldMeasures.Measure p : g.getValue()) box.getChildren().add(Kept.scope("line:" + p.key(), () -> measureLine(p, shown, yours)));
+        }
+        return box;
+    }
+
+    /** Who the city is ranked among: one switch, the board's two. */
+    private Node among(boolean haveNations) {
+        VBox box = Kept.column(6);
+        box.getChildren().add(Kept.scope("head", () -> PanelPieces.heading("RANKED AMONG", null,
+                "The real world's nations and city regions, or the nations of your own world.")));
+        box.getChildren().add(Kept.scope("switch", () -> boardStrip(haveNations)));
+        return box;
+    }
+
+    /** The world's list, wide on request: the path line's Wide, from a line of its own. */
+    private Node wholeList(Rankings.Table t) {
+        Label go = Kept.label("See the whole list ›");
+        go.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT));
+        go.setMinWidth(Region.USE_PREF_SIZE);
+        Label note = wrapped(t.rows().isEmpty() ? "opens wide" : t.rows().size() + " places · opens wide", Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        note.setMinWidth(0);
+        HBox.setHgrow(note, Priority.ALWAYS);
+        HBox row = Kept.row(8, Pieces.icon(Icons.EXPAND, Palette.TEXT_LABEL, 12), go, note);
+        row.setAlignment(Pos.CENTER_LEFT);
+        String rest = "-fx-background-color: " + Palette.CONTROL + "; -fx-background-radius: 6; -fx-border-radius: 6;"
+                + " -fx-padding: 8 12 8 12; -fx-cursor: hand; -fx-border-color: ";
+        row.setStyle(rest + (row.isHover() ? Palette.TEXT_LABEL : Palette.EDGE) + ";");
+        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(rest + Palette.TEXT_LABEL + ";"));
+        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest + Palette.EDGE + ";"));
+        Kept.give(row.onMouseClickedProperty(), e -> {
+            if (ui.frame != null) ui.frame.widen(true);
+        });
+        return row;
     }
 }

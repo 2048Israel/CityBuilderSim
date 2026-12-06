@@ -717,11 +717,6 @@ final class GovernmentScreen {
             case "Port dues"                        -> new String[] {"Taxes", "Port dues"};
             // ...and the research bill (R3b): the grants are Policy's Research Funding dials.
             case "Research"                         -> new String[] {"Research", "Funding"};
-            case "Central bank remittance", "Interest to the central bank"
-                                                    -> new String[] {"Money", "The policy rate"};
-            // ...and the arrears paid down (0.7.102): owed because the ceiling on the advances bound, set there,
-            // where the journal's line went until the budget took it.
-            case "Arrears paid down"                -> new String[] {"Money", "The policy rate"};
             default -> null;
         };
     }
@@ -738,6 +733,10 @@ final class GovernmentScreen {
             case "Mortgage insurance premiums", "Mortgage insurance claims"
                                               -> new Door("Bank", () -> ui.bankScreen.showBankMenu());
             case "Transfer from the fund"     -> new Door("Finances", () -> openFinances("The city's fund", "Holdings"));
+            // The central bank's lines are set on its dials (UX22): the rate, and for the arrears paid down (0.7.102) the ceiling on the advances that bound.
+            case "Central bank remittance", "Interest to the central bank"
+                                              -> new Door(PolicyScreen.DIALS_WORDS, () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE));
+            case "Arrears paid down"          -> new Door(PolicyScreen.DIALS_WORDS, () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.ADVANCES));
             case "Interest on the city's paper", "Discount amortised on the city's paper", "Inflation uplift on linked bonds",
                  "Inflation uplift on linked bonds, not yet paid"
                                               -> new Door("Finances", () -> openFinances("The position", "Debt service"));
@@ -1497,12 +1496,13 @@ final class GovernmentScreen {
         return Icons.COIN;
     }
 
-    /** ...and where it is decided (the spec's section 4): reserves on Trade, the fund on Finances, the bank's shares on Bank, the central bank on Policy, repairs and salvage on Build's construction page, fares on Infrastructure (no journal line names transit since 0.7.49, when the fares became a budget line, so that branch and journalIcon()'s are reached by nothing; nor the city's repairs since 0.7.102, a budget line too, so the construction page's door opens for a demolition's salvage alone). */
+    /** ...and where it is decided (the spec's section 4): reserves on Trade, the fund on Finances, the bank's shares on Bank, the central bank on its dials (Bank, UX22), repairs and salvage on Build's construction page, fares on Infrastructure (no journal line names transit since 0.7.49, when the fares became a budget line, so that branch and journalIcon()'s are reached by nothing; nor the city's repairs since 0.7.102, a budget line too, so the construction page's door opens for a demolition's salvage alone). */
     Runnable journalDoor(String label) {
         if (label.startsWith("Bought land")) return () -> ui.landScreen.showLandMenu();
         if (label.contains("reserves")) return () -> ui.tradeScreen.showForeignMenu();
         if (label.contains("fund")) return () -> openFinances("The city's fund", "Holdings");
-        if (label.contains("central bank") || label.contains("arrears")) return () -> openPolicy("Money", "The policy rate");
+        if (label.contains("arrears")) return () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.ADVANCES);
+        if (label.contains("central bank")) return () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE);
         if (label.contains("bank")) return () -> ui.bankScreen.showBankMenu();
         if (label.contains("bond")) return () -> openFinances("The book", "Buy back");
         if (label.contains("students")) return () -> openPolicy("Promises", "Schools");

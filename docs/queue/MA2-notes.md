@@ -1,14 +1,14 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 11:13:** Required ORIGINAL controls complete: exactmain
-ed9 has0/20 failures; MA2 has1/5 direct, plus the failed dry run (2/6).
-Six resumed calls15..20 each native/judge0,273 OK; all owned jobs ended.
-Root mailed the counts at11:07. No causal clearance or fixture repair:
-helper now prepares a minimal late-predicate diagnostic for root review.
-UX23 gate has BOX priority from11:10; named checks wait admission.
-Completed ALL297 audit/19known+Replay1new and accepted80/modelreview
-stand below. CachedmapsABSENT; actualgeneratedmap/raster equality
-remainsUNPROVEN. Provisional marker stays; no readiness claim.
+**Current, 12-06 11:17:** UX23 shipped0.9.287, main74c5a7ed4,
+and is merged here; guarded fast0, maps regenerated, Stale0firm/251soft.
+The interface-only ship owes no80. Next: matched ORIGINAL Replay
+controls on merged MA2 and74c5 before the approved late-only diagnostic.
+Earlier original controls remain exacted9 main0/20, MA2 direct1/5 plus
+failed dry (2/6), not pooled with observations. Root mailed those counts.
+No fixture repair or causal clearance. Completed ALL297 audit and
+accepted80/modelreview stand below. CachedmapsABSENT; actualgenerated
+map/raster equality remainsUNPROVEN. Provisional marker stays.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2777,6 +2777,35 @@ distinguishing failure adoption, requests during three same-key paints,
 and requests during cleanup. Cleanup-submission is still a hypothesis.
 Orchestrator1110 mail20261206-111009-389-orchestrator-6ea0 gives UX23's
 gate BOX priority; read/done, helper informed. No check or dry run started.
+
+### UX23 main merged before the next Replay trace (12-06 11:17)
+
+Orchestrator1111 mail20261206-111150-552-orchestrator-50a5 reports UX23
+shipped0.9.287 at74c5a7ed4c9c44460a5d1501e5ba0fe90b43deff, BOX free,
+and orders Replay controls on the merged tree. Read/done. Interface only:
+no new80 owed. Fetched exactmain and merged into parentab7d16551.
+All eleven conflicts were generated documents; temporary prior copies
+were replaced by native Maps. No production-source conflict. Game's
+nineteen added lines are construction-description getters/constants.
+
+Guarded `./batch-check.sh --fast` exit0: compile74s, maps regenerated,
+Stale0firm/251soft. Logs `target/ma2-ux23-fast/`; parentab7/main74c5 and
+working patch captured before compile. First Bash argument invocation
+started no script/JVM and ended; corrected wrapper8556/handle2396,
+session57623 completed0. Per-JVM WinOS/Counter checks passed: Maven36700
+52.02/52.07%, Maps9388 53.46/53.48%, Stale37312 53.53/53.52%; each
+captured start/end0. No laptop timing check was started.
+
+Root reviewed the prepare-only ReplayMoveProbe diagnostic (+26/-1):
+`../ma2cx-replay/target/ma2-replay-late-observation-proposed.patch`, SHA256
+`a6826e5108ddc4af836e15a74e878b2df7a1b282bcba7b194034eb55d5c0678f`.
+It preserves the original predicate/order/three paints and logs after
+evaluation, with one primitive request-counter read before cleanup.
+Additional pre-cleanup reflection runs only once a false outcome is
+inevitable. That extra read/JIT layout can affect timing; post-predicate
+counter is not an exact atomic capture of the evaluated value if another
+producer exists. Approved for diagnosis after new original controls,
+not selected as a repair or applied here. No source hook or early export.
 
 ### For the manual (star24)
 

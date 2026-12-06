@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.287 — UX23, Policy, History, Rankings, the city, Alerts, Construction, the map card and the opening redone — 2026-12-06, ready, see docs/queue/UX23-notes.md
+To UX19D's picks. Policy is a panel beside the map: on top what needs a decision, then five areas. Taxes is one page (the
+take, one linked dial for the three income rates, property apart, the other duties as rows) with Who pays docked beside;
+Wages the floor on the line of the wages that judge it; Credit, new, the bank's rules and the borrowers' on tracks;
+Promises one list by whom, worst first, a row docking its page, and The money as a Sankey (PromisesFlow); Research one
+page. History is one chart with its picker; Rankings a panel, the place above and what it takes to pass it; each alert
+mark carries its figure, and Alerts has the counts and the oldest on top, its rows grouped. Construction: the builders,
+the queue's own gauge, Sites and Timeline one list, Pull down docked. The map card leads with what a building does and
+its ways on (Pull down, Light it); the lit card dims the rest of the map. The opening is one page. Money's policy rate
+and reform open UX22's The dials, Zoning UX21's Land office. Interface only: the playtest's trace is byte-identical.
+The full native picture sets are kept in the trailer folder; nine representative pairs and every SHA-256 are in docs/queue/UX23.
+Compact marks commit once per redraw; restored Letters checks cover notice reuse, fresh-page equality and scroll through new mail.
+
 ### 0.9.286 — CBAC1, the central bank's paper at amortised cost — 2026-12-06, ready, see docs/queue/CBAC1-notes.md
 
 The central bank carries the city's paper at amortised cost. A purchase premium or discount is earned off by the interest

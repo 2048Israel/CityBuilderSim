@@ -1,4 +1,4 @@
-# FrameCheck.java - 982 lines · 20 methods · 18 constants · harnesses
+# FrameCheck.java - 1,000 lines · 20 methods · 18 constants · harnesses
 
 `ham/citybuildersim/FrameCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
 > ... (17 more lines in the source)
 
-**Uses:** [FrameBench](FrameBench.md) (58), [GamePrefs](GamePrefs.md) (52), [Alerts](Alerts.md) (20), [Game](Game.md) (7), [GameFiles](GameFiles.md) (5), [FinancesBench](FinancesBench.md) (2), [AlertsCheck](AlertsCheck.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (59), [GamePrefs](GamePrefs.md) (52), [Alerts](Alerts.md) (22), [Game](Game.md) (7), [GameFiles](GameFiles.md) (5), [AlertsCheck](AlertsCheck.md) (3), [FinancesBench](FinancesBench.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
 
 **Used by (1):** [MapHooksCheck](MapHooksCheck.md)
 
@@ -102,7 +102,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 91 | 892 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
+| 91 | 910 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
 | 96 | 4 | `static void check(String label, boolean ok)` |  |
 | 101 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 151 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -115,13 +115,13 @@
 | 285 | 31 | `static void economyPath(FrameBench b) throws Exception` | UX20 (H-K2): Sectors' The economy on the path line. |
 | 317 | 511 | `static void run() throws Exception` |  |
 | 839 | 3 | `static List<String> kinds(List<String> marks)` |  |
-| 843 | 108 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
-| 953 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
-| 953 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
-| 955 | 9 | `static void quietly(Step step) throws Exception` |  |
-| 965 | 1 | `static String px(double[] at)` |  |
-| 968 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
-| 977 | 1 | `static String at(double[] at)` |  |
-| 979 | 1 | `static String run(double[] at)` |  |
-| 981 | 1 | `static String view(double[] at)` |  |
+| 843 | 126 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
+| 971 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
+| 971 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
+| 973 | 9 | `static void quietly(Step step) throws Exception` |  |
+| 983 | 1 | `static String px(double[] at)` |  |
+| 986 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
+| 995 | 1 | `static String at(double[] at)` |  |
+| 997 | 1 | `static String run(double[] at)` |  |
+| 999 | 1 | `static String view(double[] at)` |  |
 

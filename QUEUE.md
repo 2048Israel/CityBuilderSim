@@ -134,6 +134,10 @@ stuff".
 | NAN1 | A month that is not a figure, the rest of it (NRD1, REV-NRD1): the debt market priced on a cash position that is not a figure, mended at the source (the curve book keeps a NaN month's row 25 months and refuses saves); DataSave.describeUnwritable's blind spot for 2-D arrays; CapitalFlows.carryTakeMonth's sticky Math.max(0, NaN); each red by a fixture | [NAN1](docs/queue/NAN1.md) |
 | HF2 | Household formation reads unemployment over years: in a long slump the young form fewer households of their own, at a cited pace (HF1's brief, its second bullet, not built) | docs/queue/HF1-notes.md, "Not built" |
 | CW1 | A small town never buys a car: a cell wants a whole car a month or none (HouseholdBalance's car want, floored), so at CAR_ADOPTION a cell under fifty households never wants one, and the 300-House town of the founding checks bought none in a year on HF1's path (FC2 met it in 1900's town): want by the household, not the whole car, cited against Canada's cars per household | docs/queue/HF1-notes.md, "The played town's cars" |
+| ANC1 | The currency's anchor cards to The dials: the peg, band or par, who buys at the strong edge, what the dial aims at and the deal still stand on Policy > Money > The currency, the one old door UX23 leaves (UX22's The dials draw the rest of the currency, and neither brief moved these); draw them on The dials beside the currency's five ways, then retire Policy's Money door (PolicyScreen.OLD_DOORS, currencyPage, Frame.policyPanel's wide exception) | [UX23 notes, The calls](docs/queue/UX23-notes.md) |
+| KSV1 | Services' kept fixtures: distinguish native outbreak news/running row identities and draw Power through the real page hold; matching scratch replays prove both failures on main and UX23, with the existing identity and pixel laws preserved | [brief](docs/queue/KSV1.md) |
+| MSC1 | Profile and mend the compressed map sidecar clock: quiet main and branch both exceed the unchanged 500 ms budget at the native 5B/10B workloads; distinguish their assertion labels and retain all round-trip checks | [brief](docs/queue/MSC1.md) |
+| PPF1 | Monocle on the box logs BufferOverflowExceptions despite passing capture/assertion output: PagePictures plus BorrowScreenCheck, FundingPageCheck and MapWaitCheck already on main (CBAC1 EFIN9hdW, UX25 and HF1). Add page context and render-completion accounting, diagnose the native failure and keep clean Windows controls | [brief](docs/queue/PPF1.md) and [main provenance](docs/queue/UX23-notes.md) |
 
 ### UI
 
@@ -141,7 +145,6 @@ The UI rework's own order (Jerus, 2026-11-27: "there are no queue for UI"): besi
 
 | batch | what | brief |
 |---|---|---|
-| UX23 | After UX14, UX18, UX23-C (its first slice), HO4 and UX24: Policy, History, Rankings, the landing page (A), Alerts, Construction, the map card and the opening redone to UX19D's picks, Promises' money as a Sankey (replaces UX13); the tabs map is a study picture, never a screen | [UX23](docs/queue/UX23.md) |
 | UX26 | After UX25: The chain's Picture, every sector combined at the same detail (Jerus, 12-02 13:0x: "a total as well aka all combined in an enormous diagram"; UX19E's mockups 20, 21 and 24 to 26, his yes 13:4x): `ChainView.picture` staged from the ground to the final buyers, each sector with its works, runs, gates and tank; abroad a node at both edges and three tiles (imported, exported, the balance; the sale record's measure named, TPF1 the gap); Only abroad; a good lights its path, a sector all through it; UX24's camera (zoom, pan, fit); replaces UX19B's mockup 18; `ChainPictureCheck`; two slices | [UX26](docs/queue/UX26.md) |
 
 ## Pending

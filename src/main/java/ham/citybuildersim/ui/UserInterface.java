@@ -192,8 +192,6 @@ public class UserInterface extends Application {
     private StackPane stagePane;
     /** The frame (UX2): the map as the stage's ground, the page over it in the panel or the wide sheet, the path line, the zoom (Frame). */
     Frame frame;
-    /** The inbox's list, dropped down at the stage's top right while it is open (its envelope is the header's since 0.7.21). */
-    VBox inboxCorner;
     /** The toasts, stacked at the stage's bottom right (0.7.20); see TOASTS. */
     VBox toastStack;
     /** What gives the toasts' corner up on the page while one shows (TS1); see ToastRoom. */
@@ -419,10 +417,9 @@ public class UserInterface extends Application {
     Kept.Pool headerPool = new Kept.Pool();
     Kept.Pool inboxPool = new Kept.Pool();
     Kept.Pool railPool = new Kept.Pool();
-    /** The city panel's nodes (SummaryScreen.refreshCityPanel(); KeptBench's since UX3), the construction panel's, and the inbox's list's. */
+    /** The city panel's nodes (SummaryScreen.refreshCityPanel(); KeptBench's since UX3) and the construction panel's. */
     Kept.Pool cityPool = new Kept.Pool();
     Kept.Pool sitesPool = new Kept.Pool();
-    Kept.Pool listPool = new Kept.Pool();
     /** The construction tab's parts (constructionTab), kept since UP7: placeFrame() draws them at every redraw. */
     Kept.Pool tabPool = new Kept.Pool();
 
@@ -433,7 +430,6 @@ public class UserInterface extends Application {
         railPool.forget();
         cityPool.forget();
         sitesPool.forget();
-        listPool.forget();
         tabPool.forget();
     }
 
@@ -782,7 +778,7 @@ public class UserInterface extends Application {
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
          * right, opened by its tab. It takes the stage's height and no more
-         * width than its own; under the inbox's list and the toasts. (The City
+         * width than its own; under the toasts. (The City
          * overview's drawer stood at the left until UX3.)
          */
         StackPane.setAlignment(constructionPanel, Pos.TOP_RIGHT);
@@ -790,16 +786,6 @@ public class UserInterface extends Application {
         showIf(constructionPanel, false);
         this.stagePane.getChildren().add(constructionPanel);
         this.constructionTab = constructionTabBox();
-
-        /*
-         * The inbox's list FLOATS too, and it earns it: it is shut almost
-         * always, it is opened deliberately (the envelope in the header), and
-         * while it is open covering the top corner of the screen is the point.
-         */
-        this.inboxCorner = inboxCornerBox();
-        StackPane.setAlignment(inboxCorner, Pos.TOP_RIGHT);
-        StackPane.setMargin(inboxCorner, new javafx.geometry.Insets(6, 14, 0, 0));
-        this.stagePane.getChildren().add(inboxCorner);
 
         // The toasts, at the stage's bottom right, clear of the strips and the
         // inbox (0.7.20) - the corner the clock sat over until 0.7.21. Not
@@ -1021,19 +1007,6 @@ public class UserInterface extends Application {
                     return;
                 }
                 if (!typing && e.getCode() == javafx.scene.input.KeyCode.P) leaveChartFullScreen(false);
-            }
-
-            /*
-             * ESC PUTS AWAY THE INBOX'S LIST (0.7.24; the drawer too until
-             * UX3), before it is the frame's or the menu: it is over the page,
-             * and Esc is how anything over the page goes away. The list stayed
-             * down through the main menu until this, a fix.
-             */
-            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && inboxOpen && !isGameMenu(currentScreen)) {
-                inboxOpen = false;
-                refreshInbox();
-                e.consume();
-                return;
             }
 
             /*
@@ -1315,14 +1288,6 @@ public class UserInterface extends Application {
         if (!sameScreen) innerScrollAt.clear();
         // An (i)'s popover belongs to the page it was opened on (0.7.21).
         if (!sameScreen) Pieces.closePopover();
-        /*
-         * ...AND SO DOES THE INBOX'S LIST (0.7.24, a fix). It stayed down
-         * across screens and through the main menu - seen in the 0.7.23
-         * walkthrough - because nothing but the envelope ever put it away. A
-         * real screen change puts it away now, as the main menu (a screen
-         * change too) and Esc do.
-         */
-        if (!sameScreen) inboxOpen = false;
         currentScreen = screen;
         if (!sameScreen) landScreen.officeLeft();
 
@@ -2053,7 +2018,7 @@ public class UserInterface extends Application {
     private int clockAt = -1;
 
     /** Where the inbox's envelope is drawn in the header, so a notice read elsewhere can redraw its count. */
-    private StackPane inboxHolder;
+    StackPane inboxHolder;
 
     /**
      * The construction panel's box, empty and styled.
@@ -2088,13 +2053,6 @@ public class UserInterface extends Application {
         box.setStyle(
                 "-fx-padding: 4 10 12 12; -fx-background-color: " + Palette.PANEL + ";");
         VBox.setVgrow(box, Priority.ALWAYS);
-        return box;
-    }
-
-    /** The box the inbox's list is dropped into, empty: start() puts it at the stage's top right. */
-    static VBox inboxCornerBox() {
-        VBox box = new VBox(0);
-        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         return box;
     }
 
@@ -2188,10 +2146,22 @@ public class UserInterface extends Application {
      * @param tip    what the tooltip says, short; the long text is `more`
      * @param more   the (i)'s popover, or null for a tile with none
      * @param keys   the lines City History draws when the tile is clicked
+     * @param foot   the colour of the 2 px foot an open alert about the tile's figure gives it (UX23; HeadlineTile.footOf), "" for none
      */
     record Headline(String label, String area, String value, String valueTone,
                             String[] change, String changeTone,
-                            String tip, String more, String[] keys) { }
+                            String tip, String more, String[] keys, String foot) {
+
+        Headline(String label, String area, String value, String valueTone, String[] change, String changeTone,
+                 String tip, String more, String[] keys) {
+            this(label, area, value, valueTone, change, changeTone, tip, more, keys, "");
+        }
+
+        /** The same tile with the foot an alert gives it. */
+        Headline footed(String colour) {
+            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, colour);
+        }
+    }
 
     /**
      * A change line, longest wording first: the tile shows the longest that
@@ -2279,12 +2249,12 @@ public class UserInterface extends Application {
             gdpLine = words("flat, real, 12 mo", "flat, real", "flat");
         } else {
             String arrow = grew > 0 ? "▲" : "▼";
-            gdpLine = words(arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " real, 12 mo",
-                    arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " real",
-                    arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", ""));
+            // "a year" is the line's first words (UX23), not the figure's: a figure is never cut, and the strip is as wide as the window at 1536.
+            String real = Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "");
+            gdpLine = words("a year \u00b7 " + arrow + " " + real + " real", arrow + " " + real + " real", arrow + " " + real);
             gdpTone = grew > 0 ? Palette.GOOD : Palette.BAD;
         }
-        out.add(new Headline(GDP, Palette.BUSINESS, money(annualGdp(na)) + " / yr", Palette.TEXT_HEAD,
+        out.add(new Headline(GDP, Palette.BUSINESS, money(annualGdp(na)), Palette.TEXT_HEAD,
                 gdpLine, gdpTone,
                 String.format("What the city made in a year: the last twelve months of output%s.%n"
                         + "Under it, real growth: the last twelve months against the twelve before,"
@@ -2306,7 +2276,7 @@ public class UserInterface extends Application {
         if (prices.hasRate()) {
             double inflation = prices.inflation();
             double off = inflation - target;
-            inflValue = Formats.INSTANCE.percentage(unsigned0(inflation * 100, 1) / 100, "%.1f%%") + " / yr";
+            inflValue = Formats.INSTANCE.percentage(unsigned0(inflation * 100, 1) / 100, "%.1f%%");
             String side = off > 0 ? "over" : "under";
             inflLine = Math.abs(off) < .0005
                     ? words("on the " + DebtManager.targetWords(target) + " target", "on target")
@@ -2339,7 +2309,7 @@ public class UserInterface extends Application {
          * on next month. "N points over the target" is in the tooltip.
          */
         out.add(new Headline("INFLATION", Palette.MONEY, inflValue,
-                prices.hasRate() ? inflTone : Palette.TEXT_HEAD, anchorLine(game), anchorTone(game),
+                prices.hasRate() ? inflTone : Palette.TEXT_HEAD, yearly(prices.hasRate(), anchorLine(game)), anchorTone(game),
                 inflationTip(game, prices.hasRate() ? inflLine[0] : null),
                 inflationMore(game),
                 new String[] {"inflation", "priceIndex"}));
@@ -2349,8 +2319,8 @@ public class UserInterface extends Application {
         long unfilled = 0;
         for (long v : pm.getJobVacancy()) unfilled += Math.max(0, v);
         String workTone = PeopleScreen.outOfWorkTone(jobless);
-        String[] workLine = jobless > PeopleScreen.OUT_OF_WORK_FAR ? words("far too many idle", "too many idle", "idle")
-                : jobless > PeopleScreen.OUT_OF_WORK_HIGH ? words("high")
+        // The line says how many people (UX23: the number out of work, in place of "high" and "far too many idle": the figure's colour says how bad).
+        String[] workLine = jobless > PeopleScreen.OUT_OF_WORK_HIGH ? words(people(pm.getUnemployed()) + " people", people(pm.getUnemployed()))
                 : jobless < PeopleScreen.OUT_OF_WORK_SHORT
                         ? (unfilled > 0 ? words("jobs going unfilled", "jobs unfilled", "unfilled")
                                         : words("nobody spare", "none spare"))
@@ -2395,6 +2365,11 @@ public class UserInterface extends Application {
                         pct2(market.getRate())),
                 moneyWhy(market, fx),
                 new String[] {"policyRate", "fxRate"}));
+        // An open alert about a tile's figure gives it a foot in the alert's colour (UX23): the five in the order they were made.
+        HeadlineTile.Tile[] about = {HeadlineTile.Tile.POPULATION, HeadlineTile.Tile.GDP, HeadlineTile.Tile.INFLATION,
+                HeadlineTile.Tile.OUT_OF_WORK, HeadlineTile.Tile.POLICY_RATE};
+        Alerts.View alerts = game.getAlerts().view(game);
+        for (int i = 0; i < about.length; i++) out.set(i, out.get(i).footed(HeadlineTile.footOf(alerts, about[i])));
         return out;
     }
 
@@ -2489,8 +2464,20 @@ public class UserInterface extends Application {
                 + (Money.nothing(income) ? Palette.TEXT_MUTED : income > 0 ? Palette.GOOD : Palette.BAD) + ";");
         month.setMinWidth(Region.USE_PREF_SIZE);
 
+        // An open alert about the treasury gives it its state word, "hoarding", in the alert's colour, and a foot of it (UX23).
+        Alerts.View alerts = game.getAlerts().view(game);
+        String foot = HeadlineTile.footOf(alerts, HeadlineTile.Tile.TREASURY), state = HeadlineTile.stateOf(alerts, HeadlineTile.Tile.TREASURY);
+        List<javafx.scene.Node> beside = new ArrayList<>(List.of(figure, month));
+        if (!state.isEmpty()) {
+            Label said = Kept.label("· " + state);
+            said.setStyle(Fonts.sansSemiBold() + " -fx-font-size: " + TILE_CHANGE + "px; -fx-text-fill: " + foot + ";");
+            said.setMinWidth(Region.USE_PREF_SIZE);
+            beside.add(said);
+        }
+
         // Two rows in the strip (UX2): the label, then the cash with the month's earnings beside it, as the tiles have it.
-        HBox cashRow = Kept.row(TILE_GAP, figure, month);
+        HBox cashRow = Kept.row(TILE_GAP);
+        Kept.set(cashRow.getChildren(), beside);
         cashRow.setAlignment(Pos.BASELINE_LEFT);
         VBox words = Kept.column(-1, labelRow, cashRow);
         words.setAlignment(Pos.CENTER_LEFT);
@@ -2499,12 +2486,13 @@ public class UserInterface extends Application {
         HBox block = Kept.row(10, coin, words);
         block.setAlignment(Pos.CENTER_LEFT);
         block.setMinWidth(Region.USE_PREF_SIZE);
-        String rest = "-fx-padding: 1 14 1 10; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1; -fx-cursor: hand;";
+        String rest = "-fx-padding: 1 14 " + (foot.isEmpty() ? 1 : 0) + " 10; -fx-background-color: " + Palette.RAISED + ";"
+                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1 1 " + (foot.isEmpty() ? 1 : 3) + " 1; -fx-cursor: hand;";
         // The look the pointer calls for (a kept block is not entered afresh when it is drawn again under the pointer).
-        block.setStyle(rest + " -fx-border-color: " + (block.isHover() ? Palette.MONEY : Palette.EDGE) + ";");
-        Kept.give(block.onMouseEnteredProperty(), e -> block.setStyle(rest + " -fx-border-color: " + Palette.MONEY + ";"));
-        Kept.give(block.onMouseExitedProperty(), e -> block.setStyle(rest + " -fx-border-color: " + Palette.EDGE + ";"));
+        block.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(block.isHover() ? Palette.MONEY : Palette.EDGE, foot) + ";");
+        Kept.give(block.onMouseEnteredProperty(), e -> block.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(Palette.MONEY, foot) + ";"));
+        Kept.give(block.onMouseExitedProperty(), e -> block.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(Palette.EDGE, foot) + ";"));
+        block.getProperties().put(HeadlineTile.FOOT, foot);
         Kept.tip(block, String.format("The city's cash%s.%n"
                         + "Under it: what the month EARNED, at today's tax rates - not the budget's surplus, nor the change in the cash%s.%n"
                         + "Click for Finances.",
@@ -2581,12 +2569,14 @@ public class UserInterface extends Application {
             javafx.scene.Node info = t.more() == null ? null : Kept.scope("info", () -> infoButton(t.more(), false));
             tile.set(t, info);
             // 3 and 10 (UX2; 6 and 10 from 0.7.24, 8 and 12 until then): two rows in the 52 px strip.
-            String rest = "-fx-padding: 3 10 3 10; -fx-background-color: " + Palette.RAISED + ";"
-                    + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1; -fx-cursor: hand;";
+            // A foot in an alert's colour (UX23) is 2 px more of the bottom edge, taken from the padding: the tile keeps its height.
+            String rest = "-fx-padding: 3 10 " + (t.foot().isEmpty() ? 3 : 1) + " 10; -fx-background-color: " + Palette.RAISED + ";"
+                    + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1 1 " + (t.foot().isEmpty() ? 1 : 3) + " 1; -fx-cursor: hand;";
             // The look the pointer calls for: a kept tile is not entered afresh when it is drawn again under the pointer.
-            tile.setStyle(rest + " -fx-border-color: " + (tile.isHover() ? t.area() : Palette.EDGE) + ";");
-            Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + t.area() + ";"));
-            Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + Palette.EDGE + ";"));
+            tile.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(tile.isHover() ? t.area() : Palette.EDGE, t.foot()) + ";");
+            Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(t.area(), t.foot()) + ";"));
+            Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(Palette.EDGE, t.foot()) + ";"));
+            tile.getProperties().put(HeadlineTile.FOOT, t.foot());
             // The line opens the tooltip (UX2): a row too narrow for every line leaves some out (HeadlineRow), and its words are here.
             Kept.tip(tile, t.change().length == 0 ? t.tip() : t.change()[0] + "\n" + t.tip(), 300);
             Kept.give(tile.onMouseClickedProperty(), e -> openHeadline(t));
@@ -2957,10 +2947,19 @@ public class UserInterface extends Application {
         String expect = rate1(e.getExpectedInflation());
         String trust = trust(e.getCredibility());
         if (!g.getPriceIndex().isBased()) {
-            return words("expect " + expect + " (the target) · trust " + trust, "exp " + expect + " · " + trust,
+            return words("expected " + expect + " (the target) · trust " + trust, "exp " + expect + " · " + trust,
                     "exp " + expect);
         }
-        return words("expect " + expect + " · trust " + trust, "exp " + expect + " · " + trust, "exp " + expect);
+        return words("expected " + expect + " · trust " + trust, "exp " + expect + " · " + trust, "exp " + expect);
+    }
+
+    /** "a year" ahead of the longest wording where the rate is a year's (UX23): said in the line, which gives way when the strip is tight, not in the figure, which never does. */
+    private static String[] yearly(boolean rate, String[] line) {
+        if (!rate || line.length == 0) return line;
+        String[] out = new String[line.length + 1];
+        out[0] = "a year \u00b7 " + line[0];
+        System.arraycopy(line, 0, out, 1, line.length);
+        return out;
     }
 
     /** ...its tone: NEEDS YOU's PRICES row - plain at rest, amber in a month trust fell, red when it fell under half. */
@@ -4445,7 +4444,7 @@ public class UserInterface extends Application {
        The four banners moved further than that. They are Notices now - raised
        by the city once a month whether or not anybody is looking, kept after
        they are read, and kept greyed for two years after they are fixed. See
-       Inbox, and inboxCorner() below for what draws them.
+       Inbox, and the Letters tab of Alerts for what draws them.
 
        So there is no screen left to return to, and nothing calls this. A new
        or loaded city opens on Buildings, because it is the one screen where a
@@ -5114,6 +5113,9 @@ public class UserInterface extends Application {
         Kept.draw(tabPool, () -> drawConstructionTab(inCity, open));
     }
 
+    /** The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. */
+    static final double MONTHS_LEAST = 52;
+
     private void drawConstructionTab(boolean inCity, boolean open) {
         showIf(constructionTab, inCity);
         // A chip in the strip since UX2 (the stage's right-edge tab, 44 wide, until then): lit while the panel is open.
@@ -5136,7 +5138,17 @@ public class UserInterface extends Application {
         count.setMinSize(20, 18);
         count.setAlignment(Pos.CENTER);
 
-        Kept.set(constructionTab.getChildren(), List.of(Pieces.icon(Icons.CRANE, Palette.BUILDING, 16), words, count));
+        // ...and the queue in months beside it, "· 14 mo" (UX23): the model's months queued at home, which Construction's own QUEUE reads too; nothing queued, nothing said.
+        String queued = ConstructionScreen.queueWords(game);
+        List<javafx.scene.Node> chipKids = new ArrayList<>(List.of(Pieces.icon(Icons.CRANE, Palette.BUILDING, 16), words, count));
+        if (!queued.isEmpty()) {
+            Label months = Kept.label("· " + queued);
+            months.setStyle(Fonts.monoSemiBold() + " -fx-font-size: 11px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
+            // A month changes the figure's digits, and the strip's right end must not move with them (UX23): its least width is that of "\u00b7 99 mo" in this face.
+            months.setMinWidth(MONTHS_LEAST);
+            chipKids.add(months);
+        }
+        Kept.set(constructionTab.getChildren(), chipKids);
         Kept.tip(constructionTab, sites == 0 ? "Under construction: nothing on site. Click to " + (open ? "fold the panel." : "open the panel.")
                 : "Under construction: " + sites + " site" + (sites == 1 ? "" : "s") + ". Click to "
                         + (open ? "fold the panel." : "open the panel."), 300);
@@ -6017,31 +6029,19 @@ public class UserInterface extends Application {
           dismissed, so "what was that warning three months ago" had no answer.
        ===================================================================== */
 
-    /** See refreshInbox: sized to the notice bodies, not to the corner. */
+    /** See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. */
     static final double INBOX_WIDTH = 530;
 
-    /** Whether the list is dropped down. Not saved: it is about this window. */
-    boolean inboxOpen = false;
-
-    /** Which notice's body is unfolded, by key. Empty for none. */
+    /** Which letter's body is unfolded on Alerts' Letters tab, by key. Empty for none. */
     String inboxExpanded = "";
 
     /**
-     * The envelope, the toasts and the list under the envelope when it is open. The list is drawn kept
-     * (UP2, listPool): each notice a scope keyed by its key, the unfolded one's body in a scope of its
-     * own. Closed, it draws nothing, and its nodes are let go.
+     * The envelope and the toasts. The list that dropped down under the envelope went with UX23: the letters are Alerts' Letters tab,
+     * drawn there by noticeRow().
      */
     void refreshInbox() {
 
         refreshInboxButton();
-        refreshInboxList();
-    }
-
-    /** ...the part of it under the envelope: the toasts and the list. */
-    void refreshInboxList() {
-        if (inboxCorner == null) return;
-        showIf(inboxCorner, !isGameMenu(currentScreen) && inboxOpen);
-        inboxCorner.setAlignment(Pos.TOP_RIGHT);
 
         /* ----------------- what an urgent notice gets -----------------
          *
@@ -6050,87 +6050,6 @@ public class UserInterface extends Application {
          * TOASTS.
          */
         refreshToasts();
-
-        if (listPool.holds()) dropFocusIn(inboxCorner);
-        Kept.draw(listPool, this::drawInboxList);
-    }
-
-    private void drawInboxList() {
-        if (!inboxOpen) {
-            inboxCorner.getChildren().clear();
-            return;
-        }
-
-        /* --------------------------- the list --------------------------- */
-        VBox list = Kept.column(3);
-        list.setStyle("-fx-background-color: " + Palette.FIELD + "; -fx-background-radius: 4;"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 4;"
-                + " -fx-padding: 8 8 8 8;");
-        /*
-         * WIDE ENOUGH FOR THE MESSAGE, which is the only constraint that
-         * matters here. The notice bodies are hand-wrapped at about 62
-         * characters - they were written for a banner - so the box has to be
-         * whatever 62 characters of the body face come to, plus the padding and
-         * the coloured rule down the left. At 360 the lines came out as
-         * "infants die at 1.2x the..." which is a warning with its argument cut
-         * off.
-         *
-         * Jerus, 2026-09-09: "the inbox, i think the letters should be a tad
-         * bigger." So the face went from 10px to 11.5px Courier - about 6.9px a
-         * character against 6 - and 62 characters went from ~375px to ~430px.
-         * The width is that plus the chrome, which is why it moved with the
-         * type rather than staying where it was: leaving it at 470 would have
-         * traded a readable warning for a clipped one.
-         */
-        list.setPrefWidth(INBOX_WIDTH);
-        list.setMaxWidth(INBOX_WIDTH);
-
-        Label heading = Kept.label("INBOX");
-        heading.setStyle("-fx-font-size: 11px; -fx-font-weight: bold;"
-                + " -fx-text-fill: " + Palette.TEXT_MUTED + "; -fx-padding: 0 0 4 2;");
-        list.getChildren().add(heading);
-
-        List<Notice> letters = game.getInbox().lettersNewestFirst();
-        List<Inbox.AlertStory> stories = game.getInbox().storiesNewestFirst();
-        if (letters.isEmpty()) {
-            list.getChildren().add(Kept.scope("none", () -> {
-                Label none = Kept.label(stories.isEmpty() ? "Nothing has gone wrong yet." : "No letters.");
-                none.setStyle("-fx-font-size: 12px; -fx-text-fill: " + Palette.TEXT_FAINT + "; -fx-padding: 2 0 2 2;");
-                return none;
-            }));
-        }
-
-        for (Notice notice : letters) {
-            list.getChildren().add(Kept.scope("notice:" + notice.getKey(), () -> noticeRow(notice)));
-        }
-
-        /*
-         * ...AND THE ALERTS' HISTORY (UX3). A condition the game warns of is a
-         * mark of the alert row and no line of this list: what the inbox keeps
-         * of it is its story - opened, dismissed, back a step worse, settled -
-         * so "what was that mark three months ago" has the answer a notice had.
-         */
-        if (!stories.isEmpty()) {
-            list.getChildren().add(Kept.scope("stories", () -> {
-                Label head = Kept.label("ALERTS");
-                head.setStyle("-fx-font-size: 11px; -fx-font-weight: bold;"
-                        + " -fx-text-fill: " + Palette.TEXT_MUTED + "; -fx-padding: 8 0 4 2;");
-                return head;
-            }));
-            for (int i = 0; i < Math.min(AlertsScreen.STORIES, stories.size()); i++) {
-                Inbox.AlertStory story = stories.get(i);
-                list.getChildren().add(Kept.scope("story:" + story.kind() + "@" + story.month(0),
-                        () -> AlertsScreen.storyRow(story, () -> openStory(story))));
-            }
-        }
-
-        javafx.scene.control.ScrollPane scroller = Kept.of(javafx.scene.control.ScrollPane.class,
-                javafx.scene.control.ScrollPane::new);
-        if (scroller.getContent() != list) scroller.setContent(list);
-        scroller.setFitToWidth(true);
-        scroller.setMaxHeight(460);
-        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
-        Kept.set(inboxCorner.getChildren(), List.of(scroller));
     }
 
     /* ------------------------- the envelope -------------------------
@@ -6138,7 +6057,7 @@ public class UserInterface extends Application {
      * AT REST IT IS AN ENVELOPE WITH A COUNT (rule 1 above), at the header's
      * right since 0.7.21: the mockups' button, the unread count as a badge on
      * its corner - red while something urgent is unread, grey otherwise. A
-     * click drops the list down at the stage's top right, or puts it away.
+     * click opens Alerts on its Letters tab (UX23); the list that used to drop down under it is that tab's, drawn by noticeRow() there.
      */
     void refreshInboxButton() {
         if (inboxHolder == null || game.getInbox() == null) return;
@@ -6171,8 +6090,10 @@ public class UserInterface extends Application {
         envelope.setMinSize(40, 40);
         Pieces.prefSize(envelope, 40, 40);
         envelope.setMaxSize(40, 40);
-        envelope.setStyle("-fx-background-color: " + (inboxOpen ? Palette.PINNED : Palette.RAISED) + ";"
-                + " -fx-background-radius: 8; -fx-border-color: " + (inboxOpen ? Palette.ACCENT : Palette.EDGE) + ";"
+        // On while the letters are the page on show (UX23): the envelope opens Alerts on its Letters tab.
+        boolean lettersOn = AlertsScreen.SCREEN.equals(currentScreen) && alertsScreen.kind() == null && AlertsScreen.LETTERS.equals(alertsScreen.tab());
+        envelope.setStyle("-fx-background-color: " + (lettersOn ? Palette.PINNED : Palette.RAISED) + ";"
+                + " -fx-background-radius: 8; -fx-border-color: " + (lettersOn ? Palette.ACCENT : Palette.EDGE) + ";"
                 + " -fx-border-radius: 8; -fx-cursor: hand;");
         if (unread > 0) {
             // The count comes and goes: a scope of its own.
@@ -6192,11 +6113,10 @@ public class UserInterface extends Application {
         }
         Kept.give(envelope.onMouseClickedProperty(), e -> {
             mapAwayFromHeader();
-            inboxOpen = !inboxOpen;
-            refreshInbox();
+            alertsScreen.openLetters();
         });
-        Kept.tip(envelope, letters == 0 ? "The inbox: no letters"
-                : "The inbox: " + letters + (letters == 1 ? " letter" : " letters") + (unread > 0 ? ", " + unread + " unread" : ""), 1000);
+        Kept.tip(envelope, letters == 0 ? "Letters: none"
+                : "Letters: " + letters + (letters == 1 ? " letter" : " letters") + (unread > 0 ? ", " + unread + " unread" : ""), 1000);
         Kept.set(inboxHolder.getChildren(), List.of(envelope));
     }
 
@@ -6213,7 +6133,7 @@ public class UserInterface extends Application {
      * dismiss - and dismiss is now what closing the inbox means, while pay and
      * manage are both on the screen the button opens.
      */
-    private VBox noticeRow(Notice notice) {
+    VBox noticeRow(Notice notice) {
 
         boolean open = notice.getKey().equals(inboxExpanded);
         boolean done = notice.isResolved();
@@ -6239,6 +6159,8 @@ public class UserInterface extends Application {
             game.getInbox().markRead(notice, game.getMonth());
             inboxExpanded = open ? "" : notice.getKey();
             refreshInbox();
+            // Drawn on the Letters tab too (UX23): the page it is on draws the letter again, unfolded or folded.
+            if (AlertsScreen.SCREEN.equals(currentScreen)) alertsScreen.show();
         });
 
         VBox row = Kept.column(0, head);
@@ -6280,14 +6202,7 @@ public class UserInterface extends Application {
         return row;
     }
 
-    /** An alert's story pressed in the list: the alert's own page, the list put away. */
-    private void openStory(Inbox.AlertStory story) {
-        inboxOpen = false;
-        for (Alerts.Kind k : Alerts.Kind.values()) if (k.name().equals(story.kind())) alertsScreen.open(k);
-        refreshInbox();
-    }
-
-    private String dealLabel(String key) {
+    String dealLabel(String key) {
         // The ground no port links (ET5): one notice for each landmass, "island:" and its id, so no exact key names it.
         if (LandmassView.noticeId(key) >= 0) {
             int island = LandmassView.noticeId(key);
@@ -6318,8 +6233,7 @@ public class UserInterface extends Application {
      * isPrivateInvestmentLandLocked() both go quiet once acknowledged, which is
      * what resolves the notice next month.
      */
-    private void deal(Notice notice) {
-        inboxOpen = false;
+    void deal(Notice notice) {
         // The ground no port links (ET5): the port card, with that landmass chosen for the terminal's next order - or, where the
         // city owns no shore on it and a terminal cannot stand there yet, the Land office, where the sea in front of it is bought.
         int island = LandmassView.noticeId(notice.getKey());
@@ -6537,8 +6451,7 @@ public class UserInterface extends Application {
             toastLifetimes.remove(life);
             toastStack.getChildren().remove(toast);
             game.getInbox().markRead(notice, game.getMonth());
-            inboxExpanded = notice.getKey();
-            inboxOpen = true;
+            alertsScreen.openLetter(notice.getKey());
             refreshInbox();
         });
         return toast;
@@ -7123,11 +7036,12 @@ public class UserInterface extends Application {
 
     /**
      * Whether Esc would open the game menu now (TR2: Follow drops it then). The key handler gives Esc to the quit dialog, the full
-     * chart, then the inbox's list; the expanded map's card also takes the first Esc, and this cannot see the card,
-     * so with the map up it says yes: a dropped Esc that only closed a card costs the ghost one key.
+     * chart, then the frame (a mark's card, the wide sheet, the panel, the borrow ticket: Frame.escapeTakes()); the expanded map's
+     * card also takes the first Esc, and this cannot see that card, so with the map up it says yes: a dropped Esc that only closed
+     * a card costs the ghost one key.
      */
     boolean escapeOpensMenu() {
-        return quitDialog == null && chartFull == null && !(inboxOpen && !isGameMenu(currentScreen))
+        return quitDialog == null && chartFull == null
                 && (frame == null || !frame.escapeTakes());      // (UX2) the frame's Esc comes first
     }
 
@@ -7413,7 +7327,7 @@ public class UserInterface extends Application {
             if (!cinematicKeepsChrome) {       // the kept form took nothing off
                 root.setTop(header);
                 root.setLeft(tabRail);
-                stagePane.getChildren().addAll(constructionPanel, inboxCorner, toastStack, frame.alerts.tip);
+                stagePane.getChildren().addAll(constructionPanel, toastStack, frame.alerts.tip);
                 liftChartPane(false);
             }
             Kept.give(scene.cursorProperty(), null);
@@ -7428,7 +7342,7 @@ public class UserInterface extends Application {
             if (!keepChrome) {
                 root.setTop(null);
                 root.setLeft(null);
-                stagePane.getChildren().removeAll(constructionPanel, inboxCorner, toastStack, frame.alerts.tip);
+                stagePane.getChildren().removeAll(constructionPanel, toastStack, frame.alerts.tip);
             }
             Kept.give(scene.cursorProperty(), javafx.scene.Cursor.NONE);
             if (!keepChrome) liftChartPane(true);

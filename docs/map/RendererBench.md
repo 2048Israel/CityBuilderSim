@@ -10,7 +10,7 @@
 
 **Uses:** [UserInterface](UserInterface.md) (3), [FollowBench](FollowBench.md) (3), [FrameBench](FrameBench.md) (2)
 
-**Used by (3):** [FrameBench](FrameBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [UiSteadyCheck](UiSteadyCheck.md)
+**Used by (6):** [ConstructionPageCheck](ConstructionPageCheck.md), [FrameBench](FrameBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsCheck](RankingsCheck.md), [UiSteadyCheck](UiSteadyCheck.md)
 
 ## Constants
 

@@ -1795,10 +1795,51 @@ public final class MapWaitCheck {
         order.addAll(market.getListing());
         for (LandParcel p : order) {
             long[] at = p.getId() > 0 ? clickAt(land, p) : null;
-            if (at == null || !room(b.screenOf(at[0], at[1]))) continue;
+            double[] screen = at == null ? null : b.screenOf(at[0], at[1]);
+            if (Boolean.getBoolean("mwt2.coordinates")) out.println("MWT2 CANDIDATE id=" + p.getId() + " side=" + p.getSide()
+                    + " typed=" + !typedOf(sideOffers(market, p.getSide()), null).isEmpty() + " plot=" + java.util.Arrays.toString(at)
+                    + " screen=" + java.util.Arrays.toString(screen) + " accepted=" + room(screen)
+                    + (at == null ? "" : " " + b.geometry(at[0], at[1])));
+            if (at == null || !room(screen)) continue;
             if (!typed || !typedOf(sideOffers(market, p.getSide()), null).isEmpty()) return p;
         }
         return null;
+    }
+
+    /** Real offers panned to both sides of the panel: a screen coordinate cannot remove the panel from the wrong edge. */
+    static void officeBounds(MapWaitBench b, CityLand land, LandMarket market) throws Exception {
+        LandParcel offer = market.getListing().stream().filter(p -> p.getId() > 0 && clickAt(land, p) != null
+                && !typedOf(sideOffers(market, p.getSide()), null).isEmpty()).findFirst().orElse(null);
+        check("fixture: a listed typed-side offer exists for the native panel-boundary check", offer != null);
+        if (offer == null) return;
+        long[] at = clickAt(land, offer);
+        double[] saved = b.view(), bounds = b.freeBounds();
+        try {
+            b.putPlot(at[0], at[1], bounds[2] - 80, bounds[3] / 2);
+            b.settle(false);
+            check("the real typed-side offer 80px inside the map's visible right edge is admitted", room(b.screenOf(at[0], at[1])));
+            out.println("MWT2 RIGHT " + b.geometry(at[0], at[1]) + " free=" + java.util.Arrays.toString(bounds));
+            b.putPlot(at[0], at[1], bounds[0] - 80, bounds[3] / 2);
+            b.settle(false);
+            check("the same real offer behind the left panel is excluded", !room(b.screenOf(at[0], at[1])));
+            out.println("MWT2 LEFT " + b.geometry(at[0], at[1]));
+        } finally {
+            b.view(saved);
+            b.settle(false);
+        }
+    }
+
+    /** Cause section 11's real-click premise through the map's own camera, clear of the panel and sidebar. */
+    static void showOffer(MapWaitBench b, CityLand land, LandMarket market, boolean typed) throws Exception {
+        LandParcel offer = market.getListing().stream().filter(p -> p.getId() > 0 && clickAt(land, p) != null
+                && (!typed || !typedOf(sideOffers(market, p.getSide()), null).isEmpty())).findFirst().orElse(null);
+        if (offer == null) return;
+        long[] at = clickAt(land, offer);
+        double[] bounds = b.freeBounds();
+        b.putPlot(at[0], at[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
+        b.settle(false);
+        out.println("MWT2 native offer placed id=" + offer.getId() + " side=" + offer.getSide() + " typed=" + typed
+                + " plot=" + java.util.Arrays.toString(at) + " " + b.geometry(at[0], at[1]));
     }
 
     static void officeRows(byte[] fixture) throws Exception {
@@ -1824,6 +1865,8 @@ public final class MapWaitCheck {
             check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
             check("fixture: the office is drawn in the panel beside the plain ground map", b.panelOffice());
             b.settle(false);
+            officeBounds(b, land, market);
+            showOffer(b, land, market, true);
             LandParcel panelClick = clickable(b, land, market, listed, true);
             check("fixture: an offer whose side holds a typed deposit is on the panel's map", panelClick != null);
             if (panelClick != null) clickRows(fixture, c, b, panelClick, true, gate);
@@ -1970,6 +2013,7 @@ public final class MapWaitCheck {
         try {
             check("fixture: the generated world's window settles, its office drawn in the panel", b.settle(false) && b.panelOffice());
             b.settle(false);
+            showOffer(b, land, market, false);
             LandParcel clicked = clickable(b, land, market, null, false);
             check("fixture: a listed offer is on the generated world's map", clicked != null);
             if (clicked == null) return;

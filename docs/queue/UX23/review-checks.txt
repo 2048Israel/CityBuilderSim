@@ -1,0 +1,14 @@
+Source: a7fd0f100ad2d1299affb7d59dda9acc255da9b1 (HEAD verified; source files clean).
+Official box receipt: check-UX23.IvqnY0; target/ux23-review-final-checks/{suite.txt,times.tsv}; final wrapper target/ux23-review-final.log.
+Named five: AlertsCheck exit 0 (124.9s); KeptCheck exit 2 (556.8s, known only); RankingsCheck exit 0 (82.5s); TimingCheck exit 0 (2.7s); UiSteadyCheck exit 0 (515.8s).
+Suite: 6 harnesses, 5 passed, 1 failed/known; added KeptTimingCheck exit 0 is explicitly soft-timing skipped, not a benchmark result.
+No NEW reds: new-reds.txt is 0 bytes; used-reds.txt names KSV1 for both failures; suite.txt:6-8 contains their exact verdicts.
+KSV1 Health/General care: retained 25/26; generic Row after top made new (KeptCheck.log:10760).
+KSV1 Utilities/Power: month 7219 scroll 6.0 -> 4.2px; 3/4 months retained (KeptCheck.log:10843).
+Compact fixture is present beside panel at 1536x864; both unchanged probes report made=0, draws=1, children=0, Sets[count=0,ignored=0] (AlertsCheck.log:626-628).
+Letters A and B raising retain 132/132 and 136/136 nodes respectively, each over one redraw: both exceed the unchanged 0.9 threshold (KeptCheck.log:9191-9196).
+Letters raised/read/unfolded/removed A/B: all eight kept/new signatures match and all eight SHADE_LEVELS pixel comparisons differ by 0 pixels (KeptCheck.log:9192-9214).
+Letters month: all 30 surviving rows retained, page nodes 132/136; 31 -> 32 letters, run 1148 -> 1199px, scroll stays 400px, tab stays Letters (KeptCheck.log:9216-9219).
+Timing registry is green: DISPLAY lists all 28 toolkit starters including AlertsCheck and RankingsCheck; mandatory-display failure and real Monocle startup fixtures pass (TimingCheck.log:128-134).
+Rankings passes including young/millions panels and fixture-window release; Prism faults 0. UiSteady: 206 pages, move/rebuild/grow/place-loss all 0; Prism faults 0 (RankingsCheck.log:441-450; UiSteadyCheck.log:1145-1148).
+No unexpected renderer/startup failure appears in named display logs; toolkit started on Monocle. Standard unnamed-module JavaFX warnings and two CPU-resource start holds are informational; no check skipped for startup.

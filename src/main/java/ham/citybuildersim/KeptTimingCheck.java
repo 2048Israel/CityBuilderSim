@@ -182,7 +182,8 @@ public final class KeptTimingCheck {
 
     /**
      * The budget for the kept Policy month - its draw, then the pulse's CSS and layout - on the hub and on the pages heavy with dials (Taxes' Profit
-     * page and the policy rate's), the largest of them being the figure, at month 3,500 of a played city, on the PC: twice the kept month's median,
+     * page and Money's currency page; the policy rate's page, measured here until UX22 moved it to The dials, was the largest), the largest of them
+     * being the figure, at month 3,500 of a played city, on the PC: twice the kept month's median,
      * rounded up (the hub 4.3 to 5.2 ms in five runs of the KP6 sections alone, 4.6 between them, built new 9.7 to 14.9 ms; Profit 2.0 to 3.3 ms, 2.1
      * between them, built new 6.9 to 8.9; the policy rate 4.2 to 7.2 ms, 4.5 between them, built new 15.9 to 26.5).
      */
@@ -367,14 +368,13 @@ public final class KeptTimingCheck {
         timed(cost[0], KEPT_CHROME_MS, "the kept chrome's month is within KEPT_CHROME_MS (" + KEPT_CHROME_MS + " ms)");
     }
 
-    /** Section 13: what the whole chrome costs kept, the header, the rail and the three panels, the city panel on its dashboard with its economy section open. */
+    /** Section 13: what the whole chrome costs kept, the header, the rail and the two panels (the inbox's list, a third, went with UX23), the city panel on its dashboard with its economy section open. */
     static void wholeChromeCost(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 13: what the whole chrome costs, kept ---");
         fx(() -> {
             bench.cityMode(true, false);
             bench.sectionsAll(false);
             bench.section("econ", true);
-            bench.inboxList(true, "");
             bench.clock(true, null);
             bench.speed(3);
             bench.screen(KeptCheck.CHROME_SCREENS[0]);
@@ -652,7 +652,7 @@ public final class KeptTimingCheck {
 
         pageCost(g, bench, fx(bench::policy), 81, KEPT_POLICY_MS, "KEPT_POLICY_MS");
         pageCost(g, bench, fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit")), 81, KEPT_POLICY_MS, "KEPT_POLICY_MS");
-        pageCost(g, bench, fx(() -> bench.policy("Policy, Money's policy rate page", "Money", "The policy rate")), 81, KEPT_POLICY_MS, "KEPT_POLICY_MS");
+        pageCost(g, bench, fx(() -> bench.policy("Policy, Money's currency page", "Money", "The currency")), 81, KEPT_POLICY_MS, "KEPT_POLICY_MS");
     }
 
     /**

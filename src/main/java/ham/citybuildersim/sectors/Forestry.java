@@ -588,7 +588,7 @@ public final class Forestry extends ExtractionSector {
                 + f.count(buildings.getQuantity(WOODLOT)) + " woodlots"));
         if (!plantingWord.isEmpty()) lines.add(Line.of("This month", plantingWord));
         if (land.getZoning().zone(key()) == null) {
-            lines.add(Line.note("No Forestry zone, no plantation: zone ground for Forestry in Policy › Zoning."));
+            lines.add(Line.note("No Forestry zone, no plantation: zone ground for Forestry in the Land office's Zoning."));
         }
         lines.addAll(ham.citybuildersim.BuildCard.chainLines(game, this));
         return lines;

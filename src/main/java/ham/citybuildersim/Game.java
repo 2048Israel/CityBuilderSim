@@ -10937,6 +10937,25 @@ public class Game {
         return n;
     }
 
+    /** The words for the builders' last depot that demolishable() keeps (PT1-M4): what Construction's Pull down and the lit card say beside "17 of 18 can go". */
+    public static final String LAST_DEPOT_WORDS = "the last one builds";
+
+    /** How many of a kind stand and are not already coming down: the count demolishable() takes its share of (UX23: the "of 18" in "17 of 18 can go"). */
+    public long standingToDemolish(BuildingsTemplate t) {
+        return t == null ? 0 : Math.max(0, buildingManager.getQuantity(t.getId()) - buildingManager.getControl().closingOf(t.getId()));
+    }
+
+    /**
+     * Why fewer of a kind can go than stand, in the model's words (UX23): LAST_DEPOT_WORDS for the builders' last depot (PT1-M4), and the port's own, "it is the
+     * port that links Island 2" (ET5 D11); null where none is held back by either (a bridge, which stands for good, and homes a family owns are held back
+     * and say nothing here).
+     */
+    public String demolishHeldBack(BuildingsTemplate t) {
+        if (t == null || t.isBridge() || demolishable(t) >= standingToDemolish(t)) return null;
+        if (isBuildersDepot(t) && otherBuildersDepotsStanding(t) == 0) return LAST_DEPOT_WORDS;
+        return linkingWords(t, 1);
+    }
+
     /** Why a port cannot be demolished, if it is the one that links a landmass (ET5 D11): "it is the port that links Island 2"; null when it is not. */
     private String linkingWords(BuildingsTemplate t, long n) {
         if (t != null && t.isBridge()) return BRIDGE_FOR_GOOD;

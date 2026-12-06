@@ -8,7 +8,7 @@
 
 **Uses:** [Bank](Bank.md) (3), [DecisionLog](DecisionLog.md) (3), [CentralBank](CentralBank.md) (1), [Mortgage](Mortgage.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
 
-**Used by (15):** [Bank](Bank.md), [BankRulesCheck](BankRulesCheck.md), [BankRulesPane](BankRulesPane.md), [BusinessDebtManager](BusinessDebtManager.md), [CentralDials](CentralDials.md), [CreditCrunchCheck](CreditCrunchCheck.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [KeptCheck](KeptCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [Mortgage](Mortgage.md), [MortgageCheck](MortgageCheck.md), [WholesaleFundingCheck](WholesaleFundingCheck.md)
+**Used by (17):** [Bank](Bank.md), [BankRulesCheck](BankRulesCheck.md), [BankRulesPane](BankRulesPane.md), [BusinessDebtManager](BusinessDebtManager.md), [CentralDials](CentralDials.md), [CreditCrunchCheck](CreditCrunchCheck.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [KeptCheck](KeptCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [Mortgage](Mortgage.md), [MortgageCheck](MortgageCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [WholesaleFundingCheck](WholesaleFundingCheck.md)
 
 ## Enum constants
 
