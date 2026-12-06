@@ -143,11 +143,13 @@ All helper sessions and builder jobs are ended at this checkpoint.
 ## For the manual
 
 Sectors > The chain opens the combined Picture in Wide. Imported, Exported and The
-balance describe the month's goods sale record, with the balance-of-payments measure
-named separately under the pointer. Only abroad lights imports and exports. A good
-lights its recipe path, a sector its own trades; each sector opens The month. The
-existing camera zooms, pans and fits; works bars and stocks remain available under
-the pointer. After a load the structure remains and trades appear after one month.
+balance describe the month's goods sale record. Their tooltip names that measure,
+says "Not the balance of payments", and gives ForeignAccounts' exports and trade
+imports separately. Only abroad lights imports and exports. A good lights its
+recipe path, a sector its own trades. Tap a sector to open The month; double-click
+to focus it. Use −/+ or the wheel at the pointer to zoom, drag to pan, and Fit to
+frame the whole chain. Works bars and stocks remain available under the pointer.
+After a load the structure remains and trades appear after one month.
 The camera and Only abroad are session state, never saved. By stage and the breaks
 remain available. Picture fits whenever it is opened; its camera holds across a
 month's redraw. Back to the panel (Esc) folds it beside the map. Back and the
@@ -741,6 +743,7 @@ inferred green from the earlier source's runs.
 | SankeyCheck | native laptop | 0; stable label/icon ownership regression included |
 | ChainViewCheck | native laptop | 0 |
 | ChainPictureCheck | native laptop | 0; both cities on final combined source |
+| UiSteadyCheck | native laptop | 0; final combined source, PID 944 exited |
 | KeptCheck | box | 0; unchanged full guard, 545 s, `check-check.2FCISE` |
 | KeptTimingCheck | box, hard | 0; 196 s, `check-check.DYi3Xf` |
 | TimingCheck | box, plain named | 0; actual meta guard in corrected attempt2, 19 s total |
@@ -753,7 +756,7 @@ Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/receipt.txt) and
 [hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/receipt.txt) include the
 source pins and commands beside them. The complete returned runs remain in
 `../cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/`.
-Remaining at this checkpoint: UiSteadyCheck, SectorPictureCheck,
+Remaining at this checkpoint: SectorPictureCheck,
 native paired pictures/page measurement and both
 official default traces. One local JVM overlaps at most one independent box job;
 there is no laptop Kept/timing fallback or reservation.
