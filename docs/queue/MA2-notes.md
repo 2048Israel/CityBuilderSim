@@ -1,9 +1,11 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 11:17:** UX23 shipped0.9.287, main74c5a7ed4,
-and is merged here; guarded fast0, maps regenerated, Stale0firm/251soft.
-The interface-only ship owes no80. Next: matched ORIGINAL Replay
-controls on merged MA2 and74c5 before the approved late-only diagnostic.
+**Current, 12-06 11:26:** UX23 shipped0.9.287, main74c5a7ed4,
+merged at0a77033ef; guarded fast0, maps regenerated, Stale0firm/251soft.
+The interface-only ship owes no80. Matched ORIGINAL Replay controls
+(five merged MA2, five74c5) are running on BOX, sequence34800/tool27528.
+Then only the approved late diagnostic, if no originalmain red; max6,
+stop at first false predicate. Any originalmain red stops for reporting.
 Earlier original controls remain exacted9 main0/20, MA2 direct1/5 plus
 failed dry (2/6), not pooled with observations. Root mailed those counts.
 No fixture repair or causal clearance. Completed ALL297 audit and
@@ -2828,6 +2830,24 @@ are preserved byte for byte. `../ma2cx-replay/target/integration-review/review.j
 SHA256 `bbaa61ea2fa2897be0951fa93ebc4242ef9823500c89f9de171926002fdb3bcf`.
 Original ReplayMoveProbe blob1c670d is identical in both new control pins;
 the proposed diagnostic remains unapplied. No model or test repair.
+
+Native sequence started11:23 with fresh BOX15:22 admission explicitYES,
+no heavy/check/reservation: master34800/tool27528, monitor36892/Bash3640,
+first Maven1461661 captured. Both sources use original probeSHAcaa484;
+new known input is74c5 gate plus0a770 registry/ship, identical for both
+controls, with no Replay waiver. Old inputs/runs remain preserved.
+`../ma2cx-replay/target/ma2-replay-matched287.py` controls this sequence.
+Final counts are pending; observations are excluded from originals.
+
+Root authorized conditional next phase after all ten controls/counts:
+if any originalmain74c5 red, stop/report and hold under the orchestrator's
+main-latent rule. Otherwise apply only reviewed diagnostic a6826 to
+merged0a770 in the helper worktree, BOX max6 attempts, stop at first
+false original predicate. No production hook/early export/model probe,
+fix or mutation. Log computed result/primitive counts/context verbatim;
+diagnostic denominator remains separate. Six passes mean uncaptured,
+not causal clearance. Fresh admission/UI priority applies to each call;
+all owned jobs must end and original clean source be restored afterward.
 
 ### For the manual (star24)
 
