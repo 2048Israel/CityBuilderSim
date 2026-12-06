@@ -402,3 +402,34 @@ No KeptTimingCheck budget is raised. Final Kept/Timing harness results follow be
   findings remain recorded above; no premise was weakened to pass the box run.
   Full commands, native PID 28428, source pin, suite, log and known-red verdict:
   `../cl-UX26-after/target/UX26-final-evidence/after/final-checks/SectorPictureCheck/`.
+
+## The official default trace is byte-identical
+
+The unmodified official LongPlaytest.main, empty arguments/defaults, ran through
+the property-only temporary caller on exact main d76c762e40468eb6dc363e242d1137e99a2613e5
+and after a1ebccbc426cd1c2515d0b9b4185a13e2b0cda23. Both outer and harness exits
+are **0**, all checks passed; neither has the historical CL7 finding. Every original
+CSV was compared byte-for-byte without rewriting headers, values, columns or paths.
+
+| CSV | Data rows, before / after | Shared SHA256 (all byte-equal) |
+|---|---|---|
+| bank | 2404 / 2404 | d76d7d9627815766000c400bf3f53e836fa11d80dce5c63c5c5ee5305fd41f9a |
+| bonds | 2404 / 2404 | adc5fdd0a4b8cbab26ccf40e016c79c1552e6a77842573b8690b9a910cb8c7f5 |
+| borrow | 30 / 30 | 21e17071a8994d4b04ac0fa2326c549e9df26a040bb92b300ca2942ee8b901ec |
+| build | 2404 / 2404 | 94f6f4245d003d31433d1543ee63434704febc667b3acb7f9de00ee80f1ef142 |
+| house | 2404 / 2404 | 18cdd17fa207965cfce6b15d0b557e43f20579c32fcd4798b8ff1257d6c756ed |
+| labour | 2404 / 2404 | ac054e12a343daabb79dc480a6ce11cc5c5d52dd1d234b69fd21ba8ef7019cca |
+| month | 2404 / 2404 | 193b982663d0d0dfd9f5f94fa23bfe8021dd809699ac264bb56f274174d17877 |
+| pop | 2404 / 2404 | 9a4dc5f7aff47f81ca5d472d69500cf18a79721b4da74c5dd7cf64c0848ed5e2 |
+
+Concatenating the raw bytes in the table's order gives the shared aggregate SHA256
+`1bfcf5ccc52fe5f2fb5d3b2df1a45d46a7d75175f0a489825d6b8086469e7e94`.
+[Detailed byte/row/hash proof](UX26/trace-byte-comparison.txt) and
+[machine-readable comparison](UX26/trace-byte-comparison.json) are committed.
+Originals remain at each own worktree's `target/UX26-final-evidence/{before,after}/trace`;
+full suite/verdict/commands/caller/source pin are in `logs/official-default` and
+`official-default/UX26TraceCheck` below the corresponding side. Both temporary
+caller/registry changes were restored completely before the final named guards.
+
+This is an interface-only batch: the eight-file trace is unchanged, no model/save
+change was made, and **no ensemble / 80 is owed**.
