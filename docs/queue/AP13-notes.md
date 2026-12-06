@@ -200,6 +200,11 @@ is now the paused redraw's: the quote finds its island's survey kept. No speed b
 - **The nightly harnesses an ALL pick leaves out**, by name on the box: `KeptCheck` (the brief's; the Build pages
   among its screens) and `BridgeMapCheck` (the bridges on the map), 544 s: exit 3, `BridgeMapCheck` passed, `KeptCheck`'s
   only reds main's two known KSV1 lines (Services: Health's General care, Utilities' Power), every Build page part green.
+- **The dry run** (the pick ALL), after REV-AP13's SHIP on 2988ba287 and the orchestrator's go: `sh tools/gate.sh AP13
+  --dry-run` on the box, the branch **3ccc836cf** on main **cdee95d26** (0.9.288, MA2), **exit 0**; the suite 3,027 s, known
+  reds only, all main's (`docs/notes/gate.txt`): AutoBuildCheck, DenominationCheck, MonetaryCheck, OrderDoorCheck, PlanCheck,
+  PowerPlanCheck, PriceLevelCheck, RailDrawCheck, RoadCheck; `unnamed.txt` empty. Kept on the box at
+  `/home/jerus/cbs/runs/cbs-gate-AP13-ChPxwUjH` (copied to the laptop's `%TEMP%/cbs-gate-AP13-ChPxwUjH`).
 - **The 4,000-month playtest**, both trees on scratch: both passed, the traces the same (section 3).
 - **The mutations** (section 4): twelve runs of `BridgeCheck`, each red or green as the table says.
 - **Where the tools are** (not in the tree): the drivers `SlotStep` and `SlotAB` (written here) beside the side session's
