@@ -1144,7 +1144,7 @@ public class MapHooksCheck {
                         && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
                 b.frame.mode() + " " + java.util.Arrays.toString(camera));
         check("the Picture's path names Sectors, The chain and The picture",
-                b.frame.crumbs().equals(List.of("Sectors", "The chain", "The picture")), b.frame.crumbs());
+                b.frame.crumbs().equals(List.of("Sectors", "The chain", "The picture")), b.frame.crumbs().toString());
 
         b.zoomChain();
         camera = b.chainCamera();
@@ -1164,14 +1164,14 @@ public class MapHooksCheck {
         check("Back from Picture reaches the actual Sectors list, with no chain call-outs",
                 b.frame.crumbs().equals(List.of("Sectors"))
                         && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
-                b.frame.crumbs());
+                b.frame.crumbs().toString());
         b.openSectorsTop("The chain");
         b.frame.crumb("Sectors");
         b.drawn();
         check("the Sectors crumb from Picture reaches the actual list, with no chain call-outs",
                 b.frame.crumbs().equals(List.of("Sectors"))
                         && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
-                b.frame.crumbs());
+                b.frame.crumbs().toString());
 
         b.openSectorsTop("The chain");
         b.frame.pathButton("Back to the panel");
