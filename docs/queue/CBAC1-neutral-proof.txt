@@ -1,0 +1,13 @@
+CBAC1 paper / ASH2-N code split static proof
+HEAD 5f41fee52588cee739a46ec9f5839d0facc47f8a; origin/main d76c762e40468eb6dc363e242d1137e99a2613e5.
+Only 11 authorized code files changed; 32 insertions and 993 deletions against HEAD.
+Six exclusive files equal origin/main raw bytes; NeutralRateCheck absent in both (whole ASH2-N harness removed).
+All 18 neutral ranges compare byte-for-byte to main; JSON records exact paired text, line spans and SHA-256 hashes.
+Every shared file equals main plus ONLY the 17 preserved cost hunks from HEAD; payload hashes retained in JSON.
+All 10 cost-only files remain byte-identical to HEAD; accounting repairs from mixed 6ca15e9c3 are retained.
+All 23 ASH2-N-only neutral identifiers have zero occurrences in both DebtManager versions; original fixed-neutral methods/cache paths restored.
+Cost serialization, old-width saves, QE/trade/buyback hooks, discount audit and purchase/profit assertions are unchanged.
+Binary-safe full-index patch includes whole NeutralRateCheck deletion; diff --check and reverse apply --check pass.
+Patch SHA-256 8daca87f6c94a690c65a04ea1d12358b8ba0d9efe97ec939993646c291bbeec0 (92810 bytes).
+No JVM, test, compile, tracked notes/maps/record edit, commit, push or process termination. Parent owns runtime validation.
+No code ownership ambiguity found.

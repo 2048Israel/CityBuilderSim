@@ -1,0 +1,5 @@
+--- a/src/main/java/ham/citybuildersim/Debt.java
++++ b/src/main/java/ham/citybuildersim/Debt.java
+@@ -673 +673 @@
+-        double step = holderStep(centralBankCostDiscount, centralBankPrincipal);
++        double step = remainingMonths > 0 ? centralBankCostDiscount / remainingMonths : centralBankCostDiscount; // MUTATION A2: straight-line

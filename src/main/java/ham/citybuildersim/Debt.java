@@ -176,8 +176,15 @@ public abstract class Debt {
      * settle (settled() gives what is left to the bank, the residual buyer). WHY: one pool for the line was re-blended at every
      * reopening, so the bank's unearned discount moved with no cash (BK1's re-strike, up to -$1,641k in a month in AutoBuildCheck's
      * cities). Saved with the piece.
+     *
+     * The bank's and, since CBAC1, the central bank's are signed: each carries its paper at amortised cost, a premium as its own
+     * discount below nothing, stepped by the interest method (holderStep()). The central bank's is saved under its own name,
+     * centralBankCostDiscount, where it was centralBankDiscount: the central bank carried its paper at face and booked each
+     * premium or discount into its profit the month it bought, so an older save's figure there is not its cost and reads nothing
+     * here, each piece at face, the figure the save carried it at, and the method runs from the load (the old-saves rule: no
+     * conversion, nothing booked twice).
      */
-    protected double bankDiscount, householdDiscount, centralBankDiscount, firmDiscount, worldDiscount;
+    protected double bankDiscount, householdDiscount, centralBankCostDiscount, firmDiscount, worldDiscount;
     protected double unsettledDiscount;
     // HT1: reserved actual household property; a subset of raw household face/discount.
     private double custodyReservedFace, custodyReservedDiscount;
@@ -218,7 +225,7 @@ public abstract class Debt {
 
     /** What is left to accrete on the line, all holders': each one's own and the unsettled sales' (if they are a discount). */
     public double getDiscountLeft() {
-        return bankDiscount + householdDiscount + centralBankDiscount + firmDiscount + worldDiscount
+        return bankDiscount + householdDiscount + centralBankCostDiscount + firmDiscount + worldDiscount
                 + Math.max(0, unsettledDiscount);
     }
 
@@ -228,7 +235,7 @@ public abstract class Debt {
         return switch (h) {
             case BANK -> bankDiscount;
             case HOUSEHOLDS -> householdDiscount - custodyReservedDiscount;
-            case CENTRAL_BANK -> centralBankDiscount;
+            case CENTRAL_BANK -> centralBankCostDiscount;
             case FIRMS -> firmDiscount;
             case WORLD -> worldDiscount;
         };
@@ -260,7 +267,7 @@ public abstract class Debt {
         settleDue = Math.max(0, received);
         issueYield = yield;
         issueDiscount = Math.max(0, getOustandingPrincipal() - received);
-        bankDiscount = householdDiscount = centralBankDiscount = firmDiscount = worldDiscount = 0;
+        bankDiscount = householdDiscount = centralBankCostDiscount = firmDiscount = worldDiscount = 0;
         unsettledDiscount = getOustandingPrincipal() - received;
         unsettledFace = getOustandingPrincipal();
         openBooks(received);
@@ -340,7 +347,7 @@ public abstract class Debt {
         unsettledFace = unsettledBefore;
         unsettledDiscount = unsettledDiscountBefore;
         centralBankPrincipal += face;
-        centralBankDiscount = Math.max(0, centralBankDiscount + face - Math.max(0, price));
+        centralBankCostDiscount += face - Math.max(0, price);   // CBAC1: signed, at its cost (a premium below nothing)
     }
 
     /** The settle has taken place: nothing is owed for this paper any more, and the allotment is paid. */
@@ -499,7 +506,7 @@ public abstract class Debt {
     /**
      * FACE IS SOLD (BPM1): `face` of the line goes from one holder to another for `cost`, the buyer at what it paid. The seller's own
      * discount per face leaves with the face and is returned (its sale's gain is the price less face less it, its own to book); the
-     * buyer's own discount takes face less cost: signed on the bank's books, a premium carried and amortised (bankStep()), floored at
+     * buyer's own discount takes face less cost: signed on the bank's and (CBAC1) the central bank's books, a premium carried and amortised (holderStep()), floored at
      * nothing for a holder that carries at face. What the buyer paid is what it earns, whatever the seller paid (the OCC's Bank
      * Accounting Advisory Series, 1A question 16: a premium or a discount is a yield adjustment from the date of purchase).
      */
@@ -526,7 +533,7 @@ public abstract class Debt {
         switch (h) {
             case BANK -> bankDiscount = value;   // BPM1: signed, a premium carried (the bank alone keeps its paper at amortised cost)
             case HOUSEHOLDS -> householdDiscount = v + custodyReservedDiscount;
-            case CENTRAL_BANK -> centralBankDiscount = v;
+            case CENTRAL_BANK -> centralBankCostDiscount = value;   // CBAC1: signed, the central bank's paper at amortised cost too
             case FIRMS -> firmDiscount = v;
             case WORLD -> worldDiscount = v;
         }
@@ -592,7 +599,7 @@ public abstract class Debt {
         issueDiscount += discount;
         redenominateSchedule(k);
         centralBankPrincipal += face;
-        centralBankDiscount = Math.max(0, centralBankDiscount + face * (1 - price));
+        centralBankCostDiscount += face * (1 - price);   // CBAC1: signed, at its cost
         carryingValue += face * price;
         effectiveRate = effectiveRateOf(scheduleOwed(), carryingValue);
         noteSale(month, face, face * price, issueYield, how);
@@ -615,8 +622,9 @@ public abstract class Debt {
 
     /**
      * This month's accretion: what is left of each holder's own discount over the months left, taken off what is left. The bank's by
-     * the interest method since BPM1 (bankStep(), signed: a premium amortises), the others' straight-line (booked nowhere: they carry
-     * at face), each exact to the last month, when the remainder goes whole. The unsettled sales' discount is nobody's and does not accrete.
+     * the interest method since BPM1 (bankStep(), signed: a premium amortises), the central bank's the same since CBAC1 but apart
+     * (centralBankAccrete()), the others' straight-line (booked nowhere: they carry at face), each exact to the last month, when the
+     * remainder goes whole. The unsettled sales' discount is nobody's and does not accrete.
      * Returns the BANK's step only - the one income books (DebtManager.processAllDebts()); the others' discount is their own and
      * wears off the same way. Called by DebtManager before the month's payments.
      */
@@ -627,7 +635,6 @@ public abstract class Debt {
         double reservedStep = accretionOf(custodyReservedDiscount);
         custodyReservedDiscount = Math.max(0, custodyReservedDiscount - reservedStep);
         householdDiscount = Math.max(0, householdDiscount - accretionOf(householdDiscount));
-        centralBankDiscount = Math.max(0, centralBankDiscount - accretionOf(centralBankDiscount));
         firmDiscount = Math.max(0, firmDiscount - accretionOf(firmDiscount));
         worldDiscount = Math.max(0, worldDiscount - accretionOf(worldDiscount));
         return bankStep;
@@ -651,10 +658,31 @@ public abstract class Debt {
      * remainder on no face, or paper carried at nothing or less).
      */
     double bankStep() {
-        double own = bankDiscount;
+        return holderStep(bankDiscount, bankPrincipalPaid());
+    }
+
+    /**
+     * CBAC1: the central bank's month of its own discount on the line, by the interest method as the bank's (holderStep()), taken off
+     * it and returned: what its profit books this month (CentralBank.takeAccretion(); a premium amortised below nothing). A real central
+     * bank carries its bonds at amortised cost: the Federal Reserve's "unamortized premiums" and "unamortized discounts" on securities
+     * held outright, amortised on an effective-interest basis over the life (docs/queue/CBAC1-notes.md). Called by DebtManager beside
+     * accrete(), before the month's payments.
+     */
+    double centralBankAccrete() {
+        if (foreign) return 0;
+        double step = holderStep(centralBankCostDiscount, centralBankPrincipal);
+        centralBankCostDiscount -= step;
+        return step;
+    }
+
+    /**
+     * BPM1's month on a holder's own discount (signed) on the face it holds, by the interest method: the bank's (bankStep()) and since
+     * CBAC1 the central bank's (centralBankAccrete()). See bankStep().
+     */
+    double holderStep(double own, double face) {
         if (foreign || own == 0 || !Double.isFinite(own)) return 0;
         if (remainingMonths <= 1) return own;
-        double face = bankPrincipalPaid(), out = getOustandingPrincipal(), carrying = face - own;
+        double out = getOustandingPrincipal(), carrying = face - own;
         if (!(face > 0) || !(out > 0) || !(carrying > 0)) return own / remainingMonths;
         int callIn = own < 0 && this instanceof LongTermBond bond && bond.isCallable() ? bond.monthsToFirstCall() : -1;
         // Callable now, at 100: what it carries over that goes at once. A month from the first call, the remainder whole, as in the
@@ -1450,7 +1478,7 @@ public abstract class Debt {
             issueDiscount *= scale;
             bankDiscount *= scale;
             householdDiscount *= scale;
-            centralBankDiscount *= scale;
+            centralBankCostDiscount *= scale;
             firmDiscount *= scale;
             worldDiscount *= scale;
             unsettledDiscount *= scale;
