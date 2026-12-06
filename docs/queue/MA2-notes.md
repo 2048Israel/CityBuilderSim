@@ -35,7 +35,7 @@ untouched and will not be used as a working directory.
 |---|---|
 | SectorPictureCheck | Mended: caused freight fixture, original pairing/book equalities retained; named check exit 0 and exclusion mutation gives three pairing reds. No production change. |
 | PriceLevelCheck | Mended exact label: existing judge replay accounts for its three lines, all other 48 unmatched lines unchanged; no check/source change. |
-| VaultMoneysCheck | A town at the floor buys 4.547473508864641e-13 instead of exact zero; pending own delegate/control. |
+| VaultMoneysCheck | Mended floor premise, retaining the positive residual and every money path; final named 294 OK/0 FAIL, main 288 OK/0 FAIL, three mutations red. Harness only. |
 | CreditCrunchCheck | Fixture's every-month bank-band premise fails; pending own delegate/control. |
 | LargeExposureCheck | One of the other three largest exposures exceeds the limit; pending own delegate/control. |
 | KeptCheck | Government Revenue scroller/content identity and fixed place: month 7112 moves 17.4px to 19.5px; pending own delegate/control. |
@@ -127,6 +127,56 @@ old/new outputs, process/guard logs and `mend.patch` (SHA256
 9b70833c7cab3ba0bfdd2bb5c286b0d3a780cc303f00cc1093a18cb29e7737eb).
 Record-only, no model/month effect; prior 80 remains valid. Nine harnesses
 remain pending; SectorPicture's source mend is separately recorded above.
+
+★ 15. **Prove the vault floor instead of inferring it from rounded cover.**
+MA2-g-vault traced source b37bd67aa against exact compiled main d76c762e4
+and equivalent retained UX25 qtf28hzb/c130f66f. After MA2's first fill,
+reserves are 3770.7250485635836 versus target 3770.7250485635840:
+positive headroom 4.547473508864641e-13, although `importCover()` rounds
+to 3.0. Main's own target 3770.7245681206350 is reached exactly on its
+first fill. The original forbidden-call premise was false on MA2; its
+next positive-headroom purchase is lawful, not an at-floor purchase.
+
+Keep the same town and effect. The actual next purchase raises USD
+2847.1198125212640 to 2847.1198125212645 and reaches the exact target.
+Cash remains stored 26844.148430714984 because subtracting that payment
+rounds to the same double; the test asserts that actual cash subtraction,
+USD/rate addition, monthly purchase, lifetime purchase and journal
+arithmetic exactly. No loss is clipped, no balance rounding is changed,
+and no tolerance or conservation equality is weakened.
+
+`theFloor()` now asserts the observed remainder is at most one target
+ULP, retains it in the getter and buys it in at most one bounded call.
+It then proves the raw reserves equal the target before the unchanged
+`a town at the floor buys nothing more` exact-zero assertion. Cash, USD,
+monthly/lifetime purchase and journal must all stay unchanged on that
+forbidden call. Separate pure-rule assertions cause one representable
+step below and above the floor; the positive headroom must still be bought.
+The old ratio assertion keeps its bound and is labelled as near-cover,
+rather than pretending it proves the exact purchase premise. This makes
+the observed effect an explicit finding instead of hiding it in setup.
+
+Original MA2 275 OK/1 FAIL (exit 1); original exact-main and retained main
+276 OK/0 FAIL (exit 0). Final mended MA2 294 OK/0 FAIL and exact main
+288 OK/0 FAIL, exits 0. Final named `./batch-check.sh VaultMoneysCheck`
+294 OK/0 FAIL, exit 0; compile/maps/Stale green, 0 firm. Short-run routing
+used the laptop fallback under the authorized admission rule. The final
+ULP assertion was included in the last named rerun.
+
+Three isolated mutations exit 1: buying at exact zero 287 OK/7 FAIL
+(including the original exact-zero label); suppressing positive headroom
+286 OK/8 FAIL (one-ULP, real residual and accounting); omitting the bounded
+settlement 281 OK/7 FAIL (explicit floor-premise and original exact-zero
+reds). All original share/headroom/conservation bounds remain. All 44
+owned starts ended, none pending; max OS/counter 49.0769% / 49.0745%.
+Frozen bytes unchanged and main control clean at d76c762e4.
+
+Root reviewed/applied only `VaultMoneysCheck.theFloor()` and its comment;
+source SHA256 2ae7ffbd1f88eebe6baeea648568f5194e11f230a87578c71bae641183004e8f.
+Evidence `../ma2cx-gate-fix/target/gate-vault/`: `evidence.md`, `mend.patch`,
+`assertions.json`, original/control traces, named output, mutations and
+process guards/exits. No production change or exception; the prior 80
+remains valid. Eight harnesses remain pending.
 
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
