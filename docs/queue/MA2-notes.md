@@ -23,7 +23,7 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 02:00):** SectorPicture, PriceLevel label, VaultMoneys
+**Resume point (12-06 02:02):** SectorPicture, PriceLevel label, VaultMoneys
 and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
 patch is committed d8116ce71; caused regression/mutation green, final full
 named PENDING box (star 16). CreditCrunch's production rescue mend is
@@ -38,8 +38,11 @@ MA2-g-kept-final returned PENDING at 22654b0ba: the wrapper started after a
 free-box status, but CBAC1's gate took the box during compilation and no
 fresh Kept assertion executed. All check jobs ended; source tree clean.
 The earlier start notice described the wrapper, not actual harness admission.
-Full Kept remains PENDING. Next is Housing: original54 versus main d76,
-then combined 4de7f8bcf verification under the two-source protocol.
+Full Kept remains PENDING. Active MA2-g-housing exclusively owns
+`ma2cx-gate-fix`: original54 versus main d76, then combined 4de7f8bcf
+verification under the two-source protocol. Brief
+`target/MA2-g-housing-brief.md`, host PID35212, dispatch OS/counter
+51.1079%/51.0999%. Wait for its report/all jobs ended before reuse.
 Four original traces remain:
 MoneyPages, Housing, DeathRecord and Village1900. The safe two-source
 protocol is `target/MA2-original-red-two-source.md`.
