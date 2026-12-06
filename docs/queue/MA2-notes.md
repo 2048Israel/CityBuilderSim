@@ -52,7 +52,13 @@ expose `keepGoing` at 163, even at actual ratio .03003074063. Retained main
 has 120/120 in-band fixture months, original MA2 119/120. The delegate is
 mending the production origin plus CreditCrunch caused regression, under
 root's funded-transfer/unchanged-rules/conservation direction, bus
-20261206-005553-258-MA2-a989. No production patch is accepted yet. Once
+20261206-005553-258-MA2-a989. Root subsequently approved the narrow two-
+method scope in 20261206-005726-570-MA2-a253: correct the actual funded-cash
+quote in `Bank.recapitalisationNeeded`, then use it in `Game.resolveBank`.
+Keep `Bank.resolutionExitEquity` unchanged as the current on-sheet threshold;
+verify quote callers and overdraft/risk/floor/leverage, sufficient capital,
+affordable/partial/unfunded transfers with truthful state and conservation.
+No production patch is accepted yet. Once
 mended, the old 80 cannot support the final source: obtain a fresh final-
 model 80 on the orchestrator's box go, plus the CBAC1 baseline obligation
 if it ships first. Review 5b80cef22 does not cover this new model mend.
