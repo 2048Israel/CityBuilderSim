@@ -392,3 +392,13 @@ are beside the images as `{before,after}-big-page-perf.{csv,txt}`.
 ★ Retain the measured layout and its detail. The new picture's warm complete redraw
 is about 53 ms on this big city, and its existing drawer handles camera movement.
 No KeptTimingCheck budget is raised. Final Kept/Timing harness results follow below.
+
+## Final named box checks
+
+- SectorPictureCheck on clean after a1ebccbc4: outer 0 / harness 0, all checks
+  passed, 183 s harness / 201 s roundtrip. Big month2411 exercises **one** model
+  input row outside SectorView for each of Haulage, Rail freight and Port handling;
+  all three original coverage assertions and all money assertions pass. The laptop
+  findings remain recorded above; no premise was weakened to pass the box run.
+  Full commands, native PID 28428, source pin, suite, log and known-red verdict:
+  `../cl-UX26-after/target/UX26-final-evidence/after/final-checks/SectorPictureCheck/`.
