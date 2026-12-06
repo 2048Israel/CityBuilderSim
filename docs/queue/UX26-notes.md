@@ -243,3 +243,22 @@ simulation baseline and incorporating UX25's mends once it ships.
 - An exact-main SectorPictureCheck control is running on detached d76c762e4, using
   the same laptop launcher and data. Its result will distinguish an inherited local
   fixture trajectory from a UX26 effect; no coverage premise has been changed.
+
+### Exact-main control and final fast check
+
+- The exact-main control finished: exit 1, the same three coverage failures, young
+  month37 and big month2411, fourteen views each. Both logs have zero outside-View
+  input rows for each of Haulage, Rail freight and Port handling. All three actual
+  money laws pass, with eight shippers/eight named takers and zero unnamed money
+  in the big city. Helper UX26-guardread independently compared both whole results.
+  This proves the local coverage red is inherited from d76c762e4, not caused by UX26.
+- Logs: `../cl-UX26-baseline/target/UX26-direct-main-coverage1.*` (888.8 s) and
+  `target/UX26-direct-SectorPictureCheck-final1.*` (830.8 s). The baseline worktree
+  is exact d76c762e40468eb6dc363e242d1137e99a2613e5; generated-doc changes from its
+  compile were restored after its JVM ended. Both use identical laptop/data options.
+  UX25's retained green box run had one outside taker for each bill; that cross-host
+  trajectory difference remains unresolved. Keep all assertions and rerun the named
+  harness on the box with final evidence; do not pass a new red by assumption.
+- --fast9 is green after the footer/PagePictures mends and DISPLAY registration:
+  compile 81 s, maps regenerated, Stale zero firm findings. The unchanged month-order
+  content's date-only churn was restored. No timing budget or model/save file changed.
