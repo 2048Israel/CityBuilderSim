@@ -34,7 +34,7 @@ untouched and will not be used as a working directory.
 | Harness | Current finding / state |
 |---|---|
 | SectorPictureCheck | Mended: caused freight fixture, original pairing/book equalities retained; named check exit 0 and exclusion mutation gives three pairing reds. No production change. |
-| PriceLevelCheck | Existing month-71 PLT1 row has spaces missing from its exact label; separate delegate still required. |
+| PriceLevelCheck | Mended exact label: existing judge replay accounts for its three lines, all other 48 unmatched lines unchanged; no check/source change. |
 | VaultMoneysCheck | A town at the floor buys 4.547473508864641e-13 instead of exact zero; pending own delegate/control. |
 | CreditCrunchCheck | Fixture's every-month bank-band premise fails; pending own delegate/control. |
 | LargeExposureCheck | One of the other three largest exposures exceeds the limit; pending own delegate/control. |
@@ -93,6 +93,40 @@ Evidence and patch: `../ma2cx-gate-fix/target/gate-sector/`, including
 `evidence.md`, named/control/mutation outputs, commands, guards, PIDs and
 exits; named output `target/checks/SectorPictureCheck.log` in that checkout.
 No exception is added; the other ten harnesses are still pending.
+
+★ 14. **Use the emitted PriceLevel label, and prove its exact accounting.**
+MA2-g-price traced the mismatch independently on source 441e93d8b against
+clean main d76c762e4. The builder had copied the compact report, missing
+three spaces; `known-reds.sh` validated structure but did not prove a match.
+The row now names exactly:
+`--twin-played: the twins part only where rounding parts two cities of one level (month 71: 0 same-level pairs and 1 across)`.
+PLT1, date and cause are unchanged; no broad prefix, assertion, fixture or
+tolerance change. The accepted star-11 credit-feedback trace still applies.
+
+The existing `KnownReds` judge replayed identical copies of the frozen
+suite, main+MA2 registry, `CBS_REJUDGE=1`. OLD exit 4, PriceLevel three
+unmatched lines and no used row; NEW exit 4, PriceLevel zero unmatched and
+the corrected PLT1 row used. Total 51 -> 48. The exact other unmatched
+set and order remain unchanged, hash
+7d7a5a4b4dc1c63480d2870367e21f394a6b2e0bdcba38a555cc5467e3586370.
+Those other findings are still pending/source-mended, not excused by this
+replay. No frozen file was changed or executed inside its kept directory.
+
+Main control: retained UX25 qtf28hzb exits 0, PriceLevel 85,962 OK/0 FAIL,
+played onset 54 (3 same-level/4 across). c130f66f versus d76c762e4 Java,
+resources and pom differ only in GameVersion; comparator/judge hashes
+match control, frozen and own trees. MA2's stopped run is 85,959 OK/1 FAIL.
+No claim that main has MA2's onset 71 or the old rate-85/86 mechanism.
+
+Recorded sequential JVM exits 0 / 1 (native-path setup error before
+judging) / 4 / 4; corrected judge runs are the latter two. All owned JVMs
+and Bash jobs ended; maximum OS/counter committed 54.0201% / 54.0684%.
+Root reviewed/applied the one-row label patch through Git Bash. Evidence
+`../ma2cx-gate-fix/target/gate-price/`: `evidence.md`, `accounting.json`,
+old/new outputs, process/guard logs and `mend.patch` (SHA256
+9b70833c7cab3ba0bfdd2bb5c286b0d3a780cc303f00cc1093a18cb29e7737eb).
+Record-only, no model/month effect; prior 80 remains valid. Nine harnesses
+remain pending; SectorPicture's source mend is separately recorded above.
 
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
