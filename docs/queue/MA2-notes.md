@@ -17,6 +17,45 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped. REV-MA2's
 short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 12 restated honestly, its mutation bites, and PLT1's rows rightly out.
 
+**Gate stopped; provisional again (12-05 22:24 onward).** Orchestrator
+mail 20261205-222424-548-orchestrator-14f7 reports the gate on 0a29a96c5
+merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
+and pushed the provisional marker first, alone in 220df0467. The earlier
+80 remains a valid result on its recorded source, not a gate pass.
+
+Kept run: `/home/jerus/cbs/runs/cbs-gate-MA2-twWlUYBr`, copied to
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-MA2-twWlUYBr`. The builder read
+all 51 `unnamed.txt` lines and `ship.log` lines 154-200 as instructed.
+Inventory has 11 distinct harness names and 12 actual failed assertions:
+SectorPicture has two; its other section lines report 0 FAIL. The count
+of unnamed lines also includes exit/summary lines. Frozen run files are
+untouched and will not be used as a working directory.
+
+| Harness | Current finding / state |
+|---|---|
+| SectorPictureCheck | Two big-city coverage failures: no outside-SectorView shipper for Haulage or Port handling. MA2-g-sector tracing and mending against d76c762e4. |
+| PriceLevelCheck | Existing month-71 PLT1 row has spaces missing from its exact label; separate delegate still required. |
+| VaultMoneysCheck | A town at the floor buys 4.547473508864641e-13 instead of exact zero; pending own delegate/control. |
+| CreditCrunchCheck | Fixture's every-month bank-band premise fails; pending own delegate/control. |
+| LargeExposureCheck | One of the other three largest exposures exceeds the limit; pending own delegate/control. |
+| KeptCheck | Government Revenue scroller/content identity and fixed place: month 7112 moves 17.4px to 19.5px; pending own delegate/control. |
+| HousingCheck | Landlords fail to order a home the city could not staff; pending own delegate/control. |
+| DeathRecordCheck | Fixture fails to cause child arrivals at every start; pending own delegate/control. |
+| Village1900Check | Diploma posts 139 against 93.8 workers, below the promised 1.5x; pending own delegate/control. |
+| MoneyPagesCheck | Central-bank Statement returns 332/490 nodes (158 monthly new), below nine in ten; pending own delegate/control. |
+| PlantFreightCheck | plantsNeed() equality 4104.47783 against 4105.91783; pending own delegate/control. |
+
+One foreground delegate per harness, one at a time, with main d76c762e4
+as control (`ma2cx-gate-main`); active worker owns `ma2cx-gate-fix`.
+No blanket exceptions: mend own and reached latent defects; any real law
+restatement needs a caused fixture and a mutation that makes it red.
+Conservation, money, save and Kept checks cannot be weakened. Short named
+checks may use the laptop override under 80% OS committed / 85% counter;
+long checks use the box when free, captured PIDs only. The eventual whole
+pick is `tools/gate.sh MA2 --dry-run`, only on the orchestrator's go after
+mailing `MA2 dry run? <commit>` with one result line per harness. No new
+run, exemption, dry-run go or readiness claim has been made.
+
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
 HF1's 102e9d5de in eab77d947. Both merges' conflicts were generated indexes
