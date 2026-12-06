@@ -35,6 +35,12 @@ model). This supersedes merging each main ship mid-trace: complete the
 original d76-controlled mends first, then merge. Money review for the newly
 added rescue methods remains required by the contract; no review claim.
 
+**Box order update (12-06 02:36):** orchestrator mail
+20261206-023632-667-orchestrator-06cb: nightly started02:30 local (06:30
+box) and takes about an hour; UX23 pictures/timing have the next slot,
+then MA2's80. Mends and short checks continue on the guarded laptop.
+No preemption, full Kept/UI-picture laptop fallback or premature80 claim.
+
 **Resume point (12-06 02:34):** SectorPicture, PriceLevel label, VaultMoneys,
 PlantFreight, CreditCrunch, LargeExposure and Housing are mended (stars
 13-15/17-20); BankCheck is 637/637 on the rescue model. Kept's harness-only
