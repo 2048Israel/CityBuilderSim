@@ -64,9 +64,10 @@ it (notification went to starter aliasMA2). Turn2 PID23440 only answered the
 older interim request and ended idle/alljobsended. Root found and corrected
 this03:16:56: sent the full revision brief as normal follow-up mail,
 20261206-031656-077-MA2-ff76, with explicit revision/MA2cx-reporting direction.
-OS/counter55.3083%/55.3116% before this resume request. Revision now queued
-for the SAME exclusively assigned worker at combinedb33 with its saved
-proposed patch; verify actual host turn/PID on dispatch. Brief
+OS/counter55.3083%/55.3116% before this resume request. Revision actually resumed03:19:36, turn3 PID21712, SAME exclusively
+assigned worker at combinedb33 with its saved proposed patch. Normal
+follow-up mail wakes the existing session after the launcher's delay;
+`start` with an existing name is refused and does not deliver a new brief. Brief
 `target/MA2-g-village-revision-brief.md`. Every progress/request/final must
 explicitly go to listenerMA2cx (send both if starterMA2 is required), not
 MA2 alone. No Village source applied to root.
