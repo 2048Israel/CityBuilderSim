@@ -744,6 +744,8 @@ inferred green from the earlier source's runs.
 | ChainViewCheck | native laptop | 0 |
 | ChainPictureCheck | native laptop | 0; both cities on final combined source |
 | UiSteadyCheck | native laptop | 0; final combined source, PID 944 exited |
+| SectorPictureCheck | native laptop | 1; inherited three coverage failures, retained below |
+| SectorPictureCheck | box | 0; unchanged guard, 203 s |
 | KeptCheck | box | 0; unchanged full guard, 545 s, `check-check.2FCISE` |
 | KeptTimingCheck | box, hard | 0; 196 s, `check-check.DYi3Xf` |
 | TimingCheck | box, plain named | 0; actual meta guard in corrected attempt2, 19 s total |
@@ -756,8 +758,7 @@ Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/receipt.txt) and
 [hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/receipt.txt) include the
 source pins and commands beside them. The complete returned runs remain in
 `../cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/`.
-Remaining at this checkpoint: SectorPictureCheck,
-native paired pictures/page measurement and both
+Remaining at this checkpoint: native paired pictures/page measurement and both
 official default traces. One local JVM overlaps at most one independent box job;
 there is no laptop Kept/timing fallback or reservation.
 
@@ -778,3 +779,26 @@ Both earlier hard KeptTiming runs have zero SLOWER, SOFT or over-budget lines.
 There is no active box job. The committed receipts normalise line endings and
 trim trailing formatting spaces; their original logs remain untouched in the
 returned run folders. No trace or image bytes are treated that way.
+
+### Final SectorPicture coverage control
+
+The native final run returned 1 after 887.5 s (PID 27936 exited): exactly the
+three big-city assertions requiring `otherPictures > 0` found zero outside-View
+input rows for Haulage, Rail freight and Port handling. All other sections,
+including the money laws, passed. These three lines exactly match the retained
+d76 main laptop control. SectorPictureCheck's SHA256 is identical on d76, ED9 and
+0aa: `7e4fc0f0978fb099d18253ba899bfbef391874fdf79dda1dfec35173be9059aa`.
+The unchanged final guard then passed on the box in 203 s, with all its original
+coverage and money assertions. [Box receipt](UX26/final-0aa5fc6/SectorPictureCheck/receipt.txt).
+
+★ Classify the laptop result as the inherited fixture-coverage class, retaining
+its actual exit 1. This is supported by the exact prior main control, unchanged
+guard/conditions and final box pass; it does not claim an ED9 main runtime
+control. No fixture, assertion or model was changed. The complete
+[phase-one report](UX26/final-0aa5fc6/phase1-report.txt),
+[native results](UX26/final-0aa5fc6/phase1-native-results.json) and
+[diagnosis](UX26/final-0aa5fc6/sector-native-diagnosis.json) are committed.
+The helper ended at the decision boundary with no owned job; the parent gave
+explicit continuation for native pictures and both official traces, on the
+same ED9/0aa pair. Parent still owns no JVM. PID 35448 had been reused after
+the helper's ChainView process exited; that unrelated process was left alone.
