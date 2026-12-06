@@ -470,3 +470,12 @@ before box handoff. Logs/commands/receipts are
 `target/UX26-direct-{SankeyCheck,UiSteadyCheck}-tagfix-final.*`; no timing test or
 picture ran locally. After the box cleared, the helper resumed with these duplicates
 skipped and full unchanged KeptCheck first; no reservation was taken.
+
+The next serial local guard sequence stopped correctly on a new MapHooksCheck
+failure, after FrameCheck passed all navigation assertions. Frame's native PID
+20448 began at 48.41% committed; MapHooks PID 38464 at 48.44%, one JVM at a time.
+The failed map run passed its call-outs beside the panel and on the next month,
+then section 21 threw `no path button Wide` at callouts:1156. ChainPictureCheck
+was not started by that sequence. The unchanged logs remain under
+`target/UX26-direct-{FrameCheck,MapHooksCheck}-tagfix-final.*`. No own process
+remained. Diagnosis is delegated before any assertion or fixture is changed.
