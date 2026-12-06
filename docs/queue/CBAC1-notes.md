@@ -5,7 +5,7 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
-## Shared price shock: second delta review (12-05, validation pending)
+## Shared price shock: second delta review (12-05, blocked after two trials)
 
 REV-CBAC1d's second look at 33b0d90db identifies a shared price disturbance: core and headline at3% for twelve months,
 with target2% and a zero labour gap, add0.1 points to the neutral. Returning both prices to target leaves that error forever.
@@ -49,9 +49,40 @@ The new shock fixture permits either design: it requires the imposed shared dist
 the terminal error. It does not require a valid gate to make an error first, or to shrink an error of zero. Both original
 economic experiments remain byte-for-byte unchanged.
 
+**Second candidate rejected; the instructed stop condition applies.** The response trial's original tail core is
+**2.652669%** and estimate**4.145253%**, so both unchanged0.1-point convergence tolerances fail. The original floor records
+**0/0** actual-zero months: its premise and strictly-fewer-months proof fail, although raw-stop freeze and recovery pass.
+At **m264**, the previous actual real-rate margin is**0.2482415 points**, under the0.25-point qualification; the mature
+counter resets and the estimate freezes for936 months. The unrounded Standard steady relation is margin=(phi-1)*miss:
+requiring more than0.25 points excludes misses at or under0.5 points. Grid rounding further breaks the twelve-month runs.
+This explains the tested design's failure without claiming all possible identification schemes impossible.
+
+The generalized new shock's eight assertions pass on this candidate with **zero peak/terminal error** in either direction,
+and fail on the retained33 gate in exactly its **two terminal bounds**, each residual0.1 points. All original estimate-alone
+checks, the independent no-evidence counterexample and the exact disagreement HOLD pass. The separate stock finding has
+four red assertions under this candidate; none is weakened. Sixteen complete traces match the actual fixture core/dial/
+estimate/stop bits in **19,200/19,200** rows. Response javac31724/10496 and java27948 all exit0 and end, both committed
+memory readings below80% before each start. Report bus20261205-213047-614-CBAC1-fixture-404d, with decimal clarification
+20261205-213102-576-CBAC1-fixture-fef2.
+
+[The retained reports, patches, drivers, hashes and analysis](CBAC1-shock-trials/README.md) make both failed alternatives
+reviewable. Production DebtManager is still exactly33b0d90db's; no decay, response episode or saved state is adopted.
+★ Preserve every original law and report these two failed designs in the requested five lines; await the starter's
+instruction before a further design. No RateRuleCheck, SaveFileCheck, mutation suite or seed0 probe is represented as
+validation of a mend. The previous20:00 green results remain evidence only for33, whose new shock exposure is now red.
+
 Merged main d76c762e4 /0.9.285 at1f71a975e; only generated-map conflicts, taking main pending regeneration on the merged
 source. MA2 owns the box. Short local checks use the starter's17:20 override, both memory measures below80% before each JVM.
 The previous20:00 evidence below describes33b0d90db; it is not validation of this pending mend.
+
+**Final compile/index check:** corrected local **--fast exit0**, compile77s, maps regenerated, **0 firm /244 soft** stale
+findings. Parent27476 exits0; OS/counter50.26/50.47%, subsequent guarded Maven/Java starts about50.4%, each below80%.
+The first parent9640 exited1 before compilation because JAVA_HOME was absent; setting the existing JDK21 path fixed that
+launcher failure. Logs target/cbac1/shock-fast*.txt; delegated verdict20261205-214538-697-CBAC1-fixture-6cb6.
+Kept seven semantic map changes plus dials/harnesses/month-order, and restored786 map files that differed only in generated
+date. Source is unchanged after this green compile. The provisional marker remains, explicitly naming the open P1.
+Final pick is **ALL308**, with the existing money/save review line; no --pick suite was run.
+All trial JVMs and the owned fast run have ended; no probe, full suite,80 or dry run was started in this revision.
 
 ## Final mends evidence (12-05, 20:00)
 

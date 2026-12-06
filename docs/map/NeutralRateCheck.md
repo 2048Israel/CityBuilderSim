@@ -1,4 +1,4 @@
-# NeutralRateCheck.java - 682 lines · 20 methods · 21 constants · harnesses
+# NeutralRateCheck.java - 723 lines · 21 methods · 23 constants · harnesses
 
 `ham/citybuildersim/NeutralRateCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -51,7 +51,7 @@
 > 
 > Every city lives in GameFiles.scratch(); none touches a save slot 1-9 (the one save is slot 10 of a scratch folder).
 
-**Uses:** [DebtManager](DebtManager.md) (145), [Bank](Bank.md) (16), [Game](Game.md) (11), [ForeignAccounts](ForeignAccounts.md) (5), [GameFiles](GameFiles.md) (4), [MoneyAudit](MoneyAudit.md) (3), [CentralBankCheck](CentralBankCheck.md) (1), [PriceIndex](PriceIndex.md) (1)
+**Uses:** [DebtManager](DebtManager.md) (149), [Bank](Bank.md) (16), [Game](Game.md) (11), [ForeignAccounts](ForeignAccounts.md) (5), [GameFiles](GameFiles.md) (4), [MoneyAudit](MoneyAudit.md) (3), [CentralBankCheck](CentralBankCheck.md) (1), [PriceIndex](PriceIndex.md) (1)
 
 **Used by (1):** [SaveFileCheck](SaveFileCheck.md)
 
@@ -61,11 +61,11 @@
 |---:|---|
 | 96 | · the bare economy |
 | 213 | · the town |
-| 257 | 1. THE ESTIMATE ALONE |
-| 388 | 2. THE BARE ECONOMY |
-| 420 | 3. THE FLOOR |
-| 447 | 4. THE SAVE |
-| 551 | 5. THE LABOUR GATE |
+| 258 | 1. THE ESTIMATE ALONE |
+| 389 | 2. THE BARE ECONOMY |
+| 421 | 3. THE FLOOR |
+| 448 | 4. THE SAVE |
+| 552 | 5. THE LABOUR GATE |
 
 ## Enum constants
 
@@ -99,8 +99,10 @@
 | 216 | `NeutralRateCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
 | 219 | `NeutralRateCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition: a year of prices, the estimate moved. |
 | 222 | `NeutralRateCheck.ELSEWHERE` | `DebtManager.DEFAULT_INFLATION_TARGET + DebtManager.NEUTRAL_REAL_CEILING` | Fixture: the estimate a game holds before an old save is loaded into it: the ceiling's, far from NEUTRAL_RATE. |
-| 556 | `NeutralRateCheck.NATURAL` | `.06, OVER = TARGET +.01, UNDER = TARGET -.01` | Fixture: the natural unemployment the bare managers' trend is set at, and a core a point over the target (a miss Standard answers whole). |
-| 559 | `NeutralRateCheck.SLACK` | `NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager....` | Fixture: unemployment twice the gate's band from the trend, slack and tight, and half the band, inside it. |
+| 557 | `NeutralRateCheck.NATURAL` | `.06, OVER = TARGET +.01, UNDER = TARGET -.01` | Fixture: the natural unemployment the bare managers' trend is set at, and a core a point over the target (a miss Standard answers whole). |
+| 560 | `NeutralRateCheck.SLACK` | `NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager....` | Fixture: unemployment twice the gate's band from the trend, slack and tight, and half the band, inside it. |
+| 662 | `NeutralRateCheck.PRICE_SHOCK_MONTHS` | `12, QUIET_MONTHS = 120` | A shared one-point annual price disturbance lasts a year; the unchanged real neutral and unemployment supply no independent shift. |
+| 665 | `NeutralRateCheck.SHOCK_RESIDUE` | `DebtManager.NEUTRAL_INFLATION_BAND` | After ten quiet years the shock's remaining neutral error must fit within half a tenth-point reporting step. |
 
 ## Fields (state)
 
@@ -116,13 +118,13 @@
 | 135 | `int corroborating, contradicting, unconfirmed, learning` |  |
 | 224 | `static int audited, auditBroken` |  |
 | 225 | `static String firstBroken` |  |
-| 451 | `static GameFiles files` |  |
+| 452 | `static GameFiles files` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 622 | **type** `public class NeutralRateCheck` | The rate rule's neutral is the city's own estimate, revised as the evidence moves, and bounded (ASH2-N). |
+| 61 | 663 | **type** `public class NeutralRateCheck` | The rate rule's neutral is the city's own estimate, revised as the evidence moves, and bounded (ASH2-N). |
 | 67 | 1 | `static void check(String label, boolean ok)` |  |
 | 69 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 76 | 3 | `static void near(String label, double actual, double expected, double tol)` | A figure against the harness's own, to an absolute tolerance. |
@@ -140,44 +142,45 @@
 | 163 | 47 | `static Run economy(Bank bank, double trueReal, double fallenReal, int fallAt, int fallMonths, boolean stock)` | The original experiment has no labour stock; the separate trap finding explicitly adds the same stock to both gates. |
 | 211 | 1 | `static Run economy(Bank bank, double trueReal)` |  |
 
-### the town (lines 213-256)
+### the town (lines 213-257)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 228 | 10 | `static void play(Game g)` | One month of the clock, as the player's button makes it, its money audit read. |
-| 239 | 17 | `public static void main(String[] args) throws Exception` |  |
+| 239 | 18 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. THE ESTIMATE ALONE (lines 257-387)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 261 | 126 | `static void theEstimateAlone()` |  |
-
-### 2. THE BARE ECONOMY (lines 388-419)
+### 1. THE ESTIMATE ALONE (lines 258-388)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 392 | 27 | `static void theBareEconomy()` |  |
+| 262 | 126 | `static void theEstimateAlone()` |  |
 
-### 3. THE FLOOR (lines 420-446)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 424 | 22 | `static void theFloor()` |  |
-
-### 4. THE SAVE (lines 447-550)
+### 2. THE BARE ECONOMY (lines 389-420)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 454 | 13 | `static boolean savedTrendChecks() throws Exception` | SaveFileCheck borrows the native save fixture, including the labour trend and missing-key loads. |
-| 468 | 82 | `static void theSave() throws Exception` |  |
+| 393 | 27 | `static void theBareEconomy()` |  |
 
-### 5. THE LABOUR GATE (lines 551-682)
+### 3. THE FLOOR (lines 421-447)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 563 | 10 | `static DebtManager gated(double estimate, double unemployment)` | A bare manager on the rule at this estimate, its trend set at NATURAL, the month's labour read at this unemployment. |
-| 574 | 68 | `static void theLabourGate()` |  |
-| 643 | 16 | `static void theIndependentCounterexample()` |  |
-| 659 | 22 | `static void theStockTrap()` |  |
+| 425 | 22 | `static void theFloor()` |  |
+
+### 4. THE SAVE (lines 448-551)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 455 | 13 | `static boolean savedTrendChecks() throws Exception` | SaveFileCheck borrows the native save fixture, including the labour trend and missing-key loads. |
+| 469 | 82 | `static void theSave() throws Exception` |  |
+
+### 5. THE LABOUR GATE (lines 552-723)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 564 | 10 | `static DebtManager gated(double estimate, double unemployment)` | A bare manager on the rule at this estimate, its trend set at NATURAL, the month's labour read at this unemployment. |
+| 575 | 68 | `static void theLabourGate()` |  |
+| 644 | 16 | `static void theIndependentCounterexample()` |  |
+| 667 | 32 | `static void theSharedPriceShock()` |  |
+| 700 | 22 | `static void theStockTrap()` |  |
 

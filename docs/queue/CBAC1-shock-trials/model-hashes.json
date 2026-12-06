@@ -1,0 +1,12 @@
+{
+  "quiet-decay": {
+    "control_sha256": "3fd2f7028a2706b059cdf7d8f32b6bace62c3892b19b79a8bd4aaf14ed16fbce",
+    "candidate_sha256": "929c52bc350d928d68052dbafac36281726f15bffb3818de6734a6c8d755f337",
+    "artifact_directory": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\quiet-decay-candidate"
+  },
+  "response": {
+    "control_sha256": "3fd2f7028a2706b059cdf7d8f32b6bace62c3892b19b79a8bd4aaf14ed16fbce",
+    "candidate_sha256": "6907c63cc380319201052043c3016f5d36cce64149eaff8a3d995c904996110f",
+    "artifact_directory": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\policy-response-candidate"
+  }
+}
