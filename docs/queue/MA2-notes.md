@@ -48,7 +48,7 @@ main, mail `MA2 80? <commit>`; wait for that go. This supersedes the earlier
 02:03 instruction to ask only if busy. Active short Village verification
 continues guarded locally; its combined pin remainsb33. No new80 started.
 
-**Resume point (12-06 03:39):** SectorPicture, PriceLevel exact label,
+**Resume point (12-06 03:52):** SectorPicture, PriceLevel exact label,
 VaultMoneys, PlantFreight, CreditCrunch, LargeExposure, Housing, DeathRecord
 and Village1900 are mended (stars13-15/17-22). BankCheck637/637 on rescue
 model. Root held Village's first weaker proposal, then accepted its revised
@@ -1756,6 +1756,52 @@ final bytes: identical LF, matching the REVISION hash ledger and tested
 source above. Old top-level hashes are excluded. This record is committed
 separately; no source correction or retest of identical code is needed.
 
+
+? 23. **MoneyPages first income creates required content, not replaced
+statement nodes: narrow law correction approved, final proof pending.**
+MA2-g-money's exact original54 focused trace reproduces month57: pool
+before342/after490, kept332, new158; live before343/after491, retained333,
+lost10. Same-month redraw makes0 and live identities exactly match. Retained
+equivalent-main UX25 is complete green, statement245/245, source-equivalent
+to d76 except VERSION. The duplicate original full BOX invocation was stopped
+by its owned wrapper PID14920 (Handle2412); full stopped-gate finding/control
+already retained, no complete fresh original-full pass claimed. Delegate
+must await all owned jobs ended before another own JVM.
+
+At origin, all ten lost nodes are the old nothing-earned income summary.
+The new158 comprise a newly REQUIRED full profit statement139, new money
+rows REPAID_BY_BANK6/WINDOW_INTEREST6, and Destroyed ratio7. This is first
+actual window income. The narrow statement/accounting content is real,
+not a model defect. A model-independent counterexample settles the law:
+even preserving ALL343 prior live nodes, a required visible491-node tree
+cannot reuse90% of its NEW total. New information is not replacement.
+Do not hide this growth by fixture/month selection, speculative pools,
+preallocated hidden nodes or an arbitrary allowance.
+
+Root approves the concrete03:50:47 recommendation in bus
+20261206-035206-493-MA2-5f41, subject to final diff/fixture/mutation review.
+Ordinary pages and ordinary central-statement months retain EXACT original
+`made*10 <= made+kept`90% inequality. ONLY the actual none-earned->earned
+semantic transition may account for genuinely NEW nodes of the newly
+required income subtree, dynamically identified and verified (never a
+hardcoded139 or page-wide waiver). Require EVERY preexisting node outside
+the legitimately retired nothing-summary to survive by identity; same-month
+EVERY-node identity unchanged. Verify all required income row IDs/figures
+and footing against native CentralBankStatements. Remaining ordinary content,
+including new money rows/ratios, stays under the original90% law. Print raw
+332/490 and growth; no claim original denominator passed. KeptCheck is
+unchanged and no conservation/money/save law is relaxed.
+
+Native funded/collected first-income fixture must cause the structural
+transition and real statement. Discard-existing-retention mutation must
+fail identity; suppress-income-content mutation must fail actual content/
+footing. Keep every original page/case/accounting/fresh-picture law; full
+combined named BOX proof required. Helper currently implements/checks,
+no source applied to root and no final green claimed. Evidence stays worker
+`target/gate-money/`; original54 vs d76 then combinedfd868 as dispatched.
+The orchestrator's brief explicitly permits real-behavior law restatement
+with a caused fixture/mutation; this is that correction, not a lower90%
+threshold or new production policy. Full result remains pending.
 
 ## What a player sees
 
