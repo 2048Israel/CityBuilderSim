@@ -453,3 +453,30 @@ the separate restored `--fast` is green too. `tools/known-reds.sh UX25 docs/queu
 all edited files remain LF. The production SectorView diff is clean from the previously reviewed code.
 Push these mends with the provisional marker for REV-UX25d's short look; the failed first dry run is not
 named in a gate-run ship comment and no replacement dry run has been started.
+
+### Final delta review and accepted dry run
+
+REV-UX25d said **SHIP on c130f66fa**: both restated lines hold their law, WORLD is a caused fixture,
+nothing was dropped, and the merge kept UXM1's hooks. The orchestrator's **20261205-191426** mail
+authorized the next dry run immediately, with main still **102e9d5de**; no further merge was due.
+
+The accepted run is of branch **c130f66fa7dd0ecd93fd1f52db0678b24f1c7f6e** against main
+**102e9d5de61c6cba36257804bedc33ee8bf16537**. It completed at **2026-12-06 00:13:44 UTC**
+(2026-12-05 20:13:44 local), **gate exit 0**. The check suite took **3,070 s**, exit **3**, with only
+main's ten known-red harnesses named above; no new exemption was added. Read **unnamed.txt in full**:
+**zero bytes, no unnamed reds**. The dry-run publisher restored its tree and would ship as 0.9.285.
+
+The full suite ran **293 harnesses in 3,048 s: 283 passed, 10 inherited failures**; all **24 display
+harnesses started, none skipped**. SectorPictureCheck passes **214 assertions** in **192.1 s**. KeptCheck
+ends **ALL OK**, **7,893 assertion OK lines**, **542.3 s**; section 47 keeps the list at **0 / 0**, the six
+pictured landlord kinds at **6 / 1**, Investors at **14 / 1**, and statement gates at one forecast.
+A read-only helper matched all ten known-red owners to main's record. It also checked the non-failing
+Monocle buffer-composition output in BorrowScreenCheck, FundingPageCheck and MapWaitCheck: all three
+harnesses pass, and HF1's notes already record that rendering class. The suite retains its three soft
+timing assertions and three observed path assertions; no check was changed for this run.
+
+Retained on the box at **`/home/jerus/cbs/runs/cbs-gate-UX25-qtf28hzb`**, copied home to
+**`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-UX25-qtf28hzb`**. Its `ship.log`, `checks/suite.txt`
+and empty `unnamed.txt` are the final dry-run evidence; nothing was executed or changed in the retained run.
+The matching gate-run comment is the ship file's **first line**. After the dry run only these notes and the
+ship file change; readiness drops the provisional marker in its own last commit and verifies it on origin.

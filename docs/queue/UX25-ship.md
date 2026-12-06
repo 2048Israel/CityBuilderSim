@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX25-qtf28hzb -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX25, every sector its own picture, as full as the steelworks' — 2026-12-05, ready, see docs/queue/UX25-notes.md
