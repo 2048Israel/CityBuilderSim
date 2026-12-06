@@ -461,3 +461,12 @@ recovery assertions are the guard, and are rerun unchanged on the final source.
 findings. The following final run refreshes Kept and the affected shared-drawer
 guards, after pictures and the official after trace; the unchanged main baseline is
 retained. No new result is claimed until those jobs finish.
+
+CBAC1's ensemble then occupied the box. While it ran, the standing short-laptop
+exception was used for one serial final-source sequence: SankeyCheck and
+UiSteadyCheck both exit 0 on 2b66bc7d5. The direct runner admitted their exact JVMs
+32532 and 35552 at 51.22% and 49.23% committed. Driver 28328 and both JVMs ended
+before box handoff. Logs/commands/receipts are
+`target/UX26-direct-{SankeyCheck,UiSteadyCheck}-tagfix-final.*`; no timing test or
+picture ran locally. After the box cleared, the helper resumed with these duplicates
+skipped and full unchanged KeptCheck first; no reservation was taken.
