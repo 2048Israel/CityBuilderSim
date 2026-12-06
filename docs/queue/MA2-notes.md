@@ -59,10 +59,17 @@ source, restored only the reviewed source, then detached worker original54,
 clean. MA2-g-village original turn ended idle/exit0, all39 processes ended;
 its first proposed patch is NOT accepted (star22). Root reviewed its diff,
 held the weaker standing aggregate check, and requested a caused aggregate
-fixture retaining original1.5 and coverage. The SAME exclusive delegate now
-runs revision turn2 at combinedb33 with its saved proposed source, host
-PID23440; revision dispatch OS/counter55.2223%/55.2533%, brief
-`target/MA2-g-village-revision-brief.md`. No Village source applied to root.
+fixture retaining original1.5 and coverage. The first revision dispatch reused an existing name and MemWatch refused
+it (notification went to starter aliasMA2). Turn2 PID23440 only answered the
+older interim request and ended idle/alljobsended. Root found and corrected
+this03:16:56: sent the full revision brief as normal follow-up mail,
+20261206-031656-077-MA2-ff76, with explicit revision/MA2cx-reporting direction.
+OS/counter55.3083%/55.3116% before this resume request. Revision now queued
+for the SAME exclusively assigned worker at combinedb33 with its saved
+proposed patch; verify actual host turn/PID on dispatch. Brief
+`target/MA2-g-village-revision-brief.md`. Every progress/request/final must
+explicitly go to listenerMA2cx (send both if starterMA2 is required), not
+MA2 alone. No Village source applied to root.
 Root keeps decisions; no blanket threshold reduction. Wait for revised
 report/all jobs ended/idle before reuse. Root has no other running job.
 
