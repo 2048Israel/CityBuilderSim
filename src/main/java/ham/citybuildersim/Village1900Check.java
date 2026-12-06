@@ -24,7 +24,9 @@ import java.io.PrintStream;
  *      would support than the room it leaves the village to grow, and that room (the target over its people, less one) is under today's
  *      twin's
  *   3. THE SKILLS: posts drawn for today's diploma-holders meet 1901's workers, who mostly hold none: the 1900 village's diploma posts
- *      outnumber its diploma workers many times over while today's twin's are covered, and the exporters' first plant (the
+ *      outnumber its diploma workers many times over while today's twin's are covered, when a funded public-works order
+ *      calls the standing builders' crews back in isolated month-60 copies; the unchanged played samples are kept for every
+ *      other finding. The exporters' first plant (the
  *      Fabrication Shop, whose 1900 recipe asks several times today's diploma crew) meets it at the gate month in the diploma band:
  *      today's twin's diploma workers cover the plant's diploma posts and the 1900 village's do not, and the village cannot pass the
  *      staffing gate, Sector.MIN_STAFFABLE_TO_ORDER
@@ -55,7 +57,9 @@ import java.io.PrintStream;
  *      equal an identically founded control's month with apprentices off.
  *
  * Every fixture CAUSES its condition: the cities are founded on scratch folders by the playtest's own founding and played by the
- * playtest's own advisor and automatic works; section 9 sets fitted counts and section 10 seeds a funded school town and finishing
+ * playtest's own advisor and automatic works; section 3 orders one Paved Road normally in scratch copies without advancing the month,
+ * so real paid work calls for existing standing posts, without constructing an exporter through its staffing gate. Section 9 sets fitted
+ * counts and section 10 seeds a funded school town and finishing
  * students through the existing fixtures' model restores. Figures are asserted against the
  * model's own constants and methods (RealEstate.TARGET_RENT_BURDEN, Sector.MIN_STAFFABLE_TO_ORDER, Recipes.homeScale(),
  * ArrivalMix.tradeShareAt()) and the twins' figures, with the margins below stated once.
@@ -229,9 +233,13 @@ public class Village1900Check {
     static void skills(Seen y1900, Seen today) {
         out.println("\n--- 3. the skills: posts drawn for today's diploma-holders, and 1901's workers ---");
         int diploma = WageBand.DIPLOMA.ordinal();
-        double[] p1900 = postsByBand(y1900.g), pToday = postsByBand(today.g);
-        double[] w1900 = y1900.g.getPopulationManager().workforceByBand(), wToday = today.g.getPopulationManager().workforceByBand();
-        out.printf("   diploma posts and workers at month %d: 1900 %.0f for %.1f, today %.0f for %.1f%n", MONTHS,
+        out.printf("   unchanged played samples at month %d: diploma posts/workers 1900 %.0f/%.1f, today %.0f/%.1f%n", MONTHS,
+                postsByBand(y1900.g)[diploma], y1900.g.getPopulationManager().workforceByBand()[diploma],
+                postsByBand(today.g)[diploma], today.g.getPopulationManager().workforceByBand()[diploma]);
+        Game[] demand = aggregateDemand(y1900.g, today.g);
+        double[] p1900 = postsByBand(demand[0]), pToday = postsByBand(demand[1]);
+        double[] w1900 = demand[0].getPopulationManager().workforceByBand(), wToday = demand[1].getPopulationManager().workforceByBand();
+        out.printf("   offered standing diploma posts and workers with funded work at month %d: 1900 %.0f for %.1f, today %.0f for %.1f%n", MONTHS,
                 p1900[diploma], w1900[diploma], pToday[diploma], wToday[diploma]);
         check("the 1900 village's diploma posts outnumber its diploma workers over " + SHORT_OF_DIPLOMAS + " times",
                 p1900[diploma] > SHORT_OF_DIPLOMAS * w1900[diploma], String.format("%.0f for %.1f", p1900[diploma], w1900[diploma]));
@@ -251,6 +259,85 @@ public class Village1900Check {
                 today.gateDiplomaWorkers >= today.gateDiplomaWanted, String.format("%.1f for %.0f", today.gateDiplomaWorkers, today.gateDiplomaWanted));
         check("while the 1900 village's do not cover its own", y1900.gateDiplomaWorkers < y1900.gateDiplomaWanted,
                 String.format("%.1f for %.0f", y1900.gateDiplomaWorkers, y1900.gateDiplomaWanted));
+    }
+
+    /** One native public-works order calls for the standing crews, without changing either played sample or its calendar. */
+    static Game[] aggregateDemand(Game... played) {
+        Game[] towns = played.clone();
+        for (int i = 0; i < played.length; i++) {
+            Game source = played[i];
+            String arm = source.foundedUnfitted() ? "1900" : "today";
+            double[] sourceState = skillState(source);
+            double sourceCash = source.getCash(), sourceDebt = source.getCityDebt();
+            boolean[] saved = { false };
+            Game[] loaded = { null };
+            quietly(() -> {
+                saved[0] = source.saveGame(10, "aggregate-demand").ok;
+                if (saved[0]) {
+                    loaded[0] = new Game(source.getGameFiles());
+                    loaded[0].loadGameSave(10);
+                }
+            });
+            Game g = loaded[0];
+            boolean restored = saved[0] && g != null && g.getLoadFailure() == null;
+            check("fixture " + arm + ": a scratch copy keeps the played month, population and diploma workforce", restored
+                    && g.getMonth() == MONTHS && g.foundedUnfitted() == source.foundedUnfitted()
+                    && g.getPopulationManager().getPopulation() == source.getPopulationManager().getPopulation()
+                    && java.util.Arrays.equals(g.getPopulationManager().workforceByBand(), source.getPopulationManager().workforceByBand())
+                    && java.util.Arrays.equals(g.getPopulationManager().getSkilledHeads(), source.getPopulationManager().getSkilledHeads()));
+            if (!restored) continue; // The fixture is red; keep the original town for the aggregate findings as well.
+            towns[i] = g;
+            double[] before = skillState(g);
+            BuildingsTemplate road = LongPlaytest.template(g, "Paved Road");
+            Game.BuildQuote invoice = g.quoteBuild(road, 1);
+            double cash = g.getCash(), debt = g.getCityDebt(), owed = g.getBuildingManager().getRemainingConstructionPoints();
+            long roads = g.getBuildingManager().getQuantity(road.getId()), exporters = standing(g, EXPORTER);
+            long sites = g.getBuildingManager().getStack(road) == null ? 0 : g.getBuildingManager().getStack(road).getUnderConstruction();
+            int diploma = WageBand.DIPLOMA.ordinal();
+            long buildersBefore = g.getBuildingManager().getPostsOfferedBySector("Construction")[JobType.DIPLOMA.ordinal()];
+            double postsBefore = postsByBand(g)[diploma], shareBefore = g.getSectors().construction().getPostsOfferedShare();
+            check("fixture " + arm + ": one ordinary road is affordable on owned land and adds no posts itself",
+                    invoice.total > 0 && invoice.total <= cash && road.getLandSqFt() <= g.getLandManager().getAvailableSqFt()
+                            && road.getTotalJobs() == 0 && road.getConstructionPoints() > 0);
+            Game.BuildResult[] order = { null };
+            quietly(() -> order[0] = g.buildStack(road, 1, false));
+            check("fixture " + arm + ": the normal land, funding and construction gates accept the road", order[0] == Game.BuildResult.SUCCESS);
+            check("fixture " + arm + ": cash pays the actual invoice without borrowing",
+                    Math.abs(g.getCash() - (cash - invoice.total)) < 1e-9 * Math.max(1, invoice.total) && g.getCityDebt() == debt);
+            check("fixture " + arm + ": the paid order adds real site work, leaving standing roads and exporters unchanged",
+                    g.getBuildingManager().getRemainingConstructionPoints() - owed >= road.getConstructionPoints()
+                            && g.getBuildingManager().getStack(road).getUnderConstruction() == sites + 1
+                            && g.getBuildingManager().getQuantity(road.getId()) == roads && standing(g, EXPORTER) == exporters);
+            quietly(() -> g.getSimulationEngineForTest().updatePopulation(g));
+            long buildersAfter = g.getBuildingManager().getPostsOfferedBySector("Construction")[JobType.DIPLOMA.ordinal()];
+            double postsAfter = postsByBand(g)[diploma];
+            check("fixture " + arm + ": real work calls for all standing builder posts, reoffering any idle crews",
+                    g.getSectors().construction().getPostsOfferedShare() == 1 && buildersAfter > 0
+                            && (shareBefore < 1 ? buildersAfter > buildersBefore : buildersAfter == buildersBefore));
+            check("fixture " + arm + ": the offered aggregate changes by the existing builders' actual posts alone",
+                    postsAfter - postsBefore == buildersAfter - buildersBefore
+                            && g.getPopulationManager().getJobs()[JobType.DIPLOMA.ordinal()] == g.getJobs()[JobType.DIPLOMA.ordinal()]);
+            check("fixture " + arm + ": demand changes no month, cohort, skill, school pipeline or apprentice flow",
+                    g.getMonth() == MONTHS && java.util.Arrays.equals(before, skillState(g)));
+            check("fixture " + arm + ": the played sample keeps all people, schooling, cash and debt",
+                    java.util.Arrays.equals(sourceState, skillState(source)) && source.getCash() == sourceCash && source.getCityDebt() == sourceDebt);
+            out.printf("   %s road invoice %.6f, work owed %.0f -> %.0f, builder diploma posts %d -> %d, aggregate %.0f -> %.0f%n",
+                    arm, invoice.total, owed, g.getBuildingManager().getRemainingConstructionPoints(), buildersBefore, buildersAfter, postsBefore, postsAfter);
+        }
+        return towns;
+    }
+
+    /** Stocks and kept school/apprentice flows observed before and after the fixture's order and native jobs phase. */
+    static double[] skillState(Game g) {
+        java.util.List<Double> state = new java.util.ArrayList<>();
+        for (AgeBand age : AgeBand.values()) { state.add(g.getCohorts().get(age)); state.add(g.getCohorts().getPromoted(age)); }
+        for (AdultStage stage : AdultStage.values()) { state.add(g.getCohorts().get(stage)); state.add(g.getCohorts().getPromoted(stage)); }
+        for (double[] row : new double[][] { g.getPopulationManager().getSkilledHeads(), g.getPopulationManager().getLicensedHeads(),
+                g.getPopulationManager().workforceByBand(), g.getEducation().getStudying(), g.getEducation().getGraduates(), g.getEducation().getEverGraduated() })
+            for (double value : row) state.add(value);
+        for (EducationType type : EducationType.values()) for (double value : g.getEducation().cohortsInFlight(type)) state.add(value);
+        state.add(g.getEducation().getNewDiplomas()); state.add(g.getEducation().getFinished()); state.add(g.getPopulationManager().getLastApprentices());
+        return state.stream().mapToDouble(Double::doubleValue).toArray();
     }
 
     /* ---------------------------------------------------------------- 4 */
