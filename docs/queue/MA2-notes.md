@@ -35,7 +35,7 @@ model). This supersedes merging each main ship mid-trace: complete the
 original d76-controlled mends first, then merge. Money review for the newly
 added rescue methods remains required by the contract; no review claim.
 
-**Resume point (12-06 02:23):** SectorPicture, PriceLevel label, VaultMoneys,
+**Resume point (12-06 02:34):** SectorPicture, PriceLevel label, VaultMoneys,
 PlantFreight, CreditCrunch, LargeExposure and Housing are mended (stars
 13-15/17-20); BankCheck is 637/637 on the rescue model. Kept's harness-only
 lifecycle mend (star 16) has its caused regression/mutation green, but full
@@ -47,12 +47,20 @@ full named each 78 printed OK/0 FAIL; both original-law mutations bite.
 Three original traces remain: MoneyPages, DeathRecord and Village1900.
 Housing is committed/pushed8de714810. After verifying its source hash and
 saved patch, root restored only that reviewed source in the released worker
-and detached it at8de714810, clean. MA2-g-kept-final2 now exclusively owns
-`ma2cx-gate-fix`, full named Kept ONLY on that exact source; brief
-`target/MA2-g-kept-final2-brief.md`. Host PID28976, admission OS/counter
-48.1840%/48.1803%, box free06:22. Unique fresh-output provenance required;
-no actual full-harness admission or result claimed yet. Wait for report,
-all jobs ended and idle before reuse. Safe two-source protocol for remaining
+and detached it at8de714810, clean. MA2-g-kept-final2 returned PENDING twice, all owned jobs ended, idle/exit0.
+The initial no-other-checks restriction was unnecessary: root corrected it
+at06:26 because2of3 lanes still explicitly admitted a check. On the resumed
+turn, however, nightly had taken the box since06:30; actual admission NO,
+exit8 before compile/batch/JVM. Zero fresh Kept assertions in either attempt.
+Unique evidence `../ma2cx-gate-fix/target/gate-kept/final2-20261206-022518-8de714810/`
+and `final3-20261206-0231-8de714810/`; no stale log accepted. Full Kept
+remains pending. Root verified worker tracked-clean and previous delegate
+idle/all jobs ended, detached original54, then dispatched MA2-g-death ONLY.
+This delegate now exclusively owns `ma2cx-gate-fix`: original54 vs main d76,
+then combinedc1b467f71 under the two-source protocol. Host PID26728, dispatch
+OS/counter50.5532%/50.5400%; brief `target/MA2-g-death-brief.md`. Short
+laptop harness is authorized under the guarded override while nightly has
+the box. Wait for final report/all jobs ended/idle before reuse. Safe two-source protocol for remaining
 original reds: `target/MA2-original-red-two-source.md`; original54 against
 frozen d76, then proposed mend on root-supplied combined pin with rescue
 retained. Root has no other job running. Final fast/named, fresh80 against CBAC1,
