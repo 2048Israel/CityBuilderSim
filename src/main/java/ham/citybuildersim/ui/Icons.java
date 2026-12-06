@@ -601,6 +601,26 @@ public final class Icons {
     }
 
     /**
+     * The icon of a tax, by the name the Policy screen or TaxPolicy gives it (UX23: every row that names a tax carries it): profit
+     * the sector, sales the shops, wage the bill, property the homes, fuel duty the pump, port dues the anchor and capital gains
+     * the arrow up. The key is read without case, spaces or punctuation ("Port dues", "portDues", "port"); one that is none of
+     * them, or null, is OVERVIEW's path, as ofCategory's is.
+     */
+    public static String ofTax(String tax) {
+        String k = tax == null ? "" : tax.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z]", "");
+        switch (k) {
+            case "profit":                                          return SECTOR;
+            case "sales":                                           return SHOPS;
+            case "wage":                                            return BILL;
+            case "property":                                        return HOMES;
+            case "fuel": case "fuelduty":                           return FUEL_PUMP;
+            case "port": case "portdues":                           return ANCHOR;
+            case "gains": case "capitalgains": case "gainsinclusion": return UP;
+            default:                                                return OVERVIEW;
+        }
+    }
+
+    /**
      * The icon of a named episode's kind (0.7.37, City History's hard
      * times): a recession or a depression the History chart's own line,
      * a slump the out of work, an epidemic the cross, a financial crisis the

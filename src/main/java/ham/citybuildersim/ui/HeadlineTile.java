@@ -1,9 +1,13 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Alerts;
 import ham.citybuildersim.ui.Palette.Fonts;
 import ham.citybuildersim.ui.UserInterface.Headline;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -24,6 +28,60 @@ import static ham.citybuildersim.ui.UserInterface.TILE_LABEL;
  * grew it, and the window's class was not to grow with the frame.
  */
 final class HeadlineTile extends Region {
+
+    /** The strip's six figures, the treasury's block among them: what an alert can be about (UX23). */
+    enum Tile { TREASURY, POPULATION, GDP, INFLATION, OUT_OF_WORK, POLICY_RATE }
+
+    /**
+     * Which tile each kind of alert is about, the one place it is said: the figure the tile prints is the figure the alert's line is about
+     * (the treasury's month for its cash, the budget and the government's wealth; the year's output; the year's prices and what is
+     * believed of the bank; the people out of work; the rate the city borrows at and the currency's price). A kind not here is
+     * about no figure of the strip.
+     */
+    static final Map<Alerts.Kind, Tile> ABOUT = Collections.unmodifiableMap(new EnumMap<>(Map.ofEntries(
+            Map.entry(Alerts.Kind.TREASURY, Tile.TREASURY), Map.entry(Alerts.Kind.BUDGET, Tile.TREASURY), Map.entry(Alerts.Kind.WEALTH, Tile.TREASURY),
+            Map.entry(Alerts.Kind.POPULATION, Tile.POPULATION),
+            Map.entry(Alerts.Kind.OUTPUT, Tile.GDP),
+            Map.entry(Alerts.Kind.PRICES, Tile.INFLATION), Map.entry(Alerts.Kind.DEFLATION, Tile.INFLATION),
+            Map.entry(Alerts.Kind.OUT_OF_WORK, Tile.OUT_OF_WORK),
+            Map.entry(Alerts.Kind.BORROWING, Tile.POLICY_RATE), Map.entry(Alerts.Kind.MONEY_LEAVING, Tile.POLICY_RATE))));
+
+    /** The key a tile's (or the treasury block's) foot colour is kept under in its properties, "" for none: what a check reads. */
+    static final String FOOT = "alert.foot";
+
+    /** The foot under a tile: red where an alert on the row is about it and any of them is red, amber where only ambers are, "" where none is open (a put-away alert is not on the row). */
+    static String footOf(Alerts.View view, Tile tile) {
+        String foot = "";
+        if (view != null) {
+            for (Alerts.Alert a : view.row()) {
+                if (ABOUT.get(a.kind()) != tile) continue;
+                if (a.isBad()) return Palette.BAD;
+                foot = Palette.WARN;
+            }
+        }
+        return foot;
+    }
+
+    /** The word an open alert gives the treasury's line ("hoarding", "broke"): the first alert about it on the row (red before amber), its title's state where it has one, else the kind's own; "" for a tile that has none or no alert. */
+    static String stateOf(Alerts.View view, Tile tile) {
+        if (view == null || tile != Tile.TREASURY) return "";
+        for (Alerts.Alert a : view.row()) {
+            if (ABOUT.get(a.kind()) != tile) continue;
+            int colon = a.title().indexOf(": ");
+            return switch (a.kind()) {
+                case WEALTH -> colon > 0 ? a.title().substring(colon + 2).toLowerCase() : "wealth";
+                case TREASURY -> "low";
+                default -> "in deficit";
+            };
+        }
+        return "";
+    }
+
+    /** A border's four sides for a tile's colour with a foot under it: top, right, bottom, left. */
+    static String edge(String side, String foot) {
+        return foot.isEmpty() ? side : side + " " + side + " " + foot + " " + side;
+    }
+
     private final Label label = new Label();
     private final HBox labelRow = new HBox(4, label);
     private final Label figure = new Label();

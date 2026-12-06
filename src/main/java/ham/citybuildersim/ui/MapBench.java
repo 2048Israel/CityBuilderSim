@@ -80,6 +80,33 @@ public final class MapBench {
     public static String people(double v) { return Money.people(v); }
     public static String figure(BuildCard.Figures f) { return MapCards.figureWords(f); }
     public static String owner(MapBuildings.Card c) { return MapCards.ownerWords(c); }
+    /** How much of the map's picture the dark fill takes while a set is lit (MapLit.DIM_ALPHA), and the colour it goes to as "#rrggbb". */
+    public static double dimAlpha() { return MapLit.DIM_ALPHA; }
+    public static String dimColour() { return Palette.PANEL; }
+    public static String pct(double share) { return BuildScreen.pct(share); }
+    /** Construction's screen name and its Pull down level, which the card's Pull down lands on. */
+    public static String constructionScreen() { return ConstructionScreen.SCREEN; }
+    public static String pullDownLevel() { return ConstructionScreen.PULL_DOWN; }
+    /** An investors' card's figures as the sector page says them (SectorScreen's own functions): KEPT, and the account with what it owes. */
+    public static String sectorKept(Game g, Sector s) { return SectorScreen.m(g.getSectorBooks().get(s).netIncome()); }
+    public static String sectorAccount(Game g, Sector s) {
+        ham.citybuildersim.SectorBooks.SectorMonth now = g.getSectorBooks().get(s);
+        return SectorScreen.m(now.cash()) + " · " + SectorScreen.owesFigure(now);
+    }
+    /** The builders' queue in months as Construction's page reads it, NaN where it is stalled. */
+    public static double queueMonths(Game g) { return ConstructionScreen.queueMonths(g); }
+    /** The words the lit card gives the queue after the sites ("14 mo", or "" where none): Construction's own. */
+    public static String queueWords(Game g) { return ConstructionScreen.queueWords(g); }
+    /** The need the card says a city's building serves, as the sidebar's circle says it: "Schools" and "100%"; null where none. */
+    public static String[] needServed(Game g, BuildingsTemplate t) {
+        ham.citybuildersim.CityNeeds.Ring r = MapBuildings.served(g, t, SummaryScreen.WORDS);
+        return r == null ? null : new String[] { r.circle().word() + ", the need", r.figure() };
+    }
+    /** The sector page's gate that cuts most and its share, as the card says them: {words, share}; null where the card leads with another figure. */
+    public static String[] runsOf(Sector s) {
+        MapCards.Runs r = MapCards.runsOf(s);
+        return r == null ? null : new String[] { r.figure(), r.words(), r.cut() };
+    }
 
     private <T> T fx(Callable<T> c) throws Exception { return FollowBench.fx(c); }
 
@@ -371,6 +398,25 @@ public final class MapBench {
     /** The lit legend's words, in order. */
     public List<String> legendWords() throws Exception { return fx(() -> words(ui.frame.cards.legend)); }
 
+    /**
+     * The card's (false) or the lit legend's (true) words drawn shorter than their own (EdgeBench.cutOf: an ellipsis, or nothing where not even that
+     * fits), as "the words -> as drawn", laid out first; empty where every word on it is whole (UX23: the lit card's line and its door were cut at 320 px).
+     */
+    public List<String> cutWords(boolean legend) throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node box = legend ? ui.frame.cards.legend : ui.frame.cards.card;
+            if (!PagePictures.shown(box)) return out;
+            box.applyCss();
+            if (box instanceof Parent p) p.layout();
+            walk(box, n -> {
+                String cut = n.isVisible() ? EdgeBench.cutOf(n) : null;
+                if (cut != null) out.add(((javafx.scene.control.Labeled) n).getText() + " -> " + cut);
+            });
+            return out;
+        });
+    }
+
     private static double[] placed(Region r) {
         return !PagePictures.shown(r) ? null : new double[] { r.getTranslateX(), r.getTranslateY(), r.getWidth(), r.getHeight() };
     }
@@ -392,6 +438,71 @@ public final class MapBench {
             if (found[0] == null) throw new IllegalArgumentException("nothing to press says " + words);
             found[0].getOnMouseClicked().handle(mouse(MouseEvent.MOUSE_CLICKED, 1, 1, false));
         });
+    }
+
+    /** What the lit card lists: the whole set, where the map may have one kind of it alone (lit()). */
+    public MapBuildings.Lit cardSet() throws Exception { return fx(() -> ui.frame.cards.lit()); }
+
+    /** Whether the last frame dimmed the rest of the map. */
+    public boolean dimmed() throws Exception { return fx(() -> map().lit().dimmed()); }
+
+    /** A kind's box on the lit card pressed, as a click presses it; false where it has none or lights nothing. */
+    public boolean pressKindBox(BuildingsTemplate t) throws Exception {
+        boolean[] done = { false };
+        act(() -> walk(ui.frame.cards.legend, n -> {
+            if (!done[0] && PagePictures.shown(n) && Integer.valueOf(t.getId()).equals(n.getProperties().get(MapCards.KIND_BOX)) && n.getOnMouseClicked() != null) {
+                n.getOnMouseClicked().handle(mouse(MouseEvent.MOUSE_CLICKED, 1, 1, false));
+                done[0] = true;
+            }
+        }));
+        return done[0];
+    }
+
+    /** Whether a kind's box on the lit card is ticked (it is lit on the map); false with none. */
+    public boolean kindBoxOn(BuildingsTemplate t) throws Exception {
+        return fx(() -> {
+            boolean[] on = { false };
+            walk(ui.frame.cards.legend, n -> {
+                if (n instanceof Label l && Integer.valueOf(t.getId()).equals(n.getProperties().get(MapCards.KIND_BOX)) && "✓".equals(l.getText())) on[0] = true;
+            });
+            return on[0];
+        });
+    }
+
+    /** The sites row's box on the lit card: whether it has one, and whether it has a handler (it must not). */
+    public boolean[] siteBox() throws Exception {
+        return fx(() -> {
+            boolean[] out = { false, false };
+            walk(ui.frame.cards.legend, n -> {
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() > 2 && row.getChildren().get(2) instanceof Label name && "On site, still building".equals(name.getText())) {
+                    out[0] = true;
+                    out[1] = row.getChildren().get(0).getOnMouseClicked() != null;
+                }
+            });
+            return out;
+        });
+    }
+
+    /** The tip on the sites' box of the lit card, or null with none. */
+    public String siteTip() throws Exception {
+        return fx(() -> {
+            String[] said = { null };
+            walk(ui.frame.cards.legend, n -> {
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() > 2 && row.getChildren().get(2) instanceof Label name && "On site, still building".equals(name.getText())) {
+                    javafx.scene.control.Tooltip tip = Kept.tipOf(row.getChildren().get(0));
+                    said[0] = tip == null ? null : tip.getText();
+                }
+            });
+            return said[0];
+        });
+    }
+
+    /** Construction's Pull down as the card's Pull down leaves it: the screen's tab and the name picked (null for none). */
+    public String[] pullDownPick() throws Exception { return fx(() -> new String[] { ui.constructionScreen.tab, ui.constructionScreen.pick }); }
+
+    /** The sector whose books are open (its key, or null), whether they are in the Statement view, and the statement they landed at. */
+    public String[] booksOpen() throws Exception {
+        return fx(() -> new String[] { ui.sectorScreen.openSector == null ? null : ui.sectorScreen.openSector.key(), String.valueOf(ui.sectorScreen.statementView), ui.sectorScreen.booksAt, ui.sectorScreen.sectorPage });
     }
 
     /** The link a kind's card has: its words. */

@@ -336,7 +336,7 @@
     "fee": true, "feeNote": "", "work": 59, "study": "research-1900 8.1" },
   { "code": "PE12", "name": "Synthetic ammonia", "field": "ENGINEERING", "kind": ["building"], "size": "building",
     "year": 1913, "month": 9, "monthKnown": true, "world": "Sep 1913, Oppau (BASF)",
-    "touches": "a fertiliser works (no FERTILISER good yet; Q11)",
+    "touches": "a fertiliser works (no fertiliser good yet)",
     "effect": "nitrogen from the air; no yield figure gathered", "sources": ["P2.54"],
     "needs": [], "requires": "",
     "fee": true, "feeNote": "", "work": 59, "study": "research-1900 8.1" },

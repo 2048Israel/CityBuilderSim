@@ -1,0 +1,15 @@
+UX23 Letters review mends: two-notice revision on detached 24329255b; only KeptCheck.java and ui/KeptBench.java changed.
+Updated patch: target/ux23-letters-review.patch. Logs, both full files and temporary driver: target/ux23-letters-review/.
+Actual Notice A/B insertions each require HANDED_BACK=.9 by native identity: normal 132/132 and 136/136.
+Eight caused native states compare signatures AND pixels: raised A/B, read A/B, unfolded A/B, removed A/B; common tolerances unchanged.
+Cross-notice premises: B stays unread while A is read/open; reading B retains A open; unfolding B folds A; removing A retains B open until B is removed.
+Fresh AlertsScreen.page uses an empty pool in the native frame; original boxes are restored without a healing redraw.
+Real month growth remains: letter count 31->32, run 1148->1199px, clamped physical pixel 400->400.
+A/B normal exit 0/44s, compile 11s; final restored normal exit 0/44s, compile 11s; all 16 signature/pixel comparisons green.
+Actual UserInterface.noticeRow opacity mutation adds row.setOpacity(row.getOpacity()*.5); all 16 state comparisons RED; exit 4/44s, compile 11s.
+Mutation pixel deltas, raised A/B, read A, unfolded A, read B, unfolded B, removed A/B: 48324, 50209, 52019, 77605, 77514, 77514, 75718, 48324.
+Prior unchanged reuse mutation: new Object notice scopes give 8/132 RED plus original month identity RED; exit 4/37s.
+Prior unchanged growth: actual Kept.Places p.value fraction gives 400->418 RED (exit 4/35s); Letters-to-top gives 400->0 RED alone (exit 4/36s).
+Removing only keepMenu hold stayed green, retained as a nonproof control. All runs used official check-box.sh and a temporary registered DISPLAY driver; no PC JVMs or real saves.
+Root R1/R4 logs: Alerts has no failure; unchanged compact draws made 0/draws 1/children 0/sets 0; Timing has exactly one metadata failure, missing RankingsCheck.
+Mutations and temporary registry removed; no staging/commits; diff/LF clean; all 10 owned job PIDs finished. Read-only AlertRow review found no critical issue.

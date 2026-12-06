@@ -206,6 +206,16 @@ final class SectorScreen {
         showSectorMenu();
     }
 
+    /** One business's income statement in the Statement view, in one draw (UX23: the map card's "Its statement"): its books at Income with the Statement view on. */
+    void openSectorStatement(Sector sector) {
+        openSector = sector;
+        economy = false;
+        land(STATEMENTS[0]);
+        statementView = true;
+        ui.innerScrollAt.remove("showSectorMenu:body");
+        showSectorMenu();
+    }
+
     /** One of the open business's pages, at its top; one of today's five names lands where land() says. */
     void open(String page) {
         land(page);
@@ -4851,7 +4861,7 @@ final class SectorScreen {
                     controlDoor(Icons.LAND, "the ground it can buy: Land office", () -> ui.landScreen.showLandMenu()),
                     controlDoor(Icons.POLICY, "the tax it pays: Policy › Taxes", () -> openPolicy("Taxes", "Everything")),
                     controlDoor(Icons.STAFF, "the wages it competes against: Policy › Wages", () -> openPolicy("Wages", "The floor")),
-                    controlDoor(Icons.BANK, "the rate it borrows at: Policy › Money", () -> openPolicy("Money", "The policy rate")));
+                    controlDoor(Icons.BANK, "the rate it borrows at: Bank › The dials", () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
             return doors;
         }));
     }

@@ -1,4 +1,4 @@
-# SalesTaxLedger.java - 228 lines · 22 methods · 1 constants · model
+# SalesTaxLedger.java - 248 lines · 24 methods · 1 constants · model
 
 `ham/citybuildersim/SalesTaxLedger.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 
 **Uses:** [TaxPolicy](TaxPolicy.md) (2)
 
-**Used by (5):** [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [PolicyCheck](PolicyCheck.md), [PolicyScreen](PolicyScreen.md), [SectorScreen](SectorScreen.md)
+**Used by (6):** [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [PolicyCheck](PolicyCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 
@@ -47,7 +47,7 @@
 |---:|---|
 | 58 | WHAT HAPPENED THIS MONTH |
 | 129 | WHAT IT COMES TO |
-| 170 | · save and restore |
+| 190 | · save and restore |
 
 ## Constants
 
@@ -61,16 +61,16 @@
 |---:|---|---|
 | 46 | `private final Map<String, double[]> rows` |  |
 | 52 | `private double totalRemitted` |  |
-| 174 | `public String sector` |  |
-| 175 | `public double taxableSales, importTax, zeroRated, creditedInput, payable, credit` |  |
-| 179 | `public double totalRemitted` |  |
-| 180 | `public List<Row> rows` |  |
+| 194 | `public String sector` |  |
+| 195 | `public double taxableSales, importTax, zeroRated, creditedInput, payable, credit` |  |
+| 199 | `public double totalRemitted` |  |
+| 200 | `public List<Row> rows` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 44 | 185 | **type** `public class SalesTaxLedger` | The month's sales tax, as tax payable less input tax credits. |
+| 44 | 205 | **type** `public class SalesTaxLedger` | The month's sales tax, as tax payable less input tax credits. |
 | 54 | 3 | `private double[] row(String sector)` |  |
 
 ### WHAT HAPPENED THIS MONTH (lines 58-128)
@@ -84,7 +84,7 @@
 | 107 | 7 | `public double chargeImport(String sector, double landedCost, TaxPolicy policy)` | Tax on goods bought from outside the city, at the BUYER's rate: charged on the way in and credited, which nets to zero for a sector that resells locally - the tax lands on the final sale either way. |
 | 116 | 12 | `public String deepestRefund()` | The sector in the biggest refund position this month, or null if none is. |
 
-### WHAT IT COMES TO (lines 129-169)
+### WHAT IT COMES TO (lines 129-189)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -98,16 +98,18 @@
 | 153 | 1 | `public double getImportTax(String s)` |  |
 | 155 | 1 | `private boolean has(String s)` |  |
 | 158 | 1 | `public boolean isInRefund(String s)` | True when the city owes this sector rather than the other way round. |
-| 165 | 4 | `public void startMonth()` | Clears the month. |
+| 164 | 5 | `public double totalRefunded()` | What the city paid back this month to the sectors in refund: the sum of each such row's -getNet(). |
+| 174 | 5 | `public double totalPaidIn()` | What the sectors not in refund remitted this month: the sum of each such row's getNet(). |
+| 185 | 4 | `public void startMonth()` | Clears the month. |
 
-### save and restore (lines 170-228)
+### save and restore (lines 190-248)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 173 | 4 | **type** `public static final class Row` | One sector's row, as the save carries it. |
-| 178 | 4 | **type** `public static final class State` |  |
-| 183 | 17 | `public State toState()` |  |
-| 202 | 16 | `public boolean restore(State s)` |  |
-| 219 | 1 | `public void reset()` |  |
-| 222 | 6 | `public void redenominate(double scale)` | The month's VAT working, in the new unit. |
+| 193 | 4 | **type** `public static final class Row` | One sector's row, as the save carries it. |
+| 198 | 4 | **type** `public static final class State` |  |
+| 203 | 17 | `public State toState()` |  |
+| 222 | 16 | `public boolean restore(State s)` |  |
+| 239 | 1 | `public void reset()` |  |
+| 242 | 6 | `public void redenominate(double scale)` | The month's VAT working, in the new unit. |
 

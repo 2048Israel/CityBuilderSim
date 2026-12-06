@@ -96,10 +96,10 @@ public final class KeptBench {
     private List<Node> keptHeader = List.of(), keptRail = List.of();
     private Kept.Pool[] keptPools;
 
-    /** The three panels' scenes (UP2, slice 2b): the city panel's 290 wide, the construction panel's 280, the inbox list's. */
+    /** The two panels' scenes (UP2, slice 2b): the city panel's 290 wide, the construction panel's 280 (the inbox's list, a third, went with UX23). */
     public static final double PANEL_HEIGHT = 900;
-    private final Scene cityScene, sitesScene, listScene;
-    private List<Node> keptCity = List.of(), keptSites = List.of(), keptList = List.of();
+    private final Scene cityScene, sitesScene;
+    private List<Node> keptCity = List.of(), keptSites = List.of();
     private Kept.Pool[] keptPanelPools;
 
     /** The construction tab (its own width, the strip's height), on a scene of its own (UP7; the drawer's bar beside it went with the drawer, UX3). */
@@ -126,16 +126,13 @@ public final class KeptBench {
         railScene = new Scene(ui.tabRail, Palette.RAIL, RAIL_HEIGHT);
         ui.applyTheme(headerScene);
         ui.applyTheme(railScene);
-        // ...and the three panels' (UserInterface.cityPanelBox(), constructionPanelBox() and inboxCornerBox()).
+        // ...and the two panels' (UserInterface.cityPanelBox() and constructionPanelBox()).
         ui.cityPanel = UserInterface.cityPanelBox();
         ui.constructionPanel = UserInterface.constructionPanelBox();
-        ui.inboxCorner = UserInterface.inboxCornerBox();
         cityScene = new Scene(ui.cityPanel, 290, PANEL_HEIGHT);
         sitesScene = new Scene(ui.constructionPanel, 280, PANEL_HEIGHT);
-        listScene = new Scene(ui.inboxCorner, UserInterface.INBOX_WIDTH + 30, 520);
         ui.applyTheme(cityScene);
         ui.applyTheme(sitesScene);
-        ui.applyTheme(listScene);
         // ...and the construction tab (UserInterface.constructionTabBox()).
         ui.constructionTab = UserInterface.constructionTabBox();
         // The building chip in the strip since UX2 (the stage's 44 px right-edge tab until then): a strip's height, room for its row.
@@ -416,49 +413,43 @@ public final class KeptBench {
     }
 
     /* =====================================================================
-       THE THREE PANELS (UP2, slice 2b): the city panel, the construction panel, the inbox's list
+       THE TWO PANELS (UP2, slice 2b): the city panel and the construction panel
        ===================================================================== */
 
-    /** The three drawn kept, from their pools (the first draw makes every node): the draws' own milliseconds. */
+    /** The two drawn kept, from their pools (the first draw makes every node): the draws' own milliseconds. */
     public double drawPanelsKept() {
         long t = System.nanoTime();
         ui.summaryScreen.refreshCityPanel();
         ui.refreshConstructionPanel();
-        ui.refreshInboxList();
         return (System.nanoTime() - t) / 1e6;
     }
 
-    /** The nodes the last draws of the three made new and handed back: {city made, kept, construction made, kept, list made, kept}. */
+    /** The nodes the last draws of the two made new and handed back: {city made, kept, construction made, kept}. */
     public int[] panelCounts() {
-        return new int[]{ui.cityPool.lastMade(), ui.cityPool.lastKept(), ui.sitesPool.lastMade(), ui.sitesPool.lastKept(),
-                ui.listPool.lastMade(), ui.listPool.lastKept()};
+        return new int[]{ui.cityPool.lastMade(), ui.cityPool.lastKept(), ui.sitesPool.lastMade(), ui.sitesPool.lastKept()};
     }
 
     /** The panels' top nodes, in order: the same objects from one kept draw to the next. */
     public List<Node> panelTops() {
         List<Node> out = new ArrayList<>(ui.cityPanel.getChildren());
         out.addAll(ui.constructionPanel.getChildren());
-        out.addAll(ui.inboxCorner.getChildren());
         return out;
     }
 
     /**
-     * The three built new in place of the kept ones - their pools swapped for empty ones, so every
+     * The two built new in place of the kept ones - their pools swapped for empty ones, so every
      * node is made again, as every redraw did before UP2 - and laid out: {draw ms, CSS ms, layout ms}.
      * restoreKeptPanels() puts the kept nodes and pools back.
      */
     public double[] showFreshPanels() throws Exception {
         keptCity = new ArrayList<>(ui.cityPanel.getChildren());
         keptSites = new ArrayList<>(ui.constructionPanel.getChildren());
-        keptList = new ArrayList<>(ui.inboxCorner.getChildren());
-        keptPanelPools = new Kept.Pool[]{ui.cityPool, ui.sitesPool, ui.listPool};
+        keptPanelPools = new Kept.Pool[]{ui.cityPool, ui.sitesPool};
         ui.cityPool = new Kept.Pool();
         ui.sitesPool = new Kept.Pool();
-        ui.listPool = new Kept.Pool();
         long t = System.nanoTime();
         ui.summaryScreen.refreshCityPanel();
         ui.refreshConstructionPanel();
-        ui.refreshInboxList();
         double ms = (System.nanoTime() - t) / 1e6;
         double[] p = panelPasses();
         return new double[]{ms, p[0], p[1]};
@@ -468,42 +459,77 @@ public final class KeptBench {
     public void restoreKeptPanels() throws Exception {
         ui.cityPool = keptPanelPools[0];
         ui.sitesPool = keptPanelPools[1];
-        ui.listPool = keptPanelPools[2];
         ui.cityPanel.getChildren().setAll(keptCity);
         ui.constructionPanel.getChildren().setAll(keptSites);
-        ui.inboxCorner.getChildren().setAll(keptList);
         panelPasses();
-        keptCity = keptSites = keptList = List.of();
+        keptCity = keptSites = List.of();
         keptPanelPools = null;
-        release(cityScene, sitesScene, listScene);
+        release(cityScene, sitesScene);
     }
 
-    /** The three scenes' CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}, summed. */
+    /** The two scenes' CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}, summed. */
     public double[] panelPasses() throws Exception {
-        double[] a = passes(cityScene, ui.cityPanel), b = passes(sitesScene, ui.constructionPanel), c = passes(listScene, ui.inboxCorner);
-        return new double[]{a[0] + b[0] + c[0], a[1] + b[1] + c[1]};
+        double[] a = passes(cityScene, ui.cityPanel), b = passes(sitesScene, ui.constructionPanel);
+        return new double[]{a[0] + b[0], a[1] + b[1]};
     }
 
-    /** The three panels' signatures, one after the other, a line a node (see signature()). */
+    /** The two panels' signatures, one after the other, a line a node (see signature()). */
     public List<String> panelSignature() {
         List<String> out = new ArrayList<>();
         out.add("--- city panel ---");
         for (Node n : ui.cityPanel.getChildren()) sign(n, "", out);
         out.add("--- construction panel ---");
         for (Node n : ui.constructionPanel.getChildren()) sign(n, "", out);
-        out.add("--- inbox list " + (ui.inboxCorner.isVisible() ? "shown" : "hidden") + " ---");
-        for (Node n : ui.inboxCorner.getChildren()) sign(n, "", out);
         return out;
     }
 
-    /** The three panels' pixels, each as pixels() gives them: {city, construction, inbox list}. */
+    /** The two panels' pixels, each as pixels() gives them: {city, construction}. */
     public int[][] panelPixels() {
-        return new int[][]{pixelsOf(ui.cityPanel), pixelsOf(ui.constructionPanel), pixelsOf(ui.inboxCorner)};
+        return new int[][]{pixelsOf(ui.cityPanel), pixelsOf(ui.constructionPanel)};
     }
 
     /** One figure in the city panel made wrong: the first label with a digit gets a "9" in front (see spoil()). */
     public String spoilPanel() {
         return spoil(new ArrayList<>(ui.cityPanel.getChildren()));
+    }
+
+    /** The native Letters page's nodes, walked by the same identity measure as the other kept pages. */
+    public static List<Node> lettersNodes(AlertsBench alerts) throws Exception {
+        return FollowBench.fx(() -> nodesUnder(alerts.frame.ui.rootMenu));
+    }
+
+    /** Both readings of the native page; KeptCheck applies its usual signature and pixel laws. */
+    public record LettersComparison(List<String> kept, List<String> fresh, int[] keptPixels, int[] freshPixels) { }
+
+    /**
+     * The actual Letters page against the same screen code drawn with an empty pool in its native frame.
+     * Restore the original nodes and boxes without drawing them again: a bad retained value must stay bad.
+     */
+    public static LettersComparison lettersAgainstNew(AlertsBench alerts) throws Exception {
+        UserInterface window = alerts.frame.ui;
+        List<Node> original = FollowBench.fx(() -> new ArrayList<>(window.rootMenu.getChildren()));
+        java.util.Map<Pane, List<Node>> boxes = new java.util.IdentityHashMap<>();
+        List<String> kept = FollowBench.fx(() -> {
+            for (Node node : original) boxesOf(node, boxes);
+            return signLines(window.rootMenu);
+        });
+        int[] keptPixels = FollowBench.fx(() -> pixelsOf(window.rootMenu));
+        double position = FollowBench.fx(() -> window.menuScroller.getVvalue());
+        try {
+            Method page = AlertsScreen.class.getDeclaredMethod("page");
+            page.setAccessible(true);
+            alerts.frame.act(() -> Kept.draw(new Kept.Pool(), () -> {
+                try { page.invoke(window.alertsScreen); }
+                catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
+            }));
+            return FollowBench.fx(() -> new LettersComparison(kept, signLines(window.rootMenu), keptPixels, pixelsOf(window.rootMenu)));
+        } finally {
+            alerts.frame.act(() -> {
+                window.setPage(original.toArray(Node[]::new));
+                for (var box : boxes.entrySet()) Kept.set(box.getKey().getChildren(), box.getValue());
+                window.menuScroller.setVvalue(position);
+            });
+        }
     }
 
     /** The city panel's mode: Dashboard or Summary, and whether the header's chip opened it on NEEDS YOU (which draws Summary). */
@@ -522,12 +548,6 @@ public final class KeptBench {
     public void sectionsAll(boolean open) {
         if (open) ui.summaryScreen.panelOpen.addAll(java.util.Arrays.asList(SummaryScreen.PANEL_SECTIONS));
         else ui.summaryScreen.panelOpen.clear();
-    }
-
-    /** The inbox's list dropped down or put away, and which notice is unfolded ("" for none). */
-    public void inboxList(boolean open, String expandedKey) {
-        ui.inboxOpen = open;
-        ui.inboxExpanded = expandedKey;
     }
 
     /** The first node of the city panel with a hover look given by code (a summary row), or null. */
@@ -549,22 +569,6 @@ public final class KeptBench {
             if (h != null) return h;
         }
         return null;
-    }
-
-    /** The inbox list's action button (an unfolded notice's), given the focus; whether the scene has it. */
-    public boolean focusInboxButton() {
-        Node b = firstButton(ui.inboxCorner);
-        if (b == null) return false;
-        b.requestFocus();
-        return listScene.getFocusOwner() == b;
-    }
-
-    /** Whether the focus is on a node inside the inbox list (the box itself is the scene's root here, where the draw puts the focus). */
-    public boolean inboxHasFocus() {
-        Node owner = listScene.getFocusOwner();
-        if (owner == ui.inboxCorner) return false;
-        for (Node n = owner; n != null; n = n.getParent()) if (n == ui.inboxCorner) return true;
-        return false;
     }
 
     /** The city panel's scroller (kept: the same object from one draw to the next). */
@@ -656,7 +660,7 @@ public final class KeptBench {
         return new ArrayList<>(column.getChildren());
     }
 
-    /** The charts the page holds, for scene and parent checks: the big chart, then the two pins' (those made). */
+    /** The charts the page holds, for scene and parent checks: the big chart alone (the two pinned ones went with UX23's page). */
     public List<Node> historyCharts() {
         List<Node> out = new ArrayList<>();
         for (TimeChart c : ui.historyScreen.charts()) if (c != null) out.add(c);
@@ -857,7 +861,6 @@ public final class KeptBench {
     public void historyPick(String key, boolean on) {
         if (on) ui.historyScreen.historyPicked.add(key);
         else ui.historyScreen.historyPicked.remove(key);
-        ui.historyScreen.groupOpen.put(ui.historyScreen.traceFor(key).group(), true);
     }
 
     /** Exactly these lines drawn, none hidden (what "clear all" and a preset leave). */
@@ -882,17 +885,10 @@ public final class KeptBench {
         return ui.historyScreen.traceFor(key).group();
     }
 
-    /** A picker group opened or closed, as its heading would. */
+    /** A group of the big chart's picker opened or closed, as its heading would (the chart's setup keeps it; the next draw shows it; UX23-C). */
     public void historyGroup(String group, boolean open) {
-        ui.historyScreen.groupOpen.put(group, open);
-    }
-
-    /** Typed into the picker's filter box, as a key would (it refills the groups in place); false when the page has no box. */
-    public boolean historyType(String text) {
-        javafx.scene.control.TextField box = first(javafx.scene.control.TextField.class);
-        if (box == null) return false;
-        box.setText(text);
-        return true;
+        TimeChart big = ui.historyScreen.charts()[0];
+        if (big != null) big.setup().openGroup(group, open);
     }
 
     /** A fold of the page opened or closed ("hard times", "goods"), as its toggle would. */
@@ -1010,21 +1006,6 @@ public final class KeptBench {
         return new double[]{e.fromMonth() - 12, e.toMonth() + 12};
     }
 
-    /** A line pinned, as its chip would (it writes the city's scratch preferences). */
-    public void historyPin(String key) {
-        ui.historyScreen.pin(key);
-    }
-
-    /** A pin taken off, as its "unpin" would. */
-    public void historyUnpin(boolean left) {
-        ui.historyScreen.unpin(left);
-    }
-
-    /** The line on a pin. */
-    public String historyPinned(boolean left) {
-        return ui.historyScreen.pinned(left);
-    }
-
     /** The chart's full screen on or off, as its button would (the page is drawn by the caller). */
     public void historyFull(boolean on) {
         ui.historyScreen.setChartFull(on, false);
@@ -1103,10 +1084,18 @@ public final class KeptBench {
         return figure == null ? null : Kept.animationOf(figure);
     }
 
-    /** The count-up last started on the left pin's figure on City History, or null. */
-    public javafx.animation.Animation pinCount() {
-        Pieces.CardHead head = first(Pieces.CardHead.class);
-        return head == null ? null : Kept.animationOf(head.figure);
+    /** The count-up last started on the figure of the line's card on City History (the first card: its range bar's), or null. */
+    public javafx.animation.Animation readingCount() {
+        Label figure = readingFigure();
+        return figure == null ? null : Kept.animationOf(figure);
+    }
+
+    /** The figure of the first line's card on City History: the first child of the card's figures row, found by the card's range bar. */
+    private Label readingFigure() {
+        Pieces.RangeBar bar = first(Pieces.RangeBar.class);
+        if (bar == null || !(bar.getParent() instanceof VBox card) || card.getChildren().size() < 2) return null;
+        return card.getChildren().get(1) instanceof HBox figures && !figures.getChildren().isEmpty()
+                && figures.getChildren().get(0) instanceof Label figure ? figure : null;
     }
 
     private Label livingHere() {
@@ -1125,16 +1114,10 @@ public final class KeptBench {
         return pop.size() >= 2 && pop.get(pop.size() - 2) != ui.game.getPopulationManager().getPopulation();
     }
 
-    /** The line on the left pin set directly (the preferences are not written): a line that moves most months, for the count-up. */
-    public void historyPinLeft(String key) {
-        ui.prefs.setPinnedLeft(key);
-    }
-
-    /** The left pin's figure on the page now, and the figure the model gives it now: they differ when a month has landed that the page has not drawn. */
-    public String[] pinFigures() {
-        Pieces.CardHead head = first(Pieces.CardHead.class);
-        return new String[]{head == null ? null : head.figure.getText(),
-                ui.historyScreen.pinHead(ui.game.getHistorySave(), true).figure()};
+    /** The figure of the first line's card on the page now, and the figure the model gives that line now: they differ when a month has landed that the page has not drawn. */
+    public String[] readingFigures(String key) {
+        Label figure = readingFigure();
+        return new String[]{figure == null ? null : figure.getText(), ui.historyScreen.reading(ui.game.getHistorySave(), key, null).latest()};
     }
 
     /* =====================================================================
@@ -1319,6 +1302,19 @@ public final class KeptBench {
             s.forget();
             s.nextCount = 5;
             s.detailsOpen = false;
+        });
+    }
+
+    /**
+     * landZoning(name, page) whose home leaves the Zoning tab on its page, the picker folded, nothing staged (UX23): a dial held there is drawn after the
+     * home by the office's own show method, and landZoning's home forgets the office, which leaves the tab (LandScreen.forget), so the show drew Buy ground.
+     */
+    public Page landZoningHeld(String name, String page) {
+        Page p = landZoning(name, page);
+        return new Page(name, p.screen, p.pool, p.draw, () -> {
+            p.home.run();
+            landZoningOpen(page);
+            landZoningLine("zoning:pick", false);
         });
     }
 
@@ -1590,7 +1586,7 @@ public final class KeptBench {
 
     /** Saved comparison roots must end with the restore; they otherwise hold whole retired pages. */
     public int comparisonRoots() {
-        return kept.size() + keptHeader.size() + keptRail.size() + keptCity.size() + keptSites.size() + keptList.size()
+        return kept.size() + keptHeader.size() + keptRail.size() + keptCity.size() + keptSites.size()
                 + keptHistory.size() + keptPage.size() + keptBoxes.size() + keptTab.size()
                 + (keptPools == null ? 0 : keptPools.length) + (keptPanelPools == null ? 0 : keptPanelPools.length)
                 + (keptTabPool == null ? 0 : 1) + (keptHistoryPool == null ? 0 : 1)
@@ -1887,7 +1883,7 @@ public final class KeptBench {
      * KP5: one-pixel snapshots drain dirty-node lists on scenes that have no window to pulse them.
      */
     public void release() {
-        release(scene, headerScene, railScene, cityScene, sitesScene, listScene, tabScene);
+        release(scene, headerScene, railScene, cityScene, sitesScene, tabScene);
     }
 
     private void release(Scene... scenes) {
@@ -1918,7 +1914,7 @@ public final class KeptBench {
         java.util.ArrayDeque<Object> todo = new java.util.ArrayDeque<>();
         java.util.function.Consumer<Object> push = o -> { if (o != null) todo.push(o); };
         push.accept(ui);
-        for (Scene sc : new Scene[]{scene, headerScene, railScene, cityScene, sitesScene, listScene, tabScene}) if (sc != null) push.accept(sc.getRoot());
+        for (Scene sc : new Scene[]{scene, headerScene, railScene, cityScene, sitesScene, tabScene}) if (sc != null) push.accept(sc.getRoot());
         List<Node> nodes = new ArrayList<>();
         while (!todo.isEmpty()) {
             Object o = todo.pop();
@@ -2550,47 +2546,37 @@ public final class KeptBench {
     }
 
     /**
-     * Words typed into City History's filter box and the box given the focus: how it got it - "requestFocus" when the
+     * The box the player types in on City History, which since UX23 is the big chart's picker's search field (the page's own filter
+     * box went): null where the page has no chart. The picker has to be open for the box to take the focus (historyPicker()).
+     */
+    private javafx.scene.control.TextField search() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big == null ? null : big.filterBox;
+    }
+
+    /**
+     * Words typed into City History's picker search and the box given the focus: how it got it - "requestFocus" when the
      * scene took it, "setFocused by reflection" when this scene has no window to give it (a scene with no stage leaves
      * isFocused() false), or why it could not be given.
      */
     public String historyFilterFocus(String text) throws ReflectiveOperationException {
-        javafx.scene.control.TextField box = filter();
-        if (box == null) return "the page has no filter box";
-        box.setText(text);
-        box.requestFocus();
-        String how = "requestFocus";
-        if (!box.isFocused()) {
-            Method m = Node.class.getDeclaredMethod("setFocused", boolean.class);
-            m.setAccessible(true);
-            m.invoke(box, true);
-            how = box.isFocused() ? "setFocused by reflection" : "the box would not take the focus";
-        }
-        // The caret at the end of what was typed, as typing leaves it (taking the focus may have moved it).
-        box.positionCaret(text.length());
-        return how;
+        return boxFocus(search(), text);
     }
 
-    /** The focus taken off City History's filter box, as another click would. */
+    /** The focus taken off City History's picker search, as another click would. */
     public void historyFilterBlur() throws ReflectiveOperationException {
-        javafx.scene.control.TextField box = filter();
-        if (box == null) return;
-        Method m = Node.class.getDeclaredMethod("setFocused", boolean.class);
-        m.setAccessible(true);
-        m.invoke(box, false);
+        javafx.scene.control.TextField box = search();
+        if (box != null) boxBlur(box);
     }
 
-    /** City History's filter box: the node, its text, its caret and whether it has the focus. */
+    /** City History's picker search: the node, its text, its caret and whether it has the focus. */
     public Object[] historyFilterState() {
-        javafx.scene.control.TextField box = filter();
-        return box == null ? null : new Object[]{box, box.getText(), box.getCaretPosition(), box.isFocused()};
+        return boxState(search());
     }
 
-    /** Kept.text on City History's filter box: the text it holds after. */
+    /** Kept.text on City History's picker search: the text it holds after. */
     public String historyFilterSet(String text) {
-        javafx.scene.control.TextField box = filter();
-        Kept.text(box, text);
-        return box.getText();
+        return boxSet(search(), text);
     }
 
     /* =====================================================================
@@ -3435,19 +3421,20 @@ public final class KeptBench {
 
     /* ----- the first text field on a page: the yield box on the Overview, the find box on Demolish ----- */
 
-    /** Text typed into the page's first text field and the box given the focus (see historyFilterFocus()): how it got the focus. */
+    /** Text typed into the page's first text field and the box given the focus (see boxFocus()): how it got the focus. */
     public String fieldFocus(String text) throws ReflectiveOperationException {
-        return historyFilterFocus(text);
+        return boxFocus(filter(), text);
     }
 
     /** The focus taken off the page's first text field. */
     public void fieldBlur() throws ReflectiveOperationException {
-        historyFilterBlur();
+        javafx.scene.control.TextField box = filter();
+        if (box != null) boxBlur(box);
     }
 
     /** The page's first text field: the node, its text, its caret and whether it has the focus; null when it has none. */
     public Object[] fieldState() {
-        return historyFilterState();
+        return boxState(filter());
     }
 
     /** Text typed into the page's first text field as keys would, its listener running (outside a draw); the text it holds after. */
@@ -3459,7 +3446,7 @@ public final class KeptBench {
 
     /** Kept.text on the page's first text field: the text it holds after. */
     public String fieldSet(String text) {
-        return historyFilterSet(text);
+        return boxSet(filter(), text);
     }
 
     /* ----- the pointer over what a hover styles ----- */
@@ -3469,8 +3456,8 @@ public final class KeptBench {
 
     /**
      * The first node of a kind on the page, or null: "rowGoes" (City History's row that moves the chart), "door"
-     * (Pieces.door: words and a "›"), "limitCell" (a vitals cell that is a door), "chartCardHead" (a chart card's name,
-     * a click on it opens the chart), "landRow" (an offer's row), "oreCard" (the land office's ore card), "doorCard"
+     * (Pieces.door: words and a "›"), "limitCell" (a vitals cell that is a door),
+     * "landRow" (an offer's row), "oreCard" (the land office's ore card), "doorCard"
      * (Services' card made a door), and since KP3 Build's "jobTile" (the wide Overview's tile for a city category) and "marketTile" (its row's tile for a market
      * category), since UX7 its "buildTile" (a building's tile), "buildRow" (its row in the catalogue), "buildCategory" (a category's button) and "buildFamily" (a family's header), and since KP4 the
      * Sectors list's "sectorCard" (a business's card), since KP5 the money screens' "bankCard", "rungName", "financeCard", "bookRow" and "sheetRow" (UX11: a table's row that opens),
@@ -3485,7 +3472,6 @@ public final class KeptBench {
                 case "rowGoes" -> n instanceof Pane && style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6");
                 case "door" -> n instanceof Label l && l.getText() != null && l.getText().endsWith(" ›") && style.contains("-fx-cursor: hand");
                 case "limitCell" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-padding: 0 14 0 14");
-                case "chartCardHead" -> n instanceof Label && n.getParent() instanceof Pieces.CardHead h && h.name == n;
                 case "landRow" -> n instanceof Pane && style.contains("-fx-padding: 0 6 0 6; -fx-background-radius: 4");
                 case "oreCard" -> n instanceof Pane && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Mines are built under Build");
                 // UX21 S8a: the Buy ground tab's offer row (UX21 S7b drew it as a card of its own, "landRow"'s style gone).
@@ -3683,6 +3669,9 @@ public final class KeptBench {
     public static List<String> centralPages() {
         return List.of(CentralBankScreen.PAGES);
     }
+
+    /** The central bank's The dials page (UX22): the policy rate, the target, how strictly, the holdings, the advances, the currency and its reform - central(name, CENTRAL_DIALS) draws it. */
+    public static final String CENTRAL_DIALS = CentralBankScreen.DIALS;
 
     /** A fold ("details"), a statement line or a borrower's sectors opened or closed, by its key, as a click on it would. */
     public void bankLine(String key, boolean open) {
@@ -5425,22 +5414,39 @@ public final class KeptBench {
      * nothing folded open and nothing staged. Zoning's pages are drawn from the same pool.
      */
     public Page policy(String name, String area, String page) {
+        return policy(name, area, page, new String[0]);
+    }
+
+    /** The line Taxes keeps open once its income rates are a dial each, not the one (PolicyScreen.UNLINKED): policy(...)'s `open`. */
+    public static final String TAXES_UNLINKED = PolicyScreen.UNLINKED;
+
+    /** ...with the lines `open` opened after it (a fold, or Taxes' "taxes:unlinked", which draws a dial each for the three income rates). */
+    public Page policy(String name, String area, String page, String[] open) {
         PolicyScreen s = ui.policyScreen;
         return new Page(name, "showPolicyMenu", () -> s.pool, pool -> timed(pool, s::drawPage), () -> {
             s.forget();
             s.openLines.clear();
             s.dropProposal();
             policyOpen(area, page);
+            for (String line : open) s.openLines.add(line);
         });
     }
 
-    /** Every fixed page of the five areas as {area, page}, in the tabs' order (Zoning's two; its zones' pages are policyZone()'s). */
+    /** Every fixed page of the five areas as {area, page}, in the tabs' order, then those of the old doors (Money's one: Zoning left for the land office with UX21, see landZoning()). */
     public static List<String[]> policyPages() {
         List<String[]> out = new ArrayList<>();
         for (String area : PolicyScreen.AREAS) {
             for (String page : PolicyScreen.pagesOf(area)) out.add(new String[]{area, page});
         }
+        for (String area : PolicyScreen.OLD_DOORS) {
+            for (String page : PolicyScreen.pagesOf(area)) out.add(new String[]{area, page});
+        }
         return out;
+    }
+
+    /** The area and page an old door's names stand for now (PolicyScreen.homeOf): Research's Funding is Research's one page. */
+    public static String[] policyHomeOf(String area, String page) {
+        return PolicyScreen.homeOf(area, page);
     }
 
     /** The page of the zone of a sector, as the area's tabs name it. */
@@ -5521,6 +5527,24 @@ public final class KeptBench {
         List<javafx.scene.control.Slider> out = new ArrayList<>();
         each(column, n -> {
             if (n instanceof javafx.scene.control.Slider s) out.add(s);
+        });
+        return out;
+    }
+
+    /** The slider of a research lever's line (a field's grant or prize, by the key it is staged under: researchGrantKey, researchPrizeKey), or null where the page draws none. */
+    public javafx.scene.control.Slider researchSlider(String leverKey) {
+        javafx.scene.control.Slider[] found = {null};
+        each(column, n -> {
+            if (found[0] == null && leverKey.equals(n.getProperties().get(ResearchScreen.LEVER_OF))) found[0] = find(n, javafx.scene.control.Slider.class, s -> true);
+        });
+        return found[0];
+    }
+
+    /** The research lever lines the page draws (a field's grant and prize), by the key each is staged under, in the order drawn: a field has them only where a problem is in reach or one is set. */
+    public List<String> researchLeverLines() {
+        List<String> out = new ArrayList<>();
+        each(column, n -> {
+            if (n.getProperties().get(ResearchScreen.LEVER_OF) instanceof String key) out.add(key);
         });
         return out;
     }
@@ -5607,6 +5631,26 @@ public final class KeptBench {
     /** What a kind of school's card says of the research posts it carries (ResearchScreen.postsWords()), or null for none. */
     public static String researchPostsWords(List<ham.citybuildersim.ResearchView.SchoolPosts> posts) {
         return ResearchScreen.postsWords(posts);
+    }
+
+    /** What a field's head says of its finds under its schools (ResearchScreen.findsWords()): "2 found here, 8 from abroad". */
+    public static String researchFindsWords(ham.citybuildersim.ResearchView.FieldReach r) {
+        return ResearchScreen.findsWords(r);
+    }
+
+    /** Whether the page draws a field's prize and grant lines (ResearchScreen.drawsLevers()): a problem in reach, or a lever set. */
+    public static boolean researchDrawsLevers(ham.citybuildersim.ResearchView.FieldReach r, ham.citybuildersim.ResearchView.Funding fu) {
+        return ResearchScreen.drawsLevers(r, fu);
+    }
+
+    /** The line under a field's grant dial where a school hosts the field (ResearchScreen.grantSub()). */
+    public static String researchGrantSub(ham.citybuildersim.ResearchView.Funding fu) {
+        return ResearchScreen.grantSub(fu);
+    }
+
+    /** The line under a field's prize dial where no lab's threshold is marked on it (ResearchScreen.prizeSub()). */
+    public static String researchPrizeSub(ham.citybuildersim.ResearchView.Funding fu, boolean researching) {
+        return ResearchScreen.prizeSub(fu, researching);
     }
 
     /** The sentence a Funding card ends in for this read of the field (ResearchScreen.sayWords()). */

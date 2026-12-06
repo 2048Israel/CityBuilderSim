@@ -266,13 +266,19 @@ public final class FollowBench {
         add(out, "Esc and P are dropped while they would open the game menu, and the screen does not change",
                 opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && onMap.equals(ui.currentScreen));
 
-        // Esc that closes the inbox's list is kept and reaches the game's own handler.
-        ui.inboxOpen = true;
+        // Esc that puts a mark's card away is kept and reaches the game's own handler (UX23: on the map, a red mark's card is what Esc closes first). The replay's copy
+        // of the city is given a red alert where it has none: the power demand far past the plants' (AlertsCheck.cause's POWER).
+        layout(ui);
+        if (ui.frame.alerts.reds().isEmpty() && ui.game != null) {
+            ui.game.getServicesManager().getUtilitiesHandler().setWattsConsumption(1e9);
+            ui.redraw();
+            layout(ui);
+        }
+        boolean carded = ui.frame.alerts.openFirstCardForCheck();
         boolean opensThen = ui.escapeOpensMenu();
         Verdict closing = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
-        add(out, "Esc with the inbox's list down is kept and reaches the game's key handler, which puts the list away",
-                !opensThen && closing == Verdict.KEEP && !ui.inboxOpen && onMap.equals(ui.currentScreen));
-        ui.inboxOpen = false;
+        add(out, "Esc with a mark's card open is kept and reaches the game's key handler, which puts the card away, and the screen does not change",
+                carded && !opensThen && closing == Verdict.KEEP && !ui.frame.alerts.cardOpen() && onMap.equals(ui.currentScreen));
 
         // The probes: a pane with enter and exit handlers, a button, a scroll pane and a text field, over the window.
         int[] entered = {0}, exited = {0}, moved = {0}, acted = {0};

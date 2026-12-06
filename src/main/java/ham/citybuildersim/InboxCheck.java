@@ -363,6 +363,26 @@ public class InboxCheck {
         assertTrue("nothing carried over from the old city",
                 reloaded.getInbox().size() == 0);
 
+        /* ============ 10. the letters, and what the mail chip counts (UX23) ============ */
+        System.out.println("\n--- the letters are the notices no alert tells, and the chip counts those not yet read ---");
+
+        Inbox mail = new Inbox();
+        mail.all().add(new Notice("demolished", "A demolition is done", List.of("It is done."), 5));
+        mail.all().add(new Notice("resolved", "The bank is rescued", List.of("It is open again."), 6));
+        mail.all().add(new Notice("overtime", "Overtime", List.of("It costs."), 7));
+        mail.all().add(new Notice("landlock", "Nowhere to build", List.of("None."), 8));
+        assertTrue("the letters are the two no alert is told by, newest first, and no alert's notice is among them",
+                mail.lettersNewestFirst().size() == 2 && mail.lettersNewestFirst().get(0).getKey().equals("resolved")
+                        && mail.lettersNewestFirst().stream().allMatch(Alerts::isLetter));
+        assertTrue("the chip counts the letters not yet read, and an alert's notice is none of them", mail.unreadLetters() == 2 && mail.unread() >= 2);
+        // CHECK 5: the young town's envelope read 2 for two letters already settled: a settled letter not yet read is still unread, and opening it reads it.
+        Notice settled = mail.lettersNewestFirst().get(1);
+        settled.markResolved(10);
+        assertTrue("a settled letter not yet read still counts", settled.isResolved() && mail.unreadLetters() == 2);
+        mail.markRead(settled, 11);
+        mail.markRead(mail.lettersNewestFirst().get(0), 11);
+        assertTrue("a letter opened is read: the chip counts none", mail.unreadLetters() == 0);
+
         cleanUp(root);
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

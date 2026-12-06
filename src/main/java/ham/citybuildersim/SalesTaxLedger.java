@@ -158,6 +158,26 @@ public class SalesTaxLedger {
     public boolean isInRefund(String s) { return getNet(s) < 0; }
 
     /**
+     * What the city paid back this month to the sectors in refund: the sum of each such row's -getNet(). A positive figure, 0 with
+     * none in refund. Read-only (UX23: the Taxes page's "paid, refunded and net" reads it, not a sum of its own).
+     */
+    public double totalRefunded() {
+        double total = 0;
+        for (String sector : rows.keySet()) if (isInRefund(sector)) total -= getNet(sector);
+        return total;
+    }
+
+    /**
+     * What the sectors not in refund remitted this month: the sum of each such row's getNet(). Read-only; with totalRefunded() it
+     * reconciles, totalPaidIn() - totalRefunded() being getTotalRemitted() (the same rows, summed by their sign).
+     */
+    public double totalPaidIn() {
+        double total = 0;
+        for (String sector : rows.keySet()) if (!isInRefund(sector)) total += getNet(sector);
+        return total;
+    }
+
+    /**
      * Clears the month. Everything here is a FLOW - it describes a period,
      * not a balance - so it is zeroed at the start of each month and carried
      * in the save rather than recomputed on load.

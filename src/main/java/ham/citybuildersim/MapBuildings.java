@@ -69,6 +69,9 @@ public final class MapBuildings {
 
         /** The share of its posts that are filled; NaN with none. */
         public double staffed() { return posts > 0 ? filled / posts : Double.NaN; }
+
+        /** The posts of one that are empty this month: the card's "23 posts empty". */
+        public double empty() { return Math.max(0, posts - filled); }
     }
 
     /** The card of a kind that stands. */
@@ -183,6 +186,33 @@ public final class MapBuildings {
 
         /** The kinds with any standing or on site: the legend's rows. */
         public List<Kind> present() { return kinds.stream().filter(k -> k.standing() > 0 || k.onSite() > 0).toList(); }
+
+        /** A kind's share of what stands in the set, 0 to 1 (0 where none stands): the lit card's bar, which add to 1 over the set's kinds. */
+        public double share(Kind k) {
+            long all = standing();
+            return all > 0 ? (double) k.standing() / all : 0;
+        }
+
+        /** The set of one of its kinds alone (UX23: a kind's box on the lit card); this set where the type is not in it. */
+        public Lit only(int type) {
+            List<Kind> one = kinds.stream().filter(k -> k.template().getId() == type).toList();
+            return one.isEmpty() ? this : new Lit(key + "|only|" + type, title, one, tone);
+        }
+    }
+
+    /**
+     * The sidebar's circle for the need a building of the city's own answers (UX23: the card's "Schools, the need 100%"): the row BuildAdvice.rowOf() finds for the
+     * measure BuildCard.cityMeasure() gives the kind, on the ring that reads it, so the card says what the needs sidebar says; null where no need is about it (no
+     * measure, or no row that judges it) or nothing is asked of it yet.
+     */
+    public static CityNeeds.Ring served(Game game, BuildingsTemplate t, CityNeeds.Words words) {
+        BuildAdvice.Measure m = BuildCard.cityMeasure(t);
+        if (m == null) return null;
+        List<CityNeeds.Need> all = CityNeeds.measure(game, words);
+        CityNeeds.Need row = BuildAdvice.rowOf(all, m);
+        if (row == null) return null;
+        for (CityNeeds.Ring r : CityNeeds.rings(game, all, words)) if (r.need() != null && r.circle().reads(row)) return r;
+        return null;
     }
 
     /** A set of the kinds a test takes, of those the map draws; null where it takes none. */
