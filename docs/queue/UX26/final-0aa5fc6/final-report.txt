@@ -1,0 +1,13 @@
+DONE evidence BEFORE ed9b03600c8ccb35886cbf734273a75c2907cc60 / final AFTER 0aa5fc6aab90fbe090ed76b7592c9f4905663eab.
+Native MapHooks/Frame/Sankey/ChainView/ChainPicture/UiSteady exits0; native Sector actual1 retains exact3 historical fixture-coverage reds, parent classified inherited (no ED9 Sector runtime-control claim).
+Sector guard/condition source identical d76/ED9/final; exact d76 native3-line control verified; unchanged final BOX Sector exit0/203s.
+BOX unchanged full Kept0/545s; hard KeptTiming0/196s; corrected plain Timing meta0/19s. Mistaken --timing attempt explicitly has no Timing meta verdict. No actual SLOWER/overbudget findings; soft companion skip retained.
+Native actual PagePictures: AFTER young/big0/0; BEFORE1/1 solely missing-new-feature contract AFTER PNGs. All8 original PNGs1920x1080, four host/font/native-SW records byte-equal; originals SHA256 unchanged.
+Fresh cadence0: youngm27 51fills/48edges; bigm2406 95fills/62edges; full record/FA measurements, raw fills and edges byte-identical across pins for both cities.
+Actual big15 redraw+CSS+layout samples: BEFORE first859.15/median74.47/p95=max106.81ms; AFTER Picture1875.61/136.33/194.37; abroad758.93/119.02/168.68; stage291.66/73.64/84.51. Budgets unchanged.
+Both actual native official default LongPlaytest exits0/0; only trace-output property added; no caller, main args or photo overlay. All8 CSV pairs byte-identical;16 originals preserved whole.
+Stable raw concatenation order bank,bonds,borrow,build,house,labour,month,pop; sharedSHA256=cf275003b8cc8470bead2193fc44b4beacc5fede07440ea5b802309bd66b9998.
+Per-file row counts/full hashes/raw paths: trace-byte-comparison.json/.txt and phase3-report.txt. Photos/FA/fills/edges/perf/original hashes: photos-summary.json and phase2-report.txt.
+Native logs/PIDs/commands/counters under each before/after-combined/local; BOX complete logs under cl-UX26-final-box/target/UX26-final-evidence/after-combined/box. Phase1 diagnosis/classification/report retained.
+All3 checkouts clean detached ED9/0aa/0aa; tracked edits0/restoration not needed, runtime data hashes unchanged; no commit/push/ensemble by helper.
+All17 owned native JVM/compiler instances plus trace runner/driver exited; no owned job remains. Any unrelated reused PIDs untouched; final-audit.json records provenance.

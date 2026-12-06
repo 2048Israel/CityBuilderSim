@@ -4,8 +4,8 @@ Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
 0aa5fc6aa (the click and label-ownership mends). Fast15 and the final named
 guards are complete, including unchanged full Kept and hard Kept timing on the
 box; the native SectorPicture coverage failure is retained separately below.
-Native paired pictures are complete and inspected. The official baseline trace
-passed; the final-source run and byte comparison remain in progress.
+Native paired pictures are complete and inspected. Both official default traces
+passed and all eight raw CSV pairs are byte-identical. No ensemble is owed.
 See [final guards](#final-combined-source-verification-0aa5fc6aa) and
 [native pictures](#native-paired-pictures-ed9--0aa) for the current evidence.
 Earlier same-main evidence
@@ -761,9 +761,9 @@ Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/receipt.txt) and
 [hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/receipt.txt) include the
 source pins and commands beside them. The complete returned runs remain in
 `../cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/`.
-Remaining at this checkpoint: both official default traces. One local JVM
-overlaps at most one independent box job;
-there is no laptop Kept/timing fallback or reservation.
+The final official traces and their byte comparison below are complete too.
+During verification one local JVM overlapped at most one independent box job;
+there was no laptop Kept/timing fallback or reservation.
 
 The attempted `TimingCheck --timing` call returned zero but selected only
 KeptTimingCheck again (192 s): AllChecks' timing selection requires membership
@@ -874,6 +874,34 @@ all eight raw CSVs retained. PID 30468 exited. The final 0aa default run then
 started sequentially as PID 15692 at 06:26:26, committed memory 48.70%.
 Both use the official main path and only the additional trace-prefix property;
 the command/classpath audit excludes the temporary photo overlay or adapter.
-The final run and strict byte/row/SHA comparison are still pending here.
-A fresh parent fetch at 06:08 still has main at ED9. The ship draft validates;
-no ship file has been published while the trace proof is pending.
+The final run also returned 0; all eight raw CSV pairs match byte-for-byte,
+including headers, columns, values and paths, with no rewriting. Both JVMs
+exited. A fresh parent fetch after completion still has main at ED9.
+
+| CSV | Data rows before / after | Shared SHA256 |
+|---|---:|---|
+| bank | 2404 / 2404 | `db8092b507fc40ad32904005a2c1a72b17eb38f5a3677740789a81dae4dc234d` |
+| bonds | 2404 / 2404 | `cd351bd55ded3c04390b885877c8715ef21f0e4d686beac0f4fb049d8b9249dc` |
+| borrow | 30 / 30 | `b987167b377e98a993616541991acb5d2dc5d4b3d809f82559d86e09d53ad35b` |
+| build | 2404 / 2404 | `0cfd00bcd3f95115e2bc0014e28c22dc249aa0392e2fb9ed2a3fae92cb3ea380` |
+| house | 2404 / 2404 | `2b111e3ee0766730e6719644f0feab2c6518ca594552629336acf0dcdbc1887f` |
+| labour | 2404 / 2404 | `48d0cc6a49be19559a1e012ebb5925f0a2003d2aeea86705bfac946c2422dee3` |
+| month | 2404 / 2404 | `39764a73885c12920d80b65193e23122e4896a65954d61555b5edfc8e8c8d5f2` |
+| pop | 2404 / 2404 | `0c56cb627b5df35624bfbb4bbb771ab9daade366ea689226eb52fa0c8023c4c7` |
+
+Concatenating the untouched raw files in that order gives the shared SHA256
+`cf275003b8cc8470bead2193fc44b4beacc5fede07440ea5b802309bd66b9998`.
+[Complete byte/row/hash proof](UX26/final-0aa5fc6/trace-byte-comparison.txt),
+[machine-readable proof](UX26/final-0aa5fc6/trace-byte-comparison.json) and
+[official run report](UX26/final-0aa5fc6/phase3-report.txt) retain all original
+paths, actual exits and commands. The 16 original CSVs remain whole in the
+per-side `local/official-default/LongPlaytest/` run folders. This is the fresh
+ED9/0aa proof; the earlier D76 proof above is historical.
+
+This remains an interface-only change, with no model or save change. The default
+trace is unchanged, so no 80-run ensemble is owed or run. The final helper
+[report](UX26/final-0aa5fc6/final-report.txt) and
+[audit](UX26/final-0aa5fc6/final-audit.json) confirm clean source pins, unchanged
+runtime data hashes and all 17 owned native JVM/compiler instances plus driver
+and runner exited. No owned job remains. The provisional review handoff follows;
+the ALL dry run still requires the orchestrator's go after review.
