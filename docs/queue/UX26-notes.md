@@ -277,3 +277,8 @@ simulation baseline and incorporating UX25's mends once it ships.
 - UiSteadyCheck-final2, before this stocks mend, passed all 195 pages: zero move,
   rebuild, growth or lost place, and zero Prism renderer faults. A final box rerun is
   owed with the stocks mend, together with the enlarged ChainPictureCheck.
+- ChainPictureCheck-final2 also finished all green on both cities after the footer
+  mend, before this additional stocks guard. --fast10 is green with the stocks mend
+  and new guard compiled: 81 s compile, maps regenerated, Stale zero firm findings.
+  UiSteady-final3 and ChainPicture-final3 now run serially with fresh PID/memory
+  receipts; their results, rather than the preceding runs, settle this source.

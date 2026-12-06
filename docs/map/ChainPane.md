@@ -1,4 +1,4 @@
-# ChainPane.java - 170 lines · 14 methods · 1 constants · interface
+# ChainPane.java - 171 lines · 14 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/ChainPane.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -32,7 +32,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 147 | **type** `public final class ChainPane extends VBox` | Every sector on the one picture (UX26), on SankeyPane's drawer and camera. |
+| 24 | 148 | **type** `public final class ChainPane extends VBox` | Every sector on the one picture (UX26), on SankeyPane's drawer and camera. |
 | 28 | 5 | **type** `public static final class State` | Session state, never saved and never reset by a redraw. |
 | 31 | 1 | `public void reset()` _(in ChainPane.State)_ |  |
 | 40 | 1 | `private ChainPane()` |  |
@@ -47,6 +47,6 @@
 | 116 | 1 | `public SankeyPane drawer()` |  |
 | 117 | 1 | `public String foot()` |  |
 | 118 | 1 | `public boolean onlyAbroad()` |  |
-| 121 | 49 | **type** `private record Paint(Map<String, ChainView.Node> nodes) implements SankeyPane.NodePainter` | The paint stamp is the nodes' data, so a new equal snapshot paints nothing. |
-| 122 | 47 | `public List<Node> paint(Sankey.Node node, Sankey.Box box)` _(in ChainPane.Paint)_ |  |
+| 121 | 50 | **type** `private record Paint(Map<String, ChainView.Node> nodes) implements SankeyPane.NodePainter` | The paint stamp is the nodes' data, so a new equal snapshot paints nothing. |
+| 122 | 48 | `public List<Node> paint(Sankey.Node node, Sankey.Box box)` _(in ChainPane.Paint)_ |  |
 

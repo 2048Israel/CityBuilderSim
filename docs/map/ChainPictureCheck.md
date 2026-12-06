@@ -6,7 +6,7 @@
 > WHY. A plausible diagram can omit a trade, inflate a hairline or carry books' money as a sale record.
 > Both fixtures are played, including the full 2,400-month city, and every trade is checked independently.
 
-**Uses:** [ChainView](ChainView.md) (47), [Sankey](Sankey.md) (13), [Sectors](Sectors.md) (11), [RefineryView](RefineryView.md) (10), [Game](Game.md) (8), [Good](Good.md) (7), [Trade](Trade.md) (6), [LongPlaytest](LongPlaytest.md) (5), [SectorView](SectorView.md) (4), [SectorFlow](SectorFlow.md) (4), [ChainPaneCheck](ChainPaneCheck.md) (3), [Formats](Formats.md) (3), [Sector](Sector.md) (3), [Refining](Refining.md) (3), [GameFiles](GameFiles.md) (2), [PortDivision](PortDivision.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [FollowBench](FollowBench.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Haulage](Haulage.md) (1), [FreightView](FreightView.md) (1)
+**Uses:** [ChainView](ChainView.md) (47), [Sankey](Sankey.md) (13), [Sectors](Sectors.md) (11), [RefineryView](RefineryView.md) (10), [Game](Game.md) (8), [Good](Good.md) (7), [Trade](Trade.md) (6), [LongPlaytest](LongPlaytest.md) (5), [ChainPaneCheck](ChainPaneCheck.md) (4), [SectorView](SectorView.md) (4), [SectorFlow](SectorFlow.md) (4), [Formats](Formats.md) (3), [Sector](Sector.md) (3), [Refining](Refining.md) (3), [GameFiles](GameFiles.md) (2), [PortDivision](PortDivision.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [FollowBench](FollowBench.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Haulage](Haulage.md) (1), [FreightView](FreightView.md) (1)
 
 **Used by (1):** [ChainPaneCheck](ChainPaneCheck.md)
 
