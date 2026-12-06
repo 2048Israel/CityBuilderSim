@@ -4,7 +4,8 @@ Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
 0aa5fc6aa (the click and label-ownership mends). Fast15 and the final named
 guards are complete, including unchanged full Kept and hard Kept timing on the
 box; the native SectorPicture coverage failure is retained separately below.
-Native paired pictures and both official default traces remain in progress.
+Native paired pictures are complete and inspected; both official default traces
+remain in progress.
 See [final guards](#final-combined-source-verification-0aa5fc6aa) and
 [native pictures](#native-paired-pictures-ed9--0aa) for the current evidence.
 Earlier same-main evidence
@@ -760,8 +761,8 @@ Committed [Kept receipt](UX26/final-0aa5fc6/KeptCheck/receipt.txt) and
 [hard timing receipt](UX26/final-0aa5fc6/KeptTimingCheck/receipt.txt) include the
 source pins and commands beside them. The complete returned runs remain in
 `../cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/`.
-Remaining at this checkpoint: native paired pictures/page measurement and both
-official default traces. One local JVM overlaps at most one independent box job;
+Remaining at this checkpoint: both official default traces. One local JVM
+overlaps at most one independent box job;
 there is no laptop Kept/timing fallback or reservation.
 
 The attempted `TimingCheck --timing` call returned zero but selected only
@@ -818,9 +819,10 @@ Documentation text copies use LF; original runtime artifacts are untouched.
 The parent also inspected the native big-city baseline and the final young-city
 fit, Only abroad and By stage captures. Fit shows the combined six-stage diagram
 in Wide; Only abroad keeps the same three tiles and dims the other flows; By
-stage and the breaks remain available. No visual mend was needed. Final big-city
-captures remain pending here; the old D76/Monocle images above retain their
-original pins and are not relabelled.
+stage and the breaks remain available. The final big-city fit, Only abroad and
+By stage captures were then inspected too; no visual mend was needed. All eight
+native PNGs are complete. The old D76/Monocle images above retain their original
+pins and are not relabelled.
 
 ![Native baseline, young city, ED9](UX26/native-ed9-0aa/before-young.png)
 
@@ -831,3 +833,36 @@ original pins and are not relabelled.
 ![Native final Only abroad, young city, 0aa](UX26/native-ed9-0aa/after-young-abroad.png)
 
 [Native young By stage](UX26/native-ed9-0aa/after-young-by-stage.png).
+
+![Native final Picture at fit, big city, 0aa](UX26/native-ed9-0aa/after-big.png)
+
+![Native final Only abroad, big city, 0aa](UX26/native-ed9-0aa/after-big-abroad.png)
+
+[Native big By stage](UX26/native-ed9-0aa/after-big-by-stage.png).
+[Image hashes](UX26/native-ed9-0aa/images.sha256),
+[complete capture report](UX26/native-ed9-0aa/phase2-report.txt) and
+[source, host, data and image proof](UX26/native-ed9-0aa/photos-summary.json).
+Before contracts return 1 solely because the new Picture is absent, after the
+actual PNGs have been taken; both final capture processes return 0. The four
+native platform records match byte-for-byte. Raw fills, sale edges and market/FA
+measurements also match byte-for-byte between source pins, for each city.
+
+| Fresh fixture | Measured month | Raw fills / sale edges | Imports / exports (model thousands) |
+|---|---:|---:|---:|
+| Young, `probeTodayCity`, `probePlay(initial+3)` | 27 | 51 / 48 | 20.297581262788 / 5.511827832319 |
+| Big, `probeCity`, `probePlay(2400)`, one month | 2406 | 95 / 62 | 215651472.395839 / 558094773.3703341 |
+
+The actual big page was measured over 15 `ui.redraw` + CSS + layout samples on
+the same native software-rendered host. No timing budget changed:
+
+| Page | First open, ms | Median redraw, ms | p95 / max, ms |
+|---|---:|---:|---:|
+| ED9 chain entry | 859.15 | 74.47 | 106.81 |
+| 0aa Picture at fit | 1875.61 | 136.33 | 194.37 |
+| 0aa Only abroad | 758.93 | 119.02 | 168.68 |
+| 0aa By stage | 291.66 | 73.64 | 84.51 |
+
+The complete raw sample CSVs sit beside the images; the unchanged hard box Kept
+timing verdict above is green. All six capture/compiler instances exited, all
+tracked source trees stayed clean, and the temporary capture overlay was
+excluded before starting the official baseline trace (PID 30468, start 48.86%).
