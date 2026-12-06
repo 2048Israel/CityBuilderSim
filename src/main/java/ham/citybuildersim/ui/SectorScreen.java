@@ -237,11 +237,10 @@ final class SectorScreen {
             return;
         }
         topPage = chip;
-        if (TOP_PAGES[2].equals(chip) && "Picture".equals(chainView)) {
-            chainState.camera.fit();
-            if (ui.frame != null) ui.frame.widen(true);
-        }
+        boolean picture = TOP_PAGES[2].equals(chip) && "Picture".equals(chainView);
+        if (picture) chainState.camera.fit();
         backToList();
+        if (picture && ui.frame != null) ui.frame.widen(true);
     }
 
     /** Which of the three tabs is on show: The economy where it is open, else the list or the chain (`topPage`). */

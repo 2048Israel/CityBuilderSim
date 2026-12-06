@@ -479,3 +479,18 @@ then section 21 threw `no path button Wide` at callouts:1156. ChainPictureCheck
 was not started by that sequence. The unchanged logs remain under
 `target/UX26-direct-{FrameCheck,MapHooksCheck}-tagfix-final.*`. No own process
 remained. Diagnosis is delegated before any assertion or fixture is changed.
+
+The helper found a production ordering error as well as the old navigation premise.
+Frame.widen redraws synchronously: widening while the previous screen is still
+the ground lets Frame.place clear wide, before Sectors is entered. This made the
+first panel assertion pass accidentally; opening Picture later from the list did
+open Wide, so its path line correctly had only Back to the panel.
+
+★ Enter Sectors first, then widen Picture, retaining fit before arrival. Keep
+Frame's generic placement rules. The Sectors crumb explicitly opens The list;
+The chain is a non-clickable grouping crumb because it has no separate parent
+page. Back therefore reaches the actual list rather than reopening the same leaf
+and fitting/widening it again. The real-Frame map guard will assert Wide and fit
+from both the ground and list, explicitly fold before checking the map call-outs,
+and exercise Back and the Sectors crumb. Every existing call-out model, geometry,
+month, Wide, fold and close assertion stays; no conservation law changes.
