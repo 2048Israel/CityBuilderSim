@@ -2082,7 +2082,7 @@ public class ScaleCheck {
         named(d.get("debts"), k, "faceValue", "outstandingPrincipal", "householdPrincipal", "centralBankPrincipal",
                 "firmPrincipal", "worldPrincipal", "settleDue", "unsettledFace", "allotHouseholdsFace", "allotHouseholdsCash",
                 "allotFirmsFace", "allotFirmsCash", "allotWorldFace", "allotWorldCash", "issueDiscount", "bankDiscount", "householdDiscount",
-                "centralBankDiscount", "firmDiscount", "worldDiscount", "unsettledDiscount",
+                "centralBankCostDiscount", "firmDiscount", "worldDiscount", "unsettledDiscount",
                 "carryingValue", "lastExpenseOwn", "lastCouponOwn", "face", "proceeds", "lastUpliftOwn", "lastUpliftPaidOwn",
                 "principalPerSlice", "custodyReservedFace", "custodyReservedDiscount");
         // The builders' contracts still on site: their value, the units of material still to draw and the allowance priced in.

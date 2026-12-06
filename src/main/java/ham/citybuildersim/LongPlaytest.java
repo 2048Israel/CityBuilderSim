@@ -2029,6 +2029,12 @@ public class LongPlaytest {
             flag(month, "the central bank's paper and the paper disagree",
                     String.format("balance sheet $%,.4f, paper $%,.4f", cb.getPaperHeld(), cbSays));
         }
+        // ...and what it carries it at (CBAC1): its book's own discount on its paper against the lines' sum, the held pair.
+        double cbOwn = g.getDebtManager().centralBankUnearnedDiscount();
+        if (Math.abs(cb.getPaperDiscount() - cbOwn) > 1e-6 * Math.max(1, cbSays + Math.abs(cbOwn))) {
+            flag(month, "the central bank's own discount and the paper's disagree",
+                    String.format("balance sheet $%,.6f, paper $%,.6f", cb.getPaperDiscount(), cbOwn));
+        }
         // ...and the businesses' (CD2, slice 4): the sectors' paper and the paper's firm share.
         double sectorsHold = g.getOutwardInvestment().totalPaper();
         double firmSays = g.getDebtManager().firmPrincipal();

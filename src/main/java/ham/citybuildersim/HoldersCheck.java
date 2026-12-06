@@ -592,7 +592,7 @@ public class HoldersCheck {
             // three it was written for, and no piece of paper held a world sliver in the fixture until the city that founds
             // with a staffed yard let the auction allot the world a bit (0.1 of the 5,602.5 owed here).
             for (String k : new String[] {"householdPrincipal", "centralBankPrincipal", "firmPrincipal", "worldPrincipal", "settleDue",
-                    "issueYield", "issueDiscount", "bankDiscount", "householdDiscount", "centralBankDiscount", "firmDiscount",
+                    "issueYield", "issueDiscount", "bankDiscount", "householdDiscount", "centralBankCostDiscount", "firmDiscount",
                     "worldDiscount", "unsettledDiscount"}) d.remove(k);   // BK2: each holder's own discount, six keys in place of the one pool (discountLeft)
         }
         // ...and the sectors' array as it was before their paper was appended (CD2, slice 4).
@@ -889,7 +889,7 @@ public class HoldersCheck {
         double expectedPrice = ledger.marketValue(bond) * fromHouseholds / bond.getOustandingPrincipal();
         Book before = Book.of(bond);
         double hhBefore = before.households(), cellsBefore = hb.totalPaper();
-        double m0Before = cb.m0();
+        double m0Before = cb.m0(), discountBefore = cb.getPaperDiscount();
         MoneyAudit.Result r = play(city);
         // What the desk bought from the households after the step, from the bank's side, and what their estates put in custody.
         Book after = Book.of(bond);
@@ -908,8 +908,10 @@ public class HoldersCheck {
         close("...the cells' paper by the same, pro rata", cellsBefore - hb.totalPaper() - intoCustody - toTheDesk, fromHouseholds, 1e-6);
         close("...onto its own book, at face", cb.getPaperHeld() - heldBefore, fromBank + fromHouseholds, 1e-6);
         close("it paid them the curve's market value", cb.getBoughtFromHouseholds(), expectedPrice, 1e-6);
-        close("...its gain against face in the month's profit", cb.getPaperGains(),
-                fromBank + fromHouseholds - cb.getBoughtPaper(), 1e-6);
+        // CBAC1: at its cost, its paper at amortised cost: nothing booked the month it buys, the premium or discount its own.
+        close("...nothing booked for it: no gain or loss on paper", cb.getPaperGains(), 0, 1e-6);
+        close("...its own discount the face less what it paid, less the month's step", cb.getPaperDiscount() - discountBefore,
+                fromBank + fromHouseholds - cb.getBoughtPaper() - cb.getPaperAccreted(), 1e-6);
         assertTrue("the money it made for them is declared: the audit closes",
                 Math.abs(r.residual) <= MoneyAudit.tolerance(r.moved()));
         assertTrue("...and M0 moved by exactly the money made, the audit's MONEY lines the same",
