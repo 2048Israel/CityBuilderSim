@@ -24,11 +24,12 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Finishing checkpoint (12-06 04:48):** all original stopped-gate source
+**Finishing checkpoint (12-06 04:57):** all original stopped-gate source
 mends are accepted, including star23's hardened MoneyPages patch. Merged
 main0.9.286; guarded fast passed and pushed938a9bc9b. Full final named
 verification is running on that shipping source. Full KeptCheck passed7843
-OK/0 FAIL; FINAL MoneyPages and remaining named checks are pending. Then
+OK/0 FAIL and hardened FINAL MoneyPages1787 OK/0 FAIL; remaining19 named
+checks are pending. Then
 request the80 slot. Latest03:03 box
 order requires `MA2 80? <commit>` after
 mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
@@ -1946,6 +1947,28 @@ static provenance and ended idle exit0 at04:35:34. No reader JVM or model
 edit; verifier remained sole JVM lane. Supplemental report confirms795
 generated drift paths (773 date-only,22 source index/crossref/line changes)
 and publisher records unchanged. No further reader follow-up is pending.
+
+### Final full MoneyPages green (12-06 04:56)
+
+MA2-final-verify mail20261206-045650-937-MA2-final-verify-fbed: hardened
+FINAL MoneyPagesCheck full named BOX check-check.wZrntU, source938a9bc9b,
+exit0;1787 emitted OK/0 FAIL,47 section headers, complete1877-line raw
+read, Monocle active/no toolkit skip. Harness435s/box453s. All first-income
+statement rows/figures/footing, old-node retention, bounded pool count and
+the fixture proving the old growth denominator fails reached green. The
+word 'fail' in that passing fixture's label is not an unmatched red.
+Original page, redraw and fresh-picture/accounting cases remain present.
+Only operational JavaFX unnamed-module configuration warning, no exceptions.
+
+Source Money SHA256 matches final star23 db1feb3..c9367; syntheticcd82276
+parent938a9bc9b has an empty source/pom/tools diff against shipping pin
+(root verified too). Native/remote Earth/world hashes agree. Fresh local13s
+and remote12s compiles exit0. Wrapper25988, all its local JVMs and owned
+remote serve2496364/run directory ended/gone; source clean. Full final
+proof now supersedes the explicitly intermediate1784 result for readiness.
+Evidence worker `target/final-verify/` report/summary, complete named log
+and source/process manifests. WorldMarket next; remaining19 named checks,
+fresh80, rescue money review and ALL dry run remain pending.
 
 ## What a player sees
 
