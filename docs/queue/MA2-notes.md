@@ -41,37 +41,32 @@ box) and takes about an hour; UX23 pictures/timing have the next slot,
 then MA2's80. Mends and short checks continue on the guarded laptop.
 No preemption, full Kept/UI-picture laptop fallback or premature80 claim.
 
-**Resume point (12-06 02:34):** SectorPicture, PriceLevel label, VaultMoneys,
-PlantFreight, CreditCrunch, LargeExposure and Housing are mended (stars
-13-15/17-20); BankCheck is 637/637 on the rescue model. Kept's harness-only
-lifecycle mend (star 16) has its caused regression/mutation green, but full
-final named remains PENDING box: the previous wrapper was not admitted and
-executed no fresh assertion. MA2-g-housing ended idle/exit 0, all 63 owned
-process starts matched with exits; root reviewed/applied its HousingCheck-
-only two-sided supply-quote fixture (star 20). Original54 and combined4de7
-full named each 78 printed OK/0 FAIL; both original-law mutations bite.
-Three original traces remain: MoneyPages, DeathRecord and Village1900.
-Housing is committed/pushed8de714810. After verifying its source hash and
-saved patch, root restored only that reviewed source in the released worker
-and detached it at8de714810, clean. MA2-g-kept-final2 returned PENDING twice, all owned jobs ended, idle/exit0.
-The initial no-other-checks restriction was unnecessary: root corrected it
-at06:26 because2of3 lanes still explicitly admitted a check. On the resumed
-turn, however, nightly had taken the box since06:30; actual admission NO,
-exit8 before compile/batch/JVM. Zero fresh Kept assertions in either attempt.
-Unique evidence `../ma2cx-gate-fix/target/gate-kept/final2-20261206-022518-8de714810/`
-and `final3-20261206-0231-8de714810/`; no stale log accepted. Full Kept
-remains pending. Root verified worker tracked-clean and previous delegate
-idle/all jobs ended, detached original54, then dispatched MA2-g-death ONLY.
-This delegate now exclusively owns `ma2cx-gate-fix`: original54 vs main d76,
-then combinedc1b467f71 under the two-source protocol. Host PID26728, dispatch
-OS/counter50.5532%/50.5400%; brief `target/MA2-g-death-brief.md`. Short
-laptop harness is authorized under the guarded override while nightly has
-the box. Wait for final report/all jobs ended/idle before reuse. Safe two-source protocol for remaining
-original reds: `target/MA2-original-red-two-source.md`; original54 against
-frozen d76, then proposed mend on root-supplied combined pin with rescue
-retained. Root has no other job running. Final fast/named, fresh80 against CBAC1,
-money review and authorized whole-pick dry run remain. Merge latest main
-only after gate mends, as the latest order says.
+**Resume point (12-06 02:53):** SectorPicture, PriceLevel exact label,
+VaultMoneys, PlantFreight, CreditCrunch, LargeExposure, Housing and
+DeathRecord are mended (stars13-15/17-21). BankCheck637/637 on rescue model.
+Root reviewed/applied DeathRecord's narrow caused-arrival fixture (star21):
+original54 finding controlled against d76, combinedc1 full90/90, both
+mutations red, all32 owned processes ended. Previous helper's host may still
+be wrapping its report; verify idle before reusing `ma2cx-gate-fix`, currently
+atc1 with only reviewed DeathRecord source edit. No root job is running.
+
+Kept's harness-only lifecycle mend (star16) has focused regression/mutation
+green, full named PENDING box. All final attempts produced zero fresh
+assertions: one gate took the box during compile, final2 imposed an
+unnecessary zero-other-checks restriction (root corrected it because a lane
+was available), final3 correctly refused nightly admission NO at06:31.
+No old log accepted; all jobs ended/Kept delegate idle. Evidence under worker
+`target/gate-kept/final2-20261206-022518-8de714810/` and
+`final3-20261206-0231-8de714810/`. Available named check capacity is allowed
+when no heavy job waits/runs; do not invent a zero-other-checks restriction.
+
+Two original traces remain: MoneyPages and Village1900, one delegate each.
+Safe two-source protocol `target/MA2-original-red-two-source.md`: original54
+against frozen d76, then proposed mend on supplied combined pin preserving
+rescue and all earlier mends. Final fast/named, fresh80 against CBAC1, money
+review and authorized whole-pick dry run remain. Merge latest main only
+after the gate mends, as latest order says. Nightly then UX23 pictures/timing
+precede our80; guarded short laptop checks continue meanwhile.
 
 **New model work, fresh 80 required:** MA2-g-credit has traced the bank-band
 finding to a reached latent `Game.resolveBank` defect. At month 162 the
@@ -1632,6 +1627,44 @@ provenance, complete named logs and final hashes. Helper idle/exit0, all63
 owned process IDs ended, sequential guarded JVMs, no other harness/known-red
 choice or production/save/model change. The rescue's fresh80 and money
 review remain owed; this fixture adds no model invalidation.
+
+? 21. **DeathRecordCheck: cause native arrivals in both saved twins at
+every original start.** Fresh original54 full named87 OK/one FAIL matches
+the frozen child-arrival premise. Retained equivalent-main UX25 full88/0
+is complete, source-equivalent to d76 except VERSION. Fresh original/main
+origin probes read all624 actual monthly migration/cohort/family flows:
+positive-net months98/621, exactly98/621 with child arrivals, zero lost
+positive-net child event. At starts48 and50, original54 has48 negative-net
+town-months each despite23/24 gross-arrival months; max net-.703667428680653.
+FamilyModel intentionally places positive net inflow; the cohorts match
+native net within1.78e-15 and placement gaps are zero. Migration, cohorts
+and FamilyModel sources are identical to d76. No lost-event defect found.
+
+Root accepts the reviewed narrow `DeathRecordCheck.laterStarts` fixture:
+after copying each original saved pair, open an additional stock of the
+standing House template, identically in both, before closing the original
+mill. Quantity comes from the actual standing template, not a selected seed,
+start, threshold or searched month. Require equal positive home additions
+and native positive-net child arrivals in EACH arm/start. Retain all88
+original labels, all13 starts, both twins, all24 months (624 town-months),
+death/history, child placement, adult retention, take-in, population/cohort
+and money laws/tolerances. No injected headcount or model retuning.
+
+Original54 scoped fixture8/8 before the final two guards; combinedc1b467f71
+fresh full named90/90 exit0, 600/600 doors added at every start,566 arrival
+months, all26 arms covered. Omit-home mutation7 OK/three FAIL restores
+original premise plus both new guards. Bypass-arrival-placement9/one FAIL
+breaks retained placement equality. Both execute all624 months on combined
+production with accepted rescue intact; green source/classes untouched.
+Source22a1b2a6cf734ddee13483471f090cfae97be48608142b68adb48d989a3b2187;
+patch relativec1 hash47aa4094aa2b3237059124c57970a8bf526a215967d5f5a33352a0648f62529f.
+Evidence `../ma2cx-gate-fix/target/gate-death/evidence.md`, final-audit,
+provenance/hashes, complete logs and original/main flow CSVs. Both source
+phases freshly rebuilt. All32 starts/exits matched,18 sequential guarded
+JVMs, maximum OS/counter55.1348%/55.1332%; all owned jobs ended. Named short
+laptop authorized while nightly admission NO. No production/month/save/
+play trace effect, other harness or exception. Rescue's fresh80 and money
+review still owed.
 
 ## What a player sees
 
