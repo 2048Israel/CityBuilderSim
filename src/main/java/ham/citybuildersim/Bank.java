@@ -2237,7 +2237,14 @@ public class Bank {
             if (equity() >= minimumEquity()) return 0;
             return Math.max(0, targetEquity() - equity());
         }
-        return Math.max(0, resolutionExitEquity() - equity());
+        double held = equity();
+        double need = Math.max(0, resolutionExitEquity() - held);
+        // MA2: cash paid in first clears an overdraft, then adds zero-weighted exposure.
+        // Solve held + payment >= exitRatio * (exposure + max(0, payment - borrowings))
+        // as well as the unchanged risk-weighted requirement and one-branch floor above.
+        double exitRatio = leverageMinimum() * RESOLUTION_EXIT_BUFFER;
+        double withCash = (exitRatio * (exposure() - borrowings()) - held) / (1 - exitRatio);
+        return Math.max(need, withCash);
     }
 
     /**

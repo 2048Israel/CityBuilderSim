@@ -749,7 +749,9 @@ public class VaultMoneysCheck {
      * months of imports, spending at most a SHARE_CHOICES share of the treasury's cash a month. The rule on its own; then the step on a town
      * between months, where its figures are known: under the floor it buys what the vault lacks, never past the share, through the exchange's
      * Buy (the treasury's cash down by what it paid, the vault up by paid / rate, the journal's reserve purchase); never with the order off; and
-     * a town over the floor buys nothing. Then months played with the order standing, each one's audit closed.
+     * a town at or over the floor buys nothing. A conversion can leave positive headroom even when importCover() rounds to the
+     * chosen months: keep that purchase and its money movements, then prove the floor before forbidding another purchase.
+     * Then months played with the order standing, each one's audit closed.
      */
     static void theFloor() {
         out.println("--- 13. the floor under the vault (UX22): it buys to the floor, never past the share, never with the order off ---");
@@ -759,6 +761,11 @@ public class VaultMoneysCheck {
         same("under the floor with cash to spare, it buys what the vault lacks", VaultFloor.buy(three, most, 100, 50, 1e6), three * 100.0 - 50);
         same("...and never past the share of the cash", VaultFloor.buy(six, least, 100, 0, 1e4), least * 1e4);
         same("at the floor it buys nothing", VaultFloor.buy(three, most, 100, three * 100.0, 1e6), 0);
+        double exactFloor = three * 100.0, justUnder = Math.nextDown(exactFloor);
+        same("one representable step under the floor still buys its full positive headroom",
+                VaultFloor.buy(three, most, 100, justUnder, 1e6), exactFloor - justUnder);
+        same("one representable step over the floor buys exactly nothing",
+                VaultFloor.buy(three, most, 100, Math.nextUp(exactFloor), 1e6), 0);
         same("...nor over it", VaultFloor.buy(three, most, 100, 1e5, 1e6), 0);
         same("a treasury with no cash buys nothing", VaultFloor.buy(three, most, 100, 0, -5), 0);
         same("...nor a city with no imports", VaultFloor.buy(three, most, 0, 0, 1e6), 0);
@@ -813,9 +820,39 @@ public class VaultMoneysCheck {
         double wanted = h.vaultFloorWouldBuy();
         same("the getter buys only what the vault lacks", wanted, lack);
         h.buyToTheFloor();
-        near("...the step bought it, and the vault stands at the floor", hx.importCover(), three, 1e-9);
+        same("...the step bought the full positive headroom", h.getVaultFloor().getBoughtThisMonth(), wanted);
+        near("...the step brought import cover near the floor", hx.importCover(), three, 1e-9);
+
+        // The ratio above is not the purchase premise: USD conversion and the ratio can round in different directions.
+        // Preserve the actual remaining headroom, including the MA2 finding's 4.547473508864641e-13, and pay for it.
+        double floor = three * hx.monthlyImports(), remainder = Math.max(0, floor - hx.getReserves());
+        out.printf("   floor origin: target %.17g, vault %.17g, positive headroom %.17g, cover %.17g%n",
+                floor, hx.getReserves(), remainder, hx.importCover());
+        assertTrue("fixture: conversion left at most one target ULP of positive headroom", remainder <= Math.ulp(floor));
+        same("the getter keeps every positive remainder after conversion", h.vaultFloorWouldBuy(), remainder);
+        if (remainder > 0 && remainder <= Math.ulp(floor)) {
+            double cashBefore = h.getCash(), usdBefore = hx.getReservesUsd(), rateBefore = hx.getRate();
+            double monthBefore = hx.getBoughtThisMonth(), lifeBefore = h.getVaultFloor().getBoughtLife();
+            double journalBefore = h.getTreasuryJournalBook().pending("Bought reserves");
+            h.buyToTheFloor();
+            same("the remaining positive headroom is bought in full", h.getVaultFloor().getBoughtThisMonth(), remainder);
+            same("...the treasury subtracts that payment", h.getCash(), cashBefore - remainder);
+            same("...the dollars take that payment at the rate", hx.getReservesUsd(), usdBefore + remainder / rateBefore);
+            same("...the vault's purchase record retains it", hx.getBoughtThisMonth(), monthBefore + remainder);
+            same("...the floor's lifetime record retains it", h.getVaultFloor().getBoughtLife(), lifeBefore + remainder);
+            same("...the journal retains the payment", h.getTreasuryJournalBook().pending("Bought reserves"), journalBefore - remainder);
+        }
+        same("fixture: the town is exactly at the promised floor before the forbidden purchase", hx.getReserves(), floor);
+        same("at the proved floor the getter buys exactly nothing", h.vaultFloorWouldBuy(), 0);
+        double floorCash = h.getCash(), floorUsd = hx.getReservesUsd(), floorBought = hx.getBoughtThisMonth();
+        double floorLife = h.getVaultFloor().getBoughtLife(), floorJournal = h.getTreasuryJournalBook().pending("Bought reserves");
         h.buyToTheFloor();
         same("a town at the floor buys nothing more", h.getVaultFloor().getBoughtThisMonth(), 0);
+        same("...its cash does not move", h.getCash(), floorCash);
+        same("...its dollars do not move", hx.getReservesUsd(), floorUsd);
+        same("...its vault purchase record does not move", hx.getBoughtThisMonth(), floorBought);
+        same("...its lifetime floor purchases do not move", h.getVaultFloor().getBoughtLife(), floorLife);
+        same("...its reserve purchase journal does not move", h.getTreasuryJournalBook().pending("Bought reserves"), floorJournal);
 
         // Over the floor: a vault bought past six months by hand, and the order at three buys nothing.
         Game over = WorldMoneysCheck.town("vault-floor-over");

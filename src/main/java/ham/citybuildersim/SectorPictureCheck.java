@@ -70,7 +70,8 @@ import static ham.citybuildersim.KeptCheck.fx;
  *      deliberately below its sellers' record still gives a goods picture that foots.
  *   4. FROM WHERE: an import is a WORLD part, a draw on the store a STORE part, a row with no good has no party but Freight's own
  *      bills; and each row the study named is drawn as it says: no seller recorded, buyer not recorded, the households, and
- *      Haulage, Rail freight and Port handling paired between the shipper's row and Freight's.
+ *      Haulage, Rail freight and Port handling paired between the shipper's row and Freight's. A separate freight fixture
+ *      hands Mining prior-month ore shipments and carrier capacity, so those pairs include a sector with another picture.
  *   5. THE PICTURE IS TO SCALE: every drawn view laid out at the Operations card's 1,200 (IndustryViewCheck.FRAME_WIDTH) by
  *      IndustryPicture.HEIGHT, at SankeyPane.WIDE, and at 2,400 by twice the height (the pane's camera at 200%): each ribbon leaves
  *      its flow's place at the right edge and reaches the next at the left, is the flow's drawn() times the one scale (Sankey.MIN_PX
@@ -274,6 +275,46 @@ public class SectorPictureCheck {
             box[0] = g;
         });
         return new City(BIG, box[0]);
+    }
+
+    /**
+     * Cause all three freight bills outside SectorView, rather than requiring the oldest city's surviving industries to do it.
+     * The handed prior-month ore exports exceed the railway and berths' monthly capacity together, leaving work for all modes.
+     * Play exact months: probePlay can run past the requested month and lose the handed shipment's bills before they are read.
+     */
+    static City freightFixture() {
+        GameFiles files = GameFiles.scratch("sectorpicture-freight");
+        FILES.add(files);
+        Game[] box = new Game[1];
+        int[] played = { 0 };
+        quietly(() -> {
+            Game g = LongPlaytest.probeTodayCity(files, null);
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate depot = bm.getTemplateByName("Rail Depot"), terminal = bm.getTemplateByName("Bulk Terminal");
+            bm.addStack(bm.getTemplateByName("Truck Depot"), 2, true);
+            bm.addStack(terminal, 2, true);
+            bm.addStack(depot, 1, true);
+            bm.addStack(bm.getTemplateByName("Rail Spur"), 1, true);
+            double tonnes = 2 * (depot.getStationTonnes() + 2 * terminal.berthTonnesAYear() / 12);
+            for (int m = 0; m < 3; m++) {
+                g.getSectors().byKey(Sectors.MINING).output(Good.IRON).exported = tonnes / Good.IRON.tonnesPerUnit();
+                MaterialsCheck.handWorkers(g);
+                SubstationCheck.peakWires(g);
+                played[0] += g.simulateMonths(1);
+            }
+            box[0] = g;
+        });
+        City c = new City("the freight fixture", box[0]);
+        cityNow = c.name();
+        report(c.name() + ": three exact months bill the handed prior-month ore shipments", played[0] == 3, played[0] + " months");
+        View freight = SectorView.of(c.game(), c.game().getSectors().freight());
+        SectorFlow.Flow flow = SectorFlow.of(c.game(), freight.sector());
+        double fed = freight.feeds().stream().mapToDouble(Feed::money).sum();
+        double sold = freight.products().stream().mapToDouble(Product::money).sum();
+        report(c.name() + ": Freight's picture foots and its inputs and revenue remain the books'",
+                freight.drawn() && freight.foot().isEmpty() && near(fed, flow.inputsMoney()) && near(sold, flow.revenueMoney()),
+                "foot " + freight.foot());
+        return c;
     }
 
     /** Each covered sector of a city: its form, its rate, whether it is drawn. */
@@ -896,7 +937,10 @@ public class SectorPictureCheck {
 
         /* ----- Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name ----- */
         Map<String, List<String>> pairs = new LinkedHashMap<>();
-        for (City c : cities) {
+        City freight = freightFixture();
+        List<City> pairingCities = new ArrayList<>(cities);
+        pairingCities.add(freight);
+        for (City c : pairingCities) {
             cityNow = c.name();
             for (String[] bill : BILLS) {
                 Map<String, Double> bought = new LinkedHashMap<>(), billed = new LinkedHashMap<>(), modelBought = new LinkedHashMap<>();
@@ -943,6 +987,8 @@ public class SectorPictureCheck {
                     if (model == null || Math.abs(model - e.getValue()) > SectorView.CENT)
                         bad.append(" ").append(e.getKey()).append("'s drawn feed differs from its model input;");
                 }
+                if (c == freight) report(c.name() + ": " + bill[0] + " pairing includes shippers with another kind of picture",
+                        otherPictures > 0, otherPictures + " model input rows outside SectorView");
                 if (modelBought.isEmpty() && !billRow) {
                     note(c.name() + ": " + bill[0] + " is billed by Freight and taken in by its shippers", "NOT IN THIS CITY");
                     continue;
@@ -959,8 +1005,6 @@ public class SectorPictureCheck {
                 for (String key : billed.keySet()) if (!modelBought.containsKey(key)) bad.append(" Freight bills ").append(key).append(" and its row is not there;");
                 report(String.format("%s: %s: each shipper's billed row is Freight's \"%s\" taker of that sector, to the cent", c.name(), bill[0], bill[1]),
                         bad.length() == 0, why(bad));
-                if (BIG.equals(c.name())) report(c.name() + ": " + bill[0] + " pairing includes shippers with another kind of picture",
-                        otherPictures > 0, otherPictures + " model input rows outside SectorView");
             }
         }
         for (String[] bill : BILLS) {

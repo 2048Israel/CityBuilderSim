@@ -1,0 +1,60 @@
+package ham.citybuildersim;
+
+import java.nio.file.Path;
+import java.util.Locale;
+
+/** MA2's probe: each January, the six manufactures' band at the reference against their chain, and at the playtest's stand-in site with and without a berth. */
+public class MA2Probe {
+    static final Good[] HELD = {Good.FABRICATED_STEEL, Good.MACHINERY, Good.CARS, Good.VANS, Good.ROLLING_STOCK, Good.TRUCKS};
+
+    /** A good's band over its literals at the market's site, read as off() reads it: a calibrated good's geometric middle, a one-sided one's side. */
+    static double siteRead(WorldMarket m, int gi) {
+        WorldMarket.Traded t = m.base().traded[gi];
+        double[] b = m.band(t.good, 0, 0);
+        if (t.fit == WorldMarket.Fit.CALIBRATED) return Math.sqrt(b[0] / t.refFloor * (b[1] / t.refCeiling));
+        return t.good.importable() ? b[1] / t.refCeiling : b[0] / t.refFloor;
+    }
+
+    /** The chain's band for gi from reads of its inputs (read) and its own part on the level. */
+    static double chain(WorldMarket m, int gi, java.util.function.IntToDoubleFunction read) {
+        WorldMarket.Base base = m.base();
+        WorldChain c = base.chain;
+        double r = 0;
+        for (int k = 0; k < c.parent[gi].length; k++) r += c.share[gi][k] * read.applyAsDouble(c.parent[gi][k]);
+        return r + c.own[gi] * m.ownLevelTarget(gi) / base.refLevel[base.ownLevelGood(gi)];
+    }
+
+    public static void main(String[] a) throws Exception {
+        Path file = WorldData.locate();
+        WorldMarket.Base base = WorldMarket.Base.load(file);
+        long ground = LongPlaytest.founding().getWorldSeed();
+        int to = Integer.parseInt(a.length > 0 ? a[0] : "2100");
+        try (WorldData data = WorldData.open(file)) {
+            for (Nations.Path path : new Nations.Path[] {Nations.DEFAULT_PATH, Nations.Path.HISTORICAL}) {
+                WorldMarket ref = new WorldMarket(base, new Nations(data, path, Nations.DEFAULT_SEED));
+                WorldMarket no = new WorldMarket(base, new Nations(data, path, Nations.DEFAULT_SEED));
+                WorldMarket yes = new WorldMarket(base, new Nations(data, path, Nations.DEFAULT_SEED));
+                no.setStandIn(ground, false);
+                yes.setStandIn(ground, true);
+                System.out.println("# " + path + " seed " + Nations.DEFAULT_SEED + ", stand-in host " + no.host() + " " + no.iso3(no.host()) + " (ground " + ground + ")");
+                System.out.println("# year good | ref read, ref chain | site no berth read, chain | site berth read, chain | fab/steel ref, no, berth");
+                int st = base.indexOf[Good.STEEL.ordinal()], fab = base.indexOf[Good.FABRICATED_STEEL.ordinal()];
+                for (int y = Nations.FIRST_YEAR; y <= to; y++) {
+                    ref.solveYear(y);
+                    no.solveYear(y);
+                    yes.solveYear(y);
+                    for (Good g : HELD) {
+                        int gi = base.indexOf[g.ordinal()];
+                        if (gi < 0) continue;
+                        double rr = WorldMarketCheck.anchorRead(ref, gi), rc = chain(ref, gi, k -> WorldMarketCheck.anchorRead(ref, k));
+                        double nr = siteRead(no, gi), nc = chain(no, gi, k -> siteRead(no, k));
+                        double br = siteRead(yes, gi), bc = chain(yes, gi, k -> siteRead(yes, k));
+                        String tail = "";
+                        if (g == Good.FABRICATED_STEEL) tail = String.format(Locale.ROOT, " | %.3f %.3f %.3f", rr / WorldMarketCheck.anchorRead(ref, st), nr / siteRead(no, st), br / siteRead(yes, st));
+                        System.out.printf(Locale.ROOT, "%d %-16s | %.4f %.4f | %.4f %.4f | %.4f %.4f%s%n", y, g, rr, rc, nr, nc, br, bc, tail);
+                    }
+                }
+            }
+        }
+    }
+}

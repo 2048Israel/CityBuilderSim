@@ -5701,6 +5701,9 @@ public class Game {
      */
     public double resolveBank() {
         if (!canResolveBank()) return 0;
+        // Earnings since the last check can already have met the exit; recover without selling the bank again.
+        bank.resolveIfFailed();
+        if (!canResolveBank()) return 0;
         double price = exchange.price(Equity.BANK);
         double[] cancelled = bank.cancelPreferred();
         bank.wipeOwners();
@@ -5708,8 +5711,9 @@ public class Game {
         // ...and the bank's owner family, with nothing left to own, rejoins the working pool (BO1).
         householdBalance.ownerCompanyFailed(Equity.BANK);
         double shortfall = Math.max(0, -bank.equity());
-        double exit = bank.resolutionExitEquity();
-        double amount = shortfall + exit;
+        // The payment's cash can increase the leverage exposure: the quote covers the post-payment exit.
+        double amount = bank.recapitalisationNeeded();
+        double exit = amount - shortfall;
         // The fund's market-book shares pass for nothing: their cost, a realized loss (0.7.39, FundLedger).
         double marketCostLost = fund.getLedger().rescueTakes(Equity.COMPANIES[Equity.BANK], month);
         double[] before = equity.takeAllForCity(Equity.BANK, amount / equity.foundingPrice());

@@ -54,7 +54,15 @@ import java.nio.file.Path;
  *      month, the month's step in its eighth slot (0.7.45), which a save of
  *      seven slots reads as nothing; a save from before 0.7.42 is seeded -
  *      credibility KSEED, the year's inflation smoothed, the level 1, its
- *      constants at founding, its step nothing.
+ *      constants at founding, its step nothing; a save of nine slots, from
+ *      before MA2, reads no stance.
+ *  10. The stance (MA2): before the basket is based there is none; every
+ *      month it moves a STANCE_MONTHS-th of the way to the real-rate gap
+ *      (the rate less last month's expected inflation, less neutral less
+ *      the target), and expected inflation stands STANCE_RESPONSE of it
+ *      under the anchor; held ten points over neutral it settles at the
+ *      gap over (1 - STANCE_RESPONSE), a rate under neutral puts expected
+ *      inflation over the target and one at neutral takes nothing.
  *
  * @author Jerus
  */
@@ -98,6 +106,7 @@ public class ExpectationsCheck {
         constants(root);
         theCurrency(root);
         aSave(root);
+        theStance();
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -514,8 +523,8 @@ public class ExpectationsCheck {
         Game back = new Game(files);
         quietly(() -> back.loadGameSave(10));
         Expectations y = back.getExpectations();
-        check("the anchor reloads whole: credibility, smoothed and expected inflation, both levels, the lean",
-                java.util.Arrays.equals(x.toSaveArray(), y.toSaveArray()));
+        check("the anchor reloads whole: credibility, smoothed and expected inflation, both levels, the lean, the stance (MA2: " + x.getStance() + ")",
+                java.util.Arrays.equals(x.toSaveArray(), y.toSaveArray()) && x.getStance() != 0);
         check("...and the month's move in credibility, the eighth slot (0.7.45)",
                 x.toSaveArray().length == Expectations.SAVE_SLOTS
                         && Double.compare(x.getCredibilityStep(), y.getCredibilityStep()) == 0);
@@ -525,6 +534,10 @@ public class ExpectationsCheck {
         seven.restore(java.util.Arrays.copyOf(slots, 7));
         check("...a save from before it, seven slots, reads with no move: nothing fell the month it loads",
                 seven.getCredibilityStep() == 0 && seven.getCredibility() == x.getCredibility());
+        Expectations nine = new Expectations();
+        nine.restore(java.util.Arrays.copyOf(x.toSaveArray(), 9));
+        check("...and a save from before the stance (MA2), nine slots, reads none: it builds from the load",
+                nine.getStance() == 0 && nine.getCredibility() == x.getCredibility() && nine.getExpectedLevel() == x.getExpectedLevel());
         check("...and the constants struck at its level",
                 java.util.Arrays.equals(constantsOf(c, "House"), constantsOf(back, "House")));
         quietly(() -> { press(c); press(back); });
@@ -559,5 +572,62 @@ public class ExpectationsCheck {
                 z.getExpectedLevel() == 1 && z.getStruckLevel() == 1
                         && old.getSectors().retail().getOpeningSellPrice() == ham.citybuildersim.sectors.Retail.OPENING_SELL_PRICE / unit
                         && old.getBank().accountFee(1) == Bank.ACCOUNT_FEE / unit);
+    }
+
+    /* ================= 10. the stance (MA2) ================= */
+
+    /** Plays a basket rising at the target past a based start, the rate `over` points over neutral and the advice at neutral, for `months`; each month's stance and expected inflation checked against their recurrences into worst[0] and worst[1]. Returns the anchor. */
+    static Expectations held(double over, int months, double[] worst) {
+        PriceIndex index = new PriceIndex();
+        int m = based(index);
+        Expectations x = new Expectations();
+        x.reset();
+        DebtManager rule = new DebtManager();
+        rule.setInflationTarget(TARGET);
+        double neutral = rule.ruleRate(TARGET, TARGET), monthly = Math.pow(1 + TARGET, 1.0 / 12), level = 1;
+        for (int k = 0; k < months; k++) {
+            if (k > 0) { level *= monthly; price(index, level, ++m); }
+            double was = x.getStance(), before = x.getExpectedInflation();
+            x.takeMonth(index, TARGET, neutral + over, neutral, neutral);
+            if (k == 0) continue;       // the month it is seeded: the deflator is the seeded expectation, not the default before it
+            double gap = (neutral + over - before) - (neutral - TARGET);
+            worst[0] = Math.max(worst[0], Math.abs(x.getStance() - (was + (gap - was) / Expectations.STANCE_MONTHS)));
+            double anchor = x.getCredibility() * TARGET + (1 - x.getCredibility()) * x.getSmoothedInflation();
+            worst[1] = Math.max(worst[1], Math.abs(x.getExpectedInflation()
+                    - Math.max(Expectations.EXPECTED_FLOOR, anchor - Expectations.STANCE_RESPONSE * x.getStance())));
+        }
+        return x;
+    }
+
+    static void theStance() {
+        out.println("\n--- 10. the stance: a real rate held over its neutral takes expected inflation under the anchor (MA2) ---");
+        PriceIndex bare = new PriceIndex();
+        price(bare, 1, 1);
+        Expectations before = new Expectations();
+        before.reset();
+        before.takeMonth(bare, TARGET, .40, .04, .04);
+        check("fixture: a basket not yet based, the rate at forty per cent", !bare.isBased());
+        check("before the basket is based there is no stance: expected inflation is the target", before.getStance() == 0 && before.getExpectedInflation() == TARGET);
+
+        double r = Expectations.STANCE_RESPONSE;
+        double[] tightOff = new double[2], looseOff = new double[2], evenOff = new double[2];
+        Expectations tight = held(.10, 600, tightOff), loose = held(-.02, 600, looseOff), even = held(0, 600, evenOff);
+        out.printf("   fifty years at the target: ten points over neutral, stance %.5f, expected %.5f; two under, %.5f, %.5f; at neutral, %.2g, %.5f%n",
+                tight.getStance(), tight.getExpectedInflation(), loose.getStance(), loose.getExpectedInflation(), even.getStance(), even.getExpectedInflation());
+        check("fixture: prices rose at the target, so the anchor alone is the target", Math.abs(tight.getSmoothedInflation() - TARGET) < 1e-12);
+        close("every month the stance moved a STANCE_MONTHS-th of the way to the real-rate gap: the rate less last month's expected inflation, less neutral less the target",
+                Math.max(tightOff[0], Math.max(looseOff[0], evenOff[0])), 0, 0);
+        close("...and expected inflation stood STANCE_RESPONSE of the stance under the anchor, never under EXPECTED_FLOOR",
+                Math.max(tightOff[1], Math.max(looseOff[1], evenOff[1])), 0, 0);
+        close("held ten points over neutral, the stance settles at the gap over (1 - STANCE_RESPONSE)", tight.getStance(), .10 / (1 - r), 1e-9);
+        close("...so expected inflation stands STANCE_RESPONSE / (1 - STANCE_RESPONSE) of the ten points under the target", tight.getExpectedInflation(), TARGET - r * .10 / (1 - r), 1e-9);
+        check("a rate held under neutral puts expected inflation over the target: the demand a loose rate adds", loose.getExpectedInflation() > TARGET + 1e-4 && loose.getStance() < 0);
+        close("...and a rate at neutral takes nothing: expected inflation is the anchor", even.getExpectedInflation(), TARGET, 1e-12);
+
+        double[] built = new double[2];
+        Expectations year = held(.10, Expectations.STANCE_MONTHS + 1, built);
+        out.printf("   after STANCE_MONTHS held: stance %.5f of the %.5f it settles at%n", year.getStance(), .10 / (1 - r));
+        check("...built over STANCE_MONTHS: a year in, past half of where it settles and short of all of it",
+                year.getStance() > .5 * .10 / (1 - r) && year.getStance() < .10 / (1 - r));
     }
 }

@@ -824,11 +824,13 @@ public class CentralBankPaceCheck {
         plainX.takeMonth(index, target, rate, rate, rate);
         lentX.takeMonth(index, target, rate, rate, rate);
         double kp = plainX.getCredibility(), kl = lentX.getCredibility();
+        // the anchored figure is less the stance since MA2 (the real rate's gap, built from last month's expectation: ExpectationsCheck 10)
         check("the month's expected inflation of a bank that lent nothing is the anchored figure, to the bit",
-                bits(plainX.getExpectedInflation(), Math.max(Expectations.EXPECTED_FLOOR, kp * target + (1 - kp) * plainX.getSmoothedInflation())));
+                bits(plainX.getExpectedInflation(), Math.max(Expectations.EXPECTED_FLOOR,
+                        kp * target + (1 - kp) * plainX.getSmoothedInflation() - Expectations.STANCE_RESPONSE * plainX.getStance())));
         check("...and of one that lent the unanchored share, the anchored figure and the premium, to the bit",
                 bits(lentX.getExpectedInflation(), Math.max(Expectations.EXPECTED_FLOOR,
-                        kl * target + (1 - kl) * lentX.getSmoothedInflation() + lentX.getFinancingPremium())));
+                        kl * target + (1 - kl) * lentX.getSmoothedInflation() - Expectations.STANCE_RESPONSE * lentX.getStance() + lentX.getFinancingPremium())));
         check("...which is the more, by more than the premium alone where inflation runs over the target",
                 lentX.getExpectedInflation() > plainX.getExpectedInflation() && lentX.getFinancingPremium() > 0);
         check("...and the month's fall in credibility is in its step", lentX.getCredibilityStep() < plainX.getCredibilityStep());
@@ -1018,8 +1020,8 @@ public class CentralBankPaceCheck {
                 unit.getFinancingPremium() > 0 && bits(unitBack.getFinancingPremium(), unit.getFinancingPremium())
                         && unit.toSaveArray().length == Expectations.SAVE_SLOTS);
         Expectations older = new Expectations();
-        older.restore(java.util.Arrays.copyOf(unit.toSaveArray(), Expectations.SAVE_SLOTS - 1));
-        check("...and an array from before CBK2, a slot short, reads no premium", older.getFinancingPremium() == 0);
+        older.restore(java.util.Arrays.copyOf(unit.toSaveArray(), BEFORE_CBK2_SLOTS));
+        check("...and an array from before CBK2, BEFORE_CBK2_SLOTS long, reads no premium", older.getFinancingPremium() == 0);
 
         /* ---- a save from before CBK2, as format 67 wrote it: no rules key, no premium, and the bank's array as CBK1's build
            laid it out - two lines fewer in each of its line blocks, led by the old count, and without CBK2's three slots ---- */
@@ -1043,10 +1045,15 @@ public class CentralBankPaceCheck {
         GameFiles withFolder = copiedTo("centralbankpacecheck-with");
         java.nio.file.Files.writeString(withFolder.saveFile(SLOT), json.toString());
         Game now = loaded(withFolder);
+        // MA2's stance, the expectations' last slot, came after CBK2: a save from before CBK2 has none and reads none (ExpectationsCheck 9),
+        // so the same save with CBK2's state is the one with no stance, as such a save is read
+        double[] noStance = now.getExpectations().toSaveArray();
+        noStance[Expectations.SAVE_SLOTS - 1] = 0;
+        now.getExpectations().restore(noStance);
         double[] withThem = now.getCentralBank().toSaveArray();
         int lines = all - CentralBankCostCheck.CBAC1_LINES, cut = json.getAsJsonArray("centralBank").size();
         json.remove("holdingsRules");
-        json.getAsJsonArray("expectations").remove(Expectations.SAVE_SLOTS - 1);
+        while (json.getAsJsonArray("expectations").size() > BEFORE_CBK2_SLOTS) json.getAsJsonArray("expectations").remove(BEFORE_CBK2_SLOTS);
         String misread = json.toString();
         com.google.gson.JsonObject wrongWidth = com.google.gson.JsonParser.parseString(misread).getAsJsonObject();
         beforeCbk2(json.getAsJsonArray("centralBank"), lines - CBK2_LINES, lines);
@@ -1083,6 +1090,9 @@ public class CentralBankPaceCheck {
 
     /** The lines CBK2 added to CentralBank.Line, the enum's last: BOUGHT_AT_AUCTION and PAR_AT_AUCTION. */
     static final int CBK2_LINES = 2;
+
+    /** The slots of Expectations' saved array a build before CBK2 wrote: CBK2 added the premium as the ninth (MA2 the stance after it, so the array's last slot is no longer the premium). */
+    static final int BEFORE_CBK2_SLOTS = 8;
 
     /**
      * The bank's saved array as a build before CBK2 wrote it: CBK2's three trailing slots gone, and its two lines gone from

@@ -1,14 +1,11 @@
-# gate of Merge batch/UX23: after UX14, UX18, UX23-C (its first slice), HO4 and UX24: Policy, History, Rankings, the landing page (A), Alerts, Construction, the map card and the opening redone to UX19D's picks, Promises' money as a Sankey (replaces UX13); the tabs map is a study picture, never a screen, 0.9.287
+# gate of Merge batch/MA2: manufacturing: a manufactured good's world band held to its chain (MA1 ★4). In `WorldMarket.solveYear`'s made branch, fabricated steel, machinery and the four vehicles moved by `Base.anchor` until their band at the city's site is their inputs' by their shares plus their own part on the level; first why the prototype lets fabricated steel go once the world tips. A `WorldMarketCheck` section. An ensemble, 0.9.288
 # date: 2026-12-06
 # earth-2.bin: named
 # nightly: 2026-12-06 03:02 0.9.286 ed9b03600 4,000 months: RED, exit 1 in 588 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-06-ed9b03600-v0aRqI6A
-# suite: 304 harnesses run in 3409s: 293 passed, 11 failed
+# suite: 300 harnesses run in 3415s: 290 passed, 10 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
-HousingDoorCheck | exit 1
-HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
-HousingDoorCheck | HousingDoorCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -16,36 +13,32 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
+AutoBuildCheck | exit 1
+AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
+AutoBuildCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound FAIL
-MonetaryCheck | a higher rate causes fewer funded homes to start before the window FAIL
-MonetaryCheck | that higher-rate supply shortage raises the same class's rents later FAIL
-MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
-MonetaryCheck | 4 FAILED
+MonetaryCheck | (c) contrary town 21 names its cause: a grocery shortage in the months that carry it, and at the shelf's floor its effect is positive FAIL
+MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
+MonetaryCheck | 3 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, as many people live there, to the person          FAIL
-DenominationCheck | a decade on, output is the same                                FAIL  19.9500997963 != 18.7514422055  (0.0639 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  272.7218980252 != 267.9578137636  (0.0178 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0003458045 != 0.0003361545  (0.0287 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  2.5849132026 != 2.5132887091  (0.0285 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0140220775 != 0.0131685065  (0.0648 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  957.9101520806 != 947.5067076615  (0.0110 apart)
-DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0000000000 != -0.0007361071  (0.000290 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  165.1271376300 != 157.7219802903  (0.0470 apart)
-DenominationCheck | 9 FAILED
-HealthCheck | exit 1
-HealthCheck | ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care FAIL
-HealthCheck | 1 FAILED
+DenominationCheck | a decade on, output is the same                                FAIL  2.9533079835 != 2.9533096718  (5.72e-07 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  36.9815584230 != 36.9797630564  (4.85e-05 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000456066 != 0.0000456063  (6.77e-06 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.6697684749 != 0.6696979769  (0.000105 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0037611982 != 0.0037607911  (0.000108 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  296.0771692441 != 296.0762251903  (3.19e-06 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  204.2347244968 != 204.2464630010  (5.75e-05 apart)
+DenominationCheck | 7 FAILED
+PriceLevelCheck | exit 1
+PriceLevelCheck | --twin-played: the twins part only where rounding parts two cities of one level (month 71: 0 same-level pairs and 1 across) FAIL
+PriceLevelCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-KeptCheck | exit 2
-KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
-KeptCheck | Services in the panel, Utilities, Power: ...its scroller and content are the same and the scroll is where it was put after every month (3 of 4, scrolled to the middle; [month 7219: the place moved from 6.0 px to 4.2 px]) FAIL
-KeptCheck | 2 FAILED
-GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 48 month(s) FAIL
-GroundSkipCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  2 Rod Mills, 2.5 minutes
+CopperRefiningCheck | 1 FAILED
