@@ -1764,6 +1764,8 @@ public class NewGameCheck {
     static {
         shown("the window itself, its layers and how it is laid, set at each place or redraw", "Frame.mode", "Frame.cinematic", "BorrowTicket.onMap", "BorrowTicket.over", "BorrowTicket.underToasts", "AlertRow.small", "AlertRow.compact", "MapCards.left", "MapView.besideRight",
                 "MapView.cinematic", "MapView.covered", "MapView.groundWatched", "MapView.landTools", "MapView.legendOut", "MapView.paddedStyle", "MapView.plainStyle", "MapView.running");
+        shown("the window's count-keyed font widths: the same count has the same glyph width in any city",
+                "AlertRow.measuredAmbers", "AlertRow.watchMinimum");
         shown("put back, to what the check sets it to", "MapView.bigOpen", "Near.have");
         shown("the pointer, the press and the keys held", "MapView.boxX", "MapView.boxY", "MapView.boxing", "MapView.camNanos", "MapView.hitTol", "MapView.hitX", "MapView.hitY",
                 "MapView.hoverShift", "MapView.keyA", "MapView.keyD", "MapView.keyNanos", "MapView.keyS", "MapView.keyW", "MapView.lastX", "MapView.lastY", "MapView.moved",

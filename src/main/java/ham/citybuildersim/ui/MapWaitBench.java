@@ -588,12 +588,58 @@ public final class MapWaitBench {
                 false, false, false, false, down && button == javafx.scene.input.MouseButton.PRIMARY, false, false, false, false, down, null);
     }
 
-    /** Where the middle of a plot is in the canvas's own pixels, and the canvas's room to click in: {x, y, width less what the sidebar and the panel cover, height}. */
+    /** A plot's middle relative to the map's free left edge, and the free width/height: the panel covers the left, the sidebar the right. */
     public double[] screenOf(long x, long y) throws Exception {
         return fx(() -> {
             MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
-            return new double[] { f.screenX(x + 0.5), f.screenY(y + 0.5),
-                (Double) call("cardsWidth", new Class<?>[] {}) - (ui.narrowNow() ? Frame.PANEL_WIDTH : 0), canvas().getHeight() };
+            double left = ui.narrowNow() ? Frame.PANEL_WIDTH : 0;
+            return new double[] { f.screenX(x + 0.5) - left, f.screenY(y + 0.5),
+                (Double) call("cardsWidth", new Class<?>[] {}) - left, canvas().getHeight() };
+        });
+    }
+
+    /** Native candidate coordinates and the actual window/canvas geometry, for a fixture's provenance. */
+    public String geometry(long x, long y) throws Exception {
+        return fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            var canvas = canvas();
+            return "view=[" + f.centreX() + "," + f.centreY() + "," + f.scale() + "] frame=" + f.width() + "x" + f.height()
+                    + " raw=[" + f.screenX(x + .5) + "," + f.screenY(y + .5) + "] canvas=" + canvas.getWidth() + "x" + canvas.getHeight()
+                    + " canvasScene=" + canvas.localToScene(canvas.getBoundsInLocal())
+                    + " panel=" + ui.narrowNow() + " sheetScene=" + ui.frame.sheet.localToScene(ui.frame.sheet.getBoundsInLocal())
+                    + " cardsWidth=" + call("cardsWidth", new Class<?>[] {}) + " map=" + map().grounded() + "/" + map().landTools()
+                    + " stage=" + stage.getWidth() + "x" + stage.getHeight() + " scene=" + canvas.getScene().getWidth() + "x" + canvas.getScene().getHeight()
+                    + " headerMin=" + ui.header.minWidth(-1) + " headerPref=" + ui.header.prefWidth(-1);
+        });
+    }
+
+    /** The panel's real left obstruction and the map's right obstruction, in canvas pixels. */
+    public double[] freeBounds() throws Exception {
+        return fx(() -> {
+            var c = canvas();
+            var panel = c.sceneToLocal(ui.frame.sheet.localToScene(ui.frame.sheet.getLayoutBounds()));
+            return new double[] {ui.narrowNow() ? panel.getMaxX() : 0, 0,
+                    (Double) call("cardsWidth", new Class<?>[] {}), c.getHeight()};
+        });
+    }
+
+    /** The real plane's centre and scale, to restore a fixture's view after a native pan. */
+    public double[] view() throws Exception {
+        return fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            return new double[] {f.centreX(), f.centreY(), f.scale()};
+        });
+    }
+
+    public void view(double[] v) throws Exception { fx(() -> { map().lookAt(v[0], v[1], v[2]); return null; }); }
+
+    /** Pan the actual MapView so this plot, rather than invented screen coordinates, occupies the requested pixel. */
+    public void putPlot(long x, long y, double across, double down) throws Exception {
+        fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            map().lookAt(x + .5 - (across - f.width() / 2) / f.scale(),
+                    y + .5 - (down - f.height() / 2) / f.scale(), f.scale());
+            return null;
         });
     }
 
