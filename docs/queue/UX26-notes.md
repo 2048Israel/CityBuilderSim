@@ -494,3 +494,18 @@ and fitting/widening it again. The real-Frame map guard will assert Wide and fit
 from both the ground and list, explicitly fold before checking the map call-outs,
 and exercise Back and the Sectors crumb. Every existing call-out model, geometry,
 month, Wide, fold and close assertion stays; no conservation law changes.
+
+The helper's guard proposal was reviewed and applied: MapBench adds three helpers
+beside the existing Sectors-top hand. They find exactly one visible real drawer,
+read its camera on the FX thread, and zoom it through the drawer's own zoomAt.
+MapHooks section 21 retains all nine original assertions verbatim, adds eight
+entry/navigation assertions, and deliberately moves the real camera before both
+ground and list reentry. Fit must restore zoom/left/top to [1,0,0]; a synthetic
+camera or an unused saved state cannot satisfy it. The obsolete Wide click is
+replaced with an explicit fold before the original panel assertions.
+
+ChainPictureCheck on the tag-state source 2b66bc7d5 completed exit 0 on both
+cities, including all camera/layout/stock-without-works and load assertions.
+Native PID 8712 was admitted at 49.12% committed and ended before either Where
+lookup or the next compile. Its driver 29452 also ended. This guard precedes the
+navigation-only mend; the real-Frame guard verifies that additional behavior.

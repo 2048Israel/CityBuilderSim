@@ -1138,6 +1138,44 @@ public class MapHooksCheck {
         b.frame.open("ground", null, null);
         b.openSectorsTop("The chain");
         b.drawn();
+        double[] camera = b.chainCamera();
+        check("Picture first opened from ground is Wide, at fit and without map call-outs",
+                "wide".equals(b.frame.mode()) && java.util.Arrays.equals(camera, new double[] {1, 0, 0})
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.mode() + " " + java.util.Arrays.toString(camera));
+        check("the Picture's path names Sectors, The chain and The picture",
+                b.frame.crumbs().equals(List.of("Sectors", "The chain", "The picture")), b.frame.crumbs());
+
+        b.zoomChain();
+        camera = b.chainCamera();
+        check("fixture: the visible Picture's own camera is zoomed and panned before leaving for ground",
+                camera[0] > 1 && camera[1] > 0 && camera[2] > 0, java.util.Arrays.toString(camera));
+        b.frame.close();
+        b.openSectorsTop("The chain");
+        b.drawn();
+        camera = b.chainCamera();
+        check("Picture reopened from ground resets that camera to fit in Wide, with no map call-outs",
+                "wide".equals(b.frame.mode()) && java.util.Arrays.equals(camera, new double[] {1, 0, 0})
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.mode() + " " + java.util.Arrays.toString(camera));
+
+        b.frame.pathButton(null);
+        b.drawn();
+        check("Back from Picture reaches the actual Sectors list, with no chain call-outs",
+                b.frame.crumbs().equals(List.of("Sectors"))
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.crumbs());
+        b.openSectorsTop("The chain");
+        b.frame.crumb("Sectors");
+        b.drawn();
+        check("the Sectors crumb from Picture reaches the actual list, with no chain call-outs",
+                b.frame.crumbs().equals(List.of("Sectors"))
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.crumbs());
+
+        b.openSectorsTop("The chain");
+        b.frame.pathButton("Back to the panel");
+        b.drawn();
         List<List<String>> said = MapBench.calloutsOf(g);
         check("fixture: The chain in the panel, the town on the map", "panel".equals(b.frame.mode()) && b.townBox() != null, b.frame.mode());
         check("what comes in: all the businesses buy abroad, and where the chain breaks, ChainView's", b.calloutIn().equals(said.get(0)), b.calloutIn() + " against " + said.get(0));
@@ -1149,12 +1187,20 @@ public class MapHooksCheck {
         b.drawn();
         said = MapBench.calloutsOf(g);
         check("a month: the new month's", b.calloutIn().equals(said.get(0)) && b.calloutOut().equals(said.get(1)));
+        b.zoomChain();
+        camera = b.chainCamera();
+        check("fixture: the visible Picture's own camera is zoomed and panned before leaving for The list",
+                camera[0] > 1 && camera[1] > 0 && camera[2] > 0, java.util.Arrays.toString(camera));
         b.openSectorsTop("The list");
         b.drawn();
         check("the list beside the map has none", b.calloutIn().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null);
         b.openSectorsTop("The chain");
-        b.frame.pathButton("Wide");
         b.drawn();
+        camera = b.chainCamera();
+        check("Picture reopened from The list resets that camera to fit in Wide, with no map call-outs",
+                "wide".equals(b.frame.mode()) && java.util.Arrays.equals(camera, new double[] {1, 0, 0})
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.mode() + " " + java.util.Arrays.toString(camera));
         check("The chain laid wide has none on the map under it", "wide".equals(b.frame.mode()) && b.calloutInBox() == null);
         b.frame.key(KeyCode.ESCAPE);
         b.drawn();

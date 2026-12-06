@@ -737,6 +737,32 @@ public final class MapBench {
     /** The Sectors tab at one of its three tops: "The economy", "The list" or "The chain". */
     public void openSectorsTop(String chip) throws Exception { act(() -> { ui.frame.file(); ui.sectorScreen.openTop(chip); }); }
 
+    /** The visible chain Picture's actual drawer, never a new pane or a camera kept off screen. FX thread only. */
+    private SankeyPane chainDrawer() {
+        if (!ui.sectorScreen.chainOnShow() || !"Picture".equals(ui.sectorScreen.chainView))
+            throw new IllegalStateException("the chain Picture is not on show");
+        List<SankeyPane> panes = new ArrayList<>();
+        walk(ui.rootMenu, n -> { if (n instanceof SankeyPane p && PagePictures.shown(p)) panes.add(p); });
+        if (panes.size() != 1) throw new IllegalStateException("expected one visible chain drawer, found " + panes.size());
+        return panes.get(0);
+    }
+
+    /** The visible chain Picture's camera: zoom (1 at fit), left and top in layout px, read on the FX thread. */
+    public double[] chainCamera() throws Exception {
+        return fx(() -> {
+            SankeyPane.Camera camera = chainDrawer().camera();
+            return new double[] {camera.zoom(), camera.x(), camera.y()};
+        });
+    }
+
+    /** One zoom-in at the visible Picture's centre, through the real drawer's camera move, then layout settled. */
+    public void zoomChain() throws Exception {
+        act(() -> {
+            SankeyPane pane = chainDrawer();
+            pane.zoomAt(pane.viewWidth() / 2, pane.viewHeight() / 2, SankeyPane.ZOOM_STEP);
+        });
+    }
+
     /** The legend's lines under a set the row under the pointer lights in a tone ("losing $12.2k a month"). */
     public List<String> underWords() throws Exception { return fx(() -> ui.sectorScreen.underWords()); }
 
