@@ -5894,6 +5894,10 @@ public class KeptCheck {
     static void alertsKept() throws Exception {
         System.out.println("\n--- 108: Alerts is kept (UX23): the Open tab and Letters, a month played keeps the rows' nodes and the scroll ---");
         GameFiles files = GameFiles.scratch("keptcheck-alerts");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
         Game town = fx(() -> LongPlaytest.probeTodayCity(files, null));
         fx(() -> {
             LongPlaytest.probePlay(town, 14);

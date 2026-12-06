@@ -179,6 +179,9 @@ public class PolicyPagesCheck {
     /** How many months a sector shut out of borrowing is shut for in the fixture (a default's ban). */
     static final int BAN_MONTHS = 12;
 
+    /** Insured posts closed by the native EI fixture, as in OutsideCheck's job-loss section. */
+    static final int EI_POSTS_LOST = 100;
+
     static Game g;
     static PolicyBench b;
 
@@ -667,12 +670,17 @@ public class PolicyPagesCheck {
     static void shutOutOfBorrowing() throws Exception {
         out.println("  the sectors that cannot borrow:");
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
-        Map<String, Integer> record = credit.getBlockedMonthsAll();
-        Map<String, Integer> counts = credit.getRestructureCounts();
-        check("fixture: no sector is shut out of borrowing, and the hub has no row for it", shutOut() == 0 && b.needs().stream().noneMatch(n -> n.area().equals("Credit")), String.valueOf(shutOut()));
+        Map<String, Integer> record = new LinkedHashMap<>(credit.getBlockedMonthsAll());
+        Map<String, Integer> counts = new LinkedHashMap<>(credit.getRestructureCounts());
+        creditRecordShown("the town's actual credit record before the scoped fixture", record);
+        order("the town's actual credit record", b.needs());
+        figures("the town's actual credit record");
+        badges("the town's actual credit record");
         try {
+            change(() -> credit.restoreCreditRecord(counts, Map.of()));
+            check("fixture: no sector is shut out of borrowing, and the hub has no row for it", shutOut() == 0 && b.needs().stream().noneMatch(n -> n.area().equals("Credit")), String.valueOf(shutOut()));
             for (int shut = 1; shut <= 2; shut++) {
-                Map<String, Integer> banned = new LinkedHashMap<>(record);
+                Map<String, Integer> banned = new LinkedHashMap<>();
                 for (int i = 0; i < shut; i++) banned.put(Sectors.KEYS[i], BAN_MONTHS);
                 change(() -> credit.restoreCreditRecord(counts, banned));
                 List<NeedView> needs = b.needs();
@@ -688,12 +696,36 @@ public class PolicyPagesCheck {
                 figures(state);
                 badges(state);
             }
+            change(() -> credit.restoreCreditRecord(counts, Map.of()));
+            check("none shut out again: the row is gone and the Credit tile's badge with it", shutOut() == 0 && b.needs().stream().noneMatch(n -> n.area().equals("Credit"))
+                    && b.tiles().get(2).badge() == 0, String.valueOf(shutOut()));
+            badges("none shut out");
         } finally {
             change(() -> credit.restoreCreditRecord(counts, record));
         }
-        check("none shut out again: the row is gone and the Credit tile's badge with it", shutOut() == 0 && b.needs().stream().noneMatch(n -> n.area().equals("Credit"))
-                && b.tiles().get(2).badge() == 0, String.valueOf(shutOut()));
-        badges("none shut out");
+        check("the scoped borrowing fixture restores the town's entire native credit record", counts.equals(credit.getRestructureCounts())
+                && record.equals(credit.getBlockedMonthsAll()), credit.getBlockedMonthsAll().toString());
+        creditRecordShown("the town's actual credit record restored", record);
+        order("the restored credit record", b.needs());
+        figures("the restored credit record");
+        badges("the restored credit record");
+    }
+
+    /** The real town's bans remain visible before and after a controlled zero/one/two-ban fixture. */
+    static void creditRecordShown(String state, Map<String, Integer> record) throws Exception {
+        List<String> bans = new ArrayList<>();
+        for (String sector : Sectors.KEYS) if (record.getOrDefault(sector, 0) > 0) bans.add(sector + " for " + record.get(sector));
+        List<NeedView> rows = b.needs().stream().filter(n -> n.area().equals("Credit")).toList();
+        int count = bans.size();
+        boolean shown = rows.size() == (count == 0 ? 0 : 1);
+        if (shown && count > 0) {
+            NeedView row = rows.get(0);
+            shown = row.row() && MoneyBench.BAD.equals(row.tone()) && row.figure().equals(String.valueOf(count))
+                    && row.sentence().equals(count == 1 ? "sector cannot borrow" : "sectors cannot borrow")
+                    && bans.stream().allMatch(ban -> row.line().contains(ban + " ") || row.line().endsWith(ban));
+        }
+        check(state + ": the hub represents every actual ban, with its count, names and native months remaining", shutOut() == count && shown,
+                bans + " against " + rows);
     }
 
     /** The tiles' figures move with the getters: the floor moved by its setter and a promise by its, a month played. */
@@ -1512,10 +1544,19 @@ public class PolicyPagesCheck {
             all++;
             if (g.isAutoSubsidised(s)) kept++;
         }
-        String prefix = kept + " of " + all + " protected";
-        String held = sectors.stream().filter(s -> s.startsWith(prefix)).findFirst().orElse("");
+        String protection = kept + " of " + all + " protected";
+        String held = sectors.stream().filter(s -> protectionAt(s, protection) >= 0).findFirst().orElse("");
+        int protectionAt = protectionAt(held, protection);
         check(city + ": the standing subsidies are ONE row: the count protected and the total paid (" + kept + " of " + all + ", " + Money.money(g.getTotalSubsidyPaid()) + ")",
                 held.contains(Money.money(g.getTotalSubsidyPaid())) && rows.stream().filter(w -> w.key().equals(PromisesFlow.SECTORS)).count() == 1, sectors.toString());
+        boolean bansVisible = true;
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        for (String sector : Sectors.KEYS) if (credit.isBorrowingBlocked(sector)) {
+            String ban = sector + " for " + credit.getBlockedMonths(sector) + " ";
+            bansVisible &= held.indexOf(ban) >= 0 && held.indexOf(ban) < protectionAt;
+        }
+        check(city + ": any actual borrowing-ban prefix and the protection fragment both stay visible on the same sector row",
+                protectionAt >= 0 && bansVisible, sectors.toString());
         check(city + ": no code in the list's player text", words.stream().noneMatch(w -> CODE.matcher(w).find()), words.stream().filter(w -> CODE.matcher(w).find()).toList().toString());
         for (PolicyBench.WhomView w : rows) {
             b.open("Promises", "Promises");
@@ -1525,6 +1566,13 @@ public class PolicyPagesCheck {
                     && crumbs.equals(List.of("Policy", "Promises", w.page())), landed + " " + crumbs);
         }
         b.open("Promises", "Promises");
+    }
+
+    /** Where the exact protection fragment begins: one protected sector cannot match the tail of eleven. */
+    static int protectionAt(String words, String protection) {
+        java.util.regex.Matcher fragment = java.util.regex.Pattern.compile("(?<![\\p{L}\\p{N}_])"
+                + java.util.regex.Pattern.quote(protection) + "(?![\\p{L}\\p{N}_])").matcher(words);
+        return fragment.find() ? fragment.start() : -1;
     }
 
     /** What a payslip loses: the card moved here from Taxes' Wage page, the wage tax and the three premiums, each a door. */
@@ -1567,22 +1615,85 @@ public class PolicyPagesCheck {
     static void eiSaysWhich() throws Exception {
         Unemployment u = g.getUnemployment();
         EconomyManager em = g.getEconomyManager();
-        double rate = policy().getEiBenefitRate();
-        b.open("Promises", "Out of work");
-        // It held: the page's words. It holds: the page's words are the dock's (the list by whom under it has a "last month's books" of its own, on each row).
-        List<String> words = b.dockedWords();
-        out.printf("    EI: now %s claimants at %s = %s a month; last month's books: %s paid%n", Money.people(u.onEi()), Money.moneyFull(u.benefitPerClaimantAt(rate)),
-                Money.money(u.benefitsAt(rate)), Money.money(em.getEiBenefits()));
-        check("fixture: the young town has claimants (" + Money.people(u.onEi()) + "), so the dial has a \"now\" to say",
-                u.onEi() >= .5, Money.money(u.benefitsAt(rate)) + " " + Money.money(em.getEiBenefits()));
-        String now = words.stream().filter(w -> w.startsWith("now: ")).findFirst().orElse("");
-        check("the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (" + now + ")", now.contains(Money.people(u.onEi()) + " claimants")
-                && now.contains(Money.moneyFull(u.benefitPerClaimantAt(rate))) && now.contains(Money.money(u.benefitsAt(rate))), now);
-        String books = words.stream().filter(w -> w.startsWith("last month's books")).findFirst().orElse("");
-        check("...and the cover says last month's books, the EI paid (" + books + ")", books.contains(Money.money(em.getEiBenefits())), books);
-        b.open("Promises", "Promises");
-        List<String> row = b.rowWords(PromisesFlow.OUT_OF_WORK);
-        check("...and the row says last month's books with the same figure", row.contains("last month's books") && row.contains(Money.money(em.getEiBenefits())), row.toString());
+        double[] original = u.toSaveArray();
+        double originalRate = policy().getEiBenefitRate(), oldBooks = em.getEiBenefits(), wage = g.getUnskilledWage();
+        Map<String, Double> proposal = b.stagedValues();
+        int decisions = g.getDecisions().size();
+        boolean[] restored = {false};
+        try {
+            b.open("Promises", "Out of work");
+            if (!(originalRate > 0)) {
+                b.stageAt("eiBenefit", Unemployment.DEFAULT_BENEFIT_RATE);
+                check("fixture: a positive EI promise stages without changing the current rate or the books", b.staged("eiBenefit")
+                        && policy().getEiBenefitRate() == originalRate && em.getEiBenefits() == oldBooks);
+                b.pressAction("Set EI to " + Formats.INSTANCE.percentage(Unemployment.DEFAULT_BENEFIT_RATE, "%.0f%%"));
+                check("fixture: the native Apply sets the model's default EI replacement and records the promise", policy().getEiBenefitRate() == Unemployment.DEFAULT_BENEFIT_RATE
+                        && g.getDecisions().size() == decisions + 1 && DecisionLog.PROMISE.equals(g.getDecisions().last().kind()));
+            }
+            double rate = policy().getEiBenefitRate();
+            Unemployment probe = insuredLayoff(EI_POSTS_LOST, wage, rate);
+            double cheque = probe.benefitPerClaimantAt(rate);
+            check("fixture: native insured job loss has a positive cheque at the town's wage", wage > 0 && cheque > 0,
+                    wage + " wage, " + cheque + " cheque");
+            double lost = EI_POSTS_LOST + (cheque > 0 ? Math.ceil(Math.max(0, oldBooks) / cheque) : 0);
+            double[] claim = insuredLayoff(lost, wage, rate).toSaveArray();
+            change(() -> {
+                restored[0] = u.restore(claim);
+            });
+            check("fixture: closing insured posts causes eligible claimants through the native EI month", restored[0] && u.getJobsLost() == lost && u.onEi() == lost,
+                    lost + " posts closed; " + u.getJobsLost() + " lost, " + u.onEi() + " on EI");
+            check("fixture: today's native claim differs from the unchanged last-month books", em.getEiBenefits() == oldBooks
+                    && !Money.money(u.benefitsAt(rate)).equals(Money.money(oldBooks)), u.benefitsAt(rate) + " now, " + em.getEiBenefits() + " books");
+            b.open("Promises", "Out of work");
+            // It held: the page's words. It holds: the page's words are the dock's (the list by whom under it has a "last month's books" of its own, on each row).
+            List<String> words = b.dockedWords();
+            out.printf("    EI: now %s claimants at %s = %s a month; last month's books: %s paid%n", Money.people(u.onEi()), Money.moneyFull(u.benefitPerClaimantAt(rate)),
+                    Money.money(u.benefitsAt(rate)), Money.money(em.getEiBenefits()));
+            check("fixture: the young town has claimants (" + Money.people(u.onEi()) + "), so the dial has a \"now\" to say",
+                    u.onEi() >= .5, Money.money(u.benefitsAt(rate)) + " " + Money.money(em.getEiBenefits()));
+            String now = words.stream().filter(w -> w.startsWith("now: ")).findFirst().orElse("");
+            check("the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (" + now + ")", now.contains(Money.people(u.onEi()) + " claimants")
+                    && now.contains(Money.moneyFull(u.benefitPerClaimantAt(rate))) && now.contains(Money.money(u.benefitsAt(rate))), now);
+            String books = words.stream().filter(w -> w.startsWith("last month's books")).findFirst().orElse("");
+            check("...and the cover says last month's books, the EI paid (" + books + ")", books.contains(Money.money(em.getEiBenefits())), books);
+            b.open("Promises", "Promises");
+            List<String> row = b.rowWords(PromisesFlow.OUT_OF_WORK);
+            check("...and the row says last month's books with the same figure", row.contains("last month's books") && row.contains(Money.money(em.getEiBenefits())), row.toString());
+        } finally {
+            try {
+                if (policy().getEiBenefitRate() != originalRate) {
+                    b.open("Promises", "Out of work");
+                    b.stageAt("eiBenefit", originalRate);
+                    b.pressAction("Set EI to " + Formats.INSTANCE.percentage(originalRate, "%.0f%%"));
+                }
+            } finally {
+                change(() -> { restored[0] = u.restore(original); });
+                b.open("Promises", "Promises");
+                for (Map.Entry<String, Double> staged : proposal.entrySet()) b.stageAt(staged.getKey(), staged.getValue());
+            }
+        }
+        check("the EI words fixture restores the native ring, dial and entire proposal without changing the books", restored[0] && Arrays.equals(original, u.toSaveArray())
+                && policy().getEiBenefitRate() == originalRate && em.getEiBenefits() == oldBooks
+                && new ArrayList<>(proposal.entrySet()).equals(new ArrayList<>(b.stagedValues().entrySet())), u.onEi() + " claimants, " + policy().getEiBenefitRate() + " rate");
+        List<DecisionLog.Entry> made = g.getDecisions().entries().stream().skip(decisions).toList();
+        boolean nativeTrail = made.size() == (originalRate > 0 ? 0 : 2);
+        if (nativeTrail && !(originalRate > 0)) nativeTrail = made.stream().allMatch(e -> DecisionLog.PROMISE.equals(e.kind()) && e.month() == g.getMonth())
+                && made.get(0).label().equals("EI to " + DecisionLog.pct(Unemployment.DEFAULT_BENEFIT_RATE) + " of a wage")
+                && made.get(1).label().equals("EI to " + DecisionLog.pct(originalRate) + " of a wage");
+        check("only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels",
+                nativeTrail, made.stream().map(e -> e.month() + " " + e.kind() + " " + e.label()).toList().toString());
+    }
+
+    /** OutsideCheck's native job-loss cause: filled insured posts exist, then close; no cohort is assigned by hand. */
+    static Unemployment insuredLayoff(double lost, double wage, double rate) {
+        int tier = PayTier.UNSKILLED.ordinal(), tiers = PayTier.values().length;
+        double[] filled = new double[tiers], wages = new double[tiers];
+        filled[tier] = lost;
+        wages[tier] = wage;
+        Unemployment u = new Unemployment();
+        u.advanceMonth(0, filled, filled.clone(), wages, wage, 0, rate);
+        u.advanceMonth(lost, new double[tiers], new double[tiers], wages, wage, 0, rate);
+        return u;
     }
 
     /** The money: the flow, last month's books; the nodes are the Sankey's, the zeros are on the line under it and have no node, the head is the three figures, every door opens its page. */

@@ -414,13 +414,16 @@ public final class PolicyBench {
     public void apply(int staged) throws Exception { pressAction(staged == 1 ? "Apply it" : "Apply all " + staged); }
 
     /**
-     * An action button (Pieces.ActionButton) pressed as a hand presses it: the press, the release and the click through the scene. The
+     * An action button (Pieces.ActionButton), in the sheet or dock, pressed as a hand presses it: the press, the release and the click through the scene. The
      * button hears the click by a handler of its own, not by a click on the node, so FrameBench.pageButton does not find it.
      */
     public void pressAction(String words) throws Exception {
         act(() -> {
             Node[] at = {null};
             FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && n instanceof Labeled l && words.equals(l.getText()) && PagePictures.shown(n)) at[0] = l;
+            });
+            if (at[0] == null && frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> {
                 if (at[0] == null && n instanceof Labeled l && words.equals(l.getText()) && PagePictures.shown(n)) at[0] = l;
             });
             Node button = at[0];
@@ -507,6 +510,11 @@ public final class PolicyBench {
             frame.ui.policyScreen.stage(key, value);
             frame.ui.redraw();
         });
+    }
+
+    /** An owned snapshot of the proposal, in staging order, so a scoped fixture can put it back exactly. */
+    public java.util.Map<String, Double> stagedValues() throws Exception {
+        return FollowBench.fx(() -> new java.util.LinkedHashMap<>(frame.ui.policyScreen.policyStaged));
     }
 
     /** The tax Who pays shows. */

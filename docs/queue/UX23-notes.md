@@ -172,6 +172,20 @@ the geometry control. No picture set has been published as the final record.
 
 ## The calls (★ a design choice)
 
+- HF1's new played path starts PolicyPagesCheck with a real Business Services
+  borrowing ban and no EI claimant. Its controlled ban fixture now proves the
+  actual inherited record before and after its scoped zero/one/two-ban cases.
+  The subsidy reader finds the exact protection fragment after the real ban
+  prefix (1 cannot match 11). The EI fixture causes native insured job loss,
+  uses the actual UI Apply for a temporary positive promise, then restores the
+  rate through the same UI; it restores the ring, proposal and books exactly
+  and retains/asserts both truthful native decision records. PolicyBench's
+  action lookup includes the dock and sends its existing native mouse events.
+  Focused 450 assertions: green, seven intended failures under actual cleanup,
+  wrong rendered-count and current/books-source mutations, restored green.
+  KeptCheck 108's Alerts town gets the same pre-start window preferences as
+  the other new fixtures. The two Services identity/scroll laws are unchanged;
+  they are rechecked after the earlier renderer fault is removed.
 - KeptCheck 63's remaining red was the fixture's incomplete law, not a trade
   caused by a screen: Agriculture's physical market shares and total shares
   both multiplied by 100,000, exposing a previously owned holding above
