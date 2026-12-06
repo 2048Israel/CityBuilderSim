@@ -1,0 +1,8 @@
+Picture-only rewrite: c806e0bd9f44bedc6941c19ed30af389f79a83ba -> 2d64a649263802220c870fd5236408b72f4d7f54.
+Exactly 196 deleted PNG paths; no other tree difference before the archive-record update.
+Current source tree unchanged: eaa357705ede75be8952178d70a8e4c322e0edd1.
+Tested source59ebb60af is equivalent to rewritten source 85eae69dd4b64644c383ef8a2403f68fc0e5db28.
+origin/main remains ed9b03600c8ccb35886cbf734273a75c2907cc60; it and aa12ba2da remain ancestors.
+HEAD retains9 pairs/18 current PNGs (4.440 MiB); no other UX23 picture blob reachable from HEAD.
+All214 originals are SHA256-verified in both named archives; backup bundle outside repository preserves the old unpublished history.
+Only unpublished batch/UX23 history was rewritten; no force push and no origin commit was rewritten.

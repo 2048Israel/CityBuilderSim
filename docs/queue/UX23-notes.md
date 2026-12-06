@@ -9,7 +9,9 @@ of what a screen draws) and read-only getters; no save change.
 ### Finishing, 2026-12-06 (UX23cx takeover)
 
 Codex took over aa12ba2da, merged HF1 at f5dfcec8d, UX25 at 831d1d18e,
-and CBAC1 main ed9b03600 (0.9.286) at source 59ebb60af. Product work is
+and CBAC1 main ed9b03600 (0.9.286) at tested source 59ebb60af. After the
+picture-only unpublished-history rewrite, its equivalent is 85eae69dd.
+The source tree remains `eaa357705ede75be8952178d70a8e4c322e0edd1`. Product work is
 complete; UX23 changes no month or save. Main was fetched again and is
 included. The fast check is green, Stale 0 firm. Final named eight are
 **3 (known-only)**: seven native checks green, including Policy 1,278 and
@@ -28,6 +30,9 @@ ed9b03600 and branch source 59ebb60af: 214 native Windows PNGs at months
 117/2406, zero renderer faults, all CRCs/hashes verified. Every actual start
 was below 80% committed. Rejected box pictures7 logged 817 Monocle faults;
 PPF1 is queued, and the previous clean receipts are preserved separately.
+The full 214 pictures are SHA256-verified in the trailer and kept-run folders;
+only nine representative pairs (4.440 MiB) remain in Git, as the orchestrator
+ordered at04:39. See Pictures for the archives and history proof.
 
 The stranger's review is owed: money `ui/BankRulesPane.java`, threading/UI-wide
 `ui/UserInterface.java`. Pick ALL 310; the provisional marker remains. Push
@@ -371,25 +376,43 @@ The publisher inserts the ship file's Queued rows before `### UI`.
 
 ## Pictures
 
-[The comparison index and every PNG](UX23/README.md): 214 native Windows
-PagePictures captures, main ed9b03600 before and UX23 source 59ebb60af after,
-after the CBAC1 merge. At 1920 × 1080, young `playtest 115 0` draws month 117;
-big `playtest 2400 1` draws month 2406. Main has 45 pages per city plus one/two
-whole-scroll companions; UX23 has 60 plus zero/one. The index pairs the old
-instrument views with the consolidated pages and keeps every old view too.
-Policy and Rankings include panel and Wide forms; Who pays and Pull down
-show their docks; Promises' money is explicitly captured in both forms.
+All four final native Windows PagePictures walks are complete: main
+ed9b03600 before and tested UX23 source 59ebb60af after (equivalent to
+85eae69dd after the image-only history rewrite). At 1920 ? 1080,
+young `playtest 115 0` draws month 117; big `playtest 2400 1` draws month 2406.
+Main has 45 pages per city plus one/two whole-scroll companions; UX23 has 60
+plus zero/one. Policy/Rankings include panel and Wide; Who pays and Pull down
+their docks; Promises? money its panel and Wide forms.
 
-All four native walks exit 0 with zero exception, failure or renderer-error
-tokens. All 214 PNG CRCs and IEND chunks pass; all 210 ordinary shots are
-1920 × 1080. The currency standard/Wide pair is intentionally identical:
-the retained old currency door is always wide. [The audit](UX23/final-picture-receipt.txt)
-and [image MD5s](UX23/md5.tsv) are kept. Full-resolution inspection covered
-the city, hub, Taxes/Who pays, Credit, Promises including its flow, Research,
-History, Rankings, Construction/Pull down, map cards/lit panel and the opening.
-The payer names now remain whole. Native `*9-*` sets are the trailer record;
-box `*7-*` sets were rejected for Monocle upload faults despite exit 0, and
-earlier sets predate merges or the picture/row mends.
+All 214 original PNGs are copied, hash-verified and kept in BOTH archives:
+
+- `C:\Users\Jerus\Documents\Civic Ledger\trailer-pictures\UX23`
+- `C:\Users\Jerus\AppData\Local\Temp\cbs-kept-UX23\pictures`
+
+The full comparison index remains in each archive. [The repository index](UX23/README.md)
+keeps nine representative before/after pairs, 18 original PNGs totalling 4.440 MiB.
+[The receipt](UX23/final-picture-receipt.txt) names EVERY original file and
+its SHA256; [the MD5 list](UX23/md5.tsv) also covers the complete archive.
+All four native walks exit 0, with zero exception/failure/renderer-error tokens.
+All 214 CRCs/IEND chunks pass; 210 ordinary shots are 1920 ? 1080. The retained
+currency door is always wide, so its standard/Wide archive shots intentionally
+match. Full-resolution inspection covered the city, hub, Taxes/Who pays,
+Credit, Promises and its flow, Research, History, Rankings, Construction/Pull
+down, map cards/lit panel and the opening. Payer names remain whole.
+
+? At 04:39 the orchestrator required the 47 MiB full set outside Git so every
+fresh gate clone stays small. Only unpushed history after aa12ba2da was
+rewritten. Before updating these archive records, comparison against old
+c806e0bd9 showed exactly 196 deleted PNG paths and no other tree difference.
+The entire source tree remains `eaa357705ede75be8952178d70a8e4c322e0edd1`;
+origin/main and aa12ba2da retain their ids and remain ancestors. No other UX23
+picture blob is reachable from the branch; 18 current originals remain.
+[The proof](UX23/picture-history-prune.txt) records the old/new heads and source
+mapping. The completed checks apply to identical code; no new JVM is owed.
+The pre-prune bundle is outside the repository in the kept-run folder.
+
+Native picture9 sets are the trailer record; picture8 receipts are history.
+Box picture7 sets were rejected despite exit 0, as recorded below.
 
 ### Finding: box PagePictures renderer faults (PPF1)
 
