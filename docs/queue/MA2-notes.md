@@ -46,9 +46,14 @@ VaultMoneys, PlantFreight, CreditCrunch, LargeExposure, Housing and
 DeathRecord are mended (stars13-15/17-21). BankCheck637/637 on rescue model.
 Root reviewed/applied DeathRecord's narrow caused-arrival fixture (star21):
 original54 finding controlled against d76, combinedc1 full90/90, both
-mutations red, all32 owned processes ended. Previous helper's host may still
-be wrapping its report; verify idle before reusing `ma2cx-gate-fix`, currently
-atc1 with only reviewed DeathRecord source edit. No root job is running.
+mutations red, all32 owned processes ended. DeathRecord is committed/pushedb33a5d268. Its helper ended idle/exit0;
+root verified the complete saved patch/source hash against that committed
+source, restored only the reviewed source, then detached worker original54,
+clean. Active MA2-g-village exclusively owns `ma2cx-gate-fix`: original54 vs
+frozen d76, then combinedb33a5d268, preserving every accepted mend. Host
+PID27312, dispatch OS/counter50.5075%/50.4990%; brief
+`target/MA2-g-village-brief.md`. Wait for final report/all jobs ended/idle
+before reuse. Root has no other running job.
 
 Kept's harness-only lifecycle mend (star16) has focused regression/mutation
 green, full named PENDING box. All final attempts produced zero fresh
