@@ -45,12 +45,17 @@ process starts matched with exits; root reviewed/applied its HousingCheck-
 only two-sided supply-quote fixture (star 20). Original54 and combined4de7
 full named each 78 printed OK/0 FAIL; both original-law mutations bite.
 Three original traces remain: MoneyPages, DeathRecord and Village1900.
-No helper or root job is running at this checkpoint. Safe two-source protocol
-`target/MA2-original-red-two-source.md`: each original54 finding is traced
-against frozen d76, then the proposed mend is verified on the supplied
-combined pin with the rescue retained. Worker `ma2cx-gate-fix` is at combined
-4de7 with only the reviewed Housing source edit and generated maps; save
-and verify before restoring/reusing. Final fast/named, fresh80 against CBAC1,
+Housing is committed/pushed8de714810. After verifying its source hash and
+saved patch, root restored only that reviewed source in the released worker
+and detached it at8de714810, clean. MA2-g-kept-final2 now exclusively owns
+`ma2cx-gate-fix`, full named Kept ONLY on that exact source; brief
+`target/MA2-g-kept-final2-brief.md`. Host PID28976, admission OS/counter
+48.1840%/48.1803%, box free06:22. Unique fresh-output provenance required;
+no actual full-harness admission or result claimed yet. Wait for report,
+all jobs ended and idle before reuse. Safe two-source protocol for remaining
+original reds: `target/MA2-original-red-two-source.md`; original54 against
+frozen d76, then proposed mend on root-supplied combined pin with rescue
+retained. Root has no other job running. Final fast/named, fresh80 against CBAC1,
 money review and authorized whole-pick dry run remain. Merge latest main
 only after gate mends, as the latest order says.
 
