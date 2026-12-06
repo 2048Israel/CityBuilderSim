@@ -23,22 +23,26 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 01:28):** SectorPicture, PriceLevel label, VaultMoneys
+**Resume point (12-06 01:50):** SectorPicture, PriceLevel label, VaultMoneys
 and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
 patch is committed d8116ce71; caused regression/mutation green, final full
 named PENDING box (star 16). CreditCrunch's production rescue mend is
 committed 924eec078, provisional ship updated 08c715b85 (star 18).
 MA2-g-bank ended idle/exit 0, all jobs ended: full BankCheck 637/637, all 46
 sections, no skips/source change, on 08c715b85 (same model as f9d77ad72).
-Active MA2-g-large exclusively owns `ma2cx-gate-fix`, starting at original
-54e5c8a29, then verifying against combined f9d77ad72 per
-`target/MA2-original-red-two-source.md`. Brief `target/MA2-g-large-brief.md`,
-host PID 32852, dispatch OS/counter 48.9584%/48.9589%. Wait for its report
-and all jobs ended before reusing the checkout. It must rebuild each source;
-the previous new-bank classes are not original-model evidence.
+MA2-g-large ended idle/exit 0 with all jobs ended. Root reviewed/applied
+its LargeExposure-only fixture-order mend (star 19): original54+mend and
+combined f9d77ad72+mend both 105/105; old-order mutation two reds with the
+accepted rescue intact. Worker is at combined f9d77ad72 plus this patch;
+refresh after committing. Next attempt deferred full Kept verification:
+box status 05:47 had no heavy job/check/reservation and admitted checks;
+recheck immediately before launch. If busy, return promptly with no owned
+job so the remaining short traces can continue. Four original traces remain:
+MoneyPages, Housing, DeathRecord and Village1900. The safe two-source
+protocol is `target/MA2-original-red-two-source.md`.
 Previous delegates ended idle, all jobs ended; their evidence persists.
 Main control `ma2cx-gate-main` stays d76c762e4, current at the 01:13 fetch.
-MoneyPages, LargeExposure, Housing, DeathRecord and Village1900 still need
+MoneyPages, Housing, DeathRecord and Village1900 still need
 individual original-red traces. Their original model is 54e5c8a29 versus
 main d76c762e4; final combined-model verification follows all mends.
 Draft briefs `target/MA2-g-*-draft.md`, common rules
@@ -111,7 +115,7 @@ untouched and will not be used as a working directory.
 | PriceLevelCheck | Mended exact label: existing judge replay accounts for its three lines, all other 48 unmatched lines unchanged; no check/source change. |
 | VaultMoneysCheck | Mended floor premise, retaining the positive residual and every money path; final named 294 OK/0 FAIL, main 288 OK/0 FAIL, three mutations red. Harness only. |
 | CreditCrunchCheck | Mended Bank quote/Game rescue at origin; 94/94 with every original law/month retained, both old-code mutations six reds. MODEL CHANGED: wider bank checks, fresh final-model 80 and money review needed. |
-| LargeExposureCheck | One of the other three largest exposures exceeds the limit; pending own delegate/control. |
+| LargeExposureCheck | Mended ordering: guarded loan now has asserted within-limit starting premise before off-dial borrowing, reserved room for save loan. Original and combined 105/105; old-order mutation two reds, all original laws retained. |
 | KeptCheck | Harness repaired to invoke the real Government show lifecycle; caused regression 21/21 and bypass mutation two reds. Full final named PENDING box; no weakened law or production edit. |
 | HousingCheck | Landlords fail to order a home the city could not staff; pending own delegate/control. |
 | DeathRecordCheck | Fixture fails to cause child arrivals at every start; pending own delegate/control. |
@@ -420,6 +424,51 @@ complete named output, source/class hashes and process records. Log hash
 f01bab69e1a91c3c4f11dc90038dde4e8a2af6c18af9fd495bca8e0fbeeaf807;
 also `target/checks/BankCheck.txt`. Main control remains clean d76c762e4.
 Fresh final-model 80, money review and later final-source checks still owed.
+
+★ 19. **Establish the exposure premise before demonstrating the dial off.**
+MA2-g-large rebuilt original model 54e5c8a29 before reproduction, then
+combined f9d77ad72 before final verification. Control main d76c762e4 is
+untouched. Original harness: 102 assertions, one failure; retained equivalent-
+main UX25: 102, zero failures; fresh main section-6 origin trace: 32/32.
+LargeExposures, BusinessDebtManager and the original harness match main.
+
+The harness first takes an off-dial shortfall loan, already putting ranks
+2-4 over the cap. Its later guarded loan correctly adds zero to all four
+top borrowers; existing debt cannot disappear when the dial is reenabled.
+At MA2 Freight month 13, Tier 1 1144.596124410175 and cap .006147115007
+stay unchanged: rank 2 rises to .011239574506 during the off loan, excess
+.005092459499. Main has the same false starting premise, excess
+.004669756239, hidden inside the existing .005 money tolerance. No clamp,
+booking-order or capital defect. The delegate checked the primary
+[BIS LEX framework](https://www.bis.org/committees/bcbs/basel-framework/standard/lex?allChapters=true),
+LEX20.1-20.3: exposure limits and breach remedies do not cancel booked debt.
+The game's dial is deliberately optional; no exception to active lending
+or debt write-off is introduced.
+
+Root accepted a `theGate` ordering repair: make its within-room guarded
+project before the off-dial demonstration, with all other top groups
+explicitly inside their cap using existing EPS. Reserve the complete known
+off-dial request when sizing it, then assert positive remaining room for
+section 7's actual loan/save/share round trip. This is an explicit cause
+of both promised premises, not a new town, dial, tolerance or debt balance.
+All 102 original assertion labels and numeric laws remain; three fixture
+findings are added. Original+mend and combined+mend each 105/105, exit 0.
+All 12 money-audited binding months, bond desk, saves and 120-month figure
+execute; section 7 really lends .06. Restoring only the old order on the
+same combined rescue model gives 105 assertions/two failures, exit 2:
+the new starting premise and the original other-three exposure law.
+The other 103, including money/books/saves, pass. The rescue has not merely
+diverted the old path. No production, model, save or money change here.
+
+Root applied only `LargeExposureCheck.theGate`, file SHA256
+1ee6737103f37335bbaffe77e10bd0caf63c62d19ad9475b35da155f52d9387d.
+Patch SHA256 7d2f2440d4b3dbaba264bd07a27bcade0435a7f8e57a15578624ee67ffaf6816.
+Evidence `../ma2cx-gate-fix/target/gate-large/`: `evidence.md`, `mend.patch`,
+origin/control/combined/mutation outputs, assertion-label audit, actual
+source/class hashes and safe switch records. All 31 logged Bash/JVM starts
+ended, no unmatched job; dual guards/PIDs/Handles/exits retained. Main clean,
+source/limits/other harnesses unchanged. No exception or further model-80
+invalidation; the accepted rescue still requires fresh 80 and money review.
 
 **Pre-gate finishing handoff (12-05, historical, MA2cx).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
