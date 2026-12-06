@@ -491,9 +491,14 @@ final class SectorScreen {
         body.getChildren().add(Kept.scope("views", this::chainViews));
         if ("Picture".equals(chainView)) {
             ChainView.Chain picture = ChainView.picture(ui.game);
-            body.getChildren().add(Kept.scope("picture", () -> ChainPane.of(picture, PAGE_WIDE - 60, 430,
-                    chainState, key -> openSectorBooks(ui.game.getSectors().byKey(key), SECTOR_HOME),
-                    key -> Icons.ofSector(ui.game.getSectors().byKey(key)))));
+            var pictureGame = ui.game;
+            boolean panel = ui.narrowNow();
+            ChainPane pane = Kept.scope("picture", () -> ChainPane.of(picture, PAGE_WIDE - 60, 430,
+                    chainState, key -> openSectorBooks(pictureGame.getSectors().byKey(key), SECTOR_HOME),
+                    key -> Icons.ofSector(pictureGame.getSectors().byKey(key))));
+            pane.navigationContext(List.of(pictureGame, panel), () -> ui.game == pictureGame && chainOnShow()
+                    && "Picture".equals(chainView) && ui.narrowNow() == panel);
+            body.getChildren().add(pane);
             body.getChildren().add(Kept.scope("breaks", () -> breaksOf(chain)));
             return body;
         }

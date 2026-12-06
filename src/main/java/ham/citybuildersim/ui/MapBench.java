@@ -763,6 +763,93 @@ public final class MapBench {
         });
     }
 
+    /** A genuine pickable sector hit target, on a box small enough for the camera's focus to zoom in. */
+    public record ChainTarget(String kind, String key) { }
+
+    private Node chainTarget(ChainTarget hit) {
+        SankeyPane drawer = chainDrawer();
+        Node box = drawer.boxNode(hit.key());
+        for (Node n : drawer.nodeParts(hit.key())) {
+            if (!(n instanceof javafx.scene.shape.Rectangle) || n.isMouseTransparent() || n.getOnMouseClicked() == null) continue;
+            boolean tank = n.getUserData() instanceof ham.citybuildersim.SectorView.Held;
+            if ("box".equals(hit.kind()) ? n == box : "tank".equals(hit.kind()) ? tank : n != box && !tank) return n;
+        }
+        return null;
+    }
+
+    public List<ChainTarget> chainTargets() throws Exception {
+        return fx(() -> {
+            SankeyPane drawer = chainDrawer();
+            List<ChainTarget> out = new ArrayList<>();
+            for (String kind : List.of("box", "works", "tank")) {
+                for (ham.citybuildersim.Sankey.Node node : drawer.sankey().nodes()) {
+                    var box = drawer.laidOut().box(node.key());
+                    if (node.door() == null || box == null || box.h() >= drawer.viewHeight() * SankeyPane.FOCUS_SHARE) continue;
+                    ChainTarget hit = new ChainTarget(kind, node.key());
+                    if (chainTarget(hit) != null) { out.add(hit); break; }
+                }
+            }
+            return out;
+        });
+    }
+
+    private static void chainMouse(Node target, EventType<MouseEvent> type, int count, boolean down, boolean still) {
+        var bounds = target.getLayoutBounds();
+        Event.fireEvent(target, new MouseEvent(type, bounds.getCenterX(), bounds.getCenterY(), 0, 0,
+                MouseButton.PRIMARY, count, false, false, false, false, down, false, false, true, false, still, null));
+    }
+
+    private static void chainTap(Node target, int count, boolean still) {
+        chainMouse(target, MouseEvent.MOUSE_PRESSED, count, true, still);
+        chainMouse(target, MouseEvent.MOUSE_RELEASED, count, false, still);
+        chainMouse(target, MouseEvent.MOUSE_CLICKED, count, false, still);
+    }
+
+    public boolean chainPictureOpen() throws Exception {
+        return fx(() -> ui.sectorScreen.chainOnShow() && "Picture".equals(ui.sectorScreen.chainView));
+    }
+
+    public boolean chainMonthOpen(ChainTarget hit) throws Exception {
+        return fx(() -> "showSectorMenu".equals(ui.currentScreen)
+                && ui.sectorScreen.openSector == ui.game.getSectors().byKey(hit.key())
+                && SectorScreen.SECTOR_HOME.equals(ui.sectorScreen.sectorPage));
+    }
+
+    /** Real press/release/click dispatch on the real Frame; never sends click2 after click1 has navigated away. */
+    public boolean chainGesture(ChainTarget hit, String action) throws Exception {
+        boolean stayed = fx(() -> {
+            Node target = chainTarget(hit);
+            if (target == null) throw new IllegalStateException("missing real chain hit target " + hit);
+            chainTap(target, "triple".equals(action) ? 3 : 1, true);
+            boolean stillPicture = ui.sectorScreen.chainOnShow() && "Picture".equals(ui.sectorScreen.chainView);
+            if (!stillPicture) return false;
+            switch (action) {
+                case "double" -> chainTap(target, 2, true);
+                case "press" -> {
+                    chainMouse(target, MouseEvent.MOUSE_PRESSED, 1, true, true);
+                    chainMouse(target, MouseEvent.MOUSE_RELEASED, 1, false, true);
+                }
+                case "drag" -> {
+                    chainMouse(target, MouseEvent.MOUSE_PRESSED, 1, true, true);
+                    chainMouse(target, MouseEvent.MOUSE_DRAGGED, 1, true, false);
+                    chainMouse(target, MouseEvent.MOUSE_RELEASED, 1, false, false);
+                    chainMouse(target, MouseEvent.MOUSE_CLICKED, 1, false, false);
+                }
+                case "leave" -> ui.frame.showGround();
+                case "fold" -> ui.frame.widen(false);
+                case "redraw" -> ui.redraw();
+                case "city" -> { ui.replayAnotherCity(); ui.sectorScreen.openTop("The chain"); }
+                case "single", "triple" -> { }
+                default -> throw new IllegalArgumentException(action);
+            }
+            return true;
+        });
+        long window = fx(SankeyPane::multiClickMillis);
+        Thread.sleep(window + FrameBench.ARRIVE_MS);
+        settle();
+        return stayed;
+    }
+
     /** The legend's lines under a set the row under the pointer lights in a tone ("losing $12.2k a month"). */
     public List<String> underWords() throws Exception { return fx(() -> ui.sectorScreen.underWords()); }
 

@@ -81,6 +81,7 @@ public final class SankeyPane extends Pane {
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
                                 java.util.function.Function<Sankey.Node, String> icon, NodePainter paint) {
         SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
+        if (paint == null) p.deferNodeOpen(null, null);
         p.open = open;
         p.icon = icon;
         p.nodePainter = paint;
@@ -189,6 +190,15 @@ public final class SankeyPane extends Pane {
     private Sankey sankey;
     private double width = PANEL, height = TALL, least = TALL;
     private Consumer<String> open;
+    /** Only the combined chain opts in; other callers retain immediate navigation. All state is FX-thread only. */
+    private Object nodeOpenContext;
+    private java.util.function.BooleanSupplier nodeOpenActive;
+    private javafx.animation.PauseTransition pendingNodeOpen;
+    private long nodeOpenTicket;
+    private boolean watchesNodeOpen;
+    private final javafx.event.EventHandler<MouseEvent> cancelNodePress = e -> cancelNodeOpen();
+    private final javafx.event.EventHandler<javafx.scene.input.ScrollEvent> cancelNodeScroll = e -> cancelNodeOpen();
+
     private Camera camera = new Camera();
     /** What picture each node wears beside its name (a Pieces.icon path), or null for none: set by of(), never compared as a function (see paintedIcons). */
     private java.util.function.Function<Sankey.Node, String> icon;
@@ -307,6 +317,7 @@ public final class SankeyPane extends Pane {
     /** ...at the screen's camera, which a page built new shares, and the clock's redraw never moves. */
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera) {
         SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
+        p.deferNodeOpen(null, null);
         p.open = open;
         p.icon = null;
         p.nodePainter = null;
@@ -330,6 +341,7 @@ public final class SankeyPane extends Pane {
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
                                 java.util.function.Function<Sankey.Node, String> icon) {
         SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
+        p.deferNodeOpen(null, null);
         p.open = open;
         p.icon = icon;
         if (camera != null) p.camera = camera;
@@ -491,11 +503,7 @@ public final class SankeyPane extends Pane {
                             for (Node mark : extra) if (!mark.isMouseTransparent()) {
                                 Kept.give(mark.onMouseEnteredProperty(), e -> light(b.key()));
                                 Kept.give(mark.onMouseExitedProperty(), e -> light((String) null));
-                                Kept.give(mark.onMouseClickedProperty(), e -> {
-                                    if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
-                                    if (e.getClickCount() == 2) focus(b.key());
-                                    else if (open != null && sankey.node(b.key()).door() != null) open.accept(sankey.node(b.key()).door());
-                                });
+                                Kept.give(mark.onMouseClickedProperty(), e -> nodeClick(b.key(), e, true));
                             }
                             marks.addAll(extra);
                         }
@@ -621,15 +629,93 @@ public final class SankeyPane extends Pane {
         String key = n.key(), door = n.door();
         Kept.give(r.onMouseEnteredProperty(), e -> light(key));
         Kept.give(r.onMouseExitedProperty(), e -> light((String) null));
-        Kept.give(r.onMouseClickedProperty(), e -> {
-            if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
-            if (e.getClickCount() == 2) focus(key);
-            else if (e.getClickCount() == 1 && door != null && open != null) open.accept(door);
-        });
+        Kept.give(r.onMouseClickedProperty(), e -> nodeClick(key, e, false));
         Kept.give(r.cursorProperty(), door != null ? Cursor.HAND : Cursor.DEFAULT);
         Kept.tip(r, n.label() + "\n" + figure(sankey.value(key)) + (n.note() == null ? "" : "\n" + n.note()), TIP_MILLIS);
         return r;
     }
+
+    /** Platform multi-click time, milliseconds; Glass requires its event thread (the FX thread here). */
+    static long multiClickMillis() { return com.sun.glass.ui.View.getMultiClickTime(); }
+
+    /** Opt in to single-open / double-focus only while this exact caller context is still current. */
+    public void deferNodeOpen(Object context, java.util.function.BooleanSupplier active) {
+        boolean wasActive = nodeOpenActive != null;
+        if (!java.util.Objects.equals(context, nodeOpenContext) || (wasActive && active == null)) cancelNodeOpen();
+        nodeOpenContext = context;
+        nodeOpenActive = active;
+        if (active != null && !watchesNodeOpen) {
+            watchesNodeOpen = true;
+            sceneProperty().addListener((o, before, after) -> nodeOpenScene(before, after));
+            visibleProperty().addListener((o, before, after) -> { if (!after) cancelNodeOpen(); });
+            nodeOpenScene(null, getScene());
+        } else if (watchesNodeOpen && wasActive != (active != null)) {
+            nodeOpenScene(getScene(), getScene());
+        }
+    }
+
+    private void nodeOpenScene(javafx.scene.Scene before, javafx.scene.Scene after) {
+        cancelNodeOpen();
+        if (before != null) {
+            before.removeEventFilter(MouseEvent.MOUSE_PRESSED, cancelNodePress);
+            before.removeEventFilter(MouseEvent.MOUSE_DRAGGED, cancelNodePress);
+            before.removeEventFilter(javafx.scene.input.ScrollEvent.SCROLL, cancelNodeScroll);
+        }
+        if (after != null && nodeOpenActive != null) {
+            after.addEventFilter(MouseEvent.MOUSE_PRESSED, cancelNodePress);
+            after.addEventFilter(MouseEvent.MOUSE_DRAGGED, cancelNodePress);
+            after.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, cancelNodeScroll);
+        }
+    }
+
+    /** Invalidate both the timer and a finished event that might already be queued. */
+    public void cancelNodeOpen() {
+        nodeOpenTicket++;
+        if (pendingNodeOpen != null) {
+            pendingNodeOpen.stop();
+            pendingNodeOpen.setOnFinished(null);
+            pendingNodeOpen = null;
+        }
+    }
+
+    private boolean nodeOpenShown() {
+        if (nodeOpenActive == null || !nodeOpenActive.getAsBoolean() || getScene() == null
+                || getScene().getWindow() == null || !getScene().getWindow().isShowing()) return false;
+        for (Node n = this; n != null; n = n.getParent()) if (!n.isVisible()) return false;
+        return true;
+    }
+
+    private void nodeClick(String key, MouseEvent e, boolean painterMark) {
+        if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
+        Sankey.Node node = sankey.node(key);
+        if (node == null) return;
+        if (nodeOpenActive == null) {
+            if (e.getClickCount() == 2) focus(key);
+            else if ((e.getClickCount() == 1 || painterMark) && node.door() != null && open != null) open.accept(node.door());
+            return;
+        }
+        cancelNodeOpen();
+        if (!nodeOpenShown()) return;
+        if (e.getClickCount() == 2) { focus(key); return; }
+        if (e.getClickCount() != 1 || node.door() == null || open == null) return;
+        long ticket = nodeOpenTicket;
+        Object context = nodeOpenContext;
+        String door = node.door();
+        javafx.animation.PauseTransition timer = new javafx.animation.PauseTransition(javafx.util.Duration.millis(multiClickMillis()));
+        pendingNodeOpen = timer;
+        timer.setOnFinished(event -> {
+            if (pendingNodeOpen != timer || nodeOpenTicket != ticket) return;
+            pendingNodeOpen = null;
+            timer.setOnFinished(null);
+            Sankey.Node current = sankey.node(key);
+            if (nodeOpenShown() && java.util.Objects.equals(context, nodeOpenContext) && current != null
+                    && java.util.Objects.equals(door, current.door()) && open != null) open.accept(door);
+        });
+        timer.play();
+    }
+
+    /** Actual painted hit targets for the real-window guard. */
+    List<Node> nodeParts(String key) { return List.copyOf(nodeMarks.getOrDefault(key, List.of())); }
 
     /** The picture each node wears now, by key: none where there is no function, or where it answers null. */
     private Map<String, String> iconsOf() {

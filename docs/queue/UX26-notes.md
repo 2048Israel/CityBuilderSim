@@ -622,6 +622,17 @@ decision window, and prove drag/leave/reset cannot open a stale door. The helper
 prepares an untracked proposal for parent review while the current guard finishes.
 No production source change or passing interaction guard is yet claimed here.
 
+The target-only proposal was then reviewed and applied, with two parent mends:
+generic factories clear the opt-in and remove its scene filters when disabled;
+the real guard also proves that a same-view redraw preserves a valid pending tap.
+The painter factory retains its active view context across redraws. No camera
+math changes. First-click navigation is checked before the test sends click 2,
+so a detached node receiving a synthetic second event cannot conceal the defect.
+Box, works and tank targets each exercise double click, single tap and lifecycle
+cancellation. The 17 prior map assertions remain intact. This source checkpoint
+is not yet compiled or runtime-validated; the independent pixel helper owns the
+only diagnostic JVM slot until its report.
+
 The platform API was verified against primary OpenJFX 21 sources:
 [View.getMultiClickTime](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.graphics/src/main/java/com/sun/glass/ui/View.java#L353)
 reads the existing Glass platform on its event thread; the

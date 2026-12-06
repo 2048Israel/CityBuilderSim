@@ -28,7 +28,12 @@ public final class ChainPane extends VBox {
     public static final class State {
         public final SankeyPane.Camera camera = new SankeyPane.Camera();
         public boolean onlyAbroad;
-        public void reset() { camera.fit(); onlyAbroad = false; }
+        private SankeyPane clickDrawer;
+        public void reset() {
+            if (clickDrawer != null) clickDrawer.cancelNodeOpen();
+            clickDrawer = null;
+            camera.fit(); onlyAbroad = false;
+        }
     }
 
     private final Kept.Pool pool = new Kept.Pool();
@@ -88,6 +93,15 @@ public final class ChainPane extends VBox {
             Kept.set(pane.getChildren(), children);
         });
         return pane;
+    }
+
+    /** This live page's navigation context; test-only panes need not opt in. */
+    public void navigationContext(Object context, java.util.function.BooleanSupplier active) {
+        if (state.clickDrawer != drawer) {
+            if (state.clickDrawer != null) state.clickDrawer.cancelNodeOpen();
+            state.clickDrawer = drawer;
+        }
+        drawer.deferNodeOpen(context, active);
     }
 
     private List<ChainView.Edge> edges(Sankey.Link link) {

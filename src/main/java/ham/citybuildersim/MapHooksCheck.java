@@ -1208,6 +1208,31 @@ public class MapHooksCheck {
         b.frame.close();
         b.drawn();
         check("the page put away, none", b.calloutInBox() == null && b.calloutOutBox() == null);
+
+        b.openSectorsTop("The chain");
+        List<MapBench.ChainTarget> hits = b.chainTargets();
+        check("fixture: real small sector box, works and held-tank hit targets are all present",
+                hits.stream().map(MapBench.ChainTarget::kind).collect(java.util.stream.Collectors.toSet()).equals(Set.of("box", "works", "tank")), hits.toString());
+        for (MapBench.ChainTarget hit : hits) {
+            b.openSectorsTop("The chain");
+            boolean stayed = b.chainGesture(hit, "double");
+            check(hit.kind() + ": actual click1 then click2 stays on Picture and focuses, with no delayed door",
+                    stayed && b.chainPictureOpen() && b.chainCamera()[0] > 1, java.util.Arrays.toString(b.chainPictureOpen() ? b.chainCamera() : new double[0]));
+            b.openSectorsTop("The chain");
+            stayed = b.chainGesture(hit, "single");
+            check(hit.kind() + ": isolated click1 opens that sector's The month after the platform window", stayed && b.chainMonthOpen(hit));
+            b.openSectorsTop("The chain");
+            stayed = b.chainGesture(hit, "redraw");
+            check(hit.kind() + ": the same view's redraw preserves a valid pending single click", stayed && b.chainMonthOpen(hit));
+            for (String action : List.of("press", "drag", "triple", "fold", "leave", "city")) {
+                b.openSectorsTop("The chain");
+                stayed = b.chainGesture(hit, action);
+                boolean expected = "leave".equals(action) ? "ground".equals(b.frame.mode()) : b.chainPictureOpen();
+                check(hit.kind() + ": " + action + " invalidates the pending door", stayed && expected && !b.chainMonthOpen(hit), b.frame.crumbs().toString());
+            }
+        }
+        b.frame.open("ground", null, null);
+        b.drawn();
     }
 
     /** Whether a box {x, y, w, h} lies inside {left, top, right, bottom}. */
