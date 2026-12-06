@@ -42,7 +42,7 @@ public final class ChainPictureCheck {
             run("big city", big);
             String fx = FollowBench.startJavaFx();
             check("6–7. JavaFX starts", fx == null, fx);
-            if (fx == null) { ChainPaneCheck.run(young); ChainPaneCheck.run(big); for (ChainView.Chain c : loadedPictures) ChainPaneCheck.afterLoad(c); }
+            if (fx == null) { ChainPaneCheck.run(young); ChainPaneCheck.run(big); ChainPaneCheck.stocksWithoutWorks(big); for (ChainView.Chain c : loadedPictures) ChainPaneCheck.afterLoad(c); }
             returns();
         } catch (Throwable error) { error.printStackTrace(out); fails++; }
         out.println(fails == 0 ? "ChainPictureCheck: all OK" : "ChainPictureCheck: " + fails + " FAILED");

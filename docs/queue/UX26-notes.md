@@ -262,3 +262,18 @@ simulation baseline and incorporating UX25's mends once it ships.
 - --fast9 is green after the footer/PagePictures mends and DISPLAY registration:
   compile 81 s, maps regenerated, Stale zero firm findings. The unchanged month-order
   content's date-only churn was restored. No timing budget or model/save file changed.
+
+### Stocks are independent of works
+
+- Diff review found that the node painter returned before its tank loop when its
+  works list was empty. Helper UX26-final-evidence confirmed that the public Views
+  retain ending stocks independently of standing/on-site works; no invariant couples
+  the lists. No actual played-fixture occurrence is claimed from that source audit.
+- The painter now lets an empty works loop fall through to stocks. Held-good marks
+  carry their public Held record, like the drawer's ribbons carry their public Link.
+  A new renderer guard retains a genuine positive own-View tank from the big city,
+  supplies an empty works list, and checks that every held good has a visible mark.
+  Its empty-tank control checks that no mark is invented. Existing guards stay intact.
+- UiSteadyCheck-final2, before this stocks mend, passed all 195 pages: zero move,
+  rebuild, growth or lost place, and zero Prism renderer faults. A final box rerun is
+  owed with the stocks mend, together with the enlarged ChainPictureCheck.

@@ -128,7 +128,7 @@ public final class ChainPane extends VBox {
                 goods.setMaxWidth(140); goods.setWrapText(true); goods.setMouseTransparent(true);
                 return List.of(goods);
             }
-            if (sector == null || sector.works().isEmpty()) return List.of();
+            if (sector == null) return List.of();
             List<Node> marks = new ArrayList<>();
             double step = Math.min(14, Math.max(2, box.h() / (sector.works().size() + 1)));
             double y = box.y();
@@ -155,6 +155,7 @@ public final class ChainPane extends VBox {
                 double x = box.right() + 4;
                 for (SectorView.Held held : sector.tank().held()) {
                     Rectangle tank = Kept.of(Rectangle.class, Rectangle::new);
+                    tank.setUserData(held);
                     double share = sector.tank().money() > 0 ? held.money() / sector.tank().money() : 1.0 / sector.tank().held().size();
                     tank.setX(x); tank.setY(y + 2); tank.setWidth(46 * share); tank.setHeight(5);
                     tank.setFill(Color.web(ham.citybuildersim.IndustryView.colour(held.good()), .6));

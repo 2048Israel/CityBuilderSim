@@ -4,10 +4,12 @@ import ham.citybuildersim.ChainPictureCheck;
 import ham.citybuildersim.ChainView;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Sankey;
+import ham.citybuildersim.SectorView;
 import javafx.scene.Scene;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.StackPane;
 import java.util.Arrays;
+import java.util.List;
 
 /** The combined picture on the real drawer, kept and built new at the same camera (UX26). */
 public final class ChainPaneCheck {
@@ -74,6 +76,34 @@ public final class ChainPaneCheck {
             boolean notice = pane.getChildren().stream().anyMatch(n -> n instanceof javafx.scene.control.Label label && ChainPane.AFTER_LOAD.equals(label.getText()));
             ChainPictureCheck.check("8. the loaded pane shows its structures and the one line, with no ribbon", notice && pane.drawer().laidOut().ribbons().isEmpty()
                     && pane.drawer().laidOut().boxes().size() == empty.nodes().size(), null);
+            return null;
+        });
+    }
+
+    /** Works and stocks are independent: a real View's tank must survive an empty works list. */
+    public static void stocksWithoutWorks(Game game) throws Exception {
+        ChainView.Chain chain = ChainView.picture(game);
+        var fixture = chain.nodes().stream().filter(n -> !n.tank().held().isEmpty()
+                && n.tank().held().stream().allMatch(h -> h.money() > 0)).findFirst();
+        ChainPictureCheck.check("7. stocks-without-works fixture has a genuine positive own-View tank", fixture.isPresent(), null);
+        if (fixture.isEmpty()) return;
+        ChainView.Node original = fixture.get();
+        FollowBench.fx(() -> {
+            ChainView.Node stocked = new ChainView.Node(original.key(), original.label(), original.stage(), original.tone(),
+                    original.icon(), List.of(), original.tank(), original.door());
+            ChainView.Chain snapshot = new ChainView.Chain(chain.month(), List.of(stocked), List.of(), chain.figures(), false);
+            ChainPane pane = draw(new Kept.Pool(), snapshot, new ChainPane.State());
+            var tanks = pane.drawer().parts().stream().filter(n -> n.getUserData() instanceof SectorView.Held).toList();
+            ChainPictureCheck.check("7. every held good is visibly drawn even without works", tanks.size() == original.tank().held().size()
+                    && original.tank().held().stream().allMatch(h -> tanks.stream().filter(n -> h.equals(n.getUserData())).count() == 1)
+                    && tanks.stream().allMatch(n -> n instanceof javafx.scene.shape.Rectangle r
+                    && r.getWidth() > 0 && r.getHeight() > 0 && n.isVisible()),
+                    original.key() + ": " + tanks.size() + " of " + original.tank().held().size());
+            ChainView.Node empty = new ChainView.Node(stocked.key(), stocked.label(), stocked.stage(), stocked.tone(),
+                    stocked.icon(), List.of(), new SectorView.Tank(List.of()), stocked.door());
+            ChainPane control = draw(new Kept.Pool(), new ChainView.Chain(chain.month(), List.of(empty), List.of(), chain.figures(), false), new ChainPane.State());
+            ChainPictureCheck.check("7. an empty tank without works draws no held-good mark", control.drawer().parts().stream()
+                    .noneMatch(n -> n.getUserData() instanceof SectorView.Held), null);
             return null;
         });
     }
