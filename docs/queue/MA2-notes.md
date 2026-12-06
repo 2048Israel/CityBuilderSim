@@ -48,49 +48,32 @@ main, mail `MA2 80? <commit>`; wait for that go. This supersedes the earlier
 02:03 instruction to ask only if busy. Active short Village verification
 continues guarded locally; its combined pin remainsb33. No new80 started.
 
-**Resume point (12-06 03:13):** SectorPicture, PriceLevel exact label,
-VaultMoneys, PlantFreight, CreditCrunch, LargeExposure, Housing and
-DeathRecord are mended (stars13-15/17-21). BankCheck637/637 on rescue model.
-Root reviewed/applied DeathRecord's narrow caused-arrival fixture (star21):
-original54 finding controlled against d76, combinedc1 full90/90, both
-mutations red, all32 owned processes ended. DeathRecord is committed/pushedb33a5d268. Its helper ended idle/exit0;
-root verified the complete saved patch/source hash against that committed
-source, restored only the reviewed source, then detached worker original54,
-clean. MA2-g-village original turn ended idle/exit0, all39 processes ended;
-its first proposed patch is NOT accepted (star22). Root reviewed its diff,
-held the weaker standing aggregate check, and requested a caused aggregate
-fixture retaining original1.5 and coverage. The first revision dispatch reused an existing name and MemWatch refused
-it (notification went to starter aliasMA2). Turn2 PID23440 only answered the
-older interim request and ended idle/alljobsended. Root found and corrected
-this03:16:56: sent the full revision brief as normal follow-up mail,
-20261206-031656-077-MA2-ff76, with explicit revision/MA2cx-reporting direction.
-OS/counter55.3083%/55.3116% before this resume request. Revision actually resumed03:19:36, turn3 PID21712, SAME exclusively
-assigned worker at combinedb33 with its saved proposed patch. Normal
-follow-up mail wakes the existing session after the launcher's delay;
-`start` with an existing name is refused and does not deliver a new brief. Brief
-`target/MA2-g-village-revision-brief.md`. Every progress/request/final must
-explicitly go to listenerMA2cx (send both if starterMA2 is required), not
-MA2 alone. No Village source applied to root.
-Root keeps decisions; no blanket threshold reduction. Wait for revised
-report/all jobs ended/idle before reuse. Root has no other running job.
+**Resume point (12-06 03:39):** SectorPicture, PriceLevel exact label,
+VaultMoneys, PlantFreight, CreditCrunch, LargeExposure, Housing, DeathRecord
+and Village1900 are mended (stars13-15/17-22). BankCheck637/637 on rescue
+model. Root held Village's first weaker proposal, then accepted its revised
+native funded-work aggregate fixture: full76/76, trigger-removal68 OK/eight
+FAIL including EXACT original1.5 aggregate red. No production change or
+threshold reduction. All60 delegate processes ended,37 JVMs; host idle/exit0.
+Final reviewed source committed/pushedfa9cdfb4f, hash/provenance below.
+Worker atb33 with only that reviewed Village edit. Verify saved final source
+against root before scoped restore/reuse; no root job/helper currently runs.
 
-Kept's harness-only lifecycle mend (star16) has focused regression/mutation
-green, full named PENDING box. All final attempts produced zero fresh
-assertions: one gate took the box during compile, final2 imposed an
-unnecessary zero-other-checks restriction (root corrected it because a lane
-was available), final3 correctly refused nightly admission NO at06:31.
-No old log accepted; all jobs ended/Kept delegate idle. Evidence under worker
-`target/gate-kept/final2-20261206-022518-8de714810/` and
-`final3-20261206-0231-8de714810/`. Available named check capacity is allowed
-when no heavy job waits/runs; do not invent a zero-other-checks restriction.
+MoneyPages is the LAST original trace, one delegate. Protocol
+`target/MA2-original-red-two-source.md`: original54 vs frozen d76, then
+mend verified on supplied combined pin preserving every accepted change.
+EVERY progress/request/final explicitly to listenerMA2cx (both if starter
+MA2 required). Existing session names cannot be started again; normal
+follow-up mail resumes after launcher delay. Full Kept remains PENDING box:
+focused lifecycle regression/mutation green, all later wrappers ran zero
+fresh assertions due admission. All their jobs ended; no stale output used.
 
-Two original traces remain: MoneyPages and Village1900, one delegate each.
-Safe two-source protocol `target/MA2-original-red-two-source.md`: original54
-against frozen d76, then proposed mend on supplied combined pin preserving
-rescue and all earlier mends. Final fast/named, fresh80 against CBAC1, money
-review and authorized whole-pick dry run remain. Merge latest main only
-after the gate mends, as latest order says. Nightly then UX23 pictures/timing
-precede our80; guarded short laptop checks continue meanwhile.
+Final fast/named, final full Kept, fresh80 against CBAC1, money review and
+authorized whole-pick dry run remain. Merge latest main only after mends.
+Latest03:03 box order: UX23 timing and UX26 Kept FIRST; then mail
+`MA2 80? <commit>` after mends and merging/pushing main, wait for the go.
+No new80/dryrun started. Available named check capacity can be used when
+no priority/heavy job waits/runs; do not invent a zero-other-checks rule.
 
 **New model work, fresh 80 required:** MA2-g-credit has traced the bank-band
 finding to a reached latent `Game.resolveBank` defect. At month 162 the
@@ -1690,8 +1673,8 @@ laptop authorized while nightly admission NO. No production/month/save/
 play trace effect, other harness or exception. Rescue's fresh80 and money
 review still owed.
 
-? 22. **Village1900 first proposal HELD: retain or genuinely cause the
-aggregate finding, rather than lower it and reuse the plant ratio.** The
+? 22. **Village1900: weaker first proposal HELD; final native funded-work
+fixture accepted with the original aggregate1.5 finding.** The
 delegate reproduced original54 full57 OK/one FAIL139/93.75606, main full58/0
 155/84.12585. Actual native diploma flows account for all heads/workers;
 no lost school/migration/cohort event. Different bakery/farm/diner/bus
@@ -1717,8 +1700,54 @@ headcount/counters or selected path; do not build an exporter through its
 staffing gate. If real behavior instead requires a restatement, give a
 model-independent counterexample/primary evidence and a caused regression
 preserving aggregate education/staffing coverage for root's decision.
-No unilateral weaker aggregate law. Same delegate revision active; final
-fresh named and mutation evidence pending.
+No unilateral weaker aggregate law. Held proposal withdrawn/archived and
+never applied. Root accepts the reviewed final revision below.
+
+**Accepted revision:** retain EXACT original aggregate label/expression
+`p1900 > SHORT_OF_DIPLOMAS*w1900`, constant1.5, and all58 original findings.
+Print unchanged raw139/93.756 and253/632.252 rather than pretend the raw
+played margin passed. Only the aggregate comparison uses normally loaded
+scratch-slot10 copies of those SAME month60 cities. Order ONE affordable
+Paved Road through native buildStack land/funding/construction gates, then
+the native population/jobs census. No time advance, seed/parameter search,
+forged counters/headcount/funding or exporter through its staffing gate.
+Actual public work causes demand for existing standing builders; the road
+has zero jobs and remains under construction. Other played samples and all
+gate/rent/draw/home/apprentice/education/cohort/save laws stay unchanged.
+
+1900 actual invoice259.3402911807833 paid from594.549849842261 cash,
+no debt; work0->4000, builder diploma20->81, offered aggregate139->200,
+same93.756063065915 workers. Modern invoice388.0672759418264 paid from
+545.370530874665, no debt; work14897->18897, already-full builder57,
+aggregate253 covered by632.251665863107. Eighteen guards verify native
+order/funding/site/attributed post effects and unchanged calendar, age/stage
+cohorts/promotions, skills/licences/workforce, school pipeline/graduate/
+apprentice flows, source people/school/cash/debt. No model formula copied,
+hypothetical posts counted or threshold changed.
+
+Fresh harness compile0, captured-city focused18/18, full named76/76 exit0
+(39.91s ordinary short non-UI model check). Mutation removes ONLY the actual
+road order, preserving native census/all assertions:68 OK/eight FAIL exit1
+(39.99s), EXACT original139/93.8 aggregate1.5 red plus seven missing native
+order/payment/site/crew guards; all other68 pass. Green source/classes
+unmutated. Final methods skills/aggregateDemand/skillState+javadoc only.
+Sourceb1d89fe46d7b973d9848a173cb872fd55aceda542f0f3cb60cc768f93b34eb67;
+patch relativeb33 hash5b2ff08f71b1de52126d350edef49529b904a5359a6221ecb3b2639940d5d595.
+Evidence worker `target/gate-village/evidence.md`, `revision/summary.json`
+and `revision/final-hashes.txt`, full/mutation/process logs and held archive.
+Revision21 processes/14 JVMs, prior39/23 all ended (60/37 total); sequential
+immediate dual guards, revision max OS/counter53.8299%/53.8465%. No box,
+production/month/save/model change or exception; rescue fresh80/review owed.
+Host turn3 PID21712 ended idle/exit0.
+
+Hash-record correction: root first consulted the top-level hash ledger,
+which still described the withdrawn patch. Its assertion stopped the note
+edit; the PowerShell native-command chain continued and pushed the reviewed
+source-only commitfa9cdfb4f. Root then compared actual root/worker/delivered
+final bytes: identical LF, matching the REVISION hash ledger and tested
+source above. Old top-level hashes are excluded. This record is committed
+separately; no source correction or retest of identical code is needed.
+
 
 ## What a player sees
 
