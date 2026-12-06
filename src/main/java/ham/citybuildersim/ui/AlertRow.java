@@ -17,6 +17,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
 
@@ -99,6 +100,15 @@ final class AlertRow {
 
     /** Whether the row is short of room for its marks whole (the chip's names already given way): each red is its figure alone, the groups' gaps the marks' own (UX23). */
     private boolean compact;
+
+    private static final int FULL_PADDING = 5, FULL_ICON = 19, FULL_FIGURE = 11;
+    private static final int WATCH_COUNT = 16, WATCH_WORDS = 13, WATCH_GAP = 8, WATCH_HEAD_GAP = 5;
+    /** Only the latest reading per kind is measured; an unchanged redraw measures no new text nodes. */
+    private record MarkWidth(String figure, int count, double inside) { }
+    private final EnumMap<Alerts.Kind, MarkWidth> fullWidths = new EnumMap<>(Alerts.Kind.class);
+    private final Text ruler = new Text();
+    private int measuredAmbers = -1;
+    private double watchMinimum;
     private Insets margin;
 
     /** The stage and the scene the row's own watchers are on. */
@@ -146,13 +156,9 @@ final class AlertRow {
         }
         Pieces.showIf(row, view != null && !view.row().isEmpty());
         hook();
-        compact = false;
+        compact = shortOfRoom();
         Kept.draw(pool, this::drawMarks);
         fit();
-        if (shortOfRoom()) {
-            compact = true;
-            Kept.draw(pool, this::drawMarks);
-        }
         if (opened != null && (view == null || openedMark == null || !row.getChildren().contains(openedMark))) close(false);
         else if (opened != null) showCard();
     }
@@ -203,25 +209,55 @@ final class AlertRow {
     /** Whether the marks are drawn compact now (the figure alone), for a check. */
     boolean compact() { return compact; }
 
-    /**
-     * Whether the row, drawn whole, is wider than the room between its left and the needs bar even with the chip's names given up: the marks'
-     * own widths, their gaps, and the chip at its least. Measured on the row as just drawn (the pass that follows draws them compact).
-     */
+    /** Choose the form from whole-mark metrics before Kept commits any children or properties. */
     private boolean shortOfRoom() {
-        if (small || margin == null || row.getScene() == null || !(tip.getParent() instanceof Region stage) || stage.getWidth() <= 0 || row.getChildren().isEmpty()) return false;
+        if (small || view == null || margin == null || row.getScene() == null
+                || !(tip.getParent() instanceof Region stage) || stage.getWidth() <= 0) return false;
         double room = stage.getWidth() - margin.getLeft() - NeedsBar.OFF - NeedsBar.WIDTH - GAP;
-        row.applyCss();
         double need = 0;
-        int n = row.getChildren().size();
-        for (int i = 0; i < n; i++) {
-            Node c = row.getChildren().get(i);
-            boolean chip = i == n - 1 && !ambers.isEmpty();
-            need += chip ? c.minWidth(-1) : c.prefWidth(-1);
-            Insets m = HBox.getMargin(c);
-            if (m != null) need += m.getLeft();
-            if (i > 0) need += GAP;
+        boolean first = true;
+        for (Alerts.Cluster group : view.groups()) {
+            boolean head = true;
+            for (Alerts.Alert a : group.alerts()) {
+                if (!a.isBad()) continue;
+                if (!first) need += head ? GROUP_GAP : GAP;
+                need += wholeWidth(a);
+                head = false;
+                first = false;
+            }
+        }
+        int warnings = 0;
+        for (Alerts.Alert a : view.row()) if (!a.isBad()) warnings++;
+        if (warnings > 0) {
+            if (!first) need += GROUP_GAP;
+            if (warnings != measuredAmbers) {
+                measuredAmbers = warnings;
+                watchMinimum = FULL_ICON + WATCH_GAP + width(String.valueOf(warnings), Palette.Fonts.monoStrongFont(WATCH_COUNT))
+                        + WATCH_HEAD_GAP + width("to watch", Palette.Fonts.sansStrongFont(WATCH_WORDS)) + 2 * FULL_PADDING + 2;
+            }
+            need += watchMinimum;
         }
         return need > room;
+    }
+
+    /** The full box's preferred width: content, padding and border; the corner badge has a -6px right margin. */
+    private double wholeWidth(Alerts.Alert a) {
+        String figure = a.reading().figure();
+        MarkWidth old = fullWidths.get(a.kind());
+        if (old == null || !old.figure().equals(figure) || old.count() != a.count()) {
+            double inside = Math.max(MARK_WIDTH - 2 * FULL_PADDING, width(figure, Palette.Fonts.monoStrongFont(FULL_FIGURE)));
+            if (a.count() > 1) inside = Math.max(inside,
+                    Math.max(16, width(String.valueOf(a.count()), Palette.Fonts.monoStrongFont(10)) + 6) - 6);
+            old = new MarkWidth(figure, a.count(), inside);
+            fullWidths.put(a.kind(), old);
+        }
+        return old.inside() + 2 * FULL_PADDING + (a.kind() == opened ? 4 : 2);
+    }
+
+    private double width(String text, javafx.scene.text.Font font) {
+        if (!font.equals(ruler.getFont())) ruler.setFont(font);
+        if (!text.equals(ruler.getText())) ruler.setText(text);
+        return Math.ceil(ruler.getLayoutBounds().getWidth());
     }
 
     /** The room between the row's left and the needs bar: past it the chip's names give way, whole names at a time, and no mark does. Nothing beside the wide sheet, where the chip has no names. */
@@ -270,12 +306,12 @@ final class AlertRow {
         boolean open = a.kind() == opened;
         String tone = Palette.BAD_SOFT;
         if (compact && !small) return compactMark(a, open, tone);
-        Region icon = Pieces.icon(icon(a.kind()), tone, small ? 15 : 19);
+        Region icon = Pieces.icon(icon(a.kind()), tone, small ? 15 : FULL_ICON);
         String said = a.reading().figure();
         Label figure = null;
         if (!said.isEmpty()) {
             figure = Kept.label(said);
-            figure.setStyle(Palette.figure(small ? 10 : 11, tone));
+            figure.setStyle(Palette.figure(small ? 10 : FULL_FIGURE, tone));
             Kept.give(figure.minWidthProperty(), Region.USE_PREF_SIZE);
         }
         Node[] kids = figure == null ? new Node[] {icon} : new Node[] {icon, figure};
@@ -287,7 +323,7 @@ final class AlertRow {
         } else {
             VBox under = Kept.column(3, kids);
             under.setAlignment(Pos.CENTER);
-            Kept.give(under.minWidthProperty(), MARK_WIDTH - 10);
+            Kept.give(under.minWidthProperty(), MARK_WIDTH - 2 * FULL_PADDING);
             inside = under;
         }
         return hands(box(Palette.ALERT_GROUND, Palette.ALERT_EDGE, open, inside, small ? WIDE_MARK : MARK), a);
@@ -325,13 +361,13 @@ final class AlertRow {
 
     /** The ambers' chip: "N to watch" over their short names; it opens Alerts on its watch list. */
     private Node watch() {
-        Region icon = Pieces.icon(Icons.ALERT, Palette.WARN, small ? 15 : 19);
+        Region icon = Pieces.icon(Icons.ALERT, Palette.WARN, small ? 15 : FULL_ICON);
         Label count = Kept.label(String.valueOf(ambers.size()));
-        count.setStyle(Palette.figure(small ? 12 : 16, Palette.WARN));
+        count.setStyle(Palette.figure(small ? 12 : WATCH_COUNT, Palette.WARN));
         Label words = Kept.label("to watch");
-        words.setStyle(Palette.strong(small ? 11 : 13, Palette.TEXT));
+        words.setStyle(Palette.strong(small ? 11 : WATCH_WORDS, Palette.TEXT));
         for (Label l : new Label[] {count, words}) Kept.give(l.minWidthProperty(), Region.USE_PREF_SIZE);
-        HBox head = Kept.row(5, count, words);
+        HBox head = Kept.row(WATCH_HEAD_GAP, count, words);
         head.setAlignment(Pos.BASELINE_LEFT);
         Node text = head;
         if (!small) {
@@ -344,7 +380,7 @@ final class AlertRow {
             stacked.setAlignment(Pos.CENTER_LEFT);
             text = stacked;
         }
-        HBox inside = Kept.row(8, icon, text);
+        HBox inside = Kept.row(WATCH_GAP, icon, text);
         inside.setAlignment(Pos.CENTER_LEFT);
         StackPane chip = box(WARN_GROUND, WARN_EDGE, false, inside, small ? WIDE_MARK : MARK);
         StackPane.setAlignment(inside, Pos.CENTER_LEFT);
@@ -369,7 +405,7 @@ final class AlertRow {
         int radius = small ? 7 : 9;
         mark.setStyle("-fx-background-color: " + ground + "; -fx-background-radius: " + radius + "; -fx-border-radius: " + radius + ";"
                 + " -fx-border-color: " + (open ? "white" : edge) + "; -fx-border-width: " + (open ? 2 : 1) + "; -fx-cursor: hand;"
-                + " -fx-padding: 0 " + (small ? 6 : 5) + " 0 " + (small ? 6 : 5) + ";"
+                + " -fx-padding: 0 " + (small ? 6 : FULL_PADDING) + " 0 " + (small ? 6 : FULL_PADDING) + ";"
                 + (small ? "" : " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 8, 0, 0, 2);"));
         return mark;
     }

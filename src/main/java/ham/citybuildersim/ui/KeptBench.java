@@ -493,6 +493,45 @@ public final class KeptBench {
         return spoil(new ArrayList<>(ui.cityPanel.getChildren()));
     }
 
+    /** The native Letters page's nodes, walked by the same identity measure as the other kept pages. */
+    public static List<Node> lettersNodes(AlertsBench alerts) throws Exception {
+        return FollowBench.fx(() -> nodesUnder(alerts.frame.ui.rootMenu));
+    }
+
+    /** Both readings of the native page; KeptCheck applies its usual signature and pixel laws. */
+    public record LettersComparison(List<String> kept, List<String> fresh, int[] keptPixels, int[] freshPixels) { }
+
+    /**
+     * The actual Letters page against the same screen code drawn with an empty pool in its native frame.
+     * Restore the original nodes and boxes without drawing them again: a bad retained value must stay bad.
+     */
+    public static LettersComparison lettersAgainstNew(AlertsBench alerts) throws Exception {
+        UserInterface window = alerts.frame.ui;
+        List<Node> original = FollowBench.fx(() -> new ArrayList<>(window.rootMenu.getChildren()));
+        java.util.Map<Pane, List<Node>> boxes = new java.util.IdentityHashMap<>();
+        List<String> kept = FollowBench.fx(() -> {
+            for (Node node : original) boxesOf(node, boxes);
+            return signLines(window.rootMenu);
+        });
+        int[] keptPixels = FollowBench.fx(() -> pixelsOf(window.rootMenu));
+        double position = FollowBench.fx(() -> window.menuScroller.getVvalue());
+        try {
+            Method page = AlertsScreen.class.getDeclaredMethod("page");
+            page.setAccessible(true);
+            alerts.frame.act(() -> Kept.draw(new Kept.Pool(), () -> {
+                try { page.invoke(window.alertsScreen); }
+                catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
+            }));
+            return FollowBench.fx(() -> new LettersComparison(kept, signLines(window.rootMenu), keptPixels, pixelsOf(window.rootMenu)));
+        } finally {
+            alerts.frame.act(() -> {
+                window.setPage(original.toArray(Node[]::new));
+                for (var box : boxes.entrySet()) Kept.set(box.getKey().getChildren(), box.getValue());
+                window.menuScroller.setVvalue(position);
+            });
+        }
+    }
+
     /** The city panel's mode: Dashboard or Summary, and whether the header's chip opened it on NEEDS YOU (which draws Summary). */
     public void cityMode(boolean dashboard, boolean needsView) {
         ui.prefs.setPanelDashboard(dashboard);

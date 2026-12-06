@@ -1824,6 +1824,17 @@ public class AlertsCheck {
                         fits && inside && !cuts && (needs == null || right <= needs[0] + .5), "");
                 report("...the marks are " + (compact ? "the figure alone, as narrow as it, the gaps down to the marks' own" : "whole") + (grownCity(label) ? "" : ", and the young town's four stay whole"), alone && (grownCity(label) || !compact), "");
                 report("...no mark cut, no words over words, the chip's names given way first, whole names only (" + (bench.chipDrawn() == null ? "no chip" : !bench.chipDrawn().whole() ? "cut: " + bench.chipDrawn().shown() : bench.chipDrawn().ellipsis() ? "given way: " + bench.chipDrawn().shown() : "whole") + ")", words && !cuts && (bench.chipDrawn() == null || bench.chipDrawn().whole()), "");
+                if (grownCity(label) && size[0] == 1536 && size[1] == 864 && panel) {
+                    report("fixture: the 1536x864 city of millions has compact marks beside the panel", compact && alone && fits && inside
+                            && !cuts && needs != null && right <= needs[0] + .5, where);
+                    bench.frame.redraw();
+                    for (int again = 1; again <= 2; again++) {
+                        AlertsBench.RowRedraw redraw = bench.redrawRow();
+                        report("unchanged compact redraw " + again + " draws once, allocates no nodes and changes no children or properties",
+                                redraw.draws() == 1 && redraw.made() == 0 && redraw.children() == 0 && redraw.sets().count() == 0 && redraw.sets().ignored() == 0,
+                                redraw.toString());
+                    }
+                }
             }
         }
         bench.size(1920, 1080);

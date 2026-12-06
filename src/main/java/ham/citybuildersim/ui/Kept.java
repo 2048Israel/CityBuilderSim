@@ -116,6 +116,11 @@ public final class Kept {
         private int draws;
         /** At the last draw: the nodes it made new, and the nodes it handed back (what KeptCheck counts). */
         private int lastMade, lastKept;
+        /** Lifetime totals, so several draws in one redraw cannot hide the earlier draws' allocations. */
+        private long madeTotal, totalDraws;
+
+        long madeTotal() { return madeTotal; }
+        long totalDraws() { return totalDraws; }
 
         /** The nodes the last draw made new. */
         int lastMade() {
@@ -267,6 +272,8 @@ public final class Kept {
                 pool.draws++;
                 pool.lastMade = d.made.size();
                 pool.lastKept = d.handedBack.size();
+                pool.madeTotal += d.made.size();
+                pool.totalDraws++;
             } finally {
                 settling = previousSettling;
                 drawing = outer;

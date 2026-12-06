@@ -5970,12 +5970,23 @@ public class KeptCheck {
             }
             long drawn = letterNodes.stream().filter(java.util.Objects::nonNull).count();
             check("...and each letter raised is on the page (" + drawn + " of " + letters + ")", drawn == letters);
+            lettersStates(a, town);
             double[] lAt = a.scroll();
             check("...and the page runs past the window (" + (lAt == null ? "no scroller" : String.format("%.0f px of run", lAt[1])) + ")", lAt != null && lAt[1] > 0);
             a.scrollTo(lAt == null ? 0 : Math.min(lAt[1] / 2, 400));
             double[] lStood = a.scroll();
             int lettersBefore = town.getInbox().lettersNewestFirst().size();
-            int[] lKeeps = quietly(a::monthKeeps);
+            List<javafx.scene.Node> beforeMonth = KeptBench.lettersNodes(a);
+            Notice monthLetter = new Notice("keptcheck-108-month", "Kept check month letter", List.of("Raised as the month lands."), town.getMonth() + 1);
+            quietly(() -> {
+                a.frame.change(() -> {
+                    town.toggleNextMonth();
+                    town.getInbox().all().add(monthLetter);
+                });
+                return null;
+            });
+            List<javafx.scene.Node> afterMonth = KeptBench.lettersNodes(a);
+            int[] lKeeps = {afterMonth.size(), (int) afterMonth.stream().filter(beforeMonth::contains).count()};
             int lettersAfter = town.getInbox().lettersNewestFirst().size();
             int lStayed = 0, lSame = 0;
             for (int i = 0; i < letters; i++) {
@@ -5987,17 +5998,70 @@ public class KeptCheck {
             check("a month played keeps each letter that stands as the same node (" + lSame + " of the " + lStayed + " that stand; " + lKeeps[1] + " of "
                     + lKeeps[0] + " nodes of the page)", lStayed > 0 && lSame == lStayed);
             double[] lAfter = a.scroll();
-            if (lettersAfter == lettersBefore) {
-                check("...and the Letters' scroll where it was put (" + (lStood == null ? "none" : String.format("%.0f", lStood[0])) + " px before, "
-                        + (lAfter == null ? "none" : String.format("%.0f", lAfter[0])) + " after)",
-                        lStood != null && lAfter != null && lAfter[1] >= lStood[0] && Math.abs(lAfter[0] - lStood[0]) <= 2);
-            } else {
-                System.out.println("  the month raised " + (lettersAfter - lettersBefore) + " letter(s) at the top of the list: the page grew, so its scroll is not held against the top here");
-            }
+            check("the month causes Letters to grow (" + lettersBefore + " to " + lettersAfter + " letters, "
+                    + (lStood == null || lAfter == null ? "no scroller" : String.format("%.0f to %.0f px of run", lStood[1], lAfter[1])) + ")",
+                    lettersAfter > lettersBefore && a.has("[!]  " + monthLetter.getTitle()) && lStood != null && lAfter != null && lAfter[1] > lStood[1]);
+            check("...and growing Letters keeps the clamped physical scroll pixel (" + (lStood == null ? "none" : String.format("%.0f", lStood[0])) + " px before, "
+                    + (lAfter == null ? "none" : String.format("%.0f of %.0f", lAfter[0], lAfter[1])) + " after)",
+                    lStood != null && lAfter != null && lStood[0] > 0 && lStood[0] < lStood[1]
+                            && Math.abs(lAfter[0] - Math.max(0, Math.min(lStood[0], lAfter[1]))) <= 2);
             check("...and the page is still the Letters tab", AlertsBench.LETTERS.equals(a.tab()));
         } finally {
             a.frame.shut();
         }
+    }
+
+    /** Sections 11/12's two-notice laws moved to Letters: each insertion, reading, unfolding and removal caused on the native page. */
+    static void lettersStates(AlertsBench alerts, Game town) throws Exception {
+        Notice[] notices = new Notice[2];
+        for (int i = 0; i < notices.length; i++) {
+            String name = i == 0 ? "A" : "B";
+            Notice raised = notices[i] = new Notice("keptcheck-letters-" + name, "Kept check inserted letter " + name,
+                    List.of("A newly raised letter " + name + ".", "", "Its last line " + name + "."), town.getMonth());
+            List<javafx.scene.Node> before = KeptBench.lettersNodes(alerts);
+            boolean absent = !alerts.has("[!]  " + raised.getTitle());
+            alerts.frame.change(() -> town.getInbox().all().add(raised));
+            List<javafx.scene.Node> after = KeptBench.lettersNodes(alerts);
+            int handed = (int) after.stream().filter(before::contains).count();
+            Redraws insertion = new Redraws(before.size());
+            insertion.add(after.size() - handed, handed);
+            check("notice " + name + " raised: Letters gains its row and hands back nine in ten of the nodes it draws again (" + insertion.counts() + ")",
+                    absent && alerts.has("[!]  " + raised.getTitle()) && after.size() > before.size() && insertion.holds(HANDED_BACK));
+            lettersEqualNew(alerts, "raised " + name);
+        }
+        for (int i = 0; i < notices.length; i++) {
+            String name = i == 0 ? "A" : "B";
+            Notice read = notices[i], other = notices[1 - i];
+            alerts.frame.change(() -> town.getInbox().markRead(read, town.getMonth()));
+            check("Letters read " + name + ": its unread mark goes while the other notice keeps its read state and fold", read.isRead()
+                    && !alerts.has("[!]  " + read.getTitle()) && alerts.has("     " + read.getTitle())
+                    && other.isRead() == (i == 1) && alerts.has((i == 1 ? "     " : "[!]  ") + other.getTitle())
+                    && !alerts.has(read.getBody().get(0)) && alerts.has(other.getBody().get(0)) == (i == 1));
+            lettersEqualNew(alerts, "read " + name);
+            check("Letters' own header unfolds " + name + " and folds the other notice without changing its read state",
+                    alerts.pressBox("     " + read.getTitle()) && alerts.has(read.getBody().get(0)) && !alerts.has(other.getBody().get(0))
+                            && other.isRead() == (i == 1) && alerts.has((i == 1 ? "     " : "[!]  ") + other.getTitle()));
+            lettersEqualNew(alerts, "unfolded " + name);
+        }
+        for (int i = 0; i < notices.length; i++) {
+            String name = i == 0 ? "A" : "B";
+            Notice removed = notices[i], other = notices[1 - i];
+            alerts.frame.change(() -> town.getInbox().all().remove(removed));
+            check("Letters removed " + name + ": its title and body leave while the other unfolded notice stays until removed",
+                    !town.getInbox().all().contains(removed) && !alerts.has("     " + removed.getTitle()) && !alerts.has(removed.getBody().get(0))
+                            && alerts.has("     " + other.getTitle()) == (i == 0) && alerts.has(other.getBody().get(0)) == (i == 0));
+            lettersEqualNew(alerts, "removed " + name);
+        }
+    }
+
+    /** The kept/native and genuinely fresh/native readings use exactly the common signature and pixel tolerances. */
+    static void lettersEqualNew(AlertsBench alerts, String state) throws Exception {
+        KeptBench.LettersComparison compared = KeptBench.lettersAgainstNew(alerts);
+        String difference = firstDifference(compared.kept(), compared.fresh());
+        check("Letters " + state + ": its kept signature equals the page built new", difference == null);
+        if (difference != null) System.out.println("  " + difference);
+        check("Letters " + state + ": its kept pixels equal the page built new to SHADE_LEVELS ("
+                + pixelDifference(compared.keptPixels(), compared.freshPixels()) + ")", alike(compared.keptPixels(), compared.freshPixels()));
     }
 
     /** The kinds the page is checked on, caused where they do not hold (AlertsCheck's causeMore on this city). */

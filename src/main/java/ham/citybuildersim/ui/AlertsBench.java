@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.Labeled;
 import javafx.scene.layout.Pane;
@@ -275,6 +276,32 @@ public final class AlertsBench {
 
     /** Whether the row is drawn compact now: the reds' figures alone, where the marks whole would not fit. */
     public boolean compact() throws Exception { return frame.read(() -> frame.ui.frame.alerts.compact()); }
+
+    /** Everything one unchanged window redraw does to the settled alert row, including intermediate draws. */
+    public record RowRedraw(long made, long draws, int children, KeptBench.Sets sets) { }
+
+    /** No layout pass is run inside the observers: the caller first lets the window settle as FrameBench does. */
+    public RowRedraw redrawRow() throws Exception {
+        return frame.read(() -> {
+            AlertRow alerts = frame.ui.frame.alerts;
+            long made = alerts.pool.madeTotal(), draws = alerts.pool.totalDraws();
+            int[] children = {0};
+            List<Runnable> off = new ArrayList<>();
+            FrameBench.walk(alerts.row, n -> {
+                if (n instanceof Parent p) {
+                    javafx.collections.ListChangeListener<Node> listener = c -> children[0]++;
+                    p.getChildrenUnmodifiable().addListener(listener);
+                    off.add(() -> p.getChildrenUnmodifiable().removeListener(listener));
+                }
+            });
+            try {
+                KeptBench.Sets sets = KeptBench.redrawSets(alerts.row, () -> frame.ui.redraw(), java.util.Set.of());
+                return new RowRedraw(alerts.pool.madeTotal() - made, alerts.pool.totalDraws() - draws, children[0], sets);
+            } finally {
+                for (Runnable remove : off) remove.run();
+            }
+        });
+    }
 
     /** The needs bar's box, where it stands over the map. */
     public double[] needsBox() throws Exception { return frame.read(() -> FrameBench.box(frame.ui.frame.needs.box)); }
