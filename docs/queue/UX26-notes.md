@@ -4,8 +4,8 @@ Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
 0aa5fc6aa (the click and label-ownership mends). Fast15 and the final named
 guards are complete, including unchanged full Kept and hard Kept timing on the
 box; the native SectorPicture coverage failure is retained separately below.
-Native paired pictures are complete and inspected; both official default traces
-remain in progress.
+Native paired pictures are complete and inspected. The official baseline trace
+passed; the final-source run and byte comparison remain in progress.
 See [final guards](#final-combined-source-verification-0aa5fc6aa) and
 [native pictures](#native-paired-pictures-ed9--0aa) for the current evidence.
 Earlier same-main evidence
@@ -866,3 +866,14 @@ The complete raw sample CSVs sit beside the images; the unchanged hard box Kept
 timing verdict above is green. All six capture/compiler instances exited, all
 tracked source trees stayed clean, and the temporary capture overlay was
 excluded before starting the official baseline trace (PID 30468, start 48.86%).
+
+## Official native default traces: ED9 / 0aa
+
+The official ED9 baseline LongPlaytest returned 0, with all checks passed and
+all eight raw CSVs retained. PID 30468 exited. The final 0aa default run then
+started sequentially as PID 15692 at 06:26:26, committed memory 48.70%.
+Both use the official main path and only the additional trace-prefix property;
+the command/classpath audit excludes the temporary photo overlay or adapter.
+The final run and strict byte/row/SHA comparison are still pending here.
+A fresh parent fetch at 06:08 still has main at ED9. The ship draft validates;
+no ship file has been published while the trace proof is pending.
