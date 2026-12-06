@@ -23,17 +23,19 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 01:26):** SectorPicture, PriceLevel label, VaultMoneys
+**Resume point (12-06 01:28):** SectorPicture, PriceLevel label, VaultMoneys
 and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
 patch is committed d8116ce71; caused regression/mutation green, final full
 named PENDING box (star 16). CreditCrunch's production rescue mend is
 committed 924eec078, provisional ship updated 08c715b85 (star 18).
 MA2-g-bank ended idle/exit 0, all jobs ended: full BankCheck 637/637, all 46
 sections, no skips/source change, on 08c715b85 (same model as f9d77ad72).
-The next delegate is LargeExposure. Release its checkout at original
-54e5c8a29, then validate its scoped mend against combined f9d77ad72 per
-`target/MA2-original-red-two-source.md`. Do not use the current compiled
-new-bank classes for original-model reproduction; rebuild each source.
+Active MA2-g-large exclusively owns `ma2cx-gate-fix`, starting at original
+54e5c8a29, then verifying against combined f9d77ad72 per
+`target/MA2-original-red-two-source.md`. Brief `target/MA2-g-large-brief.md`,
+host PID 32852, dispatch OS/counter 48.9584%/48.9589%. Wait for its report
+and all jobs ended before reusing the checkout. It must rebuild each source;
+the previous new-bank classes are not original-model evidence.
 Previous delegates ended idle, all jobs ended; their evidence persists.
 Main control `ma2cx-gate-main` stays d76c762e4, current at the 01:13 fetch.
 MoneyPages, LargeExposure, Housing, DeathRecord and Village1900 still need
