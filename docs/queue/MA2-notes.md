@@ -23,17 +23,20 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 00:46):** SectorPicture, PriceLevel label and VaultMoneys
+**Resume point (12-06 00:48):** SectorPicture, PriceLevel label and VaultMoneys
 are committed/pushed through source 19a946f73 (stars 13-15). Root has now
 reviewed/applied Kept's harness-only lifecycle patch (star 16); its caused
 regression/mutation pass, but the full final named Kept is PENDING the box.
 MA2-g-kept ended idle/exit 0 with every job ended; its source was 19a946f73.
 Kept's patch is committed/pushed d8116ce71. MA2-g-freight finished idle/exit 0,
 all jobs ended, on that source; root reviewed/applied its PlantFreight-only
-patch (star 17), final named 66/66 and late-read mutation four reds.
-Main control `ma2cx-gate-main` stays d76c762e4. The reusable worker checkout
-must be refreshed after this patch is committed, then CreditCrunch is next
-while CBAC1 occupies the box. MoneyPages, CreditCrunch, LargeExposure,
+patch (star 17), final named 66/66 and late-read mutation four reds, committed/
+pushed 54e5c8a29. Active MA2-g-credit exclusively owns `ma2cx-gate-fix`
+refreshed to that source, host PID 14052; dispatch memory OS 50.3997% /
+counter 50.4095%. Brief `target/MA2-g-credit-brief.md`; wait for its report
+and all jobs ended before reuse. Main control `ma2cx-gate-main` stays
+d76c762e4, still current at the 00:48 fetch. CBAC1 had the box for its 80;
+recheck admission before each named box run. MoneyPages, LargeExposure,
 Housing, DeathRecord
 and Village1900 also remain. Draft briefs are `target/MA2-g-*-draft.md`,
 common rules `target/MA2-gate-delegate-base.md`. Full Kept verification must
