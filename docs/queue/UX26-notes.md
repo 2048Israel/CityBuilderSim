@@ -207,3 +207,21 @@ simulation baseline and incorporating UX25's mends once it ships.
   as the mutation finding. Corrected evidence above uses real harness exit codes.
 - The remaining local sequence is still running serially at this checkpoint;
   no long/timing/picture JVM has been started beside it. No ship file yet.
+
+### Follow-up after the local guard sequence
+
+- SectorPictureCheck-final1 returned 1: exactly three big-city coverage assertions,
+  one each for Haulage, Rail freight and Port handling, find zero model input rows
+  outside SectorView. All actual reverse-money laws and every other section passed;
+  eight sector pictures pair each bill. This is not marked green or noise. The source
+  check, SectorView.covers/of, IndustryView.covers, SectorFlow and LongPlaytest match
+  shipped main d76c762e4. The unused Structure banner changes no coverage predicate.
+  The current combined fixture stops at month2411; UX25's retained green box run had
+  Forestry as one outside taker for each bill. The helper is tracing launch/data/fixture
+  differences; no assertion, premise, fixture or budget has been changed.
+- The sequence stopped on that red as designed. Independent ChainViewCheck-final1
+  then passed; UiSteadyCheck is still running. Timing and picture jobs still wait for
+  the box, which reports MA2's ensemble active.
+- Diff review found a missing registration of our own: ChainPictureCheck belongs in
+  AllChecks.DISPLAY as well as HARNESSES (TimingCheck10 checks the list). Added it;
+  the structural TimingCheck is owed on the box, with existing budgets unchanged.
