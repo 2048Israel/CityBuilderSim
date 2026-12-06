@@ -23,15 +23,18 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 00:16):** SectorPicture, PriceLevel label and VaultMoneys
+**Resume point (12-06 00:19):** SectorPicture, PriceLevel label and VaultMoneys
 are committed/pushed through source 19a946f73 (stars 13-15). Root has now
 reviewed/applied Kept's harness-only lifecycle patch (star 16); its caused
 regression/mutation pass, but the full final named Kept is PENDING the box.
 MA2-g-kept ended idle/exit 0 with every job ended; its source was 19a946f73.
-The reusable `ma2cx-gate-fix` will be refreshed only after this patch is
-committed; main control `ma2cx-gate-main` stays d76c762e4. Next is the short
-PlantFreight trace while CBAC1 occupies the box, then the other per-harness
-delegates. MoneyPages, CreditCrunch, LargeExposure, Housing, DeathRecord
+Kept's patch is committed/pushed d8116ce71. Active MA2-g-freight now owns
+`ma2cx-gate-fix` refreshed to that pin, host PID 32304; main control
+`ma2cx-gate-main` stays d76c762e4. Dispatch memory OS 49.2153% / counter
+49.6377%. Its brief is `target/MA2-g-freight-brief.md`; wait for its report
+and all jobs ended before reusing the checkout. This short PlantFreight
+trace proceeds while CBAC1 occupies the box. MoneyPages, CreditCrunch,
+LargeExposure, Housing, DeathRecord
 and Village1900 also remain. Draft briefs are `target/MA2-g-*-draft.md`,
 common rules `target/MA2-gate-delegate-base.md`. Full Kept verification must
 return when the box is free. No dry-run go has been requested yet.
