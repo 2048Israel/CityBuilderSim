@@ -1,7 +1,7 @@
 # UX26 — The chain's Picture
 
-Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Final source:
-54f98a125; its runtime evidence refresh uses authorized serial laptop guards,
+Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
+54f98a125, pending the required click-interaction mend below. Its runtime evidence refresh uses authorized serial laptop guards,
 traces and native pictures while Kept and hard timing await the gate-box nightly.
 Earlier same-main evidence
 uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
@@ -598,3 +598,24 @@ using a separate clean pinned checkout if temporary picture callers are active.
 the final ED9/54f98 native evidence in its own source-pair directory, preserving
 exact image bytes and comparison provenance rather than overwriting a picture
 that an older section names. Both official trace sides are compared as raw bytes.
+
+## Real click sequence finding
+
+Diff review identified an inherited interaction conflict. The helper confirmed on
+54f98 that SankeyPane opens a door immediately on click count 1, then focuses on
+count 2. UX26's extra works/tank marks duplicate that dispatch. The actual business
+callback immediately replaces Picture with The month, so the second physical
+click cannot focus the removed diagram. The old camera guard synthesizes only a
+count-2 event; it does not cause the preceding navigation. This is a requirement
+defect for UX26's specified single tap and double click, not a model discrepancy.
+
+★ Add an explicit UX26-only opt-in to one dispatch shared by the box and its
+extra marks. Defer a single navigation through an FX PauseTransition until the
+platform multi-click decision window; a second click cancels it and uses the
+existing focus/camera. Add no worker thread or camera math. Cancel when the view
+or city is left and validate the current context/door before opening. Generic
+callers keep their existing dispatch. The real-Frame guard must send 1 then 2,
+exercise works/tank hit targets, prove an isolated tap opens The month after the
+decision window, and prove drag/leave/reset cannot open a stale door. The helper
+prepares an untracked proposal for parent review while the current guard finishes.
+No production source change or passing interaction guard is yet claimed here.
