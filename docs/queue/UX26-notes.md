@@ -940,3 +940,61 @@ for the final checks and reviewer's delta look. UX25's reviewed views and the
 approved additive SectorView.structure banner remain. The earlier ED9/0aa image,
 trace and timing records keep their original pins; they are not relabelled as
 the 0.9.289 evidence. The orchestrator explicitly says no 80 is owed.
+
+The integration checkpoint is fe9403266 (parents f1afe6389 and bbbefc617).
+Whitespace warnings inherited from main's ensemble note and generated indexes
+were left intact; the hand-resolved hunks have no whitespace error.
+
+### The two presentation opt-ins
+
+The four-file mend adds `hatchGlobeNodes` and `lightNodes`, both false by
+default. All six public factory paths converge on the default-false factory;
+only ChainPane passes true, true to the package factory. Both flags enter the
+paint cache stamp, so a pooled chain drawer repaints as plain and back, even
+when its model, camera, icons and painter are unchanged. Plain node marks are
+restored to opacity 1; the ribbon lighting calculation is untouched. Ownership
+and deferred single/double-click methods are untouched. There are no model,
+save, camera, threading, tolerance or timing-budget changes.
+
+The additive `KeptBench.sankeyPresentation` hand uses the actual TradeRiver model
+and shared drawer, ordinary hover events, and ChainPane's actual path/abroad
+selections. It causes two globe boxes, five unrelated boxes and five labels;
+it also requires both lit and dim ribbons, six pooled factory transitions and
+fresh/kept signatures. It adds eight assertions beside the existing ownership
+guard in SankeyPaneSections section 5; no old assertion or fixture is changed.
+
+The exact same final guard on unfixed f1afe6389 production is red: both globe
+boxes hatched, all five unrelated boxes and labels dimmed, exit 1 with three
+red assertions (the two P2s plus pooled presentation reset). On the repaired
+f1 overlay all eight assertions pass, exit 0: no plain hatch or dim mark,
+one lit/five dim ribbons, chain hatching/path/abroad intact, all six transitions
+and fresh signatures true. The first diagnostic run is retained separately;
+its four-red count is not substituted for this final paired guard's count.
+See [proof and commands](UX26/review-optin/evidence.txt),
+[unfixed final guard](UX26/review-optin/negative-final-f1.log),
+[repaired final guard](UX26/review-optin/repaired-f1.log), and
+[source pins](UX26/review-optin/source-pins.txt).
+
+The helper reused the parent's compiled 0aa5fc6aa classes read-only because
+0aa5fc6aa..f1 has no Java source diff, putting new guards and repaired production
+in separate overlays. Its 19 JVMs, including Where and javac, were serial at
+54–56% committed and have exit/start-identity receipts in the
+[PID audit](UX26/review-optin/pid-audit.txt). The parent reviewed and applied the
+patch cleanly onto fe9403266. The helper ended and released the local JVM slot
+before the parent's merged-source fast check began.
+
+SankeyPaneSections and ChainPaneCheck are helpers, not standalone harness mains.
+The final named SankeyCheck runs sections 4/5, including the new presentation
+guard. ChainPictureCheck starts JavaFX and runs ChainPaneCheck on young/big
+cities, independent stocks without works, and after load. Full KeptCheck covers
+the ordinary river/books and chain entries; MapHooksCheck, FrameCheck and
+UiSteadyCheck additionally cover the shared UI merge. Final results follow.
+
+Merged-source `./batch-check.sh --fast` (fast16) passed, exit 0: compile 85 s,
+indexes regenerated, Stale zero firm/251 soft findings. Its native JVM PIDs
+18004 (version), 30212 (Maven/compiler), 5496 (Maps), and 28676 (Stale) all
+exited; each start was separately admitted at 53.99–54.23% committed. Driver
+6528 ended before the serial box driver started. Logs are
+`target/UX26-fast16.{txt,err,exit}` and
+`target/UX26-final-local/{jvm-pids,memory}.log`. The regenerated indexes replace
+the temporary main copies used to resolve the merge conflicts.

@@ -51,6 +51,7 @@ final class SankeyPaneSections {
         if (SankeyCheck.runs(4)) kept(g, bench, river, picture);
         if (SankeyCheck.runs(5)) camera(g, bench, river, picture, key, other, books);
         if (SankeyCheck.runs(5)) tagOwnership();
+        if (SankeyCheck.runs(5)) presentation(g);
         SankeyCheck.fails += KeptCheck.fails - was;
     }
 
@@ -290,6 +291,21 @@ final class SankeyPaneSections {
                 java.util.Arrays.toString(r.graphics()) + " attached counts, detached " + java.util.Arrays.toString(r.detached()));
         check("...kept and fresh signatures agree after each transition", r.signatures(), r);
         check("...kept and fresh pixels are identical after each transition", r.pixels(), r);
+    }
+
+    /** The real river retains its ordinary presentation while the chain opts in. */
+    static void presentation(Game g) throws Exception {
+        KeptBench.SankeyPresentation r = fx(() -> KeptBench.sankeyPresentation(g));
+        out.println("presentation counts: " + r);
+        check("TradeRiver fires globe and unrelated box/label conditions", r.globes() > 0 && r.unrelatedBoxes() > 0 && r.unrelatedLabels() > 0, r);
+        check("ordinary TradeRiver globe boxes are not hatched", r.hatched() == 0, r.hatched());
+        check("ordinary node hover never dims unrelated boxes or labels", r.dimBoxes() == 0 && r.dimLabels() == 0,
+                r.dimBoxes() + " boxes, " + r.dimLabels() + " labels");
+        check("ordinary node hover still lights and dims ribbons", r.litRibbons() > 0 && r.dimRibbons() > 0 && r.ribbons(), r);
+        check("ChainPane still hatches globe boxes", r.chainHatches(), r);
+        check("ChainPane still lights selected paths and abroad node marks", r.chainLights(), r);
+        check("all ordinary factories reset reused chain styling and ChainPane restores it", r.transitions(), r);
+        check("reused and fresh ordinary drawers have equal signatures", r.fresh(), r);
     }
 
     /** A Sankey with a band too thin to see at fit: the zoom opens it, and the pane's count is its layout's. */

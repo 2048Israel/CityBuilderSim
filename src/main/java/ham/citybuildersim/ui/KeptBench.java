@@ -4873,6 +4873,119 @@ public final class KeptBench {
         if (chip != null) chip.fire();
     }
 
+    /** UX26's chain presentation must be opt-in on the shared drawer, including a pooled caller change. */
+    public record SankeyPresentation(int globes, int hatched, int unrelatedBoxes, int unrelatedLabels,
+                                     int dimBoxes, int dimLabels, int litRibbons, int dimRibbons,
+                                     boolean ribbons, boolean chainHatches, boolean chainLights, boolean transitions, boolean fresh) { }
+
+    public static SankeyPresentation sankeyPresentation(Game game) throws Exception {
+        ham.citybuildersim.Sankey river = ham.citybuildersim.TradeRiver.of(game.getForeignAccounts(), game.getTradeByGood());
+        SankeyPane[] ordinary = new SankeyPane[1];
+        Kept.draw(new Kept.Pool(), () -> ordinary[0] = SankeyPane.of(river, 1300, 650, null));
+        SankeyPane pane = ordinary[0];
+        int globes = 0, hatched = 0, boxes = 0, labels = 0, dimBoxes = 0, dimLabels = 0, lit = 0, dim = 0;
+        for (ham.citybuildersim.Sankey.Node n : river.nodes()) if (!n.closing() && n.icon() == ham.citybuildersim.Sankey.Icon.GLOBE) {
+            globes++;
+            if (pane.boxNode(n.key()).getFill() instanceof javafx.scene.paint.ImagePattern) hatched++;
+        }
+        String hover = ham.citybuildersim.TradeRiver.SOLD;
+        fireMouse(pane.boxNode(hover), MouseEvent.MOUSE_ENTERED, 2, 2, MouseButton.NONE, 0);
+        for (ham.citybuildersim.Sankey.Node n : river.nodes()) {
+            boolean related = n.key().equals(hover) || river.links().stream().anyMatch(l ->
+                    (l.from().equals(hover) || l.to().equals(hover)) && (l.from().equals(n.key()) || l.to().equals(n.key())));
+            if (!related) for (Node mark : pane.nodeParts(n.key())) {
+                if (mark instanceof Rectangle) { boxes++; if (mark.getOpacity() != 1) dimBoxes++; }
+                if (mark instanceof VBox) { labels++; if (mark.getOpacity() != 1) dimLabels++; }
+            }
+        }
+        boolean ribbonLaw = true;
+        for (Node mark : pane.parts()) if (mark.getUserData() instanceof ham.citybuildersim.Sankey.Link link) {
+            boolean related = link.from().equals(hover) || link.to().equals(hover);
+            ribbonLaw &= mark.getOpacity() == (related ? SankeyPane.LIT : SankeyPane.DIM);
+            if (related) lit++; else dim++;
+        }
+        fireMouse(pane.boxNode(hover), MouseEvent.MOUSE_EXITED, 2, 2, MouseButton.NONE, 0);
+        Kept.Pool chainPool = new Kept.Pool();
+        ham.citybuildersim.ChainView.Chain chain = ham.citybuildersim.ChainView.picture(game);
+        ChainPane.State state = new ChainPane.State();
+        ChainPane[] combined = new ChainPane[1];
+        Runnable drawChain = () -> Kept.draw(chainPool, () -> combined[0] = ChainPane.of(chain, 1300, 650, state, null));
+        drawChain.run();
+        SankeyPane drawer = combined[0].drawer();
+        boolean chainHatches = globePaint(drawer, true);
+        var abroad = ham.citybuildersim.ChainView.abroad(chain).stream().map(ham.citybuildersim.ChainView::link).toList();
+        drawer.lit(abroad);
+        boolean chainLights = nodeLight(drawer, abroad);
+        var path = ham.citybuildersim.ChainView.path(chain, chain.edges().stream().filter(e -> e.good() != null).findFirst().orElseThrow().good())
+                .stream().map(ham.citybuildersim.ChainView::link).toList();
+        drawer.lit(path);
+        chainLights &= nodeLight(drawer, path);
+
+        // Seed an ordinary caller's pool with the real chain drawer, preserving its painter for the style-only case.
+        var painterField = SankeyPane.class.getDeclaredField("nodePainter");
+        painterField.setAccessible(true);
+        SankeyPane.NodePainter painter = (SankeyPane.NodePainter) painterField.get(drawer);
+        java.util.function.Function<ham.citybuildersim.Sankey.Node, String> icons = n -> n.icon() == ham.citybuildersim.Sankey.Icon.SECTOR
+                ? Icons.SECTOR : n.icon() == ham.citybuildersim.Sankey.Icon.GLOBE ? Icons.GLOBE : null;
+        boolean transitions = true, fresh = true;
+        for (int mode = 0; mode < 6; mode++) {
+            drawChain.run();
+            drawer.lit(abroad);
+            Kept.Pool ordinaryPool = new Kept.Pool();
+            Kept.draw(ordinaryPool, () -> Kept.of(SankeyPane.class, () -> combined[0].drawer()));
+            ham.citybuildersim.Sankey same = drawer.sankey();
+            SankeyPane plain = presentationPlain(ordinaryPool, same, state.camera, icons, painter, mode);
+            transitions &= plain == drawer && globePaint(plain, false) && allNodeOpacity(plain, 1);
+            SankeyPane builtNew = presentationPlain(new Kept.Pool(), same, state.camera, icons, painter, mode);
+            builtNew.lit(abroad);
+            fresh &= pictureSignature(plain).equals(pictureSignature(builtNew));
+            drawChain.run();
+            drawer.lit(abroad);
+            transitions &= combined[0].drawer() == drawer && globePaint(drawer, true) && nodeLight(drawer, abroad);
+        }
+        return new SankeyPresentation(globes, hatched, boxes, labels, dimBoxes, dimLabels, lit, dim,
+                ribbonLaw, chainHatches, chainLights, transitions, fresh);
+    }
+
+    private static SankeyPane presentationPlain(Kept.Pool pool, ham.citybuildersim.Sankey s, SankeyPane.Camera camera,
+            java.util.function.Function<ham.citybuildersim.Sankey.Node, String> icons, SankeyPane.NodePainter painter, int mode) {
+        SankeyPane[] p = new SankeyPane[1];
+        Kept.draw(pool, () -> p[0] = switch (mode) {
+            case 0 -> SankeyPane.of(s, 1300, 650, null);
+            case 1 -> SankeyPane.of(s, 1300, 650, null, camera);
+            case 2 -> SankeyPane.of(s, 1300, 650, null, icons);
+            case 3 -> SankeyPane.of(s, 1300, 650, null, camera, icons);
+            case 4 -> SankeyPane.of(s, 1300, 650, null, painter);
+            default -> SankeyPane.of(s, 1300, 650, null, camera, icons, painter);
+        });
+        return p[0];
+    }
+
+    private static boolean globePaint(SankeyPane pane, boolean hatch) {
+        int count = 0;
+        for (ham.citybuildersim.Sankey.Node n : pane.sankey().nodes()) if (!n.closing() && n.icon() == ham.citybuildersim.Sankey.Icon.GLOBE) {
+            count++;
+            if ((pane.boxNode(n.key()).getFill() instanceof javafx.scene.paint.ImagePattern) != hatch) return false;
+        }
+        return count > 0;
+    }
+
+    private static boolean allNodeOpacity(SankeyPane pane, double opacity) {
+        return pane.sankey().nodes().stream().flatMap(n -> pane.nodeParts(n.key()).stream()).allMatch(n -> n.getOpacity() == opacity);
+    }
+
+    private static boolean nodeLight(SankeyPane pane, java.util.Collection<ham.citybuildersim.Sankey.Link> links) {
+        int dim = 0, lit = 0;
+        for (ham.citybuildersim.Sankey.Node n : pane.sankey().nodes()) {
+            boolean related = links.stream().anyMatch(l -> l.from().equals(n.key()) || l.to().equals(n.key()));
+            for (Node mark : pane.nodeParts(n.key())) {
+                if (mark.getOpacity() != (related ? SankeyPane.LIT : SankeyPane.DIM)) return false;
+                if (related) lit++; else dim++;
+            }
+        }
+        return lit > 0 && dim > 0;
+    }
+
     /** A node's box on a Sankey clicked, once or twice, as the pointer would: a door opens, a double-click focuses. */
     public static void sankeyClick(Pane sankey, String key, int clicks) {
         if (!(sankey instanceof SankeyPane p) || p.boxNode(key) == null) return;

@@ -76,7 +76,7 @@ public final class ChainPane extends VBox {
                     "Abroad, as bought", "The ground", "The works", "The makers", "Shops and services", "The final buyers")));
             pane.drawer = Kept.scope("drawer", () -> SankeyPane.of(sankey, actualWidth, height, open, state.camera,
                     n -> n.icon() == Sankey.Icon.SECTOR ? icons.apply(n.door()) : n.icon() == Sankey.Icon.GLOBE ? Icons.GLOBE : null,
-                    new Paint(chain.nodes().stream().collect(Collectors.toMap(ChainView.Node::key, n -> n)))));
+                    new Paint(chain.nodes().stream().collect(Collectors.toMap(ChainView.Node::key, n -> n))), true, true));
             pane.foot = Kept.label("");
             pane.foot.setWrapText(true);
             pane.foot.setMaxWidth(actualWidth);

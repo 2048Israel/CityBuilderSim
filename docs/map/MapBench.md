@@ -1,4 +1,4 @@
-# MapBench.java - 1,188 lines · 158 methods · 17 constants · interface
+# MapBench.java - 1,301 lines · 168 methods · 17 constants · interface
 
 `ham/citybuildersim/ui/MapBench.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -7,7 +7,7 @@
 > 
 > <p>WHY BESIDE FrameBench. FrameBench presses the frame; this presses the map in it, on the same window ({@link #frame}).
 
-**Uses:** [CityMap](CityMap.md) (39), [Game](Game.md) (20), [MapBuildings](MapBuildings.md) (15), [PagePictures](PagePictures.md) (15), [UserInterface](UserInterface.md) (11), [Sector](Sector.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (9), [MapCards](MapCards.md) (8), [SectorScreen](SectorScreen.md) (8), [MapFrame](MapFrame.md) (7), [MapLenses](MapLenses.md) (7), [Frame](Frame.md) (5), [MapLit](MapLit.md) (5), [BuildCard](BuildCard.md) (4), [ConstructionScreen](ConstructionScreen.md) (4), [Palette](Palette.md) (3), [MapView](MapView.md) (3), [Pieces](Pieces.md) (3), [SectorsView](SectorsView.md) (3), [FrameBench](FrameBench.md) (2), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [FollowBench](FollowBench.md) (2), [TilePainter](TilePainter.md) (2), [World](World.md) (2), [ChainView](ChainView.md) (2), [BuildScreen](BuildScreen.md) (1), [SectorBooks](SectorBooks.md) (1), [SummaryScreen](SummaryScreen.md) (1), [CameraPath](CameraPath.md) (1)... and 7 more
+**Uses:** [CityMap](CityMap.md) (39), [Game](Game.md) (20), [PagePictures](PagePictures.md) (16), [MapBuildings](MapBuildings.md) (15), [UserInterface](UserInterface.md) (11), [Sector](Sector.md) (11), [SankeyPane](SankeyPane.md) (10), [SectorScreen](SectorScreen.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (9), [MapCards](MapCards.md) (8), [MapFrame](MapFrame.md) (7), [MapLenses](MapLenses.md) (7), [Frame](Frame.md) (5), [MapLit](MapLit.md) (5), [BuildCard](BuildCard.md) (4), [ConstructionScreen](ConstructionScreen.md) (4), [FrameBench](FrameBench.md) (3), [Palette](Palette.md) (3), [MapView](MapView.md) (3), [Pieces](Pieces.md) (3), [SectorsView](SectorsView.md) (3), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [FollowBench](FollowBench.md) (2), [TilePainter](TilePainter.md) (2), [World](World.md) (2), [ChainView](ChainView.md) (2), [BuildScreen](BuildScreen.md) (1), [SectorBooks](SectorBooks.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 10 more
 
 **Used by (2):** [MapHooksCheck](MapHooksCheck.md), [PagePictures](PagePictures.md)
 
@@ -23,7 +23,7 @@
 | 660 | · the card's one order and buying land from the map (UX18: placing on the map is gone, buying stays) |
 | 721 | · a set lit on a map with no window (REV-UX5 2) |
 | 767 | · UXM1: a row under the pointer, the traffic lens and The chain's call-outs |
-| 1013 | · the pictures (PagePictures) |
+| 1126 | · the pictures (PagePictures) |
 
 ## Constants
 
@@ -41,11 +41,11 @@
 | 367 | `MapBench.GLOBE_KM_PX` | `12` | Far enough out that the globe's own picture is drawn, in km a pixel. |
 | 652 | `MapBench.REJOIN_MS` | `400` | Between a sitting's stop and its being joined again (ms): the copy's month drawn. |
 | 655 | `MapBench.FOLLOW_LOOK_MS` | `8` | Between two looks at a sitting followed (ms): under the replay's frame. |
-| 882 | `MapBench.SEEN` | `80` | How far apart two pixels' channels must be, at the most apart, for the eye to see another colour: 80 of 255. |
-| 896 | `MapBench.TONED` | `MapLenses.STREET_ALPHA / 2` | How far toward the lens's tone a pixel must have moved to count as laid in it: half the streets' alpha, 0.31 - a street drawn under the swap's globe picture at 90% moves 0.06 of the way, one over it 0.62. |
-| 899 | `MapBench.TONE_ROOM` | `32` | How far a pixel's channel must lie from the tone for the share it moved to be read: 32 of 255. |
-| 939 | `MapBench.STILL_TRIES` | `20` | How many pictures stillPicture() takes at most, waiting for two running to be the same: 20. |
-| 1123 | `MapBench.PLAN_TRIES` | `600, PLAN_LOOK_MS = 50` | How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. |
+| 995 | `MapBench.SEEN` | `80` | How far apart two pixels' channels must be, at the most apart, for the eye to see another colour: 80 of 255. |
+| 1009 | `MapBench.TONED` | `MapLenses.STREET_ALPHA / 2` | How far toward the lens's tone a pixel must have moved to count as laid in it: half the streets' alpha, 0.31 - a street drawn under the swap's globe picture at 90% moves 0.06 of the way, one over it 0.62. |
+| 1012 | `MapBench.TONE_ROOM` | `32` | How far a pixel's channel must lie from the tone for the share it moved to be read: 32 of 255. |
+| 1052 | `MapBench.STILL_TRIES` | `20` | How many pictures stillPicture() takes at most, waiting for two running to be the same: 20. |
+| 1236 | `MapBench.PLAN_TRIES` | `600, PLAN_LOOK_MS = 50` | How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. |
 
 ## Fields (state)
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 1147 | **type** `public final class MapBench` | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where it is drawn, and the card, the lit set and their words read as they stand. |
+| 42 | 1260 | **type** `public final class MapBench` | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where it is drawn, and the card, the lit set and their words read as they stand. |
 | 69 | 5 | `public MapBench(Game g) throws Exception` |  |
 
 ### the dials and the words a check asserts against (lines 75-136)
@@ -213,7 +213,7 @@
 | 761 | 1 | `public boolean sees(CityMap.Standing s)` _(in MapBench.Sheet)_ | Whether any of a box of plots is in view. |
 | 765 | 1 | `public static int mostBoxes()` | The most buildings outlined one by one in a view. |
 
-### UXM1: a row under the pointer, the traffic lens and The chain's call-outs (lines 767-1012)
+### UXM1: a row under the pointer, the traffic lens and The chain's call-outs (lines 767-1125)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -225,51 +225,62 @@
 | 827 | 10 | `public boolean pointAt(Row r) throws Exception` | The pointer put on a row: whether the scene has that row, its words the same, under it (isHover()). |
 | 839 | 8 | `public void pointerOnMap() throws Exception` | The pointer moved off every page onto the map, at a point on the canvas past the panel. |
 | 849 | 1 | `public void openSectorsTop(String chip) throws Exception` | The Sectors tab at one of its three tops: "The economy", "The list" or "The chain". |
-| 852 | 1 | `public List<String> underWords() throws Exception` | The legend's lines under a set the row under the pointer lights in a tone ("losing $12.2k a month"). |
-| 855 | 1 | `public static String losingWords(double keptThousands)` | The legend's tone line for a sector losing so much a month (thousands), in the page's own words. |
-| 857 | 1 | `public static String bad()` |  |
-| 860 | 1 | `public boolean trafficOn() throws Exception` | The traffic lens: whether it is on, and what the last frame drew of it: the districts whose streets it tinted, their colour, the key's lines and box {x, y, w, h}. |
-| 862 | 1 | `public void traffic(boolean on) throws Exception` | The traffic lens put on or out alone (BottomConsole.traffic(), what its Traffic and Roads' switch call), nothing else the console shows moved. |
-| 864 | 1 | `public boolean streetsOverSwap() throws Exception` | Whether the last frame laid the swap's globe picture over the plane and the traffic lens's streets after it, over it. |
-| 866 | 1 | `public int streetsFromPictures() throws Exception` | Of the districts the last frame tinted, those from their far pictures, their plans let go. |
-| 869 | 7 | `public static int pictureStreets(ham.citybuildersim.DistrictPicture pic, int pool)` | The pixels the lens tints of a district's far picture at a pooling, PLOTS_A_PIXEL or more (MapLenses.picture()): what it draws where the plan is let go. |
-| 876 | 1 | `public int streetsTinted() throws Exception` |  |
-| 877 | 1 | `public String streetsTone() throws Exception` |  |
-| 878 | 1 | `public List<String> trafficKey() throws Exception` |  |
-| 879 | 1 | `public double[] trafficKeyBox() throws Exception` |  |
-| 885 | 9 | `public static int differing(int[][] a, int[][] b, int least)` | The pixels of two pictures of one size (picture()) whose channels lie `least` or more apart, at the most apart. |
-| 907 | 17 | `public static int toned(int[][] on, int[][] off, String tone, double[] skip)` | The pixels the lens laid its tone over: of a picture with it on and one with it off (stillPicture()), those that moved TONED or more of the way from the bare pixel to the tone, on the channel where the tone lies farth... |
-| 926 | 1 | `public static List<String> trafficKeyOf(Game g)` | What the traffic lens says of a city, from its getters alone: the key's lines, and the streets' colour. |
-| 927 | 1 | `public static String trafficToneOf(Game g)` |  |
-| 928 | 1 | `public static String keyGrain()` |  |
-| 931 | 6 | `public void drawn() throws Exception` | The map's pump waited for until the last frame owes no street picture (the lens makes MADE_A_FRAME a frame and asks another). |
-| 942 | 11 | `public int[][] stillPicture() throws Exception` | The canvas once it holds still: drawn(), the map's pump stopped, and pictures taken until two running are the very same (what came in from the worker - the far nodes, the globe's picture at its own resolution - in), S... |
-| 955 | 14 | `public void consoleLens(String words) throws Exception` | The console's card of all the lenses opened, its button with these words pressed ("Traffic", "None"), and the card shut. |
-| 971 | 4 | `public boolean roadsTraffic() throws Exception` | Roads' "Traffic on the map" pressed, and whether it then shows on (in the accent). |
-| 977 | 6 | `public boolean roadsTrafficShowsOn() throws Exception` | Whether Roads' switch is on show and in the accent. |
-| 984 | 5 | `private Node roadsSwitch()` |  |
-| 991 | 1 | `public List<String> calloutIn() throws Exception` | The chain's call-outs the last frame drew: in, out ({head and figure, rows, foot}), their boxes {x, y, w, h}, and the town's {left, top, right, bottom}. |
-| 992 | 1 | `public List<String> calloutOut() throws Exception` |  |
-| 993 | 1 | `public double[] calloutInBox() throws Exception` |  |
-| 994 | 1 | `public double[] calloutOutBox() throws Exception` |  |
-| 995 | 1 | `public double[] townBox() throws Exception` |  |
-| 998 | 4 | `public static List<List<String>> calloutsOf(Game g)` | What the call-outs say of a city, from ChainView alone: in, then out. |
-| 1004 | 8 | `public double[] freeMap() throws Exception` | The map's free part, on the canvas: {past the panel, the legend's top, the canvas's right, the console's top}. |
+| 852 | 8 | `private SankeyPane chainDrawer()` | The visible chain Picture's actual drawer, never a new pane or a camera kept off screen. |
+| 862 | 6 | `public double[] chainCamera() throws Exception` | The visible chain Picture's camera: zoom (1 at fit), left and top in layout px, read on the FX thread. |
+| 870 | 6 | `public void zoomChain() throws Exception` | One zoom-in at the visible Picture's centre, through the real drawer's camera move, then layout settled. |
+| 878 | 1 | **type** `public record ChainTarget(String kind, String key)` | A genuine pickable sector hit target, on a box small enough for the camera's focus to zoom in. |
+| 880 | 10 | `private Node chainTarget(ChainTarget hit)` |  |
+| 891 | 15 | `public List<ChainTarget> chainTargets() throws Exception` |  |
+| 907 | 5 | `private static void chainMouse(Node target, EventType<MouseEvent> type, int count, boolean down, boolean still)` |  |
+| 913 | 5 | `private static void chainTap(Node target, int count, boolean still)` |  |
+| 919 | 3 | `public boolean chainPictureOpen() throws Exception` |  |
+| 923 | 5 | `public boolean chainMonthOpen(ChainTarget hit) throws Exception` |  |
+| 930 | 33 | `public boolean chainGesture(ChainTarget hit, String action) throws Exception` | Real press/release/click dispatch on the real Frame; never sends click2 after click1 has navigated away. |
+| 965 | 1 | `public List<String> underWords() throws Exception` | The legend's lines under a set the row under the pointer lights in a tone ("losing $12.2k a month"). |
+| 968 | 1 | `public static String losingWords(double keptThousands)` | The legend's tone line for a sector losing so much a month (thousands), in the page's own words. |
+| 970 | 1 | `public static String bad()` |  |
+| 973 | 1 | `public boolean trafficOn() throws Exception` | The traffic lens: whether it is on, and what the last frame drew of it: the districts whose streets it tinted, their colour, the key's lines and box {x, y, w, h}. |
+| 975 | 1 | `public void traffic(boolean on) throws Exception` | The traffic lens put on or out alone (BottomConsole.traffic(), what its Traffic and Roads' switch call), nothing else the console shows moved. |
+| 977 | 1 | `public boolean streetsOverSwap() throws Exception` | Whether the last frame laid the swap's globe picture over the plane and the traffic lens's streets after it, over it. |
+| 979 | 1 | `public int streetsFromPictures() throws Exception` | Of the districts the last frame tinted, those from their far pictures, their plans let go. |
+| 982 | 7 | `public static int pictureStreets(ham.citybuildersim.DistrictPicture pic, int pool)` | The pixels the lens tints of a district's far picture at a pooling, PLOTS_A_PIXEL or more (MapLenses.picture()): what it draws where the plan is let go. |
+| 989 | 1 | `public int streetsTinted() throws Exception` |  |
+| 990 | 1 | `public String streetsTone() throws Exception` |  |
+| 991 | 1 | `public List<String> trafficKey() throws Exception` |  |
+| 992 | 1 | `public double[] trafficKeyBox() throws Exception` |  |
+| 998 | 9 | `public static int differing(int[][] a, int[][] b, int least)` | The pixels of two pictures of one size (picture()) whose channels lie `least` or more apart, at the most apart. |
+| 1020 | 17 | `public static int toned(int[][] on, int[][] off, String tone, double[] skip)` | The pixels the lens laid its tone over: of a picture with it on and one with it off (stillPicture()), those that moved TONED or more of the way from the bare pixel to the tone, on the channel where the tone lies farth... |
+| 1039 | 1 | `public static List<String> trafficKeyOf(Game g)` | What the traffic lens says of a city, from its getters alone: the key's lines, and the streets' colour. |
+| 1040 | 1 | `public static String trafficToneOf(Game g)` |  |
+| 1041 | 1 | `public static String keyGrain()` |  |
+| 1044 | 6 | `public void drawn() throws Exception` | The map's pump waited for until the last frame owes no street picture (the lens makes MADE_A_FRAME a frame and asks another). |
+| 1055 | 11 | `public int[][] stillPicture() throws Exception` | The canvas once it holds still: drawn(), the map's pump stopped, and pictures taken until two running are the very same (what came in from the worker - the far nodes, the globe's picture at its own resolution - in), S... |
+| 1068 | 14 | `public void consoleLens(String words) throws Exception` | The console's card of all the lenses opened, its button with these words pressed ("Traffic", "None"), and the card shut. |
+| 1084 | 4 | `public boolean roadsTraffic() throws Exception` | Roads' "Traffic on the map" pressed, and whether it then shows on (in the accent). |
+| 1090 | 6 | `public boolean roadsTrafficShowsOn() throws Exception` | Whether Roads' switch is on show and in the accent. |
+| 1097 | 5 | `private Node roadsSwitch()` |  |
+| 1104 | 1 | `public List<String> calloutIn() throws Exception` | The chain's call-outs the last frame drew: in, out ({head and figure, rows, foot}), their boxes {x, y, w, h}, and the town's {left, top, right, bottom}. |
+| 1105 | 1 | `public List<String> calloutOut() throws Exception` |  |
+| 1106 | 1 | `public double[] calloutInBox() throws Exception` |  |
+| 1107 | 1 | `public double[] calloutOutBox() throws Exception` |  |
+| 1108 | 1 | `public double[] townBox() throws Exception` |  |
+| 1111 | 4 | `public static List<List<String>> calloutsOf(Game g)` | What the call-outs say of a city, from ChainView alone: in, then out. |
+| 1117 | 8 | `public double[] freeMap() throws Exception` | The map's free part, on the canvas: {past the panel, the legend's top, the canvas's right, the console's top}. |
 
-### the pictures (PagePictures) (lines 1013-1188)
+### the pictures (PagePictures) (lines 1126-1301)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1016 | 4 | `static void pictureCard(UserInterface ui, Game g)` | The ground with a card open: the first elementary school the map draws, else its first building of the city's, else any. |
-| 1021 | 15 | `private static void openCard(UserInterface ui, Game g)` |  |
-| 1038 | 8 | `static void pictureLit(UserInterface ui, Game g)` | The ground with a business's works lit, as "On the map" on its books leaves it. |
-| 1048 | 8 | `static void picturePanel(UserInterface ui, Game g)` | A business's books in the panel beside the map, its works lit (mockup 2): the books given a narrow form for the picture. |
-| 1058 | 7 | `static void pictureTraffic(UserInterface ui, Game g)` | (UXM1) Roads in the panel with "Traffic on the map" pressed: every street beside it tinted by the streets' flow, the key at the map's foot. |
-| 1071 | 40 | `static void pictureListHover(UserInterface ui, Game g)` | (UXM1) The list in the panel with the pointer on a row: its sector's plants lit on the map beside it, red where it is losing (mockup 1). |
-| 1113 | 8 | `private static void leaveOpening(UserInterface ui)` | The opening policies' popup, the walk's page before these, let go as Skip leaves it, no proposal dropped. |
-| 1126 | 9 | `private static void whenPlanned(Game g, int tries, Runnable then)` | Run on the FX thread once the map's every plan is drawn: the window's worker may have one in hand. |
-| 1137 | 10 | `private static void onWorks(UserInterface ui, Game g, Sector s)` | The view at the middle scale on the first of a business's works the map draws. |
-| 1149 | 6 | `private static void clear(UserInterface ui)` | The window before one of these pictures: the replay's picture alone let go, no page narrow but the game's own, nothing open on the map. |
-| 1157 | 15 | `private static Sector books(Game g)` | The business whose books are drawn: -Dpictures.sector=, else the one with the most buildings on the map, the landlords' homes aside. |
-| 1174 | 14 | `private static CityMap.Standing middle(Game g, BuildingsTemplate t)` | A kind's building nearest the middle of what the city's map draws of it, or null. |
+| 1129 | 4 | `static void pictureCard(UserInterface ui, Game g)` | The ground with a card open: the first elementary school the map draws, else its first building of the city's, else any. |
+| 1134 | 15 | `private static void openCard(UserInterface ui, Game g)` |  |
+| 1151 | 8 | `static void pictureLit(UserInterface ui, Game g)` | The ground with a business's works lit, as "On the map" on its books leaves it. |
+| 1161 | 8 | `static void picturePanel(UserInterface ui, Game g)` | A business's books in the panel beside the map, its works lit (mockup 2): the books given a narrow form for the picture. |
+| 1171 | 7 | `static void pictureTraffic(UserInterface ui, Game g)` | (UXM1) Roads in the panel with "Traffic on the map" pressed: every street beside it tinted by the streets' flow, the key at the map's foot. |
+| 1184 | 40 | `static void pictureListHover(UserInterface ui, Game g)` | (UXM1) The list in the panel with the pointer on a row: its sector's plants lit on the map beside it, red where it is losing (mockup 1). |
+| 1226 | 8 | `private static void leaveOpening(UserInterface ui)` | The opening policies' popup, the walk's page before these, let go as Skip leaves it, no proposal dropped. |
+| 1239 | 9 | `private static void whenPlanned(Game g, int tries, Runnable then)` | Run on the FX thread once the map's every plan is drawn: the window's worker may have one in hand. |
+| 1250 | 10 | `private static void onWorks(UserInterface ui, Game g, Sector s)` | The view at the middle scale on the first of a business's works the map draws. |
+| 1262 | 6 | `private static void clear(UserInterface ui)` | The window before one of these pictures: the replay's picture alone let go, no page narrow but the game's own, nothing open on the map. |
+| 1270 | 15 | `private static Sector books(Game g)` | The business whose books are drawn: -Dpictures.sector=, else the one with the most buildings on the map, the landlords' homes aside. |
+| 1287 | 14 | `private static CityMap.Standing middle(Game g, BuildingsTemplate t)` | A kind's building nearest the middle of what the city's map draws of it, or null. |
 

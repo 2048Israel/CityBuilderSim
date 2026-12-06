@@ -60,6 +60,7 @@ public final class SankeyPane extends Pane {
     public interface NodePainter { List<Node> paint(Sankey.Node node, Sankey.Box box); }
 
     private NodePainter nodePainter, paintedNodePainter;
+    private boolean hatchGlobeNodes, lightNodes, paintedHatchGlobeNodes, paintedLightNodes;
     private Set<Sankey.Link> selected;
     private Consumer<Sankey.Link> linkHover;
     private java.util.function.Function<Sankey.Link, String> linkTip;
@@ -80,11 +81,20 @@ public final class SankeyPane extends Pane {
 
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
                                 java.util.function.Function<Sankey.Node, String> icon, NodePainter paint) {
+        return of(s, width, height, open, camera, icon, paint, false, false);
+    }
+
+    /** ChainPane alone opts in to globe hatching and lighting the nodes as well as the ribbons. */
+    static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
+                         java.util.function.Function<Sankey.Node, String> icon, NodePainter paint,
+                         boolean hatchGlobeNodes, boolean lightNodes) {
         SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
         if (paint == null) p.deferNodeOpen(null, null);
         p.open = open;
         p.icon = icon;
         p.nodePainter = paint;
+        p.hatchGlobeNodes = hatchGlobeNodes;
+        p.lightNodes = lightNodes;
         if (camera != null) p.camera = camera;
         p.set(s, width, height);
         return p;
@@ -316,14 +326,7 @@ public final class SankeyPane extends Pane {
 
     /** ...at the screen's camera, which a page built new shares, and the clock's redraw never moves. */
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera) {
-        SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
-        p.deferNodeOpen(null, null);
-        p.open = open;
-        p.icon = null;
-        p.nodePainter = null;
-        if (camera != null) p.camera = camera;
-        p.set(s, width, height);
-        return p;
+        return of(s, width, height, open, camera, null, null);
     }
 
     /**
@@ -340,14 +343,7 @@ public final class SankeyPane extends Pane {
     /** ...at the screen's camera, with the pictures. */
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
                                 java.util.function.Function<Sankey.Node, String> icon) {
-        SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
-        p.deferNodeOpen(null, null);
-        p.open = open;
-        p.icon = icon;
-        if (camera != null) p.camera = camera;
-        p.nodePainter = null;
-        p.set(s, width, height);
-        return p;
+        return of(s, width, height, open, camera, icon, null);
     }
 
     /** The month's Sankey: painted again only where it, the size or the camera's zoom moved. */
@@ -471,7 +467,8 @@ public final class SankeyPane extends Pane {
         double laidW = width * camera.zoom, laidH = height * camera.zoom;
         Sankey.Layout L = painted != null && laidW == paintedW && laidH == paintedH && sankey.equals(paintedSankey) ? painted : sankey.layout(laidW, laidH);
         Map<String, String> icons = iconsOf();
-        if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons) && java.util.Objects.equals(nodePainter, paintedNodePainter))) {
+        if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons) && java.util.Objects.equals(nodePainter, paintedNodePainter)
+                && hatchGlobeNodes == paintedHatchGlobeNodes && lightNodes == paintedLightNodes)) {
             Sankey.Layout atFit = camera.zoom == 1 ? L : sankey.layout(width, height);
             painted = L;
             paintedW = laidW;
@@ -479,6 +476,8 @@ public final class SankeyPane extends Pane {
             paintedSankey = sankey;
             paintedIcons = icons;
             paintedNodePainter = nodePainter;
+            paintedHatchGlobeNodes = hatchGlobeNodes;
+            paintedLightNodes = lightNodes;
             fitted = atFit;
             List<Node> shown = new ArrayList<>(), words = new ArrayList<>(), small = new ArrayList<>();
             // A node under the pointer keeps its light across a repaint (a pointer that has not moved sends no mouse-entered).
@@ -621,7 +620,7 @@ public final class SankeyPane extends Pane {
             r.setStroke(Color.web(Palette.TEXT_LABEL));
             r.getStrokeDashArray().setAll(3.0, 2.0);
         } else {
-            r.setFill(n.icon() == Sankey.Icon.GLOBE ? SectorScreen.hatch(colour(n), 1) : Color.web(colour(n)));
+            r.setFill(hatchGlobeNodes && n.icon() == Sankey.Icon.GLOBE ? SectorScreen.hatch(colour(n), 1) : Color.web(colour(n)));
             r.setStroke(null);
             r.getStrokeDashArray().setAll();
         }
@@ -779,8 +778,8 @@ public final class SankeyPane extends Pane {
         for (Map.Entry<Sankey.Link, Path> e : ribbonsPainted.entrySet()) e.getValue().setOpacity(light(e.getKey()));
         for (Map.Entry<Sankey.Link, Label> e : linkLabels.entrySet()) e.getValue().setOpacity(light(e.getKey()));
         for (Map.Entry<String, List<Node>> e : nodeMarks.entrySet()) {
-            boolean litNode = selected != null ? selected.stream().anyMatch(l -> l.from().equals(e.getKey()) || l.to().equals(e.getKey()))
-                    : lit == null || sankey.links().stream().anyMatch(l -> (l.from().equals(lit) || l.to().equals(lit)) && (l.from().equals(e.getKey()) || l.to().equals(e.getKey())));
+            boolean litNode = !lightNodes || (selected != null ? selected.stream().anyMatch(l -> l.from().equals(e.getKey()) || l.to().equals(e.getKey()))
+                    : lit == null || sankey.links().stream().anyMatch(l -> (l.from().equals(lit) || l.to().equals(lit)) && (l.from().equals(e.getKey()) || l.to().equals(e.getKey()))));
             for (Node node : e.getValue()) node.setOpacity(litNode ? LIT : DIM);
         }
     }

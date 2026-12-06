@@ -1,0 +1,34 @@
+param([string]$Tag,[string[]]$JvmArgs)
+$ErrorActionPreference='Stop'
+$taskRoot=(Get-Location).Path
+$out=Join-Path $taskRoot ('target/UX26-optin/'+$Tag)
+$env:JDK_JAVA_OPTIONS='-Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin'
+$argsList=@('-XX:+UnlockDiagnosticVMOptions','-XX:GCLockerRetryAllocationCount=100','-Xms64m','-Xmx2g','-Dprism.order=sw')+$JvmArgs
+[IO.File]::WriteAllText($out+'.command.txt',([string]::Join(' ',$argsList)+"`n"),[Text.UTF8Encoding]::new($false))
+$info=[Diagnostics.ProcessStartInfo]::new()
+$info.FileName='C:/Program Files/Java/jdk-21/bin/java.exe'
+$info.Arguments=[string]::Join(' ',$argsList)
+$info.UseShellExecute=$false; $info.CreateNoWindow=$true
+$info.RedirectStandardOutput=$true; $info.RedirectStandardError=$true
+$p=[Diagnostics.Process]::new(); $p.StartInfo=$info
+do {
+ $pct=(Get-Counter '\Memory\% Committed Bytes In Use').CounterSamples.CookedValue
+ if($pct -gt 80){[IO.File]::AppendAllText($out+'.memory.txt',"$(Get-Date -Format o) waiting memory=$pct`n"); Start-Sleep -Seconds 15}
+}while($pct -gt 80)
+$null=$p.Start()
+$identity=$p.StartTime.ToUniversalTime().ToString('o')
+[IO.File]::WriteAllText($out+'.pid',"pid=$($p.Id) start=$identity memory=$pct`n")
+$outputFile=[IO.File]::Open($out+'.log',[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite)
+$errorFile=[IO.File]::Open($out+'.err',[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite)
+$outputRead=$p.StandardOutput.BaseStream.CopyToAsync($outputFile); $errorRead=$p.StandardError.BaseStream.CopyToAsync($errorFile)
+if(-not $p.WaitForExit(7200000)){
+ $live=Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+ if($live -and $live.StartTime.ToUniversalTime().ToString('o') -eq $identity){taskkill.exe /PID $p.Id /T /F}
+ throw "Own JVM $($p.Id) timed out"
+}
+$p.WaitForExit(); $code=$p.ExitCode
+$outputRead.GetAwaiter().GetResult(); $outputFile.Dispose()
+$errorRead.GetAwaiter().GetResult(); $errorFile.Dispose()
+[IO.File]::WriteAllText($out+'.exit',"$code`n")
+"$Tag exit=$code pid=$($p.Id) start=$identity memory=$pct exited=$($p.HasExited)" | Write-Output
+$p.Dispose()

@@ -1,0 +1,14 @@
+Base: f1afe6389b6e2925c38e47039a8cee93801e9c9c detached; production initially unchanged (red-production.diff empty).
+Reuse: parent target/classes compiled 0aa5fc6aab90fbe090ed76b7592c9f4905663eab; git diff 0aa..f1 -- src/main/java empty (reuse-java.diff).
+Cause: SankeyPane.box hatched all non-closing GLOBE nodes; refreshLight dimmed all unrelated nodeMarks without opt-in.
+Mend: private hatchGlobeNodes/lightNodes default false; all public factories converge to false,false; only ChainPane calls the package factory with true,true.
+Cache: both flags compared/stamped in paint; node opacity explicitly restored to LIT when lightNodes is false; ribbon lighting unchanged.
+Guards: additive KeptBench.sankeyPresentation + SankeyPaneSections.presentation, no old helper/assertion/fixture/registry edits. Real TradeRiver.of + ChainView.picture/ChainPane.of.
+Negative: compile.ps1 -Phase red2; check.ps1 -Phase red2 -Tag negative-final-f1. Exact f1 production classes; final guard overlay; log negative-final-f1.log; exit1, 3 failures.
+Negative counts: globe2/hatched2; unrelated boxes5/dim5 and labels5/dim5; ribbon lit1/dim5; Chain hatch/path/abroad controls pass; pooled-reset assertion fails.
+Green: compile.ps1 -Phase green2 -Production; check.ps1 -Phase green2 -Tag repaired-f1. Log repaired-f1.log; exit0, all8 assertions pass.
+Green counts: globe2/hatched0; unrelated boxes5/dim0 and labels5/dim0; ribbon lit1/dim5; Chain hatch/path/abroad and all6 factory transitions/fresh signatures pass.
+Each command runs from this worktree via ./target/UX26-optin/<script>; full native commands/argfiles, stdout/stderr, PID/start identities, memory percentages and exit files retained beside it. Earlier failed compiler-arg probes retained too.
+Final route: SankeyCheck.main -> SankeyPaneSections.run -> section5 presentation(g), plus old tagOwnership/camera. -Dsankey.only=4,5 selects pane sections; default SankeyCheck includes them.
+ChainPaneCheck has no main: ChainPictureCheck.main starts FX and calls run(young), run(big), stocksWithoutWorks(big), afterLoad(loaded). Parent owns merged named/full Kept and navigation checks.
+Ownership/tag and deferred-click methods unchanged; no model/save/camera/thread/tolerance/budget edits, no commits/pushes/parent writes. All owned PIDs exited; see pid-audit.txt. Patch: mend.patch; SHA256s: source-pins.txt.
