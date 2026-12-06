@@ -866,15 +866,13 @@ public class CurrencyCheck {
         // shadow there, and that is the dial the old stop cut short. The shadow is put at the rule's rate.
         rules.setRuleShadow(rules.ruleRate(read));
         double said = rules.ruledDial(prices.ruleInflation(), 0);
-        // ASH2-N: the month revises the city's neutral after it sets the dial, so the rule's rate is read before it, as the autopilot read it.
-        double rule = rules.ruleRate(read);
         System.setOut(quiet);
         try { city.simulateMonths(1); } finally { System.setOut(out); }
         out.printf("   the rule on %.1f%% inflation: %.2f%%; the dial: %.2f%%%n",
-                read * 100, rule * 100,
+                read * 100, rules.ruleRate(read) * 100,
                 rules.getPolicyRate() * 100);
         close("the autopilot sets the rule's rate", rules.getPolicyRate(),
-                Math.rint(rule / DebtManager.RULE_STEP) * DebtManager.RULE_STEP, 1e-12);
+                Math.rint(rules.ruleRate(read) / DebtManager.RULE_STEP) * DebtManager.RULE_STEP, 1e-12);
         close("...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it", rules.getPolicyRate(), said, 0);
         assertTrue("...past the old stop of the dial", city.getDebtManager().getPolicyRate() > OLD_DIAL_STOP);
 

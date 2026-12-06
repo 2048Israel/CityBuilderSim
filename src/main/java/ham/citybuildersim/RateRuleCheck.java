@@ -228,7 +228,6 @@ public class RateRuleCheck {
                     dm.followDial();
                 } else {
                     dm.ruleMonth(pi[month], 0);
-                    heldNeutral(dm);
                 }
                 ruleMonths++;
             } else {
@@ -242,13 +241,6 @@ public class RateRuleCheck {
 
         double oldMoved(int m) { return oldRule[m] - oldRule[m - 1]; }
     }
-
-    /**
-     * The bare rules' neutral put back at NEUTRAL_RATE after each rule's month (ASH2-N): these sections prove the smoothing, whose
-     * closed forms are struck against a rule that holds still, so the rule they close on runs on the fixed neutral. The city's
-     * own estimate, and how it moves, is NeutralRateCheck's; the town of sections 4 and 5 runs on it.
-     */
-    static void heldNeutral(DebtManager d) { d.setNeutralEstimate(DebtManager.NEUTRAL_RATE); }
 
     /** The rule's rate on the steady path at a strictness, at the target the bare rules hold. */
     static double ruleOnTheSteadyPath(DebtManager.Strictness s) {
@@ -599,7 +591,6 @@ public class RateRuleCheck {
             double gap0 = rule - d.getRuleShadow(), atHalf = 0;
             for (int m = 1; m <= months; m++) {
                 d.ruleMonth(CONSTANT, 0);
-                heldNeutral(d);
                 if (m == DebtManager.RULE_HALF_LIFE) atHalf = rule - d.getRuleShadow();
             }
             check(name + "fixture: a constant 6% leaves the shadow a gap to the rule's rate, more than a step", Math.abs(gap0) > DebtManager.RULE_STEP, String.format("%.5f", gap0));
@@ -911,9 +902,6 @@ public class RateRuleCheck {
         for (int i = 1; i <= RULED_MONTHS; i++) {
             DebtManager d = town.getDebtManager();
             double dial0 = d.getPolicyRate(), shadow0 = d.getRuleShadow(), inflation = px.ruleInflation(), target = d.getInflationTarget();
-            double neutral0 = d.getNeutralEstimate();   // ASH2-N: the snapshot carries the town's own neutral
-            double yearInflation = px.inflation();
-            double trend0 = d.getUnemploymentTrend(), unemployment0 = town.getPopulationManager().getUnemploymentRate();
             DebtManager.Strictness strictness = d.getStrictness();
             play(town, townAudit);
             d = town.getDebtManager();
@@ -923,17 +911,12 @@ public class RateRuleCheck {
             bare.setRuleShadow(shadow0);
             bare.setInflationTarget(target);
             bare.setStrictness(strictness);
-            bare.setNeutralEstimate(neutral0);
-            bare.setUnemploymentTrend(trend0);
-            bare.readLabour(unemployment0);   // the same pre-month labour evidence Game gives its rule, before learning
-            bare.ruleMonth(inflation, 0, yearInflation);
-            boolean same = bits(bare.getPolicyRate(), d.getPolicyRate()) && bits(bare.getRuleShadow(), d.getRuleShadow())
-                    && bits(bare.getNeutralEstimate(), d.getNeutralEstimate())
-                    && bits(bare.getUnemploymentTrend(), d.getUnemploymentTrend()) && bits(bare.getLabourGap(), d.getLabourGap());
+            bare.ruleMonth(inflation, 0);
+            boolean same = bits(bare.getPolicyRate(), d.getPolicyRate()) && bits(bare.getRuleShadow(), d.getRuleShadow());
             if (!same) {
                 differ++;
-                if (first == null) first = String.format("month %d: the town's dial %.8f shadow %.8f neutral %.10f, the bare rule's dial %.8f shadow %.8f neutral %.10f", town.getMonth(), d.getPolicyRate(), d.getRuleShadow(),
-                        d.getNeutralEstimate(), bare.getPolicyRate(), bare.getRuleShadow(), bare.getNeutralEstimate());
+                if (first == null) first = String.format("month %d: the town's dial %.8f shadow %.8f, the bare rule's dial %.8f shadow %.8f", town.getMonth(), d.getPolicyRate(), d.getRuleShadow(),
+                        bare.getPolicyRate(), bare.getRuleShadow());
             }
             double bound = DebtManager.RULE_CLOSE * Math.abs(bare.advisedPolicyRate(inflation) - shadow0) + DebtManager.RULE_STEP + 1e-12;
             if (Math.abs(d.getPolicyRate() - dial0) > bound) overBound++;
@@ -951,7 +934,7 @@ public class RateRuleCheck {
             out.printf("   m%d: core %.3f%%, headline %.3f%%, dial %.4f%%, shadow %.4f%%%n", town.getMonth(), px.coreInflation() * 100, px.inflation() * 100,
                     d.getPolicyRate() * 100, d.getRuleShadow() * 100);
         }
-        check("the town's dial, shadow, neutral, labour trend and gap after each of " + RULED_MONTHS + " months are a bare DebtManager's ruleMonth(that month's snapshot) to the bit, every month", differ == 0, first);
+        check("the town's dial and shadow after each of " + RULED_MONTHS + " months are a bare DebtManager's ruleMonth(that month's snapshot) to the bit, every month", differ == 0, first);
         check("...and the town's dial moved no more than the bound in any of them", overBound == 0, overBound + " months over");
         check("fixture: the rule was exercised: the dial moved in more than one month, and the shadow stood apart from it in most", dialMoves > 1 && shadowApart > RULED_MONTHS / 2,
                 String.format("the dial moved in %d months, the shadow apart in %d of %d", dialMoves, shadowApart, RULED_MONTHS));

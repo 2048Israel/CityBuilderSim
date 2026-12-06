@@ -239,16 +239,9 @@ public class DebtManager {
      * after the first month a hand-over from a dial off the grid. Returns the
      * dial it set.
      */
-    // A one-price fixture uses the same annual inflation for its core and headline; Game supplies both explicitly.
     public double ruleMonth(double inflation, double extra) {
-        return ruleMonth(inflation, extra, inflation);
-    }
-
-    /** The native month: core sets the dial, while the existing year-over-year headline corroborates neutral learning. */
-    public double ruleMonth(double inflation, double extra, double yearInflation) {
         ruleShadow = nextShadow(inflation);
         setPolicyRate(onTheGrid(ruleShadow + extra));
-        if (extra == 0) neutralEstimate = revisedNeutral(inflation, yearInflation);   // a mix's month is not the rule's alone
         return baseRate;
     }
 
@@ -409,173 +402,8 @@ public class DebtManager {
         }
     }
 
-    /** Where the rule's neutral opens, at the default 2% target, and where an old save's opens: a one-point real rate, the rule's fixed neutral until ASH2-N (ruleRate() adds the target's distance from the default since 0.7.42 - its aim's, at a strict setting, since 0.7.52). */
+    /** Where the rate sits when nobody is leaning on it either way, at the default 2% target: a one-point real rate (ruleRate() adds the target's distance from the default since 0.7.42 - its aim's, at a strict setting, since 0.7.52). */
     public static final double NEUTRAL_RATE = .03;
-
-    /* ----- the rule's own neutral (ASH2-N, 2026-12-02) -----
-       Jerus's queue, from ASH2's search for AUTO2's A1: main's rule ran on a
-       fixed one-point real neutral, and its replays' economy wanted about
-       two (2.1% on the dial less the headline, 2.7% less expected
-       inflation). At phi 1.5 a neutral a point low holds inflation two
-       points over target for good: main ran 4.28% outside the floor's
-       spells. No central bank holds its neutral fixed. The FOMC revises its
-       longer-run rate at every Summary of Economic Projections, and the New
-       York Fed re-estimates Holston, Laubach and Williams' r* each quarter;
-       a bank whose rule runs inflation over target year on year raises it.
-
-       So the rule's neutral is the city's own estimate. Each month the rule
-       holds the dial on inflation alone, its neutral moves NEUTRAL_LEARNING
-       of the miss it answered (the core less its aim, past its band), after
-       the month's dial is set, so the month's evidence moves next month's
-       rule. It is the integral term a lasting miss asks for: at a steady
-       state the miss is nothing, which is the rule settling on its aim,
-       whatever the economy's own neutral. A fixed neutral's steady miss is
-       its error over (phi - 1), twice it at phi 1.5, so the estimate closes
-       on the true neutral with a time constant of (phi - 1) /
-       NEUTRAL_LEARNING months, sixty. It holds still where the miss is not
-       the neutral's: the rule
-       at or past a stop of the dial (the floor's spells, where the core under
-       target is the floor's), a mix's month (the currency's term is in the
-       dial), and every month the rule does not hold the dial (the hand, a
-       peg, gold under another aim, a band's currency aim, the first year of
-       prices: ruleMonth() is not called). It is bounded, real, between
-       NEUTRAL_REAL_FLOOR and NEUTRAL_REAL_CEILING. Held at the default
-       target, so the target's own term stays the rule's (ruleRate()), and
-       at NEUTRAL_RATE the rule is the fixed one to the bit. Saved; a save
-       from before opens it at NEUTRAL_RATE.
-
-       THE LABOUR GATE (REV-CBAC1 P2-2, 2026-12-05). Learning on the miss
-       alone wound the played city's estimate up to its ceiling: AUTO2 seed 0
-       sat there 890 of 2,161 months from m240, and never fell below 5.6% even
-       in a stretch at 1.71% a year, since a miss the rate barely moves (a
-       cost push, the founding's boom) moved it as surely as a wrong neutral.
-       Holston, Laubach and Williams (2017) jointly identify r* through an IS
-       curve and a Phillips curve with separate transitory shocks. This is a
-       simpler guard inspired by that separation, not their estimator: the
-       rule reads unemployment against its own trend (readLabour(), every
-       month), a one-sided smoother of NAIRU_SMOOTHING. It is a proxy for
-       labour slack, not an identified NAIRU; structural unemployment changes
-       can move it too. Labour alone misses a steady inflation error after
-       slack has closed. The existing year-over-year headline supplies a
-       second, persistent-price signal, against the player's target. Either
-       signal past its band can corroborate the core miss; neither may
-       oppose it. Disagreement holds the estimate, as does no signal from
-       either series. This is a two-signal heuristic, not HLW identification:
-       a lasting supply shock can affect both, and tight labour alone does
-       not establish an equilibrium rate. No pull toward the opening prior
-       remains. Bands and learning speed are design estimates.
-       The trend is saved; a save from before reads its first
-       month's unemployment as the trend, a gap of nothing. */
-
-    /** The share of the month's answered miss the rule's neutral moves by (ASH2-N): 1/120, a time constant of five years at phi 1.5 and 0.23 points a year at main's 2.3-point miss, about the FOMC's longer-run dot's 1.75 points from 2012 to 2019 (est.). */
-    public static final double NEUTRAL_LEARNING = 1.0 / 120;
-
-    /** The lowest neutral real rate the city's estimate takes (ASH2-N): none, so the rule never sets less than the target on target, and a deflation the floor cannot answer cannot talk it lower. */
-    public static final double NEUTRAL_REAL_FLOOR = 0;
-
-    /** The highest neutral real rate the city's estimate takes (ASH2-N): 4%, twice Taylor's 1993 2% and twice the replays' 2.1%, a bound on the estimate rather than a figure from the world (est.). */
-    public static final double NEUTRAL_REAL_CEILING = .04;
-
-    /** How fast the labour gate's unemployment trend proxy follows the rate: 1/120 of the gap a month, a ten-year one-sided smoother (est., not an identified NAIRU). */
-    public static final double NAIRU_SMOOTHING = 1.0 / 120;
-
-    /** The labour signal begins past 0.2 percentage points of trend minus unemployment, so a quarter-point opposing gap vetoes learning; its edge is neutral (est.). */
-    public static final double LABOUR_GAP_BAND = .002;
-
-    /** The persistent inflation signal begins past 0.05 percentage points of year-over-year headline minus target, half a tenth-point reporting step; its edge is neutral (est.). */
-    public static final double NEUTRAL_INFLATION_BAND = .0005;
-
-    /** The labour gate's unemployment trend proxy: not a number until the first month's reading sets it. */
-    private double unemploymentTrend = Double.NaN;
-
-    /** The labour gap the month's rule reads: the trend before the month less the month's unemployment, above nothing when the market runs tight. */
-    private double labourGap;
-
-    /**
-     * The month's labour market (the labour gate; Game, every month before the dial): the gap is the trend as it stood less this
-     * unemployment, then the trend closes NAIRU_SMOOTHING of its distance to it; the first reading is the trend, a gap of nothing.
-     * A reading that is not a number changes nothing.
-     */
-    public void readLabour(double unemployment) {
-        if (!Double.isFinite(unemployment)) return;
-        if (!Double.isFinite(unemploymentTrend)) unemploymentTrend = unemployment;
-        labourGap = unemploymentTrend - unemployment;
-        unemploymentTrend += NAIRU_SMOOTHING * (unemployment - unemploymentTrend);
-    }
-
-    /** The unemployment trend the labour gate reads the gap against; not a number before the first reading. Pure. */
-    public double getUnemploymentTrend() { return unemploymentTrend; }
-
-    /** Sets the trend, from a save or a fixture; one that is not a number (a save from before) waits for the first reading. */
-    public void setUnemploymentTrend(double trend) { unemploymentTrend = Double.isFinite(trend) ? trend : Double.NaN; }
-
-    /** The labour gap the month's rule reads (the labour gate): above nothing when the market runs tight. Pure. */
-    public double getLabourGap() { return labourGap; }
-
-    /** Whether the labour gap contradicts the miss past LABOUR_GAP_BAND (the labour gate): over target with slack, under it with a tight market. Pure. */
-    public static boolean labourContradicts(double miss, double gap) {
-        return miss > 0 && gap < -LABOUR_GAP_BAND || miss < 0 && gap > LABOUR_GAP_BAND;
-    }
-
-    /** Whether labour corroborates the miss past LABOUR_GAP_BAND: over target with a tight market, under target with slack. Pure. */
-    public static boolean labourCorroborates(double miss, double gap) {
-        return miss > 0 && gap > LABOUR_GAP_BAND || miss < 0 && gap < -LABOUR_GAP_BAND;
-    }
-
-    /** The rule's neutral nominal rate at the default target (ASH2-N): the city's estimate, NEUTRAL_RATE until the rule's months move it. */
-    private double neutralEstimate = NEUTRAL_RATE;
-
-    /** The rule's neutral nominal rate at the default target, the city's own estimate (ASH2-N); neutralRate() is it at the city's target. Pure. */
-    public double getNeutralEstimate() { return neutralEstimate; }
-
-    /** ...and as a real rate: the estimate less the default target, the "neutral real" the screens name (ASH2-N). Pure. */
-    public double neutralReal() { return neutralEstimate - DEFAULT_INFLATION_TARGET; }
-
-    /** Sets the estimate, from a save or a fixture, held inside its bounds; one that is not a number (a save from before ASH2-N) is NEUTRAL_RATE. */
-    public void setNeutralEstimate(double estimate) {
-        neutralEstimate = Double.isFinite(estimate) ? boundNeutral(estimate) : NEUTRAL_RATE;
-    }
-
-    /** An estimate held inside NEUTRAL_REAL_FLOOR and NEUTRAL_REAL_CEILING, as real rates over the default target. Pure. */
-    public static double boundNeutral(double estimate) {
-        return Math.max(DEFAULT_INFLATION_TARGET + NEUTRAL_REAL_FLOOR, Math.min(DEFAULT_INFLATION_TARGET + NEUTRAL_REAL_CEILING, estimate));
-    }
-
-    /**
-     * The miss a rule answers at this inflation, target and strictness (ASH2-N): what ruleRate() weighs, the inflation less the
-     * aim past the band, Standard's whole gap under a loose bank's aim; nothing inside the band. Not a number stays not a number. Pure.
-     */
-    public static double answeredMiss(double inflation, double target, Strictness s) {
-        double aim = s.aim(target);
-        double gap = inflation - aim;
-        double band = s.band();
-        if (band > 0 && gap < 0) return answeredMiss(inflation, target, Strictness.STANDARD);
-        return Math.abs(gap) <= band ? 0 : gap - Math.copySign(band, gap);
-    }
-
-    /** A one-price fixture's revision: its annual inflation is its core; native months supply the separate annual headline. Pure. */
-    public double revisedNeutral(double inflation) {
-        return revisedNeutral(inflation, inflation);
-    }
-
-    /** Whether either signal corroborates the miss and neither opposes it; zero/in-band evidence from both holds. Pure. */
-    public boolean neutralEvidence(double miss, double yearInflation) {
-        boolean priceUp = yearInflation > inflationTarget + NEUTRAL_INFLATION_BAND,
-                priceDown = yearInflation < inflationTarget - NEUTRAL_INFLATION_BAND;
-        if (miss > 0) return (labourGap > LABOUR_GAP_BAND || priceUp) && !(labourGap < -LABOUR_GAP_BAND || priceDown);
-        if (miss < 0) return (labourGap < -LABOUR_GAP_BAND || priceDown) && !(labourGap > LABOUR_GAP_BAND || priceUp);
-        return false;
-    }
-
-    /** The core miss revises the estimate only with corroborating labour or annual inflation evidence, and no opposing signal. Pure. */
-    public double revisedNeutral(double inflation, double yearInflation) {
-        double rule = ruleRate(inflation);
-        if (!(rule > MIN_POLICY_RATE && rule < MAX_POLICY_RATE)) return neutralEstimate;   // at a stop the miss is the dial's, not the neutral's
-        double miss = answeredMiss(inflation, inflationTarget, strictness);
-        if (!Double.isFinite(miss)) return neutralEstimate;
-        if (!neutralEvidence(miss, yearInflation)) return neutralEstimate;
-        return boundNeutral(neutralEstimate + NEUTRAL_LEARNING * miss);
-    }
 
     /** Where the inflation target opens, and what a save from before the dial reads: two per cent, the constant it was until 0.7.4. */
     public static final double DEFAULT_INFLATION_TARGET = .02;
@@ -787,7 +615,7 @@ public class DebtManager {
 
     /** ...at a strictness of the caller's, at the city's target (0.7.52): the Policy tab's preview of the dial (PolicyPreview.ruleAt()) and holdingRate(). */
     public double advisedPolicyRate(double inflation, Strictness s) {
-        return Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, ruleRate(inflation, inflationTarget, s, neutralEstimate)));
+        return Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, ruleRate(inflation, inflationTarget, s)));
     }
 
     /**
@@ -852,12 +680,7 @@ public class DebtManager {
      * At the city's strictness since 0.7.52 (HOW STRICT, above).
      */
     public double ruleRate(double inflation, double target) {
-        return ruleRate(inflation, target, strictness, neutralEstimate);
-    }
-
-    /** ...at the city's target and a strictness of the caller's, on the city's neutral, before the dial's bounds (ASH2-N): the Policy tab's preview of a step (PolicyPreview.ruleAt()). Pure. */
-    public double ruleRateAt(double inflation, Strictness s) {
-        return ruleRate(inflation, inflationTarget, s, neutralEstimate);
+        return ruleRate(inflation, target, strictness);
     }
 
     /**
@@ -871,25 +694,16 @@ public class DebtManager {
      * A gap that is not a number stays not a number. Pure.
      */
     public static double ruleRate(double inflation, double target, Strictness s) {
-        return ruleRate(inflation, target, s, NEUTRAL_RATE);
-    }
-
-    /**
-     * ...and on a neutral of the caller's, the neutral nominal rate at the default target (ASH2-N): the rule a city runs on its
-     * own estimate (getNeutralEstimate()). At NEUTRAL_RATE it is the fixed rule above to the bit, the sum taken in the same order.
-     * Pure.
-     */
-    public static double ruleRate(double inflation, double target, Strictness s, double neutral) {
         double aim = s.aim(target);
         double gap = inflation - aim;
         double band = s.band();
-        if (band > 0 && gap < 0) return ruleRate(inflation, target, Strictness.STANDARD, neutral);
+        if (band > 0 && gap < 0) return ruleRate(inflation, target, Strictness.STANDARD);
         double answered = Math.abs(gap) <= band ? 0 : gap - Math.copySign(band, gap);
-        return neutral + (aim - DEFAULT_INFLATION_TARGET) + s.weight * answered;
+        return NEUTRAL_RATE + (aim - DEFAULT_INFLATION_TARGET) + s.weight * answered;
     }
 
-    /** The neutral nominal rate at the city's target: the neutral real rate, the city's estimate since ASH2-N, plus the target - what the Standard rule sets on target, at any strictness (0.7.45, for the screens; Expectations' lean is measured from it, and the home market's rate move). Pure. */
-    public double neutralRate() { return ruleRate(inflationTarget, inflationTarget, Strictness.STANDARD, neutralEstimate); }
+    /** The neutral nominal rate at the city's target: the neutral real rate plus the target - what the Standard rule sets on target, at any strictness (0.7.45, for the screens; Expectations' lean is measured from it). Pure. */
+    public double neutralRate() { return ruleRate(inflationTarget, inflationTarget, Strictness.STANDARD); }
 
     /**
      * ...and why, in words, for the screen. Past either stop it names both
@@ -2704,12 +2518,12 @@ public class DebtManager {
      * matches itself.
      */
     private static final class PathEntry {
-        final double floor, inflation, expected, target, tie, shadow, neutral;
+        final double floor, inflation, expected, target, tie, shadow;
         final Strictness strictness;
         final double[] path;
-        PathEntry(double floor, double inflation, double expected, double target, double tie, double shadow, double neutral, Strictness strictness, double[] path) {
+        PathEntry(double floor, double inflation, double expected, double target, double tie, double shadow, Strictness strictness, double[] path) {
             this.floor = floor; this.inflation = inflation; this.expected = expected;
-            this.target = target; this.tie = tie; this.shadow = shadow; this.neutral = neutral; this.strictness = strictness; this.path = path;
+            this.target = target; this.tie = tie; this.shadow = shadow; this.strictness = strictness; this.path = path;
         }
     }
 
@@ -2751,10 +2565,9 @@ public class DebtManager {
         // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the
         // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.
         final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;
-        final double neutral = neutralEstimate;   // ASH2-N: the rule's path is struck on the city's neutral, so the estimate is in the key
         PathEntry e = pathCache;
         if (e != null && same(e.floor, floor) && same(e.inflation, inflation) && same(e.expected, expected)
-                && same(e.target, target) && same(e.tie, dial) && same(e.shadow, shadow) && same(e.neutral, neutral) && e.strictness == strict) {
+                && same(e.target, target) && same(e.tie, dial) && same(e.shadow, shadow) && e.strictness == strict) {
             return e.path;
         }
         final double now = inflation, settle = expected;
@@ -2763,7 +2576,7 @@ public class DebtManager {
                         : !Double.isNaN(shadow) ? YieldCurve.ruledPath(floor, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)
                         : YieldCurve.expectedPath(floor, x -> advisedPolicyRate(x), now, settle))
                 : YieldCurve.flatPath(floor);
-        pathCache = new PathEntry(floor, inflation, expected, target, dial, shadow, neutral, strict, path);
+        pathCache = new PathEntry(floor, inflation, expected, target, dial, shadow, strict, path);
         return path;
     }
 
@@ -2963,10 +2776,9 @@ public class DebtManager {
         // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the
         // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.
         final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;
-        final double neutral = neutralEstimate;   // ASH2-N, as pathFor()
         PathEntry e = policyPathCache;
         if (e != null && same(e.floor, dial) && same(e.inflation, inflation) && same(e.expected, expected)
-                && same(e.target, target) && same(e.tie, tie) && same(e.shadow, shadow) && same(e.neutral, neutral) && e.strictness == strict) {
+                && same(e.target, target) && same(e.tie, tie) && same(e.shadow, shadow) && e.strictness == strict) {
             return e.path;
         }
         final double now = inflation, settle = expected;
@@ -2974,7 +2786,7 @@ public class DebtManager {
                 ? (!Double.isNaN(shadow) ? YieldCurve.ruledPath(dial, x -> advisedPolicyRate(x), shadow, RULE_CLOSE, now, settle)
                         : YieldCurve.expectedPath(dial, x -> advisedPolicyRate(x), now, settle))
                 : YieldCurve.flatPath(dial);
-        policyPathCache = new PathEntry(dial, inflation, expected, target, tie, shadow, neutral, strict, path);
+        policyPathCache = new PathEntry(dial, inflation, expected, target, tie, shadow, strict, path);
         return path;
     }
 

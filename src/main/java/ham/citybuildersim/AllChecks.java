@@ -56,7 +56,7 @@ public class AllChecks {
         "ForeignChoiceCheck",
         "SchoolingLadderCheck", "SchoolingPageCheck", "CentralBankStatementCheck",
         "UiSteadyCheck", "NeedsBarCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
-        "RateRuleCheck", "NeutralRateCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "MapHooksCheck",
+        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "MapHooksCheck",
         "HeldQuotesCheck", "BooksPanelCheck", "PanelPagesCheck",
         "MoneyPagesCheck", "SankeyCheck", "SchoolAttendanceCheck", "PlantFreightCheck", "PowerFloorCheck", "DrawnEdgeCheck"
     };

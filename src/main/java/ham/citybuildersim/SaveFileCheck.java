@@ -178,8 +178,6 @@ public class SaveFileCheck {
     }
 
     public static void main(String[] args) throws Exception {
-        assertTrue("the rule's neutral and labour trend cross a save to the bit; missing keys retain their opening meaning",
-                NeutralRateCheck.savedTrendChecks());
         outgoingsChecks();
         rentWeightsCrossASave();
         hungerMeasuredChecks();

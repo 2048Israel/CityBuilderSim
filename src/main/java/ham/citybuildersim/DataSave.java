@@ -2358,24 +2358,6 @@ public class DataSave implements Cloneable {
     public Double getPolicyRuleShadow()            { return policyRuleShadow; }
 
     /**
-     * The rule's neutral, the city's estimate (ASH2-N; DebtManager.getNeutralEstimate()): the neutral nominal rate at the
-     * default target. Null on an older save, which opens it at DebtManager.NEUTRAL_RATE, the fixed neutral it was played under.
-     */
-    private Double policyNeutral;
-
-    public void setPolicyNeutral(double neutral) { this.policyNeutral = Double.isFinite(neutral) ? neutral : null; }
-    public Double getPolicyNeutral()             { return policyNeutral; }
-
-    /**
-     * The natural unemployment the rule's labour gate reads the gap against (REV-CBAC1 P2-2; DebtManager.getUnemploymentTrend()).
-     * Null on an older save, or before the first month's reading, when the next month's unemployment is the trend.
-     */
-    private Double policyUnemploymentTrend;
-
-    public void setPolicyUnemploymentTrend(double trend) { this.policyUnemploymentTrend = Double.isFinite(trend) ? trend : null; }
-    public Double getPolicyUnemploymentTrend()           { return policyUnemploymentTrend; }
-
-    /**
      * What the autopilot aims at (XR2; DebtManager.Aim), by name. Null on an
      * older save, which reads Inflation: the rule it was played under.
      */

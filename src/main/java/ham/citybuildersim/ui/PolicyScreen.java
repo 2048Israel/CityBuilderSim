@@ -3350,8 +3350,8 @@ final class PolicyScreen {
         out.add(new RateMark(e.getExpectedInflation(), "expected " + rate1(e.getExpectedInflation()), Palette.TEXT_LABEL, true,
                 "What people expect inflation to be: " + rate1(e.getExpectedInflation()) + " a year"));
         out.add(new RateMark(market.neutralRate(), "neutral " + pct2(market.neutralRate()), Palette.TEXT_MUTED, true,
-                "The neutral rate, the city's estimate of the neutral real rate, " + pct2(market.neutralReal())
-                + ", plus the target: " + pct2(market.neutralRate()) + " - what the rule sets on target at Standard"));
+                "The neutral rate, the neutral real " + pct0(DebtManager.NEUTRAL_RATE - DebtManager.DEFAULT_INFLATION_TARGET)
+                + " plus the target: " + pct2(market.neutralRate()) + " - what the rule sets on target at Standard"));
         out.add(new RateMark(rate, "dial " + pct2(rate), Palette.MONEY, false, "The policy rate: your dial"));
         out.add(new RateMark(bank.depositRate(), "savers " + ratePct(bank.depositRate()), Palette.PEOPLE, false,
                 "What savers were paid last month"));

@@ -2318,16 +2318,14 @@ public class CentralBankCheck {
      * band the neutral rate. One game's tally; howStrict() keeps one for the twin of the three and one for the
      * fourth game, met by a fall in the world's prices. ASH2: the rule smooths, so the rate is the one its shadow
      * closes on (advisedPolicyRate() at the reading, read before the month), and the dial, the rule's month toward
-     * it, is tallied apart (ruledDial(), read before the month). ASH2-N: the neutral is the city's own estimate and the
-     * month revises it, so Standard's rate (holdingRate() at the reading) is read before the month too, at the neutral the
-     * rule's aim was read at; read after it, the two parted by the month's revision.
+     * it, is tallied apart (ruledDial(), read before the month).
      */
     static final class LooseMonths {
         int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past;
 
-        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it, `holding` Standard's and `said` the rule's month, all read before it. */
-        void take(Game g, double read, double aimed, double holding, double said, double target, int month) {
-            double set = g.getDebtManager().getPolicyRate();
+        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. */
+        void take(Game g, double read, double aimed, double said, double target, int month) {
+            double set = g.getDebtManager().getPolicyRate(), holding = g.getDebtManager().holdingRate(read);
             months++;
             if (bits(set, said)) ruled++;
             if (read < target) {
@@ -2492,9 +2490,8 @@ public class CentralBankCheck {
                 // What the autopilot reads at the top of the month (Game.nextMonth(), THE AUTOPILOT): the core since ASH2.
                 double read = g.getPriceIndex().ruleInflation();
                 double aimed = g.getDebtManager().advisedPolicyRate(read), said = g.getDebtManager().ruledDial(read, 0);
-                double holding = g.getDebtManager().holdingRate(read);
                 strictMonth(g);
-                if (ends[i] == loosest) plain.take(g, read, aimed, holding, said, target, m);
+                if (ends[i] == loosest) plain.take(g, read, aimed, said, target, m);
                 topRate[i] = Math.max(topRate[i], g.getDebtManager().getPolicyRate());
                 meanRate[i] += g.getDebtManager().getPolicyRate() / STRICT_HORIZON;
                 trust[i] += g.getExpectations().getCredibility() / STRICT_HORIZON;
@@ -2536,9 +2533,8 @@ public class CentralBankCheck {
         for (int m = 1; m <= STRICT_HORIZON; m++) {
             double read = fallen[0].getPriceIndex().ruleInflation();
             double aimed = fallen[0].getDebtManager().advisedPolicyRate(read), said = fallen[0].getDebtManager().ruledDial(read, 0);
-            double holding = fallen[0].getDebtManager().holdingRate(read);
             strictMonth(fallen[0]);
-            fall.take(fallen[0], read, aimed, holding, said, target, m);
+            fall.take(fallen[0], read, aimed, said, target, m);
             fallTop = Math.max(fallTop, fallen[0].getDebtManager().getPolicyRate());
         }
         out.printf("   %-11s after a %.0f%% fall in the world's prices: under its target in %d months of %d (%d of them in the first %d)"
