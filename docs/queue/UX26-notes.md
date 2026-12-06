@@ -1,7 +1,9 @@
 # UX26 — The chain's Picture
 
 Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
-54f98a125, pending the required click-interaction mend below. Its runtime evidence refresh uses authorized serial laptop guards,
+54f98a125, pending the required click-interaction mend and remaining pixel finding
+below. Runtime is paused for those mends after the completed checks below; the
+evidence refresh uses authorized serial laptop guards,
 traces and native pictures while Kept and hard timing await the gate-box nightly.
 Earlier same-main evidence
 uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
@@ -619,3 +621,43 @@ exercise works/tank hit targets, prove an isolated tap opens The month after the
 decision window, and prove drag/leave/reset cannot open a stale door. The helper
 prepares an untracked proposal for parent review while the current guard finishes.
 No production source change or passing interaction guard is yet claimed here.
+
+The platform API was verified against primary OpenJFX 21 sources:
+[View.getMultiClickTime](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.graphics/src/main/java/com/sun/glass/ui/View.java#L353)
+reads the existing Glass platform on its event thread; the
+[Windows delegate](https://github.com/openjdk/jfx/blob/21%2B31/modules/javafx.graphics/src/main/native-glass/win/GlassView.cpp#L223)
+uses GetDoubleClickTime. The proposal uses that API, without an AWT toolkit.
+
+## Completed fresh Kept result on ED9 / 54f98
+
+The first post-night retry was refused with direct exit 9 (full shared slots),
+no admission or suite verdict; it is preserved in the isolated final-box tree's
+`after-cbac/final-checks-retry1/KeptCheck/`. Retry2 was admitted at 03:10, native
+root 33048, bash 15120, conhost 33156. Its completed fresh run is
+`check-check.HKB02a`: direct outer 4, harness 1, suite 505 s, returned 524 s.
+
+Section 108 now has **zero differing signatures and successful disturbance
+recovery**, proving those parts of the tag-property mend. Kept/fresh pixels still
+fail at all three samples, so this is a new red, not a pass or a known-red approval:
+
+| Month | Differing pixels | Bounds |
+|---|---:|---|
+| 6044 | 1834 | 364,276 to 1285,629 |
+| 6055 | 1844 | 364,277 to 1285,628 |
+| 6068 | 1848 | 364,276 to 1285,628 |
+
+These pixel counts match the earlier pre-mend pixel failures. The unchanged
+assertion, SHADE_LEVELS, fixture and budgets remain the guard. The exact completed
+suite, known-red verdict, command/pin journals and `new-red-context.txt` are in
+`../cl-UX26-final-box/target/UX26-final-evidence/after-cbac/final-checks-retry2/KeptCheck/`.
+No rerun is used to rediscover the finding. A fresh focused helper diagnoses the
+remaining render condition, separately from the interaction proposal.
+
+Fresh isolated local classes for ED9 and 54f98 both compiled successfully (793
+and 796 tracked Java sources, 77 resources each). The first compiler argument-file
+escaping failure produced zero classes and is retained separately; its path-only
+repair compiled successfully. The local SankeyCheck, ChainViewCheck and
+ChainPictureCheck then passed on 54f98. UiSteadyCheck passed all 195 pages,
+move/rebuild/grow/lost-place checks and zero renderer faults. All local and box
+JVMs/drivers had ended by the completed-result report. SectorPicture/MapHooks/
+Frame, native pictures, both fresh default traces and hard timing remain pending.
