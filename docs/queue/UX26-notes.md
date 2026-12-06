@@ -1,7 +1,7 @@
 # UX26 — The chain's Picture
 
 Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
-60ebf567f plus the label-ownership mend below, compiled by fast15 and pending final guards.
+0aa5fc6aa (the click and label-ownership mends), compiled by fast15 and pending final guards.
 The click interaction and pixel findings have concrete source repairs; the
 evidence refresh uses authorized serial laptop guards,
 traces and native pictures while Kept and hard timing await the gate-box nightly.
@@ -707,3 +707,13 @@ The combined source passed `./batch-check.sh --fast` (fast15, exit 0): compile
 `target/UX26-fast15.{txt,err,exit}` and the memory/PID journal retain the calls.
 No final named/runtime result is inferred from compilation. A fresh fetch still
 has main at ed9b03600; the final paired evidence therefore keeps that baseline.
+
+The final source checkpoint is `0aa5fc6aab90fbe090ed76b7592c9f4905663eab`.
+Committed focused evidence: [helper report](UX26/label-ownership/report.txt),
+[negative guard](UX26/label-ownership/regression-control1.txt),
+[fixed guard](UX26/label-ownership/regression-fixed1.txt),
+[minimal overlay](UX26/label-ownership/capture12-fixed-tiny.txt) and
+[25-redraw overlay](UX26/label-ownership/capture13-fixed-mixed.txt).
+A fresh evidence helper received runtime GO at 48.87% committed, with the parent
+owning no JVM. It verifies this exact source against ED9, using serial native
+guards/pictures/traces and a separate clean checkout for shared-box Kept/timing.
