@@ -1,8 +1,10 @@
 # UX26 — The chain's Picture
 
-Final main baseline: d76c762e4 (0.9.285), after UX25 shipped. Final source evidence:
-a1ebccbc4. Original dependency base: batch/UX25 at 1d26b8d20; historical main
-comparison 86e6984b5 (0.9.283).
+Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Final source:
+54f98a125; its runtime evidence refresh is in progress. Earlier same-main evidence
+uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
+Original dependency base: batch/UX25 at 1d26b8d20; historical main comparison
+86e6984b5 (0.9.283).
 Initial dependency exception: wait for UX25 before main. The later orchestrator main-move instruction is recorded below and was followed at the clean checkpoint.
 
 ## Findings and decisions
