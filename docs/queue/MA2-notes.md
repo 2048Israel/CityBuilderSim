@@ -23,7 +23,7 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 00:48):** SectorPicture, PriceLevel label and VaultMoneys
+**Resume point (12-06 00:55):** SectorPicture, PriceLevel label and VaultMoneys
 are committed/pushed through source 19a946f73 (stars 13-15). Root has now
 reviewed/applied Kept's harness-only lifecycle patch (star 16); its caused
 regression/mutation pass, but the full final named Kept is PENDING the box.
@@ -41,6 +41,23 @@ Housing, DeathRecord
 and Village1900 also remain. Draft briefs are `target/MA2-g-*-draft.md`,
 common rules `target/MA2-gate-delegate-base.md`. Full Kept verification must
 return when the box is free. No dry-run go has been requested yet.
+
+**New model work, fresh 80 required:** MA2-g-credit has traced the bank-band
+finding to a reached latent `Game.resolveBank` defect. At month 162 the
+bank loss -4308.111921 causes a native rescue: treasury pays 5572.436003,
+the hole plus the old exit 1264.324082. Payment itself raises exposure;
+the postpayment exit becomes 1322.348981 while equity is 1264.324082, so
+resolution is not cleared. Subsequent cash movement and the fixture's hold
+expose `keepGoing` at 163, even at actual ratio .03003074063. Retained main
+has 120/120 in-band fixture months, original MA2 119/120. The delegate is
+mending the production origin plus CreditCrunch caused regression, under
+root's funded-transfer/unchanged-rules/conservation direction, bus
+20261206-005553-258-MA2-a989. No production patch is accepted yet. Once
+mended, the old 80 cannot support the final source: obtain a fresh final-
+model 80 on the orchestrator's box go, plus the CBAC1 baseline obligation
+if it ships first. Review 5b80cef22 does not cover this new model mend.
+Do not remove the provisional marker on the earlier 80. CBAC1 now has a
+dry run on the box; full Kept still waits. Other harnesses remain pending.
 
 **Box order (23:55):** orchestrator mail
 20261205-235512-465-orchestrator-ef96 gives CBAC1's 80 the next turn while
@@ -76,7 +93,7 @@ untouched and will not be used as a working directory.
 | SectorPictureCheck | Mended: caused freight fixture, original pairing/book equalities retained; named check exit 0 and exclusion mutation gives three pairing reds. No production change. |
 | PriceLevelCheck | Mended exact label: existing judge replay accounts for its three lines, all other 48 unmatched lines unchanged; no check/source change. |
 | VaultMoneysCheck | Mended floor premise, retaining the positive residual and every money path; final named 294 OK/0 FAIL, main 288 OK/0 FAIL, three mutations red. Harness only. |
-| CreditCrunchCheck | Fixture's every-month bank-band premise fails; pending own delegate/control. |
+| CreditCrunchCheck | Origin traced: rescue payment raises leverage exposure after old exit was quoted, leaving bank in resolution. Delegate mending Game.resolveBank plus caused regression; fresh final-model 80 and review needed. |
 | LargeExposureCheck | One of the other three largest exposures exceeds the limit; pending own delegate/control. |
 | KeptCheck | Harness repaired to invoke the real Government show lifecycle; caused regression 21/21 and bypass mutation two reds. Full final named PENDING box; no weakened law or production edit. |
 | HousingCheck | Landlords fail to order a home the city could not staff; pending own delegate/control. |
