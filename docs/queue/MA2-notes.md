@@ -1,17 +1,14 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 07:20:** REV-MA2d SHIP on dfee53291, relayed07:18;
-its P1 is closed by the live saved leverage minimum and caused1%/10% cases.
-CreditCrunch108, exact Bank and SaveFile pass raw0/official-judge0; the old
-quote fails four new bound laws. Final guarded fast passed. The fresh80
-on30a550c84 PASS:80/80, M1/F1 10/10 and active24/25 versus baseline23/25;
-all AUTO2 m480..1200 median ratios within1.5x, no control required.
-The review and orchestrator explicitly accept the default-dial reachability
-proof, preserving this80 after the one-getter mend. Full reading is below;
-docs/ensemble/MA2.md now records this fresh source, replacing the historical
-094 result. ALL307 dry run is authorized after UX23's dry run AND gate,
-and UX26's dry run if waiting. UX23's dry run occupied the box07:19.
-Merge main if it moves before the run. Marker stays; no readiness claim.
+**Current, 12-06 09:19:** The authorized ALL dry on8790e0715 against
+main ed9b03600 ended with actual gate exit1 at13:14:29Z (wrapper1).
+Root read unnamed.txt IN FULL:15 records, all ReplayCheck (one worker
+assertion, exit1 and13 Modena CSS warnings). No readiness/reuse claim;
+the provisional marker stays. A dedicated helper compares exact main,
+a proposed fixture-only lifecycle repair and caused controls/mutations
+on BOX when free. Final full-suite audit follows that helper. REV-MA2d
+SHIP and the accepted final80/default3% proof remain valid below; no
+model source changed. Orchestrator08:21 explicitly lifted the UI wait.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2502,6 +2499,58 @@ Only notes/ship/ensemble records changed after the tested/reviewed model.
 The dry run must read unnamed.txt in full, put gate-run FIRST in the ship
 file, and keep the provisional marker until its green verdict. No gate-run
 reuse claim or READY yet.
+
+## Final ALL dry stopped, 12-06 09:19
+
+Order08:21 (20261206-082123-240-orchestrator-8896) superseded the UI hold:
+no UI dry ready, use the free box. Clean pushed source
+8790e0715c1a1bd2c9b38b96ec6b46ff8b79ef64, main
+ed9b03600c8ccb35886cbf734273a75c2907cc60; src/pom/tools match reviewed
+dfee53291. No tracked changes or pushes during the run. Windows wrapper
+7128, creation2026-12-06T08:22:27.0615537-04:00, handle1536, ended1.
+BOX run `/home/jerus/cbs/runs/cbs-gate-MA2-LFVFSugE`, complete local copy
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-MA2-LFVFSugE`.
+Driver `target/MA2-dry.txt`; wrapper result `target/ma2-final-dry.exit`.
+Foreground wait confirmed actual gate exit1 at2026-12-06 13:14:29Z.
+Root independently read unnamed.txt IN FULL,7006bytes/15 nonblank rows:
+all ReplayCheck, native exit1, `a failed worker job is given up on FX
+and later paints never ask it again`, and13 native Modena
+String-to-Paint/Color ClassCastException warnings. Failed run, no reuse,
+no new known-red row or assertion/tolerance change. Provisional stays.
+
+Reader `MA2-final-dry-read` preserved initial native JDK21/data/Monocle
+and source captures and local refuse97 JVM blockers; partial synthesis
+`../ma2cx-inspect/target/ma2-final-dry-reading.md` and `.json`.
+Actual combined known input SHA256
+`3300f3bd12b8a08ff2995f05cfe02e54606416a6582809fd60b264ff3fc3e402`
+is distinct from the old named input. ALL registry307/native selection297:
+ten ordinary nightly exclusions are existing main policy, not307 executed.
+Full completion/counts/exits/seal still await final-output audit.
+Fresh full Kept/CentralBank/MoneyPages/LongPlaytest/SectorPicture passing
+footers were observed; old cancelled Central463 is not used. Price71,
+Monetary3 and Copper standing-count match exact active rows. The reader
+prematurely called Copper NEW, immediately corrected its five-column
+parser against FS8 row86; no gate action/source change followed.
+It stopped on Replay per brief and ended all own monitor/SSH identities
+before the one-harness trace helper started. These are partial findings,
+not a full-suite green claim.
+
+Replay raw SHA256 at finding
+`01ab6f49a2e33711b5e58d247cdb17e74ade075198487eb9f735f66532e8e828`.
+Dedicated helper `../ma2cx-replay`, detached8790: ten source dependencies
+match exact main ed9. Static hypothesis: live paint supersedes
+nodesWanted, cancelling the synthetic null-world request before failure;
+it does not establish why this gate occurrence failed. Proposed
+probe-only pump isolation/restoration, native failure/FX-adoption guards
+and caused cancellation preserve the original assertion and three
+same-key paints. Native main/mend/mutation and13 CSS warnings remain
+pending; timing/picture JVMs only BOX when free, no laptop fallback.
+Static patch/evidence `../ma2cx-replay/target/ma2-replay-*`; root has not
+accepted/applied the patch. FS3 broad inventory predates this exact
+finding and is not a waiver. Result mailed09:17,
+20261206-091723-901-MA2-dd73. Next: native proof, final-output audit,
+necessary mend, guarded fast, provisional push and fresh ALL dry-run go.
+The accepted80/default3% proof is unchanged by this harness-only proposal.
 
 ### For the manual (star24)
 
