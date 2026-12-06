@@ -1,16 +1,16 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 10:08:** Replay BOX controls paused for UX23's first
-use (09:52 order). Main ORIGINAL0/14 red:9 of15 extra complete;
-resume indices15..20. Attempted15 was preempted, excluded from counts.
-MA2 original1/5 red, or2/6 with failed dry. Observation-only6 MA2/1 main
-passed, but failed predicate uncaptured; no causal clearance/fixturefix.
-Both cached map headers absent/-1; equal empty hashes are NO map proof.
-Saved geometry inputs match; actual generated map/raster equality unknown.
-Six made prices active; stance0/rescue unused. No waiver/source change.
-Replay helper ended all own jobs/restored8790 clean; partial evidence below.
-Read-only complete audit of the failed ALL run now delegated while UI runs.
-Provisional stays. Accepted model review/final80 unchanged.
+**Current, 12-06 10:20:** Failed ALL audit complete:297 selected,
+286 nativepass/11 fail (10 known harnesses+Replay);20 failed assertions,
+19 known+Replay1 new. All1114 sealed files match; no missing/cancelled/
+timeout failure. Initial tested source is preserved by capture; publisher
+aborted the merge on failure, so finalclone is main, not mergedsource.
+Replay originals main0/14, MA2 one/5+dryred (2/6);6 calls15..20 pending
+UX23 priority. Observation6MA2/1main passed, actual redpredicate uncaught.
+Cachedmaps absent/-1; actual generatedmap/raster equality UNPROVEN.
+Saved geometry inputs match; sixmadeprices active, stance0/rescueunused.
+No source/fixture change or waiver. Static input/counter trace continues
+while UI uses BOX. Provisional stays; accepted model review/final80 stand.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2517,7 +2517,7 @@ Foreground wait confirmed actual gate exit1 at2026-12-06 13:14:29Z.
 Root independently read unnamed.txt IN FULL,7006bytes/15 nonblank rows:
 all ReplayCheck, native exit1, `a failed worker job is given up on FX
 and later paints never ask it again`, and13 native Modena
-String-to-Paint/Color ClassCastException warnings. Failed run, no reuse,
+String-to-Paint/Color ClassCastException warnings. Failed run, no accepted reuse claim,
 no new known-red row or assertion/tolerance change. Provisional stays.
 
 Reader `MA2-final-dry-read` preserved initial native JDK21/data/Monocle
@@ -2633,6 +2633,56 @@ input/work/raster equality remains UNPROVEN; no absent-map hash claim.
 Read-only final audit of our completed failed ALLrun is the next helper
 slice while UX23 runs. No timing/picture probe on laptop; six remaining
 originalmain calls resume only with BOX admission/UIpriority.
+
+## Completed failed-ALL audit, 12-06
+
+Read-only helper `ma2_gate_final` finished the complete LFVFSugE audit:
+actual gate1 at13:14:29Z, batch4, wrapper1. ALLregistry307; actualnative
+selection297 ALL complete,286pass/11fail:10knownharnesses+Replaynew.
+Twenty failed assertions =19known+1new. Known39records;20usedapproval
+rows cover19assertions (AutoBuild has a duplicateapproval). Unnamed/new
+15records are ALL Replay:exit1, onefailedworkerassertion,13Modenawarnings.
+CopperFS8 standing-count, exactPricePLT1 andMonetary3 match actualcombined
+input3300f3bd12b8a08ff2995f05cfe02e54606416a6582809fd60b264ff3fc3e402.
+No newwaiver/row or judgeexecution. Ten normalnightly exclusions remain
+existing nativegate policy; no missing selection/cancellationmarker/
+timeoutfailures. This failed verdict remains unaccepted for readiness.
+
+Authoritative namedproof table is21 (CarCheck, not summaryshorthand
+CarHaulage):19native0, Monetary/Price knownnative1. Haulage,DrawnEdge and
+fullCentralBank are separateextra native0. FreshCentralBank490 emittedOK,
+687.4s; Credit108, Bank637, SaveFile2262 successlabels (not asserted as
+unique tests), fullKept7843/MoneyPages1787 rawOK. Prismfaults0.
+CompileOK11s, mapsregenerated, Stale0firm/244soft. Retaincoverage limits:
+3SOFTtiming,3OBSERVED paths; Pricepost-m70/Prize20/AutoBuilddependent
+checks skipped; Kept Bank-action/no-bankfixtures absent. A passed native
+footer does not establish those unreachable paths. Existing laws/bounds
+were unchanged; no silent conversion of skips to covered assertions.
+
+Seal1114/1114 checks/generated files verified BOTH localcopy/remote,
+zero mismatches. FinalReplayrawSHA remains
+01ab6f49a2e33711b5e58d247cdb17e74ade075198487eb9f735f66532e8e828.
+CurrentEarth/worldhashes match initialcapturednameddata; no final-time
+continuous-data proof invented. Initialtested980-filemanifest c9114b0e
+(fullhash above) preserved. FinalcloneHEADed9/main, MERGE_HEADabsent,
+22 sourcehashes differ from initialmerge; publishercleanup/undo94-107
+aborts its unfinished merge onfailure. This is expectedcleanup, NOT
+proof finalsource still equals testedmerge. Initialsource/provenance
+capture, native results and sealedoutputs carry their actual limits.
+No check/model/probe/rejudge JVM or gatefoldermutation in this audit.
+Completedexit4seals are policy-supported evidence subject toloaderguards;
+NO load/rejudge was performed, acceptedgreen/readiness/reuseNOT claimed.
+
+Synthesis `../ma2cx-inspect/target/ma2-final-dry-complete-reading.md`,
+SHA2561135b94fa6fe66804a76284d16c86f3cf6f5995ced22e7b2b1cb0fc6d45d4c32;
+JSONsamebasename, SHA256
+3a1a1b8a2a580b698dc75624865a22a91704d0ab4ac5c5982e14dbee4ed7e7d8.
+Ownreader/SSHended0, exactidentity finalaudit foundnosurvivors; tracked
+helper treeclean and savedrununtouched. Earlysynchronous readerPIDcapture
+limits are recorded there; no exhaustive perJVMstartuphistory claimed.
+Next Replay slice is static-only nativeinput/Worker.asked/cleanup tracing
+while UX23priority holds; remaining6originalmain calls are separatelater
+BOX work. No fixtureproposal accepted from passingobservations alone.
 
 ### For the manual (star24)
 
