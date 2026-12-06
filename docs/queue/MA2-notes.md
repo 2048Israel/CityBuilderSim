@@ -24,11 +24,12 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Finishing checkpoint (12-06 04:30):** all original stopped-gate source
+**Finishing checkpoint (12-06 04:48):** all original stopped-gate source
 mends are accepted, including star23's hardened MoneyPages patch. Merged
 main0.9.286; guarded fast passed and pushed938a9bc9b. Full final named
-verification is running on that shipping source, including pending full
-KeptCheck and FINAL MoneyPages. Then request the80 slot. Latest03:03 box
+verification is running on that shipping source. Full KeptCheck passed7843
+OK/0 FAIL; FINAL MoneyPages and remaining named checks are pending. Then
+request the80 slot. Latest03:03 box
 order requires `MA2 80? <commit>` after
 mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
 claim. New Bank/Game rescue also needs a stranger's money review.
@@ -1920,6 +1921,31 @@ Bank.java and Expectations.java. New rescue also changes Game.resolveBank;
 new stranger money review required, not covered by original5b80 SHIP.
 No full --pick run: ALL's dry run must wait for orchestrator go. Fresh80
 against published CBAC1 baseline0.9.286 also waits for the requested slot.
+
+### Final full KeptCheck green (12-06 04:47)
+
+MA2-final-verify mail20261206-044741-090-MA2-final-verify-8516: full named
+KeptCheck on938a9bc9b, BOX check-check.lyXzUa, exit0;7843 emitted OK/0 FAIL,
+390 section headers, full11002-line raw output read, ALL OK and official
+judge green. Harness619s/box637s. New lifecycle fixture and all restore,
+pool, handler and forgetPeople guards reached; no toolkit skip or shortened
+run. Only operational warning: JavaFX unnamed-module configuration.
+Fresh local compile78s and remote12s passed. Main data hashes matched;
+synthetic585d2bd source/pom/tools diff is empty against938a9bc9b (root also
+verified). Local Maps/Stale JVMs29668/28208 and wrapper30476 ended0, remote
+serve2382540/Kept2385935 ended and owned run directory gone. Source clean.
+Evidence: worker `target/final-verify/` report/summary and complete named
+logs/manifests. Hardened FINAL MoneyPages now dispatched next; no claim its
+intermediate1784 full result covers final source. Remaining21-check lane
+continues sequentially, no new80 started.
+
+Reader lifecycle correction: the late04:27:59 generated-doc follow-up resumed
+the read-only reader after its first DONE, briefly overlapping verifier
+startup. Root stopped remaining reader work; it reported only already-read
+static provenance and ended idle exit0 at04:35:34. No reader JVM or model
+edit; verifier remained sole JVM lane. Supplemental report confirms795
+generated drift paths (773 date-only,22 source index/crossref/line changes)
+and publisher records unchanged. No further reader follow-up is pending.
 
 ## What a player sees
 
