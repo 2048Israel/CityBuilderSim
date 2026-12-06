@@ -1,7 +1,8 @@
 # UX26 — The chain's Picture
 
 Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Final source:
-54f98a125; its runtime evidence refresh is blocked by the gate-box nightly. Earlier same-main evidence
+54f98a125; its runtime evidence refresh uses the authorized serial laptop checks
+while Kept, pictures and timing await the gate-box nightly. Earlier same-main evidence
 uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
 Original dependency base: batch/UX25 at 1d26b8d20; historical main comparison
 86e6984b5 (0.9.283).
@@ -566,3 +567,17 @@ owed on the box after its nightly clears. The ten-name final set is KeptCheck,
 SankeyCheck, ChainViewCheck, ChainPictureCheck, UiSteadyCheck, SectorPictureCheck,
 KeptTimingCheck, TimingCheck, MapHooksCheck and FrameCheck. No final pass, mends,
 ship file, ensemble or dry run is claimed at this checkpoint.
+
+The orchestrator then explicitly authorized laptop work during the nightly
+(mail 20261206-023651-069): direct non-timing guards and both default traces,
+one JVM at a time below 80% committed. KeptCheck remains box-only because its
+paper fixtures are box-tuned and red on main on the laptop. The unambiguous local
+set is the seven non-Kept/non-timing guards above plus the two default traces;
+timing and all picture captures stay on the box. Both source pins are compiled
+fresh before local runs so D76 or pre-merge classes cannot become final evidence.
+The helper has this explicit GO; the parent starts no JVM concurrently.
+
+After the nightly, the orchestrator's box order is UX23 pictures/timing, then UX26
+Kept/pictures/timing, then MA2's 80. Submit through shared admission and reserve
+nothing; report an admission block at 04:30. The earlier interrupted attempt
+stays intact and Kept's next attempt uses a fresh directory.
