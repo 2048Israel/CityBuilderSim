@@ -23,24 +23,24 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 01:12):** SectorPicture, PriceLevel label and VaultMoneys
-are committed/pushed through source 19a946f73 (stars 13-15). Root has now
-reviewed/applied Kept's harness-only lifecycle patch (star 16); its caused
-regression/mutation pass, but the full final named Kept is PENDING the box.
-MA2-g-kept ended idle/exit 0 with every job ended; its source was 19a946f73.
-Kept's patch is committed/pushed d8116ce71. MA2-g-freight finished idle/exit 0,
-all jobs ended, on that source; root reviewed/applied its PlantFreight-only
-patch (star 17), final named 66/66 and late-read mutation four reds, committed/
-pushed 54e5c8a29. Active MA2-g-credit exclusively owns `ma2cx-gate-fix`
-refreshed to that source, host PID 14052; dispatch memory OS 50.3997% /
-counter 50.4095%. Brief `target/MA2-g-credit-brief.md`; wait for its report
-and all jobs ended before reuse. Main control `ma2cx-gate-main` stays
-d76c762e4, still current at the 00:48 fetch. CBAC1 had the box for its 80;
-recheck admission before each named box run. MoneyPages, LargeExposure,
-Housing, DeathRecord
-and Village1900 also remain. Draft briefs are `target/MA2-g-*-draft.md`,
-common rules `target/MA2-gate-delegate-base.md`. Full Kept verification must
-return when the box is free. No dry-run go has been requested yet.
+**Resume point (12-06 01:16):** SectorPicture, PriceLevel label, VaultMoneys
+and PlantFreight are mended (stars 13-15/17). Kept's harness-only lifecycle
+patch is committed d8116ce71; caused regression/mutation green, final full
+named PENDING box (star 16). CreditCrunch's production rescue mend is
+committed 924eec078, provisional ship updated 08c715b85 (star 18).
+Active MA2-g-bank exclusively owns `ma2cx-gate-fix` refreshed to 08c715b85,
+host PID 3468; dispatch OS/counter 50.5410%/50.4960%. Its brief is
+`target/MA2-g-bank-brief.md`; wait for report/all jobs ended before reuse.
+This is wider validation of the new bank mend, not another original red.
+Previous delegates ended idle, all jobs ended; their evidence persists.
+Main control `ma2cx-gate-main` stays d76c762e4, current at the 01:13 fetch.
+MoneyPages, LargeExposure, Housing, DeathRecord and Village1900 still need
+individual original-red traces. Their original model is 54e5c8a29 versus
+main d76c762e4; final combined-model verification follows all mends.
+Draft briefs `target/MA2-g-*-draft.md`, common rules
+`target/MA2-gate-delegate-base.md`. Full Kept, final fast/named, fresh 80,
+money review and the orchestrator-authorized whole-pick dry run remain.
+No ensemble/dry-run go has been requested for the new model.
 
 **New model work, fresh 80 required:** MA2-g-credit has traced the bank-band
 finding to a reached latent `Game.resolveBank` defect. At month 162 the
@@ -49,8 +49,8 @@ the hole plus the old exit 1264.324082. Payment itself raises exposure;
 the postpayment exit becomes 1322.348981 while equity is 1264.324082, so
 resolution is not cleared. Subsequent cash movement and the fixture's hold
 expose `keepGoing` at 163, even at actual ratio .03003074063. Retained main
-has 120/120 in-band fixture months, original MA2 119/120. The delegate is
-mending the production origin plus CreditCrunch caused regression, under
+has 120/120 in-band fixture months, original MA2 119/120. The delegate
+mended the production origin plus CreditCrunch caused regression, under
 root's funded-transfer/unchanged-rules/conservation direction, bus
 20261206-005553-258-MA2-a989. Root subsequently approved the narrow two-
 method scope in 20261206-005726-570-MA2-a253: correct the actual funded-cash
@@ -62,8 +62,8 @@ Root has now reviewed/applied both production methods plus CreditCrunch's
 44 caused checks (star 18): final named and actual-strike replay 94/94,
 both mutations six reds. MA2-g-credit ended idle/exit 0, all jobs ended.
 Its source was 54e5c8a29; do not mistake that pre-mend pin for the final
-model. BankCheck is the next validation delegate after committing this
-step. The remaining original gate reds must still be traced against the
+model. BankCheck validation is now active as above. The remaining original
+gate reds must still be traced against the
 original model 54e5c8a29 and main d76c762e4, then verified on the combined
 final model; a changed played path alone cannot dispose of a finding.
 The old 80 cannot support this changed final source: obtain a fresh final-
