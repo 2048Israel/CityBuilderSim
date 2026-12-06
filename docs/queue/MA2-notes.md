@@ -33,7 +33,7 @@ untouched and will not be used as a working directory.
 
 | Harness | Current finding / state |
 |---|---|
-| SectorPictureCheck | Two big-city coverage failures: no outside-SectorView shipper for Haulage or Port handling. MA2-g-sector tracing and mending against d76c762e4. |
+| SectorPictureCheck | Mended: caused freight fixture, original pairing/book equalities retained; named check exit 0 and exclusion mutation gives three pairing reds. No production change. |
 | PriceLevelCheck | Existing month-71 PLT1 row has spaces missing from its exact label; separate delegate still required. |
 | VaultMoneysCheck | A town at the floor buys 4.547473508864641e-13 instead of exact zero; pending own delegate/control. |
 | CreditCrunchCheck | Fixture's every-month bank-band premise fails; pending own delegate/control. |
@@ -55,6 +55,44 @@ long checks use the box when free, captured PIDs only. The eventual whole
 pick is `tools/gate.sh MA2 --dry-run`, only on the orchestrator's go after
 mailing `MA2 dry run? <commit>` with one result line per harness. No new
 run, exemption, dry-run go or readiness claim has been made.
+
+★ 13. **Cause the freight-picture coverage instead of expecting an old
+city's surviving industries to supply it (SectorPictureCheck).** Delegate
+MA2-g-sector found all actual MA2 per-bill model/view pairing equalities
+already green; the two reds were the big city's uncaused requirement for
+an outside-SectorView shipper. There are zero such billed model input rows
+there for Haulage/Port, and no Rail billing. `SectorFlow.of` reads the
+struck `otherInputParts`; `SectorView.workProduct` already reads all sectors.
+No production omission. Main control is retained UX25 run qtf28hzb:
+one outside-picture row per bill; c130f66f's Java source versus main
+d76c762e4 differs only in GameVersion, an equivalent-code control.
+
+The harness now adds a separate scratch freight fixture: explicit Truck
+Depots, Bulk Terminals, Rail Depot and Spur; hand Mining prior-month iron
+exports above combined rail/berth capacity and simulate three exact months
+(probePlay can overshoot and erase the relevant month's bills). All three
+services then bill an actual outside-picture Mining row. Require that
+coverage before the empty-row skip, plus Freight's foot and its input/
+revenue equality to the books. The original two cities and every exact
+pairing/book law remain. This replaces the accidental big-city coverage
+premise with a deterministic cause, rather than selecting another seed.
+
+Named `./batch-check.sh SectorPictureCheck` on the box (check-check.0Icwff)
+exit 0, Monocle started, all sections green: section 4 young 13 / big 17 /
+fixture 8 / shared 3 OK, 0 FAIL. Scoped control exit 0. Isolated
+`workProduct` mutation excluding sectors outside `covers(s)` exits 1 with
+exactly three Mining pairing reds (Haulage 8.05843, Rail 19.87176, Port
+2299.34960); Freight's foot remains green. Fixture pool/household residuals
+print 0.0000%. Diff-check clean, 0 firm Stale. No production or model change;
+the prior 80 remains valid. All owned jobs ended before the report.
+
+Root reviewed and applied only `SectorPictureCheck.java`'s fixture,
+section-4 loop and javadoc. File SHA256
+05e0c4166aacc9fc5823979336684ce0ae73f5a71d3fc0d0fc59a32540e1abd0.
+Evidence and patch: `../ma2cx-gate-fix/target/gate-sector/`, including
+`evidence.md`, named/control/mutation outputs, commands, guards, PIDs and
+exits; named output `target/checks/SectorPictureCheck.log` in that checkout.
+No exception is added; the other ten harnesses are still pending.
 
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
