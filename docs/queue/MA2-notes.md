@@ -18,9 +18,9 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 12 restated honestly, its mutation bites, and PLT1's rows rightly out.
 
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
-d76c762e4 (0.9.285, UX25 interface only) is merged after HF1's 102e9d5de
-in eab77d947. Both merges' conflicts were generated indexes only, resolved
-by regeneration. REV-MA2's
+d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
+HF1's 102e9d5de in eab77d947. Both merges' conflicts were generated indexes
+only, resolved by regeneration. REV-MA2's
 SHIP on 5b80cef22 stands; the reviewed model code is unchanged. Fast and
 the eleven named checks have finished. MonetaryCheck's town-21 `(c)` is
 classified under RTS1 by the orchestrator after the reproduced floor/window
@@ -28,9 +28,11 @@ probe. The transient VANS demand/import onset is classified under PLT1
 after the scoped origin, band-branch and existing-audit capture: smooth
 credit feedback, no effective MA2 band discontinuity, all audits clean.
 The named-check findings are settled without changing source or checks.
-The orchestrator gave the 80 go at 20:18 after UX25 shipped. Its comparison
-remains 0.9.284: HF1's families effect belongs to the baseline, not to MA2.
-Fast passed on the UX25 merge; push that commit, then run the 80 on the box.
+The 80 on the box passed on 094b95b32 against 0.9.284: all 80 complete,
+M1/F1 10/10, 24/25 active criteria. Its baseline is `docs/ensemble/MA2.md`.
+HF1's families effect belongs to the baseline, not to MA2. No 32-seed control
+is required; all AUTO2 m480-1200 people ratios are within 1.5x. Pick 60,
+so the gate runs the pick fresh; no separate dry run is owed.
 
 The finishing helper MA2-inspect compared the merged tree with 102e9d5de:
 nine Java files differ; Game, Bank and HouseholdBalance match main. MA2's
@@ -371,6 +373,78 @@ the ensemble passes. Pick is 60, so no separate dry run is owed; on a pass,
 record the 80, then drop the marker last and mail `MA2 READY <commit>` as
 the orchestrator instructed. A hard failure is traced by a helper, reported
 in five lines, then waits. No model, assertion, fixture or bound was changed.
+
+**The 80 (12-05, MA2-80read final at 21:19).** Orchestrator's 20:18 go
+was followed on the pushed UX25 merge **094b95b32**, against
+`docs/ensemble/0.9.284.md` (HF1 snapshot **fb6d93891**; main 102e9d5de).
+The box ran all five policies, seeds 0-15, eight at once, with its actual
+`/home/jerus/cbs/main/data/earth-2.bin` and `world-1.bin`, OpenJDK 21.0.13.
+No laptop fallback: laptop JVM data variables were unset for dispatch.
+Snapshot date 2026-12-06T00:48Z; label MA2. Windows launcher 38152, retained
+handle; Bash 452344; timeout 86400. The launcher and ensemble both exit 0.
+All 80 CSVs and DONE summaries complete (102,352 rows), no missing/short
+runs, skips, exceptions, failed/unread audits or findings; within-tree
+pre-switch twins 64/64. The reader and all owned jobs have ended.
+
+The score is **24/25 active criteria, baseline 22/25; M1/F1 10/10 on both**.
+HIGH R2 and SHOCK T2 change from informational FAIL to PASS. AUTO2 A2 is
+the sole active informational FAIL on both: median longest high-inflation
+spell 21 versus 18 months. H1 stays retired and H2 vacuous; H2's numbers
+alone would now fail, where the baseline's would pass, but no burst exists
+to stop. These statuses and original thresholds are preserved. The full
+criterion table beside the baseline is in `docs/ensemble/MA2.md`; only its
+heading/intro version is changed to `{next}`, the source JSON is identical.
+
+Endpoint medians compare like months; nominal GDP below is the median of
+each seed's last-120-month mean, not real-output attribution:
+
+| Policy / end | People, MA2 / 0.9.284 | CPI ratio | Nominal GDP ratio | Reading |
+|---|---|---|---|---|
+| AUTO2 / 2400 | 5,110,488 / 4,884,910 (1.046x) | .812x | .906x | Inflation 2.54% / 2.66%; all 16 take off, median month 738 / 794. Cheaper basket and more people, lower nominal activity. |
+| ZERO_SLACK / 2040 | 3,125,596 / 2,885,064 (1.083x) | 1.101x | 1.210x | Currency 42.5% weaker; all 16 still within S1's currency allowance. Hunger 24.99% / 21.21%. Nominal expansion with dearer consumption, not a real-output gain. |
+| ZERO_HOT / 402 | 6,601 / 5,424 (1.217x) | 1.065x | 1.165x | Hunger 12.77% / 16.02%; no sustained burst. Late inflation 5.47% / 4.08%, H2 still vacuous. |
+| SHOCK / 840 | 70,195 / 51,169 (1.372x) | .886x | 1.170x | Jump 20.74% / 20.54%, settled inflation 1.91% / 1.76%; T2 returns PASS. Larger sampled town, similarly bounded shock response. |
+| HIGH / 720 | 24,418 / 24,701 (.989x) | .901x | .680x | Disinflation versus own twin -4.12 / -2.94 points; unemployment cost +1.77 / +.43 points, so R2 passes. Stronger disinflation with a clearer jobs cost. |
+
+Bank failure events rise materially: AUTO2/SLACK/HOT/SHOCK/HIGH
+79/34/22/35/32 versus 41/23/18/22/21, total 202 versus 125. AUTO2's per-run
+maximum is 32 versus 11. These are recorded repeated events, not audit
+failures or independent cities. M1/F1 remain clean. No bank mechanism is
+established by this ensemble, and no unrelated bank change was made.
+
+**Read the draw before a mechanism.** AUTO2 population median ratios at
+m480/600/720/840/960/1200 are 1.058/1.274/1.226/1.381/1.205/1.035.
+Every reading is within 1.5x; the contract says this gives no people-defect
+inference, and the >2x mandatory-control trigger is absent. Log SDs at
+those months span .312-.781 on MA2 and .300-.694 on the baseline. No
+cross-tree paired-seed count was used. The reader first checked historical
+T1/SHOCK/HIGH spread: recent SHOCK medians 78k (0.9.276/282), 51k (0.9.284)
+and this 70k; HIGH 29.6k, 24.7k and this 24.4k. No 32-seed control is owed.
+
+The checks and local traces already prove MA2's mechanism: the six made
+goods' city-view bands follow the input chain, removing the berth premium
+beyond inputs, while nations' January prices remain unchanged; the saved
+stance builds the real-rate gap over 12 months and subtracts .05 times it
+from expected inflation. HIGH's stronger disinflation, lower expectations
+(-.49% / -.04%) and larger jobs cost agree in direction with the stance.
+This single ensemble includes both model changes and changed draws, so it
+does not isolate either channel as the cause of aggregate CPI/GDP/people
+moves. No families effect is attributed to MA2: HF1 is in 0.9.284 already.
+
+★ 12. **Accept the 80 and proceed to the picked gate.** M1/F1 are clean;
+retain the informational failures/moves above, apply the spread rule, and
+run no extra control or tuning. The baseline and the ship file's 80 line
+are recorded on the provisional branch first. The marker is then dropped
+last, alone in its own commit, verified gone on origin, and `MA2 READY`
+mailed on the orchestrator's existing go. No separate dry run for pick 60.
+No conservation, money, save or other assertion/fixture/bound was changed.
+
+Evidence: `target/ensemble/MA2/` (all CSVs/logs/times, progress, snapshot,
+summary, score and baseline); driver `target/ma2cx-ensemble-driver.txt`,
+`.exit`, `.pid` and `.windows-pid`. Detailed synthesized reader report:
+`../ma2cx-inspect/target/ma2-80-reading.md` and `.json`. The source is
+094b95b32; the baseline source is fb6d93891. Main is still d76c762e4 after
+the post-run fetch. The 80's source model remains unchanged.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
