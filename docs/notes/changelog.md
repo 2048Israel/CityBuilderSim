@@ -18,6 +18,18 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.285 — UX25, every sector its own picture, as full as the steelworks' — 2026-12-05, ready, see docs/queue/UX25-notes.md
+The fourteen sectors with no picture of their own (every one but the refinery and the materials industries) now open their
+The month on one: what each bought and from whom (each seller off the trade record, the world, its own works, its store),
+each kind of works filled to its run with the gate that binds and what one more would face, what it made and who took it,
+and what it holds under its roof (a shop, a kitchen, an office, a site, a depot). The seven goods makers are drawn in tonnes,
+with the water a bottling plant adds and the oil a well no longer gives; the rest in money, the value they add split into
+the income statement's own rows. It zooms and pans like the Sankeys, and a click on a seller or a buyer opens it. Gold
+Mining joins the materials industries' pictures, the tenth. The money Sankey on The month is gone: the picture took its
+place. SectorPictureCheck holds each seller's and buyer's money to its origin and every shipper's freight bill
+to Freight's. Works and goods balance through months with costs above sales or returned payments, in a
+young town and the playtest's city.
+
 ### 0.9.284 — HF1, the families keep their own: a lost job, an eviction, the newcomers — 2026-12-02, ready, see docs/queue/HF1-notes.md
 A lost job no longer splits a household (Jerus's Ashbourne finding 16): the housed out of work are built into the families with everyone else, and only those who live alone are a household of the out
 of work's own, keeping their door; the record is struck before that split, so a layoff moves no household. An out-of-work adult at a family's table is no earner at its tier: the tier's EI at the

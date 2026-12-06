@@ -1,15 +1,15 @@
-# IndustryViewCheck.java - 1,243 lines · 34 methods · 6 constants · harnesses
+# IndustryViewCheck.java - 1,251 lines · 35 methods · 6 constants · harnesses
 
-`ham/citybuildersim/IndustryViewCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/IndustryViewCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The materials pictograms' model, checked (0.7.141, batch I11;
 > docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's
-> I11 row): IndustryView's figures held to the model's own reads in three
-> played towns built to cause each part of the picture, and three at their
+> I11 row): IndustryView's figures held to the model's own reads in four
+> played towns built to cause each part of the picture (the gold town, GoldMiningCheck's, since UX25), and three at their
 > founding where the plans order; and since 0.7.143 (batch I12)
 > IndustryPicture's layout of those figures, to scale and on the frame.
 > 
-> WHY. The nine materials industries' Operations pages draw IndustryView's
+> WHY. The ten industries' (the nine materials industries and, since UX25, Gold Mining) Operations pages draw IndustryView's
 > figures (batch I12): the fields as vessels, the feeds by where they came
 > from, each kind of works with its run and its gate, the products and who
 > took them, the power, the forest. A feed drawn from a seller that sold
@@ -19,8 +19,8 @@
 > holds what it draws.
 > 
 > What this has to prove:
->   1. THE NINE: the view covers the nine industries and no other, each
->      under its roof, and reads every one of them in every town.
+>   1. THE TEN: the view covers the ten industries and no other, each
+>      under its roof (Gold Mining's a pit's), and reads every one of them in every town.
 >   2. THE FIELDS: mines on typed fields - the works town's thermal coal and
 >      hematite and limestone by fiat beside its founding coking field, the
 >      copper town's sulphide by fiat beside its oxide field: each vessel is
@@ -49,7 +49,7 @@
 >      Forestry's own; it settles where Forestry.settlesAt() says with the
 >      law and at the regrowth rule's depletion without; with 40% protected,
 >      at no less than 40%.
->   8. THE WORDS AND COLOURS: every good the nine make or use has a colour of
+>   8. THE WORDS AND COLOURS: every good the ten make or use has a colour of
 >      its own; every kind, vessel, part and line has its words.
 >   9. PURE: read twice, the same view, picture and strip; reading it makes
 >      no production row; the save before a read and after it is the same,
@@ -64,27 +64,27 @@
 >      each pair's its flows' quantity times one scale and each node's the
 > ... (4 more lines in the source)
 
-**Uses:** [IndustryView](IndustryView.md) (245), [Good](Good.md) (68), [IndustryPicture](IndustryPicture.md) (60), [Game](Game.md) (34), [Resource](Resource.md) (18), [RefineryView](RefineryView.md) (16), [Sectors](Sectors.md) (11), [Sector](Sector.md) (10), [HeavyIndustry](HeavyIndustry.md) (8), [SpreadPlanner](SpreadPlanner.md) (8), [CoalMining](CoalMining.md) (7), [Forestry](Forestry.md) (7), [Deposit](Deposit.md) (7), [BusinessInvestment](BusinessInvestment.md) (6), [LandManager](LandManager.md) (5), [BuildingManager](BuildingManager.md) (5), [OldMetal](OldMetal.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [CopperRefining](CopperRefining.md) (4), [WoodProducts](WoodProducts.md) (4), [SectorFlow](SectorFlow.md) (4), [Quarrying](Quarrying.md) (3), [MaterialsCheck](MaterialsCheck.md) (3), [GameFiles](GameFiles.md) (2), [CoalMiningCheck](CoalMiningCheck.md) (2), [CopperMining](CopperMining.md) (2), [ForestryCheck](ForestryCheck.md) (2), [ExtractionSector](ExtractionSector.md) (2), [ProcessingSector](ProcessingSector.md) (2), [Trade](Trade.md) (2)... and 5 more
+**Uses:** [IndustryView](IndustryView.md) (247), [Good](Good.md) (68), [IndustryPicture](IndustryPicture.md) (60), [Game](Game.md) (35), [Resource](Resource.md) (18), [RefineryView](RefineryView.md) (16), [Sectors](Sectors.md) (11), [Sector](Sector.md) (10), [HeavyIndustry](HeavyIndustry.md) (8), [SpreadPlanner](SpreadPlanner.md) (8), [CoalMining](CoalMining.md) (7), [Forestry](Forestry.md) (7), [Deposit](Deposit.md) (7), [BusinessInvestment](BusinessInvestment.md) (6), [LandManager](LandManager.md) (5), [BuildingManager](BuildingManager.md) (5), [OldMetal](OldMetal.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [CopperRefining](CopperRefining.md) (4), [WoodProducts](WoodProducts.md) (4), [SectorFlow](SectorFlow.md) (4), [Quarrying](Quarrying.md) (3), [MaterialsCheck](MaterialsCheck.md) (3), [GameFiles](GameFiles.md) (2), [CoalMiningCheck](CoalMiningCheck.md) (2), [CopperMining](CopperMining.md) (2), [ForestryCheck](ForestryCheck.md) (2), [ExtractionSector](ExtractionSector.md) (2), [ProcessingSector](ProcessingSector.md) (2), [Trade](Trade.md) (2)... and 6 more
 
-**Used by (1):** [SubstationCheck](SubstationCheck.md)
+**Used by (2):** [SectorPictureCheck](SectorPictureCheck.md), [SubstationCheck](SubstationCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 165 | the towns |
-| 281 | 1. THE NINE |
-| 323 | 2. THE FIELDS |
-| 396 | 3. EVERY GOOD BALANCES |
-| 449 | 4. EVERY FIGURE IS THE MODEL'S |
-| 611 | 5. FROM WHERE |
-| 717 | 6. THE POWER |
-| 749 | 7. THE FOREST |
-| 794 | 8. THE WORDS AND COLOURS |
-| 867 | 9. PURE |
-| 911 | 11. THE PLAN'S ORDER |
-| 954 | 10. AFTER A LOAD |
-| 976 | 12. THE PICTURE |
+| 288 | 1. THE TEN |
+| 331 | 2. THE FIELDS |
+| 404 | 3. EVERY GOOD BALANCES |
+| 457 | 4. EVERY FIGURE IS THE MODEL'S |
+| 619 | 5. FROM WHERE |
+| 725 | 6. THE POWER |
+| 757 | 7. THE FOREST |
+| 802 | 8. THE WORDS AND COLOURS |
+| 875 | 9. PURE |
+| 919 | 11. THE PLAN'S ORDER |
+| 962 | 10. AFTER A LOAD |
+| 984 | 12. THE PICTURE |
 
 ## Constants
 
@@ -94,8 +94,8 @@
 | 126 | `IndustryViewCheck.OLD_STEEL` | `14_000` | Old metal arisen before the month read, tonnes before recovery: enough for one Scrap Yard's 10,500 t and some to landfill. |
 | 128 | `IndustryViewCheck.OLD_COPPER` | `4_000` | ...and old copper, for one Scrap Copper Refinery's 4,400 t. |
 | 133 | `IndustryViewCheck.FILES` | `new ArrayList<>()` |  |
-| 979 | `IndustryViewCheck.FRAME_WIDTH` | `1_200` | The picture's width at the 1,389 x 868 window: the Operations card's inside (RefineryViewCheck's 1,200). |
-| 982 | `IndustryViewCheck.PX` | `1e-6` | The slack a laid-out pixel is held to. |
+| 987 | `IndustryViewCheck.FRAME_WIDTH` | `1_200` | The picture's width at the 1,389 x 868 window: the Operations card's inside (RefineryViewCheck's 1,200). |
+| 990 | `IndustryViewCheck.PX` | `1e-6` | The slack a laid-out pixel is held to. |
 
 ## Fields (state)
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 95 | 1149 | **type** `public class IndustryViewCheck` | The materials pictograms' model, checked (0.7.141, batch I11; docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's I11 row): IndustryView's figures held to the model's own reads in three played town... |
+| 95 | 1157 | **type** `public class IndustryViewCheck` | The materials pictograms' model, checked (0.7.141, batch I11; docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's I11 row): IndustryView's figures held to the model's own reads in four played towns... |
 | 101 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 106 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 111 | 5 | `static void quietly(Runnable r)` |  |
@@ -117,7 +117,7 @@
 | 131 | 1 | **type** `record Town(String name, Game game, Map<String, Map<Good, Double>> stockBefore)` | A town, what its industries' stock was before the month read, and its files. |
 | 135 | 29 | `public static void main(String[] args) throws Exception` |  |
 
-### the towns (lines 165-280)
+### the towns (lines 165-287)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -125,89 +125,90 @@
 | 185 | 18 | `static Town works(java.util.function.Consumer<Game> setup)` | The same physical town, with a pre-month setup for the wires counterfactuals. |
 | 214 | 14 | `static Town copper()` | The copper town: CopperMiningCheck's (its founding oxide field and a sulphide site by fiat) with a Copper Mine & Mill and a Leach & SX-EW Plant on them, and every works of Copper Refining - a smelter far bigger than t... |
 | 230 | 11 | `static Town wood()` | The wood town: ForestryCheck's forest town with a Logging Camp on its forest, and a Sawmill, a Pulp Mill and a Wood Pellet Mill. |
-| 243 | 3 | `static Town play(String name, Game g, Runnable each)` | Hands a town its workers, plays SETTLE_MONTHS, notes every industry's stock, and plays the month it is read on - `each` before every month. |
-| 247 | 19 | `static Town play(String name, Game g, Runnable each, java.util.function.Consumer<Game> setup)` |  |
-| 267 | 13 | `static void printTown(Town t)` |  |
+| 243 | 5 | `static Town gold()` | The gold town: GoldMiningCheck's (four gold sites by fiat, a Mine & Mill on them, a coal plant and a water plant), played as the others, so a fixture causes Gold Mining's picture (UX25). |
+| 250 | 3 | `static Town play(String name, Game g, Runnable each)` | Hands a town its workers, plays SETTLE_MONTHS, notes every industry's stock, and plays the month it is read on - `each` before every month. |
+| 254 | 19 | `static Town play(String name, Game g, Runnable each, java.util.function.Consumer<Game> setup)` |  |
+| 274 | 13 | `static void printTown(Town t)` |  |
 
-### 1. THE NINE (lines 281-322)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 283 | 39 | `static void theNine(List<Town> towns)` |  |
-
-### 2. THE FIELDS (lines 323-395)
+### 1. THE TEN (lines 288-330)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 325 | 70 | `static void theFields(Town works, Town copper, Town wood)` |  |
+| 290 | 40 | `static void theTen(List<Town> towns)` |  |
 
-### 3. EVERY GOOD BALANCES (lines 396-448)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 398 | 50 | `static void everyGoodBalances(List<Town> towns)` |  |
-
-### 4. EVERY FIGURE IS THE MODEL'S (lines 449-610)
+### 2. THE FIELDS (lines 331-403)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 451 | 81 | `static void everyFigure(List<Town> towns)` |  |
-| 534 | 7 | `static boolean sold(Game g, Good good, String key, List<IndustryView.Part> parts)` | Whether `parts` are exactly the month's fills of `g` that `key` sold in the city, by buyer. |
-| 543 | 7 | `static boolean bought(Game g, Good good, String key, List<IndustryView.Part> parts)` | ...and the fills `key` bought in the city, by seller. |
-| 551 | 9 | `static boolean matches(Map<String, Double> by, List<IndustryView.Part> parts)` |  |
-| 562 | 5 | `static boolean same(SpreadPlanner.Candidate a, SpreadPlanner.Candidate b)` | Whether two appraisals of a building are the same: its template, earnings, cost, first gate and every refusal. |
-| 568 | 3 | `static boolean same(double a, double b)` |  |
-| 579 | 31 | `static String planAgrees(Game g, IndustryView.View v, int[] tally)` | Whether the sector's plan orders what the view says it would (null) or why not, `tally` counting {ordered, none, waiting}: with an order in flight the plan waits; Coal Mining washes first (planWash()), so a passing wa... |
+| 333 | 70 | `static void theFields(Town works, Town copper, Town wood)` |  |
 
-### 5. FROM WHERE (lines 611-716)
+### 3. EVERY GOOD BALANCES (lines 404-456)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 613 | 103 | `static void fromWhere(Town works, Town copper, Town wood)` |  |
+| 406 | 50 | `static void everyGoodBalances(List<Town> towns)` |  |
 
-### 6. THE POWER (lines 717-748)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 719 | 29 | `static void thePower(List<Town> towns, Town works, Town wood)` |  |
-
-### 7. THE FOREST (lines 749-793)
+### 4. EVERY FIGURE IS THE MODEL'S (lines 457-618)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 751 | 42 | `static void theForest(Town wood)` |  |
+| 459 | 81 | `static void everyFigure(List<Town> towns)` |  |
+| 542 | 7 | `static boolean sold(Game g, Good good, String key, List<IndustryView.Part> parts)` | Whether `parts` are exactly the month's fills of `g` that `key` sold in the city, by buyer. |
+| 551 | 7 | `static boolean bought(Game g, Good good, String key, List<IndustryView.Part> parts)` | ...and the fills `key` bought in the city, by seller. |
+| 559 | 9 | `static boolean matches(Map<String, Double> by, List<IndustryView.Part> parts)` |  |
+| 570 | 5 | `static boolean same(SpreadPlanner.Candidate a, SpreadPlanner.Candidate b)` | Whether two appraisals of a building are the same: its template, earnings, cost, first gate and every refusal. |
+| 576 | 3 | `static boolean same(double a, double b)` |  |
+| 587 | 31 | `static String planAgrees(Game g, IndustryView.View v, int[] tally)` | Whether the sector's plan orders what the view says it would (null) or why not, `tally` counting {ordered, none, waiting}: with an order in flight the plan waits; Coal Mining washes first (planWash()), so a passing wa... |
 
-### 8. THE WORDS AND COLOURS (lines 794-866)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 796 | 70 | `static void wordsAndColours(List<Town> towns)` |  |
-
-### 9. PURE (lines 867-910)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 869 | 16 | `static void pure(Town town) throws Exception` |  |
-| 887 | 14 | `static String words(Game g)` | Every view of the town and its words, as text - and since batch I12 each picture's words and its strip. |
-| 903 | 7 | `static String saved(Game g, int slot) throws Exception` | The town saved to a slot of its scratch folder, as text without the save's time stamp. |
-
-### 11. THE PLAN'S ORDER (lines 911-953)
+### 5. FROM WHERE (lines 619-724)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 920 | 33 | `static void thePlansOrder()` | Towns at their founding, where kinds pass every gate - a sector with nothing running weighs one more at nameplate - and each plan orders: CoalMiningCheck's longwall with its raw coal unwashed, ForestryCheck's forest w... |
+| 621 | 103 | `static void fromWhere(Town works, Town copper, Town wood)` |  |
 
-### 10. AFTER A LOAD (lines 954-975)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 956 | 19 | `static void afterALoad(Town town)` |  |
-
-### 12. THE PICTURE (lines 976-1243)
+### 6. THE POWER (lines 725-756)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 993 | 241 | `static void thePicture(List<Town> towns)` | The picture of every industry drawn in the three towns, at the 1,389 x 868 window's width: every ribbon from one node's right edge to another's left, its height its flow's quantity times the picture's one scale; each ... |
-| 1236 | 3 | `static double drawnPart(double units)` | A part as the picture draws it: nothing under IndustryPicture.LEAST_PART. |
-| 1240 | 3 | `static boolean inside(double x0, double y0, double x1, double y1, double w, double h)` |  |
+| 727 | 29 | `static void thePower(List<Town> towns, Town works, Town wood)` |  |
+
+### 7. THE FOREST (lines 757-801)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 759 | 42 | `static void theForest(Town wood)` |  |
+
+### 8. THE WORDS AND COLOURS (lines 802-874)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 804 | 70 | `static void wordsAndColours(List<Town> towns)` |  |
+
+### 9. PURE (lines 875-918)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 877 | 16 | `static void pure(Town town) throws Exception` |  |
+| 895 | 14 | `static String words(Game g)` | Every view of the town and its words, as text - and since batch I12 each picture's words and its strip. |
+| 911 | 7 | `static String saved(Game g, int slot) throws Exception` | The town saved to a slot of its scratch folder, as text without the save's time stamp. |
+
+### 11. THE PLAN'S ORDER (lines 919-961)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 928 | 33 | `static void thePlansOrder()` | Towns at their founding, where kinds pass every gate - a sector with nothing running weighs one more at nameplate - and each plan orders: CoalMiningCheck's longwall with its raw coal unwashed, ForestryCheck's forest w... |
+
+### 10. AFTER A LOAD (lines 962-983)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 964 | 19 | `static void afterALoad(Town town)` |  |
+
+### 12. THE PICTURE (lines 984-1251)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1001 | 241 | `static void thePicture(List<Town> towns)` | The picture of every industry drawn in the three towns, at the 1,389 x 868 window's width: every ribbon from one node's right edge to another's left, its height its flow's quantity times the picture's one scale; each ... |
+| 1244 | 3 | `static double drawnPart(double units)` | A part as the picture draws it: nothing under IndustryPicture.LEAST_PART. |
+| 1248 | 3 | `static boolean inside(double x0, double y0, double x1, double y1, double w, double h)` |  |
 
