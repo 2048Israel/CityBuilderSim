@@ -2807,6 +2807,28 @@ counter is not an exact atomic capture of the evaluated value if another
 producer exists. Approved for diagnosis after new original controls,
 not selected as a repair or applied here. No source hook or early export.
 
+Merge committed/pushed0a77033efa31a8826c37ba3be796f12c3860fa27.
+Whole-index diff-check reports native generated Markdown hard-break
+spaces; handwritten notes/Game/Kept/PolicyScreen diff-check is clean.
+No generator output was stripped. Pure ship known-red parser0 and pure
+pick ALL310 (Bank61 readers), logs `target/ma2-ux23-record-audit.*`,
+`target/ma2-ux23-pick.*`; wrapper38208 ended0, no JVM. Do not run pick
+as a suite: fresh ALL dry run remains owed on orchestrator go.
+
+Replay helper integration review finds root-vs-newmain Game residual is
+the accepted rescue, PolicyScreen residual the stance wording, and Kept
+residual the accepted real Government-show fixture/helper/flag/call.
+Demolition getters are separate, Economyfalse and all ux20Held call
+signatures/Government native-show APIs remain present. No source issue
+found. Five original merged-MA2 and five exact74c5 controls are authorized,
+BOX admission/UI priority before each, no diagnostic patch/property.
+Mechanical review also completed: all three merged source files exactly
+equal a clean three-way merge ofab7/base/newmain; four MA2 Kept methods
+are preserved byte for byte. `../ma2cx-replay/target/integration-review/review.json`
+SHA256 `bbaa61ea2fa2897be0951fa93ebc4242ef9823500c89f9de171926002fdb3bcf`.
+Original ReplayMoveProbe blob1c670d is identical in both new control pins;
+the proposed diagnostic remains unapplied. No model or test repair.
+
 ### For the manual (star24)
 
 A failed bank's recapitalisation quote follows the leverage minimum saved
