@@ -3458,7 +3458,7 @@ public final class BuildAdvice {
     /** The surveys that found no crossing, by island, kept for each city's landmasses (a loaded or new city has its own; never saved, so a loaded city surveys once). */
     private static final Map<Landmasses, Map<Integer, NoCrossing>> NO_CROSSING = new java.util.WeakHashMap<>();
 
-    /** How many crossings the rule has surveyed in this run (AL1): a harness reads that an island with none is not surveyed every month. */
+    /** How many crossings the rule has asked the game to survey in this run (AL1): a harness reads that an island with none is not asked every month. An ask, not a search: the game keeps each island's survey for its ground (Game.bridgeSurvey(), AP13; BridgeSurvey.surveysRun counts the searches). */
     static int linkSurveys;
 
     /**
@@ -3629,7 +3629,7 @@ public final class BuildAdvice {
     /** The surveys that found no crossing as the screens remember them, apart from NO_CROSSING: what a screen has read never moves the rule's own memory, and the rule's own fresh memory is read before it. */
     private static final Map<Landmasses, Map<Integer, ScreenNone>> SCREEN_NO_CROSSING = new java.util.WeakHashMap<>();
 
-    /** How many crossings the screens have surveyed in this run (FB13): a harness reads that a no-crossing island is surveyed once for a ground, not each month. */
+    /** How many crossings the screens have asked the game to survey in this run (FB13): a harness reads that a no-crossing island is asked once for a ground, not each month. An ask, not a search (linkSurveys). */
     static int screenSurveys;
 
     /** What the screens last read, and what it was read against. */

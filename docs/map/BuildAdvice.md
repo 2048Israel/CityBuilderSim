@@ -132,8 +132,8 @@
 | 1524 | `boolean checked` | Every held answer also read afresh and compared. |
 | 1526 | `long asked, read, compared, differed` | Asks answered from a held reading, the readings made, the held answers read afresh and compared, and those that differed. |
 | 1564 | `private static boolean probed` | Whether a harness has opened a probe in this JVM; play never does, so a Warrant made in play reads only this plain field. |
-| 3462 | `static int linkSurveys` | How many crossings the rule has surveyed in this run (AL1): a harness reads that an island with none is not surveyed every month. |
-| 3633 | `static int screenSurveys` | How many crossings the screens have surveyed in this run (FB13): a harness reads that a no-crossing island is surveyed once for a ground, not each month. |
+| 3462 | `static int linkSurveys` | How many crossings the rule has asked the game to survey in this run (AL1): a harness reads that an island with none is not asked every month. |
+| 3633 | `static int screenSurveys` | How many crossings the screens have asked the game to survey in this run (FB13): a harness reads that a no-crossing island is asked once for a ground, not each month. |
 | 3639 | `private static volatile Shown shownKept` |  |
 | 3642 | `static int shownReads` | How many times the screens' reading was made afresh in this run (FB13): a harness reads that a redraw with nothing new reads nothing. |
 

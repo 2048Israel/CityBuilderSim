@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**310 harness files, 38,526 labelled assertions.** AllChecks runs 310 of them.
+**310 harness files, 38,545 labelled assertions.** AllChecks runs 310 of them.
 
 ## Which harnesses read which class
 
@@ -41,7 +41,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Borrowing](map/Borrowing.md) | BorrowCheck, BorrowScreenCheck, FundingPageCheck, GapFundingCheck, KeptCheck |
 | [BottomConsole](map/BottomConsole.md) | **none** |
 | [Branding](map/Branding.md) | BrandingCheck |
-| [BridgeGround](map/BridgeGround.md) | **none** |
+| [BridgeGround](map/BridgeGround.md) | BridgeCheck |
 | [BridgeSurvey](map/BridgeSurvey.md) | BridgeCheck, IslandLinkCheck, ReadPathCheck |
 | [BridgeView](map/BridgeView.md) | BridgeCheck, EarthFoundingCheck, FB13Check, IslandLinkCheck, ReadPathCheck |
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
@@ -92,7 +92,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
 | [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DenominationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
-| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
+| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
 | [CityNeeds](map/CityNeeds.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, FinancesPanelCheck, FoundingSchoolsCheck, HouseholdFlowCheck, HungerCheck, LandCheck, LongPlaytest, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, StepsCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
@@ -3730,7 +3730,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L209 branding/steam/ holds those nine and nothing else
   - L213 and make_steam.py draws exactly nine
 
-## BridgeCheck.java - 107 labelled assertions
+## BridgeCheck.java - 125 labelled assertions
 
 > The long bridges checked (ET6, 2026-10-26; docs/queue/ET6-notes.md): the survey of a crossing on grids of its own making and
 > on the Earth, what a span costs, the order in a played city on two landmasses, the bridge that links, the bridge nobody
@@ -3746,122 +3746,141 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 > WHAT THIS HAS TO PROVE:
 > ...
 
-- **L279 the fixture**
-  - L280 EarthCheck's fixture is beside the classes (
-- **L301 1. the survey: the chain on grids of the harness's own making, and the four refusals in the card's words**
-  - L308 a straight SHALLOW channel 7 plots wide between the island and home: a chain of W + 1 steps of 30 m, found
-  - L311 ...two corner plots only - the two landings - for a straight channel, not a staircase: the heading tie goes to the heading already taken
-  - L313 ...its far landing on the island's last column and its near landing on home's first, the same row
-  - L315 ...the corner list replays to the chain: one plot more than steps, every plot between the landings water, none deep or dry
-  - L318 ...it crosses water of 8 m: the deepest and the mean are the water's, the landings 0
-  - L320 ...and the words of a crossing that can go ahead say the length and the depth
-  - L326 the same channel of FRESH water is a chain just the same, with no depth to cross: the words say fresh water
-  - L334 a channel half FRESH and half SHALLOW is one chain of the same length; the mean depth counts the fresh plots as none
-  - L348 a 45-degree channel (ten plots of x + y across): five diagonal steps of 30 x sqrt(2) m, found
-  - L350 ...two corner plots only, and a chain that replays to the length
-  - L357 one deep plot (41 m) in a channel one plot wide, 70 plots out: refused for deep water, at that plot's depth and its distance from the far shore
-  - L360 ...in refusal 1's words, word for word: the depth, how far out, from which landmass, and the 30 m the shallow sea is counted to
-  - L364 ...and the channel without that plot is a chain of 141 steps: the deep plot alone refused it
-  - L379 a column of deep plots with one gap two rows off the only owned far landing: the chain goes round, two diagonal steps longer than the straight way
-  - L381 ...the corner list replays to a chain that touches no deep plot, passes the column at its gap, and is as long as the result says
-  - L389 a near shore of STEEP ground, owned and on a linked landmass, is no landing: refused, nothing found
-  - L392 ...FOOTHILL is a landing
-  - L395 ...and VERY_STEEP is none
-  - L398 a near shore of flat ground the city does not own is no landing
-  - L401 ...nor owned flat ground on a landmass nobody has linked (landmass 3)
-  - L403 ...but it is one once that landmass is linked
-  - L405 ...and the refusal says what a landing is
-  - L411 the island's ground is not the city's: refused, 'The far side is not dry land.'
-  - L416 the island's owned ground touches no water (it is ringed with ground the city does not own): refused the same way
-  - L417 no landmass at all on the far side: refused the same way
-  - L422 a chain of exactly the cap (
-  - L424 ...one plot more is found but refused as too long, with its length
-  - L427 refusal 3's words, word for word, with the length found: 'Longer than a bridge can be: 39.0 km against 36 km.'
-  - L431 a channel past the search window (SEARCH_FACTOR x the cap) is cut: nothing found, 'over 45.0 km against 36 km.'
-  - L438 the far landmass is the only one linked (home, bridged toward itself): refusal 4, in its words
-  - L443 ...or an island the city has linked and nothing else: named, 'Both ends are on Island 2: ...'
-  - L445 a data name takes 'landmass', as the spec's example has it (Halifax's landmass); home and an island do not
-  - L449 the chain is the same surveyed twice (a pure function of the ground)
-  - L461 the worst case: a bay of open shallow water a full bridge across and as long, its far shore owned along it all - found, a full bridge long
-  - L464 ...and surveyed inside BAY_BUDGET_MS
-- **L472 2. the price: the deck's rate by depth, a metre by kind, a span by its steps, and the notes' three records**
-  - L474 the base rate is RunWorks's deck, a m2: US DOT's $250 a sq ft, priced at the founding's level
-  - L475 fresh water (depth 0) and any depth to BASE_DEPTH_M cost the base rate a m2
-  - L479 the rate at the Confederation's depth is its cost (C$1.3 billion x 1.79 x 0.72) over its deck (12.9 km x 11 m): about US$11,800 a m2
-  - L481 ...between, linear in depth from the base at 5 m to the Confederation's at 35 m, halfway at 20 m
-  - L483 ...beyond 35 m the line goes on (taller piers in deeper water)
-  - L495 a metre of span is dearer in rail than in highway than in road, at every depth from fresh water to 60 m
-  - L496 ...and never dearer in shallower water, in each kind
-  - L497 ...a highway's is the deck a m2 times its 23.2 m (RunWorks), a road's times 2 x 3.66 + 2 x 2.44 = 12.2 m, a rail's the highway's times RAIL_OVER_HIGHWAY (1.4...
-  - L505 a span is the sum, over its steps, of the step's length at the mean of its two ends' rates (a landing is depth 0)
-  - L510 ...longer costs more at the same depth, and deeper costs more over the same length
-  - L514 a span over fresh water is its length times the base metre exactly
-  - L515 a survey that found nothing has no span
-  - L519 points are the dollars in thousands over the founding price a point; none for no dollars or no price
-  - L532 the three records are in the order the model should give: a road bridge's 12.9 km at 30 m is within a quarter of the Confederation's cost, the point of the C...
-- **L546 the fixture city: Rotterdam, and Goeree-Overflakkee's square bought across the water**
-  - L550 fixture: an island square of landmass 648 with dry ground and shore, pure (the island's north-west tip)
-- **L582 3. the order: NO_BRIDGE before land and money, the span in the quote, the bridge on site links nothing, standing it links the island**
-  - L583 fixtures were found
-  - L590 premise: the city owns the island square - unlinked - and has no bridge; the Road Bridge is a bridge template with no capacity, no power and no water, and no...
-  - L595 a building that is no bridge has no crossing to ask: bridgeSurvey() null, bridgeChoices() empty, hasBridgeFor() true
-  - L597 the card offers the landmasses the city owns but home: the island alone; and picks the island by the rule too (the first landmass no port links)
-  - L604 for the record: the survey of the real ground between the island square and Rotterdam's own ground answers
-  - L607 ...inside SURVEY_BUDGET_MS
-  - L613 with a shallow fringe at the island and deep water (45 m) beyond it the survey finds no path: refusal 1, in the card's words, naming Island 2
-  - L621 an order with no path is NO_BRIDGE - and with no cash too, not NEEDS_FUNDING: it comes before land and money, so no bond is offered for an impossible bridge
-  - L623 ...nothing moved: the cash, the bridges, the stack on site, the land allocated and the island's link are as they were
-  - L625 the card's verdict is NO_BRIDGE, and a run of the order stops there with NO_BRIDGE
-  - L633 with a shallow channel of 14 plots (10 m deep) between them the survey finds the chain: W + 1 steps, the near landing on home, the far on the island
-  - L636 ...and the survey is kept: asked again, with nothing changed, it is the same object (no search a frame)
-  - L642 the quote's span points are BridgeWorks' arithmetic at the template's founding price a point: the span's dollars in thousands over cash a point
-  - L644 ...its money is those points at the builders' price a point today, and it is in the sticker: the sticker is the landings' labour and the span
-  - L646 ...an order of two is two spans on the one survey: twice the points, twice the money
-  - L649 ...and Game.bridgeSpan() says the same
-  - L651 ...the card's figures: the survey, the island's name and the landings' price - the quote's sticker less the span
-  - L653 the Highway Bridge's span costs more than the Road Bridge's and the Rail Bridge's more than the Highway's over the same crossing, in the quote's points
-  - L661 the order is placed (SUCCESS) with the card's pick, which it spends
-  - L662 it is on site, not standing: one record on site on the survey's chain, the cash paid, the island still unlinked with its ground still no room
-  - L666 ...and the map is handed nothing while it is on site (Game.getBridgePicture() null): a bridge is laid when it stands
-  - L668 ...its record: template, kind, both landings and landmasses, the length and depths of the survey, the corner plots, on site
-  - L682 the builders take months, and the island stayed unlinked every month the bridge was on site
-  - L684 the month it stood the island was linked: the linked set moved once, nothing is unlinked, the record is standing, and the island's ground is room
-  - L690 ...and the map is handed it (Game.getBridgePicture()): one road bridge on the survey's corner plots, its landings first and last
-  - L699 a second order of two is placed: three records, one standing and two on site, the two on one survey (the same chain, length and landmasses)
-  - L703 ...billed twice: the quote it was placed at had twice a bridge's points
-  - L706 ...and the builders finish them one after another: three stand, all three records standing, the island still linked
-  - L717 a bridge built at once links the island the moment it stands (the same order, no months)
-  - L719 the free ground rose by the island's unbuilt ground, less the bridge's own two landing plots taken from the linked pool
-  - L727 the island's bridge is ordered and stopped the same month: its site is a shell, nothing on site
-  - L731 ...the record fits the buildings' counts: a shell of one, nothing on site, nothing standing, and a shell never links the island
-  - L734 ...restarted, its stack is on site again and the island is still unlinked
-  - L736 ...after a month the record is on site, none a shell
-  - L739 ...and when it stands the island is linked
-- **L764 4. no demolition: a bridge that stands is for good**
-  - L766 section 3's city was played
-  - L771 premise: three bridges stand and the island they link is linked
-  - L774 a demolition of one is refused, with the words, and nothing is paid
-  - L776 ...demolishable() is 0 for each kind of bridge, and a house is still demolishable
-  - L779 ...a month or two on, the bridges still stand and the island is still linked
-- **L787 5. the save: the bridges under one key, absent with none; a standing and one on site read back, resaved, played on**
-  - L788 fixtures were found
-  - L792 a city with no bridge writes no such key (its save is the old bytes) and bridgeState() is null
-  - L802 fixture: a Road Bridge standing, built at once, and a Rail Bridge on site over the same crossing, the island linked
-  - L807 the save carries the key \"bridges\" with a row for each bridge, and the same format as ever (no bump)
-  - L812 read back: the same bridges, the island linked, nothing unlinked, the free ground as it was
-  - L819 a reload equals the city played on: loaded into a second game and both played a month and two, every figure of the save and of the history is the same
-  - L829 a save with the key stripped loads - it is not refused - with no bridge recorded: the island is unlinked, the standing bridge joins nothing
-  - L848 a bad row is passed over, not refused: a template that is no bridge is skipped, and so is a kind the game does not know
-- **L857 6. a generated world: every bridge card refuses with refusal 4, and asking moves nothing**
-  - L879 each of the three bridge cards: the survey says refusal 4
-  - L880 ...in the words, word for word
-  - L881 ...the card's verdict is NO_BRIDGE
-  - L882 ...an order is NO_BRIDGE and moves no cash
-  - L883 ...the card offers home alone, and picks it
-  - L905 ...and the city that was asked about the bridges every month for six is the same city, saved, as the one that was not (no key \"bridges\" in either)
-  - L908 ...the two cities' saves were read
-- **L955 7. the full file: the Northumberland Strait from Borden-Carleton to Cape Jourimain, and the Rotterdam delta's strait to Goeree-Overflakkee**
-  - L974 the Rotterdam delta: Goeree-Overflakkee is a landmass of its own, not home's
+- **L280 the fixture**
+  - L281 EarthCheck's fixture is beside the classes (
+- **L303 1. the survey: the chain on grids of the harness's own making, and the four refusals in the card's words**
+  - L310 a straight SHALLOW channel 7 plots wide between the island and home: a chain of W + 1 steps of 30 m, found
+  - L313 ...two corner plots only - the two landings - for a straight channel, not a staircase: the heading tie goes to the heading already taken
+  - L315 ...its far landing on the island's last column and its near landing on home's first, the same row
+  - L317 ...the corner list replays to the chain: one plot more than steps, every plot between the landings water, none deep or dry
+  - L320 ...it crosses water of 8 m: the deepest and the mean are the water's, the landings 0
+  - L322 ...and the words of a crossing that can go ahead say the length and the depth
+  - L328 the same channel of FRESH water is a chain just the same, with no depth to cross: the words say fresh water
+  - L336 a channel half FRESH and half SHALLOW is one chain of the same length; the mean depth counts the fresh plots as none
+  - L350 a 45-degree channel (ten plots of x + y across): five diagonal steps of 30 x sqrt(2) m, found
+  - L352 ...two corner plots only, and a chain that replays to the length
+  - L359 one deep plot (41 m) in a channel one plot wide, 70 plots out: refused for deep water, at that plot's depth and its distance from the far shore
+  - L362 ...in refusal 1's words, word for word: the depth, how far out, from which landmass, and the 30 m the shallow sea is counted to
+  - L366 ...and the channel without that plot is a chain of 141 steps: the deep plot alone refused it
+  - L381 a column of deep plots with one gap two rows off the only owned far landing: the chain goes round, two diagonal steps longer than the straight way
+  - L383 ...the corner list replays to a chain that touches no deep plot, passes the column at its gap, and is as long as the result says
+  - L391 a near shore of STEEP ground, owned and on a linked landmass, is no landing: refused, nothing found
+  - L394 ...FOOTHILL is a landing
+  - L397 ...and VERY_STEEP is none
+  - L400 a near shore of flat ground the city does not own is no landing
+  - L403 ...nor owned flat ground on a landmass nobody has linked (landmass 3)
+  - L405 ...but it is one once that landmass is linked
+  - L407 ...and the refusal says what a landing is
+  - L413 the island's ground is not the city's: refused, 'The far side is not dry land.'
+  - L418 the island's owned ground touches no water (it is ringed with ground the city does not own): refused the same way
+  - L419 no landmass at all on the far side: refused the same way
+  - L424 a chain of exactly the cap (
+  - L426 ...one plot more is found but refused as too long, with its length
+  - L429 refusal 3's words, word for word, with the length found: 'Longer than a bridge can be: 39.0 km against 36 km.'
+  - L433 a channel past the search window (SEARCH_FACTOR x the cap) is cut: nothing found, 'over 45.0 km against 36 km.'
+  - L440 the far landmass is the only one linked (home, bridged toward itself): refusal 4, in its words
+  - L445 ...or an island the city has linked and nothing else: named, 'Both ends are on Island 2: ...'
+  - L447 a data name takes 'landmass', as the spec's example has it (Halifax's landmass); home and an island do not
+  - L451 the chain is the same surveyed twice (a pure function of the ground)
+  - L463 the worst case: a bay of open shallow water a full bridge across and as long, its far shore owned along it all - found, a full bridge long
+  - L466 ...and surveyed inside BAY_BUDGET_MS
+- **L474 2. the price: the deck's rate by depth, a metre by kind, a span by its steps, and the notes' three records**
+  - L476 the base rate is RunWorks's deck, a m2: US DOT's $250 a sq ft, priced at the founding's level
+  - L477 fresh water (depth 0) and any depth to BASE_DEPTH_M cost the base rate a m2
+  - L481 the rate at the Confederation's depth is its cost (C$1.3 billion x 1.79 x 0.72) over its deck (12.9 km x 11 m): about US$11,800 a m2
+  - L483 ...between, linear in depth from the base at 5 m to the Confederation's at 35 m, halfway at 20 m
+  - L485 ...beyond 35 m the line goes on (taller piers in deeper water)
+  - L497 a metre of span is dearer in rail than in highway than in road, at every depth from fresh water to 60 m
+  - L498 ...and never dearer in shallower water, in each kind
+  - L499 ...a highway's is the deck a m2 times its 23.2 m (RunWorks), a road's times 2 x 3.66 + 2 x 2.44 = 12.2 m, a rail's the highway's times RAIL_OVER_HIGHWAY (1.4...
+  - L507 a span is the sum, over its steps, of the step's length at the mean of its two ends' rates (a landing is depth 0)
+  - L512 ...longer costs more at the same depth, and deeper costs more over the same length
+  - L516 a span over fresh water is its length times the base metre exactly
+  - L517 a survey that found nothing has no span
+  - L521 points are the dollars in thousands over the founding price a point; none for no dollars or no price
+  - L534 the three records are in the order the model should give: a road bridge's 12.9 km at 30 m is within a quarter of the Confederation's cost, the point of the C...
+- **L548 the fixture city: Rotterdam, and Goeree-Overflakkee's square bought across the water**
+  - L552 fixture: an island square of landmass 648 with dry ground and shore, pure (the island's north-west tip)
+- **L584 3. the order: NO_BRIDGE before land and money, the span in the quote, the bridge on site links nothing, standing it links the island**
+  - L585 fixtures were found
+  - L592 premise: the city owns the island square - unlinked - and has no bridge; the Road Bridge is a bridge template with no capacity, no power and no water, and no...
+  - L597 a building that is no bridge has no crossing to ask: bridgeSurvey() null, bridgeChoices() empty, hasBridgeFor() true
+  - L599 the card offers the landmasses the city owns but home: the island alone; and picks the island by the rule too (the first landmass no port links)
+  - L606 for the record: the survey of the real ground between the island square and Rotterdam's own ground answers
+  - L609 ...inside SURVEY_BUDGET_MS
+  - L615 with a shallow fringe at the island and deep water (45 m) beyond it the survey finds no path: refusal 1, in the card's words, naming Island 2
+  - L623 an order with no path is NO_BRIDGE - and with no cash too, not NEEDS_FUNDING: it comes before land and money, so no bond is offered for an impossible bridge
+  - L625 ...nothing moved: the cash, the bridges, the stack on site, the land allocated and the island's link are as they were
+  - L627 the card's verdict is NO_BRIDGE, and a run of the order stops there with NO_BRIDGE
+  - L635 with a shallow channel of 14 plots (10 m deep) between them the survey finds the chain: W + 1 steps, the near landing on home, the far on the island
+  - L638 ...and the survey is kept: asked again, with nothing changed, it is the same object (no search a frame)
+  - L644 the quote's span points are BridgeWorks' arithmetic at the template's founding price a point: the span's dollars in thousands over cash a point
+  - L646 ...its money is those points at the builders' price a point today, and it is in the sticker: the sticker is the landings' labour and the span
+  - L648 ...an order of two is two spans on the one survey: twice the points, twice the money
+  - L651 ...and Game.bridgeSpan() says the same
+  - L653 ...the card's figures: the survey, the island's name and the landings' price - the quote's sticker less the span
+  - L655 the Highway Bridge's span costs more than the Road Bridge's and the Rail Bridge's more than the Highway's over the same crossing, in the quote's points
+  - L663 the order is placed (SUCCESS) with the card's pick, which it spends
+  - L664 it is on site, not standing: one record on site on the survey's chain, the cash paid, the island still unlinked with its ground still no room
+  - L668 ...and the map is handed nothing while it is on site (Game.getBridgePicture() null): a bridge is laid when it stands
+  - L670 ...its record: template, kind, both landings and landmasses, the length and depths of the survey, the corner plots, on site
+  - L684 the builders take months, and the island stayed unlinked every month the bridge was on site
+  - L686 the month it stood the island was linked: the linked set moved once, nothing is unlinked, the record is standing, and the island's ground is room
+  - L692 ...and the map is handed it (Game.getBridgePicture()): one road bridge on the survey's corner plots, its landings first and last
+  - L701 a second order of two is placed: three records, one standing and two on site, the two on one survey (the same chain, length and landmasses)
+  - L705 ...billed twice: the quote it was placed at had twice a bridge's points
+  - L708 ...and the builders finish them one after another: three stand, all three records standing, the island still linked
+  - L719 a bridge built at once links the island the moment it stands (the same order, no months)
+  - L721 the free ground rose by the island's unbuilt ground, less the bridge's own two landing plots taken from the linked pool
+  - L729 the island's bridge is ordered and stopped the same month: its site is a shell, nothing on site
+  - L733 ...the record fits the buildings' counts: a shell of one, nothing on site, nothing standing, and a shell never links the island
+  - L736 ...restarted, its stack is on site again and the island is still unlinked
+  - L738 ...after a month the record is on site, none a shell
+  - L741 ...and when it stands the island is linked
+  - L810 ...and kept again: asked once more, the same objects and no survey run
+- **L851 8. each island's survey kept, and its seeds found once (AP13): beside a fresh survey, and surveyed again on every path that moves the ground**
+  - L852 fixtures were found
+  - L862 premise: the city owns ground on two islands, both unlinked and both among the bridge card's choices
+  - L869 premise: two more squares of the first island to buy, apart from each other (LandmassCheck's square without shore, and one beside it)
+  - L880 premise: each island has its own crossing - the first W + 1 =
+  - L886 each island asked again in turn with nothing changed: the same object each time, and no survey run (one kept survey made them evict each other)
+  - L892 a bridge's quote toward the first island (quoteBuild through bridgeWorksFor), asked after the second's survey, runs no survey either, and prices the first is...
+  - L898 each kept survey equals a fresh BridgeSurvey.survey() of the same ground, field by field (the doubles by their bits; the search's time apart)
+  - L906 premise: a square of the first island bought - the land's stamp moves, the landmasses' version does not
+  - L911 premise: a bridge built at once toward the first island links it - the version moves, the stamp does not
+  - L928 premise: the filter does something - each island's seed tiles are some of the city's owned tiles, not none and not all
+  - L931 the kept seed tiles of every landmass - home, each island, every id an owned tile's window names, 0 and an id no world has - are the owned tiles mayHold() ke...
+  - L933 ...found in one pass over the owned tiles, for every landmass
+  - L935 ...its surveys seed from the kept tiles: no second pass
+  - L939 premise: another square of the first island bought on the real ground - the stamp moves
+  - L943 ...the seeds found again for the ground now, once for both islands, the filter's for every landmass, the first island's grown by the purchase
+  - L953 premise: the city loaded over itself - a new CityLand and new books, the same ground
+  - L962 the centre restated (setOwnedSqFt: the land redrawn, its purchases gone, the stamp moved): the next ask surveys again, and its answer is a fresh survey's
+- **L971 4. no demolition: a bridge that stands is for good**
+  - L973 section 3's city was played
+  - L978 premise: three bridges stand and the island they link is linked
+  - L981 a demolition of one is refused, with the words, and nothing is paid
+  - L983 ...demolishable() is 0 for each kind of bridge, and a house is still demolishable
+  - L986 ...a month or two on, the bridges still stand and the island is still linked
+- **L994 5. the save: the bridges under one key, absent with none; a standing and one on site read back, resaved, played on**
+  - L995 fixtures were found
+  - L999 a city with no bridge writes no such key (its save is the old bytes) and bridgeState() is null
+  - L1009 fixture: a Road Bridge standing, built at once, and a Rail Bridge on site over the same crossing, the island linked
+  - L1014 the save carries the key \"bridges\" with a row for each bridge, and the same format as ever (no bump)
+  - L1019 read back: the same bridges, the island linked, nothing unlinked, the free ground as it was
+  - L1026 a reload equals the city played on: loaded into a second game and both played a month and two, every figure of the save and of the history is the same
+  - L1036 a save with the key stripped loads - it is not refused - with no bridge recorded: the island is unlinked, the standing bridge joins nothing
+  - L1055 a bad row is passed over, not refused: a template that is no bridge is skipped, and so is a kind the game does not know
+- **L1064 6. a generated world: every bridge card refuses with refusal 4, and asking moves nothing**
+  - L1086 each of the three bridge cards: the survey says refusal 4
+  - L1087 ...in the words, word for word
+  - L1088 ...the card's verdict is NO_BRIDGE
+  - L1089 ...an order is NO_BRIDGE and moves no cash
+  - L1090 ...the card offers home alone, and picks it
+  - L1112 ...and the city that was asked about the bridges every month for six is the same city, saved, as the one that was not (no key \"bridges\" in either)
+  - L1115 ...the two cities' saves were read
+- **L1162 7. the full file: the Northumberland Strait from Borden-Carleton to Cape Jourimain, and the Rotterdam delta's strait to Goeree-Overflakkee**
+  - L1181 the Rotterdam delta: Goeree-Overflakkee is a landmass of its own, not home's
 
 ## BridgeMapCheck.java - 65 labelled assertions
 
@@ -13630,18 +13649,18 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L275 ...and with no door the notice's button is the port card's or the Land office's as it was
 - **L284 5. a screen's read moves nothing: not the bridge card's pick, not the rule's survey count or its memory; and it is kept for the month**
   - L294 premise: the island has a crossing, and the first read is a BRIDGE
-  - L295 the bridge card's chosen landmass is as the screen found it (none), and the rule's survey count did not move: the screens' surveys are not the rule's
+  - L295 the bridge card's chosen landmass is as the screen found it (none), and the rule's count of its asks of the survey did not move: the screens' asks are not th...
   - L299 ...and a pick the player had made (home) is the pick still, after a read
   - L306 a read with nothing changed reads nothing: ten asks in the month are no new reading (the map asks every frame)
   - L309 ...and the next month reads again, once
   - L317 premise: the survey finds deep water, and the screens' read is a PORT
-  - L319 the rule, asked after the screens' read of a survey that found no crossing, surveys for itself (the screens' memory is not its own)
-  - L321 ...and remembers it as ever: asked again in the month it does not survey
+  - L319 the rule, asked after the screens' read of a survey that found no crossing, asks the survey for itself (the screens' memory is not its own)
+  - L321 ...and remembers it as ever: asked again in the month it does not ask the survey
   - L331 with the rule holding a refusal (a month old) the crossing handed to the survey since is not what either says: the rule orders terminals and so do the screen...
   - L337 ...and once its memory is NO_CROSSING_MONTHS old the rule surveys again, finds the crossing, and the screens say the bridge with it
-  - L347 the screens' first read of an island whose survey finds no crossing is one survey of their own, and none of the rule's
-  - L350 ...three months on, with the ground as it was, the read is again and the survey is not: the memory stands for the ground
-  - L353 ...and ground bought (the land's stamp moves) is surveyed afresh, not read from a memory of ground that is gone
+  - L347 the screens' first read of an island whose survey finds no crossing is one ask of the survey of their own, and none of the rule's
+  - L350 ...three months on, with the ground as it was, the read is again and the survey is not asked: the memory stands for the ground
+  - L353 ...and ground bought (the land's stamp moves) is asked of the survey afresh, not read from a memory of ground that is gone
 - **L361 6. the Government screen's '...of which paid abroad': D$, and the moneys the coupons are written in**
   - L366 premise: the city has the world's moneys, owes nothing abroad yet, and every one of the eight is offered but by what the files say
   - L368 with no foreign paper the note is the city's sign alone: 'in $, at the month's rates'
@@ -24858,7 +24877,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2443 ...and none was bought at home
   - L2448 the market's take that month counts every unit bought abroad: its newest entry is at least the month's imports
 
-## IslandLinkCheck.java - 61 labelled assertions
+## IslandLinkCheck.java - 62 labelled assertions
 
 > The island link checked (AL1, 2026-11-09; docs/queue/AL1.md): the rule that says what the city should order to link an
 > island it owns ground on, the automatic builder that orders it once its orders lack ground, and the test player that
@@ -24884,66 +24903,67 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L295 ...its ground is the island row's buildable ground, and the price a square foot is the price over it
   - L298 the card's pick of the bridge's far landmass is as the rule found it: none before, none after
   - L301 ...and with the pick set to another value (home) it is home after, and the rule's answer is the same
-  - L306 an island with a crossing is not remembered: three asks in a month are three surveys
-  - L311 an Elevated Highway built at once: a highway stands
-  - L314 the rule is then the Highway Bridge, one order for the island, priced as the quote of one with the island picked
-  - L318 ...and the pick is still none
-- **L326 2. the rule, deep sea: the cheapest terminal on the island's shore, and one at home where no linked ground has one**
-  - L335 premise: the survey of the island's channel finds deep water (45 m), the city owns shore on the island and at home, and no terminal stands or is on site anyw...
-  - L341 the rule is a PORT: two orders, the island's own first and then one at home (the rule's landmass), no survey in the answer
-  - L346 ...the island's order is a known terminal that stands on the island and fits its room, at its quote, and none that fits is cheaper (every port template's quo...
-  - L351 ...the home order is a known terminal that stands where the rule puts it, at its quote, and none is cheaper
-  - L354 ...the price is the two orders' sum and the months the longer one's, the island's ground the row's buildable ground
-  - L361 with a terminal standing at home (ordered at once) the rule is the island's order alone: a port shared where one already serves
-  - L375 with a terminal on the island and none at home the rule is the home order alone, the cheapest that stands at home
-  - L383 with the home terminal ordered too (on site) every link is under way: the rule is null, and the island stays unlinked until both stand
-- **L392 3. no link possible and nothing to link: NONE in words, null where there is nothing, and a survey that found no crossing remembered**
-  - L401 premise: the island square owned has no shore (the city owns none on it), the survey finds deep water, and the city is not on one landmass
-  - L408 the rule is NONE: no orders, no survey in it, no price, and the words give the bridge's refusal and the port's, naming the island
-  - L420 a survey that found no crossing stands NO_CROSSING_MONTHS (
-  - L424 ...and at the month it ends it is surveyed again
-  - L430 an island with shore where home owns none (a terminal on the island would link nothing without one beside it): NONE, in words naming home
-  - L438 a city whose ground is all at home: the rule is null, and no plot was read
-  - L448 a generated world is one landmass: the rule is null, no plot was read and no survey asked
-- **L460 4. the auto-builder, ground low caused, an island across shallow water: one bridge ordered, none ordered twice, none where there is room**
-  - L475 a city with room (the island owned and unlinked, a crossing allowed):
-  - L490 premise: the linked free ground is cut to nothing, the island has free ground that is no room, and the rule is the Road Bridge for it
-  - L498 premise: an order met the linked-ground shortage
-  - L500 the first pass meeting the ground shortage: groundShort() is set and the pass orders one link, ORDERED, a bridge for the island
-  - L504 ...a bridge is on site toward the island (Bridges.buildingTo), none stands, and the island is unlinked while it is
-  - L518 ...the log has its entry (the island links' label, the Road Bridge, one, the island named in the why) and the totals count it with the pass's other orders
-  - L522 ...the step's line is the pass's sentence for the order, and the rule asked again says every link is under way: null
-  - L527 later monthly ground-short passes order no second bridge while the first is pending
-- **L540 5. the auto-builder, ground low caused, an island across deep water: the terminals ordered, once, and the island linked when both stand**
-  - L551 premise: the linked free ground is cut to nothing, no terminal anywhere, and the rule is a port: the island's terminal and one at home
-  - L557 premise: an order met the linked-ground shortage
-  - L559 the first pass meeting the ground shortage: groundShort() is set and the pass orders the link, ORDERED, a port for the island
-  - L566 ...a terminal is on site on the island and one at home, none stands, and the island is unlinked
-  - L572 ...the log has an entry for each of the two orders
-  - L574 later monthly ground-short passes order no more terminals while the first link is pending
-  - L587 the terminals stand within twice the builders' work owed on site when they were ordered and the island is linked, nothing unlinked, each landmass holding its...
-  - L590 the passes after, the ground cut low (the village orders only when it needs something, so the cue may not come): no link step, and the rule is null
-- **L599 6. the money: a debt limit of 0 and the cash at the reserve hold the link, with the limit's words, and nothing is bought or borrowed**
-  - L611 premise: the debt limit is 0, the cash is the reserve - the link's price is far past what is spendable - and the ground is cut low
-  - L623 premise: an order met the linked-ground shortage with the cash at the reserve
-  - L626 the first pass meeting the ground shortage: groundShort() is set, the link is HELD, and the line is in held() naming the island and the limit
-  - L630 ...nothing is ordered, no ground bought, no bond sold, nothing borrowed, and no bridge placed
-  - L642 ...asked again with the cash at the reserve once more it is held again, one more HELD step and no order - it asks again, it does not give up
-- **L651 7. the bridge stands and links: the island linked, its free ground room, and the next pass with ground low orders nothing more**
-  - L653 section 4's city was played
-  - L672 the bridge the auto-builder ordered stands after some months, and the island stayed unlinked every month it was on site
-  - L674 the month it stood the island was linked: the linked set moved once, nothing is unlinked, the island's ground is the linked ground and is room (the linked fr...
-  - L678 the rule is null: nothing is unlinked
-  - L681 the passes after, the ground cut low (the cue may not come): no link step, no more bridges
-- **L690 8. the test player links as the auto-builder does: the same rule, the same templates, the same landmass, counted**
-  - L700 premise: the used share is over the test player's line (groundAheadUtilisation) and the island is owned and unlinked
-  - L706 on the crossing it orders the bridge the rule gives, toward the landmass the rule gives, and counts it
-  - L719 on deep sea it orders the terminals the rule gives, one on the island and one at home, and counts two
-  - L730 where the rule is NONE it orders nothing and counts the link held
-  - L746 premise: the city owns the island square, unlinked, home's coast too, and the strait between is the fixture's own (no seam handed to the survey)
-  - L791 ...at most one link order for an island while one is under way, and every order was for an island unlinked when it was ordered
-  - L792 ...the island is linked by the end (the terminals stand on both sides), and nothing is unlinked
-  - L810 a generated world, the town with its ground cut to what it uses,
+  - L306 an island with a crossing is not remembered by the rule: three asks in a month are three of its asks of the survey
+  - L307 ...and none of them searches: the game keeps the island's survey for its ground (AP13)
+  - L312 an Elevated Highway built at once: a highway stands
+  - L315 the rule is then the Highway Bridge, one order for the island, priced as the quote of one with the island picked
+  - L319 ...and the pick is still none
+- **L327 2. the rule, deep sea: the cheapest terminal on the island's shore, and one at home where no linked ground has one**
+  - L336 premise: the survey of the island's channel finds deep water (45 m), the city owns shore on the island and at home, and no terminal stands or is on site anyw...
+  - L342 the rule is a PORT: two orders, the island's own first and then one at home (the rule's landmass), no survey in the answer
+  - L347 ...the island's order is a known terminal that stands on the island and fits its room, at its quote, and none that fits is cheaper (every port template's quo...
+  - L352 ...the home order is a known terminal that stands where the rule puts it, at its quote, and none is cheaper
+  - L355 ...the price is the two orders' sum and the months the longer one's, the island's ground the row's buildable ground
+  - L362 with a terminal standing at home (ordered at once) the rule is the island's order alone: a port shared where one already serves
+  - L376 with a terminal on the island and none at home the rule is the home order alone, the cheapest that stands at home
+  - L384 with the home terminal ordered too (on site) every link is under way: the rule is null, and the island stays unlinked until both stand
+- **L393 3. no link possible and nothing to link: NONE in words, null where there is nothing, and a survey that found no crossing remembered**
+  - L402 premise: the island square owned has no shore (the city owns none on it), the survey finds deep water, and the city is not on one landmass
+  - L409 the rule is NONE: no orders, no survey in it, no price, and the words give the bridge's refusal and the port's, naming the island
+  - L421 a survey that found no crossing stands NO_CROSSING_MONTHS (
+  - L425 ...and at the month it ends the rule asks the survey again
+  - L431 an island with shore where home owns none (a terminal on the island would link nothing without one beside it): NONE, in words naming home
+  - L439 a city whose ground is all at home: the rule is null, and no plot was read
+  - L449 a generated world is one landmass: the rule is null, no plot was read and no survey asked
+- **L461 4. the auto-builder, ground low caused, an island across shallow water: one bridge ordered, none ordered twice, none where there is room**
+  - L476 a city with room (the island owned and unlinked, a crossing allowed):
+  - L491 premise: the linked free ground is cut to nothing, the island has free ground that is no room, and the rule is the Road Bridge for it
+  - L499 premise: an order met the linked-ground shortage
+  - L501 the first pass meeting the ground shortage: groundShort() is set and the pass orders one link, ORDERED, a bridge for the island
+  - L505 ...a bridge is on site toward the island (Bridges.buildingTo), none stands, and the island is unlinked while it is
+  - L519 ...the log has its entry (the island links' label, the Road Bridge, one, the island named in the why) and the totals count it with the pass's other orders
+  - L523 ...the step's line is the pass's sentence for the order, and the rule asked again says every link is under way: null
+  - L528 later monthly ground-short passes order no second bridge while the first is pending
+- **L541 5. the auto-builder, ground low caused, an island across deep water: the terminals ordered, once, and the island linked when both stand**
+  - L552 premise: the linked free ground is cut to nothing, no terminal anywhere, and the rule is a port: the island's terminal and one at home
+  - L558 premise: an order met the linked-ground shortage
+  - L560 the first pass meeting the ground shortage: groundShort() is set and the pass orders the link, ORDERED, a port for the island
+  - L567 ...a terminal is on site on the island and one at home, none stands, and the island is unlinked
+  - L573 ...the log has an entry for each of the two orders
+  - L575 later monthly ground-short passes order no more terminals while the first link is pending
+  - L588 the terminals stand within twice the builders' work owed on site when they were ordered and the island is linked, nothing unlinked, each landmass holding its...
+  - L591 the passes after, the ground cut low (the village orders only when it needs something, so the cue may not come): no link step, and the rule is null
+- **L600 6. the money: a debt limit of 0 and the cash at the reserve hold the link, with the limit's words, and nothing is bought or borrowed**
+  - L612 premise: the debt limit is 0, the cash is the reserve - the link's price is far past what is spendable - and the ground is cut low
+  - L624 premise: an order met the linked-ground shortage with the cash at the reserve
+  - L627 the first pass meeting the ground shortage: groundShort() is set, the link is HELD, and the line is in held() naming the island and the limit
+  - L631 ...nothing is ordered, no ground bought, no bond sold, nothing borrowed, and no bridge placed
+  - L643 ...asked again with the cash at the reserve once more it is held again, one more HELD step and no order - it asks again, it does not give up
+- **L652 7. the bridge stands and links: the island linked, its free ground room, and the next pass with ground low orders nothing more**
+  - L654 section 4's city was played
+  - L673 the bridge the auto-builder ordered stands after some months, and the island stayed unlinked every month it was on site
+  - L675 the month it stood the island was linked: the linked set moved once, nothing is unlinked, the island's ground is the linked ground and is room (the linked fr...
+  - L679 the rule is null: nothing is unlinked
+  - L682 the passes after, the ground cut low (the cue may not come): no link step, no more bridges
+- **L691 8. the test player links as the auto-builder does: the same rule, the same templates, the same landmass, counted**
+  - L701 premise: the used share is over the test player's line (groundAheadUtilisation) and the island is owned and unlinked
+  - L707 on the crossing it orders the bridge the rule gives, toward the landmass the rule gives, and counts it
+  - L720 on deep sea it orders the terminals the rule gives, one on the island and one at home, and counts two
+  - L731 where the rule is NONE it orders nothing and counts the link held
+  - L747 premise: the city owns the island square, unlinked, home's coast too, and the strait between is the fixture's own (no seam handed to the survey)
+  - L792 ...at most one link order for an island while one is under way, and every order was for an island unlinked when it was ordered
+  - L793 ...the island is linked by the end (the terminals stand on both sides), and nothing is unlinked
+  - L811 a generated world, the town with its ground cut to what it uses,
 
 ## IslandNetCheck.java - 93 labelled assertions
 

@@ -301,9 +301,10 @@ public class IslandLinkCheck {
         check("...and with the pick set to another value (home) it is home after, and the rule's answer is the same",
                 bridges.chosen(road.getId()) == home && again != null && again.kind() == BuildAdvice.LinkKind.BRIDGE && again.landmass() == island && near(again.price(), l.price()));
         bridges.clearChoice(road.getId());
-        int surveys = BuildAdvice.linkSurveys;
+        int surveys = BuildAdvice.linkSurveys, searches = BridgeSurvey.surveysRun;
         for (int k = 0; k < 3; k++) BuildAdvice.linkFor(g);
-        check("an island with a crossing is not remembered: three asks in a month are three surveys", BuildAdvice.linkSurveys == surveys + 3);
+        check("an island with a crossing is not remembered by the rule: three asks in a month are three of its asks of the survey", BuildAdvice.linkSurveys == surveys + 3);
+        check("...and none of them searches: the game keeps the island's survey for its ground (AP13)", BridgeSurvey.surveysRun == searches);
 
         // A highway standing: the Highway Bridge.
         Game.BuildResult built = LandmassCheck.order(c, elevated, 1, true, Landmasses.RULE);
@@ -417,11 +418,11 @@ public class IslandLinkCheck {
             BuildAdvice.Link again = BuildAdvice.linkFor(g);
             steady &= again != null && again.kind() == BuildAdvice.LinkKind.NONE && again.why().equals(words);
         }
-        report("a survey that found no crossing stands NO_CROSSING_MONTHS (" + BuildAdvice.NO_CROSSING_MONTHS + "): asked every month for " + (BuildAdvice.NO_CROSSING_MONTHS - 1) + " more months it is surveyed once in all, the same words each time",
+        report("a survey that found no crossing stands NO_CROSSING_MONTHS (" + BuildAdvice.NO_CROSSING_MONTHS + "): asked every month for " + (BuildAdvice.NO_CROSSING_MONTHS - 1) + " more months the rule asks the survey once in all, the same words each time",
                 steady && BuildAdvice.linkSurveys == surveys0 + 1 && g.getMonth() == month0 + BuildAdvice.NO_CROSSING_MONTHS - 1, "surveys " + (BuildAdvice.linkSurveys - surveys0) + ", month " + g.getMonth());
         month(c);
         BuildAdvice.linkFor(g);
-        check("...and at the month it ends it is surveyed again", BuildAdvice.linkSurveys == surveys0 + 2 && g.getMonth() == month0 + BuildAdvice.NO_CROSSING_MONTHS);
+        check("...and at the month it ends the rule asks the survey again", BuildAdvice.linkSurveys == surveys0 + 2 && g.getMonth() == month0 + BuildAdvice.NO_CROSSING_MONTHS);
         // An island with shore where home owns none.
         LandmassCheck.City h = LandmassCheck.portCity(f, "link-none-home", false);
         BridgeCheck.seam(h, isle, 12, World.SALT, 45);

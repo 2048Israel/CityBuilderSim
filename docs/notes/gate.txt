@@ -1,8 +1,8 @@
-# gate of Merge batch/MA2: manufacturing: a manufactured good's world band held to its chain (MA1 ★4). In `WorldMarket.solveYear`'s made branch, fabricated steel, machinery and the four vehicles moved by `Base.anchor` until their band at the city's site is their inputs' by their shares plus their own part on the level; first why the prototype lets fabricated steel go once the world tips. A `WorldMarketCheck` section. An ensemble, 0.9.288
+# gate of Merge batch/AP13: a played city's islands (Jerus 12-06, slot 6 "very slow"): every month the islands notice surveys again each island a bridge can reach (`Inbox.takeIslands` -> `BuildAdvice.shown` -> `linkOf` -> `Game.bridgeSurvey`, which keeps one survey), and each survey walks all 119,808 owned tiles through `World.idsNear` past its 100,000-tile memory: 14-19 s of a month at 19.1 million people, on the FX thread. Keep a survey per island under the key the one kept survey has, and find each landmass's seed tiles once per ground; exact, the month 14.5 s -> about 1.1 s in the prototype, 0.9.289
 # date: 2026-12-06
 # earth-2.bin: named
 # nightly: 2026-12-06 03:02 0.9.286 ed9b03600 4,000 months: RED, exit 1 in 588 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-06-ed9b03600-v0aRqI6A
-# suite: 300 harnesses run in 3415s: 290 passed, 10 failed
+# suite: 297 harnesses run in 3002s: 288 passed, 9 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

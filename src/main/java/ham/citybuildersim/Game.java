@@ -12110,22 +12110,47 @@ public class Game {
 
     @OutlivesTheCity("a harness's ground, hung on the game")
     private BridgeSurvey.Ground bridgeGroundForTest;
-    private BridgeSurvey.Result bridgeKept;
-    private int bridgeKeptFar, bridgeKeptVersion;
+    /**
+     * The surveys kept, one per far landmass, all under the one key below: the landmasses' version, the land's stamp, the
+     * CityLand and the harness's ground, which stamp everything a survey reads (BridgeGround). AP13 (Jerus 2026-12-06, slot 6
+     * "very slow"): one survey was kept, so the islands notice's month of twelve islands with a crossing surveyed all twelve
+     * again every month, each evicting the last, and a bridge's quote on the Build screen found its island evicted.
+     */
+    private java.util.HashMap<Integer, BridgeSurvey.Result> bridgeKept = new java.util.HashMap<>();
+    private int bridgeKeptVersion;
     private long bridgeKeptStamp;
     private CityLand bridgeKeptLand;
     private BridgeSurvey.Ground bridgeKeptTest;
+    /** The seed tiles the surveys under the key read (BridgeGround.Seeds: one pass over the owned tiles for every landmass); null until the key is first read. */
+    private BridgeGround.Seeds bridgeKeptSeeds;
 
     /** Harnesses only: hands the survey a ground of the harness's making in place of the World and the land (null restores the real one), so that a crossing can be made to exist where the map holds none. */
     public void setBridgeGroundForTest(BridgeSurvey.Ground ground) {
         bridgeGroundForTest = ground;
-        bridgeKept = null;
+        bridgeKept.clear();
+        bridgeKeptSeeds = null;
     }
 
-    private BridgeSurvey.Ground bridgeGround() {
-        if (bridgeGroundForTest != null) return bridgeGroundForTest;
+    /**
+     * The ground a survey reads now, the kept surveys' key checked first: when the landmasses' version, the land's stamp, the
+     * CityLand or the harness's ground has moved, every kept survey and the kept seed tiles are dropped. Package-private for
+     * BridgeCheck, which reads the kept seed tiles through it.
+     */
+    BridgeSurvey.Ground bridgeGround() {
         CityLand land = landManager.getCityLand();
-        return land == null ? null : new BridgeGround(World.of(land.key()), land, landManager.getLandmasses());
+        int version = landManager.getLandmasses().version();
+        long stamp = land == null ? 0 : land.stamp();
+        if (bridgeKeptSeeds == null || bridgeKeptVersion != version || bridgeKeptStamp != stamp || bridgeKeptLand != land
+                || bridgeKeptTest != bridgeGroundForTest) {
+            bridgeKept.clear();
+            bridgeKeptSeeds = new BridgeGround.Seeds();
+            bridgeKeptVersion = version;
+            bridgeKeptStamp = stamp;
+            bridgeKeptLand = land;
+            bridgeKeptTest = bridgeGroundForTest;
+        }
+        if (bridgeGroundForTest != null) return bridgeGroundForTest;
+        return land == null ? null : new BridgeGround(World.of(land.key()), land, landManager.getLandmasses(), bridgeKeptSeeds);
     }
 
     /** The landmasses the card offers a bridge to be ordered toward: those the city owns but home, and home alone where it owns no other; empty for a building that is no bridge. */
@@ -12156,26 +12181,19 @@ public class Game {
     /**
      * The crossing this bridge's next order would be built over (BridgeSurvey): the shortest chain of fresh or shallow water
      * from the city's own dry ground on the far landmass to its own buildable ground on a linked one, or why there is none.
-     * Null for a building that is no bridge, and for a game with no city. Kept against the far landmass, the linked set and
-     * the land, so asking again does not search again.
+     * Null for a building that is no bridge, and for a game with no city. Kept for each far landmass against the linked set
+     * and the land (bridgeGround()), so asking again does not search again, whichever island was asked between.
      */
     public BridgeSurvey.Result bridgeSurvey(BuildingsTemplate t) {
         if (t == null || !t.isBridge()) return null;
-        BridgeSurvey.Ground ground = bridgeGround();
-        if (ground == null) return null;
+        if (bridgeGroundForTest == null && landManager.getCityLand() == null) return null;
         int far = bridgeLandmass(t);
-        CityLand land = landManager.getCityLand();
-        int version = landManager.getLandmasses().version();
-        long stamp = land == null ? 0 : land.stamp();
-        if (bridgeKept != null && bridgeKeptFar == far && bridgeKeptVersion == version && bridgeKeptStamp == stamp
-                && bridgeKeptLand == land && bridgeKeptTest == bridgeGroundForTest) return bridgeKept;
-        bridgeKept = BridgeSurvey.survey(ground, far);
-        bridgeKeptFar = far;
-        bridgeKeptVersion = version;
-        bridgeKeptStamp = stamp;
-        bridgeKeptLand = land;
-        bridgeKeptTest = bridgeGroundForTest;
-        return bridgeKept;
+        BridgeSurvey.Ground ground = bridgeGround();
+        BridgeSurvey.Result kept = bridgeKept.get(far);
+        if (kept != null) return kept;
+        BridgeSurvey.Result survey = BridgeSurvey.survey(ground, far);
+        bridgeKept.put(far, survey);
+        return survey;
     }
 
     /** Whether this order has a crossing: true for every building but a bridge, whose order needs the survey to find one (before land and money: no bond for an impossible bridge). */

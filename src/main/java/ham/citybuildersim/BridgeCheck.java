@@ -47,6 +47,12 @@ import java.util.Map;
  *      bytes but for its time and name, the key is absent with no bridge, and a save with the key stripped loads with none.
  *   6. A GENERATED WORLD. Every bridge card refuses with refusal 4 and nothing else in the city moves (a month played with and
  *      without asking is the same).
+ *   8. EACH ISLAND'S SURVEY KEPT (AP13, run after 3), on the order's city owning ground on two islands, each with a channel of
+ *      the harness's: each island asked in turn and again is the same object with no survey run, a bridge's quote toward the
+ *      first after the second's survey runs none, and each kept survey is a fresh survey's field by field; a tile bought, a link
+ *      built, the harness's ground handed again or another handed, a city loaded over this one and its centre restated each
+ *      make the next ask survey again, one survey an island, a fresh survey's answer; on the real ground every landmass's kept
+ *      seed tiles are the owned tiles mayHold() keeps, in order, found in one pass, and found again once after a purchase.
  *   7. THE FULL FILE, when earth-2.bin is named (-Dcbs.earth=<path>): a city at Borden-Carleton, Prince Edward Island, that buys
  *      Cape Jourimain, New Brunswick, across the Northumberland Strait is surveyed - its length against the real 12.9 km, its
  *      depths, or the refusal and why - and so is the Rotterdam delta's strait to Goeree-Overflakkee; the survey answers inside
@@ -210,12 +216,7 @@ public class BridgeCheck {
 
     /** ...laid on a ground already made, with the landmasses' ids as that ground's game has them. */
     static GridGround channelInto(GridGround g, int homeId, int islandId, int w, int rows, byte cover, double depth) {
-        g.dry(-4, -1, 0, rows + 1, islandId, World.FLAT, true);
-        g.dry(0, -1, w, 0, 0, World.FLAT, false);
-        g.dry(0, rows, w, rows + 1, 0, World.FLAT, false);
-        g.water(0, 0, w, rows, cover, depth);
-        g.dry(w, -1, w + 4, rows + 1, homeId, World.FLAT, true);
-        return g;
+        return channelAt(g, homeId, islandId, 0, w, rows, cover, depth);
     }
 
     /** The ground the played city's survey is handed (Game.setBridgeGroundForTest()): the harness's terrain and ownership, the game's own home and linked set, read live. */
@@ -284,6 +285,7 @@ public class BridgeCheck {
             World.Key rotterdam = World.Key.earth(SEED, LandmassCheck.RLAT, LandmassCheck.RLON, id);
             Island island = islandFor(rotterdam);
             theOrder(island);
+            keptByIsland(island, data);
             noDemolition(island);
             theSave(island);
         }
@@ -755,6 +757,211 @@ public class BridgeCheck {
 
     /** The city section 3 played, for section 4. */
     static LandmassCheck.City bridgeCityForSection4;
+
+    /* =====================================================================
+       8. EACH ISLAND'S SURVEY KEPT (AP13)
+       ===================================================================== */
+
+    /** The first component two surveys differ in, null when they are the same: every component of the record (the doubles by their bits, the arrays element by element) but millis, the search's own time. */
+    static String surveyDiff(BridgeSurvey.Result x, BridgeSurvey.Result y) {
+        if (x == null || y == null) return x == y ? null : "one is null";
+        try {
+            for (java.lang.reflect.RecordComponent rc : BridgeSurvey.Result.class.getRecordComponents()) {
+                if (rc.getName().equals("millis")) continue;
+                if (!java.util.Objects.deepEquals(rc.getAccessor().invoke(x), rc.getAccessor().invoke(y))) return rc.getName();
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return null;
+    }
+
+    /** The game's survey of each island in turn, as the islands notice asks it (the card's pick set to the island, then cleared): the answers in order. */
+    static BridgeSurvey.Result[] ask(Game g, BuildingsTemplate bridge, int... islands) {
+        BridgeSurvey.Result[] r = new BridgeSurvey.Result[islands.length];
+        for (int i = 0; i < islands.length; i++) {
+            g.chooseBridgeLandmass(bridge, islands[i]);
+            r[i] = g.bridgeSurvey(bridge);
+        }
+        g.getBridges().clearChoice(bridge.getId());
+        return r;
+    }
+
+    /**
+     * After a path that moves the ground the survey reads: each island asked again surveys again, one survey each, and each
+     * answer is a fresh survey's of the ground now (`fresh`, a ground that keeps nothing), field by field; asked once more,
+     * the answers are kept.
+     */
+    static void surveysAgain(String path, Game g, BuildingsTemplate bridge, BridgeSurvey.Ground fresh, int... islands) {
+        int runs = BridgeSurvey.surveysRun;
+        BridgeSurvey.Result[] now = ask(g, bridge, islands);
+        int ran = BridgeSurvey.surveysRun - runs;
+        String diff = null;
+        for (int i = 0; i < islands.length && diff == null; i++) {
+            String d = surveyDiff(now[i], BridgeSurvey.survey(fresh, islands[i]));
+            if (d != null) diff = "island " + islands[i] + " differs in " + d;
+        }
+        report(path + ": each island asked again surveys again, one survey each, and each answer is a fresh survey's of the ground now, field by field",
+                ran == islands.length && diff == null, ran + " surveys for " + islands.length + " islands" + (diff == null ? "" : ", " + diff));
+        int warm = BridgeSurvey.surveysRun;
+        BridgeSurvey.Result[] again = ask(g, bridge, islands);
+        boolean same = true;
+        for (int i = 0; i < islands.length; i++) same &= again[i] == now[i];
+        check("...and kept again: asked once more, the same objects and no survey run", same && BridgeSurvey.surveysRun == warm);
+    }
+
+    /** Whether a ground's seed tiles are the filter's (BridgeSurvey.Ground.seedTilesOf() on a ground that keeps none) for every landmass named: null when they are, else the first that is not. */
+    static String seedsDiff(BridgeSurvey.Ground kept, BridgeSurvey.Ground bare, List<Integer> ids) {
+        for (int id : ids) {
+            long[] k = kept.seedTiles(id), want = BridgeSurvey.Ground.seedTilesOf(bare, id);
+            if (!Arrays.equals(k, want)) return "landmass " + id + ": " + k.length + " tiles kept, " + want.length + " filtered";
+        }
+        return null;
+    }
+
+    /** The landmasses a seed check asks: every row, every id an owned tile's window of cells names (World.idsNear()), 0 and an id no world has. */
+    static List<Integer> seedIds(Landmasses lms, World w, BridgeSurvey.Ground bare) {
+        java.util.TreeSet<Integer> ids = new java.util.TreeSet<>();
+        for (Landmasses.Row r : lms.rows()) ids.add(r.id());
+        for (long tk : bare.ownedTiles()) for (int id : w.idsNear(tk >> 32, (int) tk)) ids.add(id);
+        ids.add(0);
+        ids.add(Integer.MAX_VALUE);
+        return new ArrayList<>(ids);
+    }
+
+    /** A channel as channelInto() lays it, `dy` plots south. */
+    static GridGround channelAt(GridGround g, int homeId, int islandId, long dy, int w, int rows, byte cover, double depth) {
+        g.dry(-4, dy - 1, 0, dy + rows + 1, islandId, World.FLAT, true);
+        g.dry(0, dy - 1, w, dy, 0, World.FLAT, false);
+        g.dry(0, dy + rows, w, dy + rows + 1, 0, World.FLAT, false);
+        g.water(0, dy, w, dy + rows, cover, depth);
+        g.dry(w, dy - 1, w + 4, dy + rows + 1, homeId, World.FLAT, true);
+        return g;
+    }
+
+    /** The harness's ground for section 8: the first island's channel of `wa` plots as section 3's, and the second's of `wb` plots 400 plots south (each island's nearest landing its own channel's). */
+    static LiveGround twoChannels(Landmasses lms, int a, int wa, int b, int wb) {
+        LiveGround two = new LiveGround(lms);
+        channelInto(two, lms.home(), a, wa, 3, World.SHALLOW, 10);
+        channelAt(two, lms.home(), b, 400, wb, 3, World.SHALLOW, 10);
+        return two;
+    }
+
+    static void keptByIsland(Island f, EarthData data) throws Exception {
+        out.println("\n--- 8. each island's survey kept, and its seeds found once (AP13): beside a fresh survey, and surveyed again on every path that moves the ground ---");
+        if (f.square() == null) { check("fixtures were found", false); return; }
+        LandmassCheck.City c = bridgeCity(f, "bridge-kept");
+        LandmassCheck.Square third = LandmassCheck.thirdLandmass(c.w, data);
+        if (third != null) c.buy(third);
+        Game g = c.g;
+        Landmasses lms = c.books();
+        BuildingsTemplate road = LandmassCheck.tpl(c, "Road Bridge");
+        int a = f.id(), b = third == null ? Landmasses.NO_LANDMASS : third.id(), home = lms.home();
+        java.util.Set<Integer> choices = new java.util.TreeSet<>();
+        for (Landmasses.Row r : g.bridgeChoices(road)) choices.add(r.id());
+        report("premise: the city owns ground on two islands, both unlinked and both among the bridge card's choices",
+                third != null && a != b && choices.contains(a) && choices.contains(b) && !lms.linked(a) && !lms.linked(b), "islands " + a + " and " + b + ", choices " + choices);
+        if (third == null) return;
+        long[] south = LandmassCheck.plotOf(c.w, 51.75, 4.20);
+        LandmassCheck.Square more = LandmassCheck.squareWith(c.w, a, south[0], south[1], 40, s -> s.pure() && s.onId() >= 3500 && s.salt() == 0);
+        LandmassCheck.Square more2 = more == null ? null : LandmassCheck.squareWith(c.w, a, more.x0() + LandmassCheck.SQUARE, more.y0(), 40, s -> s.pure() && s.onId() >= 3500 && s.salt() == 0
+                && (Math.abs(s.x0() - more.x0()) >= LandmassCheck.SQUARE || Math.abs(s.y0() - more.y0()) >= LandmassCheck.SQUARE));
+        report("premise: two more squares of the first island to buy, apart from each other (LandmassCheck's square without shore, and one beside it)", more != null && more2 != null,
+                more == null || more2 == null ? "none" : String.format("(%d, %d) and (%d, %d)", more.x0(), more.y0(), more2.x0(), more2.y0()));
+        if (more == null || more2 == null) return;
+
+        // 1. Kept per island, and the quote reads the kept one.
+        int wa = 14, wb = 20;
+        LiveGround two = twoChannels(lms, a, wa, b, wb);
+        g.setBridgeGroundForTest(two);
+        int runs = BridgeSurvey.surveysRun;
+        BridgeSurvey.Result[] first = ask(g, road, a, b);
+        BridgeSurvey.Result ra = first[0], rb = first[1];
+        report("premise: each island has its own crossing - the first W + 1 = " + (wa + 1) + " plots, the second " + (wb + 1) + " - and asking the two in turn ran two surveys",
+                ra != null && rb != null && ra.ok() && rb.ok() && ra.far() == a && rb.far() == b && same(ra.lengthM(), (wa + 1) * World.PLOT_M)
+                        && same(rb.lengthM(), (wb + 1) * World.PLOT_M) && BridgeSurvey.surveysRun == runs + 2,
+                ra == null || rb == null ? "null" : String.format("%s %.0f m, %s %.0f m, %d surveys", ra.why(), ra.lengthM(), rb.why(), rb.lengthM(), BridgeSurvey.surveysRun - runs));
+        int warm = BridgeSurvey.surveysRun;
+        BridgeSurvey.Result[] again = ask(g, road, a, b, a, b);
+        check("each island asked again in turn with nothing changed: the same object each time, and no survey run (one kept survey made them evict each other)",
+                again[0] == ra && again[1] == rb && again[2] == ra && again[3] == rb && BridgeSurvey.surveysRun == warm);
+        ask(g, road, b);
+        g.chooseBridgeLandmass(road, a);
+        Game.BuildQuote q = g.quoteBuild(road, 1);
+        g.getBridges().clearChoice(road.getId());
+        report("a bridge's quote toward the first island (quoteBuild through bridgeWorksFor), asked after the second's survey, runs no survey either, and prices the first island's crossing",
+                BridgeSurvey.surveysRun == warm && q.bridgePoints > 0 && same(q.bridgeLengthM, ra.lengthM()),
+                String.format("%d surveys; the span %.0f m, %,.1f points", BridgeSurvey.surveysRun - warm, q.bridgeLengthM, q.bridgePoints));
+
+        // 2. What is kept is what a survey finds.
+        String da = surveyDiff(ra, BridgeSurvey.survey(two, a)), db = surveyDiff(rb, BridgeSurvey.survey(two, b));
+        report("each kept survey equals a fresh BridgeSurvey.survey() of the same ground, field by field (the doubles by their bits; the search's time apart)",
+                da == null && db == null, "first island: " + (da == null ? "same" : da) + "; second: " + (db == null ? "same" : db));
+
+        // 3. Every path that moves what the survey reads.
+        CityLand land = c.lm.getCityLand();
+        long stamp = land.stamp();
+        int version = lms.version();
+        c.buy(more);
+        report("premise: a square of the first island bought - the land's stamp moves, the landmasses' version does not",
+                land.stamp() != stamp && lms.version() == version, String.format("stamp %x -> %x, version %d -> %d", stamp, land.stamp(), version, lms.version()));
+        surveysAgain("a tile bought", g, road, two, a, b);
+        stamp = land.stamp();
+        version = lms.version();
+        report("premise: a bridge built at once toward the first island links it - the version moves, the stamp does not",
+                orderBridge(c, road, 1, true, a) == Game.BuildResult.SUCCESS && lms.linked(a) && lms.version() != version && land.stamp() == stamp,
+                String.format("version %d -> %d, linked %b", version, lms.version(), lms.linked(a)));
+        surveysAgain("a link built", g, road, two, a, b);
+        g.setBridgeGroundForTest(two);
+        surveysAgain("the same harness ground handed again (setBridgeGroundForTest)", g, road, two, a, b);
+        LiveGround other = twoChannels(lms, a, wa, b, wb);
+        g.setBridgeGroundForTest(other);
+        surveysAgain("another harness ground handed", g, road, other, a, b);
+
+        // 4. The seeds, on the real ground: the filter's, found once; after a purchase, found again once.
+        g.setBridgeGroundForTest(null);
+        int passes = BridgeGround.seedPasses;
+        BridgeSurvey.Ground kept = g.bridgeGround();
+        BridgeSurvey.Ground bare = new BridgeGround(World.of(land.key()), land, lms);
+        List<Integer> ids = seedIds(lms, c.w, bare);
+        int owned = bare.ownedTiles().length, seedsA = kept.seedTiles(a).length, seedsB = kept.seedTiles(b).length;
+        report("premise: the filter does something - each island's seed tiles are some of the city's owned tiles, not none and not all",
+                seedsA > 0 && seedsA < owned && seedsB > 0 && seedsB < owned, String.format("%,d owned tiles; the first island's seeds %,d, the second's %,d", owned, seedsA, seedsB));
+        String sd = seedsDiff(kept, bare, ids);
+        report("the kept seed tiles of every landmass - home, each island, every id an owned tile's window names, 0 and an id no world has - are the owned tiles mayHold() keeps, in order",
+                sd == null, ids.size() + " landmasses" + (sd == null ? "" : "; " + sd));
+        check("...found in one pass over the owned tiles, for every landmass", BridgeGround.seedPasses == passes + 1);
+        surveysAgain("the real ground handed back (setBridgeGroundForTest(null))", g, road, bare, a, b);
+        check("...its surveys seed from the kept tiles: no second pass", BridgeGround.seedPasses == passes + 1);
+        stamp = land.stamp();
+        c.buy(more2);
+        int passes2 = BridgeGround.seedPasses;
+        check("premise: another square of the first island bought on the real ground - the stamp moves", land.stamp() != stamp);
+        surveysAgain("a tile bought, on the real ground", g, road, new BridgeGround(World.of(land.key()), land, lms), a, b);
+        BridgeSurvey.Ground kept2 = g.bridgeGround(), bare2 = new BridgeGround(World.of(land.key()), land, lms);
+        String sd2 = seedsDiff(kept2, bare2, seedIds(lms, c.w, bare2));
+        report("...the seeds found again for the ground now, once for both islands, the filter's for every landmass, the first island's grown by the purchase",
+                BridgeGround.seedPasses == passes2 + 1 && sd2 == null && kept2.seedTiles(a).length > seedsA,
+                String.format("%d passes; the first island's seeds %,d -> %,d%s", BridgeGround.seedPasses - passes2, seedsA, kept2.seedTiles(a).length, sd2 == null ? "" : "; " + sd2));
+
+        // A city loaded over this one, and its centre restated: the two paths left that hand the survey other ground.
+        ask(g, road, a, b);
+        LandmassCheck.assertSaved(c, 1);
+        LandmassCheck.quietly(() -> g.loadGameSave(1));
+        LandManager lm2 = g.getLandManager();
+        CityLand land2 = lm2.getCityLand();
+        check("premise: the city loaded over itself - a new CityLand and new books, the same ground", land2 != land && lm2.getLandmasses() != lms && land2.stamp() == land.stamp());
+        surveysAgain("a city loaded over this one", g, road, new BridgeGround(World.of(land2.key()), land2, lm2.getLandmasses()), a, b);
+        long stamp2 = land2.stamp();
+        LandmassCheck.quietly(() -> lm2.setOwnedSqFt(lm2.getOwnedSqFt()));
+        int far = g.bridgeLandmass(road);
+        runs = BridgeSurvey.surveysRun;
+        BridgeSurvey.Result restated = g.bridgeSurvey(road);
+        int ranRestated = BridgeSurvey.surveysRun - runs;
+        String dr = surveyDiff(restated, BridgeSurvey.survey(new BridgeGround(World.of(land2.key()), land2, lm2.getLandmasses()), far));
+        report("the centre restated (setOwnedSqFt: the land redrawn, its purchases gone, the stamp moved): the next ask surveys again, and its answer is a fresh survey's",
+                land2.stamp() != stamp2 && ranRestated == 1 && dr == null, String.format("stamp moved %b, %d surveys, far %d%s", land2.stamp() != stamp2, ranRestated, far, dr == null ? "" : ", differs in " + dr));
+    }
 
     /* =====================================================================
        4. NO DEMOLITION
