@@ -29,12 +29,12 @@ import java.util.Set;
 /**
  * The materials pictograms' model, checked (0.7.141, batch I11;
  * docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's
- * I11 row): IndustryView's figures held to the model's own reads in three
- * played towns built to cause each part of the picture, and three at their
+ * I11 row): IndustryView's figures held to the model's own reads in four
+ * played towns built to cause each part of the picture (the gold town, GoldMiningCheck's, since UX25), and three at their
  * founding where the plans order; and since 0.7.143 (batch I12)
  * IndustryPicture's layout of those figures, to scale and on the frame.
  *
- * WHY. The nine materials industries' Operations pages draw IndustryView's
+ * WHY. The ten industries' (the nine materials industries and, since UX25, Gold Mining) Operations pages draw IndustryView's
  * figures (batch I12): the fields as vessels, the feeds by where they came
  * from, each kind of works with its run and its gate, the products and who
  * took them, the power, the forest. A feed drawn from a seller that sold
@@ -44,8 +44,8 @@ import java.util.Set;
  * holds what it draws.
  *
  * What this has to prove:
- *   1. THE NINE: the view covers the nine industries and no other, each
- *      under its roof, and reads every one of them in every town.
+ *   1. THE TEN: the view covers the ten industries and no other, each
+ *      under its roof (Gold Mining's a pit's), and reads every one of them in every town.
  *   2. THE FIELDS: mines on typed fields - the works town's thermal coal and
  *      hematite and limestone by fiat beside its founding coking field, the
  *      copper town's sulphide by fiat beside its oxide field: each vessel is
@@ -74,7 +74,7 @@ import java.util.Set;
  *      Forestry's own; it settles where Forestry.settlesAt() says with the
  *      law and at the regrowth rule's depletion without; with 40% protected,
  *      at no less than 40%.
- *   8. THE WORDS AND COLOURS: every good the nine make or use has a colour of
+ *   8. THE WORDS AND COLOURS: every good the ten make or use has a colour of
  *      its own; every kind, vessel, part and line has its words.
  *   9. PURE: read twice, the same view, picture and strip; reading it makes
  *      no production row; the save before a read and after it is the same,
@@ -135,11 +135,11 @@ public class IndustryViewCheck {
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.CANADA);
 
-        Town works = works(), copper = copper(), wood = wood();
-        List<Town> towns = List.of(works, copper, wood);
+        Town works = works(), copper = copper(), wood = wood(), gold = gold();
+        List<Town> towns = List.of(works, copper, wood, gold);
         for (Town t : towns) printTown(t);
 
-        theNine(towns);
+        theTen(towns);
         theFields(works, copper, wood);
         everyGoodBalances(towns);
         everyFigure(towns);
@@ -239,6 +239,13 @@ public class IndustryViewCheck {
         return play("the wood town", g, null);
     }
 
+    /** The gold town: GoldMiningCheck's (four gold sites by fiat, a Mine & Mill on them, a coal plant and a water plant), played as the others, so a fixture causes Gold Mining's picture (UX25). */
+    static Town gold() {
+        Game g = GoldMiningCheck.town("industryviewcheck-gold");
+        FILES.add(g.getGameFiles());
+        return play("the gold town", g, null);
+    }
+
     /** Hands a town its workers, plays SETTLE_MONTHS, notes every industry's stock, and plays the month it is read on - `each` before every month. */
     static Town play(String name, Game g, Runnable each) {
         return play(name, g, each, null);
@@ -278,10 +285,10 @@ public class IndustryViewCheck {
         }
     }
 
-    /* ============================ 1. THE NINE ============================ */
+    /* ============================ 1. THE TEN ============================ */
 
-    static void theNine(List<Town> towns) {
-        out.println("\n--- 1. the nine industries, each under its roof, and no other ---");
+    static void theTen(List<Town> towns) {
+        out.println("\n--- 1. the ten industries, each under its roof, and no other ---");
         Sectors sectors = towns.get(0).game().getSectors();
         int covered = 0;
         boolean others = true;
@@ -290,9 +297,9 @@ public class IndustryViewCheck {
             if (IndustryView.covers(s)) covered++;
             else others &= IndustryView.of(towns.get(0).game(), s) == null;
         }
-        assertTrue("it covers the nine materials industries of Sectors.KEYS, and reads no other sector (null for each)",
-                covered == 9 && IndustryView.INDUSTRIES.size() == 9 && others);
-        assertTrue("...each under its roof: the four that dig a pit, Forestry its camp, the smelters a furnace, the kilns a kiln,"
+        assertTrue("it covers the ten industries of Sectors.KEYS (the nine materials industries and Gold Mining), and reads no other sector (null for each)",
+                covered == 10 && IndustryView.INDUSTRIES.size() == 10 && others);
+        assertTrue("...each under its roof: the five that dig a pit, Forestry its camp, the smelters a furnace, the kilns a kiln,"
                         + " the mills a mill",
                 IndustryView.roofOf(sectors.mining()) == IndustryView.Roof.PIT
                         && IndustryView.roofOf(sectors.coalMining()) == IndustryView.Roof.PIT
@@ -302,12 +309,13 @@ public class IndustryViewCheck {
                         && IndustryView.roofOf(sectors.heavyIndustry()) == IndustryView.Roof.FURNACE
                         && IndustryView.roofOf(sectors.copperRefining()) == IndustryView.Roof.FURNACE
                         && IndustryView.roofOf(sectors.cementConcrete()) == IndustryView.Roof.KILN
-                        && IndustryView.roofOf(sectors.woodProducts()) == IndustryView.Roof.MILL);
+                        && IndustryView.roofOf(sectors.woodProducts()) == IndustryView.Roof.MILL
+                        && IndustryView.roofOf(sectors.goldMining()) == IndustryView.Roof.PIT);
         boolean all = true;
         StringBuilder drawn = new StringBuilder();
         for (Town t : towns) {
             List<IndustryView.View> views = IndustryView.all(t.game());
-            all &= views.size() == 9;
+            all &= views.size() == 10;
             int n = 0;
             for (IndustryView.View v : views) {
                 all &= v.sector() == t.game().getSectors().byKey(v.sector().key()) && v.roof() == IndustryView.roofOf(v.sector())
@@ -316,7 +324,7 @@ public class IndustryViewCheck {
             }
             drawn.append(String.format(" %s %d;", t.name(), n));
         }
-        report("every town reads all nine, counted, each its sector's own and its buildings standing", all,
+        report("every town reads all ten, counted, each its sector's own and its buildings standing", all,
                 "drawn:" + drawn);
     }
 
@@ -810,7 +818,7 @@ public class IndustryViewCheck {
             own &= c != null && c.matches("#[0-9a-f]{6}") && !c.equals(RefineryView.TEXT_3);
             colours.add(c);
         }
-        report("every good the nine make or use has a colour of its own", own && colours.size() == goods.size(),
+        report("every good the ten make or use has a colour of its own", own && colours.size() == goods.size(),
                 goods.size() + " goods, " + colours.size() + " colours");
         boolean origins = true;
         for (IndustryView.Origin o : IndustryView.Origin.values()) origins &= IndustryView.colour(o).matches("#[0-9a-f]{6}");
@@ -878,7 +886,7 @@ public class IndustryViewCheck {
         String a = saved(g, 4), control = saved(g, 5);
         words(g);
         String after = saved(g, 6);
-        report("the city saved before the nine are read and after is the same save, byte for byte but its time stamp",
+        report("the city saved before the ten are read and after is the same save, byte for byte but its time stamp",
                 a.equals(control) && control.equals(after) && !a.isEmpty(),
                 String.format("%,d bytes", after.length()));
     }

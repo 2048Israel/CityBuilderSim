@@ -4691,13 +4691,46 @@ public final class KeptBench {
         if (picture instanceof SectorScreen.RefineryPicture r) return r.painted;
         if (picture instanceof SectorScreen.IndustryPane i) return i.painted;
         if (picture instanceof SankeyPane s) return s.painted;
+        if (picture instanceof SectorScreen.SectorPane s) return s.painted;
         return null;
     }
 
     /** What a picture (or a bar) holds now, in its order. */
     public static List<Node> partsOf(Pane picture) {
         if (picture instanceof SankeyPane s) return s.parts();
+        if (picture instanceof SectorScreen.SectorPane s) return s.parts();
         return new ArrayList<>(picture.getChildren());
+    }
+
+    /* ----- UX25: a sector's picture's hands ----- */
+
+    /** Every sector's picture on the page (SectorScreen.SectorPane: first on The month of a business with no other picture). */
+    public List<Pane> sectorPanes() {
+        List<Pane> out = new ArrayList<>();
+        each(column, n -> {
+            if (n instanceof SectorScreen.SectorPane p) out.add(p);
+        });
+        return out;
+    }
+
+    /** The sector pictures' camera: the screen's one, on the business shown (UX24's Camera). */
+    public SankeyPane.Camera sectorCamera() {
+        return ui.sectorScreen.pictureCamera;
+    }
+
+    /** What a sector's picture last painted (null before its first paint, or for another pane). */
+    public static ham.citybuildersim.IndustryPicture.Picture sectorPainted(Pane pane) {
+        return pane instanceof SectorScreen.SectorPane s ? s.painted : null;
+    }
+
+    /** A sector's picture's window, px: {width, height}. */
+    public static double[] sectorView(Pane pane) {
+        return pane instanceof SectorScreen.SectorPane s ? new double[]{s.viewWidth(), s.viewHeight()} : null;
+    }
+
+    /** The wheel turned on a sector's picture at (x, y), zooming it by `factor`, as the pointer would. */
+    public static void sectorWheel(Pane pane, double x, double y, double factor) {
+        if (pane instanceof SectorScreen.SectorPane s) s.wheel(x, y, factor);
     }
 
     /* ----- UX24: the Sankey drawer's hands ----- */

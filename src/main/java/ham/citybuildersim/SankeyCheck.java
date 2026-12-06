@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's
- * Operations on it, held to the model's own figures, and ui.SankeyPane kept across the clock's redraw and its camera.
+ * The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's books' money (the Operations flow of UX24 went to SectorPicture, UX25)
+ * on it, held to the model's own figures, and ui.SankeyPane kept across the clock's redraw and its camera.
  *
  * WHY (UX24, 2026-12-02). The game had three ribbon drawings of its own, and nothing held a band to the figure it drew:
  * the river floored every band at two px and nobody summed them, and the Operations card had no ribbons at all. The redesign
@@ -30,8 +30,8 @@ import java.util.Locale;
  *   3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS, within a cent, on the playtest's young town month by month, on its city
  *      of millions, and on a month with a deficit and one with a surplus, each caused by the policy rate under the world's and
  *      over it (KFS1): the river's sold abroad is getExports(), bought abroad tradeImports(), its
- *      closing band |balance()|, and THE MONTH foots; every sector's Operations has its inputs sum to inputsMoney(), its
- *      outputs to revenueMoney(), each band its row's moneyHome or moneyAbroad, and the plant foots; refused() and foot()
+ *      closing band |balance()|, and THE MONTH foots (UX25: the sectors' Operations Sankey left The month for the picture, and its lines with it);
+ *      refused() and foot()
  *      are empty for every Sankey drawn, at the panel's width and Wide's. And (UX20) Household money's flows, on the same two cities: each
  *      shape x tier cell's HouseholdFlow.of ends in statementFor()'s left over (a short month as its closing band in), its fees node
  *      is the statement's fees and its seven parts feePartsFor()'s fields, and each tier row's HouseholdFlow.ofTier ends in the
@@ -42,7 +42,7 @@ import java.util.Locale;
  *      tab and a line of BudgetLines.
  *
  *   4. THE PANE IS KEPT: across the clock's redraw the same SankeyPane is handed back, it paints nothing on a month its
- *      Sankey did not move, the page equals one built new, and the river's and the Operations page's scroll does not move.
+ *      Sankey did not move, the page equals one built new, and the river's and the books' Picture's scroll does not move.
  *
  *   5. THE CAMERA: a redraw at a zoom and a pan equals a page built new at the same camera, and the camera does not move;
  *      every width still foots at fit, 200% and 400%; the hairline count never rises as the zoom rises and hairline() is the
@@ -329,7 +329,6 @@ public class SankeyCheck {
             if (balance > CENT && !under) surplusesOver++;
             if (balance < -CENT && under) deficitsUnder++;
             river(g, young);
-            operations(g, young);
             households(g, young);
             government(g, young);
         }
@@ -357,7 +356,6 @@ public class SankeyCheck {
         }
         Tally big = new Tally();
         river(g, big);
-        operations(g, big);
         households(g, big);
         government(g, big);
         out.printf("the city of millions at month %d: %,d people, %d Sankeys%n", g.getMonth(), (long) g.getCohorts().total(), big.sankeys);
@@ -448,11 +446,11 @@ public class SankeyCheck {
 
     /** What section 3 found on one city, law by law. */
     static final class Tally {
-        int months, sankeys, sectors, cells, tiers, shorts, lefts, govMonths, govBands, govSurplus, govDeficit;
+        int months, sankeys, cells, tiers, shorts, lefts, govMonths, govBands, govSurplus, govDeficit;
         final List<String> govFoot = new ArrayList<>(), govBands2 = new ArrayList<>(), govResult = new ArrayList<>(), govClosing = new ArrayList<>(), govDoors = new ArrayList<>();
         final List<String> householdLeft = new ArrayList<>(), householdFees = new ArrayList<>(), tierLeft = new ArrayList<>(), tierFees = new ArrayList<>();
-        final List<String> refused = new ArrayList<>(), foot = new ArrayList<>(), river = new ArrayList<>(), inputs = new ArrayList<>(),
-                outputs = new ArrayList<>(), rows = new ArrayList<>(), closing = new ArrayList<>(), layout = new ArrayList<>(), tones = new ArrayList<>();
+        final List<String> refused = new ArrayList<>(), foot = new ArrayList<>(), river = new ArrayList<>(),
+                layout = new ArrayList<>(), tones = new ArrayList<>();
 
         /** The laws a Sankey that is not the river keeps (UX22's sheet and trade by partner): the river's own are not theirs. */
         void reportLaws(String where) {
@@ -467,10 +465,6 @@ public class SankeyCheck {
             check(where + ": foot() is empty for every Sankey drawn: THE MONTH and every plant foot within a cent", foot.isEmpty(), foot);
             check(where + ": the river's sold abroad is getExports(), bought abroad tradeImports(), its closing band |balance()|, "
                     + "income and capital their getters", river.isEmpty(), river);
-            check(where + ": every sector's inputs sum to inputsMoney() (" + sectors + " sector-months)", inputs.isEmpty(), inputs);
-            check(where + ": ...its outputs to revenueMoney()", outputs.isEmpty(), outputs);
-            check(where + ": ...each band to its row's moneyHome or moneyAbroad", rows.isEmpty(), rows);
-            check(where + ": ...and its closing band is revenueMoney() less inputsMoney(), on the side its sign sends it", closing.isEmpty(), closing);
             check(where + ": every Sankey laid out to scale at the panel's width and Wide's", layout.isEmpty(), layout);
             check(where + ": every tone is a Palette colour", tones.isEmpty(), tones);
             check(where + ": Household money's flows were drawn for the cells and the tier rows the city has (" + cells + " cells, " + tiers
@@ -582,41 +576,6 @@ public class SankeyCheck {
             }
             if (Math.abs(f.in(HouseholdFlow.FEES) - drawn) > CENT || Math.abs(f.out(HouseholdFlow.FEES) - drawn) > CENT)
                 t.note(t.tierFees, m + ": fees node " + f.in(HouseholdFlow.FEES) + " in, " + f.out(HouseholdFlow.FEES) + " out vs parts " + drawn);
-        }
-    }
-
-    /** Every sector's Operations on this month. */
-    static void operations(Game g, Tally t) {
-        for (Sector sec : g.getSectors().all()) {
-            SectorFlow.Flow f = SectorFlow.of(g, sec);
-            Sankey s = SectorFlow.sankey(f);
-            t.sectors++;
-            String m = "month " + g.getMonth() + " " + sec.key();
-            common(s, m, t);
-            double in = 0, outs = 0;
-            for (Sankey.Link l : s.links()) {
-                if (l.from().startsWith("in:")) in += l.amount();
-                if (l.to().startsWith("in-back:")) in -= l.amount();
-                if (l.to().startsWith("out:")) outs += l.amount();
-                if (l.from().startsWith("out-back:")) outs -= l.amount();
-            }
-            if (Math.abs(in - f.inputsMoney()) > CENT) t.note(t.inputs, m + ": " + in + " vs " + f.inputsMoney());
-            if (Math.abs(outs - f.revenueMoney()) > CENT) t.note(t.outputs, m + ": " + outs + " vs " + f.revenueMoney());
-            for (SectorFlow.In i : f.inputs()) {
-                String id = i.service() ? i.name() : i.good().name();
-                band(s, "in:" + id, "in-back:" + id, Sankey.Kind.FLOW, i.moneyHome(), m + " " + id + " home", t);
-                band(s, "in:" + id, "in-back:" + id, Sankey.Kind.ABROAD, i.moneyAbroad(), m + " " + id + " abroad", t);
-            }
-            for (SectorFlow.Out o : f.outputs()) {
-                String id = o.work() ? o.name() : o.good().name();
-                band(s, "out:" + id, "out-back:" + id, Sankey.Kind.FLOW, o.moneyHome(), m + " " + id + " home", t);
-                band(s, "out:" + id, "out-back:" + id, Sankey.Kind.ABROAD, o.moneyAbroad(), m + " " + id + " abroad", t);
-            }
-            double margin = f.revenueMoney() - f.inputsMoney();
-            double left = s.out("margin"), right = s.in("shortfall");
-            boolean ok = margin > CENT ? Math.abs(left - margin) <= CENT && right == 0
-                    : margin < -CENT ? Math.abs(right + margin) <= CENT && left == 0 : left == 0 && right == 0;
-            if (!ok) t.note(t.closing, m + ": margin " + margin + ", in " + left + ", out " + right);
         }
     }
 
@@ -801,18 +760,6 @@ public class SankeyCheck {
         double drawn = 0;
         for (Sankey.Link l : s.links()) if (l.from().equals(from) && l.to().equals(to)) drawn += l.amount();
         if (Math.abs(drawn - amount) > CENT) note(faults, what + ": " + from + " -> " + to + " drawn " + drawn + " vs " + amount);
-    }
-
-    /** One row's band: the links of this kind between the plant and the row's node (or its "back" node) carry |money|. */
-    static void band(Sankey s, String key, String back, Sankey.Kind kind, double money, String what, Tally t) {
-        double drawn = 0;
-        for (Sankey.Link l : s.links()) {
-            if (l.kind() != kind) continue;
-            boolean mine = l.from().equals(key) || l.to().equals(key) || l.from().equals(back) || l.to().equals(back);
-            boolean plant = l.from().equals(SectorFlow.PLANT) || l.to().equals(SectorFlow.PLANT);
-            if (mine && plant) drawn += l.amount();
-        }
-        if (Math.abs(drawn - Math.abs(money)) > CENT) t.note(t.rows, what + ": " + drawn + " vs " + money);
     }
 
     /** The laws every Sankey drawn keeps: nothing refused, every node footed, to scale at both sizes, every tone a Palette colour. */
