@@ -1,13 +1,16 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 11:47:** Fresh ALL dry run active on BOX
-`/home/jerus/cbs/runs/cbs-gate-MA2-b7KZHBCq`, started11:45:12-04:
-branchde7b23e8c on main74c5a7ed4; source unchangedf979/0a770.
-Rootwrapper34340/handle2428, toolsession71910, timeout14400;
-driver `target/MA2-dry287.txt`, metadata `target/ma2-dry287.*`.
-One read-only audit helper now owns the reading; all Replay jobs ended.
-Replay has NO waiver; another Replay red stops for a mail. Marker stays.
-UX23 shipped0.9.287, main74c5a7ed4,
+**Current, 12-06 12:51:** Fresh native ALL is complete known-only:
+300 selected,290 native0/10 known native1,19 known assertions,0 NEW.
+Replay native0; root read unnamed.txt IN FULL,0 bytes. Gate exit1 at
+16:43:00Z solely because root pushed71b notes-only while it testedde7;
+this violated the no-push rule. Source/approvals/ship unchanged. Native
+seal verified1125/1125. Orchestrator1246 accepts green/reusable under
+the normal documentation-only advance guards; no further dry run.
+All audit jobs ended; final notes then ship-only readiness commit/push
+are authorized. Runb7KZHBCq onmain74c5, branchde7. Wrappers71910/34340
+and wait1..4 are reaped. After the final push, no push to batch/MA2 until
+the orchestrator mails shipped. UX23 shipped0.9.287, main74c5a7ed4,
 merged at0a77033ef; guarded fast0, maps regenerated, Stale0firm/251soft.
 The interface-only ship owes no80. Matched ORIGINAL Replay controls
 are complete: merged MA2 zero failures in5, exact74c5 zero in5, native/
@@ -2954,6 +2957,115 @@ unset for dispatch. Driver confirms BOX native Earth/world paths and
 kept run `/home/jerus/cbs/runs/cbs-gate-MA2-b7KZHBCq`. Never overwrite
 the historical LFV run or `target/MA2-dry.txt`. No readiness claim until
 gate exit/native completeness/seal/unnamed reading and final records.
+
+Dry progress/protocol correction (12-06 12:07): root pushed71b27c18a
+notes-only at11:48 after the11:45 native launch. This contradicts the
+contract's "pushing nothing meanwhile"; root acknowledged it and stopped
+further pushes until the run ends. Native tested branch remainsde7,
+not71b; no source/resources/pom/approvals/ship change occurred. The
+initial tested-source manifest was captured before any publisher cleanup;
+do not substitute the later notes HEAD. No gate file was changed.
+
+The literal foreground `tools/wait.sh --line target/MA2-dry287.txt
+'gate +exit [0-9]|^exit [0-9]' --for 9` started in a bounded600s window:
+Windows35500/handle2484, toolsession61027, metadata/logs
+`target/ma2-dry287-linewait1.*`. Original gate wrapper34340/session71910
+remains held. Repeat the line wait if its nine-minute window expires;
+reap both sessions before final records. No JVM is started by this wait.
+
+Initial native provenance: gate1679792/startticks142864712,
+ship1679966/guardian1679967, AllChecks1683747/start142867208; actual
+JDK21.0.13+9, exact run clone, --gate plus5 direct nightlies, native named
+Earth/world, Monocle/software flags. Captured native children include
+Kept1683773/start142867211, PanelPages1683834/start142867613 and
+CentralBank1683837/start142867613. Current registry310 with15 nightly
+and5 direct picks expects300 executions; it does not mean310 ran.
+Combined known input SHA256
+`821f80360e1adc6f9de19964d8cdb48df9c2b4c52c48b6933823367a726955ec`.
+Initial source manifest99fb0743... is retained by the helper; tested
+Bank07c2/Credit05c25 match accepted source. Own watcher32392,
+created15:50:05.995653Z/handle460, toolsession64989, one read-only SSH
+per45s. Inspect detachedde7 setup git35596 ended0.
+
+At16:05:57Z nine logs had started with seven completion-footer candidates.
+Full CentralBank/Kept/PanelPages have footers; MoneyPages printed all OK,
+Prism faults0, DrawnEdge young-town geometry running. These are progress
+observations, not final native-exit/coverage/green claims. Replay remains
+unstarted at that snapshot; no gate exit or completion seal yet.
+
+### Final native ALL and accepted guarded reuse (12-06 12:50)
+
+Run `/home/jerus/cbs/runs/cbs-gate-MA2-b7KZHBCq`, copied to
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-MA2-b7KZHBCq`, tested branch
+`de7b23e8c7fb77fbf05167c50b37a92aff1e821b` on main
+`74c5a7ed4c9c44460a5d1501e5ba0fe90b43deff`. Source is unchanged from
+reviewed model plus the accepted0.9.287 interface merge. Native suite
+finished in3436s with exit3: registry310, selected300, all300 complete,
+290 native0 and10 known native1,19 known assertions/39 known records,
+zero NEW, zero missing/duplicate/unexpected native exits. The ten known
+harnesses are AutoBuild, CopperRefining, Denomination, Monetary, OrderDoor,
+Plan, PowerPlan, PriceLevel, RailDraw and Road. No new waiver was added.
+
+Replay native0, original failed-worker assertionOK, complete0-failure
+footer. RPL1 remains queued only. Credit108, Bank637 and SaveFile native0
+(2262 reported successful labels); full CentralBank490, Pace157,
+Kept7890 and MoneyPages1787 emitted OK. Named21 outcomes remain19
+native0 and Price/Monetary exact knowns; the extra full CentralBank,
+Haulage and DrawnEdge paths also complete native0. MoneyPages Prism
+faults0. Compile/maps pass, Stale0firm/251soft. Counts are emitted labels
+where stated, not a new unique-assertion total.
+
+Coverage limits remain explicit:3 timing assertions SOFT and3 path
+assertions OBSERVED; WorldMarket's two raw timing skips; Price's
+post-month70 twin equalities and Prize20's lab-stake path skipped when
+their conditions were not reached. Kept's missing Bank-action/no-bank
+fixtures are not claimed exercised. Landmass AL1 printed0 cue months/
+0 links, not link-path proof. Instantaneous borrowed/tail-footer matches
+are not cumulative native-pass counts. Native final exits, not those
+progress candidates, establish the300 outcomes above.
+
+Root read copied `unnamed.txt` IN FULL:0 bytes. Gate exit1 at16:43:00Z,
+wrapper1, solely the16:42:55 branch-ref guard: de7 moved to71b27c18a
+through root's notes-only push during the run. Root owns this protocol
+error; native source/resources/pom/approvals/ship were unchanged. It is
+not a new check red or a gate0 claim. Mail20261206-124504-484-MA2-998c
+reports the result. Gate folder was never changed, loaded or rejudged.
+
+Orchestrator urgent mail20261206-124603-388-orchestrator-c462 (read/done)
+explicitly accepts green/reusable: ordinary `tools/gate-reuse.sh load`
+allows branch advances limited to MA2-notes/MA2-ship/known-reds, and
+main advances of Markdown outside docs/ensemble. Branch71b is notes
+only; his main8fd94a001/1537fad43 changes QUEUE.md and AP13.md only.
+No reuse dry run is owed. This is the normal guard policy applied by the
+orchestrator, with no disabled check, fabricated exit or loader execution.
+
+Seal: all1125 listed files verified locally/remotely,0 mismatch/missing;
+manifest SHA256
+`cb1513fd9d692794135a8cd99bd20c9ff9948ee09d3454266f7b1abb9cc1a081`.
+Initial988-source manifest SHA256
+`99fb0743883f4c704637082f75f0c7fc2e8abe8e01a76e735148abe3e277b3f2`.
+Final cleanup manifest differs in22 source hashes because the publisher
+aborted its unfinished merge; final cleaned main is not claimed as the
+tested source. Initial/final data match; that is not continuous-history
+proof. Actual sampled JVMs were JDK21.0.13+9/native data/Monocle/software;
+per-JVM starts were sampled, not exhaustively reconstructed.
+
+Final reader `../ma2cx-inspect/target/ma2-dry287-reading.md`, SHA256
+`10e6b55455c3cbf2a0201ab51813dea018d43db2d2842f582704024d684342cd`;
+JSON SHA256
+`0f89e57f4e35d0c75585b3b13cb9f235db52da77132894570628f0585c64ac11`.
+Reader completed98 exact-identity end checks,0 survivors; all72 watcher
+SSH reads exited0. All own jobs ended. Root gate wrapper34340/session
+71910 ended1; line windows1..3 ended3 only on their bounded deadlines,
+window4 ended0 on the exact gate-exit line. Window2 PID35980/session81153,
+window3 PID20708/session9670, window4 PID28304/session25061 are reaped.
+
+Final order: notes record committed first; ship file alone last, first-line
+gate-run comment for b7KZHBCq and provisional marker removed, parser
+checked, push and verify exact origin commit/marker absence, mail READY
+and report ready bus state. After that push, freeze batch/MA2 until the
+orchestrator mails shipped. No source, map, approval, manual or model
+change follows the dry run; accepted final80 remains unchanged.
 
 ### For the manual (star24)
 
