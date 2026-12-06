@@ -1,0 +1,8 @@
+Source 59ebb60af; control main ed9b03600; root a198d554b changes docs only; production source unchanged.
+Fast: exit 0, Stale 0 firm. Native 7: judge 0, Prize 283 / Policy 1278 assertions, technical faults 0; JDK 21.0.4 with -XX:GCLockerRetryAllocationCount=100.
+Named 8: common judge 3, no NEW; Kept box wrapper 3/raw exit 2, exactly 2 KSV1 assertions, renderer/startup faults 0.
+KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
+KeptCheck | Services in the panel, Utilities, Power: ...its scroller and content are the same and the scroll is where it was put after every month (3 of 4, scrolled to the middle; [month 7219: the place moved from 6.0 px to 4.2 px]) FAIL
+Hard timing: judge 3, exact 18 harnesses/201 TSV rows, no NEW; only PW2-B/FS3/MSC1; 33.5904>25 ms and 536.214/577.224>500 ms; budgets unchanged.
+Both registered box trace exits 0; 8/8 MD5 and bytes identical (7 x 2405 lines, borrow 31). CSV SHA256 d3aefd7f3543aeef5b86948ae96492697c8b0e468067c87739a9081afcdfe12d.
+Receipts: target/ux23-post-cbac-{fast-checks,native7-checks,kept-box-checks,named-checks,timing-checks}; target/ux23-trace9-comparison.txt and ux23-{main,branch}9-checks. ZERO owned background jobs; no production edits, commits, or staging.

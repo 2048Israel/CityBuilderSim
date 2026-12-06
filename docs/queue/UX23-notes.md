@@ -10,27 +10,29 @@ of what a screen draws) and read-only getters; no save change.
 
 Codex took over aa12ba2da, merged HF1 at f5dfcec8d, UX25 at 831d1d18e,
 and CBAC1 main ed9b03600 (0.9.286) at source 59ebb60af. Product work is
-complete; UX23 changes no month or save. The fast check is green. On the
-fresh merged source, all seven short native checks are green, including
-Prize and Policy, with zero technical faults. Kept remains pending. The fresh
-trace pair exits 0 with all eight files byte-identical; no ensemble is owed.
-Earlier matched-main controls and trace proofs are kept.
+complete; UX23 changes no month or save. Main was fetched again and is
+included. The fast check is green, Stale 0 firm. Final named eight are
+**3 (known-only)**: seven native checks green, including Policy 1,278 and
+Prize 283; Kept on the box has exactly the two KSV1 Services assertions,
+matched on main. Renderer/startup faults are zero. No guard was loosened.
 
 Fresh exact hard timing on the box exits **3 (known-only)**: 15/18 green,
 PlanCheck PW2-B, SaveSlot FS3 and Map MSC1, with no new red and no budget
-raised. The original matched-main controls still apply. Save/conservation
-correctness is not waived. Receipts: `target/ux23-post-cbac-timing-checks`.
+raised. The matched-main controls apply; no save/conservation correctness
+assertion is waived. [The final check receipt](UX23/current-checks.txt) gives
+all source, machine, result and artifact provenance.
 
-All four final picture9 walks are complete on main ed9b03600 and branch
-source 59ebb60af: 214 native Windows PNGs at months 117/2406, zero renderer
-faults, all CRCs/hashes verified. Every actual start was below 80% committed.
-Pictures7 on the box are rejected for 817 Monocle faults; PPF1 is queued.
-Prior pictures8 and the earlier trace receipts remain separately recorded.
+The fresh default trace pair exits 0 with all eight files byte-identical;
+no ensemble is owed. All four final picture9 walks are complete on main
+ed9b03600 and branch source 59ebb60af: 214 native Windows PNGs at months
+117/2406, zero renderer faults, all CRCs/hashes verified. Every actual start
+was below 80% committed. Rejected box pictures7 logged 817 Monocle faults;
+PPF1 is queued, and the previous clean receipts are preserved separately.
 
 The stranger's review is owed: money `ui/BankRulesPane.java`, threading/UI-wide
-`ui/UserInterface.java`. Pick ALL 310; the provisional marker remains. When
-these remaining checks finish, push and mail ?UX23 mends at <commit>?; the
-review and orchestrator's dry-run go follow. No dry run or ensemble started.
+`ui/UserInterface.java`. Pick ALL 310; the provisional marker remains. Push
+and mail ?UX23 mends at <commit>?; the review and orchestrator's dry-run go
+follow. No dry run or ensemble has been started. All owned jobs are finished.
 
 ### Paused, 2026-12-05 13:50 (Claude's budget stop): where the next builder starts
 
@@ -318,24 +320,27 @@ review and orchestrator's dry-run go follow. No dry run or ensemble started.
 
 ## The checks
 
-Post-CBAC1 refresh is in progress at 59ebb60af. Both fast compiles are green.
-The nightly took the box at 06:30 UTC and stopped the first fresh named
-attempt; official waiters did not reserve or displace it. At 02:36 Halifax
-the orchestrator authorized direct laptop non-timing named checks and the
-deterministic trace pair, one JVM at a time below 80% committed memory,
-while hard timing waits for the box. No such JVM starts beside the native
-main9-big walk begun before nightly. The box picture7 renderer faults were
-reported as a technical block; at 02:40 the orchestrator confirmed all four
-walks native on the laptop, ed9b03600 before and 59ebb60af after, serial
-below 80% committed. All four actual picture-start readings are below 80%.
+Final source 59ebb60af includes CBAC1 main ed9b03600; subsequent commits
+change records only. Fast is green with Stale 0 firm. Seven short native
+checks pass, common judge 0, 1,911 seconds, zero technical faults: Prize
+283/283, Policy 1,278/1,278, MapHooks, ConstructionPage, UiSteady, Frame and
+OpeningPolicies. JDK 21.0.4 uses GCL1's retry-allocation flag 100. Each laptop
+JVM starts alone with a fresh committed-memory reading below 80%.
 
-Fresh CBAC1 source 59ebb60af: all seven short native checks pass, common
-judge 0, 1,911 seconds, zero technical faults. Prize and Policy remain green.
-Fresh box hard timing returns 3, with 201 TSV rows, 15/18 harnesses green
-and no new red. SaveSlot is 33.5904 ms against 25; Map's two printed clocks
-are 536.214 and 577.224 ms against 500; existing PlanCheck PW2-B is known.
-All exact laws and budgets remain unchanged. Receipts are
-`target/ux23-post-cbac-{native7,timing}-checks`. Kept's fresh result follows.
+Kept runs on the box: wrapper/common judge 3, raw assertion exit 2, exactly
+the two KSV1 Services failures quoted in [the final receipt](UX23/current-checks.txt).
+Its renderer/startup faults are zero. The combined named-eight common judge
+returns 3 with no new red. The fund split guard is green and stays strict.
+
+Fresh box hard timing returns 3: exact 18 harnesses, 201 TSV rows, 15/18 green,
+no new red. SaveSlot is 33.5904 ms against 25; Map's two printed clocks are
+536.214 and 577.224 ms against 500; existing PlanCheck PW2-B is known. All
+laws and budgets remain unchanged. Receipts are
+`target/ux23-post-cbac-{fast,native7,kept-box,named,timing}-checks`.
+The nightly interrupted the first fresh box attempt; final placement was
+serial native non-timing checks, box Kept/trace and box hard timing, as the
+orchestrator directed. Admitted work was allowed to finish after the 03:07
+clarification; all final receipts are complete, and no owned job remains.
 
 Pre-CBAC1 source 831d1d18e, main d76c762e4: the eight-name box run took 863 seconds.
 PolicyPagesCheck is 1,278/1,278; PrizeCheck 283/283. MapHooksCheck,
