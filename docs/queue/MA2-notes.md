@@ -1,17 +1,14 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 10:37:** Complete failedALL audit recorded:
-297complete,19knownassertions+Replay1new. Originalmain0/14; MA2one/5
-plusdryred (2/6). Six originals15..20 await UX23 BOX priority. Static2
-finished: no direct changed-price read in inspected generator inputs;
-actual Type[]/CityMap/raster still UNPROVEN because cachedmapsABSENT.
-Cleanup can submit before old counter predicate; hypothesis only, red
-predicate uncaught. No source/fixturechange/waiver;8790source preserved.
-Read-only admissionwatch PID30260, creation10:35:30.0468202-04,
-`target/ma2-replay-admission-watch.*`, session62338, starts NO test.
-On admission, six ORIGINAL maincalls first, preserving preempted15's
-artifacts in new attempt dirs. Then minimum late-predicate diagnostic.
-Provisional stays; accepted modelreview/final80 unchanged.
+**Current, 12-06 11:13:** Required ORIGINAL controls complete: exactmain
+ed9 has0/20 failures; MA2 has1/5 direct, plus the failed dry run (2/6).
+Six resumed calls15..20 each native/judge0,273 OK; all owned jobs ended.
+Root mailed the counts at11:07. No causal clearance or fixture repair:
+helper now prepares a minimal late-predicate diagnostic for root review.
+UX23 gate has BOX priority from11:10; named checks wait admission.
+Completed ALL297 audit/19known+Replay1new and accepted80/modelreview
+stand below. CachedmapsABSENT; actualgeneratedmap/raster equality
+remainsUNPROVEN. Provisional marker stays; no readiness claim.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2730,6 +2727,56 @@ checks:none/reserved:none; it NEVER starts a check. Max7200s, no JVM.
 Actual nextnamed call still takes admission and UIpriority. If resumed,
 use new attemptdirs for15..20, preserve preempted15 and all priorproofs.
 Do not end a turn while this ownwatch/helper/job runs.
+
+Admissionwatch COMPLETE0:10:55:22-04, explicitYES/noheavy/check/reservation,
+started NO test; Windows30260/handle2436 ended, toolsession62338 reaped.
+Rootinbox empty10:56:27, WinOS49.91%/Counter49.86%. Replay helper resumed
+only ORIGINAL exactmain15..20 after fresh14:59 admission, restoredguarded
+BOXdispatch/localrefuse97 JAVA tools; sourceed9clean/originalprobeSHA
+caa484f6e0653220d7463f1cf6a7d30105b5217cf1c6fc34df43ec938ced16aa.
+NEW native-main-original-15-resume1 etc preserve cancelled15. Noobserver
+property/source/earlyexports. Sequence34740/tool14970 ownsmonitor35380/
+Bash29428; actualcompletedcounts remain pending, each takes admission/UI
+priority; source/class/data externalreadonlyhashes captured afterstart.
+No ownwaitingcaller is left indefinitely afterpreemption.
+
+Tiny sourceclarification: MapView.WORKER297/Worker310-328 is one
+ThreadPoolExecutor thread/core=max1 with FIFO LinkedBlockingQueue;
+execute counts submissions before queue. Emptybarrier.get normally
+means earlier injectedtask FINISHED, not outcomevalidated: askNodes
+1268-1302 may cancel, postfailure, or throwwithoutposting when serial0.
+OriginalFutureexception is not inspected. Postedanswer precedes final
+fx call by PlatformFIFO, but pulses/context/adoptionguards still matter.
+FX/QUOTES331 and inTransit590 use otherexecutors/Worker. Staticonly,
+no newjobs/sourcechange. Minimumlatediagnostic must record primitive
+failed/counter/context/serial state, preserving originalboolean before
+logging; NOT selected or launched before the six originalscomplete.
+
+### Replay original controls complete (12-06 11:13)
+
+All six resumed originals15..20 passed on exactmain ed9: native child0,
+official judge0,273 OK each. Main aggregate0/20; MA2 direct1/5 plus
+the full dry run gives2/6. The six observation MA2 runs and one observed
+main run remain separate from these original denominators. No diagnostic
+property, early export or hook was present in any of the six controls.
+All13 incidental CSS warning signatures recur unchanged. Old canceled
+attempt15 is preserved and excluded; new resume1 directories hold proof.
+
+Helper restored8790 clean. Eight source hashes, nine class-file hashes
+and native data hashes agree across the six exactmain runs. JDK21,
+GCLocker100 and Monocle were captured. All185 captured remote identities
+and157 SSH calls ended; sequence34740/tool14970 ended0. Windows handle
+waits are preserved; creation timestamps were not separately sampled.
+Final evidence: `../ma2cx-replay/target/ma2-replay-six-final.json`, SHA256
+`88b7793ad50fc9479ca2589817debcf4e0a7caef18cc01a8f3fcd08da1a609fe`.
+Root mail20261206-110747-689-MA2-f953 reports counts and limits.
+
+Next is prepare-only review of a probe-only late-predicate observation;
+no fix is selected. Preserve original evaluation and log only afterward,
+distinguishing failure adoption, requests during three same-key paints,
+and requests during cleanup. Cleanup-submission is still a hypothesis.
+Orchestrator1110 mail20261206-111009-389-orchestrator-6ea0 gives UX23's
+gate BOX priority; read/done, helper informed. No check or dry run started.
 
 ### For the manual (star24)
 
