@@ -24,12 +24,14 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Finishing checkpoint (12-06 04:57):** all original stopped-gate source
+**Finishing checkpoint (12-06 05:14):** all original stopped-gate source
 mends are accepted, including star23's hardened MoneyPages patch. Merged
 main0.9.286; guarded fast passed and pushed938a9bc9b. Full final named
 verification is running on that shipping source. Full KeptCheck passed7843
-OK/0 FAIL and hardened FINAL MoneyPages1787 OK/0 FAIL; remaining19 named
-checks are pending. Then
+OK/0 FAIL, hardened FINAL MoneyPages1787 OK/0 FAIL and WorldMarket143/143.
+PriceLevel finished85959 OK/one exact PLT1 known red, judge/batch3 with no
+new reds; its post-m70 equality skips are a coverage limit. Remaining17 named
+checks are pending; Monetary next. Then
 request the80 slot. Latest03:03 box
 order requires `MA2 80? <commit>` after
 mends/main: UX23 timing and UX26 KeptCheck have priority. No80 or readiness
@@ -1969,6 +1971,37 @@ proof now supersedes the explicitly intermediate1784 result for readiness.
 Evidence worker `target/final-verify/` report/summary, complete named log
 and source/process manifests. WorldMarket next; remaining19 named checks,
 fresh80, rescue money review and ALL dry run remain pending.
+
+### WorldMarket and exact PriceLevel accounting (12-06 05:14)
+
+Final WorldMarketCheck on938a9bc9b: BOX check-check.uxL271,143 emitted
+OK/0 FAIL, official judge/batch0,47s box. Full-file section16 manufactured
+chain and timing coverage read, no data/toolkit skip. Source tree/data/class
+manifest matched; wrapper/local JVMs ended0 and source clean. Mail
+20261206-045840-832-MA2-final-verify-ef9a.
+
+PriceLevelCheck first attempt check-check.1YFY7F was interrupted by SSH reset,
+setup1; it is neither a harness red nor green. Local full-suite fallback
+was refused and ran ZERO local Price assertions. Before retry the helper
+verified owned remote serve2587777 absent/run directory gone and all owned
+local processes ended. Preserved complete attempt separately under worker
+`target/final-verify/PriceLevelCheck-interrupted-20261206-0503`.
+
+Fresh retry172.7s:85959 OK/one FAIL, the EXACT PLT1 month71 label; official
+judge/batch3 and new-reds empty. The label fix is verified on final shipping
+source, with no new source/tolerance/waiver change. The original post-month70
+nominal/real/count equalities are explicitly SKIPPED by the path observation
+because rounding was not reached; this is a coverage limit, not a toolkit
+skip or proof of those later equalities. Full7.75MB raw output was read by
+Python. Ended only own slow non-JVM PowerShell report-reader16616 and its
+queued tool parent25700 after exact command/parent/creation identity and
+retained handles were verified; no harness ran in that tree, Monetary had
+not started. Replaced reporting logistics with streaming Python; no Price
+rerun/source diagnosis from that delay. Both final and interrupted outputs
+remain distinct. Mail20261206-051425-676-MA2-final-verify-5a74; complete
+source-bound synthesized counts/observations in worker
+`target/final-verify/{report.md,summary.json}`. Monetary next,17 remaining
+named checks;80/review/dry run still pending.
 
 ## What a player sees
 
