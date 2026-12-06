@@ -54,13 +54,13 @@ public final class HomeMarket {
     public static final double NATURAL_VACANCY = .07;
     /** The months the class's empty share is averaged over (its running mean): a home's lease, and a new building's letting up. */
     public static final int VACANCY_LAG = 12;
-    /** What a cohort's asking price falls by each month of the age its ask is struck at (askAge), of the quote (estimated). */
-    public static final double COHORT_CUT = .01;
-    /** The least a cohort asks, of the quote, however long it has waited (estimated). */
-    public static final double COHORT_FLOOR = .8;
-    /** The months in a step of the age a cohort's ask is struck at, so a class lists a few lots (ages 0, 3, 6, up to 21 and over) and not a price for every month a cohort has waited (estimated). */
+    /** The share an exit's ask falls each month it stays listed and unsold, a cohort's or Real Estate's: RES1's starting value (spec-real-estate 7.3, ★6; 0.5% and 2% are its sensitivity, docs/queue/RES5-notes.md). */
+    public static final double MARKDOWN = .01;
+    /** The least an exit asks: a cent, the smallest positive price, so an unsold home is held at it and never given away (scaled with the money at a redenomination: the market's tick). */
+    public static final double ASK_TICK = .01;
+    /** The months in a step of an exit's ask band, so a class lists a few lots (bands 0, 3, 6, up to 21 months listed and over) and fresh homes never average into older, marked-down ones (estimated). */
     public static final int COHORT_AGE_STEP = 3;
-    /** The age, in months, at which a cohort's ask stops falling: the last step, where COHORT_FLOOR binds (estimated). */
+    /** The months listed at which a row reaches its last ask band, where rows of a seller and class coalesce (estimated). */
     public static final int COHORT_AGE_CAP = 21;
     /** The months of its operating outgoings Real Estate keeps before it spends its cash on a cohort's homes (estimated). */
     public static final double SPARE_MONTHS = 3;
@@ -92,8 +92,23 @@ public final class HomeMarket {
 
     /* ===================== the names ===================== */
 
-    /** Who is selling: the four cohorts that must sell (a home is Real Estate's to list by its own pace, so it is no cohort). */
+    /** Who is selling: the four cohorts that must sell (a home is Real Estate's to list by its own pace, or by its exit: Exit, so it is no cohort). */
     public enum Kind { ESTATE, OUTBOUND, DEFAULT, SPARE }
+
+    /** Why Real Estate is selling homes it would otherwise hold (RES5): its spare-capacity rule (a glut it loses money on) or its distress rule. */
+    public enum Intent { ORDINARY, DISTRESSED }
+
+    /**
+     * The exits' flows (RES5): Real Estate's homes put up for sale and their asks at intake; its exits' homes sold, what they fetched and
+     * their months on the market (a sum of homes x months: its mean is over the homes sold); exit homes a fire or a buy-out took; and
+     * what the month's markdown took off the asks of the stock that stayed listed, Real Estate's and the cohorts'. No money moves at
+     * any of them but a sale: an ask is no payment.
+     */
+    public static final String EXIT_HOMES_IN = "homes put up by Real Estate's exits", EXIT_VALUE_IN = "exits' asks put up",
+            EXIT_HOMES_SOLD = "homes sold from Real Estate's exits", EXIT_VALUE_SOLD = "exits' sales",
+            EXIT_MONTHS_SOLD = "homes x months listed, exits sold", EXIT_HOMES_GONE = "homes gone from Real Estate's exits",
+            COHORT_MONTHS_SOLD = "homes x months listed, cohorts sold",
+            MARKDOWN_EXITS = "exits' asks marked down", MARKDOWN_COHORTS = "cohorts' asks marked down";
 
     /** The month's flows by name: money lines unless the name starts with "homes" (a count). */
     public static final String CLOSING_TAX_PAID = "closing tax", PREMIUMS = "premiums", LOANS_ADVANCED = "loans advanced",
@@ -136,7 +151,11 @@ public final class HomeMarket {
         }
     }
 
-    /** Homes that must be sold, summed by kind, source cell, class and whether the loan is insured: the position's fields as totals, and the months waited. */
+    /**
+     * Homes that must be sold, summed by kind, source cell, class, whether the loan is insured and ask band: the position's fields as
+     * totals, the months waited, and what each home asks (RES5: its own, struck at intake and marked down while it stays unsold; 0 is
+     * not struck yet, which its first listing strikes at the class's quote).
+     */
     public static final class Cohort {
         public Kind kind;
         public String cell;
@@ -145,10 +164,15 @@ public final class HomeMarket {
         public boolean insured;
         public double homes, basis, balance, rateWeight, owedLoan, owedFee, owedTax, owedCost;
         public int age;
+        /** RES5: the ask per home (saved), and the band of months listed it is keyed by: band(age) at rest, so not saved, set again on restore. */
+        public double ask;
+        public transient int band;
         public Cohort() { }
         private transient Key key;
         /** The posting it was last settled in. */
         private transient Posting settled;
+        /** Whether this month's listing offered it (markdown() cuts only what was offered and stayed unsold). */
+        private transient boolean offered;
         Key key() { return key == null ? key = new Key(recipe, dwelling) : key; }
         Owner owner() { return kind == Kind.ESTATE ? Owner.ESTATE : Owner.OUTBOUND; }
         Cohort copy() {
@@ -156,6 +180,7 @@ public final class HomeMarket {
             c.kind = kind; c.cell = cell; c.recipe = recipe; c.dwelling = dwelling; c.insured = insured; c.age = age;
             c.homes = homes; c.basis = basis; c.balance = balance; c.rateWeight = rateWeight;
             c.owedLoan = owedLoan; c.owedFee = owedFee; c.owedTax = owedTax; c.owedCost = owedCost;
+            c.ask = ask; c.band = band;
             return c;
         }
         /** Every total times f: the share of the row that a sale takes is f, what stays is 1 - f. */
@@ -164,11 +189,59 @@ public final class HomeMarket {
             owedLoan *= f; owedFee *= f; owedTax *= f; owedCost *= f;
         }
         void money(double s) {
-            basis *= s; balance *= s; rateWeight *= s; owedLoan *= s; owedFee *= s; owedTax *= s; owedCost *= s;
+            basis *= s; balance *= s; rateWeight *= s; owedLoan *= s; owedFee *= s; owedTax *= s; owedCost *= s; ask *= s;
         }
+        /** Takes another row of its seller and class in: every total summed, the ask at the two rows' value-weighted mean (the listed value kept), the older age. */
+        void absorb(Cohort o) {
+            ask = meanAsk(homes, ask, o.homes, o.ask);
+            homes += o.homes; basis += o.basis; balance += o.balance; rateWeight += o.rateWeight;
+            owedLoan += o.owedLoan; owedFee += o.owedFee; owedTax += o.owedTax; owedCost += o.owedCost;
+            age = Math.max(age, o.age);
+        }
+        CohortKey cohortKey() { return new CohortKey(kind, cell, recipe, dwelling, insured, band); }
     }
 
-    private record CohortKey(Kind kind, String cell, int recipe, String dwelling, boolean insured) { }
+    private record CohortKey(Kind kind, String cell, int recipe, String dwelling, boolean insured, int band) { }
+
+    /**
+     * RES5: Real Estate's homes of a class it has decided to sell (an exit: its spare-capacity or distress rule), by intent and ask band:
+     * how many of its titles, what each asks and its months listed. Only titles: the homes stand, keep their tenants and their bills are
+     * Real Estate's until a buyer pays for one (spec-real-estate 6.2). No home, building or loan has a row: a class's exit is at most
+     * a row an intent and band.
+     */
+    public static final class Exit {
+        public int recipe;
+        public String dwelling;
+        public Intent intent;
+        /** The ask band (band(age)): not saved, set again on restore. */
+        public transient int band;
+        public double homes, ask;
+        public int age;
+        public Exit() { }
+        private transient Key key;
+        private transient boolean offered;
+        Key key() { return key == null ? key = new Key(recipe, dwelling) : key; }
+        ExitKey exitKey() { return new ExitKey(recipe, dwelling, intent, band); }
+        Exit copy() {
+            Exit e = new Exit();
+            e.recipe = recipe; e.dwelling = dwelling; e.intent = intent; e.band = band; e.homes = homes; e.ask = ask; e.age = age;
+            return e;
+        }
+        void absorb(Exit o) { ask = meanAsk(homes, ask, o.homes, o.ask); homes += o.homes; age = Math.max(age, o.age); }
+    }
+
+    private record ExitKey(int recipe, String dwelling, Intent intent, int band) { }
+
+    /** Two rows' ask as one: the value-weighted mean, so the homes' listed value is what it was; an ask not struck (0) takes the other's. */
+    static double meanAsk(double h1, double a1, double h2, double a2) {
+        if (!(a1 > 0)) return a2;
+        if (!(a2 > 0)) return a1;
+        double h = h1 + h2;
+        return h > 0 ? (h1 * a1 + h2 * a2) / h : Math.max(a1, a2);
+    }
+
+    /** The ask band of a row so many months listed: its months in steps of COHORT_AGE_STEP, none past COHORT_AGE_CAP's. */
+    static int band(int age) { return Math.min(COHORT_AGE_CAP, Math.max(0, age)) / COHORT_AGE_STEP; }
 
     /**
      * One common recipe's account: the share of the recipe's weight the non-Real-Estate titles hold, the cash it holds, what it
@@ -197,6 +270,9 @@ public final class HomeMarket {
         public List<Account> accounts = new ArrayList<>();
         public Map<String, Double> flows = new TreeMap<>();
         public boolean struck;
+        /** RES5: Real Estate's exits, and the least an ask falls to in the money of the save (0, an older save's: ASK_TICK). */
+        public List<Exit> exits = new ArrayList<>();
+        public double tick;
     }
 
     /** A class's facts for the month, struck from the economy and the inventory: nothing here is saved. */
@@ -232,6 +308,8 @@ public final class HomeMarket {
      */
     static final class Listing {
         Cohort cohort;
+        /** RES5: the exit a lot of Real Estate's is from (null: its ordinary listing, or a cohort's lot). */
+        Exit exit;
         final List<Cohort> cohorts;
         final Kind kind;
         final Key key;
@@ -247,6 +325,12 @@ public final class HomeMarket {
         }
         /** A lot of a seller kind's cohorts (filled by list()). */
         static Listing lot(Kind kind, Key key, double price) { return new Listing(kind, new ArrayList<>(), key, false, 0, price); }
+        /** RES5: so many of an exit's homes, vacant or with their tenants, at its ask: Real Estate's own listing to the closing. */
+        static Listing exitLot(Exit e, boolean occupied, double homes) {
+            Listing l = new Listing(null, e.key(), occupied, homes, e.ask);
+            l.exit = e;
+            return l;
+        }
         /** Puts a cohort in the lot: its homes are for sale in it. */
         void add(Cohort c) { cohorts.add(c); if (cohort == null) cohort = c; left += c.homes; }
         Owner from() { return kind == null ? Owner.REAL_ESTATE : kind == Kind.ESTATE ? Owner.ESTATE : Owner.OUTBOUND; }
@@ -254,13 +338,7 @@ public final class HomeMarket {
         double homes() { double s = 0; for (Cohort c : cohorts) if (c.homes > 0) s += c.homes; return s; }
     }
 
-    /** What a cohort's ask is struck at of the quote: its age rounded down to a step of COHORT_AGE_STEP months, none over COHORT_AGE_CAP. */
-    static int askAge(int age) { return Math.min(COHORT_AGE_CAP, Math.max(0, age) / COHORT_AGE_STEP * COHORT_AGE_STEP); }
-
-    /** What a cohort of an age asks, of the quote. */
-    static double askShare(int age) { return Math.max(COHORT_FLOOR, 1 - COHORT_CUT * askAge(age)); }
-
-    private record LotKey(Key key, Kind kind, int step) { }
+    private record LotKey(Key key, Kind kind, int band) { }
 
     /** One class's titles as the closings read them: the inventory's owned and occupied by owner, Real Estate's owned being what the others leave of the homes. */
     static final class Held {
@@ -352,7 +430,73 @@ public final class HomeMarket {
     /** Sets whether the households buy homes (default true). */
     void setHouseholdBuying(boolean on) { householdBuying = on; }
 
+    /** RES5: Real Estate's exits, keyed by class, intent and band (saved). */
+    private final Map<ExitKey, Exit> exits = new LinkedHashMap<>();
+    /** RES5: the least an ask falls to, in the city's money: ASK_TICK, scaled with every redenomination (saved). */
+    private double tick = ASK_TICK;
+    /** RES5: the markdown this market applies: MARKDOWN, or a harness's sensitivity case (setMarkdown; not saved). */
+    private double markdown = MARKDOWN;
+
+    /** Sets the monthly markdown (a harness's 0.5% or 2% case; the game never does). */
+    void setMarkdown(double m) {
+        if (!(m >= 0 && m < 1)) throw new IllegalArgumentException("A markdown is a share under 1");
+        markdown = m;
+    }
+
     /* ===================== the reads ===================== */
+
+    /** RES5: Real Estate's exits as they stand, copies. */
+    public List<Exit> exits() { List<Exit> out = new ArrayList<>(); for (Exit e : exits.values()) out.add(e.copy()); return out; }
+    /** ...the homes of a class it has put up for sale, every intent and band. */
+    public double exitHomes(Key key) { double s = 0; for (Exit e : exits.values()) if (e.key().equals(key)) s += e.homes; return s; }
+    /** ...whether it is selling any of a recipe's homes: it builds none of that recipe while it is (RealEstate.plan(), no round trip). */
+    public boolean exiting(int recipe) { for (Exit e : exits.values()) if (e.recipe == recipe && e.homes > DUST) return true; return false; }
+    /** ...all of them, and what they ask in all. */
+    public double exitHomes() { double s = 0; for (Exit e : exits.values()) s += e.homes; return s; }
+    public double exitValue() { double s = 0; for (Exit e : exits.values()) s += e.homes * e.ask; return s; }
+    /** What the cohorts' homes ask in all (an unstruck row at nothing). */
+    public double cohortValue() { double s = 0; for (Cohort c : cohorts.values()) s += c.homes * c.ask; return s; }
+    /** The least an ask falls to, in today's money. */
+    public double tick() { return tick; }
+    public double markdown() { return markdown; }
+
+    /**
+     * RES5: Real Estate's own book for its spare-capacity rule: the capacity (people a home holds) of its titles outside its exits, and of
+     * its let titles outside them, the exits' homes counted vacant first as list() lists them. {let, all}: the rule's demand and capacity.
+     * WHY: the city's people against the city's homes cannot see a sale shrink a glut, since a sale moves a title and never a home: read
+     * that way, the rule would list every home Real Estate holds.
+     */
+    public double[] ownBook(Game game) {
+        BuildingManager bm = game.getBuildingManager();
+        HousingInventory inv = bm.getHousingInventory();
+        double let = 0, all = 0;
+        for (HousingInventory.Stock s : inv.stock()) {
+            BuildingsTemplate t = bm.getTemplate(s.key().recipe());
+            if (t == null || !(s.recipe().capacity() > 0)) continue;
+            double each = s.dwelling().capacity() * (double) t.getCapacity() / s.recipe().capacity();
+            double owned = inv.owned(s.key(), Owner.REAL_ESTATE), occupied = Math.min(owned, inv.occupied(s.key(), Owner.REAL_ESTATE));
+            double out = Math.min(owned, exitHomes(s.key())), outLet = Math.max(0, out - (owned - occupied));
+            all += (owned - out) * each;
+            let += (occupied - outLet) * each;
+        }
+        return new double[] {let, all};
+    }
+
+    /**
+     * RES5: how many structures' worth of a recipe's homes Real Estate holds outside its exits: the capacity of its free titles over a
+     * structure's (a recipe that has sold one class of its homes still has the others to sell). What its rules may put up for sale.
+     */
+    public long standingHeld(Game game, BuildingsTemplate t) {
+        HousingRecipe r = t == null ? null : t.getHousingRecipe();
+        if (r == null || !(t.getCapacity() > 0) || !(r.capacity() > 0)) return 0;
+        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        double free = 0;
+        for (HousingRecipe.Dwelling d : r.mix()) {
+            Key key = new Key(t.getId(), d.id());
+            free += Math.max(0, inv.owned(key, Owner.REAL_ESTATE) - exitHomes(key)) * d.capacity();
+        }
+        return (long) Math.floor(free / r.capacity() * (1 + DUST));
+    }
 
     public ClassRow classRow(Key key) { ClassRow r = classes.get(key); return r == null ? null : r.copy(); }
     public double quote(Key key) { ClassRow r = classes.get(key); return r == null ? 0 : r.quote; }
@@ -926,11 +1070,15 @@ public final class HomeMarket {
             double homes = of[i] == null ? 0 : p.homes * of[i][1];
             if (!(homes > 0)) { titleless += p.balance; continue; }
             String cell = kind == Kind.OUTBOUND ? null : f.cell();
-            Cohort c = cohorts.computeIfAbsent(new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured()), k -> {
+            // RES5: fresh homes join only the newest band (band 0), at the class's quote: never an older row whose ask is marked down
+            Cohort c = cohorts.computeIfAbsent(new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured(), 0), k -> {
                 Cohort n = new Cohort();
                 n.kind = kind; n.cell = cell; n.recipe = k.recipe(); n.dwelling = k.dwelling(); n.insured = k.insured();
                 return n;
             });
+            double fresh = quote(new Key(f.key().recipe(), f.key().dwelling()));
+            if (!(c.ask > 0)) c.ask = fresh;
+            c.ask = meanAsk(c.homes, c.ask, homes, fresh);
             // ...and what they cost and owe whole: a title short by a rounding takes no loan off the bank's book.
             c.homes += homes; c.basis += p.basis; c.balance += p.balance; c.rateWeight += p.rateWeight;
             c.owedLoan += p.owedLoan; c.owedFee += p.owedFee; c.owedTax += p.owedTax; c.owedCost += p.owedCost;
@@ -961,6 +1109,104 @@ public final class HomeMarket {
                 c.owedCost += r.ownerCost * c.homes;
             }
             c.age++;
+        }
+    }
+
+    /* ===================== the exits and the markdown (RES5) ===================== */
+
+    /**
+     * RES5: Real Estate puts up `structures` structures' worth of a recipe's homes for sale, standing: its spare-capacity rule's or its
+     * distress rule's decision (Game.retire(), where a demolition was refused since HO1). Each class takes its share of the structures,
+     * no more than its titles not already listed to exit, into the newest band of the intent's row at the class's quote (the
+     * comparable: spec-real-estate 6.2, "not a mandatory rental-value floor"). Nothing physical moves and no money: the homes stand, keep
+     * their tenants and their bills, and are Real Estate's until a buyer pays for one. Returns the homes put up.
+     */
+    public double exit(Game game, BuildingsTemplate t, long structures, Intent intent) {
+        HousingRecipe r = t == null ? null : t.getHousingRecipe();
+        if (r == null || structures <= 0 || intent == null) return 0;
+        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        double put = 0;
+        for (HousingRecipe.Dwelling d : r.mix()) {
+            Key key = new Key(t.getId(), d.id());
+            double take = Math.min(structures * (double) d.count(), Math.max(0, inv.owned(key, Owner.REAL_ESTATE) - exitHomes(key)));
+            if (!(take > DUST)) continue;
+            Exit e = exits.computeIfAbsent(new ExitKey(t.getId(), d.id(), intent, 0), k -> {
+                Exit n = new Exit();
+                n.recipe = k.recipe(); n.dwelling = k.dwelling(); n.intent = k.intent();
+                return n;
+            });
+            double fresh = quote(key);
+            e.ask = meanAsk(e.homes, e.ask, take, fresh);
+            e.homes += take;
+            add(EXIT_HOMES_IN, take); add(EXIT_VALUE_IN, take * fresh);
+            put += take;
+        }
+        return put;
+    }
+
+    /** An exit's homes sold: off its row, with what they fetched and their months on the market. */
+    private void soldFromExit(Exit e, double q, double gross) {
+        double sold = Math.min(q, e.homes);
+        e.homes = Math.max(0, e.homes - q);
+        add(EXIT_HOMES_SOLD, sold); add(EXIT_VALUE_SOLD, gross); add(EXIT_MONTHS_SOLD, sold * e.age);
+    }
+
+    /**
+     * RES5, the month's last step: every row the month offered that is still unsold asks `markdown` less next month, never under the tick
+     * (an ask at it stays there: the home is held, never given away), and what that took off the asks is the month's markdown flow, kept
+     * apart from what came in and what sold. An exit counts the month listed. Then the rows are put in their bands. A row's ask moves
+     * nowhere else: the quote, inflation and other sellers' homes do not lift it.
+     */
+    void markAsksDown() {
+        double cut = 1 - markdown;
+        for (Cohort c : cohorts.values()) {
+            if (c.offered && c.homes > 0 && c.ask > tick) {
+                double was = c.ask;
+                c.ask = Math.max(tick, c.ask * cut);
+                add(MARKDOWN_COHORTS, c.homes * (was - c.ask));
+            }
+            c.offered = false;
+        }
+        for (Exit e : exits.values()) {
+            if (e.offered && e.homes > 0) {
+                e.age++;
+                if (e.ask > tick) {
+                    double was = e.ask;
+                    e.ask = Math.max(tick, e.ask * cut);
+                    add(MARKDOWN_EXITS, e.homes * (was - e.ask));
+                }
+            }
+            e.offered = false;
+        }
+        exits.values().removeIf(e -> !(e.homes > DUST));
+        reband();
+    }
+
+    /**
+     * Each row to the band its months listed say (band()): a row leaves the newest band after COHORT_AGE_STEP months, so fresh homes
+     * start a band of their own; two rows meet only in the last band, where they coalesce at their value-weighted ask. In the maps'
+     * order, so a reload bands as the city that saved did.
+     */
+    void reband() {
+        List<Cohort> moved = new ArrayList<>();
+        for (var it = cohorts.values().iterator(); it.hasNext(); ) {
+            Cohort c = it.next();
+            if (band(c.age) != c.band) { moved.add(c); it.remove(); }
+        }
+        for (Cohort c : moved) {
+            c.band = band(c.age);
+            Cohort there = cohorts.get(c.cohortKey());
+            if (there == null) cohorts.put(c.cohortKey(), c); else there.absorb(c);
+        }
+        List<Exit> movedExits = new ArrayList<>();
+        for (var it = exits.values().iterator(); it.hasNext(); ) {
+            Exit e = it.next();
+            if (band(e.age) != e.band) { movedExits.add(e); it.remove(); }
+        }
+        for (Exit e : movedExits) {
+            e.band = band(e.age);
+            Exit there = exits.get(e.exitKey());
+            if (there == null) exits.put(e.exitKey(), e); else there.absorb(e);
         }
     }
 
@@ -1058,6 +1304,7 @@ public final class HomeMarket {
             prepaid = em.prepayMortgagesFromCash(re.key(), released);
             re.homesSold(soldCapacity, collateral > 0 ? q * info.book() / collateral : 1, debtBefore, lender.getPrincipal(re.key()));
             add(PROCEEDS_REAL_ESTATE, gross); add(DEBT_PREPAID, prepaid); add(GAIN_REAL_ESTATE, gross - q * info.book());
+            if (l.exit != null) soldFromExit(l.exit, q, gross);
         } else {
             Posting posting = new Posting();
             sellLot(game, l, q, gross, posting, m.rules);
@@ -1096,6 +1343,7 @@ public final class HomeMarket {
         for (Cohort c : l.cohorts) {
             if (!(c.homes > 0)) continue;
             double w = c.homes / total;
+            add(COHORT_MONTHS_SOLD, q * w * c.age);                      // RES5: its months on the market, for the mean over what sold
             settle(game, c, q * w, gross * w, p, rules);
         }
     }
@@ -1232,7 +1480,7 @@ public final class HomeMarket {
         for (Cohort c : cohorts.values()) if (c.homes <= DUST) {
             Key key = c.key();
             ClassRow r = classes.get(key);
-            double gross = r == null ? 0 : c.homes * Math.max(0, r.quote) * askShare(c.age);
+            double gross = c.homes * (c.ask > 0 ? c.ask : r == null ? 0 : Math.max(0, r.quote));      // RES5: at its own ask
             if (c.homes > 0) titles.computeIfAbsent(new TitleKey(key, c.owner(), false), x -> new double[1])[0] += c.homes;
             cash += gross;
             settle(m.game, c, c.homes, gross, p, m.rules);
@@ -1751,6 +1999,7 @@ public final class HomeMarket {
         intakeFlows(game, game.getHouseholdBalance());                             // a: who left before the month was billed
         if (!struck) strikeCharges(game);
         accrue();                                                                  // b: the opening cohorts' month
+        reband();                                                                  // RES5: a row a month older may have left the newest band
         intakeDefaults(game, game.getHouseholdBalance());                          // a, the rest: who was billed the month already
         MonthContext m = new MonthContext(game, infos(game), monthRules);
         List<Listing> listings = list(m);                                          // c
@@ -1758,6 +2007,7 @@ public final class HomeMarket {
         realEstateBuys(m, listings);                                               // f
         strikeTrades(m);                                                           // g
         strikeCharges(game, m.infos);                                              // h
+        markAsksDown();                                                             // RES5: what stayed unsold asks less next month
     }
 
     /** Step c: lists Real Estate's homes above its reserve at the pace and every cohort's at its asking price. */
@@ -1777,20 +2027,34 @@ public final class HomeMarket {
         HousingInventory inv = m.game.getBuildingManager().getHousingInventory();
         Map<Key, Info> infos = m.infos;
         List<Listing> out = new ArrayList<>();
+        Map<Key, List<Exit>> exiting = exitsByClass();
         for (Info i : infos.values()) {
             ClassRow r = row(i);
             r.listedVacant = r.listedOccupied = 0; r.wanted = 0; r.offered = 0;
             r.monthHomes = 0; r.monthValue = 0;
             Held h = m.held.get(i.key);
             double owned = h.owned(Owner.REAL_ESTATE);
-            double f = i.stock.structures() > 0 ? pace(r.quote, reserve(m, i)) : 0;
+            // RES5: its exit's homes, no more than the titles it still holds (a fire or a buy-out may have taken some), vacant first
+            List<Exit> ex = exiting.getOrDefault(i.key, List.of());
+            double out1 = fitExits(ex, owned);
+            double ev = Math.min(out1, h.vacant(Owner.REAL_ESTATE)), eo = Math.min(out1 - ev, h.occupied(Owner.REAL_ESTATE));
+            // ...and beside an exit no ordinary listing: one seller, one intention for the class (★, notes 2)
+            double f = out1 > 0 || !(i.stock.structures() > 0) ? 0 : pace(r.quote, reserve(m, i));
             double lv = Math.min(h.vacant(Owner.REAL_ESTATE), SELL_PACE * owned * f);
             double lo = Math.min(h.occupied(Owner.REAL_ESTATE), SELL_PACE * owned * f);
-            setListed(inv, i.key, Owner.REAL_ESTATE, lv, lo);
-            r.listedVacant = lv; r.listedOccupied = lo;
+            setListed(inv, i.key, Owner.REAL_ESTATE, lv + ev, lo + eo);
+            r.listedVacant = lv + ev; r.listedOccupied = lo + eo;
             if (lv > 0) out.add(new Listing(null, i.key, false, lv, r.quote));
             if (lo > 0) out.add(new Listing(null, i.key, true, lo, r.quote));
-            r.offered += lv + lo;
+            for (Exit e : ex) {
+                if (!(e.homes > 0)) continue;
+                if (!(e.ask > 0)) e.ask = Math.max(tick, r.quote);
+                e.offered = true;
+                double v = e.homes * ev / out1, o = e.homes * eo / out1;
+                if (v > 0) out.add(Listing.exitLot(e, false, v));
+                if (o > 0) out.add(Listing.exitLot(e, true, o));
+            }
+            r.offered += lv + lo + ev + eo;
         }
         for (Owner o : new Owner[] {Owner.ESTATE, Owner.OUTBOUND}) {
             Map<Key, Double> held = new LinkedHashMap<>();
@@ -1800,19 +2064,47 @@ public final class HomeMarket {
                 setListed(inv, i.key, o, v, 0);
             }
         }
-        Map<LotKey, Listing> lots = new LinkedHashMap<>();
+        // RES5: a lot is a seller kind's rows of a class in one ask band, at their value-weighted ask (each row's own, struck at its
+        // intake or at its first listing, marked down since): the rows of a band were put up within COHORT_AGE_STEP months of each other
+        Map<LotKey, List<Cohort>> lots = new LinkedHashMap<>();
         for (Cohort c : cohorts.values()) {
             Info i = infos.get(c.key());
             if (i == null || !(c.homes > 0)) continue;
             ClassRow r = row(i);
-            LotKey lk = new LotKey(c.key(), c.kind, askAge(c.age));
-            Listing lot = lots.get(lk);
-            if (lot == null) { lot = Listing.lot(c.kind, c.key(), r.quote * askShare(c.age)); lots.put(lk, lot); }
-            lot.add(c);
+            if (!(c.ask > 0)) c.ask = Math.max(tick, r.quote);
+            c.offered = true;
+            lots.computeIfAbsent(new LotKey(c.key(), c.kind, c.band), k -> new ArrayList<>()).add(c);
             r.offered += c.homes;
         }
-        out.addAll(lots.values());
+        for (Map.Entry<LotKey, List<Cohort>> e : lots.entrySet()) {
+            double homes = 0, value = 0;
+            for (Cohort c : e.getValue()) { homes += c.homes; value += c.homes * c.ask; }
+            Listing lot = Listing.lot(e.getKey().kind(), e.getKey().key(), value / homes);
+            for (Cohort c : e.getValue()) lot.add(c);
+            out.add(lot);
+        }
         return out;
+    }
+
+    /** RES5: Real Estate's exits grouped by class, in their order. */
+    private Map<Key, List<Exit>> exitsByClass() {
+        Map<Key, List<Exit>> out = new HashMap<>();
+        for (Exit e : exits.values()) out.computeIfAbsent(e.key(), k -> new ArrayList<>()).add(e);
+        return out;
+    }
+
+    /**
+     * RES5: a class's exits cut to the titles Real Estate still holds of it (a fire or a buy-out takes titles, never an exit's record of
+     * them): each row in the same share, the cut recorded as gone. Returns their homes as they now stand.
+     */
+    private double fitExits(List<Exit> ex, double owned) {
+        double out = 0;
+        for (Exit e : ex) out += e.homes;
+        if (!(out > owned * (1 + DUST) + DUST)) return Math.min(out, owned);
+        double keep = out > 0 ? Math.max(0, owned) / out : 0;
+        for (Exit e : ex) e.homes *= keep;
+        add(EXIT_HOMES_GONE, out - owned);
+        return Math.max(0, owned);
     }
 
     /**
@@ -2122,6 +2414,7 @@ public final class HomeMarket {
         for (int s = 0; s < SELLERS.length; s++) { add("homes " + SELLERS[s], sellerHomes[s]); add("value " + SELLERS[s], sellerValue[s]); }
         for (int c = 0; c < infos.length; c++) if (classHomes[c] > 0) { ClassRow r = row(infos[c]); r.monthHomes += classHomes[c]; r.monthValue += classValue[c]; }
         for (int li = 0; li < nl; li++) if (lotQ[li] > 0) listings.get(li).left = Math.max(0, listings.get(li).left - lotQ[li]);
+        for (int li = 0; li < nl; li++) if (lotQ[li] > 0 && listings.get(li).exit != null) soldFromExit(listings.get(li).exit, lotQ[li], lotGross[li]);
         m.resync();
         for (int recipe : shares) refreshShare(m, recipe);
         return done;
@@ -2133,7 +2426,8 @@ public final class HomeMarket {
     void realEstateBuys(MonthContext m, List<Listing> listings) {
         double spare = spareCash(m);
         List<Listing> sorted = new ArrayList<>();
-        for (Listing l : listings) if (l.cohort != null && l.left > DUST) sorted.add(l);
+        Set<Key> exiting = exitsByClass().keySet();                // RES5: none in a class it is selling out of (no self-bid, no round trip)
+        for (Listing l : listings) if (l.cohort != null && l.left > DUST && !exiting.contains(l.key)) sorted.add(l);
         sorted.sort((a, b) -> Double.compare(a.price, b.price));
         for (Listing l : sorted) {
             if (!(l.price < vL(m, m.infos.get(l.key)))) continue;
@@ -2175,6 +2469,8 @@ public final class HomeMarket {
         for (Account a : accounts.values()) s.accounts.add(a.copy());
         s.flows = new TreeMap<>(flows);
         s.struck = struck;
+        for (Exit e : exits.values()) s.exits.add(e.copy());
+        s.tick = tick;
         return s;
     }
 
@@ -2189,8 +2485,10 @@ public final class HomeMarket {
         Map<Key, ClassRow> rows = new LinkedHashMap<>();
         Map<CohortKey, Cohort> held = new LinkedHashMap<>();
         Map<Integer, Account> accts = new TreeMap<>();
+        Map<ExitKey, Exit> out = new LinkedHashMap<>();
         Map<String, Double> fl = new TreeMap<>();
         boolean struck0 = false;
+        double tick0 = ASK_TICK;
         if (s != null) {
             for (ClassRow r : s.classes == null ? List.<ClassRow>of() : s.classes) {
                 if (r == null || r.dwelling == null || rows.containsKey(r.key())) throw new IllegalArgumentException("Invalid home market class");
@@ -2208,7 +2506,9 @@ public final class HomeMarket {
                 finite(c.owedLoan, "owed loan"); finite(c.owedFee, "owed fee");
                 finite(c.owedTax, "owed tax"); finite(c.owedCost, "owed cost");
                 if (!(c.homes > 0) || (c.kind == Kind.OUTBOUND) != (c.cell == null)) throw new IllegalArgumentException("Invalid home market cohort");
-                if (held.put(new CohortKey(c.kind, c.cell, c.recipe, c.dwelling, c.insured), c.copy()) != null)
+                finite(c.ask, "ask");
+                Cohort k = c.copy(); k.band = band(k.age);                      // RES5: its band is its months listed', at rest as in the month
+                if (held.put(k.cohortKey(), k) != null)
                     throw new IllegalArgumentException("A cohort is repeated");
             }
             for (Account a : s.accounts == null ? List.<Account>of() : s.accounts) {
@@ -2222,6 +2522,16 @@ public final class HomeMarket {
                 if (e.getKey() == null || e.getValue() == null || !Double.isFinite(e.getValue())) throw new IllegalArgumentException("Invalid home market flow");
                 fl.put(e.getKey(), e.getValue());
             }
+            for (Exit e : s.exits == null ? List.<Exit>of() : s.exits) {
+                if (e == null || e.intent == null || e.dwelling == null || e.age < 0)
+                    throw new IllegalArgumentException("Invalid home market exit");
+                finite(e.homes, "exit homes"); finite(e.ask, "exit ask");
+                if (!(e.homes > 0)) throw new IllegalArgumentException("An exit of no homes");
+                Exit k = e.copy(); k.band = band(k.age);
+                if (out.put(k.exitKey(), k) != null) throw new IllegalArgumentException("An exit is repeated");
+            }
+            finite(s.tick, "tick");
+            if (s.tick > 0) tick0 = s.tick;                                    // 0: a save from before RES5, whose money is in today's units
             struck0 = s.struck;
         }
         classes.clear(); classes.putAll(rows);
@@ -2229,6 +2539,8 @@ public final class HomeMarket {
         accounts.clear(); accounts.putAll(accts);
         flows = fl;
         struck = struck0;
+        exits.clear(); exits.putAll(out);
+        tick = tick0;
     }
 
     /** A new city has sold no home. */
@@ -2243,6 +2555,8 @@ public final class HomeMarket {
             r.tax *= scale; r.fee *= scale; r.ownerCost *= scale; r.heat *= scale;
         }
         for (Cohort c : cohorts.values()) c.money(scale);
+        for (Exit e : exits.values()) e.ask *= scale;                     // RES5: the asks and the least of them are money
+        tick *= scale;
         for (Account a : accounts.values()) { a.cash *= scale; a.callDue *= scale; a.callService *= scale; a.due *= scale; a.received *= scale; a.paid *= scale; a.facility *= scale; a.drawn *= scale; }
         for (Map.Entry<String, Double> e : flows.entrySet()) if (!e.getKey().startsWith("homes") && !e.getKey().equals(BOUGHT_HOMES)) e.setValue(e.getValue() * scale);
     }

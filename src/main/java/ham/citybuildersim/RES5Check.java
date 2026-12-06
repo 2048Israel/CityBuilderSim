@@ -3,19 +3,33 @@ package ham.citybuildersim;
 import ham.citybuildersim.HousingInventory.Key;
 import ham.citybuildersim.HousingInventory.Owner;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing,
- * and an unsold exit's ask falls a markdown a month, with nothing but a funded close moving a title, money or a price.
+ * and an unsold row's ask falls a markdown a month, with nothing but a funded close moving a title, money or a price.
  *
  * WHY: HO1 stopped Real Estate demolishing homes for money, and then nothing took the place of the exit: the ordinary and
  * distressed rules refused ("its homes are held, not demolished for money") and the homes were held with their bills, listed
  * to nobody. The sellers who must sell asked 80% of the quote at the least, and an ask tied to the quote rose with it.
  *
- * What this has to prove (docs/queue/RES5.md, "Caused acceptance"):
- *  1. an ordinary exit lists Real Estate's homes standing: structure, land and material stay;
- *  2. a distressed exit the same.
+ * What this has to prove (docs/queue/RES5.md, "Caused acceptance"; spec-real-estate 6.2):
+ *  1. an ordinary exit lists Real Estate's homes standing: structure, land, material and money stay where they were;
+ *  2. a distressed exit the same, its intent kept;
+ *  3. an unsold row's ask falls a markdown a month with no inflow and no trade, and a rise in the quote does not lift it;
+ *  4. a fresh, dearer inflow lifts a class's mean ask by composition only: the older row keeps falling, the markdown is its own flow;
+ *  5. a seller's ask at the tick still sells nothing a buyer cannot fund: the homes are held, the row kept;
+ *  6. a class Real Estate is selling lists its exit and no ordinary lot beside it: no home in two listings;
+ *  7. tenants buy their own homes or refuse and stay tenants; a vacant home sold is lived in by its buyer;
+ *  8. an exit sells under the lender's value to a household, and Real Estate buys no seller's lot in a class it is selling;
+ *  9. a short sale: Real Estate's spare cash pays the gap, or the sale is refused; no insurance claim, no bank loss;
+ * 10. a partial sale leaves the row and its ask; the last sale ends the row;
+ * 11. a city saved mid-marketing and loaded asks and closes the next month as the city that saved;
+ * 12. a redenomination scales the asks and the tick together;
+ * 13. bounded rows: months of exits make no more rows than classes x intents x bands, and a thousand times the homes no more.
  */
 public class RES5Check {
 
@@ -25,7 +39,11 @@ public class RES5Check {
     static void check(String label, boolean ok) {
         checks++;
         if (!ok) fails++;
-        System.out.printf("%-96s %s%n", label, ok ? "OK" : "FAIL");
+        System.out.printf("%-110s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    static void close(String label, double got, double want, double rel) {
+        check(String.format("%s (%.6g, want %.6g)", label, got, want), Math.abs(got - want) <= rel * Math.max(1, Math.abs(want)));
     }
 
     static void section(String title) {
@@ -34,16 +52,38 @@ public class RES5Check {
     }
 
     public static void main(String[] args) {
-        section("1. an ordinary exit lists Real Estate's homes standing");
+        section("1. an ordinary exit lists Real Estate's homes standing: structure, land, material and money stay");
         ordinaryExit();
-        section("2. a distressed exit lists them too");
+        section("2. a distressed exit lists them too, its intent kept");
         distressedExit();
-        section("3. an unsold seller's ask falls, and inflation does not lift it");
-        cohortAsk();
+        section("3. an unsold row's ask falls a markdown a month with no inflow and no trade, and the quote does not lift it");
+        declining();
+        section("4. a dearer inflow moves a class's mean ask by composition only: the older row keeps falling");
+        inflow();
+        section("5. an ask at the tick sells nothing a buyer cannot fund: the homes are held and the row kept");
+        unfunded();
+        section("6. a class Real Estate is selling lists its exit and no ordinary lot beside it");
+        noDuplicate();
+        section("7. tenants buy their own homes or refuse and stay; a vacant home sold is its buyer's to live in");
+        tenants();
+        section("8. an exit sells under the lender's value, and Real Estate bids on no lot in a class it is selling");
+        noSelfBid();
+        section("9. a short sale: Real Estate's spare cash pays the gap or the sale is refused; no claim, no bank loss");
+        shortSale();
+        section("10. a partial sale leaves the row and its ask; the last sale ends it");
+        partialAndLast();
+        section("11. a city saved mid-marketing and loaded asks and closes the next month as the city that saved");
+        reload();
+        section("12. a redenomination scales the asks and the tick together");
+        redenomination();
+        section("13. bounded rows: months of exits, and a thousand times the homes, make no more rows than the bands");
+        bounded();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
     }
+
+    /* ================ fixtures ================ */
 
     /** Real Estate's titles of every class: owned, vacant and listed (vacant + occupied). */
     static double[] titles(Game g) {
@@ -58,65 +98,525 @@ public class RES5Check {
         return new double[] {owned, vacant, listed};
     }
 
+    /** What stands and where the money is: structures, land Real Estate uses, the city's old steel, and every money pool. */
+    record Physical(long homes, long stack, double land, double metal, double[] pools) {
+        static Physical of(Game g, BuildingsTemplate t) {
+            return new Physical(g.getBuildingManager().getTotalHomes(), g.getBuildingManager().getQuantity(t.getId()),
+                    g.getLandManager().usedBy(g.getSectors().realEstate().key()), g.getOldMetal().available(), MoneyAudit.pools(g));
+        }
+    }
+
+    /** Every housing form standing, 40 structures each, all Real Estate's and nearly all vacant, its till full, the quotes struck; nobody buying. */
+    static Game city(String label) {
+        Game g = HomeMarketCheck.homeCity(label, 40);
+        g.getEconomyManager().setSectorCash(g.getSectors().realEstate().key(), 1e8);
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        hm.setHouseholdBuying(false);
+        hm.list(g, hm.infos(g));
+        return g;
+    }
+
+    /** A freehold class with twenty vacant homes or more (no common account), and its structure. */
+    static HousingInventory.Stock freehold(Game g) { return HomeMarketCheck.pickClass(g, false, 20, -1); }
+
+    static BuildingsTemplate templateOf(Game g, Key key) { return g.getBuildingManager().getTemplate(key.recipe()); }
+
+    static HomeMarket.Exit exitOf(HomeMarket hm, Key key, HomeMarket.Intent intent, int band) {
+        for (HomeMarket.Exit e : hm.exits()) if (e.recipe == key.recipe() && e.dwelling.equals(key.dwelling()) && e.intent == intent && e.band == band) return e;
+        return null;
+    }
+
+    static List<HomeMarket.Listing> lotsOf(List<HomeMarket.Listing> ls, Key key) {
+        List<HomeMarket.Listing> out = new ArrayList<>();
+        for (HomeMarket.Listing l : ls) if (l.key.equals(key)) out.add(l);
+        return out;
+    }
+
+    static HomeMarket.Listing exitLot(List<HomeMarket.Listing> ls, Key key, boolean occupied) {
+        for (HomeMarket.Listing l : ls) if (l.key.equals(key) && l.exit != null && l.occupied == occupied) return l;
+        return null;
+    }
+
+    /** Sets every exit row's ask, as a save would hold it. */
+    static void setExitAsks(HomeMarket hm, double ask) {
+        HomeMarket.Snapshot s = hm.snapshot();
+        for (HomeMarket.Exit e : s.exits) e.ask = ask;
+        hm.restore(s);
+    }
+
+    /* ================ 1, 2: the exits ================ */
+
     static void ordinaryExit() {
         Game g = HomeMarketCheck.homeCity("res5-ordinary", 4);
         var re = g.getSectors().realEstate();
+        HomeMarket hm = re.homeMarket();
         BusinessInvestment bi = g.getBusinessInvestment();
         for (int i = 0; i < BusinessInvestment.RETIREMENT_LOSS_MONTHS; i++) bi.recordSectorResult(re.key(), -1);
         double[] measure = re.retirementDemandAndCapacity(g);
-        long structures = g.getBuildingManager().getTotalHomes();
         double[] t0 = titles(g);
         BusinessInvestment.Decision d = bi.planRetirement(re, measure[0], measure[1], 0);
-        System.out.printf("   month %d: %d loss months, demand %,.0f against capacity %,.0f; Real Estate holds %,.0f homes, %,.0f vacant, %,.0f listed%n",
-                g.getMonth(), bi.getLossMonths(re.key()), measure[0], measure[1], t0[0], t0[1], t0[2]);
-        System.out.printf("   the ordinary rule: build=%s, quantity %d, \"%s\"%n", d.build, d.quantity, d.reason);
-        check("a landlord six months at a loss in a glut plans to sell some of its homes", d.build && d.quantity > 0);
-        check("...and the homes it plans to sell are listed standing, not demolished",
-                d.build && titles(g)[2] > 0 && g.getBuildingManager().getTotalHomes() == structures);
+        System.out.printf("   %d loss months, Real Estate's own book: %,.0f people let against room for %,.0f; it holds %,.0f homes, %,.0f vacant, %,.0f listed%n",
+                bi.getLossMonths(re.key()), measure[0], measure[1], t0[0], t0[1], t0[2]);
+        System.out.printf("   the ordinary rule: build=%s, quantity %d of %s, \"%s\"%n", d.build, d.quantity, d.template == null ? "-" : d.template.getName(), d.reason);
+        check("a landlord six months at a loss with its homes empty plans to sell some", d.build && d.quantity > 0 && d.template != null && d.template.getHousingRecipe() != null);
+        if (!d.build || d.template == null) return;
+        BuildingsTemplate t = d.template;
+        Physical p0 = Physical.of(g, t);
+        double cash0 = re.getCash(), owned0 = titles(g)[0];
+        long held0 = re.standingHeld(t);
+        long shed = g.retireForCheck(d, false);
+        Physical p1 = Physical.of(g, t);
+        double put = 0, want = 0;
+        HousingInventory inv = HomeMarketCheck.invOf(g);
+        for (HousingRecipe.Dwelling dw : t.getHousingRecipe().mix()) {
+            Key k = new Key(t.getId(), dw.id());
+            want += Math.min(d.quantity * (double) dw.count(), inv.owned(k, Owner.REAL_ESTATE));
+            HomeMarket.Exit e = exitOf(hm, k, HomeMarket.Intent.ORDINARY, 0);
+            put += e == null ? 0 : e.homes;
+        }
+        System.out.printf("   put up %,.0f homes of %d structures; Real Estate's line: \"%s\"%n", put, shed, g.getLastInvestment(re.key()));
+        check("the funnel took the decision: its structures count as shed, so the distress rule waits", shed == d.quantity);
+        close("...its homes are put up as ordinary exits, each class its share of the structures", put, want, 1e-12);
+        check("...the structures stand: no home and no structure of the kind went", p1.homes() == p0.homes() && p1.stack() == p0.stack());
+        check("...its ground is its own still and no steel came of it", p1.land() == p0.land() && p1.metal() == p0.metal());
+        check("...no money moved: Real Estate's till and every money pool are as they were", re.getCash() == cash0 && Arrays.equals(p1.pools(), p0.pools()));
+        check("...and every title is Real Estate's still", titles(g)[0] == owned0);
+        check("its line says so", g.getLastInvestment(re.key()).startsWith("Put "));
+        check("what it holds outside its sale fell by what it put up", re.standingHeld(t) == held0 - shed);
+        double[] after = re.retirementDemandAndCapacity(g);
+        check("...and its own book's room with it: the rule sees the exit (" + Math.round(after[1]) + " from " + Math.round(measure[1]) + ")", after[1] < measure[1]);
+        List<HomeMarket.Listing> ls = hm.list(g, hm.infos(g));
+        double listed = 0, ordinary = 0;
+        for (HousingRecipe.Dwelling dw : t.getHousingRecipe().mix()) {
+            Key k = new Key(t.getId(), dw.id());
+            for (HomeMarket.Listing l : lotsOf(ls, k)) {
+                if (l.exit != null) listed += l.left;
+                else if (l.cohort == null) ordinary += l.left;
+            }
+        }
+        close("the month lists them: the exit's lots hold every home put up", listed, put, 1e-12);
+        check("...with no ordinary lot of Real Estate's beside them", ordinary == 0);
+        check("...on the titles: Real Estate's listed homes are at least the exit's", titles(g)[2] >= put - 1e-9);
     }
 
     static void distressedExit() {
         Game g = HomeMarketCheck.homeCity("res5-distressed", 4);
         var re = g.getSectors().realEstate();
+        HomeMarket hm = re.homeMarket();
         BusinessInvestment bi = g.getBusinessInvestment();
         bi.restoreLossMonths(Map.of(re.key(), BusinessInvestment.DISTRESS_LOSS_MONTHS));
         bi.restoreOperatingLossMonths(Map.of(re.key(), BusinessInvestment.DISTRESS_LOSS_MONTHS));
         g.getEconomyManager().setSectorCash(re.key(), -1e6);
-        double[] t0 = titles(g);
         BusinessInvestment.Decision d = bi.planDistressRetirement(re, re.getCash(), 0);
-        System.out.printf("   month %d: %d loss months, cash %,.0f; Real Estate holds %,.0f homes, %,.0f vacant, %,.0f listed%n",
-                g.getMonth(), bi.getLossMonths(re.key()), re.getCash(), t0[0], t0[1], t0[2]);
-        System.out.printf("   the distress rule: build=%s, quantity %d, \"%s\"%n", d.build, d.quantity, d.reason);
-        check("a landlord overdrawn after two years of losses plans to sell some of its homes", d.build && d.quantity > 0);
-    }
-
-    static void cohortAsk() {
-        Game g = HomeMarketCheck.homeCity("res5-cohort-ask", 4);
-        HomeMarket hm = HomeMarketCheck.marketOf(g);
-        var infos = hm.infos(g);
-        hm.list(g, infos);                                              // strikes every class's row and quote
+        System.out.printf("   %d loss months, cash %,.0f: the distress rule: build=%s, quantity %d, \"%s\"%n",
+                bi.getLossMonths(re.key()), re.getCash(), d.build, d.quantity, d.reason);
+        check("a landlord overdrawn after two years of losses plans to sell some of its homes", d.build && d.quantity > 0 && d.template != null);
+        if (!d.build || d.template == null) return;
+        Physical p0 = Physical.of(g, d.template);
+        long shed = g.retireForCheck(d, true);
+        Physical p1 = Physical.of(g, d.template);
+        double distressed = 0, ordinary = 0;
+        for (HomeMarket.Exit e : hm.exits()) if (e.intent == HomeMarket.Intent.DISTRESSED) distressed += e.homes; else ordinary += e.homes;
+        System.out.printf("   put up %,.0f homes of %d structures%n", distressed, shed);
+        check("its homes are put up as distressed exits, and none as ordinary", shed == d.quantity && distressed > 0 && ordinary == 0);
+        check("...the structures stand, the ground is its own, no steel, no money moved",
+                p1.homes() == p0.homes() && p1.stack() == p0.stack() && p1.land() == p0.land() && p1.metal() == p0.metal() && Arrays.equals(p1.pools(), p0.pools()));
         HomeMarket.Snapshot s = hm.snapshot();
-        HomeMarket.ClassRow row = s.classes.get(0);
-        String cell = g.getHouseholdBalance().cells().iterator().next().key();
-        HomeMarket.Cohort c = new HomeMarket.Cohort();
-        c.kind = HomeMarket.Kind.ESTATE; c.cell = cell; c.recipe = row.recipe; c.dwelling = row.dwelling; c.homes = 3; c.age = 40;
-        s.cohorts.add(c);
         hm.restore(s);
-        double quote = hm.quote(row.key());
-        double ask0 = lotPrice(hm, g, row.key());
-        System.out.printf("   an estate's homes of %d/%s listed 40 months: the quote %,.2f, the lot asks %,.2f (%.4f of it)%n",
-                row.recipe, row.dwelling, quote, ask0, ask0 / quote);
-        check("an estate's home unsold 40 months asks under 80% of the quote (a 1% markdown a month: .99^40 = .669)", ask0 < .8 * quote);
-        s = hm.snapshot();
-        for (HomeMarket.ClassRow r : s.classes) r.quote *= 1.1;
-        hm.restore(s);
-        double ask1 = lotPrice(hm, g, row.key());
-        System.out.printf("   the quote up 10%%: the lot asks %,.2f%n", ask1);
-        check("...and a rise in the quote does not raise its ask", ask1 <= ask0);
+        boolean kept = true;
+        for (HomeMarket.Exit e : hm.exits()) kept &= e.intent == HomeMarket.Intent.DISTRESSED;
+        check("...and the intent is the row's until it is sold, a restore included", kept && !hm.exits().isEmpty());
     }
 
-    static double lotPrice(HomeMarket hm, Game g, Key key) {
-        for (HomeMarket.Listing l : hm.list(g, hm.infos(g))) if (l.key.equals(key) && l.kind == HomeMarket.Kind.ESTATE) return l.price;
-        return Double.NaN;
+    /* ================ 3, 4: the asks ================ */
+
+    static void declining() {
+        Game g = city("res5-declining");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        check("fixture: a freehold class with vacant homes to sell", s != null);
+        if (s == null) return;
+        Key key = s.key();
+        double quote = hm.quote(key);
+        hm.exit(g, templateOf(g, key), 2, HomeMarket.Intent.ORDINARY);
+        HomeMarket.Exit e0 = exitOf(hm, key, HomeMarket.Intent.ORDINARY, 0);
+        check("fixture: the exit's row is struck at the class's quote (" + quote + ")", e0 != null && quote > 0 && Math.abs(e0.ask - quote) <= 1e-12 * quote);
+        if (e0 == null) return;
+        double homes = e0.homes, ask = e0.ask, owned0 = HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE);
+        boolean exact = true, flows = true, noTrade = true, held = true;
+        double[] asks = new double[8];
+        for (int month = 1; month <= 8; month++) {
+            if (month == 4) {                                       // inflation: the class's quote up 10% in the middle of it
+                HomeMarket.Snapshot snap = hm.snapshot();
+                for (HomeMarket.ClassRow r : snap.classes) r.quote *= 1.1;
+                hm.restore(snap);
+            }
+            hm.month(g);
+            HomeMarket.Exit e = null;
+            for (HomeMarket.Exit x : hm.exits()) if (x.key().equals(key)) e = x;
+            if (e == null) { exact = false; break; }
+            double want = ask * (1 - HomeMarket.MARKDOWN);
+            exact &= Math.abs(e.ask - want) <= 1e-12 * want && e.age == month && e.homes == homes;
+            flows &= Math.abs(hm.flow(HomeMarket.MARKDOWN_EXITS) - homes * (ask - e.ask)) <= 1e-9 * homes * ask;
+            noTrade &= hm.flow(HomeMarket.EXIT_HOMES_SOLD) == 0 && hm.closedHomes(0) == 0;
+            held &= HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE) == owned0;
+            asks[month - 1] = e.ask;
+            ask = e.ask;
+        }
+        System.out.printf("   the ask from %,.4f: %s%n", e0.ask, Arrays.toString(Arrays.stream(asks).map(a -> Math.round(a * 1e4) / 1e4).toArray()));
+        check("each month unsold the row asks MARKDOWN less, exactly, and counts the month listed", exact);
+        check("...the quote's 10% rise in the fourth month did not lift it", exact && asks[3] < asks[2]);
+        check("...what the month took off is the month's markdown flow, the homes x the cut", flows);
+        check("...no sale was made or recorded, and Real Estate holds every title still", noTrade && held);
+        check("the row has left the newest band after COHORT_AGE_STEP months", exitOf(hm, key, HomeMarket.Intent.ORDINARY, HomeMarket.band(8)) != null);
+        // the tick: an ask a cent above it falls to it and stays, the homes held
+        setExitAsks(hm, hm.tick() * 1.005);
+        hm.month(g);
+        double atTick = hm.exits().get(0).ask;
+        hm.month(g);
+        HomeMarket.Exit last = hm.exits().get(0);
+        check("an ask falls no lower than the tick, and stays there with its homes held (" + last.ask + ")",
+                atTick == hm.tick() && last.ask == hm.tick() && last.homes == homes && HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE) == owned0);
+        check("...the tick is a cent of today's money", hm.tick() == HomeMarket.ASK_TICK);
+    }
+
+    static void inflow() {
+        Game g = city("res5-inflow");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        BuildingsTemplate t = templateOf(g, key);
+        hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);
+        double struck = hm.exits().get(0).ask;
+        for (int month = 0; month < HomeMarket.COHORT_AGE_STEP; month++) hm.month(g);
+        HomeMarket.Exit old0 = exitOf(hm, key, HomeMarket.Intent.ORDINARY, 1);
+        check("fixture: the first row has aged into the second band, marked down from the ask it was struck at", old0 != null && old0.ask < struck);
+        if (old0 == null) return;
+        HomeMarket.Snapshot snap = hm.snapshot();
+        for (HomeMarket.ClassRow r : snap.classes) r.quote *= 1.2;
+        hm.restore(snap);
+        double mean0 = hm.exitValue() / hm.exitHomes(), value0 = hm.exitValue();
+        hm.month(g);
+        double in = hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);
+        double markdown = hm.flow(HomeMarket.MARKDOWN_EXITS), valueIn = hm.flow(HomeMarket.EXIT_VALUE_IN), sold = hm.flow(HomeMarket.EXIT_VALUE_SOLD);
+        HomeMarket.Exit old1 = exitOf(hm, key, HomeMarket.Intent.ORDINARY, 1), fresh = exitOf(hm, key, HomeMarket.Intent.ORDINARY, 0);
+        double mean1 = hm.exitValue() / hm.exitHomes();
+        System.out.printf("   the old row %,.4f -> %,.4f; the new homes ask %,.4f; the class's mean ask %,.4f -> %,.4f%n",
+                old0.ask, old1 == null ? Double.NaN : old1.ask, fresh == null ? Double.NaN : fresh.ask, mean0, mean1);
+        check("the new homes are a row of their own, in the newest band, at the quote", fresh != null && in > 0 && Math.abs(fresh.ask - hm.quote(key)) <= 1e-12 * fresh.ask);
+        check("...the old row fell its markdown all the same, its homes apart", old1 != null && Math.abs(old1.ask - old0.ask * (1 - HomeMarket.MARKDOWN)) <= 1e-12 * old0.ask
+                && old1.homes == old0.homes);
+        check("...the class's mean ask rose, by composition", mean1 > mean0);
+        check("...and the markdown is its own flow: the old row's cut, nothing of the inflow", old1 != null && Math.abs(markdown - old0.homes * (old0.ask - old1.ask)) <= 1e-9 * value0);
+        close("what the exits ask is what they asked, plus the inflow, less the sales and the markdown", hm.exitValue(), value0 + valueIn - sold - markdown, 1e-12);
+    }
+
+    /* ================ 5 to 10: the closings ================ */
+
+    static void unfunded() {
+        Game g = city("res5-unfunded");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        hm.exit(g, templateOf(g, key), 2, HomeMarket.Intent.DISTRESSED);
+        setExitAsks(hm, hm.tick());
+        for (Household h : g.getHouseholdBalance().cells()) h.savings = 0;
+        Household cell = HomeMarketCheck.workingCell(g, 0, 1000, 0);
+        check("fixture: a working cell of a thousand households, and nobody in the city with savings", cell != null);
+        if (cell == null) return;
+        List<HomeMarket.Listing> ls = hm.list(g, hm.infos(g));
+        HomeMarket.Listing l = exitLot(ls, key, false);
+        check("fixture: the exit is listed at the tick", l != null && l.price == hm.tick());
+        if (l == null) return;
+        double owned0 = HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE);
+        HomeMarketCheck.Cash c0 = HomeMarketCheck.cashOf(g);
+        HomeMarket.Closed c = hm.close(g, l, 1, cell.key(), 0);
+        check("a buyer who cannot pay the down payment and the tax buys nothing, at a cent a home", c.homes() == 0);
+        check("...nothing moved: the title is Real Estate's, the money where it was", HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE) == owned0
+                && HomeMarketCheck.cashOf(g).total() == c0.total());
+        hm.setHouseholdBuying(true);
+        hm.month(g);
+        hm.month(g);
+        HomeMarket.Exit e = exitOf(hm, key, HomeMarket.Intent.DISTRESSED, 0);
+        check("two months of a market where nobody can fund one: the row is there, every home unsold", e != null && hm.exitHomes(key) == 2 * countOf(g, key)
+                && HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE) == owned0);
+        check("...held at the tick and maintained: no demolition, no salvage, no forced sale", e != null && e.ask == hm.tick() && g.getBuildingManager().getQuantity(key.recipe()) > 0);
+        // the control: savings and the bank's room, and the same lot sells
+        cell.savings = 50 * hm.quote(key);
+        HomeMarketCheck.bankRoom(g, 100 * hm.quote(key));
+        ls = hm.list(g, hm.infos(g));
+        l = exitLot(ls, key, false);
+        c = l == null ? HomeMarket.Closed.NONE : hm.close(g, l, 1, cell.key(), 0);
+        check("the control: the same buyer with savings and the bank's room buys one at the ask", c.homes() == 1);
+    }
+
+    static double countOf(Game g, Key key) {
+        for (HousingRecipe.Dwelling d : templateOf(g, key).getHousingRecipe().mix()) if (d.id().equals(key.dwelling())) return d.count();
+        return 0;
+    }
+
+    static void noDuplicate() {
+        Game g = city("res5-duplicate");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory inv = HomeMarketCheck.invOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        HomeMarket.Snapshot lifted = hm.snapshot();
+        for (HomeMarket.ClassRow r : lifted.classes) r.quote *= 3;   // the quotes well over the reserve, so Real Estate lists at its pace (ownerVillage's lift)
+        hm.restore(lifted);
+        List<HomeMarket.Listing> before = hm.list(g, hm.infos(g));
+        double ordinary0 = 0;
+        for (HomeMarket.Listing l : lotsOf(before, key)) if (l.exit == null && l.cohort == null) ordinary0 += l.left;
+        System.out.printf("   before the exit, Real Estate's ordinary lots of the class: %,.1f homes%n", ordinary0);
+        check("fixture: before the exit, Real Estate lists homes of the class at its pace", ordinary0 > 0);
+        hm.exit(g, templateOf(g, key), 1, HomeMarket.Intent.ORDINARY);
+        List<HomeMarket.Listing> after = hm.list(g, hm.infos(g));
+        double exitLots = 0, ordinary = 0;
+        for (HomeMarket.Listing l : lotsOf(after, key)) {
+            if (l.exit != null) exitLots += l.left;
+            else if (l.cohort == null) ordinary += l.left;
+        }
+        double listed = inv.listed(key, Owner.REAL_ESTATE, false) + inv.listed(key, Owner.REAL_ESTATE, true);
+        check("with the exit, the class lists the exit's homes and no ordinary lot", ordinary == 0 && Math.abs(exitLots - hm.exitHomes(key)) <= 1e-12);
+        close("...the titles listed are those homes, once", listed, exitLots, 1e-12);
+        check("...never more than Real Estate holds", listed <= inv.owned(key, Owner.REAL_ESTATE) + 1e-9);
+        boolean others = false;
+        for (HomeMarket.Listing l : after) others |= !l.key.equals(key) && l.exit == null && l.cohort == null && l.left > 0;
+        check("...and its classes it is not selling list as they did", others);
+    }
+
+    static void tenants() {
+        Game g = city("res5-tenants");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory inv = HomeMarketCheck.invOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        BuildingsTemplate t = templateOf(g, key);
+        double owned = inv.owned(key, Owner.REAL_ESTATE), occupied = Math.max(4, Math.floor(owned / 2));
+        inv.list(key, Owner.REAL_ESTATE, 0, 0);
+        inv.occupy(key, Owner.REAL_ESTATE, occupied);
+        double vacant = inv.vacant(key, Owner.REAL_ESTATE);
+        long structures = (long) Math.ceil((vacant + 3) / countOf(g, key));
+        hm.exit(g, t, structures, HomeMarket.Intent.ORDINARY);
+        double out = hm.exitHomes(key);
+        List<HomeMarket.Listing> ls = hm.list(g, hm.infos(g));
+        HomeMarket.Listing lv = exitLot(ls, key, false), lo = exitLot(ls, key, true);
+        System.out.printf("   %,.0f homes, %,.0f let; the exit %,.0f: %,.0f listed vacant, %,.0f with their tenants%n",
+                owned, occupied, out, lv == null ? 0 : lv.left, lo == null ? 0 : lo.left);
+        check("the exit lists its vacant homes first, and the rest with their tenants", lv != null && lo != null
+                && Math.abs(lv.left - vacant) <= 1e-9 && Math.abs(lo.left - (out - vacant)) <= 1e-9);
+        if (lv == null || lo == null) return;
+        Household tenant = HomeMarketCheck.workingCell(g, 0, 1000, 50 * hm.quote(key));
+        Household poor = HomeMarketCheck.workingCell(g, 1, 1000, 0);
+        HomeMarketCheck.bankRoom(g, 100 * hm.quote(key));
+        double reOcc0 = inv.occupied(key, Owner.REAL_ESTATE), hhOcc0 = inv.occupied(key, Owner.HOUSEHOLD);
+        HomeMarket.Closed refused = hm.close(g, lo, 1, poor.key(), 0);
+        check("a tenant who cannot fund it refuses, and is a tenant still: the home let as it was",
+                refused.homes() == 0 && inv.occupied(key, Owner.REAL_ESTATE) == reOcc0);
+        HomeMarket.Closed bought = hm.close(g, lo, 1, tenant.key(), 0);
+        check("a tenant who can buys the home it lives in: let no more, lived in by its owner, the homes' count the same",
+                bought.homes() == 1 && Math.abs(inv.occupied(key, Owner.REAL_ESTATE) - (reOcc0 - 1)) <= 1e-9
+                        && Math.abs(inv.occupied(key, Owner.HOUSEHOLD) - (hhOcc0 + 1)) <= 1e-9);
+        double reVac0 = inv.vacant(key, Owner.REAL_ESTATE);
+        HomeMarket.Closed vac = hm.close(g, lv, 1, tenant.key(), 0);
+        check("a vacant home sold is its buyer's to live in: one vacancy fewer, one owner more at home",
+                vac.homes() == 1 && Math.abs(inv.vacant(key, Owner.REAL_ESTATE) - (reVac0 - 1)) <= 1e-9
+                        && Math.abs(inv.occupied(key, Owner.HOUSEHOLD) - (hhOcc0 + 2)) <= 1e-9);
+        close("...and both came off the exit's row", hm.exitHomes(key), out - 2, 1e-12);
+    }
+
+    static void noSelfBid() {
+        Game g = city("res5-self-bid");
+        HomeMarketCheck.lean(g);                                         // no utilities or wages: a home's lender's value is its rent's, and positive
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        String cell = HomeMarketCheck.workingCell(g, 0, 1000, 0).key();
+        double quote = hm.quote(key);
+        // an estate's homes of the class at a fifth of the quote: under any lender's value Real Estate would buy them at
+        HomeMarket.Snapshot snap = hm.snapshot();
+        HomeMarket.Cohort c = new HomeMarket.Cohort();
+        c.kind = HomeMarket.Kind.ESTATE; c.cell = cell; c.recipe = key.recipe(); c.dwelling = key.dwelling(); c.homes = 2; c.ask = .2 * quote;
+        snap.cohorts.add(c);
+        HomeMarket.Snapshot base = snap;
+        hm.restore(base);
+        HousingInventory inv = HomeMarketCheck.invOf(g);
+        inv.transfer(key, Owner.REAL_ESTATE, Owner.ESTATE, 2, 0);
+        HomeMarketCheck.fullOccupancy(inv, key);                         // its own homes let: V_L reads the rent they fetch
+        var infos = hm.infos(g);
+        double re0 = inv.owned(key, Owner.REAL_ESTATE);
+        hm.realEstateBuys(g, hm.list(g, infos), infos);
+        double boughtNoExit = inv.owned(key, Owner.REAL_ESTATE) - re0;
+        check("the control: with no exit, Real Estate buys the estate's homes under its lender's value (" + boughtNoExit + ")", boughtNoExit > 0);
+        // the same again with an exit of the class
+        inv.transfer(key, Owner.REAL_ESTATE, Owner.ESTATE, boughtNoExit, 0);
+        hm.restore(base);
+        hm.exit(g, templateOf(g, key), 1, HomeMarket.Intent.DISTRESSED);
+        infos = hm.infos(g);
+        re0 = inv.owned(key, Owner.REAL_ESTATE);
+        List<HomeMarket.Listing> ls = hm.list(g, infos);
+        hm.realEstateBuys(g, ls, infos);
+        check("selling the class, Real Estate bids on none of it: no round trip", inv.owned(key, Owner.REAL_ESTATE) == re0);
+        inv.list(key, Owner.REAL_ESTATE, 0, 0);
+        inv.occupy(key, Owner.REAL_ESTATE, 0);                           // its tenants gone: the exit's homes vacant to sell
+        BuildingsTemplate t = templateOf(g, key);
+        check("...the kind is one it is selling, which its build planner skips (RealEstate.plan(): no round trip)", hm.exiting(t.getId()));
+        // ...and a household buys an exit home under the lender's value
+        setExitAsks(hm, .2 * quote);
+        ls = hm.list(g, hm.infos(g));
+        HomeMarket.Listing l = exitLot(ls, key, false);
+        Household buyer = HomeMarketCheck.workingCell(g, 1, 1000, 50 * quote);
+        HomeMarketCheck.bankRoom(g, 100 * quote);
+        HomeMarket.Closed sold = l == null ? HomeMarket.Closed.NONE : hm.close(g, l, 1, buyer.key(), 0);
+        check("a household buys an exit's home at a fifth of the quote: an intentional exit accepts less", sold.homes() == 1 && Math.abs(sold.value() - .2 * quote) <= 1e-9 * quote);
+    }
+
+    static void shortSale() {
+        Game g = city("res5-short-sale");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        EconomyManager em = g.getEconomyManager();
+        var re = g.getSectors().realEstate();
+        BusinessDebtManager lender = em.getBusinessDebtManager();
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        lender.issueMortgage(re.key(), 1e9, g.getMonth());               // a landlord owing more than its homes fetch
+        hm.exit(g, templateOf(g, key), 1, HomeMarket.Intent.DISTRESSED);
+        setExitAsks(hm, hm.tick() * 100);
+        Household buyer = HomeMarketCheck.workingCell(g, 0, 1000, 50 * hm.quote(key));
+        HomeMarketCheck.bankRoom(g, 100 * hm.quote(key));
+        // no spare cash: refused
+        em.setSectorCash(re.key(), 0);
+        List<HomeMarket.Listing> ls = hm.list(g, hm.infos(g));
+        HomeMarket.Listing l = exitLot(ls, key, false);
+        double debt0 = lender.getPrincipal(re.key()), owned0 = HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE);
+        HomeMarketCheck.Cash c0 = HomeMarketCheck.cashOf(g);
+        HomeMarket.Closed refused = l == null ? HomeMarket.Closed.NONE : hm.close(g, l, 1, buyer.key(), 0);
+        check("fixture: the exit is listed and its sale would release more debt than it fetches", l != null);
+        check("a short sale Real Estate cannot fund the gap of is refused: nothing moved", refused.homes() == 0 && lender.getPrincipal(re.key()) == debt0
+                && HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE) == owned0 && HomeMarketCheck.cashOf(g).total() == c0.total());
+        // spare cash: the gap paid from it
+        em.setSectorCash(re.key(), 1e10);
+        ls = hm.list(g, hm.infos(g));
+        l = exitLot(ls, key, false);
+        double till0 = em.getSectorCash(re.key()), claims0 = hm.insuranceClaimed(), lossU0 = hm.flow(HomeMarket.LOSS_UNINSURED), lossO0 = hm.flow(HomeMarket.LOSS_OTHER);
+        HomeMarket.Closed sold = l == null ? HomeMarket.Closed.NONE : hm.close(g, l, 1, buyer.key(), 0);
+        System.out.printf("   sold %,.0f for %,.4f; released %,.2f of debt, prepaid %,.2f; the till %,.2f -> %,.2f%n",
+                sold.homes(), sold.value(), sold.released(), sold.prepaid(), till0, em.getSectorCash(re.key()));
+        check("with spare cash the short sale closes, and the debt its homes secured is prepaid in full", sold.homes() == 1 && sold.released() > sold.value()
+                && Math.abs(sold.prepaid() - sold.released()) <= 1e-9 * sold.released());
+        close("...the gap from Real Estate's own till: it paid the debt less the price", till0 - em.getSectorCash(re.key()), sold.prepaid() - sold.value(), 1e-9);
+        check("...no insurance claim and no loss for the bank: a landlord's markdown is not a default",
+                hm.insuranceClaimed() == claims0 && hm.flow(HomeMarket.LOSS_UNINSURED) == lossU0 && hm.flow(HomeMarket.LOSS_OTHER) == lossO0);
+    }
+
+    static void partialAndLast() {
+        Game g = city("res5-partial");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        hm.exit(g, templateOf(g, key), 1, HomeMarket.Intent.ORDINARY);
+        double out = hm.exitHomes(key);
+        Household buyer = HomeMarketCheck.workingCell(g, 0, 1000, 50 * hm.quote(key));
+        HomeMarketCheck.bankRoom(g, 100 * out * hm.quote(key));
+        hm.month(g);                                                    // a month unsold: its ask marked down once
+        double ask = hm.exits().get(0).ask;
+        List<HomeMarket.Listing> ls = hm.list(g, hm.infos(g));
+        HomeMarket.Listing l = exitLot(ls, key, false);
+        double part = Math.floor(out / 2);
+        HomeMarket.Closed c1 = l == null ? HomeMarket.Closed.NONE : hm.close(g, l, part, buyer.key(), 0);
+        HomeMarket.Exit e = exitOf(hm, key, HomeMarket.Intent.ORDINARY, 0);
+        check("a partial sale takes its homes off the row and leaves the rest at the ask", c1.homes() == part && e != null
+                && Math.abs(e.homes - (out - part)) <= 1e-12 && e.ask == ask);
+        close("...at the row's ask", c1.value(), part * ask, 1e-12);
+        HomeMarket.Closed c2 = l == null ? HomeMarket.Closed.NONE : hm.close(g, l, out - part, buyer.key(), 0);
+        check("the last sale takes the rest", c2.homes() == out - part && hm.exitHomes(key) <= 1e-9);
+        hm.markAsksDown();
+        check("...and the row is gone: nothing left to mark down", hm.exits().isEmpty());
+        close("the month's exit sales: every home, at the ask", hm.flow(HomeMarket.EXIT_VALUE_SOLD), out * ask, 1e-12);
+        close("...with their months listed", hm.flow(HomeMarket.EXIT_MONTHS_SOLD), out * 1, 1e-12);
+    }
+
+    /* ================ 11 to 13: the save, the money, the rows ================ */
+
+    static void reload() {
+        Game g = HomeMarketCheck.ownerVillage("res5-reload", HomeMarketCheck.VACANT_BLOCKS);
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        BuildingsTemplate t = null;
+        for (HousingInventory.Stock s : HomeMarketCheck.invOf(g).stock())
+            if (HomeMarketCheck.invOf(g).vacant(s.key(), Owner.REAL_ESTATE) >= 2) { t = templateOf(g, s.key()); break; }
+        check("fixture: the live village has vacant homes of Real Estate's", t != null);
+        if (t == null) return;
+        hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);
+        hm.setHouseholdBuying(true);
+        for (int w = 0; w < 4; w++) ParkingCheck.play(g, 0);
+        check("fixture: four months of marketing, an exit still listed", hm.exitHomes() > 0);
+        Game back = HomeMarketCheck.reloaded(g, "res5 mid-marketing");
+        HomeMarket bm = HomeMarketCheck.marketOf(back);
+        check("the loaded city holds the exits as saved: rows, asks, months and bands", HomeMarketCheck.identical(hm.snapshot(), bm.snapshot())
+                && rows(hm).equals(rows(bm)));
+        ParkingCheck.play(g, 0);
+        ParkingCheck.play(back, 0);
+        System.out.printf("   the next month: %,.2f exit homes asking %,.4f, %,.2f sold; loaded: %,.2f asking %,.4f, %,.2f sold%n",
+                hm.exitHomes(), hm.exitValue(), hm.flow(HomeMarket.EXIT_HOMES_SOLD), bm.exitHomes(), bm.exitValue(), bm.flow(HomeMarket.EXIT_HOMES_SOLD));
+        check("...and the next month asks and closes the same, to the bit", HomeMarketCheck.identical(hm.snapshot(), bm.snapshot()));
+    }
+
+    static List<String> rows(HomeMarket hm) {
+        List<String> out = new ArrayList<>();
+        for (HomeMarket.Exit e : hm.exits()) out.add(e.recipe + "/" + e.dwelling + "/" + e.intent + "/" + e.band + "/" + e.age + "/" + Double.doubleToLongBits(e.ask));
+        for (HomeMarket.Cohort c : hm.cohorts()) out.add(c.kind + "/" + c.cell + "/" + c.band + "/" + c.age + "/" + Double.doubleToLongBits(c.ask));
+        return out;
+    }
+
+    static void redenomination() {
+        Game g = city("res5-redenomination");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        hm.exit(g, templateOf(g, s.key()), 1, HomeMarket.Intent.ORDINARY);
+        hm.month(g);
+        double ask = hm.exitValue(), tick = hm.tick(), scale = 1e-3;
+        hm.redenominate(scale);
+        close("a redenomination scales what the exits ask", hm.exitValue(), ask * scale, 1e-12);
+        close("...and the tick with it: the least an ask falls to is the same money", hm.tick(), tick * scale, 1e-12);
+        setExitAsks(hm, hm.tick() * 1.001);
+        hm.month(g);
+        check("...an ask falls to the new tick, not the old", hm.exits().get(0).ask == tick * scale);
+    }
+
+    static void bounded() {
+        Game g = city("res5-bounded");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory inv = HomeMarketCheck.invOf(g);
+        int classes = inv.stock().size();
+        int most = 0;
+        for (int month = 0; month < 36; month++) {
+            for (HousingForms.Form f : HousingForms.ALL) {
+                BuildingsTemplate t = g.getBuildingManager().getTemplate(f.id());
+                if (t != null && t.getHousingRecipe() != null) hm.exit(g, t, 1, month % 2 == 0 ? HomeMarket.Intent.ORDINARY : HomeMarket.Intent.DISTRESSED);
+            }
+            hm.month(g);
+            most = Math.max(most, hm.exits().size());
+        }
+        int bound = classes * HomeMarket.Intent.values().length * (HomeMarket.band(Integer.MAX_VALUE) + 1);
+        System.out.printf("   36 months of exits of every form, of both intents: at most %d rows; the bound %d (%d classes x 2 intents x %d bands)%n",
+                most, bound, classes, HomeMarket.band(Integer.MAX_VALUE) + 1);
+        check("rows never pass classes x intents x bands", most > 0 && most <= bound);
+        // a thousand times the homes put up makes no more rows
+        Game a = city("res5-one"), b = city("res5-thousand");
+        HousingInventory.Stock s = freehold(a);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        BuildingsTemplate t = templateOf(a, s.key());
+        HomeMarketCheck.marketOf(a).exit(a, t, 1, HomeMarket.Intent.ORDINARY);
+        HomeMarketCheck.marketOf(b).exit(b, templateOf(b, s.key()), 1000, HomeMarket.Intent.ORDINARY);
+        int ra = HomeMarketCheck.marketOf(a).exits().size(), rb = HomeMarketCheck.marketOf(b).exits().size();
+        check("a thousand structures' worth put up is as many rows as one's (" + ra + ", " + rb + ")", ra > 0 && ra == rb);
     }
 }

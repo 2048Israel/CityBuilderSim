@@ -786,6 +786,8 @@ public final class RealEstate extends Sector {
 
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
             if (t.getCapacity() <= 0) continue;
+            // ...nor a kind of home it is selling (RES5): no round trip, its own sale against its own new build.
+            if (housingMarket.active() && homeMarket.exiting(t.getId())) { blocked = "it is selling its homes of this kind"; continue; }
 
             // What it would actually let, not what it holds.
             double doors = fillableDoors(t, headShortfall);
@@ -1007,11 +1009,24 @@ public final class RealEstate extends Sector {
         return doors * FamilyModel.rentWeightOf(t.homeSize()) * priceForSegment(t);
     }
 
-    /** Housing: demand is people actually living in it. Empty units can go; occupied ones never. */
+    /**
+     * Housing: demand is people actually living in it. Empty units can go; occupied ones never.
+     * RES5: under the home market, its own book (HomeMarket.ownBook()): the people in its let titles against all its titles' room, outside
+     * what it already has up for sale, since a sale moves a title and never a home, and the city's totals would never see one.
+     */
     @Override
     public double[] retirementDemandAndCapacity(Game game) {
+        if (game != null && housingMarket.active()) return homeMarket.ownBook(game);
         return new double[] { population, game == null ? household : game.getHouseholdCapacity() };
     }
+
+    /** RES5: a home is sold standing, never demolished for money: a rule that sheds one lists its titles (HomeMarket.exit()). */
+    @Override
+    public boolean sellsStanding(BuildingsTemplate t) { return t != null && t.getHousingRecipe() != null && housingMarket.active(); }
+
+    /** RES5: the structures' worth of a recipe's homes it holds outside its exits. */
+    @Override
+    public long standingHeld(BuildingsTemplate t) { return game == null || !sellsStanding(t) ? 0 : homeMarket.standingHeld(game, t); }
 
     /**
      * A residential holding is only sheddable if ITS OWN segment has doors to
@@ -1064,9 +1079,9 @@ public final class RealEstate extends Sector {
         return hasDoorsToSpare(t);
     }
 
-    /** Every class of a retired structure must come from actual vacant RE titles. */
+    /** Every class of a retired structure must come from actual vacant RE titles. RES5: a home's, from its titles not already up for sale. */
     @Override public long limitSpareRetirement(BuildingsTemplate t,long quantity,double keepAtLeast){
-        if(t!=null&&t.getHousingRecipe()!=null)return 0;
+        if(t!=null&&t.getHousingRecipe()!=null)return Math.max(0,Math.min(quantity,standingHeld(t)));
         if(!housingMarket.active()||t==null||t.getHousingRecipe()==null)return quantity;
         var inventory=buildings.getHousingInventory();long allowed=quantity;
         for(var d:t.getHousingRecipe().mix()){
@@ -1078,8 +1093,8 @@ public final class RealEstate extends Sector {
 
     @Override
     public String noRetirementReason(boolean distress) {
-        // HO1: every home it has is held (the law, not a switch), so no rule's reason for refusing a retirement is any other.
-        return "its homes are held, not demolished for money";
+        // HO1: no home is demolished for money; RES5: one is sold standing, so a rule finds nothing to shed only when every title is up.
+        return "every home it holds is already up for sale";
     }
 
     /** People, not doors: the measure the spare-capacity rule counts in. */

@@ -3604,9 +3604,9 @@ public class HomeMarketCheck {
         var infos = hm.infos(g);
         List<HomeMarket.Listing> ls = hm.list(g, infos);
         HomeMarket.Listing lst = listingOf(ls, HomeMarket.Kind.ESTATE, key);
-        // restated in HO1's lots: a cohort's ask is struck at its age stepped (askAge), so the estate's first month (age 1) asks the quote whole, a month's cut only from the step on
-        check("the estate lists everything it holds at the quote less the cut of its age's step", lst != null
-                && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - hm.quote(key) * Math.max(HomeMarket.COHORT_FLOOR, 1 - HomeMarket.COHORT_CUT * HomeMarket.askAge(e1.age))) < 1e-9 * price);
+        // restated in RES5: a cohort asks its own money, struck from the quote when it came in and marked down only after a month offered it unsold
+        check("the estate lists everything it holds at its own ask, the quote it came in at, nothing offered yet to mark down", lst != null
+                && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - e1.ask) < 1e-9 * price && Math.abs(e1.ask - hm.quote(key)) < 1e-9 * price);
         if (lst == null) return;
         double q = .6 * lst.left, f = q / e1.homes, gross = lst.price * q, down = HomeLoan.DOWN_TIERS[0];
         double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, AM) * base, loan = base + premium, tax = HomeLoan.CLOSING_TAX * gross;
@@ -5532,17 +5532,16 @@ public class HomeMarketCheck {
 
     static void marketCost() {
         section("29. the market's cost: cohorts sell in lots, a month's closings are applied in aggregate and agree with closing them one by one");
-        // ---- the asking age is stepped
+        // ---- the ask band is stepped (restated in RES5: HO1 stepped the asking age, a share of the quote; a row now asks its own money, banded by its months)
         java.util.TreeSet<Integer> steps = new java.util.TreeSet<>();
-        for (int age = 0; age < 200; age++) steps.add(HomeMarket.askAge(age));
+        for (int age = 0; age < 200; age++) steps.add(HomeMarket.band(age));
         int step = HomeMarket.COHORT_AGE_STEP, cap = HomeMarket.COHORT_AGE_CAP;
-        check("the asking age steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP: " + steps.size() + " asks in all, 0 to " + cap,
-                steps.size() == cap / step + 1 && steps.first() == 0 && steps.last() == cap
-                && HomeMarket.askAge(step - 1) == 0 && HomeMarket.askAge(step) == step && HomeMarket.askAge(2 * step + 1) == 2 * step
-                && HomeMarket.askAge(cap + 1) == cap && HomeMarket.askAge(1000) == cap);
-        boolean shares = true;
-        for (int age = 0; age < 60; age++) shares &= HomeMarket.askShare(age) == Math.max(HomeMarket.COHORT_FLOOR, 1 - HomeMarket.COHORT_CUT * HomeMarket.askAge(age));
-        check("a cohort asks the quote less COHORT_CUT of its stepped age, never under COHORT_FLOOR", shares);
+        check("the ask band steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP's: " + steps.size() + " bands in all, 0 to " + cap / step,
+                steps.size() == cap / step + 1 && steps.first() == 0 && steps.last() == cap / step
+                && HomeMarket.band(step - 1) == 0 && HomeMarket.band(step) == 1 && HomeMarket.band(2 * step + 1) == 2
+                && HomeMarket.band(cap + 1) == cap / step && HomeMarket.band(1000) == cap / step);
+        check("two rows meet at their value-weighted ask, and a row not yet struck takes the other's",
+                HomeMarket.meanAsk(2, 10, 1, 4) == 8 && HomeMarket.meanAsk(3, 0, 1, 5) == 5 && HomeMarket.meanAsk(1, 5, 2, 0) == 5);
 
         // ---- lots: a class lists at most the bound, however many cohorts it has
         Game g0 = costCity("ho1-cost");
@@ -5558,13 +5557,15 @@ public class HomeMarketCheck {
             if (l.cohort == null) { reOf.merge(l.key, 1, Integer::sum); continue; }
             lotsOf.merge(l.key, 1, Integer::sum);
             multi |= l.cohorts.size() > 1;
-            double inLot = 0;
+            double inLot = 0, inLotValue = 0;
             for (HomeMarket.Cohort c : l.cohorts) {
                 once &= seen.add(c);
                 kinds &= c.kind == l.kind && c.key().equals(l.key) && l.cohort != null;
-                priced &= Math.abs(l.price - hm0.quote(l.key) * HomeMarket.askShare(c.age)) <= 1e-9 * l.price;
+                priced &= c.band == l.cohorts.get(0).band;
                 inLot += c.homes;
+                inLotValue += c.homes * c.ask;
             }
+            priced &= Math.abs(l.price - inLotValue / inLot) <= 1e-9 * l.price;   // RES5: the lot asks its rows' own asks, value-weighted
             homesAdd &= Math.abs(l.left - inLot) <= 1e-12 * Math.max(1, inLot);
             lotHomes += l.left;
         }
@@ -5581,7 +5582,7 @@ public class HomeMarketCheck {
                 !lotsOf.isEmpty() && mostLots <= lotBound() && mostRe <= 2);
         check("...fewer lots than cohorts in every class that has six or more (" + crowded + " classes)", crowded >= 1 && fewer);
         check("every cohort is in exactly one lot, of its own kind and class", once && kinds && seen.size() == cohortRows.size());
-        check("...a lot asks the quote at its cohorts' stepped age, and holds the sum of their homes", priced && homesAdd);
+        check("...a lot asks its rows' own asks, value-weighted, all of one band, and holds the sum of their homes", priced && homesAdd);
         close("...and the lots sell what the cohorts hold: every home, once", lotHomes, cohortHomes, 1e-9);
 
         // ---- the search is the same over the lots and over the cohorts they are made of
