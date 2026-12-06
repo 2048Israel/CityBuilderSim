@@ -1,6 +1,6 @@
 # CapitalFlows.java - 923 lines · 58 methods · 20 constants · model
 
-`ham/citybuildersim/CapitalFlows.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CapitalFlows.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > Hot money: what comes in chasing a spread, and what happens when it leaves.
 > 

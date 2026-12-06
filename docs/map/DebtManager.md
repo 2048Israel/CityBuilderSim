@@ -1,6 +1,6 @@
 # DebtManager.java - 4,067 lines · 331 methods · 53 constants · model
 
-`ham/citybuildersim/DebtManager.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DebtManager.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > The city's borrowing: every bond, note and dollar bond the treasury owes,
 > the market that prices the next one, and the policy rate every price of

@@ -1,6 +1,6 @@
 # LabourMarket.java - 1,130 lines · 68 methods · 19 constants · model
 
-`ham/citybuildersim/LabourMarket.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LabourMarket.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
 > What labour costs, and why it costs that.
 > 
