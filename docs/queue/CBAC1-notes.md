@@ -206,9 +206,53 @@ and their save laws remain unmodified.
 
 ## Publication still owed
 
-Push mends for REV-CBAC1d's split review. After SHIP, merge the main current
-then and run the80 against MA2's baseline once it ships, followed by an
-authorized ALL dry run. Keep the provisional marker until those steps.
+REV-CBAC1d said **SHIP on38fe0d524**: the paper is whole, neutral is
+main's bytes, old saves read at face and nothing is weakened. The starter's
+go20261205-235504-332-orchestrator-5ec7 moves this80 ahead of MA2 (out for
+harness mends) and explicitly authorizes the ALL dry run immediately after
+a passing80. HF1's0.9.284 is the baseline; main0.9.285 adds only UX25.
+Main was fetched before admission and remainsd76c762e4; no MA2 change had
+shipped. The box admitted the run only with checks:none, no heavy job or
+reservation, so the UI check lanes went first.
+
+The ensemble **CBAC1-285-paper** has completed on gatebox from38fe0d524,
+80/80, no missing/short runs, hard10/10 PASS and23/25 counted criteria.
+Generated baseline is retained as docs/ensemble/CBAC1.md, with heading/intro
+publication tokens changed to{next} and one trailing space removed; figures,
+JSON and source metadata remain intact. Complete output is
+target/ensemble/CBAC1-285-paper/. Hidden parent28732 exits0; all80 unique
+policy/seed pairs0-15 have CSV/DONE/time records and contiguous m2-end data:
+AUTO2 2400, ZERO_SLACK 2040, ZERO_HOT402, SHOCK840, HIGH720. Actual execution
+is gatebox/OpenJDK21.0.13, with its main earth-2/world-1 files. Initial
+Windows OS/counter admission was below80%; no local simulation JVM ran.
+
+**Reading by the contract: PASS.** Each policy's M1 has0 failed/0 unread
+audits and F1 has0/16 findings (no labels/seeds), for10/10 hard passes.
+All80 raw CSVs are **byte-identical to HF1's retained box CSVs**, and all59
+table readings are unchanged. Thus no trace movement is observed across
+these five policies/seeds; no economic improvement or general immunity to
+different seeds is claimed.
+
+| reading | this80 and HF1 |
+|---|---|
+| AUTO2 A1 |2.66%,15/16 in band, PASS |
+| mean yoy / mean policy / zero-rate share |2.75% /5.27% /0.72% |
+| longest hot spell / deflation spell |18 [12-38] /0 [0-8] months; A2 FAIL,A3 PASS |
+| T1 40k people |16/16,median m794 [667-1503],PASS |
+| final populations AUTO2 / ZERO_SLACK / ZERO_HOT |4,884,910 /2,885,064 /5,424 |
+| SHOCK late inflation / excess / final people |1.76% /0.00% /51,169; K1/K2 PASS |
+| HIGH inflation/unemployment tests |R1/R3 PASS; R2 FAIL (+0.43 points vs twin); final24,701 |
+
+Only **SHOCK T2 changes FAIL->PASS**, with the same51,169 people: HF1's
+earlier comparison used77,594, while this comparison uses HF1's51,169.
+This is the rolling threshold, not a population gain. H1 remains RETIRED
+and H2 VACUOUS; counted criteria23/25. The helper read Reading a lag and
+the latest13 baselines: ratios here are1.0x, so no new lag or causal
+mechanism is inferred. All informational failures keep their readings.
+Report20261206-003956-120-CBAC1-ensemble-6764; no new controls or reruns.
+
+The passing80 reading/baseline is pushed before the already-authorized
+ALL dry run. Keep the provisional marker until its green result.
 
 ## For the manual
 

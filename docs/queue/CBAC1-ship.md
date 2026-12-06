@@ -1,5 +1,6 @@
 <!-- readiness: provisional -->
-<!-- validation: paper split validated; all named checks and fast exit0; paper mutations red24/5/4/3; split review pending -->
+<!-- validation: REV-CBAC1d SHIP at38fe0d524; named checks/fast0; paper mutants red24/5/4/3;80/80 hard10/10 PASS againstHF1 0.9.284; dry pending -->
+<!-- ensemble: CBAC1-285-paper on gatebox, snapshot38fe0d524, baseline docs/ensemble/CBAC1.md; all80 CSVs identical to HF1 -->
 ## changelog
 ### {next} — CBAC1, the central bank's paper at amortised cost — 2026-12-05, ready, see docs/queue/CBAC1-notes.md
 
