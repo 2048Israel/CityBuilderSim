@@ -1,7 +1,7 @@
 # UX26 — The chain's Picture
 
 Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Final source:
-54f98a125; its runtime evidence refresh is in progress. Earlier same-main evidence
+54f98a125; its runtime evidence refresh is blocked by the gate-box nightly. Earlier same-main evidence
 uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
 Original dependency base: batch/UX25 at 1d26b8d20; historical main comparison
 86e6984b5 (0.9.283).
@@ -540,3 +540,29 @@ Post-merge fast14 passes: compile 81 s, all maps regenerated, zero firm Stale
 findings. This completes the generated-conflict resolution on the actual merged
 source. Final named box checks and same-main pictures/trace now follow; earlier
 passes and preserved failures remain attributed to their own source pins.
+
+## Gate-box interruption, 6 December
+
+The final merged-source runtime GO was audited against clean exact main
+ed9b03600c8ccb35886cbf734273a75c2907cc60 and clean AFTER
+54f98a125c198bc8836adfa384c6ddfffd658bc4. Parent fast14/nav2 receipts were all 0
+and all exact recorded parent process IDs had ended. Full KeptCheck launched first
+through the shared box, native root 30332 (bash 36308, conhost 27844), at 02:22:17.
+It compiled in 11 s, but the nightly preempted it at 02:30:47: direct box exit 9,
+**no completed harness or suite verdict**. No laptop fallback, reservation, budget
+change or assertion change was made.
+
+The complete interrupted attempt is retained at
+`../cl-UX26-after/target/UX26-final-evidence/after-cbac/final-checks/KeptCheck/`,
+including returned.log, source pin, commands, exits and process journals. Its
+copied checks/suite.txt predates this attempt (5 December 23:38); those older reds
+are not results on 54f98. NO-COMPLETED-VERDICT.txt and mtime provenance explicitly
+record this. A retry must use a new attempt directory and preserve this one.
+
+All three owned processes ended; both evidence worktrees are tracked-clean.
+No later named harness, picture or trace launched. KeptCheck first, the remaining
+nine final named guards, timing, and both same-main picture/trace sides remain
+owed on the box after its nightly clears. The ten-name final set is KeptCheck,
+SankeyCheck, ChainViewCheck, ChainPictureCheck, UiSteadyCheck, SectorPictureCheck,
+KeptTimingCheck, TimingCheck, MapHooksCheck and FrameCheck. No final pass, mends,
+ship file, ensemble or dry run is claimed at this checkpoint.
