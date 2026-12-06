@@ -1,16 +1,17 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 10:20:** Failed ALL audit complete:297 selected,
-286 nativepass/11 fail (10 known harnesses+Replay);20 failed assertions,
-19 known+Replay1 new. All1114 sealed files match; no missing/cancelled/
-timeout failure. Initial tested source is preserved by capture; publisher
-aborted the merge on failure, so finalclone is main, not mergedsource.
-Replay originals main0/14, MA2 one/5+dryred (2/6);6 calls15..20 pending
-UX23 priority. Observation6MA2/1main passed, actual redpredicate uncaught.
-Cachedmaps absent/-1; actual generatedmap/raster equality UNPROVEN.
-Saved geometry inputs match; sixmadeprices active, stance0/rescueunused.
-No source/fixture change or waiver. Static input/counter trace continues
-while UI uses BOX. Provisional stays; accepted model review/final80 stand.
+**Current, 12-06 10:37:** Complete failedALL audit recorded:
+297complete,19knownassertions+Replay1new. Originalmain0/14; MA2one/5
+plusdryred (2/6). Six originals15..20 await UX23 BOX priority. Static2
+finished: no direct changed-price read in inspected generator inputs;
+actual Type[]/CityMap/raster still UNPROVEN because cachedmapsABSENT.
+Cleanup can submit before old counter predicate; hypothesis only, red
+predicate uncaught. No source/fixturechange/waiver;8790source preserved.
+Read-only admissionwatch PID30260, creation10:35:30.0468202-04,
+`target/ma2-replay-admission-watch.*`, session62338, starts NO test.
+On admission, six ORIGINAL maincalls first, preserving preempted15's
+artifacts in new attempt dirs. Then minimum late-predicate diagnostic.
+Provisional stays; accepted modelreview/final80 unchanged.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2683,6 +2684,52 @@ limits are recorded there; no exhaustive perJVMstartuphistory claimed.
 Next Replay slice is static-only nativeinput/Worker.asked/cleanup tracing
 while UX23priority holds; remaining6originalmain calls are separatelater
 BOX work. No fixtureproposal accepted from passingobservations alone.
+
+## Replay static2 and admission wait, 12-06
+
+Static-only slice finished with8790clean/admissiondisabled, zeroJVMs,
+BOXcalls/backgroundjobs. Savedcounts/land/depletion/oil/typed/zoning/
+seed/month/landmass/bridge inputs match;11map/template/catalog source
+blobpairs match. Four changedsectors (HeavyIndustry,Cement&Concrete,
+CopperRefining,WoodProducts) differ ONLY extras.margin.* leaves.
+Twenty-nine stockdiffs are */GOOD/1 PRICE slots; quantities match.
+lastInvestment has4/3values. MapTypes reads template descriptors,
+counts is same saved/restoredgetter, remainingByHolding reads
+LandManagerdepletion/cleared/oil/typed, not sector margins. These are
+scoped source/data results, NOT observed equality of all live Type[],
+derivedpieces/pictures, CityMapbytes or raster/work. Cachedmaps=-1
+ABSENT, never an equalityproof. No sourceinput/jobcausalclearance.
+
+Worker.execute318 increments at submission only; queuedjobprogress
+cannot change asked(). With stablemove and rememberedfailedkey, the
+three privatepaint calls skip thatkey. Normal request sites run onFX;
+MapReadjobs post back toFX without self-resubmission. Ordinary FX
+callbacks cannot interleave inside final synchronousFXcall; unobserved/
+reentrant callers remain a limit. Cleanup CAN conditionally submit before
+oldpredicate: finishFixtureLoad944 -> camera.stop297 ->
+ui.replayCancelMove7240 -> cancelMove6473 -> backToStart6481 -> keepUp901;
+nationsUp4814/4937 has extra guards. This supports cleanup-counter
+HYPOTHESIS ONLY; actualredpredicate remainsuncaptured, cancellation/
+adoption/context alternatives remain. No check/law altered.
+
+Static2 `../ma2cx-replay/target/ma2-replay-static2.json`, SHA256
+45666faa5e2f41653009a5f0f2b8cd61fb3849e32d01a8bd1dca7d8904f4ad05.
+StaticPID32224 ended, Git children awaited; allownjobsended. Next BOX
+work remains six ORIGINAL exactmain calls15..20, then proposed minimal
+primitive counts beforethree/afterthree-beforecleanup/aftercleanup,
+originalboolean evaluated BEFORE logging, no earlyexport/workerhooks.
+That diagnostic is not a selected fixturefix or originalcontrol count.
+
+Root read-only status14:34Z: UX23dry since13:57, no checks/reservation,
+newcheckNO. Statuscommand exit0 means successful STATUS, not admission.
+Rootwatch starts10:35:30.0468202-04, WindowsPID30260/retainedhandle in
+`target/ma2-replay-admission-watch.windows-pid`, toolsession62338;
+script/out/err/exit files sameprefix. It only polls documentedread-only
+check-box --status every20s and reports ready when explicitYES plus
+checks:none/reserved:none; it NEVER starts a check. Max7200s, no JVM.
+Actual nextnamed call still takes admission and UIpriority. If resumed,
+use new attemptdirs for15..20, preserve preempted15 and all priorproofs.
+Do not end a turn while this ownwatch/helper/job runs.
 
 ### For the manual (star24)
 
