@@ -433,3 +433,19 @@ caller/registry changes were restored completely before the final named guards.
 
 This is an interface-only batch: the eight-file trace is unchanged, no model/save
 change was made, and **no ensemble / 80 is owed**.
+
+## Kept finding, 5–6 December
+
+Final clean-code KeptCheck stopped with outer judge 4 (new red), harness exit 3
+meaning three failed assertions, not a known-red approval. All are section 108,
+Sectors / The chain / Picture: kept/new signatures differ at 25 months; all three
+sampled pictures differ at SHADE_LEVELS; the next kept draw does not repair the
+deliberate disturbance. The retained context shows iconless endpoint labels carrying
+an earlier `-fx-graphic-text-gap=3.0` style while fresh labels lack it. The helper is
+tracing the source cause; no assertion, fixture, budget or classification is changed.
+Full failed run (532 s) is
+`../cl-UX26-after/target/UX26-final-evidence/after/final-checks/KeptCheck/`, including
+`red-context.txt`, the complete log/suite, native root PID 18392 and source pin.
+No own job remained at that stop. KeptTimingCheck and TimingCheck had not started.
+The final targeted set also includes MapHooksCheck and FrameCheck: the new Wide
+opening and chain crumbs directly meet UXM1's map call-outs and Frame navigation.
