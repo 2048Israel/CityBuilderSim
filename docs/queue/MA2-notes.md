@@ -1,6 +1,13 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 11:44:** UX23 shipped0.9.287, main74c5a7ed4,
+**Current, 12-06 11:47:** Fresh ALL dry run active on BOX
+`/home/jerus/cbs/runs/cbs-gate-MA2-b7KZHBCq`, started11:45:12-04:
+branchde7b23e8c on main74c5a7ed4; source unchangedf979/0a770.
+Rootwrapper34340/handle2428, toolsession71910, timeout14400;
+driver `target/MA2-dry287.txt`, metadata `target/ma2-dry287.*`.
+One read-only audit helper now owns the reading; all Replay jobs ended.
+Replay has NO waiver; another Replay red stops for a mail. Marker stays.
+UX23 shipped0.9.287, main74c5a7ed4,
 merged at0a77033ef; guarded fast0, maps regenerated, Stale0firm/251soft.
 The interface-only ship owes no80. Matched ORIGINAL Replay controls
 are complete: merged MA2 zero failures in5, exact74c5 zero in5, native/
@@ -2918,6 +2925,35 @@ If green apart from exact knowns, root reads unnamed.txt IN FULL, records
 gate-run comment FIRST, pushes, then marker dropped LAST own commit and
 origin verified before READY. Any Replay red stops for an immediate mail,
 with no waiver or repair slipped into this dry run.
+
+Replay helper final: native originals5/5 merged0a770 and5/5 main74c5,
+late-only6/6; all native/judge0, false predicate uncaptured. Original0a770
+restored clean, no post-only variant or extra check launched. All535
+captured remote identities/451 SSH calls ended; sequences34800/37676,
+toolsessions27528/97061 ended0. Raw logs:
+`../ma2cx-replay/target/native-matched287-{merged,main}-{1..5}/checks/ReplayCheck.log`
+and `native-late287-merged-{1..6}/checks/ReplayCheck.log`.
+Final `ma2-replay-round287-final.json` SHA256
+`575a42b7301f257c14f4e76b477626e5b82aed1d14b83831ee18f51f9b1a84ee`;
+original summary SHA256
+`517cd900496d3bff8cc6ea9a89ac39bcfbc3eccf4d7d76f5430a9c2fd531fb50`,
+late summary SHA256
+`5f646b6b160b4469612bce690a57801c140f14f70a92b2f5f5255796daaee9a1`.
+
+Fresh dry preflight: fetchedmain remains exact74c5; BOX15:44 explicitYES,
+no gate/dry/night/ensemble/check/reservation; known-red parser0 after
+RPL1 queued row. Logs `target/ma2-dry287-{admission,known-reds,preflight}.*`;
+fetch35764/preflight25964 ended0. Notes disposition committed first,
+shipRPL1 committed last, pushedde7b23e8c7fb77fbf05167c50b37a92aff1e821b.
+No Replay approval, production/test/model change or fresh80 claim.
+
+Native dry started11:45:12.4809422-04, Windows34340/handle2428,
+foregroundtoolsession71910, script `target/ma2-dry287.sh`, timeout14400.
+Local java/javac/mvn refusal97 stays first in PATH; laptop data/env flags
+unset for dispatch. Driver confirms BOX native Earth/world paths and
+kept run `/home/jerus/cbs/runs/cbs-gate-MA2-b7KZHBCq`. Never overwrite
+the historical LFV run or `target/MA2-dry.txt`. No readiness claim until
+gate exit/native completeness/seal/unnamed reading and final records.
 
 ### For the manual (star24)
 
