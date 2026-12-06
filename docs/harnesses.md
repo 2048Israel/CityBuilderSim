@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**307 harness files, 38,218 labelled assertions.** AllChecks runs 307 of them.
+**307 harness files, 38,225 labelled assertions.** AllChecks runs 307 of them.
 
 ## Which harnesses read which class
 
@@ -25,7 +25,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BalanceSheet](map/BalanceSheet.md) | BooksCheck, CreditCheck, SupplierCreditCheck |
 | [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForeignDebtCheck, ForestryCheck, FormatsCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WholesaleFundingCheck, WoodProductsCheck, YoungBankCheck |
 | [BankPanel](map/BankPanel.md) | **none** |
-| [BankRules](map/BankRules.md) | BankRulesCheck, GoldStandardCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, WholesaleFundingCheck |
+| [BankRules](map/BankRules.md) | BankRulesCheck, CreditCrunchCheck, GoldStandardCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, WholesaleFundingCheck |
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
 | [BankScreen](map/BankScreen.md) | **none** |
 | [BankSheetFlow](map/BankSheetFlow.md) | MoneyPagesCheck, SankeyCheck |
@@ -8828,7 +8828,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2145 the issue and the fair buyback value read the same curve
   - L2149 ...and the buyback takes it off the books at that price
 
-## CreditCrunchCheck.java - 65 labelled assertions
+## CreditCrunchCheck.java - 72 labelled assertions
 
 > A credit crunch and the city's homes (MC1, 2026-11-20): a bank whose
 > leverage ratio binds, standing in its band between its leverage minimum and
@@ -8844,77 +8844,85 @@ _(this harness does not label its checks through a helper - it prints its findin
 > for the down payment, which buys nothing when the bank lends nothing; HN1's
 > ...
 
-- **L157 1. the door's capital test asked first says what the door says, and records nothing**
-  - L163 fixture: the bank's leverage requirement is the larger and it stands in its band
-  - L167 in the band the test asked first says the bank has no capital for the mortgage
-  - L168 ...and records no refusal
-  - L169 ...where the door refuses the same mortgage for the bank's capital
-  - L175 fixture: over its target the bank has finite room for insured growth (BF1)
-  - L177 over the target a mortgage within the room: the test says no shortage, and the door writes it
-  - L179 ...one past the room: the test says short, and the door refuses it for the bank's capital
-  - L185 while the risk weights bind, the insured mortgage is not rationed: no shortage
-  - L189 ...and with the lender shut the door's no is not the capital's: no shortage
-  - L192 ...and nothing to borrow is no shortage
-  - L196 a landlord banned from borrowing is refused for the ban, not the capital: no shortage
-  - L202 ...nor one past its default point: no shortage
-- **L206 1b. the owners are asked for the whole order only while the door would refuse its mortgage for the bank's capital**
-  - L208 in the band the owners are asked for what the till lacks on the whole order
-  - L210 ...and a banned landlord's owners for what it lacks on the down payment, as before
-  - L212 ...as are the owners of a landlord the risk weights leave unrationed
-  - L225 fixture: the bank's room lies between the door's loan and the loan on the cost less the till
-  - L228 ...so the owners are asked for the down payment only
-  - L230 ...and the door writes the mortgage on the rest
-- **L251 1c. a failed bank's paid rescue meets the post-payment exit and conserves the transfer**
-  - L263 rescue
-  - L267 rescue
-  - L274 rescue
-  - L284 rescue
-  - L285 rescue
-  - L292 rescue: a positive-equity bank below its exit still remains in resolution
-  - L295 rescue: the quote credits existing positive equity and exactly funds the remaining exit
-  - L299 rescue: a standing bank under its minimum retains the original target shortfall quote
-  - L303 rescue: an adequately capitalised standing bank is asked for nothing
-  - L321 native rescue
-  - L324 native rescue
-  - L327 native rescue
-  - L339 native rescue
-  - L344 native rescue
-  - L448 fixture: ground preparation has the apartment template
-  - L503 fixture: the city knows a single-door home (
-  - L511 fixture: a paid single-door home stands before trimming the capacity buffer
-- **L642 2. the fixture: leverage binding, the bank in its band, the landlords asking, households waiting**
-  - L656 fixture: the city played every month of the crunch
-  - L657 fixture: every month the bank's leverage ratio bound, so the rule rationed the insured mortgages
-  - L659 fixture: every month the bank stood in its band, the rule neither free nor keeping borrowers going
-  - L661 fixture: the landlords asked for homes the bank had no capital to lend on
-  - L663 ...a qualified order: what the lender's own test passed of it, the bank had no capital to lend on
-  - L666 fixture: every month of the crunch began with ground for GROUND_BLOCKS blocks of Low-Rise Apartments
-  - L668 fixture: the homes cut left the placement room for MARGIN households and less than one house more
-- **L684 3. the owners put in what the till lacked, homes are built, and the households left with no home clear**
-  - L703 the landlords' owners were asked, and put money in, while the bank was short
-  - L704 ...and homes were built in the crunch
-  - L705 no month of the crunch leaves more households with no home than its first month, before any home could be built (R1g)
-  - L707 ...every month leaving more than WATCH with no home is one the landlords asked for homes the bank was short of capital for
-  - L709 ...and they clear: once the owners' first homes stand, no month leaves more than WATCH with no home (LongPlaytest's watch)
-  - L721 ...and no played month the door trimmed is left marked as held for the bank's capital (REV-HN1-1)
-- **L839 4. an order the owners' issue falls short of, the bank short: the door trims it for the capital**
-  - L875 fixture: the hand order has actual replacement demand from removed homes
-  - L912 fixture: the native market preparation keeps the hand order at the same played month
-  - L949 fixture: the prepared native quote supports the actual positive issue asked on this six-block order
-  - L966 fixture: after the native household issue means the next slice still lacks mortgage capital
-  - L987 fixture: the native partial issue stays within the measured household budget
-  - L994 fixture: the bank held in its band and the rule struck on it: leverage binding, the insured mortgages rationed,
-  - L996 fixture: ground for the order, a quote that supports an issue, and the bank short of capital for the order's mortgage
-  - L1002 fixture: the lender's test passes more than the till buys outright, so the door asks the bank for a mortgage
-  - L1004 fixture: the door's price of the order is not the planner's (the yard emptied: its materials at the market's quote)
-  - L1007 the lender read the order at the door's own price, and the owners were offered what the till lacked at it (HN1-A)
-  - L1009 fixture: ...and their issue fell short of it
-  - L1010 the door trimmed the order for the bank's capital, what equity did not cover, and built what the till buys
-  - L1012 ...and is not left marked as held for the bank's capital (REV-HN1-1)
-  - L1047 fixture: the prior bank offer issues new shares in a listed bank at the month's own offer price (traded, else its book's)
-  - L1056 fixture: one actual household-funded bank offer issues shares and credits the bank's cash
-  - L1062 fixture: that native capital purchase transfers the owners' savings to the bank, conserving money to the cent
-  - L1067 fixture: the subscribing owners retain a positive smaller offering budget
+- **L112 1d. saved leverage bounds: caused premises, then minimal native rescues**
+  - L130 dial
+  - L140 dial
+  - L149 dial
+  - L162 dial
+  - L165 dial
+  - L167 dial
+  - L171 dial
+- **L228 1. the door's capital test asked first says what the door says, and records nothing**
+  - L234 fixture: the bank's leverage requirement is the larger and it stands in its band
+  - L238 in the band the test asked first says the bank has no capital for the mortgage
+  - L239 ...and records no refusal
+  - L240 ...where the door refuses the same mortgage for the bank's capital
+  - L246 fixture: over its target the bank has finite room for insured growth (BF1)
+  - L248 over the target a mortgage within the room: the test says no shortage, and the door writes it
+  - L250 ...one past the room: the test says short, and the door refuses it for the bank's capital
+  - L256 while the risk weights bind, the insured mortgage is not rationed: no shortage
+  - L260 ...and with the lender shut the door's no is not the capital's: no shortage
+  - L263 ...and nothing to borrow is no shortage
+  - L267 a landlord banned from borrowing is refused for the ban, not the capital: no shortage
+  - L273 ...nor one past its default point: no shortage
+- **L277 1b. the owners are asked for the whole order only while the door would refuse its mortgage for the bank's capital**
+  - L279 in the band the owners are asked for what the till lacks on the whole order
+  - L281 ...and a banned landlord's owners for what it lacks on the down payment, as before
+  - L283 ...as are the owners of a landlord the risk weights leave unrationed
+  - L296 fixture: the bank's room lies between the door's loan and the loan on the cost less the till
+  - L299 ...so the owners are asked for the down payment only
+  - L301 ...and the door writes the mortgage on the rest
+- **L322 1c. a failed bank's paid rescue meets the post-payment exit and conserves the transfer**
+  - L334 rescue
+  - L338 rescue
+  - L345 rescue
+  - L355 rescue
+  - L356 rescue
+  - L363 rescue: a positive-equity bank below its exit still remains in resolution
+  - L366 rescue: the quote credits existing positive equity and exactly funds the remaining exit
+  - L370 rescue: a standing bank under its minimum retains the original target shortfall quote
+  - L374 rescue: an adequately capitalised standing bank is asked for nothing
+  - L392 native rescue
+  - L395 native rescue
+  - L398 native rescue
+  - L410 native rescue
+  - L415 native rescue
+  - L519 fixture: ground preparation has the apartment template
+  - L574 fixture: the city knows a single-door home (
+  - L582 fixture: a paid single-door home stands before trimming the capacity buffer
+- **L713 2. the fixture: leverage binding, the bank in its band, the landlords asking, households waiting**
+  - L727 fixture: the city played every month of the crunch
+  - L728 fixture: every month the bank's leverage ratio bound, so the rule rationed the insured mortgages
+  - L730 fixture: every month the bank stood in its band, the rule neither free nor keeping borrowers going
+  - L732 fixture: the landlords asked for homes the bank had no capital to lend on
+  - L734 ...a qualified order: what the lender's own test passed of it, the bank had no capital to lend on
+  - L737 fixture: every month of the crunch began with ground for GROUND_BLOCKS blocks of Low-Rise Apartments
+  - L739 fixture: the homes cut left the placement room for MARGIN households and less than one house more
+- **L755 3. the owners put in what the till lacked, homes are built, and the households left with no home clear**
+  - L774 the landlords' owners were asked, and put money in, while the bank was short
+  - L775 ...and homes were built in the crunch
+  - L776 no month of the crunch leaves more households with no home than its first month, before any home could be built (R1g)
+  - L778 ...every month leaving more than WATCH with no home is one the landlords asked for homes the bank was short of capital for
+  - L780 ...and they clear: once the owners' first homes stand, no month leaves more than WATCH with no home (LongPlaytest's watch)
+  - L792 ...and no played month the door trimmed is left marked as held for the bank's capital (REV-HN1-1)
+- **L910 4. an order the owners' issue falls short of, the bank short: the door trims it for the capital**
+  - L946 fixture: the hand order has actual replacement demand from removed homes
+  - L983 fixture: the native market preparation keeps the hand order at the same played month
+  - L1020 fixture: the prepared native quote supports the actual positive issue asked on this six-block order
+  - L1037 fixture: after the native household issue means the next slice still lacks mortgage capital
+  - L1058 fixture: the native partial issue stays within the measured household budget
+  - L1065 fixture: the bank held in its band and the rule struck on it: leverage binding, the insured mortgages rationed,
+  - L1067 fixture: ground for the order, a quote that supports an issue, and the bank short of capital for the order's mortgage
+  - L1073 fixture: the lender's test passes more than the till buys outright, so the door asks the bank for a mortgage
+  - L1075 fixture: the door's price of the order is not the planner's (the yard emptied: its materials at the market's quote)
+  - L1078 the lender read the order at the door's own price, and the owners were offered what the till lacked at it (HN1-A)
+  - L1080 fixture: ...and their issue fell short of it
+  - L1081 the door trimmed the order for the bank's capital, what equity did not cover, and built what the till buys
+  - L1083 ...and is not left marked as held for the bank's capital (REV-HN1-1)
+  - L1118 fixture: the prior bank offer issues new shares in a listed bank at the month's own offer price (traded, else its book's)
+  - L1127 fixture: one actual household-funded bank offer issues shares and credits the bank's cash
+  - L1133 fixture: that native capital purchase transfers the owners' savings to the bank, conserving money to the cent
+  - L1138 fixture: the subscribing owners retain a positive smaller offering budget
 
 ## CreditsCheck.java - 87 labelled assertions
 

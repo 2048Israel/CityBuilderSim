@@ -1,10 +1,10 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 07:01:** REV-MA2d's sole P1 is mended and accepted below
+**Current, 12-06 07:07:** REV-MA2d's sole P1 is mended and accepted below
 at star24: the resolution quote reads the live saved leverage minimum.
 CreditCrunch108, exact Bank and SaveFile pass raw0/official-judge0; both
-bound regressions fail on the old quote. Root's final fast and the reviewer's
-delta look remain owed. The fresh80 on30a550c84 finished06:59, wrapper0;
+bound regressions fail on the old quote. Root's final fast passed; the
+reviewer's delta look remains owed. The fresh80 on30a550c84 finished06:59, wrapper0;
 its full reading is pending. The orchestrator allows this80 to stand after
 the default-preserving dial mend with proof that all80 retain the default;
 the independent static proof and validation are recorded below. The ALL307
@@ -2316,3 +2316,20 @@ is conditional on the full80 reading and the reviewer's delta SHIP.
 Fresh fetch07:00: main still ed9b03600. Root fast, final80 reading, provisional
 record/push and MA2 mends mail are next; ALL307 dry run remains on go after
 review SHIP. No real ship, ready state or marker drop.
+
+### 12-06 07:07: final dial-mend fast
+
+Guarded ./batch-check.sh --fast on6f9ac2b4abc0b5f2b0f5186fffc20bf5a0d43713
+passed0. Reader MA2-final80-finish scanned the full fast.log, stdout/stderr
+and guard/process records: compile80s, maps regenerated, Stale0 firm/244 soft,
+no exceptions/errors/failed memory guards. Only generated docs/dials.md,
+docs/harnesses.md and map/{BankRules,CreditCrunchCheck,README}.md changed
+(185 additions/176 removals). Production/test source SHA256s remain exactly
+the accepted Bank/Credit patch. All3 guarded JVM children36904/24368/34568
+START/END0, exact wrapper37572 and all3 children absent in current CIM audit.
+Ignored target/ma2-dial-fast holds full command/args/creation/handle/memory
+and working-tree snapshot; reader audit at
+../ma2cx-inspect/target/ma2-final80-fast-audit.json. All memory starts use
+OS<=80% and counter<85%, one root-lane JVM at a time. Main remainsed9b03600.
+The ensemble wrapper finished0; its full80 reading is still pending, as is
+the reviewer's P1 delta look and the ALL dry-run go. No marker drop or ready.
