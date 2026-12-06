@@ -648,11 +648,9 @@ public final class SankeyPane extends Pane {
         boolean left = t.side() == Sankey.Side.LEFT, centre = t.side() == Sankey.Side.CENTER;
         String mark = paintedIcons.get(n.key());
         Label name = mark == null ? Kept.label(n.label()) : Kept.label(n.label(), Pieces.icon(mark, Palette.TEXT_BODY, TAG_ICON));
-        if (mark != null) {
-            // The picture on the side the box is: before the words of a label on the right, after those of one on the left.
-            Kept.give(name.contentDisplayProperty(), left ? ContentDisplay.RIGHT : ContentDisplay.LEFT);
-            Kept.give(name.graphicTextGapProperty(), 3.0);
-        }
+        // Declare both states even without a mark: a pooled label may previously have carried an icon.
+        Kept.give(name.contentDisplayProperty(), left ? ContentDisplay.RIGHT : ContentDisplay.LEFT);
+        Kept.give(name.graphicTextGapProperty(), 3.0);
         name.setWrapText(true);
         name.setMaxWidth(t.width());
         name.setAlignment(left ? Pos.CENTER_RIGHT : centre ? Pos.CENTER : Pos.CENTER_LEFT);

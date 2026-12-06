@@ -449,3 +449,11 @@ Full failed run (532 s) is
 No own job remained at that stop. KeptTimingCheck and TimingCheck had not started.
 The final targeted set also includes MapHooksCheck and FrameCheck: the new Wide
 opening and chain crumbs directly meet UXM1's map call-outs and Frame navigation.
+
+The helper confirmed the cause in SankeyPane.tag: contentDisplay and graphicTextGap
+were declared only when a tag had an icon. Its labels are pooled by class/ordinal,
+so a later iconless tag can inherit those explicit properties; Kept.label clears
+the graphic but not either property. The fix declares both existing Kept.give values
+on every tag draw. This stays local to the drawer; no global Kept reset, pool forget,
+assertion, fixture or budget changes. The existing section108 signatures, pixels and
+recovery assertions are the guard, and are rerun unchanged on the final source.
