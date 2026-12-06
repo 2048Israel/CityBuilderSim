@@ -998,3 +998,24 @@ exited; each start was separately admitted at 53.99–54.23% committed. Driver
 `target/UX26-fast16.{txt,err,exit}` and
 `target/UX26-final-local/{jvm-pids,memory}.log`. The regenerated indexes replace
 the temporary main copies used to resolve the merge conflicts.
+
+The new box SankeyCheck passed, including sections 4/5 and all eight new
+presentation assertions with the same positive counts as the native focused
+guard. The following ChainPictureCheck completed with three NEW assertion
+failures (child exit 1, wrapper exit 4), not a transport, timeout or toolkit
+failure. At big month 2406 Automotive has no incident trade edge, so the three
+required steel/car pairs involving it are absent. The picture matches all 108
+raw fills/74 goods edges exactly; all 117 positive picture edges, conservation,
+figures, widths, reload and ChainPaneCheck assertions pass. The path, check,
+played fixture and recipes are unchanged from f1; UX26 has no simulation diff
+from bbbefc617. See the independent
+[diagnosis](UX26/review-optin/integration-diagnosis.txt) and
+[completed-evidence audit](UX26/review-optin/integration-evidence-audit.txt).
+
+★ Keep that positive-fixture failure visible while tracing the actual economic
+event; neither select whatever edges remain nor relax the required steel/car
+coverage. A target-only probe of the unchanged fixture records Automotive's
+works, run, stocks, margins, loss streaks, orders and retirement history before
+any fixture/check decision. The independent remaining UI checks run serially on
+the box against unchanged 522e376ce Java source. Results and the diagnosis's
+resolution follow.

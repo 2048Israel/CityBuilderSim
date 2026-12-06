@@ -1,0 +1,12 @@
+box       UX26's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (11s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UX26.kkI4zz/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+suite     FAILED - NEW red: 5 line(s)
+    ChainPictureCheck | exit 1
+    ChainPictureCheck | 5. steel's path lights this real fixture edge: Pair[from=Manufacturing, to=Automotive, good=FABRICATED_STEEL] FAIL
+    ChainPictureCheck | 5. steel's path lights this real fixture edge: Pair[from=Automotive, to=households, good=CARS] FAIL
+    ChainPictureCheck | 5. steel's path lights this real fixture edge: Pair[from=Automotive, to=sold-abroad, good=CARS] FAIL
+    ChainPictureCheck | ChainPictureCheck: 3 FAILED
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): ChainPictureCheck
+box       back in 177 s; logs in target/checks
