@@ -5,6 +5,54 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## Shared price shock: second delta review (12-05, validation pending)
+
+REV-CBAC1d's second look at 33b0d90db identifies a shared price disturbance: core and headline at3% for twelve months,
+with target2% and a zero labour gap, add0.1 points to the neutral. Returning both prices to target leaves that error forever.
+The independent-headline counterexample did not cover this case. The new section8 supplies the same temporary annual
+shock to both price measures, fixes unemployment at6% and the true neutral at its opening value, and then removes the shock.
+It also exercises the opposite direction. The residual bound after120 quiet months is the existing half-tenth-point
+reporting band, not a fitted tolerance. The original economic/floor inputs and their assertions remain untouched.
+
+Reality checked again: [HLW2017, equations4-5 and their discussion](https://bpb-us-e1.wpmucdn.com/sites.harvard.edu/dist/1/541/files/2023/11/Holston_Laubach_Williams_2017.pdf)
+separate temporary disturbances to prices/output from persistent shifts in the rate/output relationship. The
+[Bank of Canada's2025 assessment](https://www.bankofcanada.ca/2025/06/staff-analytical-note-2025-16/)
+infers neutral rates from potential growth and saving/investment, with substantial uncertainty. Two annual price measures
+are not independent identification of r*. These sources support separating transitory shocks; they do not calibrate this game.
+
+★ Weigh the review's two directions. A response-duration gate would add lagged-rate, inflation and episode state, and a
+long-enough supply disturbance can still persist while policy leans against it. Test the smaller second direction first:
+pull the estimate toward NEUTRAL_RATE only when core, annual headline and labour are all inside their bands, at an interior
+rule rate. Use1/120, already the learning/trend time scale, rather than search for a fitted coefficient. Material evidence
+and every disagreement keep the current law, including exact HOLD. This permits temporary contamination but removes its
+permanence; genuine shifts must keep earning their place. It is a bounded heuristic, not an HLW estimator. A helper checks
+this one candidate against the unchanged convergence/floor experiments before the production design is adopted.
+
+**First candidate rejected, no production change retained.** The helper's isolated1/120 quiet-decay trial passes the shared
+shock (old residual±0.100000 points; candidate±0.036634 after120 quiet months), but fails original convergence: tail core
+**2.266891%**, outside the unchanged0.1-point tolerance. The floor's raw stop still binds39 months and recovery holds,
+but its actual dial reaches zero **0 months versus13** for the counterfactual; the original premise fails. The added-stock
+path also changes, so its four red finding assertions are reported rather than rewritten. Unchanged control131/146 floor
+months and all earlier economic checks pass; the new shock is red on33b0d90db. No tolerance, original input or assertion
+was changed. Report bus20261205-211704-626-CBAC1-fixture-6db5; complete isolated sources,16 traces, hashes and JVM PID logs
+in the helper worktree's target/quiet-decay-candidate/. All its JVMs ended, memory below80%.
+
+★ Test one alternative from the review's response direction: inflation-only evidence needs the **previous actual dial**
+less annual inflation to have leaned past the estimated real neutral by more than **one quarter-point dial step** for
+**twelve consecutive rule months**, without annual inflation moving toward target by more than its existing reporting
+band from the episode's first reading. These are observable policy resolution and a full annual price window, not fitted
+outcomes. Labour corroboration remains immediate; neither opposing signal may be bypassed. The helper tests this isolated
+candidate before any production adoption. No threshold search follows a red: if it too fails the unchanged convergence/floor
+law, report the incompatibility to the starter and wait as instructed.
+
+The new shock fixture permits either design: it requires the imposed shared disturbance and policy response, then bounds
+the terminal error. It does not require a valid gate to make an error first, or to shrink an error of zero. Both original
+economic experiments remain byte-for-byte unchanged.
+
+Merged main d76c762e4 /0.9.285 at1f71a975e; only generated-map conflicts, taking main pending regeneration on the merged
+source. MA2 owns the box. Short local checks use the starter's17:20 override, both memory measures below80% before each JVM.
+The previous20:00 evidence below describes33b0d90db; it is not validation of this pending mend.
+
 ## Final mends evidence (12-05, 20:00)
 
 **Model final at b8aad84a0**, merged main **102e9d5de / 0.9.284**. The original experiments and the reviewer/HOLD law pass,

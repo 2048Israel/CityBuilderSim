@@ -248,6 +248,7 @@ public class NeutralRateCheck {
         theLabourGate();
         theIndependentCounterexample();
         theStockTrap();
+        theSharedPriceShock();
 
         out.printf("%n%d assertions, run in %.1f s%n", asserted, (System.nanoTime() - started) / 1e9);
         out.println(fails == 0 ? "\nAll NeutralRateCheck assertions passed." : "\n" + fails + " FAILED");
@@ -656,6 +657,46 @@ public class NeutralRateCheck {
         }
         check("...and a downward core miss alone teaches nothing either", bits(d.getNeutralEstimate(), high));
     }
+
+    /** A shared one-point annual price disturbance lasts a year; the unchanged real neutral and unemployment supply no independent shift. */
+    static final int PRICE_SHOCK_MONTHS = 12, QUIET_MONTHS = 120;
+
+    /** After ten quiet years the shock's remaining neutral error must fit within half a tenth-point reporting step. */
+    static final double SHOCK_RESIDUE = DebtManager.NEUTRAL_INFLATION_BAND;
+
+    static void theSharedPriceShock() {
+        out.println("\n--- 8. a shared temporary price shock must not leave a permanent neutral error ---");
+        for (int direction : new int[] { 1, -1 }) {
+            double trueNeutral = DebtManager.NEUTRAL_RATE;
+            DebtManager d = gated(trueNeutral, NATURAL);
+            double shock = TARGET + direction * .01;
+            double peakDial = d.getPolicyRate(), previous;
+            for (int month = 0; month < PRICE_SHOCK_MONTHS; month++) {
+                d.readLabour(NATURAL);  // fixed labour stock, independent of both price measures
+                d.ruleMonth(shock, 0, shock);  // one shared cost shock; the true neutral never changes
+                peakDial = direction > 0 ? Math.max(peakDial, d.getPolicyRate()) : Math.min(peakDial, d.getPolicyRate());
+            }
+            double shockError = Math.abs(d.getNeutralEstimate() - trueNeutral);
+            check("fixture: the shared " + (direction > 0 ? "upward" : "downward") + " shock moves the policy dial with zero labour gap and unchanged true neutral",
+                    direction * (peakDial - trueNeutral) > 0
+                            && bits(d.getLabourGap(), 0), String.format("dial %.6f, error %.9f", peakDial, shockError));
+            boolean approaches = true;
+            for (int month = 0; month < QUIET_MONTHS; month++) {
+                previous = d.getNeutralEstimate();
+                d.readLabour(NATURAL);
+                d.ruleMonth(TARGET, 0, TARGET);  // the annual shock rolls off; no true-neutral change is fed to the rule
+                approaches &= Math.abs(d.getNeutralEstimate() - trueNeutral) <= Math.abs(previous - trueNeutral)
+                        && direction * (d.getNeutralEstimate() - trueNeutral) >= 0;
+            }
+            check("after the shared " + (direction > 0 ? "upward" : "downward") + " shock rolls off, quiet months add no error or cross the unchanged prior",
+                    approaches);
+            near("...and ten quiet years leave at most SHOCK_RESIDUE of error", d.getNeutralEstimate(), trueNeutral, SHOCK_RESIDUE);
+            near("...while the policy dial returns to the unchanged neutral", d.getPolicyRate(), trueNeutral, DebtManager.RULE_STEP / 2);
+            out.printf("   shared shock %+d: peak error %.6f points, remaining %.6f points after %d quiet months%n",
+                    direction, shockError * 100, (d.getNeutralEstimate() - trueNeutral) * 100, QUIET_MONTHS);
+        }
+    }
+
     static void theStockTrap() {
         out.println("\n--- 7. separate finding: an endogenous labour stock puts both old and new gates into a zero-bound trap ---");
         Run old = economy(Bank.LEGACY_LABOUR, TRUE_REAL, FALLEN_REAL, FALL_AT, FALL_MONTHS, true);
