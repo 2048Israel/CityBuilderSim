@@ -2118,11 +2118,11 @@ public class KeptCheck {
             ux20Held(g, bench, page, "Government " + form + ", " + p, (b, open) -> {
                 for (String f : KeptBench.governmentAllFolds()) b.governmentFold(f, open);
                 for (String line : KeptBench.governmentLines(p)) b.governmentLine(p, line, open);
-            }, scrolls);
+            }, scrolls, true);
             if (p.equals(KeptBench.governmentPages().get(0))) ux20Flow(g, bench, page, "Government " + form + ", " + p);
         }
         KeptBench.Page economy = fx(() -> bench.economy("Sectors' The economy " + form));
-        ux20Held(g, bench, economy, "Sectors, The economy " + form, null, scrolls);
+        ux20Held(g, bench, economy, "Sectors, The economy " + form, null, scrolls, false);
         ux20Chart(g, bench, economy, "Sectors, The economy " + form, panel);
         check("Government and The economy " + form + ": some page was long enough to scroll, and its scroll was held (" + scrolls[0] + " pages)", scrolls[0] > 0);
         fx(() -> {
@@ -2131,12 +2131,95 @@ public class KeptCheck {
         });
     }
 
+    /** Government's real month redraw, including keepMenu's pixel hold on this bench's scene.
+     * drawKept(Page) draws only the page; native ScrollPane layout alone can move its pixels
+     * when a budget row disappears (the original Revenue finding, month 7112). */
+    static void ux20GovernmentDraw(KeptBench bench) throws Exception {
+        Object ui = healthcareField(bench, "ui");
+        java.lang.reflect.Field scene = ui.getClass().getDeclaredField("scene");
+        scene.setAccessible(true);
+        Object was = scene.get(ui);
+        scene.set(ui, bench.shownScroller().getScene());
+        try {
+            bench.showGovernment();
+        } finally {
+            scene.set(ui, was);
+        }
+    }
+
+    /** Cause the original row/height transition, with the empty-lines sentence still wrapped.
+     * 37 px of short-page travel is the original finding's measured room; adding the real
+     * Business tax row gives 88 px. Nothing in the original city's sequence is changed. */
+    static void governmentPlaceProof() throws Exception {
+        System.out.println("\n--- Government: a disappearing Revenue row keeps top, middle and bottom through the real show path ---");
+        Game g = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kept-revenue-place"), null));
+        for (int intent = 0; intent < 3; intent++) {
+            final int at = intent;
+            fx(() -> {
+                NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+                java.lang.reflect.Field business = NationalAccounts.class.getDeclaredField("taxBusiness");
+                java.lang.reflect.Field industrial = NationalAccounts.class.getDeclaredField("taxIndustrial");
+                business.setAccessible(true);
+                industrial.setAccessible(true);
+                business.setDouble(na, 0);
+                industrial.setDouble(na, 0); // Both contribute to the one Business tax row.
+                KeptBench bench = new KeptBench(g);
+                bench.narrow(true);
+                KeptBench.Page page = bench.government("Revenue place fixture", "Revenue");
+                bench.home(page);
+                bench.drawKept(page);
+                bench.passes();
+                javafx.scene.control.ScrollPane scroll = bench.shownScroller();
+                javafx.scene.Node content = scroll.getContent();
+                javafx.scene.Scene old = scroll.getScene();
+                javafx.scene.Parent root = old.getRoot();
+                double height = old.getHeight() + content.getLayoutBounds().getHeight() - 37 - scroll.getViewportBounds().getHeight();
+                old.setRoot(new javafx.scene.Group());
+                javafx.scene.Scene scene = new javafx.scene.Scene(root, old.getWidth(), height);
+                scene.getStylesheets().setAll(old.getStylesheets());
+                for (int pass = 0; pass < 4; pass++) { root.applyCss(); root.layout(); }
+                String label = "Revenue shrinking-row fixture, " + new String[]{"top", "middle", "bottom"}[at];
+                check(label + ": actual page has 37 px of travel", Math.abs(farthest(scroll) - 37) < .01);
+                scroll.setVvalue(new double[]{0, .5, 1}[at]);
+                root.layout();
+                for (boolean present : new boolean[]{true, false}) {
+                    double before = offset(scroll), tall = content.getLayoutBounds().getHeight();
+                    Map<String, javafx.scene.Node> parts = bench.shownParts();
+                    business.setDouble(na, present ? 1_000_000 : 0);
+                    ux20GovernmentDraw(bench);
+                    for (int pass = 0; pass < 4; pass++) { root.applyCss(); root.layout(); }
+                    List<javafx.scene.Node> nodes = new ArrayList<>();
+                    governmentPlaceNodes(content, nodes);
+                    boolean row = nodes.stream().anyMatch(n -> n instanceof javafx.scene.control.Label l && l.getText().equals("Business tax"));
+                    boolean wrapped = nodes.stream().anyMatch(n -> n instanceof javafx.scene.control.Label l
+                            && l.getText().startsWith("nothing this month:") && l.getHeight() > l.prefHeight(Double.MAX_VALUE) + 1);
+                    boolean retained = bench.shownParts().entrySet().stream().allMatch(e -> !parts.containsKey(e.getKey()) || parts.get(e.getKey()) == e.getValue());
+                    double now = offset(scroll), expected = at == 0 ? 0 : at == 2 ? farthest(scroll) : before;
+                    String step = label + (present ? ", row appears" : ", row disappears");
+                    check(step + ": real Business tax row and wrapped empty-lines sentence cause the height change",
+                            row == present && wrapped && (present ? content.getLayoutBounds().getHeight() > tall : content.getLayoutBounds().getHeight() < tall));
+                    check(step + ": scroller, content and all surviving parts are the same nodes",
+                            bench.shownScroller() == scroll && scroll.getContent() == content && retained);
+                    check(step + ": place follows its original intent (" + before + " -> " + now + " px; expected " + expected + ")",
+                            Math.abs(now - expected) < 1.5);
+                }
+                return null;
+            });
+        }
+    }
+
+    private static void governmentPlaceNodes(javafx.scene.Node node, List<javafx.scene.Node> nodes) {
+        nodes.add(node);
+        if (node instanceof javafx.scene.Parent parent)
+            for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) governmentPlaceNodes(child, nodes);
+    }
+
     /**
      * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
      * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, its fold toggles
      * the same nodes and as they were put, and the page equal to one built new.
      */
-    static void ux20Held(Game g, KeptBench bench, KeptBench.Page page, String name, java.util.function.BiConsumer<KeptBench, Boolean> folds, int[] scrolls) throws Exception {
+    static void ux20Held(Game g, KeptBench bench, KeptBench.Page page, String name, java.util.function.BiConsumer<KeptBench, Boolean> folds, int[] scrolls, boolean government) throws Exception {
         for (boolean opened : folds == null ? new boolean[]{false} : new boolean[]{false, true}) {
             String label = name + (opened ? ", every fold and line open" : "");
             boolean[] scrollable = fx(() -> {
@@ -2164,7 +2247,8 @@ public class KeptCheck {
                     Map<String, javafx.scene.Node> was = bench.shownParts();
                     List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
                     month(g);
-                    bench.drawKept(page);
+                    if (government) ux20GovernmentDraw(bench);
+                    else bench.drawKept(page);
                     bench.passes();
                     javafx.scene.control.ScrollPane now = bench.shownScroller();
                     int h = 0, s = 0;
@@ -13101,6 +13185,7 @@ public class KeptCheck {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
         }
+        governmentPlaceProof();
         Game g = playedCity(GameFiles.scratch("keptcheck"));
         KeptBench bench = fx(() -> new KeptBench(g));
         try {

@@ -23,15 +23,18 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
-**Resume point (12-06 00:06):** SectorPicture, PriceLevel label and VaultMoneys
-are committed/pushed through source 19a946f73 (stars 13-15). Active delegate
-MA2-g-kept owns `ma2cx-gate-fix` at that source, main control
-`ma2cx-gate-main` stays d76c762e4. Its brief is
-`target/MA2-g-kept-brief.md`; common future-worker rules are in
-`target/MA2-gate-delegate-base.md`. Wait for its report/all jobs ended
-before reusing that checkout. Then MoneyPages, PlantFreight, CreditCrunch,
-LargeExposure, Housing, DeathRecord and Village1900 still need their own
-delegates and main controls. No dry-run go has been requested yet.
+**Resume point (12-06 00:16):** SectorPicture, PriceLevel label and VaultMoneys
+are committed/pushed through source 19a946f73 (stars 13-15). Root has now
+reviewed/applied Kept's harness-only lifecycle patch (star 16); its caused
+regression/mutation pass, but the full final named Kept is PENDING the box.
+MA2-g-kept ended idle/exit 0 with every job ended; its source was 19a946f73.
+The reusable `ma2cx-gate-fix` will be refreshed only after this patch is
+committed; main control `ma2cx-gate-main` stays d76c762e4. Next is the short
+PlantFreight trace while CBAC1 occupies the box, then the other per-harness
+delegates. MoneyPages, CreditCrunch, LargeExposure, Housing, DeathRecord
+and Village1900 also remain. Draft briefs are `target/MA2-g-*-draft.md`,
+common rules `target/MA2-gate-delegate-base.md`. Full Kept verification must
+return when the box is free. No dry-run go has been requested yet.
 
 **Box order (23:55):** orchestrator mail
 20261205-235512-465-orchestrator-ef96 gives CBAC1's 80 the next turn while
@@ -51,8 +54,8 @@ lifecycle preserves 17.3953488px and both scroller/content identities.
 `ux20Held` bypassed that lifecycle. Root accepted a KeptCheck-only actual-show
 adapter for review, with restored global bindings, all old laws/cases and
 a caused top/middle/bottom regression plus guard-bypass mutation. Patch,
-mutation and final named check are still pending; no production edit or
-new green claim. Worker/source pins and exclusive lane remain as above.
+mutation and final named check were then pending; star 16 records the
+completed patch/regression/mutation and still-pending final full run.
 
 Kept run: `/home/jerus/cbs/runs/cbs-gate-MA2-twWlUYBr`, copied to
 `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-MA2-twWlUYBr`. The builder read
@@ -69,7 +72,7 @@ untouched and will not be used as a working directory.
 | VaultMoneysCheck | Mended floor premise, retaining the positive residual and every money path; final named 294 OK/0 FAIL, main 288 OK/0 FAIL, three mutations red. Harness only. |
 | CreditCrunchCheck | Fixture's every-month bank-band premise fails; pending own delegate/control. |
 | LargeExposureCheck | One of the other three largest exposures exceeds the limit; pending own delegate/control. |
-| KeptCheck | Government Revenue scroller/content identity and fixed place: month 7112 moves 17.4px to 19.5px; pending own delegate/control. |
+| KeptCheck | Harness repaired to invoke the real Government show lifecycle; caused regression 21/21 and bypass mutation two reds. Full final named PENDING box; no weakened law or production edit. |
 | HousingCheck | Landlords fail to order a home the city could not staff; pending own delegate/control. |
 | DeathRecordCheck | Fixture fails to cause child arrivals at every start; pending own delegate/control. |
 | Village1900Check | Diploma posts 139 against 93.8 workers, below the promised 1.5x; pending own delegate/control. |
@@ -208,6 +211,52 @@ Evidence `../ma2cx-gate-fix/target/gate-vault/`: `evidence.md`, `mend.patch`,
 `assertions.json`, original/control traces, named output, mutations and
 process guards/exits. No production change or exception; the prior 80
 remains valid. Eight harnesses remain pending.
+
+★ 16. **Exercise the real Government show lifecycle in Kept.** Delegate
+MA2-g-kept reproduced the exact original Revenue failure with the named
+box trace `check-check.373PHU`: 7,820 OK/1 FAIL, exit 1. At month 7112 the
+Business tax row disappears; content 844 -> 793px, viewport 756px, travel
+88 -> 37px. Native ScrollPane layout changes its fraction and moves the
+offset 17.3953488372093 -> 19.503875968992247px. The retained equivalent-main
+UX25 qtf28hzb control is complete, 7,894 OK/0 FAIL (c130f66f source versus
+d76c762e4 differs only in VERSION). Relevant production UI source matches.
+
+The real `GovernmentScreen.showGovernmentMenu` calls `UserInterface.keepMenu`
+and the existing `Kept.Places` pixel hold; it preserves the exact place and
+both identities under the same caused shrinking row. `ux20Held` instead
+called the bare page draw. Root chose a KeptCheck-only adapter,
+`ux20GovernmentDraw`: bind the bench's own scene, invoke existing
+`showGovernment`, restore the prior scene in `finally`. It calculates or
+sets no scrolling correction. Sectors' draw remains unchanged. Mechanical
+comparison proves every original month, case, identity, fold, fresh-page
+equality and 1.5px bound in `ux20Held` unchanged after normalizing only the
+new Government dispatch. No production fault or change is claimed.
+
+Added `governmentPlaceProof`/`governmentPlaceNodes` cause a real Business
+tax row to appear/disappear while the empty-lines sentence wraps. The
+independent scratch scene reproduces the original 88 -> 37px travel,
+testing top/middle/bottom intent and every surviving part's identity.
+Final compile exit 0; regression 21 OK/0 FAIL, exit 0. An isolated mutation
+bypassing the real show path gives 19 OK/2 FAIL, exit 2: the original exact
+middle drift and bottom intent. Focused original Revenue closed/open,
+four months each, gives 10 OK/0 FAIL, exit 0. The original played city,
+seed, month sequence and accounting/conservation/money laws remain.
+
+**Full final named Kept remains PENDING.** At box 04:09/04:11/04:13 CBAC1's
+`CBAC1-285-paper` ensemble occupied the heavy slot. Root requested partial
+handback to continue short traces; no laptop full Kept or competing box
+run was started. `target/gate-kept/named.sh` resumes box-only with 7200s
+timeout. This is not a whole-harness green or dry-run pass.
+
+Root reviewed/applied only `KeptCheck.java`; source SHA256
+f638d61baa371322c6d9c5caf384872d28a59f5bee962cdb2aa012f22ef9408a.
+Evidence `../ma2cx-gate-fix/target/gate-kept/`: `evidence.txt`, `mend.patch`,
+`law-preservation.txt`, `counts.json`, probes, controls and process records.
+All owned jobs ended, frozen files unchanged, control clean. The process
+audit records one failed short Where overlapping a compile (ClassNotFound);
+both were memory-admitted, and no later overlap occurred. No model/month/
+save/money edit, exception or new 80. The prior 80 remains valid on its
+recorded source, subject to the CBAC1 baseline obligation above.
 
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
 d76c762e4 (0.9.285, UX25 interface only) is merged in 094b95b32 after
