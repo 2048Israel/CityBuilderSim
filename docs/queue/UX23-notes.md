@@ -334,7 +334,9 @@ the orchestrator authorized direct laptop non-timing named checks and the
 deterministic trace pair, one JVM at a time below 80% committed memory,
 while hard timing waits for the box. No such JVM starts beside the native
 main9-big walk begun before nightly. The box picture7 renderer faults were
-reported as a technical block; native Windows completion was recommended.
+reported as a technical block; at 02:40 the orchestrator confirmed all four
+walks native on the laptop, ed9b03600 before and 59ebb60af after, serial
+below 80% committed. All four actual picture-start readings are below 80%.
 
 Final source 831d1d18e, main d76c762e4: the eight-name box run took 863 seconds.
 PolicyPagesCheck is 1,278/1,278; PrizeCheck 283/283. MapHooksCheck,
@@ -384,6 +386,21 @@ History, Rankings, Construction/Pull down, map cards/lit panel and the opening.
 The payer names now remain whole. Native `*8-*` sets are the trailer record;
 box `*7-*` sets were rejected for Monocle upload faults despite exit 0, and
 earlier sets predate merges or the picture/row mends.
+
+### Finding: box PagePictures renderer faults (PPF1)
+
+The rejected picture7 logs contain 817 Monocle `BufferOverflowException`
+occurrences: main young/big 195/168, branch young/big 236/218; 90 are
+thread-headlined `Framebuffer.composePixels`, 727 `UploadingPainter`. All
+four walks return 0 and write all 214 PNGs, and each logs another painter
+failure after its final picture-count line. The requested page families are
+Policy, History, Rankings, city, Alerts, Construction, map, opening and home
+at drawn months 117/2406. There are no per-page markers or file names in the
+logs; individual failures cannot be assigned to particular screens honestly.
+[Counts, line bounds, source paths and SHA256s](UX23/picture-box-finding.tsv)
+are kept. The orchestrator asked that this be named; PPF1 is queued in the
+ship file for per-page accounting, render completion and diagnosis. No
+exceptions are suppressed and these images are excluded from the trailer.
 
 ## For the manual
 
