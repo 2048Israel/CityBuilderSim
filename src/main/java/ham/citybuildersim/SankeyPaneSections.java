@@ -42,14 +42,14 @@ final class SankeyPaneSections {
         List<String> busiest = busiest(g);
         String key = busiest.get(0), other = busiest.get(1);
         String name = g.getSectors().byKey(key).label();
-        String ops = KeptBench.sectorPages().get(0);
+        String books = KeptBench.sectorPages().get(1);
         KeptBench.Page river = fx(() -> bench.tradeRiverPage("Trade's month on the river"));
-        KeptBench.Page operations = fx(() -> bench.sectors("the Operations page of " + name, key, ops, false));
-        out.printf("the pane's town at month %d: Trade's river, and %s's Operations (%d links; %s's the other)%n", g.getMonth(), name,
-                SectorFlow.sankey(SectorFlow.of(g, g.getSectors().byKey(key))).links().size(), other);
+        KeptBench.Page picture = fx(() -> bench.sectors("the books' Picture of " + name, key, books, false));
+        out.printf("the pane's town at month %d: Trade's river, and %s's books' Picture (%d links; %s's the other)%n", g.getMonth(), name,
+                links(g, g.getSectors().byKey(key)), other);
         int was = KeptCheck.fails;
-        if (SankeyCheck.runs(4)) kept(g, bench, river, operations);
-        if (SankeyCheck.runs(5)) camera(g, bench, river, operations, key, other, ops);
+        if (SankeyCheck.runs(4)) kept(g, bench, river, picture);
+        if (SankeyCheck.runs(5)) camera(g, bench, river, picture, key, other, books);
         SankeyCheck.fails += KeptCheck.fails - was;
     }
 
@@ -64,11 +64,16 @@ final class SankeyPaneSections {
         }
     }
 
-    /** The sectors whose Operations draws the most links this month, the most first. */
+    /** The links of a sector's money Sankey this month, as The books' Picture draws it (SectorScreen.moneyCard's own call). */
+    static int links(Game g, Sector s) {
+        SectorBooks books = g.getSectorBooks();
+        return SectorStatements.sankey(s.statementFormat(), books.get(s), books.previous(s), books.debt(s.key()), SectorFlow.of(g, s)).links().size();
+    }
+
+    /** The sectors whose books' Picture draws the most links this month, the most first. */
     static List<String> busiest(Game g) {
         List<Sector> all = new ArrayList<>(g.getSectors().all());
-        all.sort((a, b) -> Integer.compare(SectorFlow.sankey(SectorFlow.of(g, b)).links().size(),
-                SectorFlow.sankey(SectorFlow.of(g, a)).links().size()));
+        all.sort((a, b) -> Integer.compare(links(g, b), links(g, a)));
         List<String> keys = new ArrayList<>();
         for (Sector s : all) keys.add(s.key());
         return keys;
@@ -84,12 +89,12 @@ final class SankeyPaneSections {
        4. THE PANE IS KEPT
        ===================================================================== */
 
-    static void kept(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page operations) throws Exception {
+    static void kept(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page picture) throws Exception {
         out.println("--- 4. the pane is kept: the same SankeyPane across the clock's redraw, nothing painted on a month its Sankey did not move, "
                 + "the scroll held ---");
         KeptCheck.picturesKept(g, bench, river, "Trade's river", KeptBench::sankeyPanes, true);
-        KeptCheck.picturesKept(g, bench, operations, "the Operations Sankey", KeptBench::sankeyPanes, true);
-        for (KeptBench.Page page : List.of(river, operations)) {
+        KeptCheck.picturesKept(g, bench, picture, "the books' Picture Sankey", KeptBench::sankeyPanes, true);
+        for (KeptBench.Page page : List.of(river, picture)) {
             Object[] r = fx(() -> {
                 bench.home(page);
                 bench.drawKept(page);
@@ -122,12 +127,12 @@ final class SankeyPaneSections {
        5. THE CAMERA
        ===================================================================== */
 
-    static void camera(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page operations, String key, String other, String ops)
+    static void camera(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page picture, String key, String other, String books)
             throws Exception {
         out.println("--- 5. the camera: a zoomed, panned redraw equals a page built new, every width foots at fit, 200% and 400%, the hairlines "
                 + "only open, fit on open, a double-click focuses ---");
         hairlineFixture();
-        for (KeptBench.Page page : List.of(river, operations)) {
+        for (KeptBench.Page page : List.of(river, picture)) {
             String what = page.name();
             KeptCheck.arrive(bench, page);
 
@@ -211,10 +216,10 @@ final class SankeyPaneSections {
                         return fitFault(pane(bench));
                     })
                     : fx(() -> {
-                        bench.sectorsOpen(other, ops, false);
+                        bench.sectorsOpen(other, books, false);
                         bench.drawKept(page);
                         bench.passes();
-                        bench.sectorsOpen(key, ops, false);
+                        bench.sectorsOpen(key, books, false);
                         bench.drawKept(page);
                         bench.passes();
                         return fitFault(pane(bench));

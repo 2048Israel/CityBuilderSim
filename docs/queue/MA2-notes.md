@@ -18,8 +18,9 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 12 restated honestly, its mutation bites, and PLT1's rows rightly out.
 
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
-102e9d5de (0.9.284, HF1; UXM1 before it) is merged in eab77d947. The conflicts
-were generated indexes only, resolved by regeneration. REV-MA2's
+d76c762e4 (0.9.285, UX25 interface only) is merged after HF1's 102e9d5de
+in eab77d947. Both merges' conflicts were generated indexes only, resolved
+by regeneration. REV-MA2's
 SHIP on 5b80cef22 stands; the reviewed model code is unchanged. Fast and
 the eleven named checks have finished. MonetaryCheck's town-21 `(c)` is
 classified under RTS1 by the orchestrator after the reproduced floor/window
@@ -27,9 +28,9 @@ probe. The transient VANS demand/import onset is classified under PLT1
 after the scoped origin, band-branch and existing-audit capture: smooth
 credit feedback, no effective MA2 band discontinuity, all audits clean.
 The named-check findings are settled without changing source or checks.
-The 80 waits for the
-orchestrator's go after UX25's gate. Its comparison is now
-0.9.284: HF1's families effect belongs to the baseline, not to MA2.
+The orchestrator gave the 80 go at 20:18 after UX25 shipped. Its comparison
+remains 0.9.284: HF1's families effect belongs to the baseline, not to MA2.
+Fast passed on the UX25 merge; push that commit, then run the 80 on the box.
 
 The finishing helper MA2-inspect compared the merged tree with 102e9d5de:
 nine Java files differ; Game, Bank and HouseholdBalance match main. MA2's
@@ -347,6 +348,29 @@ original eight-child `target/plt1/` evidence is unchanged. The helper's
 source snapshot matches the builder; 3,308 model files were independently
 hash-verified. No helper or owned JVM remains running. Main is still
 102e9d5de after the 19:11 fetch; the baseline remains 0.9.284.
+
+**The 80 go and UX25 merge (12-05, 20:18 onward).** Mail
+20261205-201858-400-orchestrator-9f4e authorizes the 80 on the box after
+merging UX25's d76c762e4, fast and push, still against 0.9.284. UX25 is
+interface only and its trace is unchanged. The four conflicts were generated
+`docs/dials.md`, `docs/harnesses.md`, `docs/map/LongPlaytest.md` and
+`docs/map/README.md`, resolved from main and regenerated. No model conflict.
+The first Windows launcher incorrectly quoted Bash's -lc argument and
+opened a shell without executing the script; no JVM started. Its verified
+own tree (root 36884, descendants 34600/27732/25796) was stopped by that
+root PID only. The corrected launcher (Windows 38772, Bash 451752) captured
+its handle and completed fast exit 0. Evidence:
+`target/ma2cx-ux25-fast.{txt,exit,pid,windows-pid}`. Admission OS/counter
+60.72% / 60.13%. The reviewed WorldMarket/Expectations code still matches
+5b80cef22 exactly. MA2-fast285 read the outputs: compile 91s, maps regenerated,
+Stale 0 firm / 244 soft, no warning/error/failure/skip lines. Its scoped main
+comparison confirms no model/save formula or save-format change. The reader
+and all owned fast processes have ended. The pushed merge
+will be the ensemble's source commit; the provisional marker stays until
+the ensemble passes. Pick is 60, so no separate dry run is owed; on a pass,
+record the 80, then drop the marker last and mail `MA2 READY <commit>` as
+the orchestrator instructed. A hard failure is traced by a helper, reported
+in five lines, then waits. No model, assertion, fixture or bound was changed.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,

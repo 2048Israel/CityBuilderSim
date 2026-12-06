@@ -252,7 +252,7 @@ public final class SankeyPane extends Pane {
     }
 
     /** A camera control: a word in a chip. */
-    private static Label control(String words) {
+    static Label control(String words) {
         Label c = new Label(words);
         c.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL) + " -fx-padding: 1 7 1 7; -fx-background-radius: 3;"
                 + " -fx-border-radius: 3; -fx-border-color: " + Palette.TEXT_SPENT + "; -fx-border-width: 1;");

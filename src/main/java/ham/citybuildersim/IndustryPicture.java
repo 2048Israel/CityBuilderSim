@@ -1140,7 +1140,7 @@ public final class IndustryPicture {
 
     /* ----- the roofs (the spec's 2.13, the mockups' roof()) ----- */
 
-    /** The roof over the tank, by the industry: a pit's headframe, the crews' logs, a furnace's stack and flame, a kiln's silo, a mill's saw-tooth. */
+    /** The roof over the tank, by the sector: a pit's headframe, the crews' logs, a furnace's stack and flame, a kiln's silo, a mill's saw-tooth. */
     static List<Outline> roof(IndustryView.Roof r, double x, double y, double w) {
         List<Outline> out = new ArrayList<>();
         String cap = RefineryView.CAP, frame = RefineryView.FRAME;
@@ -1179,6 +1179,44 @@ public final class IndustryPicture {
                 }
                 s.append(path(" L", x + w, y, "Z"));
                 out.add(new Outline(s.toString(), cap, 1, frame));
+            }
+            // ...and UX25's five (every other sector's): a shop's awning, a kitchen's hood and flue, an office's parapet, a site's crane jib, a depot's gable.
+            case SHOP -> {
+                out.add(new Outline(path("M", x - 4, y, "L", x + 4, y - 14, "L", x + w - 4, y - 14, "L", x + w + 4, y, "Z"), cap, 1, frame));
+                for (int i = 1; i < 5; i++) {
+                    double sx = x + i * w / 5;
+                    out.add(new Outline(path("M", sx, y - 14, "L", sx - 3, y), null, 1, frame));
+                }
+            }
+            case KITCHEN -> {
+                double cx = x + w / 2;
+                out.add(new Outline(path("M", x, y, "L", x + 16, y - 14, "L", x + w - 16, y - 14, "L", x + w, y, "Z"), cap, 1, frame));
+                out.add(new Outline(path("M", cx - 5, y - 14, "L", cx - 5, y - 34, "L", cx + 5, y - 34, "L", cx + 5, y - 14, "Z"), cap, 1, frame));
+                out.add(new Outline(path("M", cx - 8, y - 34, "L", cx - 8, y - 38, "L", cx + 8, y - 38, "L", cx + 8, y - 34, "Z"), cap, 1, frame));
+            }
+            case OFFICE -> {
+                StringBuilder s = new StringBuilder(path("M", x - 2, y, "L", x - 2, y - 14));
+                int teeth = 6;
+                for (int i = 0; i < teeth; i++) {
+                    double a = x - 2 + i * (w + 4) / teeth, b = x - 2 + (i + .5) * (w + 4) / teeth;
+                    s.append(path(" L", a, y - 19, "L", b, y - 19, "L", b, y - 14));
+                    if (i < teeth - 1) s.append(path(" L", x - 2 + (i + 1) * (w + 4) / teeth, y - 14));
+                }
+                s.append(path(" L", x + w + 2, y - 14, "L", x + w + 2, y, "Z"));
+                out.add(new Outline(s.toString(), cap, 1, frame));
+            }
+            case SITE -> {
+                double mx = x + w * .3, jibEnd = x + w * .88;
+                out.add(new Outline(path("M", x, y, "L", x + 8, y - 8, "L", x + w - 8, y - 8, "L", x + w, y, "Z"), cap, 1, frame));
+                out.add(new Outline(path("M", mx - 3, y - 8, "L", mx - 3, y - 42, "L", mx + 3, y - 42, "L", mx + 3, y - 8, "Z"), cap, 1, frame));
+                out.add(new Outline(path("M", mx - 16, y - 42, "L", mx - 16, y - 37, "L", jibEnd, y - 37, "L", jibEnd, y - 42, "Z"), cap, 1, frame));
+                out.add(new Outline(path("M", jibEnd - 6, y - 37, "L", jibEnd - 6, y - 24), null, 1, frame));
+                out.add(new Outline(path("M", jibEnd - 9, y - 24, "L", jibEnd - 9, y - 19, "L", jibEnd - 3, y - 19, "L", jibEnd - 3, y - 24, "Z"), cap, 1, frame));
+            }
+            case DEPOT -> {
+                double cx = x + w / 2;
+                out.add(new Outline(path("M", x - 4, y, "L", x - 4, y - 8, "L", cx, y - 24, "L", x + w + 4, y - 8, "L", x + w + 4, y, "Z"), cap, 1, frame));
+                out.add(new Outline(path("M", cx - 14, y, "L", cx - 14, y - 9, "L", cx + 14, y - 9, "L", cx + 14, y, "Z"), null, 1, frame));
             }
         }
         return out;
@@ -1273,8 +1311,9 @@ public final class IndustryPicture {
         return "";
     }
 
-    /** A quantity in a picture's unit, short: "1,234 t", "830k m³". */
+    /** A quantity in a picture's unit, short: "1,234 t", "830k m³"; in the money pictures' "$" (SectorPicture) the money, "$303", "$1.24M". */
     public static String figureOf(String unit, double q) {
+        if ("$".equals(unit)) return IndustryView.money(q);
         return Double.isFinite(q) ? RefineryView.compact(q) + " " + unit : "—";
     }
 

@@ -76,7 +76,7 @@ final class SectorScreen {
         booksNodes.clear();
         booksCamera.fit();
         drawnAt.clear();
-        flowCamera.fit();
+        pictureCamera.fit();
         underRow = null;        // (UXM1) no row of the last city's is under the pointer
         underLit = null;
         underWords = List.of();
@@ -5354,13 +5354,16 @@ final class SectorScreen {
             + "city is loaded the units are not counted until a month runs: they are not saved.";
 
     /**
-     * THE MONTH (UX21; was Operations, which stays a door to it): the pictures first, then the month as one flow, what holds the plant,
-     * its buildings, and the rest of what the page has always drawn.
+     * THE MONTH (UX21; was Operations, which stays a door to it): the picture first - every sector's (UX25: the refinery's, a materials
+     * industry's, or SectorView's for the rest) - then the month's rows and its ring (the flow card's, which no longer draws a Sankey
+     * since the picture carries every figure it drew), what holds the plant, its buildings, and the rest of what the page has always drawn.
      */
     void monthPage(VBox page, Sector sector, boolean animate) {
         // Kept (KP4): every panel is a scope of its own, so one that comes or goes (the refinery's picture, a fold, a division's
         // cards) shifts no node of another; the page itself is a scope keyed by the business, so no other business's panel is
         // ever handed to this one.
+        // Every other sector's month as a picture, first (UX25): THE MONTH · THE PLANTS, THE SHOPS, THE KITCHENS...
+        if (SectorView.covers(sector)) page.getChildren().add(Kept.scope("picture", () -> sectorCard(SectorView.of(ui.game, sector))));
         // The refinery as a picture first (0.7.95): OPERATIONS · THE REFINERY.
         if (sector instanceof ham.citybuildersim.sectors.Refining) {
             page.getChildren().add(Kept.scope("refinery", () -> refineryCard(RefineryView.of(ui.game))));
@@ -6051,12 +6054,22 @@ final class SectorScreen {
      */
     static List<Node> shapes(List<RefineryView.Ribbon> ribbons, List<RefineryView.Box> boxes, List<RefineryView.Outline> outlines,
                              List<RefineryView.Line> lines) {
+        return shapes(ribbons, boxes, outlines, lines, null, null);
+    }
+
+    /**
+     * ...and, for the sectors' picture (UX25), each ribbon with the words it says under the pointer (the tip at its own index of
+     * `tips`; none where the list is null or runs short) and each box that opens a sector on a click (`opens` names the sector's key
+     * for a box, or null; a null function opens none). Both null is the four-argument shapes() exactly.
+     */
+    static List<Node> shapes(List<RefineryView.Ribbon> ribbons, List<RefineryView.Box> boxes, List<RefineryView.Outline> outlines,
+                             List<RefineryView.Line> lines, List<String> tips, java.util.function.Function<RefineryView.Box, Runnable> opens) {
         List<Node> out = new ArrayList<>();
         Kept.scope("ribbons", () -> {
-            for (RefineryView.Ribbon r : ribbons) out.add(ribbon(r));
+            for (int i = 0; i < ribbons.size(); i++) out.add(ribbon(ribbons.get(i), tips != null && i < tips.size() ? tips.get(i) : null));
         });
         Kept.scope("boxes", () -> {
-            for (RefineryView.Box b : boxes) out.add(box(b));
+            for (RefineryView.Box b : boxes) out.add(box(b, opens == null ? null : opens.apply(b)));
         });
         Kept.scope("outlines", () -> {
             for (RefineryView.Outline o : outlines) out.add(outline(o));
@@ -6069,14 +6082,29 @@ final class SectorScreen {
 
     /** A ribbon: the one painter's (UX24, SankeyPane.ribbon), filled in its colours (hatched where imported), out of the pointer's way. */
     private static Node ribbon(RefineryView.Ribbon r) {
+        return ribbon(r, null);
+    }
+
+    /** ...or, where it has a tip (UX25: a sector's picture), under the pointer with the words it says, as a box's are. */
+    private static Node ribbon(RefineryView.Ribbon r, String tip) {
         javafx.scene.shape.Path path = SankeyPane.ribbon(r.x1(), r.a0(), r.a1(), r.x2(), r.b0(), r.b1(), r.from(), r.to(), r.opacity(),
                 r.hatched(), false);
-        Kept.give(path.mouseTransparentProperty(), true);
+        Kept.give(path.mouseTransparentProperty(), tip == null);
+        if (tip != null) {
+            Tooltip t = Kept.tip(path, tip, 250);
+            t.setWrapText(true);
+            t.setMaxWidth(420);
+        }
         return path;
     }
 
     /** A box: a rectangle, with the words it says under the pointer where it has any, and out of the pointer's way where it has none. */
     private static Node box(RefineryView.Box b) {
+        return box(b, null);
+    }
+
+    /** ...or, where `go` is given (UX25: a sector's party), a hand over it that runs `go` on a click that was not a drag. */
+    private static Node box(RefineryView.Box b, Runnable go) {
         javafx.scene.shape.Rectangle rect = Kept.of(javafx.scene.shape.Rectangle.class, javafx.scene.shape.Rectangle::new);
         rect.setX(b.x());
         rect.setY(b.y());
@@ -6097,7 +6125,13 @@ final class SectorScreen {
             t.setWrapText(true);
             t.setMaxWidth(420);
         }
-        Kept.give(rect.mouseTransparentProperty(), b.tip() == null);
+        Kept.give(rect.mouseTransparentProperty(), b.tip() == null && go == null);
+        if (go != null) {
+            Kept.give(rect.cursorProperty(), javafx.scene.Cursor.HAND);
+            Kept.give(rect.onMouseClickedProperty(), e -> {
+                if (e.isStillSincePress()) go.run();
+            });
+        }
         return rect;
     }
 
@@ -6510,16 +6544,23 @@ final class SectorScreen {
 
     /** THIS MONTH, CELL BY CELL: its heading, and a cell a field, the forest, a product, the old metal or the power, in equal columns. */
     static VBox industryStrip(IndustryView.View v) {
-        Label head = Kept.label(IndustryPicture.STRIP_HEAD);
+        return cellStrip(IndustryPicture.STRIP_HEAD, IndustryPicture.STRIP_WORDS, IndustryPicture.strip(v));
+    }
+
+    /**
+     * A strip of IndustryPicture.Cells under a heading and its words, in equal columns (UX25: the one painter of the materials
+     * industries' strip and of every other sector's; the nodes it makes for an industry are the same as before).
+     */
+    static VBox cellStrip(String headWords, String stripWords, List<IndustryPicture.Cell> cells) {
+        Label head = Kept.label(headWords);
         head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         head.setMinWidth(Region.USE_PREF_SIZE);
-        Label words = Kept.label(IndustryPicture.STRIP_WORDS);
+        Label words = Kept.label(stripWords);
         words.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         Node top = stripTop(head, words);
         GridPane grid = Kept.grid();
         grid.setHgap(6);
         grid.setVgap(6);
-        List<IndustryPicture.Cell> cells = IndustryPicture.strip(v);
         int across = stripAcross(grid, cells.size());
         for (int i = 0; i < cells.size(); i++) {
             IndustryPicture.Cell cell = cells.get(i);
@@ -6580,7 +6621,327 @@ final class SectorScreen {
         return cell;
     }
 
-    /* ----------------- OPERATIONS · THE OIL INDUSTRY (0.7.96) -----------------
+    /* --------------- THE MONTH · EVERY OTHER SECTOR'S PICTURE (UX25) ---------------
+       The month of every sector the refinery's and the materials industries'
+       pictures do not take (SectorView.covers) - the plants, the farms, the
+       kitchens, the shops, the offices, the sites, the depots, the wells - as
+       the same kind of picture, first on its page: the feeds by seller, its
+       works filled to their run, the tank under its roof, the takers, every
+       ribbon to one scale, and a strip of cells under it. In Wide it zooms and
+       pans with UX24's camera (the wheel at the pointer, a drag, - / + / Fit),
+       and a ribbon or a box says its figures under the pointer.
+
+       NOTHING HERE IS WORKED OUT: every figure, position, word and tip is
+       SectorView's and SectorPicture's (the model's, pure, held by
+       SectorPictureCheck); this paints it with the materials' painter -
+       shapes(), text(), hatch() - and its own icons, and lays out nothing. */
+
+    /** What the sector card's (i) says: the picture read from left to right. */
+    static final String SECTOR_INFO = "On the left is what the month bought, by who sold it: another sector here, the households "
+            + "or the city, its own store, and the world (hatched, from the left edge). In the middle are its works, each kind "
+            + "filled to the share it ran at, amber where a gate holds it and, under it, the gate one more would fail first; one "
+            + "on site is dashed. Point at one for its recipe and its gate. The tank under the roof is what it holds at the "
+            + "month's end, good by good. On the right is who took each product, and what went abroad (hatched, to the right "
+            + "edge). Every ribbon is to one scale, written beside the heading and true to what is on show, in tonnes for the "
+            + "goods and in dollars for the shops and the services (a meal and a kilo of fish share no unit); the outlined bands "
+            + "close the books - what a recipe gains or loses, a sale out of last month's store or a good made into it, the "
+            + "value added - and a band too thin to see is drawn at the least a ribbon is. Point at a ribbon for what went "
+            + "from whom to whom; press a seller or a taker that is a sector to open it. The wheel zooms at the pointer, a "
+            + "drag moves the picture, and Fit starts again.";
+
+    /** The words beside the strip's heading under a sector's picture. */
+    static final String SECTOR_STRIP_WORDS = "a works' bar its run, then what holds it · a feed's or a sale's bar the city's share "
+            + "(solid), the world's (hatched) and the store's (pale) · the tank's what it holds";
+
+    /**
+     * Where a sector's picture is looked at from (UX24's camera, no camera of its own): the view's, never the model's - kept while the
+     * game runs, never saved, so the clock's redraw keeps the zoom and the place; another sector goes back to fit.
+     */
+    final SankeyPane.Camera pictureCamera = new SankeyPane.Camera();
+
+    /**
+     * A sector's month as a picture and its strip, or a line saying why there is nothing to draw. In Wide the picture (zoomable), the
+     * foot's lines under it (the books' gap, the hairline bands, each its own muted caption) and the strip; in the panel the strip
+     * and a door to Wide.
+     */
+    VBox sectorCard(SectorView.View v) {
+        Label head = Kept.label(SectorPicture.headWords(v));
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        Label sub = Kept.label(SectorPicture.subWords(v));
+        sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        sub.setMinWidth(0);
+        IndustryPicture.Picture wide = SectorPicture.picture(ui.game, v, PAGE_WIDE, IndustryPicture.HEIGHT);
+        // ...in the panel its cells, and the picture in Wide.
+        if (StatementView.narrow()) {
+            return Kept.scope("panel", () -> {
+                HBox top = Kept.row(Palette.GAP, head, infoButton(SECTOR_INFO, true));
+                top.setAlignment(Pos.CENTER_LEFT);
+                if (!v.drawn() || wide.empty()) return card(top, Kept.scope("empty", () -> caption(SectorPicture.emptyWords(v), Palette.TEXT_MUTED)));
+                return card(top, Kept.scope("strip", () -> sectorStrip(v)),
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The sector as a picture", SectorPicture.subWords(v))));
+            });
+        }
+        HBox row = Kept.row(Palette.GAP, head, infoButton(SECTOR_INFO, true), sub, spring());
+        row.setAlignment(Pos.CENTER_LEFT);
+        // Kept (KP4): what the card holds when there is nothing to draw is a scope of its own, and so is each part of what it holds when there is.
+        if (!v.drawn() || wide.empty()) {
+            return card(row, Kept.scope("empty", () -> caption(SectorPicture.emptyWords(v), Palette.TEXT_MUTED)));
+        }
+        // The picture is made once and told the month's view and the camera; it repaints only where the picture it would draw differs.
+        SankeyPane.Camera camera = pictureCamera.on(v.sector().key());
+        SectorPane pane = Kept.scope("picture", () -> {
+            SectorPane p = Kept.of(SectorPane.class, SectorPane::new);
+            p.set(ui.game, v, camera, this::openSectorKey);
+            return p;
+        });
+        // ...its scale is the one on show (the zoomed picture's), told to the label again whenever the pane paints.
+        Label scale = Kept.scope("scale", () -> monoCaption(pane.scaleWords(wide)));
+        pane.scaleOn(scale);
+        row.getChildren().add(scale);
+        List<Node> parts = new ArrayList<>(List.of(row, pane));
+        List<String> foot = SectorPicture.footWords(v, wide);
+        for (int i = 0; i < foot.size(); i++) {
+            String line = foot.get(i);
+            parts.add(Kept.scope("foot:" + i, () -> caption(line, Palette.TEXT_MUTED)));
+        }
+        parts.add(Kept.scope("strip", () -> sectorStrip(v)));
+        return card(parts.toArray(new Node[0]));
+    }
+
+    /** THIS MONTH, CELL BY CELL, for a sector: SectorPicture.strip's cells on the materials' own painter. */
+    static VBox sectorStrip(SectorView.View v) {
+        return cellStrip(IndustryPicture.STRIP_HEAD, SECTOR_STRIP_WORDS, SectorPicture.strip(v));
+    }
+
+    /** A press on a seller or a taker of the picture that is a sector (its key): that sector's page, as the list's row opens it. */
+    void openSectorKey(String key) {
+        Sector x = ui.game.getSectors().byKey(key);
+        if (x != null) opener(x).run();
+    }
+
+    /**
+     * A sector's picture's shapes as nodes (UX25), in painting order: paintIndustry's, with a tip on each ribbon (`tips` at its index)
+     * and a hand on the box and the icon of a seller or a taker that is a sector, which opens it through `open` (the sector's key).
+     */
+    static List<Node> paintSector(IndustryPicture.Picture p, List<String> tips, Sectors sectors, java.util.function.Consumer<String> open) {
+        // A party's box is the node's own, at its place: its key says whose it is.
+        Map<RefineryView.Box, String> whose = new java.util.HashMap<>();
+        for (RefineryView.Place at : p.places()) {
+            String key = at.key();
+            String who = key.startsWith("source:") ? key.substring("source:".length())
+                    : key.startsWith("taker:") ? key.substring("taker:".length()) : null;
+            if (who == null || sectors == null || sectors.byKey(who) == null) continue;
+            for (RefineryView.Box b : p.boxes()) if (b.x() == at.x() && b.y() == at.y() && b.w() == at.w()) whose.put(b, who);
+        }
+        List<Node> out = shapes(p.ribbons(), p.boxes(), p.outlines(), p.lines(), tips, b -> {
+            String who = whose.get(b);
+            return who == null ? null : () -> open.accept(who);
+        });
+        Kept.scope("marks", () -> {
+            for (IndustryPicture.Mark m : p.marks()) {
+                Region icon = icon(iconOf(m, sectors), m.colour(), m.size());
+                icon.relocate(m.x(), m.y());
+                boolean opens = m.icon() == IndustryPicture.Icon.SECTOR && sectors != null && sectors.byKey(m.key()) != null;
+                if (opens) {
+                    Kept.give(icon.mouseTransparentProperty(), false);
+                    Kept.give(icon.cursorProperty(), javafx.scene.Cursor.HAND);
+                    Kept.give(icon.onMouseClickedProperty(), e -> {
+                        if (e.isStillSincePress()) open.accept(m.key());
+                    });
+                }
+                out.add(icon);
+            }
+        });
+        Kept.scope("words", () -> {
+            for (RefineryView.Words w : p.words()) out.addAll(text(w));
+        });
+        return out;
+    }
+
+    /**
+     * A sector's picture: SectorPicture.picture() at the pane's width and the camera's zoom, painted, clipped to its view and moved
+     * under it by the camera. Kept (KP4): made once through Kept.of, told the month's view and the camera by set(), and painted again
+     * only where the picture it would draw differs from the one on show - a view that is equal, or a pan, paints nothing again (a
+     * pan moves the drawn group, as SankeyPane.place() does). In Wide the wheel zooms at the pointer, a drag pans, and - / + / Fit with
+     * the zoom as a percentage sit under the view at its right, SankeyPane's own controls and dials. Text keeps its size: the picture is
+     * laid out at (width, height) times the zoom, not scaled.
+     */
+    static final class SectorPane extends javafx.scene.layout.Pane {
+        private Game game;
+        private SectorView.View view;
+        private SankeyPane.Camera camera;
+        private java.util.function.Consumer<String> open;
+        private Label scaleOut;
+        /** The whole picture at fit: the view's height and the foot's lines come from it. */
+        private IndustryPicture.Picture atFit;
+        IndustryPicture.Picture painted;
+        private double drawnAt = -1, drawnZoom = -1;
+        /** The view's height: the picture's own at fit, never under IndustryPicture.HEIGHT. */
+        private double tall = IndustryPicture.HEIGHT;
+        /** Whether the view moved since the last paint. */
+        private boolean moved;
+        private double pressX, pressY, pressCameraX, pressCameraY;
+        private final Kept.Pool shapes = new Kept.Pool();
+        private final javafx.scene.layout.Pane canvas = new javafx.scene.layout.Pane(), window = new javafx.scene.layout.Pane(canvas);
+        private final javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+        private final Label zoomOut = SankeyPane.control("−"), zoomIn = SankeyPane.control("+"), fit = SankeyPane.control("Fit"),
+                zoomShown = new Label("100%");
+        private final HBox foot = new HBox(6);
+
+        SectorPane() {
+            size(IndustryPicture.HEIGHT);
+            canvas.setManaged(false);
+            window.setManaged(false);
+            window.setClip(clip);
+            foot.setManaged(false);
+            zoomShown.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+            zoomShown.setMinWidth(40);
+            zoomShown.setAlignment(Pos.CENTER);
+            foot.setAlignment(Pos.CENTER_RIGHT);
+            foot.getChildren().addAll(zoomOut, zoomShown, zoomIn, fit);
+            getChildren().addAll(window, foot);
+            widthProperty().addListener((o, was, now) -> draw(now.doubleValue()));
+            // The camera's hands: made once in the pane's life, on its own nodes (never a node a pool hands back).
+            zoomOut.setOnMouseClicked(e -> zoomAt(getWidth() / 2, tall / 2, 1 / SankeyPane.ZOOM_STEP));
+            zoomIn.setOnMouseClicked(e -> zoomAt(getWidth() / 2, tall / 2, SankeyPane.ZOOM_STEP));
+            fit.setOnMouseClicked(e -> {
+                if (camera == null) return;
+                camera.fit();
+                draw(getWidth());
+            });
+            // The wheel zooms at the pointer; at fit a turn out is the page's scroll, not the picture's.
+            window.setOnScroll(e -> {
+                if (camera == null || e.getDeltaY() == 0) return;
+                double f = e.getDeltaY() > 0 ? SankeyPane.ZOOM_STEP : 1 / SankeyPane.ZOOM_STEP;
+                if (f < 1 && camera.zoom() <= 1) return;
+                zoomAt(e.getX(), e.getY(), f);
+                e.consume();
+            });
+            // A drag pans.
+            window.setOnMousePressed(e -> {
+                if (camera == null) return;
+                pressX = e.getX();
+                pressY = e.getY();
+                pressCameraX = camera.x();
+                pressCameraY = camera.y();
+            });
+            window.setOnMouseDragged(e -> {
+                if (camera == null || camera.zoom() <= 1) return;
+                camera.set(camera.zoom(), pressCameraX - (e.getX() - pressX), pressCameraY - (e.getY() - pressY));
+                place();
+            });
+        }
+
+        /** The pane's size for a view this tall: the view and the camera's row under it. */
+        private void size(double view) {
+            tall = view;
+            double whole = view + SankeyPane.FOOT_TALL;
+            setMinSize(IndustryPicture.LEAST_WIDTH, whole);
+            Pieces.prefSize(this, PAGE_WIDE, whole);
+            setMaxSize(Double.MAX_VALUE, whole);
+        }
+
+        @Override
+        protected void layoutChildren() {
+            double w = getWidth();
+            window.resizeRelocate(0, 0, w, tall);
+            clip.setWidth(w);
+            clip.setHeight(tall);
+            foot.resizeRelocate(0, tall, w, SankeyPane.FOOT_TALL);
+        }
+
+        /** The month's view and the camera: painted again only where the view (records compare by value), the width or the camera's zoom moved. */
+        void set(Game game, SectorView.View view, SankeyPane.Camera camera, java.util.function.Consumer<String> open) {
+            this.game = game;
+            this.camera = camera;
+            this.open = open;
+            if (!view.equals(this.view)) {
+                this.view = view;
+                moved = true;
+            }
+            draw(getWidth());
+        }
+
+        /** The label that says the scale on show: told it again whenever the pane paints. */
+        void scaleOn(Label out) {
+            scaleOut = out;
+        }
+
+        /** The scale on show in words: the painted picture's, or `fallback`'s before the pane has painted. */
+        String scaleWords(IndustryPicture.Picture fallback) {
+            return SectorPicture.scaleWords(painted != null ? painted : fallback);
+        }
+
+        /** Zooms by a factor, the point under (px, py) of the view held where it is. */
+        private void zoomAt(double px, double py, double factor) {
+            if (camera == null) return;
+            double z = camera.zoom(), next = Math.max(1, Math.min(SankeyPane.MOST_ZOOM, z * factor)), w = getWidth();
+            if (next == z || !(w > 0)) return;
+            double fx = (camera.x() + px) / (w * z), fy = (camera.y() + py) / (tall * z);
+            camera.set(next, fx * w * next - px, fy * tall * next - py);
+            draw(w);
+        }
+
+        private void draw(double width) {
+            if (!(width > 0) || view == null || camera == null) return;
+            double z = camera.zoom();
+            boolean stale = moved || Math.abs(width - drawnAt) >= .5;
+            if (!stale && z == drawnZoom) {
+                place();
+                return;
+            }
+            if (stale) {
+                moved = false;
+                drawnAt = width;
+                atFit = SectorPicture.picture(game, view, width, IndustryPicture.HEIGHT);
+                double height = Math.max(IndustryPicture.HEIGHT, atFit.height());
+                if (height != tall) size(height);
+            }
+            drawnZoom = z;
+            IndustryPicture.Picture next = z == 1 ? atFit : SectorPicture.picture(game, view, width * z, tall * z);
+            if (next.equals(painted)) {
+                place();
+                return;
+            }
+            painted = next;
+            List<String> tips = SectorPicture.ribbonTips(game, view, next);
+            List<Node> now = new ArrayList<>();
+            Kept.draw(shapes, () -> now.addAll(paintSector(next, tips, game == null ? null : game.getSectors(), k -> {
+                if (open != null) open.accept(k);
+            })));
+            Kept.set(canvas.getChildren(), now);
+            place();
+        }
+
+        /** The picture moved under the view, held inside it: no shape painted again. */
+        private void place() {
+            double z = camera.zoom(), w = getWidth();
+            camera.set(z, Math.max(0, Math.min(camera.x(), w * z - w)), Math.max(0, Math.min(camera.y(), tall * z - tall)));
+            canvas.setTranslateX(-camera.x());
+            canvas.setTranslateY(-camera.y());
+            zoomShown.setText(Math.round(z * 100) + "%");
+            zoomOut.setDisable(z <= 1);
+            zoomIn.setDisable(z >= SankeyPane.MOST_ZOOM);
+            if (scaleOut != null && painted != null) scaleOut.setText(SectorPicture.scaleWords(painted));
+        }
+
+        /** What the pane holds now, for the bench (KeptBench.partsOf): the picture's shapes, then the camera's row. */
+        java.util.List<javafx.scene.Node> parts() {
+            java.util.List<javafx.scene.Node> out = new java.util.ArrayList<>(canvas.getChildren());
+            out.addAll(foot.getChildren());
+            return out;
+        }
+
+        /** The view's size, px: the window the camera looks through. */
+        double viewWidth() { return getWidth(); }
+        double viewHeight() { return tall; }
+
+        /** The wheel's turn at a point, for the bench: zoomed by `factor` about (px, py). */
+        void wheel(double px, double py, double factor) { zoomAt(px, py, factor); }
+    }
+
+    /* ----------------- OPERATIONS· THE OIL INDUSTRY (0.7.96) -----------------
        Batch O12 (docs/studies/spec-oil.md 2.13; the research's mockup 2,
        Jerus's oil industry screen): Oil's page opens on the whole chain - four
        figures (what the wells lifted, the crude left in the two pools, the
@@ -8076,19 +8437,13 @@ final class SectorScreen {
         return column;
     }
 
-    /**
-     * Where a business's flow is looked at from (UX24): the view's, never the model's - kept while the game runs, never saved,
-     * so the clock's redraw keeps the zoom and the place; another business goes back to fit.
-     */
-    final SankeyPane.Camera flowCamera = new SankeyPane.Camera();
-
-    /** The least the flow's Sankey stands, px; taller where its rows' labels need it. */
+    /** The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. */
     static final double FLOW_TALL = 200;
 
     /**
-     * The flow (UX24: on the one drawer): SectorFlow.sankey's money, in, the plant, out, drawn by ui.SankeyPane at the panel's
-     * width or Wide's, each node's units under the pointer; under it the rows as the card has always printed them - what goes
-     * in, the plant with its ring and its six throttles, what comes out - so no figure is lost.
+     * The flow: the rows as the card has always printed them - what goes in, the plant with its ring and its six throttles, what comes
+     * out - so no figure is lost. Since UX25 it draws no Sankey of its own: the picture over it (sectorCard, industryCard, refineryCard)
+     * carries every figure the money Sankey drew, in the sector's own page.
      */
     VBox flowCard(Sector sector, SectorFlow.Flow flow, boolean animate) {
         // Kept (KP4): the three columns are a scope each, so one that grows a row shifts nothing in the others.
@@ -8104,10 +8459,6 @@ final class SectorScreen {
         HBox.setHgrow(outs, narrow ? null : Priority.ALWAYS);
         Node uncounted = flow.counted() ? null : Kept.scope("uncounted",
                 () -> caption("units not counted yet: a month has to run after a load", Palette.TEXT_MUTED));
-        // The money as a Sankey over the rows; a business with no money in or out this month draws none.
-        Sankey s = SectorFlow.sankey(flow);
-        Node drawing = s.empty() ? null : Kept.scope("sankey", () -> SankeyPane.of(s, narrow ? SankeyPane.PANEL : SankeyPane.WIDE,
-                FLOW_TALL, null, flowCamera.on(sector.key())));
         // ...in the panel one under the other (UX10), what goes in over the plant over what comes out: beside each other they are 900 px wide.
         Node rows = narrow ? Kept.scope("down", () -> Kept.column(Palette.GAP_LOOSE, ins, plant, outs))
                 : Kept.scope("across", () -> {
@@ -8118,7 +8469,6 @@ final class SectorScreen {
         VBox c = card(head(narrow ? "WHAT GOES IN, WHAT COMES OUT" : "WHAT GOES IN, WHAT THE PLANT MAKES OF IT, WHAT COMES OUT", FLOW_INFO,
                 narrow ? null : uncounted));
         if (narrow && uncounted != null) c.getChildren().add(uncounted);
-        if (drawing != null) c.getChildren().add(drawing);
         c.getChildren().add(rows);
         return c;
     }
