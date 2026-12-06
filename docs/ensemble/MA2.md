@@ -1,18 +1,18 @@
 # Ensemble baseline: {next}
 
-The ensemble on the model of **{next}**: classes snapshot of commit 094b95b32 (2026-12-06T00:48Z), label MA2, 80 of 80 runs.
+The ensemble on the model of **{next}**: classes snapshot of commit 30a550c84 (2026-12-06T10:31Z), label MA2-final, 80 of 80 runs.
 Data files named for this snapshot — `-Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin`.
 Run on gatebox, openjdk version "21.0.13" 2026-10-20 LTS.
-Scored against `docs/ensemble/0.9.284.md` for T1, T2 and F1. 
+Scored against `docs/ensemble/0.9.286.md` for T1, T2 and F1. 
 | policy | id | class | measure | median [min to max] | threshold | verdict | baseline value | baseline verdict |
 |---|---|---|---|---|---|---|---|---|
-| AUTO2 | A1 | info | inflation m240-end, a year | 2.54% [2.28% to 3.61%] | median 2.00%±1.00%, ≥12/16 in band* | PASS (15/16 in band) | 2.66% [1.96% to 3.04%] | PASS |
+| AUTO2 | A1 | info | inflation m240-end, a year | 2.55% [2.28% to 3.61%] | median 2.00%±1.00%, ≥12/16 in band* | PASS (15/16 in band) | 2.66% [1.96% to 3.04%] | PASS |
 | AUTO2 | info | info | inflation m240-600 (the young city), a year | 2.55% [1.51% to 4.40%] | - | info | - | - |
 | AUTO2 | info | info | the founding, m120-240: longest spell of yoy > 10.00%; of yoy < -10.00%, months | 8 [0 to 27]; 0 [0 to 8] | - | info | - | - |
 | AUTO2 | A2 | info | longest spell of yoy > 10.00% from m240, months | 21 [13 to 32] | < 12 in every seed* | FAIL | 18 [12 to 38] | FAIL |
 | AUTO2 | A3 | info | deflation spell from m240 (months); final/peak population | 0 [0 to 5]; 100.00% [98.79% to 100.00%] | < 12; all finish; ≥ 50.00%* | PASS | 0 [0 to 8]; 100.00% [96.21% to 100.00%] | PASS |
 | AUTO2 | info | info | policy rate, mean from m240; share of months at 0% | 5.18% [4.77% to 6.13%]; 0.60% [0.00% to 2.82%] | - | info | - | - |
-| AUTO2 | info | info | mean yoy reading from m240 | 2.62% [2.36% to 3.71%] | - | info | - | - |
+| AUTO2 | info | info | mean yoy reading from m240 | 2.63% [2.36% to 3.71%] | - | info | - | - |
 | ZERO_SLACK | S1 | info | inflation m1800-2040 at 0% minus the AUTO2 twin's, a year | 2.86% [1.80% to 8.01%] | every seed ≤ the currency's extra fall + 1.00%* | PASS (16/16 seeds within) | 2.52% [0.43% to 5.20%] | PASS |
 | ZERO_SLACK | info | info | the currency's extra fall, a year (fx's growth over the twin's); each seed's margin (that fall + the tolerance - the excess) | 3.71% [1.73% to 10.31%]; 1.90% [0.88% to 3.30%] | - | info | - | - |
 | ZERO_SLACK | info | info | S1 as it was until RN1: median ≤ +1.00%, all ≤ +3.00%, no spell of yoy > 10.00% of 12 | 2.86% [1.80% to 8.01%]; longest spell 130 months | - | would fail | - | - |
@@ -35,7 +35,7 @@ Scored against `docs/ensemble/0.9.284.md` for T1, T2 and F1.
 | HIGH | info | info | deposit rate in the window | 1.40% [0.52% to 1.90%] | - | info | - | - |
 | HIGH | info | info | at m720 against twin: shelf; rent; fx | -19.29% [-44.91% to -11.26%]; -25.17% [-57.14% to 33.84%]; -48.25% [-61.43% to -31.02%] | - | info | - | - |
 | ALL | T1 | info | AUTO2 seeds reaching 40,000 people (month reached) | 16/16 (m738 [626 to 1,430]) | ≥ baseline 16 - 2* | PASS | 16/16 (m794 [667 to 1,503]) | PASS |
-| AUTO2 | T2 | info | final population | 5,110,488 [968,331 to 8,177,836] | ≥ 75.00% of baseline 4,884,910* | PASS | 4,884,910 [527,961 to 8,076,048] | PASS |
+| AUTO2 | T2 | info | final population | 5,030,442 [968,331 to 8,177,836] | ≥ 75.00% of baseline 4,884,910* | PASS | 4,884,910 [527,961 to 8,076,048] | PASS |
 | AUTO2 | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
 | AUTO2 | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
 | AUTO2 | info | info | central bank remittance / budget revenue over recorded months | 0.01% [0.00% to 0.20%] (16/16 runs observed) | - | info | 0.03% [0.00% to 0.46%] (16/16 runs observed); matching windows 16/16 | - |
@@ -52,7 +52,7 @@ Scored against `docs/ensemble/0.9.284.md` for T1, T2 and F1.
 | ZERO_HOT | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
 | ZERO_HOT | info | info | central bank remittance / budget revenue over recorded months | 0.00% [0.00% to 0.83%] (16/16 runs observed) | - | info | 0.00% [0.00% to 2.51%] (16/16 runs observed); matching windows 16/16 | - |
 | ZERO_HOT | info | info | bank failures, cumulative at recorded end; runs with failures | 22 total; 11/16 runs with failures (16/16 runs observed) | - | info | 18 total; 11/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
-| SHOCK | T2 | info | final population | 70,195 [35,019 to 133,764] | ≥ 75.00% of baseline 51,169* | PASS | 51,169 [11,858 to 94,309] | FAIL |
+| SHOCK | T2 | info | final population | 70,195 [35,019 to 133,764] | ≥ 75.00% of baseline 51,169* | PASS | 51,169 [11,858 to 94,309] | PASS |
 | SHOCK | info | info | final population over the AUTO2 twin's, same month | 112.23% [84.35% to 282.06%] | - | info | - | - |
 | SHOCK | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
 | SHOCK | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
@@ -69,8 +69,7 @@ Scored against `docs/ensemble/0.9.284.md` for T1, T2 and F1.
 criteria passed: 24/25 (vacuous, not counted: 1; retired, not counted: 1); missing runs: none; short runs: none
 batch verdict PASS (hard criteria passed 10/10)
 changed verdict HIGH R2 (info) FAIL -> PASS
-changed verdict SHOCK T2 (info) FAIL -> PASS
-time per run (median s): AUTO2 343.9, ZERO_SLACK 298.7, ZERO_HOT 28.2, SHOCK 87.5, HIGH 73.2; total 219.9 min
+time per run (median s): AUTO2 341.0, ZERO_SLACK 297.2, ZERO_HOT 28.0, SHOCK 88.2, HIGH 72.7; total 219.4 min
 
 ## summary.json
 
@@ -81,7 +80,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
  "seeds": 16,
  "policies": {
   "AUTO2": {
-   "final_pop_median": 5110487.5,
+   "final_pop_median": 5030442.0,
    "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
@@ -108,8 +107,8 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_end": 2400,
      "months_recorded": 2399,
      "cb_remitted_sum": 9110463.554591978,
-     "budget_revenue_sum": 4539291425.347866,
-     "cb_remittance_share": 0.0020070232776239526,
+     "budget_revenue_sum": 4513379711.687866,
+     "cb_remittance_share": 0.002018545776460927,
      "bank_failures": 32
     },
     "3": {
@@ -144,8 +143,8 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_end": 2400,
      "months_recorded": 2399,
      "cb_remitted_sum": 3386.6175727833,
-     "budget_revenue_sum": 4907245483.608427,
-     "cb_remittance_share": 6.901259747643664e-07,
+     "budget_revenue_sum": 4915069045.948427,
+     "cb_remittance_share": 6.89027466577493e-07,
      "bank_failures": 9
     },
     "7": {
@@ -153,8 +152,8 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_end": 2400,
      "months_recorded": 2399,
      "cb_remitted_sum": 127225.367204863,
-     "budget_revenue_sum": 5508472045.969292,
-     "cb_remittance_share": 2.309630804025909e-05,
+     "budget_revenue_sum": 5439696088.819292,
+     "cb_remittance_share": 2.3388322642943416e-05,
      "bank_failures": 6
     },
     "8": {
@@ -840,7 +839,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
  "criteria": {
   "AUTO2/A1": {
    "class": "info",
-   "value": "2.54% [2.28% to 3.61%]",
+   "value": "2.55% [2.28% to 3.61%]",
    "verdict": "PASS"
   },
   "AUTO2/A2": {
@@ -900,7 +899,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "AUTO2/T2": {
    "class": "info",
-   "value": "5,110,488 [968,331 to 8,177,836]",
+   "value": "5,030,442 [968,331 to 8,177,836]",
    "verdict": "PASS"
   },
   "AUTO2/M1": {

@@ -1,14 +1,17 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 07:07:** REV-MA2d's sole P1 is mended and accepted below
-at star24: the resolution quote reads the live saved leverage minimum.
-CreditCrunch108, exact Bank and SaveFile pass raw0/official-judge0; both
-bound regressions fail on the old quote. Root's final fast passed; the
-reviewer's delta look remains owed. The fresh80 on30a550c84 finished06:59, wrapper0;
-its full reading is pending. The orchestrator allows this80 to stand after
-the default-preserving dial mend with proof that all80 retain the default;
-the independent static proof and validation are recorded below. The ALL307
-dry run still needs its go. Marker stays; this is not a readiness claim.
+**Current, 12-06 07:20:** REV-MA2d SHIP on dfee53291, relayed07:18;
+its P1 is closed by the live saved leverage minimum and caused1%/10% cases.
+CreditCrunch108, exact Bank and SaveFile pass raw0/official-judge0; the old
+quote fails four new bound laws. Final guarded fast passed. The fresh80
+on30a550c84 PASS:80/80, M1/F1 10/10 and active24/25 versus baseline23/25;
+all AUTO2 m480..1200 median ratios within1.5x, no control required.
+The review and orchestrator explicitly accept the default-dial reachability
+proof, preserving this80 after the one-getter mend. Full reading is below;
+docs/ensemble/MA2.md now records this fresh source, replacing the historical
+094 result. ALL307 dry run is authorized after UX23's dry run AND gate,
+and UX26's dry run if waiting. UX23's dry run occupied the box07:19.
+Merge main if it moves before the run. Marker stays; no readiness claim.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2333,3 +2336,178 @@ and working-tree snapshot; reader audit at
 OS<=80% and counter<85%, one root-lane JVM at a time. Main remainsed9b03600.
 The ensemble wrapper finished0; its full80 reading is still pending, as is
 the reviewer's P1 delta look and the ALL dry-run go. No marker drop or ready.
+
+## 12-06 07:20: final80 PASS against published0.9.286
+
+The BOX runner played the immutable pushed30a550c84244d7edf6c998028eb655c9d0c32eff,
+merged ontoed9b03600, on gatebox Java21.0.13. Baseline is published
+**docs/ensemble/0.9.286.md**, CBAC1-285-paper snapshot38fe0d524; its raw
+policy CSVs matchHF1/0.9.284 byte-for-byte in the predecessor audit, so the
+families effect belongs to the baseline, not MA2. No main baseline was rerun.
+The source is30a, not the later6f9 getter mend: the explicitly authorized
+preservation proof is star24 above, independently checked twice and accepted
+by REV-MA2d SHIP at07:18 (mail20261206-071807-409-orchestrator-4e1a).
+
+Root started only after check-box status showed no UX23/UX26 checks at06:30.
+Windowswrapper35788/creation06:30:33.2637838-04:00, BashPID file, remote
+serve3295053/run3299246 and exact source/run identities were captured.
+The local java/javac/mvn PATH blockers refuse97, preventing laptop fallback;
+the runner used the box and local Python scoring only. Output:
+`target/ensemble/MA2-final/`, driver `target/ma2cx-final-ensemble-driver.txt`,
+exit file0 at06:59. Remote path:
+`/home/jerus/cbs/tools/30a550c84244d7edf6c998028eb655c9d0c32eff/target/ensemble/MA2-final`.
+
+MA2-final80-finish read and hashed ALL outputs programmatically:80 distinct
+CSVs/logs/times/retirement sidecars, exact16 seeds0..15 across five policies;
+102,352 monthly rows, exact native months2..end and80 consistent DONE/time/
+progress records. No missing, short or skipped run, exception, audit failure,
+unread audit, nonzero residual, finding or nonfinite numeric cell.64/64
+within-tree pre-switch twins match on pop/index/fx/policy_rate. Optional
+unavailable fields remain blank, not zero (early inflation, absent clearing
+rent getter, shock_world outside step, remittance share with no revenue).
+
+**Verdict PASS. M1/F1 10/10, baseline10/10. Active criteria24/25 versus23/25.**
+A2's long inflation spell remains informational FAIL (21months against18,
+limit12); H1 remains RETIRED and H2 VACUOUS, both excluded. The sole verdict
+change is HIGH/R2, unemployment over its AUTO2 twin1.77pp against0.43pp,
+FAIL toPASS. All T2 and the64/64 pairing law pass. The published baseline
+has the complete59-row current table and fenced JSON; the synthesized
+reader comparison retains all59 rows beside the base, including informational
+readings, without silently rescoring or removing any row.
+
+### The policy reading (current / published base)
+
+People compare the same policy and native end month. Index is that month's
+recorded level. GDP ratio is nominal recorded gdp_month, median across16
+per-seed last120-month means; it is not real output or a welfare measure.
+
+| Policy / native end | Median people current / base | Index ratio | Tail nominal GDP ratio | Bank failure episodes current / base |
+|---|---:|---:|---:|---:|
+| AUTO2 m2400 | 5,030,442 / 4,884,909.5 (1.030x) | 0.821x | 0.906x | 79 / 41 |
+| ZERO_SLACK m2040 | 3,125,596 / 2,885,064.5 (1.083x) | 1.101x | 1.210x | 34 / 23 |
+| ZERO_HOT m402 | 6,601 / 5,424 (1.217x) | 1.065x | 1.165x | 22 / 18 |
+| SHOCK m840 | 70,195 / 51,169 (1.372x) | 0.886x | 1.170x | 35 / 22 |
+| HIGH m720 | 24,418 / 24,701 (0.989x) | 0.901x | 0.680x | 32 / 21 |
+
+AUTO2 A1 annual inflation2.55%/2.66%,15/16 in band both; young-city
+inflation2.55%/2.56%. A3 deflation spells0months in each median, no lost
+final population. Policy-rate mean5.18%/5.27%. All16 take off to40,000,
+T1 median month738/794. Lower nominal index/shelf1.122/1.408 and
+rent0.439/0.604 accompany the nominal GDP ratio; no real-output decline is
+inferred from those closing levels. Unemployment8.90%/7.82%, hunger
+20.74%/21.41%, recorded remittance/revenue median0.0144%/0.0297%.
+
+ZERO_SLACK S1 annual excess2.86/2.52pp is PASS16/16 under its currency
+rule, whose extra annual FX fall is3.71%/3.43%. Own annual inflation in the
+window4.16%/4.21%; longest >10% spell130/79months remains informational.
+The endpoint FX is8.21/5.76; hunger29.18%/23.62% and unemployment6.76%/
+6.17%. These sample outcomes do not establish a welfare gain from the
+larger nominal GDP. ZERO_HOT's two inflation halves2.23%/2.60% and2.18%/
+2.32%, index over its current-tree twin at month402:5.67%/8.90%; H1/H2 retain
+their standing retired/vacuous meanings, with no claim that an absent burst
+was suppressed. Its unemployment6.52%/7.69% and hunger14.26%/13.60%.
+
+SHOCK's caused world step remains30% in every seed. K1 peak index over twin
+20.74%/20.54% and K2 own annual inflation1.91%/1.76% bothPASS; own-minus-
+twin inflation-0.35/0.00pp. Peak shelf gap22.93%/21.53% and FX gap
+-26.54%/-26.30% are close observed transmission. HIGH R1 inflation over
+twin-4.12/-2.94pp and R3-3.57/-2.73pp bothPASS, no seed above R3's+1pp;
+R2 unemployment gap1.77/0.43pp is the sole changed verdict. Shelf/rent/FX
+gaps at720 are-19.29/-14.19%, -25.17/-14.63%, -48.25/-43.25%.
+HIGH's native nominal GDP ratio0.680 is reported explicitly; it does not
+alone separate quantities from prices or identify one MA2 channel.
+
+Bank failure episodes rise in all five policy samples. These are the native
+cumulative failure counters, not guessed from closing bank stocks; they do
+not count rescue payments. Recorded flow remittance/revenue medians by the
+remaining policies are ZERO_SLACK0.0369%/0.0439%, ZERO_HOT0/0%,
+SHOCK0.1467%/0.1371%, HIGH0.5989%/0.1936%. No ownership distribution,
+individual made-good price, stance series or successful-rescue count is
+exported; none is invented or reconstructed from closing stocks.
+
+### Spread first, then mechanism
+
+Read historical T1/SHOCK/HIGH first, as the contract requires: AUTO2 final
+medians have ranged7.915million in0.9.245 to4.885million in0.9.286;
+SHOCK263,777 to51,169, HIGH137,766.5 to24,701 across those baselines.
+This is context for the draw, not a control rerun or a causal claim.
+
+| AUTO2 month | Current / base people medians | Ratio | Log sd current / base | Welch t on independent logs (df) |
+|---|---:|---:|---:|---:|
+| 480 | 6,841.5 / 6,466 | 1.058x | .312 / .300 | .204 (30.0) |
+| 600 | 16,006.5 / 12,561 | 1.274x | .389 / .440 | 1.837 (29.6) |
+| 720 | 35,387 / 28,867 | 1.226x | .427 / .519 | 1.609 (28.9) |
+| 840 | 63,632 / 46,087.5 | 1.381x | .504 / .533 | 1.014 (29.9) |
+| 960 | 83,086.5 / 68,952.5 | 1.205x | .573 / .569 | .972 (30.0) |
+| 1200 | 194,114 / 187,564.5 | 1.035x | .781 / .694 | .503 (29.6) |
+
+Every prescribed ratio is inside1.5x (maximum1.381x). By Reading a lag this
+says nothing about a people defect. No >2x control trigger or hard M1/F1
+failure; no additional run/control is warranted. Beyond2x the required
+control would be the SAME32-seed block in both trees, two blocks16 with
+completed founding houses beside them, never selected gap seeds. No
+cross-tree paired-seed causality is claimed after founding divergence.
+
+The batch's made-band and stance mechanisms are established by the caused
+WorldMarket/Expectations tests and their mutations, and the native rescue
+law by Credit's caused book/transfer/mutation cases. In this80 the three
+changes coexist. HIGH's stronger inflation reduction and larger jobless gap
+are consistent with the stance's expected tightening direction; this is an
+inference, not an isolated mechanism result. A made-chain price effect is
+present by the direct harness, but these CSVs do not isolate its share of
+policy outcomes. The native rescue law is right by its fixture; more native
+failure episodes do not establish why they rose. The people differences
+remain draw-compatible under the contract; the macro figures cannot be
+assigned uniquely to made bands, stance, rescue or draw from one80. No
+selective-switch experiment or new probe is smuggled in as proof.
+
+### Provenance, kept evidence and limits
+
+Fresh baseline copied to docs/ensemble/MA2.md. Only heading/intro version
+changed to {next}; captured commit, data provenance and fenced summary JSON
+are intact. This replaces the old094b95b32 baseline as the current ship's
+80; the old result remains historical in git/these dated notes.
+
+Data startup/end hashes match:
+- earth-2.bin,281761695bytes,c897b2421d0b742899c034eeba84a4668f6534cae85e9c5500fa9a26172ae33b
+- world-1.bin,8712947bytes,fbd11a6a3b880ffeeae4e5c07e7a9d950b3d28f17f7c77656aea7a1071a6fcc1
+
+Original generated baseline SHA256c2af5ec2b80faf924b8508daefc7e7f76ab991cec67518b90bec37f7f8467f8d;
+summarybd3fb9b862dc1509845fc62e2578a8c93230e339cfa8853dd7df61227abfd7d6.
+Detailed synthesized reader report (all59 comparisons/policy tables/source
+inventory/output hashes and limits):
+../ma2cx-inspect/target/ma2-final80-final-reading.md,
+SHA25672dc17dfb2f8d7646cddfcd4d0a8a017657d2167738fd13f43d02b7ccd3381ad;
+JSONb0ba6ad3412fcef4dc96fde8a590f6e63dfc5727441395d6861219236f1ef7c8.
+
+All24 captured remote identities, serve/run and full exact source/run-path
+scan are clear; Windowswrapper35788 and prior watcher4160 absent. Startup
+watcher captured first10 JVMs only: later per-JVM startup history is not
+claimed. Box classes were not copied home by the runner; this verifies
+snapshot/source/configuration/data and completed outputs, not local byte-
+comparison of remote classes. Optional blanks are explicitly unavailable,
+not silently zeroed. All own reader processes ended; helper idle0 at07:16:57,
+own detached tree clean. No model probe, baseline rerun or extra control.
+
+### Review and next gate
+
+REV-MA2d SHIP ondfee53291,07:18: the live dial closes the P1 across1%..10%,
+setter/save premises are caused, default3% unchanged and this80 applies.
+No remaining finding is reported. The orchestrator authorizes the ALL dry
+run after UX23's dry run AND gate, and UX26's dry run if it is waiting (UI
+first). check-box status07:19: UX23 dry run since11:14 box time. We will
+never preempt it or take the gap before its gate. Merge origin/main if it
+ships before our dry run; an interface-only ship does not move this80.
+Only notes/ship/ensemble records changed after the tested/reviewed model.
+The dry run must read unnamed.txt in full, put gate-run FIRST in the ship
+file, and keep the provisional marker until its green verdict. No gate-run
+reuse claim or READY yet.
+
+### For the manual (star24)
+
+A failed bank's recapitalisation quote follows the leverage minimum saved
+on its regulation dial. Tighter leverage needs more paid capital because
+that cash adds exposure after clearing an overdraft; the payment must meet
+the resulting native exit and is charged once. This adds no new save field
+or knob and does not change the default3% path. The manual itself is not
+edited in this batch.
