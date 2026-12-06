@@ -636,6 +636,7 @@ public class DeathRecordCheck {
         System.out.println("\n--- the later starts: the families' laws in every month of them ---");
         Game base = town(root, "later-data", "later-no-legacy", LATER_STARTS[0]);
         boolean everyClosingLaidOff = true, everyStartArrivals = true;
+        boolean everyOpeningAddedHomes = true, everyTownNativeArrivals = true;
         double worstHome = 0, worstAlone = 0, worstGap = 0, widest = 0;
         double[] takeIn = new double[3];
         int months = 0, arrivalMonths = 0, shortMonths = 0;
@@ -643,8 +644,23 @@ public class DeathRecordCheck {
         for (int start : LATER_STARTS) {
             quietly(() -> base.simulateMonths(start - base.getMonth()));
             Game closed = copyOf(base, root, "later-closed-" + start), open = copyOf(base, root, "later-open-" + start);
+            long closedHomes = closed.getBuildingManager().getTotalHomes(), openHomes = open.getBuildingManager().getTotalHomes();
+            // Cause the arrivals before the layoff: another stock of the founding's House doors, the same in both twins.
+            // An unchanged town can have net outflow throughout this window (MA2 at starts 48 and 50); waiting for a
+            // positive month made the arrivals' placement law depend on the economic path rather than its fixture.
+            quietly(() -> {
+                for (Game g : new Game[] { closed, open }) {
+                    BuildingManager b = g.getBuildingManager();
+                    BuildingsTemplate house = b.getTemplateByName("House");
+                    b.addStack(house, b.getQuantity(house.getId()), true);
+                }
+            });
+            long closedAdded = closed.getBuildingManager().getTotalHomes() - closedHomes;
+            long openAdded = open.getBuildingManager().getTotalHomes() - openHomes;
+            if (closedAdded <= 0 || closedAdded != openAdded) everyOpeningAddedHomes = false;
             double[] sums = new double[2], most = { 0 }, worst = new double[3];
             int[] seen = new int[3];
+            int[] nativeArrivals = new int[2];
             quietly(() -> {
                 BuildingsTemplate mill = closed.getBuildingManager().getTemplateByName("Industrial Bakery");
                 closed.getBuildingManager().retire(mill, closed.getBuildingManager().getQuantity(mill.getId()));
@@ -663,6 +679,7 @@ public class DeathRecordCheck {
                         if (f.getLastAloneLetGo() > 0) takeInMonths[0]++;
                         seen[0]++;
                         if (f.getLastArrivedChildren() > 0) seen[1]++;
+                        if (g.getCohorts().getLastMigration() > 0 && f.getLastArrivedChildren() > 0) nativeArrivals[t]++;
                         if (f.getLastAloneAdultsLeft() < f.getLastAloneAdultsNeeded()) seen[2]++;
                     }
                 }
@@ -670,8 +687,10 @@ public class DeathRecordCheck {
             double apart = (sums[0] - sums[1]) / 24;
             widest = Math.max(widest, Math.abs(apart));
             System.out.printf("   start %d: mean orphans %.2f closed, %.2f open (%.3f apart); most out of work at home over the twin %.0f; of %d town-months, %d with"
-                            + " children arriving, %d with the households of adults alone short; unplaced %.2e, adults let go %.2e, people's gap %.2e%n",
-                    start, sums[0] / 24, sums[1] / 24, apart, most[0], seen[0], seen[1], seen[2], worst[0], worst[1], worst[2]);
+                            + " children arriving (%d closed, %d open with native net inflow), %d with the households of adults alone short;"
+                            + " %d/%d homes opened; unplaced %.2e, adults let go %.2e, people's gap %.2e%n",
+                    start, sums[0] / 24, sums[1] / 24, apart, most[0], seen[0], seen[1], nativeArrivals[0], nativeArrivals[1], seen[2],
+                    closedAdded, openAdded, worst[0], worst[1], worst[2]);
             months += seen[0];
             arrivalMonths += seen[1];
             shortMonths += seen[2];
@@ -680,12 +699,15 @@ public class DeathRecordCheck {
             worstGap = Math.max(worstGap, worst[2]);
             if (most[0] <= 0) everyClosingLaidOff = false;
             if (seen[1] == 0) everyStartArrivals = false;
+            if (nativeArrivals[0] == 0 || nativeArrivals[1] == 0) everyTownNativeArrivals = false;
         }
         System.out.printf("   the means stand %.3f apart at most, printed and not asserted; %d town-months, %d with children arriving, %d short of adults alone,"
                         + " %d with households of adults alone let go to take in a child; the take-in's gaps %.2e, %.2e, %.2e%n",
                 widest, months, arrivalMonths, shortMonths, takeInMonths[0], takeIn[0], takeIn[1], takeIn[2]);
         assertTrue("fixture: every closing put adults out of work: more at home than the twin in some month", everyClosingLaidOff);
         assertTrue("fixture: children arrived, at every start", everyStartArrivals);
+        assertTrue("fixture: the same positive stock of homes opened in both twins, at every start", everyOpeningAddedHomes);
+        assertTrue("fixture: native net migration brought children to each twin, at every start", everyTownNativeArrivals);
         // HF1: on main the closings left the households of adults alone short in some months (the out of work left their families), and a
         // fixture line asked for one. Since HF1 a lost job leaves the household standing, so the played towns are not short of them (the
         // count is printed above); the law below still holds every month, and section 5 causes the shortage it is about, in a bare model.

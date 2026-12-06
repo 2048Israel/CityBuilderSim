@@ -100,9 +100,81 @@ public final class CreditCrunchCheck {
         out = System.out;
         Locale.setDefault(Locale.ROOT);
         theTestAskedFirst();
+        theRescue();
+        theSavedDialRescues();
         thePlayedCrunch();
         out.println(fails == 0 ? "\nCreditCrunchCheck: all passed" : "\nCreditCrunchCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** The saved leverage dial's two bounds: the native exit proves the quote, without copying its algebra. */
+    static void theSavedDialRescues() throws Exception {
+        out.println("\n--- 1d. saved leverage bounds: caused premises, then minimal native rescues ---");
+        BankRules.Dial dial = BankRules.Dial.LEVERAGE_MINIMUM;
+        double large = 100 * Bank.PAID_IN_PER_BRANCH;
+        double hole = Bank.PAID_IN_PER_BRANCH / 10;
+        for (double bound : new double[]{dial.min, dial.max}) {
+            String label = BankRules.reading(dial, bound);
+            GameFiles files = GameFiles.scratch("credit-rescue-dial");
+            Game saved = new Game(files);
+            Game g = new Game(files);
+            PrintStream quiet = new PrintStream(OutputStream.nullOutputStream());
+            try {
+                System.setOut(quiet);
+                saved.run();
+                saved.getBank().rules().set(dial, bound);
+                saved.saveGame(10, "CreditCrunchCheck's saved leverage bound");
+                g.loadGameSave(10);
+            } finally { System.setOut(out); quiet.close(); }
+            double[] rules = g.getBank().rules().toSave();
+            check("dial " + label + " fixture guard: native save/load retains the bound in the live rule and saved array",
+                    g.getBank().leverageMinimum() == bound && rules[dial.ordinal()] == bound);
+            Bank bank = failedBank(large, 0, 0);
+            bank.rules().restore(rules);
+            java.lang.reflect.Field field = Game.class.getDeclaredField("bank");
+            field.setAccessible(true);
+            field.set(g, bank);
+            double cash = bank.getCash(), exposure = bank.exposure(), equity = bank.equity();
+            double quote = g.bankRecapitalisationNeeded();
+            int failures = bank.getFailures();
+            check("dial " + label + " fixture guard: an actual failure at the persisted bound is leverage-bound above the branch floor",
+                    bank.isInResolution() && failures == 1 && cents(equity + hole)
+                    && bank.leverageMinimum() == bound && bank.leverageBinds() && bank.getWeightedBook() == 0
+                    && bank.borrowings() == 0 && cents(exposure - large)
+                    && bank.resolutionExitEquity() > Bank.PAID_IN_PER_BRANCH && quote > hole);
+
+            Bank partial = failedBank(large, 0, 0);
+            partial.rules().restore(rules);
+            partial.takeResolutionCapital(quote - MoneyAudit.CENT);
+            check("dial " + label + " regression: a cent below the quote remains frozen below its native post-payment exit",
+                    partial.isInResolution() && partial.equity() < partial.resolutionExitEquity()
+                    && cents(partial.getCash() - cash - quote + MoneyAudit.CENT)
+                    && cents(partial.equity() - equity - quote + MoneyAudit.CENT));
+
+            double treasury = g.getCash(), pooled = MoneyAudit.pooled(g);
+            double paid;
+            try { System.setOut(quiet = new PrintStream(OutputStream.nullOutputStream())); paid = g.resolveBank(); }
+            finally { System.setOut(out); quiet.close(); }
+            TreasuryFund.Resolution r = g.getLastResolution();
+            out.printf(Locale.ROOT, "   saved dial %s: quote %.17g paid %.17g equity %.17g exit %.17g frozen %s; treasury %.17g -> %.17g, cash %.17g -> %.17g, exposure %.17g -> %.17g, advanced %.17g%n",
+                    label, quote, paid, bank.equity(), bank.resolutionExitEquity(), bank.isInResolution(),
+                    treasury, g.getCash(), cash, bank.getCash(), exposure, bank.exposure(), r == null ? Double.NaN : r.advanced());
+            check("dial " + label + " regression: the native game rescue reopens at exactly its post-payment exit without excess capital",
+                    paid > 0 && cents(paid - quote) && !bank.isInsolvent()
+                    && cents(bank.equity() - bank.resolutionExitEquity()) && bank.getFailures() == failures);
+            check("dial " + label + " regression: the resolved bank cannot charge the treasury a second time",
+                    !g.canResolveBank() && g.resolveBank() == 0 && g.getLastResolution() == r);
+            check("dial " + label + ": the actual treasury and bank transfer conserves cash and reconciles equity and the sheet to the cent",
+                    cents(g.getCash() - treasury + paid) && cents(bank.getCash() - cash - paid)
+                    && cents(bank.equity() - equity - paid) && cents(MoneyAudit.pooled(g) - pooled)
+                    && cents(bank.totalAssets() - bank.totalLiabilities() - bank.equity()) && cents(bank.sheetResidual()));
+            check("dial " + label + ": native cash-first advance, hole, exit and rescue shares book every dollar paid",
+                    r != null && cents(r.paid() - paid) && cents(r.fromCash() - Math.min(Math.max(0, treasury), paid))
+                    && cents(r.advanced() - (paid - Math.min(Math.max(0, treasury), paid)))
+                    && cents(r.shortfall() - hole) && cents(r.shortfall() + r.exitCapital() - paid)
+                    && r.shares() > 0 && cents(r.shares() - g.getEquity().getShares(Equity.BANK))
+                    && g.getHouseholdBalance().sharesHeld(Equity.BANK) == 0);
+        }
     }
 
     /* =====================================================================
@@ -228,6 +300,123 @@ public final class CreditCrunchCheck {
                 Math.abs(owners - Mortgage.ownFundsFor(between)) < 1e-6);
         check("...and the door writes the mortgage on the rest",
                 fresh.canFundMortgage(RE, between - owners, between));
+    }
+
+    /** A failed bank whose cash and books are explicit; no failure or recovery flag is forced. */
+    static Bank failedBank(double cash, double book, double weighted) {
+        Bank bank = new Bank();
+        bank.refresh(1, 0, 0, book, 0, 0);
+        bank.setWeightedBook(weighted, 0, 0);
+        bank.setCash(cash);
+        bank.setForeignDeposits(bank.exposure() - bank.borrowings() + Bank.PAID_IN_PER_BRANCH / 10);
+        bank.resolveIfFailed();
+        return bank;
+    }
+
+    static boolean cents(double amount) {
+        return Double.isFinite(amount) && Math.round(amount / MoneyAudit.CENT) == 0;
+    }
+
+    /** MA2: a resolution must fund its own effect on leverage exposure, with no forced thaw or unbooked cash. */
+    static void theRescue() throws Exception {
+        out.println("\n--- 1c. a failed bank's paid rescue meets the post-payment exit and conserves the transfer ---");
+        double hole = Bank.PAID_IN_PER_BRANCH / 10;
+        double large = 100 * Bank.PAID_IN_PER_BRANCH;
+        double[][] cases = {{large, 0, 0}, {-hole, large, 0}, {-large, large, 0},
+                {0, large, large}, {Bank.PAID_IN_PER_BRANCH, 0, 0}};
+        String[] names = {"cash adds exposure", "overdraft cleared", "overdraft remains", "risk weights", "branch floor"};
+        for (int i = 0; i < cases.length; i++) {
+            double[] c = cases[i];
+            Bank bank = failedBank(c[0], c[1], c[2]);
+            double before = bank.equity(), cash = bank.getCash(), exposure = bank.exposure();
+            double need = bank.recapitalisationNeeded();
+            int failures = bank.getFailures();
+            check("rescue " + names[i] + ": fixture actually failed and carries its hole",
+                    bank.isInResolution() && failures == 1 && cents(before + hole) && need > hole);
+            Bank partial = failedBank(c[0], c[1], c[2]);
+            partial.takeResolutionCapital(need - MoneyAudit.CENT);
+            check("rescue " + names[i] + ": a cent short remains frozen below its actual exit",
+                    partial.isInResolution() && partial.equity() < partial.resolutionExitEquity()
+                    && cents(partial.getCash() - cash - (need - MoneyAudit.CENT))
+                    && cents(partial.equity() - before - (need - MoneyAudit.CENT)));
+            bank.takeResolutionCapital(need);
+            out.printf(Locale.ROOT, "   rescue %s: cash %.17g -> %.17g, exposure %.17g -> %.17g; paid %.17g, equity %.17g, exit %.17g, frozen %s%n",
+                    names[i], cash, bank.getCash(), exposure, bank.exposure(), need, bank.equity(), bank.resolutionExitEquity(), bank.isInResolution());
+            check("rescue " + names[i] + ": the quoted payment reopens at the native exit, with the failure retained",
+                    !bank.isInsolvent() && bank.equity() >= bank.resolutionExitEquity() - MoneyAudit.CENT / 2
+                    && bank.getFailures() == failures);
+            boolean caused = switch (i) {
+                case 0 -> bank.exposure() > exposure;
+                case 1 -> cash < 0 && bank.getCash() > 0 && bank.exposure() > exposure;
+                case 2 -> bank.getCash() < 0 && bank.exposure() == exposure;
+                case 3 -> !bank.leverageBinds() && cents(bank.resolutionExitEquity() - Bank.CAPITAL_RATIO * c[2] * Bank.RESOLUTION_EXIT_BUFFER);
+                default -> cents(bank.resolutionExitEquity() - Bank.PAID_IN_PER_BRANCH);
+            };
+            check("rescue " + names[i] + ": the named post-payment cash or capital premise actually holds", caused);
+            check("rescue " + names[i] + ": cash, equity, liabilities and the balance sheet reconcile to the cent",
+                    cents(bank.getCash() - cash - need) && cents(bank.equity() - before - need)
+                    && cents(bank.totalAssets() - bank.totalLiabilities() - bank.equity()) && cents(bank.sheetResidual()));
+        }
+        // A bank can earn part of its way back while still frozen: the quote credits capital already held.
+        Bank earned = failedBank(large, 0, 0);
+        earned.takeResolutionCapital(2 * hole);
+        check("rescue: a positive-equity bank below its exit still remains in resolution", earned.equity() > 0 && earned.isInResolution());
+        double held = earned.equity(), needed = earned.recapitalisationNeeded();
+        earned.takeResolutionCapital(needed);
+        check("rescue: the quote credits existing positive equity and exactly funds the remaining exit",
+                !earned.isInsolvent() && cents(earned.equity() - held - needed)
+                && cents(earned.equity() - earned.resolutionExitEquity()));
+        Bank standing = bankAt(-HOLD, large);
+        check("rescue: a standing bank under its minimum retains the original target shortfall quote",
+                !standing.isInResolution() && standing.equity() > 0 && standing.equity() < standing.minimumEquity()
+                && cents(standing.recapitalisationNeeded() - (standing.targetEquity() - standing.equity())));
+        standing = bankAt(1 + HOLD, large);
+        check("rescue: an adequately capitalised standing bank is asked for nothing", !standing.isInsolvent() && standing.recapitalisationNeeded() == 0);
+        for (double cashShare : new double[]{1, .5, 0}) {
+            Game g = new Game(GameFiles.scratch("credit-rescue"));
+            PrintStream quiet = new PrintStream(OutputStream.nullOutputStream());
+            try { System.setOut(quiet); g.run(); } finally { System.setOut(out); quiet.close(); }
+            Bank bank = failedBank(large, 0, 0);
+            java.lang.reflect.Field field = Game.class.getDeclaredField("bank");
+            field.setAccessible(true);
+            field.set(g, bank);
+            double quote = g.bankRecapitalisationNeeded();
+            g.setCashForTest(cashShare * quote);
+            double treasury = g.getCash(), bankCash = bank.getCash(), pooled = MoneyAudit.pooled(g);
+            int failures = bank.getFailures();
+            double paid;
+            try { System.setOut(quiet = new PrintStream(OutputStream.nullOutputStream())); paid = g.resolveBank(); }
+            finally { System.setOut(out); quiet.close(); }
+            TreasuryFund.Resolution r = g.getLastResolution();
+            String label = cashShare == 1 ? "treasury cash" : cashShare == 0 ? "treasury advance" : "cash plus advance";
+            check("native rescue " + label + ": the public quote pays once and the bank actually reopens",
+                    paid > 0 && cents(paid - quote) && !bank.isInsolvent() && !g.canResolveBank()
+                    && bank.getFailures() == failures && g.resolveBank() == 0);
+            check("native rescue " + label + ": the treasury pays every dollar credited to the bank, conserving the pools",
+                    cents(g.getCash() - treasury + paid) && cents(bank.getCash() - bankCash - paid)
+                    && cents(MoneyAudit.pooled(g) - pooled) && cents(bank.sheetResidual()));
+            check("native rescue " + label + ": cash first and the advance cover the recorded hole and exit capital",
+                    r != null && cents(r.paid() - paid) && cents(r.fromCash() - Math.min(treasury, paid))
+                    && cents(r.advanced() - (paid - Math.min(treasury, paid)))
+                    && cents(r.shortfall() + r.exitCapital() - paid) && cents(r.shortfall() - hole)
+                    && g.getHouseholdBalance().sharesHeld(Equity.BANK) == 0 && r.shares() > 0);
+            Bank recovered = failedBank(large, 0, 0);
+            field.set(g, recovered);
+            // A real internal interest transfer, after the failure check but before the recovery check.
+            double interest = 2 * recovered.recapitalisationNeeded();
+            double poolsBeforeInterest = MoneyAudit.pooled(g);
+            g.setCashForTest(g.getCash() - interest);
+            recovered.takeInterest(interest);
+            check("native rescue " + label + ": retained earnings really fund an already-sufficient frozen bank",
+                    recovered.isInResolution() && recovered.equity() > recovered.resolutionExitEquity()
+                    && recovered.recapitalisationNeeded() == 0 && cents(MoneyAudit.pooled(g) - poolsBeforeInterest));
+            double poolsAfterInterest = MoneyAudit.pooled(g), recoveredCash = recovered.getCash();
+            double shares = g.getEquity().getShares(Equity.BANK);
+            check("native rescue " + label + ": already-sufficient capital recovers without another payment or ownership change",
+                    g.resolveBank() == 0 && !recovered.isInsolvent() && recovered.getFailures() == 1
+                    && recovered.getCash() == recoveredCash && g.getLastResolution() == r
+                    && g.getEquity().getShares(Equity.BANK) == shares && cents(MoneyAudit.pooled(g) - poolsAfterInterest));
+        }
     }
 
     /* =====================================================================

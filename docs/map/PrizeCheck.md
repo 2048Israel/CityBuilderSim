@@ -1,4 +1,4 @@
-# PrizeCheck.java - 2,024 lines · 76 methods · 10 constants · harnesses
+# PrizeCheck.java - 2,033 lines · 76 methods · 10 constants · harnesses
 
 `ham/citybuildersim/PrizeCheck.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
 
@@ -47,7 +47,7 @@
 >      the staff of one, in a 1900 village, a default one and one with no hands.
 >  12. INVESTORS BUILD A LAB. At the prize that just makes the model want one a lab is on site within a month, the owners' raise recorded, at most the
 >      order's own quote (Game.getLabQuote(), RT2-P), and no loan;
->      a hair under, none; a default-way village with the same prize, none; at most one a field a month, with two wanted.
+>      a hair under, none; a default-way village at a prize its model wants one at (the larger of the two villages' least, MA2), none; at most one a field a month, with two wanted.
 >  13. LABS AT WORK. The month's lab researchers are the labs' posts' filled researchers at the month's fill, and their work lands on the target.
 >  14. THE PURSE PAID. In the month of a find the treasury's prizes line pays exactly the labs' share, Business Services' books receive the same
 >      figure and close, the audit closes, the national accounts carry it with the subsidies, the schools' share is in the pot and the inbox's notice
@@ -86,14 +86,14 @@
 | 1276 | R4 SLICE B: THE LABS IN THE CITY (sections 11 to 17). A village founded the 1900 way (or the default way) with a Univ... |
 | 1453 | 11. the labs are buildings |
 | 1546 | 12. investors build a lab |
-| 1640 | 13. labs at work |
-| 1675 | 14. the purse paid |
-| 1755 | 15. idle labs are shed |
-| 1789 | 16. the save |
-| 1862 | 17. a city founded the default way; a reform of the money |
-| 1900 | 18. the month's counts are saved (R3b) |
-| 1951 | 19. a month the books do not close (R3b) |
-| 1981 | 20. the stake stays in the till (R3b) |
+| 1649 | 13. labs at work |
+| 1684 | 14. the purse paid |
+| 1764 | 15. idle labs are shed |
+| 1798 | 16. the save |
+| 1871 | 17. a city founded the default way; a reform of the money |
+| 1909 | 18. the month's counts are saved (R3b) |
+| 1960 | 19. a month the books do not close (R3b) |
+| 1990 | 20. the stake stays in the till (R3b) |
 
 ## Constants
 
@@ -130,15 +130,15 @@
 | 1162 | `final List<String> foundNow` |  |
 | 1163 | `final EnumMap<Field, Double> idle` |  |
 | 1164 | `final EnumMap<Field, Integer> open` |  |
-| 1679 | `Game g` |  |
-| 1680 | `Entry target` |  |
-| 1681 | `double prize, potBefore` |  |
+| 1688 | `Game g` |  |
+| 1689 | `Entry target` |  |
+| 1690 | `double prize, potBefore` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 90 | 1935 | **type** `public class PrizeCheck` | A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts (R4, slice A: Research; docs/studies/research-design.md 5.3, 1.5, 5.4). |
+| 90 | 1944 | **type** `public class PrizeCheck` | A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts (R4, slice A: Research; docs/studies/research-design.md 5.3, 1.5, 5.4). |
 | 95 | 4 | `static void check(String label, boolean ok)` |  |
 | 101 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 | 106 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
@@ -273,61 +273,61 @@
 |---:|---:|---|---|
 | 1455 | 90 | `static void sectionEleven()` |  |
 
-### 12. investors build a lab (lines 1546-1639)
+### 12. investors build a lab (lines 1546-1648)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1548 | 91 | `static void sectionTwelve()` |  |
+| 1548 | 100 | `static void sectionTwelve()` |  |
 
-### 13. labs at work (lines 1640-1674)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1642 | 32 | `static void sectionThirteen()` |  |
-
-### 14. the purse paid (lines 1675-1754)
+### 13. labs at work (lines 1649-1683)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1678 | 5 | **type** `static final class Found` | A city with a lab at work, a prize and a find just made: the city, the problem found, and what the pot held before. |
-| 1685 | 3 | `static Found findCity(String label, double prize)` | A village at month 80 with a lab standing and a prize (`prize`, or the one that just wants a lab if 0), a month played with the lab at work, then the target's pile put just under its size and the month of the find pla... |
-| 1690 | 18 | `static Found findCity(String label, double prize, java.util.function.Consumer<Game> beforeTheFind)` | ...and with `beforeTheFind` run on the city just before the month of the find is played (R3b: a month whose books do not come to a finite figure), or none. |
-| 1709 | 45 | `static void sectionFourteen()` |  |
+| 1651 | 32 | `static void sectionThirteen()` |  |
 
-### 15. idle labs are shed (lines 1755-1788)
+### 14. the purse paid (lines 1684-1763)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1757 | 31 | `static void sectionFifteen()` |  |
+| 1687 | 5 | **type** `static final class Found` | A city with a lab at work, a prize and a find just made: the city, the problem found, and what the pot held before. |
+| 1694 | 3 | `static Found findCity(String label, double prize)` | A village at month 80 with a lab standing and a prize (`prize`, or the one that just wants a lab if 0), a month played with the lab at work, then the target's pile put just under its size and the month of the find pla... |
+| 1699 | 18 | `static Found findCity(String label, double prize, java.util.function.Consumer<Game> beforeTheFind)` | ...and with `beforeTheFind` run on the city just before the month of the find is played (R3b: a month whose books do not come to a finite figure), or none. |
+| 1718 | 45 | `static void sectionFourteen()` |  |
 
-### 16. the save (lines 1789-1861)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1791 | 70 | `static void sectionSixteen() throws Exception` |  |
-
-### 17. a city founded the default way; a reform of the money (lines 1862-1899)
+### 15. idle labs are shed (lines 1764-1797)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1864 | 35 | `static void sectionSeventeen()` |  |
+| 1766 | 31 | `static void sectionFifteen()` |  |
 
-### 18. the month's counts are saved (R3b) (lines 1900-1950)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1903 | 8 | `static String countsOf(Research r)` | The five counts of the month, field by field, as one string (full precision): researchers, idle, open, the labs' researchers, the labs' idle. |
-| 1912 | 38 | `static void sectionEighteen() throws Exception` |  |
-
-### 19. a month the books do not close (R3b) (lines 1951-1980)
+### 16. the save (lines 1798-1870)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1953 | 27 | `static void sectionNineteen()` |  |
+| 1800 | 70 | `static void sectionSixteen() throws Exception` |  |
 
-### 20. the stake stays in the till (R3b) (lines 1981-2024)
+### 17. a city founded the default way; a reform of the money (lines 1871-1908)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1983 | 41 | `static void sectionTwenty()` |  |
+| 1873 | 35 | `static void sectionSeventeen()` |  |
+
+### 18. the month's counts are saved (R3b) (lines 1909-1959)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1912 | 8 | `static String countsOf(Research r)` | The five counts of the month, field by field, as one string (full precision): researchers, idle, open, the labs' researchers, the labs' idle. |
+| 1921 | 38 | `static void sectionEighteen() throws Exception` |  |
+
+### 19. a month the books do not close (R3b) (lines 1960-1989)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1962 | 27 | `static void sectionNineteen()` |  |
+
+### 20. the stake stays in the till (R3b) (lines 1990-2033)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1992 | 41 | `static void sectionTwenty()` |  |
 

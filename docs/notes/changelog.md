@@ -18,6 +18,18 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.288 — MA2, a manufactured good's world band held to its chain — 2026-12-06, ready, see docs/queue/MA2-notes.md
+Fabricated steel, machinery, cars, vans, rolling stock and trucks sell at their chain's price where the city stands:
+their input bands at the city's site and berth by their shares, plus their own part on the manufactures level (MA1's star4).
+The hold is the city's view in refill; nations' January, mill and buyer prices and every other band's formula are unchanged.
+The real policy rate's gap from neutral builds a stance over a year, lowering expected inflation under tightening and raising it under easing (MTR1).
+The stance is saved in the anchor's tenth slot; older saves start with none, with no format bump.
+Bank resolution quotes the payment at the saved leverage rule against the exposure its cash creates, accounting for clearing an overdraft first.
+A bank whose earnings have restored its capital recovers through the native rule without another payment or ownership change; thresholds stand.
+WorldMarketCheck's held-band mutations, ExpectationsCheck's channel/save cases and CreditCrunchCheck's native rescue cases cover the model.
+Fresh80 against0.9.286 passes M1/F1 10/10 and24/25 active criteria; docs/ensemble/MA2.md records30a550c84, preserved after the reviewed default-neutral dial mend.
+Fresh native ALL300 has19 exact known assertions and no NEW; Replay0, Credit108 and the reviewed model stand; the sealed run is retained for guarded reuse.
+
 ### 0.9.287 — UX23, Policy, History, Rankings, the city, Alerts, Construction, the map card and the opening redone — 2026-12-06, ready, see docs/queue/UX23-notes.md
 To UX19D's picks. Policy is a panel beside the map: on top what needs a decision, then five areas. Taxes is one page (the
 take, one linked dial for the three income rates, property apart, the other duties as rows) with Who pays docked beside;
