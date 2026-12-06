@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -116,13 +117,51 @@ public final class Alerts {
         LADDER("What falls due"), BANK("The commercial bank"), BANK_CAPITAL("The bank's capital"), LENDING("Who owes the bank"),
         PENSIONS("Policy: pensions"), WAGES("Policy: wages"), TAXES("Policy: taxes"), MONEY("Policy: the policy rate"),
         GOVERNMENT("The government's wealth"), WORK("People: work"), PEOPLE("People"), REPORTS("Reports"),
-        RESERVES("Buy reserves"), LEAVING("The money that can leave"), DOLLAR_DEBT("The dollar debt"), SAVES("Save and load");
+        RESERVES("Buy reserves"), LEAVING("The money that can leave"), DOLLAR_DEBT("The dollar debt"), SAVES("Save and load"),
+        /** The pages a group of alerts is answered by as a whole (UX23, the Alerts page's group heads): never a kind's own page. */
+        SERVICES("Services"), INFRASTRUCTURE("Infrastructure"), SECTORS("The sectors");
 
         private final String label;
 
         Page(String label) { this.label = label; }
 
         public String label() { return label; }
+    }
+
+    /**
+     * The page an alert is answered by, as the Alerts page groups its rows (UX23): the needs' order, people, services, the
+     * ground, the money, the business, and the game's own last. Each names the page its head links to.
+     */
+    public enum Group {
+        PEOPLE("People", Page.PEOPLE), SERVICES("Services", Page.SERVICES), GROUND("Infrastructure", Page.INFRASTRUCTURE),
+        MONEY("Bank · Trade · Finances", Page.FINANCES), BUSINESS("Sectors", Page.SECTORS), GAME("The game", Page.SAVES);
+
+        private final String label;
+        private final Page home;
+
+        Group(String label, Page home) {
+            this.label = label;
+            this.home = home;
+        }
+
+        /** The head's name. */
+        public String label() { return label; }
+
+        /** The page the head's link opens. */
+        public Page home() { return home; }
+    }
+
+    /** The group an alert's kind is answered in: the page of the people, of the services, of the ground and the works on it, of the money, of the firms, or the game's. */
+    public static Group groupOf(Kind kind) {
+        return switch (kind) {
+            case HOMES, FOOD, OUT_OF_WORK, POPULATION, WAGES -> Group.PEOPLE;
+            case GENERAL_CARE, CHILDCARE, SENIOR_CARE, DEAD, PLOTS, DISEASE, SCHOOLS, COLLEGES, CRIME, CELLS -> Group.SERVICES;
+            case POWER, WATER, STREETS, HIGHWAYS, LAND, ISLANDS, BUILDERS, OVERTIME, AUTO_BUILD -> Group.GROUND;
+            case TREASURY, BANK, BANK_MINIMUM, BORROWING, FALLS_DUE, PENSIONS, BUDGET, PRICES, DEFLATION, WEALTH, IMPORT_COVER, MONEY_LEAVING,
+                    DOLLAR_DEBT -> Group.MONEY;
+            case BUSTS, OUTPUT -> Group.BUSINESS;
+            case AUTOSAVE -> Group.GAME;
+        };
     }
 
     /**
@@ -250,13 +289,26 @@ public final class Alerts {
      * @param pages   the pages that mend it, the first the one that answers it best
      * @param need    the row of NEEDS YOU it reads, or null
      * @param said    what else is known of it, a line each (the standing notice's words)
+     * @param headline the figure the line is about where that is not the value in its unit ("" for the value): what figure() prints (UX23, CHECK 4); never what a month reads
      */
     public record Reading(Kind kind, boolean holds, boolean bad, double value, double[] steps, boolean higherWorse, int atLeast,
-                          Unit unit, String title, String line, int count, List<Page> pages, CityNeeds.Need need, List<String> said) {
+                          Unit unit, String title, String line, int count, List<Page> pages, CityNeeds.Need need, List<String> said, String headline) {
 
         /** A row's reading and the hot money's reason start in the small letters their own places want: here the line stands alone, a sentence. */
         public Reading {
             line = line.isEmpty() ? line : Character.toUpperCase(line.charAt(0)) + line.substring(1);
+            headline = headline == null ? "" : headline;
+        }
+
+        /** A reading whose figure is its value in its unit: the one most kinds are. */
+        public Reading(Kind kind, boolean holds, boolean bad, double value, double[] steps, boolean higherWorse, int atLeast,
+                       Unit unit, String title, String line, int count, List<Page> pages, CityNeeds.Need need, List<String> said) {
+            this(kind, holds, bad, value, steps, higherWorse, atLeast, unit, title, line, count, pages, need, said, "");
+        }
+
+        /** The same reading whose figure prints this: the number its line is about (CHECK 4). */
+        Reading headed(String headline) {
+            return new Reading(kind, holds, bad, value, steps, higherWorse, atLeast, unit, title, line, count, pages, need, said, headline);
         }
 
         /** How many of its steps the figure has crossed, at least 1 while it holds and 0 while it does not. */
@@ -274,6 +326,7 @@ public final class Alerts {
 
         /** The figure in words, or "" where there is none. */
         public String figure() {
+            if (!headline.isEmpty()) return headline;
             return !hasFigure() || Double.isNaN(value) ? "" : words(unit, value);
         }
 
@@ -305,6 +358,13 @@ public final class Alerts {
             return null;
         }
     }
+
+    /**
+     * How far the city believes the bank, a whole per cent, floored so a trust under CityNeeds.TRUST_RED never reads as half: "29%" for 29.6%.
+     * The one way trust is written (the strip, Policy, the central bank's page and this alert's figure: ui.Money.trust is this), where the
+     * alert's figure was words(SHARE), which rounds, and read 30% beside the strip's 29% (UX23, CHECK 5).
+     */
+    public static String trustWords(double credibility) { return String.format("%.0f%%", Math.floor(credibility * 100 + 1e-9)); }
 
     /** A figure in a kind's unit. */
     public static String words(Unit unit, double v) {
@@ -355,6 +415,12 @@ public final class Alerts {
         }
 
         /* ----- the pieces ----- */
+
+        /** A kind's figure printed as the number its line is about (CHECK 4): what is printed only, never the value, the steps or what a month reads. */
+        private void headed(Kind k, String figure) {
+            Reading r = out.get(k);
+            if (r != null && !figure.isEmpty()) out.put(k, r.headed(figure));
+        }
 
         private static Reading none(Kind k) {
             return new Reading(k, false, false, Double.NaN, new double[0], true, 1, Unit.NONE, "", "", 1, List.of(), null, List.of());
@@ -424,6 +490,9 @@ public final class Alerts {
             if (highways != null) {
                 row(Kind.HIGHWAYS, highways, finite(highways.value()), above(CityNeeds.HIGHWAY_MIN_FILL, CityNeeds.HIGHWAY_RED_FILL), true,
                         Unit.TIMES, "Through traffic wants a highway", Page.ROADS);
+                // Its line is the share of through trips on highways, not the fill its steps are in (CHECK 4).
+                double through = game.getInfrastructureManager().getThroughServed();
+                if (Double.isFinite(through)) headed(Kind.HIGHWAYS, CityNeeds.servedPct(Math.min(1, through)));
             }
 
             // The doctor's alert opens at the inbox's own line, before NEEDS YOU lists the row: its notice was a warning too.
@@ -624,6 +693,8 @@ public final class Alerts {
             if (pensions != null) {
                 row(Kind.PENSIONS, pensions, finite(pensions.value()), joined(pensions.yellow(), joined(pensions.red(), SHARE_STEPS)), true, Unit.SHARE,
                         "The pensions are short", Page.PENSIONS);
+                // Its line is what is short a month, in money, not the share of spending its steps are in (CHECK 4).
+                if (pensions.a() > 0) headed(Kind.PENSIONS, words(Unit.MONEY, pensions.a()));
             }
             CityNeeds.Need wages = need(CityNeeds.Kind.WAGES);
             if (wages != null) row(Kind.WAGES, wages, finite(wages.value()), new double[] {wages.yellow(), 3, wages.red()}, true, Unit.COUNT, "Wages sit on the minimum", Page.WAGES);
@@ -631,11 +702,15 @@ public final class Alerts {
             if (budget != null) {
                 row(Kind.BUDGET, budget, finite(budget.value()), joined(budget.yellow(), joined(budget.red(), new double[] {.50, 1, 2})), true, Unit.SHARE,
                         "The budget is short", Page.TAXES, Page.FINANCES);
+                // The same: what the gap is a month in money, which is what its line says (CHECK 4).
+                if (budget.a() < 0) headed(Kind.BUDGET, words(Unit.MONEY, -budget.a()));
             }
             CityNeeds.Need prices = need(CityNeeds.Kind.PRICES);
             if (prices != null) {
                 row(Kind.PRICES, prices, finite(prices.value()), new double[] {1, CityNeeds.TRUST_RED, .25, .10}, false, Unit.SHARE, "Trust in the central bank is falling",
                         Page.MONEY);
+                // The strip's trust and this figure are one string (CHECK 5): trust is floored everywhere it is written (trustWords), where words() rounded it.
+                if (Double.isFinite(prices.value())) headed(Kind.PRICES, trustWords(prices.value()));
             }
             PriceIndex index = game.getPriceIndex();
             double rate = index.hasRate() ? finite(index.inflation()) : Double.NaN;
@@ -691,11 +766,16 @@ public final class Alerts {
             put(Kind.MONEY_LEAVING, stopped || thin, true, backing, new double[] {CapitalFlows.PANIC_BACKING, .15, .10, .05}, false, Unit.SHARE,
                     stopped ? "The money is leaving" : "The hot money is barely backed", stopped ? gone : parked, stopped && thin ? 2 : 1, null,
                     stopped && thin ? List.of(parked + ".") : List.of(), Page.LEAVING, Page.RESERVES);
+            // Stopped by the currency's fall, its line is that fall, not the share the reserves back (CHECK 4): the fall the reason itself names.
+            double fell = stopped ? hot.stopFall() : Double.NaN;
+            if (!Double.isNaN(fell)) headed(Kind.MONEY_LEAVING, words(Unit.SHARE, fell));
 
             boolean owes = fx.netForeignPosition() < 0 && fx.getForeignDebt() > 0;
             double holds = fx.getForeignDebt() > 0 ? finite(fx.getReserves() / fx.getForeignDebt()) : Double.NaN;
             put(Kind.DOLLAR_DEBT, owes, false, holds, new double[] {1, .75, .50, .25, .10}, false, Unit.SHARE, "The city owes the world more than it holds",
                     f.sum(fx.getForeignDebt()) + " of dollar paper against " + f.sum(fx.getReserves()) + " of reserves", 1, null, List.of(), Page.DOLLAR_DEBT);
+            // Its line leads with what is owed; the share the reserves hold of it is what its steps are in (CHECK 4).
+            if (owes) headed(Kind.DOLLAR_DEBT, f.sum(fx.getForeignDebt()));
         }
 
         /* ----- the files ----- */
@@ -932,6 +1012,16 @@ public final class Alerts {
         public int opened() { return standing.opened(); }
     }
 
+    /** The alerts of one group, in the row's order. */
+    public record Cluster(Group group, List<Alert> alerts) {
+
+        /** How many are red. */
+        public int reds() { return (int) alerts.stream().filter(Alert::isBad).count(); }
+
+        /** How many are amber. */
+        public int ambers() { return alerts.size() - reds(); }
+    }
+
     /** The row: what is on it, and what the player has put away, each bad first, then the newest. */
     public record View(List<Alert> row, List<Alert> dismissed) {
 
@@ -940,6 +1030,53 @@ public final class Alerts {
 
         /** How many the "+N" mark stands for. */
         public int folded() { return Math.max(0, row.size() - SHOWN); }
+
+        /** How many on the row are red: the city fails someone (the Alerts page's TO ACT ON). */
+        public int reds() { return (int) row.stream().filter(Alert::isBad).count(); }
+
+        /** How many on the row are amber: a line is near (TO WATCH). */
+        public int ambers() { return row.size() - reds(); }
+
+        /** How many open conditions are red, on the row or put away: the history's STILL OPEN. */
+        public int openReds() { return reds() + (int) dismissed.stream().filter(Alert::isBad).count(); }
+
+        /** How many conditions are open, on the row or put away. */
+        public int open() { return row.size() + dismissed.size(); }
+
+        /** How many open conditions are amber, on the row or put away. */
+        public int openAmbers() { return open() - openReds(); }
+
+        /** The alert on the row that opened longest ago, the first of them where two opened together; null for an empty row. */
+        public Alert oldest() {
+            Alert best = null;
+            for (Alert a : row) if (best == null || a.opened() < best.opened()) best = a;
+            return best;
+        }
+
+        /** The row by the page that answers it: the groups in the needs' order, those with an alert only, each alert in the row's order (red before amber, the newest first). */
+        public List<Cluster> groups() {
+            List<Cluster> out = new ArrayList<>();
+            for (Group g : Group.values()) {
+                List<Alert> in = new ArrayList<>();
+                for (Alert a : row) if (groupOf(a.kind()) == g) in.add(a);
+                if (!in.isEmpty()) out.add(new Cluster(g, Collections.unmodifiableList(in)));
+            }
+            return out;
+        }
+
+        /** The row by age: the oldest first, and of those that opened together the row's own order. */
+        public List<Alert> byAge() {
+            List<Alert> out = new ArrayList<>(row);
+            out.sort(Comparator.comparingInt(Alert::opened));
+            return out;
+        }
+
+        /** The row worst first: red before amber, then by how many of its steps the figure has crossed, and of the same the row's own order. */
+        public List<Alert> worstFirst() {
+            List<Alert> out = new ArrayList<>(row);
+            out.sort((a, b) -> a.isBad() != b.isBad() ? (a.isBad() ? -1 : 1) : Integer.compare(b.reading().step(), a.reading().step()));
+            return out;
+        }
 
         /** The alert of a kind, on the row or put away, or null when its condition does not hold. */
         public Alert of(Kind kind) {

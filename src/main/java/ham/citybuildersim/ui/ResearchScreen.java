@@ -2,19 +2,15 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.DecisionLog;
-import ham.citybuildersim.ChartModel;
+import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.EquipmentFit;
 import ham.citybuildersim.Game;
-import ham.citybuildersim.HistorySave;
-import ham.citybuildersim.ResearchCatalog;
 import ham.citybuildersim.Research;
+import ham.citybuildersim.ResearchCatalog.Entry;
 import ham.citybuildersim.ResearchCatalog.Field;
-import ham.citybuildersim.ResearchPreview;
 import ham.citybuildersim.ResearchView;
 import ham.citybuildersim.ResearchView.Discovery;
 import ham.citybuildersim.ResearchView.Source;
-import ham.citybuildersim.Sector;
-import ham.citybuildersim.BuildingsTemplate;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -30,8 +26,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -45,25 +39,26 @@ import static ham.citybuildersim.ui.Money.signedTight;
 import static ham.citybuildersim.ui.Pieces.*;
 
 /**
- * Policy › Research (R5, slice B1; R3b, slice B): the sixth Policy area, drawn in Policy's own style - three pages: the Overview (who is at research and
- * what is in their reach), Funding (a grant and a prize for each field, staged through Policy's set and tray) and Found (what the city has discovered
- * and what reached it from abroad).
+ * Policy > Research (R5; redrawn for the panel by UX23, mockup 7): the fifth Policy area, ONE page where there were three (Overview, Funding and Found).
  *
- * WHY. Research-design 5.5 and 6.2 and mockup 3: "no tree to click". A player who funds research (R3b's dial cards) and a player who never does both
- * need to see what the city knows and how it came to know it, on one screen: every discovery on a timeline by field (a hollow dot from abroad on
- * history's date, a filled one found here with a line to where the world got it and how far ahead the city was), then the recipes and the equipment
- * now at work in its buildings, and the researchers, the money and the equipment's spread over time. Every figure is ResearchView's, ResearchCatalog's
- * or HistorySave's: nothing here adds up a thing the model has not already. In a city founded the default way (every discovery known from the start,
- * R3 call 2) there is nothing to show, and the page says so in one quiet card.
+ * WHAT IT HOLDS, top to bottom. Three figures (the problems in reach, who is at work on them and what it costs a month, what was found here). The ALARM, up
+ * exactly when PolicyScreen.needs()' research row is (nobody at work on a problem in any field: nobodyAtResearch()), offers both ways in: a school (Build's
+ * education, the hub's own door) and a prize (the first prize line below). Then field by field, each with its icon: the problems in reach, each named and said
+ * for what it touches (research.json's words), and the prize and the grant of the field, one line each with its dial - the grant shut, greyed with its
+ * reason under it, until a school hosts the field (ResearchView.Funding.roomPosts(), the test the old Funding page made). Then what the city knows: the
+ * timeline, a lane for each field that has a find, and one line of what is in use. A field with nothing in reach is one row.
  *
- * DRAWN KEPT (KP6's way): PolicyScreen's pool serves the page, each section is a scope, each row a scope keyed by what it shows (a code, a template and
- * its piece, a recipe), so a discovery that arrives hands nobody's node to a neighbour. The timeline is a pane that PLACES its children when it is laid
- * out and not when it is drawn (Timeline): where a dot stands, how many dots stack and how tall a row is all depend on the width the pane is given, which a
- * draw does not know, and a page drawn kept and the same page built new must agree to the pixel at the width they are laid out at.
+ * Every figure is ResearchView's, Research's or ResearchCatalog's: nothing here adds up a thing the model has not already. In a city founded the default way
+ * (every discovery known from the start, R3 call 2) there is nothing to find, and the page says so in one quiet card.
  *
- * R3B (slice B) put the Overview and Funding pages in PAGES before FOUND, page() switches on policy.policyPage, and the hub's sixth card (areaCard())
- * opens the Overview. Funding's dials are Policy's Ladders (ladderOf()), their rows ResearchView.card()'s drawn at the value each Ladder shows, so a month
- * that lands under a held thumb leaves the thumb and its rows where the hand left them (KP6).
+ * DRAWN KEPT (KP6's way): PolicyScreen's pool serves the page, each part is a scope, each field and each problem a scope keyed by what it shows, so a
+ * discovery that arrives hands nobody's node to a neighbour. The dials are Policy's Ladders (ladderOf()): staged through its set and tray, Apply the
+ * player's. The timeline is a pane that PLACES its children when it is laid out and not when it is drawn (Timeline): where a dot stands, how many dots stack
+ * and how tall a row is all depend on the width the pane is given, which a draw does not know, and a page drawn kept and the same page built new must agree
+ * to the pixel at the width they are laid out at.
+ *
+ * GONE with the three pages: the found-here list, the recipes in use, the equipment fitted and the four charts of the Found page (the mockup keeps one line
+ * of them, inUse()), the by-school list of the Overview and the Funding cards' preview rows; the old names land on the page (PolicyScreen.homeOf).
  */
 final class ResearchScreen {
 
@@ -79,83 +74,292 @@ final class ResearchScreen {
        THE PAGES
        ===================================================================== */
 
-    /** The area's first page, where a door to the area lands: who is at research and what is in reach (R3b). */
-    static final String OVERVIEW = "Overview";
+    /** The area's one page (UX23, mockup 7), where a door to the area lands and where each of the three old names (Overview, Funding, Found) is taken (PolicyScreen.homeOf). */
+    static final String HOME = "Research";
 
-    /** ...its second: the grant and the prize of each field, staged like every dial of Policy (R3b). */
-    static final String FUNDING = "Funding";
+    /** ...the area's pages: the one (a strip of one tab draws no tabs, and the panel draws none). */
+    static final String[] PAGES = {HOME};
 
-    /** ...and its third: what has been discovered. */
-    static final String FOUND = "Found";
-
-    /** ...the area's pages, in their tabs' order (a strip of one tab draws no tabs). */
-    static final String[] PAGES = {OVERVIEW, FUNDING, FOUND};
-
-    /** ...and their icons. */
-    static final String[] PAGE_ICONS = {Icons.OVERVIEW, Icons.COIN, Icons.REPORTS};
+    /** ...and its icon. */
+    static final String[] PAGE_ICONS = {Icons.FLASK};
 
     /** The area's (i). */
-    static final String AREA_INFO = "Who is at research and what is in reach of them, the grant and the prize of each field - a grant pays posts at "
-            + "the schools that host the field, a prize is paid only on a find and brings Research Labs to a problem worth their while - and what has "
-            + "been found: every discovery on one timeline by field, the recipes and the equipment now at work in its buildings, and the "
-            + "researchers, the money and the equipment's spread over the years.";
+    static final String AREA_INFO = "What could be found here, field by field: the problems in reach of the city's researchers, named for what each would "
+            + "unlock, and the prize and the grant of each field - a grant pays posts at the schools that host the field, a prize is paid only on a find "
+            + "and brings Research Labs to a problem worth their while - and what the city knows: every discovery on one timeline by field, a hollow dot "
+            + "from abroad, a filled one found here.";
 
-    /** The page open, drawn into `page`. */
+    /** The page's one section's (i): the problems, then the two levers. */
+    static final String FIELDS_INFO = "Each field's problems in reach - the discoveries its researchers could make now, each named for what it touches - "
+            + "then the prize and the grant of the field. A field with nothing in reach is one row. ";
+
+    /**
+     * What the page's nodes carry in their properties, for the bench that reads the page as the player sees it (PolicyBench.researchPage()): a field's card its
+     * field, a problem's row its code, a lever's line its key, the alarm itself, a way in its door ("Build/Education", or "prize"), a timeline lane its field.
+     */
+    static final String FIELD_OF = "research.field", PROBLEM_OF = "research.problem", LEVER_OF = "research.lever", ALARM_OF = "research.alarm",
+            WAY_OF = "research.way", LANE_OF = "research.lane";
+
+    /** The way in the alarm's school pill takes: Build's education, the door the hub's research row has beside it (PolicyScreen.needs()). */
+    static final PolicyScreen.Door SCHOOL_DOOR = new PolicyScreen.Door(PolicyScreen.BUILD, BuildAdvice.EDUCATION);
+
+    /** The least a person at work is: the test PolicyScreen.needs() makes for its research row, and the page's alarm with it (nobody is at work on a problem in any field). */
+    static boolean nobodyAtResearch(ResearchView.Overview ov) {
+        return ov.working() < .5;
+    }
+
+    /** Whether a field draws the prize and the grant: a problem is in its reach, or one of them is set (a lever that is set stays where it can be taken back). */
+    static boolean drawsLevers(ResearchView.FieldReach r, ResearchView.Funding fu) {
+        return r.inReach() > 0 || fu.grant() > 0 || fu.prize() > 0;
+    }
+
+    /** "the prize's line of the first field that has one": where the alarm's "Post a prize" scrolls to (set at every draw). */
+    private Node prizeLine;
+
+    /** The page: the figures, the alarm when nobody is at research, each field's problems and levers, and what the city knows. */
     void page(VBox page) {
-        switch (policy.policyPage) {
-            case FUNDING -> fundingPage(page);
-            case FOUND -> foundPage(page);
-            default -> overviewPage(page);
+        Game g = ui.game;
+        ResearchView.Overview ov = ResearchView.overview(g);
+        boolean researching = g.foundedUnfitted();
+        Map<Field, ResearchView.Funding> funding = new EnumMap<>(Field.class);
+        boolean room = false, levers = false;
+        for (ResearchView.FieldReach r : ov.fields()) {
+            ResearchView.Funding fu = ResearchView.funding(g, r.field());
+            funding.put(r.field(), fu);
+            room |= fu.roomPosts() > 0;
+            levers |= drawsLevers(r, fu);
+        }
+        prizeLine = null;
+        page.getChildren().add(Kept.scope("figures", () -> figures(ov)));
+        if (nobodyAtResearch(ov)) {
+            final boolean hosted = room, drawn = levers;
+            page.getChildren().add(Kept.scope("alarm", () -> alarm(ov, hosted, drawn)));
+        }
+        if (!researching) page.getChildren().add(Kept.scope("default", () -> defaultCard(ov)));
+        boolean any = false;
+        for (ResearchView.FieldReach r : ov.fields()) any |= researching || drawsLevers(r, funding.get(r.field()));
+        if (any) page.getChildren().add(Kept.scope("fields head", () -> sectionHead("WHAT COULD BE FOUND HERE", FIELDS_INFO + GRANT_INFO + " " + PRIZE_INFO,
+                PolicyScreen.quiet("by field · a prize is paid only on a find"))));
+        for (ResearchView.FieldReach r : ov.fields()) {
+            ResearchView.Funding fu = funding.get(r.field());
+            if (researching || drawsLevers(r, fu)) page.getChildren().add(Kept.scope("field:" + r.field(), () -> fieldCard(r, fu, researching)));
+        }
+        if (researching) {
+            List<Discovery> timeline = ResearchView.timeline(g);
+            page.getChildren().add(Kept.scope("known head", () -> sectionHead("WHAT THE CITY KNOWS", TIMELINE_INFO,
+                    PolicyScreen.quiet("hollow: from abroad · filled: found here"))));
+            if (timeline.isEmpty()) {
+                page.getChildren().add(Kept.scope("known none", () -> PolicyScreen.muted("Nothing found here and nothing come from abroad yet.")));
+            } else {
+                page.getChildren().add(Kept.scope("timeline", () -> timelineCard(timeline)));
+            }
+            page.getChildren().add(Kept.scope("to come", () -> PolicyScreen.muted(ResearchView.stillToCome(g)
+                    + " more arrive on history's date, or sooner if the city's own researchers get there first.")));
+            page.getChildren().add(Kept.scope("in use", this::inUse));
         }
     }
 
-    /** A door to a page of the area. */
-    private void go(String pageName) {
-        policy.open(PolicyScreen.RESEARCH, pageName);
+    /** The three figures on top: the problems in reach, who is at work on them and what it costs a month, what was found here and what came from abroad. */
+    HBox figures(ResearchView.Overview ov) {
+        return PolicyScreen.statRow(
+                Kept.scope("reach", () -> PolicyScreen.stat("IN REACH", String.valueOf(ov.inReach()), Palette.TEXT_HEAD, ov.inReach() == 1 ? "problem" : "problems")),
+                Kept.scope("working", () -> PolicyScreen.stat("AT WORK ON THEM", people(ov.working()), Palette.TEXT_HEAD,
+                        (Math.round(ov.working()) == 1 ? "researcher" : "researchers") + " · " + money(ov.researchBill()) + " a month")),
+                Kept.scope("found", () -> PolicyScreen.stat("FOUND HERE", String.valueOf(ov.foundHere()), Palette.TEXT_HEAD, ov.fromAbroad() + " from abroad")));
     }
-
-    /* =====================================================================
-       THE FOUR FIGURES (R3b: the frame's, across the Overview and Funding pages: the Overview's lead and Funding's, one piece)
-       ===================================================================== */
 
     /**
-     * The four figures across the top of the Overview and Funding (mockups 1 and 2), in the frame in place of Policy's four, as Zoning's are: the researchers at
-     * work with the idle among them and to each 1,000 workers; a month, the research bill, with the prizes paid; what was found here, with what came from
-     * abroad; and the problems in reach, by field. Each is a door to the page where it is decided or told in full, and none to the page it is drawn on.
+     * The alarm, up exactly when PolicyScreen.needs()' research row is (nobodyAtResearch): the problems in reach and nobody on them (red, as the hub's row is, where
+     * there are some; amber where there are none), and the two ways in - a school (Build's education, the hub's own door) and a prize (the first prize line
+     * on the page, where a field has one).
      */
-    HBox vitals() {
-        return figures(ResearchView.overview(ui.game), policy.policyPage);
+    HBox alarm(ResearchView.Overview ov, boolean hosted, boolean levers) {
+        boolean reach = ov.inReach() > 0;
+        String tone = reach ? Palette.BAD : Palette.WARN;
+        Label big = PolicyScreen.figure(reach ? String.valueOf(ov.inReach()) : people(ov.working()), Palette.SIZE_LEAD, tone);
+        Label what = PolicyScreen.words(reach ? (ov.inReach() == 1 ? "problem in reach, nobody on it" : "problems in reach, nobody on them")
+                : "researchers at work, nothing in reach", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        HBox said = Kept.row(Palette.GAP, big, what);
+        said.setAlignment(Pos.BASELINE_LEFT);
+        Label why = PolicyScreen.muted(hosted ? "nobody is funded: a grant posts researchers, a prize brings labs"
+                : "no school hosts research: a grant buys nothing, a prize brings labs");
+        HBox ways = Kept.row(6);
+        ways.getChildren().add(Kept.scope("school", () -> {
+            HBox pill = doorPill("A school", Icons.SCHOOLHOUSE, Palette.BUILDING, () -> policy.go(SCHOOL_DOOR));
+            pill.getProperties().put(WAY_OF, SCHOOL_DOOR.area() + "/" + SCHOOL_DOOR.page());
+            return pill;
+        }));
+        if (levers) {
+            ways.getChildren().add(Kept.scope("prize", () -> {
+                HBox pill = doorPill("Post a prize", Icons.COIN, Palette.MONEY, () -> scrollTo(prizeLine));
+                pill.getProperties().put(WAY_OF, "prize");
+                return pill;
+            }));
+        }
+        VBox text = Kept.column(4, said, why, ways);
+        text.setMinWidth(0);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        HBox row = Kept.row(10, Kept.scope("icon", () -> iconSquare(Icons.FLASK, tone, 30, 16)), text);
+        row.setAlignment(Pos.TOP_LEFT);
+        row.setMaxWidth(Double.MAX_VALUE);
+        row.getProperties().put(ALARM_OF, Boolean.TRUE);
+        row.setStyle("-fx-padding: 8 12 8 12; -fx-background-color: " + Palette.RAISED + ";"
+                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + " " + Palette.EDGE + " "
+                + Palette.EDGE + " " + tone + "; -fx-border-width: 1 1 1 3;");
+        return row;
     }
 
-    /** ...the strip itself, for the page `onPage` of the area. */
-    HBox figures(ResearchView.Overview ov, String onPage) {
-        VBox[] cells = {
-            limitCell("RESEARCHERS AT WORK", people(ov.working()), researchersNote(ov), Palette.TEXT_HEAD, Palette.TEXT_MUTED,
-                    OVERVIEW.equals(onPage) ? null : "Overview: who is at research", OVERVIEW.equals(onPage) ? null : () -> go(OVERVIEW)),
-            limitCell("A MONTH", money(ov.researchBill()), billNote(ov), Palette.TEXT_HEAD, Palette.TEXT_MUTED,
-                    FUNDING.equals(onPage) ? null : "Funding: the grants and the prizes", FUNDING.equals(onPage) ? null : () -> go(FUNDING)),
-            limitCell("FOUND HERE", String.valueOf(ov.foundHere()), ov.fromAbroad() + " from abroad since the founding", Palette.TEXT_HEAD,
-                    Palette.TEXT_MUTED, "Found: every discovery, by field", () -> go(FOUND)),
-            limitCell("IN REACH", ov.inReach() + (ov.inReach() == 1 ? " problem" : " problems"), ResearchView.reachByFieldWords(ov.fields()),
-                    Palette.TEXT_HEAD, Palette.TEXT_MUTED, OVERVIEW.equals(onPage) ? null : "Overview: what is in reach, by field",
-                    OVERVIEW.equals(onPage) ? null : () -> go(OVERVIEW))
-        };
-        return vitalsBar(cells);
+    /** The page's scroller put where this node stands, near its top (a door to a part of the page). */
+    private static void scrollTo(Node node) {
+        if (node == null) return;
+        javafx.scene.control.ScrollPane scroller = null;
+        for (Node n = node; n != null && scroller == null; n = n.getParent()) if (n instanceof javafx.scene.control.ScrollPane s) scroller = s;
+        if (scroller == null || scroller.getContent() == null) return;
+        Node content = scroller.getContent();
+        double top = content.sceneToLocal(node.localToScene(node.getBoundsInLocal())).getMinY();
+        double run = content.getLayoutBounds().getHeight() - scroller.getViewportBounds().getHeight();
+        if (run > 0) scroller.setVvalue(Math.max(0, Math.min(1, (top - 8) / run)));
     }
 
-    /** "3 idle · 3.6 per 1,000 workers": the idle among the researchers, and how many there are to each 1,000 people at work. */
-    static String researchersNote(ResearchView.Overview ov) {
-        List<String> parts = new ArrayList<>();
-        if (Math.round(ov.idle()) > 0) parts.add(people(ov.idle()) + " idle");
-        if (!Double.isNaN(ov.perThousandWorkers())) parts.add(String.format(Locale.ROOT, "%.1f per 1,000 workers", ov.perThousandWorkers()));
-        return parts.isEmpty() ? "no one at research yet" : String.join(" · ", parts);
+    /** What a city founded the default way says: nothing is in reach and nothing is found, and a grant's posts, if one is set, have nothing to work on. */
+    VBox defaultCard(ResearchView.Overview ov) {
+        // One line each (the long account of how many were known goes to the card's (i)): prose under a figure is one line at most.
+        VBox card = PolicyScreen.card(
+                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", "This city was " + ResearchView.foundedKnowingWords(ui.game)
+                        + ", so no problem is in reach and nothing is found here. A grant still buys research posts, but their researchers have nothing "
+                        + "to work on: this page fills in a city founded the 1900 way.", null),
+                PolicyScreen.words("Every discovery is known from the start: nothing is in reach, nothing is found here.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
+                PolicyScreen.muted("A grant still buys posts, with nothing for them to work on."));
+        // ...the posts claimed only where a grant bought some (R3b's review): a University with no grant gives its faculty's own research, which costs nothing.
+        if (ov.researchers() > 0) {
+            card.getChildren().add(Kept.scope("posts", () -> PolicyScreen.muted(ov.posts() > 0
+                    ? researchersWords(ov.researchers()) + " at work, " + people(ov.idle()) + " idle · the " + ov.posts() + (ov.posts() == 1 ? " post costs " : " posts cost ")
+                            + money(ov.researchBill()) + " a month"
+                    : researchersWords(ov.researchers()) + " at work, " + people(ov.idle()) + " idle · the schools' own staff, at no cost")));
+        }
+        return card;
     }
 
-    /** "posts and labs, prizes paid $2.1M" or "nothing spent on research": the month's bill, and the prizes the treasury paid the labs. */
-    static String billNote(ResearchView.Overview ov) {
-        if (ov.researchBill() > 0) return "the posts and the labs" + (ov.prizesPaid() > 0 ? " · prizes paid " + money(ov.prizesPaid()) : "");
-        return ov.prizesPaid() > 0 ? "prizes paid " + money(ov.prizesPaid()) : "nothing spent on research";
+    /** "412 researchers" - and "1 researcher". */
+    static String researchersWords(double n) {
+        return Math.round(n) == 1 ? "1 researcher" : people(n) + " researchers";
     }
+
+    /** What a field has found and had come from abroad, in a few words: "2 found here, 8 from abroad". */
+    static String findsWords(ResearchView.FieldReach r) {
+        if (r.foundHere() > 0 && r.fromAbroad() > 0) return r.foundHere() + " found here, " + r.fromAbroad() + " from abroad";
+        if (r.foundHere() > 0) return r.foundHere() + " found here";
+        if (r.fromAbroad() > 0) return r.fromAbroad() + " from abroad";
+        return "nothing found yet";
+    }
+
+    /** How wide a lever's dial is drawn beside its name in the panel, and how wide the name's cell is. */
+    static final double LEVER_W = 330, LEVER_NAME_W = 92;
+
+    /**
+     * A field: its icon, name, schools and finds, how many problems are in its reach; each problem, named and said for what it touches; then, where a problem
+     * is in reach or a lever is set, the prize and the grant, one line each with its dial - the grant shut (greyed, and the line under it says why) until a
+     * school hosts the field (Funding.roomPosts(), the test the old Funding page made).
+     */
+    VBox fieldCard(ResearchView.FieldReach r, ResearchView.Funding fu, boolean researching) {
+        Game g = ui.game;
+        Field f = r.field();
+        Label name = Kept.label(fieldName(f));
+        name.setStyle(Palette.strong(Palette.SIZE_HEADING, fieldColour(f)));
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox head = Kept.row(10, Kept.scope("icon", () -> iconSquare(fieldIcon(f), fieldColour(f), 30, 15)),
+                Kept.column(1, name, PolicyScreen.muted(r.schoolsWords() + " · " + findsWords(r))), gap,
+                // Two scopes, one a state: the chip and the muted words are two kinds of label (the words wrap, the chip's does not), and a label one state
+                // kept would bring its wrap into the other's when a month moves a field's problems from none to some (KeptCheck 95: "1 in reach" wrapped).
+                r.inReach() > 0 ? Kept.scope("reach", () -> chip(r.inReach() + " in reach", Palette.WARN))
+                        : Kept.scope("none in reach", () -> PolicyScreen.muted("none in reach")));
+        head.setAlignment(Pos.CENTER_LEFT);
+        VBox card = Kept.column(8, head);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle(PolicyScreen.cardStyle(Palette.EDGE));
+        card.getProperties().put(FIELD_OF, f.name());
+
+        List<Entry> problems = researching ? g.getResearch().openProblems(f, g.getMonth()) : List.of();
+        for (Entry e : problems) card.getChildren().add(Kept.scope("problem:" + e.code(), () -> problemRow(e)));
+        if (!drawsLevers(r, fu)) return card;
+
+        ResearchView.Dial gd = ResearchView.grantDial(fu), pd = ResearchView.prizeDial(fu);
+        PolicyScreen.Lever grant = new PolicyScreen.Lever(grantKey(f), fieldName(f) + " grant", fu.grant(), gd.min(), gd.max(), gd.step(),
+                v -> money(v), v -> setGrant(f, v));
+        PolicyScreen.Lever prize = new PolicyScreen.Lever(prizeKey(f), fieldName(f) + " prize", fu.prize(), pd.min(), pd.max(), pd.step(),
+                v -> money(v), v -> setPrize(f, v));
+        boolean hosted = fu.roomPosts() > 0;
+        Ladder grantLadder = policy.ladderOf(grant).greyed(!hosted);
+        if (hosted) grantLadder.marks(new double[] {fu.grantToFillRoom()}, new String[] {"room"});
+        Ladder prizeLadder = policy.ladderOf(prize);
+        if (!Double.isNaN(fu.labThreshold())) prizeLadder.marks(new double[] {fu.labThreshold()}, new String[] {"labs come at " + money(fu.labThreshold())});
+        // Each dial is built in a scope of its own: the room mark and the lab mark come and go, and a Row for the mark's lane made for one dial must not
+        // become another node's at the next draw.
+        HBox prizeRow = leverLine(prizeKey(f), "Prize, a find", Kept.scope("prize dial", () -> prizeLadder.wide(LEVER_W).build()));
+        HBox grantRow = leverLine(grantKey(f), "Grant, a month", Kept.scope("grant dial", () -> grantLadder.wide(LEVER_W).build()));
+        if (prizeLine == null) prizeLine = prizeRow;
+        card.getChildren().add(prizeRow);
+        if (Double.isNaN(fu.labThreshold())) card.getChildren().add(Kept.scope("prize says", () -> PolicyScreen.muted(prizeSub(fu, researching))));
+        card.getChildren().add(grantRow);
+        card.getChildren().add(Kept.scope("grant says", () -> PolicyScreen.muted(hosted ? grantSub(fu) : "a grant buys nothing until a school hosts the field")));
+        return card;
+    }
+
+    /** A note of the catalogue's that names a study's code in a parenthesis ("(as the first study's M4)", "(a new good, Q16)"): a code is not for the player. */
+    private static final java.util.regex.Pattern CODE_NOTE = java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)");
+
+    /** What a problem touches as research.json words it, a parenthesis that names a study's code left out; empty where it names nothing. */
+    static String touchesWords(String touches) {
+        return touches == null ? "" : CODE_NOTE.matcher(touches.trim()).replaceAll("").trim();
+    }
+
+    /** One problem in reach: its icon, its name, and what it touches under it (research.json's words for it; none where it names nothing). */
+    HBox problemRow(Entry e) {
+        Label name = PolicyScreen.words(e.name(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        VBox text = Kept.column(0, name);
+        String touches = touchesWords(e.touches());
+        if (!touches.isEmpty()) text.getChildren().add(Kept.scope("touches", () -> PolicyScreen.muted(touches)));
+        text.setMinWidth(0);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.FLASK, Palette.DISCOVERY, 22, 12)), text);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getProperties().put(PROBLEM_OF, e.code());
+        return row;
+    }
+
+    /** A lever's line: its name in a cell of its own and, beside it, its dial (the key it is staged under, for the bench). */
+    HBox leverLine(String key, String name, Node dial) {
+        Label label = PolicyScreen.words(name, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, " -fx-padding: 8 0 0 0;");
+        label.setMinWidth(LEVER_NAME_W);
+        label.setPrefWidth(LEVER_NAME_W);
+        label.setMaxWidth(LEVER_NAME_W);
+        HBox line = Kept.row(8, label, dial);
+        line.setAlignment(Pos.TOP_LEFT);
+        line.getProperties().put(LEVER_OF, key);
+        return line;
+    }
+
+    /** What is in use: how many recipes and pieces of equipment the city's buildings run or have fitted, and the first piece that is not all fitted, with the sector's verdict on it. */
+    HBox inUse() {
+        List<ResearchView.RecipeUse> recipes = ResearchView.recipesInUse(ui.game);
+        List<ResearchView.PieceRow> pieces = ResearchView.equipment(ui.game, null);
+        String said = recipes.isEmpty() && pieces.isEmpty() ? "Nothing new is in use yet: no building runs a new way and no piece is fitted."
+                : "In use: " + recipes.size() + (recipes.size() == 1 ? " recipe" : " recipes") + ", " + pieces.size()
+                        + (pieces.size() == 1 ? " piece of equipment" : " pieces of equipment");
+        for (ResearchView.PieceRow p : pieces) {
+            if (p.verdict().kind() == EquipmentFit.Kind.FITTED) continue;
+            said += " · " + p.piece().getName() + ": " + verdictWords(p.verdict().kind());
+            break;
+        }
+        Label words = PolicyScreen.muted(said);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        HBox line = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.GEAR, Palette.TEXT_MUTED, 20, 11)), words);
+        line.setAlignment(Pos.CENTER_LEFT);
+        line.setStyle("-fx-padding: 0 4 0 4;");
+        return line;
+    }
+
 
     /** A field's icon: the gear, the heart, the offices and the state (the mockup's cog, heart, briefcase and gavel). */
     static String fieldIcon(Field f) {
@@ -167,141 +371,12 @@ final class ResearchScreen {
         };
     }
 
-    /* =====================================================================
-       THE OVERVIEW PAGE (R3b; research-design 5.5 and 6.2): who is at research, in what, and what is in their reach
-       ===================================================================== */
-
-    static final String FIELDS_INFO = "Each field's researchers - the city's own, from the schools' faculty and the posts its grants buy, and the Research "
-            + "Labs' - and how many of them have no problem to work on, the problems open to the field (the discoveries its researchers could make "
-            + "now, with what each touches) and what the field has found here and had come from abroad. A row opens the field's funding.";
-
-    static final String SCHOOLS_INFO = "The kinds of school that host research: the University, hosting every field, and the Institute of technology, "
-            + "the Medical, Business and Law schools, each its own. A grant's posts are struck by field and not by school, so a kind carries its share "
-            + "of a field's posts by its share of the field's room. The founding faculty were there before the city: they cost it nothing, and a school "
-            + "adds to them.";
-
-    void overviewPage(VBox page) {
-        Game g = ui.game;
-        ResearchView.Overview ov = ResearchView.overview(g);
-        if (!g.foundedUnfitted()) {
-            page.getChildren().add(Kept.scope("default", () -> defaultOverviewCard(ov)));
-            return;
-        }
-        page.getChildren().add(sectionHead("BY FIELD", FIELDS_INFO, PolicyScreen.quiet("a row opens the field's funding")));
-        page.getChildren().add(Kept.scope("fields", () -> {
-            VBox list = PolicyScreen.card();
-            list.setSpacing(0);
-            for (ResearchView.FieldReach r : ov.fields()) list.getChildren().add(Kept.scope("field:" + r.field(), () -> fieldRow(r)));
-            return list;
-        }));
-        List<ResearchView.SchoolRow> schools = ResearchView.schoolRows(g);
-        page.getChildren().add(sectionHead("BY SCHOOL", SCHOOLS_INFO, PolicyScreen.quiet(schools.size() + (schools.size() == 1 ? " kind" : " kinds"))));
-        if (schools.isEmpty()) {
-            page.getChildren().add(Kept.scope("schools none", () -> PolicyScreen.muted("No school hosts research yet: a University, or an Institute of "
-                    + "technology, a Medical, Business or Law school, gives the city faculty to research and the room for a grant's posts.")));
-        } else {
-            page.getChildren().add(Kept.scope("schools list", () -> {
-                VBox list = PolicyScreen.card();
-                list.setSpacing(0);
-                for (ResearchView.SchoolRow s : schools) list.getChildren().add(Kept.scope("school:" + s.kind(), () -> schoolRow(s)));
-                return list;
-            }));
-        }
-    }
-
-    /** What a city founded the default way says on the Overview: nothing is in reach and nothing is found, and a grant's posts, if one is set, have nothing to work on. */
-    VBox defaultOverviewCard(ResearchView.Overview ov) {
-        VBox card = PolicyScreen.card(
-                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", null, null),
-                PolicyScreen.words("This city was " + ResearchView.foundedKnowingWords(ui.game) + ", so no problem is in reach and nothing is "
-                        + "found here.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
-                PolicyScreen.muted("A grant still buys research posts, but their researchers have nothing to work on: this page fills in a city founded "
-                        + "the 1900 way."));
-        // ...the posts claimed only where a grant bought some (R3b's review): a University with no grant gives its faculty's own research, which costs nothing.
-        if (ov.researchers() > 0) {
-            card.getChildren().add(Kept.scope("posts", () -> PolicyScreen.words(ov.posts() > 0
-                    ? researchersWords(ov.researchers()) + " at work, the schools' own staff and the " + ov.posts() + (ov.posts() == 1 ? " post" : " posts")
-                            + " a grant bought, " + people(ov.idle()) + " of them idle; the posts cost " + money(ov.researchBill()) + " a month."
-                    : researchersWords(ov.researchers()) + " at work, the schools' own staff in the time they keep for research, " + people(ov.idle())
-                            + " of them idle: no grant pays for it, so it costs nothing.", Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD)));
-        }
-        return card;
-    }
-
-    /** "412 researchers" - and "1 researcher". */
-    static String researchersWords(double n) {
-        return Math.round(n) == 1 ? "1 researcher" : people(n) + " researchers";
-    }
-
-    /** A field's row: its name and schools, its researchers (the labs' and the idle among them), what is in reach, what it found here and had from abroad; a door to its funding. */
-    HBox fieldRow(ResearchView.FieldReach r) {
-        Field f = r.field();
-        Label name = PolicyScreen.words(fieldName(f), Palette.SIZE_BODY + 1, fieldColour(f));
-        HBox who = Kept.row(8, iconSquare(fieldIcon(f), fieldColour(f), 24, 13), Kept.column(1, name, PolicyScreen.muted(r.schoolsWords())));
-        who.setAlignment(Pos.CENTER_LEFT);
-        List<String> notes = new ArrayList<>();
-        if (r.labResearchers() > 0) notes.add(people(r.labResearchers()) + " in labs");
-        if (Math.round(r.idle()) > 0) notes.add(people(r.idle()) + " idle");
-        else if (r.total() > 0) notes.add("all at work");
-        Label reach = PolicyScreen.words(r.reachWords(), Palette.SIZE_LABEL + 1, r.inReach() > 0 ? Palette.TEXT_BODY : Palette.TEXT_MUTED);
-        HBox.setHgrow(reach, Priority.ALWAYS);
-        reach.setMaxWidth(Double.MAX_VALUE);
-        Label arrow = Kept.label("›");
-        arrow.setStyle(Palette.strong(Palette.SIZE_HEADING + 2, Palette.TEXT_MUTED));
-        HBox row = Kept.row(12, cell(250, who),
-                cell(190, PolicyScreen.figure(researchersWords(r.total()), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD),
-                        PolicyScreen.muted(notes.isEmpty() ? "none yet" : String.join(" · ", notes))),
-                reach,
-                cell(140, PolicyScreen.figure(r.foundHere() + " found here", Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD),
-                        PolicyScreen.muted(r.fromAbroad() + " from abroad")),
-                arrow);
-        row.setAlignment(Pos.CENTER_LEFT);
-        Kept.tip(row, fieldName(f) + ": click for its funding.", 300);
-        // Kept (KP6): the look the pointer calls for is chosen from isHover() where it is set.
-        row.setStyle(row.isHover() ? DOOR_LIT : DOOR_STYLE);
-        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(DOOR_LIT));
-        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(DOOR_STYLE));
-        Kept.give(row.onMouseClickedProperty(), e -> go(FUNDING));
-        return row;
-    }
-
-    /** A kind of school's row: how many stand, and what it carries of each field it hosts. */
-    HBox schoolRow(ResearchView.SchoolRow s) {
-        Label name = PolicyScreen.words(ResearchView.schoolsWords(List.of(new ResearchView.SchoolCount(s.name(), s.count()))), Palette.SIZE_BODY + 1,
-                Palette.TEXT_BODY);
-        String posts = postsWords(s.posts());
-        Label carries = PolicyScreen.words(posts == null ? "no research staff there yet" : posts, Palette.SIZE_LABEL + 1,
-                posts == null ? Palette.TEXT_MUTED : Palette.TEXT_HEAD);
-        HBox.setHgrow(carries, Priority.ALWAYS);
-        HBox row = Kept.row(12, cell(250, name), carries);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setStyle(ROW_STYLE);
-        return row;
-    }
-
     /** What a kind of school carries of the city's research posts, a field at a time ("Engineering: 12 filled, room for 40"), or null where it carries none. */
     static String postsWords(List<ResearchView.SchoolPosts> posts) {
         if (posts == null || posts.isEmpty()) return null;
         List<String> parts = new ArrayList<>();
         for (ResearchView.SchoolPosts p : posts) parts.add(fieldName(p.field()) + ": " + people(p.filled()) + " filled, room for " + people(p.room()));
         return String.join(" · ", parts);
-    }
-
-    /* =====================================================================
-       THE HUB'S SIXTH CARD (R3b): the Overview's headline figures, a door to it
-       ===================================================================== */
-
-    /** Policy's RESEARCH area card: the researchers at work as slices by field, the month's bill and what was found here. */
-    VBox areaCard() {
-        ResearchView.Overview ov = ResearchView.overview(ui.game);
-        List<Segment> parts = new ArrayList<>();
-        for (ResearchView.FieldReach r : ov.fields()) {
-            parts.add(new Segment(Math.max(0, r.total()), fieldColour(r.field()), false, null, null, fieldName(r.field()) + "\n" + researchersWords(r.total()),
-                    null));
-        }
-        String line = ov.researchBill() > 0 ? money(ov.researchBill()) + " a month on the posts and the labs" : "nothing spent on research";
-        return policy.areaCard(Icons.FLASK, "RESEARCH", people(ov.working()) + " at work", segmentBar(parts, 0, List.of(), 0, 12),
-                line, ov.foundHere() + " found here · " + ov.fromAbroad() + " from abroad", () -> policy.open(PolicyScreen.RESEARCH, null));
     }
 
     /* =====================================================================
@@ -325,16 +400,9 @@ final class ResearchScreen {
             + "Research Labs come to a field when the prize pays the posts of a problem they can finish before the world does, so it is the labs' "
             + "dial: the mark is the least prize that brings one.";
 
-    static final String PREVIEW_INFO = "What the field's researchers would find here before the world does over the next ten years at these dials, by "
-            + "400 draws of how big each problem turns out to be (the same draws every time): a chance of at least one while it is under one, the "
-            + "number expected from one up.";
-
     static final String TRAY_INFO = "Everything staged on this page, applied together by one press: each field's grant and prize. THE BUDGET is last "
             + "month's balance and what it would be with the staged grants' posts on the payroll; a prize is paid only on a find, so it moves "
             + "nothing here. A staged change goes when the page does.";
-
-    /** A card's width, and what its rows and dials are drawn within it (the card's padding takes twelve a side). */
-    static final double CARD_W = 540, INNER_W = CARD_W - 24;
 
     /** What is staged on the page, as the model's preview takes it. */
     ResearchView.Staged stagedSet() {
@@ -346,101 +414,11 @@ final class ResearchScreen {
         return s;
     }
 
-    /** ...with a field's two dials as they are shown (a thumb held through a month's landing is not at the staged value): the same set where they are the set's own. */
-    static ResearchView.Staged shownSet(ResearchView.Staged base, ResearchView.Funding fu, double grant, double prize) {
-        Field f = fu.field();
-        ResearchView.Staged s = base;
-        double grantSet = base.grants().containsKey(f) ? base.grants().get(f) : fu.grant();
-        double prizeSet = base.prizes().containsKey(f) ? base.prizes().get(f) : fu.prize();
-        if (grant != grantSet) s = s.withGrant(f, grant);
-        if (prize != prizeSet) s = s.withPrize(f, prize);
-        return s;
-    }
-
     /** THE BUDGET of the tray: the balance as the books have it, and with the staged grants' posts (ResearchView.budget()). */
     Effect budgetEffect() {
         ResearchView.Budget b = ResearchView.budget(ui.game, stagedSet());
         return Effect.of("THE BUDGET, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false))
                 .info(PolicyScreen.BUDGET_INFO + " Here it is the research bill alone: a prize is paid on a find.");
-    }
-
-    void fundingPage(VBox page) {
-        Game g = ui.game;
-        ResearchView.Overview ov = ResearchView.overview(g);
-        // The preview is read once a draw for the dials in force and once for the set staged, whatever the number of cards (and cached by the view).
-        ResearchView.Staged base = stagedSet();
-        ResearchPreview.Result before = ResearchView.preview(g, ResearchView.Staged.none());
-        ResearchPreview.Result after = base.grants().isEmpty() && base.prizes().isEmpty() ? before : ResearchView.preview(g, base);
-        FlowPane cards = Kept.flow(TILE_GAP, TILE_GAP);
-        for (ResearchView.FieldReach r : ov.fields()) {
-            cards.getChildren().add(Kept.scope("card:" + r.field(), () -> fieldCard(r, base, before, after)));
-        }
-        page.getChildren().add(cards);
-    }
-
-    /** A field's card as the dials show it: the model's read at the grant and prize on the thumbs (not the staged set's, when a month lands under a held thumb). */
-    ResearchView.Card cardAt(ResearchView.FieldReach reach, ResearchView.Funding fu, ResearchView.Staged base, ResearchPreview.Result before,
-                             ResearchPreview.Result after, double grant, double prize) {
-        ResearchView.Staged s = shownSet(base, fu, grant, prize);
-        return ResearchView.card(ui.game, reach.field(), s, reach, before, s == base ? after : ResearchView.preview(ui.game, s));
-    }
-
-    VBox fieldCard(ResearchView.FieldReach reach, ResearchView.Staged base, ResearchPreview.Result before, ResearchPreview.Result after) {
-        Game g = ui.game;
-        Field f = reach.field();
-        ResearchView.Funding fu = ResearchView.funding(g, f);
-        ResearchView.Dial gd = ResearchView.grantDial(fu), pd = ResearchView.prizeDial(fu);
-        PolicyScreen.Lever grant = new PolicyScreen.Lever(grantKey(f), fieldName(f) + " grant", fu.grant(), gd.min(), gd.max(), gd.step(),
-                v -> money(v), v -> setGrant(f, v));
-        PolicyScreen.Lever prize = new PolicyScreen.Lever(prizeKey(f), fieldName(f) + " prize", fu.prize(), pd.min(), pd.max(), pd.step(),
-                v -> money(v), v -> setPrize(f, v));
-        Ladder grantLadder = policy.ladderOf(grant);
-        if (fu.roomPosts() > 0) grantLadder.marks(new double[] {fu.grantToFillRoom()}, new String[] {"room"});
-        Ladder prizeLadder = policy.ladderOf(prize);
-        if (!Double.isNaN(fu.labThreshold())) prizeLadder.marks(new double[] {fu.labThreshold()}, new String[] {"labs come"});
-
-        // The rows under the dials follow the thumbs (before and after, as every dial card of Policy does) and are drawn at the value each Ladder shows:
-        // a thumb held through a month's landing keeps its own value, and its rows with it (KP6).
-        VBox live = Kept.column(8);
-        double[] thumbs = {0, 0};
-        Runnable fill = () -> {
-            live.getChildren().clear();
-            ResearchView.Card c = cardAt(reach, fu, base, before, after, thumbs[0], thumbs[1]);
-            for (Effect e : rowsOf(c)) live.getChildren().add(Kept.scope("row:" + e.label(), () -> beforeAfter(e, INNER_W)));
-            if (c.unspends()) {
-                live.getChildren().add(Kept.scope("unspent", () -> PolicyScreen.muted(money(c.unspentAfter()) + " of the grant is not spent: a post nobody "
-                        + "fills costs nothing, and a grant past the room buys none.")));
-            }
-            live.getChildren().add(Kept.scope("say", () -> sayBox(sayWords(c))));
-        };
-        grantLadder.onTrack(v -> { thumbs[0] = v; fill.run(); });
-        prizeLadder.onTrack(v -> { thumbs[1] = v; fill.run(); });
-        // Each dial is built in a scope of its own: the room mark and the lab mark come and go, and a Row for the mark's lane made for one dial must not
-        // become another node's at the next draw.
-        VBox grantDial = Kept.scope("grant dial", () -> grantLadder.wide(INNER_W).build());
-        VBox prizeDial = Kept.scope("prize dial", () -> prizeLadder.wide(INNER_W).build());
-        thumbs[0] = grantLadder.shown();
-        thumbs[1] = prizeLadder.shown();
-        fill.run();
-
-        Label name = Kept.label(fieldName(f));
-        name.setStyle(Palette.strong(Palette.SIZE_HEADING, fieldColour(f)));
-        HBox head = Kept.row(10, iconSquare(fieldIcon(f), fieldColour(f), 28, 15), Kept.column(1, name, PolicyScreen.muted(reach.schoolsWords())));
-        head.setAlignment(Pos.CENTER_LEFT);
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        Label inReach = PolicyScreen.words(reach.reachWords(), Palette.SIZE_LABEL, reach.inReach() > 0 ? Palette.TEXT_LABEL : Palette.TEXT_MUTED);
-        inReach.setMaxWidth(230);
-        head.getChildren().addAll(gap, inReach);
-
-        VBox card = Kept.column(8, head,
-                dialHead("GRANT", "a month", GRANT_INFO), grantDial, PolicyScreen.muted(grantSub(fu)),
-                dialHead("PRIZE", "a find", PRIZE_INFO), prizeDial, PolicyScreen.muted(prizeSub(fu, g.foundedUnfitted())),
-                live);
-        card.setPrefWidth(CARD_W);
-        card.setMaxWidth(CARD_W);
-        card.setStyle(PolicyScreen.cardStyle(Palette.EDGE));
-        return card;
     }
 
     /** A grant set at a dial, and logged as the other promises are. */
@@ -461,15 +439,6 @@ final class ResearchScreen {
         }
     }
 
-    /** A dial's caption: its name, what it is counted in and an (i). */
-    static HBox dialHead(String name, String unit, String info) {
-        Label n = Kept.label(name);
-        n.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-        HBox row = Kept.row(8, n, PolicyScreen.muted(unit), Kept.scope("info", () -> infoButton(info, true)));
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
-    }
-
     /** Under the grant dial: the room, and what a post costs. */
     static String grantSub(ResearchView.Funding fu) {
         if (fu.roomPosts() == 0) return "no school hosts this field yet: a grant buys nothing";
@@ -482,29 +451,6 @@ final class ResearchScreen {
         if (!researching) return "nothing to find: a prize is never paid";
         if (Double.isNaN(fu.labThreshold())) return "no lab could finish a problem before the world · paid only on a find";
         return "labs come at " + money(fu.labThreshold()) + " or more · paid only on a find";
-    }
-
-    /** A card's rows, now against after: the researchers, the posts, the labs, what it costs a month, the prize and what the field would find here first. */
-    static List<Effect> rowsOf(ResearchView.Card c) {
-        String colour = fieldColour(c.field());
-        List<Effect> out = new ArrayList<>();
-        out.add(Effect.of("Researchers", c.researchersNow(), c.researchersAfter(), v -> people(v)).colour(colour));
-        if (c.roomPosts() > 0 || c.grantPostsNow() > 0 || c.grantPostsAfter() > 0) {
-            out.add(Effect.of("in grant posts", c.grantPostsNow(), c.grantPostsAfter(), v -> Math.round(v) + " of " + c.roomPosts()).colour(colour)
-                    .scale(Math.max(1, c.roomPosts())));
-        }
-        if (c.labsNow() > 0 || c.labsAfter() > 0) {
-            out.add(Effect.of("in Research Labs", c.labResearchersNow(), c.labResearchersAfter(),
-                    v -> people(v) + " · " + labsWords(v == c.labResearchersAfter() ? c.labsAfter() : c.labsNow())).colour(colour));
-        }
-        out.add(Effect.of("You pay a month", c.billNow(), c.billAfter(), v -> money(v)).delta(PolicyScreen::moneyMove).colour(colour));
-        if (c.funding().prize() > 0 || c.prize() > 0) {
-            out.add(Effect.of("A find pays out", c.funding().prize(), c.prize(), v -> money(v)).delta(PolicyScreen::moneyMove).colour(colour)
-                    .info("Paid once, only on a find made here: nothing is spent while nothing is found."));
-        }
-        out.add(Effect.of("Find here first, 10 years", c.asChance() ? c.chanceNow() : c.findsNow(), c.asChance() ? c.chanceAfter() : c.findsAfter(),
-                v -> ResearchView.previewWords(v, v, c.asChance())).colour(Palette.DISCOVERY).info(PREVIEW_INFO));
-        return out;
     }
 
     /** "2 labs". */
@@ -551,14 +497,6 @@ final class ResearchScreen {
                 + (c.asChance() ? c.findsNowWords() + " chance of a find here first in ten years." : c.findsNowWords() + " finds here first in ten years.");
     }
 
-    /** A card's closing sentence, in a box of its own. */
-    static VBox sayBox(String text) {
-        VBox box = Kept.column(0, PolicyScreen.words(text, Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        box.setStyle("-fx-padding: 6 8 6 8; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 4; -fx-border-radius: 4;"
-                + " -fx-border-color: " + Palette.EDGE + ";");
-        return box;
-    }
-
     /* =====================================================================
        THE FOUND PAGE (mockup 3)
        ===================================================================== */
@@ -566,103 +504,6 @@ final class ResearchScreen {
     static final String TIMELINE_INFO = "Every discovery the city has come to know since its founding, a row a field. A hollow dot came from abroad "
             + "on history's date. A filled dot was found here, before the world had it: its line runs to the date the world got it, and the figure "
             + "beside it is how many years ahead the city was. Hover a dot for what it touches and what it does.";
-
-    static final String FOUND_INFO = "What the city's own researchers found before the world did, the newest first, and how many years before.";
-
-    static final String RECIPES_INFO = "The ways of running a building, other than its usual one, that the city knows: how many of that building's "
-            + "stack run it now, and where it came from.";
-
-    static final String EQUIPMENT_INFO = "The pieces of equipment the city knows, on the buildings they suit: how many of those buildings have the "
-            + "piece fitted, and the sector's own verdict on fitting the rest. A row opens the sector's Investors page.";
-
-    static final String OVER_TIME_INFO = "Four charts of the city's research since its founding: the researchers at work, what research cost, what was "
-            + "found here against what came from abroad, and how much of the equipment standing has been fitted.";
-
-    void foundPage(VBox page) {
-        Game g = ui.game;
-        if (!g.foundedUnfitted()) {
-            page.getChildren().add(Kept.scope("default", this::defaultCard));
-            return;
-        }
-        List<Discovery> timeline = ResearchView.timeline(g);
-        int here = ResearchView.count(timeline, Source.HERE), abroad = ResearchView.count(timeline, Source.ABROAD);
-        page.getChildren().add(Kept.scope("lead", () -> leadCard(here, abroad)));
-
-        page.getChildren().add(sectionHead("THE TIMELINE", TIMELINE_INFO, PolicyScreen.quiet("hollow: from abroad · filled: found here")));
-        page.getChildren().add(Kept.scope("timeline", () -> timelineCard(timeline)));
-
-        // Found here, the newest first.
-        List<Discovery> found = new ArrayList<>();
-        for (Discovery d : timeline) if (d.source() == Source.HERE) found.add(0, d);
-        page.getChildren().add(sectionHead("FOUND HERE", FOUND_INFO, PolicyScreen.quiet(here + " so far")));
-        if (found.isEmpty()) {
-            page.getChildren().add(Kept.scope("found none", () -> PolicyScreen.muted("Nothing found here yet.")));
-        } else {
-            page.getChildren().add(Kept.scope("found list", () -> {
-                VBox list = PolicyScreen.card();
-                list.setSpacing(0);
-                for (Discovery d : found) list.getChildren().add(Kept.scope("found:" + d.entry().code(), () -> foundRow(d)));
-                return list;
-            }));
-        }
-
-        List<ResearchView.RecipeUse> recipes = ResearchView.recipesInUse(g);
-        page.getChildren().add(sectionHead("RECIPES IN USE", RECIPES_INFO, PolicyScreen.quiet(recipes.size() + (recipes.size() == 1 ? " way" : " ways"))));
-        if (recipes.isEmpty()) {
-            page.getChildren().add(Kept.scope("recipes none", () -> PolicyScreen.muted("No building runs a new way yet.")));
-        } else {
-            page.getChildren().add(Kept.scope("recipes list", () -> {
-                VBox list = PolicyScreen.card();
-                list.setSpacing(0);
-                for (ResearchView.RecipeUse u : recipes) {
-                    list.getChildren().add(Kept.scope("recipe:" + u.template().getId() + ":" + u.recipe().getId(), () -> recipeRow(u)));
-                }
-                return list;
-            }));
-        }
-
-        List<ResearchView.PieceRow> pieces = ResearchView.equipment(g, null);
-        page.getChildren().add(sectionHead("EQUIPMENT FITTED", EQUIPMENT_INFO, PolicyScreen.quiet(pieces.size() + (pieces.size() == 1 ? " piece" : " pieces"))));
-        if (pieces.isEmpty()) {
-            page.getChildren().add(Kept.scope("equipment none", () -> PolicyScreen.muted(
-                    "Nothing fitted yet: the first rows appear when a sector fits its first piece.")));
-        } else {
-            page.getChildren().add(Kept.scope("equipment list", () -> {
-                VBox list = PolicyScreen.card();
-                list.setSpacing(0);
-                for (ResearchView.PieceRow r : pieces) {
-                    list.getChildren().add(Kept.scope("piece:" + r.template().getId() + ":" + r.piece().getId(), () -> pieceRow(r)));
-                }
-                return list;
-            }));
-        }
-
-        page.getChildren().add(sectionHead("OVER TIME", OVER_TIME_INFO, PolicyScreen.quiet("since the founding")));
-        page.getChildren().add(Kept.scope("over time", () -> overTime(timeline)));
-    }
-
-    /** What a city founded the default way says: it knew every discovery from the start, so nothing arrives and nothing is found. */
-    VBox defaultCard() {
-        return PolicyScreen.card(
-                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO FIND", null, null),
-                PolicyScreen.words("This city was " + ResearchView.foundedKnowingWords(ui.game) + ", so nothing arrives from abroad and "
-                        + "nothing is found here.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
-                PolicyScreen.muted("A grant still buys research posts, but their researchers have nothing to work on: this page fills in a city "
-                        + "founded the 1900 way."));
-    }
-
-    /** The lead: how many the city found itself and how many came from abroad, and how many it knew at the founding. */
-    VBox leadCard(int here, int abroad) {
-        int all = ResearchCatalog.get().entries().size();
-        int known = ResearchView.knownAtFounding(ui.game);
-        int toCome = ResearchView.stillToCome(ui.game);
-        // ...the founding's share said only where it knew some: no catalogue entry is dated at or before a 1900 city's first month, so there it is none.
-        String rest = toCome + " more of the catalogue's " + all + " arrive on history's date, or sooner if the city's own researchers get there first.";
-        return PolicyScreen.card(
-                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "WHAT THE CITY KNOWS", null, null),
-                PolicyScreen.words(here + " found here, " + abroad + " from abroad since the founding", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                PolicyScreen.muted(known > 0 ? "The city knew " + known + " at its founding; " + rest : rest));
-    }
 
     /* ----- the words ----- */
 
@@ -689,11 +530,6 @@ final class ResearchScreen {
                 : "from abroad, " + CityCalendar.format(d.month()));
     }
 
-    /** ...and "known since the founding" for what no discovery made known. */
-    static String fromWords(Discovery d) {
-        return d == null ? "known since the founding" : whenWords(d);
-    }
-
     /** A dot's tooltip: the name, its field and how the city came to know it, what it touches and what it does. */
     static String dotWords(Discovery d) {
         StringBuilder b = new StringBuilder(d.entry().name()).append('\n').append(fieldName(d.field())).append(" · ").append(whenWords(d));
@@ -707,11 +543,6 @@ final class ResearchScreen {
         return String.format(Locale.ROOT, "+%.1fy", d.yearsAhead());
     }
 
-    /** "12 of 20 buildings". */
-    static String ofWords(long n, long of, String what) {
-        return n + " of " + of + " " + what + (of == 1 ? "" : "s");
-    }
-
     /** The sector's verdict on a piece, in words. */
     static String verdictWords(EquipmentFit.Kind kind) {
         return switch (kind) {
@@ -720,91 +551,6 @@ final class ResearchScreen {
             case NOT_YET -> "not worth fitting yet";
             case NOT_KNOWN -> "not known yet";
         };
-    }
-
-    /** ...and its colour: a verdict says what to do, never how big. */
-    static String verdictColour(EquipmentFit.Kind kind) {
-        return switch (kind) {
-            case FITTED -> Palette.GOOD;
-            case PAYS -> Palette.ACCENT;
-            case NOT_YET, NOT_KNOWN -> Palette.TEXT_MUTED;
-        };
-    }
-
-    /* ----- the rows ----- */
-
-    /** A fixed-width cell of a row: its lines one under another. */
-    private static VBox cell(double width, Node... lines) {
-        VBox c = Kept.column(1, lines);
-        c.setMinWidth(width);
-        c.setPrefWidth(width);
-        c.setMaxWidth(width);
-        return c;
-    }
-
-    /** A row's ground: a hairline under it. */
-    private static final String ROW_STYLE = "-fx-padding: 5 6 5 6; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;";
-
-    /** ...and a row that is a door's: the pointer's hand and, under it, a ground. */
-    private static final String DOOR_STYLE = ROW_STYLE + " -fx-background-radius: 6; -fx-cursor: hand;";
-    private static final String DOOR_LIT = DOOR_STYLE + " -fx-background-color: " + Palette.CONTROL + ";";
-
-    /** One find of the city's own: its name, its field, its month and how far ahead of the world. */
-    HBox foundRow(Discovery d) {
-        Label name = PolicyScreen.words(d.entry().name(), Palette.SIZE_BODY + 1, Palette.TEXT_BODY);
-        Label field = chip(fieldName(d.field()), fieldColour(d.field()));
-        Label when = PolicyScreen.figure(CityCalendar.format(d.month()), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
-        Label ahead = PolicyScreen.words(ResearchView.marked(d.entry(), String.format(Locale.ROOT, "%.1f years before the world", d.yearsAhead())), Palette.SIZE_LABEL + 1,
-                Palette.TEXT_HEAD);
-        HBox row = Kept.row(12, cell(250, name), cell(90, field), cell(110, when), ahead);
-        HBox.setHgrow(ahead, Priority.ALWAYS);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setStyle(ROW_STYLE);
-        return row;
-    }
-
-    /** One way of running a building: its recipe and building, how many of the stack run it as a share, and where it came from. */
-    HBox recipeRow(ResearchView.RecipeUse u) {
-        Label name = PolicyScreen.words(u.recipe().getName(), Palette.SIZE_BODY + 1, Palette.TEXT_BODY);
-        Label building = PolicyScreen.muted(u.template().getName());
-        Region bar = Pieces.bar(u.share(), Palette.DISCOVERY, 140, 8);
-        Label count = PolicyScreen.figure(ofWords(u.running(), u.buildings(), "building"), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
-        Label from = PolicyScreen.words(fromWords(u.from()), Palette.SIZE_LABEL + 1, Palette.TEXT_MUTED);
-        HBox row = Kept.row(12, cell(250, name, building), cell(170, bar, count), from);
-        HBox.setHgrow(from, Priority.ALWAYS);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setStyle(ROW_STYLE);
-        return row;
-    }
-
-    /** One piece on one stack: its name and building, how many of the buildings have it fitted as a share, the sector's verdict, and a door to the sector. */
-    HBox pieceRow(ResearchView.PieceRow r) {
-        BuildingsTemplate t = r.template();
-        Label name = PolicyScreen.words(r.piece().getName(), Palette.SIZE_BODY + 1, Palette.TEXT_BODY);
-        Label building = PolicyScreen.muted(t.getName());
-        Region bar = Pieces.bar(r.share(), Palette.DISCOVERY, 140, 8);
-        Label count = PolicyScreen.figure(r.fitted() + " of " + r.buildings() + " fitted", Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
-        VBox shareCell = cell(170, bar, count);
-        if (r.onSite() > 0) shareCell.getChildren().add(Kept.scope("fitting", () -> PolicyScreen.muted(r.onSite() + " being fitted now")));
-        Label verdict = PolicyScreen.words(verdictWords(r.verdict().kind()), Palette.SIZE_LABEL + 1, verdictColour(r.verdict().kind()));
-        Label arrow = Kept.label("›");
-        arrow.setStyle(Palette.strong(Palette.SIZE_HEADING + 2, Palette.TEXT_MUTED));
-        HBox.setHgrow(verdict, Priority.ALWAYS);
-        HBox row = Kept.row(12, cell(250, name, building), shareCell, verdict, arrow);
-        row.setAlignment(Pos.CENTER_LEFT);
-        Sector sector = t.isOwnedBySector() ? ui.game.getSectors().byKey(t.getSector()) : null;
-        Kept.tip(row, r.piece().getName() + " on " + t.getName() + "\n" + fromWords(r.from())
-                + (sector != null ? "\nClick for " + sector.label() + "'s Investors page." : ""), 300);
-        if (sector != null) {
-            // Kept (KP6): the look the pointer calls for is chosen from isHover() where it is set.
-            row.setStyle(row.isHover() ? DOOR_LIT : DOOR_STYLE);
-            Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(DOOR_LIT));
-            Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(DOOR_STYLE));
-            Kept.give(row.onMouseClickedProperty(), e -> ui.sectorScreen.openSectorBooks(sector, "Investors"));
-        } else {
-            row.setStyle(ROW_STYLE);
-        }
-        return row;
     }
 
     /* =====================================================================
@@ -900,17 +646,19 @@ final class ResearchScreen {
         int now = ui.game.getMonth();
         int first = ResearchView.FIRST_MONTH, last = Math.max(now, first + 12);
         Timeline line = Kept.of(Timeline.class, Timeline::new);
-        line.set(first, last, Field.values().length);
         EnumMap<Field, List<Discovery>> byField = ResearchView.byField(timeline);
-        for (Field f : Field.values()) line.getChildren().add(Kept.scope("row:" + f.name(), () -> rowLabel(f)));
-        for (Field f : Field.values()) {
-            for (Discovery d : byField.get(f)) line.getChildren().add(Kept.scope("dot:" + d.entry().code(), () -> dot(d, f.ordinal(), now)));
+        List<Field> lanes = new ArrayList<>();
+        for (Field f : Field.values()) if (!byField.get(f).isEmpty()) lanes.add(f);
+        line.set(first, last, lanes.size());
+        for (Field f : lanes) line.getChildren().add(Kept.scope("row:" + f.name(), () -> rowLabel(f, lanes.indexOf(f))));
+        for (Field f : lanes) {
+            for (Discovery d : byField.get(f)) line.getChildren().add(Kept.scope("dot:" + d.entry().code(), () -> dot(d, lanes.indexOf(f), now)));
         }
         return PolicyScreen.card(line);
     }
 
     /** A field's name in its colour, and its school's words under it. */
-    VBox rowLabel(Field f) {
+    VBox rowLabel(Field f, int lane) {
         Label name = Kept.label(fieldName(f));
         name.setStyle(Palette.strong(Palette.SIZE_BODY + 1, fieldColour(f)));
         Label school = Kept.label(f.school());
@@ -918,7 +666,8 @@ final class ResearchScreen {
         school.setMinWidth(0);
         school.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         VBox box = Kept.column(1, name, school);
-        box.getProperties().put(PLACE, new Place(Kind.LABEL, f.ordinal(), 0, 0, null, false, null, null, false));
+        box.getProperties().put(PLACE, new Place(Kind.LABEL, lane, 0, 0, null, false, null, null, false));
+        box.getProperties().put(LANE_OF, f.name());
         return box;
     }
 
@@ -965,6 +714,16 @@ final class ResearchScreen {
             for (Node n : getChildrenUnmodifiable()) {
                 Place p = placeOf(n);
                 if (p != null && p.kind() == Kind.DOT) out.add(n);
+            }
+            return out;
+        }
+
+        /** The lanes' names, top to bottom: the fields the timeline has a row for (the harness reads that they are the fields with finds). */
+        List<String> lanes() {
+            List<String> out = new ArrayList<>();
+            for (Node n : getChildrenUnmodifiable()) {
+                Place p = placeOf(n);
+                if (p != null && p.kind() == Kind.LABEL && n instanceof VBox box && box.getChildren().get(0) instanceof Label name) out.add(name.getText());
             }
             return out;
         }
@@ -1113,87 +872,5 @@ final class ResearchScreen {
                 gc.setFont(Palette.Fonts.sansFont(10));
             }
         }
-    }
-
-    /* =====================================================================
-       OVER TIME: four small charts, made once and handed the month's data
-       ===================================================================== */
-
-    /** A small chart's size: the Bank's two-across cards'. */
-    static final double CHART_W = 575, CHART_H = 150;
-
-    /** The names of the history's research series: a field's researchers, the month's bill, the share of the equipment fitted. */
-    static List<String> seriesNames() {
-        List<String> out = new ArrayList<>();
-        for (Field f : Field.values()) out.add(HistorySave.researchersKey(f));
-        out.add(HistorySave.RESEARCH_SPEND);
-        out.add(HistorySave.EQUIPMENT_FITTED);
-        return out;
-    }
-
-    /** Whether the history holds any of the research series (a city founded the 1900 way before R5 has none, and a city founded the default way never). */
-    static boolean recorded(HistorySave h) {
-        for (String name : seriesNames()) if (h.seriesByName().containsKey(name)) return true;
-        return false;
-    }
-
-    Node overTime(List<Discovery> timeline) {
-        HistorySave h = ui.game.getHistorySave();
-        if (h.months() < 2 || !recorded(h)) {
-            return Kept.scope("over none", () -> PolicyScreen.muted("Nothing recorded yet: the researchers, the money and the equipment fitted are "
-                    + "kept month by month from the founding, and a chart needs two months."));
-        }
-        return Kept.scope("over charts", () -> {
-            GridPane grid = equalColumns(2, TILE_GAP);
-            List<TimeChart.Line> researchers = new ArrayList<>();
-            for (Field f : Field.values()) {
-                researchers.add(line(HistorySave.researchersKey(f), fieldName(f), fieldColour(f), "count", h.aligned(HistorySave.researchersKey(f))));
-            }
-            List<Integer> axis = h.getMonth();
-            // ...laid on History's months by the view (R5's gate review: the screen worked the counts out itself).
-            double[][] laid = ResearchView.cumulativeOn(timeline, axis);
-            double[] here = laid[0], abroad = laid[1];
-            VBox[] cards = {
-                chartCard("THE RESEARCHERS AT WORK", "The people at work on research, a line a field: the city's own posts and the labs' researchers, "
-                        + "counted at each month's close.", "count", researchers, h),
-                chartCard("WHAT RESEARCH COST", "A month's research bill - the posts' pay and the labs' other costs - and the prizes the treasury "
-                        + "paid the labs.", "money", List.of(line(HistorySave.RESEARCH_SPEND, "Research a month", Palette.MONEY, "money",
-                        h.aligned(HistorySave.RESEARCH_SPEND))), h),
-                chartCard("FOUND HERE AGAINST FROM ABROAD", "Every discovery the city has come to know, counted up month by month: the ones its own "
-                        + "researchers found before the world did, and the ones that reached it from abroad on history's date.", "count",
-                        List.of(line("here", "Found here", Palette.DISCOVERY, "count", here), line("abroad", "From abroad", Palette.TEXT_MUTED,
-                                "count", abroad)), h),
-                chartCard("HOW FAST EQUIPMENT SPREAD", "The share of the equipment standing in the city's buildings that is fitted, month by month: "
-                        + "it climbs as sectors fit what pays and falls as new buildings arrive without it.", "percent",
-                        List.of(line(HistorySave.EQUIPMENT_FITTED, "Equipment fitted", Palette.GOOD, "percent",
-                                h.aligned(HistorySave.EQUIPMENT_FITTED))), h),
-            };
-            for (int i = 0; i < cards.length; i++) {
-                GridPane.setFillHeight(cards[i], true);
-                cards[i].setMaxHeight(Double.MAX_VALUE);
-                grid.add(cards[i], i % 2, i / 2);
-            }
-            return grid;
-        });
-    }
-
-    /** One line of a chart, in a unit of History's (HistoryScreen.plotScale() and fmtUnit()). */
-    TimeChart.Line line(String key, String label, String colour, String unit, double[] values) {
-        return new TimeChart.Line(key, label, colour, 0, values, v -> HistoryScreen.plotScale(unit, v),
-                v -> ui.historyScreen.fmtUnit(unit, v), "");
-    }
-
-    /** A chart's card: its title and (i), the chart - made once in the card's scope, handed the month's data and its size at every draw - and its key. */
-    VBox chartCard(String title, String info, String unit, List<TimeChart.Line> lines, HistorySave h) {
-        return Kept.scope("chart:" + title, () -> {
-            TimeChart chart = TimeChart.kept("research:" + title, ui.historyScreen, null, null, false);
-            chart.titled(title);
-            chart.setData(h.getMonth(), lines, HistoryScreen.axisFor(unit), null, false, false, null, List.of(), List.of(), List.of(),
-                    "no months recorded yet");
-            chart.setSize(CHART_W, CHART_H);
-            FlowPane key = BankScreen.keyRow();
-            for (TimeChart.Line l : lines) key.getChildren().add(BankScreen.swatch(l.colour(), l.label(), false));
-            return PolicyScreen.card(PolicyScreen.cardHead(null, null, title, info, null), chart, key);
-        });
     }
 }

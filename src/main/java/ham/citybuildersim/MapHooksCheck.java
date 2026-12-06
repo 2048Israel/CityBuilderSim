@@ -107,6 +107,12 @@ import java.util.Set;
  *  21. THE CHAIN'S CALL-OUTS (UXM1, mockup 6): The chain in the panel has what comes in and what goes out at the town's edge,
  *      ChainView's lines, inside the map's free part and clear of each other; the new month's a month on; none beside the list,
  *      wide, or with the page put away.
+ *
+ *  22. THE CARD'S WAYS ON AND THE LIT CARD (UX23, mockups 15 and 16): the city's own card has Pull down, which lands on Construction's Pull down with the
+ *      kind picked and nothing pulled down, an investors' and the bank's none; an investors' card says how its sector runs and what the sector kept, its
+ *      account and what it owes as the sector page does, and its statement door opens the sector's income statement; Light it lights the kind; the lit
+ *      card counts each kind with its share (the shares add to a whole), gives the sites still building a row that lights nothing, lights one kind alone
+ *      from its box (a second press, all), and the rest of the map dims while a set is lit and not otherwise.
  */
 public class MapHooksCheck {
 
@@ -125,6 +131,12 @@ public class MapHooksCheck {
 
     /** How far past a lit building's box its outline may draw, in pixels: the stroke, and a pixel's blending. */
     static final int OUTLINE_PX = 4;
+
+    /** How far a dimmed pixel's channel may be from what the dial gives (levels of 255): the canvas blends in 8 bits. */
+    static final int DIM_SLACK = 3;
+
+    /** The most of a lit view that may be left undimmed outside the outlines (a share of its pixels): the place labels and the scale bar, drawn after the dim, stand over it with their edges. */
+    static final double OVER_THE_DIM = 0.01;
 
     /** The middle view's scale, at L1 (a window this wide has no L2: it holds too many tiles), and the far one's, in pixels a plot. */
     static final double MIDDLE = 2, FAR = 0.02;
@@ -262,6 +274,7 @@ public class MapHooksCheck {
         monthRows(g, b);
         trafficLens(g, b);
         callouts(g, b);
+        waysOn(g, b);
         // Last: another city forgets what was open.
         quiet(() -> { b.light(MapBuildings.works(g, g.getSectors().byKey(Sectors.MANUFACTURING))); return null; });
         out.println("--- 10. another city: nothing of the last one's is open or lit ---");
@@ -323,13 +336,15 @@ public class MapHooksCheck {
 
     static void whose(Game g) {
         out.println("--- 1. whose a building is, by the model's own ownership ---");
-        String[][] known = { { "Elementary School", "The city's" }, { "Police Station", "The city's" }, { "Walk-in Clinic", "The city's" },
-                { "Wind Farm", "The city's" }, { "Strategic Reserve", "The city's" }, { "Container Terminal", "The city's" },
-                { "Fabrication Shop", "The market's · Manufacturing" }, { "Mixed Farm", "The market's · Agriculture" },
-                { "Truck Depot", "The market's · Freight" }, { "House", "The market's · Real Estate" }, { "Commercial Bank", "The market's · the bank" } };
+        // The chip says whose, and the sector says which (the card's line under its name, its door): the second null for the city's and the bank's.
+        String[][] known = { { "Elementary School", "The city's", null }, { "Police Station", "The city's", null }, { "Walk-in Clinic", "The city's", null },
+                { "Wind Farm", "The city's", null }, { "Strategic Reserve", "The city's", null }, { "Container Terminal", "The city's", null },
+                { "Fabrication Shop", "Investors'", "Manufacturing" }, { "Mixed Farm", "Investors'", "Agriculture" },
+                { "Truck Depot", "Investors'", "Freight" }, { "House", "Investors'", "Real Estate" }, { "Commercial Bank", "The bank's", null } };
         for (String[] k : known) {
-            String said = MapBench.owner(MapBuildings.card(g, kind(g, k[0])));
-            check("a " + k[0] + ": " + k[1].replace(" · ", ", "), k[1].equals(said), "said " + said);
+            MapBuildings.Card card = MapBuildings.card(g, kind(g, k[0]));
+            String said = MapBench.owner(card);
+            check("a " + k[0] + ": " + k[1] + (k[2] == null ? "" : ", " + k[2]), k[1].equals(said) && (k[2] == null ? card.sector() == null : k[2].equals(card.sector().label())), "said " + said);
         }
         int wrong = 0, city = 0, market = 0, bank = 0;
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
@@ -595,9 +610,10 @@ public class MapHooksCheck {
             MapBuildings.Card c = MapBuildings.card(g, t);
             if (c.owner() == MapBuildings.Owner.CITY) city++; else if (c.owner() == MapBuildings.Owner.SECTOR) market++; else bank++;
             List<String> words = b.cardWords();
-            boolean told = words.contains(t.getName()) && ham.citybuildersim.ui.BuildingLook.icon(t).equals(b.cardIcon()) && words.contains(MapBench.owner(c)) && words.contains(MapBench.figure(c.does()))
-                    && words.contains(MapBench.money(c.cost()))
-                    && (c.posts() == 0 ? !words.contains("Staff") : words.contains(MapBench.people(c.filled()) + " of " + MapBench.people(c.posts())));
+            // An investors' card leads with how its sector runs and what the sector kept (the sector page's figures); the city's and the bank's with what it does, its staff and its cost.
+            boolean told = words.contains(t.getName()) && ham.citybuildersim.ui.BuildingLook.icon(t).equals(b.cardIcon()) && words.contains(MapBench.owner(c))
+                    && (c.owner() == MapBuildings.Owner.SECTOR ? marketTold(g, c, words) : words.contains(MapBench.figure(c.does())) && words.contains(MapBench.money(c.cost()))
+                    && (c.posts() == 0 ? !words.contains("Staff") : words.contains(MapBench.people(c.filled()) + " of " + MapBench.people(c.posts()))));
             if (!told) {
                 wrongWords++;
                 odd.append(" [").append(t.getName()).append(": ").append(words).append(']');
@@ -612,9 +628,26 @@ public class MapHooksCheck {
         check("every kind the city's map draws is drawn where the map says one stands (" + one.size() + " kinds)", unseen == 0 && one.size() >= CLICKED_LEAST, unseen + " unseen" + odd);
         check("a click on each opens its own card (" + city + " the city's, " + market + " the market's, " + bank + " the bank's)",
                 unopened == 0 && city > 30 && market > 50 && bank == 1, unopened + " not" + odd);
-        check("...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them", wrongWords == 0, wrongWords + " not" + odd);
+        check("...its icon, its name and its owner, and the city's: what it does, its staff and its cost; an investors': how its sector runs and what it kept, the model's getters', as the window formats them", wrongWords == 0, wrongWords + " not" + odd);
         check("...beside the building and inside the view", badly == 0, badly + " not" + odd);
         check("...and the building outlined", unmarked == 0, unmarked + " not");
+    }
+
+    /** What an investors' card leads with, from the plant's getters alone: the share the sector runs at (the grocers' handed over, the landlords' homes let), or null with nothing standing. */
+    static String runsFigure(Sector s) {
+        SectorFlow.Plant p = SectorFlow.plant(s);
+        if (p.none()) return null;
+        if (s instanceof ham.citybuildersim.sectors.Retail shops && shops.isSaleCounted()) return MapBench.pct(shops.getHouseholdShare());
+        if (Double.isFinite(p.let())) return MapBench.pct(p.let());
+        return Double.isFinite(p.rate()) ? MapBench.pct(p.rate()) : null;
+    }
+
+    /** An investors' card's figures: how its sector runs, and where a month's books are in what it kept and its account with what it owes, as the sector page says them; and no staff. */
+    static boolean marketTold(Game g, MapBuildings.Card c, List<String> words) {
+        String runs = runsFigure(c.sector());
+        boolean ok = runs == null || words.contains(runs);
+        if (!g.getSectorBooks().get(c.sector()).isEmpty()) ok &= words.contains(MapBench.sectorKept(g, c.sector())) && words.contains(MapBench.sectorAccount(g, c.sector()));
+        return ok && !words.contains("Staff");
     }
 
     /** The card of a kind opened by a click; whether it opened. */
@@ -636,7 +669,7 @@ public class MapHooksCheck {
         out.println("--- 5. the card closes, and a month keeps it ---");
         check("fixture: a school's card is open, the city's", openOn(g, b, "Elementary School") && b.cardWords().contains("The city's"));
         check("another building's click opens its own in its place: an investor's works", openOn(g, b, "Fabrication Shop")
-                && b.cardWords().contains("The market's · Manufacturing") && !b.cardWords().contains("The city's"));
+                && b.cardWords().contains("Investors'") && b.cardWords().stream().anyMatch(w -> w.endsWith(" · Manufacturing")) && !b.cardWords().contains("The city's"));
         b.frame.key(KeyCode.ESCAPE);
         check("Esc closes it, and opens no menu", b.opened() == null && b.cardBox() == null && b.marked() == null && FrameBench.ground().equals(b.frame.screen()), b.frame.screen());
 
@@ -774,16 +807,30 @@ public class MapHooksCheck {
                     for (int x = Math.max(0, (int) box[0] - OUTLINE_PX); x < Math.min(w, box[2] + OUTLINE_PX); x++) may[y * w + x] = true;
                 }
             }
-            int noise = 0, inBox = 0, outside = 0;
+            int noise = 0, inBox = 0, outside = 0, undimmed = 0;
+            double dim = MapBench.dimAlpha();
+            int dark = Integer.parseInt(MapBench.dimColour().substring(1), 16);
             for (int i = 0; i < may.length; i++) {
                 if (plain[1][i] != again[1][i]) noise++;
-                if (plain[1][i] != lit[1][i]) { if (may[i]) inBox++; else outside++; }
+                if (may[i]) {
+                    if (plain[1][i] != lit[1][i]) inBox++;
+                    continue;
+                }
+                // Outside their outlines the lit canvas is the unlit one dimmed by the dial: each channel that far from the picture towards the dark fill.
+                outside++;
+                boolean dims = true;
+                for (int shift = 0; shift <= 16 && dims; shift += 8) {
+                    double expect = ((plain[1][i] >> shift) & 0xff) * (1 - dim) + ((dark >> shift) & 0xff) * dim;
+                    dims = Math.abs(((lit[1][i] >> shift) & 0xff) - expect) <= DIM_SLACK;
+                }
+                if (!dims) undimmed++;
             }
-            check("...the canvas lit differs from it unlit inside their outlines alone (" + inBox + " pixels there)", still && noise == 0 && inBox > 0 && outside == 0,
-                    "still " + still + ", noise " + noise + ", outside " + outside);
+            check("...the rest of the canvas is the unlit one dimmed by the dial (" + dim + "), and inside their outlines it differs (" + inBox + " pixels there)",
+                    still && noise == 0 && inBox > 0 && outside > 0 && undimmed <= outside * OVER_THE_DIM && b.dimmed(),
+                    "still " + still + ", noise " + noise + ", " + undimmed + " of " + outside + " not dimmed");
             b.putOut();
             b.frame.mapIdle(IDLE_MS);
-            check("...and put out, it is the picture before", java.util.Arrays.equals(plain[1], b.picture()[1]) && b.outlined().isEmpty() && b.lit() == null);
+            check("...and put out, it is the picture before, and nothing dims", java.util.Arrays.equals(plain[1], b.picture()[1]) && b.outlined().isEmpty() && b.lit() == null && !b.dimmed());
         }
         CityMap.Standing carried = carried(g, b);
         check("fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed", carried != null);
@@ -810,9 +857,11 @@ public class MapHooksCheck {
 
         List<String> legend = b.legendWords();
         MapBuildings.Kind most = set.present().get(0);
-        check("the legend says what is lit: the set, its kinds and how many of each", legend.contains(set.title()) && legend.contains(most.template().getName())
+        check("the legend says what is lit: the set, its kinds and how many of each", legend.contains("Lit:") && legend.contains(set.title()) && legend.contains(most.template().getName())
                 && legend.contains(MapBench.people(most.standing())), legend.toString());
-        check("...in at most " + MapBench.legendRows() + " kinds", legend.size() <= 2 * MapBench.legendRows() + 5);
+        long named = set.present().stream().filter(k -> legend.contains(k.template().getName())).count();
+        check("...in at most " + MapBench.legendRows() + " kinds, the rest counted on a line", named == Math.min(set.present().size(), MapBench.legendRows())
+                && (set.present().size() <= MapBench.legendRows() || legend.stream().anyMatch(w -> w.startsWith("and "))), named + " named of " + set.present().size());
         b.frame.key(KeyCode.ESCAPE);
         check("Esc puts a set lit by hand out, and opens no menu", b.lit() == null && b.legendBox() == null && FrameBench.ground().equals(b.frame.screen()));
         MapBuildings.Lit schools = MapBuildings.kind(g, kind(g, "Police Station"));
@@ -841,7 +890,9 @@ public class MapHooksCheck {
         check("a month keeps them lit, the legend and the view", b.lit() != null && b.legendBox() != null && java.util.Arrays.equals(view, b.view())
                 && b.lit().standing() == MapBuildings.works(g, works).standing());
         List<String> crumbs = List.of();
-        b.press(true, "Back to");
+        // The legend's door to the page it was lit from is the chip that ends in a "›".
+        String way = b.legendWords().stream().filter(w -> w.endsWith(" ›")).findFirst().orElse("(no way back)");
+        b.press(true, way);
         crumbs = b.frame.crumbs();
         check("the legend's link leads back to the books, and the set is put out", screen.equals(b.frame.screen()) && crumbs.contains(works.label()) && b.lit() == null && b.legendBox() == null,
                 b.frame.screen() + " " + crumbs);
@@ -875,7 +926,7 @@ public class MapHooksCheck {
         b.frame.pathButton("Wide");
         check("...and wide nothing is lit under it", "wide".equals(b.frame.mode()) && b.lit() == null);
         b.frame.pathButton("On the map");
-        check("...on the map, lit with a way back", b.lit() != null && b.lit().key().equals(care.key()) && b.legendWords().stream().anyMatch(s -> s.startsWith("Back to")));
+        check("...on the map, lit with a way back", b.lit() != null && b.lit().key().equals(care.key()) && b.legendWords().stream().anyMatch(s -> s.endsWith(" ›")));
         b.press(true, "×");
         check("...its legend's × puts it out, the map still forward", b.lit() == null && "ground".equals(b.frame.mode()));
 
@@ -1317,6 +1368,153 @@ public class MapHooksCheck {
     /** The tile a box's first plot is on, as a box of plots. */
     static CityMap.Standing tileOf(CityMap.Standing s) {
         return new CityMap.Standing(0, Math.floorDiv(s.x(), World.TILE) * World.TILE, Math.floorDiv(s.y(), World.TILE) * World.TILE, World.TILE, World.TILE);
+    }
+
+    /* ----- 22: the card's ways on and the lit card (UX23) ----- */
+
+    static void waysOn(Game g, MapBench b) throws Exception {
+        out.println("--- 22. the card's ways on, the lit card's rows and boxes, and the dim ---");
+        BuildingManager bm = g.getBuildingManager();
+        b.frame.open("ground", null, null);
+
+        // The city's own card: its page, Light it, Pull down, and the need it serves.
+        BuildingsTemplate station = kind(g, "Police Station");
+        MapBuildings.Card sc = MapBuildings.card(g, station);
+        check("fixture: a police station's card is open, the city's, with some to pull down", openOn(g, b, "Police Station") && sc.citys() && g.demolishable(station) > 0);
+        String door = b.doorOf(station);
+        List<String> words = b.cardWords();
+        check("the city's own card has its Pull down, Light it and its page (" + door + ")", words.contains("Pull down") && words.contains("Light it") && words.contains(door + " ›"), words.toString());
+        check("...under its name where it belongs, the page's words (" + door.replace(" › ", " · ") + ")", words.contains(door.replace(" › ", " · ")), words.toString());
+        String[] need = MapBench.needServed(g, station);
+        check("...the need it serves, as the sidebar's circle says it" + (need == null ? " (none)" : " (" + need[0] + " " + need[1] + ")"),
+                need == null ? words.stream().noneMatch(w -> w.endsWith(", the need")) : words.contains(need[0]) && words.contains(need[1]), words.toString());
+        check("...its staff with the posts empty: " + MapBench.people(sc.empty()), sc.posts() == 0 || words.contains(MapBench.people(sc.empty()) + (Math.round(sc.empty()) == 1 ? " post" : " posts") + " empty"), words.toString());
+        List<String> cutCity = b.cutWords(false);
+        check("...and every word on the city's card is whole, none cut short", cutCity.isEmpty(), cutCity.toString());
+
+        long had = bm.getQuantity(station.getId()), standing = g.standingToDemolish(station), may = g.demolishable(station);
+        b.press(false, "Pull down");
+        String[] pick = b.pullDownPick();
+        check("Pull down lands on Construction's Pull down with the kind picked, and the card is put away", b.opened() == null && MapBench.constructionScreen().equals(b.frame.screen())
+                && MapBench.pullDownLevel().equals(pick[0]) && station.getName().equals(pick[1]), b.frame.screen() + " " + java.util.Arrays.toString(pick));
+        check("...and nothing is pulled down by it: as many stand, as many may go", bm.getQuantity(station.getId()) == had && g.standingToDemolish(station) == standing && g.demolishable(station) == may);
+        b.frame.open("ground", null, null);
+
+        // No Pull down on an investors' card or the bank's, and none where none may go.
+        BuildingsTemplate shop = kind(g, "Fabrication Shop");
+        Sector manuf = g.getSectors().byKey(Sectors.MANUFACTURING);
+        check("fixture: a works' card is open, the investors', its sector's books in", openOn(g, b, "Fabrication Shop") && MapBuildings.card(g, shop).sector() == manuf && !g.getSectorBooks().get(manuf).isEmpty());
+        words = b.cardWords();
+        long stands = bm.getQuantity(shop.getId());
+        check("an investors' card has no Pull down; its sector's page, its statement and Light all " + MapBench.people(stands),
+                !words.contains("Pull down") && words.contains(manuf.label() + " ›") && words.contains("Its statement ›") && words.contains("Light all " + MapBench.people(stands)), words.toString());
+        check("...under its name how many there are and whose: " + (stands == 1 ? "the only one" : "one of " + MapBench.people(stands)) + " · " + manuf.label(),
+                words.contains((stands == 1 ? "the only one" : "one of " + MapBench.people(stands)) + " · " + manuf.label()) && words.contains("Investors'"), words.toString());
+        SectorFlow.Plant plant = SectorFlow.plant(manuf);
+        int low = plant.lowest();
+        boolean binds = low >= 0 && plant.ratios()[low] < SectorsView.GATE_SAID && Double.isFinite(plant.rate()) && Double.isFinite(plant.let()) == false;
+        check("...how its sector runs, the plant's own: " + runsFigure(manuf) + (binds ? ", cut most by the gate at " + MapBench.pct(plant.ratios()[low]) : ""),
+                runsFigure(manuf) != null && words.contains(runsFigure(manuf)) && words.contains("the sector runs at")
+                        && (binds ? words.stream().anyMatch(w -> w.startsWith("cut most by") && w.endsWith("(" + MapBench.pct(plant.ratios()[low]) + ")")) : words.stream().noneMatch(w -> w.startsWith("cut most by"))), words.toString());
+        check("...what the sector kept after tax, its account and what it owes, the sector page's own (" + MapBench.sectorKept(g, manuf) + ", " + MapBench.sectorAccount(g, manuf) + ")",
+                words.contains("Kept, after tax") && words.contains(MapBench.sectorKept(g, manuf)) && words.contains(MapBench.sectorAccount(g, manuf)), words.toString());
+        List<String> cutTheirs = b.cutWords(false);
+        check("...and every word on the investors' card is whole, none cut short", cutTheirs.isEmpty(), cutTheirs.toString());
+        boolean buyOut = g.isBuyOutable(shop);
+        check("...its foot says what the model says: bought out first where a buy-out can, never \"cannot\" there", buyOut && !g.isCitysToDemolish(shop)
+                && words.stream().anyMatch(w -> w.startsWith("Investors own it: it is bought out first")) && words.stream().noneMatch(w -> w.contains("cannot")), words.toString());
+        b.press(false, "Its statement");
+        String[] books = b.booksOpen();
+        check("its statement door opens the sector's books in the Statement view, at the income statement, and the card is put away", b.opened() == null && manuf.key().equals(books[0]) && "true".equals(books[1])
+                && "Income".equals(books[2]) && "The books".equals(books[3]), java.util.Arrays.toString(books));
+        b.frame.open("ground", null, null);
+        check("fixture: the bank's card is open", openOn(g, b, "Commercial Bank"));
+        words = b.cardWords();
+        check("the bank's card has the bank's chip and its door, and no Pull down", words.contains("The bank's") && words.contains("The bank ›") && !words.contains("Pull down"), words.toString());
+        b.frame.key(KeyCode.ESCAPE);
+        BuildingsTemplate fixed = null;
+        for (BuildingsTemplate t : bm.getTemplates()) {
+            if (fixed == null && MapBuildings.onMap(t) && bm.getQuantity(t.getId()) > 0 && MapBuildings.card(g, t).citys() && g.demolishable(t) == 0 && !t.isBridge()) fixed = t;
+        }
+        if (fixed == null) {
+            out.println("      skipped: no kind of the city's stands with none to pull down");
+        } else {
+            check("fixture: a card of the city's with none to pull down is open (" + fixed.getName() + ")", openOn(g, b, fixed.getName()));
+            check("...it has no Pull down", !b.cardWords().contains("Pull down"), b.cardWords().toString());
+            b.frame.key(KeyCode.ESCAPE);
+        }
+
+        // Light it, and Light all N: the kind, every one of it.
+        check("fixture: a police station's card is open again", openOn(g, b, "Police Station"));
+        b.press(false, "Light it");
+        check("Light it lights the kind, and its standing is the model's", b.lit() != null && b.lit().key().equals(MapBuildings.kind(g, station).key()) && b.lit().kinds().size() == 1
+                && b.lit().standing() == bm.getQuantity(station.getId()), String.valueOf(b.lit()));
+        b.putOut();
+        b.frame.key(KeyCode.ESCAPE);
+        check("fixture: a works' card is open again", openOn(g, b, "Fabrication Shop"));
+        b.press(false, "Light all");
+        check("Light all " + MapBench.people(stands) + " lights the kind, all of it", b.lit() != null && b.lit().key().equals(MapBuildings.kind(g, shop).key()) && b.lit().standing() == stands, String.valueOf(b.lit()));
+        b.putOut();
+        b.frame.key(KeyCode.ESCAPE);
+
+        // The lit card: counts and shares, the sites, the boxes, and the dim.
+        quiet(() -> ham.citybuildersim.ui.FollowBench.fx(() -> { bm.addStack(shop, 2, false); return null; }));
+        MapBuildings.Lit set = MapBuildings.works(g, manuf);
+        check("fixture: sites of the works are building, and two or more kinds of it stand", set.onSite() >= 2 && set.present().stream().filter(k -> k.standing() > 0).count() >= 2, "on site " + set.onSite());
+        b.frame.open("ground", null, null);
+        b.light(set);
+        b.frame.mapIdle(IDLE_MS);
+        List<String> legend = b.legendWords();
+        List<MapBuildings.Kind> rows = set.present();
+        check("the lit card's head says what is lit and how many stand, the rest dimming: Lit: " + set.title() + ", " + MapBench.people(set.standing()) + " standing",
+                legend.contains("Lit:") && legend.contains(set.title()) && legend.contains(MapBench.people(set.standing()) + " standing · the rest of the map dims")
+                        && set.standing() == rows.stream().mapToLong(MapBuildings.Kind::standing).sum(), legend.toString());
+        List<String> cutLit = b.cutWords(true);
+        check("...and every word on the lit card is whole, its line and its door's name too, none cut short", cutLit.isEmpty(), cutLit.toString());
+        boolean listed = true;
+        for (int i = 0; i < Math.min(rows.size(), MapBench.legendRows()); i++) {
+            listed &= legend.contains(rows.get(i).template().getName()) && legend.contains(MapBench.people(rows.get(i).standing()));
+        }
+        check("...each kind a row with its name and count, the most standing first", listed, legend.toString());
+        double sum = 0;
+        long percents = 0;
+        boolean each = true;
+        for (MapBuildings.Kind k : set.kinds()) {
+            sum += set.share(k);
+            percents += Math.round(set.share(k) * 100);
+            each &= Math.abs(set.share(k) - (double) k.standing() / set.standing()) < 1e-12;
+        }
+        check("...each kind's share of the standing is its count over the whole, adding to one (" + sum + ") and to 100% within rounding (" + percents + ")",
+                each && Math.abs(sum - 1) < 1e-9 && Math.abs(percents - 100) <= set.kinds().size() / 2.0 + 0.5);
+        String queue = MapBench.queueWords(g);
+        check("...the sites still building a row of their own: " + MapBench.people(set.onSite()) + (queue.isEmpty() ? "" : ", ~" + queue + " at the queue"),
+                legend.contains("On site, still building") && legend.contains(MapBench.people(set.onSite()))
+                        && (queue.isEmpty() ? legend.stream().noneMatch(w -> w.endsWith(" at the queue")) : legend.contains("~" + queue + " at the queue")), legend.toString());
+        check("...a foot says a building opens its card up close and a kind's box lights it alone", legend.contains("Up close, a building opens its card · a kind's box lights it alone"), legend.toString());
+        check("...no way back to a page, for a set lit by hand with none", legend.stream().noneMatch(w -> w.endsWith(" ›")), legend.toString());
+        boolean[] site = b.siteBox();
+        String siteTip = b.siteTip();
+        check("the sites' box lights nothing: it has no press, and its tip says they have no place on the map until they open",
+                site[0] && !site[1] && siteTip != null && siteTip.contains("no place on the map until it opens"), java.util.Arrays.toString(site) + " " + siteTip);
+
+        BuildingsTemplate first = rows.get(0).template(), second = rows.get(1).template();
+        check("every kind's box is ticked while the set is lit whole", b.kindBoxOn(first) && b.kindBoxOn(second) && b.lit().kinds().size() == set.kinds().size());
+        check("a kind's box lights that kind alone: the map has it and no other, the card still lists them all", b.pressKindBox(first) && b.lit().kinds().size() == 1
+                && b.lit().kinds().get(0).template().getId() == first.getId() && b.cardSet().kinds().size() == set.kinds().size() && b.kindBoxOn(first) && !b.kindBoxOn(second)
+                && b.legendWords().contains(second.getName()), String.valueOf(b.lit()));
+        b.frame.mapIdle(IDLE_MS);
+        check("...and the rest of the map still dims, for what is lit stands", b.dimmed());
+        check("another kind's box lights that one alone", b.pressKindBox(second) && b.lit().kinds().size() == 1 && b.lit().kinds().get(0).template().getId() == second.getId() && b.kindBoxOn(second) && !b.kindBoxOn(first));
+        check("pressed again, every kind of the set is lit again", b.pressKindBox(second) && b.lit().key().equals(set.key()) && b.lit().kinds().size() == set.kinds().size() && b.kindBoxOn(first) && b.kindBoxOn(second));
+        b.pressKindBox(first);
+        b.putOut();
+        b.light(set);
+        check("a set put out and lit again has every kind lit, the box pressed before forgotten", b.lit().kinds().size() == set.kinds().size() && b.kindBoxOn(first));
+        b.frame.mapIdle(IDLE_MS);
+        check("the rest of the map dims while the set is lit", b.dimmed());
+        b.putOut();
+        b.frame.mapIdle(IDLE_MS);
+        check("...and nothing dims once it is put out", !b.dimmed() && b.lit() == null && b.legendBox() == null);
     }
 
     static void grown() throws Exception {

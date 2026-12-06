@@ -1,14 +1,11 @@
-# gate of Merge batch/CBAC1: the central bank's paper at amortised cost: its purchase premiums and discounts amortised into its profit by the interest method, not marked at purchase (BPM1's call 4), 0.9.286
+# gate of Merge batch/AP13: a played city's islands (Jerus 12-06, slot 6 "very slow"): every month the islands notice surveys again each island a bridge can reach (`Inbox.takeIslands` -> `BuildAdvice.shown` -> `linkOf` -> `Game.bridgeSurvey`, which keeps one survey), and each survey walks all 119,808 owned tiles through `World.idsNear` past its 100,000-tile memory: 14-19 s of a month at 19.1 million people, on the FX thread. Keep a survey per island under the key the one kept survey has, and find each landmass's seed tiles once per ground; exact, the month 14.5 s -> about 1.1 s in the prototype, 0.9.289
 # date: 2026-12-06
 # earth-2.bin: named
-# nightly: 2026-12-05 03:29 0.9.279 1612482c0 4,000 months: RED, exit 1 in 652 s: FAIL a building on the map moved 1 time(s), months 2002-2002; nightly tier RED, exit 4; merges since e6f327d91ba6930e9cdfce63a4d8caa1e14eda2d..1612482c07c6acac4e7b3acb3e22ee984ecaa9ae: 1612482c0 Merge batch/UX22: after UX24: Finances, the Bank, the central bank and Trade redrawn to UX19C's picks (Jerus, 12-02: "yes do the recommended"): the hub as the city's balance sheet, one page each for the position, the book, the fund, the bank's books and the vault and the $, the Bank's switch (the commercial bank, the central bank, the bond market moved from Finances), the dials as one home for the rate and the currency, the Statement view kept (Jerus: "still showing as an accounting statement"), the bank's sheet and Trade's goods by partner as Sankeys; two model changes, both built (the fund's What it earns, the floor under the vault), 0.9.279;d302dd174 Merge batch/UX20: after UX24, beside UX22: People, Household money (everyone's month as one matrix you can click, Jerus 12-02, and a household's month as a Sankey), Services and Government (the month as a Sankey) redone to UX19A's picks; Output moves to Sectors > The economy; read-only getters, and one model change: the household statement's fee parts (it charges home fuel and parking and prints neither, so it does not foot), 0.9.278;6f98e56b6 Merge batch/UXE1: no word at or past a drawn edge (Jerus, 12-03: "some words are right on the edge, and sometimes outside"): TimeChart's flag labels cut at the chart's right edge, on every chart, and the bank-failed toast over the bottom console, both found by UX22's pictures; each asserted inside its box. Claude, interface only, 0.9.277;593c814ee Merge batch/LE1: identify borrowers and connected groups before exposing a large-exposure limit, 0.9.276;ec8ff212c Merge batch/EDU3: attendance by year, the next step of EDU2: a basic stage teaches a share of its age, by the year's enrolment rate, as `ArrivalMix.tradeShareAt()` has the apprentices by year, so 1900's town has its high school and one in ten of its teens the diploma; today a high school or college a 1900 city builds teaches every teen it can seat, 0.9.275;e89cb7aed Merge batch/MED2: health: today's causes (MED1 ★1). Heart disease, stroke, cancer, diabetes and kidney failure as named shares of today's base by band, at Canada's 2024 rates, each with its history factor; the elders' fitted to the life tables of 1921, 1951 and 1981. Today's pneumonia, children's diarrhoea and TB named past 1980 (R6-G-K ★2). Booked, saved and on the Services table. An ensemble, 0.9.274; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 1 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-05-1612482c0-vBehJGqk
-# suite: 301 harnesses run in 3313s: 291 passed, 10 failed
+# nightly: 2026-12-06 03:02 0.9.286 ed9b03600 4,000 months: RED, exit 1 in 588 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-06-ed9b03600-v0aRqI6A
+# suite: 297 harnesses run in 3002s: 288 passed, 9 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
-HousingDoorCheck | exit 1
-HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
-HousingDoorCheck | HousingDoorCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -16,32 +13,32 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
+AutoBuildCheck | exit 1
+AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
+AutoBuildCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound FAIL
-MonetaryCheck | a higher rate causes fewer funded homes to start before the window FAIL
-MonetaryCheck | that higher-rate supply shortage raises the same class's rents later FAIL
-MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
-MonetaryCheck | 4 FAILED
+MonetaryCheck | (c) contrary town 21 names its cause: a grocery shortage in the months that carry it, and at the shelf's floor its effect is positive FAIL
+MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
+MonetaryCheck | 3 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, as many people live there, to the person          FAIL
-DenominationCheck | a decade on, output is the same                                FAIL  19.9500997963 != 18.7514422055  (0.0639 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  272.7218980252 != 267.9578137636  (0.0178 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0003458045 != 0.0003361545  (0.0287 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  2.5849132026 != 2.5132887091  (0.0285 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0140220775 != 0.0131685065  (0.0648 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  957.9101520806 != 947.5067076615  (0.0110 apart)
-DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0000000000 != -0.0007361071  (0.000290 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  165.1271376300 != 157.7219802903  (0.0470 apart)
-DenominationCheck | 9 FAILED
-HealthCheck | exit 1
-HealthCheck | ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care FAIL
-HealthCheck | 1 FAILED
+DenominationCheck | a decade on, output is the same                                FAIL  2.9533079835 != 2.9533096718  (5.72e-07 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  36.9815584230 != 36.9797630564  (4.85e-05 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000456066 != 0.0000456063  (6.77e-06 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.6697684749 != 0.6696979769  (0.000105 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0037611982 != 0.0037607911  (0.000108 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  296.0771692441 != 296.0762251903  (3.19e-06 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  204.2347244968 != 204.2464630010  (5.75e-05 apart)
+DenominationCheck | 7 FAILED
+PriceLevelCheck | exit 1
+PriceLevelCheck | --twin-played: the twins part only where rounding parts two cities of one level (month 71: 0 same-level pairs and 1 across) FAIL
+PriceLevelCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 48 month(s) FAIL
-GroundSkipCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  2 Rod Mills, 2.5 minutes
+CopperRefiningCheck | 1 FAILED

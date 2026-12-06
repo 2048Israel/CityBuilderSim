@@ -17,7 +17,7 @@
 
 **Uses:** [WageBand](WageBand.md) (8), [LabourMarket](LabourMarket.md) (7), [JobType](JobType.md) (5), [PolicyPreview](PolicyPreview.md) (4), [Formats](Formats.md) (2), [Game](Game.md) (2), [WorldMeasures](WorldMeasures.md) (2), [PopulationManager](PopulationManager.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1)
 
-**Used by (2):** [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md)
+**Used by (3):** [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md)
 
 ## Sections
 

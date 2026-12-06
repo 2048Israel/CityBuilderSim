@@ -43,6 +43,9 @@ final class MapLit {
     /** How far past the tiles in view a site's own district is looked for, in plots: a site is under 8 wide and listed with its middle's district. */
     private static final long SITE_PAD = 8;
 
+    /** How much of the map's own picture the dark fill takes while a set is lit (UX23, mockup 16): 0 leaves it, 1 is black; nothing dims with no set lit. */
+    static final double DIM_ALPHA = 0.55;
+
     /** The most buildings outlined in a view: MOST_BOXES, or a check's own, to see the line at a smaller set. */
     int most = MOST_BOXES;
 
@@ -147,11 +150,15 @@ final class MapLit {
     private List<CityMap.Standing> outlined = List.of();
     private int tilesTinted, districtsTinted;
 
+    /** Whether the last frame dimmed the rest of the map (a set lit with something standing). */
+    private boolean dimmed;
+
     /** Lights a set, or none (null): true when what is lit moved. A set of the same kinds keeps what was read of the map. */
     boolean set(MapBuildings.Lit next) {
         boolean[] was = types;
         String toneWas = lit == null ? null : lit.tone();
         lit = next;
+        if (next == null) dimmed = false;
         types = next == null ? new boolean[0] : next.types();
         citys = new boolean[types.length];
         jacket = well = -1;
@@ -183,6 +190,7 @@ final class MapLit {
     List<CityMap.Standing> outlined() { return outlined; }
     int tilesTinted() { return tilesTinted; }
     int districtsTinted() { return districtsTinted; }
+    boolean dimmed() { return dimmed; }
 
     private void forget() {
         map = null;
@@ -197,8 +205,17 @@ final class MapLit {
     void draw(GraphicsContext gc, MapFrame f, CityMap shown) {
         outlined = List.of();
         tilesTinted = districtsTinted = 0;
+        dimmed = false;
         if (shown == null) return;
-        if (types.length > 0) drawSet(gc, f, shown);
+        if (types.length > 0) {
+            // The rest of the map goes dark under the lit boxes (UX23): one translucent fill over the view, the set drawn on it.
+            if (lit != null && lit.standing() > 0) {
+                gc.setFill(Color.web(Palette.PANEL).deriveColor(0, 1, 1, DIM_ALPHA));
+                gc.fillRect(0, 0, f.width(), f.height());
+                dimmed = true;
+            }
+            drawSet(gc, f, shown);
+        }
         if (marked != null) outline(gc, f, marked, Color.web(Palette.TEXT), 0.12, 2);
     }
 

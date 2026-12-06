@@ -20,7 +20,7 @@
 
 **Uses:** [BuildCard](BuildCard.md) (42), [Sector](Sector.md) (24), [Game](Game.md) (12), [SectorFlow](SectorFlow.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (4), [SectorBooks](SectorBooks.md) (3), [Formats](Formats.md) (2), [Sectors](Sectors.md) (2), [BuildAdvice](BuildAdvice.md) (1)
 
-**Used by (12):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [SectorsViewCheck](SectorsViewCheck.md)
+**Used by (13):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [SectorsViewCheck](SectorsViewCheck.md)
 
 ## Sections
 

@@ -1,0 +1,9 @@
+Merged UX23 proof: main102e9d5de versus branchf5dfcec8d, identical temporary AllChecks child-flag injection, named LongPlaytest on gatebox. Both wrappers TRACE_EXIT0/TRACE_DONE.
+bank main6=1eb2465b859f3bb29e271d6785c41a97 branch6=1eb2465b859f3bb29e271d6785c41a97 lines=2405/2405 equal=True
+bonds main6=48b43ed19669e0106a081e3f11d299e6 branch6=48b43ed19669e0106a081e3f11d299e6 lines=2405/2405 equal=True
+borrow main6=e97cee2931f2477168bf64597e55d782 branch6=e97cee2931f2477168bf64597e55d782 lines=31/31 equal=True
+build main6=1dcb0f03b857c8224f3a6fd5aaad74cc branch6=1dcb0f03b857c8224f3a6fd5aaad74cc lines=2405/2405 equal=True
+house main6=836b083f1a8cedfbe6a9b220947e3103 branch6=836b083f1a8cedfbe6a9b220947e3103 lines=2405/2405 equal=True
+labour main6=59f19b417c339cec213aec147fdbe306 branch6=59f19b417c339cec213aec147fdbe306 lines=2405/2405 equal=True
+month main6=cead6902e41623291e19a0d026eee5fd branch6=cead6902e41623291e19a0d026eee5fd lines=2405/2405 equal=True
+pop main6=2e35db2637bfb6c58d98514bba3cd5ad branch6=2e35db2637bfb6c58d98514bba3cd5ad lines=2405/2405 equal=True

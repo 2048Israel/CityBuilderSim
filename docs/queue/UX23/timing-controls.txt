@@ -1,0 +1,15 @@
+QUIET HARD causal timing controls, 2026-12-06 (Atlantic local times in contexts).
+Main source d76c762e40468eb6dc363e242d1137e99a2613e5 and branch source831d1d18e3abd5655047a7298d21cad108708bd3; both fresh detached worktrees0dirty source lines.
+Main admitted00:35:05 after CBAC1 ensemble ended; fresh committed53.44995%; one distinct serve cwd check-check.D5kJ3w throughout (runner/watchdog same cwd).
+Branch admitted00:37:44; committed54.99576%; one distinct serve cwd check-check.JQlLI9 throughout; no competing job in20-second process-cwd audit.
+Each raw tools/check-box.sh SaveSlotCheck MapCheck --timing ran HARD,137/138seconds, exit4,1 SaveSlot+2 Map assertions red. No source or budget changes.
+SaveSlotCheck.clockCost: whole due step(city) median34.408ms(main),34.1655ms(branch)>SaveWriter.CLOCK_MS25; plain-month medians20.1/20.5ms.
+Main due samples36.8,35.7,34.4,33.2,33.7; branch34.2,35.2,35.4,32.7,34.1. Every warm/measured due month really wrote exactly one named autosave.
+SaveSlot clocks simulation plus main-thread snapshot/handoff, not the later awaited writer completion. Live queued class FS3 applies.
+MapCheck sidecar single write/read wall timers use compressed in-memory byte arrays, not filesystem I/O. 5B fixture14901districts11.21MB raw;10B29601districts22.26MB raw.
+Main5B write/read361/577ms,10B565/913ms; branch5B367/534ms,10B582/920ms against unchangedSIDECAR_MS500. Stable on quiet main/branch, not merely shared-host load.
+TSV has main577.329ms(read5B),564.568ms(write10B); branch534.451ms(read5B),582.262ms(write10B). && short-circuit omits the failing10B read timer from TSV; full logs retain913/920ms.
+SaveSlotCheck, SaveWriter, HistorySave, DataSave, CityMap and MapCheck source are byte unchanged d76->831; Game only adds demolition-description read helpers. No performance mechanism was mended here.
+FS6 is shipped, so Map requires a fresh queued fix. Read-only tools/batch-id.sh MSC1 exited0(available); root decides/queues the follow-up. Trace/optimize these costs while preserving the current budgets and native workloads.
+The conditional quiet-green -> fresh full18 route was not taken: both quiet controls retain exactly the original3 reds. Existing full18 source831 result remains15green + Plan PW2-B + these now-causally-main timing reds, until root names the fresh Map fix and judges its known-red records.
+Artifacts: target/ux23-timing-causal/{main,branch} contains original TSVs, labels/known-reds, suite, two harness logs, launcher logs and full quiet contexts. No owned jobs remain.

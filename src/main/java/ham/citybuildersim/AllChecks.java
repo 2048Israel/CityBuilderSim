@@ -58,7 +58,7 @@ public class AllChecks {
         "UiSteadyCheck", "NeedsBarCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
         "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "MapHooksCheck",
         "HeldQuotesCheck", "BooksPanelCheck", "PanelPagesCheck",
-        "MoneyPagesCheck", "SankeyCheck", "SchoolAttendanceCheck", "PlantFreightCheck", "PowerFloorCheck", "DrawnEdgeCheck"
+        "MoneyPagesCheck", "SankeyCheck", "PromisesFlowCheck", "SchoolAttendanceCheck", "PlantFreightCheck", "PowerFloorCheck", "PolicyPagesCheck", "ConstructionPageCheck", "DrawnEdgeCheck"
     };
 
     /** How many harnesses a soft, logged run runs at once (SP1); memory, not the cores, bounds it. */
@@ -104,7 +104,7 @@ public class AllChecks {
     static final int CPU_SAMPLES = 3;
 
     /** GB5: the harnesses that start the JavaFX toolkit (ui.FollowBench.startJavaFx; TimingCheck 10 keeps the list whole). */
-    static final List<String> DISPLAY = List.of("BooksPanelCheck", "BorrowScreenCheck", "ChainPictureCheck", "ChartFitCheck", "DrawnEdgeCheck", "FinancesPanelCheck", "FrameCheck", "FundingPageCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyPagesCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "ReplayCheck", "SankeyCheck", "SectorPictureCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
+    static final List<String> DISPLAY = List.of("BooksPanelCheck", "BorrowScreenCheck", "ChainPictureCheck", "AlertsCheck", "ChartFitCheck", "ConstructionPageCheck", "DrawnEdgeCheck", "FinancesPanelCheck", "FrameCheck", "FundingPageCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyPagesCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "PolicyPagesCheck", "RankingsCheck", "ReplayCheck", "SankeyCheck", "SectorPictureCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
 
     /** Longest first when no previous run's seconds can be read (HA1, 2026-11-12 medians). */
     static final List<String> LONGEST_FIRST = List.of("KeptCheck", "KeptTimingCheck", "CentralBankCheck", "MapCheck", "GlobeCheck", "ShortSellingCheck", "LandmassCheck", "LongPlaytest", "CopperRefiningCheck", "EarthTerrainCheck");

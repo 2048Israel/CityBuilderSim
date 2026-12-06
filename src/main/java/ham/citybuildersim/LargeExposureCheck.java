@@ -505,6 +505,24 @@ public final class LargeExposureCheck {
         check("...and the bank's exposure grew by what it lent and no more", Math.abs(g.bankExposureOf(sector) - exposureBefore - lent) <= TOL);
         check("...none of it the largest firm's", lg.owed(first(sector)) <= top + TOL);
 
+        // Lend while the other firms are still within the limit. The off-dial loan below can put them over it;
+        // switching the dial back on does not extinguish that debt, and a later loan cannot undo it.
+        // Reserve the whole off-dial request: it can consume at most that much room, leaving section 7 a loan to save.
+        double unreserved = lg.room(sector) - asked;
+        check("fixture: the industry has room beyond the later off-dial loan", unreserved > 0);
+        double lentTo = Math.min(within, HALF_ROOM * unreserved), firstBefore = lg.owed(first(sector)), exposureNow = g.bankExposureOf(sector);
+        boolean othersStartUnder = true;
+        for (int k = 2; k <= LargeExposures.REST; k++) othersStartUnder &= lg.groupOwed(new LargeExposures.Borrower(sector, k)) <= lg.limitAmount() + EPS;
+        check("fixture: the other three largest groups start within the limit", othersStartUnder);
+        check("fixture: the industry has room for a project after the shortfall loans", lentTo > 0 && credit.canFundProject(sector, lentTo));
+        credit.issueLoan(sector, lentTo, month);
+        boolean othersUnder = true;
+        for (int k = 2; k <= LargeExposures.REST; k++) othersUnder &= lg.groupOwed(new LargeExposures.Borrower(sector, k)) <= lg.limitAmount() + TOL;
+        out.printf("  lent the industry %.2f within its room: its largest firm owed %.2f, now %.2f%n", lentTo, firstBefore, lg.owed(first(sector)));
+        check("the loan within the room enters the book", Math.abs(g.bankExposureOf(sector) - exposureNow - lentTo) <= TOL);
+        check("...none of it the firm at its limit's", Math.abs(lg.owed(first(sector)) - firstBefore) <= TOL);
+        check("...and none of its other three largest past the limit", othersUnder);
+
         bank.rules().set(dial, BankRules.LARGE_EXPOSURE_DEFAULT);
         check("the dial back at 0: the project is funded", credit.canFundProject(sector, x));
         check("...the bank lends the whole of it", credit.projectLoanRoom(sector, x) >= x - TOL);
@@ -517,17 +535,8 @@ public final class LargeExposureCheck {
         check("...refuses nothing, and does not say the limit", credit.getLargeExposureRefused(sector) == refusedOff
                 && credit.getShortReason(sector) != BusinessDebtManager.ShortReason.LARGE_EXPOSURE);
 
-        // ...and the project within the room, lent at the dial: its firms with room take it, the firm at its limit none (REV-LE1).
         bank.rules().set(dial, v);
-        double lentTo = Math.min(within, HALF_ROOM * lg.room(sector)), firstBefore = lg.owed(first(sector)), exposureNow = g.bankExposureOf(sector);
-        check("fixture: the industry has room for a project after the shortfall loans", lentTo > 0 && credit.canFundProject(sector, lentTo));
-        credit.issueLoan(sector, lentTo, month);
-        boolean othersUnder = true;
-        for (int k = 2; k <= LargeExposures.REST; k++) othersUnder &= lg.groupOwed(new LargeExposures.Borrower(sector, k)) <= lg.limitAmount() + TOL;
-        out.printf("  lent the industry %.2f within its room: its largest firm owed %.2f, now %.2f%n", lentTo, firstBefore, lg.owed(first(sector)));
-        check("the loan within the room enters the book", Math.abs(g.bankExposureOf(sector) - exposureNow - lentTo) <= TOL);
-        check("...none of it the firm at its limit's", Math.abs(lg.owed(first(sector)) - firstBefore) <= TOL);
-        check("...and none of its other three largest past the limit", othersUnder);
+        check("fixture: the reserved room leaves section 7 a loan through the gate", lg.room(sector) > 0);
         bank.rules().set(dial, BankRules.LARGE_EXPOSURE_DEFAULT);
         return new Gate(sector, v, x, asked, true);
     }

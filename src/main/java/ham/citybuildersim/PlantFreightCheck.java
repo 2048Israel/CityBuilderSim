@@ -17,6 +17,9 @@ import java.util.Map;
  * haul of month t-1's cargo (Game.startOfMonthUpdate(): buyPowerFuel() just before chargeFreight()), so the plants' fuel is billed at the
  * shares in force while it moved, in the same haul as the works' cargo, and no row crosses a save. A harness reads the sectors' rows and
  * the shares BEFORE the month that bills them runs, and Haulage's figures and the statements after it.
+ * These modern coal fixtures assert that automatic building, historical forms and pending demolitions cannot change their nameplates
+ * before the haul. Nameplate quantities are held before it too: construction can open a shop after the haul. The held quantities are weighed by
+ * Haulage.nameplateNeed() after the haul has struck its trade shares; closing nameplates belong to the next haul.
  *
  * What this has to prove:
  *   1. THE PLANTS' COAL FROM THE CITY'S OWN MINE IS HAULED: in a city that burns coal from its own mine and has no works buying coal,
@@ -78,6 +81,27 @@ public class PlantFreightCheck {
        THE FIXTURE
        ===================================================================== */
 
+    /** The nameplate quantities that stood before the haul, with its later trade weights applied by the real Haulage method. */
+    static final class Nameplate extends Sector {
+        final double[] input = new double[Good.values().length], output = new double[Good.values().length];
+        final boolean[] captive = new boolean[Good.values().length];
+
+        Nameplate(Sector s) {
+            super(s.key(), s.label(), s.group());
+            for (Good g : s.goodsUsed()) uses(g);
+            for (Good g : s.goodsMade()) makes(g);
+            for (Good g : Good.values()) {
+                input[g.ordinal()] = s.getInputAtCapacity(g);
+                output[g.ordinal()] = s.getCapacity(g);
+                captive[g.ordinal()] = s.captive(g);
+            }
+        }
+
+        @Override public double getInputAtCapacity(Good g) { return input[g.ordinal()]; }
+        @Override public double getCapacity(Good g) { return output[g.ordinal()]; }
+        @Override public boolean captive(Good g) { return captive[g.ordinal()]; }
+    }
+
     /** One month run: what stood before the haul billed it, and what Haulage and the statements held after. */
     static final class Month {
         /** PowerPriceCheck's step: the book the fuel was struck from, the units drawn at home and abroad. */
@@ -89,8 +113,9 @@ public class PlantFreightCheck {
         double sectorsLegs, sectorsCoalHome, sectorsCoalExported;
         /** After: the plants' row's legs at those shares (Haulage.legTonnes() of the row), and the units it holds. */
         double plantsLegs, rowLocal, rowImported;
-        /** After: Haulage's tonnes billed, carried and need, the need the sectors' own nameplates make, and the part of it that is the plants'. */
+        /** After: Haulage's tonnes billed, carried and need, the held sectors' nameplates at the haul's trade weights, and the plants' part. */
         double tonnes, carried, need, sectorsNeed, plantsNeed;
+        final Map<String, Double> sectorsNeedBy = new LinkedHashMap<>();
         /** After: the utility's freight paid, and by what it was billed as. */
         double freight;
         Map<String, Double> freightBy;
@@ -119,6 +144,16 @@ public class PlantFreightCheck {
         }
         m.home = fr.getHomeShare();
         m.quay = fr.getQuayShare();
+        // nextMonth() runs the auto-builder, recipe/form resets and pending closures before startOfMonthUpdate() hauls.
+        // They are inactive in these fixtures: pass() returns while off; Recipes returns for modern founding; no form or closure is pending.
+        boolean allFitted = g.getBuildingManager().getStacksView().stream().noneMatch(BuildingsStacks::hasUnfitted);
+        boolean closing = g.getBuildingManager().getControl().demolitions().stream().anyMatch(d -> d.closing);
+        check("fixture: no pre-haul auto-build, historical recipe/form reset or pending demolition can change the held nameplates",
+                !g.getAutoBuilder().isOn() && !g.foundedUnfitted() && allFitted && g.getEquipmentForms().driven().isEmpty()
+                        && !closing && g.autoBuildProbeForTest == null,
+                "auto " + g.getAutoBuilder().isOn() + ", historical " + g.foundedUnfitted() + ", all fitted " + allFitted + ", closing " + closing);
+        Map<String, Nameplate> nameplates = new LinkedHashMap<>();
+        for (Sector s : g.getSectors().all()) if (s != fr) nameplates.put(s.key(), new Nameplate(s));
         m.sectorsLegs = sectorsLegs(g, m);
         for (Sector s : g.getSectors().all()) {
             m.sectorsCoalHome += s.unitsBoughtLocal(Good.THERMAL_COAL);
@@ -133,7 +168,11 @@ public class PlantFreightCheck {
         m.carried = h.getCarried();
         m.need = h.getNeed();
         m.plantsNeed = h.plantsNeed();
-        for (Sector s : g.getSectors().all()) m.sectorsNeed += h.nameplateNeed(s);
+        for (Nameplate s : nameplates.values()) {
+            double need = h.nameplateNeed(s);
+            m.sectorsNeedBy.put(s.key(), need);
+            m.sectorsNeed += need;
+        }
         m.freight = c.u.getFuelFreight();
         m.freightBy = new LinkedHashMap<>(c.u.getFuelFreightBy());
         return m;
@@ -167,6 +206,7 @@ public class PlantFreightCheck {
         hauled(c, m);
         paid(c, m);
         counted(c, m);
+        opening();
         delivered(c);
         both(c);
         firstAndWhole();
@@ -278,6 +318,7 @@ public class PlantFreightCheck {
         }
         System.out.printf("   need %.3f t = the sectors' %.3f t + the plants' %.3f t (the fuel burned %s at the leg price over the quote: %.3f t); standing %.3f t, share dealt %s%n",
                 m.need, m.sectorsNeed, m.plantsNeed, m.step.book.fuel, want, h.getStanding(Trade.CITY), h.sectorShares().get(Trade.CITY));
+        System.out.println("   held sector nameplates at the haul's weights: " + m.sectorsNeedBy);
         check("the need holds the plants' legs: the need less the sectors' own nameplates is plantsNeed(), positive, to 1e-9",
                 m.plantsNeed > 0 && near(m.need - m.sectorsNeed, m.plantsNeed, TO_THE_CENT), f(m.need - m.sectorsNeed) + " against " + f(m.plantsNeed));
         check("plantsNeed() is the fuel the struck book burned at its tonnes a unit and the leg a received tonne weighs, to 1e-9", near(m.plantsNeed, want, TO_THE_CENT),
@@ -291,6 +332,51 @@ public class PlantFreightCheck {
         check("the mine's coal sold to the plants is no longer counted as exported: the export share struck at the haul counts it among the units bought at home, to 1e-9",
                 near(price.out(Good.THERMAL_COAL) / q, exportShare, TO_THE_CENT), f(price.out(Good.THERMAL_COAL) / q) + " against " + f(exportShare) + " (all of it shipped, 1, before)");
         sectionEnd();
+    }
+
+    /* ---------- 3b ---------- */
+
+    /** A shop explicitly finishing after the haul must not enter the saved need until the following haul. */
+    static void opening() {
+        section("3b. a store opening after the haul belongs to the next haul's nameplates");
+        PowerPriceCheck.City c = PowerPriceCheck.town("pfr1-opening", true, 0);
+        PowerPriceCheck.play(c, PowerPriceCheck.WARM);
+        Game g = c.g;
+        BuildingManager b = g.getBuildingManager();
+        BuildingsTemplate store = b.getTemplateByName("Convenience Store");
+        long before = b.countByName(store.getName());
+        Game.BuildResult placed = g.buildStack(store, 1, false);
+        BuildingsStacks site = b.getStack(store);
+        check("fixture: an ordinary store order is on site, with no new store standing before the haul",
+                placed == Game.BuildResult.SUCCESS && site != null && site.getUnderConstruction() > 0 && b.countByName(store.getName()) == before, placed + "");
+        if (site == null) { sectionEnd(); return; }
+        // Gift the scratch site its earlier work; the real month must supply its last point and open it after charging freight.
+        site.setConstructionProgress(site.pointsOnSite() - 1);
+        check("fixture: the store site owes exactly its last point before the month runs", site.owedPoints() == 1,
+                f(site.owedPoints()) + " points owed");
+        Month m = month(c);
+        long opened = b.countByName(store.getName()) - before;
+        Haulage h = g.getSectors().freight().haulage();
+        double closingNeed = 0;
+        for (Sector s : g.getSectors().all()) closingNeed += h.nameplateNeed(s);
+        double added = opened * store.uses(Good.GRAINS) * Good.GRAINS.tonnesPerUnit();
+        double retailChange = h.nameplateNeed(g.getSectors().retail()) - m.sectorsNeedBy.get(Sectors.RETAIL);
+        System.out.printf("   opened %d store(s): Retail gained %.9f t, the stores' grains %.9f t; held sectors %.9f t, closing sectors %.9f t, saved need %.9f t%n",
+                opened, retailChange, added, m.sectorsNeed, closingNeed, m.need);
+        check("fixture: the month really opened the store after the haul, adding its own grain legs at nameplate",
+                opened > 0 && b.getPointsBuilt() >= 1 && added > 0 && near(retailChange, added, TO_THE_CENT),
+                f(retailChange) + " against " + f(added) + "; actual work " + f(b.getPointsBuilt()));
+        check("closing nameplates cannot replace the haul's held nameplates: the late read breaks the original 1e-9 equality",
+                closingNeed > m.sectorsNeed && !near(m.need - closingNeed, m.plantsNeed, TO_THE_CENT), f(m.need - closingNeed) + " against " + f(m.plantsNeed));
+        check("the actual whole haul is still the sectors' cargo plus the plants' legs, all carried, to 1e-9",
+                near(m.tonnes, m.sectorsLegs + m.plantsLegs, TO_THE_CENT) && near(m.carried, m.tonnes, TO_THE_CENT),
+                f(m.tonnes) + " against " + f(m.sectorsLegs) + " + " + f(m.plantsLegs));
+        check("the actual bill is the sectors' Haulage lines plus the plants' line, the utility pays its lines, and money conserves",
+                near(h.getBill(), sectorsLines(g, Haulage.BILLED_AS) + m.freightBy.getOrDefault(Haulage.BILLED_AS, 0.0), TO_THE_CENT)
+                        && near(m.freight, m.freightBy.values().stream().mapToDouble(Double::doubleValue).sum(), TO_THE_CENT)
+                        && Math.abs(m.step.audit.residual) <= MoneyAudit.tolerance(m.step.audit.moved()), f(h.getBill()) + "; audit " + f(m.step.audit.residual));
+        sectionEnd();
+        counted(c, m);
     }
 
     /* ---------- 4 ---------- */

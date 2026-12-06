@@ -1,0 +1,15 @@
+UX23 final receipt audit: main source d76c762e40468eb6dc363e242d1137e99a2613e5; branch source 831d1d18e3abd5655047a7298d21cad108708bd3.
+target/ux23-pictures8.out contains PICTURES8_DONE, both fast exits 0 and all four picture exits 0; script uses native Windows JavaFX with software Prism, no Monocle flags.
+main8-young: loaded/drawn month 117/117; 45 pages, 45 raw PNGs + 1 whole companion (523x1079).
+main8-big: loaded/drawn month 2405/2406; 45 pages, 45 raw PNGs + 2 whole companions (551x1553, 523x1386).
+branch8-young: loaded/drawn month 117/117; 60 pages, 60 raw PNGs + 0 whole companions.
+branch8-big: loaded/drawn month 2405/2406; 60 pages, 60 raw PNGs + 1 whole companion (551x1411).
+All four native logs individually contain exactly Exception=0, ERROR=0, FAILED=0, BufferOverflow=0 (case-sensitive literal incidence).
+All 214 original PNGs pass signature/chunk-CRC/IEND/completeness checks; all 210 raw shots are 1920x1080; all 4 whole companions have matching raw files.
+SHA256: no unrelated-page duplicate; branch standard/wide The currency pair 103/181 is identical in each age; main170/branch188 young Map ground is identical across sides.
+All 5 replay-input file sizes/SHA256 values independently match between ux23-causal-831 and ux23-causal-main and the services summary manifest; inputs remain outside repository.
+Services replay controls: 112/112 CAUSAL Services diagnostic rows match after identity-address removal only; both replay logs have 0 BufferOverflowException/Exception-in-thread/JavaFX-Application-Thread/ERROR incidences.
+Provenance limit preserved: full snapshot reload shifts minor Outbreak severity decimals versus the original capture; matched controls do not establish exact original-decimal reload equality.
+Exact known-red labels and stable literal parts saved as 5 rows: KeptCheck Health and Power; SaveSlotCheck clock; MapCheck 5B and 10B sidecar. Map red labels are identical, distinguished only by case context.
+Original suites: named-kept 7 green + KeptCheck 2 assertions; timing-kept 15 green + SaveSlot 1 + Map 2 + existing PlanCheck PW2-B; quiet controls retain the same 3 hard timing misses.
+Picture6 is stale and Picture7 rejected; native Picture8 is audited here. Only these two target audit outputs written; no JVM, background job, user save or record/source mutation started.

@@ -18,6 +18,42 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.289 — AP13, a played city's islands: each island's bridge survey kept, and its seeds found once — 2026-12-06, ready, see docs/queue/AP13-notes.md
+Jerus's slot 6 (19.1 million people, 42 islands no bridge or port links) took 14-19 s a month, 86% of it the islands
+notice's bridge surveys: the game kept one survey, so the twelve islands a crossing reaches evicted each other every month,
+each survey read `World.idsNear` afresh for each of the city's 119,808 owned tiles, and the Build screens' quotes found
+their island evicted (1.1-1.2 s a redraw after a month). Now `Game` keeps a survey per island under the one key (the
+landmasses' version, the land's stamp, the `CityLand`, the harness's ground), all dropped when it moves, and `BridgeGround`
+finds every landmass's seed tiles in one pass per ground. On the slot 6 copy beside other builders: a month 27 s -> 1.4 s,
+the first 102 s -> 23 s, the 42 islands cold 83 s -> 4.2 s, the Build pages after a month 1,959 and 1,910 ms -> 158 and
+28 ms. Not one figure moves: the copy stepped six months saves the same but for its time, the 4,000-month trace's md5s are
+the same. `BridgeCheck` 8; each raise red by mutation.
+
+### 0.9.288 — MA2, a manufactured good's world band held to its chain — 2026-12-06, ready, see docs/queue/MA2-notes.md
+Fabricated steel, machinery, cars, vans, rolling stock and trucks sell at their chain's price where the city stands:
+their input bands at the city's site and berth by their shares, plus their own part on the manufactures level (MA1's star4).
+The hold is the city's view in refill; nations' January, mill and buyer prices and every other band's formula are unchanged.
+The real policy rate's gap from neutral builds a stance over a year, lowering expected inflation under tightening and raising it under easing (MTR1).
+The stance is saved in the anchor's tenth slot; older saves start with none, with no format bump.
+Bank resolution quotes the payment at the saved leverage rule against the exposure its cash creates, accounting for clearing an overdraft first.
+A bank whose earnings have restored its capital recovers through the native rule without another payment or ownership change; thresholds stand.
+WorldMarketCheck's held-band mutations, ExpectationsCheck's channel/save cases and CreditCrunchCheck's native rescue cases cover the model.
+Fresh80 against0.9.286 passes M1/F1 10/10 and24/25 active criteria; docs/ensemble/MA2.md records30a550c84, preserved after the reviewed default-neutral dial mend.
+Fresh native ALL300 has19 exact known assertions and no NEW; Replay0, Credit108 and the reviewed model stand; the sealed run is retained for guarded reuse.
+
+### 0.9.287 — UX23, Policy, History, Rankings, the city, Alerts, Construction, the map card and the opening redone — 2026-12-06, ready, see docs/queue/UX23-notes.md
+To UX19D's picks. Policy is a panel beside the map: on top what needs a decision, then five areas. Taxes is one page (the
+take, one linked dial for the three income rates, property apart, the other duties as rows) with Who pays docked beside;
+Wages the floor on the line of the wages that judge it; Credit, new, the bank's rules and the borrowers' on tracks;
+Promises one list by whom, worst first, a row docking its page, and The money as a Sankey (PromisesFlow); Research one
+page. History is one chart with its picker; Rankings a panel, the place above and what it takes to pass it; each alert
+mark carries its figure, and Alerts has the counts and the oldest on top, its rows grouped. Construction: the builders,
+the queue's own gauge, Sites and Timeline one list, Pull down docked. The map card leads with what a building does and
+its ways on (Pull down, Light it); the lit card dims the rest of the map. The opening is one page. Money's policy rate
+and reform open UX22's The dials, Zoning UX21's Land office. Interface only: the playtest's trace is byte-identical.
+The full native picture sets are kept in the trailer folder; nine representative pairs and every SHA-256 are in docs/queue/UX23.
+Compact marks commit once per redraw; restored Letters checks cover notice reuse, fresh-page equality and scroll through new mail.
+
 ### 0.9.286 — CBAC1, the central bank's paper at amortised cost — 2026-12-06, ready, see docs/queue/CBAC1-notes.md
 
 The central bank carries the city's paper at amortised cost. A purchase premium or discount is earned off by the interest

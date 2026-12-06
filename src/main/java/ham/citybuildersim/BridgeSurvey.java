@@ -93,6 +93,22 @@ public final class BridgeSurvey {
          */
         default boolean mayHold(long tx, long ty, int landmass) { return true; }
 
+        /**
+         * The tiles the survey of this landmass seeds from: ownedTiles() that mayHold() it, in ownedTiles()'s order (seedTilesOf()).
+         * A ground may keep them (BridgeGround: one pass over the owned tiles for every landmass, AP13), but the answer is that
+         * filter's, tile for tile. Shared: the caller does not write into it.
+         */
+        default long[] seedTiles(int landmass) { return seedTilesOf(this, landmass); }
+
+        /** What seedTiles() is: ownedTiles() filtered by mayHold(), in order - each owned tile asked once. */
+        static long[] seedTilesOf(Ground g, int landmass) {
+            long[] owned = g.ownedTiles();
+            long[] out = new long[owned.length];
+            int n = 0;
+            for (long tk : owned) if (g.mayHold(tk >> 32, (int) tk, landmass)) out[n++] = tk;
+            return Arrays.copyOf(out, n);
+        }
+
         /** Fills a tile (clearing it first): cover, ownership, and for an owned dry plot its relief and landmass. */
         void tile(long tx, long ty, Tile out);
 
@@ -200,12 +216,16 @@ public final class BridgeSurvey {
         }
     }
 
+    /** How many surveys have run in this process (AP13): a harness reads that a survey kept by the game is not run again. */
+    static int surveysRun;
+
     /**
      * Surveys the crossing from the city's ground on landmass `far` to its buildable ground on a linked landmass other
      * than it. All or nothing: the answer is OK with the shortest chain, or the reason there is none. A pure read of the
      * ground; the same ground gives the same answer.
      */
     public static Result survey(Ground g, int far) {
+        surveysRun++;
         long started = System.nanoTime();
         boolean other = false;
         int[] linked = g.linkedIds();
@@ -273,13 +293,12 @@ public final class BridgeSurvey {
         }
 
         Result run(long started) {
-            // The seeds: every owned dry plot of the far landmass, and the box they lie in.
+            // The seeds: every owned dry plot of the far landmass, and the box they lie in, read from the owned tiles that may hold it.
             long minX = Long.MAX_VALUE, minY = Long.MAX_VALUE, maxX = Long.MIN_VALUE, maxY = Long.MIN_VALUE;
             long[] sx = new long[256], sy = new long[256];
             int seeds = 0;
-            for (long tk : g.ownedTiles()) {
+            for (long tk : g.seedTiles(far)) {
                 long tx = tk >> 32, ty = (int) tk;
-                if (!g.mayHold(tx, ty, far)) continue;
                 g.tile(tx, ty, scratch);
                 tilesRead++;
                 for (int i = 0; i < scratch.cover.length; i++) {

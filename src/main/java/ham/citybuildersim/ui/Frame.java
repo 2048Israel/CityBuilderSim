@@ -64,10 +64,10 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9), Finances (UX11), the Bank and Trade (UX12); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9), Finances (UX11), the Bank and Trade (UX12), Rankings and Construction (UX23); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
     static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN, "showSectorMenu", "showGovernmentMenu",
             "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu", "showLandMenu", "showLandFunding",
-            "showLandFellShort", "showFinanceMenu", "showBankMenu", "showForeignMenu");
+            "showLandFellShort", "showFinanceMenu", "showBankMenu", "showForeignMenu", "showRankingsMenu", ConstructionScreen.SCREEN);
 
     private final UserInterface ui;
 
@@ -109,11 +109,16 @@ final class Frame {
     final Set<String> narrow = new HashSet<>(NARROW);
 
     /** Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15). */
-    boolean narrowPage() { return narrow.contains(ui.currentScreen) || borrowing(); }
+    boolean narrowPage() { return narrow.contains(ui.currentScreen) || borrowing() || policyPanel(); }
 
     /** Whether the page on show is the borrow screen. */
     boolean borrowing() {
         return "showFinanceMenu".equals(ui.currentScreen) && ui.financesScreen != null && "Borrow".equals(ui.financesScreen.financeArea);
+    }
+
+    /** Whether the page on show is Policy's hub or a page of one of its areas (PolicyScreen.AREAS), drawn in the panel (UX23): an old door's page (Money's currency page, PolicyScreen.OLD_DOORS) stays wide, as today, until what draws it lands (PolicyScreen.oldDoorPage). */
+    boolean policyPanel() {
+        return "showPolicyMenu".equals(ui.currentScreen) && ui.policyScreen != null && !ui.policyScreen.oldDoorPage();
     }
 
     /** Whether the page on show is drawn in the panel, so in its narrow form: the sheet is laid before the page is drawn. A page with both forms asks through UserInterface.narrowNow() (UX10). */
@@ -388,11 +393,11 @@ final class Frame {
         return true;
     }
 
-    /** Whether Esc is the frame's now: it folds the wide sheet, steps the panel up, closes the borrow ticket (UX15), or takes the land office's map head away. */
+    /** Whether Esc is the frame's now: it puts a mark's card away (UX23), folds the wide sheet, steps the panel up, closes the borrow ticket (UX15), or takes the land office's map head away. */
     boolean escapeTakes() {
         String screen = ui.currentScreen;
         if (UserInterface.isGameMenu(screen)) return false;
-        if (mode == WIDE || mode == PANEL || ticket.showing() || console.showingCard()) return true;
+        if (mode == WIDE || mode == PANEL || ticket.showing() || console.showingCard() || alerts.cardOpen()) return true;
         MapView map = ui.game == null ? null : ui.landScreen.mapView();
         return map != null && map.landTools();
     }
@@ -405,7 +410,9 @@ final class Frame {
      */
     boolean escape() {
         if (!escapeTakes()) return false;
-        if (console.escape()) {
+        if (alerts.cardOpen()) {
+            alerts.unpoint();   // a mark's card (UX23) goes first, the page and map keep their place
+        } else if (console.escape()) {
             // The page and map keep their place while the console's card closes.
         } else if (ticket.showing()) {
             ticket.close();
@@ -566,7 +573,8 @@ final class Frame {
                 p.add(new Crumb("Build", "build|" + BuildScreen.BUILD_HOME, b::showOverview));
                 if (ConstructionScreen.SCREEN.equals(screen)) {
                     ConstructionScreen c = ui.constructionScreen;
-                    String first = "Sites", tab = c.tab;
+                    // The list is the page (UX23); "Pull down" is its one level, and the old names Timeline and Demolish land on them.
+                    String first = ConstructionScreen.LIST, tab = ConstructionScreen.homeOf(c.tab);
                     p.add(new Crumb("Construction", "construction|" + first, () -> c.showTab(first)));
                     if (!first.equals(tab)) p.add(new Crumb(tab, "construction|" + tab, () -> c.showTab(tab)));
                 } else {
@@ -669,7 +677,7 @@ final class Frame {
                 p.add(new Crumb("Policy", "policy", s::openHub));
                 if (area != null) {
                     p.add(new Crumb(area, "policy|" + area, () -> s.open(area, null)));
-                    if (page != null && !PolicyScreen.POLICY_HOME.equals(page)) {
+                    if (page != null && !PolicyScreen.POLICY_HOME.equals(page) && !PolicyScreen.firstPage(area, page)) {
                         String words = page.startsWith("zone:") ? s.zoning.nameOf(page.substring(5)) : page;
                         p.add(new Crumb(words, "policy|" + area + "|" + page, () -> s.open(area, page)));
                     }
@@ -728,6 +736,15 @@ final class Frame {
             return g;
         });
         kids.add(gap);
+        // (UX23) Construction's head: Pull down, the list of what may come down, beside Wide; on its own page it is the crumb.
+        if (ConstructionScreen.SCREEN.equals(screen) && ui.constructionScreen.docked()) {
+            // ...docked beside the panel (slice 18) it reads "× Pull down", and puts it away: the list stands alone.
+            kids.add(Kept.scope("pulldown-away", () -> button(Icons.HAMMER, ConstructionScreen.AWAY, "Put Pull down away: the list of sites alone",
+                    () -> ui.constructionScreen.showTab(ConstructionScreen.LIST))));
+        } else if (ConstructionScreen.SCREEN.equals(screen) && !ConstructionScreen.PULL_DOWN.equals(ConstructionScreen.homeOf(ui.constructionScreen.tab))) {
+            kids.add(Kept.scope("pulldown", () -> button(Icons.HAMMER, ConstructionScreen.PULL_DOWN, "The buildings that may come down, by kind",
+                    () -> ui.constructionScreen.showTab(ConstructionScreen.PULL_DOWN))));
+        }
         if (panel) {
             kids.add(Kept.scope("wide", () -> button(Icons.EXPAND, "Wide", "The page over the whole map", () -> widen(true))));
         } else if (narrowPage) {

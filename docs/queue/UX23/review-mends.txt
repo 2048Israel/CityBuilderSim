@@ -1,0 +1,13 @@
+UX23 REV-UX23 four-P1 round; reviewed base24329255b, code mend a7fd0f100.
+P1-1 red baseline: added native regression with AlertRow unchanged from24329255b; two redraws each made80/draws2/children34/properties112, exactly2 new failures; wrapper4.
+P1-1 restored: choose whole/compact from bounded cached glyph metrics BEFORE one Kept.draw; both probes made0/draws1/children0/properties0. Full width/padding/border/group gaps preserved.
+Allocation instrumentation is lifetime-total per pool, so a second draw cannot overwrite first-pass allocation evidence; observers ignore no property sources and are removed in finally.
+P1-2: native Notice A/B insertion keeps132/132 and136/136 nodes at the unchanged HANDED_BACK=.9 law; actual new-Object row scopes give8/132 RED.
+Raised/read/unfolded/removed A/B have eight native signatures and eight native pixel comparisons, with shared tolerances unchanged and cross-notice state premises caused.
+Actual noticeRow opacity mutation makes all16 comparisons RED; restored focused run passes all16. Original nodes/boxes restore without a healing redraw.
+P1-3: cause a real month plus a new Notice;31->32 letters,1148->1199px run; physical pixel400->400 against the preserved clamped-pixel law and unchanged2px tolerance.
+Actual normalized-fraction mutation yields418px RED; actual to-top mutation yields0px RED. No growth/count exemption remains.
+P1-4: unchanged TimingCheck.DISPLAY assertion fails on reviewed registry missing RankingsCheck; register it, then TimingCheck passes all28 toolkit starters. No TimingCheck assertion edited.
+Final five named checks on official box: Alerts,Rankings,Timing,UiSteady green; Kept exactly2 acceptedKSV1 failures, noNEW, renderer/startup faults0. Extra automatic KeptTiming was soft-skipped, not a measured benchmark.
+Fast check0, Stale0firm. No model/save or numeric trace path changed in this round; prior8-file trace proof remains applicable.
+Raw receipts target/ux23-review-{red,r1-r4,final}-checks; Letters proof/mutations target/ux23-letters-review/. No dry run or ensemble started; provisional marker stays for delta review.

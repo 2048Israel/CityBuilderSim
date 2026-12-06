@@ -292,7 +292,7 @@ public class FB13Check {
         int surveys = BuildAdvice.linkSurveys;
         BuildAdvice.Link first = BuildAdvice.islandLink(g, island);
         check("premise: the island has a crossing, and the first read is a BRIDGE", first != null && first.bridge() != null);
-        check("the bridge card's chosen landmass is as the screen found it (none), and the rule's survey count did not move: the screens' surveys are not the rule's",
+        check("the bridge card's chosen landmass is as the screen found it (none), and the rule's count of its asks of the survey did not move: the screens' asks are not the rule's",
                 g.getBridges().chosen(road.getId()) == Bridges.NONE_CHOSEN && BuildAdvice.linkSurveys == surveys);
         g.chooseBridgeLandmass(road, lms.home());
         BuildAdvice.islandLink(g, island);
@@ -316,9 +316,9 @@ public class FB13Check {
         BuildAdvice.islandLink(s.g, island);
         check("premise: the survey finds deep water, and the screens' read is a PORT", sea != null && sea.kind() == BuildAdvice.LinkKind.PORT && sea.survey() == null);
         BuildAdvice.linkFor(s.g);
-        check("the rule, asked after the screens' read of a survey that found no crossing, surveys for itself (the screens' memory is not its own)", BuildAdvice.linkSurveys == before + 1);
+        check("the rule, asked after the screens' read of a survey that found no crossing, asks the survey for itself (the screens' memory is not its own)", BuildAdvice.linkSurveys == before + 1);
         BuildAdvice.linkFor(s.g);
-        check("...and remembers it as ever: asked again in the month it does not survey", BuildAdvice.linkSurveys == before + 1);
+        check("...and remembers it as ever: asked again in the month it does not ask the survey", BuildAdvice.linkSurveys == before + 1);
 
         // The rule's fresh memory is read first: the screens say what the rule will do, not what a survey of their own would find.
         LandmassCheck.City u = LandmassCheck.portCity(f, "fb13-reads-rule", true);
@@ -344,13 +344,13 @@ public class FB13Check {
         BridgeCheck.seam(t, isle, 12, World.SALT, 45);
         int surveyed = BuildAdvice.screenSurveys, ruleSurveys = BuildAdvice.linkSurveys;
         BuildAdvice.islandLink(t.g, island);
-        check("the screens' first read of an island whose survey finds no crossing is one survey of their own, and none of the rule's", BuildAdvice.screenSurveys == surveyed + 1 && BuildAdvice.linkSurveys == ruleSurveys);
+        check("the screens' first read of an island whose survey finds no crossing is one ask of the survey of their own, and none of the rule's", BuildAdvice.screenSurveys == surveyed + 1 && BuildAdvice.linkSurveys == ruleSurveys);
         quietly(() -> t.g.simulateMonths(3));
         BuildAdvice.islandLink(t.g, island);
-        check("...three months on, with the ground as it was, the read is again and the survey is not: the memory stands for the ground", BuildAdvice.screenSurveys == surveyed + 1);
+        check("...three months on, with the ground as it was, the read is again and the survey is not asked: the memory stands for the ground", BuildAdvice.screenSurveys == surveyed + 1);
         t.buy(f.withoutShore);
         BuildAdvice.islandLink(t.g, island);
-        check("...and ground bought (the land's stamp moves) is surveyed afresh, not read from a memory of ground that is gone", BuildAdvice.screenSurveys > surveyed + 1);
+        check("...and ground bought (the land's stamp moves) is asked of the survey afresh, not read from a memory of ground that is gone", BuildAdvice.screenSurveys > surveyed + 1);
     }
 
     /* =====================================================================

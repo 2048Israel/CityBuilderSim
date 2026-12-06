@@ -604,13 +604,8 @@ final class SummaryScreen {
                 ui.policyScreen.dropProposal();
                 ui.policyScreen.showPolicyMenu();
             };
-            // PRICES (0.7.45): the policy rate is the lever on trust.
-            case MONEY:      return () -> {
-                ui.policyScreen.policyArea = PolicyScreen.MONEY;
-                ui.policyScreen.policyPage = PolicyScreen.POLICY_MONEY_PAGES[0];
-                ui.policyScreen.dropProposal();
-                ui.policyScreen.showPolicyMenu();
-            };
+            // PRICES (0.7.45): the policy rate is the lever on trust, set on the central bank's dials (UX22).
+            case MONEY:      return () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE);
             default:         return () -> {
                 ui.policyScreen.policyArea = "Taxes";
                 ui.policyScreen.policyPage = PolicyScreen.POLICY_HOME;

@@ -944,6 +944,13 @@ public class Education {
     public double getCoverage(EducationType type) { return coverage[type.ordinal()]; }
     public double getEnrolled(EducationType type) { return enrolled[type.ordinal()]; }
 
+    /** Everyone enrolled, every course together (UX23: Policy › Promises' students row reads it, so no screen sums the courses itself). Read-only. */
+    public double getTotalEnrolled() {
+        double n = 0;
+        for (EducationType type : EducationType.values()) if (type != EducationType.NONE) n += enrolled[type.ordinal()];
+        return n;
+    }
+
     /* ----- the basic stages' ages (EDU3): this month's, NaN until a month has run since the founding or a load ----- */
 
     /** A basic stage's heads of its age this month: the elementary years' share of the children, the middle years', or the teens. */

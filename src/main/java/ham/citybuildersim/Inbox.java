@@ -677,6 +677,12 @@ public class Inbox {
         public int lastMonth() { return size() == 0 ? 0 : month(size() - 1); }
         public boolean isSettled() { return size() > 0 && SETTLED.equals(said(size() - 1)); }
 
+        /** The month it opened: its first line's. */
+        public int opened() { return size() == 0 ? 0 : month(0); }
+
+        /** The month it settled, or -1 while it is open. */
+        public int settled() { return isSettled() ? lastMonth() : -1; }
+
         private void say(int month, String what) {
             months.add(month);
             said.add(what);
@@ -704,6 +710,39 @@ public class Inbox {
 
     /** Every story, in the order they opened: what a save keeps. */
     public List<AlertStory> stories() { return stories; }
+
+    /* ----- what the Alerts page's History reads (UX23): counts of the record, so no screen counts them ----- */
+
+    /** How many alerts the record holds. */
+    public int recorded() { return stories.size(); }
+
+    /** How many of them are still open: not settled. */
+    public int stillOpen() {
+        int n = 0;
+        for (AlertStory s : stories) if (!s.isSettled()) n++;
+        return n;
+    }
+
+    /** How many settled in this month or after it. */
+    public int settledSince(int month) {
+        int n = 0;
+        for (AlertStory s : stories) if (s.isSettled() && s.settled() >= month) n++;
+        return n;
+    }
+
+    /** How many are still open that opened before this month. */
+    public int openBefore(int month) {
+        int n = 0;
+        for (AlertStory s : stories) if (!s.isSettled() && s.opened() < month) n++;
+        return n;
+    }
+
+    /** The month the first alert in the record opened, or -1 where the record is empty. */
+    public int firstOpened() {
+        int first = -1;
+        for (AlertStory s : stories) if (s.size() > 0 && (first < 0 || s.opened() < first)) first = s.opened();
+        return first;
+    }
 
     /** The newest story of a kind, or null. */
     public AlertStory story(String kind) {

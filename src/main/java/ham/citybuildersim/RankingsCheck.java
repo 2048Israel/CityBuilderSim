@@ -11,6 +11,12 @@ import ham.citybuildersim.Rankings.Prices;
 import ham.citybuildersim.Rankings.Row;
 import ham.citybuildersim.Rankings.Settings;
 import ham.citybuildersim.Rankings.Table;
+import ham.citybuildersim.ui.FollowBench;
+import ham.citybuildersim.ui.FrameBench;
+import ham.citybuildersim.ui.RankingsBench;
+import ham.citybuildersim.ui.RankingsBench.CardView;
+import ham.citybuildersim.ui.RankingsBench.TileView;
+import ham.citybuildersim.ui.RendererBench;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.Reader;
@@ -27,6 +33,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
@@ -113,6 +120,17 @@ import java.util.function.Supplier;
  *      whose history never does (LB3-S) keeps its very same city through every refresh and through a second save, in the rows, the "stopped at" line and
  *      the count; the history landing ends it as the finished slot; a save the board does not take (a newer build) or a deleted one is not kept; a
  *      healthy slot's two months are equal and a healthy re-save is read as it is.
+ *
+ * UX23, THE PANEL (mockup 9), in the game's own window (ui.RankingsBench, on the playtest's young town and on the city of millions the Bank and
+ * Policy checks grow). The model is called here for every figure the page is held to: the card, the tiles, the places beside the city.
+ *  23. THE RANK CARD AND ITS TILES: a tile pressed is the measure the card shows (and wears the pressed edge); the card's rank and count are the model's
+ *      table's for that measure, the place above and the place below are its nearest rows of a better and of a worse rank (a tie is neither), the gap
+ *      is what lifts the city's figure onto the place above's and is written on the card in the screen's own words for it (the model has no getter
+ *      for a gap: it is the table's two shown figures, taken here from the table); each tile's place is the model's rank on that measure, none where the
+ *      board holds no place for the city; the switch changes who the city is ranked among and every rank is the model's on that board; the page fits the
+ *      panel at 1920 x 1080 and 1536 x 864, in each town, with the settings open, with Browse open and with a place's drawer open; the tile chosen
+ *      stays across a month, on the same node; "See the whole list" opens the page wide and Esc folds it back; the rail, the nation's card on the map
+ *      and Compare each still open the tab.
  *
  * Every fixture causes its condition: the founding city is a founded one, a tie is a real file with three
  * figures set equal, a missing figure a real file with one removed, a save from an older build a real save with its
@@ -277,6 +295,8 @@ public class RankingsCheck {
             theStamp(saves);
             // LB5-B: a slot whose header and history say two months keeps its last whole city.
             theHeldCity(saves);
+            // UX23: the panel, in the game's own window.
+            thePanel(wm);
         }
 
         out.printf("%nRankingsCheck took %.1f s%n", (System.nanoTime() - start) / 1e9);
@@ -1800,5 +1820,286 @@ public class RankingsCheck {
         SavedCities gone = restored.refresh(files);
         check("a deleted save over a whole city is not kept: the slot is empty and counted nowhere (" + gone.now(SavedCities.Played.NONE).size() + " on the board, " + gone.left().total() + " left off)",
                 restored.now(SavedCities.Played.NONE).size() == 1 && gone.now(SavedCities.Played.NONE).isEmpty() && gone.left().total() == 0);
+    }
+
+    /* =====================================================================
+       23. THE PANEL (UX23, mockup 9)
+
+       The tab in the panel beside the map, in the game's own window (ui.RankingsBench), on the playtest's young town and on the same town grown to
+       a city of millions. Every figure the page is held to is the model's own, called here: Rankings.table for the measure and the board, and the
+       places either side of the city in it. Rankings.neighbours and Rankings.gap (UX23) are held to the arithmetic they replace: the check's own
+       walk of the table (sidesOf) and the distance of the two shown figures, which is held to what that gap does (it lifts the city's figure
+       onto the place above's).
+       ===================================================================== */
+
+    /** The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. */
+    static final double[][] WINDOWS = {{1920, 1080}, {1536, 864}};
+
+    /** How many months the young town has had at the least, and at the most while a year of prices is still to come (PriceIndex.hasRate()). */
+    static final int PANEL_MONTHS = 14, PANEL_MOST = 60;
+
+    /** How many of a page's faults a failing line prints. */
+    static final int FAULTS_SHOWN = 4;
+
+    static RankingsBench bench;
+    static Game panelGame;
+
+    interface Work { void run() throws Exception; }
+
+    /** What the model prints while a month is played is kept out of the check's. */
+    static void windowQuietly(Work work) throws Exception {
+        PrintStream real = System.out;
+        System.setOut(nothing());
+        try {
+            work.run();
+        } finally {
+            System.setOut(real);
+        }
+    }
+
+    /** A check that says what it found where it is red. */
+    static void panelCheck(String label, boolean ok, String found) {
+        check(label, ok);
+        if (!ok) out.println("      found: " + found);
+    }
+
+    static void thePanel(WorldMeasures wm) throws Exception {
+        String cannot = FrameBench.startJavaFx();
+        if (cannot != null) {
+            out.println("23. THE PANEL: skipped, JavaFX cannot start here (" + cannot + ")");
+            return;
+        }
+        RendererBench renderer = RendererBench.watch();
+        try {
+            panelFound();
+            panelIn("the young town", wm, true);
+            windowQuietly(() -> bench.frame.change(() -> {
+                BuildingManager bm = panelGame.getBuildingManager();
+                for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
+            }));
+            windowQuietly(() -> bench.frame.month());
+            panelIn("a city of millions", wm, false);
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            fails++;
+        } finally {
+            if (bench != null) bench.frame.shut();
+            bench = null;
+            panelGame = null;
+            renderer.close();
+        }
+        renderer.report(out);
+        check("23. Prism reports no renderer faults", renderer.faults() == 0);
+        check("23. closed panel-fixture windows release after their callers return", RendererBench.closedFixtures(out));
+    }
+
+    /** The playtest's young town, in a window of its own. */
+    static void panelFound() throws Exception {
+        GameFiles files = GameFiles.scratch("rankingspanel");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
+        windowQuietly(() -> {
+            panelGame = FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
+            FollowBench.fx(() -> {
+                LongPlaytest.probePlay(panelGame, PANEL_MONTHS);
+                while (!panelGame.getPriceIndex().hasRate() && panelGame.getMonth() < PANEL_MOST) LongPlaytest.probePlay(panelGame, panelGame.getMonth() + 1);
+                return null;
+            });
+            bench = new RankingsBench(panelGame);
+        });
+    }
+
+    /** The model's board of a measure for the city in the window now, in the opening's money and rate: what the page is held to. */
+    static Table modelTable(WorldMeasures wm, Board board, String key) {
+        return Rankings.table(wm, panelGame.getNations(), Rankings.City.of(panelGame), set(board, Money.REAL_USD, Convert.MARKET), key);
+    }
+
+    /** The places beside the city in the model's table: the last row of a better rank and the first of a worse one (a tie shares a rank and is neither). */
+    static Row[] sidesOf(Table t) {
+        Row me = cityRow(t), above = null, below = null;
+        for (Row r : t.rows()) {
+            if (r.rank() < me.rank()) above = r;
+            if (r.rank() > me.rank() && below == null) below = r;
+        }
+        return new Row[] {above, below};
+    }
+
+    static TileView tileOf(List<TileView> tiles, String key) {
+        for (TileView t : tiles) if (t.key().equals(key)) return t;
+        return null;
+    }
+
+    static void panelIn(String city, WorldMeasures wm, boolean young) throws Exception {
+        RankingsBench b = bench;
+        int was = fails;
+        out.printf("--- 23. the panel in %s: month %d, %d people%n", city, panelGame.getMonth(), (long) panelGame.getCohorts().total());
+        b.fresh();
+        b.size(1920, 1080);
+        b.open();
+        List<String> pinned = RankingsBench.pinnedAtFirst();
+        panelCheck(city + ": the tab opens in the panel, on GDP, its six pinned measures as tiles in their order",
+                b.shown() && "panel".equals(b.mode()) && "gdp".equals(b.measure()) && b.tiles().stream().map(TileView::key).toList().equals(pinned),
+                b.mode() + " on " + b.measure() + ", tiles " + b.tiles().stream().map(TileView::key).toList());
+
+        // A tile pressed is the card's measure; the card is the model's for it, with the places beside the city and the gap to the one above.
+        Tally picks = new Tally(), places = new Tally(), sides = new Tally(), gaps = new Tally(), said = new Tally(), tilesSay = new Tally();
+        int placed = 0, off = 0, passable = 0;
+        for (String key : pinned) {
+            WorldMeasures.Measure m = wm.measure(key);
+            TileView tile = tileOf(b.tiles(), key);
+            boolean pressed = b.pressTile(tile.name());
+            CardView card = b.card();
+            String shown = b.measure();
+            boolean lit = b.tileLit(tile.name());
+            picks.see(pressed && key.equals(shown) && key.equals(card.key()) && lit, () -> key + ": pressed " + pressed + ", the card shows " + shown + "/" + card.key() + ", lit " + lit);
+
+            Table mt = modelTable(wm, Board.REAL_2025, key);
+            Row me = cityRow(mt);
+            boolean has = me != null && mt.realFigures();
+            if (has) placed++; else off++;
+            places.see(has ? card.rank() == me.rank() && card.of() == mt.rows().size() : card.rank() == 0 && card.why() != null,
+                    () -> key + ": the card says " + card.rank() + " of " + card.of() + ", the model " + (has ? me.rank() + " of " + mt.rows().size() : "no place"));
+            if (!has) continue;
+            Row[] side = sidesOf(mt);
+            sides.see(java.util.Arrays.equals(Rankings.neighbours(mt), side) && Objects.equals(card.aboveId(), side[0] == null ? null : side[0].id()) && Objects.equals(card.belowId(), side[1] == null ? null : side[1].id()),
+                    () -> key + ": the card has " + card.aboveId() + " above and " + card.belowId() + " below, the model " + (side[0] == null ? null : side[0].id()) + " and "
+                            + (side[1] == null ? null : side[1].id()));
+            if (side[0] == null) {
+                gaps.see(card.gap() == 0 && card.gapWords().isEmpty(), () -> key + ": the leader has a gap of " + card.gap());
+            } else {
+                passable++;
+                double gap = Math.abs(side[0].shown() - me.shown());
+                boolean down = m.arrow() == WorldMeasures.Arrow.DOWN;
+                String words = b.gapIn(key, gap);
+                boolean lifts = gap > 0 && near(me.shown() + (down ? -gap : gap), side[0].shown()) && Rankings.gap(side[0], me) == gap;
+                gaps.see(lifts && near(card.gap(), gap) && card.gapWords().endsWith(words) && card.gapWords().startsWith(down ? "fall by" : "rise by"),
+                        () -> key + ": the card's gap " + card.gap() + " (" + card.gapWords() + "), the model's " + gap + " (" + words + "), lifts " + lifts);
+            }
+            List<String> page = b.words();
+            boolean aboveOn = side[0] == null || page.contains(side[0].name()) && page.stream().anyMatch(w -> w.startsWith("To pass " + side[0].name()) && w.contains(card.gapWords()));
+            boolean belowOn = side[1] == null || page.contains(side[1].name());
+            said.see(aboveOn && belowOn && page.stream().anyMatch(w -> w.startsWith("of " + mt.rows().size() + " places")) && page.contains(String.valueOf(me.rank())),
+                    () -> key + ": the page does not say what the card does (above " + aboveOn + ", below " + belowOn + ")");
+        }
+        tally(city + ": a tile pressed is the card's measure and wears the pressed edge, on all " + pinned.size(), picks);
+        tally(city + ": the card's rank and count are the model's table's for the measure, none where the city has no place", places);
+        tally(city + ": the place above and the place below are the model's nearest rows of a better and of a worse rank", sides);
+        tally(city + ": the gap to the place above is the model's table's, lifts the figure onto the place above's, and is written in the screen's words", gaps);
+        tally(city + ": the page writes the places beside the city, the gap and the count the card says", said);
+        panelCheck(city + ": fixture: " + placed + " of the pinned measures place the city and " + off + " do not; " + passable + " have a place above to pass", placed > 0 && passable > 0, "");
+
+        // Each tile's place is the model's rank on its measure.
+        List<TileView> tiles = b.tiles();
+        for (String key : pinned) {
+            TileView t = tileOf(tiles, key);
+            Table mt = modelTable(wm, Board.REAL_2025, key);
+            Row me = cityRow(mt);
+            boolean has = me != null && mt.realFigures();
+            tilesSay.see(has ? t.rank() == me.rank() && t.of() == mt.rows().size() && t.why() == null : t.rank() == 0 && t.why() != null,
+                    () -> key + ": the tile says " + t.rank() + " of " + t.of() + ", the model " + (has ? me.rank() + " of " + mt.rows().size() : "no place"));
+        }
+        tally(city + ": each tile's place is the model's rank on its measure, none where the board holds no place for the city", tilesSay);
+
+        // The switch: who the city is ranked among.
+        panelCheck(city + ": fixture: the game's world has nations for the second board", b.hasNations(), "");
+        if (b.hasNations()) {
+            Tally own = new Tally();
+            int ranked = 0, unranked = 0;
+            boolean flipped = b.pressChip("Your world");
+            panelCheck(city + ": the switch's second chip ranks the city among its own world's nations", flipped && "YOUR_WORLD".equals(b.board()), b.board());
+            for (String key : pinned) {
+                TileView t = tileOf(b.tiles(), key);
+                b.pressTile(t.name());
+                CardView card = b.card();
+                Table mt = modelTable(wm, Board.YOUR_WORLD, key);
+                Row me = cityRow(mt);
+                boolean has = mt.ranked() && me != null && mt.realFigures();
+                if (mt.ranked()) ranked++; else unranked++;
+                own.see(has ? card.rank() == me.rank() && card.of() == mt.rows().size() && t.rank() == me.rank() && t.of() == mt.rows().size()
+                        : card.rank() == 0 && t.rank() == 0 && t.why() != null,
+                        () -> key + " among its own world: the card " + card.rank() + " of " + card.of() + ", the tile " + t.rank() + " of " + t.of() + ", the model "
+                                + (has ? me.rank() + " of " + mt.rows().size() : "no place"));
+            }
+            tally(city + ": among its own world's nations the card and the tiles are the model's table's for that board", own);
+            panelCheck(city + ": fixture: Your world ranks " + ranked + " of the pinned measures and not " + unranked, ranked > 0 && unranked > 0, "");
+            b.pressChip("Real world 2025");
+            panelCheck(city + ": the switch's first chip ranks it among the real world again", "REAL_2025".equals(b.board()), b.board());
+        }
+
+        // It fits the panel in both windows: the page, with the settings open, with Browse open and with a place's drawer open.
+        b.fresh();
+        String nation = null;
+        for (WorldMeasures.Place p : wm.places()) if (p.kind() == WorldMeasures.Kind.NATION && nation == null) nation = p.id();
+        String place = nation;
+        int fitted = 0;
+        for (double[] w : WINDOWS) {
+            b.size(w[0], w[1]);
+            for (String state : List.of("the page", "its settings open", "Browse open", "a place's drawer open")) {
+                b.fresh();
+                b.open();
+                switch (state) {
+                    case "its settings open" -> b.press("Change");
+                    case "Browse open" -> b.press("Browse");
+                    case "a place's drawer open" -> b.openOn(place);
+                    default -> { }
+                }
+                List<String> faults = b.faults();
+                boolean opened = switch (state) {
+                    case "its settings open" -> b.settingsOpen();
+                    case "Browse open" -> b.browsing();
+                    case "a place's drawer open" -> place.equals(b.drawer());
+                    default -> true;
+                };
+                fitted++;
+                panelCheck(String.format("%s at %.0f x %.0f, %s: in the panel, nothing past its side, cut short or over other words", city, w[0], w[1], state),
+                        opened && "panel".equals(b.mode()) && faults.isEmpty(), b.mode() + ", opened " + opened + ", " + faults.size() + " faults: " + faults.subList(0, Math.min(FAULTS_SHOWN, faults.size())));
+            }
+        }
+        b.fresh();
+        b.size(1920, 1080);
+        b.open();
+        panelCheck(city + ": what the fit is worth: the page's words held to a letter's width are seen as cut", b.faultsNarrowed().stream().anyMatch(f -> f.startsWith("cut")), "");
+
+        // The tile chosen stays across a month, on the same node.
+        TileView pick = tileOf(b.tiles(), "people");
+        b.pressTile(pick.name());
+        Object node = b.tileNode(pick.name());
+        b.month();
+        panelCheck(city + ": the tile chosen stays across a month: the card still shows it, its tile is the node it was and wears the pressed edge",
+                "people".equals(b.measure()) && "people".equals(b.card().key()) && node != null && node == b.tileNode(pick.name()) && b.tileLit(pick.name()),
+                b.measure() + ", the same node " + (node == b.tileNode(pick.name())));
+
+        if (young) panelDoors(wm);
+        out.printf("  section 23 in %s: %d windows fitted, %d red%n", city, fitted, fails - was);
+    }
+
+    /** The old doors: the whole list, the rail, the nation's card on the map and Compare. */
+    static void panelDoors(WorldMeasures wm) throws Exception {
+        RankingsBench b = bench;
+        b.fresh();
+        b.size(1920, 1080);
+        b.open();
+        boolean pressed = b.press("See the whole list");
+        panelCheck("See the whole list opens the page wide, on its list", pressed && "wide".equals(b.mode()) && b.chips().contains("Full list"), b.mode() + " " + b.chips());
+        b.fold();
+        panelCheck("Esc folds the wide page back to the panel, on its card", "panel".equals(b.mode()) && b.has("YOUR RANKS"), b.mode());
+
+        b.frame.close();
+        panelCheck("fixture: the window is on the map, the tab shut", !b.shown(), b.mode());
+        b.frame.rail("rankings");
+        panelCheck("the rail's Rankings opens the tab in the panel", b.shown() && "panel".equals(b.mode()), b.mode());
+
+        String nation = null;
+        for (WorldMeasures.Place p : wm.places()) if (p.kind() == WorldMeasures.Kind.NATION && nation == null) nation = p.id();
+        b.openOn(nation);
+        String id = nation;
+        panelCheck("the nation's card on the map opens the tab on that place's drawer, in the panel", id.equals(b.drawer()) && "panel".equals(b.mode())
+                && b.words().contains(wm.place(id).name()), b.drawer() + " " + b.mode());
+
+        b.compare();
+        panelCheck("Compare opens the saved cities' list wide, on Your cities", "wide".equals(b.mode()) && "YOUR_CITIES".equals(b.filter()), b.mode() + " " + b.filter());
+        b.fold();
     }
 }

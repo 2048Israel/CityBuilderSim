@@ -1,7 +1,9 @@
 # UX26 — The chain's Picture
 
-Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Current source:
-0aa5fc6aa (the click and label-ownership mends). Fast15 and the final named
+Current integration baseline: bbbefc617 (0.9.289), with UX23, MA2 and AP13.
+The reviewer requested the two UI presentation mends recorded at the end; their
+fresh guard and merged-source verification are in progress. Previous checked source:
+0aa5fc6aa (the click and label-ownership mends). Fast15 and its final named
 guards are complete, including unchanged full Kept and hard Kept timing on the
 box; the native SectorPicture coverage failure is retained separately below.
 Native paired pictures are complete and inspected. Both official default traces
@@ -905,3 +907,36 @@ trace is unchanged, so no 80-run ensemble is owed or run. The final helper
 runtime data hashes and all 17 owned native JVM/compiler instances plus driver
 and runner exited. No owned job remains. The provisional review handoff follows;
 the ALL dry run still requires the orchestrator's go after review.
+
+## Reviewer delta and 0.9.289 integration
+
+The orchestrator relayed REV-UX26's static review of f1afe6389: no P1; ownership,
+click dispatch, retained four stages and the model side were sound. Two P2s must
+be mended: globe hatching and node/label dimming on ordinary hover leaked into
+generic TradeRiver, books and bank Sankeys. ★ Make both explicit presentation
+flags default false, enabled only by ChainPane. Keep generic ribbon lighting,
+reset pooled presentation state, and prove both failures with a new guard on
+unfixed f1 before demonstrating the repair. No existing assertion is relaxed.
+
+Waiting mail was read oldest first after the launcher resumed the hung parent.
+No parent-owned job survived the prior handoff. The fresh opt-in helper started
+at 56.16% committed, with the parent starting no JVM while it owns the local slot.
+It works on exact f1 in its own checkout; the parent owns integration and review.
+
+Merged origin/main through bbbefc617: UX23 0.9.287, MA2 0.9.288 and AP13 0.9.289.
+The actual content conflicts were `CLAUDE.md`, `AllChecks.java`, and these
+generated files: `docs/dials.md`, `docs/harnesses.md`, and `docs/map/` entries
+AllChecks, BuildingsStacks, BuildingsTemplate, FollowBench, Formats, Frame, Game,
+GameFiles, Icons, Kept, KeptBench, LongPlaytest, MapBench, MapHooksCheck,
+PagePictures, Palette, README, Sankey, SankeyPane, Sector, SectorFlow, SectorScreen
+and Sectors. CLAUDE keeps main's larger-screen description and the actual merged
+UI file count. AllChecks keeps the union of display harnesses, including UX26's
+ChainPictureCheck and UX23's new UI checks. Generated conflicts temporarily take
+main and will be regenerated on the final merged mend before validation.
+
+SectorScreen, MapBench, KeptBench, Frame, PagePictures, MapCards and Pieces merged
+automatically, without a content conflict; both sides' additions are retained
+for the final checks and reviewer's delta look. UX25's reviewed views and the
+approved additive SectorView.structure banner remain. The earlier ED9/0aa image,
+trace and timing records keep their original pins; they are not relabelled as
+the 0.9.289 evidence. The orchestrator explicitly says no 80 is owed.
