@@ -177,6 +177,13 @@ is now the paused redraw's: the quote finds its island's survey kept. No speed b
   deltas on its one thread; a static in `Game` would meet the guard, and an instance field gains nothing here.
 - **`bridgeGround()` package-private**, so `BridgeCheck` reads the game's kept seeds through the same door the survey does
   (it checks the key first, so a harness cannot be handed seeds from before a purchase).
+- **One thread, so a plain `HashMap`** (traced after the review was owed, on the merged tree): the game's month runs on the
+  JavaFX thread, from the clock's `AnimationTimer` in `UserInterface` (its handler calls `toggleNextMonth`, then the paced
+  redraw), and every caller of `bridgeSurvey`, `bridgeWorksFor` and `bridgeGround` (the order, `hasBridgeFor`, `bridgeSpan`,
+  `quoteBuild`, `BuildAdvice.linkOf` from the month and from the screens' `shown()`, `BuildCard`, `BuildScreen`, `MapView`'s
+  island chips) runs there; `MapView`'s worker reads copies of the land, the land-quote thread prices land only, the save
+  writer gets a snapshot, and neither `BridgeSurvey` nor `BridgeGround` starts a thread. Only harnesses call the game from
+  another thread. So the kept map and the lazily filled seeds are reached by one thread, as main's one kept survey was.
 - **No budget moved; `IDS_KEPT` not raised** (the brief: any cap is the next bigger city's cliff).
 - **Restated labels, not assertions** (brief 3): each counted ask is still an ask; the new `IslandLinkCheck` line adds the real
   effect (no search) rather than changing the old count.
