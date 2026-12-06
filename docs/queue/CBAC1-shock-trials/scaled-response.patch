@@ -1,0 +1,51 @@
+--- a/src/main/java/ham/citybuildersim/DebtManager.java
++++ b/src/main/java/ham/citybuildersim/DebtManager.java
+@@ -117,0 +118 @@
++        if (!on) resetNeutralResponse();
+@@ -218,0 +220 @@
++        resetNeutralResponse();
+@@ -248,0 +251 @@
++        observeNeutralResponse(inflation, extra, yearInflation);
+@@ -565,2 +568,2 @@
+-        if (miss > 0) return (labourGap > LABOUR_GAP_BAND || priceUp) && !(labourGap < -LABOUR_GAP_BAND || priceDown);
+-        if (miss < 0) return (labourGap < -LABOUR_GAP_BAND || priceDown) && !(labourGap > LABOUR_GAP_BAND || priceUp);
++        if (miss > 0) return (labourGap > LABOUR_GAP_BAND || priceUp && responseRun >= 12) && !(labourGap < -LABOUR_GAP_BAND || priceDown);
++        if (miss < 0) return (labourGap < -LABOUR_GAP_BAND || priceDown && responseRun <= -12) && !(labourGap > LABOUR_GAP_BAND || priceUp);
+@@ -567,0 +571,35 @@
++    }
++
++    // DIAGNOSTIC ONLY: one authorized scaled-response candidate, no calibration.
++    /** The fraction of the rule's requested real inflation lean that the actual dial must enact: one half, allowing for its grid and smoothing without an absolute floor (est.). */
++    public static final double NEUTRAL_RESPONSE_SHARE = .5;
++    private int responseRun;
++    private double responseFirstYear = Double.NaN;
++
++    private void resetNeutralResponse() {
++        responseRun = 0;
++        responseFirstYear = Double.NaN;
++    }
++
++    /** Once per rule month, before changing the actual policy dial. */
++    private void observeNeutralResponse(double inflation, double extra, double yearInflation) {
++        double miss = answeredMiss(inflation, inflationTarget, strictness);
++        int direction = yearInflation > inflationTarget + NEUTRAL_INFLATION_BAND ? 1
++                : yearInflation < inflationTarget - NEUTRAL_INFLATION_BAND ? -1 : 0;
++        double realMargin = getPolicyRate() - yearInflation - neutralReal();
++        double requestedRealLean = ruleRate(yearInflation) - neutralRate() - (yearInflation - getInflationTarget());
++        if (extra != 0 || !Double.isFinite(miss) || !Double.isFinite(yearInflation)
++                || !Double.isFinite(realMargin) || !Double.isFinite(requestedRealLean)
++                || direction == 0 || direction * miss <= 0 || labourContradicts(miss, labourGap)
++                || !(direction * requestedRealLean > 0)
++                || !(direction * realMargin >= NEUTRAL_RESPONSE_SHARE * direction * requestedRealLean)) {
++            resetNeutralResponse();
++            return;
++        }
++        if (Integer.signum(responseRun) != direction || !Double.isFinite(responseFirstYear)
++                || direction * (responseFirstYear - yearInflation) > NEUTRAL_INFLATION_BAND) {
++            responseRun = direction;
++            responseFirstYear = yearInflation;
++        } else {
++            responseRun = direction * Math.min(12, Math.abs(responseRun) + 1);
++        }
+@@ -610,0 +649 @@
++        if (was != inflationTarget) resetNeutralResponse();

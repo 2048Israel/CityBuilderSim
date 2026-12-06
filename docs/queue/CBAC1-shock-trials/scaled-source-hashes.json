@@ -1,0 +1,18 @@
+[
+    {
+        "Hash":  "3FD2F7028A2706B059CDF7D8F32B6BACE62C3892B19B79A8BD4AAF14ED16FBCE",
+        "Path":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\scaled-response-candidate\\control-source\\ham\\citybuildersim\\DebtManager.java"
+    },
+    {
+        "Hash":  "D58315FAD659D73B33F5B7EAACCACA01927845135D0BEBC2C9636C94F67B98A4",
+        "Path":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\scaled-response-candidate\\control-source\\ham\\citybuildersim\\NeutralRateCheck.java"
+    },
+    {
+        "Hash":  "79C3EC4054164F6773345014FCF88832253CA9A13A04FD0C89E125C76361199C",
+        "Path":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\scaled-response-candidate\\candidate-source\\ham\\citybuildersim\\DebtManager.java"
+    },
+    {
+        "Hash":  "39D9602A5165AE7D1A29F88E9C83757579A5A5C10D99EA7A629D1699BB2FEDD2",
+        "Path":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\scaled-response-candidate\\source\\ScaledResponseTrace.java"
+    }
+]

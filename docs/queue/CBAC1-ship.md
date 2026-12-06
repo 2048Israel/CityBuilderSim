@@ -1,5 +1,5 @@
 <!-- readiness: provisional -->
-<!-- validation: second delta P1 open; shared price-shock fixture red; two diagnostic alternatives rejected; awaiting design instruction -->
+<!-- validation: second delta P1 open; final scaled-response round rejected; CBAC1/ASH2-N split awaiting instruction -->
 ## changelog
 ### {next} — CBAC1, the central bank's paper at amortised cost, and the rule's own neutral rate (with ASH2-N) — 2026-12-05, ready, see docs/queue/CBAC1-notes.md
 

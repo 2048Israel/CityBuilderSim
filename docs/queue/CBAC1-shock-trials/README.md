@@ -1,12 +1,12 @@
 # Shared price-shock trials, 2026-12-05
 
-Neither candidate is adopted. Production DebtManager remains33b0d90db's
+No candidate is adopted. Production DebtManager remains33b0d90db's
 gate; its exact disagreement HOLD and all original economic experiments
 remain intact. The new section8 in NeutralRateCheck is red on that gate:
 a shared twelve-month shock leaves0.1 percentage points of neutral error,
 even after120 quiet months. Both signs are exercised.
 
-The two patches are diagnostic alternatives against that exact DebtManager,
+The three patches are diagnostic alternatives against that exact DebtManager,
 not changes to apply together (apply with git apply --unidiff-zero). Their control-source hashes match the retained
 model. No threshold search or fixture/tolerance change was made.
 
@@ -15,6 +15,7 @@ model. No threshold search or fixture/tolerance change was made.
 | control33b0d90db | +/-0.100000 points, FAIL | PASS |131 vs146 months, PASS |
 | all-quiet prior relaxation1/120 | +/-0.036634 points, PASS |core2.266891%, FAIL |0 vs13 actual-floor months, premise FAIL |
 | one-step real-rate lean for12 months |0, PASS |core2.652669%, estimate4.145253%, FAIL |0 vs0 months, premise/duration FAIL |
+| half of the rule's requested real lean for12 months |0, PASS |core2.222488%, estimate4.291315%, FAIL |32 vs32 months, strict-duration FAIL |
 
 The original core tolerance is0.1 points around2%; the original true nominal
 neutral is4.4%, with the same0.1-point tolerance. Neither changes.
@@ -33,6 +34,17 @@ inflation misses at or below half a point. The actual grid further interrupts
 the required twelve-month runs. This explains this candidate's failure;
 it is not a proof that every possible identification design is impossible.
 
+The final scaled round was authorized at21:50. It uses share.5 of
+ruleRate(yearInflation)-neutralRate()-(yearInflation-target), with no absolute
+margin. At m549 the actual0.235273-point lean exceeds the required0.055853
+points, but inflation has improved0.053486 points from the episode start,
+past the existing0.05-point reporting band. The mature count resets12->1;
+later grid/episode resets prevent another mature episode. This candidate
+fails two original convergence assertions and the strict floor-duration law.
+The original18-month shock already reaches zero, so no stronger driver was
+run and no floor fixture or law was changed. The user directs a split request
+after this result, not another model design.
+
 The committed diagnostic drivers invoke the actual compiled fixture methods
 in separate class loaders. ResponseTrace also traces each monthly decision
 and verifies all19,200 core/dial/estimate/stop rows against the fixture to the
@@ -42,6 +54,11 @@ the helper worktree at:
 
     ../cl-CBAC1-fixture/target/quiet-decay-candidate/
     ../cl-CBAC1-fixture/target/policy-response-candidate/
+    ../cl-CBAC1-fixture/target/scaled-response-candidate/
+
+The split is possible by file/hunk, not by dropping complete commits:
+6ca15e9c3 mixes ASH2-N and money-check repairs. See history-separation.txt.
+No production split was performed.
 
 For reproduction, use separate control-classes and candidate-classes in a
 scratch directory. Compile the retained DebtManager and current

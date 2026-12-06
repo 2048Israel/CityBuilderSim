@@ -8,5 +8,10 @@
     "control_sha256": "3fd2f7028a2706b059cdf7d8f32b6bace62c3892b19b79a8bd4aaf14ed16fbce",
     "candidate_sha256": "6907c63cc380319201052043c3016f5d36cce64149eaff8a3d995c904996110f",
     "artifact_directory": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\policy-response-candidate"
+  },
+  "scaled-response": {
+    "control_sha256": "3fd2f7028a2706b059cdf7d8f32b6bace62c3892b19b79a8bd4aaf14ed16fbce",
+    "candidate_sha256": "79c3ec4054164f6773345014fcf88832253ca9a13a04fd0c89e125c76361199c",
+    "artifact_directory": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-CBAC1-fixture\\target\\scaled-response-candidate"
   }
 }

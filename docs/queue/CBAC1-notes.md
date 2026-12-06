@@ -5,6 +5,54 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## Final scaled-response round: split requested (12-05, 22:05)
+
+The starter's21:50 go (bus20261205-214914-344-orchestrator-f044) allows exactly one further design: scale the response margin,
+and strengthen only the floor driver if the mended learner does not reach zero. If this round fails, mail **CBAC1 split?**,
+with the figures and whether ASH2-N comes apart cleanly by commits. No third design follows.
+
+★ Use **NEUTRAL_RESPONSE_SHARE=.5**, half of the real lean requested by the rule's own annual-inflation term, with **no
+absolute floor**. The requested lean is ruleRate(yearInflation)-neutralRate()-(yearInflation-target): the nominal response
+less the same observed inflation gap, so requested and actual margins are both real. At Standard it is(phi-1)*gap. This
+keeps the rule's actual strictness and leaves room for smoothing/the grid; the half share is an estimate fixed before the
+run, not fitted to its result. Retain the previous twelve-month response episode, the existing price reporting band for
+material improvement, immediate labour corroboration, both-in-band HOLD, disagreement HOLD and raw-stop freeze.
+
+**The final round fails.** The unchanged bare economy's last-decade core is **2.222487809459%**, neutral **4.291314715931%**
+against target2% / true4.4%: both original0.1-point tolerances fail. The scaled margin itself is no longer the m549 veto:
+actual real margin **0.235272656240 points** exceeds the half-requested **0.055853156957 points**. Instead, annual inflation
+has improved **0.053486318942 points** from the episode's start, over the existing0.05-point reporting band. The mature
+counter resets12->1. There are117 price moves, m71-548, then the estimate holds through1199; the last decade never matures
+an episode (maximum count5). The observed grid and episode resets still interrupt convergence. No threshold or duration
+search was made.
+
+The **original18-month floor driver already causes zero**, firstm655: **32 actual-floor months versus32** in the
+counterfactual. Both have66 raw-stop months, lastm681. The premise, exact stop freeze and recovery pass; the unchanged
+strictly-fewer-months law fails. Tail core2.207867%, neutral4.312744%. Because zero is reached and convergence fails, the
+conditional stronger-driver authorization is not used. Root initially proposed24 months, then clarified that any extension
+must stop at the first caused driver,19,20,...; neither proposal was run. No floor driver or law changed.
+
+The shared12-month price shock still passes all eight new assertions with **zero peak/terminal error**, both directions.
+The control33 retains±0.1 points and fails only the two shared-shock terminal bounds. The exact reviewer6.25%/6%/3% HOLD,
+all25 estimate-alone checks, the independent core-only counterexample and the original ceiling experiment pass. Of70
+no-save assertions, the candidate has9 reds: **3 original economic failures**,2 superseded immediate-price expectations
+and4 changed historical stock findings. Those categories remain explicit; none of the originals was restated to pass.
+All **19,200/19,200** original monthly core/dial/estimate/stop rows match the actual compiled fixture to the bit.
+
+Sequential javac37476/32404 and java24588 all exit0 and end; immediately-pre-JVM OS/counter maximum50.91/50.84%, normal
+admission, MA2 on the box. No Game/save/probe/ensemble, process termination or tracked helper edit. Report
+20261205-220457-354-CBAC1-fixture-fee1; retained [scaled patch, report, analysis, hashes and driver](CBAC1-shock-trials/README.md).
+Production DebtManager and DataSave remain exactly33b0d90db's: no experimental state or save key is adopted. The previous
+corrected --fast0 still covers the unchanged source; this revision adds diagnostic records only.
+
+**Split feasibility:** ASH2-N does **not** come apart as clean commit reversions. Cost anchors are19a399e80 (model),
+23edd1ca0 (cost check),d4f0697f3 (UI), but **6ca15e9c3 mixes cost-check repairs and ASH2-N**. Reverting it whole would remove
+money/save proofs. A surgical split is possible: retain amortised-cost accounting, serialization and its checks; restore
+main's neutral in the policy files and the shared DebtManager/Game/CentralBankCheck/AllChecks/UI hunks. The concrete
+[file/commit grouping](CBAC1-shock-trials/history-separation.txt) is retained. No split or reversion is performed before
+the starter's go. ★ Recommend the proposed split: finish CBAC1's already-reviewed paper and carry ASH2-N's full trials
+to its own row. Mail the requested question and wait, without a third model design.
+
 ## Shared price shock: second delta review (12-05, blocked after two trials)
 
 REV-CBAC1d's second look at 33b0d90db identifies a shared price disturbance: core and headline at3% for twelve months,
