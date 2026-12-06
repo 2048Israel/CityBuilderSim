@@ -1,14 +1,15 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 09:19:** The authorized ALL dry on8790e0715 against
-main ed9b03600 ended with actual gate exit1 at13:14:29Z (wrapper1).
-Root read unnamed.txt IN FULL:15 records, all ReplayCheck (one worker
-assertion, exit1 and13 Modena CSS warnings). No readiness/reuse claim;
-the provisional marker stays. A dedicated helper compares exact main,
-a proposed fixture-only lifecycle repair and caused controls/mutations
-on BOX when free. Final full-suite audit follows that helper. REV-MA2d
-SHIP and the accepted final80/default3% proof remain valid below; no
-model source changed. Orchestrator08:21 explicitly lifted the UI wait.
+**Current, 12-06 09:34:** Failed ALL dry on8790e0715/main ed9,
+actual gate1,15 Replay unnamed records read IN FULL. Orchestrator's
+ten untouched BOX controls are complete: main5/5 pass; MA2 4/5 pass,
+run5 repeats the worker assertion (native1/judge4). All10 have the same
+13 CSS warnings, collected as red records only after native failure.
+No common-race classification, waiver or fixture change selected.
+Dedicated Replay helper now traces the actual failing job predicate,
+state/order and MA2 source contribution. Provisional stays; full final
+suite audit follows this helper. Model sources and accepted80/review
+are unchanged; the proposed static fixture patch remains unapplied.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2551,6 +2552,35 @@ finding and is not a waiver. Result mailed09:17,
 20261206-091723-901-MA2-dd73. Next: native proof, final-output audit,
 necessary mend, guarded fast, provisional push and fresh ALL dry-run go.
 The accepted80/default3% proof is unchanged by this harness-only proposal.
+
+Controlling09:18 order,20261206-091808-420-orchestrator-1546: the line
+has been green in about150 kept gates, including UX23 today. FIRST five
+untouched native Replay runs each on8790e0715 and main ed9, BOX admission,
+UI checks first if waiting. No patch during those ten controls. If only
+MA2 reds, trace through MA2; if both red, no MA2 fixture change and send
+counts for orchestrator to file. Fixture-only repair is admissible only
+for the synthetic job's own timing, unchanged law and a biting mutation;
+then REV-MA2d restatement review and a fresh ALL dry run. No waiver.
+Forwarded to the sole Replay helper before further native decisions.
+
+Ordered10 ORIGINAL controls complete,09:32: exact main ed9 native/judge0
+in5/5; exact MA2 8790 native/judge0 in4/5, run5 same worker assertion
+FAIL/native1/officialjudge4. Not noise or a demonstrated common latent
+race. Every run reproduced the exact13 CSS signatures: AllChecks252-255
+skips failingLines on native0;262/618 collects FAILING131's Exception
+matches on nonzero. They occur in prefs-window section11, after the
+worker assertion, and alone give no red on the five passing main runs.
+No CSS suppression or collector change. Native MA2 red
+`/home/jerus/cbs/runs/check-check.2XGh6F`; complete local artifacts
+`../ma2cx-replay/target/native-ma2-original-5`, aggregate
+`target/ma2-replay-controls-synthesis.json` in that helper tree.
+Sequence7596/tool15376 ended0 means all controls finished, not all passed;
+338 captured remote identities ended and262 read SSH calls returned0.
+No source patch applied; original checkout8790 clean at control end.
+Counts mailed20261206-093214-808-MA2-5a45. Per conditional order, trace
+actual failing predicate/native state/order through MA2, with original
+assertion preserved; a hypothetical forced cancellation alone cannot
+establish this occurrence's cause. Proposed repair still unaccepted.
 
 ### For the manual (star24)
 
