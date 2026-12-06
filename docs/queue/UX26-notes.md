@@ -147,7 +147,9 @@ lights its recipe path, a sector its own trades; each sector opens The month. Th
 existing camera zooms, pans and fits; works bars and stocks remain available under
 the pointer. After a load the structure remains and trades appear after one month.
 The camera and Only abroad are session state, never saved. By stage and the breaks
-remain available.
+remain available. Picture fits whenever it is opened; its camera holds across a
+month's redraw. Back to the panel (Esc) folds it beside the map. Back and the
+Sectors breadcrumb return to The list.
 
 ## Main integration, 5 December
 
