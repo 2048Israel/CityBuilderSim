@@ -1,11 +1,12 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 11:26:** UX23 shipped0.9.287, main74c5a7ed4,
+**Current, 12-06 11:34:** UX23 shipped0.9.287, main74c5a7ed4,
 merged at0a77033ef; guarded fast0, maps regenerated, Stale0firm/251soft.
 The interface-only ship owes no80. Matched ORIGINAL Replay controls
-(five merged MA2, five74c5) are running on BOX, sequence34800/tool27528.
-Then only the approved late diagnostic, if no originalmain red; max6,
-stop at first false predicate. Any originalmain red stops for reporting.
+are complete: merged MA2 zero failures in5, exact74c5 zero in5, native/
+judge0 allten, originalworker assertionOK. Sequence34800/tool27528
+ended0, captured remote end audits0alive. Late-only diagnostic now
+preparing on merged0a770 under the conditionalGO: max6, firstfalse stop.
 Earlier original controls remain exacted9 main0/20, MA2 direct1/5 plus
 failed dry (2/6), not pooled with observations. Root mailed those counts.
 No fixture repair or causal clearance. Completed ALL297 audit and
@@ -2848,6 +2849,15 @@ fix or mutation. Log computed result/primitive counts/context verbatim;
 diagnostic denominator remains separate. Six passes mean uncaptured,
 not causal clearance. Fresh admission/UI priority applies to each call;
 all owned jobs must end and original clean source be restored afterward.
+
+At11:33 helper reports all ten new matched originals complete green:
+merged0a7700/5 failures and exactmain74c50/5, native Replay child0/judge0
+and original failed-worker assertionOK in every call. Sequence34800/
+tool27528 ended0; all captured remote end audits0alive. These counts are
+separate from olded9 main0/20 and old MA2 direct1/5 plus dryred. No
+causal clearance or fix follows from ten passes. Approved late-only
+observation phase may now run on merged0a770, firstfalse stop/max6,
+fresh admission/UI priority. Its denominator is also separate.
 
 ### For the manual (star24)
 
