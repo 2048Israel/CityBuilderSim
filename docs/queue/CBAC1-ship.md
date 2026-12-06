@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-CBAC1-EFIN9hdW -->
-<!-- readiness: provisional -->
 <!-- validation: REV-CBAC1d SHIP at 38fe0d524; named checks and --fast exit 0; paper mutants red 24/5/4/3; 80/80 hard 10/10 PASS against HF1 0.9.284; ALL dry exit 0, 291 passed and 10 registered known reds, unnamed.txt empty -->
 <!-- ensemble: CBAC1-285-paper on gatebox, snapshot38fe0d524, baseline docs/ensemble/CBAC1.md; all80 CSVs identical to HF1 -->
 ## changelog
