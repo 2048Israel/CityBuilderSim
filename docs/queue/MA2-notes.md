@@ -1,12 +1,16 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 11:34:** UX23 shipped0.9.287, main74c5a7ed4,
+**Current, 12-06 11:44:** UX23 shipped0.9.287, main74c5a7ed4,
 merged at0a77033ef; guarded fast0, maps regenerated, Stale0firm/251soft.
 The interface-only ship owes no80. Matched ORIGINAL Replay controls
 are complete: merged MA2 zero failures in5, exact74c5 zero in5, native/
 judge0 allten, originalworker assertionOK. Sequence34800/tool27528
-ended0, captured remote end audits0alive. Late-only diagnostic now
-preparing on merged0a770 under the conditionalGO: max6, firstfalse stop.
+ended0, captured remote end audits0alive. Late-only diagnostic completed
+six native/judge0, actual false predicate still uncaptured. Clean0a770
+restored and owned jobs ended. Orchestrator1141 orders tracing STOP,
+queues RPL1 for the worker-to-FX adoption gap, and authorizes fresh ALL
+dry run NOW on this merged runtime. No Replay waiver; if Replay reds
+again, stop and mail. Post-predicate-only variant canceled before launch.
 Earlier original controls remain exacted9 main0/20, MA2 direct1/5 plus
 failed dry (2/6), not pooled with observations. Root mailed those counts.
 No fixture repair or causal clearance. Completed ALL297 audit and
@@ -2858,6 +2862,62 @@ separate from olded9 main0/20 and old MA2 direct1/5 plus dryred. No
 causal clearance or fix follows from ten passes. Approved late-only
 observation phase may now run on merged0a770, firstfalse stop/max6,
 fresh admission/UI priority. Its denominator is also separate.
+
+Late phase started after fresh BOX15:34 explicitYES/no jobs/reservation.
+Patcha682 applies clean on0a770, only ReplayMoveProbe+26/-1; actual
+sourceSHA20080038627bb5fda057be9fb6578ee43aa2da4c51c1f455a179134a04ef44da
+matches the reviewed proposed copy. Sequence37676/tool97061, monitor
+28208/Bash1044, first native Maven1580841. No nodeTrace property, export
+or production hook; raw printf reader is external/read-only. Windows
+creation snapshots now captured too. Stop at first false result after
+letting that admitted native harness finish; max6, restore clean finally.
+
+Late cap completed11:41: six native/judge0, no false original predicate.
+Every call had failed=true/result=true. Before3/after3/post-cleanup count
+triples:655/655/655,652/652/652,652/652/652,655/655/655,655/655/655,
+652/652/652. No failure-context reflection executed. Sequence37676/
+tool97061 ended0, captured remote end audits0alive, original0a770 restored
+clean and admissions held. Six observations do not prove causal clearance.
+Root mail20261206-114118-570-MA2-b645 reports old/new original counts
+and this uncaptured result, with no pooling or waiver. Next prepares only
+a post-predicate-only diagnostic: remove all extra pre-cleanup reads,
+keep the original prefix through its boolean evaluation, log afterward.
+No new launch until root diff review. No fixture repair is selected.
+
+### Replay disposition and fresh ALL go (orchestrator, 12-06 11:41)
+
+Mail20261206-114144-318-orchestrator-47d3 (read/done) orders tracing stop
+and classifies the barrier/adoption gap as the fixture's own race: worker
+completion is not an assertion that FX adopted the failure; timing can
+expose that gap. No MA2 production UI/threading change caused it. The
+actual false predicate remains uncaptured in our observation runs; the
+classification is the orchestrator's decision on the static mechanism
+and counts, not a newly captured bad-state claim. No check was weakened.
+
+As ordered, RPL1 is in the ship file's Queued section, not QUEUE.md, and
+no Replay known-reds row is added. Fix requested: wait on FX adoption and
+show a delayed-adoption mutation red. Orchestrator's pooled counts are
+MA2 red2/17 and main0/25 across0.9.286-0.9.287. Their strata are explicit:
+old MA2 originals1/5 plus failed ALL, new merged originals0/5, late-only
+observations0/6; main olded9 originals0/20 plus new74c5 originals0/5.
+Earlier six MA2/one main intrusive observations remain excluded.
+
+Run paths: failed ALL BOX `/home/jerus/cbs/runs/cbs-gate-MA2-LFVFSugE`,
+local `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-MA2-LFVFSugE`;
+controls in `../ma2cx-replay/target/native-ma2-original-1` through`-5`,
+`native-main-original-1` through`-14`, new`native-main-original-15-resume1`
+through`-20-resume1` (old canceled15 excluded), `native-matched287-merged-1`
+through`-5`, `native-matched287-main-1` through`-5`, and
+`native-late287-merged-1` through`-6`. Each retains its exact BOX run path,
+source/classes/data, raw output/judge and process audits. Aggregates and
+limits are recorded above; the helper's final synthesis follows.
+
+Fresh ALL dry run is authorized now on mergedf979 runtime (source0a770,
+main74c5); this record/RPL1 row are documentation only. No new80 owed.
+If green apart from exact knowns, root reads unnamed.txt IN FULL, records
+gate-run comment FIRST, pushes, then marker dropped LAST own commit and
+origin verified before READY. Any Replay red stops for an immediate mail,
+with no waiver or repair slipped into this dry run.
 
 ### For the manual (star24)
 
