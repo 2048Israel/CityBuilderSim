@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX23-OUW5RZ6I -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX23, Policy, History, Rankings, the city, Alerts, Construction, the map card and the opening redone — 2026-12-06, ready, see docs/queue/UX23-notes.md
 To UX19D's picks. Policy is a panel beside the map: on top what needs a decision, then five areas. Taxes is one page (the
