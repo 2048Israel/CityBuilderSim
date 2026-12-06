@@ -1,15 +1,13 @@
-UX23 final receipt audit: main source d76c762e40468eb6dc363e242d1137e99a2613e5; branch source 831d1d18e3abd5655047a7298d21cad108708bd3.
-target/ux23-pictures8.out contains PICTURES8_DONE, both fast exits 0 and all four picture exits 0; script uses native Windows JavaFX with software Prism, no Monocle flags.
-main8-young: loaded/drawn month 117/117; 45 pages, 45 raw PNGs + 1 whole companion (523x1079).
-main8-big: loaded/drawn month 2405/2406; 45 pages, 45 raw PNGs + 2 whole companions (551x1553, 523x1386).
-branch8-young: loaded/drawn month 117/117; 60 pages, 60 raw PNGs + 0 whole companions.
-branch8-big: loaded/drawn month 2405/2406; 60 pages, 60 raw PNGs + 1 whole companion (551x1411).
-All four native logs individually contain exactly Exception=0, ERROR=0, FAILED=0, BufferOverflow=0 (case-sensitive literal incidence).
-All 214 original PNGs pass signature/chunk-CRC/IEND/completeness checks; all 210 raw shots are 1920x1080; all 4 whole companions have matching raw files.
-SHA256: no unrelated-page duplicate; branch standard/wide The currency pair 103/181 is identical in each age; main170/branch188 young Map ground is identical across sides.
-All 5 replay-input file sizes/SHA256 values independently match between ux23-causal-831 and ux23-causal-main and the services summary manifest; inputs remain outside repository.
-Services replay controls: 112/112 CAUSAL Services diagnostic rows match after identity-address removal only; both replay logs have 0 BufferOverflowException/Exception-in-thread/JavaFX-Application-Thread/ERROR incidences.
-Provenance limit preserved: full snapshot reload shifts minor Outbreak severity decimals versus the original capture; matched controls do not establish exact original-decimal reload equality.
-Exact known-red labels and stable literal parts saved as 5 rows: KeptCheck Health and Power; SaveSlotCheck clock; MapCheck 5B and 10B sidecar. Map red labels are identical, distinguished only by case context.
-Original suites: named-kept 7 green + KeptCheck 2 assertions; timing-kept 15 green + SaveSlot 1 + Map 2 + existing PlanCheck PW2-B; quiet controls retain the same 3 hard timing misses.
-Picture6 is stale and Picture7 rejected; native Picture8 is audited here. Only these two target audit outputs written; no JVM, background job, user save or record/source mutation started.
+UX23 native picture9 receipt: main ed9b03600c8ccb35886cbf734273a75c2907cc60; branch source 59ebb60afa3bbcfa6953f0cff961a41e1a5751c7.
+Owner27476 completed; target/ux23-pictures9.out has PICTURES9_DONE, both FAST_EXIT0 and all four PICTURES_EXIT0.
+Native Windows JavaFX, software Prism; no Monocle flags. Orchestrator explicitly confirmed native pictures at 02:40 Halifax, 2026-12-06.
+main9-young: loaded/drawn 117/117; 45 ordinary + 1 whole; faults 0; committed 51.851%.
+main9-big: loaded/drawn 2405/2406; 45 ordinary + 2 whole; faults 0; committed 48.265%.
+branch9-young: loaded/drawn 117/117; 60 ordinary + 0 whole; faults 0; committed 51.724%.
+branch9-big: loaded/drawn 2405/2406; 60 ordinary + 1 whole; faults 0; committed 49.527%.
+All 214 PNGs pass signature, every chunk CRC and IEND/completeness; all 210 ordinary shots are 1920x1080.
+Four full-scroll companions match ordinary stems; dimensions [(523, 1079), (551, 1553), (523, 1386), (551, 1411)].
+All four complete logs have zero literal Exception, ERROR, FAILED and BufferOverflow occurrences, including after the final count.
+Packed files are byte-identical to original captures; image MD5s are in md5.tsv; index has 19 comparison starts per city and every capture.
+Root source remains exactly59ebb60af despite later records-only commits; data paths are the normal shipped earth/world files.
+Prior picture8 receipts and rejected box7 context/hash counts are preserved separately; PPF1 owns the Monocle finding.

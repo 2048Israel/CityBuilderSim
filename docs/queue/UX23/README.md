@@ -1,6 +1,6 @@
 # UX23 pictures
 
-Native Windows PagePictures at 1920 × 1080: main d76c762e4 (0.9.285) before and UX23 831d1d18e after. Young command: `playtest 115 0`. Big command: `playtest 2400 1`. The walk opens each page through its real door; `-whole` keeps the full scroll.
+Native Windows PagePictures at 1920 × 1080: main ed9b03600 (0.9.286) before and UX23 59ebb60af after. Young command: `playtest 115 0`. Big command: `playtest 2400 1`. The walk opens each page through its real door; `-whole` keeps the full scroll.
 
 The currency’s standard/wide files are identical because its retained old door is always wide.
 
