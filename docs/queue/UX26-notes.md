@@ -186,3 +186,24 @@ simulation baseline and incorporating UX25's mends once it ships.
   Timing and pictures wait for the box after that 80. The target-only direct runner
   records each exact command, PID, memory, exit and log, using JDK21/software FX
   and GCL1's allocation-retry flag. No timing budget is changed.
+
+### Refreshed guard evidence on shipped UX25
+
+- Refinery mutation is now proved, not merely prepared: targeted compile of the raw
+  `v.rate()` mutant exits 0; the short ChainPictureCheck exits 1 with exactly fourteen
+  failures at the existing partial-run assertion, one per conversion template. The
+  rate is .625, share .3, required run .1875; the wrong raw .625 is caught each time.
+  The fourteen-template cause count itself remains green. The source assertion did
+  not change. Helper UX26-guardread independently audited these logs.
+- Getter restored byte-for-byte (SHA256
+  `03233b929415c29a35b936ae9c7dd913aeb4b1589516eac28b26f567c96cc4c8`), targeted
+  compile green, then the full ChainPictureCheck is green on both young month27
+  and big month2406, including all fourteen restored partial-run assertions.
+  SankeyCheck is green too. Logs/commands/memory/PIDs are
+  `target/UX26-direct-{refinery-mutant2,ChainPictureCheck-final1,SankeyCheck-final1}.*`.
+- Two earlier direct-wrapper attempts failed before a harness started: the JDK21
+  diagnostic retry flag needed `UnlockDiagnosticVMOptions` first. The runner also
+  now captures the native process exit reliably. Neither startup failure is counted
+  as the mutation finding. Corrected evidence above uses real harness exit codes.
+- The remaining local sequence is still running serially at this checkpoint;
+  no long/timing/picture JVM has been started beside it. No ship file yet.
