@@ -1,15 +1,16 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-**Current, 12-06 09:34:** Failed ALL dry on8790e0715/main ed9,
-actual gate1,15 Replay unnamed records read IN FULL. Orchestrator's
-ten untouched BOX controls are complete: main5/5 pass; MA2 4/5 pass,
-run5 repeats the worker assertion (native1/judge4). All10 have the same
-13 CSS warnings, collected as red records only after native failure.
-No common-race classification, waiver or fixture change selected.
-Dedicated Replay helper now traces the actual failing job predicate,
-state/order and MA2 source contribution. Provisional stays; full final
-suite audit follows this helper. Model sources and accepted80/review
-are unchanged; the proposed static fixture patch remains unapplied.
+**Current, 12-06 10:08:** Replay BOX controls paused for UX23's first
+use (09:52 order). Main ORIGINAL0/14 red:9 of15 extra complete;
+resume indices15..20. Attempted15 was preempted, excluded from counts.
+MA2 original1/5 red, or2/6 with failed dry. Observation-only6 MA2/1 main
+passed, but failed predicate uncaptured; no causal clearance/fixturefix.
+Both cached map headers absent/-1; equal empty hashes are NO map proof.
+Saved geometry inputs match; actual generated map/raster equality unknown.
+Six made prices active; stance0/rescue unused. No waiver/source change.
+Replay helper ended all own jobs/restored8790 clean; partial evidence below.
+Read-only complete audit of the failed ALL run now delegated while UI runs.
+Provisional stays. Accepted model review/final80 unchanged.
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The final ensemble's baseline
@@ -2581,6 +2582,57 @@ Counts mailed20261206-093214-808-MA2-5a45. Per conditional order, trace
 actual failing predicate/native state/order through MA2, with original
 assertion preserved; a hypothetical forced cancellation alone cannot
 establish this occurrence's cause. Proposed repair still unaccepted.
+
+Orchestrator09:32,20261206-093227-111-orchestrator-b17a: count the dry
+run too (MA2 red2/6, main0/5); at that observed MA2 rate main0/5 happens
+13% of the time, so five runs do not clear main. Trace continues. If no
+MA2 path to the worker job is found, run15 more ORIGINAL exact-main BOX
+controls before calling the issue MA2's. Forwarded; UI admission priority
+and no fixture-change/waiver decision remain in force.
+
+Observation-only original-path trace completed6 MA2/nativejudge0 and1
+main/nativejudge0; all intended null-world exceptions were adopted onFX,
+failed=true and worker asks unchanged across originalsame-key paints.
+The actual failing predicate was NOT captured; these are instrumented,
+not added to the untouched10-control denominator. Same MA2 modelstate
+between observer runs had628 or631 totalworkerasks, so scheduler work
+varies even with identical state. CORRECTION: cross-tree month3/4 mapLength=-1, so cached
+map payloads are ABSENT in both. The equal hash is EMPTY content, not
+proof of equal actual lazily constructed CityMap bytes or drawn maps.
+Savedland/buildings/population/seed4127/path48213 and bank/fund match; population12. Prior9 expectation slots match, appended
+MA2 stance0. BankSolvency0/fundrescueCost0, no resolutions/offers, so
+rescue unused. Other changed savedmodeltopfields: lastInvestment,
+markets,sectorStock,sectors (+recordingId/savedAt); made-band differences
+include SIX active manufactured market prices and financial/sector
+fields. Injectedworker receives same fixedkey/range and nullWorld; no
+MA2 input/job path established, but actual lazy-map/raster/work inputs
+have NOT been proven equal. No causal clearance from absent data. This does not prove
+why the two originalMA2 failures occurred. Per order, original exactmain
+source restored and15 additional originalnative BOX controls begin,
+with UIpriority/admission eachcall; still no fixturechange/waiver.
+
+UI priority09:52,20261206-095245-820-orchestrator-3caa: UX23 fresh ALL
+dry takes BOX first. Additional ORIGINAL main6..14 completed, all0;
+extra9/15 complete, totalmain0/14. Attemptedmain15 was preempted by
+UX23, remote run removed, caller entered admissionwait. Excluded from
+counts; remaining requested indices15..20. New admissions disabled,
+only captured own waiting Bash33876 tree ended after no nativejob
+remained; UI/gate untouched. Own739423/23028/33876/26732 ended;
+all860 captured remote identities and800 SSHcalls ended. Helper restored
+8790 clean, no root source patch. Partial synthesis
+`../ma2cx-replay/target/ma2-replay-partial-final.json`, SHA256
+`67d47f69a7d47f6afa1b1b0e1862ac7671987b2b09083818108756f8687ccb51`.
+OriginalprobeSHA `caa484f6e0653220d7463f1cf6a7d30105b5217cf1c6fc34df43ec938ced16aa`;
+observationpatchSHA `5e355909a90292e8f93252508b9aa4fabba890fbb0d09976f690d896d27c893f`;
+unacceptedfixturepatchSHA `e6aa4f0ba9ee187eaca5d95d9122cb2928a286a08bbd4d5a46e21c1781fdbb56`.
+No failing predicate observed in diagnostics, no causalclearance or
+fixturechange. Source MapDraft/draw copies CityLand, remainingByHolding,
+maptypes/counts, landmass/bridgepictures andmonth into CityMap.canonical;
+no direct madeprice/stance/rescue read found. EVERY live generated
+input/work/raster equality remains UNPROVEN; no absent-map hash claim.
+Read-only final audit of our completed failed ALLrun is the next helper
+slice while UX23 runs. No timing/picture probe on laptop; six remaining
+originalmain calls resume only with BOX admission/UIpriority.
 
 ### For the manual (star24)
 
