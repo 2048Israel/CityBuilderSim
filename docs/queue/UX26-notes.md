@@ -1,8 +1,9 @@
 # UX26 — The chain's Picture
 
 Current main baseline: ed9b03600 (0.9.286), after CBAC1 shipped. Final source:
-54f98a125; its runtime evidence refresh uses the authorized serial laptop checks
-while Kept, pictures and timing await the gate-box nightly. Earlier same-main evidence
+54f98a125; its runtime evidence refresh uses authorized serial laptop guards,
+traces and native pictures while Kept and hard timing await the gate-box nightly.
+Earlier same-main evidence
 uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
 Original dependency base: batch/UX25 at 1d26b8d20; historical main comparison
 86e6984b5 (0.9.283).
@@ -581,3 +582,17 @@ After the nightly, the orchestrator's box order is UX23 pictures/timing, then UX
 Kept/pictures/timing, then MA2's 80. Submit through shared admission and reserve
 nothing; report an admission block at 04:30. The earlier interrupted attempt
 stays intact and Kept's next attempt uses a fresh directory.
+
+Orchestrator mail 20261206-024051-474 then moves pictures to native Windows on
+the laptop too, one JVM below 80% at a time: UX23 found Monocle framebuffer
+overflows on the box. The final paired PagePictures runs use ED9 / 54f98 and
+record their actual native geometry/renderer. The old Monocle pictures remain
+historical evidence; they are not relabelled as native captures. KeptCheck,
+KeptTimingCheck and TimingCheck remain box-only. The laptop's one-JVM limit
+applies to that host; an independent shared-box job may run when admitted,
+using a separate clean pinned checkout if temporary picture callers are active.
+
+★ Keep the earlier committed D76/a1e image and measurement files in place. Put
+the final ED9/54f98 native evidence in its own source-pair directory, preserving
+exact image bytes and comparison provenance rather than overwriting a picture
+that an older section names. Both official trace sides are compared as raw bytes.
