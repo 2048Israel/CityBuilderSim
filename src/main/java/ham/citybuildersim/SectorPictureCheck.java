@@ -66,7 +66,8 @@ import static ham.citybuildersim.KeptCheck.fx;
  *   3. EVERY FIGURE IS THE MODEL'S: each feed's parts are the input row's (the city, the world, the sector's own works, the
  *      store), its money the books'; each product's takers the output row's; each part named for a party the trade record's fills
  *      for that seller, buyer and good; each kind's one-more the build card's own appraisal, its run the product of the plant's
- *      six ratios.
+ *      six ratios. HOME and WORLD money are held separately; a draw weighs only the built kinds it shows, and a buyer row
+ *      deliberately below its sellers' record still gives a goods picture that foots.
  *   4. FROM WHERE: an import is a WORLD part, a draw on the store a STORE part, a row with no good has no party but Freight's own
  *      bills; and each row the study named is drawn as it says: no seller recorded, buyer not recorded, the households, and
  *      Haulage, Rail freight and Port handling paired between the shipper's row and Freight's.
@@ -77,6 +78,8 @@ import static ham.citybuildersim.KeptCheck.fx;
  *      and nothing, words in their slots included, is off the width or the picture's own height.
  *   6. THE MONEY FORM FOOTS TO THE BOOKS: the feeds' money is SectorFlow's inputs, the takers' its revenue, the added value's rows
  *      are the income statement's and sum to revenue less inputs, and booksGap() is the books' sales less the record's.
+ *      Intermediate played months must include a shortfall; a returned home or foreign payment causes a negative money part with
+ *      the input total held fixed. Those views balance by works and by books and are laid out at all three sizes.
  *   7. AFTER A LOAD (a twin of each city loaded from a save in its scratch folder, hasMonthRun() false): the money form is still
  *      drawn from the books and equal to the city's except the split by seller, the home parts carrying no party, the one line
  *      notice() in its foot; the goods form is not drawn and says a month must run.
@@ -251,6 +254,7 @@ public class SectorPictureCheck {
                 MaterialsCheck.handWorkers(g);
                 SubstationCheck.peakWires(g);
                 LongPlaytest.probePlay(g, g.getMonth() + 1);
+                readMonth(YOUNG, g);
             }
             box[0] = g;
         });
@@ -266,6 +270,7 @@ public class SectorPictureCheck {
             Game g = LongPlaytest.probeCity(files, null);
             LongPlaytest.probePlay(g, BIG_MONTHS);
             LongPlaytest.probePlay(g, g.getMonth() + 1);
+            readMonth(BIG, g);
             box[0] = g;
         });
         return new City(BIG, box[0]);
@@ -496,15 +501,28 @@ public class SectorPictureCheck {
             Game g = c.game();
             BuildingManager bm = g.getBuildingManager();
             long[] building = bm.getUnderConstructionById();
-            int feeds = 0, takers = 0, kinds = 0, fills = 0, basket = 0;
+            int feeds = 0, takers = 0, kinds = 0, fills = 0, basket = 0, unbuilt = 0;
             StringBuilder feedUnits = new StringBuilder(), feedMoney = new StringBuilder(), needed = new StringBuilder(),
                     takerUnits = new StringBuilder(), takerMoney = new StringBuilder(), fillWhy = new StringBuilder(),
-                    oneMore = new StringBuilder(), run = new StringBuilder(), counts = new StringBuilder();
+                    oneMore = new StringBuilder(), run = new StringBuilder(), counts = new StringBuilder(), weighed = new StringBuilder(),
+                    feedOrigins = new StringBuilder(), takerOrigins = new StringBuilder();
             List<String> exceed = new ArrayList<>();
             for (View v : views(c)) {
                 Sector s = v.sector();
                 String key = s.key();
                 SectorFlow.Flow flow = SectorFlow.of(g, s);
+
+                long before = BuildCard.weighings;
+                View fresh = SectorView.of(g, s);
+                long shown = fresh.works().stream().filter(w -> w.template() != null).count();
+                long asked = BuildCard.weighings - before;
+                if (asked != shown || fresh.works().stream().anyMatch(w -> w.template() != null && !w.built())) {
+                    weighed.append(String.format(" %s: %d appraisals for %d shown kinds, all built %s;", key, asked, shown,
+                            fresh.works().stream().filter(w -> w.template() != null).allMatch(Works::built)));
+                }
+                if (v.form() == Form.GOODS) for (BuildingsTemplate t : bm.getTemplatesBySector(key)) {
+                    if (bm.getQuantity(t.getId()) <= 0 && (t.getId() >= building.length || building[t.getId()] <= 0)) unbuilt++;
+                }
 
                 for (Feed f : v.feeds()) {
                     feeds++;
@@ -535,7 +553,18 @@ public class SectorPictureCheck {
                         if (f.needed() != need) needed.append(String.format(" %s, %s: %,.4f against the row's %,.4f;", key, f.good().label(), f.needed(), need));
                     }
                     double books = in == null ? 0 : in.moneyHome() + in.moneyAbroad(), parts = 0;
-                    for (Part p : f.parts()) parts += f.moneyOf(p);
+                    double homeMoney = 0, worldMoney = 0;
+                    for (Part p : f.parts()) {
+                        double money = f.moneyOf(p);
+                        parts += money;
+                        if (p.origin() == Origin.HOME) homeMoney += money;
+                        if (p.origin() == Origin.WORLD) worldMoney += money;
+                    }
+                    if (Math.abs(homeMoney - (in == null ? 0 : in.moneyHome())) > SectorView.CENT
+                            || Math.abs(worldMoney - (in == null ? 0 : in.moneyAbroad())) > SectorView.CENT) {
+                        feedOrigins.append(String.format(" %s, %s: home %,.5f / %,.5f, world %,.5f / %,.5f;", key, f.name(),
+                                homeMoney, in == null ? 0 : in.moneyHome(), worldMoney, in == null ? 0 : in.moneyAbroad()));
+                    }
                     if (Math.abs(f.money() - books) > SectorView.CENT || Math.abs(parts - books) > SectorView.CENT) {
                         feedMoney.append(String.format(" %s, %s: money %,.5f, its parts' %,.5f, the books' %,.5f;", key, f.name(), f.money(), parts, books));
                     }
@@ -563,7 +592,18 @@ public class SectorPictureCheck {
                         }
                     }
                     double books = o == null ? 0 : o.moneyHome() + o.moneyAbroad(), parts = 0;
-                    for (Part p : pr.takers()) parts += pr.moneyOf(p);
+                    double homeMoney = 0, worldMoney = 0;
+                    for (Part p : pr.takers()) {
+                        double money = pr.moneyOf(p);
+                        parts += money;
+                        if (p.origin() == Origin.HOME) homeMoney += money;
+                        if (p.origin() == Origin.WORLD) worldMoney += money;
+                    }
+                    if (Math.abs(homeMoney - (o == null ? 0 : o.moneyHome())) > SectorView.CENT
+                            || Math.abs(worldMoney - (o == null ? 0 : o.moneyAbroad())) > SectorView.CENT) {
+                        takerOrigins.append(String.format(" %s, %s: home %,.5f / %,.5f, world %,.5f / %,.5f;", key, pr.name(),
+                                homeMoney, o == null ? 0 : o.moneyHome(), worldMoney, o == null ? 0 : o.moneyAbroad()));
+                    }
                     if (Math.abs(pr.money() - books) > SectorView.CENT || Math.abs(parts - books) > SectorView.CENT) {
                         takerMoney.append(String.format(" %s, %s: money %,.5f, its parts' %,.5f, the books' %,.5f;", key, pr.name(), pr.money(), parts, books));
                     }
@@ -602,12 +642,16 @@ public class SectorPictureCheck {
                     exceed.size() + " of " + feeds);
             for (String line : exceed) out.println("      " + line);
             report(c.name() + ": ...each feed's needed is its input row's", needed.length() == 0, why(needed));
-            report(c.name() + ": ...and each feed's money is the books' (moneyHome and moneyAbroad), in the feed and in its parts, within a cent",
+            report(c.name() + ": ...and each feed's money is the books' (their sum), in the feed and in its parts, within a cent",
                     feedMoney.length() == 0, why(feedMoney));
+            report(c.name() + ": ...each feed's HOME and WORLD money separately equal moneyHome() and moneyAbroad(), within a cent",
+                    feedOrigins.length() == 0, why(feedOrigins));
             report(String.format("%s: each of %d products' takers are the output row's: sold at home, shipped, kept by its own works", c.name(), takers),
                     takerUnits.length() == 0, why(takerUnits));
             report(c.name() + ": ...and each product's money is the books', in the product and in its takers, within a cent",
                     takerMoney.length() == 0, why(takerMoney));
+            report(c.name() + ": ...each product's HOME and WORLD money separately equal moneyHome() and moneyAbroad(), within a cent",
+                    takerOrigins.length() == 0, why(takerOrigins));
             report(String.format("%s: each of %d parts named for a party is the trade record's fills for that seller, buyer and good", c.name(), fills),
                     fillWhy.length() == 0, why(fillWhy));
             note(c.name() + ": household parts of goods with no market price, held to the record's and what the row sold past it", String.valueOf(basket));
@@ -616,7 +660,39 @@ public class SectorPictureCheck {
             report(c.name() + ": ...its run (0 with nothing standing) is the product of the plant's six ratios, within 1e-9",
                     run.length() == 0, why(run));
             report(c.name() + ": ...and its count standing and on site is the building manager's", counts.length() == 0, why(counts));
+            report(c.name() + ": a fresh draw weighs exactly its shown kinds, each built (unbuilt goods kinds: " + unbuilt + ")",
+                    unbuilt > 0 && weighed.length() == 0, why(weighed));
+            storeRecordFixture(c);
         }
+    }
+
+    /** Cause the seller-only record to exceed the buyer's row: the store bands must count the units the home parts carry. */
+    static void storeRecordFixture(City c) {
+        Game g = c.game();
+        for (View v : views(c)) {
+            if (!v.drawn() || v.form() != Form.GOODS) continue;
+            for (Feed f : v.feeds()) {
+                if (f.good() == null) continue;
+                double named = homeBought(g, f.good(), v.sector().key());
+                Sector.Input row = v.sector().inputRow(f.good());
+                if (row == null || named <= 2 * SectorView.UNIT) continue;
+                double kept = row.boughtLocal;
+                View changed;
+                try {
+                    row.boughtLocal = named / 2;
+                    changed = SectorView.of(g, v.sector());
+                } finally {
+                    row.boughtLocal = kept;
+                }
+                Feed changedFeed = changed.feeds().stream().filter(x -> x.good() == f.good()).findFirst().orElseThrow();
+                double home = of(changedFeed.parts(), Origin.HOME);
+                report(c.name() + ": with boughtLocal half the named sellers, the goods picture still foots and its home parts hold the record",
+                        changed.foot().isEmpty() && Math.abs(home - named) <= SectorView.UNIT,
+                        String.format("%s, %s: boughtLocal %,.3f, record %,.3f, home %,.3f, foot %s", who(v), f.name(), named / 2, named, home, changed.foot()));
+                return;
+            }
+        }
+        report(c.name() + ": the store-gap fixture has a drawn goods feed with named home sellers", false, "none");
     }
 
     /**
@@ -823,13 +899,16 @@ public class SectorPictureCheck {
         for (City c : cities) {
             cityNow = c.name();
             for (String[] bill : BILLS) {
-                Map<String, Double> bought = new LinkedHashMap<>(), billed = new LinkedHashMap<>();
+                Map<String, Double> bought = new LinkedHashMap<>(), billed = new LinkedHashMap<>(), modelBought = new LinkedHashMap<>();
+                Set<String> drawnBuyers = new LinkedHashSet<>();
+                int otherPictures = 0;
                 double unnamed = 0;
                 boolean billRow = false;
                 StringBuilder bad = new StringBuilder();
                 for (View v : views(c)) {
                     if (!v.drawn()) continue;
                     String key = who(v);
+                    drawnBuyers.add(key);
                     for (Feed f : v.feeds()) {
                         if (f.good() != null || !f.name().equals(bill[0])) continue;
                         for (Part p : f.parts()) {
@@ -847,22 +926,41 @@ public class SectorPictureCheck {
                         }
                     }
                 }
-                if (bought.isEmpty() && !billRow) {
+                // Freight serves all sectors, including the refinery and industries with their own pictures.
+                // Keep the drawn feeds held to their input rows, then pair every model input with Freight's taker.
+                for (String key : Sectors.KEYS) {
+                    Sector shipper = c.game().getSectors().byKey(key);
+                    for (SectorFlow.In input : SectorFlow.of(c.game(), shipper).inputs()) {
+                        if (!input.service() || !input.name().equals(bill[0])) continue;
+                        modelBought.merge(key, input.money(), Double::sum);
+                    }
+                    if (!modelBought.containsKey(key)) continue;
+                    if (!SectorView.covers(shipper)) otherPictures++;
+                    if (drawnBuyers.contains(key) && !bought.containsKey(key)) bad.append(" ").append(key).append("'s drawn view omits its input row;");
+                }
+                for (Map.Entry<String, Double> e : bought.entrySet()) {
+                    Double model = modelBought.get(e.getKey());
+                    if (model == null || Math.abs(model - e.getValue()) > SectorView.CENT)
+                        bad.append(" ").append(e.getKey()).append("'s drawn feed differs from its model input;");
+                }
+                if (modelBought.isEmpty() && !billRow) {
                     note(c.name() + ": " + bill[0] + " is billed by Freight and taken in by its shippers", "NOT IN THIS CITY");
                     continue;
                 }
-                pairs.computeIfAbsent(bill[0], k -> new ArrayList<>()).add(c.name() + ": " + bought.size() + " shippers' rows, Freight's \"" + bill[1] + "\" to "
+                pairs.computeIfAbsent(bill[0], k -> new ArrayList<>()).add(c.name() + ": " + modelBought.size() + " shippers' rows, Freight's \"" + bill[1] + "\" to "
                         + billed.size() + " named, " + String.format("%,.3f", unnamed) + " unnamed");
                 if (!billRow) bad.append(" Freight has no \"").append(bill[1]).append("\" row;");
-                for (Map.Entry<String, Double> e : bought.entrySet()) {
+                for (Map.Entry<String, Double> e : modelBought.entrySet()) {
                     Double there = billed.get(e.getKey());
                     if (there == null || Math.abs(there - e.getValue()) > SectorView.CENT) {
                         bad.append(String.format(" %s's row %,.5f against Freight's %s;", e.getKey(), e.getValue(), there == null ? "none" : String.format("%,.5f", there)));
                     }
                 }
-                for (String key : billed.keySet()) if (!bought.containsKey(key)) bad.append(" Freight bills ").append(key).append(" and its row is not there;");
+                for (String key : billed.keySet()) if (!modelBought.containsKey(key)) bad.append(" Freight bills ").append(key).append(" and its row is not there;");
                 report(String.format("%s: %s: each shipper's billed row is Freight's \"%s\" taker of that sector, to the cent", c.name(), bill[0], bill[1]),
                         bad.length() == 0, why(bad));
+                if (BIG.equals(c.name())) report(c.name() + ": " + bill[0] + " pairing includes shippers with another kind of picture",
+                        otherPictures > 0, otherPictures + " model input rows outside SectorView");
             }
         }
         for (String[] bill : BILLS) {
@@ -876,10 +974,110 @@ public class SectorPictureCheck {
 
     /* ============================ 6. the money form foots to the books ============================ */
 
+    /** Money pictures observed between the fixture's months, including losses while new shops stock up. */
+    static final class MoneyReads {
+        int views, shortfalls, negative;
+        final StringBuilder bad = new StringBuilder();
+        final Scale scale = new Scale();
+    }
+
+    static final Map<String, MoneyReads> MONEY_READS = new HashMap<>();
+
+    static void readMonth(String city, Game g) {
+        for (View v : SectorView.all(g)) if (v.drawn() && v.form() == Form.MONEY) readMoneyView(city, g, v);
+    }
+
+    /** Recheck the money arms of sections 2 and 6 on the actual month, not just the fixture's final state. */
+    static void readMoneyView(String city, Game g, View v) {
+        MoneyReads r = MONEY_READS.computeIfAbsent(city, k -> new MoneyReads());
+        r.views++;
+        SectorFlow.Flow flow = SectorFlow.of(g, v.sector());
+        boolean shortfall = flow.inputsMoney() > flow.revenueMoney() + SectorView.CENT, negative = false;
+        if (shortfall) r.shortfalls++;
+        double fed = 0, took = 0, added = 0;
+        for (Feed f : v.feeds()) for (Part p : f.parts()) {
+            fed += f.moneyOf(p);
+            negative |= v.feedDrawn(f, p) < 0;
+        }
+        for (Product p : v.products()) for (Part t : p.takers()) {
+            took += p.moneyOf(t);
+            negative |= v.takerDrawn(p, t) < 0;
+        }
+        if (negative) r.negative++;
+        String at = who(v) + " m" + g.getMonth();
+        if (Math.abs(fed - flow.inputsMoney()) > SectorView.CENT || Math.abs(took - flow.revenueMoney()) > SectorView.CENT)
+            r.bad.append(" ").append(at).append(": parts differ from the flow;");
+        for (Added a : v.added()) added += a.amount();
+        if (Math.abs(added - (flow.revenueMoney() - flow.inputsMoney())) > SectorView.CENT)
+            r.bad.append(" ").append(at).append(": added rows differ from revenue less inputs;");
+        for (Works w : v.works()) {
+            double in = v.worksIn(w), out = v.worksOut(w);
+            for (Band b : v.closing()) if (b.works() == w && b.kind() == Band.Kind.ADDED) {
+                if (b.in()) in += b.amount(); else out += b.amount();
+            }
+            if (Math.abs(in - out) > SectorView.CENT)
+                r.bad.append(String.format(" %s, %s: %,.5f in, %,.5f out;", at, w.name(), in, out));
+        }
+        if (!v.foot().isEmpty()) r.bad.append(" ").append(at).append(": ").append(v.foot()).append(';');
+        if (shortfall || negative) for (int i = 0; i < LAYOUTS.length; i++)
+            scaleOf(g, v, LAYOUTS[i][0], LAYOUTS[i][1], i, r.scale);
+    }
+
+    /** A returned payment on a side with units, offset on the other side: total inputs and income rows stay fixed. */
+    static void negativePartFixture(City c) {
+        Game g = c.game();
+        for (Origin returnedFrom : List.of(Origin.HOME, Origin.WORLD)) {
+            for (View v : views(c)) {
+                if (!v.drawn() || v.form() != Form.MONEY) continue;
+                for (Feed f : v.feeds()) {
+                    boolean homePart = returnedFrom == Origin.HOME;
+                    if (f.good() == null || of(f.parts(), returnedFrom) <= SectorView.UNIT) continue;
+                    Sector.Split split = v.sector().statement().bought.get(f.good());
+                    if (split == null || split.total() <= SectorView.CENT) continue;
+                    double home = split.atHome, world = split.abroad, total = split.total();
+                    if ((homePart ? home : world) < 0) continue;
+                    double inputs = SectorFlow.of(g, v.sector()).inputsMoney();
+                    try {
+                        if (homePart) {
+                            split.atHome = -Math.max(1, 2 * SectorView.CENT);
+                            split.abroad = total - split.atHome;
+                        } else {
+                            split.abroad = -Math.max(1, 2 * SectorView.CENT);
+                            split.atHome = total - split.abroad;
+                        }
+                        View changed = SectorView.of(g, v.sector());
+                        Feed returned = changed.feed(f.good());
+                        boolean negative = returned != null && returned.parts().stream()
+                                .anyMatch(p -> p.origin() == returnedFrom && changed.feedDrawn(returned, p) < 0);
+                        report(c.name() + ": a returned " + (homePart ? "home" : "foreign") + " payment causes a negative part with the input total unchanged", negative
+                                && Math.abs(split.total() - total) <= SectorView.CENT
+                                && Math.abs(SectorFlow.of(g, v.sector()).inputsMoney() - inputs) <= SectorView.CENT, who(v) + ", " + f.name());
+                        readMoneyView(c.name(), g, changed);
+                    } finally {
+                        split.atHome = home;
+                        split.abroad = world;
+                    }
+                    return;
+                }
+            }
+        }
+        report(c.name() + ": the negative-part fixture has an input with home or world units", false, "none");
+    }
+
     static void moneyFootsToTheBooks(List<City> cities) {
         section(6, "the money form foots to the books: feeds, takers, added value, and the books' gap to the record");
         for (City c : cities) {
             cityNow = c.name();
+            negativePartFixture(c);
+            MoneyReads read = MONEY_READS.get(c.name());
+            report(c.name() + ": observed money views balance their works, parts, added rows and foot() (" + read.views
+                    + " views, " + read.shortfalls + " shortfalls, " + read.negative + " negative-part views)",
+                    read.views > 0 && read.negative > 0 && (!YOUNG.equals(c.name()) || read.shortfalls > 0) && read.bad.length() == 0, why(read.bad));
+            Scale laid = read.scale;
+            report(c.name() + ": shortfall and negative-part pictures keep their scale, endpoints, stacks, figures and frame at all three sizes",
+                    laid.ribbons > 0 && laid.empty.length() + laid.size.length() + laid.loose.length() + laid.scaled.length()
+                            + laid.stacked.length() + laid.nodes.length() + laid.hair.length() + laid.label.length() + laid.off.length() + laid.slot.length() == 0,
+                    laid.empty + " " + laid.size + laid.loose + laid.scaled + laid.stacked + laid.nodes + laid.hair + laid.label + laid.off + laid.slot);
             Game g = c.game();
             SectorBooks books = g.getSectorBooks();
             int moneyViews = 0, rows = 0, gaps = 0;

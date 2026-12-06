@@ -1,4 +1,4 @@
-# SectorPictureCheck.java - 1,573 lines · 44 methods · 20 constants · harnesses
+# SectorPictureCheck.java - 1,771 lines · 48 methods · 21 constants · harnesses
 
 `ham/citybuildersim/SectorPictureCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -23,7 +23,8 @@
 >   3. EVERY FIGURE IS THE MODEL'S: each feed's parts are the input row's (the city, the world, the sector's own works, the
 >      store), its money the books'; each product's takers the output row's; each part named for a party the trade record's fills
 >      for that seller, buyer and good; each kind's one-more the build card's own appraisal, its run the product of the plant's
->      six ratios.
+>      six ratios. HOME and WORLD money are held separately; a draw weighs only the built kinds it shows, and a buyer row
+>      deliberately below its sellers' record still gives a goods picture that foots.
 >   4. FROM WHERE: an import is a WORLD part, a draw on the store a STORE part, a row with no good has no party but Freight's own
 >      bills; and each row the study named is drawn as it says: no seller recorded, buyer not recorded, the households, and
 >      Haulage, Rail freight and Port handling paired between the shipper's row and Freight's.
@@ -34,6 +35,8 @@
 >      and nothing, words in their slots included, is off the width or the picture's own height.
 >   6. THE MONEY FORM FOOTS TO THE BOOKS: the feeds' money is SectorFlow's inputs, the takers' its revenue, the added value's rows
 >      are the income statement's and sum to revenue less inputs, and booksGap() is the books' sales less the record's.
+>      Intermediate played months must include a shortfall; a returned home or foreign payment causes a negative money part with
+>      the input total held fixed. Those views balance by works and by books and are laid out at all three sizes.
 >   7. AFTER A LOAD (a twin of each city loaded from a save in its scratch folder, hasMonthRun() false): the money form is still
 >      drawn from the books and equal to the city's except the split by seller, the home parts carrying no party, the one line
 >      notice() in its foot; the goods form is not drawn and says a month must run.
@@ -57,168 +60,177 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [SectorPicture](SectorPicture.md) (43), [SectorView](SectorView.md) (39), [Game](Game.md) (27), [Sectors](Sectors.md) (20), [IndustryPicture](IndustryPicture.md) (20), [SectorFlow](SectorFlow.md) (19), [Good](Good.md) (17), [KeptBench](KeptBench.md) (17), [IndustryViewCheck](IndustryViewCheck.md) (13), [KeptCheck](KeptCheck.md) (12), [Sector](Sector.md) (11), [LongPlaytest](LongPlaytest.md) (10), [Trade](Trade.md) (9), [IndustryView](IndustryView.md) (7), [GameFiles](GameFiles.md) (6), [MaterialsCheck](MaterialsCheck.md) (4), [SubstationCheck](SubstationCheck.md) (4), [GoodsMarket](GoodsMarket.md) (4), [SectorStatements](SectorStatements.md) (4), [RefineryView](RefineryView.md) (4), [BuildingManager](BuildingManager.md) (2), [BuildCard](BuildCard.md) (2), [Haulage](Haulage.md) (2), [FreightView](FreightView.md) (2), [PortDivision](PortDivision.md) (2), [BusinessServices](BusinessServices.md) (2), [SectorBooks](SectorBooks.md) (2), [SankeyPane](SankeyPane.md) (2), [Sankey](Sankey.md) (2), [Resource](Resource.md) (1)... and 3 more
+**Uses:** [SectorView](SectorView.md) (62), [SectorPicture](SectorPicture.md) (43), [Game](Game.md) (31), [SectorFlow](SectorFlow.md) (25), [Sectors](Sectors.md) (21), [IndustryPicture](IndustryPicture.md) (20), [Good](Good.md) (17), [KeptBench](KeptBench.md) (17), [Sector](Sector.md) (14), [IndustryViewCheck](IndustryViewCheck.md) (13), [KeptCheck](KeptCheck.md) (12), [LongPlaytest](LongPlaytest.md) (10), [Trade](Trade.md) (9), [IndustryView](IndustryView.md) (7), [GameFiles](GameFiles.md) (6), [MaterialsCheck](MaterialsCheck.md) (4), [SubstationCheck](SubstationCheck.md) (4), [GoodsMarket](GoodsMarket.md) (4), [BuildCard](BuildCard.md) (4), [SectorStatements](SectorStatements.md) (4), [RefineryView](RefineryView.md) (4), [BuildingManager](BuildingManager.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [Haulage](Haulage.md) (2), [FreightView](FreightView.md) (2), [PortDivision](PortDivision.md) (2), [BusinessServices](BusinessServices.md) (2), [SectorBooks](SectorBooks.md) (2), [SankeyPane](SankeyPane.md) (2), [Sankey](Sankey.md) (2)... and 3 more
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 227 | the cities |
-| 289 | the model's reads |
-| 360 | 1. every sector has a picture |
-| 412 | 2. every good balances |
-| 490 | 3. every figure is the model's |
-| 650 | 4. from where |
-| 764 | · · the rows the study named |
-| 821 | · · Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name |
-| 877 | 6. the money form foots to the books |
-| 966 | 5. the picture is to scale |
-| 1187 | 7. after a load |
-| 1397 | 8. the pane |
+| 230 | the cities |
+| 294 | the model's reads |
+| 365 | 1. every sector has a picture |
+| 417 | 2. every good balances |
+| 495 | 3. every figure is the model's |
+| 726 | 4. from where |
+| 840 | · · the rows the study named |
+| 897 | · · Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name |
+| 975 | 6. the money form foots to the books |
+| 1164 | 5. the picture is to scale |
+| 1385 | 7. after a load |
+| 1595 | 8. the pane |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 110 | `SectorPictureCheck.YOUNG` | `"the young town", BIG = "the big city"` | The names the cities go by in every line of the log. |
-| 113 | `SectorPictureCheck.FIAT` | `{ Sectors.MANUFACTURING, Sectors.AUTOMOTIVE, Sectors.FOOD_PROCESSING, Sectors...` | The sectors the young town is given buildings of by fiat: the ones its founding does not have and the six months do not build. |
-| 117 | `SectorPictureCheck.KINDS` | `3` | The kinds of each FIAT sector the young town is given, the first of the sector's templates. |
-| 120 | `SectorPictureCheck.PER_KIND` | `2` | The buildings of each kind it is given. |
-| 123 | `SectorPictureCheck.PLANTS` | `2` | The Coal Power Plants, and the Water Treatment Plants, it is given, for the power and the water the works draw. |
-| 126 | `SectorPictureCheck.OIL_SITES` | `8` | The oil sites restored to its ground, for the wells it is given. |
-| 129 | `SectorPictureCheck.BEFORE` | `3, AFTER = 3` | The months the young town plays after its founding's six before it is given its buildings, and after. |
-| 132 | `SectorPictureCheck.BIG_MONTHS` | `2400` | The month the big city is played to before the month it is read on. |
-| 137 | `SectorPictureCheck.FILES` | `new ArrayList<>()` |  |
-| 138 | `SectorPictureCheck.VIEWS` | `new HashMap<>()` |  |
-| 141 | `SectorPictureCheck.COUNTS` | `new LinkedHashMap<>()` | Each section's passes and failures in each city, for the table at the end: "section city" to { ok, fail }. |
-| 178 | `SectorPictureCheck.TOOK` | `new java.util.TreeMap<>()` |  |
-| 653 | `SectorPictureCheck.BILLS` | `{ { Haulage.BILLED_AS, Haulage.BILLED_AS + " billed" }, { FreightView.RAIL_BI...` | Freight's three bills, each as the shipper's input row is named and as Freight's product is: Haulage, Rail freight, Port handling. |
-| 662 | `SectorPictureCheck.NAMED` | `List.of(new Named("Construction's foreign crews", true, Sectors.CONSTRUCTION,...` | The rows of the study's first finding that have a place of their own: no seller, no buyer recorded, the households. |
-| 969 | `SectorPictureCheck.TOL` | `IndustryViewCheck.PX` | The slack a laid-out pixel is held to (IndustryViewCheck's). |
-| 972 | `SectorPictureCheck.LAYOUTS` | `{ { IndustryViewCheck.FRAME_WIDTH, IndustryPicture.HEIGHT }, { SankeyPane.WID...` | The layouts each drawn view is laid out at, { width, height }: the card at the 1,389 x 868 window, Wide's, and the pane's camera at 200% (its width and its height times the zoom). |
-| 1190 | `SectorPictureCheck.SLOT` | `7` | The slot each city is saved to, in the scratch folder of its own GameFiles (never one of the player's). |
-| 1193 | `SectorPictureCheck.NOTICE` | `"Who sold and who bought shows once a month has run: these are the books' fig...` | The one line the money form says after a load (SectorView.View.notice()), as the brief's words have it. |
-| 1400 | `SectorPictureCheck.MONTH_PAGE` | `0` | The page a business's picture is first on: SectorScreen.SECTOR_PAGES is { "The month", "The books", "Investors" } and monthPage() puts the "picture" scope first, so it is the first of KeptBench.sectorPages(). |
-| 1403 | `SectorPictureCheck.WHEEL` | `2.5, PAN_X = 37, PAN_Y = 21` | The factor the wheel zooms the pane by in section 8, and the pixels the camera is then panned by. |
+| 113 | `SectorPictureCheck.YOUNG` | `"the young town", BIG = "the big city"` | The names the cities go by in every line of the log. |
+| 116 | `SectorPictureCheck.FIAT` | `{ Sectors.MANUFACTURING, Sectors.AUTOMOTIVE, Sectors.FOOD_PROCESSING, Sectors...` | The sectors the young town is given buildings of by fiat: the ones its founding does not have and the six months do not build. |
+| 120 | `SectorPictureCheck.KINDS` | `3` | The kinds of each FIAT sector the young town is given, the first of the sector's templates. |
+| 123 | `SectorPictureCheck.PER_KIND` | `2` | The buildings of each kind it is given. |
+| 126 | `SectorPictureCheck.PLANTS` | `2` | The Coal Power Plants, and the Water Treatment Plants, it is given, for the power and the water the works draw. |
+| 129 | `SectorPictureCheck.OIL_SITES` | `8` | The oil sites restored to its ground, for the wells it is given. |
+| 132 | `SectorPictureCheck.BEFORE` | `3, AFTER = 3` | The months the young town plays after its founding's six before it is given its buildings, and after. |
+| 135 | `SectorPictureCheck.BIG_MONTHS` | `2400` | The month the big city is played to before the month it is read on. |
+| 140 | `SectorPictureCheck.FILES` | `new ArrayList<>()` |  |
+| 141 | `SectorPictureCheck.VIEWS` | `new HashMap<>()` |  |
+| 144 | `SectorPictureCheck.COUNTS` | `new LinkedHashMap<>()` | Each section's passes and failures in each city, for the table at the end: "section city" to { ok, fail }. |
+| 181 | `SectorPictureCheck.TOOK` | `new java.util.TreeMap<>()` |  |
+| 729 | `SectorPictureCheck.BILLS` | `{ { Haulage.BILLED_AS, Haulage.BILLED_AS + " billed" }, { FreightView.RAIL_BI...` | Freight's three bills, each as the shipper's input row is named and as Freight's product is: Haulage, Rail freight, Port handling. |
+| 738 | `SectorPictureCheck.NAMED` | `List.of(new Named("Construction's foreign crews", true, Sectors.CONSTRUCTION,...` | The rows of the study's first finding that have a place of their own: no seller, no buyer recorded, the households. |
+| 984 | `SectorPictureCheck.MONEY_READS` | `new HashMap<>()` |  |
+| 1167 | `SectorPictureCheck.TOL` | `IndustryViewCheck.PX` | The slack a laid-out pixel is held to (IndustryViewCheck's). |
+| 1170 | `SectorPictureCheck.LAYOUTS` | `{ { IndustryViewCheck.FRAME_WIDTH, IndustryPicture.HEIGHT }, { SankeyPane.WID...` | The layouts each drawn view is laid out at, { width, height }: the card at the 1,389 x 868 window, Wide's, and the pane's camera at 200% (its width and its height times the zoom). |
+| 1388 | `SectorPictureCheck.SLOT` | `7` | The slot each city is saved to, in the scratch folder of its own GameFiles (never one of the player's). |
+| 1391 | `SectorPictureCheck.NOTICE` | `"Who sold and who bought shows once a month has run: these are the books' fig...` | The one line the money form says after a load (SectorView.View.notice()), as the brief's words have it. |
+| 1598 | `SectorPictureCheck.MONTH_PAGE` | `0` | The page a business's picture is first on: SectorScreen.SECTOR_PAGES is { "The month", "The books", "Investors" } and monthPage() puts the "picture" scope first, so it is the first of KeptBench.sectorPages(). |
+| 1601 | `SectorPictureCheck.WHEEL` | `2.5, PAN_X = 37, PAN_Y = 21` | The factor the wheel zooms the pane by in section 8, and the pixels the camera is then panned by. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 105 | `static int fails` |  |
-| 106 | `static PrintStream out` |  |
-| 107 | `static PrintStream quiet` |  |
-| 142 | `static int section` |  |
-| 143 | `static String cityNow` |  |
-| 146 | `static boolean youngOnly` | Whether the run is --young: only the young town is played, so a row only the big city could show is named and not failed. |
-| 177 | `static long sectionStarted` | When the section now running began, and what each section took, seconds, for the table at the end. |
-| 979 | `final int[] pictures` |  |
-| 980 | `int views, ribbons, places, thin, labels, thinLabels, hairlines` |  |
-| 981 | `final StringBuilder empty` |  |
-| 1197 | `int covered, money, goods, drawn, homeParts, split, serviceRows, works, added, held, pictures` |  |
-| 1198 | `final StringBuilder state` |  |
+| 108 | `static int fails` |  |
+| 109 | `static PrintStream out` |  |
+| 110 | `static PrintStream quiet` |  |
+| 145 | `static int section` |  |
+| 146 | `static String cityNow` |  |
+| 149 | `static boolean youngOnly` | Whether the run is --young: only the young town is played, so a row only the big city could show is named and not failed. |
+| 180 | `static long sectionStarted` | When the section now running began, and what each section took, seconds, for the table at the end. |
+| 979 | `int views, shortfalls, negative` |  |
+| 980 | `final StringBuilder bad` |  |
+| 981 | `final Scale scale` |  |
+| 1177 | `final int[] pictures` |  |
+| 1178 | `int views, ribbons, places, thin, labels, thinLabels, hairlines` |  |
+| 1179 | `final StringBuilder empty` |  |
+| 1395 | `int covered, money, goods, drawn, homeParts, split, serviceRows, works, added, held, pictures` |  |
+| 1396 | `final StringBuilder state` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 103 | 1471 | **type** `public class SectorPictureCheck` | The picture every sector without one now gets (UX25: SectorView's figures and SectorPicture's layout of them), checked: its figures held to the model's own reads in two played cities, every sector of Sectors.KEYS in e... |
-| 135 | 1 | **type** `record City(String name, Game game)` | A City is a played game and the name its lines go by. |
-| 148 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 153 | 4 | `static void report(String label, boolean ok, String detail)` |  |
-| 159 | 3 | `static void note(String label, String detail)` | A line of the log that is a figure and not an assertion: it counts neither way. |
-| 163 | 4 | `private static void count(boolean ok)` |  |
-| 168 | 7 | `static void section(int n, String title)` |  |
-| 181 | 3 | `static void endSection()` | The section now running is over: what it took is kept. |
-| 185 | 6 | `static void quietly(Runnable r)` |  |
-| 192 | 34 | `public static void main(String[] args) throws Exception` |  |
+| 106 | 1666 | **type** `public class SectorPictureCheck` | The picture every sector without one now gets (UX25: SectorView's figures and SectorPicture's layout of them), checked: its figures held to the model's own reads in two played cities, every sector of Sectors.KEYS in e... |
+| 138 | 1 | **type** `record City(String name, Game game)` | A City is a played game and the name its lines go by. |
+| 151 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 156 | 4 | `static void report(String label, boolean ok, String detail)` |  |
+| 162 | 3 | `static void note(String label, String detail)` | A line of the log that is a figure and not an assertion: it counts neither way. |
+| 166 | 4 | `private static void count(boolean ok)` |  |
+| 171 | 7 | `static void section(int n, String title)` |  |
+| 184 | 3 | `static void endSection()` | The section now running is over: what it took is kept. |
+| 188 | 6 | `static void quietly(Runnable r)` |  |
+| 195 | 34 | `public static void main(String[] args) throws Exception` |  |
 
-### the cities (lines 227-288)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 230 | 29 | `static City young()` | The young town given every sector, as the class says. |
-| 261 | 12 | `static City big()` | The big city, as the class says. |
-| 275 | 8 | `static void printCity(City c)` | Each covered sector of a city: its form, its rate, whether it is drawn. |
-| 285 | 3 | `static List<View> views(City c)` | A city's views, read once: nothing runs between the sections, and every read is pure. |
-
-### the model's reads (lines 289-359)
+### the cities (lines 230-293)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 292 | 3 | `static double fin(double v)` | A figure, or 0 where the month did not count it. |
-| 297 | 6 | `static SectorFlow.In inRow(SectorFlow.Flow flow, Feed f)` | The row of the sector's flow a feed was made from: by good, by name for a service; null where the month bought none. |
-| 305 | 6 | `static SectorFlow.Out outRow(SectorFlow.Flow flow, Product p)` | ...and a product's. |
-| 313 | 6 | `static double homeBought(Game g, Good good, String buyer)` | The units the month's fills put in `buyer`'s hands of `good` from anyone in the city, read off the trade record. |
-| 321 | 6 | `static double homeSold(Game g, Good good, String seller)` | The units of `good` `seller` sold in the city, read off the trade record. |
-| 329 | 6 | `static double fills(Game g, Good good, String seller, String buyer)` | The units of `good` that changed hands from `seller` to `buyer`, read off the trade record. |
-| 337 | 5 | `static double of(List<Part> parts, Origin origin)` | What the parts of an origin hold, units. |
-| 344 | 5 | `static double strange(List<Part> parts)` | What every part not of the origins the picture knows (home, world, its own works', the store) holds. |
-| 351 | 3 | `static String who(View v)` | A view's sector's key, for a line. |
-| 356 | 3 | `static String why(StringBuilder b)` | A failing line's end: the sections list the sectors that fail, with their figures, and say none when none does. |
+| 233 | 30 | `static City young()` | The young town given every sector, as the class says. |
+| 265 | 13 | `static City big()` | The big city, as the class says. |
+| 280 | 8 | `static void printCity(City c)` | Each covered sector of a city: its form, its rate, whether it is drawn. |
+| 290 | 3 | `static List<View> views(City c)` | A city's views, read once: nothing runs between the sections, and every read is pure. |
 
-### 1. every sector has a picture (lines 360-411)
+### the model's reads (lines 294-364)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 362 | 49 | `static void everySectorHasAPicture(List<City> cities)` |  |
+| 297 | 3 | `static double fin(double v)` | A figure, or 0 where the month did not count it. |
+| 302 | 6 | `static SectorFlow.In inRow(SectorFlow.Flow flow, Feed f)` | The row of the sector's flow a feed was made from: by good, by name for a service; null where the month bought none. |
+| 310 | 6 | `static SectorFlow.Out outRow(SectorFlow.Flow flow, Product p)` | ...and a product's. |
+| 318 | 6 | `static double homeBought(Game g, Good good, String buyer)` | The units the month's fills put in `buyer`'s hands of `good` from anyone in the city, read off the trade record. |
+| 326 | 6 | `static double homeSold(Game g, Good good, String seller)` | The units of `good` `seller` sold in the city, read off the trade record. |
+| 334 | 6 | `static double fills(Game g, Good good, String seller, String buyer)` | The units of `good` that changed hands from `seller` to `buyer`, read off the trade record. |
+| 342 | 5 | `static double of(List<Part> parts, Origin origin)` | What the parts of an origin hold, units. |
+| 349 | 5 | `static double strange(List<Part> parts)` | What every part not of the origins the picture knows (home, world, its own works', the store) holds. |
+| 356 | 3 | `static String who(View v)` | A view's sector's key, for a line. |
+| 361 | 3 | `static String why(StringBuilder b)` | A failing line's end: the sections list the sectors that fail, with their figures, and say none when none does. |
 
-### 2. every good balances (lines 412-489)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 414 | 75 | `static void everyGoodBalances(List<City> cities)` |  |
-
-### 3. every figure is the model's (lines 490-649)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 492 | 129 | `static void everyFigure(List<City> cities)` |  |
-| 630 | 19 | `static int fillsOf(Game g, String key, Good good, List<Part> parts, boolean feed, double rest, StringBuilder bad, int[] basket)` | Holds each HOME part with a party to the trade record, grouped by party (a good's sellers to the feed's buyer, a product's buyers from its seller): returns how many groups it held, appends the ones that differ by more... |
-
-### 4. from where (lines 650-876)
+### 1. every sector has a picture (lines 365-416)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 659 | 1 | **type** `record Named(String what, boolean feed, String sector, String name, String party, String place, String says...` | A row the study named, and how the picture draws it. |
-| 671 | 205 | `static void fromWhere(List<City> cities)` |  |
+| 367 | 49 | `static void everySectorHasAPicture(List<City> cities)` |  |
 
-### 6. the money form foots to the books (lines 877-965)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 879 | 86 | `static void moneyFootsToTheBooks(List<City> cities)` |  |
-
-### 5. the picture is to scale (lines 966-1186)
+### 2. every good balances (lines 417-494)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 978 | 7 | **type** `static final class Scale` | What section 5 found on one city: counts, and for each law the faults it broke. |
-| 986 | 34 | `static void toScale(List<City> cities)` |  |
-| 1022 | 141 | `static void scaleOf(Game g, View v, double w, double h, int layout, Scale s)` | One view laid out at a width and a height, held to the picture's scale and its frame (the faults go in `s`). |
-| 1165 | 3 | `static String thinFigure(View v, SectorPicture.Flow f)` | A thin flow's figure as the foot says it: the flow's own, never its pixels'. |
-| 1170 | 16 | `static void stacked(String at, Place q, List<Ribbon> side, boolean leaving, double height, StringBuilder why)` | A place's ribbons on one side, in the order they stack: each starts where the last ended, the first at the place's top, the whole as tall as `height`. |
+| 419 | 75 | `static void everyGoodBalances(List<City> cities)` |  |
 
-### 7. after a load (lines 1187-1396)
+### 3. every figure is the model's (lines 495-725)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1196 | 6 | **type** `static final class Loaded` | What section 7 found on one city. |
-| 1203 | 43 | `static void afterALoad(List<City> cities)` |  |
-| 1248 | 102 | `static void loadedSector(Game g, Game twin, View v, View t, Loaded s)` | One covered sector, the original's view and the loaded twin's. |
-| 1352 | 14 | `static<T> void sameRows(String sector, String what, List<T> a, List<T> b, StringBuilder why, java.util.function.Function<T, Str...` | Two lists of rows matched by a key, each of one's has its pair in the other, and the pair agrees. |
-| 1368 | 6 | `static List<String> partsWords(List<Part> parts)` | A list of parts in words, in an order that does not matter: "HOME\|Freight\|1.20000". |
-| 1376 | 3 | `static boolean near(double a, double b)` | Within a cent, thousands. |
-| 1381 | 5 | `static Set<String> worksPlaces(Picture p)` | The keys of the works a picture stands. |
-| 1388 | 8 | `static Map<String, double[]> worksTotals(View v)` | What the flows drawn put into and take out of each works: key to { in, out }, in the picture's measure. |
+| 497 | 171 | `static void everyFigure(List<City> cities)` |  |
+| 670 | 27 | `static void storeRecordFixture(City c)` | Cause the seller-only record to exceed the buyer's row: the store bands must count the units the home parts carry. |
+| 706 | 19 | `static int fillsOf(Game g, String key, Good good, List<Part> parts, boolean feed, double rest, StringBuilder bad, int[] basket)` | Holds each HOME part with a party to the trade record, grouped by party (a good's sellers to the feed's buyer, a product's buyers from its seller): returns how many groups it held, appends the ones that differ by more... |
 
-### 8. the pane (lines 1397-1573)
+### 4. from where (lines 726-974)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1405 | 34 | `static void thePane(List<City> cities) throws Exception` |  |
-| 1441 | 14 | `static View busiest(Game g, List<View> views, Form form)` | The drawn sector of a form with the most to show, by what its takers took in the view's measure; one whose books have a month struck, so its page draws the picture. |
-| 1457 | 4 | `static Pane firstPane(KeptBench bench)` | The pane of the first SectorPane on the page, or null. |
-| 1463 | 102 | `static void onePane(City c, Game g, KeptBench bench, View v, String monthPage) throws Exception` | One business's The month page on the bench, the pane held to what the screen promises. |
-| 1567 | 6 | `static void absorb(int ran, int failed)` | The assertions a section borrowed from KeptCheck made: they count in this one's table and its failures in this run's. |
+| 735 | 1 | **type** `record Named(String what, boolean feed, String sector, String name, String party, String place, String says...` | A row the study named, and how the picture draws it. |
+| 747 | 227 | `static void fromWhere(List<City> cities)` |  |
+
+### 6. the money form foots to the books (lines 975-1163)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 978 | 5 | **type** `static final class MoneyReads` | Money pictures observed between the fixture's months, including losses while new shops stock up. |
+| 986 | 3 | `static void readMonth(String city, Game g)` |  |
+| 991 | 34 | `static void readMoneyView(String city, Game g, View v)` | Recheck the money arms of sections 2 and 6 on the actual month, not just the fixture's final state. |
+| 1027 | 39 | `static void negativePartFixture(City c)` | A returned payment on a side with units, offset on the other side: total inputs and income rows stay fixed. |
+| 1067 | 96 | `static void moneyFootsToTheBooks(List<City> cities)` |  |
+
+### 5. the picture is to scale (lines 1164-1384)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1176 | 7 | **type** `static final class Scale` | What section 5 found on one city: counts, and for each law the faults it broke. |
+| 1184 | 34 | `static void toScale(List<City> cities)` |  |
+| 1220 | 141 | `static void scaleOf(Game g, View v, double w, double h, int layout, Scale s)` | One view laid out at a width and a height, held to the picture's scale and its frame (the faults go in `s`). |
+| 1363 | 3 | `static String thinFigure(View v, SectorPicture.Flow f)` | A thin flow's figure as the foot says it: the flow's own, never its pixels'. |
+| 1368 | 16 | `static void stacked(String at, Place q, List<Ribbon> side, boolean leaving, double height, StringBuilder why)` | A place's ribbons on one side, in the order they stack: each starts where the last ended, the first at the place's top, the whole as tall as `height`. |
+
+### 7. after a load (lines 1385-1594)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1394 | 6 | **type** `static final class Loaded` | What section 7 found on one city. |
+| 1401 | 43 | `static void afterALoad(List<City> cities)` |  |
+| 1446 | 102 | `static void loadedSector(Game g, Game twin, View v, View t, Loaded s)` | One covered sector, the original's view and the loaded twin's. |
+| 1550 | 14 | `static<T> void sameRows(String sector, String what, List<T> a, List<T> b, StringBuilder why, java.util.function.Function<T, Str...` | Two lists of rows matched by a key, each of one's has its pair in the other, and the pair agrees. |
+| 1566 | 6 | `static List<String> partsWords(List<Part> parts)` | A list of parts in words, in an order that does not matter: "HOME\|Freight\|1.20000". |
+| 1574 | 3 | `static boolean near(double a, double b)` | Within a cent, thousands. |
+| 1579 | 5 | `static Set<String> worksPlaces(Picture p)` | The keys of the works a picture stands. |
+| 1586 | 8 | `static Map<String, double[]> worksTotals(View v)` | What the flows drawn put into and take out of each works: key to { in, out }, in the picture's measure. |
+
+### 8. the pane (lines 1595-1771)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1603 | 34 | `static void thePane(List<City> cities) throws Exception` |  |
+| 1639 | 14 | `static View busiest(Game g, List<View> views, Form form)` | The drawn sector of a form with the most to show, by what its takers took in the view's measure; one whose books have a month struck, so its page draws the picture. |
+| 1655 | 4 | `static Pane firstPane(KeptBench bench)` | The pane of the first SectorPane on the page, or null. |
+| 1661 | 102 | `static void onePane(City c, Game g, KeptBench bench, View v, String monthPage) throws Exception` | One business's The month page on the bench, the pane held to what the screen promises. |
+| 1765 | 6 | `static void absorb(int ran, int failed)` | The assertions a section borrowed from KeptCheck made: they count in this one's table and its failures in this run's. |
 

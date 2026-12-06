@@ -173,3 +173,16 @@ simulation baseline and incorporating UX25's mends once it ships.
   the missing Picture contract as red, then collect all eight official trace CSVs.
   Runtime use is still owed. The existing all-OK check log is historical, not a
   mutation result. Both worktrees are clean; all builder/helper jobs have ended.
+
+## UX25 integration and final checks, 5 December evening
+
+- Orchestrator instruction 20261205-201858-539 resumes the batch: UX25 shipped as
+  0.9.285 at d76c762e4. Merged origin/main; source merge is clean. The diff of
+  SectorView against shipped main is exactly UX26's additive structure banner;
+  reviewed works selection and goods-feed city-money closure are retained.
+- --fast8 green after the merge; generated maps regenerated, not hand-merged.
+- That instruction explicitly authorizes short named checks directly with java -cp
+  on the laptop, one JVM at a time at <=80% committed, while MA2's 80 owns the box.
+  Timing and pictures wait for the box after that 80. The target-only direct runner
+  records each exact command, PID, memory, exit and log, using JDK21/software FX
+  and GCL1's allocation-retry flag. No timing budget is changed.

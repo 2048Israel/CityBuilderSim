@@ -1,4 +1,4 @@
-# SectorView.java - 910 lines · 43 methods · 5 constants · model
+# SectorView.java - 913 lines · 43 methods · 5 constants · model
 
 `ham/citybuildersim/SectorView.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -49,10 +49,10 @@
 | 543 | · · the works' own bands |
 | 570 | · · the tank, the power, the added value's rows, the record |
 | 602 | · a feed |
-| 657 | · a product |
-| 747 | · the shares, the parts' money, the added value |
-| 846 | THE WORDS |
-| 869 | THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) |
+| 660 | · a product |
+| 750 | · the shares, the parts' money, the added value |
+| 849 | THE WORDS |
+| 872 | THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) |
 
 ## Enum constants
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 863 | **type** `public final class SectorView` | One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25): what it bought and from whom, each kind of its works with its run and the gate one more would fail, w... |
+| 48 | 866 | **type** `public final class SectorView` | One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25): what it bought and from whom, each kind of its works with its run and the gate one more would fail, w... |
 | 50 | 1 | `private SectorView()` |  |
 
 ### WHO IS DRAWN HOW (lines 52-89)
@@ -136,43 +136,43 @@
 | 445 | 145 | `public static View of(Game game, Sector sector)` | The month of `sector` in `game` (pure); null for a sector this view does not cover. |
 | 592 | 9 | `public static List<View> all(Game game)` | Every covered sector, in Sectors.KEYS' order (pure). |
 
-### a feed (lines 602-656)
+### a feed (lines 602-659)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 605 | 6 | `private static Feed serviceFeed(SectorFlow.In in)` | A service taken in: one part, whose units are its money; Freight's own bill (Haulage, Rail freight, Port handling) comes from Freight. |
-| 618 | 38 | `private static Feed goodFeed(Sector sector, Markets markets, Good g, SectorFlow.In in, boolean counted, boolean goods, double r...` | A good taken in. |
+| 618 | 41 | `private static Feed goodFeed(Sector sector, Markets markets, Good g, SectorFlow.In in, boolean counted, boolean goods, double r...` | A good taken in. |
 
-### a product (lines 657-746)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 664 | 27 | `private static Product workProduct(Game game, Sector sector, SectorFlow.Out o)` | Work billed, sold abroad or power sold: one row with no good, each its own taker. |
-| 693 | 6 | `private static String billedAs(String revenueName)` | The input line a bill of Freight's is raised under on a shipper's rows (Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, PortDivision.BILLED_AS), by the name Freight.nameOtherRevenue() gives it; null for any other row. |
-| 706 | 40 | `private static Product goodProduct(Sector sector, Markets markets, Good g, SectorFlow.Out o, boolean counted, boolean goods, do...` | A good made or sold. |
-
-### the shares, the parts' money, the added value (lines 747-845)
+### a product (lines 660-749)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 750 | 12 | `private static double partMoney(List<Part> parts, Part p, double money, double abroad)` | A part's money: the home parts share what was bought or sold at home by their units (the only one, all of it), the world's part takes what crossed the border, the rest none. |
-| 769 | 23 | `private static double[] shares(List<Works> works, List<Product> products)` | Each kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, so a kind gets what it made of what sold; by standing where nothing it makes was sold; they sum... |
-| 799 | 24 | `private static List<Added> addedRows(Game game, Sector sector)` | The added value's rows, as the income statement has them (SectorStatements.income(), the rows by id): the sales tax, every line strictly between the inputs and the profit, each negated so that a cost is positive, and ... |
-| 825 | 10 | `private static Set<Good> basketGoods(Game game)` | The goods the household basket buys: consumption.json's items, each by Good.byName() as CityBasket.perHead() reads them. |
-| 837 | 3 | `private static double tonnes(Good g, double units)` | A good in tonnes, through Good.tonnesPerUnit() (a band's measure in goods). |
-| 842 | 3 | `private static double n(double v)` | A figure, or nothing where it is not counted. |
+| 667 | 27 | `private static Product workProduct(Game game, Sector sector, SectorFlow.Out o)` | Work billed, sold abroad or power sold: one row with no good, each its own taker. |
+| 696 | 6 | `private static String billedAs(String revenueName)` | The input line a bill of Freight's is raised under on a shipper's rows (Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, PortDivision.BILLED_AS), by the name Freight.nameOtherRevenue() gives it; null for any other row. |
+| 709 | 40 | `private static Product goodProduct(Sector sector, Markets markets, Good g, SectorFlow.Out o, boolean counted, boolean goods, do...` | A good made or sold. |
 
-### THE WORDS (lines 846-868)
+### the shares, the parts' money, the added value (lines 750-848)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 851 | 11 | `public static String unitOf(Good g, double units)` | A good's own unit as a short word for a figure's label: "t", "kg", "L", "m³", "oz", and the others' nouns, plural but for one: "cars", "meals", "wagon set". |
-| 864 | 4 | `public static String unitsWords(Good g, double units)` | A good's quantity in its own unit, whole, with the unit: "148 cars", "2,406 t". |
+| 753 | 12 | `private static double partMoney(List<Part> parts, Part p, double money, double abroad)` | A part's money: the home parts share what was bought or sold at home by their units (the only one, all of it), the world's part takes what crossed the border, the rest none. |
+| 772 | 23 | `private static double[] shares(List<Works> works, List<Product> products)` | Each kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, so a kind gets what it made of what sold; by standing where nothing it makes was sold; they sum... |
+| 802 | 24 | `private static List<Added> addedRows(Game game, Sector sector)` | The added value's rows, as the income statement has them (SectorStatements.income(), the rows by id): the sales tax, every line strictly between the inputs and the profit, each negated so that a cost is positive, and ... |
+| 828 | 10 | `private static Set<Good> basketGoods(Game game)` | The goods the household basket buys: consumption.json's items, each by Good.byName() as CityBasket.perHead() reads them. |
+| 840 | 3 | `private static double tonnes(Good g, double units)` | A good in tonnes, through Good.tonnesPerUnit() (a band's measure in goods). |
+| 845 | 3 | `private static double n(double v)` | A figure, or nothing where it is not counted. |
 
-### THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) (lines 869-910)
+### THE WORDS (lines 849-871)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 874 | 1 | **type** `public record Structure(List<Works> works, Tank tank)` | The works and ending tank a combined picture reads, also before a month has run. |
-| 881 | 29 | `public static Structure structure(Game game, Sector sector)` | Every sector's structure, through its own View. |
+| 854 | 11 | `public static String unitOf(Good g, double units)` | A good's own unit as a short word for a figure's label: "t", "kg", "L", "m³", "oz", and the others' nouns, plural but for one: "cars", "meals", "wagon set". |
+| 867 | 4 | `public static String unitsWords(Good g, double units)` | A good's quantity in its own unit, whole, with the unit: "148 cars", "2,406 t". |
+
+### THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) (lines 872-913)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 877 | 1 | **type** `public record Structure(List<Works> works, Tank tank)` | The works and ending tank a combined picture reads, also before a month has run. |
+| 884 | 29 | `public static Structure structure(Game game, Sector sector)` | Every sector's structure, through its own View. |
 
