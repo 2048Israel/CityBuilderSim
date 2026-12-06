@@ -23,6 +23,16 @@ merged onto unchanged main d76c762e4 STOPPED at 02:21 box time. Restored
 and pushed the provisional marker first, alone in 220df0467. The earlier
 80 remains a valid result on its recorded source, not a gate pass.
 
+**Resume point (23:35):** SectorPicture, PriceLevel label and VaultMoneys
+are committed/pushed through source 19a946f73 (stars 13-15). Active delegate
+MA2-g-kept owns `ma2cx-gate-fix` at that source, main control
+`ma2cx-gate-main` stays d76c762e4. Its brief is
+`target/MA2-g-kept-brief.md`; common future-worker rules are in
+`target/MA2-gate-delegate-base.md`. Wait for its report/all jobs ended
+before reusing that checkout. Then MoneyPages, PlantFreight, CreditCrunch,
+LargeExposure, Housing, DeathRecord and Village1900 still need their own
+delegates and main controls. No dry-run go has been requested yet.
+
 Kept run: `/home/jerus/cbs/runs/cbs-gate-MA2-twWlUYBr`, copied to
 `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-MA2-twWlUYBr`. The builder read
 all 51 `unnamed.txt` lines and `ship.log` lines 154-200 as instructed.
