@@ -6696,7 +6696,7 @@ final class SectorScreen {
                 top.setAlignment(Pos.CENTER_LEFT);
                 if (!v.drawn()) return card(top, Kept.scope("empty", () -> caption(HousingPicture.emptyWords(v), Palette.TEXT_MUTED)));
                 return card(top, Kept.scope("sub", () -> caption(HousingPicture.subWords(v), Palette.TEXT_MUTED)),
-                        Kept.scope("strip", () -> cellStrip(HousingPicture.STRIP_HEAD, HousingPicture.STRIP_WORDS, HousingPicture.strip(v))),
+                        Kept.scope("strip", () -> housingStrip(HousingPicture.strip(v))),
                         Kept.scope("wide", () -> PanelPieces.openWide(ui, "The homes as a picture", HousingPicture.subWords(v))));
             });
         }
@@ -6710,9 +6710,35 @@ final class SectorScreen {
             return p;
         });
         row.getChildren().add(Kept.scope("scale", () -> monoCaption(HousingPicture.scaleWords(HousingPicture.picture(v, PAGE_WIDE)))));
-        return card(row, pane, Kept.scope("strip", () -> cellStrip(HousingPicture.STRIP_HEAD, HousingPicture.STRIP_WORDS, HousingPicture.strip(v))),
+        return card(row, pane, Kept.scope("strip", () -> housingStrip(HousingPicture.strip(v))),
                 Kept.scope("listings", () -> housingListings(HousingPicture.listingLines(v))),
                 Kept.scope("table", () -> housingTable(HousingPicture.table(v))));
+    }
+
+    /** The homes' strip as cellStrip draws a strip, but at most HousingPicture.STRIP_ACROSS cells a row on the wide page (two in the
+     *  panel, as every strip): its own grid beside cellStrip, which is left as it is for the industries' strips. */
+    static VBox housingStrip(List<IndustryPicture.Cell> cells) {
+        Label head = Kept.label(HousingPicture.STRIP_HEAD);
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        Label words = Kept.label(HousingPicture.STRIP_WORDS);
+        words.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        Node top = stripTop(head, words);
+        GridPane grid = Kept.grid();
+        grid.setHgap(6);
+        grid.setVgap(6);
+        int across = StatementView.narrow() ? 2 : Math.max(1, Math.min(cells.size(), HousingPicture.STRIP_ACROSS));
+        for (int i = 0; i < across; i++) {
+            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
+            c.setPercentWidth(100.0 / across);
+            Kept.columns(grid).add(c);
+        }
+        for (int i = 0; i < cells.size(); i++) {
+            IndustryPicture.Cell cell = cells.get(i);
+            // Kept (KP4): a scope a cell, by its name, as cellStrip's.
+            grid.add(Kept.scope("cell:" + cell.name(), () -> industryCell(cell)), i % across, i / across);
+        }
+        return Kept.column(6, top, grid);
     }
 
     /** The homes listed for sale, a line a row of the model's, under a heading; a line saying none when there are none. */

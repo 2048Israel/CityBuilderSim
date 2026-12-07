@@ -255,9 +255,16 @@ public final class HousingPicture {
 
     /* ----- the words ----- */
 
-    /** A count of homes, bays or households: whole, with its thousands. */
+    /** A count of homes, bays or households: whole with its thousands from ten up, to a tenth below ten, since the model trades and lists
+     *  parts of a home; a part under a tenth reads as under a tenth, never as none. */
     public static String count(double n) {
-        return Double.isFinite(n) ? String.format("%,.0f", n) : "—";
+        if (!Double.isFinite(n)) return "—";
+        double a = Math.abs(n);
+        if (a <= HousingView.DUST) return "0";
+        if (a < .1) return (n < 0 ? "-" : "") + "<0.1";
+        if (a >= 10) return String.format("%,.0f", n);
+        String s = String.format("%.1f", n);
+        return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;
     }
 
     /** Money as the screens write it. */
@@ -335,6 +342,8 @@ public final class HousingPicture {
     /** The strip's heading and its words. */
     public static final String STRIP_HEAD = "THIS MONTH, BY WHO PAYS AND WHO WAITS";
     public static final String STRIP_WORDS = "every figure the model's own; a bar's parts in the picture's colours";
+    /** The strip's cells a row on the wide page: all eight in one row left each too narrow for its lines' words and figures. */
+    public static final int STRIP_ACROSS = 4;
 
     /** The cells under the picture: the market, those left out, the landlord's books, the owners' bills, the common accounts, the parking, the site. */
     public static List<IndustryPicture.Cell> strip(View v) {

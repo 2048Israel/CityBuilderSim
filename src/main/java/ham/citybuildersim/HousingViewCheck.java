@@ -352,7 +352,7 @@ public class HousingViewCheck {
         String bad = null;
         List<IndustryPicture.Cell> cells = HousingPicture.strip(v);
         for (IndustryPicture.Cell c : cells) for (IndustryPicture.Row r : c.rows())
-            if (r.figure().matches("[0-9,]+")) {
+            if (r.figure().matches("<?[0-9,.]+")) {
                 counted++;
                 if (!r.figure().equals(HousingPicture.count(0)) && bad == null) bad = c.name() + ", " + r.label() + " reads " + r.figure();
             }
@@ -1092,6 +1092,13 @@ public class HousingViewCheck {
         HousingView.Sales s = v.sales();
         HousingView.Bills b = v.bills();
         HousingView.Parked pk = v.parking();
+        // The model trades and lists parts of a home: a part must never read as none (the young town's "0 for $522", REU1).
+        check("a count keeps a tenth below ten: 0.4 reads \"" + HousingPicture.count(.4) + "\", 3 reads \"" + HousingPicture.count(3) + "\", 1,234.6 reads \""
+                + HousingPicture.count(1234.6) + "\"", HousingPicture.count(.4).equals("0.4") && HousingPicture.count(3).equals("3")
+                && HousingPicture.count(1234.6).equals("1,235"));
+        check("...a part under a tenth reads \"" + HousingPicture.count(.02) + "\" and none reads \"" + HousingPicture.count(0) + "\"",
+                HousingPicture.count(.02).equals("<0.1") && HousingPicture.count(0).equals("0"));
+        check("...the strip's " + cells.size() + " cells fill rows of " + HousingPicture.STRIP_ACROSS + " on the wide page", cells.size() % HousingPicture.STRIP_ACROSS == 0);
         String sold = HousingPicture.count(s.soldHomes()) + " for " + HousingPicture.money(s.soldValue());
         check("the strip says S " + HousingPicture.count(pk.supply()) + " shared bays", HousingPicture.count(pk.supply()).equals(figure(cells, "Parking", "shared bays, S")));
         check("...homes on site " + HousingPicture.count(v.onSiteHomes()), HousingPicture.count(v.onSiteHomes()).equals(figure(cells, "On site", "homes on site")));
