@@ -5396,9 +5396,10 @@ final class SectorScreen {
         // cards) shifts no node of another; the page itself is a scope keyed by the business, so no other business's panel is
         // ever handed to this one.
         // Every other sector's month as a picture, first (UX25): THE MONTH · THE PLANTS, THE SHOPS, THE KITCHENS...
-        if (SectorView.covers(sector)) page.getChildren().add(Kept.scope("picture", () -> sectorCard(SectorView.of(ui.game, sector))));
-        // ...and the landlords' homes under it (REU1): THE MONTH · THE HOMES, every form's homes by who holds them, the parking, the cells and the table.
+        // The landlords' homes first (REU1): THE MONTH · THE HOMES, every form's homes by who holds them, the parking, the cells and the
+        // table - the Industry-style picture Jerus asked Real Estate to have (★4); their money picture follows it.
         if (sector instanceof ham.citybuildersim.sectors.RealEstate) page.getChildren().add(Kept.scope("homes", () -> housingCard(HousingView.of(ui.game))));
+        if (SectorView.covers(sector)) page.getChildren().add(Kept.scope("picture", () -> sectorCard(SectorView.of(ui.game, sector))));
         // The refinery as a picture first (0.7.95): OPERATIONS · THE REFINERY.
         if (sector instanceof ham.citybuildersim.sectors.Refining) {
             page.getChildren().add(Kept.scope("refinery", () -> refineryCard(RefineryView.of(ui.game))));
@@ -6657,7 +6658,7 @@ final class SectorScreen {
     }
 
     /* --------------- THE MONTH · THE HOMES (REU1) ---------------
-       The landlords' page, under its money picture: the city's homes as
+       The landlords' page, first, over its money picture: the city's homes as
        HousingPicture lays out HousingView's figures - a row for each form
        standing or on site, one pictogram and one bar of its homes to the
        city's one scale, split by who holds them and whether anyone lives

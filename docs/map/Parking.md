@@ -18,7 +18,7 @@
 
 **Uses:** [HousingInventory](HousingInventory.md) (26), [HousingRecipe](HousingRecipe.md) (12), [FamilyModel](FamilyModel.md) (7), [RealEstate](RealEstate.md) (5), [HouseholdBalance](HouseholdBalance.md) (4), [HousingForms](HousingForms.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Household](Household.md) (3), [Game](Game.md) (2), [HousingChoice](HousingChoice.md) (2), [Retail](Retail.md) (1), [EconomyManager](EconomyManager.md) (1), [OwnerHousehold](OwnerHousehold.md) (1), [OrphanHousehold](OrphanHousehold.md) (1), [PrisonerHousehold](PrisonerHousehold.md) (1)
 
-**Used by (9):** [DataSave](DataSave.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (11):** [DataSave](DataSave.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 
