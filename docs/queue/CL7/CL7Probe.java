@@ -7,7 +7,7 @@ import java.nio.file.Path;
  * every district planned through the map's own chain as the playtest's watch plans it (LongPlaytest.layoutSnapshot),
  * then: the watch's ring (LongPlaytest.layoutRingOf, the packed boxes left out); the same with the packed boxes
  * counted; the packed boxes by band; and each district's cells, boxes and those left out by band. The variants are
- * DistrictPlan's switches: -Dcl7.a=false turns HOMES ON AN ESTATE'S LEFTOVER off (main's plan). It reads the copy and
+ * DistrictPlan's switches: -Dcl7.a=false turns HOMES ON AN ESTATE'S LEFTOVER off (main's plan), -Dcl7.b=true places the left-out again on ground bought. It reads the copy and
  * never writes it.
  *
  *   java -cp "<scratch>;<classes>;<jars>" ham.citybuildersim.CL7Probe <keep root> [slot]
@@ -17,6 +17,7 @@ public class CL7Probe {
         Path root = Path.of(args[0]);
         int slot = args.length > 1 ? Integer.parseInt(args[1]) : 10;
         DistrictPlan.homesOnEstates = Boolean.parseBoolean(System.getProperty("cl7.a", "true"));
+        DistrictPlan.leftOutOnBought = Boolean.parseBoolean(System.getProperty("cl7.b", "false"));
         java.io.PrintStream real = System.out;
         System.setOut(new java.io.PrintStream(java.io.OutputStream.nullOutputStream()));
         Game g;
@@ -32,7 +33,7 @@ public class CL7Probe {
         LongPlaytest.layoutSnapshot(m);
         double ms = (System.nanoTime() - t0) / 1e6;
         double[] r = LongPlaytest.layoutRingOf(m);
-        System.out.printf("month %d, %d districts, homesOnEstates %s, planned in %.0f ms%n", g.getMonth(), m.districts().size(), DistrictPlan.homesOnEstates, ms);
+        System.out.printf("month %d, %d districts, homesOnEstates %s, leftOutOnBought %s, planned in %.0f ms%n", g.getMonth(), m.districts().size(), DistrictPlan.homesOnEstates, DistrictPlan.leftOutOnBought, ms);
         System.out.printf("the watch's ring: homes %.2f km (%.0f), industry %.2f km (%.0f), outer %.2f km (%.0f) -> %s%n",
                 r[0], r[1], r[2], r[3], r[4], r[5], r[3] > 0 && r[1] > 0 && r[2] > r[0] ? "RED" : "green");
         BuildingVisual.Type[] types = m.types();
