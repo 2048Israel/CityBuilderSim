@@ -314,7 +314,53 @@ before, this branch at 6b0c749df (the review's mends, merged with it) after.
 
 ## 7. The ensemble
 
-ENSEMBLE_RESULT
+One 80 on the gate box, label MED4, classes of 5b5ce7c13 (main 174179489,
+0.9.292, plus MED4 after REV-MED4's mends). It is scored against main's newest
+baseline, `docs/ensemble/0.9.292.md`, and committed as
+`docs/ensemble/MED4.md`. It took 220.9 minutes of runs, 8 at once.
+
+**Verdict: PASS.**
+
+- 80 of 80 runs, none short.
+- Criteria 24 of 25 (H2 vacuous, H1 retired, neither counted).
+- The hard criteria 10 of 10: M1 and F1 pass in every policy, so no money audit
+  failed and there was no LongPlaytest finding.
+- Changed verdicts: none. A2 fails on both sides, as it does in 0.9.292.
+
+| policy | id | MED4 | 0.9.292 |
+|---|---|---|---|
+| AUTO2 | A1 inflation m240-end | 2.78% [1.93 to 2.97], 16/16 in band | 2.78% [2.32 to 3.12], PASS |
+| AUTO2 | A2 longest spell over 10% | 20 [11 to 40], FAIL | 22 [13 to 44], FAIL |
+| AUTO2 | A3 deflation; final/peak | 0 [0 to 11]; 99.99% [94.69 to 100] | 0 [0 to 9]; 100% [96.75 to 100] |
+| ZERO_SLACK | S1 | 2.92% [0.16 to 7.33], 16/16 | 3.34% [0.22 to 6.08], PASS |
+| SHOCK | K1 | 20.26% | 21.35% |
+| SHOCK | K2 | 1.67%; -0.07% | 1.77%; -0.13% |
+| HIGH | R1 | -3.37% | -3.70% |
+| HIGH | R2 | +0.97 pt | +0.97 pt |
+| HIGH | R3 | -3.12%, 0 above +1 pt | -3.62%, 0 above +1 pt |
+| ALL | T1 40,000 people | 16/16, m746 [640 to 2,024] | 16/16, m734 [617 to 2,149] |
+| AUTO2 | T2 final people | 5,023,574 (0.93x) | 5,380,086 |
+| ZERO_SLACK | T2 | 2,936,628 (0.95x) | 3,093,878 |
+| ZERO_HOT | T2 | 5,932 (1.04x) | 5,726 |
+| SHOCK | T2 | 56,954 (0.91x) | 62,362 |
+| HIGH | T2 | 26,980 (0.91x) | 29,688 |
+| ALL | pairing, identical to the AUTO2 twin before the switch | 64/64 | 64/64 |
+
+- **Bank failures:** AUTO2 had 36 in 13 of 16 runs, against 71 in 14 in
+  0.9.292.
+- **Reading the lag** (`tools/ensemble/README.md`, "Reading a lag"): every
+  policy's median people stand within 1.5x of the baseline's (0.91x to
+  1.04x), which says nothing, so no control is owed. AUTO2's range is wider
+  at both ends (0.28 to 8.2 million, against 0.15 to 7.1).
+
+**Polio, deaths by cause and life expectancy.** The 80 does not show them, as
+MED3's §7 found.
+
+- Its columns (`Ensemble.columns`) carry people, prices, money and the works.
+- `-Densemble.extra` takes only argument-free getters, and a cause's deaths are
+  read by `getYearDeaths(Cause)`, so they cannot go there.
+- Section 6's trace and section 15's played city are this batch's figures for
+  them.
 
 ## 8. For the manual
 
@@ -330,8 +376,8 @@ Not this batch's to publish. For the next edition:
 
 ## 9. What is left
 
-- **POL1 (queued, restated by REV-MED4):** a sourced deaths series for 1927-49
-  in place of the two ratios (481 of 8,736 to 1948, 481 of 4,963 after).
+- **POL1 (queued, restated by REV-MED4):** a sourced deaths series for the years with none found:
+  1927-48, on the all-case ratio (481 of 8,736), and 1949, 1954-56 and 1961-62, on the paralytic (481 of 4,963), in place of both.
   - 1937 reads 1.95 per 100,000 on the all-case ratio.
   - Ontario's own 1937 ran at 4.7% of cases [PO-2].
   - Leads: the NOVS Special Reports 43(9), 1956. The 1961 Year Book snippet (5
