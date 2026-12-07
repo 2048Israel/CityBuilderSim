@@ -66,7 +66,7 @@
 
 **Uses:** [HomeMarket](HomeMarket.md) (667), [HomeLoan](HomeLoan.md) (411), [HousingInventory](HousingInventory.md) (190), [Household](Household.md) (146), [Game](Game.md) (138), [FamilyStructure](FamilyStructure.md) (120), [PayTier](PayTier.md) (113), [Bank](Bank.md) (97), [HouseholdBalance](HouseholdBalance.md) (85), [HomeContracts](HomeContracts.md) (46), [ParkingCheck](ParkingCheck.md) (44), [Parking](Parking.md) (41), [EconomyManager](EconomyManager.md) (29), [BuildingsTemplate](BuildingsTemplate.md) (27), [CreditRules](CreditRules.md) (27), [HouseholdFlowCheck](HouseholdFlowCheck.md) (24), [MoneyAudit](MoneyAudit.md) (17), [CellSpread](CellSpread.md) (14), [HousingChoice](HousingChoice.md) (12), [WorkingHousehold](WorkingHousehold.md) (11), [SectorStatements](SectorStatements.md) (10), [HousingForms](HousingForms.md) (9), [BusinessDebtManager](BusinessDebtManager.md) (8), [HousingMarket](HousingMarket.md) (8), [BuildingManager](BuildingManager.md) (7), [NationalAccounts](NationalAccounts.md) (6), [FamilyModel](FamilyModel.md) (5), [RealEstate](RealEstate.md) (5), [HousingRecipe](HousingRecipe.md) (4), [UnemployedHousehold](UnemployedHousehold.md) (4)... and 22 more
 
-**Used by (2):** [RES5Check](RES5Check.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (3):** [HousingViewCheck](HousingViewCheck.md), [RES5Check](RES5Check.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 

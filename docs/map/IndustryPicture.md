@@ -49,7 +49,7 @@
 
 **Uses:** [IndustryView](IndustryView.md) (90), [Good](Good.md) (82), [RefineryView](RefineryView.md) (59), [Sectors](Sectors.md) (14), [Resource](Resource.md) (13), [CoalMining](CoalMining.md) (12), [Deposit](Deposit.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (6), [Trade](Trade.md) (6), [Game](Game.md) (5), [HeavyIndustry](HeavyIndustry.md) (4), [Forestry](Forestry.md) (3), [Quarrying](Quarrying.md) (1), [SpreadPlanner](SpreadPlanner.md) (1)
 
-**Used by (5):** [IndustryViewCheck](IndustryViewCheck.md), [KeptBench](KeptBench.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
+**Used by (7):** [HousingPicture](HousingPicture.md), [HousingViewCheck](HousingViewCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [KeptBench](KeptBench.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 

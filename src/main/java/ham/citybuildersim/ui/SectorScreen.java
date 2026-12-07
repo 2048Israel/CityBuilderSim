@@ -5396,6 +5396,9 @@ final class SectorScreen {
         // cards) shifts no node of another; the page itself is a scope keyed by the business, so no other business's panel is
         // ever handed to this one.
         // Every other sector's month as a picture, first (UX25): THE MONTH · THE PLANTS, THE SHOPS, THE KITCHENS...
+        // The landlords' homes first (REU1): THE MONTH · THE HOMES, every form's homes by who holds them, the parking, the cells and the
+        // table - the Industry-style picture Jerus asked Real Estate to have (★4); their money picture follows it.
+        if (sector instanceof ham.citybuildersim.sectors.RealEstate) page.getChildren().add(Kept.scope("homes", () -> housingCard(HousingView.of(ui.game))));
         if (SectorView.covers(sector)) page.getChildren().add(Kept.scope("picture", () -> sectorCard(SectorView.of(ui.game, sector))));
         // The refinery as a picture first (0.7.95): OPERATIONS · THE REFINERY.
         if (sector instanceof ham.citybuildersim.sectors.Refining) {
@@ -6652,6 +6655,225 @@ final class SectorScreen {
         tip.setLength(tip.length() - 1);
         Kept.tip(cell, tip.append('.').toString(), 1000);
         return cell;
+    }
+
+    /* --------------- THE MONTH · THE HOMES (REU1) ---------------
+       The landlords' page, first, over its money picture: the city's homes as
+       HousingPicture lays out HousingView's figures - a row for each form
+       standing or on site, one pictogram and one bar of its homes to the
+       city's one scale, split by who holds them and whether anyone lives
+       there, the listed hatched inside their part, what is on site dashed
+       after it; the shared parking's S = I + L + V and the private bays;
+       the legend with every part's count; then the strip's cells, the
+       listings and the table of every class. Aggregate, never a tile a home
+       (★4, docs/studies/spec-real-estate.md section 8).
+
+       NOTHING HERE IS WORKED OUT: every figure, position and word is the
+       model's (HousingView, HousingPicture, pure, held by HousingViewCheck);
+       this paints it through Kept with the materials' painter. */
+
+    static final String HOMES_INFO = "Each form of home standing in the city, or on site, is one row: its building's "
+            + "pictogram, its name and how many buildings, and one bar of its homes, every bar to the same scale. The bar is "
+            + "split by who holds the homes and whether anyone lives there: their owners, households who own them empty, "
+            + "estates and leavers who must sell, and Real Estate's homes let and empty. What of each part is listed for "
+            + "sale is hatched inside it - a listing is a home already counted, never a door more - and what is on site is "
+            + "dashed after the bar. Under it the shared parking bays, S = I + L + V: those included with their homes (I), "
+            + "let separately (L) and free (V), with the cars that found no bay after them, and the private bays. Point at a "
+            + "part for its count, or at a form's name for what one building takes. The legend gives every part's count "
+            + "over the city; the cells and the table below are the month's figures as the model keeps them.";
+
+    /** The city's homes: the picture, the cells, the listings and the table (wide), or the cells and a door to Wide (the panel). */
+    VBox housingCard(HousingView.View v) {
+        Label head = Kept.label(HousingPicture.headWords(v));
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        Label sub = Kept.label(HousingPicture.subWords(v));
+        sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        sub.setMinWidth(0);
+        if (StatementView.narrow()) {
+            return Kept.scope("panel", () -> {
+                HBox top = Kept.row(Palette.GAP, head, infoButton(HOMES_INFO, true));
+                top.setAlignment(Pos.CENTER_LEFT);
+                if (!v.drawn()) return card(top, Kept.scope("empty", () -> caption(HousingPicture.emptyWords(v), Palette.TEXT_MUTED)));
+                return card(top, Kept.scope("sub", () -> caption(HousingPicture.subWords(v), Palette.TEXT_MUTED)),
+                        Kept.scope("strip", () -> housingStrip(HousingPicture.strip(v))),
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The homes as a picture", HousingPicture.subWords(v))));
+            });
+        }
+        HBox row = Kept.row(Palette.GAP, head, infoButton(HOMES_INFO, true), sub, spring());
+        row.setAlignment(Pos.CENTER_LEFT);
+        // Kept (KP4): the empty card and each part of a full one are scopes of their own.
+        if (!v.drawn()) return card(row, Kept.scope("empty", () -> caption(HousingPicture.emptyWords(v), Palette.TEXT_MUTED)));
+        HousingPane pane = Kept.scope("picture", () -> {
+            HousingPane p = Kept.of(HousingPane.class, HousingPane::new);
+            p.set(ui.game, v);
+            return p;
+        });
+        row.getChildren().add(Kept.scope("scale", () -> monoCaption(HousingPicture.scaleWords(HousingPicture.picture(v, PAGE_WIDE)))));
+        return card(row, pane, Kept.scope("strip", () -> housingStrip(HousingPicture.strip(v))),
+                Kept.scope("listings", () -> housingListings(HousingPicture.listingLines(v))),
+                Kept.scope("table", () -> housingTable(HousingPicture.table(v))));
+    }
+
+    /** The homes' strip as cellStrip draws a strip, but at most HousingPicture.STRIP_ACROSS cells a row on the wide page (two in the
+     *  panel, as every strip): its own grid beside cellStrip, which is left as it is for the industries' strips. */
+    static VBox housingStrip(List<IndustryPicture.Cell> cells) {
+        Label head = Kept.label(HousingPicture.STRIP_HEAD);
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        Label words = Kept.label(HousingPicture.STRIP_WORDS);
+        words.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        Node top = stripTop(head, words);
+        GridPane grid = Kept.grid();
+        grid.setHgap(6);
+        grid.setVgap(6);
+        int across = StatementView.narrow() ? 2 : Math.max(1, Math.min(cells.size(), HousingPicture.STRIP_ACROSS));
+        for (int i = 0; i < across; i++) {
+            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
+            c.setPercentWidth(100.0 / across);
+            Kept.columns(grid).add(c);
+        }
+        for (int i = 0; i < cells.size(); i++) {
+            IndustryPicture.Cell cell = cells.get(i);
+            // Kept (KP4): a scope a cell, by its name, as cellStrip's.
+            grid.add(Kept.scope("cell:" + cell.name(), () -> industryCell(cell)), i % across, i / across);
+        }
+        return Kept.column(6, top, grid);
+    }
+
+    /** The homes listed for sale, a line a row of the model's, under a heading; a line saying none when there are none. */
+    static VBox housingListings(List<String> lines) {
+        Label head = Kept.label("LISTED FOR SALE");
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        VBox out = Kept.column(2, head);
+        if (lines.isEmpty()) {
+            out.getChildren().add(Kept.scope("none", () -> caption("No home is listed for sale.", Palette.TEXT_MUTED)));
+            return out;
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            // Kept: a scope a line by its place; its words are set on the same label each month.
+            out.getChildren().add(Kept.scope("listing:" + i, () -> monoCaption(line)));
+        }
+        return out;
+    }
+
+    /** Every class of home: a form's line (its sums) and its classes' under it, in columns, the figures in mono at the right. */
+    static VBox housingTable(List<HousingPicture.TableLine> lines) {
+        Label head = Kept.label("EVERY CLASS OF HOME");
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        GridPane grid = Kept.grid();
+        grid.setHgap(12);
+        grid.setVgap(2);
+        List<String> heads = HousingPicture.TABLE_HEADS;
+        Kept.scope("heads", () -> {
+            for (int c = 0; c < heads.size(); c++) grid.add(tableCell(heads.get(c), c, true, false), c, 0);
+        });
+        for (int r = 0; r < lines.size(); r++) {
+            HousingPicture.TableLine line = lines.get(r);
+            int at = r + 1;
+            // Kept (KP4): a scope a line, by the form or class it is, so a form that comes or goes shifts no other line's labels.
+            Kept.scope(line.key(), () -> {
+                for (int c = 0; c < line.cells().size(); c++) grid.add(tableCell(line.cells().get(c), c, false, line.form()), c, at);
+            });
+        }
+        return Kept.column(4, head, grid);
+    }
+
+    /** A cell of the table: its words, the first column in sans at the left, the rest in mono at the right; every value set on both sides. */
+    static Label tableCell(String words, int column, boolean head, boolean form) {
+        Label l = Kept.label(words);
+        String face = head ? Palette.strong(Palette.SIZE_LABEL - 1, Palette.TEXT_MUTED)
+                : column == 0 ? (form ? Palette.Fonts.sansMedium() + " -fx-font-size: 11px; -fx-text-fill: " + Palette.TEXT + ";"
+                        : "-fx-font-size: 10.5px; -fx-text-fill: " + Palette.TEXT_LABEL + ";")
+                : "-fx-font-family: " + Palette.mono() + "; -fx-font-size: 10.5px; -fx-text-fill: " + (form ? Palette.TEXT : Palette.TEXT_LABEL) + ";";
+        l.setStyle(face);
+        // Every use sets its own width and alignment (KMW1: a kept label keeps another use's min width where a draw leaves it unset).
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        l.setMaxWidth(Double.MAX_VALUE);
+        l.setAlignment(column == 0 ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        GridPane.setHalignment(l, column == 0 ? javafx.geometry.HPos.LEFT : javafx.geometry.HPos.RIGHT);
+        return l;
+    }
+
+    /** A homes picture's shapes as nodes, in its painting order: the boxes, the pictograms, the words. */
+    static List<Node> paintHousing(IndustryPicture.Picture p, Game game) {
+        List<Node> out = shapes(p.ribbons(), p.boxes(), p.outlines(), p.lines());
+        Kept.scope("marks", () -> {
+            for (IndustryPicture.Mark m : p.marks()) {
+                Region icon = icon(housingIcon(m, game), m.colour(), m.size());
+                icon.relocate(m.x(), m.y());
+                out.add(icon);
+            }
+        });
+        Kept.scope("words", () -> {
+            for (RefineryView.Words w : p.words()) out.addAll(text(w));
+        });
+        return out;
+    }
+
+    /** A pictogram of the homes picture: a form's by its building's look (BuildingLook, the Build tab's), the parking's a car. */
+    static String housingIcon(IndustryPicture.Mark m, Game game) {
+        if (HousingPicture.PARKING.equals(m.key())) return Icons.VEHICLES;
+        if (game != null && m.key() != null && m.key().startsWith("form:")) {
+            BuildingsTemplate t = game.getBuildingManager().getTemplate(Integer.parseInt(m.key().substring("form:".length())));
+            if (t != null) return BuildingLook.icon(t);
+        }
+        return Icons.HOMES;
+    }
+
+    /**
+     * The homes picture: HousingPicture.picture() at the pane's width, painted, as tall as the picture is (a row a form). Kept (KP4):
+     * made once through Kept.of, told the month's view by set(), and painted again only where the picture it would draw differs from
+     * the one on show; its shapes are the last paint's, handed back by a pool of its own.
+     */
+    static final class HousingPane extends javafx.scene.layout.Pane {
+        private Game game;
+        private HousingView.View view;
+        IndustryPicture.Picture painted;
+        private double drawnAt = -1;
+        private boolean moved;
+        private final Kept.Pool shapes = new Kept.Pool();
+
+        HousingPane() {
+            setMinSize(HousingPicture.LEAST_WIDTH, 0);
+            Pieces.prefSize(this, PAGE_WIDE, HousingPicture.ROW);
+            setMaxWidth(Double.MAX_VALUE);
+            widthProperty().addListener((o, was, now) -> draw(now.doubleValue()));
+        }
+
+        /** The month's view: painted again only where it moved (records compare by value) or the width does. */
+        void set(Game game, HousingView.View view) {
+            this.game = game;
+            if (view.equals(this.view)) return;
+            this.view = view;
+            moved = true;
+            // Its height is the picture's, whatever the width: struck at the page's width until the pane has one of its own.
+            draw(getWidth() > 0 ? getWidth() : PAGE_WIDE);
+        }
+
+        /** The scale in words, of the picture on show. */
+        String scaleWords() {
+            return painted == null ? "" : HousingPicture.scaleWords(painted);
+        }
+
+        private void draw(double width) {
+            if (!(width > 0) || view == null) return;
+            if (!moved && Math.abs(width - drawnAt) < .5) return;
+            moved = false;
+            drawnAt = width;
+            IndustryPicture.Picture next = HousingPicture.picture(view, width);
+            if (next.equals(painted)) return;
+            painted = next;
+            setMinHeight(next.height());
+            setPrefHeight(next.height());
+            setMaxHeight(next.height());
+            List<Node> now = new ArrayList<>();
+            Kept.draw(shapes, () -> now.addAll(paintHousing(next, game)));
+            Kept.set(getChildren(), now);
+        }
     }
 
     /* --------------- THE MONTH · EVERY OTHER SECTOR'S PICTURE (UX25) ---------------

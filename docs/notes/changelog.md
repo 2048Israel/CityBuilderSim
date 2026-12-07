@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.296 — REU1, The Real Estate page: pictograms and the model's figures — 2026-12-07, ready, see docs/queue/REU1-notes.md
+Real Estate's The month opens with THE HOMES. A bar per form shows its homes to one scale, in five parts: lived in by their
+owners, owned and empty, held by estates and leavers, Real Estate's let, Real Estate's empty. Homes listed for sale are hatched
+inside their part, homes on site dashed after it, with one mark per form, never a tile per home. Shared parking reads S = I + L
++ V beside the cars with no bay. Eight cells give the month's own figures: let and sold by seller, for sale, who was left out,
+the landlords' books, what owners paid, the common accounts, parking and on site. The wide page adds the listings by seller,
+ask and age, and a table of every class with its rent, quote and staleness. HousingView and HousingPicture are pure, and
+HousingViewCheck reconciles five caused fixtures (empty, mixed, parking-short, unsold, household-owned) to the model and a
+saved twin. HomeMarket.commonDue is a new read-only getter. No model step, saved field or format changed.
+
 ### 0.9.295 — R1g-H, the 1900 home once mortgages exist: bought or rented (a study) — 2026-12-07, ready, see docs/queue/R1g-H-notes.md
 A measure, no model change. The playtest's 1900 city owns .004-.131 of its homes by window (.056 over 1910-1930), against the census's .30 (1901) to .46-.49 (1921-1931) for a Canadian city, mostly owned outright on loans of half the price for five years; today's city .20-.23 past its 100th year against 66%. What holds the 1900 buyers is not the mortgage: from about 1905 to 1960 the town's working households spend .5-.95 of their take-home on food (42.5% of a 1901 budget, BLS) and the cards take more, so the cash test fails 91-95% at any price, and a home costs 1.05-3.0 times its rent to keep. The loosest credit terms the dials allow add a fifth to the share; the record's halve it. The 1900 home stays rented for now; the cause is queued as VB1, the 1900 terms after it. The probe that measures it, on the playtest itself, is `docs/studies/r1g-h/`.
 

@@ -63,7 +63,7 @@
 
 **Uses:** [Parking](Parking.md) (346), [Game](Game.md) (48), [HousingInventory](HousingInventory.md) (43), [HousingForms](HousingForms.md) (26), [Household](Household.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (10), [HouseholdBalance](HouseholdBalance.md) (10), [HousingRecipe](HousingRecipe.md) (7), [MoneyAudit](MoneyAudit.md) (7), [RealEstate](RealEstate.md) (6), [GameFiles](GameFiles.md) (5), [Sectors](Sectors.md) (4), [HomeMarket](HomeMarket.md) (4), [PriceLevel](PriceLevel.md) (3), [FamilyModel](FamilyModel.md) (2), [LongPlaytest](LongPlaytest.md) (2), [Sector](Sector.md) (2), [BuildingsStacks](BuildingsStacks.md) (1), [EconomyManager](EconomyManager.md) (1), [HousingChoice](HousingChoice.md) (1), [HousingMarket](HousingMarket.md) (1), [ScaleCheck](ScaleCheck.md) (1)
 
-**Used by (3):** [HomeMarketCheck](HomeMarketCheck.md), [RES5Check](RES5Check.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (4):** [HomeMarketCheck](HomeMarketCheck.md), [HousingViewCheck](HousingViewCheck.md), [RES5Check](RES5Check.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

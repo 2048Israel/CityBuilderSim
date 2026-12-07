@@ -36,7 +36,7 @@ import static ham.citybuildersim.KeptCheck.month;
  *  39, 43. on Build, the Overview and a city category with two orders dialled up and a card pinned, within KEPT_BUILD_MS, Industry's
  *      every tile and, wide, its every row within KEPT_BUILD_MARKET_MS, and on the
  *      construction page with KeptCheck.SITE_ROWS sites held on, within KEPT_CONSTRUCTION_MS;
- *  52. on the Sectors list within KEPT_SECTORS_MS and on the three business pages that weigh most within KEPT_SECTOR_MS, the plants
+ *  52. on the Sectors list within KEPT_SECTORS_MS and on the three business pages that weigh most and the landlords' (REU1) within KEPT_SECTOR_MS, the plants
  *      held and a works standing (KeptCheck.ensureWorks());
  *  68. at MONEY_MONTH: on the heaviest page of the Bank (wide, and in the panel) and of Finances, on Borrow with an ask, and on every page
  *      of the fund (the fund filled as KeptCheck's section 61 fills it) within KEPT_BANK_MS, KEPT_FINANCES_MS and KEPT_FUND_MS, so its
@@ -501,7 +501,9 @@ public final class KeptTimingCheck {
         for (KeptBench.Page p : List.of(
                 fx(() -> bench.sectors(KeptCheck.possessive(shopsName) + " Operations page", Sectors.RETAIL, ops, false)),
                 fx(() -> bench.sectors(KeptCheck.possessive(plainName) + " Income page as a statement", plain, "Income", true)),
-                fx(() -> bench.sectors(KeptCheck.possessive(worksName) + " Operations page", works, ops, false)))) {
+                fx(() -> bench.sectors(KeptCheck.possessive(worksName) + " Operations page", works, ops, false)),
+                // REU1: the landlords' month, its homes picture, cells, listings and table under the money picture.
+                fx(() -> bench.sectors(KeptCheck.possessive(KeptCheck.called(g, Sectors.REAL_ESTATE)) + " Operations page", Sectors.REAL_ESTATE, ops, false)))) {
             pageCost(g, bench, p, 52, KEPT_SECTOR_MS, "KEPT_SECTOR_MS");
         }
         fx(() -> {
