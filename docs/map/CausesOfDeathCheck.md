@@ -1,4 +1,4 @@
-# CausesOfDeathCheck.java - 1,479 lines · 42 methods · 13 constants · harnesses
+# CausesOfDeathCheck.java - 1,577 lines · 42 methods · 13 constants · harnesses
 
 `ham/citybuildersim/CausesOfDeathCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
@@ -31,7 +31,7 @@
 > piped water, nobody hungry, and the mean outbreak running. Sections 9 and 10
 > play one real city, founded in 1900, a month at a time.
 
-**Uses:** [CausesOfDeath](CausesOfDeath.md) (216), [AgeBand](AgeBand.md) (95), [Game](Game.md) (29), [MedicalRows](MedicalRows.md) (8), [Sickness](Sickness.md) (7), [Health](Health.md) (6), [LongPlaytest](LongPlaytest.md) (5), [PopulationCohorts](PopulationCohorts.md) (5), [MoneyAudit](MoneyAudit.md) (5), [CareType](CareType.md) (4), [CityCalendar](CityCalendar.md) (3), [Healthcare](Healthcare.md) (3), [GameFiles](GameFiles.md) (3), [MedicineCheck](MedicineCheck.md) (3), [DeterminismCheck](DeterminismCheck.md) (2), [BuildingManager](BuildingManager.md) (1), [Founding](Founding.md) (1), [Notice](Notice.md) (1)
+**Uses:** [CausesOfDeath](CausesOfDeath.md) (242), [AgeBand](AgeBand.md) (113), [Game](Game.md) (29), [MedicalRows](MedicalRows.md) (12), [Sickness](Sickness.md) (7), [Health](Health.md) (6), [MedicineCheck](MedicineCheck.md) (5), [LongPlaytest](LongPlaytest.md) (5), [PopulationCohorts](PopulationCohorts.md) (5), [MoneyAudit](MoneyAudit.md) (5), [CareType](CareType.md) (4), [CityCalendar](CityCalendar.md) (3), [Healthcare](Healthcare.md) (3), [GameFiles](GameFiles.md) (3), [DeterminismCheck](DeterminismCheck.md) (2), [BuildingManager](BuildingManager.md) (1), [Founding](Founding.md) (1), [Notice](Notice.md) (1)
 
 **Used by (2):** [LongPlaytest](LongPlaytest.md), [MedicineCheck](MedicineCheck.md)
 
@@ -48,13 +48,13 @@
 | 463 | · 7. the 1918 influenza |
 | 495 | · 8. booking the dead, the TB sick and the save |
 | 641 | 11-15. TODAY'S CAUSES (MED2): named shares of the base, with history's factor |
-| 708 | · 11. each share against Canada's 2024 rate |
-| 779 | · 12. their history |
-| 832 | · 13. the base conserves |
-| 914 | · 14. naming is not dying; the save |
-| 978 | · 15. against the life tables |
-| 1081 | 9. A REAL CITY'S MONTH BOOKS THE CAUSES |
-| 1138 | 10. THE 1918 INFLUENZA IN A REAL CITY |
+| 710 | · 11. each share against Canada's 2024 rate |
+| 781 | · 12. their history |
+| 852 | · 13. the base conserves |
+| 984 | · 14. naming is not dying; the save |
+| 1076 | · 15. against the life tables |
+| 1179 | 9. A REAL CITY'S MONTH BOOKS THE CAUSES |
+| 1236 | 10. THE 1918 INFLUENZA IN A REAL CITY |
 
 ## Constants
 
@@ -71,8 +71,8 @@
 | 649 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
 | 655 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
 | 662 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
-| 990 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
-| 1005 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
+| 1088 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
+| 1103 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
 
 ## Fields (state)
 
@@ -84,7 +84,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 1442 | **type** `public class CausesOfDeathCheck` | Proves the causes of death of 1900 (R0b, slice 1): the model on its own, before the month hands its rates to the cohorts. |
+| 38 | 1540 | **type** `public class CausesOfDeathCheck` | Proves the causes of death of 1900 (R0b, slice 1): the model on its own, before the month hands its rates to the cohorts. |
 | 42 | 6 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 50 | 3 | `static void checkRel(String label, double actual, double expected, double rel)` | Within a relative tolerance of the expected value. |
 | 54 | 4 | `static void assertTrue(String label, boolean ok)` |  |
@@ -106,7 +106,7 @@
 | 183 | 10 | `static Game founded()` | The real city of sections 9 and 10: founded in 1900, stocked, and played a month at a time. |
 | 194 | 446 | `public static void main(String[] args)` |  |
 
-### 11-15. TODAY'S CAUSES (MED2): named shares of the base, with history's factor (lines 641-707)
+### 11-15. TODAY'S CAUSES (MED2): named shares of the base, with history's factor (lines 641-709)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -114,57 +114,57 @@
 | 676 | 7 | `static double tableT(int k, double age)` | A table's years lived from an age on: Tx at the age below, less the survivors' years between, on the same curve. |
 | 685 | 5 | `static int tableAge(double age)` | the table's interval an age is in, below 90 |
 | 695 | 6 | `static double lifeTableRate(int k, AgeBand b)` | A band's death rate in a life table, the deaths over the years lived in its ages, (l(from) - l(to)) / (T(from) - T(to)): the stationary population's, as AgeBand's own rates are struck. |
-| 703 | 4 | `static MedicalRows[] readings()` | The readings of the medical rows the sections below sweep: none, today's, a 1900 city that found nothing, one that found streptomycin twenty years early. |
+| 703 | 6 | `static MedicalRows[] readings()` | The readings of the medical rows the sections below sweep: none, today's, a 1900 city that found nothing, one that found streptomycin twenty years early, and ones that found the infants' vaccine (M11) and statins (M10... |
 
-### 11. each share against Canada's 2024 rate (lines 708-778)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 710 | 68 | `static void todaysSharesAreCanadas2024()` |  |
-
-### 12. their history (lines 779-831)
+### 11. each share against Canada's 2024 rate (lines 710-780)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 781 | 50 | `static void todaysHistory()` |  |
+| 712 | 68 | `static void todaysSharesAreCanadas2024()` |  |
 
-### 13. the base conserves (lines 832-913)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 834 | 60 | `static void theBaseConserves()` |  |
-| 896 | 17 | `static String unconserved(Game g)` | Why a real city's month did not conserve its base, or null: the named and the rest against the base, by band, and the base against the cohorts' dead of age (LongPlaytest's audit asks it every month). |
-
-### 14. naming is not dying; the save (lines 914-977)
+### 12. their history (lines 781-851)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 916 | 18 | `static void namingIsNotDying()` |  |
-| 935 | 42 | `static void todaysCausesSaved()` |  |
+| 783 | 68 | `static void todaysHistory()` |  |
 
-### 15. against the life tables (lines 978-1080)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1007 | 73 | `static void againstTheLifeTables()` |  |
-
-### 9. A REAL CITY'S MONTH BOOKS THE CAUSES (lines 1081-1137)
+### 13. the base conserves (lines 852-983)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1085 | 52 | `static void realCityBooksTheCauses(Game g)` |  |
+| 854 | 110 | `static void theBaseConserves()` |  |
+| 966 | 17 | `static String unconserved(Game g)` | Why a real city's month did not conserve its base, or null: the named and the rest against the base, by band, and the base against the cohorts' dead of age (LongPlaytest's audit asks it every month). |
 
-### 10. THE 1918 INFLUENZA IN A REAL CITY (lines 1138-1479)
+### 14. naming is not dying; the save (lines 984-1075)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1142 | 87 | `static void theInfluenzaInARealCity(Game g)` |  |
-| 1235 | 43 | `static String firstDifference(Game a, Game b)` | The first field in which two cities differ, with both values, or null when they are the same to the bit: the fingerprint DeterminismCheck takes, every pool the money audit reads, the cohorts' people in each band and t... |
-| 1280 | 7 | `static void reloadedMidInfluenzaAndPlayedOn()` | (a) Keep the original complete bulk stock, and the playtest founding, beside their reloads (SR1). |
-| 1289 | 34 | `static void stockedReloadsPlayedOn()` | R0g's earliest three failing saves, played on without changing founded()'s premise. |
-| 1325 | 55 | `static void reloadedMidInfluenzaAndPlayedOn(Game city, String fixture)` | Both founding fixtures play to December 1918, reload, then match through March 1919, to the bit. |
-| 1382 | 46 | `static void theInfluenzaCountedOnce(Game saved)` | R0g's September 1918 twins: only Health's influenza sick are held off, with causes on in both. |
-| 1430 | 6 | `static double ringDeaths(Sickness ring, PopulationCohorts people)` | Ring deaths on opening cohorts; the fixture checks that competing-risk caps do not reduce them. |
-| 1438 | 5 | `static void advanceChronic(Sickness ring, Game city)` | Replay only each twin's observed chronic inputs, retaining its own economic and care drift. |
-| 1449 | 30 | `static void theHoldKeptAcrossALoad(Game g, double unheldFluRate)` | (b) A fixture's order: hold, then load. |
+| 986 | 46 | `static void namingIsNotDying()` |  |
+| 1033 | 42 | `static void todaysCausesSaved()` |  |
+
+### 15. against the life tables (lines 1076-1178)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1105 | 73 | `static void againstTheLifeTables()` |  |
+
+### 9. A REAL CITY'S MONTH BOOKS THE CAUSES (lines 1179-1235)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1183 | 52 | `static void realCityBooksTheCauses(Game g)` |  |
+
+### 10. THE 1918 INFLUENZA IN A REAL CITY (lines 1236-1577)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1240 | 87 | `static void theInfluenzaInARealCity(Game g)` |  |
+| 1333 | 43 | `static String firstDifference(Game a, Game b)` | The first field in which two cities differ, with both values, or null when they are the same to the bit: the fingerprint DeterminismCheck takes, every pool the money audit reads, the cohorts' people in each band and t... |
+| 1378 | 7 | `static void reloadedMidInfluenzaAndPlayedOn()` | (a) Keep the original complete bulk stock, and the playtest founding, beside their reloads (SR1). |
+| 1387 | 34 | `static void stockedReloadsPlayedOn()` | R0g's earliest three failing saves, played on without changing founded()'s premise. |
+| 1423 | 55 | `static void reloadedMidInfluenzaAndPlayedOn(Game city, String fixture)` | Both founding fixtures play to December 1918, reload, then match through March 1919, to the bit. |
+| 1480 | 46 | `static void theInfluenzaCountedOnce(Game saved)` | R0g's September 1918 twins: only Health's influenza sick are held off, with causes on in both. |
+| 1528 | 6 | `static double ringDeaths(Sickness ring, PopulationCohorts people)` | Ring deaths on opening cohorts; the fixture checks that competing-risk caps do not reduce them. |
+| 1536 | 5 | `static void advanceChronic(Sickness ring, Game city)` | Replay only each twin's observed chronic inputs, retaining its own economic and care drift. |
+| 1547 | 30 | `static void theHoldKeptAcrossALoad(Game g, double unheldFluRate)` | (b) A fixture's order: hold, then load. |
 
