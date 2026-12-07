@@ -118,7 +118,7 @@ Brief: `QUEUE.md`'s MED3 row and `docs/studies/health.md` §10.2 (§4, ★4 (a),
 
 ## 4. The harnesses
 
-- **`MedicineCheck`**, 488 OK.
+- **`MedicineCheck`**, 488 OK (530 after the review's mends).
   - Section 1, restated: the medicine rows in file order, then the law rows
     that have a step, equal `CODES`. Every `STEPS` code is in the catalogue
     and in `CODES`.
@@ -159,6 +159,34 @@ Brief: `QUEUE.md`'s MED3 row and `docs/studies/health.md` §10.2 (§4, ★4 (a),
 - **`ResearchCheck`**, restated:
   - the counts: 113 entries, MEDICINE 26, LAW 20, needs 31 on 27 entries;
   - the dates, the study's tail, the late history and the work.
+
+### The review's mends (REV-MED3, SHIP on 984fbb872)
+
+- **The ramps start at their rows' months.** L6's ramp started in
+  January 2004, nine months before its October 2004 row; M13's four months
+  before May 2001, M17's two before March 2011. A city that found L6 ahead
+  took 37.5% of the step at its find, and section 8b's fixture read the find
+  before it was made. `SMOKING_BAN_FROM`, `IMATINIB_FROM` and
+  `CHECKPOINT_FROM` are now the rows' months (October 2004 to October 2006,
+  May 2001 to May 2006, March 2011 to March 2016); the other named steps
+  already started at or after their rows (PM2 January 1922 on its row, M7 and
+  M10 the January after, M11 2002). Section 8 now reads its ramps by month,
+  not by January, and causes it: a city that found the row ten years ahead
+  has `aheadNamed()` 1 in its find month, moves at most one month of the
+  ramp the month after, and every named step starts no earlier than its row.
+  Mutation: `SMOKING_BAN_FROM = 2004` puts five assertions red (the start,
+  and the find and the month after in adults and seniors). MedicineCheck 530
+  OK, CausesOfDeathCheck 350 OK.
+- **The label.** CausesOfDeathCheck's "1 for babies and children" now says
+  it holds for today's five; the babies' pneumonia, a cause of 1900, has its
+  own history below it.
+- **Found, not this batch's: R2f's PM5.** `PENICILLIN_FROM` is 1940 and the
+  row is June 1943 (month unknown), so a 1900 city that finds penicillin
+  ahead takes about 85% of its childbirth step at its find. It is main's
+  (R2f), on the excess, and moving it moves every 1900 city that finds
+  penicillin early; MedicineCheck section 8's new start check covers the
+  named steps only. Recommended: a small batch sets it to the row's month
+  and extends the start check to every step.
 
 ## 5. Checks
 
