@@ -9,7 +9,7 @@ import java.util.*;
 /**
  * The whole chain's picture held to the sale record and every sector's own View (UX26).
  * WHY. A plausible diagram can omit a trade, inflate a hairline or carry books' money as a sale record.
- * Both fixtures are played, including the full 2,400-month city, and every trade is checked independently.
+ * The towns are played, including the full 2,400-month city; an explicitly built chain causes the positive path's trades.
  */
 public final class ChainPictureCheck {
     static int fails;
@@ -40,9 +40,11 @@ public final class ChainPictureCheck {
             try { resetProbe(); big = LongPlaytest.probeCity(GameFiles.scratch("chain-picture-big"), null); LongPlaytest.probePlay(big, 2400); big.toggleNextMonth(); }
             finally { System.setOut(out); }
             run("big city", big);
+            Game steel = steelCity();
+            run("active steel and cars", steel);
             String fx = FollowBench.startJavaFx();
             check("6–7. JavaFX starts", fx == null, fx);
-            if (fx == null) { ChainPaneCheck.run(young); ChainPaneCheck.run(big); ChainPaneCheck.stocksWithoutWorks(big); for (ChainView.Chain c : loadedPictures) ChainPaneCheck.afterLoad(c); }
+            if (fx == null) { ChainPaneCheck.run(young); ChainPaneCheck.run(big); ChainPaneCheck.run(steel); ChainPaneCheck.stocksWithoutWorks(big); for (ChainView.Chain c : loadedPictures) ChainPaneCheck.afterLoad(c); }
             returns();
         } catch (Throwable error) { error.printStackTrace(out); fails++; }
         out.println(fails == 0 ? "ChainPictureCheck: all OK" : "ChainPictureCheck: " + fails + " FAILED");
@@ -54,6 +56,44 @@ public final class ChainPictureCheck {
         java.lang.reflect.Field stop = LongPlaytest.class.getDeclaredField("probeStop");
         stop.setAccessible(true);
         stop.setInt(null, 0);
+    }
+
+    /** CarCheck's staffed town, then an explicit shop and works: imported steel feeds fabrication, its spare and the cars ship. */
+    static Game steelCity() {
+        Game g = new Game(GameFiles.scratch("chain-picture-steel"));
+        silently(() -> {
+            Founding defaults = Founding.defaults();
+            g.newGame(Founding.custom(defaults.getCityName(), Founding.WEALTHY_CASH, defaults.getReserveUsd(), defaults.getMeanInflation()));
+            g.getLandManager().setOwnedSqFt(400_000_000L);
+            g.getBusinessInvestment().holdSector(Sectors.MANUFACTURING);
+            g.getBusinessInvestment().holdSector(Sectors.AUTOMOTIVE);
+            BuildingManager b = g.getBuildingManager();
+            String[] town = {"House", "Convenience Store", "Small Grocery Store", "Paved Road", "Coal Power Plant", "Water Treatment Plant", "Construction Depot"};
+            long[] counts = {900, 20, 6, 60, 1, 1, 4};
+            for (int i = 0; i < town.length; i++)
+                check("positive chain fixture builds " + town[i], g.buildStack(b.getTemplateByName(town[i]), counts[i], true) == Game.BuildResult.SUCCESS, null);
+            for (int i = 0; i < 24; i++) g.toggleNextMonth();
+            for (String name : List.of("Fabrication Shop", "Vehicle Works"))
+                check("positive chain fixture stands " + name, g.buildStack(b.getTemplateByName(name), 1, true) == Game.BuildResult.SUCCESS, null);
+            for (int i = 0; i < 4; i++) g.toggleNextMonth();
+        });
+        Sector.Output cars = g.getSectors().automotive().outputRow(Good.CARS);
+        check("positive chain fixture's works actually make cars", cars != null && cars.produced + cars.exportBound > 0, null);
+        return g;
+    }
+
+    /** The unchanged long fixture lost its last Vehicle Works at m1869 through the 24-loss lender-bleed rule. */
+    static void absentAutomotive(Game g, ChainView.Chain c) {
+        Sector auto = g.getSectors().automotive();
+        boolean noWorks = g.getBuildingManager().getTemplates().stream().filter(t -> Sectors.AUTOMOTIVE.equals(t.getSector()))
+                .allMatch(t -> g.getBuildingManager().getQuantity(t.getId()) == 0);
+        boolean noTrades = true;
+        for (GoodsMarket market : g.getMarkets().all()) for (Trade t : market.getTrades())
+            noTrades &= !Sectors.AUTOMOTIVE.equals(t.seller()) && !Sectors.AUTOMOTIVE.equals(t.buyer());
+        check("5. the played m2406 city's retired Automotive has no works, stock or trade edges",
+                g.getMonth() == 2406 && noWorks && g.getBuildingManager().getUnderConstructionBySector(Sectors.AUTOMOTIVE) == 0
+                && auto.getCapacity(Good.CARS) == 0 && auto.getStock(Good.CARS) == 0 && noTrades
+                && c.edges().stream().noneMatch(e -> Sectors.AUTOMOTIVE.equals(e.from()) || Sectors.AUTOMOTIVE.equals(e.to())), null);
     }
 
     record Pair(String from, String to, Good good) { }
@@ -119,7 +159,8 @@ public final class ChainPictureCheck {
             check("5. through " + node.label() + " lights exactly its edges", own.equals(ChainView.through(c, node.key())), own.size());
         }
         check("5. Only abroad lights exactly import and export edges", ChainView.abroad(c).equals(c.edges().stream().filter(e -> e.kind() == ChainView.Kind.IMPORT || e.kind() == ChainView.Kind.EXPORT).toList()), null);
-        if (name.equals("big city")) {
+        if (name.equals("big city")) absentAutomotive(game, c);
+        if (name.equals("active steel and cars")) {
             List<ChainView.Edge> path = ChainView.path(c, Good.STEEL);
             for (Pair pair : List.of(new Pair(ChainView.BOUGHT, Sectors.MANUFACTURING, Good.STEEL),
                     new Pair(Sectors.MANUFACTURING, Sectors.AUTOMOTIVE, Good.FABRICATED_STEEL),

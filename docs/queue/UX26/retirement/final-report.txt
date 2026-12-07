@@ -1,0 +1,15 @@
+Released funded check-only proposal; all paths below are under own target/UX26-trace unless stated.
+mend.patch SHA256 ee84bc61cbcd4eaa0b9771d217ddaedb67ff0a001441bbe7529522b774df3b45; only tracked file src/main/java/ham/citybuildersim/ChainPictureCheck.java (44+/3-); diff-check clean.
+ChainPaneCheck source/assertion completely unchanged; failed extra-layout proposal rejected and left target-only. No production/model/API/tolerance edits, commits or push.
+Exact unchanged played probe: current.exit0 at m2406, youngFails0; actual lender-bleed retirements m1844/m1869 after24 operating losses; no Automotive fills m1870..2406.
+m2406: works/sites/CARS capacity/stock/production/fills0; fabricated supply1,253,400/allowed313,350 and all staff gates pass; all5 candidate profits negative (Vehicle Works -198517.694/month); power.047782/rate.021435. No model defect or isolated MA2 attribution established.
+Funding: Founding.custom(default name/vault/mean, WEALTHY_CASH) -> Game.newGame L817 -> buildWorld L711 cash=founding.getCash; bare setter removed. Where source proofs retained; no special funding API in reviewed SectorPictureCheck.freightFixture.
+Final funded fixture m29: 66 real fills/63 goods edges; all FIVE original steel/car pairs, actual production, conservation/save/width laws pass. Source snapshots/pins: green-source, red-source, proof-source-pins.txt.
+Same-final-source omit-only-VehicleWorks control final-red-native exits1 with exactly4 model failures (actual-production guard +3 original Automotive pairs); its exact pane law passes.
+Final-green-native exits1 ONLY on added positive pane exact pixel assertion. Native no-redraw SAME-pane control differs31 one-LSB pixels bbox161,615..1294,642; part geometry/transforms/opacity/fill/stroke signatures unchanged; second sample vs after redraw0 and after vs fresh0.
+Reproduce retained controls with mend.ps1 pixel-probe3 pixel-no-redraw pixels and mend.ps1 pixel-probe5 pixel-signatures5 pixels; full JVM commands are matching .command.txt files.
+Failed extra-layout proof command: compile-mend.ps1 layout-proof <earlier green-source Check> target/UX26-trace/layout-source/ham/citybuildersim/ui/ChainPaneCheck.java, then mend.ps1 layout-proof second-layout pixels; original command/args/source copy and compiled overlay retained.
+Extra CSS/layout BEFORE first snapshot still fails exact initial-stability assertion with31 pixels; no screenshot discarded or helper correction adopted. renderer-handoff.txt records precise observations and historical-source caveat.
+Original canonical red log/suite/new-reds preserved byte-for-byte with SHA256 in original-evidence; diagnosis.txt and receipts.txt collect cause and principal process receipts.
+All61 owned JVM PID/start identities audited ended in process-audit.txt; release.txt confirms no owned job and no process killed. No further JVM, model replay or renderer diagnosis will run this turn.
+Parent owns apply/review, fast compile, canonical box fullChain and next rendering decision; no full mature rerun by this helper.

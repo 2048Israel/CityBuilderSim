@@ -1068,3 +1068,45 @@ a Fabrication Shop and Vehicle Works, and played four fixed months after its
 the existing exact-fill, conservation, figures, widths and scratch-reload laws
 passed. The helper is proving a no-Vehicle-Works control and exporting the
 minimal check-only patch; final merged verification follows.
+
+The reviewed patch is ChainPictureCheck only, 44 additions/3 removals, SHA256
+`ee84bc61cbcd4eaa0b9771d217ddaedb67ff0a001441bbe7529522b774df3b45`.
+The original five path pairs are verbatim; the mature city's creation and month
+2406 are unchanged. It now asserts that retired Automotive has no works, car
+stock or trade edge. The positive fixture declares opening cash through
+`Founding.custom` and normal `newGame`, retaining the default name, reserves and
+inflation; a draft bare cash setter was rejected. Builds use the model's normal
+build path and all five pairs come from actual clearing. No prices, trades or
+diagram edges are injected. The fixture also runs the existing pane and loaded
+picture guards. See [diagnosis](UX26/retirement/diagnosis.txt) and
+[proof/source receipts](UX26/retirement/receipts.txt).
+
+Final funded native positive: 66 fills/63 goods edges at month 29, every model,
+save, width and five-pair law passes. Omitting only Vehicle Works in the same
+source fails exactly four causal guards: actual car production and the three
+original Automotive pairs. The other two pairs remain. Its exact pane guard
+passes; the positive fixture exposes an isolated native snapshot issue below.
+
+The applied patch's final fast17 passed, exit 0: compile 83 s, maps regenerated,
+Stale zero firm/251 soft. Its native JVMs 34396, 7504, 28252 and 17720 all ended,
+with immediate admission at 54.77–55.02% committed; driver 32716 ended. Full
+box ChainPictureCheck then passed, exit 0 (20:22:43 to 20:25:44), including the
+unchanged mature city, actual absent activity, all five caused pairs, old and
+added pane cases, independent stocks without works, and every loaded picture.
+The [complete final canonical log](UX26/review-checks/ChainPictureCheck-final/ChainPictureCheck.log.txt)
+and receipt retain that verdict. Driver 34272 ended; UX26's reservation released.
+All requested named box checks are now green. The production UI source is still
+522e376ce; only the dedicated check changed after its five UI passes.
+
+The focused native caller has a separate exact pixel red: consecutive snapshots
+of the same pane, without a model redraw, differ at 31 one-channel least-bit
+pixels. Leaf bounds, transforms, opacity, fill and stroke signatures do not
+change; the second sample, the equal-model redraw and a fresh pane are exact.
+An extra CSS/layout pass before the first capture failed the same observation,
+so that proposed setup change was rejected. No screenshot is discarded, no
+tolerance or capture warm-up is adopted, and ChainPaneCheck is unchanged.
+This isolated caller's red is not represented as a canonical harness pass or a
+proved UI defect; the canonical full box harness passes its unchanged pixel law.
+The [renderer handoff](UX26/retirement/renderer-handoff.txt) preserves exact
+commands, source caveats and observations for a focused diagnosis. All 61 probe,
+compiler and Where JVMs ended; [PID/start audit](UX26/retirement/process-audit.txt).
