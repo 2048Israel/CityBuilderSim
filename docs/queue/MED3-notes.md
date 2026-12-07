@@ -185,7 +185,7 @@ Brief: `QUEUE.md`'s MED3 row and `docs/studies/health.md` §10.2 (§4, ★4 (a),
   ahead takes about 85% of its childbirth step at its find. It is main's
   (R2f), on the excess, and moving it moves every 1900 city that finds
   penicillin early; MedicineCheck section 8's new start check covers the
-  named steps only. Recommended: a small batch sets it to the row's month
+  named steps only. Queued as PEN1 (the ship file): a small batch sets it to the row's month
   and extends the start check to every step.
 
 ## 5. Checks
