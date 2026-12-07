@@ -1336,9 +1336,30 @@ public class CausesOfDeath {
     public double[][] rates(int month, double[] people, double[] mortalityFactor,
                             double pipedWater, double hungry, double generalCoverage,
                             double outbreakSeverity, double lastBirths, MedicalRows rows) {
+        return rates(month, people, mortalityFactor, pipedWater, hungry, generalCoverage,
+                outbreakSeverity, lastBirths, rows, null);
+    }
+
+    /**
+     * The same, with kidney failure's unserved (MED5): KidneyPool.month()'s
+     * monthly chance by band of dying of kidney failure with no dialysis,
+     * which is kidney failure's row of the fourth risk. Today's causes have no
+     * excess of history (they are named in the base); this one is the pool's.
+     * A null has nobody unserved.
+     */
+    public double[][] rates(int month, double[] people, double[] mortalityFactor,
+                            double pipedWater, double hungry, double generalCoverage,
+                            double outbreakSeverity, double lastBirths, MedicalRows rows,
+                            double[] kidneyUnserved) {
         double[][] out = new double[CAUSES.length][BANDS.length];
         lastTbSick = 0;
         if (heldOff) return out;
+        if (kidneyUnserved != null && kidneyUnserved.length == BANDS.length) {
+            for (int b = 0; b < BANDS.length; b++) {
+                double v = kidneyUnserved[b];
+                out[Cause.KIDNEY.ordinal()][b] = Double.isFinite(v) ? Math.max(0, v) : 0;
+            }
+        }
         if (people == null || people.length != BANDS.length
                 || mortalityFactor == null || mortalityFactor.length != BANDS.length) return out;
 

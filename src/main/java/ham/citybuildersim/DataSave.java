@@ -2872,6 +2872,17 @@ public class DataSave implements Cloneable {
     private double[] causesOfDeath;
 
     /**
+     * Kidney failure's pool (MED5; KidneyPool.getState()): the people living
+     * with it whom dialysis serves, by band, and last month's flows (who
+     * entered it, the unserved, the served who died) and the share served.
+     * STATE AND FLOWS: the pool is the patients alive now, which the people do
+     * not show, and a fall in the share served is measured against last
+     * month's. Null in a save from before, which KidneyPool takes as an empty
+     * pool that fills with the next months' served.
+     */
+    private double[] kidneyPool;
+
+    /**
      * The health service: plots used, the unburied backlog, and the month's
      * bill.
      *
@@ -3004,6 +3015,8 @@ public class DataSave implements Cloneable {
     public double[] getHealth()         { return health; }
     public void setCausesOfDeath(double[] a) { this.causesOfDeath = a; }
     public double[] getCausesOfDeath()       { return causesOfDeath; }
+    public void setKidneyPool(double[] a)    { this.kidneyPool = a; }
+    public double[] getKidneyPool()          { return kidneyPool; }
     public void setHealthcare(double[] a){ this.healthcare = a; }
     public double[] getHealthcare()      { return healthcare; }
     public void setHealthcareAccess(double[] a) { this.healthcareAccess = a == null ? null : a.clone(); }
