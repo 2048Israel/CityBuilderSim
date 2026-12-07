@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-REU1-xasyRzrt -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — REU1, The Real Estate page: pictograms and the model's figures — 2026-12-07, ready, see docs/queue/REU1-notes.md
 Real Estate's The month opens with THE HOMES. A bar per form shows its homes to one scale, in five parts: lived in by their
