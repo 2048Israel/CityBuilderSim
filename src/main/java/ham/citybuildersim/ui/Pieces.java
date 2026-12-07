@@ -1371,9 +1371,16 @@ public final class Pieces {
         if (!room.equals(node.getPadding())) node.setPadding(room);
     }
 
-    /** A preferred size set only when it changes: Region.setPrefSize requests layout even for equal dimensions. */
+    /**
+     * A preferred size set only when it changes: Region.setPrefSize requests layout even for equal dimensions. Unchanged, it is set again
+     * by the two setters that change nothing then, so that a kept node's draw still owns it (Kept.loosen(), KMW1).
+     */
     public static void prefSize(Region node, double width, double height) {
         if (node.getPrefWidth() != width || node.getPrefHeight() != height) node.setPrefSize(width, height);
+        else {
+            node.setPrefWidth(width);
+            node.setPrefHeight(height);
+        }
     }
 
     /** A section's heading, and whatever sits at its right. */

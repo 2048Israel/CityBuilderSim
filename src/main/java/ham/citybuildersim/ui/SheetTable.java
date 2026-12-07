@@ -283,7 +283,7 @@ final class SheetTable {
         double high = (Double) across.getProperties().get(HIGH), wide = (Double) across.getProperties().get(WIDE);
         double seen = across.getViewportBounds().getWidth();
         double to = high + (seen > 0 && wide > seen + 1 ? BAR : 0) + 2;
-        if (across.getPrefHeight() == to) return;
+        // Set when unchanged too, which changes nothing, so that a kept scroller's draw still owns its height (Kept.loosen(), KMW1).
         across.setMinHeight(to);
         across.setPrefHeight(to);
         across.setMaxHeight(to);

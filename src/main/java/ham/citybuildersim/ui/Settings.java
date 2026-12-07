@@ -103,9 +103,9 @@ final class Settings {
     }
 
     private static void square(Region r, double side) {
-        if (r.getPrefWidth() == side) return;
+        // Set when unchanged too, which changes nothing, so that a kept node's draw still owns its sizes (Kept.loosen(), KMW1).
         r.setMinSize(side, side);
-        r.setPrefSize(side, side);
+        Pieces.prefSize(r, side, side);
         r.setMaxSize(side, side);
     }
 
