@@ -8,7 +8,7 @@
 
 **Uses:** [ChainView](ChainView.md) (20), [Palette](Palette.md) (18), [Kept](Kept.md) (17), [SankeyPane](SankeyPane.md) (9), [Sankey](Sankey.md) (9), [Icons](Icons.md) (2), [SectorView](SectorView.md) (2), [Formats](Formats.md) (1), [IndustryView](IndustryView.md) (1)
 
-**Used by (3):** [ChainPaneCheck](ChainPaneCheck.md), [KeptBench](KeptBench.md), [SectorScreen](SectorScreen.md)
+**Used by (4):** [BooksBench](BooksBench.md), [ChainPaneCheck](ChainPaneCheck.md), [KeptBench](KeptBench.md), [SectorScreen](SectorScreen.md)
 
 ## Constants
 

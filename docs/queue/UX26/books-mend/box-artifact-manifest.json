@@ -1,0 +1,134 @@
+[
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\BooksPanelCheck-box.txt",
+        "kept":  "box-BooksPanelCheck-box.txt.gz",
+        "length":  591,
+        "sha256":  "BACA4C564434C103B565E4CFED95F0DF84A4C5ED440E62A944510C5AC85C7886"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\BooksPanelCheck.exit",
+        "kept":  "box-BooksPanelCheck.exit.gz",
+        "length":  2,
+        "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\driver.exit",
+        "kept":  "box-driver.exit.gz",
+        "length":  2,
+        "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\driver.log",
+        "kept":  "box-driver.log.gz",
+        "length":  97,
+        "sha256":  "91BBD45AAC74AB8D3308EDF1104EF1B6B6C8E71F4B2C32BA16A76CA8CD3326F3"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\native-driver.json",
+        "kept":  "box-native-driver.json.gz",
+        "length":  546,
+        "sha256":  "CEC020ED920B737B86791EEE85ABEB3E7D2CFC589093DB4DD4B15A8C3DF55D9D"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\process-audit.txt",
+        "kept":  "box-process-audit.txt.gz",
+        "length":  459,
+        "sha256":  "AF90AB09602521A1E7E61C496CEB0C55176727FD0F3FC2D5AC30963736C08BE1"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\release.exit",
+        "kept":  "box-release.exit.gz",
+        "length":  2,
+        "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\release.txt",
+        "kept":  "box-release.txt.gz",
+        "length":  37,
+        "sha256":  "AEB966BF803576E80AC51A4858ACA6B7D6A439CD5DA9F09CFD00B03D73D093DD"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\reserve.txt",
+        "kept":  "box-reserve.txt.gz",
+        "length":  107,
+        "sha256":  "99D5B2A1BC56095EBDBE855AA3B9D657B531505CCEA76A39163CD7C9BE301471"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\source-after.sha256",
+        "kept":  "box-source-after.sha256.gz",
+        "length":  238,
+        "sha256":  "10D09E296A097326B44E21CACAC25FDACCB9B15AAC1512F5B0EAC6BB5D9DB9B4"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\source-before.sha256",
+        "kept":  "box-source-before.sha256.gz",
+        "length":  238,
+        "sha256":  "10D09E296A097326B44E21CACAC25FDACCB9B15AAC1512F5B0EAC6BB5D9DB9B4"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\source-branch.txt",
+        "kept":  "box-source-branch.txt.gz",
+        "length":  11,
+        "sha256":  "F71F15C5D49D58E1C4AB6DCFF13B25E5E86E58231EAE8CC2AD19857097B6D1AF"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\source-head.txt",
+        "kept":  "box-source-head.txt.gz",
+        "length":  41,
+        "sha256":  "28652D03E6B8A48EDB98E7C2B6CD95CEE05981B8BD66D7A30CD915B8A3E4C1FB"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\source-pin-check.txt",
+        "kept":  "box-source-pin-check.txt.gz",
+        "length":  114,
+        "sha256":  "CF58C5720055E1C806EC56B0AB5304A1814718C87D72737CB3077DD4113FCD31"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\final-report.txt",
+        "kept":  "box-final-report.txt.gz",
+        "length":  1752,
+        "sha256":  "B4F03219AF3EC455B5A700360E20CE6B1A468F117480944744C03FE088C8B015"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\run-box.sh",
+        "kept":  "box-run-box.sh.gz",
+        "length":  1833,
+        "sha256":  "8BBC00911D9926EE6B5E6C4ED32C9A8B74D95304CB3C6BDC1F83DBEBAA89EAA2"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\checks\\BooksPanelCheck.log",
+        "kept":  "box-checks-BooksPanelCheck.log.gz",
+        "length":  31788,
+        "sha256":  "7D97735124C05B6CD6F036FCBE6365337CBC04487DD5BD2F5AEC27C551F13D09"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\checks\\suite.txt",
+        "kept":  "box-checks-suite.txt.gz",
+        "length":  445,
+        "sha256":  "7D585792D92B74BC1155EB9204E01B6CEE7D2314F4CEE79AC79169F8A312DA25"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\checks\\times.tsv",
+        "kept":  "box-checks-times.tsv.gz",
+        "length":  24,
+        "sha256":  "68814460FB30DA21C98C916361C4C64BC574D5392AE86896DCFEC4B5437E8EB1"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\checks\\reds.txt",
+        "kept":  "box-checks-reds.txt.gz",
+        "length":  0,
+        "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\checks\\new-reds.txt",
+        "kept":  "box-checks-new-reds.txt.gz",
+        "length":  0,
+        "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-books-box\\checks\\used-reds.txt",
+        "kept":  "box-checks-used-reds.txt.gz",
+        "length":  0,
+        "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    }
+]

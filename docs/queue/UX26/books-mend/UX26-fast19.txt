@@ -1,0 +1,7 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (80s)
+maps      regenerated
+stale     0 firm findings, 251 soft - report: target/checks/stale.txt
+tree      8 changed (6 of them the generated docs)
+     M src/main/java/ham/citybuildersim/BooksPanelCheck.java
+     M src/main/java/ham/citybuildersim/ui/BooksBench.java

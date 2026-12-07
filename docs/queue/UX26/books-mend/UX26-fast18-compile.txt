@@ -1,0 +1,12 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin
+[ERROR] COMPILATION ERROR : 
+[ERROR] /C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26/src/main/java/ham/citybuildersim/BooksPanelCheck.java:[334,31] variable f is already defined in method list(java.lang.String)
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile (default-compile) on project CityBuilderSim: Compilation failure
+[ERROR] /C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26/src/main/java/ham/citybuildersim/BooksPanelCheck.java:[334,31] variable f is already defined in method list(java.lang.String)
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,12 @@
+2026-12-06T22:23:06-04:00 committed=55.067741% command=--enable-native-access=ALL-UNNAMED -version  windows_pid=30832 shell_pid=598671
+2026-12-06T22:23:06-04:00 windows_pid=30832 exit=0
+2026-12-06T22:23:08-04:00 committed=55.087529% command=--add-opens java.base/java.lang=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -classpath /c/Documents/Maven/apache-maven-3.9.16/boot/plexus-classworlds-2.11.0.jar -Dclassworlds.conf=/c/Documents/Maven/apache-maven-3.9.16/bin/m2.conf -Dmaven.home=/c/Documents/Maven/apache-maven-3.9.16 -Dlibrary.jansi.path=/c/Documents/Maven/apache-maven-3.9.16/lib/jansi-native -Dmaven.multiModuleProjectDirectory=/c/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26 org.codehaus.plexus.classworlds.launcher.Launcher -q -B compile  windows_pid=4700 shell_pid=598682
+2026-12-06T22:24:13-04:00 windows_pid=4700 exit=1
+2026-12-06T22:25:04-04:00 committed=55.346877% command=--enable-native-access=ALL-UNNAMED -version  windows_pid=29644 shell_pid=598885
+2026-12-06T22:25:04-04:00 windows_pid=29644 exit=0
+2026-12-06T22:25:06-04:00 committed=55.055447% command=--add-opens java.base/java.lang=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -classpath /c/Documents/Maven/apache-maven-3.9.16/boot/plexus-classworlds-2.11.0.jar -Dclassworlds.conf=/c/Documents/Maven/apache-maven-3.9.16/bin/m2.conf -Dmaven.home=/c/Documents/Maven/apache-maven-3.9.16 -Dlibrary.jansi.path=/c/Documents/Maven/apache-maven-3.9.16/lib/jansi-native -Dmaven.multiModuleProjectDirectory=/c/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26 org.codehaus.plexus.classworlds.launcher.Launcher -q -B compile  windows_pid=23012 shell_pid=598900
+2026-12-06T22:26:21-04:00 windows_pid=23012 exit=0
+2026-12-06T22:26:23-04:00 committed=55.061964% command=-cp target/classes ham.citybuildersim.tools.Maps  windows_pid=35644 shell_pid=598987
+2026-12-06T22:26:33-04:00 windows_pid=35644 exit=0
+2026-12-06T22:26:34-04:00 committed=55.054338% command=-cp target/classes ham.citybuildersim.tools.Stale  windows_pid=37684 shell_pid=599008
+2026-12-06T22:26:59-04:00 windows_pid=37684 exit=0

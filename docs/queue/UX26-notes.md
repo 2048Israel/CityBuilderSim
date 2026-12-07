@@ -2,10 +2,12 @@
 
 Latest gate: reviewed b8c573094 over bbbefc617 stopped on NEW BooksPanelCheck
 premises after the approved Picture/Wide default and headline replacement.
-The failed ALL run is retained below; its source checks are being mended,
-the provisional marker remains, and the run is not reusable green evidence.
+The failed ALL run is retained below. The check-only mend now passes fast19
+and full box BooksPanelCheck (406 assertions); a fresh ALL run awaits the
+stranger's delta review and go. The provisional marker remains, and the failed
+run is not reusable green evidence.
 Current integration baseline: bbbefc617 (0.9.289), with UX23, MA2 and AP13;
-latest checked Java source d3ea6dfe9 (production UI 522e376ce). Both reviewer P2s
+Picture checkpoint d3ea6dfe9 (production UI 522e376ce). Both reviewer P2s
 are mended with default-false chain opt-ins and the real red/green guard. Fast17
 passed locally; SankeyCheck, ChainPictureCheck, full KeptCheck, MapHooksCheck,
 FrameCheck and UiSteadyCheck pass on the box. The registered native
@@ -1241,3 +1243,66 @@ ExitCode and returned 0; the canonical gate and fresh Bash exit file both say 1
 and govern this finding. Its untracked launcher now reads that fresh receipt
 and rejects a missing/stale result; parsing passed, with no rerun. No publisher
 or check machinery was changed. The read-only log helper ended with no jobs.
+
+### Books-panel mend and targeted verification
+
+The reviewed proposal changes only BooksPanelCheck and its BooksBench: 68
+additions/19 removals, with no production UI, model or save change. The first
+real The chain tab press must select Picture, draw a ChainPane and be Wide.
+Both Picture and By stage must show Imported, Exported and The balance from
+the public `ChainView.Figures`, with the import-share, largest-export-good and
+balance notes. The unchanged town must actually buy and sell abroad. These
+assertions replace only the removed chain-header presentation required by the
+brief; they do not replace a conservation or save law.
+
+★ Keep the old KEPT and LOSING getter relations on the actual The list, beside
+its existing sum-of-every-row KEPT assertion. Before all original chain body
+checks, press the real By stage chip and assert that it is selected. Require
+`businessStages()` to equal exactly GROUND, WORKS, MAKERS, SHOPS; every original
+order, standing/bare, bought/sold/kept/run, zero-muted/bar, stage-label/icon,
+reason, break, door, empty-book swap/restore and panel/Wide law stays. Two
+additive bench readers inspect the live picked chip and ChainPane; no private
+state is forced and no shared bench default changes. Picture's six-stage
+closure laws remain in ChainPictureCheck, which passed the stopped ALL run.
+[Coverage inventory](UX26/books-mend/coverage-inventory.txt) names the retained
+assertions and the brief's basis.
+
+Fast18 caught a duplicate local `f` in the added list assertion and exited 1
+before any named harness started. Renaming that local to `figures` changes no
+assertion. Its compiler output is retained. Fast19 then passed, exit 0: compile
+80 seconds, regenerated six indexes, Stale zero firm/251 soft. Native JVMs
+29644, 23012, 35644 and 37684 all exited 0; the earlier version/failed-compiler
+PIDs 30832/4700 exited 0/1. All six admissions were 55.05–55.35% committed.
+Local drivers 34476 and 35856 ended. The local logs in
+[mend evidence](UX26/books-mend/) are LF reading copies; raw originals remain
+under `target/UX26-fast{18,19}*` and the local wrapper's PID/memory logs.
+
+The full named BooksPanelCheck ran once on the box under the UX26 reservation:
+compile 11 seconds, harness 205.2 seconds, total 222 seconds, fresh Bash and
+suite exits 0, one passed/zero failed. All 406 assertions and sections 1–11
+ran, including the sections previously aborted by the null-node exception.
+There were no reds, skips or timeouts; its single Monocle display harness
+started. The exact subject is root HEAD
+42cb8d7b39b2473c6f6956424666061f2489c79e plus the two uncommitted source changes;
+that HEAD adds only the failed-run record to b8. Before/after source hashes:
+BooksPanelCheck `B4DC5F19D17CB4D5996985978D149143E201FED723E9CB5485CCD6BC1AACDD60`,
+BooksBench `313E249B48D33AFA2ACCB78F1AC7245FB0CA2132324445071B4806AB7B24E04D`.
+The final proposal SHA256 is
+`355977172179C50F01C544EF8D25628E742DD1804549C2AEC1F16E1D514EDD27`.
+
+Canonical box subject: `/home/jerus/cbs/runs/check-UX26.PKIw77`; copied receipts
+are in `target/UX26-books-box/checks`. The
+[report](UX26/books-mend/box-final-report.txt) and
+[22 raw archives with verified SHA256](UX26/books-mend/box-artifact-manifest.json)
+preserve the complete result, actual commands, subject pins, before/after
+hashes and release. Named-run Bash 20620 and supervisor 38584 ended; release
+exited 0. No local JVM was launched by that helper. Both helpers ended with no
+jobs before the mend was closed.
+
+The final fetch still names bbbefc617. Production code is byte-identical to b8;
+only this check, its two additive bench readers and generated indexes changed.
+No budget was raised, fixture month or economic state moved, or known-red row
+added for our failure. The new check restatement requires the stranger's delta
+review. The failed ALL run is not a reusable green run, so no gate-run comment
+is added and the provisional marker stays. A fresh ALL dry run waits for the
+review and orchestrator's admission; no ensemble is owed.

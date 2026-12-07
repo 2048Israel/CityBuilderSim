@@ -492,6 +492,27 @@ public final class BooksBench {
     /** The chain's views as their chips say them: the switch is drawn only with two or more of them. */
     public static List<String> chainViews() { return List.of(SectorScreen.CHAIN_VIEWS); }
 
+    /** The chain's picked view chips, read from their visible underline rather than setting the view. */
+    public List<String> chainViewsPicked() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> picked = new ArrayList<>();
+            every(sheet(), n -> {
+                if (n instanceof Label l && chainViews().contains(l.getText()) && l.getOnMouseClicked() != null
+                        && l.getStyle().contains("-fx-border-width: 0 0 2 0")) picked.add(l.getText());
+            });
+            return picked;
+        });
+    }
+
+    /** Whether a ChainPane is visible on the live page. */
+    public boolean chainPictureOnShow() throws Exception {
+        return FollowBench.fx(() -> {
+            boolean[] shown = new boolean[1];
+            every(sheet(), n -> { if (n instanceof ChainPane) shown[0] = true; });
+            return shown[0];
+        });
+    }
+
     /** A business's three pages as the strip says them: The month, The books, Investors (UX21). */
     public static List<String> sectorPageNames() { return List.of(SectorScreen.SECTOR_PAGES); }
 
