@@ -1,0 +1,14 @@
+Pins: BEFORE ed9b03600c8ccb35886cbf734273a75c2907cc60; AFTER 0aa5fc6aab90fbe090ed76b7592c9f4905663eab.
+Actual native PagePictures AFTER young/big exits0/0; BEFORE exits1/1 only missing Picture/Only abroad contract AFTER PNGs.
+All8 originals1920x1080; native Windows11 JERUSALEM/JDK21.0.4, SWPipeline+WinApplication, System Regular12, outputScale1.25; four platform records byte-equal.
+Fresh cadence0 each JVM: young initial19 ->probePlay(initial+3)27; big initial19 ->probePlay(2400)2405 ->toggleNextMonth2406.
+Young both pins:51 raw fills/48 sale edges (35 import fills/34 edges;2 export fills/2 edges).
+Big both pins:95 raw fills/62 sale edges (40 import fills/38 edges;8 export fills/8 edges).
+Raw sale-fills.csv, sale-edges.csv and measurements.txt (record/FA figures) byte-identical BEFORE/AFTER for each city; all preserved whole.
+Big same chain entry,15 actual redraw+applyCss+layout samples: BEFORE first859.1463ms median74.4685 p95/max106.8119.
+Big AFTER Picture first1875.6125ms median136.3315 p95/max194.3732; Only abroad first758.9324 median119.0177 p95/max168.6780.
+Big AFTER By stage first291.6638ms median73.6400 p95/max84.5088; raw15-sample CSVs retained; no budget changed.
+BEFORE originals/data: cl-UX26-baseline/target/UX26-final-evidence/before-combined/pictures/{young,big}/.
+AFTER originals/data: cl-UX26-after/target/UX26-final-evidence/after-combined/pictures/{young,big}/; immediate previews mailed060011.
+PNG/source/raw-data SHA256 and native/perf metadata: photos-summary.json; inputs/pin/classpath audit under each local folder.
+All6 Phase2 JVM/compiler instances exited. Tracked edits0; pre-trace-restoration-journal.json confirms photo overlays excluded; official BEFORE PID30468 active.

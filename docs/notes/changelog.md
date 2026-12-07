@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.290 — UX26, The chain's Picture, every sector together — 2026-12-06, ready, see docs/queue/UX26-notes.md
+Sectors > The chain opens a combined Picture in Wide: every sector on its stage,
+its works and stocks beside the month's trades, bought abroad at the left and sold
+abroad at the right, on one dollar scale. Imported, Exported and The balance name
+the sale record's measure; Only abroad and a good's recipe path light its nodes and ribbons.
+The existing camera pans, zooms and fits; tap a sector for The month or double-click
+to focus it. By stage and the breaks stay beside it. After a load the structure
+stays and the next month brings its ribbons back. Interface only; no model or
+save change.
+
 ### 0.9.289 — AP13, a played city's islands: each island's bridge survey kept, and its seeds found once — 2026-12-06, ready, see docs/queue/AP13-notes.md
 Jerus's slot 6 (19.1 million people, 42 islands no bridge or port links) took 14-19 s a month, 86% of it the islands
 notice's bridge surveys: the game kept one survey, so the twelve islands a crossing reaches evicted each other every month,

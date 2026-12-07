@@ -1,0 +1,7 @@
+Parent classification GO052715 accepted native3 as inherited laptop fixture-coverage class; native actual exit1 remains red.
+Exact prior d76 runtime control: cl-UX26-baseline/target/UX26-direct-main-coverage1.log (888.8s); current three failing assertion lines equal that control.
+SectorPictureCheck sourceSHA256 identical d76/ED9/final:7e4fc0f0978fb099d18253ba899bfbef391874fdf79dda1dfec35173be9059aa.
+Condition otherPictures>0 at line963: native big-city Haulage/Rail freight/Port handling each count0; no assertion or fixture edit.
+Final0aa unchanged BOX SectorPictureCheck actual exit0/203s, all assertions; artifacts cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/SectorPictureCheck-attempt1.
+ED9 has source-equivalence evidence only; no current ED9 native Sector runtime control was run or claimed.
+Parent authorized Phase2/3 continuation without another approval. All tracked sources remain clean at ED9/0aa.

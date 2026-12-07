@@ -1,0 +1,74 @@
+[
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\ship.log",
+        "kept":  "ship.log.gz",
+        "length":  26407,
+        "sha256":  "FE272793605AAD097EE399EEE91B6260888D068F7EAF67570023E4BD6DB9E610"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\unnamed.txt",
+        "kept":  "unnamed.txt.gz",
+        "length":  6878,
+        "sha256":  "53A2F45B36BCDE2672C182AEE17EFCB59CB0EC04A18EB5528D3C1D70E4582BBB"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\checks\\suite.txt",
+        "kept":  "checks-suite.txt.gz",
+        "length":  22964,
+        "sha256":  "9FAF428B06371545709B4EA55F95BF3FB7A40AB32C47FDDAA2C33D450C3D1362"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\checks\\BooksPanelCheck.log",
+        "kept":  "checks-BooksPanelCheck.log.gz",
+        "length":  11824,
+        "sha256":  "828504AA345A9581AE0E621F100106F29E4E293B167D720EDBE94BDF8B2F9815"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\checks\\reds.txt",
+        "kept":  "checks-reds.txt.gz",
+        "length":  9839,
+        "sha256":  "9F92AD96979B9F009196D7A49360CEEB6C3D2D34BFAF6F1391AFBDB5212587C0"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\checks\\new-reds.txt",
+        "kept":  "checks-new-reds.txt.gz",
+        "length":  6878,
+        "sha256":  "53A2F45B36BCDE2672C182AEE17EFCB59CB0EC04A18EB5528D3C1D70E4582BBB"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\checks\\times.tsv",
+        "kept":  "checks-times.tsv.gz",
+        "length":  6594,
+        "sha256":  "E14B3B76A5A771751BD960F61831FD85D302E409956216F6A9B3046B4F379C75"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\checks.sha256",
+        "kept":  "checks.sha256.gz",
+        "length":  111308,
+        "sha256":  "8B496332845F1F907E60637752C16288C8C4B6B57C6051732A02677155B9C47A"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\branch.commit",
+        "kept":  "branch.commit",
+        "length":  41,
+        "sha256":  "63190F0768CDD1E3C447FB041A2CEC1F030018B026CAC62A7CC602B9D9A12FD1"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\main.commit",
+        "kept":  "main.commit",
+        "length":  41,
+        "sha256":  "856D9E4405F5D33710A9AF18451E8129BD66002D178495F611934497F40AC057"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\exit",
+        "kept":  "exit",
+        "length":  2,
+        "sha256":  "4355A46B19D348DC2F57C046F8EF63D4538EBB936000F3C9EE954A27460DD865"
+    },
+    {
+        "source":  "C:\\Users\\Jerus\\AppData\\Local\\Temp\\cbs-gate-UX26-C77Dm0O8\\selection",
+        "kept":  "selection",
+        "length":  57,
+        "sha256":  "1B1ACAB721FE8D2FD20A5740E458555DF9178CFEB4CB137D6131EBACD74E42F0"
+    }
+]

@@ -611,8 +611,12 @@ final class Frame {
                 SectorScreen s = ui.sectorScreen;
                 Sector open = s.openSector;
                 String page = s.sectorPage;
-                p.add(new Crumb("Sectors", "sector", s::backToList));
+                p.add(new Crumb("Sectors", "sector", () -> s.openTop(SectorScreen.TOP_PAGES[1])));
                 if (open == null && s.economy) p.add(new Crumb(SectorScreen.TOP_PAGES[0], "sector|economy", null));
+                if (open == null && s.chainOpen()) {
+                    p.add(new Crumb("The chain", "sector|chain", null));
+                    p.add(new Crumb("Picture".equals(s.chainView) ? "The picture" : "By stage", "sector|chain|" + s.chainView, null));
+                }
                 if (open != null) {
                     String name = open.label();
                     p.add(new Crumb(name, "sector|" + name + "|" + SectorScreen.SECTOR_HOME,

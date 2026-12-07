@@ -1,0 +1,1 @@
+pixels=31 maxChannelDelta=1 multiChannelPixels=10

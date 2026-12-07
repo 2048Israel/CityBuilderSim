@@ -150,7 +150,6 @@ The UI rework's own order (Jerus, 2026-11-27: "there are no queue for UI"): besi
 
 | batch | what | brief |
 |---|---|---|
-| UX26 | After UX25: The chain's Picture, every sector combined at the same detail (Jerus, 12-02 13:0x: "a total as well aka all combined in an enormous diagram"; UX19E's mockups 20, 21 and 24 to 26, his yes 13:4x): `ChainView.picture` staged from the ground to the final buyers, each sector with its works, runs, gates and tank; abroad a node at both edges and three tiles (imported, exported, the balance; the sale record's measure named, TPF1 the gap); Only abroad; a good lights its path, a sector all through it; UX24's camera (zoom, pan, fit); replaces UX19B's mockup 18; `ChainPictureCheck`; two slices | [UX26](docs/queue/UX26.md) |
 
 ## Pending
 

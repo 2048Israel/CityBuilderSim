@@ -1,6 +1,6 @@
 # IndustryView.java - 906 lines · 64 methods · 7 constants · model
 
-`ham/citybuildersim/IndustryView.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/IndustryView.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > Each materials industry's month as a picture (0.7.141, batch I11;
 > docs/studies/spec-materials.md 2.13): where what it worked came from - its
@@ -47,7 +47,7 @@
 
 **Uses:** [Good](Good.md) (34), [Sectors](Sectors.md) (33), [Resource](Resource.md) (11), [Sector](Sector.md) (10), [Forestry](Forestry.md) (10), [RefineryView](RefineryView.md) (9), [SpreadPlanner](SpreadPlanner.md) (8), [Deposit](Deposit.md) (7), [OldMetal](OldMetal.md) (7), [Game](Game.md) (7), [Trade](Trade.md) (5), [CoalMining](CoalMining.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [LandManager](LandManager.md) (3), [ExtractionSector](ExtractionSector.md) (3), [BuildingManager](BuildingManager.md) (2), [Markets](Markets.md) (2), [ProcessingSector](ProcessingSector.md) (2), [CopperRefining](CopperRefining.md) (2), [HeavyIndustry](HeavyIndustry.md) (2), [Formats](Formats.md) (2), [BusinessInvestment](BusinessInvestment.md) (1), [Quarrying](Quarrying.md) (1), [GoodsMarket](GoodsMarket.md) (1)
 
-**Used by (9):** [IndustryPicture](IndustryPicture.md), [IndustryViewCheck](IndustryViewCheck.md), [KeptCheck](KeptCheck.md), [OilCheck](OilCheck.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [SubstationCheck](SubstationCheck.md)
+**Used by (11):** [ChainPane](ChainPane.md), [ChainView](ChainView.md), [IndustryPicture](IndustryPicture.md), [IndustryViewCheck](IndustryViewCheck.md), [KeptCheck](KeptCheck.md), [OilCheck](OilCheck.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [SubstationCheck](SubstationCheck.md)
 
 ## Sections
 

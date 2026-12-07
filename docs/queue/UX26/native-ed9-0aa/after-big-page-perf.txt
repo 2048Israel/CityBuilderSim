@@ -1,0 +1,5 @@
+FX-thread real page timings; first open includes page.open, redraw, CSS, layout; repeat samples after settled shoot.
+big 050-sectors-chain repeats=15 firstOpenMs=1875.612500 medianMs=136.331500 p95Ms=194.373200 maxMs=194.373200
+big 051-sectors-chain-abroad repeats=15 firstOpenMs=758.932400 medianMs=119.017700 p95Ms=168.678000 maxMs=168.678000
+big 052-sectors-chain-by-stage repeats=15 firstOpenMs=291.663800 medianMs=73.640000 p95Ms=84.508800 maxMs=84.508800
+supplementalModelMeanMs=356.131243

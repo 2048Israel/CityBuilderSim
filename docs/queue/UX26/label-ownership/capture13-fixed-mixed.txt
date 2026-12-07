@@ -1,0 +1,56 @@
+renderer=SWPipeline
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+mode8-m1-kept graphics=24 orphan=0
+mode8-m1-fresh graphics=24 orphan=0
+mode=8 month=1 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=2 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=3 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=4 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=5 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=6 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=7 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=8 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=9 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=10 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=11 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=12 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=13 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=14 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=15 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=16 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=17 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=18 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=19 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=20 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=21 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=22 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=23 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=24 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=8 month=25 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode9-m1-kept graphics=0 orphan=0
+mode9-m1-fresh graphics=0 orphan=0
+mode=9 month=1 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=2 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=3 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=4 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=5 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=6 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=7 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=8 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=9 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=10 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=11 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=12 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=13 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=14 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=15 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=16 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=17 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=18 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=19 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=20 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=21 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=22 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=23 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=24 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=9 month=25 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0

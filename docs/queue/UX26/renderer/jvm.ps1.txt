@@ -1,0 +1,40 @@
+param([string]$Tag,[string[]]$JvmArgs)
+$ErrorActionPreference='Stop'
+$root=(Get-Location).Path
+$out=Join-Path $root ('target/UX26-raster/'+$Tag)
+$env:JDK_JAVA_OPTIONS='-Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin'
+$argsList=@('-XX:+UnlockDiagnosticVMOptions','-XX:GCLockerRetryAllocationCount=100','-Xms64m','-Xmx2g','-Dprism.order=sw')+$JvmArgs
+[IO.File]::WriteAllText($out+'.command.txt',([string]::Join(' ',$argsList)+"`n"),[Text.UTF8Encoding]::new($false))
+$info=[Diagnostics.ProcessStartInfo]::new()
+$info.FileName='C:/Program Files/Java/jdk-21/bin/java.exe'
+$info.Arguments=[string]::Join(' ',$argsList)
+$info.UseShellExecute=$false; $info.CreateNoWindow=$true
+$info.RedirectStandardOutput=$true; $info.RedirectStandardError=$true
+$p=[Diagnostics.Process]::new(); $p.StartInfo=$info
+do {
+ $pct=(Get-Counter '\Memory\% Committed Bytes In Use').CounterSamples.CookedValue
+ if($pct -gt 80){Write-Output "waiting committed=$pct"; Start-Sleep -Seconds 15}
+}while($pct -gt 80)
+$null=$p.Start()
+$identity=$p.StartTime.ToUniversalTime().ToString('o')
+[IO.File]::WriteAllText($out+'.pid',"pid=$($p.Id) start=$identity memory=$pct`n")
+Write-Output "$Tag started pid=$($p.Id) start=$identity committed=$pct"
+$outputFile=[IO.File]::Open($out+'.log',[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite)
+$errorFile=[IO.File]::Open($out+'.err',[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite)
+$outputRead=$p.StandardOutput.BaseStream.CopyToAsync($outputFile); $errorRead=$p.StandardError.BaseStream.CopyToAsync($errorFile)
+$deadline=[DateTime]::UtcNow.AddMilliseconds(7200000)
+while(-not $p.WaitForExit(30000)){
+ Write-Output "$Tag running pid=$($p.Id) elapsed=$([int]([DateTime]::UtcNow-$p.StartTime.ToUniversalTime()).TotalSeconds)s"
+ if([DateTime]::UtcNow -gt $deadline){
+  $live=Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+  if($live -and $live.StartTime.ToUniversalTime().ToString('o') -eq $identity){taskkill.exe /PID $p.Id /T /F}
+  throw "Own JVM $($p.Id) timed out"
+ }
+}
+$p.WaitForExit(); $code=$p.ExitCode
+$outputRead.GetAwaiter().GetResult(); $outputFile.Dispose()
+$errorRead.GetAwaiter().GetResult(); $errorFile.Dispose()
+[IO.File]::WriteAllText($out+'.exit',"$code`n")
+Write-Output "$Tag exit=$code pid=$($p.Id) start=$identity exited=$($p.HasExited)"
+$p.Dispose()
+exit $code

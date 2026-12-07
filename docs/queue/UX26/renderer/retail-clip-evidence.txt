@@ -1,0 +1,56 @@
+CAPTURE first line=1879
+target: com.sun.prism.sw.SWRTTexture@3b55c0a6 t.w: 1312, t.h: 256, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=256]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: null
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=256]
+Composite rule: SRC_OVER
+CAPTURE first line=1888
+target: com.sun.prism.sw.SWRTTexture@3b55c0a6 t.w: 1312, t.h: 256, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=256]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: com.sun.prism.BasicStroke@527c2f02
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=256]
+Composite rule: SRC_OVER
+CAPTURE second line=10738
+target: com.sun.prism.sw.SWRTTexture@67127a75 t.w: 1312, t.h: 320, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: null
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Composite rule: SRC_OVER
+CAPTURE second line=10747
+target: com.sun.prism.sw.SWRTTexture@67127a75 t.w: 1312, t.h: 320, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: com.sun.prism.BasicStroke@527c2f02
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Composite rule: SRC_OVER
+CAPTURE after line=19950
+target: com.sun.prism.sw.SWRTTexture@67127a75 t.w: 1312, t.h: 320, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: null
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Composite rule: SRC_OVER
+CAPTURE after line=19959
+target: com.sun.prism.sw.SWRTTexture@67127a75 t.w: 1312, t.h: 320, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: com.sun.prism.BasicStroke@527c2f02
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Composite rule: SRC_OVER
+CAPTURE fresh line=28808
+target: com.sun.prism.sw.SWRTTexture@67127a75 t.w: 1312, t.h: 320, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: null
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Composite rule: SRC_OVER
+CAPTURE fresh line=28817
+target: com.sun.prism.sw.SWRTTexture@67127a75 t.w: 1312, t.h: 320, t.dims: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Shape: com.sun.javafx.geom.Path2D@9f50dfb4
+Stroke: com.sun.prism.BasicStroke@527c2f02
+Tx: Affine2D[[1.0, 0.0, -170.0], [0.0, 1.0, -649.0]]
+Clip: com.sun.javafx.geom.Rectangle[x=0,y=0,width=1312,height=320]
+Composite rule: SRC_OVER

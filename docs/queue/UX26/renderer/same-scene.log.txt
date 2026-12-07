@@ -1,0 +1,437 @@
+positive chain fixture builds House OK
+positive chain fixture builds Convenience Store OK
+positive chain fixture builds Small Grocery Store OK
+positive chain fixture builds Paved Road OK
+positive chain fixture builds Coal Power Plant OK
+positive chain fixture builds Water Treatment Plant OK
+positive chain fixture builds Construction Depot OK
+positive chain fixture stands Fabrication Shop OK
+positive chain fixture stands Vehicle Works OK
+positive chain fixture's works actually make cars OK
+--- active steel and cars, month 29 ---
+picture model: 322.145 ms; 90 edges
+1. every fill belongs to exactly one edge, with its own units and price OK (66 fills / 63 edges)
+1. every named output is its SectorFlow row's money OK (6 rows)
+1. every named input is its buyer's bill, including unrecorded sellers OK (7 bills)
+2. every sector closes and no link is refused OK ([] [])
+2. one link for every positive edge OK (90)
+3. imported, exported, balance and businesses' purchases foot to the record OK (138.86896253195565 / 204.53819884795075)
+3. abroad bars are the goods sale record's sums OK (204.53819884795075)
+3. the two measures are named with their public getters OK (the sale record's measure: every sale to or from abroad this month, units times the price it traded at Not the balance of payments ForeignAccounts exports: $184k; trade imports: $143k. TPF1 is the gap between the two measures.)
+4. every sector stands exactly once on By stage's stage OK (25)
+4. every works' count, run, gate and tank is its own View's OK
+4. abroad stands before the ground; exports among final buyers OK
+5. through Bought abroad lights exactly its edges OK (43)
+5. through No seller recorded lights exactly its edges OK (1)
+5. through The city's reserve lights exactly its edges OK (0)
+5. through What the businesses added lights exactly its edges OK (10)
+5. through Retail lights exactly its edges OK (21)
+5. through Real Estate lights exactly its edges OK (4)
+5. through Industry lights exactly its edges OK (11)
+5. through Construction lights exactly its edges OK (6)
+5. through Iron & Steel lights exactly its edges OK (0)
+5. through Iron Mining lights exactly its edges OK (0)
+5. through Materials lights exactly its edges OK (0)
+5. through Business Services lights exactly its edges OK (4)
+5. through Manufacturing lights exactly its edges OK (6)
+5. through Agriculture lights exactly its edges OK (9)
+5. through Food Processing lights exactly its edges OK (0)
+5. through Freight lights exactly its edges OK (9)
+5. through Automotive lights exactly its edges OK (9)
+5. through Luxury Retail lights exactly its edges OK (6)
+5. through Restaurants lights exactly its edges OK (21)
+5. through Oil lights exactly its edges OK (0)
+5. through Refining lights exactly its edges OK (0)
+5. through Coal Mining lights exactly its edges OK (0)
+5. through Quarrying lights exactly its edges OK (0)
+5. through Cement & Concrete lights exactly its edges OK (0)
+5. through Copper Mining lights exactly its edges OK (0)
+5. through Copper Refining lights exactly its edges OK (0)
+5. through Forestry lights exactly its edges OK (0)
+5. through Wood Products lights exactly its edges OK (0)
+5. through Gold Mining lights exactly its edges OK (0)
+5. through Households lights exactly its edges OK (10)
+5. through The city lights exactly its edges OK (2)
+5. through Building work lights exactly its edges OK (1)
+5. through The grid lights exactly its edges OK (0)
+5. through Sold abroad lights exactly its edges OK (5)
+5. through Work sold abroad (books) lights exactly its edges OK (0)
+5. through Buyer not recorded lights exactly its edges OK (0)
+5. through Bought past sales lights exactly its edges OK (1)
+5. through Building work � returned work lights exactly its edges OK (1)
+5. Only abroad lights exactly import and export edges OK
+5. steel's path lights this real fixture edge: Pair[from=bought-abroad, to=Manufacturing, good=STEEL] OK
+5. steel's path lights this real fixture edge: Pair[from=Manufacturing, to=Automotive, good=FABRICATED_STEEL] OK
+5. steel's path lights this real fixture edge: Pair[from=Manufacturing, to=sold-abroad, good=FABRICATED_STEEL] OK
+5. steel's path lights this real fixture edge: Pair[from=Automotive, to=households, good=CARS] OK
+5. steel's path lights this real fixture edge: Pair[from=Automotive, to=sold-abroad, good=CARS] OK
+2,6. dollar widths, MIN_PX and falling hairline count at 1.0 OK (Hairline[count=55, sum=17.71117803568313])
+6. foot uses this zoom's layout OK
+2,6. dollar widths, MIN_PX and falling hairline count at 2.0 OK (Hairline[count=49, sum=8.611080387823414])
+6. foot uses this zoom's layout OK
+2,6. dollar widths, MIN_PX and falling hairline count at 4.0 OK (Hairline[count=45, sum=5.138145792253507])
+6. foot uses this zoom's layout OK
+4. refinery template run fractions are the View's rate and feed share OK (0 conversion templates)
+8. a real scratch reload keeps structure but no record or ribbons OK
+8. one month after reload draws the record OK
+FX=null
+DIFF cold-repeat=31
+PIXEL 161,615 ffe8eaec -> ffe7eaec
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 281.5, y = 756.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 281.5, y = 756.5]
+PIXEL 167,615 ffe8eaec -> ffe7eaec
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 287.5, y = 756.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 287.5, y = 756.5]
+PIXEL 223,615 ffebedee -> ffebedef
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 343.5, y = 756.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 343.5, y = 756.5]
+PIXEL 263,615 ffebecef -> ffebecee
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 383.5, y = 756.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 383.5, y = 756.5]
+PIXEL 275,615 ffeaecef -> ffeaecee
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 395.5, y = 756.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 395.5, y = 756.5]
+PIXEL 283,615 ffedeef0 -> ffedeff0
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 403.5, y = 756.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 403.5, y = 756.5]
+PIXEL 289,615 ffedeef0 -> ffedeff0
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 409.5, y = 756.5]
+PIXEL 295,615 ffedeef0 -> ffedeff0
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 415.5, y = 756.5]
+PIXEL 311,615 ffedeef0 -> ffedeeef
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 431.5, y = 756.5]
+PIXEL 293,616 ffe8ebee -> ffe8eaee
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 413.5, y = 757.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 413.5, y = 757.5]
+PIXEL 361,616 ffebedef -> ffeaecee
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 481.5, y = 757.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 481.5, y = 757.5]
+PIXEL 367,616 ffebedef -> ffeaecee
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 487.5, y = 757.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 487.5, y = 757.5]
+PIXEL 415,616 ffeff0f1 -> ffeeeff0
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 535.5, y = 757.5]
+PIXEL 409,617 ffedeef0 -> ffecedef
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 529.5, y = 758.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 529.5, y = 758.5]
+PIXEL 493,617 ffedeff0 -> ffeceeef
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 613.5, y = 758.5]
+PIXEL 487,618 ffebecef -> ffecedef
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 607.5, y = 759.5]
+PIXEL 559,618 ffeceeef -> ffedeeef
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 679.5, y = 759.5]
+PIXEL 655,620 ffe8eaed -> ffe8ebed
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 775.5, y = 761.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 775.5, y = 761.5]
+PIXEL 751,622 ffe8ebed -> ffe7eaec
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 871.5, y = 763.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 871.5, y = 763.5]
+PIXEL 769,623 ffebedee -> ffeaecee
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 889.5, y = 764.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 889.5, y = 764.5]
+PIXEL 924,627 ffe8e7f0 -> ffe8e8f0
+HIT 74 Path user=Link[from=bought-abroad, to=Automotive, amount=0.019998063881323174, kind=ABROAD, key=IMPORT:LUBRICANTS:Lubricants, note=Lubricants
+555 L � $20] opacity=1.0 bounds=BoundingBox [minX:171.0, minY:572.2569580078125, minZ:0.0, width:3030.39990234375, height:1335.2545166015625, depth:0.0, maxX:3201.39990234375, maxY:1907.511474609375, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@26c5fbc6 local=Point2D [x = 1044.5, y = 768.5]
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1044.5, y = 768.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1044.5, y = 768.5]
+PIXEL 948,628 ffeeeff1 -> ffedeff0
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1068.5, y = 769.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1068.5, y = 769.5]
+PIXEL 972,629 ffeeeff1 -> ffeef0f1
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1092.5, y = 770.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1092.5, y = 770.5]
+PIXEL 1026,631 ffe8e8f1 -> ffe9e8f1
+HIT 53 Path user=Link[from=bought-abroad, to=Automotive, amount=10.550218021558072, kind=ABROAD, key=IMPORT:MACHINERY:Machinery, note=Machinery
+28 t � $10.6k] opacity=1.0 bounds=BoundingBox [minX:171.0, minY:479.7723083496094, minZ:0.0, width:3030.39990234375, height:1421.7391357421875, depth:0.0, maxX:3201.39990234375, maxY:1901.5114440917969, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@26c5fbc6 local=Point2D [x = 1146.5, y = 772.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1146.5, y = 772.5]
+PIXEL 1048,631 ffdfe1eb -> ffdfe1ec
+HIT 53 Path user=Link[from=bought-abroad, to=Automotive, amount=10.550218021558072, kind=ABROAD, key=IMPORT:MACHINERY:Machinery, note=Machinery
+28 t � $10.6k] opacity=1.0 bounds=BoundingBox [minX:171.0, minY:479.7723083496094, minZ:0.0, width:3030.39990234375, height:1421.7391357421875, depth:0.0, maxX:3201.39990234375, maxY:1901.5114440917969, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@26c5fbc6 local=Point2D [x = 1168.5, y = 772.5]
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1168.5, y = 772.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1168.5, y = 772.5]
+PIXEL 1078,632 ffe1e3ed -> ffe1e3ec
+HIT 53 Path user=Link[from=bought-abroad, to=Automotive, amount=10.550218021558072, kind=ABROAD, key=IMPORT:MACHINERY:Machinery, note=Machinery
+28 t � $10.6k] opacity=1.0 bounds=BoundingBox [minX:171.0, minY:479.7723083496094, minZ:0.0, width:3030.39990234375, height:1421.7391357421875, depth:0.0, maxX:3201.39990234375, maxY:1901.5114440917969, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@26c5fbc6 local=Point2D [x = 1198.5, y = 773.5]
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1198.5, y = 773.5]
+PIXEL 1080,632 fff0f0f2 -> fff1f0f2
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1200.5, y = 773.5]
+PIXEL 1206,638 ffebecee -> ffebedee
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1326.5, y = 779.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1326.5, y = 779.5]
+PIXEL 1224,638 fff1f1f2 -> fff1f2f2
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1344.5, y = 779.5]
+PIXEL 1258,640 ffe6e9ec -> ffe5e9ec
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1378.5, y = 781.5]
+PIXEL 1294,642 ffe4e8eb -> ffe5e9ec
+HIT 92 Path user=Link[from=value-added, to=Retail, amount=28.96763791097581, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$29.0k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:649.0629272460938, minZ:0.0, width:4046.2001953125, height:268.1943359375, depth:0.0, maxX:4216.2001953125, maxY:917.2572631835938, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1414.5, y = 783.5]
+HIT 93 Path user=Link[from=value-added, to=Real Estate, amount=86.16303181705958, kind=CLOSING, key=ADDED:null:What it added, note=What it added
+$86.2k] opacity=0.15 bounds=BoundingBox [minX:170.0, minY:755.2277221679688, minZ:0.0, width:4046.2001953125, height:480.81231689453125, depth:0.0, maxX:4216.2001953125, maxY:1236.0400390625, maxZ:0.0] transform=Transform [
+	1.0, 0.0, 0.0, -120.0
+	0.0, 1.0, 0.0, -141.0
+	0.0, 0.0, 1.0, 0.0
+] fill=javafx.scene.paint.ImagePattern@74d6c06c local=Point2D [x = 1414.5, y = 783.5]
+DIFF first-after=31
+DIFF second-after=0
+DIFF after-fresh=0
+FAILS=0

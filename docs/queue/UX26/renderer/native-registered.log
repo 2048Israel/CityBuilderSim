@@ -1,0 +1,7 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (81s)
+batch-591290 started native=18876 start=2026-12-07T00:57:01.7618835Z committed=55.0934289710348
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100 -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dprism.order=sw -Dcbs.display=native
+suite     OK - 1 harnesses
+batch-591290 exit=0 native=18876 start=2026-12-07T00:57:01.7618835Z ended=True
+display   native: 1 display harness started, none can skip here (red if the toolkit cannot start): ChainPictureCheck

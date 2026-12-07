@@ -1,0 +1,32 @@
+{
+  "KeptCheck-attempt1": {
+    "actualHarness": "KeptCheck",
+    "actualOuterExit": 0,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "allActualSlowerSoftOrSkippedLines": [],
+    "fullOriginalLog": "..\\cl-UX26-final-box\\target\\UX26-final-evidence\\after-combined\\box\\KeptCheck-attempt1\\checks\\KeptCheck.log"
+  },
+  "KeptTimingCheck-attempt1": {
+    "actualHarness": "KeptTimingCheck",
+    "actualOuterExit": 0,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "allActualSlowerSoftOrSkippedLines": [],
+    "fullOriginalLog": "..\\cl-UX26-final-box\\target\\UX26-final-evidence\\after-combined\\box\\KeptTimingCheck-attempt1\\checks\\KeptTimingCheck.log"
+  },
+  "TimingCheck-attempt1": {
+    "actualHarness": "KeptTimingCheck",
+    "actualOuterExit": 0,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "allActualSlowerSoftOrSkippedLines": [],
+    "fullOriginalLog": "..\\cl-UX26-final-box\\target\\UX26-final-evidence\\after-combined\\box\\TimingCheck-attempt1\\checks\\KeptTimingCheck.log"
+  },
+  "TimingCheck-attempt2": {
+    "actualHarness": "KeptTimingCheck",
+    "actualOuterExit": 0,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "allActualSlowerSoftOrSkippedLines": [
+      "SKIPPED soft timing: KeptTimingCheck: every section is a clock's verdict"
+    ],
+    "fullOriginalLog": "..\\cl-UX26-final-box\\target\\UX26-final-evidence\\after-combined\\box\\TimingCheck-attempt2\\checks\\KeptTimingCheck.log"
+  }
+}

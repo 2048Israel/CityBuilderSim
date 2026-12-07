@@ -1,0 +1,20 @@
+[
+    {
+        "parent":  6116,
+        "pid":  15692,
+        "created":  "2026-12-06T06:26:26.6202540-04:00",
+        "role":  "owned native JVM"
+    },
+    {
+        "parent":  36552,
+        "pid":  6116,
+        "created":  "2026-12-06T06:26:25.0242040-04:00",
+        "role":  "native harness runner"
+    },
+    {
+        "parent":  36900,
+        "pid":  36552,
+        "created":  "2026-12-06T06:00:29.0126870-04:00",
+        "role":  "trace driver"
+    }
+]

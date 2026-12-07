@@ -1,0 +1,7 @@
+$root=(Get-Location).Path.Replace('\','/')
+$cp=[IO.File]::ReadAllText($root+'/target/UX26-raster/cp.txt').Trim()
+New-Item -ItemType Directory -Force target/UX26-raster/classes | Out-Null
+$lines=@('-encoding','UTF-8','-classpath',('"'+$cp+'"'),'-d',('"'+$root+'/target/UX26-raster/classes"'),('"'+$root+'/target/UX26-raster/RasterProbe.java"'))
+[IO.File]::WriteAllText($root+'/target/UX26-raster/compile.args',($lines -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
+& ./target/UX26-raster/jvm.ps1 -Tag compile -JvmArgs @('com.sun.tools.javac.Main',('@'+$root+'/target/UX26-raster/compile.args'))
+exit $LASTEXITCODE

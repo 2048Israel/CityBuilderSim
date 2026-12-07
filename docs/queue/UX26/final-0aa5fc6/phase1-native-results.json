@@ -1,0 +1,51 @@
+[
+  {
+    "name": "MapHooksCheck",
+    "actualExit": 0,
+    "pid": 14076,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\MapHooksCheck"
+  },
+  {
+    "name": "FrameCheck",
+    "actualExit": 0,
+    "pid": 28972,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\FrameCheck"
+  },
+  {
+    "name": "SankeyCheck",
+    "actualExit": 0,
+    "pid": 8472,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\SankeyCheck"
+  },
+  {
+    "name": "ChainViewCheck",
+    "actualExit": 0,
+    "pid": 35448,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\ChainViewCheck"
+  },
+  {
+    "name": "ChainPictureCheck",
+    "actualExit": 0,
+    "pid": 37616,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\ChainPictureCheck"
+  },
+  {
+    "name": "UiSteadyCheck",
+    "actualExit": 0,
+    "pid": 944,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\UiSteadyCheck"
+  },
+  {
+    "name": "SectorPictureCheck",
+    "actualExit": 1,
+    "pid": 27936,
+    "sourcePin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+    "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\SectorPictureCheck"
+  }
+]

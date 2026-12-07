@@ -1,0 +1,97 @@
+positive chain fixture builds House OK
+positive chain fixture builds Convenience Store OK
+positive chain fixture builds Small Grocery Store OK
+positive chain fixture builds Paved Road OK
+positive chain fixture builds Coal Power Plant OK
+positive chain fixture builds Water Treatment Plant OK
+positive chain fixture builds Construction Depot OK
+positive chain fixture stands Fabrication Shop OK
+positive chain fixture stands Vehicle Works OK
+positive chain fixture's works actually make cars OK
+--- active steel and cars, month 29 ---
+picture model: 306.342 ms; 90 edges
+1. every fill belongs to exactly one edge, with its own units and price OK (66 fills / 63 edges)
+1. every named output is its SectorFlow row's money OK (6 rows)
+1. every named input is its buyer's bill, including unrecorded sellers OK (7 bills)
+2. every sector closes and no link is refused OK ([] [])
+2. one link for every positive edge OK (90)
+3. imported, exported, balance and businesses' purchases foot to the record OK (138.86896253195565 / 204.53819884795075)
+3. abroad bars are the goods sale record's sums OK (204.53819884795075)
+3. the two measures are named with their public getters OK (the sale record's measure: every sale to or from abroad this month, units times the price it traded at Not the balance of payments ForeignAccounts exports: $184k; trade imports: $143k. TPF1 is the gap between the two measures.)
+4. every sector stands exactly once on By stage's stage OK (25)
+4. every works' count, run, gate and tank is its own View's OK
+4. abroad stands before the ground; exports among final buyers OK
+5. through Bought abroad lights exactly its edges OK (43)
+5. through No seller recorded lights exactly its edges OK (1)
+5. through The city's reserve lights exactly its edges OK (0)
+5. through What the businesses added lights exactly its edges OK (10)
+5. through Retail lights exactly its edges OK (21)
+5. through Real Estate lights exactly its edges OK (4)
+5. through Industry lights exactly its edges OK (11)
+5. through Construction lights exactly its edges OK (6)
+5. through Iron & Steel lights exactly its edges OK (0)
+5. through Iron Mining lights exactly its edges OK (0)
+5. through Materials lights exactly its edges OK (0)
+5. through Business Services lights exactly its edges OK (4)
+5. through Manufacturing lights exactly its edges OK (6)
+5. through Agriculture lights exactly its edges OK (9)
+5. through Food Processing lights exactly its edges OK (0)
+5. through Freight lights exactly its edges OK (9)
+5. through Automotive lights exactly its edges OK (9)
+5. through Luxury Retail lights exactly its edges OK (6)
+5. through Restaurants lights exactly its edges OK (21)
+5. through Oil lights exactly its edges OK (0)
+5. through Refining lights exactly its edges OK (0)
+5. through Coal Mining lights exactly its edges OK (0)
+5. through Quarrying lights exactly its edges OK (0)
+5. through Cement & Concrete lights exactly its edges OK (0)
+5. through Copper Mining lights exactly its edges OK (0)
+5. through Copper Refining lights exactly its edges OK (0)
+5. through Forestry lights exactly its edges OK (0)
+5. through Wood Products lights exactly its edges OK (0)
+5. through Gold Mining lights exactly its edges OK (0)
+5. through Households lights exactly its edges OK (10)
+5. through The city lights exactly its edges OK (2)
+5. through Building work lights exactly its edges OK (1)
+5. through The grid lights exactly its edges OK (0)
+5. through Sold abroad lights exactly its edges OK (5)
+5. through Work sold abroad (books) lights exactly its edges OK (0)
+5. through Buyer not recorded lights exactly its edges OK (0)
+5. through Bought past sales lights exactly its edges OK (1)
+5. through Building work � returned work lights exactly its edges OK (1)
+5. Only abroad lights exactly import and export edges OK
+5. steel's path lights this real fixture edge: Pair[from=bought-abroad, to=Manufacturing, good=STEEL] OK
+5. steel's path lights this real fixture edge: Pair[from=Manufacturing, to=Automotive, good=FABRICATED_STEEL] OK
+5. steel's path lights this real fixture edge: Pair[from=Manufacturing, to=sold-abroad, good=FABRICATED_STEEL] OK
+5. steel's path lights this real fixture edge: Pair[from=Automotive, to=households, good=CARS] OK
+5. steel's path lights this real fixture edge: Pair[from=Automotive, to=sold-abroad, good=CARS] OK
+2,6. dollar widths, MIN_PX and falling hairline count at 1.0 OK (Hairline[count=55, sum=17.71117803568313])
+6. foot uses this zoom's layout OK
+2,6. dollar widths, MIN_PX and falling hairline count at 2.0 OK (Hairline[count=49, sum=8.611080387823414])
+6. foot uses this zoom's layout OK
+2,6. dollar widths, MIN_PX and falling hairline count at 4.0 OK (Hairline[count=45, sum=5.138145792253507])
+6. foot uses this zoom's layout OK
+4. refinery template run fractions are the View's rate and feed share OK (0 conversion templates)
+8. a real scratch reload keeps structure but no record or ribbons OK
+8. one month after reload draws the record OK
+guard FX OK
+6. the laid initial scene has two exactly equal snapshots FAIL
+6. the laid initial scene has two exactly equal snapshots OK
+COLOR before-again-without-redraw 161,615 ffe8eaec -> ffe7eaec
+COLOR before-again-without-redraw 167,615 ffe8eaec -> ffe7eaec
+COLOR before-again-without-redraw 223,615 ffebedee -> ffebedef
+COLOR before-again-without-redraw 263,615 ffebecef -> ffebecee
+PIXEL before-again-without-redraw different=31 bbox=161,615..1294,642
+6. the laid initial scene has two exactly equal snapshots OK
+6. the laid initial scene has two exactly equal snapshots OK
+COLOR before-after 161,615 ffe8eaec -> ffe7eaec
+COLOR before-after 167,615 ffe8eaec -> ffe7eaec
+COLOR before-after 223,615 ffebedee -> ffebedef
+COLOR before-after 263,615 ffebecef -> ffebecee
+PIXEL before-after different=31 bbox=161,615..1294,642
+PIXEL again-after different=0 bbox=1350,950..0,0
+PIXEL after-fresh different=0 bbox=1350,950..0,0
+WIDTH kept=1350.0 fresh=1350.0 drawer=1350.0/1350.0
+LABEL pane=kept width=1350.0 max=1350.0 layout=0.0,721.0 text=Ribbons in dollars, one scale: 10 px = $2,729 � 45 of the 90 ribbons are under 2.0 px and drawn at 2.0 px: $5,138, 0.4% of what the picture carries. Zoom in and they open.
+LABEL pane=fresh width=1350.0 max=1350.0 layout=0.0,721.0 text=Ribbons in dollars, one scale: 10 px = $2,729 � 45 of the 90 ribbons are under 2.0 px and drawn at 2.0 px: $5,138, 0.4% of what the picture carries. Zoom in and they open.
+MendGuard fails=1

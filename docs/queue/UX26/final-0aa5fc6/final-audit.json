@@ -1,0 +1,248 @@
+{
+  "checkouts": [
+    {
+      "root": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline",
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+      "status": "clean detached"
+    },
+    {
+      "root": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "status": "clean detached"
+    },
+    {
+      "root": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-final-box",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "status": "clean detached"
+    }
+  ],
+  "nativeRuns": [
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\local\\photos\\UX26BigPictureCheck",
+      "pid": 4112,
+      "started": "2026-12-06T05:29:41.9556604-04:00",
+      "startCommittedPct": 48.8777809424507,
+      "actualExit": 1,
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\local\\photos\\UX26YoungPictureCheck",
+      "pid": 22512,
+      "started": "2026-12-06T05:29:20.0970807-04:00",
+      "startCommittedPct": 49.2870835934968,
+      "actualExit": 1,
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\local\\official-default\\LongPlaytest",
+      "pid": 30468,
+      "started": "2026-12-06T06:00:31.3862506-04:00",
+      "startCommittedPct": 48.8551369516307,
+      "actualExit": 0,
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\local\\compile-photo\\CompilePhotos",
+      "pid": 22384,
+      "started": "2026-12-06T05:29:16.9318213-04:00",
+      "startCommittedPct": 49.3258842847603,
+      "actualExit": 0,
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\photos\\UX26BigPictureCheck",
+      "pid": 27988,
+      "started": "2026-12-06T05:45:11.8638638-04:00",
+      "startCommittedPct": 48.2412699489485,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\photos\\UX26YoungPictureCheck",
+      "pid": 34476,
+      "started": "2026-12-06T05:44:25.7457184-04:00",
+      "startCommittedPct": 48.7042397606895,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\official-default\\LongPlaytest",
+      "pid": 15692,
+      "started": "2026-12-06T06:26:26.7157430-04:00",
+      "startCommittedPct": 48.7040730306655,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\ChainPictureCheck",
+      "pid": 37616,
+      "started": "2026-12-06T04:32:39.5940555-04:00",
+      "startCommittedPct": 48.8885520605577,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\ChainViewCheck",
+      "pid": 35448,
+      "started": "2026-12-06T04:32:30.2607897-04:00",
+      "startCommittedPct": 48.9089200619862,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\FrameCheck",
+      "pid": 28972,
+      "started": "2026-12-06T04:28:39.4043732-04:00",
+      "startCommittedPct": 48.9336951051219,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\MapHooksCheck",
+      "pid": 14076,
+      "started": "2026-12-06T04:22:23.1360179-04:00",
+      "startCommittedPct": 48.9431252817025,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\SankeyCheck",
+      "pid": 8472,
+      "started": "2026-12-06T04:31:33.3536102-04:00",
+      "startCommittedPct": 48.5964705349404,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\SectorPictureCheck",
+      "pid": 27936,
+      "started": "2026-12-06T04:56:20.8327344-04:00",
+      "startCommittedPct": 49.174240499077,
+      "actualExit": 1,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\UiSteadyCheck",
+      "pid": 944,
+      "started": "2026-12-06T04:46:59.4847057-04:00",
+      "startCommittedPct": 51.9291834095328,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\compile-retry1\\Compile",
+      "pid": 33200,
+      "started": "2026-12-06T04:21:12.0667528-04:00",
+      "startCommittedPct": 49.0481618440356,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\compile-photo\\CompilePhotos",
+      "pid": 28304,
+      "started": "2026-12-06T05:44:22.6214155-04:00",
+      "startCommittedPct": 48.6979698875681,
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\compile\\Compile",
+      "pid": 36080,
+      "started": "2026-12-06T04:20:17.1514249-04:00",
+      "startCommittedPct": 49.0876003748476,
+      "actualExit": 4,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "complete": true
+    }
+  ],
+  "trackedRestoration": "No tracked edits ever made; all temporary callers only in target/photo-classes, excluded from official trace classpaths.",
+  "runtimeDataUnchanged": {
+    "earth-2.bin": {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\data\\earth-2.bin",
+      "bytes": 281761695,
+      "sha256": "c897b2421d0b742899c034eeba84a4668f6534cae85e9c5500fa9a26172ae33b"
+    },
+    "world-1.bin": {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\data\\world-1.bin",
+      "bytes": 8712947,
+      "sha256": "fbd11a6a3b880ffeeae4e5c07e7a9d950b3d28f17f7c77656aea7a1071a6fcc1"
+    }
+  },
+  "originalPngBytesUnchanged": 8,
+  "boxRuns": [
+    {
+      "name": "KeptCheck-attempt1",
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "processReceipt": "bashPid=495795 parent=1 started=2026-12-06T04:32:18-04:00\nfinished=2026-12-06T04:41:26-04:00 exit=0\n"
+    },
+    {
+      "name": "KeptTimingCheck-attempt1",
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "processReceipt": "bashPid=496937 parent=1 started=2026-12-06T04:41:39-04:00\nfinished=2026-12-06T04:44:57-04:00 exit=0\n"
+    },
+    {
+      "name": "SectorPictureCheck-attempt1",
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "processReceipt": "bashPid=500567 parent=1 started=2026-12-06T05:12:02-04:00\nfinished=2026-12-06T05:15:28-04:00 exit=0\n"
+    },
+    {
+      "name": "TimingCheck-attempt1",
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "processReceipt": "bashPid=497400 parent=1 started=2026-12-06T04:45:33-04:00\nfinished=2026-12-06T04:48:49-04:00 exit=0\n"
+    },
+    {
+      "name": "TimingCheck-attempt2",
+      "actualExit": 0,
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "processReceipt": "bashPid=498613 parent=1 started=2026-12-06T04:52:40-04:00\nfinished=2026-12-06T04:53:01-04:00 exit=0\n"
+    }
+  ],
+  "traceDriverLineage": [
+    {
+      "parent": 6116,
+      "pid": 15692,
+      "created": "2026-12-06T06:26:26.6202540-04:00",
+      "role": "owned native JVM"
+    },
+    {
+      "parent": 36552,
+      "pid": 6116,
+      "created": "2026-12-06T06:26:25.0242040-04:00",
+      "role": "native harness runner"
+    },
+    {
+      "parent": 36900,
+      "pid": 36552,
+      "created": "2026-12-06T06:00:29.0126870-04:00",
+      "role": "trace driver"
+    }
+  ],
+  "currentProcessesWithReusedIds": [
+    {
+      "pid": 35448,
+      "currentStarted": "2026-12-06T09:10:42.7649737Z",
+      "action": "Unrelated reused PID untouched; owned instance has actual exit receipt"
+    }
+  ],
+  "ownJobsRemaining": 0
+}

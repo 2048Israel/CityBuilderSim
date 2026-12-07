@@ -1,0 +1,5 @@
+ChainPictureCheck | exit 1
+ChainPictureCheck | 5. steel's path lights this real fixture edge: Pair[from=Manufacturing, to=Automotive, good=FABRICATED_STEEL] FAIL
+ChainPictureCheck | 5. steel's path lights this real fixture edge: Pair[from=Automotive, to=households, good=CARS] FAIL
+ChainPictureCheck | 5. steel's path lights this real fixture edge: Pair[from=Automotive, to=sold-abroad, good=CARS] FAIL
+ChainPictureCheck | ChainPictureCheck: 3 FAILED

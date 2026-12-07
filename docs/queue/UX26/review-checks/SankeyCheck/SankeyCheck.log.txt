@@ -1,0 +1,195 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UX26.RITcd6/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+--- 1. the arithmetic, on fixtures ---
+a node's ins and outs foot: 10 + 5 in, 12 + 3 out, and foot() is empty                                         OK
+...its figure is the larger of the two                                                                         OK
+two cents apart, a node does not foot, and foot() lists it                                                     OK
+half a cent apart, it foots (the unit's tolerance, a cent)                                                     OK
+in units the tolerance is a unit: 0.6 apart foots, 1.5 apart does not                                          OK
+a zero draws nothing: no band, its node not drawn, nothing refused                                             OK
+a negative is never drawn: no band of it                                                                       OK
+...and refused() lists it, with its figure and why                                                             OK
+a figure that is not one, an end that is no node and a band that runs back are refused, each listed            OK
+a node whose outs pass its ins does not foot without its closing band                                          OK
+...close() puts the difference in on the left as a CLOSING band, and it foots                                  OK
+...and where its ins pass its outs, out on the right                                                           OK
+...and within a cent it adds nothing                                                                           OK
+a band under MIN_PX is drawn at MIN_PX (2.0 px), a hairline                                                    OK
+...and the sums are untouched: the band still carries 1, the node's ins 1,000,001, it foots                    OK
+...hairline() counts it and its figure                                                                         OK
+--- 2. the layout is to scale ---
+at 494 x 260: every ribbon leaves a node's right edge and reaches another's left, inside each, stacked to its height OK
+at 1180 x 260: every ribbon leaves a node's right edge and reaches another's left, inside each, stacked to its height OK
+at 900 x 600: every ribbon leaves a node's right edge and reaches another's left, inside each, stacked to its height OK
+...a node is as tall as the larger of its ins and outs at the scale (THE MONTH, 900.5 in, 900.5 out)           OK
+...a band skipping a column runs from its node's right edge over the middle to the far node's left (a to c)    OK
+...two bands under MIN_PX are the layout's hairlines, two, and their figures                                   OK
+...labels outside the first and last columns, and over the middle one with a halo                              OK
+nine bands a side, eight of them hairlines, at tallFor()'s height (260.0 px): to scale, labels apart and inside OK
+--- 3. every width sums to the figures it splits, on both cities and on months with a deficit and a surplus ---
+the playtest's young town, months 20 to 47: 4 months with a deficit, 3 with a surplus, 254 Sankeys
+the young town, every month: refused() is empty for every Sankey drawn (254)                                   OK
+the young town, every month: foot() is empty for every Sankey drawn: THE MONTH and every plant foot within a cent OK
+the young town, every month: the river's sold abroad is getExports(), bought abroad tradeImports(), its closing band |balance()|, income and capital their getters OK
+the young town, every month: every Sankey laid out to scale at the panel's width and Wide's                    OK
+the young town, every month: every tone is a Palette colour                                                    OK
+the young town, every month: Household money's flows were drawn for the cells and the tier rows the city has (211 cells, 29 tier rows; 183 ended the month with a left over, 28 short) OK
+the young town, every month: every household's flow ends in the statement's left over (HouseholdAccounts.statementFor().left()), a short month as its closing band in OK
+the young town, every month: ...its fees node is the statement's fees(), its seven parts (HouseholdFlow.FEE_PARTS) feePartsFor()'s fields and come to it OK
+the young town, every month: every tier's flow ends in the row's disposable and food vouchers less its spending, and the fuel, fares, home fuel and bays getRowSpending() leaves out, and so does getRowLeftOver() OK
+the young town, every month: ...its fees node is the row's seven parts together, each part the row's getter(s) OK
+the young town, every month: the government's flow has refused() and foot() empty in every month drawn (7)     OK
+the young town, every month: ...every band is its BudgetLines line's figure, a line below nothing on the other side (315 lines) OK
+the young town, every month: ...and it comes to NationalAccounts.getBalance() within a cent (GovernmentFlow.result) OK
+the young town, every month: ...closing as SURPLUS in a month the balance is above nothing and as DEFICIT below it (7 surpluses, 0 deficits) OK
+the young town, every month: ...every line's door is a page of Government's tab (GOV_PAGES) and the line's own name in BudgetLines, and no other node has one OK
+the young town ran months with a deficit and months with a surplus, each its side's closing band (4 and 3)     OK
+...the surplus caused: paying over the world drew hot money in ($350,572k) and a month closed in surplus (3)   OK
+...the deficit caused: the rate at its floor, that money left ($329,623k) and a month closed in deficit (4)    OK
+the city of millions at month 50: 2,896,964 people, 65 Sankeys
+the city of millions: refused() is empty for every Sankey drawn (65)                                           OK
+the city of millions: foot() is empty for every Sankey drawn: THE MONTH and every plant foot within a cent     OK
+the city of millions: the river's sold abroad is getExports(), bought abroad tradeImports(), its closing band |balance()|, income and capital their getters OK
+the city of millions: every Sankey laid out to scale at the panel's width and Wide's                           OK
+the city of millions: every tone is a Palette colour                                                           OK
+the city of millions: Household money's flows were drawn for the cells and the tier rows the city has (57 cells, 6 tier rows; 43 ended the month with a left over, 14 short) OK
+the city of millions: every household's flow ends in the statement's left over (HouseholdAccounts.statementFor().left()), a short month as its closing band in OK
+the city of millions: ...its fees node is the statement's fees(), its seven parts (HouseholdFlow.FEE_PARTS) feePartsFor()'s fields and come to it OK
+the city of millions: every tier's flow ends in the row's disposable and food vouchers less its spending, and the fuel, fares, home fuel and bays getRowSpending() leaves out, and so does getRowLeftOver() OK
+the city of millions: ...its fees node is the row's seven parts together, each part the row's getter(s)        OK
+the city of millions: the government's flow has refused() and foot() empty in every month drawn (1)            OK
+the city of millions: ...every band is its BudgetLines line's figure, a line below nothing on the other side (45 lines) OK
+the city of millions: ...and it comes to NationalAccounts.getBalance() within a cent (GovernmentFlow.result)   OK
+the city of millions: ...closing as SURPLUS in a month the balance is above nothing and as DEFICIT below it (1 surpluses, 0 deficits) OK
+the city of millions: ...every line's door is a page of Government's tab (GOV_PAGES) and the line's own name in BudgetLines, and no other node has one OK
+fixture: the city that stopped taxing runs a deficit the flow can close (-64001.395899197276)                  OK
+a month with a deficit: the government's flow is laid out to scale at the panel's width and Wide's, every tone a Palette colour OK
+a month with a deficit: the government's flow has refused() and foot() empty in every month drawn (1)          OK
+a month with a deficit: ...every band is its BudgetLines line's figure, a line below nothing on the other side (45 lines) OK
+a month with a deficit: ...and it comes to NationalAccounts.getBalance() within a cent (GovernmentFlow.result) OK
+a month with a deficit: ...closing as SURPLUS in a month the balance is above nothing and as DEFICIT below it (0 surpluses, 1 deficits) OK
+a month with a deficit: ...every line's door is a page of Government's tab (GOV_PAGES) and the line's own name in BudgetLines, and no other node has one OK
+Dec 06, 2026 11:26:47 P.M. com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4c581c08'
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+the pane's town at month 19: Trade's river, and Construction's books' Picture (22 links; Industry's the other)
+--- 4. the pane is kept: the same SankeyPane across the clock's redraw, nothing painted on a month its Sankey did not move, the scroll held ---
+  Trade's river: 1 on the page, with 22 parts
+Trade's river is on the page of this city (1)                            OK
+  6 months: 6 of 6 pictures handed back, 6 repainted; 132 of 132 shapes kept across them
+Trade's river: each month's redraw hands back nine in ten of the pictures it had, or more (6 of 6) OK
+Trade's river: a month whose view moved repaints it (6 of 6 months did)  OK
+Trade's river: each month keeps nine in ten of the parts it had, or more (132 of 132) OK
+Trade's river: a redraw in the same month paints nothing and makes no part (6 of 6) OK
+Trade's river: the page equals a page built new at every month (0 differ) OK
+  the books' Picture Sankey: 1 on the page, with 69 parts
+the books' Picture Sankey is on the page of this city (1)                OK
+  6 months: 6 of 6 pictures handed back, 6 repainted; 391 of 399 shapes kept across them
+the books' Picture Sankey: each month's redraw hands back nine in ten of the pictures it had, or more (6 of 6) OK
+the books' Picture Sankey: a month whose view moved repaints it (6 of 6 months did) OK
+the books' Picture Sankey: each month keeps nine in ten of the parts it had, or more (391 of 399) OK
+the books' Picture Sankey: a redraw in the same month paints nothing and makes no part (6 of 6) OK
+the books' Picture Sankey: the page equals a page built new at every month (0 differ) OK
+Trade's month on the river: the page has its scroller                                                          OK
+  Trade's month on the river: 594 px to scroll, put at 0.60, at 0.60 after a month
+Trade's month on the river: the scroll stays where it was put across a month's redraw                          OK
+Trade's month on the river: ...and the same SankeyPane is handed back                                          OK
+the books' Picture of Construction: the page has its scroller                                                  OK
+  the books' Picture of Construction: 360 px to scroll, put at 0.60, at 0.60 after a month
+the books' Picture of Construction: the scroll stays where it was put across a month's redraw                  OK
+the books' Picture of Construction: ...and the same SankeyPane is handed back                                  OK
+--- 5. the camera: a zoomed, panned redraw equals a page built new, every width foots at fit, 200% and 400%, the hairlines only open, fit on open, a double-click focuses ---
+  a band of 3 beside 1,000: 1 hairline(s) at fit, 1 at 200%, 0 at 400%
+a band too thin at fit is a hairline, and the camera opens it by 400%                                          OK
+...its pane foots at every zoom                                                                                OK
+...and its hairline count never rises as the zoom rises                                                        OK
+Trade's month on the river: the Sankey opens at fit, every box in view                                         OK
+  Trade's month on the river: the camera put at 250% at (568.0, 216.0), 250% at (568.0, 216.0) after a month, 250% at (568.0, 216.0) after a page built new
+Trade's month on the river: a redraw at a zoom and a pan hands back the same pane                              OK
+Trade's month on the river: ...the camera does not move across the clock's redraw                              OK
+Trade's month on the river: ...and the page equals a page built new at the same camera                         OK
+Trade's month on the river: ...whose camera is the screen's, unmoved                                           OK
+Trade's month on the river: every width foots as painted at fit, 200% and 400%                                 OK
+Trade's month on the river: ...and hairline() is the bands each layout draws at MIN_PX, its count and its sum  OK
+Trade's month on the river: the hairline count never rises as the zoom rises, fit to 800%                      OK
+  Trade's month on the river: a double-click on Income from abroad, net (9 px at fit), 800% at (0.0, 377.7)
+Trade's month on the river: a double-click on a node puts that node in view, zoomed in on                      OK
+Trade's month on the river: the river's chip picked while zoomed opens it at fit again                         OK
+the books' Picture of Construction: the Sankey opens at fit, every box in view                                 OK
+  the books' Picture of Construction: the camera put at 250% at (568.0, 237.0), 250% at (568.0, 237.0) after a month, 250% at (568.0, 237.0) after a page built new
+the books' Picture of Construction: a redraw at a zoom and a pan hands back the same pane                      OK
+the books' Picture of Construction: ...the camera does not move across the clock's redraw                      OK
+the books' Picture of Construction: ...and the page equals a page built new at the same camera                 OK
+the books' Picture of Construction: ...whose camera is the screen's, unmoved                                   OK
+the books' Picture of Construction: every width foots as painted at fit, 200% and 400%                         OK
+the books' Picture of Construction: ...and hairline() is the bands each layout draws at MIN_PX, its count and its sum OK
+the books' Picture of Construction: the hairline count never rises as the zoom rises, fit to 800%              OK
+  the books' Picture of Construction: a double-click on src:foreignIncome (2 px at fit), 800% at (0.0, 1820.0)
+the books' Picture of Construction: a double-click on a node puts that node in view, zoomed in on              OK
+the books' Picture of Construction: another business's page and back opens it at fit again                     OK
+an iconless first-column refund tag comes and goes with unique tag keys                                        OK
+...the same Sankey pane survives all three transitions                                                         OK
+...all four graphics remain attached to their owning labels at every transition                                OK
+...kept and fresh signatures agree after each transition                                                       OK
+...kept and fresh pixels are identical after each transition                                                   OK
+presentation counts: SankeyPresentation[globes=2, hatched=0, unrelatedBoxes=5, unrelatedLabels=5, dimBoxes=0, dimLabels=0, litRibbons=1, dimRibbons=5, ribbons=true, chainHatches=true, chainLights=true, transitions=true, fresh=true]
+TradeRiver fires globe and unrelated box/label conditions                                                      OK
+ordinary TradeRiver globe boxes are not hatched                                                                OK
+ordinary node hover never dims unrelated boxes or labels                                                       OK
+ordinary node hover still lights and dims ribbons                                                              OK
+ChainPane still hatches globe boxes                                                                            OK
+ChainPane still lights selected paths and abroad node marks                                                    OK
+all ordinary factories reset reused chain styling and ChainPane restores it                                    OK
+reused and fresh ordinary drawers have equal signatures                                                        OK
+--- 6. the bank's sheet (UX22, mockup 18): each band its row's figure by id, the bank its TOTAL ASSETS, the loans their gross, every node footed ---
+the young town, 36 sheets (18 of them a year ago), 3 with a line below nothing
+fixture: the months drew sheets this month and a year ago                                                      OK
+the bank's sheet: refused() is empty for every Sankey drawn (36)                                               OK
+the bank's sheet: foot() is empty for every Sankey drawn: every node foots within a cent                       OK
+the bank's sheet: every Sankey laid out to scale at the panel's width and Wide's                               OK
+the bank's sheet: every tone is a Palette colour                                                               OK
+every band is its row's figure, by the row's id: each line, the allowance's closing band, TOTAL EQUITY         OK
+the bank's node is TOTAL ASSETS (and what a line below nothing drew on the other side)                         OK
+the loans' node is their gross                                                                                 OK
+--- 7. trade by partner (UX22, mockup 19): every ribbon a cell, each nation its year's value, the city footed by its closing band ---
+3 years to date and 3 months drawn by partner; 6 with goods beyond the named
+fixture: the town traded with partners: years to date and months were drawn, some with goods beyond the named  OK
+trade by partner: refused() is empty for every Sankey drawn (6)                                                OK
+trade by partner: foot() is empty for every Sankey drawn: every node foots within a cent                       OK
+trade by partner: every Sankey laid out to scale at the panel's width and Wide's                               OK
+trade by partner: every tone is a Palette colour                                                               OK
+every ribbon is a cell of PartnerTrade's (a named good's alone, the rest's summed by nation)                   OK
+each nation's node is its yearImportValue or yearExportValue (the month's: its month's value)                  OK
+the city foots with its closing band, sold past bought or bought past sold                                     OK
+...and so does the month's, off PartnerTrade.monthCells()                                                      OK
+--- 8. the books' money (UX21): every sector with a plant, on both cities ---
+the young town, months 20 to 46: 47 sector-months with a plant, 47 of them with books and a Sankey, 33 with a profit and 14 with a loss, 28 that kept something and 5 that drew from their cash (5 of them with a profit made), 26 paying owners; 9 with a sales tax refunded, 17 with a coupon abroad, 5 with a cost paid back, 40 with lines outside the trading result, 21 plain (revenue line only into the revenue)
+    sectors seen: [Agriculture, Construction, Industry, Luxury Retail, Manufacturing, Real Estate, Restaurants, Retail]; statement rows that came out as money in (a refund or a cost paid back), by months: {sale Construction / Material escalation=5, salesTax=9}
+the young town, every month: refused() is empty for every books' Sankey (47 sector-months)                     OK
+the young town, every month: foot() is empty: every node's ins and outs foot within a cent                     OK
+the young town, every month: every node's box is as tall as its bands' thicknesses, to a px, at the panel's width and Wide's OK
+the young town, every month: every tone is a Palette colour                                                    OK
+the young town, every month: every sector with a plant standing had its month's books, and so a Sankey (47 of them, 47 drawn) OK
+the young town, every month: the Out rows foot to the statement's revenue line, the In rows to its cost of sales line OK
+the young town, every month: the revenue node is the revenue line (and the refunded sales tax, the coupon abroad and a cost paid back, bands into it) OK
+the young town, every month: each cost node is its row of the income statement                                 OK
+the young town, every month: the cost of sales is split by the flow's In rows: abroad and the town's sellers sum to the row OK
+the young town, every month: the profit node is the PROFIT line (a loss is the loss node's band, its figure); outside it lies sankeyFoot(), outsideTotal() OK
+the young town, every month: its owners are the cash flow's DIVIDENDS and BOUGHT_BACK                          OK
+the young town, every month: what it kept is the profit less what it paid its owners, and where it paid more, drawn from its cash is the rest OK
+the city of millions at month 49: 8 sector-months with a plant, 8 of them with books and a Sankey, 0 with a profit and 8 with a loss, 0 that kept something and 1 that drew from their cash (0 of them with a profit made), 1 paying owners; 6 with a sales tax refunded, 1 with a coupon abroad, 0 with a cost paid back, 8 with lines outside the trading result, 1 plain (revenue line only into the revenue)
+    sectors seen: [Agriculture, Construction, Industry, Luxury Retail, Manufacturing, Real Estate, Restaurants, Retail]; statement rows that came out as money in (a refund or a cost paid back), by months: {salesTax=6}
+the city of millions: refused() is empty for every books' Sankey (8 sector-months)                             OK
+the city of millions: foot() is empty: every node's ins and outs foot within a cent                            OK
+the city of millions: every node's box is as tall as its bands' thicknesses, to a px, at the panel's width and Wide's OK
+the city of millions: every tone is a Palette colour                                                           OK
+the city of millions: every sector with a plant standing had its month's books, and so a Sankey (8 of them, 8 drawn) OK
+the city of millions: the Out rows foot to the statement's revenue line, the In rows to its cost of sales line OK
+the city of millions: the revenue node is the revenue line (and the refunded sales tax, the coupon abroad and a cost paid back, bands into it) OK
+the city of millions: each cost node is its row of the income statement                                        OK
+the city of millions: the cost of sales is split by the flow's In rows: abroad and the town's sellers sum to the row OK
+the city of millions: the profit node is the PROFIT line (a loss is the loss node's band, its figure); outside it lies sankeyFoot(), outsideTotal() OK
+the city of millions: its owners are the cash flow's DIVIDENDS and BOUGHT_BACK                                 OK
+the city of millions: what it kept is the profit less what it paid its owners, and where it paid more, drawn from its cash is the rest OK
+over the run, both sides of the profit's closing occur: a month with a profit (33) and a loss (22)             OK
+...and of what it kept: a month that kept some of its profit (28) and one that paid its owners past it, drawn from its cash (6) OK
+SankeyCheck: all OK

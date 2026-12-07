@@ -211,6 +211,7 @@ public class BooksPanelCheck {
                 b.showing() + " on " + b.sectorsTab());
         list("as it stands");
         orders("as it stands");
+        chainDefault();
         chainBoth("as it stands");
         chainEmpty();
         tabs();
@@ -295,6 +296,10 @@ public class BooksPanelCheck {
         double sum = 0;
         for (SectorsView.Row r : all) sum += r.kept();
         check(when + ": KEPT is what every business kept, summed", BooksBench.sectorMoney(sum).equals(after("KEPT")), after("KEPT") + " for " + BooksBench.sectorMoney(sum));
+        SectorsView.Figures figures = SectorsView.figures(g.getSectorBooks(), SectorsView.marketOrder(g));
+        String losing = String.valueOf(figures.losing().size());
+        check(when + ": KEPT is what the businesses kept", after("KEPT").startsWith(BooksBench.sectorMoney(figures.kept())), after("KEPT") + " for " + BooksBench.sectorMoney(figures.kept()));
+        check(when + ": LOSING is how many lost", after("LOSING").equals(losing) || after("LOSING").equals(losing + " of " + SectorsView.marketOrder(g).size()), after("LOSING") + " for " + losing);
 
         // The gate that holds most of the plants is said once, on top, and on no row.
         List<String> words = b.words();
@@ -398,7 +403,8 @@ public class BooksPanelCheck {
     static void tabs() throws Exception {
         List<String> tabs = BooksBench.sectorTabs();
         check("the three tabs are chips at the head of the list", b.words().containsAll(tabs), b.words().toString());
-        check("The chain opens its page, the three tabs still over it", b.press(tabs.get(2)) && tabs.get(2).equals(b.sectorsTab()) && b.words().contains("THE CHAIN, FROM THE GROUND TO THE SHOPS")
+        check("The chain opens By stage by its chip, the three tabs still over it", b.press(tabs.get(2)) && b.press("By stage") && b.chainViewsPicked().equals(List.of("By stage"))
+                && tabs.get(2).equals(b.sectorsTab()) && b.words().contains("THE CHAIN, FROM THE GROUND TO THE SHOPS")
                 && b.words().containsAll(tabs) && b.all("sectors.row.").isEmpty(), b.sectorsTab());
         check("...and The list is back under its tab", b.press(tabs.get(1)) && tabs.get(1).equals(b.sectorsTab()) && !b.all("sectors.row.").isEmpty(), b.sectorsTab());
         check("The economy opens its page, the three tabs over it, and The list is back under its tab", b.press(tabs.get(0)) && b.showing().equals("showSectorMenu|" + tabs.get(0))
@@ -409,6 +415,29 @@ public class BooksPanelCheck {
 
     /** How many breaks, over the cities read so far, are all abroad and how many are only part: the fixture the break's words are held on. */
     static int sawAll = 0, sawPart = 0;
+
+    /** UX26 opens The chain on its Picture, in Wide; no view chip has been pressed yet. */
+    static void chainDefault() throws Exception {
+        check("The chain's first tab press opens Picture in Wide", b.press(BooksBench.sectorTabs().get(2))
+                && b.chainViewsPicked().equals(List.of("Picture")) && b.chainPictureOnShow() && !b.inPanel(),
+                b.chainViewsPicked() + ", picture " + b.chainPictureOnShow() + ", panel " + b.inPanel());
+        chainFigures("Picture default");
+        chainBreaks("Picture default", ChainView.of(g), "Picture", true);
+    }
+
+    /** UX26 replaces the chain's old four headlines on both views with these three sale-record figures and notes. */
+    static void chainFigures(String when) throws Exception {
+        ChainView.Chain picture = ChainView.picture(g);
+        ChainView.Figures f = picture.figures();
+        List<String> words = b.words().stream().map(w -> w.replace("\n", " ")).toList();
+        check(when + ": fixture: the sale record buys and sells abroad", picture.recorded() && f.imported() > 0 && f.exported() > 0 && f.bought() > f.imported(), f.toString());
+        check(when + ": IMPORTED is the sale record's imports, with its share of all the businesses bought",
+                after("IMPORTED").equals(BooksBench.sectorMoney(f.imported())) && words.contains(f.importedNote()), after("IMPORTED") + " / " + words);
+        check(when + ": EXPORTED is the sale record's exports, with its largest good's share",
+                after("EXPORTED").equals(BooksBench.sectorMoney(f.exported())) && words.contains(f.exportedNote()), after("EXPORTED") + " / " + words);
+        check(when + ": THE BALANCE is the sale record's balance, sold abroad less bought",
+                after("THE BALANCE").equals(BooksBench.sectorMoney(f.balance())) && words.contains("sold abroad less bought"), after("THE BALANCE") + " / " + words);
+    }
 
     /** The chain in the panel and then wide: the same page at the two widths. */
     static void chainBoth(String when) throws Exception {
@@ -422,11 +451,15 @@ public class BooksPanelCheck {
         b.sectors();
     }
 
-    /** Back on the chain's page after a door took the page away: the rail lands on The list, so the tab is pressed again, and wide the page is widened again. */
-    static void backToChain(boolean wide) throws Exception {
+    /** Back on the same chain view and width after a door took the page away: the rail lands on The list, so the tab and view are pressed again. */
+    static void backToChain(String view, boolean wide) throws Exception {
         b.sectors();
         b.press(BooksBench.sectorTabs().get(2));
-        if (wide) b.wide();
+        boolean picked = b.press(view);
+        if (wide) b.wide(); else b.panel();
+        check("back to the chain: " + view + " opens by its chip", picked && b.chainViewsPicked().equals(List.of(view))
+                && b.chainPictureOnShow() == "Picture".equals(view), b.chainViewsPicked() + ", picture " + b.chainPictureOnShow());
+        check("back to the chain: " + view + " is " + (wide ? "wide" : "in the panel"), b.inPanel() != wide, String.valueOf(b.inPanel()));
     }
 
     /** What a row says it ran at as a share, from the row's own getters (the bar's fill under the list's row too): the grocers' handed over, a landlord's homes let, a plant's rate. */
@@ -448,27 +481,21 @@ public class BooksPanelCheck {
         return k.gateWord() + (word.isBlank() ? "" : " · " + word);
     }
 
-    /** The chain as drawn is ChainView's: four figures, a row a link with something standing (stage by stage, market order), an icon on its stage's line for each bare one, a line a break. */
+    /** By stage as drawn is ChainView's: the sale-record figures, a row a standing link, an icon a bare one and a line a break. */
     static void chain(String when, boolean wide) throws Exception {
         List<String> tabs = BooksBench.sectorTabs();
         check(when + ": The chain opens by its tab, the three tabs over it", b.press(tabs.get(2)) && tabs.get(2).equals(b.sectorsTab()) && b.words().containsAll(tabs), b.sectorsTab());
+        check(when + ": By stage opens by its chip", b.press("By stage") && b.chainViewsPicked().equals(List.of("By stage")) && !b.chainPictureOnShow(), b.chainViewsPicked().toString());
+        if (wide) b.wide(); else b.panel();
+        check(when + ": By stage is " + (wide ? "wide" : "in the panel"), b.inPanel() != wide, String.valueOf(b.inPanel()));
+        chainFigures(when + ", By stage");
         ChainView.Chain chain = ChainView.of(g);
         List<SectorsView.Row> rows = SectorsView.rows(g);
-        SectorsView.Figures f = SectorsView.figures(g.getSectorBooks(), SectorsView.marketOrder(g));
         List<String> words = new ArrayList<>();
         for (String w : b.words()) words.add(w.replace("\n", " "));
 
-        // The four figures: the list's KEPT and LOSING, and the chain's own.
-        String losing = String.valueOf(f.losing().size());
-        check(when + ": KEPT is what the businesses kept, as the list says it", after("KEPT").startsWith(BooksBench.sectorMoney(f.kept())), after("KEPT") + " for " + BooksBench.sectorMoney(f.kept()));
-        check(when + ": LOSING is how many lost, as the list says it", after("LOSING").equals(losing) || after("LOSING").equals(losing + " of " + SectorsView.marketOrder(g).size()), after("LOSING") + " for " + losing);
+        // The original stage model still has the same bought and sold sums beneath the new headlines.
         ChainView.Side bought = chain.bought(), sold = chain.sold();
-        String boughtShare = Double.isFinite(bought.abroadShare()) ? pct(bought.abroadShare()) : "–", soldShare = Double.isFinite(sold.abroadShare()) ? pct(sold.abroadShare()) : "–";
-        check(when + ": BOUGHT ABROAD is the share of what they buy that goes abroad: " + boughtShare, after("BOUGHT ABROAD").equals(boughtShare), after("BOUGHT ABROAD"));
-        check(when + ": SOLD ABROAD is the share of what they sell that goes abroad: " + soldShare, after("SOLD ABROAD").equals(soldShare), after("SOLD ABROAD"));
-        String boughtNote = BooksBench.sectorMoney(bought.abroad()) + " of the " + BooksBench.sectorMoney(bought.total()) + " they buy a month";
-        String soldNote = BooksBench.sectorMoney(sold.abroad()) + " of " + BooksBench.sectorMoney(sold.total()) + " they sell a month";
-        check(when + ": under them, \"" + boughtNote + "\" and \"" + soldNote + "\"", words.contains(boughtNote) && words.contains(soldNote), words.toString());
         check(when + ": fixture: the town buys and sells abroad", bought.abroad() > 0 && sold.abroad() > 0 && bought.total() > bought.abroad(), bought + " " + sold);
 
         // The views' switch is drawn only with two views or more.
@@ -484,8 +511,10 @@ public class BooksPanelCheck {
         check(when + ": no label is a raw name or a number that is not one", raw.isEmpty(), raw);
 
         // A row each for the links with something standing, stage by stage in the market order, and none for a bare one.
+        List<ChainView.Stage> stages = ChainView.businessStages();
+        check(when + ": By stage keeps exactly the original four business stages", stages.equals(List.of(ChainView.Stage.GROUND, ChainView.Stage.WORKS, ChainView.Stage.MAKERS, ChainView.Stage.SHOPS)), stages.toString());
         List<String> want = new ArrayList<>(), bareKeys = new ArrayList<>();
-        for (ChainView.Stage st : ChainView.Stage.values()) {
+        for (ChainView.Stage st : stages) {
             for (ChainView.Link l : ChainView.inStage(chain, st)) (l.standing() ? want : bareKeys).add(l.sector().key());
         }
         List<String> drawn = new ArrayList<>();
@@ -495,7 +524,7 @@ public class BooksPanelCheck {
         check(when + ": no row for a sector with nothing standing", bareKeys.stream().noneMatch(drawn::contains), bareKeys.toString());
 
         String wrong = "", notMuted = "", bars = "";
-        for (ChainView.Stage st : ChainView.Stage.values()) {
+        for (ChainView.Stage st : stages) {
             for (ChainView.Link l : ChainView.inStage(chain, st)) {
                 if (!l.standing()) continue;
                 String k = l.sector().key();
@@ -523,7 +552,7 @@ public class BooksPanelCheck {
 
         // Each stage's line, and an icon on it for each bare sector, with how many and why.
         String lines = "", icons = "";
-        for (ChainView.Stage st : ChainView.Stage.values()) {
+        for (ChainView.Stage st : stages) {
             String line = b.at("chain.stage." + st);
             if (line == null || !line.startsWith(st.label().toUpperCase(java.util.Locale.ROOT))) lines += " " + st + " " + line;
             List<String> should = new ArrayList<>();
@@ -537,6 +566,32 @@ public class BooksPanelCheck {
         check(when + ": a line a stage, in its words in capitals", lines.isEmpty(), lines);
         check(when + ": each bare sector is an icon on its stage's line, with how many and the first two reasons, and a stage with none has none", icons.isEmpty(), icons);
 
+        chainBreaks(when + ", By stage", chain, "By stage", wide);
+
+        // By stage's doors: a row and a bare sector's icon each open their sector.
+        if (!bareKeys.isEmpty()) {
+            b.click("chain.bare." + bareKeys.get(0));
+            check(when + ": an icon on a stage's line opens its sector's books", bareKeys.get(0).equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
+            backToChain("By stage", wide);
+        }
+        String first = want.stream().filter(k -> !k.equals(g.getSectors().freight().key())).findFirst().orElse(null);
+        if (first != null) {
+            b.click("chain.row." + first);
+            check(when + ": a row opens its sector's books", first.equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
+            backToChain("By stage", wide);
+        }
+        if (want.contains(g.getSectors().freight().key())) {
+            b.click("chain.row." + g.getSectors().freight().key());
+            check(when + ": the Freight row opens Infrastructure's Freight page", b.showing().startsWith("showInfrastructureMenu") && "Freight".equals(b.infrastructurePage()),
+                    b.showing() + " on " + b.infrastructurePage());
+            backToChain("By stage", wide);
+        }
+        check(when + ": ...and The list is back under its tab", b.press(tabs.get(1)) && tabs.get(1).equals(b.sectorsTab()), b.sectorsTab());
+    }
+
+    /** The unchanged break list and its maker door on Picture and By stage, returning to the same view and width. */
+    static void chainBreaks(String when, ChainView.Chain chain, String view, boolean wide) throws Exception {
+        check(when + ": WHERE THE CHAIN BREAKS is said", b.words().contains("WHERE THE CHAIN BREAKS"), b.chainViewsPicked().toString());
         // Where the chain breaks: a line a break, in the model's order, each with its figure.
         List<String> breaks = new ArrayList<>();
         for (ChainView.Break k : chain.breaks()) breaks.add("chain.break." + k.good().name());
@@ -556,31 +611,12 @@ public class BooksPanelCheck {
             else sawPart++;
         }
 
-        // The doors: a row, a bare sector's icon and a break each open their sector.
-        if (!bareKeys.isEmpty()) {
-            b.click("chain.bare." + bareKeys.get(0));
-            check(when + ": an icon on a stage's line opens its sector's books", bareKeys.get(0).equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
-            backToChain(wide);
-        }
-        String first = want.stream().filter(k -> !k.equals(g.getSectors().freight().key())).findFirst().orElse(null);
-        if (first != null) {
-            b.click("chain.row." + first);
-            check(when + ": a row opens its sector's books", first.equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
-            backToChain(wide);
-        }
-        if (want.contains(g.getSectors().freight().key())) {
-            b.click("chain.row." + g.getSectors().freight().key());
-            check(when + ": the Freight row opens Infrastructure's Freight page", b.showing().startsWith("showInfrastructureMenu") && "Freight".equals(b.infrastructurePage()),
-                    b.showing() + " on " + b.infrastructurePage());
-            backToChain(wide);
-        }
-        if (!chain.breaks().isEmpty()) {
-            ChainView.Break k = chain.breaks().get(0);
-            b.click("chain.break." + k.good().name());
-            check(when + ": a break opens its maker's books: " + k.maker().label(), k.maker().key().equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
-            backToChain(wide);
-        }
-        check(when + ": ...and The list is back under its tab", b.press(tabs.get(1)) && tabs.get(1).equals(b.sectorsTab()), b.sectorsTab());
+        ChainView.Break k = chain.breaks().stream().findFirst().orElse(null);
+        boolean door = k != null && idsOf("chain.break.").contains("chain.break." + k.good().name());
+        if (door) b.click("chain.break." + k.good().name());
+        check(when + ": a break opens its maker's books: " + (k == null ? "no break in fixture" : k.maker().label()),
+                door && k.maker().key().equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
+        backToChain(view, wide);
     }
 
     /** With no month recorded the chain says so and draws no row: every business's month taken away, then put back. */
@@ -591,6 +627,7 @@ public class BooksPanelCheck {
         try {
             b.sectors();
             b.press(tabs.get(2));
+            check("empty books: By stage opens by its chip", b.press("By stage") && b.chainViewsPicked().equals(List.of("By stage")), b.chainViewsPicked().toString());
             check("empty books: the books are empty", g.getSectorBooks().isEmpty(), "");
             check("empty books: the chain says \"Nothing recorded yet\" and draws no row, no stage and no break", b.words().contains("Nothing recorded yet") && b.all("chain.row.").isEmpty()
                     && b.all("chain.stage.").isEmpty() && b.all("chain.break.").isEmpty(), b.words().toString());
@@ -599,7 +636,7 @@ public class BooksPanelCheck {
             for (var e : held.entrySet()) if (e.getValue() != null) swap(e.getKey(), e.getValue());
             b.sectors();
         }
-        check("the books are back, and the chain's rows with them", !g.getSectorBooks().isEmpty() && b.press(tabs.get(2)) && !b.all("chain.row.").isEmpty() && b.press(tabs.get(1)), "");
+        check("the books are back, and the chain's rows with them", !g.getSectorBooks().isEmpty() && b.press(tabs.get(2)) && b.press("By stage") && !b.all("chain.row.").isEmpty() && b.press(tabs.get(1)), "");
     }
 
     /** A business's month put in another's place (null takes it away, as a business with nothing recorded), and the month that stood there. */
@@ -1719,7 +1756,9 @@ public class BooksPanelCheck {
         }
         b.sectorsOrder(SectorsView.Order.FAMILY);
         b.press(BooksBench.sectorTabs().get(2));
-        fits("the chain");
+        check("chain fit: By stage opens by its chip", b.press("By stage") && b.chainViewsPicked().equals(List.of("By stage")), b.chainViewsPicked().toString());
+        b.panel();
+        fits("the chain, By stage");
         b.press(BooksBench.sectorTabs().get(1));
         for (Sector s : g.getSectors().all()) {
             String bad = "";

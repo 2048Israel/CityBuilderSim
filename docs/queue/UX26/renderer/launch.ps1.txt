@@ -1,0 +1,45 @@
+param([string]$ArgumentFile,[string]$Tag)
+$ErrorActionPreference='Stop'
+$base=$PSScriptRoot
+$out=Join-Path $base $Tag
+$nativeArgs=@([IO.File]::ReadAllText($ArgumentFile).Split([char]0) | Where-Object {$_.Length -gt 0} | ForEach-Object { $_ -replace '/c/','C:/' })
+$allChecks=$nativeArgs -contains 'ham.citybuildersim.AllChecks'
+if($allChecks){$admitPath=$base.Replace('\','/')+'/bin/admit.cmd';$nativeArgs=@("-Dcbs.admit=$admitPath",'-Dcbs.parallel=1')+$nativeArgs}
+function QuoteArg([string]$a){'"'+(($a -replace '(\*)"','$1$1\"') -replace '(\+)$','$1$1')+'"'}
+$info=[Diagnostics.ProcessStartInfo]::new()
+$info.FileName='C:/Program Files/Java/jdk-21/bin/java.exe'
+$info.Arguments=(@($nativeArgs | ForEach-Object {QuoteArg $_}) -join ' ')
+$info.UseShellExecute=$false; $info.CreateNoWindow=$true
+$info.RedirectStandardOutput=$true; $info.RedirectStandardError=$true
+if($allChecks){$info.EnvironmentVariables['UX26_RASTER_ADMIT_OWNER']=$out+'.pid'}
+[IO.File]::WriteAllText($out+'.command.txt',$info.FileName+' '+$info.Arguments+"`n",[Text.UTF8Encoding]::new($false))
+$p=[Diagnostics.Process]::new();$p.StartInfo=$info
+do {$pct=(Get-Counter '\Memory\% Committed Bytes In Use').CounterSamples.CookedValue;if($pct -gt 80){[Console]::Error.WriteLine("held committed=$pct");Start-Sleep -Seconds 15}}while($pct -gt 80)
+$null=$p.Start();$identity=$p.StartTime.ToUniversalTime().ToString('o')
+[IO.File]::WriteAllText($out+'.pid',"pid=$($p.Id) start=$identity memory=$pct`n")
+[Console]::Error.WriteLine("$Tag started native=$($p.Id) start=$identity committed=$pct")
+$readOut=$p.StandardOutput.BaseStream.CopyToAsync([Console]::OpenStandardOutput())
+$readErr=$p.StandardError.BaseStream.CopyToAsync([Console]::OpenStandardError())
+$seen=@{};$deadline=[DateTime]::UtcNow.AddMilliseconds(7200000);$nextProgress=[DateTime]::UtcNow.AddSeconds(30)
+while(-not $p.WaitForExit(1000)){
+ if($allChecks){
+  foreach($child in @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id) AND Name='java.exe'")){
+   if(-not $seen.ContainsKey([int]$child.ProcessId)){
+    $childP=Get-Process -Id $child.ProcessId -ErrorAction Stop
+    $line="pid=$($childP.Id) start=$($childP.StartTime.ToUniversalTime().ToString('o')) parent=$($p.Id) command=$($child.CommandLine)"
+    [IO.File]::AppendAllText((Join-Path $base 'harness-pids.log'),$line+"`n");[Console]::Error.WriteLine($line);$seen[[int]$child.ProcessId]=$line
+   }
+  }
+ }
+ if([DateTime]::UtcNow -ge $nextProgress){[Console]::Error.WriteLine("$Tag running native=$($p.Id)");$nextProgress=[DateTime]::UtcNow.AddSeconds(30)}
+ if([DateTime]::UtcNow -gt $deadline){
+  $live=Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+  if($live -and $live.StartTime.ToUniversalTime().ToString('o') -eq $identity){taskkill.exe /PID $p.Id /T /F}
+  throw "Owned native=$($p.Id) timeout"
+ }
+}
+$p.WaitForExit();$code=$p.ExitCode
+$null=$readOut.GetAwaiter().GetResult();$null=$readErr.GetAwaiter().GetResult()
+[IO.File]::WriteAllText($out+'.exit',"$code`n")
+[Console]::Error.WriteLine("$Tag exit=$code native=$($p.Id) start=$identity ended=$($p.HasExited)")
+$p.Dispose();exit $code

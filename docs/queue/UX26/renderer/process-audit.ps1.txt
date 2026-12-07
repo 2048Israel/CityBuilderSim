@@ -1,0 +1,24 @@
+$ErrorActionPreference='Stop'
+$root=$PSScriptRoot
+$receipts=@()
+foreach($file in Get-ChildItem -LiteralPath $root -Filter '*.pid'){
+ $receipts+=@{tag=$file.BaseName;line=[IO.File]::ReadAllText($file.FullName).Trim()}
+}
+foreach($line in @(Get-Content -LiteralPath (Join-Path $root 'harness-pids.log') -ErrorAction SilentlyContinue)){$receipts+=@{tag='registered-harness';line=$line}}
+# Earlier compiler starts were recorded in tool output before the same target compile tag was reused.
+$receipts+=@{tag='compile1';line='pid=36608 start=2026-12-07T00:34:04.7772999Z exit=0'}
+$receipts+=@{tag='compile2';line='pid=23012 start=2026-12-07T00:35:30.0753528Z exit=0'}
+$receipts+=@{tag='compile3';line='pid=6140 start=2026-12-07T00:36:20.8449221Z exit=0'}
+$output=@();$liveCount=0
+foreach($receipt in $receipts){
+ if($receipt.line -notmatch 'pid=(\d+) start=([^\s]+)'){throw "Bad receipt $($receipt.tag)"}
+ $ownedId=[int]$Matches[1];$started=$Matches[2]
+ $p=Get-Process -Id $ownedId -ErrorAction SilentlyContinue
+ $same=$p -and $p.StartTime.ToUniversalTime().ToString('o') -eq $started
+ if($same){$liveCount++}
+ $output+="$($receipt.tag) $($receipt.line) same_identity_live=$([bool]$same)"
+}
+$output+="owned_receipts=$($receipts.Count) same_identity_live=$liveCount"
+[IO.File]::WriteAllText((Join-Path $root 'process-audit.txt'),($output -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
+$output[-1]
+if($liveCount -gt 0){exit 1}

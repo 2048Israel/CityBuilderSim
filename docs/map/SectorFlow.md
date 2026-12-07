@@ -1,6 +1,6 @@
 # SectorFlow.java - 294 lines · 18 methods · 4 constants · model
 
-`ham/citybuildersim/SectorFlow.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorFlow.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > One business's month as a flow (0.7.30): what went in, what its plant made
 > of it and what held the plant back, and what came out - each good's units
@@ -33,7 +33,7 @@
 
 **Uses:** [Good](Good.md) (10), [Sector](Sector.md) (8), [BuildCard](BuildCard.md) (4), [GoodsMarket](GoodsMarket.md) (2), [Formats](Formats.md) (2), [Game](Game.md) (1), [Statement](Statement.md) (1), [Markets](Markets.md) (1), [Construction](Construction.md) (1), [RealEstate](RealEstate.md) (1)
 
-**Used by (21):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptCheck](KeptCheck.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorView](SectorView.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md)
+**Used by (22):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainPictureCheck](ChainPictureCheck.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptCheck](KeptCheck.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorView](SectorView.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md)
 
 ## Sections
 

@@ -1,0 +1,5 @@
+param([string]$Phase='mend',[string]$Tag=$Phase,[string]$Mode='')
+$root=(Get-Location).Path.Replace('\','/')
+$cp=$root+'/target/UX26-trace/'+$Phase+'-classes;'+[IO.File]::ReadAllText($root+'/target/UX26-trace/cp.txt').Trim()
+$opts=@('-cp',('"'+$cp+'"'),'ham.citybuildersim.MendGuard');if($Mode){$opts+=$Mode}
+& ./target/UX26-trace/jvm.ps1 -Tag $Tag -JvmArgs $opts

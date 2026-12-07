@@ -1,0 +1,13 @@
+BEFORE ed9b03600c8ccb35886cbf734273a75c2907cc60; AFTER 0aa5fc6aab90fbe090ed76b7592c9f4905663eab.
+Fresh final compile retry1 exit0; first exit4 caused by target javac @argfile backslash parsing, preserved/corrected target-only.
+Native actual exits: MapHooksCheck=0, FrameCheck=0, SankeyCheck=0, ChainViewCheck=0, ChainPictureCheck=0, UiSteadyCheck=0, SectorPictureCheck=1.
+Native Sector: exactly3 big-city fixture-coverage reds, Haulage/Rail freight/Port handling:0 model input rows outside SectorView.
+Current3 failure lines byte-equal prior native log; SectorPictureCheck SHA256 identical on d76/ED9/final:7e4fc0f0978fb099d18253ba899bfbef391874fdf79dda1dfec35173be9059aa.
+Unchanged final BOX SectorPictureCheck exit0 (203s); native remains red. Parent classification requested.
+BOX full KeptCheck exit0 (545s); hard KeptTimingCheck exit0 (196s).
+Wrong TimingCheck --timing attempt1 exit0 ran ONLY hard KeptTimingCheck (192s): explicitly no TimingCheck verdict.
+Corrected parent-authorized plain TimingCheck attempt2 exit0 (19s): actual TimingCheck + soft-skipped KeptTimingCheck.
+No actual SLOWER/overbudget findings in full Kept or hard KeptTiming logs; plain companion: SKIPPED soft timing: KeptTimingCheck: every section is a clock's verdict.
+All complete native logs/PIDs/commands/counters: cl-UX26-after/target/UX26-final-evidence/after-combined/local/guards/<Name>.
+All complete box artifacts: cl-UX26-final-box/target/UX26-final-evidence/after-combined/box/<Name>-attemptN.
+No tracked edits; baseline/after/final-box remain clean detached exact pins. No owned job remains at Phase1 boundary.

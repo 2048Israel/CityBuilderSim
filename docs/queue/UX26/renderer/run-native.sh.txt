@@ -1,0 +1,13 @@
+#!/bin/bash
+set -u
+cd "$(dirname "$0")/../.."
+export PATH="$PWD/target/UX26-raster/bin:/c/Documents/Maven/apache-maven-3.9.16/bin:$PATH"
+unset JAVA_HOME
+export MAVEN_SKIP_RC=true
+export JDK_JAVA_OPTIONS='-XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100 -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dprism.order=sw -Dcbs.display=native'
+# Existing suite-only route keeps generated tracked docs untouched; the full registered main is unmodified.
+export CBS_CHECK_PART=renderer-lifecycle
+./batch-check.sh --here ChainPictureCheck > target/UX26-raster/native-registered.log 2>&1
+code=$?
+printf '%s\n' "$code" > target/UX26-raster/native-registered.exit
+exit "$code"

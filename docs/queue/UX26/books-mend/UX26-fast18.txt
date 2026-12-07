@@ -1,0 +1,3 @@
+data      cbs.earth already set; cbs.world already set;
+compile   FAILED - whole output: target/checks/compile.txt
+    ham/citybuildersim/BooksPanelCheck.java:[334,31] variable f is already defined in method list(java.lang.String)

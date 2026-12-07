@@ -1189,6 +1189,44 @@ public class MapHooksCheck {
         b.frame.open("ground", null, null);
         b.openSectorsTop("The chain");
         b.drawn();
+        double[] camera = b.chainCamera();
+        check("Picture first opened from ground is Wide, at fit and without map call-outs",
+                "wide".equals(b.frame.mode()) && java.util.Arrays.equals(camera, new double[] {1, 0, 0})
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.mode() + " " + java.util.Arrays.toString(camera));
+        check("the Picture's path names Sectors, The chain and The picture",
+                b.frame.crumbs().equals(List.of("Sectors", "The chain", "The picture")), b.frame.crumbs().toString());
+
+        b.zoomChain();
+        camera = b.chainCamera();
+        check("fixture: the visible Picture's own camera is zoomed and panned before leaving for ground",
+                camera[0] > 1 && camera[1] > 0 && camera[2] > 0, java.util.Arrays.toString(camera));
+        b.frame.close();
+        b.openSectorsTop("The chain");
+        b.drawn();
+        camera = b.chainCamera();
+        check("Picture reopened from ground resets that camera to fit in Wide, with no map call-outs",
+                "wide".equals(b.frame.mode()) && java.util.Arrays.equals(camera, new double[] {1, 0, 0})
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.mode() + " " + java.util.Arrays.toString(camera));
+
+        b.frame.pathButton(null);
+        b.drawn();
+        check("Back from Picture reaches the actual Sectors list, with no chain call-outs",
+                b.frame.crumbs().equals(List.of("Sectors"))
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.crumbs().toString());
+        b.openSectorsTop("The chain");
+        b.frame.crumb("Sectors");
+        b.drawn();
+        check("the Sectors crumb from Picture reaches the actual list, with no chain call-outs",
+                b.frame.crumbs().equals(List.of("Sectors"))
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.crumbs().toString());
+
+        b.openSectorsTop("The chain");
+        b.frame.pathButton("Back to the panel");
+        b.drawn();
         List<List<String>> said = MapBench.calloutsOf(g);
         check("fixture: The chain in the panel, the town on the map", "panel".equals(b.frame.mode()) && b.townBox() != null, b.frame.mode());
         check("what comes in: all the businesses buy abroad, and where the chain breaks, ChainView's", b.calloutIn().equals(said.get(0)), b.calloutIn() + " against " + said.get(0));
@@ -1200,12 +1238,20 @@ public class MapHooksCheck {
         b.drawn();
         said = MapBench.calloutsOf(g);
         check("a month: the new month's", b.calloutIn().equals(said.get(0)) && b.calloutOut().equals(said.get(1)));
+        b.zoomChain();
+        camera = b.chainCamera();
+        check("fixture: the visible Picture's own camera is zoomed and panned before leaving for The list",
+                camera[0] > 1 && camera[1] > 0 && camera[2] > 0, java.util.Arrays.toString(camera));
         b.openSectorsTop("The list");
         b.drawn();
         check("the list beside the map has none", b.calloutIn().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null);
         b.openSectorsTop("The chain");
-        b.frame.pathButton("Wide");
         b.drawn();
+        camera = b.chainCamera();
+        check("Picture reopened from The list resets that camera to fit in Wide, with no map call-outs",
+                "wide".equals(b.frame.mode()) && java.util.Arrays.equals(camera, new double[] {1, 0, 0})
+                        && b.calloutIn().isEmpty() && b.calloutOut().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null,
+                b.frame.mode() + " " + java.util.Arrays.toString(camera));
         check("The chain laid wide has none on the map under it", "wide".equals(b.frame.mode()) && b.calloutInBox() == null);
         b.frame.key(KeyCode.ESCAPE);
         b.drawn();
@@ -1213,6 +1259,31 @@ public class MapHooksCheck {
         b.frame.close();
         b.drawn();
         check("the page put away, none", b.calloutInBox() == null && b.calloutOutBox() == null);
+
+        b.openSectorsTop("The chain");
+        List<MapBench.ChainTarget> hits = b.chainTargets();
+        check("fixture: real small sector box, works and held-tank hit targets are all present",
+                hits.stream().map(MapBench.ChainTarget::kind).collect(java.util.stream.Collectors.toSet()).equals(Set.of("box", "works", "tank")), hits.toString());
+        for (MapBench.ChainTarget hit : hits) {
+            b.openSectorsTop("The chain");
+            boolean stayed = b.chainGesture(hit, "double");
+            check(hit.kind() + ": actual click1 then click2 stays on Picture and focuses, with no delayed door",
+                    stayed && b.chainPictureOpen() && b.chainCamera()[0] > 1, java.util.Arrays.toString(b.chainPictureOpen() ? b.chainCamera() : new double[0]));
+            b.openSectorsTop("The chain");
+            stayed = b.chainGesture(hit, "single");
+            check(hit.kind() + ": isolated click1 opens that sector's The month after the platform window", stayed && b.chainMonthOpen(hit));
+            b.openSectorsTop("The chain");
+            stayed = b.chainGesture(hit, "redraw");
+            check(hit.kind() + ": the same view's redraw preserves a valid pending single click", stayed && b.chainMonthOpen(hit));
+            for (String action : List.of("press", "drag", "triple", "fold", "leave", "city")) {
+                b.openSectorsTop("The chain");
+                stayed = b.chainGesture(hit, action);
+                boolean expected = "leave".equals(action) ? "ground".equals(b.frame.mode()) : b.chainPictureOpen();
+                check(hit.kind() + ": " + action + " invalidates the pending door", stayed && expected && !b.chainMonthOpen(hit), b.frame.crumbs().toString());
+            }
+        }
+        b.frame.open("ground", null, null);
+        b.drawn();
     }
 
     /** Whether a box {x, y, w, h} lies inside {left, top, right, bottom}. */
