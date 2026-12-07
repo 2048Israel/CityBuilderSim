@@ -648,39 +648,39 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 470 | `CausesOfDeath.STATIN_FROM` | `1988` | The statins' step starts in history in 1988, the year after the first (Sep 1987)... |
 | 473 | `CausesOfDeath.STATIN_YEARS` | `17` | ...and takes until 2005 (health.md 4). |
 | 476 | `CausesOfDeath.SMOKING_BAN_HEART` | `1 -(1 -.83) * ATTACK_SHARE_2004` | The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack ... |
-| 479 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004` | The ban's step starts in history in 2004, Manitoba's law being of October 2004 and the provinces' of 2003 to 2006 [HD-40]... |
-| 482 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
-| 485 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
-| 488 | `CausesOfDeath.IMATINIB_FROM` | `2001` | Imatinib's step starts in history in 2001, its approval (May 2001) [CA-23]... |
-| 491 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 494 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
-| 497 | `CausesOfDeath.CHECKPOINT_FROM` | `2011` | Its step starts in history in 2011, ipilimumab's approval (March 2011) [CA-23]... |
-| 500 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 503 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
-| 506 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
-| 509 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
-| 512 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
-| 515 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
-| 519 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
-| 546 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's on the excess of 1900, then MED3's on today's base. |
-| 620 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
-| 730 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
-| 751 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
-| 759 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
-| 770 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
-| 783 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
-| 787 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
-| 791 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
-| 795 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
-| 801 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
-| 813 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
-| 847 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
-| 850 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
-| 853 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
-| 855 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
-| 1063 | `CausesOfDeath.MONTHS` | `12` |  |
-| 1320 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
-| 1420 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
+| 483 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004 + 9 / 12.0` | The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003 to 2006) [HD-40], never before the row: a city that finds it... |
+| 486 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
+| 489 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
+| 492 | `CausesOfDeath.IMATINIB_FROM` | `2001 + 4 / 12.0` | Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... |
+| 495 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 498 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
+| 501 | `CausesOfDeath.CHECKPOINT_FROM` | `2011 + 2 / 12.0` | Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... |
+| 504 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 507 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
+| 510 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
+| 513 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
+| 516 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
+| 519 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
+| 523 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
+| 550 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's on the excess of 1900, then MED3's on today's base. |
+| 624 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
+| 734 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
+| 755 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
+| 763 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
+| 774 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
+| 787 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
+| 791 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
+| 795 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
+| 799 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
+| 805 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
+| 817 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
+| 851 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
+| 854 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
+| 857 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
+| 859 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
+| 1067 | `CausesOfDeath.MONTHS` | `12` |  |
+| 1324 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 1424 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
 
 ### CellSpread.java ([map](map/CellSpread.md))
 
@@ -10349,9 +10349,9 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 60 | `MedicineCheck.out` | `System.out` | The real output: quietly() swaps System.out, and the log is this. |
-| 156 | `MedicineCheck.TABLE` | `new LinkedHashMap<>()` | Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. |
-| 507 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
+| 61 | `MedicineCheck.out` | `System.out` | The real output: quietly() swaps System.out, and the log is this. |
+| 157 | `MedicineCheck.TABLE` | `new LinkedHashMap<>()` | Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. |
+| 508 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
 
 ### MiningCheck.java ([map](map/MiningCheck.md))
 

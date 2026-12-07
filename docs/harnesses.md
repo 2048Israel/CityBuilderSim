@@ -6448,7 +6448,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L804 kidney failure's 1.566 in 2000, and held there before
   - L817 H is never negative, 1900 to 2100
   - L818 H is 1 for every cause and band from January 2024 to 2100
-  - L819 ...and 1 for babies and children in every month: their history is the swing's excess
+  - L819 ...and today's five are 1 for babies and children in every month: their history is the swing's excess (the babies' pneumonia, below, is not one of the five)
   - L820 today's five have no 1900 excess: history() is 0 for them in every month
   - L823 babies' pneumonia's H is 1 / PCV7_PNEUMONIA in January 1950: the infants' vaccine came after 1980 (MED3)
   - L825 ...and in January 2002, PCV7_FROM, where the vaccine starts
@@ -31193,84 +31193,84 @@ _(this harness does not label its checks through a helper - it prints its findin
 > What this has to prove:
 > ...
 
-- **L232 1. every medical row is mapped**
-  - L245 the catalogue's medicine rows in file order, then the law rows with a step on a cause of death (L6, health.md call 4 (a)), are exactly MedicalRows.CODES
-  - L247 ...and are the same codes whatever the order
-  - L251 every code in CausesOfDeath.STEPS is an entry in the catalogue
-  - L252 the check's own table lists the codes of MedicalRows.CODES
-  - L275 every code in CausesOfDeath.STEPS is in MedicalRows.CODES
-  - L276 every code in Sickness.LATER_STAYS_ROWS is a medical row
-  - L277 Sickness.STAYS_ROWS, the list staysFactor() reads, is exactly the stays rows typed here, in their order
-  - L281 ...and Sickness.staysBefore() gives each the share typed here
-  - L282 the even split and the rows with their own measure come home to 1950's 10.0 days against 2022-23's 7.3: STAYS_BEFORE_LATER_ROW to the fourth times STAYS_BEFO...
-- **L289 2. the steps are history's**
-  - L291 history's pneumonia in January 1940 over January 1937 is sulfa's factor on pneumonia
-  - L294 history's childbirth in January 1940 over January 1937 is sulfa's factor on mothers
-  - L297 history's childbirth in January 1944 over January 1940 is penicillin's factor on mothers
-  - L300 history's TB in January 1952 over January 1948 is streptomycin's factor on TB
-- **L312 3. a city that found nothing is history's path to the bit**
-  - L330 for
-  - L347 for
-  - L361 for
-  - L372 Sickness's three static factors read 1, 1 and 0 for TODAY in every month to December 1980
-  - L377 a 1900 city that found nothing reads 1, 1 and 0 from the month of the last medical row on
-- **L387 4. a row found ahead of the world brings its step forward, and history then has it**
-- **L445 5. the undone constants switch at the row's month, and at a find**
-  - L448 the month before M1 the long slot recovers at LONG_RECOVERY_BEFORE_M1 of the month's recovery
-  - L450 ...and in full from M1's month
-  - L451 the served long sick die SERVED_DEATHS_BEFORE_M2 more the month before M2
-  - L453 ...and no more from M2's month
-  - L459 fixture: the stays rows are dated in different months, all after the first
-  - L460 general care's part of the recovery in month 1 is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
-  - L469 ...and once every stays row is known the factor is 1
-  - L476 M1, M2 and M5 each found
-  - L479 with M1 found here the long slot is undone the month before the find
-  - L480 ...and recovers in full from the month of the find
-  - L481 with M2 found here the served long sick die more the month before the find
-  - L482 ...and no more from the month of the find
-  - L483 with M5 found here the stays factor in the month of the find over the month before is one over STAYS_BEFORE_LATER_ROW
-  - L485 ...while a city that found nothing is still undone the month of M5's find
-- **L530 6. a ring reads them**
-  - L539 fixture: the M1-unknown twin has the long slot undone and the other has it whole
-  - L547 the M1-unknown ring's last slot over the one before is q over one less (1 - h)(1 - r x LONG_RECOVERY_BEFORE_M1)
-  - L550 the ring with M1 known has its last slot over the one before q over one less q
-  - L552 the M1-unknown ring keeps more of its sick in the year-or-more slot
-  - L555 the M1-unknown ring's slots sum to the adults' share
-  - L556 the ring with M1 known has its slots sum to the adults' share
-  - L562 with only M2 unknown at half coverage the death lift is SERVED_DEATHS_BEFORE_M2 times a half
-  - L564 ...and the adults' death rate is the share sick past two months times their chance times one plus the lift
-  - L571 a twin on 1900's rows at month 1 recovers at the untreated share plus the served part times the stays factors, general care at 1
-  - L574 a TODAY twin recovers at RECOVERY_SERVED
-  - L579 a TODAY twin's ring is, slot for slot with ==, a ring that was never given its medicine
-  - L580 ...and its stays factor, long slot and death lift are 1, 1 and 0
-  - L583 the M1-unknown twin
-  - L584 the twin with M1 known
-  - L585 the M2-unknown twin
-  - L586 the twin on 1900's rows
-  - L587 the TODAY twin
-- **L613 7. a real city reads them**
-  - L616 fixture: both villages have a General Hospital standing
-  - L617 fixture: the 1900 village is founded the 1900 way and reads its research, the default one reads TODAY
-  - L625 the 1900 village's stays factor after two months is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
-  - L627 ...its long slot recovers at LONG_RECOVERY_BEFORE_M1
-  - L628 fixture: its general care covers some of the people
-  - L629 ...and its death lift is SERVED_DEATHS_BEFORE_M2 times the month's general coverage
-  - L631 ...and above nothing
-  - L634 the default village's factors are 1, 1 and 0 and it reads TODAY
-  - L642 with M1 found here the 1900 village's long slot recovers in full the next month
-  - L644 ...while the stays are still undone
-  - L652 fixture: the twins are identical before the find, in people and in the TB dead last month
-  - L664 PM1 found at month 1 brings milk's step on TB forward: the factor in the month played is below 1
-  - L667 ...and it is the same factor in every band (the adults' is the one read)
-  - L668 fixture: the twins played the same month
-  - L671 fixture: the twin without the find booked TB dead above today's level
-  - L672 the found twin's TB excess over the other's is CausesOfDeath.ahead() for the month
-  - L676 the Assisted Living Residence is dated by M8
-  - L680 it is unknown in a city that found nothing the month before M8's
-  - L681 ...and known from M8's month
-  - L683 with M8 found at month 100 it is known at month 100
-  - L684 ...and not the month before
-- **L728 8. the steps on today's causes (MED3): each factor reached at its ramp's end, ten years early for a city ten years ahead**
+- **L233 1. every medical row is mapped**
+  - L246 the catalogue's medicine rows in file order, then the law rows with a step on a cause of death (L6, health.md call 4 (a)), are exactly MedicalRows.CODES
+  - L248 ...and are the same codes whatever the order
+  - L252 every code in CausesOfDeath.STEPS is an entry in the catalogue
+  - L253 the check's own table lists the codes of MedicalRows.CODES
+  - L276 every code in CausesOfDeath.STEPS is in MedicalRows.CODES
+  - L277 every code in Sickness.LATER_STAYS_ROWS is a medical row
+  - L278 Sickness.STAYS_ROWS, the list staysFactor() reads, is exactly the stays rows typed here, in their order
+  - L282 ...and Sickness.staysBefore() gives each the share typed here
+  - L283 the even split and the rows with their own measure come home to 1950's 10.0 days against 2022-23's 7.3: STAYS_BEFORE_LATER_ROW to the fourth times STAYS_BEFO...
+- **L290 2. the steps are history's**
+  - L292 history's pneumonia in January 1940 over January 1937 is sulfa's factor on pneumonia
+  - L295 history's childbirth in January 1940 over January 1937 is sulfa's factor on mothers
+  - L298 history's childbirth in January 1944 over January 1940 is penicillin's factor on mothers
+  - L301 history's TB in January 1952 over January 1948 is streptomycin's factor on TB
+- **L313 3. a city that found nothing is history's path to the bit**
+  - L331 for
+  - L348 for
+  - L362 for
+  - L373 Sickness's three static factors read 1, 1 and 0 for TODAY in every month to December 1980
+  - L378 a 1900 city that found nothing reads 1, 1 and 0 from the month of the last medical row on
+- **L388 4. a row found ahead of the world brings its step forward, and history then has it**
+- **L446 5. the undone constants switch at the row's month, and at a find**
+  - L449 the month before M1 the long slot recovers at LONG_RECOVERY_BEFORE_M1 of the month's recovery
+  - L451 ...and in full from M1's month
+  - L452 the served long sick die SERVED_DEATHS_BEFORE_M2 more the month before M2
+  - L454 ...and no more from M2's month
+  - L460 fixture: the stays rows are dated in different months, all after the first
+  - L461 general care's part of the recovery in month 1 is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
+  - L470 ...and once every stays row is known the factor is 1
+  - L477 M1, M2 and M5 each found
+  - L480 with M1 found here the long slot is undone the month before the find
+  - L481 ...and recovers in full from the month of the find
+  - L482 with M2 found here the served long sick die more the month before the find
+  - L483 ...and no more from the month of the find
+  - L484 with M5 found here the stays factor in the month of the find over the month before is one over STAYS_BEFORE_LATER_ROW
+  - L486 ...while a city that found nothing is still undone the month of M5's find
+- **L531 6. a ring reads them**
+  - L540 fixture: the M1-unknown twin has the long slot undone and the other has it whole
+  - L548 the M1-unknown ring's last slot over the one before is q over one less (1 - h)(1 - r x LONG_RECOVERY_BEFORE_M1)
+  - L551 the ring with M1 known has its last slot over the one before q over one less q
+  - L553 the M1-unknown ring keeps more of its sick in the year-or-more slot
+  - L556 the M1-unknown ring's slots sum to the adults' share
+  - L557 the ring with M1 known has its slots sum to the adults' share
+  - L563 with only M2 unknown at half coverage the death lift is SERVED_DEATHS_BEFORE_M2 times a half
+  - L565 ...and the adults' death rate is the share sick past two months times their chance times one plus the lift
+  - L572 a twin on 1900's rows at month 1 recovers at the untreated share plus the served part times the stays factors, general care at 1
+  - L575 a TODAY twin recovers at RECOVERY_SERVED
+  - L580 a TODAY twin's ring is, slot for slot with ==, a ring that was never given its medicine
+  - L581 ...and its stays factor, long slot and death lift are 1, 1 and 0
+  - L584 the M1-unknown twin
+  - L585 the twin with M1 known
+  - L586 the M2-unknown twin
+  - L587 the twin on 1900's rows
+  - L588 the TODAY twin
+- **L614 7. a real city reads them**
+  - L617 fixture: both villages have a General Hospital standing
+  - L618 fixture: the 1900 village is founded the 1900 way and reads its research, the default one reads TODAY
+  - L626 the 1900 village's stays factor after two months is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
+  - L628 ...its long slot recovers at LONG_RECOVERY_BEFORE_M1
+  - L629 fixture: its general care covers some of the people
+  - L630 ...and its death lift is SERVED_DEATHS_BEFORE_M2 times the month's general coverage
+  - L632 ...and above nothing
+  - L635 the default village's factors are 1, 1 and 0 and it reads TODAY
+  - L643 with M1 found here the 1900 village's long slot recovers in full the next month
+  - L645 ...while the stays are still undone
+  - L653 fixture: the twins are identical before the find, in people and in the TB dead last month
+  - L665 PM1 found at month 1 brings milk's step on TB forward: the factor in the month played is below 1
+  - L668 ...and it is the same factor in every band (the adults' is the one read)
+  - L669 fixture: the twins played the same month
+  - L672 fixture: the twin without the find booked TB dead above today's level
+  - L673 the found twin's TB excess over the other's is CausesOfDeath.ahead() for the month
+  - L677 the Assisted Living Residence is dated by M8
+  - L681 it is unknown in a city that found nothing the month before M8's
+  - L682 ...and known from M8's month
+  - L684 with M8 found at month 100 it is known at month 100
+  - L685 ...and not the month before
+- **L729 8. the steps on today's causes (MED3): each factor reached at its ramp's end, ten years early for a city ten years ahead**
 
 ## MiningCheck.java - 36 labelled assertions
 

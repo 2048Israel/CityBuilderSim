@@ -475,8 +475,12 @@ public class CausesOfDeath {
     /** The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack share. */
     public static final double SMOKING_BAN_HEART = 1 - (1 - .83) * ATTACK_SHARE_2004;
 
-    /** The ban's step starts in history in 2004, Manitoba's law being of October 2004 and the provinces' of 2003 to 2006 [HD-40]... */
-    public static final double SMOKING_BAN_FROM = 2004;
+    /**
+     * The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003
+     * to 2006) [HD-40], never before the row: a city that finds it early then takes the ramp from nought at its find (REV-MED3: from January
+     * 2004 it took 37.5% of the step at once)...
+     */
+    public static final double SMOKING_BAN_FROM = 2004 + 9 / 12.0;
 
     /** ...and takes two years. */
     public static final double SMOKING_BAN_YEARS = 2;
@@ -484,8 +488,8 @@ public class CausesOfDeath {
     /** Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. */
     public static final double IMATINIB_CANCER = 1 - 203.0 / 62_672 * .5;
 
-    /** Imatinib's step starts in history in 2001, its approval (May 2001) [CA-23]... */
-    public static final double IMATINIB_FROM = 2001;
+    /** Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... */
+    public static final double IMATINIB_FROM = 2001 + 4 / 12.0;
 
     /** ...and takes five years (health.md 4). */
     public static final double IMATINIB_YEARS = 5;
@@ -493,8 +497,8 @@ public class CausesOfDeath {
     /** Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. */
     public static final double CHECKPOINT_CANCER = 1 - .0153 * (1 - .68);
 
-    /** Its step starts in history in 2011, ipilimumab's approval (March 2011) [CA-23]... */
-    public static final double CHECKPOINT_FROM = 2011;
+    /** Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... */
+    public static final double CHECKPOINT_FROM = 2011 + 2 / 12.0;
 
     /** ...and takes five years (health.md 4). */
     public static final double CHECKPOINT_YEARS = 5;

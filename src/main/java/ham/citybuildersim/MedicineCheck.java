@@ -46,8 +46,9 @@ import java.util.TreeSet;
  *   6. a ring reads them: two Sickness twins seeded and turned a month (the last slot's tail before M1, the deaths before M2, the recovery
  *      before the stays rows, and TODAY the ring of before R2f)
  *   7. a real city reads them: a 1900 village and a default village played, M1 found here, a twin with PM1 found at month 1, and M8's building
- *   8. the steps on today's causes (MED3): history holds each in its bands, a city that found the row ten years ahead has each factor at its
- *      ramp's end ten years early, in its bands and its part only, and what the band dies of moves by it
+ *   8. the steps on today's causes (MED3): history holds each in its bands, a city that found the row ten years ahead takes the ramp from
+ *      nought at its find and has each factor at its ramp's end ten years early, in its bands and its part only, and what the band dies of
+ *      moves by it
  *
  * The 1900 city of sections 3 and 4 is CausesOfDeathCheck's: Canada's 1901 pyramid at 100,000 people with no childcare, general care for
  * everybody, piped water, nobody hungry, and the mean outbreak running.
@@ -686,9 +687,9 @@ public class MedicineCheck {
 
     /* ==================== 8. the steps on today's causes (MED3) ==================== */
 
-    /** The January of a whole year: section 8 reads MED3's ramps' dates there (they are whole years, and section 8 asserts it). */
-    static int januaryOf(double year) {
-        return month((int) Math.round(year), 1);
+    /** The game month a decimal year starts: section 8 reads MED3's ramps' dates there (they start at a month's start and take whole months, and section 8 asserts it). */
+    static int monthAt(double year) {
+        return monthAtOrAfter(year);
     }
 
     /** A step's term for a city that found its row this many months ahead, in a month, written out from the step's fields: (1 - (1 - factor) q) over (1 - (1 - factor) p). */
@@ -737,10 +738,14 @@ public class MedicineCheck {
             if (!s.named()) continue;
             Cause c = s.cause();
             String who = s.code() + "'s step on " + c.name() + " in " + s.bands() + ": ";
-            check(who + "its ramp starts in a January and takes whole years (this section reads its dates there)",
-                    s.from() == Math.rint(s.from()) && s.years() == Math.rint(s.years()) && s.years() > 0, "from " + s.from() + ", years " + s.years());
-            int from = januaryOf(s.from()), end = januaryOf(s.from() + s.years());
-            int cityFrom = januaryOf(s.from() - early), cityEnd = januaryOf(s.from() + s.years() - early);
+            check(who + "its ramp starts at a month's start and takes whole months (this section reads its dates there)",
+                    Math.abs(s.from() * 12 - Math.rint(s.from() * 12)) < 1e-9 && Math.abs(s.years() * 12 - Math.rint(s.years() * 12)) < 1e-9 && s.years() > 0,
+                    "from " + s.from() + ", years " + s.years());
+            check(who + "its ramp starts no earlier than its row's month, so a city that finds the row early takes the ramp from nought at its find (REV-MED3)",
+                    s.from() >= decimalYear(world(s.code())) - 1e-9, "from " + s.from() + ", the row's month " + decimalYear(world(s.code())));
+            int from = monthAt(s.from()), end = monthAt(s.from() + s.years());
+            int cityFrom = monthAt(s.from() - early), cityEnd = monthAt(s.from() + s.years() - early);
+            int find = world(s.code()) - ahead;
             MedicalRows rows = MedicalRows.of(foundAhead(s.code(), ahead), true);
             check(who + "the city found the row " + ahead + " months before the world", rows.monthsAhead(s.code()) == ahead, String.valueOf(rows.monthsAhead(s.code())));
 
@@ -759,6 +764,12 @@ public class MedicineCheck {
                     if (CausesOfDeath.aheadNamed(c, b, m, rows) != 1.0) before = "month " + m + ": " + CausesOfDeath.aheadNamed(c, b, m, rows);
                 }
                 check(tag + "in every month before the city's ramp starts, ten years before history's, aheadNamed() is exactly 1", before == null, before);
+                near(tag + "in the month the city finds the row, ten years before the world, its step is nought of the ramp: aheadNamed() is 1",
+                        CausesOfDeath.aheadNamed(c, b, find, rows), 1, tol);
+                double month1 = (1 - s.factor()) / (12 * s.years());
+                check(tag + "in the month after its find the city's step has moved at most one month of its ramp: no jump at the find",
+                        1 - cityStep(s, b, find + 1, rows) / historyStep(s, find + 1) <= month1 + tol,
+                        "moved " + (1 - cityStep(s, b, find + 1, rows) / historyStep(s, find + 1)) + ", one month of the ramp " + month1);
                 near(tag + "the factor is reached at its ramp's end, ten years early: the city's step in the month ten years before history's ramp ends is the step's factor",
                         cityStep(s, b, cityEnd, rows), s.factor(), tol);
                 String off = null;

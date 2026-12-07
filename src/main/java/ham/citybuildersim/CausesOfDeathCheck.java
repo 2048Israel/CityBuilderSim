@@ -816,7 +816,7 @@ public class CausesOfDeathCheck {
         }
         assertTrue("H is never negative, 1900 to 2100", nonNegative);
         assertTrue("H is 1 for every cause and band from January 2024 to 2100", oneLate);
-        assertTrue("...and 1 for babies and children in every month: their history is the swing's excess", babies);
+        assertTrue("...and today's five are 1 for babies and children in every month: their history is the swing's excess (the babies' pneumonia, below, is not one of the five)", babies);
         assertTrue("today's five have no 1900 excess: history() is 0 for them in every month", noExcess);
         // MED3: the babies' pneumonia is the one swung-band history, the infants' vaccine's (PNEUMONIA_BABY_H); the children's stays 1
         double unvaccinated = 1 / CausesOfDeath.PCV7_PNEUMONIA;
