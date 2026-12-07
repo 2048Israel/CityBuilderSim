@@ -45,7 +45,12 @@ QUEUE.md's MED4 row and `docs/studies/health.md` §10.3, on §5 (polio) and
     0.5-2.0 [PO-8] (est.).
   - **1927 to 1965:** a figure a year, Canada's own. Where the Year Book has
     deaths, they are its deaths over the people of PHAC's cases at their rate.
-    Otherwise the study's rule: PHAC's rate × 481/4,963.
+    Otherwise PHAC's rate times the Year Book's 1953 pair of what PHAC counts
+    [PO-3] (REV-MED4):
+    - to 1948 (`POLIO_ALL_CASES_TO`), when PHAC counts every case, 481 of 8,736
+      in all (`POLIO_DEATHS_PER_NOTIFIED`, .055);
+    - from 1949, when it counts the paralytic only, 481 of 4,963
+      (`POLIO_DEATHS_PER_PARALYTIC`, .097): 1949, 1954-56 and 1961-62.
   - **After 1965:** 0. None died of acute polio 2000-2024 [PO-19], so its
     `RATE_2024` row is zeros.
   - `polioHistory()` is that figure over `POLIO_1900`; `history()` reads it for
@@ -87,16 +92,25 @@ QUEUE.md's MED4 row and `docs/studies/health.md` §10.3, on §5 (polio) and
    - Knots at mid-years would have pulled 1953's July to November toward
      1954's.
    - *Recommend:* keep it.
-2. **★ The study's .097 rule for the years with no deaths found.**
-   - Kept as the study set it. The cost is 1937: 3.43 per 100,000, above
-     1953's 3.25.
-   - Against the rule:
-     - Ontario's 1937 was 119 dead of 2,546 cases, 4.7% [PO-2];
-     - the sheet finds PHAC's counts before 1949 are all cases, not only the
-       paralytic.
-   - For the rule: PO-8's ordinary years run 0.5-2.0.
-   - A sourced deaths series for 1927-49 would settle it; it is queued as POL1.
-   - *Recommend:* keep it until POL1.
+2. **★ The years with no deaths found: two ratios, each of what PHAC counts
+   (REV-MED4's mend).**
+   - **What was built first.** The study's .097 rule (481 dead per 4,963
+     paralytic cases) in every such year.
+     - This put 1937 at 3.43 per 100,000: above 1953's 3.25, Canada's worst
+       year.
+     - It was also above Ontario's own epicentre (119 dead [PO-2] of about
+       3.7 million, about 3.2).
+   - **What was wrong with it.** .097 is a ratio per paralytic case, and it was
+     applied to PHAC counts the sheet finds are all cases to 1948.
+   - **The mend (the reviewer's, sourced).** To 1948, the Year Book's all-case
+     pair, 481 of 8,736 = .055 [PO-3]: 1937 reads 1.950, under 1953.
+     - The rest of Canada's 1,359 cases outside Ontario put the national 1937
+       at about 1.7-2.3, the reviewer's bound.
+     - From 1949, when PHAC counts the paralytic only, .097 stays.
+     - Each is a dial with its sentence and source (`POLIO_ALL_CASES_TO`,
+       `POLIO_DEATHS_PER_NOTIFIED`, `POLIO_DEATHS_PER_PARALYTIC`).
+   - **POL1, restated.** A sourced deaths series for 1927-49 in place of the
+     two ratios.
 3. **★ The season from the US border divisions, 93.8%.**
    - Canada's own months were not found.
    - The rest of the year is above nought (`POLIO_REST`), which keeps
@@ -137,10 +151,14 @@ QUEUE.md's MED4 row and `docs/studies/health.md` §10.3, on §5 (polio) and
   - It lies between the source and the source less the children's share.
 - **The years.**
   - 1926 is `POLIO_1900`.
-  - 1937 (no deaths found), 1959 (deaths) and 1965 follow the source's
-    arithmetic.
+  - These follow the source's arithmetic:
+    - 1937 and 1948, all cases, no deaths found: × 481/8,736;
+    - 1949 and 1955, paralytic, none found: × 481/4,963;
+    - 1959, the Year Book's deaths;
+    - 1965.
   - 1927-1965 are its years, and none die 1966-2100.
   - 1937 and 1953 stand above the years either side.
+  - 1937, at 1.950, is under 1953's 3.246 (REV-MED4).
   - Every month of 1953 has the same history.
 - **b. The season.**
   - 1953's July-November share of the dead is the typed Table 9 share
@@ -187,6 +205,25 @@ the mutant and the check compiled together:
 | the twelve-cause restore dropped | 2: the save is taken, its book to the bit |
 | `POLIO_OLDEST` 90 | 2: the adults' bound, no senior or elder |
 | 1966 on at `POLIO_1900` | 1: none die 1966-2100 |
+| `POLIO_ALL_CASES_TO` 1926 (.097 throughout, as first built) | 3: 1937, 1948, 1937 under 1953 |
+| `POLIO_ALL_CASES_TO` 1949 | 1: 1949, the first paralytic year |
+| the all-case ratio after 1948 too | 3: 1949, 1955, 1965 |
+
+### The review's mends (REV-MED4, SHIP with no P1)
+
+The review found the saves right on every path and no format bump owed. It
+found the restated checks follow Canada's record, section 16 caused, and all
+117 array entries matching the sheet. It asked for two mends:
+
+1. **The ratio for the years with no deaths found** (★2): the all-case pair to
+   1948 and the paralytic pair after, each a dial. Section 16 is re-pinned to
+   the new arithmetic, with 1937 under 1953. The three mutations above show the
+   guard red.
+2. **`MedicineCheck` section 4.** The half "the city's ramp is done" is true by
+   construction, so it is now its own line, labelled `fixture:`.
+
+Then main merged (0.9.292, RES5: HomeMarket; the conflicts were only the
+generated docs, taken from main and regenerated).
 
 ## 5. Checks
 
@@ -215,52 +252,63 @@ the mutant and the check compiled together:
   - **Section 15's own years** (1921, 1951 and 1981 against the life tables)
     carry the same one-month label: February to January. That is main's
     reading, left as it stands, since moving it would move its figures.
+- **After the review's mends and the merge of 0.9.292**
+  (`./batch-check.sh CausesOfDeathCheck MedicineCheck SaveFileCheck`, on the
+  gate box): exit 0, all three green. Section 16 prints 1937 at 1.950 against
+  1953's 3.246.
 
 ## 6. Deaths and life expectancy, before and after
 
 **The trace** is a scratch run on the laptop of section 15's city
-(`LongPlaytest.probeCity`, played to December 2024) on main 6964a734f and on
-this branch.
+(`LongPlaytest.probeCity`, played to December 2024): main 174179489 (0.9.292)
+before, this branch at 6b0c749df (the review's mends, merged with it) after.
 
+- Each month is labelled by the month that ran.
 - Deaths are per 100,000, and the total dead per 1,000 a year.
 - e0 is `CityMeasures.lifeTable` on the year's deaths by band.
 - Each cell reads before → after; polio is after only.
 
-| year | heart | stroke | cancer | diabetes | pneumonia | TB | polio | dead/1000 | e0 |
-|---|---|---|---|---|---|---|---|---|---|
-| 1921 | 346.5→349.2 | 166.1→167.3 | 230.6→232.5 | 38.5→38.8 | 231.1→230.5 | 205.3→204.9 | 0.19 | 23.36→22.99 | 50.6→51.5 |
-| 1931 | 396.0→405.5 | 138.6→141.5 | 243.3→248.7 | 42.6→44.6 | 210.6→227.0 | 167.3→208.4 | 0.65 | 21.88→26.95 | 53.4→45.5 |
-| 1937 | 443.6→433.9 | 131.6→128.7 | 259.9→253.3 | 49.7→48.8 | 212.3→205.2 | 159.1→170.4 | 2.09 | 26.98→26.79 | 44.9→45.0 |
-| 1951 | 500.7→465.4 | 136.2→125.8 | 295.9→270.8 | 48.2→45.8 | 103.9→93.6 | 26.9→24.0 | 0.86 | 20.33→17.17 | 58.0→61.7 |
-| 1953 | 532.4→452.6 | 144.3→122.5 | 317.2→267.7 | 51.9→44.4 | 95.5→89.1 | 17.4→16.9 | 2.46 | 23.19→15.92 | 53.1→63.9 |
-| 1961 | 452.6→448.8 | 124.4→123.2 | 287.9→288.0 | 43.3→43.0 | 67.9→70.6 | 11.1→11.6 | 0.08 | 15.84→16.12 | 64.6→64.5 |
-| 1981 | 386.9→390.1 | 90.7→90.7 | 368.0→371.5 | 45.5→46.2 | 26.9→26.2 | 0.30→0.31 | 0.00 | 16.41→16.22 | 65.7→65.5 |
-| 2001 | 290.4→272.7 | 75.1→70.4 | 382.3→359.2 | 49.1→46.2 | 29.8→28.1 | 0.33→0.32 | 0.00 | 16.20→14.24 | 66.4→70.0 |
-| 2024 | 231.9→234.9 | 55.6→56.4 | 294.3→294.9 | 25.1→25.3 | 32.4→32.9 | 0.36→0.36 | 0.00 | 13.80→13.99 | 71.0→70.8 |
+| year | people | heart | stroke | cancer | diabetes | pneumonia | TB | polio | dead/1000 | e0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1921 | 1912→1915 | 350.6→352.0 | 168.4→169.1 | 233.6→234.6 | 39.1→39.3 | 234.3→233.1 | 214.9→207.6 | 0.19 | 24.64→23.82 | 48.7→50.2 |
+| 1931 | 1896→2059 | 398.2→398.3 | 139.6→139.7 | 245.0→245.3 | 42.9→42.7 | 217.8→220.9 | 169.9→173.6 | 0.35 | 22.38→22.37 | 52.9→52.9 |
+| 1937 | 1753→1818 | 437.6→443.2 | 130.2→131.7 | 256.5→259.7 | 48.9→49.7 | 209.9→216.4 | 154.1→166.3 | 1.22 | 25.53→27.64 | 47.1→44.1 |
+| 1951 | 1786→1849 | 496.2→490.9 | 134.3→132.8 | 290.1→285.7 | 48.6→48.2 | 94.8→94.0 | 25.5→25.9 | 0.87 | 18.97→19.15 | 59.4→58.5 |
+| 1953 | 1798→1863 | 464.2→499.9 | 125.7→135.7 | 274.9→297.8 | 45.4→48.6 | 91.2→92.0 | 17.4→17.4 | 2.50 | 17.07→18.42 | 61.8→61.0 |
+| 1961 | 2888→3239 | 456.2→431.4 | 125.5→118.5 | 290.8→272.8 | 43.5→41.3 | 67.7→65.5 | 11.0→10.9 | 0.08 | 18.29→15.21 | 60.3→64.8 |
+| 1981 | 7610→8847 | 350.6→380.1 | 81.0→88.8 | 332.5→360.3 | 41.6→44.7 | 22.5→25.7 | 0.3→0.3 | 0.00 | 13.75→15.44 | 68.3→67.0 |
+| 2001 | 11361→16150 | 279.8→275.1 | 72.2→71.0 | 367.8→362.5 | 47.1→46.3 | 28.9→28.2 | 0.3→0.3 | 0.00 | 14.44→14.39 | 70.7→69.6 |
+| 2024 | 20814→26178 | 234.0→235.7 | 56.1→56.6 | 294.6→296.2 | 25.2→25.4 | 32.8→33.0 | 0.4→0.4 | 0.00 | 13.83→13.98 | 71.5→71.2 |
 
 **Polio itself.**
 
-- 1953 is 2.46 per 100,000 in the played city, 76% of the source's 3.25. The
-  city's childcare cuts the babies' and children's part of the swing excess,
-  so a played city stands below the default city's 3.19.
-- 1937 is 2.09 and 1951 is 0.86.
-- By 1961 it is 0.08, and 0 from 1981.
-- 1921's 0.19 is `POLIO_1900`'s ordinary level, less childcare's cut.
+- **1953 is 2.50 per 100,000** in the played city, 77% of the source's 3.25.
+  The city's childcare cuts the babies' and children's part of the swing
+  excess, so a played city stands below the default city's 3.19.
+  - 1952 is 1.62 and 1954 is 0.75.
+  - Section 15's run on the box agrees: 1.618, 2.501 and 0.750, with 93.8% of
+    1953 July to November.
+- **1937 is 1.22** against the default city's 1.95. 1937's dead are still
+  mostly children (its pattern is 11/27 of the way from 1926's to 1953's), so
+  childcare cuts more of it than of 1953.
+- **By 1961 it is 0.08**, and 0 from 1965.
+- **1921's 0.19** is `POLIO_1900`'s ordinary level, less childcare's cut.
 
 **The other columns are two cities, not polio.**
 
 - **Polio is in the city from month 1.** It has `POLIO_1900`, and its share of
   the children's split moves their other causes about 0.3%.
-- **When the paths part.** The people first differ in 1911, and by over 1% in
-  1922.
-- **They break in 1929-30.** Main's city jumps from about 1,850 to 2,440
-  people, while the branch's stays near 1,870.
-- **After that the branch's city is smaller.** It is 12-38% smaller (−29% in
-  1953) and level about 1965-70. It is about −20% from 1980 to 2015, and
-  ends 2024 23% larger (31,757 against 25,834).
-- **So the other causes' moves after 1930 come from the path.** That includes
-  1931's TB and pneumonia and 1953's dead per 1,000. With about 2,000 people,
-  they are one draw of a chaotic path, as MED3's §6 found.
+- **When the paths part.** The people differ by 0.1-0.3% from 1913, and by over
+  1% first in 1929 (+1.1%), then +8.6% in 1931.
+- **How far apart they go.**
+  - The gap is near +4% to 1957.
+  - It is +14% in 1960-62 and nearly closes in 1966-69.
+  - It is +17% in 1980-83, +43% in 2000 and +26% in 2024.
+- **Life expectancy breaks the same way.** It is 6 years lower in 1955-56, 3-4
+  years lower in 1972-85, and 4.5 years higher in 1961.
+- **None of this is polio's own dead.** Polio kills about 0.05 of a person in
+  1953, in a city of about 1,860 with about 35 deaths a year. These are one draw
+  of a chaotic path, as MED3's §6 found.
 - **The judges.** The causes' own effect is what section 16 asserts. The
   ensemble (section 7) judges whether the paths move systematically.
 
@@ -282,10 +330,12 @@ Not this batch's to publish. For the next edition:
 
 ## 9. What is left
 
-- **POL1 (queued):** polio's deaths for 1927-49, 1954-56 and 1961-62 from a
-  sourced series, in place of the study's .097 rule. 1937 now reads 3.43 per
-  100,000; Ontario's own 1937 runs at 4.7% of cases [PO-2]. The 1961 Year Book
-  snippet (5 dead) is a lead, not a figure.
+- **POL1 (queued, restated by REV-MED4):** a sourced deaths series for 1927-49
+  in place of the two ratios (481 of 8,736 to 1948, 481 of 4,963 after).
+  - 1937 reads 1.95 per 100,000 on the all-case ratio.
+  - Ontario's own 1937 ran at 4.7% of cases [PO-2].
+  - Leads: the NOVS Special Reports 43(9), 1956. The 1961 Year Book snippet (5
+    dead) is a lead, not a figure.
 - **`research.json`'s M3 `effect` text** says "494 deaths" for 1953 (the later
   histories, PO-16 and PO-18). The cause uses the Year Book's 481 [PO-3], the
   study's choice. The row's text is the research design's, and is left as it
