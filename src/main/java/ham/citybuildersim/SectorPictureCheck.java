@@ -1638,7 +1638,7 @@ public class SectorPictureCheck {
 
     /* ============================ 8. the pane ============================ */
 
-    /** The page a business's picture is first on: SectorScreen.SECTOR_PAGES is { "The month", "The books", "Investors" } and monthPage() puts the "picture" scope first, so it is the first of KeptBench.sectorPages(). */
+    /** The page a business's picture is first on: SectorScreen.SECTOR_PAGES is { "The month", "The books", "Investors" } and monthPage() puts the "picture" scope on it (first, but under the homes card on Real Estate's, REU1), so it is the first of KeptBench.sectorPages(). */
     static final int MONTH_PAGE = 0;
 
     /** The factor the wheel zooms the pane by in section 8, and the pixels the camera is then panned by. */
