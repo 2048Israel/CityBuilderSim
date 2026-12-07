@@ -1,0 +1,93 @@
+# CL7 - the industry ring: the homes that find no cell
+
+Builder CL7 (Opus), from main 3f84a1bb5 (0.9.290), 2026-12-07. QUEUE.md's row, FB5-notes §3, and the two
+known-reds rows CL7 owns: CopperRefiningCheck's child (LongPlaytest -Dplaytest.seed=1 at m2400) and the
+nightly's seed-0 m4000 ring (industry 74.72 km against homes 73.58 at 0.9.195).
+
+## 1. What was found
+
+**Seed 1 is green on main.** FB5's figures (industry 0.95 km, 60 boxes, against the homes' 0.71, 710) were
+0.9.135's city on 1cdfa4c5. On 3f84a1bb5 the laptop's seed 1 ends m2400 with the homes' band at 10.65 km
+(40,993 boxes) and industry at 7.56 (858), and exits 0. CopperRefiningCheck's child line is OK on the box too.
+
+**Seed 0's m4000 is red on main, and the watch never counted 30% of the drawn city.** The map plans each
+district nearest-first, in bands of 128. What a band cannot hold goes to `PackJob`/`packAtEdge` at its edge
+districts, farthest tile first, and is drawn. Those boxes live in the band's `Pack` (`CityMap.packedIn(d)`),
+not in `drawnOf(d).boxes`, so `LongPlaytest.layoutRingOf()` read only the plans' boxes. Its `PACKED_BIT` skip
+never fired. On the box at m4000, 103,991 boxes are packed at the rim, and 103,246 of them are homes at
+80.15 km. These are the "163 home buildings at the edge" of FB5's row, grown with the city. The probe on the
+laptop's kept m4005 city (main) gives:
+
+| seed 0, main | homes' band km (boxes) | industry km (boxes) | verdict |
+|---|---|---|---|
+| plans' boxes alone (the watch until CL7), box m4000 | 46.62 (211,049) | 53.39 (14,164) | red |
+| the same, laptop kept m4005 | 58.66 | 63.22 | red |
+| every box drawn, laptop kept m4005 | 73.41 (with 104,580 packed at 107.55) | 65.79 | green |
+
+## 2. The brief's two tries, measured
+
+Seed 0 at m4000. The box figures are the watch's count of the plans' boxes. The probe ran on the laptop's
+kept m4005 city (`docs/queue/CL7/CL7Probe.java`).
+
+| try (commit) | box, plans' boxes: homes / industry | probe, plans' / every box: homes / industry | verdict |
+|---|---|---|---|
+| (a) homes on an estate's leftover, `DistrictPlan.homesOnEstates` (caf04a45d) | 44.33 / 65.84, red | 57.55 / 75.48; 63.49 / 80.46 | red both ways: it moves the ring the wrong way, industry farther out |
+| (b) the left-out placed again on ground bought, `DistrictPlan.leftOutOnBought` (781f17172) | 56.25 / 56.85, red; also "a building on the map moved" twice, m2011-3002 | 69.76 / 66.61; 70.40 / 67.97 | red on the box, and it moves standing boxes, breaking CL3's promise |
+
+Neither turns both green, so both were reverted (`DistrictPlan.java` is main's) and the cause was built to.
+
+## 3. What changed
+
+★ **The ring counts every box the map draws**: each plan's boxes, and its band's packing at the city's edge.
+The watch's law, "industry no farther out than the homes", is about the map Jerus sees. The packing is drawn,
+and at m4000 it is 30% of that map. The brief asked for exactly this: "if the 163 edge buildings belong in the
+count, count them". The flag's condition and its bound are unchanged. Only the count is widened, never narrowed.
+
+- `LongPlaytest.layoutRingOf(CityMap, double[] plans)` makes one pass over each district's plan boxes and its
+  `packedIn(d)` boxes. It returns the ring of every drawn box and fills `plans` with the plans' ring alone.
+  `layoutFinish` keeps both, plus `layoutPackedDrawn` (`packedCounts()` less the boxes with no ground).
+- The report adds a line under the ring with the packed boxes by band and the plans' boxes alone (the watch's
+  count until CL7). The THE RING paragraph of the banner says why.
+- `CityMap.packedIn` is package-private now, and its doc names its reader.
+
+This restates a check, the ring watch's count: a stranger's review is owed at "mends at".
+
+## 4. Figures on the final code (37abf4451), on the gate box
+
+| run | every box drawn: homes / industry / outer | packed (of those drawn) | plans' boxes alone | verdict |
+|---|---|---|---|---|
+| seed 0, m4000 (the nightly's) | 57.63 (314,295) / 54.84 (14,657) / 57.97 (7,083) | 103,991 of 103,991 | 46.62 / 53.39 / 56.69, = main | green |
+| seed 1, m2400 (the child's) | 11.20 (53,142) / 8.66 (1,045) / 9.68 (850) | 6,474 of 6,474 | 11.05 / 7.04 / 9.22 | green |
+
+**The m4000 figure:** industry 54.84 km against the homes' band 57.63 km (seed 0, the box, 37abf4451).
+
+**No model figure moves.** The diff touches only the playtest's watch and a visibility modifier on `CityMap`,
+which nothing in the model reads. Seed 0's sixteen checkpoint lines on the box match main's byte for byte (one
+md5). The plans' ring is main's to the box. No ensemble or 80 is owed.
+
+## 5. Checks
+
+- Named on the box: LongPlaytest -Dplaytest.months=4000 (seed 0), and LongPlaytest -Dplaytest.seed=1 (green,
+  as above). CopperRefiningCheck: known red only. Its child line is OK; the red is main's Rod Mills line
+  (gate.txt). PlanCheck and PowerPlanCheck: known red only (gate.txt's (g) and 9). MapCheck and BridgeMapCheck:
+  green.
+- `./batch-check.sh --pick` (133 of 311, not ALL): running on the laptop (03:11, 63 of 133 done; the box holds RES5's ensemble and the night).
+- `./batch-check.sh --fast`: after the pick.
+
+**Both known-reds rows come off.** They are CL7's own, and `ship.sh` takes a batch's own rows out before it
+judges (GR2). Both are green above.
+
+## 6. Calls taken
+
+- ★ Count every drawn box (taken), rather than make the map put the rim's homes nearer. (a) and (b) are the two
+  ways of placing them nearer, and both fail as measured. The rim's share of the drawn city (30% at m4000,
+  nearly all homes) is now printed in the report on every run, for whoever takes the map's packing next.
+- Seed 1's row: nothing to mend on main. The watch's wider count keeps it green (11.20 against 8.66).
+
+## 7. Left for Jerus
+
+Nothing.
+
+## For the manual
+
+Nothing: the map is unchanged, and the ring watch is a harness's.
