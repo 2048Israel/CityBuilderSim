@@ -1,4 +1,4 @@
-<!-- readiness: provisional -->
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-RES5-w7oF3j8d -->
 <!-- validation: REV-RES5 SHIP at 72b609114, then on the mends at 58184a26b (the old-save tick in the loaded unit, RES5Check 22 red on b7577c7bf); ABW1 brief corrected 252635c6f; main merged 069f1abb5 (0.9.291); ALL dry RED on d801fa34f (cbs-gate-RES5-TzfBbUMG: PriceLevelCheck twins, AutoBuildCheck) mended: the tick at the founding's level, RES5Check 21 red on a661d82a9, AutoBuildCheck's latent gap queued as ABW1; 28 mutants red as expected; fresh 80 RES5b on 069f1abb5 80/80 hard 10/10 PASS against 0.9.291, no verdict changed; ALL dry on 8b40e68ae (cbs-gate-RES5-w7oF3j8d) known red only by rule 3: KeptCheck 31 and SectorPictureCheck 8, latent kept drawing (no ui file touched), queued KLB1, the judge gap JTC1; rejudged exit 3 -->
 <!-- ensemble: RES5b on gatebox, snapshot 069f1abb5, baseline docs/ensemble/RES5.md -->
 ## changelog
