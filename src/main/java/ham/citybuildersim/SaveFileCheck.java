@@ -5622,6 +5622,9 @@ public class SaveFileCheck {
         hm.takeIn(live, java.util.List.of(new HouseholdBalance.HomeFlow(source.key(), new Household.HomeKey(estateKey.recipe(), estateKey.dwelling(), false),
                 HomeMarketCheck.totalPosition(1, price, .5 * price, .05, .5 * price, 0, .2 * price, .1 * price))), HomeMarket.Kind.ESTATE);
         assertTrue("(b) ...a seller cohort stands, aged by its months, with its claims", hm.cohorts().size() >= 1);
+        // RES5: and Real Estate has put a block of the class up for sale, standing, its ask its own
+        hm.exit(live, live.getBuildingManager().getTemplate(estateKey.recipe()), 1, HomeMarket.Intent.DISTRESSED);
+        assertTrue("(b) RES5: ...and an exit of Real Estate's stands, asking its own price", !hm.exits().isEmpty() && hm.exits().get(0).ask > 0);
         assertTrue("(b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between",
                 live.getHouseholdBalance().takeHomesToEstate().isEmpty() && live.getHouseholdBalance().takeHomesOutbound().isEmpty());
         assertTrue("(b) the owner city saves", quietlyGet(() -> live.saveGame(10, "homes owned")).ok);
@@ -5643,6 +5646,12 @@ public class SaveFileCheck {
                 HomeMarketCheck.jsonOf(ls.classes).equals(HomeMarketCheck.jsonOf(bs.classes)) && !ls.classes.isEmpty() && ls.struck == bs.struck);
         assertTrue("(b) the seller cohorts, exactly", HomeMarketCheck.jsonOf(ls.cohorts).equals(HomeMarketCheck.jsonOf(bs.cohorts)) && !ls.cohorts.isEmpty());
         assertTrue("(b) the common accounts, exactly", HomeMarketCheck.jsonOf(ls.accounts).equals(HomeMarketCheck.jsonOf(bs.accounts)) && !ls.accounts.isEmpty());
+        assertTrue("(b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)",
+                HomeMarketCheck.jsonOf(ls.exits).equals(HomeMarketCheck.jsonOf(bs.exits)) && !ls.exits.isEmpty() && ls.tick == bs.tick && ls.tick > 0
+                        && hm.exits().size() == bm.exits().size());
+        boolean asks = !ls.cohorts.isEmpty();
+        for (int i = 0; i < ls.cohorts.size() && i < bs.cohorts.size(); i++) asks &= ls.cohorts.get(i).ask > 0 && Double.compare(ls.cohorts.get(i).ask, bs.cohorts.get(i).ask) == 0;
+        assertTrue("(b) RES5: ...and every seller cohort's own ask", asks && ls.cohorts.size() == bs.cohorts.size());
         assertTrue("(b) the month's flows, exactly", HomeMarketCheck.jsonOf(ls.flows).equals(HomeMarketCheck.jsonOf(bs.flows)) && !ls.flows.isEmpty());
         boolean facility = false;
         for (Parking.PoolState ps : live.getSectors().realEstate().parking().forSave().pools) facility |= ps.commonCarry > 0 && ps.service > 0;

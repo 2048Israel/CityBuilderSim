@@ -897,8 +897,10 @@ public class BusinessInvestment {
         long mostHeld = 0;
         boolean refused = false;
         for (BuildingsTemplate template : buildingManager.getTemplatesBySector(key)) {
-            if (!sector.mayRetire(template)) { refused = true; continue; }
-            long held = buildingManager.getQuantity(template.getId());
+            // ...a home sold standing (RES5) counts what its owner holds outside its sale; it is never retired for its parts.
+            boolean standing = sector.sellsStanding(template);
+            if (!standing && !sector.mayRetire(template)) { refused = true; continue; }
+            long held = standing ? sector.standingHeld(template) : buildingManager.getQuantity(template.getId());
             if (held > mostHeld) {
                 mostHeld = held;
                 worst = template;
@@ -1015,11 +1017,12 @@ public class BusinessInvestment {
         BuildingsTemplate worst = null;
         long mostHeld = 0;
         for (BuildingsTemplate template : buildingManager.getTemplatesBySector(key)) {
-            if (!sector.mayRetire(template)) continue;
+            boolean standing = sector.sellsStanding(template);   // RES5, as above
+            if (!standing && !sector.mayRetire(template)) continue;
             // Only plant that contributes to the sector's own measure -
             // ...or makes anything it sells (0.7.12 round 7): see below.
             if (sector.unitsOf(template) <= 0 && !makesWhatItSells(sector, template)) continue;
-            long held = buildingManager.getQuantity(template.getId());
+            long held = standing ? sector.standingHeld(template) : buildingManager.getQuantity(template.getId());
             if (held > mostHeld) {
                 mostHeld = held;
                 worst = template;
