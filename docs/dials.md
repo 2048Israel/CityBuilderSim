@@ -2,9 +2,9 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,860 constants in 804 files.**
+**8,862 constants in 804 files.**
 
-## model (3502 constants)
+## model (3504 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -626,84 +626,86 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 386 | `CausesOfDeath.POLIO_CASES` | `{ 609, 787, 770, 1027, 1342, 956, 255, 520, 363, 978, 3905, 577, 359, 192, 1881, 687, 3...` | Canada's polio, a year to a slot from 1927 to 1965 (health.md 5): PHAC's notified cases [PO-1], their rate per 100,000 people [PO-1], and the deaths where the DBS Year Books give them [PO-3 to PO-7... |
 | 392 | `CausesOfDeath.POLIO_CASE_RATE` | `{ 6.39, 8.09, 7.69, 10.07, 12.95, 9.11, 2.40, 4.85, 3.35, 8.94, 35.41, 5.18, 3.19, 1.69...` |  |
 | 398 | `CausesOfDeath.POLIO_DEATHS` | `{ - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, ...` |  |
-| 409 | `CausesOfDeath.POLIO_DEATHS_PER_CASE` | `481.0 / 4_963` | About one paralytic case in ten died: 481 of 1953's 4,963 paralytic cases, the Year Book's own pair [PO-3]; a year with no deaths found takes PHAC's cases times this (est., health.md 5). |
-| 433 | `CausesOfDeath.POLIO_UNDER_15_1926` | `.70` | In 1926, 70% of polio's dead were children under fifteen [PO-3]... |
-| 436 | `CausesOfDeath.POLIO_UNDER_15_1953` | `.30` | ...in 1953, 30% [PO-3]... |
-| 439 | `CausesOfDeath.POLIO_OVER_20_1953` | `.609` | ...and in 1953, 60.9% were over twenty [PO-3]... |
-| 442 | `CausesOfDeath.POLIO_OVER_20_1926` | `(1 - POLIO_UNDER_15_1926) * POLIO_OVER_20_1953 /(1 - POLIO_UNDER_15_1953)` | ...and in 1926 the fifteen-and-over split as in 1953 (est.: no figure for 1926 was found). |
-| 445 | `CausesOfDeath.POLIO_UNDER_5` | `26` | Texas's 1952 polio deaths: 26% under five [PO-33]... |
-| 448 | `CausesOfDeath.POLIO_5_TO_9` | `18` | ...18% at five to nine... |
-| 451 | `CausesOfDeath.POLIO_10_TO_14` | `9` | ...and 9% at ten to fourteen: the one split of the under-fifteens' deaths by age found, taken for both years (est.). |
-| 454 | `CausesOfDeath.POLIO_OLDEST` | `70` | The over-twenties' deaths are counted to seventy (est.): none was found by age past twenty, and polio took the young and the young adults [PO-2, PO-8]. |
-| 457 | `CausesOfDeath.POLIO_AGES_FROM` | `1926, POLIO_AGES_TO = 1953` | The years of the two patterns: 1926's held back to 1900, 1953's held after it, linear between (est., health.md 5). |
-| 517 | `CausesOfDeath.MILK_TB` | `.85` | Pasteurised milk (PM1) leaves TB at this factor: about 15% of TB cases came from dairy, c.1900 [MOH-MILK]. |
-| 520 | `CausesOfDeath.MILK_FROM` | `1914 + 5 / 12.0` | The milk's step starts in history at Toronto's by-law, June 1914 [TOR-MILK]... |
-| 523 | `CausesOfDeath.MILK_YEARS` | `1` | ...and takes this many years, a city's milk being pasteurised within a year of its by-law (est.). |
-| 531 | `CausesOfDeath.TOXOID_OUTBREAK` | `1 -.9 * 40.3 / RATE_1900 [ Cause.OUTBREAK.ordinal() ]` | The diphtheria toxoid (PM3) leaves the childhood outbreaks at this factor: diphtheria killed 40.3 per 100,000 in the US in 1900 [MMWR99], of the outbreaks' RATE_1900, and three doses cut its cases ... |
-| 534 | `CausesOfDeath.TOXOID_FROM` | `1925 + 8 / 12.0` | The toxoid's step starts in history with Connaught's trials, September 1925 [CON-D]... |
-| 537 | `CausesOfDeath.TOXOID_YEARS` | `1931 - TOXOID_FROM` | ...and ends with Hamilton's 5 cases and no deaths in 1931 [CON-D]. |
-| 540 | `CausesOfDeath.SULFA_PNEUMONIA` | `.75` | Sulfa (PM4) leaves pneumonia at this factor: deaths -17% to -32%, US 1937-43, -25% taken [JLS]; the PNEUMONIA knots' 1937 to 1940. |
-| 543 | `CausesOfDeath.SULFA_CHILDBIRTH` | `.7` | Sulfa leaves mothers' deaths at this factor: -24% to -36%, -30% taken [JLS]; the CHILDBIRTH knots' 1937 to 1940. |
-| 546 | `CausesOfDeath.SULFA_FROM` | `1937` | Sulfa's step starts in history in 1937, when Canada had it [SULF]... |
-| 549 | `CausesOfDeath.SULFA_YEARS` | `3` | ...and takes the knots' three years. |
-| 552 | `CausesOfDeath.PENICILLIN_CHILDBIRTH` | `2.8 /(5.8 *.7)` | Penicillin (PM5) leaves mothers' deaths at this factor: 2.8 per 1,000 births in 1944 against sulfa's 1940 level [SC-B51]; the CHILDBIRTH knots' 1940 to 1944. |
-| 555 | `CausesOfDeath.PENICILLIN_FROM` | `1940` | Penicillin's step starts in history in 1940, the knot before 1944's... |
-| 558 | `CausesOfDeath.PENICILLIN_YEARS` | `4` | ...and takes the knots' four years. |
-| 561 | `CausesOfDeath.STREPTOMYCIN_TB` | `.26` | Streptomycin (PM6) leaves TB at this factor: deaths within six months 27% to 7% (MRC trial, 1946-48), .26 taken [STREP]; the TB knots' 1948 to 1952. |
-| 564 | `CausesOfDeath.STREPTOMYCIN_FROM` | `1948` | Streptomycin's step starts in history in 1948, when Canada had it [R4]... |
-| 567 | `CausesOfDeath.STREPTOMYCIN_YEARS` | `4` | ...and takes the knots' four years. |
-| 591 | `CausesOfDeath.ISCHAEMIC_SHARE_2000` | `.77` | The share of heart deaths that were ischaemic heart disease in 2000, c: .77 (HD-1, 2011 standard; health.md 4). |
-| 594 | `CausesOfDeath.ATTACK_SHARE_2004` | `.33` | The share of heart deaths that were heart attacks in 2004, a: .36 in 2000 falling to .21 in 2023 (HD-1), about .33 in 2004 (health.md 4). |
-| 597 | `CausesOfDeath.ONTARIO_CORONARY_FALL` | `.35` | Ontario's coronary deaths at 25-84 fell 35%, 191 to 125 per 100,000, from 1994 to 2005; the treatments and risk factors below are shares of that fall [HD-24]. |
-| 605 | `CausesOfDeath.INSULIN_TEEN` | `2.9 / 5.0` | Insulin (PM2) leaves the teens' diabetes at this factor: the US registration states' rate at 15-24, the ages the teens' H reads, fell from 5.0 in 1922 to 2.9 in 1925, -42% [DK-9]. |
-| 608 | `CausesOfDeath.INSULIN_ADULT` | `1 -.15 *.46` | ...and the adults' at this factor (est.): the under-35s, about .15 of the band's diabetes deaths in 1921, fell 46% [DK-9]; the old did not improve (health.md 4). |
-| 611 | `CausesOfDeath.INSULIN_FROM` | `1922` | Insulin's step starts in history in January 1922, Leonard Thompson's first injection [DK-15]... |
-| 614 | `CausesOfDeath.INSULIN_YEARS` | `3` | ...and takes the three years over which the registration states' rates fell, 1922 to 1925 [DK-9]. |
-| 617 | `CausesOfDeath.ANGIOPLASTY_HEART` | `1 -.08 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Angioplasty (M7) leaves heart disease at this factor (est.): the first treatment of a heart attack was 8% of Ontario's fall [HD-24], on the ischaemic share. |
-| 620 | `CausesOfDeath.ANGIOPLASTY_FROM` | `1978` | Angioplasty's step starts in history in 1978, the year after Gruentzig's first, September 1977 [HD-41]... |
-| 623 | `CausesOfDeath.ANGIOPLASTY_YEARS` | `22` | ...and takes until 2000 (health.md 4). |
-| 626 | `CausesOfDeath.STATIN_HEART` | `1 -.23 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Statins (M10) leave heart disease at this factor (est.): cholesterol was 23% of Ontario's fall [HD-24], all of it given to statins though part was diet, on the ischaemic share. |
-| 629 | `CausesOfDeath.STATIN_FROM` | `1988` | The statins' step starts in history in 1988, the year after the first (Sep 1987)... |
-| 632 | `CausesOfDeath.STATIN_YEARS` | `17` | ...and takes until 2005 (health.md 4). |
-| 635 | `CausesOfDeath.SMOKING_BAN_HEART` | `1 -(1 -.83) * ATTACK_SHARE_2004` | The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack ... |
-| 642 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004 + 9 / 12.0` | The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003 to 2006) [HD-40], never before the row: a city that finds it... |
-| 645 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
-| 648 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
-| 651 | `CausesOfDeath.IMATINIB_FROM` | `2001 + 4 / 12.0` | Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... |
-| 654 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 657 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
-| 660 | `CausesOfDeath.CHECKPOINT_FROM` | `2011 + 2 / 12.0` | Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... |
-| 663 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 666 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
-| 669 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
-| 672 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
-| 675 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
-| 678 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
-| 682 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
-| 712 | `CausesOfDeath.SALK_POLIO` | `1 -.997` | The polio vaccine (M3) leaves polio at this factor: US paralytic cases fell 99.7% in ten years (M3's row [M-M1a]; health.md 5). |
-| 718 | `CausesOfDeath.SALK_FROM` | `1955 + 3 / 12.0` | Its step starts in history in April 1955, when Connaught's Salk vaccine went into Canadian arms (grades 1-3) and the row's own month (research.json M3) [PO-2, PO-3], so a find ahead takes it from n... |
-| 721 | `CausesOfDeath.SALK_YEARS` | `10` | ...and takes the ten years of the 99.7% (health.md 5). |
-| 724 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's and MED4's on the excess of 1900, then MED3's on today's base. |
-| 799 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
-| 909 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
-| 931 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
-| 939 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
-| 950 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
-| 963 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
-| 967 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
-| 971 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
-| 975 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
-| 981 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
-| 993 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
-| 1027 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
-| 1030 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
-| 1033 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
-| 1035 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
-| 1243 | `CausesOfDeath.MONTHS` | `12` |  |
-| 1501 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
-| 1607 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
-| 1610 | `CausesOfDeath.CAUSES_BEFORE_MED4` | `Cause.KIDNEY.ordinal() + 1` | The causes a save from MED2 to MED3 holds: the seven and today's five, no polio. |
-| 1613 | `CausesOfDeath.BEFORE_MED4` | `stateLength(CAUSES_BEFORE_MED4)` | A state from MED2 to MED3: getState()'s layout for those twelve causes. |
+| 410 | `CausesOfDeath.POLIO_ALL_CASES_TO` | `1948` | The last year PHAC's file counts every notified case: it agrees with Rutty's all-case series to 1946, and from 1949, when paralytic and non-paralytic cases were reported apart, it carries the paral... |
+| 416 | `CausesOfDeath.POLIO_DEATHS_PER_NOTIFIED` | `481.0 / 8_736` | About one notified case in eighteen died: 481 of 1953's 8,736 cases in all, the Year Book's own pair [PO-3]; a year to POLIO_ALL_CASES_TO with no deaths found takes PHAC's all-case rate times this ... |
+| 422 | `CausesOfDeath.POLIO_DEATHS_PER_PARALYTIC` | `481.0 / 4_963` | About one paralytic case in ten died: 481 of 1953's 4,963 paralytic cases, the Year Book's own pair [PO-3]; a later year with no deaths found (1949, 1954-56, 1961-62) takes PHAC's paralytic rate ti... |
+| 448 | `CausesOfDeath.POLIO_UNDER_15_1926` | `.70` | In 1926, 70% of polio's dead were children under fifteen [PO-3]... |
+| 451 | `CausesOfDeath.POLIO_UNDER_15_1953` | `.30` | ...in 1953, 30% [PO-3]... |
+| 454 | `CausesOfDeath.POLIO_OVER_20_1953` | `.609` | ...and in 1953, 60.9% were over twenty [PO-3]... |
+| 457 | `CausesOfDeath.POLIO_OVER_20_1926` | `(1 - POLIO_UNDER_15_1926) * POLIO_OVER_20_1953 /(1 - POLIO_UNDER_15_1953)` | ...and in 1926 the fifteen-and-over split as in 1953 (est.: no figure for 1926 was found). |
+| 460 | `CausesOfDeath.POLIO_UNDER_5` | `26` | Texas's 1952 polio deaths: 26% under five [PO-33]... |
+| 463 | `CausesOfDeath.POLIO_5_TO_9` | `18` | ...18% at five to nine... |
+| 466 | `CausesOfDeath.POLIO_10_TO_14` | `9` | ...and 9% at ten to fourteen: the one split of the under-fifteens' deaths by age found, taken for both years (est.). |
+| 469 | `CausesOfDeath.POLIO_OLDEST` | `70` | The over-twenties' deaths are counted to seventy (est.): none was found by age past twenty, and polio took the young and the young adults [PO-2, PO-8]. |
+| 472 | `CausesOfDeath.POLIO_AGES_FROM` | `1926, POLIO_AGES_TO = 1953` | The years of the two patterns: 1926's held back to 1900, 1953's held after it, linear between (est., health.md 5). |
+| 532 | `CausesOfDeath.MILK_TB` | `.85` | Pasteurised milk (PM1) leaves TB at this factor: about 15% of TB cases came from dairy, c.1900 [MOH-MILK]. |
+| 535 | `CausesOfDeath.MILK_FROM` | `1914 + 5 / 12.0` | The milk's step starts in history at Toronto's by-law, June 1914 [TOR-MILK]... |
+| 538 | `CausesOfDeath.MILK_YEARS` | `1` | ...and takes this many years, a city's milk being pasteurised within a year of its by-law (est.). |
+| 546 | `CausesOfDeath.TOXOID_OUTBREAK` | `1 -.9 * 40.3 / RATE_1900 [ Cause.OUTBREAK.ordinal() ]` | The diphtheria toxoid (PM3) leaves the childhood outbreaks at this factor: diphtheria killed 40.3 per 100,000 in the US in 1900 [MMWR99], of the outbreaks' RATE_1900, and three doses cut its cases ... |
+| 549 | `CausesOfDeath.TOXOID_FROM` | `1925 + 8 / 12.0` | The toxoid's step starts in history with Connaught's trials, September 1925 [CON-D]... |
+| 552 | `CausesOfDeath.TOXOID_YEARS` | `1931 - TOXOID_FROM` | ...and ends with Hamilton's 5 cases and no deaths in 1931 [CON-D]. |
+| 555 | `CausesOfDeath.SULFA_PNEUMONIA` | `.75` | Sulfa (PM4) leaves pneumonia at this factor: deaths -17% to -32%, US 1937-43, -25% taken [JLS]; the PNEUMONIA knots' 1937 to 1940. |
+| 558 | `CausesOfDeath.SULFA_CHILDBIRTH` | `.7` | Sulfa leaves mothers' deaths at this factor: -24% to -36%, -30% taken [JLS]; the CHILDBIRTH knots' 1937 to 1940. |
+| 561 | `CausesOfDeath.SULFA_FROM` | `1937` | Sulfa's step starts in history in 1937, when Canada had it [SULF]... |
+| 564 | `CausesOfDeath.SULFA_YEARS` | `3` | ...and takes the knots' three years. |
+| 567 | `CausesOfDeath.PENICILLIN_CHILDBIRTH` | `2.8 /(5.8 *.7)` | Penicillin (PM5) leaves mothers' deaths at this factor: 2.8 per 1,000 births in 1944 against sulfa's 1940 level [SC-B51]; the CHILDBIRTH knots' 1940 to 1944. |
+| 570 | `CausesOfDeath.PENICILLIN_FROM` | `1940` | Penicillin's step starts in history in 1940, the knot before 1944's... |
+| 573 | `CausesOfDeath.PENICILLIN_YEARS` | `4` | ...and takes the knots' four years. |
+| 576 | `CausesOfDeath.STREPTOMYCIN_TB` | `.26` | Streptomycin (PM6) leaves TB at this factor: deaths within six months 27% to 7% (MRC trial, 1946-48), .26 taken [STREP]; the TB knots' 1948 to 1952. |
+| 579 | `CausesOfDeath.STREPTOMYCIN_FROM` | `1948` | Streptomycin's step starts in history in 1948, when Canada had it [R4]... |
+| 582 | `CausesOfDeath.STREPTOMYCIN_YEARS` | `4` | ...and takes the knots' four years. |
+| 606 | `CausesOfDeath.ISCHAEMIC_SHARE_2000` | `.77` | The share of heart deaths that were ischaemic heart disease in 2000, c: .77 (HD-1, 2011 standard; health.md 4). |
+| 609 | `CausesOfDeath.ATTACK_SHARE_2004` | `.33` | The share of heart deaths that were heart attacks in 2004, a: .36 in 2000 falling to .21 in 2023 (HD-1), about .33 in 2004 (health.md 4). |
+| 612 | `CausesOfDeath.ONTARIO_CORONARY_FALL` | `.35` | Ontario's coronary deaths at 25-84 fell 35%, 191 to 125 per 100,000, from 1994 to 2005; the treatments and risk factors below are shares of that fall [HD-24]. |
+| 620 | `CausesOfDeath.INSULIN_TEEN` | `2.9 / 5.0` | Insulin (PM2) leaves the teens' diabetes at this factor: the US registration states' rate at 15-24, the ages the teens' H reads, fell from 5.0 in 1922 to 2.9 in 1925, -42% [DK-9]. |
+| 623 | `CausesOfDeath.INSULIN_ADULT` | `1 -.15 *.46` | ...and the adults' at this factor (est.): the under-35s, about .15 of the band's diabetes deaths in 1921, fell 46% [DK-9]; the old did not improve (health.md 4). |
+| 626 | `CausesOfDeath.INSULIN_FROM` | `1922` | Insulin's step starts in history in January 1922, Leonard Thompson's first injection [DK-15]... |
+| 629 | `CausesOfDeath.INSULIN_YEARS` | `3` | ...and takes the three years over which the registration states' rates fell, 1922 to 1925 [DK-9]. |
+| 632 | `CausesOfDeath.ANGIOPLASTY_HEART` | `1 -.08 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Angioplasty (M7) leaves heart disease at this factor (est.): the first treatment of a heart attack was 8% of Ontario's fall [HD-24], on the ischaemic share. |
+| 635 | `CausesOfDeath.ANGIOPLASTY_FROM` | `1978` | Angioplasty's step starts in history in 1978, the year after Gruentzig's first, September 1977 [HD-41]... |
+| 638 | `CausesOfDeath.ANGIOPLASTY_YEARS` | `22` | ...and takes until 2000 (health.md 4). |
+| 641 | `CausesOfDeath.STATIN_HEART` | `1 -.23 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Statins (M10) leave heart disease at this factor (est.): cholesterol was 23% of Ontario's fall [HD-24], all of it given to statins though part was diet, on the ischaemic share. |
+| 644 | `CausesOfDeath.STATIN_FROM` | `1988` | The statins' step starts in history in 1988, the year after the first (Sep 1987)... |
+| 647 | `CausesOfDeath.STATIN_YEARS` | `17` | ...and takes until 2005 (health.md 4). |
+| 650 | `CausesOfDeath.SMOKING_BAN_HEART` | `1 -(1 -.83) * ATTACK_SHARE_2004` | The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack ... |
+| 657 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004 + 9 / 12.0` | The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003 to 2006) [HD-40], never before the row: a city that finds it... |
+| 660 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
+| 663 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
+| 666 | `CausesOfDeath.IMATINIB_FROM` | `2001 + 4 / 12.0` | Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... |
+| 669 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 672 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
+| 675 | `CausesOfDeath.CHECKPOINT_FROM` | `2011 + 2 / 12.0` | Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... |
+| 678 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 681 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
+| 684 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
+| 687 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
+| 690 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
+| 693 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
+| 697 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
+| 727 | `CausesOfDeath.SALK_POLIO` | `1 -.997` | The polio vaccine (M3) leaves polio at this factor: US paralytic cases fell 99.7% in ten years (M3's row [M-M1a]; health.md 5). |
+| 733 | `CausesOfDeath.SALK_FROM` | `1955 + 3 / 12.0` | Its step starts in history in April 1955, when Connaught's Salk vaccine went into Canadian arms (grades 1-3) and the row's own month (research.json M3) [PO-2, PO-3], so a find ahead takes it from n... |
+| 736 | `CausesOfDeath.SALK_YEARS` | `10` | ...and takes the ten years of the 99.7% (health.md 5). |
+| 739 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's and MED4's on the excess of 1900, then MED3's on today's base. |
+| 814 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
+| 924 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
+| 946 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
+| 954 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
+| 965 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
+| 978 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
+| 982 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
+| 986 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
+| 990 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
+| 996 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
+| 1008 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
+| 1042 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
+| 1045 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
+| 1048 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
+| 1050 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
+| 1258 | `CausesOfDeath.MONTHS` | `12` |  |
+| 1516 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 1622 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
+| 1625 | `CausesOfDeath.CAUSES_BEFORE_MED4` | `Cause.KIDNEY.ordinal() + 1` | The causes a save from MED2 to MED3 holds: the seven and today's five, no polio. |
+| 1628 | `CausesOfDeath.BEFORE_MED4` | `stateLength(CAUSES_BEFORE_MED4)` | A state from MED2 to MED3: getState()'s layout for those twelve causes. |
 
 ### CellSpread.java ([map](map/CellSpread.md))
 
@@ -8120,8 +8122,8 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 676 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
 | 1120 | `CausesOfDeathCheck.POLIO_1953` | `481 * 36.33 / 5_384` | The source's 1953, per 100,000: 481 dead [PO-3] over the people PHAC's 5,384 cases at 36.33 per 100,000 are of [PO-1]. |
 | 1123 | `CausesOfDeathCheck.POLIO_BY_MONTH` | `{.6,.4,.3,.3,.4, 1.2, 7.6, 29.1, 30.7, 18.6, 7.8, 3.0 }` | The source's season, Jan to Dec: the share of the cases in each month, 1942-51, East North Central [PO-32, Table 9]. |
-| 1285 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
-| 1300 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
+| 1295 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
+| 1310 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
 
 ### CementConcreteCheck.java ([map](map/CementConcreteCheck.md))
 
@@ -10377,7 +10379,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 61 | `MedicineCheck.out` | `System.out` | The real output: quietly() swaps System.out, and the log is this. |
 | 157 | `MedicineCheck.TABLE` | `new LinkedHashMap<>()` | Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. |
-| 509 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
+| 510 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
 
 ### MiningCheck.java ([map](map/MiningCheck.md))
 
