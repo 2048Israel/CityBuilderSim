@@ -36,8 +36,19 @@ The steps:
 3. **The record.** The record is a bitmask in the node's properties under `kept.owned`. A new node's sizes are recorded at the
    draw's end, less what its constructor gave it: the birth mask, taken in `of()`.
 
+★ **Stock nodes only.** Kept owns the sizes of stock nodes only: a JavaFX class's (label() is a plain Label) or one of Kept's own
+(SizedRegion, Column, Row and the other boxes). `Kept.stock()` decides, cached per class in a ClassValue. A node of the game's own
+class (HousingPane, DeskCurve, SegmentBar...) keeps its sizes as on main. Its class sets them by its own rule, and Kept hands it only
+to calls of its own class.
+
+The first build owned every Region's sizes, and KeptCheck 50 found the cost. SectorScreen.HousingPane sets its min, preferred and max
+height in `set()` only when its picture changes. A redraw with the picture unchanged set none of them, so the max height went:
+`-fx-max-height=362` on a page built new, absent on the kept one, at month 1709. Recommended: keep the scope this narrow. A wider one
+must first find every game class that sets its sizes by a rule of its own.
+
 What stays the node's own:
-- A size it was born with (a game class's constructor).
+- A size it was born with (a stock node's factory, as Kept.newLabel()).
+- Every size of a node of the game's own class (above).
 - A size a listener set between draws (FinancesScreen.acrossWhenNarrow()'s scroller, whose preferred height only its listeners
   set).
 - A bound size.
@@ -67,12 +78,14 @@ signature (`KeptBench.signatureOf()`, new, beside PRECISE).
 - Section 1: for each size, the fixture's own premise (the heading is the line's node, and it had the size), then the equality.
 - Section 2: the same page redrawn unchanged keeps the size on the same node with zero size invalidations on the page. Said, not
   said, said again equals new. `Pieces.prefSize` at an unchanged 60 x 20 stays, with zero changes.
-- Section 3: born, listened, bound and styled sizes stay. A size set under a condition the second draw does not meet goes.
+- Section 3: a game class's born size and the size it set itself when its picture changed (HousingPane's rule) stay. A stock
+  region's listened, bound and styled sizes stay. A size a stock region's first draw set under a condition the second does not
+  meet goes.
 
-**Red on main.** I compiled main's `Kept.java` over the branch's classes and ran the check: **7 FAILED of 42**, the six equality lines of
+**Red on main.** I compiled main's `Kept.java` over the branch's classes and ran the check: **7 FAILED of 43**, the six equality lines of
 section 1 and section 3's last line, for example `kept Label "THE LAND IS NOT BOUGHT" ... -fx-min-width=-Infinity ... / new Label
-"THE LAND IS NOT BOUGHT" ...`. On the branch: all OK. (The third commit's message says "7 of 26"; the count is 42.) Registered in
-AllChecks.HARNESSES and DISPLAY, with its row in docs/tree.md.
+"THE LAND IS NOT BOUGHT" ...`. On the branch: all OK. (The third commit's message says "7 of 26", from before section 3 grew; the
+count is 43.) Registered in AllChecks.HARNESSES and DISPLAY, with its row in docs/tree.md.
 
 ## 4. KLB1 and KCP1: not taken
 
@@ -114,7 +127,8 @@ builders. Kept month, ms (built new in brackets):
 | Government (KEPT_GOVERNMENT_MS) | 13.6 (56.7) | 13.1 (56.3) | 14.4 (58.8) | 13.7 (55.5) |
 | Policy (KEPT_POLICY_MS) | 7.5 (34.5) | 7.2 (37.5) | 7.6 (36.4) | 6.2 (36.0) |
 
-The two trees overlap on every page: each branch figure lies within main's own spread or within 0.8 ms of it (Government 14.4
+These figures are the first build's, which owned every Region's sizes; the final build checks stock nodes only, so it does no more
+work than this. The two trees overlap on every page: each branch figure lies within main's own spread or within 0.8 ms of it (Government 14.4
 against 13.1-13.6). The added work per handed-back Region is six origin reads, and a write only where a size really goes. The laptop
 gives no hard verdict; that is the box's, at the dry run and nightly.
 
