@@ -71,7 +71,7 @@ md5). The plans' ring is main's to the box. No ensemble or 80 is owed.
   as above). CopperRefiningCheck: known red only. Its child line is OK; the red is main's Rod Mills line
   (gate.txt). PlanCheck and PowerPlanCheck: known red only (gate.txt's (g) and 9). MapCheck and BridgeMapCheck:
   green.
-- `./batch-check.sh --pick` (133 of 311, not ALL): running on the laptop (03:11, 63 of 133 done; the box holds RES5's ensemble and the night).
+- `./batch-check.sh --pick` (133 of 311, not ALL): in flight on the laptop at the 05:00 restart (CentralBankCheck at 03:30, 67 of 133 logged; the box held RES5's ensemble and the night). After the boot: run the picked harnesses with no log in target/checks by name, on the box when free (LongPlaytest's there is seed 1's 02:13 box log, not the pick's).
 - `./batch-check.sh --fast`: after the pick.
 
 **Both known-reds rows come off.** They are CL7's own, and `ship.sh` takes a batch's own rows out before it
