@@ -5423,9 +5423,10 @@ public class HomeMarketCheck {
     }
 
     /**
-     * The live village (buyers on) with a market's worth of cohorts the fixture CAUSES: in two classes, estates of three cells, defaults of three
-     * cells and two leavers' rows, aged 1, 2, 2 / 4, 5, 8 / 13, 40 (restated in RES5: put up in one month, a kind's rows of a class ask one
-     * ask and share a lot whatever their ages, a lot being a seller kind's rows at one ask); rich cells to buy them, and the bank with room.
+     * The live village (buyers on) with a market's worth of cohorts the fixture CAUSES: in two classes, two leavers' rows and three cells' rows of
+     * every other kind (estates, defaults, spare homes and, since HO2, trades), aged in turn 1, 2, 2 / 4, 5, 8 / 13, 40 (restated in RES5: put up
+     * in one month, a kind's rows of a class ask one ask and share a lot whatever their ages, a lot being a seller kind's rows at one ask); rich
+     * cells to buy them, and the bank with room.
      */
     static Game costCity(String label) {
         Game g = ownerVillage(label, VACANT_BLOCKS);
@@ -5435,9 +5436,13 @@ public class HomeMarketCheck {
         HouseholdBalance balance = g.getHouseholdBalance();
         List<Household> sources = new ArrayList<>();
         for (Household c : balance.cells()) if (c instanceof WorkingHousehold && c.households() > 0 && sources.size() < 3) sources.add(c);
-        HousingInventory.Stock sa = pickClass(g, false, 3, -1);
-        HousingInventory.Stock sb = sa == null ? null : pickClass(g, true, 3, sa.key().recipe());
-        if (sb == null && sa != null) sb = pickClass(g, false, 3, sa.key().recipe());
+        // a class with a vacant title of Real Estate's for every row of every kind the loop below puts up (HO2's TRADE among them), and never fewer than three
+        int rows = 0;
+        for (HomeMarket.Kind kind : HomeMarket.Kind.values()) rows += kind == HomeMarket.Kind.OUTBOUND ? 2 : sources.size();
+        double need = Math.max(3, .25 * rows);
+        HousingInventory.Stock sa = pickClass(g, false, need, -1);
+        HousingInventory.Stock sb = sa == null ? null : pickClass(g, true, need, sa.key().recipe());
+        if (sb == null && sa != null) sb = pickClass(g, false, need, sa.key().recipe());
         int before = hm.cohorts().size();
         if (sa != null && sb != null) for (HousingInventory.Stock s : List.of(sa, sb)) {
             Key key = s.key();

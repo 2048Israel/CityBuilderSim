@@ -2149,6 +2149,29 @@ public final class HomeMarket {
      * crowded), and one whose home would sell for less than it owes does not trade (negative equity locks an owner in): the study's rule sold
      * both. ★ A door is a bedroom: the same count is no trade, whatever else differs.
      */
+    /**
+     * The door a demand row would choose of the classes the market prices (a quote struck): the best scored of those that suit it, by
+     * HousingChoice.score(), the renters' and the buyers' own choice; the first of equals in the inventory's order. Null when none suits.
+     */
+    Info chosen(Map<Key, Info> infos, HousingChoice.Demand d) {
+        Info best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        for (Info i : infos.values()) {
+            ClassRow r = classes.get(i.key);
+            HousingChoice.Offer o = doorOf(i, 0);
+            if (r == null || !(r.quote > 0) || !HousingChoice.suitable(d, o, false)) continue;
+            double score = HousingChoice.score(d, o);
+            if (score > bestScore) { bestScore = score; best = i; }
+        }
+        return best;
+    }
+
+    /** ...and a cell's, at its housing budget as its search reads it (the harnesses' premise: which door its stage would trade for). */
+    Info chosen(Game game, Map<Key, Info> infos, Household c) {
+        return chosen(infos, shopping(c, game.getHouseholds(), game.getSectors().realEstate().housingMarket(),
+                leasesByCell(game.getSectors().realEstate().housingMarket().leases())).demand());
+    }
+
     void trades(MonthContext m) {
         Game game = m.game;
         HouseholdBalance balance = game.getHouseholdBalance();
@@ -2168,16 +2191,7 @@ public final class HomeMarket {
             if (leasesOf == null) leasesOf = leasesByCell(market.leases());
             Shopping sh = shopping(c, accounts, market, leasesOf);
             double shut = Math.min(1, Math.max(0, c.shutOut()));
-            // the door the stage would choose, of the classes the market prices: the first of the best scored, in the inventory's order
-            Info best = null;
-            double bestScore = Double.NEGATIVE_INFINITY;
-            for (Info i : m.infos.values()) {
-                ClassRow r = classes.get(i.key);
-                HousingChoice.Offer o = doorOf(i, 0);
-                if (r == null || !(r.quote > 0) || !HousingChoice.suitable(sh.demand(), o, false)) continue;
-                double score = HousingChoice.score(sh.demand(), o);
-                if (score > bestScore) { bestScore = score; best = i; }
-            }
+            Info best = chosen(m.infos, sh.demand());
             if (best == null) continue;
             int wants = best.stock.dwelling().bedrooms();
             for (Map.Entry<HomeKey, Double> k : e.getValue().entrySet()) {
