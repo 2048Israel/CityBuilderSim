@@ -222,7 +222,11 @@ terms wait on it: dated once the budget is near the record, if the share is stil
 ## 8. Checks
 
 - The two 2,400-month runs ended "All checks passed" (the playtest's own audit, the probe reading only).
-- `./batch-check.sh --fast` and the pick: below, at the end.
+- `./batch-check.sh --fast`: exit 0 (compile, maps regenerated, Stale 0 firm findings, tree unchanged).
+- `sh tools/pick.sh origin/main HEAD`: NONE of 312 harnesses read what changed; review not needed (no money, saves or
+  threading in the diff). No model change, so no 80 (nothing moves) and no dry run (the pick is not ALL).
+- The probe, `docs/studies/r1g-h/R1gHProbe.java`, is the one non-.md file the branch puts on main; it compiles apart
+  (`javac -d target/r1gh`), outside `src/`, and nothing in the build reads it.
 
 ## For the manual
 
