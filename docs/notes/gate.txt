@@ -1,11 +1,14 @@
-# gate of Merge batch/RES5: after HO1: standing-home disposal, funded sale settlement and declining unsold asks, preserving tenants and common costs, 0.9.292
+# gate of Merge batch/MED4: health: polio (after MED3). A cause on Canada's own years 1927-1964, with its July-November season and its shift in age; M3, the Salk vaccine, as its step; deaths only (★6). An ensemble, 0.9.293
 # date: 2026-12-07
 # earth-2.bin: named
 # nightly: 2026-12-07 03:03 0.9.290 3f84a1bb5 4,000 months: RED, exit 1 in 429 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-07-3f84a1bb5-d2AowBeD
-# suite: 299 harnesses run in 3481s: 289 passed, 10 failed
+# suite: 303 harnesses run in 3366s: 292 passed, 11 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
+HousingDoorCheck | exit 1
+HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
+HousingDoorCheck | HousingDoorCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -19,45 +22,42 @@ MonetaryCheck | (c) contrary town 21 names its cause: a grocery shortage in the 
 MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
 MonetaryCheck | 3 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  2.9350149877 != 2.9350219171  (2.36e-06 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  36.6956586557 != 36.6956555676  (8.42e-08 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000438600 != 0.0000438607  (1.61e-05 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  0.6594511675 != 0.6594524385  (1.93e-06 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0037124836 != 0.0037124860  (6.44e-07 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  293.5031231754 != 293.5008888519  (7.61e-06 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  203.4646974296 != 203.4571149703  (3.73e-05 apart)
-DenominationCheck | 7 FAILED
+DenominationCheck | a decade on, as many people live there, to the person          FAIL
+DenominationCheck | a decade on, output is the same                                FAIL  2.8791710696 != 2.8793535738  (6.34e-05 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  36.4546580191 != 36.4552016282  (1.49e-05 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000439607 != 0.0000439694  (0.000198 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.6585374626 != 0.6586039516  (0.000101 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0040543748 != 0.0040542968  (1.93e-05 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  299.0265414117 != 299.0268912977  (1.17e-06 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  206.7303790648 != 206.7386738280  (4.01e-05 apart)
+DenominationCheck | 8 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-KeptCheck | exit 1
+KeptCheck | exit 16
 KeptCheck | a plot bought (its receipt, the plots that came onto the shelf): the redraw and the next equal a page built new FAIL
-KeptCheck | 1 FAILED
-SectorPictureCheck | exit 1
-SectorPictureCheck | the big city: Manufacturing (goods), The month: the picture: the page equals a page built new at every month (2 differ) FAIL
-SectorPictureCheck | section 1 the young town                           5 OK   0 FAIL
-SectorPictureCheck | section 1 the big city                             4 OK   0 FAIL
-SectorPictureCheck | section 2 the young town                           4 OK   0 FAIL
-SectorPictureCheck | section 2 the big city                             4 OK   0 FAIL
-SectorPictureCheck | section 3 the young town                          13 OK   0 FAIL
-SectorPictureCheck | section 3 the big city                            13 OK   0 FAIL
-SectorPictureCheck | section 4 the young town                          13 OK   0 FAIL
-SectorPictureCheck | section 4 the big city                            18 OK   0 FAIL
-SectorPictureCheck | section 4 the freight fixture                      8 OK   0 FAIL
-SectorPictureCheck | section 4                                          3 OK   0 FAIL
-SectorPictureCheck | section 5 the young town                           9 OK   0 FAIL
-SectorPictureCheck | section 5 the big city                             9 OK   0 FAIL
-SectorPictureCheck | section 6 the young town                           8 OK   0 FAIL
-SectorPictureCheck | section 6 the big city                             8 OK   0 FAIL
-SectorPictureCheck | section 7 the young town                          11 OK   0 FAIL
-SectorPictureCheck | section 7 the big city                            11 OK   0 FAIL
-SectorPictureCheck | section 8                                          1 OK   0 FAIL
-SectorPictureCheck | section 8 the young town                          38 OK   0 FAIL
-SectorPictureCheck | section 8 the big city                            37 OK   1 FAIL
-SectorPictureCheck | 1 FAILED
+KeptCheck | every bond a row, by due date adds to the page (75 lines, then 75)       FAIL
+KeptCheck | fixture: the fund holds a bond, null, that runs 0 months, past the 2 months its pages are watched FAIL
+KeptCheck | fixture: the market lists more than two Search pages (31 securities against 2 x SEARCH_ROWS = 80) FAIL
+KeptCheck | the market still lists more than two Search pages                        FAIL
+KeptCheck | Search Show more reaches page 2: the redraw and the next equal a page built new FAIL
+KeptCheck | Search Show more reaches page 3: the redraw and the next equal a page built new FAIL
+KeptCheck | Search expanded before a chip is pressed: the redraw and the next equal a page built new FAIL
+KeptCheck | the same row positions now show different securities                     FAIL
+KeptCheck | replacing shares with bonds keeps every common row node                  FAIL
+KeptCheck | the rule let go a month, every row that folds opened on Portfolio: its buys settle holdings: the redraw and the next equal a page built new FAIL
+KeptCheck | ...the rule held again, Portfolio with the holdings its month settled, every row that folds opened: the redraw and the next equal a page built new FAIL
+KeptCheck | the page of a holding the let-go month settled, from Portfolio: the redraw and the next equal a page built new FAIL
+KeptCheck | fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (0 settled) FAIL
+KeptCheck | fixture: the settled lot watched, null, runs 0 months, past the 3 months its page is watched FAIL
+KeptCheck | fixture: there are bonds to open in the panel (0)                        FAIL
+KeptCheck | 16 FAILED
+ChainPictureCheck | exit 1
+ChainPictureCheck | 5. the played m2406 city's retired Automotive has no works, stock or trade edges FAIL
+ChainPictureCheck | ChainPictureCheck: 1 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 38 month(s) FAIL
 GroundSkipCheck | 1 FAILED

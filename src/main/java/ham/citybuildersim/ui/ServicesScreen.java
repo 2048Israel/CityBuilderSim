@@ -1137,6 +1137,7 @@ final class ServicesScreen {
             case CANCER     -> "less smoking; the Pap test from 1948";
             case DIABETES   -> "insulin from 1922";
             case KIDNEY     -> "blood-pressure care; dialysis";
+            case POLIO      -> "the polio vaccine from 1955";
         };
     }
 
