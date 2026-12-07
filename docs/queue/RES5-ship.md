@@ -1,6 +1,6 @@
 <!-- readiness: provisional -->
-<!-- validation: REV-RES5 SHIP at 72b609114 (second delta look), wording bf68e1699; named checks and fast exit 0; 28 mutants red as expected; 80/80 hard 10/10 PASS against 0.9.288; ALL dry RED on d801fa34f (cbs-gate-RES5-TzfBbUMG: PriceLevelCheck twins, AutoBuildCheck), mended: the tick at the founding's level, RES5Check 21 red on a661d82a9; PriceLevelCheck, AutoBuildCheck and the HomeMarket readers green here; a fresh 80 and dry run owed -->
-<!-- ensemble: RES5 on gatebox, snapshot 72b609114, baseline docs/ensemble/RES5.md -->
+<!-- validation: REV-RES5 SHIP at 72b609114, then on the mends at 58184a26b (the old-save tick in the loaded unit, RES5Check 22 red on b7577c7bf); ABW1 brief corrected 252635c6f; main merged 069f1abb5 (0.9.291); ALL dry RED on d801fa34f (cbs-gate-RES5-TzfBbUMG: PriceLevelCheck twins, AutoBuildCheck) mended: the tick at the founding's level, RES5Check 21 red on a661d82a9, AutoBuildCheck's latent gap queued as ABW1; 28 mutants red as expected; fresh 80 RES5b on 069f1abb5 80/80 hard 10/10 PASS against 0.9.291, no verdict changed; ALL dry run owed -->
+<!-- ensemble: RES5b on gatebox, snapshot 069f1abb5, baseline docs/ensemble/RES5.md -->
 ## changelog
 ### {next} — RES5, Real Estate's homes sold standing, and every unsold ask lowered 1% a month — 2026-12-07, ready, see docs/queue/RES5-notes.md
 On main a landlord that could not make its homes pay held them for ever: HO1's no-demolition rule refused the exit and nothing was
@@ -14,6 +14,6 @@ rises; a currency reform scales the grid and changes no row. Slot 6 with 2% of i
 (67% at 0.5, 98% at 2), 33 months on the market. The run found let homes for sale sinking the quote 4% a month, mended.
 A month 822 -> 803 ms beside other runs. REV-RES5's four findings and both delta looks mended (tenants see every ask, their unmet asks lean no
 quote, no meeting lifts an ask or cuts one past its stated bound, no ask under the tick, the reform keeps the market). RES5Check,
-21 sections, each guard red by mutation.
+22 sections, each guard red by mutation.
 ## queued
 | ABW1 | AutoBuildCheck judges a power order held for wires by its own reason: PW9-G's Cut.WIRES has no case in heldBuildingIsTrue(), whose default counts every wires hold untrue, and its BUILDERS case never reads the wire promise a crew hold keeps (WIRES_DUE), refusing any short essential outright (latent on main; RES5's d801fa34f held a Diesel Station on WIRES m264-270 and went red, the mended tree holds none) | docs/queue/ABW1.md |

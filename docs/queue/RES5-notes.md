@@ -350,44 +350,50 @@ quotes weighted by Real Estate's homes, every class and the exit's classes withi
 
 ## 5a. The 80 (the ensemble)
 
-REV-RES5 said SHIP on 72b609114 (its second delta look, 02:10, no findings; one wording, the bound exactly 1 - .99^3 = 2.9701%,
-mended in bf68e1699: notes, labels and comments only). On the orchestrator's go the ensemble **RES5** ran on gatebox from
-72b609114 (0.9.290's classes: the branch holds main 3f84a1bb5), 80 of 80, no missing or short runs; it gave way to the box's
-nightly as GB3 says (its started runs finished, the rest waited) and resumed after it; scored here against
-`docs/ensemble/0.9.288.md`, the newest baseline, never a rerun of main. Its baseline is kept as `docs/ensemble/RES5.md` (the
-heading and introduction's version the `{next}` token, one trailing space removed; figures, JSON and provenance as generated);
-the full output is `target/ensemble/RES5/` on this laptop.
+The tick mend moves every 1900-founded city's asks, so the first 80 (below) no longer covered the code that would ship. After
+REV-RES5's SHIP on 58184a26b, the brief's correction (252635c6f) and main merged at 069f1abb5 (MED3, 0.9.291), the ensemble
+**RES5b** ran on gatebox from 069f1abb5 on the orchestrator's go (06:46), 80 of 80, no missing or short runs; scored here
+against `docs/ensemble/0.9.291.md`, main's newest baseline, never a rerun of main. Its baseline is kept as
+`docs/ensemble/RES5.md` (the heading and introduction's version the `{next}` token, trailing spaces removed; figures, JSON and
+provenance as generated); the full output is `target/ensemble/RES5b/` on this laptop.
 
 **The verdict: PASS.** Hard criteria 10 of 10 (M1: no month's money audit failed or unread, F1: no LongPlaytest finding, in every
 policy); 24 of 25 counted criteria; no verdict changed. A2 fails as in the baseline; H1 is retired and H2 vacuous, as there.
 
-| reading | RES5 | 0.9.288 |
+| reading | RES5b | 0.9.291 |
 |---|---|---|
-| A1 inflation m240-end, a year | 2.68% [2.31% to 3.14%], 13/16 in band, PASS | 2.55% [2.28% to 3.61%], 15/16, PASS |
-| A2 longest spell of yoy > 10% from m240 | 21 [11 to 36] months, FAIL | 21 [13 to 32], FAIL |
-| A3 deflation spell; final/peak people | 0 [0 to 6]; 99.54% [93.63% to 100%], PASS | 0 [0 to 5]; 100.00% [98.79% to 100%], PASS |
-| S1 ZERO_SLACK m1800-2040 over its twin | 2.99% [0.19% to 6.00%], 16/16 within, PASS | 2.86% [1.80% to 8.01%], PASS |
-| K1; K2 SHOCK | 20.75%; 1.82%, -0.20%, PASS | 20.74%; 1.91%, -0.35%, PASS |
-| R1; R2; R3 HIGH | -3.32%; +1.13 pts; -3.18%, PASS | -4.12%; +1.77 pts; -3.57%, PASS |
-| T1 AUTO2 seeds reaching 40,000 people | 16/16, m780 [643 to 1,522] | 16/16, m738 [626 to 1,430] |
-| T2 final people, AUTO2 | 4,684,328 [956,344 to 6,711,109] (0.93) | 5,030,442 [968,331 to 8,177,836] |
-| T2 ZERO_SLACK | 2,746,598 [285,387 to 4,095,009] (0.88) | 3,125,596 [434,780 to 4,153,579] |
-| T2 ZERO_HOT | 5,683 [3,497 to 7,605] (0.86) | 6,601 [3,396 to 8,739] |
-| T2 SHOCK | 53,616 [5,857 to 119,107] (0.76) | 70,195 [35,019 to 133,764] |
-| T2 HIGH | 23,384 [4,857 to 49,675] (0.96) | 24,418 [17,799 to 49,418] |
+| A1 inflation m240-end, a year | 2.78% [2.32% to 3.12%], 14/16 in band, PASS | 2.68% [2.04% to 3.40%], PASS |
+| A2 longest spell of yoy > 10% from m240 | 22 [13 to 44] months, FAIL | 22 [12 to 28], FAIL |
+| A3 deflation spell; final/peak people | 0 [0 to 9]; 100.00% [96.75% to 100%], PASS | 0 [0 to 10]; 100.00% [94.84% to 100%], PASS |
+| S1 ZERO_SLACK m1800-2040 over its twin | 3.34% [0.22% to 6.08%], 16/16 within, PASS | 3.21% [0.82% to 4.52%], PASS |
+| K1; K2 SHOCK | 21.35%; 1.77%, -0.13%, PASS | 21.02%; 1.77%, -0.23%, PASS |
+| R1; R2; R3 HIGH | -3.70%; +0.97 pts; -3.62%, PASS | -3.90%; +1.46 pts; -3.43%, PASS |
+| T1 AUTO2 seeds reaching 40,000 people | 16/16, m734 [617 to 2,149] | 16/16, m758 [627 to 1,256] |
+| T2 final people, AUTO2 | 5,380,086 [154,891 to 7,068,395] (1.12) | 4,815,034 [3,439,486 to 9,043,274] |
+| T2 ZERO_SLACK | 3,093,878 [20,501 to 4,370,480] (1.03) | 3,004,578 [1,111,552 to 4,511,855] |
+| T2 ZERO_HOT | 5,726 [3,436 to 12,011] (0.90) | 6,342 [3,500 to 8,714] |
+| T2 SHOCK | 62,362 [6,623 to 182,189] (1.14) | 54,477 [17,266 to 108,037] |
+| T2 HIGH | 29,688 [5,861 to 76,613] (1.35) | 21,935 [9,343 to 49,015] |
 | M1; F1, every policy | 0 (0 unread); 0/16 | 0 (0); 0/16 |
 
 (medians [min to max] of 16 seeds; in brackets after T2, the median over the baseline's.)
 
-- **The trace moved**, as it must: from a city's first estate, leaver or default every cohort asks its own grid point and falls
-  1% a month with no floor, where main's asked the quote less an age's cut, never under 80% of it.
-- **Reading a lag** (`tools/ensemble/README.md`): every policy's median people within 1.5x of the baseline's (0.76 to 0.96), T1's
-  month 1.06x. Two medians of 16 part by 1.5x by chance, so the differences say nothing; no control was run and no mechanism
-  hunted. SHOCK's 0.76 is the widest, its range overlapping the baseline's (5,857 to 119,107 against 35,019 to 133,764).
-- **What the 80 cannot show**: its retirements log records demolitions only (Real Estate demolished nothing in any of the 80, as
-  on main, where HO1 holds every home), and its CSVs carry no housing column, so whether its cities put homes up for sale is not
-  read from them. The played results the brief asks for (time on market, clearance, carry and the 0.5/1/2% sensitivity) are
-  section 5's, on slot 6.
+- **Reading a lag** (`tools/ensemble/README.md`): every policy's median people within 1.5x of the baseline's (0.90 to 1.35), T1's
+  month 0.97x. Two medians of 16 part by 1.5x by chance, so the differences say nothing; no control was run and no mechanism
+  hunted.
+- **One slow seed, read and not hunted:** AUTO2 seed 1 holds at about 6,500 people from month 480 to 1,200 (5,617, 6,630, 6,407),
+  reaches 40,000 at month 2,149 and ends at 154,891; its ZERO_SLACK twin (10,861 at the switch) ends at 20,501. These are T1's and
+  both T2 minima. It was the slowest seed of the first 80 too (18,417 at m1200, 40,000 at m1522, 1,110,756 at the end), before
+  the tick. Seeds do not pair between trees, and the README forbids hunting seeds chosen for their gap; no criterion reads one
+  seed's tail. A 32-seed control on the same block, both trees, is the next step if wanted (the orchestrator's call).
+- **What the 80 cannot show**: its retirements log records demolitions only, and its CSVs carry no housing column, so whether its
+  cities put homes up for sale is not read from them. The played results the brief asks for (time on market, clearance, carry
+  and the 0.5/1/2% sensitivity) are section 5's, on slot 6, rerun under the tick.
+
+**The first 80, RES5, superseded:** from 72b609114 (0.9.290's classes, before the tick), on gatebox after REV-RES5's SHIP of
+that commit, 80 of 80, against `docs/ensemble/0.9.288.md`: PASS, hard 10 of 10, 24 of 25 counted, no verdict changed; median
+people 0.76 to 0.96 of the baseline's, T1's month 1.06x. Its output is `target/ensemble/RES5/`; its baseline file was replaced
+by RES5b's.
 
 ## 6. Saves
 
@@ -452,8 +458,19 @@ both mailed at 04:16 and mended after the 05:00 restart on the orchestrator's go
   the brief now says so.
 - **The played results** (section 5) are rerun on b7577c7bf's classes, and the table is theirs. The tick moved every figure by
   under half a point.
-- **Owed**: REV-RES5's delta look on the mends, then, on main after MED3 ships, a fresh 80 (the tick moves every 1900-founded
-  city's asks, so d801fa34f's 80 does not cover the code) and a fresh ALL dry run.
+- **REV-RES5 said SHIP on 58184a26b**, the code final. Its last P2 was ABW1's brief alone (252635c6f): the BUILDERS case never
+  reads the wire promise a crew hold keeps, and that gap is now part of ABW1's row.
+- **main merged** (6964a734f, MED3, 0.9.291) at 069f1abb5. It conflicted only in the generated documents, taken from main and
+  regenerated; `Game.java` merged cleanly. RES5Check (140 checks, 0 failed), HomeMarketCheck and SaveFileCheck all exit 0 on the
+  merge here.
+- **MED3's known reds on RES5**: HomeMarketCheck 29's three lines ("...every figure of the two ways agrees to the cent", on MED3's
+  path `ledger.titles` 23 rows against 24, main's `HomeMarket`; MED3-notes 5a; known-reds.txt rows naming RES5). Under RES5's
+  code they are green on the merge (all three OK, exit 0), section 29 untouched. The gate takes the rows out by itself:
+  `tools/known-reds.sh RES5` vetoes every row whose mending batch is RES5 (the `! ` lines ship.sh removes from known-reds.txt
+  before it judges), so the dry run judges them bare, and no ship-file row is needed.
+- **The fresh 80** (the tick moves every 1900-founded city's asks, so d801fa34f's 80 does not cover the code): label RES5b on
+  the gate box from 069f1abb5, against `docs/ensemble/0.9.291.md` (MED3's, main's newest); section 5a gives its scores: PASS, hard 10 of 10, no verdict changed, median people 0.90 to 1.35 of the baseline's. Then
+  the ALL dry run.
 
 ## For the manual (not this batch's to publish: the page's next edition)
 
