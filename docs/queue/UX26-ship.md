@@ -1,4 +1,4 @@
-<!-- readiness: provisional -->
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX26-y1kNzoN5 -->
 ## changelog
 ### {next} — UX26, The chain's Picture, every sector together — 2026-12-06, ready, see docs/queue/UX26-notes.md
 Sectors > The chain opens a combined Picture in Wide: every sector on its stage,
