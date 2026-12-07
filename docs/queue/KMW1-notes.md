@@ -58,14 +58,32 @@ KeptSizesCheck 3 asserts each. ★ A size set only on a new node (`if (Kept.isNe
 second draw. A scan of every `Kept.isNew` block in ui/ found none. Recommended: leave it so; Kept's both-sides rule already forbids
 it.
 
-★ **The four skip sites.** A size set only when it changed would read as not set again at the next draw, and so it would go:
-- `Pieces.prefSize()` (L1378) is **a shared piece**. Its else branch now calls setPrefWidth and setPrefHeight unconditionally.
-  Its javadoc says why.
-- `SheetTable.fit()` no longer returns early on an equal preferred height.
-- `Settings.square()` sets its sizes through the three setters.
-- `AlertRow.fit()` sets its max width unconditionally.
+★ **The skip sites.** A size set only when it changed would read as not set again at the next draw, and so it would go. An
+unchanged size is now set **through its property**:
+- `Pieces.prefSize()` (L1378) is **a shared piece**. Its else branch now calls `prefWidthProperty().set()` and
+  `prefHeightProperty().set()`. Its javadoc says why.
+- `SheetTable.fit()` no longer returns early on an equal preferred height. It sets its min, preferred and max height through
+  the properties.
+- `Settings.square()` sets its min and max sizes through the properties, and its preferred size through `Pieces.prefSize()`.
+- `AlertRow.fit()` is main's again (REV-KMW1). Its row is a field of AlertRow's own that Kept never hands out, so a claim there
+  bought nothing.
 
-An equal set of an existing property is no invalidation, so none of these costs a layout. Two sites stay as they are:
+**What this costs: no layout.** A property set to its own value fires no invalidation and asks no layout, and it still marks the
+size USER, which is the claim Kept reads. The setters are another matter (REV-KMW1's P1, read from Region's bytecode in
+javafx-graphics 21.0.2). Until a size's property is made, Region keeps the size in a plain field, and its setter asks the parent's
+layout at every call, equal value or not.
+
+dd47ad2bc called the setters, so on a node whose property nobody had made, each unchanged size asked a layout of the whole ancestor
+chain, every draw. That hit:
+- TimeChart's `over`, sized at every setData and setSize through Pieces.prefSize.
+- History's RangeBar rows.
+- AlertRow's row, sized by Frame.place() at every draw.
+
+Kept makes the property only for the stock nodes it hands out. So the first build's "none of these costs a layout" was false for
+game classes and for children Kept does not hand out. KeptSizesCheck 2's new line counts it (section 3 below). It is 0 on main, 1
+and 1 on dd47ad2bc, and 0 now.
+
+Two sites stay as they are:
 - NeedsBar:104's skip runs outside the draw, from a listener.
 - TradeScreen:861 sets the default, which is what a reset would give.
 
@@ -78,14 +96,27 @@ signature (`KeptBench.signatureOf()`, new, beside PRECISE).
 - Section 1: for each size, the fixture's own premise (the heading is the line's node, and it had the size), then the equality.
 - Section 2: the same page redrawn unchanged keeps the size on the same node with zero size invalidations on the page. Said, not
   said, said again equals new. `Pieces.prefSize` at an unchanged 60 x 20 stays, with zero changes.
+- Section 2's last line (REV-KMW1) counts the layouts an unchanged redraw asks. Its subjects are a game-class region (Gauge) sized
+  the same through Pieces.prefSize both draws, and Gauge's own child, which Kept never hands out, sized the same way, as TimeChart
+  sizes its `over`. The count is the times each parent's `needsLayout` turns true in the redraw. A child's requestParentLayout() goes
+  through Parent's package-private requestLayout(boolean), which no override sees. No size property is made before the redraw. The
+  page is laid out on a bare scene and not signed, because KeptBench's signature reads every styleable property and so makes them:
+  the blind spot that hid P1 from the first fixture and from KeptBench.redrawSets.
+
+  | build | result |
+  |---|---|
+  | main (main's Kept and the four ui files over the branch) | OK, 0 and 0 |
+  | dd47ad2bc (its four ui files) | **FAIL**, `Unasked[holder=1, gauge=1]` |
+  | the fix | OK, 0 and 0 |
 - Section 3: a game class's born size and the size it set itself when its picture changed (HousingPane's rule) stay. A stock
   region's listened, bound and styled sizes stay. A size a stock region's first draw set under a condition the second does not
   meet goes.
 
-**Red on main.** I compiled main's `Kept.java` over the branch's classes and ran the check: **7 FAILED of 43**, the six equality lines of
-section 1 and section 3's last line, for example `kept Label "THE LAND IS NOT BOUGHT" ... -fx-min-width=-Infinity ... / new Label
-"THE LAND IS NOT BOUGHT" ...`. On the branch: all OK. (The third commit's message says "7 of 26", from before section 3 grew; the
-count is 43.) Registered in AllChecks.HARNESSES and DISPLAY, with its row in docs/tree.md.
+**Red on main.** I compiled main's `Kept.java` (and its Pieces, SheetTable, Settings and AlertRow) over the branch's classes and ran
+the check: **7 FAILED of 44**, the six equality lines of section 1 and section 3's last line, for example `kept Label "THE LAND IS
+NOT BOUGHT" ... -fx-min-width=-Infinity ... / new Label "THE LAND IS NOT BOUGHT" ...`. Section 2's layout line is OK on main. On
+the branch: all OK. (The third commit's message says "7 of 26", from before the check grew; the count is 44.) Registered in
+AllChecks.HARNESSES and DISPLAY, with its row in docs/tree.md.
 
 ## 4. KLB1 and KCP1: not taken
 
@@ -127,6 +158,37 @@ KCP1 is not on main, so there is nothing to take.
 
 ## 6. Timing (laptop A/B, KeptTimingCheck.pageCost)
 
+**On the fixed build (REV-KMW1).** These are the pages with charts and History's range bars:
+- City History: TimeCharts, and its line cards' RangeBar rows.
+- The Bank's History page: seven TimeCharts.
+
+The driver is target/ab's KmwTimingAb2, a scratch class outside the tracked tree, on the young town played to month 29. For each
+page it measures two things:
+- **Same month.** 21 kept redraws in one month, median, after three warm ones. Nothing on the page moves, so an unchanged size is
+  all a redraw sets, and a layout it asked would show.
+- **Month by month.** KeptTimingCheck's own `historyCost()` and `pageCost()`, 9 samples, built new in brackets.
+
+There are three trees: A is main's Kept, Pieces, SheetTable, Settings and AlertRow over the fixed build; B is the fixed build; C
+is dd47ad2bc's four ui files over it. The runs alternated A B C A B C on the laptop, under its other builders. Kept month, ms:
+
+| | A1 | A2 | B1 | B2 | C1 | C2 |
+|---|---|---|---|---|---|---|
+| City History, same month | 19.4 | 22.1 | 18.2 | 16.5 | 22.9 | 15.6 |
+| Bank's History, same month | 14.5 | 13.4 | 9.6 | 10.2 | 12.7 | 10.4 |
+| City History, month by month | 13.2 (59.8) | 15.0 (64.1) | 13.7 (82.3) | 18.1 (87.2) | 12.9 (56.1) | 14.1 (61.8) |
+| Bank's History, month by month | 7.7 (29.9) | 12.2 (44.1) | 9.6 (44.2) | 7.5 (30.6) | 7.7 (29.4) | 8.1 (29.9) |
+
+What it shows:
+- In the same month, the fix (B) lies within or below main's spread on both pages.
+- Month by month, B2's City History is 18.1 against main's 13.2-15.0. That run's page built new was slow too (87.2 against
+  56-64), so it was a load spike, not the kept page: B's kept-to-new ratio, 0.17 and 0.21, is main's 0.22 and 0.23 or under.
+- dd47ad2bc's extra layouts (C) do not stand out at the laptop's resolution either. KeptSizesCheck 2's count, not a clock, is
+  what holds them.
+- The laptop gives no hard verdict; that is the box's, at the dry run and nightly.
+
+**The first build's A/B** (it owned every Region's sizes and called the setters) measured five pages, month by month only, before
+the review. Its figures, kept against built new, follow.
+
 Driver: a scratch class in target/ab, outside the tracked tree. It calls `KeptTimingCheck.pageCost()` (9 samples, medians) on the young town
 (`LongPlaytest.probeTodayCity`, played to month 29), with the toolkit's figures soft. A is main's Kept, Pieces, SheetTable,
 Settings and AlertRow compiled over the branch's classes; B is the branch. The runs alternated A B A B on the laptop under a dozen
@@ -140,8 +202,7 @@ builders. Kept month, ms (built new in brackets):
 | Government (KEPT_GOVERNMENT_MS) | 13.6 (56.7) | 13.1 (56.3) | 14.4 (58.8) | 13.7 (55.5) |
 | Policy (KEPT_POLICY_MS) | 7.5 (34.5) | 7.2 (37.5) | 7.6 (36.4) | 6.2 (36.0) |
 
-These figures are the first build's, which owned every Region's sizes; the final build checks stock nodes only, so it does no more
-work than this. The two trees overlap on every page: each branch figure lies within main's own spread or within 0.8 ms of it (Government 14.4
+The two trees overlap on every page: each branch figure lies within main's own spread or within 0.8 ms of it (Government 14.4
 against 13.1-13.6). The added work per handed-back Region is six origin reads, and a write only where a size really goes. The laptop
 gives no hard verdict; that is the box's, at the dry run and nightly.
 

@@ -1,4 +1,4 @@
-# KeptSizesCheck.java - 118 lines · 7 methods · 1 constants · harnesses
+# KeptSizesCheck.java - 122 lines · 7 methods · 1 constants · harnesses
 
 `ham/citybuildersim/KeptSizesCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
@@ -20,7 +20,8 @@
 >      the page built new, for each size.
 >   2. KEPT WHERE IT IS SET: the same page redrawn unchanged keeps the line's size on the same node, owned by its draw, and changes no size
 >      of the page (the hot path: a size reset and set back would be two changes and a layout); the line said again after a month without
->      it equals a page built new; and a size set through Pieces.prefSize(), which skips an unchanged setPrefSize, stays.
+>      it equals a page built new; and a size set through Pieces.prefSize(), which skips an unchanged setPrefSize, stays, and asks no
+>      layout unchanged of a game region or of a child Kept never hands out, with no size property made before (REV-KMW1).
 >   3. THE NODE'S OWN: a size a node of the game's own was born with, and one it set itself when its picture changed (HousingPane's
 >      height, KeptCheck 50 red on KMW1's first build), stay; so do a size a listener gave a stock region after the draw, a bound one and
 >      one an inline style sets, through a draw that sets none of them; and one a stock region's first draw set under a condition the
@@ -28,53 +29,53 @@
 > 
 > It needs the JavaFX toolkit but no window; where the toolkit cannot start it says so in one line and exits 0.
 
-**Uses:** [KeptSizesBench](KeptSizesBench.md) (22), [FollowBench](FollowBench.md) (1)
+**Uses:** [KeptSizesBench](KeptSizesBench.md) (24), [FollowBench](FollowBench.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 71 | · 1. handed on |
-| 84 | · 2. kept where it is set |
-| 103 | · 3. the node's own |
+| 72 | · 1. handed on |
+| 85 | · 2. kept where it is set |
+| 107 | · 3. the node's own |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 40 | `KeptSizesCheck.out` | `System.out` |  |
+| 41 | `KeptSizesCheck.out` | `System.out` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 41 | `static int fails` |  |
+| 42 | `static int fails` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 82 | **type** `public final class KeptSizesCheck` | A kept node's sizes are its draw's (KMW1): a node a kept draw hands to other code than set its min, preferred or max size, wide or high, comes out of the draw as a node built new would, and what the code sets again, w... |
-| 38 | 1 | `private KeptSizesCheck()` |  |
-| 43 | 5 | `static void check(String label, boolean ok, Object found)` |  |
-| 49 | 17 | `public static void main(String[] args) throws Exception` |  |
-| 67 | 3 | `static String value(double v)` |  |
+| 38 | 85 | **type** `public final class KeptSizesCheck` | A kept node's sizes are its draw's (KMW1): a node a kept draw hands to other code than set its min, preferred or max size, wide or high, comes out of the draw as a node built new would, and what the code sets again, w... |
+| 39 | 1 | `private KeptSizesCheck()` |  |
+| 44 | 5 | `static void check(String label, boolean ok, Object found)` |  |
+| 50 | 17 | `public static void main(String[] args) throws Exception` |  |
+| 68 | 3 | `static String value(double v)` |  |
 
-### 1. handed on (lines 71-83)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 73 | 10 | `static void handedOn() throws Exception` |  |
-
-### 2. kept where it is set (lines 84-102)
+### 1. handed on (lines 72-84)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 86 | 16 | `static void keptWhereSet() throws Exception` |  |
+| 74 | 10 | `static void handedOn() throws Exception` |  |
 
-### 3. the node's own (lines 103-118)
+### 2. kept where it is set (lines 85-106)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 105 | 13 | `static void theNodesOwn() throws Exception` |  |
+| 87 | 19 | `static void keptWhereSet() throws Exception` |  |
+
+### 3. the node's own (lines 107-122)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 109 | 13 | `static void theNodesOwn() throws Exception` |  |
 

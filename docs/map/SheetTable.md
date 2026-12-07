@@ -1,4 +1,4 @@
-# SheetTable.java - 568 lines · 41 methods · 14 constants · interface
+# SheetTable.java - 569 lines · 41 methods · 14 constants · interface
 
 `ham/citybuildersim/ui/SheetTable.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
@@ -42,15 +42,15 @@
 | 273 | `SheetTable.IN` | `20` | How far in a row inside another stands. |
 | 276 | `SheetTable.FRAME` | `3` | What the scroller's own edge takes of its width. |
 | 279 | `SheetTable.HIGH` | `"sheet.high", WIDE = "sheet.wide"` | The keys in the scroller's properties for how high and how wide what it holds is. |
-| 304 | `SheetTable.PADDED` | `"-fx-padding: 0 " + PAD + " 0 " + PAD + ";"` | A cell's padding, left and right. |
-| 307 | `SheetTable.EDGE_LEFT` | `"-fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 0 1;", NO_EDGE...` | The edge between two groups of columns. |
-| 461 | `SheetTable.LETTER` | `6.6, LINE = 15` | A letter of a name's usual width, and the height a line more of it takes. |
+| 305 | `SheetTable.PADDED` | `"-fx-padding: 0 " + PAD + " 0 " + PAD + ";"` | A cell's padding, left and right. |
+| 308 | `SheetTable.EDGE_LEFT` | `"-fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 0 1;", NO_EDGE...` | The edge between two groups of columns. |
+| 462 | `SheetTable.LETTER` | `6.6, LINE = 15` | A letter of a name's usual width, and the height a line more of it takes. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 537 | **type** `final class SheetTable` | The wide sheet's table (batch UX11, mockup 3): a first column that stays where it is, the others in named groups with their unit under their heading, every second row shaded, and a totals row; drawn from a {@link Shee... |
+| 32 | 538 | **type** `final class SheetTable` | The wide sheet's table (batch UX11, mockup 3): a first column that stays where it is, the others in named groups with their unit under their heading, every second row shaded, and a totals row; drawn from a {@link Shee... |
 | 52 | 1 | `private SheetTable()` |  |
 
 ### what a table is (lines 54-186)
@@ -85,7 +85,7 @@
 | 154 | 8 | `boolean openFirst()` _(in SheetTable.Sheet)_ | The first of its rows that opens something, opened (a box's Enter); false when none does. |
 | 164 | 21 | `Sheet found(String asked)` _(in SheetTable.Sheet)_ | The rows whose name and what they are asked by (their tag and the line under it, or Row.asked()) have every word of `asked`, whatever the case; a heading stays when a row under it does. |
 
-### what is drawn (lines 187-568)
+### what is drawn (lines 187-569)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -95,16 +95,16 @@
 | 205 | 1 | `static Region of(Sheet s, int shown, Runnable more)` | ...or so many of them (0: every one), and the line that shows the rest. |
 | 207 | 1 | `private static Region of(Sheet s, boolean all, Runnable more, BiConsumer<Object, Node> seen)` |  |
 | 209 | 62 | `private static Region of(Sheet s, int shown, Runnable more, BiConsumer<Object, Node> seen)` |  |
-| 282 | 9 | `private static void fit(ScrollPane across)` | The scroller as high as its rows, and the bar's room under them when the rows are wider than it is. |
-| 292 | 10 | `private static void fix(Region r, double wide, double high)` |  |
-| 310 | 16 | `private static Region firstHead(String words, double groups)` | The first column's heading, at the foot of the two rows of headings. |
-| 333 | 16 | `static double groupsHigh(List<Group> groups)` | How high the row of groups' headings is: none for one nameless group, GROUPS where every name fits its columns, else as tall as the tallest name wrapped in its group's width. |
-| 351 | 31 | `private static Region heads(List<Group> groups, double named)` | The groups' headings over the columns' with their units. |
-| 383 | 13 | `private static Region head(Column c)` |  |
-| 398 | 49 | `private static void pair(List<Node> firsts, List<Node> rests, Row r, Sheet s, String ground, boolean total)` | A row's two halves, lit together under the pointer and opened by a click on either. |
-| 449 | 4 | `static double high(Row r, double firstWide, boolean total)` | A row's height: its own, and a line more for a name longer than the column that holds it (UX11), which wraps there and is not cut. |
-| 455 | 4 | `private static int lines(Row r, double firstWide)` | How many lines a row's name takes in the first column: its letters at their usual width, in the room its padding, its tag and its step in leave. |
-| 464 | 44 | `private static HBox name(Row r, boolean total)` | A row's first cell: its tag, its name and the line under it. |
-| 510 | 41 | `private static Region cell(Column c, Cell cell, double high, boolean total)` | One cell: a figure at the right of its column (words at the left), a quiet word under it, or what it draws. |
-| 553 | 15 | `private static Region more(int hidden, Runnable more)` | "Show the other 113". |
+| 282 | 10 | `private static void fit(ScrollPane across)` | The scroller as high as its rows, and the bar's room under them when the rows are wider than it is. |
+| 293 | 10 | `private static void fix(Region r, double wide, double high)` |  |
+| 311 | 16 | `private static Region firstHead(String words, double groups)` | The first column's heading, at the foot of the two rows of headings. |
+| 334 | 16 | `static double groupsHigh(List<Group> groups)` | How high the row of groups' headings is: none for one nameless group, GROUPS where every name fits its columns, else as tall as the tallest name wrapped in its group's width. |
+| 352 | 31 | `private static Region heads(List<Group> groups, double named)` | The groups' headings over the columns' with their units. |
+| 384 | 13 | `private static Region head(Column c)` |  |
+| 399 | 49 | `private static void pair(List<Node> firsts, List<Node> rests, Row r, Sheet s, String ground, boolean total)` | A row's two halves, lit together under the pointer and opened by a click on either. |
+| 450 | 4 | `static double high(Row r, double firstWide, boolean total)` | A row's height: its own, and a line more for a name longer than the column that holds it (UX11), which wraps there and is not cut. |
+| 456 | 4 | `private static int lines(Row r, double firstWide)` | How many lines a row's name takes in the first column: its letters at their usual width, in the room its padding, its tag and its step in leave. |
+| 465 | 44 | `private static HBox name(Row r, boolean total)` | A row's first cell: its tag, its name and the line under it. |
+| 511 | 41 | `private static Region cell(Column c, Cell cell, double high, boolean total)` | One cell: a figure at the right of its column (words at the left), a quiet word under it, or what it draws. |
+| 554 | 15 | `private static Region more(int hidden, Runnable more)` | "Show the other 113". |
 

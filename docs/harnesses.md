@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**314 harness files, 39,027 labelled assertions.** AllChecks runs 314 of them.
+**314 harness files, 39,028 labelled assertions.** AllChecks runs 314 of them.
 
 ## Which harnesses read which class
 
@@ -26763,7 +26763,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L14377 ...and the next kept draw sets it right again
 - **L14379 4: what reshapes the page**
 
-## KeptSizesCheck.java - 13 labelled assertions
+## KeptSizesCheck.java - 14 labelled assertions
 
 > A kept node's sizes are its draw's (KMW1): a node a kept draw hands to other code than set its min, preferred or max size, wide or
 > high, comes out of the draw as a node built new would, and what the code sets again, what the node was born with and what a listener
@@ -26779,22 +26779,23 @@ _(this harness does not label its checks through a helper - it prints its findin
 > WHAT THIS HAS TO PROVE:
 > ...
 
-- **L74 1. a label handed on to other code than set its size: the land office without its short buy equals a page built new**
-  - L78 fixture: the month without the short buy hands its line's label,
-  - L80 ...the heading drawn kept equals the heading built new: no
-- **L87 2. what the draw sets again stays, the same node, and an unchanged redraw changes no size**
-  - L91 the land office redrawn unchanged: the short buy's line is the same node with its
-  - L93 ...no size on the page changed in the redraw (none reset and set back)
-  - L94 ...and it equals a page built new
-  - L96 the short buy said, not said, said again (
-  - L99 a region sized through Pieces.prefSize() at 60 x 20 both draws keeps 60 x 20, its size changed by neither
-- **L106 3. what a node owns itself stays through a draw that sets none of it; what its last draw set under a condition goes**
-  - L108 a node of the game's own keeps the preferred width it was born with (
-  - L109 ...and the max height it set itself when its picture changed, the picture the same at the redraw (
-  - L111 a stock region keeps the preferred height a listener gave it after its draw (
-  - L113 a bound max width stays bound, at its binding's value
-  - L114 a min width an inline style sets stays the style's (50)
-  - L115 a min height a stock region's first draw set under a condition the second does not meet goes: USE_COMPUTED_SIZE, as a new node's
+- **L75 1. a label handed on to other code than set its size: the land office without its short buy equals a page built new**
+  - L79 fixture: the month without the short buy hands its line's label,
+  - L81 ...the heading drawn kept equals the heading built new: no
+- **L88 2. what the draw sets again stays, the same node, and an unchanged redraw changes no size**
+  - L92 the land office redrawn unchanged: the short buy's line is the same node with its
+  - L94 ...no size on the page changed in the redraw (none reset and set back)
+  - L95 ...and it equals a page built new
+  - L97 the short buy said, not said, said again (
+  - L100 a region sized through Pieces.prefSize() at 60 x 20 both draws keeps 60 x 20, its size changed by neither
+  - L103 an unchanged redraw asks no layout of a game region sized the same through Pieces.prefSize(), nor of its own child sized so (REV-KMW1)
+- **L110 3. what a node owns itself stays through a draw that sets none of it; what its last draw set under a condition goes**
+  - L112 a node of the game's own keeps the preferred width it was born with (
+  - L113 ...and the max height it set itself when its picture changed, the picture the same at the redraw (
+  - L115 a stock region keeps the preferred height a listener gave it after its draw (
+  - L117 a bound max width stays bound, at its binding's value
+  - L118 a min width an inline style sets stays the style's (50)
+  - L119 a min height a stock region's first draw set under a condition the second does not meet goes: USE_COMPUTED_SIZE, as a new node's
 
 ## KeptTimingCheck.java - 5 labelled assertions
 
