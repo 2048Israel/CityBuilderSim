@@ -19,11 +19,11 @@ public final class R1gHProbe {
             + "ownerBilled,ownerPaid,ownerUnpaid,ownerInterest,ownerPrincipal,ownersTakeHome,ownerBurden,"
             + "rent,rentersTakeHome,renterBurden,rentBurdenReported,takeHomePerHousehold,savingsPerWorkingHousehold,"
             + "listedRE,putUpExits,putUpCohorts,sold,soldRE,soldValue,boughtRE,unsoldExits,unsoldCohorts,"
-            + "meanPrice,priceToIncome,quoteMin,quoteMax,rateUninsured,rateInsured,stageHomes,tradedUp,tradedDown,soldTrade,netTrade";
+            + "meanPrice,priceToIncome,quoteMin,quoteMax,rateUninsured,rateInsured,stageHomes,tradedUp,tradedDown,soldTrade,netTrade,tradersSeeking,tradersBought,tradersKept";
 
     // the flows since the last row
     static double billed, paid, unpaid, interest, principal, ownersTake, rent, rentersTake, listed, exitsIn, cohortsIn,
-            sold, soldRE, soldValue, boughtRE, tradeQ, tradeV, stageHomes, tradedUp, tradedDown, soldTrade, netTrade;
+            sold, soldRE, soldValue, boughtRE, tradeQ, tradeV, stageHomes, tradedUp, tradedDown, soldTrade, netTrade, seeking, tradersBought, tradersKept;
 
     public static void main(String[] args) throws Exception {
         int every = Integer.getInteger("r1gh.every", 12);
@@ -198,6 +198,9 @@ public final class R1gHProbe {
         tradedDown += hm.flow(HomeMarket.TRADED_DOWN);
         soldTrade += hm.closedHomes(5);
         netTrade += hm.flow(HomeMarket.NET_TRADE);
+        seeking += hm.flow(HomeMarket.TRADERS_SEEKING);                 // REV-HO2 2: the traders who bought a door, and those who found none and kept their homes
+        tradersBought += hm.flow(HomeMarket.TRADERS_BOUGHT);
+        tradersKept += hm.flow(HomeMarket.TRADERS_KEPT);
         soldRE += hm.closedHomes(0);
         boughtRE += hm.flow(HomeMarket.BOUGHT_HOMES);
     }
@@ -224,7 +227,7 @@ public final class R1gHProbe {
         for (HomeMarket.Cohort c : hm.cohorts()) unsoldCohorts += c.homes;
         double price = tradeQ > 0 ? tradeV / tradeQ : 0, perHh = H > 0 ? take / H : 0;
         w.printf("%d,%d,%.1f,%.1f,%.4f,%.4f,%.4f,%.4f,%.4f,%.1f,%.4f,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.4f,%.6g,%.6g,%.4f,%.4f,%.6g,%.6g,"
-                        + "%.1f,%.1f,%.1f,%.1f,%.1f,%.6g,%.1f,%.1f,%.1f,%.6g,%.3f,%.6g,%.6g,%.4f,%.4f,%.2f,%.2f,%.2f,%.2f,%.6g%n",
+                        + "%.1f,%.1f,%.1f,%.1f,%.1f,%.6g,%.1f,%.1f,%.1f,%.6g,%.3f,%.6g,%.6g,%.4f,%.4f,%.2f,%.2f,%.2f,%.2f,%.6g,%.4f,%.4f,%.4f%n",
                 g.getMonth(), g.getPopulationManager().getPopulation(), H, O, H > 0 ? O / H : 0,
                 yH > 0 ? yO / yH : 0, eH > 0 ? eO / eH : 0, rH > 0 ? rO / rH : 0, H > 0 ? want / H : 0,
                 mortHomes, O > 0 ? mortHomes / O : 0, bal, mortHomes > 0 ? bal / mortHomes : 0,
@@ -233,8 +236,8 @@ public final class R1gHProbe {
                 wH > 0 ? wS / wH : 0,
                 listed, exitsIn, cohortsIn, sold, soldRE, soldValue, boughtRE, hm.exitHomes(), unsoldCohorts,
                 price, perHh > 0 ? price / (12 * perHh) : 0, qMin == Double.MAX_VALUE ? 0 : qMin, qMax,
-                hm.rate(g, false), hm.rate(g, true), stageHomes, tradedUp, tradedDown, soldTrade, netTrade);
+                hm.rate(g, false), hm.rate(g, true), stageHomes, tradedUp, tradedDown, soldTrade, netTrade, seeking, tradersBought, tradersKept);
         billed = paid = unpaid = interest = principal = ownersTake = rent = rentersTake = listed = exitsIn = cohortsIn = 0;
-        sold = soldRE = soldValue = boughtRE = tradeQ = tradeV = stageHomes = tradedUp = tradedDown = soldTrade = netTrade = 0;
+        sold = soldRE = soldValue = boughtRE = tradeQ = tradeV = stageHomes = tradedUp = tradedDown = soldTrade = netTrade = seeking = tradersBought = tradersKept = 0;
     }
 }
