@@ -1,13 +1,14 @@
 # UX26 — The chain's Picture
 
-Latest gate: reviewed b8c573094 over bbbefc617 stopped on NEW BooksPanelCheck
-premises after the approved Picture/Wide default and headline replacement.
-The failed ALL run is retained below. The latest reviewer P1 mend covers the
-unchanged breaks on the untouched default Picture as well as By stage. Fast21
-passes; removing only Picture's attachment gives four explicit failures, and
-the restored full box BooksPanelCheck passes all 431 assertions. A fresh ALL
-run awaits the stranger's delta review and go. The provisional marker remains,
-and the failed run is not reusable green evidence.
+Latest gate: the reviewed fresh ALL dry run on 0fe63d8aa over bbbefc617 is
+GREEN and reusable: 298 selected, 289 passed, nine recorded known failures,
+zero NEW reds; gate exit 0. Full BooksPanelCheck passes all 431 assertions,
+including the unchanged breaks on the untouched default Picture and all four
+By stage paths. ChainPictureCheck, KeptCheck, SankeyCheck, FrameCheck and
+UiSteadyCheck are all OK. The kept run and exact pins are recorded below.
+The first stopped ALL run and both reviewer mends remain as historical evidence;
+the failed run is not the reusable run. Fast21 and the Picture-only omission
+mutation remain pinned in the preceding mend's evidence.
 Current integration baseline: bbbefc617 (0.9.289), with UX23, MA2 and AP13;
 Picture checkpoint d3ea6dfe9 (production UI 522e376ce). Both reviewer P2s
 are mended with default-false chain opt-ins and the real red/green guard. Fast17
@@ -1396,3 +1397,60 @@ the earlier byte-identical trace proof keeps its own pins and no 80 is owed.
 The failed ALL run remains failed evidence. Keep the provisional ship marker,
 send this check delta for the same stranger's review, and wait for the fresh
 ALL dry-run go. No new dry run, ensemble or `--pick` run was started here.
+
+## Fresh reviewed ALL dry run and readiness
+
+At 23:19 local on 6 December the orchestrator relayed REV-UX26's SHIP on
+0fe63d8aa: the original break laws hold on default Picture and all four By
+stage paths, the Picture-only omission is red, and nothing else is weakened.
+The same mail explicitly authorized a fresh ALL dry run on the free box,
+over bbbefc617. This is the required delta review and admission, not a second
+assumption of permission.
+
+`sh tools/gate.sh UX26 --dry-run` ran with a 7200-second timeout. Its exact
+branch commit is `0fe63d8aa05c69853007eccd658ca758c8ba1e11`; its main commit is
+`bbbefc61722bee403aa4b0f016088209a03038b7`. The tracked tree was clean and the
+branch was already pushed at launch; no tracked edit or branch push occurred
+while it ran. The launcher pins all three refs before starting, and the final
+fetch still names those same branch/main commits.
+
+The reusable kept run is `/home/jerus/cbs/runs/cbs-gate-UX26-y1kNzoN5`, copied
+home to `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-UX26-y1kNzoN5`.
+The copy's `ship.log`, `checks/suite.txt`, manifest and completion records are
+the authoritative evidence. The read-only helper verified all 1,126 entries in
+`checks.sha256` against the raw copied files and confirmed `checks.complete`.
+The unnamed and new-red files are empty. Nothing in the kept run was changed
+or rerun.
+
+Compilation passed in 12 seconds. The pick is ALL 311; the gate's existing
+exclusions selected 298: 289 passed and nine failed only on the recorded known
+reds AutoBuild, Denomination, Monetary, OrderDoor, Plan, PowerPlan, PriceLevel,
+RailDraw and Road. The suite took 3,597 seconds and exited 3 (known reds only);
+the ship check took 3,622 seconds and the gate exited 0 at 04:22:30 UTC on
+7 December. Both fresh Bash and supervisor exit receipts are 0. This is GREEN,
+with zero new reds or timeout lines, not a waived failure.
+
+Full BooksPanelCheck is 431 OK across all 11 sections, including Picture's
+first-open heading, exact break order, money/share, gate/reason, maker and maker
+door. ChainPictureCheck, full KeptCheck, SankeyCheck, FrameCheck, UiSteadyCheck
+and MapHooksCheck are all OK in this run. The 29 display harnesses all started,
+with no toolkit/display runtime skip. The existing soft suite behavior remains:
+16 clock-skip lines (including KeptTimingCheck), three SOFT timing assertions
+and two OBSERVED path assertions. This is not a new hard timing measurement;
+the earlier named hard KeptTimingCheck and big-city measurement keep their own
+pins above. No timing budget, assertion or fixture was changed for this run.
+
+The native Bash driver was 28316/start 2026-12-07T03:21:41.0107294Z and its
+PowerShell supervisor was 8060/start 2026-12-07T03:21:40.4314049Z. Both captured
+identities ended, and the parent exec session closed with exit 0. The helper's
+read-only audit ended with exit 0 and no job or JVM; its final report preceded
+this record. No local JVM was started for this dry run. The untracked launch
+scripts, source pins and fresh exit receipts remain in `target/UX26-fresh-dry`.
+
+After the run only these notes and the ship file change. The final source hashes
+still match the tested guard (2E66267B…907F75) and original production screen
+(E281E49A…E6A19CF); protected publication files are identical to main. The ship
+file names this successful kept run on its first line, and its provisional
+marker is dropped last in a ship-file-only commit. The old stopped run stays
+failed evidence. The paired pictures, byte-identical trace and earlier hard
+timing proof keep their original pins; no model/save change or ensemble is owed.
