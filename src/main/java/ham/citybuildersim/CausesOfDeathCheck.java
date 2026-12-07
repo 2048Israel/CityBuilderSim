@@ -699,10 +699,12 @@ public class CausesOfDeathCheck {
         return (tableL(k, from) - tableL(k, to)) / (tableT(k, from) - tableT(k, to));
     }
 
-    /** The readings of the medical rows the sections below sweep: none, today's, a 1900 city that found nothing, one that found streptomycin twenty years early. */
+    /** The readings of the medical rows the sections below sweep: none, today's, a 1900 city that found nothing, one that found streptomycin twenty years early, and ones that found the infants' vaccine (M11) and statins (M10) ten years early (MED3). */
     static MedicalRows[] readings() {
         return new MedicalRows[]{null, MedicalRows.TODAY, MedicineCheck.nothingFound(),
-                MedicalRows.of(MedicineCheck.foundAhead("PM6", 240), true)};
+                MedicalRows.of(MedicineCheck.foundAhead("PM6", 240), true),
+                MedicalRows.of(MedicineCheck.foundAhead("M11", 120), true),
+                MedicalRows.of(MedicineCheck.foundAhead("M10", 120), true)};
     }
 
     /* ----------------- 11. each share against Canada's 2024 rate ----------------- */
@@ -816,6 +818,24 @@ public class CausesOfDeathCheck {
         assertTrue("H is 1 for every cause and band from January 2024 to 2100", oneLate);
         assertTrue("...and 1 for babies and children in every month: their history is the swing's excess", babies);
         assertTrue("today's five have no 1900 excess: history() is 0 for them in every month", noExcess);
+        // MED3: the babies' pneumonia is the one swung-band history, the infants' vaccine's (PNEUMONIA_BABY_H); the children's stays 1
+        double unvaccinated = 1 / CausesOfDeath.PCV7_PNEUMONIA;
+        check("babies' pneumonia's H is 1 / PCV7_PNEUMONIA in January 1950: the infants' vaccine came after 1980 (MED3)",
+                CausesOfDeath.todayHistory(Cause.PNEUMONIA, AgeBand.BABY, month(1950, 1)), unvaccinated, 1e-12);
+        check("...and in January 2002, PCV7_FROM, where the vaccine starts",
+                CausesOfDeath.todayHistory(Cause.PNEUMONIA, AgeBand.BABY, month(2002, 1)), unvaccinated, 1e-12);
+        check("...and halfway between in January 2004, half way from 1 / PCV7_PNEUMONIA down to 1",
+                CausesOfDeath.todayHistory(Cause.PNEUMONIA, AgeBand.BABY, month(2004, 1)), (unvaccinated + 1) / 2, 1e-12);
+        boolean vaccinated = true, childrenOne = true;
+        for (int m = 1; m <= month(2100, 12); m++) {
+            if (m >= month(2006, 1)) vaccinated &= CausesOfDeath.todayHistory(Cause.PNEUMONIA, AgeBand.BABY, m) == 1.0;
+            childrenOne &= CausesOfDeath.todayHistory(Cause.PNEUMONIA, AgeBand.CHILD, m) == 1.0;
+        }
+        assertTrue("...and exactly 1 from January 2006 (PCV7_FROM + PCV7_YEARS) to 2100: the vaccine is today's", vaccinated);
+        assertTrue("children's pneumonia's H is exactly 1 in every month 1900-2100: the vaccine was the babies'", childrenOne);
+        check("teens' diabetes H in January 1925 over January 1922 is INSULIN_TEEN: insulin's fall, on DK-9's 1922 and 1925 knots",
+                CausesOfDeath.todayHistory(Cause.DIABETES, AgeBand.TEEN, month(1925, 1)) / CausesOfDeath.todayHistory(Cause.DIABETES, AgeBand.TEEN, month(1922, 1)),
+                CausesOfDeath.INSULIN_TEEN, 1e-12);
         double[][] rates = city(new CausesOfDeath(), month(1950, 1));
         boolean noRate = true;
         for (Cause c : CausesOfDeath.TODAYS) for (double v : rates[c.ordinal()]) noRate &= v == 0;
@@ -858,6 +878,56 @@ public class CausesOfDeathCheck {
         }
         check("every month 1900-2100 the named shares and the rest's make 1 in every band (" + sweeps + " months and factors)", worst, 0, 1e-12);
         assertTrue("...and none is negative", nonNegative);
+
+        // MED3: the swung bands' factors struck with today's level moved on what they keep (keptFactor with the month and the rows), every reading
+        double worstMoved = 0, worstLaw = 0, worstVaccine = 0;
+        boolean movedNonNegative = true;
+        int movedSweeps = 0, vaccinated = 0;
+        double babiesPneumonia = CausesOfDeath.todayShare(Cause.PNEUMONIA, AgeBand.BABY);
+        for (MedicalRows rows : readings()) {
+            boolean foundNothing = true;   // no step's row found ahead of the world: none, today's, and a city that found nothing
+            if (rows != null) for (var s : CausesOfDeath.STEPS) foundNothing &= rows.monthsAhead(s.code()) == 0;
+            for (int m = 1; m <= month(2100, 12); m++) {
+                for (double f : new double[]{.4, 1, 4}) {
+                    double[] struck = new double[BANDS.length];
+                    for (AgeBand b : BANDS) {
+                        struck[b.ordinal()] = CausesOfDeath.keptFactor(b, f, m, rows);
+                        if (CausesOfDeath.isSwung(b)) {
+                            double kept = CausesOfDeath.keptFactor(b, f), t = CausesOfDeath.todayLevel(b, m, rows);
+                            worstLaw = Math.max(worstLaw, Math.abs(struck[b.ordinal()] - (kept >= 1 ? kept + (t - 1) : kept * t)));
+                        } else {
+                            worstLaw = Math.max(worstLaw, Math.abs(struck[b.ordinal()] - f));
+                        }
+                    }
+                    double[][] named = CausesOfDeath.namedShares(m, struck, rows);
+                    double[] rest = CausesOfDeath.restShares(m, struck, rows);
+                    for (AgeBand b : BANDS) {
+                        double sum = rest[b.ordinal()];
+                        movedNonNegative &= rest[b.ordinal()] >= 0;
+                        for (Cause c : CAUSES) {
+                            sum += named[c.ordinal()][b.ordinal()];
+                            movedNonNegative &= named[c.ordinal()][b.ordinal()] >= 0;
+                        }
+                        worstMoved = Math.max(worstMoved, Math.abs(sum - 1));
+                    }
+                    movedSweeps++;
+                    if (foundNothing && m < month(2002, 1)) {
+                        double kept = CausesOfDeath.keptFactor(AgeBand.BABY, f);
+                        double want = babiesPneumonia * CausesOfDeath.todayHistory(Cause.PNEUMONIA, AgeBand.BABY, m) * Math.min(1, kept) / struck[BABY];
+                        worstVaccine = Math.max(worstVaccine, Math.abs(named[Cause.PNEUMONIA.ordinal()][BABY] - want));
+                        vaccinated++;
+                    }
+                }
+            }
+        }
+        assertTrue("fixture: babies name pneumonia of their base today, so the vaccine's history has a share to move", babiesPneumonia > 0);
+        check("keptFactor(band, f, month, rows): kept + (T - 1) where a swung band keeps today's level or more, kept x T below, T its todayLevel(); f for the rest",
+                worstLaw, 0, 1e-12);
+        check("every month 1900-2100, every reading, f at .4, 1 and 4: the named and the rest make 1 in every band, with today's level moved (" + movedSweeps + " sweeps)",
+                worstMoved, 0, 1e-12);
+        assertTrue("...and none is negative", movedNonNegative);
+        check("babies' pneumonia before 2002, a reading that found nothing: today's share x H x min(1, kept) over the struck factor (" + vaccinated + " sweeps)",
+                worstVaccine, 0, 1e-12);
 
         CausesOfDeath book = new CausesOfDeath();
         double[] base = {3, 2, 1, 40, 25, 30};
@@ -922,8 +992,36 @@ public class CausesOfDeathCheck {
                 if (m >= month(2024, 1)) for (AgeBand b : BANDS) late &= CausesOfDeath.baseFactor(b, m, rows) == 1.0;
             }
         }
-        assertTrue("babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names", swung);
+        assertTrue("babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their today's level moves on what they keep (MED3), not on the base", swung);
         assertTrue("every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit", late);
+        // MED3: today's level of the swung bands, and the factor they keep
+        boolean childLevel = true, babyLevel = true, keptBefore2006 = true, childKept = true;
+        boolean moves = true, movesFirst = true;
+        for (MedicalRows rows : readings()) {
+            boolean foundNothing = true;   // no step's row found ahead of the world
+            if (rows != null) for (var s : CausesOfDeath.STEPS) foundNothing &= rows.monthsAhead(s.code()) == 0;
+            for (int m = 1; m <= month(2100, 12); m++) {
+                childLevel &= CausesOfDeath.todayLevel(AgeBand.CHILD, m, rows) == 1.0;
+                if (m >= month(2006, 1)) babyLevel &= CausesOfDeath.todayLevel(AgeBand.BABY, m, rows) == 1.0;
+                for (AgeBand b : BANDS) {
+                    for (double k : new double[]{.4, 1, 4}) {
+                        boolean same = CausesOfDeath.keptFactor(b, k, m, rows) == CausesOfDeath.keptFactor(b, k);
+                        if (m >= month(2006, 1)) keptBefore2006 &= same;
+                        if (b == AgeBand.CHILD) childKept &= same;
+                    }
+                }
+            }
+            if (foundNothing) {
+                moves &= CausesOfDeath.todayLevel(AgeBand.BABY, month(1950, 1), rows) > 1;
+                movesFirst &= CausesOfDeath.todayLevel(AgeBand.BABY, month(2001, 1), rows) > 1;
+            }
+        }
+        assertTrue("children's todayLevel() is exactly 1 in every month 1900-2100, every reading: no history, no step of theirs acts on a named share", childLevel);
+        assertTrue("babies' is exactly 1 from January 2006 on, every reading: the vaccine's history is 1 and any row found ahead is done", babyLevel);
+        assertTrue("...and above 1 in January 1950, in a reading that found nothing: the babies' pneumonia before the vaccine (PNEUMONIA_BABY_H)", moves);
+        assertTrue("...and in January 2001", movesFirst);
+        assertTrue("keptFactor(band, f, month, rows) is keptFactor(band, f) to the bit, every band at f of .4, 1 and 4, from January 2006 on, every reading", keptBefore2006);
+        assertTrue("...and for the children in every month 1900-2100: a default city from 2025 dies as before MED2, kept factor too", childKept);
         double[] f = swungAt(1);
         double[][] named = CausesOfDeath.namedShares(month(1950, 1), f, null);
         double t = CausesOfDeath.baseFactor(AgeBand.ELDER, month(1950, 1), null);
