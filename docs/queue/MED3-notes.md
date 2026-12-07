@@ -280,7 +280,43 @@ trace wrote every month of both cities to December 1985.
 
 ## 7. The ensemble
 
-After the stranger's review: one 80 on the box. The verdict goes here.
+One 80 on the gate box, label MED3, classes of dcf3b2829 (main 3f84a1bb5,
+0.9.290, plus MED3), scored against main's newest baseline,
+`docs/ensemble/0.9.288.md`; committed as `docs/ensemble/MED3.md`.
+
+**Verdict: PASS.** 80 of 80 runs, none short; criteria 24 of 25 (H2 vacuous,
+H1 retired, neither counted); the hard criteria 10 of 10 (M1 and F1 in every
+policy: no money audit failed, no LongPlaytest finding); changed verdicts
+none. A2 fails on both sides, as it did in 0.9.288 and in 0.9.286 before it.
+
+| policy | id | MED3 | 0.9.288 |
+|---|---|---|---|
+| AUTO2 | A1 inflation m240-end | 2.68% [2.04 to 3.40], 14/16 in band | 2.55% [2.28 to 3.61], 15/16 |
+| AUTO2 | A2 longest spell over 10% | 22 [12 to 28], FAIL | 21 [13 to 32], FAIL |
+| AUTO2 | A3 deflation; final/peak | 0 [0 to 10]; 100% [94.84 to 100] | 0 [0 to 5]; 100% [98.79 to 100] |
+| ZERO_SLACK | S1 | 3.21% [0.82 to 4.52], 16/16 | 2.86% [1.80 to 8.01], 16/16 |
+| SHOCK | K1 | 21.02% | 20.74% |
+| SHOCK | K2 | 1.77%; -0.23% | 1.91%; -0.35% |
+| HIGH | R1 | -3.90% | -4.12% |
+| HIGH | R2 | +1.46 pt | +1.77 pt |
+| HIGH | R3 | -3.43%, 0 above +1 pt | -3.57%, 0 above +1 pt |
+| ALL | T1 40,000 people | 16/16, m758 [627 to 1,256] | 16/16, m738 [626 to 1,430] |
+| AUTO2 | T2 final people | 4,815,034 (0.96x) | 5,030,442 |
+| ZERO_SLACK | T2 | 3,004,578 (0.96x) | 3,125,596 |
+| ZERO_HOT | T2 | 6,342 (0.96x) | 6,601 |
+| SHOCK | T2 | 54,477 (0.78x) | 70,195 |
+| HIGH | T2 | 21,935 (0.90x) | 24,418 |
+
+**Reading the lag** (tools/ensemble/README.md, "Reading a lag"): every
+policy's median people stand within 1.5x of the baseline's (0.78 to 0.96),
+which says nothing; no control is owed. AUTO2's range is narrower than the
+baseline's at both ends (3.4 to 9.0 million against 1.0 to 8.2).
+
+**Deaths by cause and life expectancy.** The 80 does not show them: its
+columns (`Ensemble.columns`) carry people, prices, money and the works, and
+`-Densemble.extra` takes only argument-free getters, so neither a cause's
+deaths nor CityMeasures' life expectancy can be read there. Section 6's
+section 15 and trace are this batch's figures for them.
 
 ## 8. For the manual
 
