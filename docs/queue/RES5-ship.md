@@ -16,4 +16,4 @@ A month 822 -> 803 ms beside other runs. REV-RES5's four findings and both delta
 quote, no meeting lifts an ask or cuts one past its stated bound, no ask under the tick, the reform keeps the market). RES5Check,
 21 sections, each guard red by mutation.
 ## queued
-| ABW1 | AutoBuildCheck judges a WIRES hold by its own reason: PW9-G's Cut.WIRES has no case in heldBuildingIsTrue(), whose default counts every wires hold untrue (latent on main; RES5's d801fa34f held a Diesel Station on WIRES m264-270 and went red, the mended tree holds none) | docs/queue/ABW1.md |
+| ABW1 | AutoBuildCheck judges a power order held for wires by its own reason: PW9-G's Cut.WIRES has no case in heldBuildingIsTrue(), whose default counts every wires hold untrue, and its BUILDERS case never reads the wire promise a crew hold keeps (WIRES_DUE), refusing any short essential outright (latent on main; RES5's d801fa34f held a Diesel Station on WIRES m264-270 and went red, the mended tree holds none) | docs/queue/ABW1.md |
