@@ -2608,7 +2608,16 @@ public final class HomeMarket {
     }
 
     /** Validates the whole snapshot before replacing anything: a figure not finite or negative, a repeated key, a share past 1 or a row of nothing is refused. Null is an empty market. */
-    public void restore(Snapshot s) {
+    public void restore(Snapshot s) { restore(s, 1); }
+
+    /**
+     * ...a save's, in a city whose money is `unit` founding dollars to one of its own (Denomination.getUnit(), restored first): a save from
+     * before RES5 holds no tick, and its tick is the founding's cent in that money, ASK_TICK times 1 / unit, as a reform since would have
+     * scaled it (redenominate()) and as the load seeds every founding constant at the restored unit (Game.seedMoneyConstants()). WHY
+     * (REV-RES5's look at b7577c7bf): the founding's cent as it stood put a city reformed 1,000:1 before RES5 on a floor and a grid a
+     * thousand times its own money's.
+     */
+    public void restore(Snapshot s, double unit) {
         monthRules = null;                                                       // HO4: a loaded or new city reads its own bank's rules until its first month
         Map<Key, ClassRow> rows = new LinkedHashMap<>();
         Map<CohortKey, Cohort> held = new LinkedHashMap<>();
@@ -2616,7 +2625,7 @@ public final class HomeMarket {
         Map<ExitKey, Exit> out = new LinkedHashMap<>();
         Map<String, Double> fl = new TreeMap<>();
         boolean struck0 = false;
-        double tick0 = ASK_TICK;
+        double tick0 = unit > 0 ? ASK_TICK * (1.0 / unit) : ASK_TICK;
         if (s != null) {
             for (ClassRow r : s.classes == null ? List.<ClassRow>of() : s.classes) {
                 if (r == null || r.dwelling == null || rows.containsKey(r.key())) throw new IllegalArgumentException("Invalid home market class");
@@ -2659,7 +2668,7 @@ public final class HomeMarket {
                 if (out.put(k.exitKey(), k) != null) throw new IllegalArgumentException("An exit is repeated");
             }
             finite(s.tick, "tick");
-            if (s.tick > 0) tick0 = s.tick;                                    // 0: a save from before RES5, founded at the level as every constant is
+            if (s.tick > 0) tick0 = s.tick;                                    // 0: a save from before RES5: the founding's cent in the city's money
             struck0 = s.struck;
         }
         classes.clear(); classes.putAll(rows);

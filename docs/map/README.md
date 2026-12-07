@@ -4,7 +4,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 804 files, 869,648 lines, 40,185 methods, 8,805 constants. `GameVersion.VERSION` is "0.9.290", `SAVE_FORMAT` 68.
+**The tree:** 804 files, 869,724 lines, 40,187 methods, 8,806 constants. `GameVersion.VERSION` is "0.9.290", `SAVE_FORMAT` 68.
 
 ## model (325 files)
 
@@ -126,7 +126,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FundLedger.java](FundLedger.md) | 808 | 97 | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in incom... | 16 |
 | [FundView.java](FundView.md) | 953 | 43 | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, it... | 12 |
 | [Game.java](Game.md) | 25,022 | 1146 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 437 |
-| [GameFiles.java](GameFiles.md) | 559 | 46 | Where the game keeps its files, and how it writes them. | 270 |
+| [GameFiles.java](GameFiles.md) | 559 | 46 | Where the game keeps its files, and how it writes them. | 271 |
 | [GameLog.java](GameLog.md) | 348 | 20 | Everything the game prints, written somewhere a player can find it. | 13 |
 | [GamePrefs.java](GamePrefs.md) | 336 | 41 | How the player likes the window, kept between runs. | 28 |
 | [GameVersion.java](GameVersion.md) | 8,534 | 6 | What build this is, and what shape its saves are. | 30 |
@@ -151,7 +151,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HomeContracts.java](HomeContracts.md) | 181 | 19 | The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a dollar f... | 5 |
 | [HomeFuel.java](HomeFuel.md) | 162 | 19 | The homes' lamp oil and coal: what the households that light with a lamp and heat with a stove ask of the shops each month, as two shares of the ho... | 4 |
 | [HomeLoan.java](HomeLoan.md) | 685 | 57 | The underwriting of a household mortgage, as pure arithmetic: what a cell's households need in savings and in income to buy one home at one price, ... | 9 |
-| [HomeMarket.java](HomeMarket.md) | 2,704 | 192 | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, a... | 9 |
+| [HomeMarket.java](HomeMarket.md) | 2,713 | 193 | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, a... | 9 |
 | [Household.java](Household.md) | 1,951 | 171 | Every household of one shape at one pay tier, as one ledger. | 77 |
 | [HouseholdAccounts.java](HouseholdAccounts.md) | 1,619 | 124 | The city's residents, treated as one household. | 31 |
 | [HouseholdBalance.java](HouseholdBalance.md) | 7,871 | 505 | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. | 96 |
@@ -734,7 +734,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [QuarryingCheck.java](QuarryingCheck.md) | 639 | 13 | Quarrying, checked (0.7.131, batch I7; docs/studies/spec-materials.md 2.1, 2.3, 2.4, 2.10, 4 and 5's I7 row; the study's - materials-chains-researc... | 2 |
 | [QuayCraneCheck.java](QuayCraneCheck.md) | 409 | 17 | The quay crane (HB2, 2026-11-09; QuayCrane, BoatSchedule.atQuay()): a boat at its terminal's quay is worked by a light line from over the ship to t... | 0 |
 | [QuayRailCheck.java](QuayRailCheck.md) | 657 | 39 | The quay lines of the harbour, the spur the railway lays to each, and the railed terminals QuayRail reads from them (batch HB2, Jerus 2026-11-09: "... | 0 |
-| [RES5Check.java](RES5Check.md) | 1,586 | 62 | Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing, and an unsold row's ask... | 0 |
+| [RES5Check.java](RES5Check.md) | 1,653 | 63 | Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing, and an unsold row's ask... | 0 |
 | [RailCheck.java](RailCheck.md) | 822 | 9 | The railway: what it charges, who pays it, and what it does to the band. | 2 |
 | [RailDepotCheck.java](RailDepotCheck.md) | 734 | 16 | The railway's stations: the Rail Depot, and the rules that put a station first and track only where it is needed (FR7, 2026-10-18; docs/queue/FR7.m... | 2 |
 | [RailDrawCheck.java](RailDrawCheck.md) | 1,983 | 82 | Proves that the railway is drawn as rail, not as a cased road band (0.8.1, batch FR0; docs/studies/spec-freight-and-infrastructure.md 4.3, D15, D18). | 0 |

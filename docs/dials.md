@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,805 constants in 804 files.**
+**8,806 constants in 804 files.**
 
 ## model (3450 constants)
 
@@ -7614,7 +7614,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3050 constants)
+## harnesses (3051 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -11106,11 +11106,12 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1451 | `RES5Check.LEVEL_CHILD` | `"--level-rows"` | The flag a child JVM is started with to print section 21's rows for the city at its own price level. |
-| 1454 | `RES5Check.LEVELS` | `{ 1, 25 }` | The price levels, as multiples of today's, the twins of section 21 are founded at in JVMs of their own: today's, and dearer than any. |
-| 1457 | `RES5Check.LEVEL_MONTHS` | `36` | The months section 21's city puts homes up. |
-| 1463 | `RES5Check.LEVEL_QUOTE` | `50_000` | Section 21's class quote at the start, in today's money, priced at the founding's level: set, not read from the fixture city, whose wages, land and utilities are literals (HomeMarketCheck.homeCity)... |
-| 1466 | `RES5Check.LEVEL_CHILD_MINUTES` | `5` | The minutes a child of section 21 may take before it is killed and fails. |
+| 1456 | `RES5Check.LEVEL_CHILD` | `"--level-rows"` | The flag a child JVM is started with to print section 21's rows for the city at its own price level. |
+| 1459 | `RES5Check.LEVELS` | `{ 1, 25 }` | The price levels, as multiples of today's, the twins of section 21 are founded at in JVMs of their own: today's, and dearer than any. |
+| 1462 | `RES5Check.LEVEL_MONTHS` | `36` | The months section 21's city puts homes up. |
+| 1468 | `RES5Check.LEVEL_QUOTE` | `50_000` | Section 21's class quote at the start, in today's money, priced at the founding's level: set, not read from the fixture city, whose wages, land and utilities are literals (HomeMarketCheck.homeCity)... |
+| 1471 | `RES5Check.LEVEL_CHILD_MINUTES` | `5` | The minutes a child of section 21 may take before it is killed and fails. |
+| 1595 | `RES5Check.OLD_REFORM` | `1000` | The reform section 22's city goes through before it saves: the dearest a player may choose (Denomination.FACTORS). |
 
 ### RailDepotCheck.java ([map](map/RailDepotCheck.md))
 

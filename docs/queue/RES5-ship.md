@@ -11,7 +11,7 @@ cash or refused, and it builds and buys no homes of a kind it is selling. Every 
 grid tied to the tick, today's cent at the founding's level, so a city at any price level asks on the same points: struck at the point at or under the quote, joining the seller's row up to two points under it, then a
 point (1%) lower each unsold month down to the tick. So each home asks its own schedule less under 2.9701% (1 - .99^3), once, and no ask ever
 rises; a currency reform scales the grid and changes no row. Slot 6 with 2% of its homes put up: 96% sold in five years at 1%
-(67% at 0.5, 98% at 2), 32 months on the market. The run found let homes for sale sinking the quote 4% a month, mended.
+(67% at 0.5, 98% at 2), 33 months on the market. The run found let homes for sale sinking the quote 4% a month, mended.
 A month 822 -> 803 ms beside other runs. REV-RES5's four findings and both delta looks mended (tenants see every ask, their unmet asks lean no
 quote, no meeting lifts an ask or cuts one past its stated bound, no ask under the tick, the reform keeps the market). RES5Check,
 21 sections, each guard red by mutation.

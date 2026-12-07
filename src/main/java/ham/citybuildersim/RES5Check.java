@@ -51,6 +51,9 @@ import java.util.Map;
  * 21. money is neutral to the grid: the same city founded in a JVM of its own at today's prices and at 25 times them, its homes put up
  *     month after month at a quote steady, rising, falling and wandering, strikes every ask on the same point of the grid, as many rows
  *     the same months listed, every ask and the tick its level times the founding's, within PriceLevelCheck's tolerances.
+ * Its look at b7577c7bf (an old save's missing tick read as the founding's cent, whatever the city's money):
+ * 22. a city reformed 1,000:1, saved, and the same save without its tick, as a save from before RES5 holds none, load to one tick, the
+ *     founding's cent in the city's money, to the bit, and ask and close the next month the same.
  */
 public class RES5Check {
 
@@ -126,6 +129,8 @@ public class RES5Check {
         reform();
         section("21. a city at another price level asks on the same points of the grid, every ask its level times its twin's");
         levels();
+        section("22. a save from before RES5 of a reformed city loads the tick its money gives: the twin's that kept it, to the bit");
+        oldReformed();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -1582,5 +1587,67 @@ public class RES5Check {
             check(String.format("%s: the homes of every row the same, within %.0e (worst %.2e)", at,
                     PriceLevelCheck.TWIN_REAL_TOLERANCE, worstHomes), shape && points && worstHomes <= PriceLevelCheck.TWIN_REAL_TOLERANCE);
         }
+    }
+
+    /* ----- 22. an old save of a reformed city ----- */
+
+    /** The reform section 22's city goes through before it saves: the dearest a player may choose (Denomination.FACTORS). */
+    static final double OLD_REFORM = 1000;
+
+    /**
+     * A save from before RES5 holds no tick, and the load reads it as the founding's cent in the city's own money (HomeMarket.restore(s, unit),
+     * the unit restored first). REV-RES5's look at b7577c7bf: the founding's cent as it stood put a city reformed 1,000:1 on a floor and a grid
+     * a thousand times its money's. The village of section 11, an exit marketed two months, a reform of OLD_REFORM, a month in the new money,
+     * saved: the city that kept its tick loads from it, and the same save with the market's tick taken out loads beside it.
+     */
+    static void oldReformed() {
+        Game g = HomeMarketCheck.ownerVillage("res5-old-reform", HomeMarketCheck.VACANT_BLOCKS);
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        BuildingsTemplate t = null;
+        for (HousingInventory.Stock s : HomeMarketCheck.invOf(g).stock())
+            if (HomeMarketCheck.invOf(g).vacant(s.key(), Owner.REAL_ESTATE) >= 2) { t = templateOf(g, s.key()); break; }
+        check("fixture: the live village has vacant homes of Real Estate's", t != null);
+        if (t == null) return;
+        hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);
+        hm.setHouseholdBuying(true);
+        for (int w = 0; w < 2; w++) ParkingCheck.play(g, 0);
+        double tick0 = hm.tick();
+        check("fixture: the city reforms its money " + (long) OLD_REFORM + ":1", g.reformCurrencyForTest(OLD_REFORM)
+                && g.getDenomination().getUnit() == OLD_REFORM);
+        ParkingCheck.play(g, 0);
+        check("fixture: a month on in the new money, an exit still listed on the new grid", hm.exitHomes() > 0 && hm.tick() == tick0 * (1.0 / OLD_REFORM));
+        Game kept = HomeMarketCheck.reloaded(g, "res5 reformed, its tick kept");
+        HomeMarket km = HomeMarketCheck.marketOf(kept);
+        Game old = null;
+        boolean stripped = false;
+        java.io.PrintStream was = System.out;
+        System.setOut(ParkingCheck.QUIET);
+        try {
+            GameFiles files = g.getGameFiles();
+            com.google.gson.JsonObject save = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(files.saveFile(10))).getAsJsonObject();
+            com.google.gson.JsonObject market = save.getAsJsonObject("homeMarket");
+            stripped = market != null && market.remove("tick") != null;
+            java.nio.file.Files.writeString(files.saveFile(11), new com.google.gson.Gson().toJson(save));
+            java.nio.file.Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            if (java.nio.file.Files.isRegularFile(files.mapFile(10)))
+                java.nio.file.Files.copy(files.mapFile(10), files.mapFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            old = new Game(files);
+            old.loadGameSave(11);
+            ParkingCheck.hold(old);
+        } catch (java.io.IOException e) {
+            stripped = false;
+        } finally { System.setOut(was); }
+        check("fixture: the same save with its market's tick taken out, as a save from before RES5 has none, loads at its month", stripped
+                && old != null && old.getLoadFailure() == null && old.getMonth() == g.getMonth());
+        if (old == null) return;
+        HomeMarket om = HomeMarketCheck.marketOf(old);
+        System.out.printf("   tick: the founding's %.6g, the city's %.6g, kept %.6g, the old save's %.6g%n", HomeMarket.ASK_TICK, hm.tick(), km.tick(), om.tick());
+        check("the old save's tick is the founding's cent in the city's money, the twin's that kept it, to the bit", om.tick() == km.tick()
+                && km.tick() == hm.tick() && om.tick() == HomeMarket.ASK_TICK * (1.0 / OLD_REFORM));
+        check("...so the two hold one market: every row, ask and month the same", HomeMarketCheck.identical(km.snapshot(), om.snapshot()));
+        ParkingCheck.play(kept, 0);
+        ParkingCheck.play(old, 0);
+        check("...and the next month asks and closes the same, to the bit", HomeMarketCheck.identical(km.snapshot(), om.snapshot())
+                && rows(km).equals(rows(om)));
     }
 }

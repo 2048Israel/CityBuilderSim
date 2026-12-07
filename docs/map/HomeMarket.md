@@ -1,4 +1,4 @@
-# HomeMarket.java - 2,704 lines · 192 methods · 30 constants · model
+# HomeMarket.java - 2,713 lines · 193 methods · 30 constants · model
 
 `ham/citybuildersim/HomeMarket.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
@@ -212,7 +212,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 2670 | **type** `public final class HomeMarket` | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, at what price, to whom it closes, and who is paid what when it does. |
+| 35 | 2679 | **type** `public final class HomeMarket` | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, at what price, to whom it closes, and who is paid what when it does. |
 
 ### the dials (lines 37-92)
 
@@ -501,13 +501,14 @@
 | 2572 | 1 | `void strikeTrades(Game game, Map<Key, Info> infos)` | Step g: each class's trade (the price, count and value of the month's closings, or a stale month with its last price kept), then its quote leans toward demand, a lag at a time. |
 | 2574 | 16 | `void strikeTrades(MonthContext m)` |  |
 
-### the save (lines 2591-2704)
+### the save (lines 2591-2713)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2593 | 11 | `public Snapshot snapshot()` |  |
 | 2606 | 3 | `private static void finite(double v, String what)` | ...a figure of the save: a number, and not less than nothing past what a subtraction of two equal sums leaves (DUST), which is no reason to lose a city. |
-| 2611 | 62 | `public void restore(Snapshot s)` | Validates the whole snapshot before replacing anything: a figure not finite or negative, a repeated key, a share past 1 or a row of nothing is refused. |
-| 2675 | 3 | `public void reset()` | A new city has sold no home. |
-| 2680 | 24 | `public void redenominate(double scale)` | The quotes, charges, cohorts' money, accounts and the month's flows are money; the counts are not. |
+| 2611 | 1 | `public void restore(Snapshot s)` | Validates the whole snapshot before replacing anything: a figure not finite or negative, a repeated key, a share past 1 or a row of nothing is refused. |
+| 2620 | 62 | `public void restore(Snapshot s, double unit)` | ...a save's, in a city whose money is `unit` founding dollars to one of its own (Denomination.getUnit(), restored first): a save from before RES5 holds no tick, and its tick is the founding's cent in that money, ASK_T... |
+| 2684 | 3 | `public void reset()` | A new city has sold no home. |
+| 2689 | 24 | `public void redenominate(double scale)` | The quotes, charges, cohorts' money, accounts and the month's flows are money; the counts are not. |
 

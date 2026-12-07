@@ -23614,7 +23614,7 @@ public class Game {
             // RES4: the bays beside the homes; a save without the key has no leases and no bills.
             getSectors().realEstate().parking().restore(loaded.getParking());
             // HO1: the home market beside them, as it stood (a save without the key: a market that has sold no home).
-            getSectors().realEstate().homeMarket().restore(loaded.getHomeMarket());
+            getSectors().realEstate().homeMarket().restore(loaded.getHomeMarket(), denomination.getUnit());   // RES5: a tick missing is the founding's cent in the restored unit
             // ...and the fittings on site, with them (R1b): a save with none has none.
             fittings.restore(loaded.getFittings());
             // ...and the city's research (R3): its grants, the posts the month struck, the work piled and the finds, with the bill that month paid.
@@ -24125,7 +24125,7 @@ public class Game {
             getSectors().realEstate().housingMarket().restore(restoredFlows.getHousingMarket(),buildingManager);
             // RES4: restored from the same save the housing market is.
             getSectors().realEstate().parking().restore(restoredFlows.getParking());
-            getSectors().realEstate().homeMarket().restore(restoredFlows.getHomeMarket());
+            getSectors().realEstate().homeMarket().restore(restoredFlows.getHomeMarket(), denomination.getUnit());
             motoring.restoreUsedTrade(restoredFlows.getUsedCarTrade());
             motoring.restoreNewTrade(restoredFlows.getNewCarTrade());
             motoring.restorePetrolPrices(restoredFlows.getPetrolPrices());

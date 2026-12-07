@@ -83,10 +83,16 @@ a cohort ask that stops falling at 80% and rises with the quote. RES5 builds to 
   `ASK_TICK = PriceLevel.atFounding(.01)`, as `Game.CENTS_PER_UNIT` and every founding constant carry the factor (EP1). A city at k
   times the prices then has k times the tick, `gridFloor(k q) = k gridFloor(q)` up to one product's rounding, the same point n for
   every ask, and the same rows. The tick stays a stored figure: founded at the level, scaled by each reform, saved; a reload reads
-  it back and strikes the same next ask (RES5Check 11). An old save's 0 reads `ASK_TICK`, the founding's cent, as every constant it
-  was founded with; a city reformed before RES5 then anchors its grid a cent of the old money from where a reform since RES5 would
-  have, which moves its points and no other figure. Derived from the level instead, the tick would need the reforms' product saved
-  to reproduce it: a field more, for the same figure. RES5Check 21 causes the law: the same city in JVMs of its own at the founding's
+  it back and strikes the same next ask (RES5Check 11). An old save holds no tick, and its 0 reads as the founding's cent in the
+  city's own money, `ASK_TICK x 1 / unit` (`HomeMarket.restore(s, unit)`, `Denomination.getUnit()` restored first, at both of
+  `Game.readTheSave`'s restores), exactly what a reform since RES5 would have made of it (`redenominate()`'s `tick *= 1 / factor`)
+  and the unit the load seeds every founding constant at (`seedMoneyConstants()`). That is a default read from what the save
+  holds, not conversion code, so no format bump (REV-RES5's look at b7577c7bf: the founding's cent as it stood put a city reformed
+  1,000:1 before RES5 on a floor and a grid a thousand times its money's). RES5Check 22 causes it: section 11's village, an exit
+  marketed two months, a 1,000:1 reform and a month in the new money, saved; the city that kept its tick and the same save with
+  the market's tick taken out load to one tick (2.58835e-07, the founding's cent over 1,000), one market and the same next month,
+  to the bit; red on b7577c7bf's `HomeMarket` and `Game` (its 3 checks: the old save's tick 2.58835e-04). Derived from the level
+  instead of stored, the tick would need the reforms' product saved to reproduce it: a field more, for the same figure. RES5Check 21 causes the law: the same city in JVMs of its own at the founding's
   level, today's and 25 times today's, homes put up for 36 months at a quote steady, rising, falling and wandering. The same point
   for each of its 469 rows over the 36 months, the asks within 2.22e-16 (PriceLevelCheck's 1e-9 untouched), red on a661d82a9's `HomeMarket`
   (its 8 checks but the fixture's: the rows differ in number, 445 against 471 and 451).
@@ -168,6 +174,7 @@ fixture causing its condition (`HomeMarketCheck.homeCity` with every form at 40 
 | 19 | (the second delta look) one class, ten years: a leaver's tenth of a home every month and an exit's structure every month while titles last (27 months), the quote 50 times the class's (nobody buys), steady 24 months, then 5% up a month for 12, 4% down for 12, then a seeded walk of up to 6% a month: every month each intake's homes are where the rule puts them (a model of points and homes, matched to the bit), each intake's ask within (0.970299, 1] of its own schedule, a cut under 1 - .99^3 = 2.9701% (measured 0.970857 to 0.999911), no seller's dearest point rose, at most 8 rows a side in the 24 steady months (the bound), and never more than the grid's points. Then a tenth of a home listed a month and three tenths joining it: one row, its months the homes' mean (1), not the oldest's (2) |
 | 20 | (the second delta look) a seller's twelve exit rows of a class 10% apart, keyed by the month, a thirteenth put up since, then `redenominate(1e-3)`: the 13 rows and their homes and months the same, every ask scaled once and on the new grid, the tick scaled, every flow scaled once and no markdown booked, and what the rows ask foots before and after. Red on 80cfab01a (a scratch copy without the grid check: 4 of 6) |
 | 21 | (the ALL dry run) the same city at the founding's level, at today's prices and at 25 times them, each in a JVM of its own (`cbs.priceLevel`), a leaver's tenth of a home a month and an exit every third for 36 months from a set quote (`LEVEL_QUOTE`, the fixture city's own quotes rest on literals): every row the same point, months and homes, every ask and the tick its level times the founding's within PriceLevelCheck's tolerances (worst 2.22e-16); red on a661d82a9's `HomeMarket` (8 of 9) |
+| 22 | (REV-RES5's look at b7577c7bf) section 11's village, an exit two months, `reformCurrencyForTest(1000)`, a month, saved (slot 10 of its scratch files); the same save with `homeMarket.tick` removed (slot 11, as a save from before RES5): one tick, the founding's cent over 1,000, to the bit, one market, the same next month; red on b7577c7bf (3 of its 7) |
 
 **Restated to the new law** (each is HO1's rule this batch replaces, not a loosening):
 
@@ -245,6 +252,7 @@ RES5Check run, the source restored; RES5Check 124 checks; the run's record `targ
 | M42 homes joining a row taking its months | 19 |
 | M43 rows meeting keeping the older months (`monthsOf` the most) | 19 |
 | M44 the tick today's cent (`ASK_TICK = .01`, a661d82a9's `HomeMarket`) | 21 (8 of its 9) |
+| M45 an old save's missing tick the founding's cent in the founding's money (b7577c7bf's `HomeMarket` and `Game`) | 22 (3 of its 7) |
 
 All were run on this mend's tree but M19, run on 786f08f2c's, its line unchanged since. M32 to M35 (the cap's) are retired with the
 cap; M2, M4, M13, M15 and M26 now break the grid's lines (the markdown's point, the join's key, `gridFloor`'s floor, the
@@ -259,16 +267,18 @@ Jerus's slot 6 (month 2483, 19.1 million people; Real Estate holds 4,968,066 hom
 by a driver kept with this laptop's scratch (`Res5Played`): at load 2% of each form Real Estate holds is put up as an ORDINARY
 exit through `HomeMarket.exit` (the call `Game.retire` makes), 99,256 homes in 7 rows, all of them let; then 60 months of the
 whole game, MARKDOWN set per run. The rules themselves put nothing up in any run: the played city's Real Estate builds and
-holds through all 60 months ("months the rules put homes up: 0"). The control is the same copy with nothing put up. The runs
-are this mend's tree (the ask grid, section 2; the classes copied to scratch), run beside the mutation run, so the month column
-is this laptop's load; the earlier trees' runs are the last bullets.
+holds through all 60 months ("months the rules put homes up: 0"). The control is the same copy with nothing put up. The table's
+runs are b7577c7bf's classes (the ask grid, its tick the founding's cent, section 2; copied to scratch), rerun 12-07 05:52 to 06:01
+one at a time while the box held MED3's 80, so the month column is this laptop's load. The grid on today's cent (72b609114, beside
+the mutation run) gave 96.2%, 66.6% and 98.3% sold, 32.5, 32.4 and 23.7 months listed, a carry of 58.7, 70.7 and 44.3 M: the tick
+moved every figure by under half a point. The earlier trees' runs are the last bullets.
 
 | run | exit sold in 60 months | months listed (sold) | unsold at the end | carry of the unsold, 60 months | exits' markdown | quotes at the end / at load | cohorts sold; months listed; rows at most | month, mean |
 |---|---|---|---|---|---|---|---|---|
-| control, nothing put up | - | - | - | - | - | 0.929 | 113,691; 0.08; 1,608 | 1,215 ms |
-| 0.5% | 66,112 (66.6%) | 32.4 | 33,144 | 70.7 M | 109.5 M | 0.730 | 115,151; 1.83; 9,896 | 1,416 ms |
-| **1%** | 95,499 (96.2%) | 32.5 | 3,757 | 58.7 M | 164.3 M | 0.721 | 116,547; 1.93; 7,406 | 1,829 ms |
-| 2% | 97,615 (98.3%) | 23.7 | 1,641 | 44.3 M | 221.8 M | 0.770 | 119,244; 1.49; 8,235 | 1,429 ms |
+| control, nothing put up | - | - | - | - | - | 0.930 | 113,649; 0.08; 1,839 | 1,059 ms |
+| 0.5% | 66,613 (67.1%) | 32.6 | 32,643 | 70.7 M | 109.6 M | 0.730 | 115,253; 1.83; 10,152 | 1,423 ms |
+| **1%** | 95,423 (96.1%) | 32.7 | 3,833 | 59.0 M | 165.9 M | 0.724 | 116,577; 1.85; 7,561 | 1,308 ms |
+| 2% | 97,161 (97.9%) | 23.7 | 2,095 | 44.5 M | 223.0 M | 0.775 | 119,187; 1.50; 8,443 | 1,141 ms |
 
 (money in the city's units; carry = the unsold exit homes' tax, common fee, owner's cost and heat, summed over the months; the
 quotes weighted by Real Estate's homes, every class and the exit's classes within 0.0003 of each other.)
@@ -276,17 +286,17 @@ quotes weighted by Real Estate's homes, every class and the exit's classes withi
 - **Who buys**: every exit home was let, so at first only its tenant may buy it (★8); the sales are the tenants who can fund their
   homes (about 1,000 a month) and, as tenants leave, the vacant ones to anyone. The months listed move little with the rate
   (24-33): the tenants' turnover sets them. The rate sets how much is left: 2% sells 98% in five years, 1% 96%, 0.5% 67%.
-- **The quote**: the control's quotes drift to 0.93 in five years; with an exit they end at 0.72-0.77. The exit's homes are let
+- **The quote**: the control's quotes drift to 0.93 in five years; with an exit they end at 0.72-0.78. The exit's homes are let
   at first and count for nothing (section 2); as tenants leave they stand empty for sale, the class's supply over its funded
   demand, and the quote leans down (HO1's pressure, 4% a month at most). That is the overhang read as HO1 reads any empty home
   for sale, not a fake trade: no title, cash or lender's value moves with it (nothing outside `HomeMarket` reads the quote; the
   lender values a home at V_L), and it moves only the asks new sellers strike. The 2% run ends with the quote highest because the
   overhang is gone soonest.
 - **The rows** (both delta looks' "measure it on the slot 6 copy"): a cohort row is a seller kind, a household cell, a class,
-  insured or not, and an ask, and a lot one per class, kind and ask. The cohorts' rows at most: 7,406-9,896 with an exit and
-  1,608 in the control on the grid; 10,252-10,619 and 2,864 under the cap (d1f94e245); 11,644-13,447 and 6,735 with asks to the
+  insured or not, and an ask, and a lot one per class, kind and ask. The cohorts' rows at most: 7,561-10,152 with an exit and
+  1,839 in the control on the grid (7,406-9,896 and 1,608 on today's cent); 10,252-10,619 and 2,864 under the cap (d1f94e245); 11,644-13,447 and 6,735 with asks to the
   bit and no cap; 5,239-5,574 and 2,152 under 1553f908f's bands; 533 on main (the A/B below). They are many, and each small (the
-  control's most held 365 homes in 1,608 rows on the grid): a household cell's share of a month's estates or leavers each. The
+  control's most held 365 homes in 1,608 rows on the grid on today's cent): a household cell's share of a month's estates or leavers each. The
   grid has fewer than the cap had: cells' rows meet at its points, and a seller's homes join its row for three months. The exits
   stay 7 rows: one put-up, one ask a form.
 - **The cohorts**: estates, leavers and defaults now compete with the exit and wait longer (0.08 -> 1.5-1.9 months listed: a home
@@ -384,7 +394,7 @@ policy); 24 of 25 counted criteria; no verdict changed. A2 fails as in the basel
 The new saved fields: each cohort's and each exit's `ask`, the exits (`HomeMarket.Snapshot.exits`), and the tick. `SaveFileCheck`'s
 homes case now carries a distressed exit and checks the exits, the tick and every row's ask and months across the save (section 4).
 No format bump: a save from before RES5 has no ask, no exit and no tick; its cohorts, one row per seller and class as main kept
-them, strike their asks from the class quote at their first listing (`list()`), and the tick reads 0 and is set to ASK_TICK (the founding's cent). So an old city's waiting
+them, strike their asks from the class quote at their first listing (`list()`), and the tick reads 0 and is set to the founding's cent in the city's money (ASK_TICK x 1 / unit, section 2; RES5Check 22). So an old city's waiting
 estates and leavers start again at the going price, not at main's `quote x max(.8, 1 - .01 x months)`: up to a quarter dearer (one
 listed 20 months or more asked .8 of it), then 1% less a month. That is the new rule read from the old record, not a wrong reading, so no conversion code.
 
@@ -435,9 +445,15 @@ both mailed at 04:16 and mended after the 05:00 restart on the orchestrator's go
   PriceLevelCheck, AutoBuildCheck, and every harness that reads `HomeMarket` (HomeMarketCheck, HousingMarketCheck, HousingCheck,
   ParkingCheck, OilCheck and SaveFileCheck, all exit 0), then `batch-check.sh --fast` exit 0. The pick is ALL against main, so the
   ALL dry run is the coverage; PriceLevelCheck reads `PriceLevel`, not `HomeMarket`, which is why my named set missed it.
-- **Owed**: REV-RES5's delta look (the ask rule and the saves' tick change), then, on main after MED3 ships, a fresh 80 (the tick
-  moves every 1900-founded city's asks, so d801fa34f's 80 does not cover the code) and a fresh ALL dry run. The played results of
-  section 5 were taken on the old tick; they are rerun on the mended classes, and section 5 says which figures moved.
+- **REV-RES5's look at b7577c7bf** found a P1 and a P2, both mended. P1: an old save's missing tick read as the founding's cent
+  whatever the city's money, so a city reformed 1,000:1 before RES5 loaded on a floor and a grid a thousand times its own. It now
+  reads the founding's cent in the restored unit (section 2), and RES5Check 22 causes it, red on b7577c7bf. P2: ABW1's brief named
+  `wiresDelayed()` as WIRES's truth, but that guard feeds `Cut.BUILDERS`. WIRES comes from `wiresCarry()` and `wiresFinal()`, and
+  the brief now says so.
+- **The played results** (section 5) are rerun on b7577c7bf's classes, and the table is theirs. The tick moved every figure by
+  under half a point.
+- **Owed**: REV-RES5's delta look on the mends, then, on main after MED3 ships, a fresh 80 (the tick moves every 1900-founded
+  city's asks, so d801fa34f's 80 does not cover the code) and a fresh ALL dry run.
 
 ## For the manual (not this batch's to publish: the page's next edition)
 
