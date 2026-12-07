@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — PX2, the + floor at a join along the cut — 2026-12-07, ready, see docs/queue/PX2-notes.md
 A district plan's join along a cut (shore()) no longer meets a street in a T
