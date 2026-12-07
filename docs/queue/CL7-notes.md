@@ -52,14 +52,21 @@ count, count them". The flag's condition and its bound are unchanged. Only the c
 
 This restates a check, the ring watch's count: a stranger's review is owed at "mends at".
 
-## 4. Figures on the final code (37abf4451), on the gate box
+## 4. Figures on the final code
 
 | run | every box drawn: homes / industry / outer | packed (of those drawn) | plans' boxes alone | verdict |
 |---|---|---|---|---|
-| seed 0, m4000 (the nightly's) | 57.63 (314,295) / 54.84 (14,657) / 57.97 (7,083) | 103,991 of 103,991 | 46.62 / 53.39 / 56.69, = main | green |
-| seed 1, m2400 (the child's) | 11.20 (53,142) / 8.66 (1,045) / 9.68 (850) | 6,474 of 6,474 | 11.05 / 7.04 / 9.22 | green |
+| seed 0, m4000 (the nightly's), box, 37abf4451 on 0.9.290 | 57.63 (314,295) / 54.84 (14,657) / 57.97 (7,083) | 103,991 of 103,991 | 46.62 / 53.39 / 56.69, = main | green |
+| seed 1, m2400 (the child's), box, 37abf4451 on 0.9.290 | 11.20 (53,142) / 8.66 (1,045) / 9.68 (850) | 6,474 of 6,474 | 11.05 / 7.04 / 9.22 | green |
+| seed 0, m4000, laptop, 8aacf5e26 (merged with 0.9.292) | 67.94 (322,494) / 43.53 (11,942) / 49.85 (5,272) | 88,725 of 88,725 | 62.86 / 41.98 / 48.89 | green |
+| seed 0, m2400 (the gate's), box, 8aacf5e26 | 1.68 (2,388) / 1.61 (157) / 1.83 (81) | 386 of 386 | 1.67 / 1.49 / 1.69 | green |
 
-**The m4000 figure:** industry 54.84 km against the homes' band 57.63 km (seed 0, the box, 37abf4451).
+**The m4000 figure:** industry 54.84 km against the homes' band 57.63 km (seed 0, the box, 37abf4451 on
+0.9.290). After the merge with 0.9.292 (MED3's health, RES5's home market), seed 0's city is another one: 55,161
+people at m2400 and a ring of 1.68 km, against more than 260,000 home boxes before. Its m4000 ring is industry
+43.53 km against the homes' 67.94 (laptop). There the plans' boxes alone are green too (41.98 against 62.86),
+so on today's main the known red no longer needs CL7's count. The count stands for the reason in §3: the watch
+reads the map that is drawn.
 
 **No model figure moves.** The diff touches only the playtest's watch and a visibility modifier on `CityMap`,
 which nothing in the model reads. Seed 0's sixteen checkpoint lines on the box match main's byte for byte (one
@@ -67,15 +74,23 @@ md5). The plans' ring is main's to the box. No ensemble or 80 is owed.
 
 ## 5. Checks
 
-- Named on the box: LongPlaytest -Dplaytest.months=4000 (seed 0), and LongPlaytest -Dplaytest.seed=1 (green,
-  as above). CopperRefiningCheck: known red only. Its child line is OK; the red is main's Rod Mills line
+- Named on the box (0.9.290): LongPlaytest -Dplaytest.months=4000 (seed 0) and -Dplaytest.seed=1, green as
+  above. CopperRefiningCheck: known red only. Its child line is OK; the red is main's Rod Mills line
   (gate.txt). PlanCheck and PowerPlanCheck: known red only (gate.txt's (g) and 9). MapCheck and BridgeMapCheck:
   green.
-- `./batch-check.sh --pick` (133 of 311, not ALL): on the laptop 02:15-04:44 (the box held RES5's ensemble, the night and RES5's dry run), ended by its PID before the 05:00 restart; 64 harnesses logged, every red main's (gate.txt or known-reds). Owed after the boot, by name, on the box when free: AlertsCheck AuctionCheck BooksPanelCheck BuildingStackCheck BusinessServicesCheck CarCheck CausesOfDeathCheck CentralBankStatementCheck ChainPictureCheck ChainViewCheck ClockCheck ConstructionPageCheck CrossingCheck DrawnEdgeCheck ER1Check EnsembleCheck FoodProcessingCheck FrameCheck GatewayCheck GovernmentPlayerCheck GovernmentViewCheck GroundSkipCheck HaulageCheck HeldQuotesCheck HomeRailCheck HousingChoiceCheck HousingMarketCheck IndustryViewCheck IslandNetCheck IslandRailCheck IssueCapCheck KeptCheck LandlordPortCheck LongPlaytest LuxuryRetailCheck MainLineCheck MapHooksCheck MoneyPagesCheck MoneyWordsCheck NeedsBarCheck OilCheck OilViewCheck OrderSearchCheck OwnerCheck PanelPagesCheck ParkingCheck PolicyPagesCheck PortCheck PromisesFlowCheck PublicLicenceCheck RailDrawCheck RefineryViewCheck ReloadCheck ReplayCheck ResearchCheck RestaurantsCheck SankeyCheck SaveFileCheck SaveSlotCheck ScaleCheck SectorPictureCheck SectorStatementCheck SectorsViewCheck SicknessCheck TimingCheck TruckRouteCheck UiSteadyCheck Village1900Check WellCheck 
-- `./batch-check.sh --fast`: after the pick.
+- `./batch-check.sh --pick` (133 of 311, not ALL) on 0.9.290. The box held ensembles and RES5's dry run, so it
+  ran on the laptop in two parts around the 05:00 restart (02:15-04:44, then the 69 owed by name, 05:06-08:44).
+  Every red was main's (gate.txt or known-reds) except three kept-against-new pixel comparisons on the laptop:
+  KeptCheck 83 (Household money) and 108 (the chain's picture), ChainPictureCheck 7, and SankeyCheck. The diff
+  touches no screen.
+- On the merge with 0.9.292 (8aacf5e26), on the box: KeptCheck, ChainPictureCheck, SankeyCheck,
+  CopperRefiningCheck and LongPlaytest give exit 3, known red only. The three pixel reds are green there, so
+  they were the laptop's. KeptCheck's one red is KMW1's land office ("a plot bought ..."), filed by MED3. The
+  child is OK (exit 0, 3.8 min). LongPlaytest -Dplaytest.months=4000 is green (laptop, the box being held).
+- `./batch-check.sh --fast` on the merge: compile OK, maps regenerated, Stale 0 firm findings.
 
 **Both known-reds rows come off.** They are CL7's own, and `ship.sh` takes a batch's own rows out before it
-judges (GR2). Both are green above.
+judges (GR2). Both are green above, on 0.9.290 and on the merge.
 
 ## 6. Calls taken
 
