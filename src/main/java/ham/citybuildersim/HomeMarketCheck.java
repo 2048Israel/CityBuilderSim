@@ -5854,17 +5854,17 @@ public class HomeMarketCheck {
         HouseholdBalance balance = g.getHouseholdBalance();
         List<Household> sources = new ArrayList<>();
         for (Household c : balance.cells()) if (c instanceof WorkingHousehold && c.households() > 0 && sources.size() < 3) sources.add(c);
-        // a class with a vacant title of Real Estate's for every row of every kind the loop below puts up (HO2's TRADE among them), and never fewer than three
+        // a class with three vacant titles of Real Estate's, its rows of every kind the loop below puts up (HO2's TRADE among them) a share of them each
         int rows = 0;
         for (HomeMarket.Kind kind : HomeMarket.Kind.values()) rows += kind == HomeMarket.Kind.OUTBOUND ? 2 : sources.size();
-        double need = Math.max(3, .25 * rows);
-        HousingInventory.Stock sa = pickClass(g, false, need, -1);
-        HousingInventory.Stock sb = sa == null ? null : pickClass(g, true, need, sa.key().recipe());
-        if (sb == null && sa != null) sb = pickClass(g, false, need, sa.key().recipe());
+        double each = Math.min(.25, 2.9 / rows);
+        HousingInventory.Stock sa = pickClass(g, false, 3, -1);
+        HousingInventory.Stock sb = sa == null ? null : pickClass(g, true, 3, sa.key().recipe());
+        if (sb == null && sa != null) sb = pickClass(g, false, 3, sa.key().recipe());
         int before = hm.cohorts().size();
         if (sa != null && sb != null) for (HousingInventory.Stock s : List.of(sa, sb)) {
             Key key = s.key();
-            double price = classCapital(g, key), homes = .25, rate = hm.rate(g, true);
+            double price = classCapital(g, key), homes = each, rate = hm.rate(g, true);
             for (HomeMarket.Kind kind : HomeMarket.Kind.values()) {
                 for (int i = 0; i < (kind == HomeMarket.Kind.OUTBOUND ? 2 : sources.size()); i++) {
                     boolean insured = kind == HomeMarket.Kind.ESTATE || (kind == HomeMarket.Kind.OUTBOUND && i == 0);
