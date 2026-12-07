@@ -410,7 +410,9 @@ before the boot.
   the ask grid is anchored on an absolute tick, so `gridFloor(k q) != k gridFloor(q)`, and a city at another price level picks
   other points unless its tick scales with the level. A reform scales the tick (RES5Check 20); a twin founded or built at the
   level does not. To do after the boot: read how PriceLevelCheck makes its twins (`Where PriceLevelCheck`), then tie the tick
-  to the price level the city is founded at, so the twins meet within 1e-9. Restate nothing; this is a defect.
+  to the price level the city is founded at, so the twins meet within 1e-9. Restate nothing; this is a defect. Found by grep before the boot: `HomeMarket.tick` starts at `ASK_TICK` (.01,
+  HomeMarket.java:60 and 464, the load's default 2613), today's cent, while the game is founded at `PriceLevel.FACTOR`. The likely
+  mend is `PriceLevel.atFounding(ASK_TICK)` there (a call to state), after which AutoBuildCheck's city moves again: rerun it first.
 - **AutoBuildCheck**, 1 failed: "...and every reason it gave was true". Seven WIRES holds of a Diesel Station were not true at
   m264 to m270 (the log is `clone/target/checks/AutoBuildCheck.log` in the run). The played city's path moves under RES5. Not yet
   read; it may be a latent hold-reason gap the new path exposes. To do after the boot: run AutoBuildCheck on main and on the
