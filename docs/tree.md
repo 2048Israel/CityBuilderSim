@@ -1281,6 +1281,10 @@ adds its line here, not in `CLAUDE.md`.
         KeptTimingCheck.java       KeptCheck's timed sections (FS4, KT1): each kept page's month against the same
                                    month built new, within its KEPT_*_MS budget, on KeptCheck's city played on to
                                    the month each budget was measured at; nothing when soft, judged hard nightly
+        KeptSizesCheck.java        a kept node's sizes are its draw's (KMW1, 2026-12-07): a label handed on to
+                                   other code than set its min, preferred or max size comes out as a node built
+                                   new would, and what the code sets again, the node was born with or a listener
+                                   gave it stays; its pages are ui/KeptSizesBench.java's
         Observation.java           played-path readings, dependent-law skips and locked nightly last-held records (PO1)
         ObservationCheck.java      a held-off premise, its skipped law, hard independent failures and child-JVM forwarding
         DeterminismCheck.java      the month reads nothing of the machine (batch DT1, 2026-11-05): three child
