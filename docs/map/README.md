@@ -4,7 +4,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 809 files, 874,775 lines, 40,408 methods, 8,913 constants. `GameVersion.VERSION` is "0.9.297", `SAVE_FORMAT` 68.
+**The tree:** 809 files, 874,785 lines, 40,408 methods, 8,914 constants. `GameVersion.VERSION` is "0.9.297", `SAVE_FORMAT` 68.
 
 ## model (328 files)
 
@@ -55,7 +55,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [CapSetting.java](CapSetting.md) | 78 | 8 | A cap on the yield an automatic sale takes, saved and said (D28). | 5 |
 | [CapitalFlows.java](CapitalFlows.md) | 942 | 59 | Hot money: what comes in chasing a spread, and what happens when it leaves. | 29 |
 | [CareType.java](CareType.md) | 170 | 7 | What a healthcare building actually does. | 49 |
-| [CausesOfDeath.java](CausesOfDeath.md) | 1,801 | 78 | The causes of death of 1900, and how history and the city take them away. | 12 |
+| [CausesOfDeath.java](CausesOfDeath.md) | 1,805 | 78 | The causes of death of 1900, and how history and the city take them away. | 12 |
 | [CellSpread.java](CellSpread.md) | 64 | 7 | Closed forms for the amounts among a cell's holders (HC1). | 9 |
 | [CentralBank.java](CentralBank.md) | 1,605 | 147 | The city's central bank: the balance sheet its money is made on, and the one place money is made or destroyed. | 45 |
 | [CentralBankStatements.java](CentralBankStatements.md) | 308 | 14 | The central bank's month as formal statements (CBK1): its income statement down to the profit and what the strike did with it, its balance sheet ag... | 7 |
@@ -573,7 +573,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [DenominationCheck.java](DenominationCheck.md) | 1,587 | 49 | A currency reform is a change of units, and this is how we know. | 2 |
 | [DeskCheck.java](DeskCheck.md) | 1,365 | 35 | The debt desk's figures (CD6, spec-city-debt.md sections 7 and 8): the figures the debt screens used to work out for themselves, held to the model ... | 1 |
 | [DeterminismCheck.java](DeterminismCheck.md) | 446 | 19 | The month reads nothing of the machine it runs on: the same city, played in JVMs set up as opposite machines, comes out the same to the bit. | 3 |
-| [DialysisCheck.java](DialysisCheck.md) | 835 | 29 | Proves kidney failure's pool (MED5, KidneyPool): its incidence by band is USRDS's, M4's ramp serves it at general care's coverage from history's mo... | 0 |
+| [DialysisCheck.java](DialysisCheck.md) | 841 | 29 | Proves kidney failure's pool (MED5, KidneyPool): its incidence by band is USRDS's, M4's ramp serves it at general care's coverage from history's mo... | 0 |
 | [DiscoveryCheck.java](DiscoveryCheck.md) | 1,397 | 45 | The city finds discoveries of its own, and a discovery found here is known here from the month it was found (R3, slice A: Research, and the seam in... | 6 |
 | [DistressBleedCheck.java](DistressBleedCheck.md) | 598 | 18 | The distress rule for a price taker whose operating losses the bank's shortfall desk is still lending: it sells its plant over BusinessInvestment.B... | 0 |
 | [DrawnEdgeCheck.java](DrawnEdgeCheck.md) | 535 | 23 | No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole inside the plot, and ... | 0 |
