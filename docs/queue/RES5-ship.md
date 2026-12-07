@@ -7,5 +7,7 @@ distressed rules put Real Estate's homes up for sale standing (`HomeMarket.Exit`
 own tenants alone; no structure, land, material or debt moves until a buyer funds a close, a short sale is paid from its spare
 cash or refused, and it builds and buys no homes of a kind it is selling. Every seller's row asks its own price, struck at the
 quote when put up and 1% lower each unsold month down to the tick, in age bands so a dearer inflow cannot hide the cuts. Slot 6
-with 2% of its homes put up: 58% sold in five years at 1% (36% at 0.5, 97% at 2), 28 months on the market; the run found let
-homes for sale sinking the quote 4% a month, mended. A month 666 -> 684 ms. RES5Check, 13 sections, each guard red by mutation.
+with 2% of its homes put up: 51% sold in five years at 1% (33% at 0.5, 97% at 2), 27 months on the market; the run found let
+homes for sale sinking the quote 4% a month, mended. A month 666 -> 684 ms. REV-RES5's four findings mended (tenants see every
+band, their unmet asks lean no quote, fresh homes never join a marked-down row, no ask under the tick). RES5Check, 17 sections,
+each guard red by mutation.
