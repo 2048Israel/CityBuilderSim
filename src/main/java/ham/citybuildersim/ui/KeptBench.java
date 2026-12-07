@@ -4716,6 +4716,11 @@ public final class KeptBench {
         return first(SectorScreen.IndustryPane.class);
     }
 
+    /** The landlords' homes picture on the page (REU1), or null. */
+    public Pane housingPane() {
+        return first(SectorScreen.HousingPane.class);
+    }
+
     /** Every leg's bar on the page. */
     public List<Pane> legBars() {
         List<Pane> out = new ArrayList<>();
@@ -4729,6 +4734,7 @@ public final class KeptBench {
     public static Object painted(Node picture) {
         if (picture instanceof SectorScreen.RefineryPicture r) return r.painted;
         if (picture instanceof SectorScreen.IndustryPane i) return i.painted;
+        if (picture instanceof SectorScreen.HousingPane h) return h.painted;
         if (picture instanceof SankeyPane s) return s.painted;
         if (picture instanceof SectorScreen.SectorPane s) return s.painted;
         return null;
