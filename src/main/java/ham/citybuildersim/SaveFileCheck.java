@@ -5646,9 +5646,9 @@ public class SaveFileCheck {
                 HomeMarketCheck.jsonOf(ls.classes).equals(HomeMarketCheck.jsonOf(bs.classes)) && !ls.classes.isEmpty() && ls.struck == bs.struck);
         assertTrue("(b) the seller cohorts, exactly", HomeMarketCheck.jsonOf(ls.cohorts).equals(HomeMarketCheck.jsonOf(bs.cohorts)) && !ls.cohorts.isEmpty());
         assertTrue("(b) the common accounts, exactly", HomeMarketCheck.jsonOf(ls.accounts).equals(HomeMarketCheck.jsonOf(bs.accounts)) && !ls.accounts.isEmpty());
-        assertTrue("(b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (the bands set again from the months)",
+        assertTrue("(b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)",
                 HomeMarketCheck.jsonOf(ls.exits).equals(HomeMarketCheck.jsonOf(bs.exits)) && !ls.exits.isEmpty() && ls.tick == bs.tick && ls.tick > 0
-                        && hm.exits().get(0).band == bm.exits().get(0).band);
+                        && hm.exits().size() == bm.exits().size());
         boolean asks = !ls.cohorts.isEmpty();
         for (int i = 0; i < ls.cohorts.size() && i < bs.cohorts.size(); i++) asks &= ls.cohorts.get(i).ask > 0 && Double.compare(ls.cohorts.get(i).ask, bs.cohorts.get(i).ask) == 0;
         assertTrue("(b) RES5: ...and every seller cohort's own ask", asks && ls.cohorts.size() == bs.cohorts.size());

@@ -5407,13 +5407,23 @@ public class HomeMarketCheck {
 
     /* ================ 29: the market's cost ================ */
 
-    /** The most cohort lots a class may list: every seller kind at every step of the asking age. */
-    static int lotBound() { return HomeMarket.Kind.values().length * (HomeMarket.COHORT_AGE_CAP / HomeMarket.COHORT_AGE_STEP + 1); }
+    /**
+     * The cohort lots each listed class may list (restated in RES5, which keys a row by its ask: HO1's bound was kinds x steps of the
+     * asking age): one for each seller kind and ask its rows hold, read after list(), which strikes the rows put up with no quote.
+     */
+    static Map<Key, Integer> askLots(HomeMarket hm, java.util.Set<Key> listed) {
+        Map<Key, java.util.Set<String>> asks = new java.util.LinkedHashMap<>();
+        for (HomeMarket.Cohort c : hm.cohorts())
+            if (c.homes > 0 && listed.contains(c.key())) asks.computeIfAbsent(c.key(), k -> new java.util.HashSet<>()).add(c.kind + "/" + Double.doubleToLongBits(c.ask));
+        Map<Key, Integer> out = new java.util.LinkedHashMap<>();
+        for (Map.Entry<Key, java.util.Set<String>> e : asks.entrySet()) out.put(e.getKey(), e.getValue().size());
+        return out;
+    }
 
     /**
      * The live village (buyers on) with a market's worth of cohorts the fixture CAUSES: in two classes, estates of three cells, defaults of three
-     * cells and two leavers' rows, aged 1, 2, 2 / 4, 5, 8 / 13, 40 so that cohorts of one kind share a lot (the first three; the 4 and the 5) and
-     * others do not; rich cells to buy them, and the bank with room.
+     * cells and two leavers' rows, aged 1, 2, 2 / 4, 5, 8 / 13, 40 (restated in RES5: put up in one month, a kind's rows of a class ask one
+     * ask and share a lot whatever their ages, a lot being a seller kind's rows at one ask); rich cells to buy them, and the bank with room.
      */
     static Game costCity(String label) {
         Game g = ownerVillage(label, VACANT_BLOCKS);
@@ -5442,14 +5452,7 @@ public class HomeMarketCheck {
         int[] ages = {1, 2, 2, 4, 5, 8, 13, 40};
         HomeMarket.Snapshot sn = hm.snapshot();
         for (int j = before; j < sn.cohorts.size(); j++) sn.cohorts.get(j).age = ages[(j - before) % ages.length];
-        // restated in RES5: a row is keyed by its band, so a row aged by hand into a band its key already holds (the village's own rows of
-        // a few months) is one row with it, as the month's reband makes it: Cohort.absorb, the claims summed, the value-weighted ask, the older age
-        Map<String, HomeMarket.Cohort> banded = new java.util.LinkedHashMap<>();
-        for (HomeMarket.Cohort c : sn.cohorts) {
-            HomeMarket.Cohort there = banded.putIfAbsent(c.kind + "/" + c.cell + "/" + c.recipe + "/" + c.dwelling + "/" + c.insured + "/" + HomeMarket.band(c.age), c);
-            if (there != null) there.absorb(c);
-        }
-        sn.cohorts = new ArrayList<>(banded.values());
+        // (RES5: a row is keyed by its ask, which the ages set by hand do not move: the rows stay as many as the month made them)
         hm.restore(sn);
         int rich = 0;
         for (Household c : balance.cells()) if ((c instanceof WorkingHousehold || c instanceof RetiredHousehold) && c.households() > 0 && rich++ < 4)
@@ -5549,17 +5552,11 @@ public class HomeMarketCheck {
 
     static void marketCost() {
         section("29. the market's cost: cohorts sell in lots, a month's closings are applied in aggregate and agree with closing them one by one");
-        // ---- the ask band is stepped (restated in RES5: HO1 stepped the asking age, a share of the quote; a row now asks its own money, banded by its months)
-        java.util.TreeSet<Integer> steps = new java.util.TreeSet<>();
-        for (int age = 0; age < 200; age++) steps.add(HomeMarket.band(age));
-        int step = HomeMarket.COHORT_AGE_STEP, cap = HomeMarket.COHORT_AGE_CAP;
-        // (REV-RES5 3: band 0 is the homes never yet listed, then the steps, so fresh homes meet no row marked down)
-        check("the ask band is 0 for homes never listed, then steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP's: " + steps.size() + " bands in all, 0 to " + cap / step,
-                steps.size() == cap / step + 1 && steps.first() == 0 && steps.last() == cap / step
-                && HomeMarket.band(0) == 0 && HomeMarket.band(1) == 1 && HomeMarket.band(step) == 1 && HomeMarket.band(step + 1) == 2
-                && HomeMarket.band(cap) == cap / step && HomeMarket.band(cap + 1) == cap / step && HomeMarket.band(1000) == cap / step);
-        check("two rows meet at the lower ask, so a meeting lifts none, and a row not yet struck takes the other's (REV-RES5 3)",
-                HomeMarket.lowerAsk(10, 4) == 4 && HomeMarket.lowerAsk(4, 10) == 4 && HomeMarket.lowerAsk(0, 5) == 5 && HomeMarket.lowerAsk(5, 0) == 5);
+        // ---- rows meet at their value-weighted ask (restated in RES5, which keys a row by its ask: rows meet only where their asks agree,
+        // to the bit, so the meeting moves neither, REV-RES5 3 and its delta look; the mean is what keeps the value either way)
+        check("two rows meet at their value-weighted ask, two at one ask keep it to the bit, and a row not yet struck takes the other's",
+                HomeMarket.meanAsk(2, 10, 1, 4) == 8 && HomeMarket.meanAsk(3, 0, 1, 5) == 5 && HomeMarket.meanAsk(1, 5, 2, 0) == 5
+                && HomeMarket.meanAsk(.3, .1, .7, .1) == .1 && HomeMarket.meanAsk(1e-9, 98.01, 5e5, 98.01) == 98.01);
 
         // ---- lots: a class lists at most the bound, however many cohorts it has
         Game g0 = costCity("ho1-cost");
@@ -5579,28 +5576,29 @@ public class HomeMarketCheck {
             for (HomeMarket.Cohort c : l.cohorts) {
                 once &= seen.add(c);
                 kinds &= c.kind == l.kind && c.key().equals(l.key) && l.cohort != null;
-                priced &= c.band == l.cohorts.get(0).band;
+                priced &= c.ask == l.price;                                   // RES5: a lot is its rows' one ask
                 inLot += c.homes;
                 inLotValue += c.homes * c.ask;
             }
-            priced &= Math.abs(l.price - inLotValue / inLot) <= 1e-9 * l.price;   // RES5: the lot asks its rows' own asks, value-weighted
+            priced &= Math.abs(l.price - inLotValue / inLot) <= 1e-9 * l.price;   // ...and so their value-weighted ask
             homesAdd &= Math.abs(l.left - inLot) <= 1e-12 * Math.max(1, inLot);
             lotHomes += l.left;
         }
         for (HomeMarket.Cohort c : cohortRows) cohortHomes += c.homes;
         int mostLots = 0;
         for (int n : lotsOf.values()) mostLots = Math.max(mostLots, n);
+        Map<Key, Integer> bound0 = askLots(hm0, hm0.infos(g0).keySet());
         int mostRe = 0;
         for (int n : reOf.values()) mostRe = Math.max(mostRe, n);
         boolean fewer = true;
         int crowded = 0;
         for (Map.Entry<Key, Integer> e : cohortsOfClass.entrySet()) if (e.getValue() >= 6) { crowded++; fewer &= lotsOf.getOrDefault(e.getKey(), 0) < e.getValue(); }
         check("fixture: the city holds " + cohortRows.size() + " cohorts in " + cohortsOfClass.size() + " classes, and some lot is made of several", cohortRows.size() >= 8 && multi);
-        check("a class lists at most " + lotBound() + " cohort lots (kinds x steps of the asking age): the most is " + mostLots + ", and Real Estate's own two at most (" + mostRe + ")",
-                !lotsOf.isEmpty() && mostLots <= lotBound() && mostRe <= 2);
+        check("a class lists one cohort lot for each seller kind and ask its rows hold, no more (the most is " + mostLots + "), and Real Estate's own two at most (" + mostRe + ")",
+                !lotsOf.isEmpty() && lotsOf.equals(bound0) && mostRe <= 2);
         check("...fewer lots than cohorts in every class that has six or more (" + crowded + " classes)", crowded >= 1 && fewer);
         check("every cohort is in exactly one lot, of its own kind and class", once && kinds && seen.size() == cohortRows.size());
-        check("...a lot asks its rows' own asks, value-weighted, all of one band, and holds the sum of their homes", priced && homesAdd);
+        check("...a lot asks its rows' one ask, and holds the sum of their homes", priced && homesAdd);
         close("...and the lots sell what the cohorts hold: every home, once", lotHomes, cohortHomes, 1e-9);
 
         // ---- the search is the same over the lots and over the cohorts they are made of
@@ -5661,6 +5659,7 @@ public class HomeMarketCheck {
         Map<Key, Integer> lotsAfter = new java.util.LinkedHashMap<>();
         for (HomeMarket.Listing l : hm0.list(g0, hm0.infos(g0))) if (l.cohort != null) lotsAfter.merge(l.key, 1, Integer::sum);
         for (int n : lotsAfter.values()) lots = Math.max(lots, n);
+        Map<Key, Integer> bound1 = askLots(hm0, hm0.infos(g0).keySet());
         check("the month's closings are counted: " + hm0.lastClosed + " asks closed in " + hm0.lastPositions + " positions and " + hm0.lastTitleMoves + " title moves", hm0.lastClosed > 0
                 && hm0.lastPositions <= hm0.lastClosed && hm0.lastTitleMoves <= hm0.lastClosed);
         check("each cohort that sold was settled once in the month (" + hm0.lastSettlements + " settlements of " + hm0.lastCohortsSettled + " cohorts)", hm0.lastCohortsSettled > 0 && hm0.lastSettlements == hm0.lastCohortsSettled);
@@ -5668,7 +5667,7 @@ public class HomeMarketCheck {
                 hm0.lastTitleMoves <= hm0.infos(g0).size() * (HomeMarket.Kind.values().length + 1) * 2
                 && hm0.lastPositions <= g0.getHouseholdBalance().cells().size() * hm0.infos(g0).size() * 2);
         check("the search met " + hm0.mostRequests + " requests in at most " + hm0.mostSets + " sets of homes a cell: the cells' own, whatever the lots", hm0.mostRequests > 0 && hm0.mostSets > 0);
-        check("a class still lists at most " + lotBound() + " cohort lots after the month (the most is " + lots + ")", lots <= lotBound());
+        check("a class still lists one cohort lot for each seller kind and ask after the month (the most is " + lots + ")", !lotsAfter.isEmpty() && lotsAfter.equals(bound1));
     }
 
     /* ================ 30: the quote waits at the lender's value ================ */
