@@ -1326,9 +1326,9 @@ public class CausesOfDeathCheck {
             String why = unconserved(city);
             if (why != null && broke[0] == null) broke[0] = "month " + ran[0] + ": " + why;
             checked[0]++;
-            int pk = CityCalendar.yearOf(ran[0]) - 1952;
+            int played = city.getMonth(), pk = CityCalendar.yearOf(played) - 1952;   // the month that ran: nextMonth() counts it before the engine
             if (pk >= 0 && pk < 3) {
-                polioDead[pk][CityCalendar.monthOfYear(ran[0]) - 1] += book.getLastDeaths(Cause.POLIO);
+                polioDead[pk][CityCalendar.monthOfYear(played) - 1] += book.getLastDeaths(Cause.POLIO);
                 polioYears[pk] += sum(opening) / 12;
             }
             int k = Arrays.binarySearch(TABLE_YEARS, CityCalendar.yearOf(ran[0]));

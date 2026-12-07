@@ -202,7 +202,19 @@ the mutant and the check compiled together:
   SaveFileCheck ReadPathCheck PanelPagesCheck SicknessCheck ScaleCheck
   CrimeCheck CreditsCheck BuildAdviceCheck ResearchCheck ResearchViewCheck
   ResearchPreviewCheck DiscoveryCheck ModernRowsCheck HealthCheck
-  LongPlaytest): NAMED_RESULT
+  LongPlaytest): 16 green on the laptop (the box was dry-running RES5), CausesOfDeathCheck red on one line: the played city's 1953 season at 76.4% against 93.8%.
+  - **The cause was in the harness.** `Game.nextMonth()` counts the month
+    before the engine runs. Section 15's observer labels each month with
+    `ran[0]`, read before the month: the month before the one played. My
+    polio accumulator took that label, and 76% is the season read a month
+    late (about .76 by hand).
+  - **The fix.** The accumulator reads `city.getMonth()` after the month.
+  - **The rerun** (`./batch-check.sh CausesOfDeathCheck`) is exit 0. Polio in
+    the played city is 1952 1.609, 1953 2.475 and 1954 0.739 per 100,000,
+    with 93.8% of 1953 July to November.
+  - **Section 15's own years** (1921, 1951 and 1981 against the life tables)
+    carry the same one-month label: February to January. That is main's
+    reading, left as it stands, since moving it would move its figures.
 
 ## 6. Deaths and life expectancy, before and after
 
