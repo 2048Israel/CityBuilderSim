@@ -2,9 +2,9 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,828 constants in 803 files.**
+**8,853 constants in 803 files.**
 
-## model (3478 constants)
+## model (3501 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -593,94 +593,117 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 78 | `CausesOfDeath.CAUSES` | `Cause.values()` |  |
-| 79 | `CausesOfDeath.BANDS` | `AgeBand.values()` |  |
-| 82 | `CausesOfDeath.OF_1900` | `List.of(Cause.TYPHOID, Cause.DIARRHOEA, Cause.OUTBREAK, Cause.TB, Cause.PNEUMONIA, Caus...` | The causes of 1900 (R0b), in the enum's order. |
-| 86 | `CausesOfDeath.TODAYS` | `List.of(Cause.HEART, Cause.STROKE, Cause.CANCER, Cause.DIABETES, Cause.KIDNEY)` | Today's causes (MED2), in the enum's order. |
-| 96 | `CausesOfDeath.PEOPLE_1901` | `{.143,.154,.102,.566,.032,.003 }` | Canada's 1901 people by band, in band order (est., from the census's five-year groups); it turns an all-ages rate into a band's. |
-| 107 | `CausesOfDeath.RATE_1900` | `{ 40.8, 155, 82, 180, 202, 0, 0, 0, 0, 0, 0, 0 }` | The 1900 death rate of each cause, per 100,000 people a year, all ages. |
-| 114 | `CausesOfDeath.DEATH_SHARE` | `{ {.03,.12,.12,.68,.05, 0 }, {.85,.02, 0,.05,.06,.02 }, {.65,.32,.03, 0, 0, 0 }, {.05,....` | The share of each cause's deaths that falls on each band, in band order (est.; each 1900 cause's row sums to 1, today's five have none): who died of it in 1900, judged from each disease's age pattern. |
-| 133 | `CausesOfDeath.MOTHERS_1900` | `4.7` | Mothers dying in childbirth per 1,000 live births in 1900: Canada 1921's 4.7, the first figure there is, held back to 1900 [SC-B51]. |
-| 136 | `CausesOfDeath.INFLUENZA_DEATHS` | `.006` | The 1918 influenza killed .6% of the people: about 50,000 Canadians [FLU-W]. |
-| 139 | `CausesOfDeath.INFLUENZA_SICK` | `.25` | A quarter of the people were ill in the 1918 influenza (est.). |
-| 142 | `CausesOfDeath.INFLUENZA_FIRST` | `monthOf(1918, 10)` | The first month of the influenza: October 1918. |
-| 145 | `CausesOfDeath.INFLUENZA_LAST` | `monthOf(1920, 3)` | The last month of the influenza: March 1920, its third wave. |
-| 154 | `CausesOfDeath.FLU_MONTHS` | `{ monthOf(1918, 10), monthOf(1918, 11), monthOf(1918, 12), monthOf(1919, 1), monthOf(19...` | The three waves: October-December 1918 (.35, .35, .10 of the dead and the sick), January-April 1919 (.03 each), January-March 1920 (.08 between them). |
-| 159 | `CausesOfDeath.FLU_SHARES` | `{.35,.35,.10,.03,.03,.03,.03,.08 / 3,.08 / 3,.08 / 3 }` |  |
-| 168 | `CausesOfDeath.DIARRHOEA_SUMMER` | `2.5` | Summer diarrhoea in July, August and September is two and a half times a mean month's. |
-| 171 | `CausesOfDeath.DIARRHOEA_REST` | `(12 - 3 * DIARRHOEA_SUMMER) / 9` | ...and in the other nine months, what makes the year average 1. |
-| 174 | `CausesOfDeath.PNEUMONIA_WINTER` | `1.6` | Pneumonia in December, January, February and March is one and six-tenths a mean month's. |
-| 177 | `CausesOfDeath.PNEUMONIA_REST` | `(12 - 4 * PNEUMONIA_WINTER) / 8` | ...and in the other eight months, what makes the year average 1. |
-| 194 | `CausesOfDeath.OUTBREAK_MEAN_SEVERITY` | `meanOutbreakSeverity()` | The long-run mean of Health's unmitigated outbreakSeverity, so that the childhood outbreaks' rate, which is 1900's on average, rises and falls with the outbreaks the city actually has. |
-| 218 | `CausesOfDeath.TB_HUNGER` | `2.0` | TB is 1 + 2 x the hungry share higher: hunger is what lets it take hold (est.). |
-| 221 | `CausesOfDeath.DIARRHOEA_HUNGER` | `1.0` | Summer diarrhoea is 1 + 1 x the hungry share higher (est.). |
-| 228 | `CausesOfDeath.UNCARED` | `.5` | TB, pneumonia and childbirth are 1 + .5 x the share with no general care higher (est.), for teenagers and over: babies' and children's care is childcare's, "one care type per band" (Healthcare). |
-| 231 | `CausesOfDeath.CONDITION_CAP` | `3.0` | All the multipliers on one cause together never come to more than this (est.). |
-| 238 | `CausesOfDeath.MAX_SPLIT` | `.9` | The splitting bands' causes never name more than this share of the swing's excess (est.): the children's shares sum to about 1.05 at the game's own rates, and a cause cannot take more than the swin... |
-| 246 | `CausesOfDeath.KNOTS` | `{ { { 1900, 1 }, { 1910, 1 }, { 1915, 1 / 40.8 }, { 1950,.5 / 40.8 }, { 1980, 0 } }, { ...` | Each cause's knots: {decimal year, factor of the 1900 rate}. |
-| 358 | `CausesOfDeath.MILK_TB` | `.85` | Pasteurised milk (PM1) leaves TB at this factor: about 15% of TB cases came from dairy, c.1900 [MOH-MILK]. |
-| 361 | `CausesOfDeath.MILK_FROM` | `1914 + 5 / 12.0` | The milk's step starts in history at Toronto's by-law, June 1914 [TOR-MILK]... |
-| 364 | `CausesOfDeath.MILK_YEARS` | `1` | ...and takes this many years, a city's milk being pasteurised within a year of its by-law (est.). |
-| 372 | `CausesOfDeath.TOXOID_OUTBREAK` | `1 -.9 * 40.3 / RATE_1900 [ Cause.OUTBREAK.ordinal() ]` | The diphtheria toxoid (PM3) leaves the childhood outbreaks at this factor: diphtheria killed 40.3 per 100,000 in the US in 1900 [MMWR99], of the outbreaks' RATE_1900, and three doses cut its cases ... |
-| 375 | `CausesOfDeath.TOXOID_FROM` | `1925 + 8 / 12.0` | The toxoid's step starts in history with Connaught's trials, September 1925 [CON-D]... |
-| 378 | `CausesOfDeath.TOXOID_YEARS` | `1931 - TOXOID_FROM` | ...and ends with Hamilton's 5 cases and no deaths in 1931 [CON-D]. |
-| 381 | `CausesOfDeath.SULFA_PNEUMONIA` | `.75` | Sulfa (PM4) leaves pneumonia at this factor: deaths -17% to -32%, US 1937-43, -25% taken [JLS]; the PNEUMONIA knots' 1937 to 1940. |
-| 384 | `CausesOfDeath.SULFA_CHILDBIRTH` | `.7` | Sulfa leaves mothers' deaths at this factor: -24% to -36%, -30% taken [JLS]; the CHILDBIRTH knots' 1937 to 1940. |
-| 387 | `CausesOfDeath.SULFA_FROM` | `1937` | Sulfa's step starts in history in 1937, when Canada had it [SULF]... |
-| 390 | `CausesOfDeath.SULFA_YEARS` | `3` | ...and takes the knots' three years. |
-| 393 | `CausesOfDeath.PENICILLIN_CHILDBIRTH` | `2.8 /(5.8 *.7)` | Penicillin (PM5) leaves mothers' deaths at this factor: 2.8 per 1,000 births in 1944 against sulfa's 1940 level [SC-B51]; the CHILDBIRTH knots' 1940 to 1944. |
-| 396 | `CausesOfDeath.PENICILLIN_FROM` | `1940` | Penicillin's step starts in history in 1940, the knot before 1944's... |
-| 399 | `CausesOfDeath.PENICILLIN_YEARS` | `4` | ...and takes the knots' four years. |
-| 402 | `CausesOfDeath.STREPTOMYCIN_TB` | `.26` | Streptomycin (PM6) leaves TB at this factor: deaths within six months 27% to 7% (MRC trial, 1946-48), .26 taken [STREP]; the TB knots' 1948 to 1952. |
-| 405 | `CausesOfDeath.STREPTOMYCIN_FROM` | `1948` | Streptomycin's step starts in history in 1948, when Canada had it [R4]... |
-| 408 | `CausesOfDeath.STREPTOMYCIN_YEARS` | `4` | ...and takes the knots' four years. |
-| 432 | `CausesOfDeath.ISCHAEMIC_SHARE_2000` | `.77` | The share of heart deaths that were ischaemic heart disease in 2000, c: .77 (HD-1, 2011 standard; health.md 4). |
-| 435 | `CausesOfDeath.ATTACK_SHARE_2004` | `.33` | The share of heart deaths that were heart attacks in 2004, a: .36 in 2000 falling to .21 in 2023 (HD-1), about .33 in 2004 (health.md 4). |
-| 438 | `CausesOfDeath.ONTARIO_CORONARY_FALL` | `.35` | Ontario's coronary deaths at 25-84 fell 35%, 191 to 125 per 100,000, from 1994 to 2005; the treatments and risk factors below are shares of that fall [HD-24]. |
-| 446 | `CausesOfDeath.INSULIN_TEEN` | `2.9 / 5.0` | Insulin (PM2) leaves the teens' diabetes at this factor: the US registration states' rate at 15-24, the ages the teens' H reads, fell from 5.0 in 1922 to 2.9 in 1925, -42% [DK-9]. |
-| 449 | `CausesOfDeath.INSULIN_ADULT` | `1 -.15 *.46` | ...and the adults' at this factor (est.): the under-35s, about .15 of the band's diabetes deaths in 1921, fell 46% [DK-9]; the old did not improve (health.md 4). |
-| 452 | `CausesOfDeath.INSULIN_FROM` | `1922` | Insulin's step starts in history in January 1922, Leonard Thompson's first injection [DK-15]... |
-| 455 | `CausesOfDeath.INSULIN_YEARS` | `3` | ...and takes the three years over which the registration states' rates fell, 1922 to 1925 [DK-9]. |
-| 458 | `CausesOfDeath.ANGIOPLASTY_HEART` | `1 -.08 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Angioplasty (M7) leaves heart disease at this factor (est.): the first treatment of a heart attack was 8% of Ontario's fall [HD-24], on the ischaemic share. |
-| 461 | `CausesOfDeath.ANGIOPLASTY_FROM` | `1978` | Angioplasty's step starts in history in 1978, the year after Gruentzig's first, September 1977 [HD-41]... |
-| 464 | `CausesOfDeath.ANGIOPLASTY_YEARS` | `22` | ...and takes until 2000 (health.md 4). |
-| 467 | `CausesOfDeath.STATIN_HEART` | `1 -.23 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Statins (M10) leave heart disease at this factor (est.): cholesterol was 23% of Ontario's fall [HD-24], all of it given to statins though part was diet, on the ischaemic share. |
-| 470 | `CausesOfDeath.STATIN_FROM` | `1988` | The statins' step starts in history in 1988, the year after the first (Sep 1987)... |
-| 473 | `CausesOfDeath.STATIN_YEARS` | `17` | ...and takes until 2005 (health.md 4). |
-| 476 | `CausesOfDeath.SMOKING_BAN_HEART` | `1 -(1 -.83) * ATTACK_SHARE_2004` | The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack ... |
-| 483 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004 + 9 / 12.0` | The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003 to 2006) [HD-40], never before the row: a city that finds it... |
-| 486 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
-| 489 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
-| 492 | `CausesOfDeath.IMATINIB_FROM` | `2001 + 4 / 12.0` | Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... |
-| 495 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 498 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
-| 501 | `CausesOfDeath.CHECKPOINT_FROM` | `2011 + 2 / 12.0` | Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... |
-| 504 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 507 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
-| 510 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
-| 513 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
-| 516 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
-| 519 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
-| 523 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
-| 550 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's on the excess of 1900, then MED3's on today's base. |
-| 624 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
-| 734 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
-| 755 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
-| 763 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
-| 774 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
-| 787 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
-| 791 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
-| 795 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
-| 799 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
-| 805 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
-| 817 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
-| 851 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
-| 854 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
-| 857 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
-| 859 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
-| 1067 | `CausesOfDeath.MONTHS` | `12` |  |
-| 1324 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
-| 1424 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
+| 86 | `CausesOfDeath.CAUSES` | `Cause.values()` |  |
+| 87 | `CausesOfDeath.BANDS` | `AgeBand.values()` |  |
+| 90 | `CausesOfDeath.OF_1900` | `List.of(Cause.TYPHOID, Cause.DIARRHOEA, Cause.OUTBREAK, Cause.TB, Cause.PNEUMONIA, Caus...` | The causes of 1900's kind, each an excess above today's level: R0b's seven and polio (MED4), in the enum's order. |
+| 94 | `CausesOfDeath.TODAYS` | `List.of(Cause.HEART, Cause.STROKE, Cause.CANCER, Cause.DIABETES, Cause.KIDNEY)` | Today's causes (MED2), in the enum's order. |
+| 104 | `CausesOfDeath.PEOPLE_1901` | `{.143,.154,.102,.566,.032,.003 }` | Canada's 1901 people by band, in band order (est., from the census's five-year groups); it turns an all-ages rate into a band's. |
+| 111 | `CausesOfDeath.POLIO_1900` | `.5` | Polio's death rate before Canada's own years begin in 1927, per 100,000 people a year, all ages: the low end of the ordinary years' 0.5 to 2.0 [PO-8] (est., health.md 5). |
+| 123 | `CausesOfDeath.RATE_1900` | `{ 40.8, 155, 82, 180, 202, 0, 0, 0, 0, 0, 0, 0, POLIO_1900 }` | The 1900 death rate of each cause, per 100,000 people a year, all ages. |
+| 131 | `CausesOfDeath.DEATH_SHARE` | `{ {.03,.12,.12,.68,.05, 0 }, {.85,.02, 0,.05,.06,.02 }, {.65,.32,.03, 0, 0, 0 }, {.05,....` | The share of each cause's deaths that falls on each band, in band order (est.; each 1900 cause's row sums to 1, today's five have none): who died of it in 1900, judged from each disease's age pattern. |
+| 151 | `CausesOfDeath.MOTHERS_1900` | `4.7` | Mothers dying in childbirth per 1,000 live births in 1900: Canada 1921's 4.7, the first figure there is, held back to 1900 [SC-B51]. |
+| 154 | `CausesOfDeath.INFLUENZA_DEATHS` | `.006` | The 1918 influenza killed .6% of the people: about 50,000 Canadians [FLU-W]. |
+| 157 | `CausesOfDeath.INFLUENZA_SICK` | `.25` | A quarter of the people were ill in the 1918 influenza (est.). |
+| 160 | `CausesOfDeath.INFLUENZA_FIRST` | `monthOf(1918, 10)` | The first month of the influenza: October 1918. |
+| 163 | `CausesOfDeath.INFLUENZA_LAST` | `monthOf(1920, 3)` | The last month of the influenza: March 1920, its third wave. |
+| 172 | `CausesOfDeath.FLU_MONTHS` | `{ monthOf(1918, 10), monthOf(1918, 11), monthOf(1918, 12), monthOf(1919, 1), monthOf(19...` | The three waves: October-December 1918 (.35, .35, .10 of the dead and the sick), January-April 1919 (.03 each), January-March 1920 (.08 between them). |
+| 177 | `CausesOfDeath.FLU_SHARES` | `{.35,.35,.10,.03,.03,.03,.03,.08 / 3,.08 / 3,.08 / 3 }` |  |
+| 186 | `CausesOfDeath.DIARRHOEA_SUMMER` | `2.5` | Summer diarrhoea in July, August and September is two and a half times a mean month's. |
+| 189 | `CausesOfDeath.DIARRHOEA_REST` | `(12 - 3 * DIARRHOEA_SUMMER) / 9` | ...and in the other nine months, what makes the year average 1. |
+| 192 | `CausesOfDeath.PNEUMONIA_WINTER` | `1.6` | Pneumonia in December, January, February and March is one and six-tenths a mean month's. |
+| 195 | `CausesOfDeath.PNEUMONIA_REST` | `(12 - 4 * PNEUMONIA_WINTER) / 8` | ...and in the other eight months, what makes the year average 1. |
+| 202 | `CausesOfDeath.POLIO_SEASON_SHARE` | `.938` | Polio's share of a year's deaths that falls from July to November [PO-8]: 93.8% of the cases, 1942-51, in the US divisions on Canada's border, East North Central and New England, each 93.8% [PO-32,... |
+| 205 | `CausesOfDeath.POLIO_SUMMER` | `12 * POLIO_SEASON_SHARE / 5` | Polio in July, August, September, October and November is this many times a mean month's... |
+| 208 | `CausesOfDeath.POLIO_REST` | `(12 - 5 * POLIO_SUMMER) / 7` | ...and in the other seven months, what makes the year average 1. |
+| 225 | `CausesOfDeath.OUTBREAK_MEAN_SEVERITY` | `meanOutbreakSeverity()` | The long-run mean of Health's unmitigated outbreakSeverity, so that the childhood outbreaks' rate, which is 1900's on average, rises and falls with the outbreaks the city actually has. |
+| 249 | `CausesOfDeath.TB_HUNGER` | `2.0` | TB is 1 + 2 x the hungry share higher: hunger is what lets it take hold (est.). |
+| 252 | `CausesOfDeath.DIARRHOEA_HUNGER` | `1.0` | Summer diarrhoea is 1 + 1 x the hungry share higher (est.). |
+| 259 | `CausesOfDeath.UNCARED` | `.5` | TB, pneumonia and childbirth are 1 + .5 x the share with no general care higher (est.), for teenagers and over: babies' and children's care is childcare's, "one care type per band" (Healthcare). |
+| 262 | `CausesOfDeath.CONDITION_CAP` | `3.0` | All the multipliers on one cause together never come to more than this (est.). |
+| 269 | `CausesOfDeath.MAX_SPLIT` | `.9` | The splitting bands' causes never name more than this share of the swing's excess (est.): the children's shares sum to about 1.05 at the game's own rates, and a cause cannot take more than the swin... |
+| 277 | `CausesOfDeath.KNOTS` | `{ { { 1900, 1 }, { 1910, 1 }, { 1915, 1 / 40.8 }, { 1950,.5 / 40.8 }, { 1980, 0 } }, { ...` | Each cause's knots: {decimal year, factor of the 1900 rate}. |
+| 379 | `CausesOfDeath.POLIO_FIRST_YEAR` | `1927` | The first of Canada's own years of polio; before it the rate is POLIO_1900. |
+| 386 | `CausesOfDeath.POLIO_CASES` | `{ 609, 787, 770, 1027, 1342, 956, 255, 520, 363, 978, 3905, 577, 359, 192, 1881, 687, 3...` | Canada's polio, a year to a slot from 1927 to 1965 (health.md 5): PHAC's notified cases [PO-1], their rate per 100,000 people [PO-1], and the deaths where the DBS Year Books give them [PO-3 to PO-7... |
+| 392 | `CausesOfDeath.POLIO_CASE_RATE` | `{ 6.39, 8.09, 7.69, 10.07, 12.95, 9.11, 2.40, 4.85, 3.35, 8.94, 35.41, 5.18, 3.19, 1.69...` |  |
+| 398 | `CausesOfDeath.POLIO_DEATHS` | `{ - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, ...` |  |
+| 409 | `CausesOfDeath.POLIO_DEATHS_PER_CASE` | `481.0 / 4_963` | About one paralytic case in ten died: 481 of 1953's 4,963 paralytic cases, the Year Book's own pair [PO-3]; a year with no deaths found takes PHAC's cases times this (est., health.md 5). |
+| 433 | `CausesOfDeath.POLIO_UNDER_15_1926` | `.70` | In 1926, 70% of polio's dead were children under fifteen [PO-3]... |
+| 436 | `CausesOfDeath.POLIO_UNDER_15_1953` | `.30` | ...in 1953, 30% [PO-3]... |
+| 439 | `CausesOfDeath.POLIO_OVER_20_1953` | `.609` | ...and in 1953, 60.9% were over twenty [PO-3]... |
+| 442 | `CausesOfDeath.POLIO_OVER_20_1926` | `(1 - POLIO_UNDER_15_1926) * POLIO_OVER_20_1953 /(1 - POLIO_UNDER_15_1953)` | ...and in 1926 the fifteen-and-over split as in 1953 (est.: no figure for 1926 was found). |
+| 445 | `CausesOfDeath.POLIO_UNDER_5` | `26` | Texas's 1952 polio deaths: 26% under five [PO-33]... |
+| 448 | `CausesOfDeath.POLIO_5_TO_9` | `18` | ...18% at five to nine... |
+| 451 | `CausesOfDeath.POLIO_10_TO_14` | `9` | ...and 9% at ten to fourteen: the one split of the under-fifteens' deaths by age found, taken for both years (est.). |
+| 454 | `CausesOfDeath.POLIO_OLDEST` | `70` | The over-twenties' deaths are counted to seventy (est.): none was found by age past twenty, and polio took the young and the young adults [PO-2, PO-8]. |
+| 457 | `CausesOfDeath.POLIO_AGES_FROM` | `1926, POLIO_AGES_TO = 1953` | The years of the two patterns: 1926's held back to 1900, 1953's held after it, linear between (est., health.md 5). |
+| 517 | `CausesOfDeath.MILK_TB` | `.85` | Pasteurised milk (PM1) leaves TB at this factor: about 15% of TB cases came from dairy, c.1900 [MOH-MILK]. |
+| 520 | `CausesOfDeath.MILK_FROM` | `1914 + 5 / 12.0` | The milk's step starts in history at Toronto's by-law, June 1914 [TOR-MILK]... |
+| 523 | `CausesOfDeath.MILK_YEARS` | `1` | ...and takes this many years, a city's milk being pasteurised within a year of its by-law (est.). |
+| 531 | `CausesOfDeath.TOXOID_OUTBREAK` | `1 -.9 * 40.3 / RATE_1900 [ Cause.OUTBREAK.ordinal() ]` | The diphtheria toxoid (PM3) leaves the childhood outbreaks at this factor: diphtheria killed 40.3 per 100,000 in the US in 1900 [MMWR99], of the outbreaks' RATE_1900, and three doses cut its cases ... |
+| 534 | `CausesOfDeath.TOXOID_FROM` | `1925 + 8 / 12.0` | The toxoid's step starts in history with Connaught's trials, September 1925 [CON-D]... |
+| 537 | `CausesOfDeath.TOXOID_YEARS` | `1931 - TOXOID_FROM` | ...and ends with Hamilton's 5 cases and no deaths in 1931 [CON-D]. |
+| 540 | `CausesOfDeath.SULFA_PNEUMONIA` | `.75` | Sulfa (PM4) leaves pneumonia at this factor: deaths -17% to -32%, US 1937-43, -25% taken [JLS]; the PNEUMONIA knots' 1937 to 1940. |
+| 543 | `CausesOfDeath.SULFA_CHILDBIRTH` | `.7` | Sulfa leaves mothers' deaths at this factor: -24% to -36%, -30% taken [JLS]; the CHILDBIRTH knots' 1937 to 1940. |
+| 546 | `CausesOfDeath.SULFA_FROM` | `1937` | Sulfa's step starts in history in 1937, when Canada had it [SULF]... |
+| 549 | `CausesOfDeath.SULFA_YEARS` | `3` | ...and takes the knots' three years. |
+| 552 | `CausesOfDeath.PENICILLIN_CHILDBIRTH` | `2.8 /(5.8 *.7)` | Penicillin (PM5) leaves mothers' deaths at this factor: 2.8 per 1,000 births in 1944 against sulfa's 1940 level [SC-B51]; the CHILDBIRTH knots' 1940 to 1944. |
+| 555 | `CausesOfDeath.PENICILLIN_FROM` | `1940` | Penicillin's step starts in history in 1940, the knot before 1944's... |
+| 558 | `CausesOfDeath.PENICILLIN_YEARS` | `4` | ...and takes the knots' four years. |
+| 561 | `CausesOfDeath.STREPTOMYCIN_TB` | `.26` | Streptomycin (PM6) leaves TB at this factor: deaths within six months 27% to 7% (MRC trial, 1946-48), .26 taken [STREP]; the TB knots' 1948 to 1952. |
+| 564 | `CausesOfDeath.STREPTOMYCIN_FROM` | `1948` | Streptomycin's step starts in history in 1948, when Canada had it [R4]... |
+| 567 | `CausesOfDeath.STREPTOMYCIN_YEARS` | `4` | ...and takes the knots' four years. |
+| 591 | `CausesOfDeath.ISCHAEMIC_SHARE_2000` | `.77` | The share of heart deaths that were ischaemic heart disease in 2000, c: .77 (HD-1, 2011 standard; health.md 4). |
+| 594 | `CausesOfDeath.ATTACK_SHARE_2004` | `.33` | The share of heart deaths that were heart attacks in 2004, a: .36 in 2000 falling to .21 in 2023 (HD-1), about .33 in 2004 (health.md 4). |
+| 597 | `CausesOfDeath.ONTARIO_CORONARY_FALL` | `.35` | Ontario's coronary deaths at 25-84 fell 35%, 191 to 125 per 100,000, from 1994 to 2005; the treatments and risk factors below are shares of that fall [HD-24]. |
+| 605 | `CausesOfDeath.INSULIN_TEEN` | `2.9 / 5.0` | Insulin (PM2) leaves the teens' diabetes at this factor: the US registration states' rate at 15-24, the ages the teens' H reads, fell from 5.0 in 1922 to 2.9 in 1925, -42% [DK-9]. |
+| 608 | `CausesOfDeath.INSULIN_ADULT` | `1 -.15 *.46` | ...and the adults' at this factor (est.): the under-35s, about .15 of the band's diabetes deaths in 1921, fell 46% [DK-9]; the old did not improve (health.md 4). |
+| 611 | `CausesOfDeath.INSULIN_FROM` | `1922` | Insulin's step starts in history in January 1922, Leonard Thompson's first injection [DK-15]... |
+| 614 | `CausesOfDeath.INSULIN_YEARS` | `3` | ...and takes the three years over which the registration states' rates fell, 1922 to 1925 [DK-9]. |
+| 617 | `CausesOfDeath.ANGIOPLASTY_HEART` | `1 -.08 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Angioplasty (M7) leaves heart disease at this factor (est.): the first treatment of a heart attack was 8% of Ontario's fall [HD-24], on the ischaemic share. |
+| 620 | `CausesOfDeath.ANGIOPLASTY_FROM` | `1978` | Angioplasty's step starts in history in 1978, the year after Gruentzig's first, September 1977 [HD-41]... |
+| 623 | `CausesOfDeath.ANGIOPLASTY_YEARS` | `22` | ...and takes until 2000 (health.md 4). |
+| 626 | `CausesOfDeath.STATIN_HEART` | `1 -.23 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Statins (M10) leave heart disease at this factor (est.): cholesterol was 23% of Ontario's fall [HD-24], all of it given to statins though part was diet, on the ischaemic share. |
+| 629 | `CausesOfDeath.STATIN_FROM` | `1988` | The statins' step starts in history in 1988, the year after the first (Sep 1987)... |
+| 632 | `CausesOfDeath.STATIN_YEARS` | `17` | ...and takes until 2005 (health.md 4). |
+| 635 | `CausesOfDeath.SMOKING_BAN_HEART` | `1 -(1 -.83) * ATTACK_SHARE_2004` | The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack ... |
+| 642 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004 + 9 / 12.0` | The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003 to 2006) [HD-40], never before the row: a city that finds it... |
+| 645 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
+| 648 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
+| 651 | `CausesOfDeath.IMATINIB_FROM` | `2001 + 4 / 12.0` | Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... |
+| 654 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 657 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
+| 660 | `CausesOfDeath.CHECKPOINT_FROM` | `2011 + 2 / 12.0` | Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... |
+| 663 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 666 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
+| 669 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
+| 672 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
+| 675 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
+| 678 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
+| 682 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
+| 712 | `CausesOfDeath.SALK_POLIO` | `1 -.997` | The polio vaccine (M3) leaves polio at this factor: US paralytic cases fell 99.7% in ten years (M3's row [M-M1a]; health.md 5). |
+| 718 | `CausesOfDeath.SALK_FROM` | `1955 + 3 / 12.0` | Its step starts in history in April 1955, when Connaught's Salk vaccine went into Canadian arms (grades 1-3) and the row's own month (research.json M3) [PO-2, PO-3], so a find ahead takes it from n... |
+| 721 | `CausesOfDeath.SALK_YEARS` | `10` | ...and takes the ten years of the 99.7% (health.md 5). |
+| 724 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's and MED4's on the excess of 1900, then MED3's on today's base. |
+| 799 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
+| 909 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
+| 931 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
+| 939 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
+| 950 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
+| 963 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
+| 967 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
+| 971 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
+| 975 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
+| 981 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
+| 993 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
+| 1027 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
+| 1030 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
+| 1033 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
+| 1035 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
+| 1243 | `CausesOfDeath.MONTHS` | `12` |  |
+| 1501 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 1607 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
+| 1610 | `CausesOfDeath.CAUSES_BEFORE_MED4` | `Cause.KIDNEY.ordinal() + 1` | The causes a save from MED2 to MED3 holds: the seven and today's five, no polio. |
+| 1613 | `CausesOfDeath.BEFORE_MED4` | `stateLength(CAUSES_BEFORE_MED4)` | A state from MED2 to MED3: getState()'s layout for those twelve causes. |
 
 ### CellSpread.java ([map](map/CellSpread.md))
 
@@ -7273,47 +7296,47 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 854 | `ServicesScreen.MONEY_NAME` | `130, MONEY_NAME_NARROW = 78` | The width of a money row's name, wide and in the panel. |
 | 1011 | `ServicesScreen.SICK_INFO` | `String.format("The bar is today's sick rate split into what makes it, in points of the ...` | The sick rate's (i): what the bar is, its floor and its cap, and why it is a cost of output and not of wages. |
 | 1119 | `ServicesScreen.CAUSES_OF_DEATH_INFO` | `"What people died of in 1900, and how many still do.Each cause " + "follows Canada's ow...` | What people die of's (i): the seven causes of 1900, that each follows Canada's own history, that a city short of water, food or care dies of them sooner, and that the children's share sits inside c... |
-| 1391 | `ServicesScreen.BURIAL_INFO` | `"A household that can save a plot's price over ten years chooses burial; " + "the ones ...` | The burial choice (the death care page's note). |
-| 1425 | `ServicesScreen.LONG_SICK_INFO` | `String.format("Everybody sick this month, by how long they have been ill: the left bar ...` | The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). |
-| 1434 | `ServicesScreen.RECOVERY_INFO` | `String.format("The share of the sick who get better in a month: %.0f%% with no general ...` | What care cures, in words. |
-| 1550 | `ServicesScreen.INFANT_DEATHS_INFO` | `"The largest single effect in the health model — an uncovered city loses babies at many...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
-| 1611 | `ServicesScreen.PLOTS_INFO` | `"Plots are consumed permanently — the land never comes back, and a cemetery " + "cannot...` | Plots are permanent (the ground's note). |
-| 1615 | `ServicesScreen.CREMATORIA_INFO` | `"A rate rather than a stock, and it needs almost no land — which makes it " + "the answ...` | The crematoria's note. |
-| 2278 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
-| 2281 | `ServicesScreen.DISEASES_GONE` | `diseasesDownWords()` | What the wide page says where the diseases of 1900 are down to today's level, and which of them still kill (MED2). |
-| 2294 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
-| 2316 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No care building stands; nothing is spent.", HEALTH_BOOKS_NOT_RUN = "Nothing was spent...` |  |
-| 2330 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
-| 2333 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
-| 2372 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
-| 2387 | `ServicesScreen.GAUGES_WORDS` | `"The wage return and who can afford it read off live wages, so they answer the question...` | What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. |
-| 2391 | `ServicesScreen.NOBODY_WOULD_COME` | `"Nobody would come, at today's wages and tuition: a school built now would teach nobody."` | What a course page says first where nobody would come: the school would teach nobody. |
-| 2419 | `ServicesScreen.SCHOOLS` | `"Schools", AFTER_SCHOOL = "After school"` | Education's pages after the overview (UX20): the basic ladder as steps, and the qualification ladder with the schools above it. |
-| 2680 | `ServicesScreen.SUBSIDY_INFO` | `"The subsidy is one dial for every course in the city, on the Policy screen, beside the...` | What the subsidy is, as the seat's price line said it: one dial, and what its ends do. |
-| 2785 | `ServicesScreen.WOULD_COME_ROWS` | `4` | The most rows the overview's group draws: the rest are one line. |
-| 2880 | `ServicesScreen.QUALIFICATION_INFO` | `"Pay after cost is a whole path: every fee along it after subsidy, and nothing earned w...` | What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). |
-| 3106 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
-| 3124 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
-| 3313 | `ServicesScreen.DIPLOMA_INFO` | `"Teens age out at a steady rate and the ones who were in school leave with " + "a diplo...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
-| 3321 | `ServicesScreen.LADDER_INFO` | `String.format("The ladder serves the minimum of its three stages, not the average — the...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
-| 3331 | `ServicesScreen.PROFESSIONS_INFO` | `"A band row on the People screen can say the city has eight hundred " + "graduates and ...` | The professions page's sentence. |
-| 3486 | `ServicesScreen.GATES_INFO` | `String.format("The funnel is why that many and not more.Who could enrol holds the level...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
-| 3498 | `ServicesScreen.COULD_ENROL` | `"Who holds the level this course takes, in the workforce - and for a " + "professional ...` | Who could enrol, in words (the old page's note). |
-| 3502 | `ServicesScreen.RETURN_INFO_PREFIX` | `"How much better off somebody is for doing it - 0 means not worth it.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
-| 3771 | `ServicesScreen.POWER_INFO` | `"Power is counted in kilowatts, a rate - the screens wrote watts until " + "0.7.28, a t...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
-| 3781 | `ServicesScreen.BROWNOUT_INFO` | `"Every industrial and commercial building's output is cut in proportion " + "— a browno...` | A brownout's (i), as the grid's old alert said it. |
-| 3786 | `ServicesScreen.WATER_INFO` | `"Water is counted in units of 10,000 gallons a month.The people draw " + "their own(res...` | The water row's (i). |
-| 3967 | `ServicesScreen.CAUSES_INFO` | `"Every adult at liberty is counted once, at the heaviest reason they have.The" + " last...` | The causes' (i). |
-| 3973 | `ServicesScreen.STOLEN_INFO` | `"What is stolen goes to the offenders' households.The killings are next" + " month's de...` | What is stolen, and the injured (the old "what it did" note). |
-| 3977 | `ServicesScreen.CAUGHT_INFO` | `"Anybody caught with no staffed cell free stays on the street and keeps" + " offending....` | Anybody caught with no cell (the prisons' note). |
-| 3982 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("%s officers per 100,000 people.Canada has %s; full coverage is ...` | The officers against Canada, and the founding constabulary. |
-| 4200 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
-| 4203 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
-| 4380 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Only the founding sc...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
-| 4484 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"The plants sell nothing and cost nothing this month."` | ...and the one line it is. |
-| 4546 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No police station or prison stands; nothing is spent.", SAFETY_BOOKS_NOT_RUN = "Nothin...` |  |
-| 4599 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
-| 4602 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
+| 1392 | `ServicesScreen.BURIAL_INFO` | `"A household that can save a plot's price over ten years chooses burial; " + "the ones ...` | The burial choice (the death care page's note). |
+| 1426 | `ServicesScreen.LONG_SICK_INFO` | `String.format("Everybody sick this month, by how long they have been ill: the left bar ...` | The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). |
+| 1435 | `ServicesScreen.RECOVERY_INFO` | `String.format("The share of the sick who get better in a month: %.0f%% with no general ...` | What care cures, in words. |
+| 1551 | `ServicesScreen.INFANT_DEATHS_INFO` | `"The largest single effect in the health model — an uncovered city loses babies at many...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
+| 1612 | `ServicesScreen.PLOTS_INFO` | `"Plots are consumed permanently — the land never comes back, and a cemetery " + "cannot...` | Plots are permanent (the ground's note). |
+| 1616 | `ServicesScreen.CREMATORIA_INFO` | `"A rate rather than a stock, and it needs almost no land — which makes it " + "the answ...` | The crematoria's note. |
+| 2279 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
+| 2282 | `ServicesScreen.DISEASES_GONE` | `diseasesDownWords()` | What the wide page says where the diseases of 1900 are down to today's level, and which of them still kill (MED2). |
+| 2295 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
+| 2317 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No care building stands; nothing is spent.", HEALTH_BOOKS_NOT_RUN = "Nothing was spent...` |  |
+| 2331 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
+| 2334 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
+| 2373 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
+| 2388 | `ServicesScreen.GAUGES_WORDS` | `"The wage return and who can afford it read off live wages, so they answer the question...` | What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. |
+| 2392 | `ServicesScreen.NOBODY_WOULD_COME` | `"Nobody would come, at today's wages and tuition: a school built now would teach nobody."` | What a course page says first where nobody would come: the school would teach nobody. |
+| 2420 | `ServicesScreen.SCHOOLS` | `"Schools", AFTER_SCHOOL = "After school"` | Education's pages after the overview (UX20): the basic ladder as steps, and the qualification ladder with the schools above it. |
+| 2681 | `ServicesScreen.SUBSIDY_INFO` | `"The subsidy is one dial for every course in the city, on the Policy screen, beside the...` | What the subsidy is, as the seat's price line said it: one dial, and what its ends do. |
+| 2786 | `ServicesScreen.WOULD_COME_ROWS` | `4` | The most rows the overview's group draws: the rest are one line. |
+| 2881 | `ServicesScreen.QUALIFICATION_INFO` | `"Pay after cost is a whole path: every fee along it after subsidy, and nothing earned w...` | What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). |
+| 3107 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
+| 3125 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
+| 3314 | `ServicesScreen.DIPLOMA_INFO` | `"Teens age out at a steady rate and the ones who were in school leave with " + "a diplo...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
+| 3322 | `ServicesScreen.LADDER_INFO` | `String.format("The ladder serves the minimum of its three stages, not the average — the...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
+| 3332 | `ServicesScreen.PROFESSIONS_INFO` | `"A band row on the People screen can say the city has eight hundred " + "graduates and ...` | The professions page's sentence. |
+| 3487 | `ServicesScreen.GATES_INFO` | `String.format("The funnel is why that many and not more.Who could enrol holds the level...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
+| 3499 | `ServicesScreen.COULD_ENROL` | `"Who holds the level this course takes, in the workforce - and for a " + "professional ...` | Who could enrol, in words (the old page's note). |
+| 3503 | `ServicesScreen.RETURN_INFO_PREFIX` | `"How much better off somebody is for doing it - 0 means not worth it.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
+| 3772 | `ServicesScreen.POWER_INFO` | `"Power is counted in kilowatts, a rate - the screens wrote watts until " + "0.7.28, a t...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
+| 3782 | `ServicesScreen.BROWNOUT_INFO` | `"Every industrial and commercial building's output is cut in proportion " + "— a browno...` | A brownout's (i), as the grid's old alert said it. |
+| 3787 | `ServicesScreen.WATER_INFO` | `"Water is counted in units of 10,000 gallons a month.The people draw " + "their own(res...` | The water row's (i). |
+| 3968 | `ServicesScreen.CAUSES_INFO` | `"Every adult at liberty is counted once, at the heaviest reason they have.The" + " last...` | The causes' (i). |
+| 3974 | `ServicesScreen.STOLEN_INFO` | `"What is stolen goes to the offenders' households.The killings are next" + " month's de...` | What is stolen, and the injured (the old "what it did" note). |
+| 3978 | `ServicesScreen.CAUGHT_INFO` | `"Anybody caught with no staffed cell free stays on the street and keeps" + " offending....` | Anybody caught with no cell (the prisons' note). |
+| 3983 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("%s officers per 100,000 people.Canada has %s; full coverage is ...` | The officers against Canada, and the founding constabulary. |
+| 4201 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
+| 4204 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
+| 4381 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Only the founding sc...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
+| 4485 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"The plants sell nothing and cost nothing this month."` | ...and the one line it is. |
+| 4547 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No police station or prison stands; nothing is spent.", SAFETY_BOOKS_NOT_RUN = "Nothin...` |  |
+| 4600 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
+| 4603 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
 
 ### Settings.java ([map](map/Settings.md))
 
@@ -7642,7 +7665,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3045 constants)
+## harnesses (3047 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -8083,19 +8106,21 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 59 | `CausesOfDeathCheck.CAUSES` | `Cause.values()` |  |
-| 60 | `CausesOfDeathCheck.BANDS` | `AgeBand.values()` |  |
-| 61 | `CausesOfDeathCheck.BABY` | `AgeBand.BABY.ordinal()` |  |
-| 62 | `CausesOfDeathCheck.CHILD` | `AgeBand.CHILD.ordinal()` |  |
-| 63 | `CausesOfDeathCheck.TEEN` | `AgeBand.TEEN.ordinal()` |  |
-| 64 | `CausesOfDeathCheck.ADULT` | `AgeBand.ADULT.ordinal()` |  |
-| 67 | `CausesOfDeathCheck.CITY` | `100_000` | The people in the 1900 city. |
-| 646 | `CausesOfDeathCheck.TABLE_YEARS` | `{ 1921, 1951, 1981 }` | The three life tables' years: Statistics Canada's abridged tables for 1920-22, 1950-52 and 1980-82, both sexes [LT-N]. |
-| 649 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
-| 655 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76633, 73859...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
-| 662 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
-| 1088 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
-| 1103 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
+| 61 | `CausesOfDeathCheck.CAUSES` | `Cause.values()` |  |
+| 62 | `CausesOfDeathCheck.BANDS` | `AgeBand.values()` |  |
+| 63 | `CausesOfDeathCheck.BABY` | `AgeBand.BABY.ordinal()` |  |
+| 64 | `CausesOfDeathCheck.CHILD` | `AgeBand.CHILD.ordinal()` |  |
+| 65 | `CausesOfDeathCheck.TEEN` | `AgeBand.TEEN.ordinal()` |  |
+| 66 | `CausesOfDeathCheck.ADULT` | `AgeBand.ADULT.ordinal()` |  |
+| 69 | `CausesOfDeathCheck.CITY` | `100_000` | The people in the 1900 city. |
+| 660 | `CausesOfDeathCheck.TABLE_YEARS` | `{ 1921, 1951, 1981 }` | The three life tables' years: Statistics Canada's abridged tables for 1920-22, 1950-52 and 1980-82, both sexes [LT-N]. |
+| 663 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
+| 669 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76633, 73859...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
+| 676 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
+| 1120 | `CausesOfDeathCheck.POLIO_1953` | `481 * 36.33 / 5_384` | The source's 1953, per 100,000: 481 dead [PO-3] over the people PHAC's 5,384 cases at 36.33 per 100,000 are of [PO-1]. |
+| 1123 | `CausesOfDeathCheck.POLIO_BY_MONTH` | `{.6,.4,.3,.3,.4, 1.2, 7.6, 29.1, 30.7, 18.6, 7.8, 3.0 }` | The source's season, Jan to Dec: the share of the cases in each month, 1942-51, East North Central [PO-32, Table 9]. |
+| 1285 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
+| 1300 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
 
 ### CementConcreteCheck.java ([map](map/CementConcreteCheck.md))
 
@@ -10351,7 +10376,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 61 | `MedicineCheck.out` | `System.out` | The real output: quietly() swaps System.out, and the log is this. |
 | 157 | `MedicineCheck.TABLE` | `new LinkedHashMap<>()` | Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. |
-| 508 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
+| 509 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
 
 ### MiningCheck.java ([map](map/MiningCheck.md))
 
