@@ -195,3 +195,182 @@ The brief, and what the source and the fixture showed:
     now holds the city within the US's record before dialysis, 1950 to 1960
     (7.6 to 18.7), and the city gives 12.72. The by-decade comparison of the
     played city is CausesOfDeathCheck 15's.
+
+## 4. The harnesses
+
+- **DialysisCheck** (new, in `AllChecks` after MedicineCheck) has 141
+  assertions in ten sections. Its header lists what each proves.
+  1. USRDS's figures by band.
+  2. The adults' history, and check reality:
+     - the 1901 city's 12.72 a 100,000 lies within the US's 7.6-18.7 before
+       dialysis;
+     - by age, the elders' 334.7 lies within a third of the US's 85+ mean
+       for 1950-59, 262.0 (HIST290F, DK-43).
+  3. M4's ramp against research.json and the measured shares.
+  4. No M4.
+  5. A fully served city's steady pool. At the US's people it is 2,245 a
+     million, between USRDS's 1,666 on dialysis and 2,413.5 in all kidney
+     failure.
+  6. Low coverage.
+  7. `follow()`.
+  8. `rates()` and `book()`.
+  9. The save.
+  10. The dialysed's share and `undialysed()`.
+- **CausesOfDeathCheck 15** (the played city to 1981):
+  - Every month, kidney failure's booked excess is the pool's unserved.
+  - The pool is empty to M4's month.
+  - By the 1980s the pool serves and holds people.
+  - It prints the decade table against the record (section 5).
+- **SaveFileCheck:**
+  - The pool round-trips through a save: each band's getter and the state
+    to the bit.
+  - A save written without the `kidneyPool` key loads an empty pool in the
+    same month.
+  - REV-HC1 P5's continuation is green since `follow()`.
+- **MedicineCheck:** M4 is typed POOL, the row whose ramp serves the pool,
+  and POOL is exactly KidneyPool.ROW.
+- **ReadPathCheck** reads the pool's getters and KidneyPool's statics.
+- **Mutations.** 23 turn a harness red, each compiled into its own scratch
+  folder over `target/classes`.
+  - Of KidneyPool: typo, no ageing (twice), no leaving (twice), the pool
+    always or never taken, no history, no ahead, all unserved, no dead, no
+    coverage, the wrong month, `restore` dropping the last band, the
+    discharged ignored, the net leavers ignored.
+  - Of CausesOfDeath:
+    - the row not placed;
+    - the 1900 rate without the pool;
+    - `undialysed()` nought, which reddens section 10 and the elders by
+      age (430.0 against 262.0);
+    - no cap at the coded rate;
+    - the 1900 rate without `undialysed()`;
+    - `todayLevel()` without it;
+    - the city's rows ignored.
+  - One guard could not be made red and went (★ 9).
+
+## 5. Checks
+
+- **The named harnesses are green on b2af9d2df:** DialysisCheck,
+  MedicineCheck, CausesOfDeathCheck, SaveFileCheck, ReadPathCheck,
+  DeathRecordCheck and SicknessCheck (`target/med5-named4.txt`, exit 0).
+  DialysisCheck alone is green again with section 2's check by age.
+- **`--fast` is green on 32cf3375b,** after merging 0.9.297 (PX2).
+- **The pick is ALL, 314 harnesses** (AllChecks itself changed), and the
+  review is needed (saves: DataSave.java).
+- **Check reality, kidney failure in the played city by decade**
+  (CausesOfDeathCheck 15, per 100,000 a year, the unserved in brackets):
+
+  | decade | pool a million | served (general care) | kidney failure dead | the record |
+  |---|---|---|---|---|
+  | 1950s | 0 | .00 (.86) | 27.12 (17.52) | US 18.7 (1950), 11.1 (1955) |
+  | 1960s | 38 | .11 (.88) | 26.30 (15.80) | US 7.6 (1960), 6.2 (1965) |
+  | 1970s | 185 | .35 (.91) | 24.07 (11.89) | US 4.4 (1970) |
+  | 1980-81 | 311 | .51 (.94) | 24.00 (9.71) | US 7.4 (1980); dialysis 210 a million (US 1980), 229 (Canada 1981), 354 (US 1985) |
+
+  - **The pool** sits within the record: 311 a million in 1980-81, against
+    the US's 210 in 1980 and 354 in 1985, and Canada's 229 in 1981.
+  - **The 1950s dead** are 27.12 against the US's crude 18.7. A crude rate
+    weighs the city's ages, and the played city is older than the US of
+    1950, where 0.4% were 85 or over. By age the model sits inside the
+    record (DialysisCheck 2):
+
+    | band | the model before dialysis | the US's 1950s |
+    |---|---|---|
+    | elders (85+) | 334.7 | 442.2 in 1950, 151.9 in 1959, mean 262.0 |
+    | seniors (70-85) | 144.0 | 65-74 mean 47.4, 75-84 mean 115.0 (189.3 in 1950) |
+    | adults (18-70) | 11.8 | 45-54 18.8 and 55-64 34.9 in 1950 |
+
+    - With the double count the elders were 430.0 and the seniors 180.8.
+  - **The 1960s to 1980s** stand above the US's coded rates. The US's fall
+    after 1950 is in part coding: the ICD revisions of 1958 and 1968, and
+    the dialysed's deaths coded to heart disease. Main stood there too,
+    with 21.3 in 1981 on the trace.
+- **The ALL dry run** comes on the orchestrator's go (section 7).
+
+## 6. Deaths and life expectancy, before and after
+
+- **How the trace was run.** `LongPlaytest.probeCity`, the played city of
+  section 15, ran to January 2025 on main e9b5a6d2f (before) and this
+  branch's final model (after). It used scratch saves only. The script is
+  `Med5Trace`, scratch, which reads the pool by reflection.
+- **The paths part early, so this is one seed's story.** From 1902 the two
+  cities diverge. By 1971 the after city has 2,869 people against 7,079. So
+  the other causes, the dead a thousand and e0 differ mostly by the two
+  cities' paths, not by MED5, and the 80-run ensemble (section 7) judges
+  the effect.
+- **The kidney columns are MED5's own.** Before M4 the unserved are 16.6 to
+  23.6 a 100,000. The pool fills from 1961 and reaches 1,300 to 1,660 a
+  million from 2001.
+
+Each cell is before / after:
+
+| year | people | dead a 1,000 | e0 | kidney failure a 100,000 | pool a million | unserved a 100,000 | served | general care |
+|---|---|---|---|---|---|---|---|---|
+| 1901 | 124 / 124 | 29.93 / 30.03 | 61.27 / 61.14 | 34.37 / 44.47 | 0.0 | 23.61 | 0.000 | 0.816 / 0.816 |
+| 1921 | 1915 / 1880 | 24.18 / 23.74 | 50.20 / 51.02 | 16.43 / 25.77 | 0.0 | 16.84 | 0.000 | 0.646 / 0.648 |
+| 1941 | 1807 / 2494 | 22.31 / 20.47 | 52.37 / 56.04 | 15.42 / 25.42 | 0.0 | 16.65 | 0.000 | 0.635 / 0.680 |
+| 1951 | 1849 / 3121 | 19.57 / 18.81 | 58.54 / 60.82 | 17.27 / 27.61 | 0.0 | 17.41 | 0.000 | 0.684 / 0.784 |
+| 1961 | 3239 / 2851 | 15.68 / 18.51 | 64.83 / 59.09 | 16.09 / 26.24 | 3.4 | 17.13 | 0.030 | 0.886 / 0.903 |
+| 1971 | 7079 / 2869 | 17.13 / 18.47 | 63.76 / 60.39 | 19.58 / 25.99 | 122.0 | 13.49 | 0.254 | 0.853 / 0.867 |
+| 1981 | 8847 / 2939 | 16.03 / 15.29 | 66.97 / 66.63 | 21.34 / 24.13 | 320.0 | 9.70 | 0.520 | 0.926 / 0.943 |
+| 1991 | 10731 / 2999 | 15.70 / 13.57 | 68.91 / 71.16 | 23.16 / 24.18 | 752.1 | 6.88 | 0.762 | 0.922 / 0.940 |
+| 2001 | 16150 / 3040 | 15.05 / 13.28 | 69.64 / 72.20 | 23.18 / 21.31 | 1363.2 | 2.04 | 0.941 | 0.977 / 0.941 |
+| 2011 | 18160 / 3066 | 13.93 / 11.00 | 70.69 / 76.18 | 17.56 / 13.64 | 1656.6 | 0.27 | 0.992 | 0.998 / 0.992 |
+| 2024 | 26178 / 4233 | 14.76 / 11.11 | 71.15 / 77.07 | 17.59 / 13.97 | 1301.2 | 0.78 | 0.977 | 0.989 / 0.977 |
+
+The other named causes, a 100,000 a year, before / after:
+
+| year | heart | stroke | cancer | diabetes | pneumonia | TB |
+|---|---|---|---|---|---|---|
+| 1901 | 446.97 / 446.86 | 251.62 / 251.46 | 278.08 / 278.01 | 27.46 / 27.45 | 466.63 / 466.85 | 294.93 / 294.78 |
+| 1921 | 352.02 / 348.75 | 169.06 / 167.34 | 234.62 / 232.50 | 39.29 / 38.71 | 233.07 / 231.81 | 207.62 / 209.00 |
+| 1941 | 452.36 / 447.01 | 124.76 / 124.03 | 259.71 / 257.92 | 49.45 / 47.85 | 147.37 / 144.55 | 112.22 / 108.04 |
+| 1951 | 490.92 / 476.52 | 132.81 / 129.41 | 285.70 / 281.31 | 48.19 / 46.13 | 93.98 / 98.93 | 25.88 / 26.68 |
+| 1961 | 431.42 / 427.57 | 118.50 / 116.68 | 272.79 / 271.45 | 41.32 / 41.44 | 65.54 / 67.63 | 10.92 / 12.23 |
+| 1971 | 425.70 / 399.02 | 113.75 / 106.02 | 324.50 / 304.44 | 44.08 / 41.70 | 48.44 / 45.43 | 5.97 / 6.53 |
+| 1981 | 380.11 / 325.28 | 88.84 / 75.39 | 360.30 / 309.55 | 44.70 / 38.64 | 25.73 / 21.65 | 0.30 / 0.26 |
+| 1991 | 319.43 / 264.96 | 75.23 / 61.88 | 386.42 / 323.10 | 44.69 / 37.38 | 27.89 / 22.79 | 0.32 / 0.27 |
+| 2001 | 275.09 / 230.84 | 71.01 / 59.17 | 362.51 / 306.40 | 46.32 / 39.11 | 28.23 / 23.66 | 0.32 / 0.27 |
+| 2011 | 223.32 / 172.18 | 55.69 / 42.62 | 321.31 / 251.21 | 32.86 / 25.61 | 28.27 / 21.71 | 0.32 / 0.26 |
+| 2024 | 235.69 / 178.73 | 56.56 / 42.61 | 296.20 / 228.05 | 25.36 / 19.46 | 33.00 / 24.96 | 0.36 / 0.28 |
+
+- **The trace with the double count**, before the mend (d925827e7), showed
+  why it had to go: kidney failure 34.6 a 100,000 in 1951 and 36.5 in 1961.
+  The tables above are the final model.
+
+## 7. The ensemble
+
+On the orchestrator's go after the review: one 80 on the box against the
+newest baseline on main.
+
+## 8. For the manual
+
+Not this batch's to publish. What a player meets:
+
+- **Kidney failure before dialysis.** A city loses the people whose kidneys
+  fail. Nobody can be kept alive until dialysis (M4, March 1960 in
+  history) is known, and they die of kidney failure within the year.
+- **Dialysis, found and served.** It serves a growing share for the
+  decades it takes to spread. A city that finds it early serves sooner.
+- **General care's coverage** sets how many of those dialysis could serve
+  are served. A city short of care turns away new patients, who die of
+  kidney failure. Those already on dialysis stay on it, unless there is
+  no general care at all.
+- **The patients on dialysis** live on and die at its own rate, about one
+  in eight adults a year and more of the old.
+- **Services' 1900 figure** for kidney failure reads 12.7 a 100,000, where
+  it read 4.6.
+- No screen shows the pool yet.
+
+## 9. What is left
+
+- **DLB1 (queued)**, the residue of ★ 8:
+  - Before M4, the dialysed's dying coded under other causes, mostly heart
+    disease, stays in today's base while their unserved are booked as kidney
+    failure. That is 33 a 100,000 adults and 87 seniors a year.
+  - Taking it out means cutting each named cause's share and the unnamed
+    rest by the dialysed's dying, by band, with the checks of MED2 and MED3
+    that recompute those shares.
+  - It touches LTC1's fit to the life tables. LTC1 should land first, or
+    the two together.
+- **No HistorySave series for the pool** (★ 6). A screen that shows the pool
+  adds the series with itself.
