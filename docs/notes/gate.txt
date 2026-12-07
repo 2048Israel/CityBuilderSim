@@ -1,8 +1,8 @@
-# gate of Merge batch/UX26: after UX25: The chain's Picture, every sector combined at the same detail (Jerus, 12-02 13:0x: "a total as well aka all combined in an enormous diagram"; UX19E's mockups 20, 21 and 24 to 26, his yes 13:4x): `ChainView.picture` staged from the ground to the final buyers, each sector with its works, runs, gates and tank; abroad a node at both edges and three tiles (imported, exported, the balance; the sale record's measure named, TPF1 the gap); Only abroad; a good lights its path, a sector all through it; UX24's camera (zoom, pan, fit); replaces UX19B's mockup 18; `ChainPictureCheck`; two slices, 0.9.290
+# gate of Merge batch/RES5: after HO1: standing-home disposal, funded sale settlement and declining unsold asks, preserving tenants and common costs, 0.9.292
 # date: 2026-12-07
 # earth-2.bin: named
-# nightly: 2026-12-06 03:02 0.9.286 ed9b03600 4,000 months: RED, exit 1 in 588 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-06-ed9b03600-v0aRqI6A
-# suite: 298 harnesses run in 3597s: 289 passed, 9 failed
+# nightly: 2026-12-07 03:03 0.9.290 3f84a1bb5 4,000 months: RED, exit 1 in 429 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-07-3f84a1bb5-d2AowBeD
+# suite: 299 harnesses run in 3481s: 289 passed, 10 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -13,32 +13,54 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-AutoBuildCheck | exit 1
-AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
-AutoBuildCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound FAIL
 MonetaryCheck | (c) contrary town 21 names its cause: a grocery shortage in the months that carry it, and at the shelf's floor its effect is positive FAIL
 MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
 MonetaryCheck | 3 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  2.9533079835 != 2.9533096718  (5.72e-07 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  36.9815584230 != 36.9797630564  (4.85e-05 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000456066 != 0.0000456063  (6.77e-06 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  0.6697684749 != 0.6696979769  (0.000105 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0037611982 != 0.0037607911  (0.000108 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  296.0771692441 != 296.0762251903  (3.19e-06 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  204.2347244968 != 204.2464630010  (5.75e-05 apart)
+DenominationCheck | a decade on, output is the same                                FAIL  2.9350149877 != 2.9350219171  (2.36e-06 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  36.6956586557 != 36.6956555676  (8.42e-08 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000438600 != 0.0000438607  (1.61e-05 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.6594511675 != 0.6594524385  (1.93e-06 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0037124836 != 0.0037124860  (6.44e-07 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  293.5031231754 != 293.5008888519  (7.61e-06 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  203.4646974296 != 203.4571149703  (3.73e-05 apart)
 DenominationCheck | 7 FAILED
-PriceLevelCheck | exit 1
-PriceLevelCheck | --twin-played: the twins part only where rounding parts two cities of one level (month 71: 0 same-level pairs and 1 across) FAIL
-PriceLevelCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+KeptCheck | exit 1
+KeptCheck | a plot bought (its receipt, the plots that came onto the shelf): the redraw and the next equal a page built new FAIL
+KeptCheck | 1 FAILED
+SectorPictureCheck | exit 1
+SectorPictureCheck | the big city: Manufacturing (goods), The month: the picture: the page equals a page built new at every month (2 differ) FAIL
+SectorPictureCheck | section 1 the young town                           5 OK   0 FAIL
+SectorPictureCheck | section 1 the big city                             4 OK   0 FAIL
+SectorPictureCheck | section 2 the young town                           4 OK   0 FAIL
+SectorPictureCheck | section 2 the big city                             4 OK   0 FAIL
+SectorPictureCheck | section 3 the young town                          13 OK   0 FAIL
+SectorPictureCheck | section 3 the big city                            13 OK   0 FAIL
+SectorPictureCheck | section 4 the young town                          13 OK   0 FAIL
+SectorPictureCheck | section 4 the big city                            18 OK   0 FAIL
+SectorPictureCheck | section 4 the freight fixture                      8 OK   0 FAIL
+SectorPictureCheck | section 4                                          3 OK   0 FAIL
+SectorPictureCheck | section 5 the young town                           9 OK   0 FAIL
+SectorPictureCheck | section 5 the big city                             9 OK   0 FAIL
+SectorPictureCheck | section 6 the young town                           8 OK   0 FAIL
+SectorPictureCheck | section 6 the big city                             8 OK   0 FAIL
+SectorPictureCheck | section 7 the young town                          11 OK   0 FAIL
+SectorPictureCheck | section 7 the big city                            11 OK   0 FAIL
+SectorPictureCheck | section 8                                          1 OK   0 FAIL
+SectorPictureCheck | section 8 the young town                          38 OK   0 FAIL
+SectorPictureCheck | section 8 the big city                            37 OK   1 FAIL
+SectorPictureCheck | 1 FAILED
+GroundSkipCheck | exit 1
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 38 month(s) FAIL
+GroundSkipCheck | 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  2 Rod Mills, 2.5 minutes
 CopperRefiningCheck | 1 FAILED

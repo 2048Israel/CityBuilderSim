@@ -645,8 +645,11 @@ public final class HousingMarketCheck {
         near("the existing crowding reader sees actual guest equivalents",g.getFamilies().getDoubledUpFamilies(),count/2);
         near("the existing unplaced reader sees the actual allocation",g.getFamilies().getStillUnplaced(),0);
         long spare=g.getSectors().realEstate().limitSpareRetirement(t,100,0);
-        // HO1 changed this (4c1): a home is held, never retired for money, so no structure is left to a rule that asks (the limit was above nothing before)
-        check("a multi-structure retirement cannot cut into typed occupied doors: HO1 holds every home, so none is left to retire",spare<=100-market.occupied()&&spare==0);
+        // HO1 changed this (4c1): a home is held, never retired for money; RES5 restated it: a rule that sheds homes lists them standing (HomeMarket.exit()),
+        // so the limit is the structures' worth it holds outside its sale, and no door is demolished whatever it is
+        var landlord=g.getSectors().realEstate();
+        check("a multi-structure retirement cannot cut into typed occupied doors: RES5 sells homes standing, never demolishes one, as many as it holds outside its sale",
+                !landlord.mayRetire(t)&&landlord.sellsStanding(t)&&spare==Math.min(100,landlord.standingHeld(t)));
         var copy=new HousingMarket();copy.restore(JSON.fromJson(JSON.toJson(market.forSave()),HousingMarket.State.class));
         check("doubled door and household quantities round-trip",JSON.toJson(copy.forSave()).equals(JSON.toJson(market.forSave())));
     }
@@ -1011,7 +1014,8 @@ public final class HousingMarketCheck {
         // goes through the capacity writer directly, as the loaded-door case does, and needs only that every class's vacant titles cover it.
         var vacantTitles=bm.getHousingInventory();long physicallyVacant=Long.MAX_VALUE;
         for(var d:house.getHousingRecipe().mix())physicallyVacant=Math.min(physicallyVacant,(long)Math.floor(vacantTitles.vacant(new ham.citybuildersim.HousingInventory.Key(house.getId(),d.id()),ham.citybuildersim.HousingInventory.Owner.REAL_ESTATE)/d.count()));
-        check("HO1 changed this: normal retirement eligibility REFUSES this vacant form - a vacant residential form is held, not retired for money",!eligible&&vacantLimit==0);
+        check("HO1 changed this: normal retirement eligibility REFUSES to demolish this vacant form; RES5: a rule sells it standing, as much as it holds outside its sale",
+                !eligible&&re.sellsStanding(house)&&vacantLimit==Math.min(closed,re.standingHeld(house)));
         check("every class's actual vacant RE titles still permit the whole physical closure",physicallyVacant>=closed);
         if(physicallyVacant<closed)throw new IllegalStateException("closed-debt physical closure precondition failed; physical closure not attempted");
         double capacityBefore=re.getOwnedHousingCapacity(),debtBefore=credit.getPrincipal(Sectors.REAL_ESTATE);

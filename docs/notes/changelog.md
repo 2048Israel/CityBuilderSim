@@ -18,6 +18,23 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.292 — RES5, Real Estate's homes sold standing, and every unsold ask lowered 1% a month — 2026-12-07, ready, see docs/queue/RES5-notes.md
+On main a landlord that could not make its homes pay held them for ever: HO1's no-demolition rule refused the exit and nothing was
+listed, and an estate's or a leaver's ask stopped falling at 80% of the class quote and rose with it. Now the ordinary and the
+distressed rules put Real Estate's homes up for sale standing (`HomeMarket.Exit`, saved), vacant first and the let ones to their
+own tenants alone; no structure, land, material or debt moves until a buyer funds a close, a short sale is paid from its spare
+cash or refused, and it builds and buys no homes of a kind it is selling. Every seller's row asks its own price, a point of one
+grid tied to the tick, today's cent at the founding's level, so a city at any price level asks on the same points: struck at the point at or under the quote, joining the seller's row up to two points under it, then a
+point (1%) lower each unsold month down to the tick. So each home asks its own schedule less under 2.9701% (1 - .99^3), once, and no ask ever
+rises; a currency reform scales the grid and changes no row. Slot 6 with 2% of its homes put up: 96% sold in five years at 1%
+(67% at 0.5, 98% at 2), 33 months on the market. The run found let homes for sale sinking the quote 4% a month, mended.
+A month 822 -> 803 ms beside other runs. REV-RES5's four findings and both delta looks mended (tenants see every ask, their unmet asks lean no
+quote, no meeting lifts an ask or cuts one past its stated bound, no ask under the tick, the reform keeps the market). RES5Check,
+22 sections, each guard red by mutation.
+
+### 0.9.291 — MED3, Health: the medical rows' steps — 2026-12-07, ready, see docs/queue/MED3-notes.md
+The medical rows now move the causes they act on (health.md §10.2, ★4 (a), ★5 (a)). `CausesOfDeath.STEPS` gains insulin by band (teens .58, adults .931, DK-9), angioplasty, statins and the workplace smoking ban on heart disease in adults and seniors (Ontario's decomposition, HD-24), imatinib and checkpoint immunotherapy on cancer from the teens up, and PCV7 on babies' pneumonia (.61, G-M9). Each factor is a sourced dial computed from its parts. History holds each step: the diabetes knots at 1922 and 1925, and a babies' pneumonia history to 2006, added to what the swing keeps. A city founded the 1900 way that finds a row ahead of the world takes its step that many months early. `research.json` gains M11, M13-M18, M21, M22 and L6 in date order, all in `MedicalRows.CODES`; M14, M15, M16, M18, M21 and M22 are dated entries that move nothing. `MedicineCheck` section 8 (233 assertions, five mutations red), `CausesOfDeathCheck` sections 12-14 restated, and `ResearchCheck`'s counts restated. No save change.
+
 ### 0.9.290 — UX26, The chain's Picture, every sector together — 2026-12-06, ready, see docs/queue/UX26-notes.md
 Sectors > The chain opens a combined Picture in Wide: every sector on its stage,
 its works and stocks beside the month's trades, bought abroad at the left and sold
