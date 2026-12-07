@@ -2133,23 +2133,6 @@ public final class HomeMarket {
     private final List<Search> traderSearches = new ArrayList<>();
 
     /**
-     * HO2, OWNERS THROUGH LIFE: the homes the month's stage movers brought into a cell that buys (the young turning 35, the established retiring,
-     * the seniors turning elders: HouseholdBalance.takeStageMoves()) are weighed by the stage they came into. The door it would choose is the best
-     * scored of the market's priced classes that suit its demand row (HousingChoice.score(), the renters' and the buyers' own choice); where it has
-     * more bedrooms than their own home, or their home does not suit them at all, they want a bigger door; where it has fewer, a smaller one;
-     * otherwise they stay. Those who want another door test first: the share of them that can buy the door their stage would choose at its
-     * quote, their home's equity at its own quote put down with their savings, sells. Their homes go to the market as a cohort of their own
-     * (Kind.TRADE), listed this month at the class's quote and closed when a buyer funds it, the loans paid first and the rest the cell's savings,
-     * as a spare home's (net()); they seek a door of the size they want this month, in a search of their own (traderSearches), and those it finds
-     * none for rent, as the study has it ("sells and rents if not"), to seek again with their cell.
-     *
-     * WHY: until HO2 a household carried its home through every stage as it was, so a family's house went with the couple into retirement and a
-     * young couple's flat with them to 35, and no owner ever traded with a home's equity (R1g-H-O: every buyer was a first buyer). ★ An owner who
-     * cannot buy the door it wants keeps its home rather than sell to rent (a household outgrowing its home that cannot afford the next stays
-     * crowded), and one whose home would sell for less than it owes does not trade (negative equity locks an owner in): the study's rule sold
-     * both. ★ A door is a bedroom: the same count is no trade, whatever else differs.
-     */
-    /**
      * The door a demand row would choose of the classes the market prices (a quote struck): the best scored of those that suit it, by
      * HousingChoice.score(), the renters' and the buyers' own choice; the first of equals in the inventory's order. Null when none suits.
      */
@@ -2172,6 +2155,23 @@ public final class HomeMarket {
                 leasesByCell(game.getSectors().realEstate().housingMarket().leases())).demand());
     }
 
+    /**
+     * HO2, OWNERS THROUGH LIFE: the homes the month's stage movers brought into a cell that buys (the young turning 35, the established retiring,
+     * the seniors turning elders: HouseholdBalance.takeStageMoves()) are weighed by the stage they came into. The door it would choose is the best
+     * scored of the market's priced classes that suit its demand row (HousingChoice.score(), the renters' and the buyers' own choice); where it has
+     * more bedrooms than their own home, or their home does not suit them at all, they want a bigger door; where it has fewer, a smaller one;
+     * otherwise they stay. Those who want another door test first: the share of them that can buy the door their stage would choose at its
+     * quote, their home's equity at its own quote put down with their savings, sells. Their homes go to the market as a cohort of their own
+     * (Kind.TRADE), listed this month at the class's quote and closed when a buyer funds it, the loans paid first and the rest the cell's savings,
+     * as a spare home's (net()); they seek a door of the size they want this month, in a search of their own (traderSearches), and those it finds
+     * none for rent, as the study has it ("sells and rents if not"), to seek again with their cell.
+     *
+     * WHY: until HO2 a household carried its home through every stage as it was, so a family's house went with the couple into retirement and a
+     * young couple's flat with them to 35, and no owner ever traded with a home's equity (R1g-H-O: every buyer was a first buyer). ★ An owner who
+     * cannot buy the door it wants keeps its home rather than sell to rent (a household outgrowing its home that cannot afford the next stays
+     * crowded), and one whose home would sell for less than it owes does not trade (negative equity locks an owner in): the study's rule sold
+     * both. ★ A door is a bedroom: the same count is no trade, whatever else differs.
+     */
     void trades(MonthContext m) {
         Game game = m.game;
         HouseholdBalance balance = game.getHouseholdBalance();
