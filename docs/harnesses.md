@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**313 harness files, 39,008 labelled assertions.** AllChecks runs 313 of them.
+**313 harness files, 39,014 labelled assertions.** AllChecks runs 313 of them.
 
 ## Which harnesses read which class
 
@@ -35701,7 +35701,7 @@ _(no printed sections or labelled assertions found)_
   - L681 ...so a euro that rose a tenth moved the gap's ratio by a tenth
   - L683 ...and the gap the reprice then measures is against that same held rate, with the shadow the reprice found
 
-## PlanCheck.java - 283 labelled assertions
+## PlanCheck.java - 289 labelled assertions
 
 > The district plan: one street network, + junctions no nearer than eight plots, every building within reach and none on a street or beside a highway, and the model's road drawn exactly as the streets' surface - on the prototype's test district, MapCheck's fixture of Jerus's city, a city played as the playtest plays it, and any save named - with the prototype's own figures where they apply, how full a district it can draw, and what a plan costs.
 > FS6 keeps the played allHold audits; x1 and the avenue, crescent,
@@ -35717,315 +35717,322 @@ _(no printed sections or labelled assertions found)_
 > 
 > ...
 
-- **L924 1. the port: the prototype's test district, its own hashes and rules - proto2.py's plan, box for box**
-  - L943 every figure of the spec's 2.5 table, for each of its three budgets, is the prototype's
-  - L944 ...every building's box in the order placed, and every street plot, width and kind, the prototype's
-  - L945 ...and every check holds on each
-- **L953 2. the test district with the game's rules and hashes: the water rule, streets along a cut**
-  - L963 the checks hold for each budget
-  - L964 ...and every building has a place, as in the prototype
-  - L983 a building wider than an estate's strip both ways takes a whole estate cell, its spine closed (2.3)
-- **L991 3. the city's highways: none, and a straight row across the district (H5: no building beside one)**
-  - L1008 with none, the checks hold
-  - L1009 with a straight row, the checks hold: one network, beneath it, and no building beside it
-  - L1010 ...no building plot touches a highway plot, corners included
-  - L1011 ...the streets cross beneath it
-- **L1046 4. how full a district the plan can draw (spec 2.10): flat ground, every plot owned**
-  - L1079 the checks hold at every fill, his city and paved
-  - L1080 at 75% his city's buildings all have a place, as 2.10's table
-  - L1081 ...and at 92% the paved city's do not: the plan draws at most about 80% of a district (2.10, star M)
-- **L1304 5. MapCheck's fixture of Jerus's city: his city x 1 on the design's square city, every district; the dense screen**
-  - L1310 his city x 1
-  - L1312 every district of his city x 1 keeps every check
-  - L1313 ...in one network, each
-  - L1317 ...avenues are laid in his city x 1, and no box stands on an outer plot nor does the + floor along an avenue break (
-  - L1331 the dense screen's districts (x
-  - L1337 every district the dense screen shows keeps every check
-  - L1338 a district's plan, the dense screen's slowest, in no more than
-  - L1393 month
-  - L1395 at every
-  - L1397 ...the avenues were laid in the played city (
-  - L1400 ...the layouts fired: of
-- **L1463 7. estate cells laid to fit what they hold (0.7.90, ESTATE LINES): each estate-band type alone on flat ground, against the prototype's spine**
-  - L1495 each estate-band type alone holds as many in no more cells than on the prototype's spine, or more
-  - L1496 ...a 4 x 4 works in fewer: strips 8 deep, two rows of them to each, where the spine's 15 leave rows out of reach
-  - L1497 ...a 9 x 9 plant in fewer: three rows a cell where the spine holds two
-  - L1498 ...an 11 x 11 works in as many: no street layout of a 31-plot cell holds more than 4 (31 = 2 x 11 + 9)
-  - L1499 ...and every check holds on each, T junctions only in its estate cells
-  - L1509 the same inputs give the same plan, the full cells' layouts worked out afresh or known (each budget of the test district)
-- **L1551 8. industry and the outer kinds share estate cells (0.7.92, SHARED ESTATES): Jerus's mix on a flat district, the bands sharing and apart**
-  - L1563 with cells to spare the plan is the bands-apart plan, box for box and street for street (his roads, and none)
-  - L1564 ...and no outer kind stands in an industry cell
-  - L1585 with no cell left the outer kinds take industry's leftover ground: fewer of them without a place than with the bands apart
-  - L1587 ...every homes and industry building where it stood with the bands apart, in the same order (
-  - L1595 ...his roads too: fewer without a place than with the bands apart
-  - L1596 ...and every check holds on each, T junctions only in its estate cells
-- **L1758 10. homes cells' streets by a hash of their place (CL2): the comb, dropped crossings, brick**
-  - L1820 with combOnly each fixture's plan is 0.8.11's, box for box and street for street, every cell LAYOUT_TODAY
-  - L1821 with the variety on every check holds, each of the five fixtures
-  - L1854 in every fixture each open homes cell's layout is layoutOf of the seed and its place in the world (
-  - L1855 ...and the same Input planned twice gives the same buildings, streets and layouts
-  - L1875 ...LONG with a tenth more
-  - L1885 ...and another seed gives another layout to
-  - L1912 two neighbouring districts disagree along their seam on no more plots than with the comb (
-  - L1919 each fixture has no more dead ends than with the comb (
-  - L1920 ...and in LONG, SQUARED and BOULEVARD, where the ground cuts nothing, no cell of a varied layout has a dead end inside it (
-  - L1944 ...the counter sees a stub: one hung off a varied cell's street takes its dead ends from
-  - L1965 ...a homes cell the highway crosses keeps the comb, the others their place's layout, every check holding
-- **L2194 11. the order of arrival (batch CL3)**
-  - L2204 the fixture's types are in the table: a house, a shop, a works, a farm, a mine and a paved road
-  - L2240 a log that is one batch gives today's plan box for box, street for street and step for step (the dense flat mix, the test district at two budgets)
-  - L2241 ...its leftovers go on as {month, type} pairs, one for each without a place, with the batch's month
-  - L2242 ...and a carry of the batch's months joins its counts, the plan today's with the carry added to them
-  - L2265 a later month's arrivals move none placed before: every box of each month's plan stands in the next
-  - L2266 ...in a district that grew into new cells, where packing again from the counts moves buildings
-  - L2280 a departure frees its own box and moves nothing else: the newest house, then the newest works, gone - the plan has that box less and every other where it was
-  - L2282 ...and the arrival after it moves none: every box standing before it stands still
-  - L2289 ...a first-batch building leaves like any other, the newest of its type: fifteen houses gone, ten of them the later arrivals and five the batch's, each box f...
-  - L2294 ...one that had no place leaves the list of those without one: the district full of the largest farm, one gone, has one less without a place and every box wh...
-  - L2303 the first arrival a works: the nearest cell opened is an estate, the house after it opens the next as homes; packed from the counts the nearest is homes
-  - L2326 the farm, power plant, water works, car plant, truck depot and rail yard each open their cell from the far end of the growth order: a corner of the district'...
-  - L2327 ...where packed from the counts they open beside the homes, none at a corner
-  - L2332 a mine off its site opens its cell from the near end as any works: the cell after the homes', beside it (not at a corner)
-  - L2365 a district with a mine's site in the cell nearest the hub: the first homes cell opened is not beside it (two cells or more off)
-  - L2367 ...nor beside a mine standing on its site (a box of Input.mines)
-  - L2368 ...nor beside a mine the plan placed itself
-  - L2369 ...but with a site in every cell homes still open, in the cell nearest the hub as before
-  - L2391 the ladder is decided once: cells opened while the road was thin keep their layout and every street when the road grows (none squared, none a boulevard, the ...
-  - L2393 ...and cells opened after the road grew take it: some squared, some boulevards, where packed from the counts the first cell is squared
-  - L2400 ...road that comes after the first batch squares none of its cells and moves none of its buildings
-  - L2411 a plan is a pure function of its input: the same input twice, the same plan, box for box, street for street and leftover for leftover, the input as it was
-  - L2430 a carried pair arrives after its own month's buildings and moves none placed before: the plan with it has every box of the plan without, and a later pair mov...
-  - L2432 ...a pair of an earlier month is merged into that month and moves none of the months before it
-  - L2446 what a plan cannot place goes on as {month, type} pairs by month, each with the month it came in (an own building's record's, a carried one's pair's)
-  - L2467 a district given more than it can draw (a farm in each of its cells, and farms, houses and shops of five months more) passes on pairs from several months, th...
-  - L2470 ...its departure is a pair added at the end of the carry, {month, ~k} for the k-th pair, the list as it was up to its old end and nothing taken out of its mi...
-  - L2473 ...the carry counted by type is its arrivals less its departures: the house less, and the plan's own count of those left out the same
-  - L2478 ...a departure whose arrival is missing, comes after it, is itself a departure or has gone already counts for nothing: one arrival and its departure, a secon...
-  - L2488 the district after it places all it is sent, the house among them: no box left out, and a house in it for each pair of that type in the carry
-  - L2490 ...the carry with the departure added moves none of its boxes: the plan has the one box of the house that left less and every other where it stood
-  - L2499 ...with months of its own after the departure's, every box placed before it still stands but the house's, freed, and its plan takes the new months' homes
-  - L2501 ...whereas the same list with the house's pair taken out of its middle moves some of them, the fault this fixture causes
-  - L2509 a district full of the largest farm that is sent the house and cannot place it passes the departure on at the end of its own list, for the house's pair in th...
-  - L2519 a carried building that comes and goes within the first batch's months never stands: the plan is the plan without it, box for box
-  - L2521 ...one that goes after the first batch is placed with it and freed: the plan without it again, no farm standing
-  - L2532 the log is squared with the plan's counts: of a type the log holds more of, the counts' are placed - a log that is one batch gives today's plan from the coun...
-  - L2538 ...the newest beyond the counts are not the plan's, none placed: four fewer than the log's gives the plan of the log with four fewer arrivals, box for box
-  - L2543 ...of a type the log holds fewer of, the missing arrive last: five more than the log's, and every box of the plan without them stands
-  - L2545 ...every plan of this section,
-- **L2681 12. the ground bought: a district that buys land keeps its buildings where they stand (batch FX6)**
-  - L2708 the fixture: the district is full - the old ground leaves buildings without a place - and none of its boxes lies on the cells bought
-  - L2710 land bought after a month's arrivals keeps what stands where it stands: every box of that month's plan stands in the next, the purchase between
-  - L2711 ...and the arrivals after the purchase are placed, some on the cells bought
-  - L2712 ...the streets are joined on today's ground, every check holding
-  - L2713 ...where the same ground owned from the start moves boxes (the fault this section stands against)
-  - L2725 land bought inside a cell already open adds room there and moves nothing: the district is full, every box stands, the arrivals after the purchase are placed,...
-  - L2737 (a) the open cell's own streets are laid on the ground bought inside it: street plots on its new half, and none inside the cells' rings when the switch is off
-  - L2742 (b) the fixture: the two cells the purchase cuts are opened the same way in the plan that owned them whole (kind, layout, direction, square, boulevard): cells
-  - L2747 (b) the new half's streets are the cell's own: at least three quarters of the street plots the cell lays there owned whole are street plots of the cell bough...
-  - L2761 (c) more is built on the new half with the streets than without - the half bought alone, the arrivals after it having no other room - and every box that stoo...
-  - L2763 (d) the streets are joined on today's ground, every check holding, with the streets laid on ground bought
-  - L2764 (e) a plan is a pure function of its input: the plan with the streets laid on ground bought, made twice, is the same plan box for box and street for street
-  - L2768 a plan whose ground was all there at the start (every plot bought in month 0) is the plan with no dates, box for box and street for street
-  - L2775 land bought at or before the month the first batch stands on is ground from the start: the plan is the plan with no dates
-  - L2778 a plan is a pure function of its input: the plan with the land bought, made twice, is the same plan box for box and street for street
-- **L2804 12b. the + floor on ground bought: streets laid across an old cut stop a plot short of a + the plan allows nowhere else (FB5)**
-  - L2868 the fixture: the same arrivals on the ground owned from the start keep every check, and with the floor off the ground bought past a cut breaks the + rules in...
-  - L2870 with the floor every plan keeps every check, at every cut, the floor taking up plots on ground bought
-  - L2871 ...and it moves no box: every box of month
-  - L2872 ...and it takes up no street on ground bought but the plots it counts: at every cut the plan's streets laid there are the plan's without the floor less those...
-  - L2874 ...and costs no works its place: at every cut month
-  - L2875 a plan is a pure function of its input: a plan the floor took plots up in, made twice, is the same plan box for box and street for street
-- **L2938 13. the avenues (batch CL4): four at 45 degrees from the founding site, laid when a cell opens**
-  - L2961 (a) the fixture: every cell of the district is open, so each arm's whole staircase lies in open cells
-  - L2962 (a) each arm's staircase is laid plot for plot with its marks (M_DIAG, the arm, M_CORNER):
-  - L2964 (a) ...each a street of the role ROLE_ARTERIAL, the arms CityRuns.diagCode()'s, and the open cells the avenues cross counted
-  - L2965 (a) every check holds with them - one network, the + floor, reach, the surface - none of the
-  - L2974 (a) a cell left closed lays nothing of an avenue: its plots are laid when it opens (the fixture leaves cells closed that an arm crosses)
-  - L2991 (b) where an avenue meets a highway its plots there are beneath it (UNDER), never the highway's plot itself (
-  - L2993 (b) ...one network, no building beside the highway, every check holding
-  - L3009 (c) where an avenue meets the railway its plots there are a crossing, as an arterial's (
-  - L3010 (c) ...one network, every check holding
-  - L3034 (d) no avenue plot on a yard's or an interchange's reserve plot, and the avenue laid on both sides of each (
-  - L3035 (d) ...the plots not laid are counted (avenueBroken
-  - L3060 (e) water
-  - L3063 (e) water
-  - L3066 (e) ...every check holds with the water (one network or pieces the ground parts)
-  - L3099 (f) the condition caused from both sides: with latticeOnly estate streets meet an arm fewer than LATTICE steps from another junction (
-  - L3101 (f) ...every check holds on each of the
-  - L3120 (f) a homes cell an avenue crosses keeps the comb (
-  - L3155 (g) the fixture: cells open month by month across the arms (
-  - L3156 (g) every box of month m stands at month m + 1, with the avenues,
-  - L3157 (g) a cell's avenue plots are the same whichever month it opened, and every check holds each month
-  - L3161 (h) the same input twice is the same plan: boxes, streets, avenue marks and every count
-  - L3190 (h) two neighbouring districts lay the same avenue plots with the same marks on the column and on the row their frames share (an arm crosses each)
-  - L3226 (j) the fixture: the cells the arms leave the origin through open on the old ground, the avenue laid there, none on the half not yet bought
-  - L3228 (j) ground bought after its cell opened: the avenue is laid on it in the month it is bought, every plot (
-  - L3229 (j) ...every box of the month before the purchase stands after it, and every check holds
-  - L3236 (i) avenues are laid in his city x 1, every check holding with them (section 5)
-- **L3489 14. the curves (batch CL4, slice C): crescents far from the founding site, and the streets along a cut drawn smooth**
-  - L3508 (a) the fixture: long-block homes cells only (none squared), and beyond CRESCENT_FROM =
-  - L3510 (a) the crescents are exactly the cells the harness expects - the place's hash and CL2 layout, beyond the distance, uncrossed
-  - L3511 (a) each crescent's streets are its three long streets and the arc the harness walks out for its bulge, plot for plot (both bulges appear,
-  - L3513 (a) ...the arc joins its two rings in T junctions (the ring's plot at each end, the arc's beside it) and crosses its three long streets
-  - L3514 (a) ...its curve is the staircase from ring to ring and the circle of radius (INTERIOR + 1) / sqrt 2, a quarter turn from the middle of one ring plot to the ...
-  - L3515 (a) ...and its band is the plots a street-wide band along the arc reaches, no box standing on one (
-  - L3516 (a) every check holds - one network, the + floor, reach, the surface - and no building wider than a block stands in a crescent, whose blocks are never merged (
-  - L3527 (a) with road to spare the ladder squares homes cells (
-  - L3543 (a) crowded the ladder takes several builds (
-  - L3569 (b) nearer than CRESCENT_FROM no cell is a crescent, though the hash and CL2 layout would make
-  - L3570 (b) ...the threshold from both sides in one plan: of the cells the hash wants, those beyond the distance are crescents (
-  - L3602 (c) a crescent cell a railway plot is laid in (the same input with it) keeps the comb, the other crescents staying
-  - L3603 (c) ...so do the cells an avenue crosses: all
-  - L3623 (d) of the long-block cells beyond CRESCENT_FROM whose CL2 layout is not the comb, the crescents' share is CRESCENT_SHARE within 0.01 (
-  - L3624 (d) ...a third of all the cells are crescents (a third keep the comb, a sixth drop crossings, a sixth are brick) and the arc bulges each way in about half
-  - L3664 (c2) a cell the hash wants as a crescent whose arc the ground would not lay whole (water wider than a street's bridge) keeps its CL2 layout and is counted (
-  - L3666 (c2) ...every check holds with the ponds (one network or pieces the ground parts)
-  - L3673 (c2) with latticeOnly or combOnly no cell is a crescent and the plan lays no curve (
-  - L3681 (f) the same input twice is the same plan: boxes, streets, layouts, counts and every curve, its plots and its band
-  - L3711 (f) the fixture: cells open month by month beyond CRESCENT_FROM and crescents among them (
-  - L3712 (f) every box of month m stands at month m + 1, and every crescent of month m is the same curve at month m + 1 (the arc and its band, plot for plot), every c...
-  - L3735 (f) ground bought under a crescent's band after its cell opened stays free of buildings:
-  - L3741 (g) streets along a cut are drawn as curves in his city x 1, every check holding with them (section 5)
-  - L3823 (e) the fixture: the ground cuts cells and dead ends are joined along the cut (
-  - L3824 (e) each curve's plots run from the dead end's last plot to the street it meets, four-connected, the plots between the cut's join (ROLE_SHORE)
-  - L3825 (e) ...its line starts at the dead end's plot middle and ends at the met street's, and stays within one plot of its own plots' middles (at most
-  - L3826 (e) ...turns at no corner tighter than its radius allows: no corner over CURVE_RADIUS, none whose tangent is over half of a leg beside it (
-  - L3827 (e) ...the plots its band reaches beyond its own are kept free (
-  - L3829 (e) every check holds on the cut ground with its curves, and no building lacks a place that the same ground without them places (
-  - L3860 (g) crescents are laid at the rim of a real city, every check but the one network holding on the
-  - L3908 the order of arrival covers no less than
-  - L3910 ...every check holding on each of its plans
-  - L3911 ...each planned in no more than
-  - L3943 month
-  - L4005 every district of the save keeps every check (one network where the ground does not part it)
-  - L4006 ...each planned in no more than
-- **L4076 15. the runs dated: a run laid across built ground moves off it the buildings it lies across and no others; one lifted moves none (batche...**
-  - L4105 (a) the fixture: the yard lies across boxes the plan of the months before it has built, and the months after it bring buildings
-  - L4106 (a) a yard laid across built ground moves off it the boxes under it (
-  - L4109 (a) ...no box stands on the yard afterwards: those under it are built again in the district (movedOff
-  - L4111 (a) ...and every type is kept: the plan has as many of each, placed and without a place, as the plan with no run
-  - L4112 (b) the arrivals after the yard stand on none of its plots: a free plot a run is laid on is barred
-  - L4113 (a) where the same yard is there from the start, with no dates, the plan moves boxes (the fault this section stands against)
-  - L4126 (c) the fixture: a house comes after month
-  - L4135 (c) a yard lifted moves none of the boxes standing: every box of the plan with it standing stands in the plan with it gone
-  - L4137 (c) ...the arrivals while it stood are on none of its ground
-  - L4138 (c) ...and the ground it left is room again: some of the arrivals after it stand on it
-  - L4139 (c) a plan is a pure function of its input: the plan with the yard come and gone, made twice, is the same plan box for box and street for street
-  - L4154 (d) the fixture: boxes stand on the highway's row or in its verge, and the months after it bring buildings
-  - L4155 (d) a highway laid beside built ground moves off it the boxes on it and in its verge (
-  - L4158 (d) ...none stands on the highway or beside it afterwards, the arrivals after it included: its verge (H5) bars the plots about it, and those it moved are bui...
-  - L4160 (d) ...and every type is kept: the plan has as many of each, placed and without a place, as the plan with no run
-  - L4161 (d) where the same highway is there from the start, with no dates, the plan moves boxes
-  - L4170 (e) records dated at or before the month the first batch stands on are the ground from the start: the plan is the plan with no records, box for box and stree...
-  - L4188 (f) the fixture: the railway lies across boxes the plan stood on, with the log and with its first batch alone
-  - L4189 (f) a run laid after the log's last month moves off it the boxes it lies across (
-  - L4193 (f) ...so does one laid after the first batch of a log that is one batch and no more (
-  - L4198 (g) a plan is a pure function of its input: the plans with the yard and with the highway laid, each made twice, are the same plan box for box and street for ...
-- **L4332 15b. buildings move off a run: a highway and a yard laid across standing boxes leave none on them or on the highway's verge, every type k...**
-  - L4352 (1) the fixture: the yard and the highway's verge share no plot, each lies across boxes the plan of the months before has built, and the district has room (n...
-  - L4354 (1) a highway and a yard laid across standing boxes leave none on them or on the highway's verge: not one of the
-  - L4356 (1) ...exactly the boxes they lie across moved (
-  - L4358 (1) ...every type is kept, placed and without a place together, as in the plan with no runs
-  - L4365 (2) a run laid after the log's last month moves the boxes it lies across and no others:
-  - L4384 (2) ...built again nearby: of the
-  - L4392 (2) ...records of an earlier month that lie across no box do not hide the month's that do: the
-  - L4399 (3) the plan of the month the runs are laid (
-  - L4407 (3) ...a run laid in a month with no arrivals: the plan of that month (
-  - L4421 (3) ...and in a month before a departure: the 40 houses that leave in month
-  - L4433 (4) the fixture: the district is too small for its log (
-  - L4434 (4) a moved box the district cannot hold goes on to the next district (
-  - L4436 (4) ...through the overflow log, append-only in the order of its months: the pairs of the months before the runs are the plan's with no runs, the moved boxes...
-  - L4441 (5) a plan is a pure function of its input: the plans with the runs across, each made twice, are the same plan box for box and street for street
-- **L4603 15c. the ground kept: a plan that lays the runs' records and adds the land bought works out again only the ground they touch, and is the ...**
-  - L4645 a pass that would work more than
-  - L4657 ...the same plan both ways:
-  - L4669 ...and the kept ground costs no more than the whole ground worked out each time
-- **L4699 16. the far bank: a district cut by a river no bridge crosses surfaces its hub's network before the streets beyond it (FW3)**
-  - L4705 the fixture parts the district: streets on both banks, the far bank's not on the network
-  - L4711 (a) road short of the network's full width goes on the network alone: the far bank is dealt none
-  - L4717 (b) the network takes its full width first, and the far bank only what is left (
-- **L4789 17. no street piece walled in by buildings: MapCheck 1's city, every district as the map draws it, the carry from the districts before it...**
-  - L4807 MapCheck 1's city, month
-  - L4829 fixture: the river city causes a street piece the buildings enclose (
-  - L4830 every district as the map draws it keeps every check: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
-  - L4831 ...none left with a piece the ground does not part, in MapCheck's city or this harness's
-  - L4832 ...planned again at most
-  - L4833 ...and a pure function: the same district, the same plan, boxes and streets, the same ways kept clear
-  - L4851 ...the same districts planned with no log keep every check, and every building is placed or left out, once
-- **L4893 18. no street piece walled in by the houses on a resource field: a band of mine sites across a cell, one block of the field in it, the ho...**
-  - L4910 fixture: the cell's streets west of the band and east of it were two pieces that only the field's houses stood between
-  - L4912 fixture: the field is built on (houses stand on its plots beside the way)
-  - L4913 ...the streets one network: the join crossed the houses on the field's plots as it crosses any belt of houses
-  - L4914 ...every check holds: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
-  - L4915 ...the way crosses at most WALL_MOST (
-  - L4917 ...and a pure function: the same district, the same plan, boxes and streets
-  - L4930 ...none left apart: no district of MapCheck's played city, its river fixture, sections 5 and 6, or this section's has a piece the ground does not part
-- **L4936 18b. a walled field belt keeps its way as later houses arrive (DM2)**
-  - L4977 fixture: the dated field belt has a wall way before its arrivals end
-  - L4978 the field belt's later arrivals move no standing box
-  - L4979 the field belt remains one street network through every later month
-  - L4980 no building stands on a kept plot in any month
-  - L4981 new ways have bounded retries, and incoming active ways need no new discovery
-  - L4982 the planner leaves its input wall journal unchanged
-  - L4983 the recorded plan replays identically without adding another wall event
-  - L4988 a field belt first drawn after every arrival has the watched belt's boxes, streets and wall history
-  - L4997 fixture: a first batch alone discovers a field-belt wall way
-  - L4998 a way discovered after the first batch replays in the same phase, with the same boxes, streets and journal
-- **L5004 18c. wall events displace only their boxes and release room for later arrivals (DM2)**
-  - L5016 a dated way displaces its one intersecting box, with every other box standing and no box on its plot
-  - L5022 a way's release preserves every standing box and its earlier displacement
-  - L5027 a later arrival can use the released plot without moving another box
-- **L5033 18d. the first exclusion preserves the raw arrival history and its first-batch boundary (DM2)**
-  - L5060 the source records the excluded unit at month 3, with its type, signed departure and excluded total
-  - L5075 fixture: the excluded unit stood before the adjustment, with later first-month records and mixed departures and arrivals
-  - L5077 the first exclusion leaves every earlier raw record and the original first-batch boundary intact
-  - L5078 the exclusion is one departure at its actual month
-  - L5079 the first exclusion moves no other standing building (
-  - L5081 merging and replaying the exclusion preserve every source record, total, stamp and raw-log boundary
-  - L5083 a repeated input has the same merged history and layout
-  - L5089 the source records the unit's return at month 4, preserving its departure and clearing the excluded total
-  - L5101 the returned unit arrives at its own month, with the exact earlier raw history and first batch preserved
-  - L5104 the returned unit adds one box and moves no building that stood through its exclusion
-  - L5107 replaying the returned unit preserves every source byte array and state, the merged flow and the layout
-- **L5131 18e. a purchase releases an unused wall way in the current picture's month (DM2)**
-  - L5156 fixture: an earlier recorded way displaced one box and remains kept until the purchase
-  - L5158 the current-month purchase releases the unused way at its actual month, with no future wall record
-  - L5159 the purchase and release move no standing box
-  - L5164 the current-month purchase replays the same boxes, streets and wall journal
-- **L5277 18f. a mine growing ring by ring over the houses on its field moves each once: built again off the field, or sent on (DM5)**
-  - L5284 fixture: the houses spill onto the field, the rings cross them, and the cells off the field have room for some of them and not for all
-  - L5286 a mine's ring moves exactly the boxes it crosses (
-  - L5287 ...each of them is built again off the field or sent on at the ring's month, none lost and the carry only appended to
-  - L5289 ...and none of them is moved again by a later ring
-  - L5290 ...where 0.9.244 built them again in the next ring's way and moved them again (
-  - L5292 houses that come afterwards are still built on the field last, and a run's moved boxes too
-- **L5319 19. no avenue through an interchange (batch MF2): an avenue laid before a cloverleaf's reserve stops at the reserve's edge, as one laid a...**
-  - L5337 fixture (the reserve from the arm's step
-  - L5372 a reserve laid after its avenue (step
-  - L5374 ...what the plan took up of the streets the plan before it had in the box is the avenue's alone (
-  - L5376 ...the avenue stands on both sides of the reserve as its twin's does, in each month (
-  - L5378 ...no building off the reserve moved (
-- **L5404 20. frontage avenues along a diagonal highway: the wedges built and the grid streets joined**
-  - L5492 fixture: the district is full (every cell open) and the highway runs through it across its cells, with ground on both sides of it
-  - L5493 the strips beside the highway's verge are used as the same district uses them with no highway:
-  - L5495 no grid street runs to the verge and ends there without a street along the highway to join (
-  - L5513 a late diagonal highway preserves every existing grid street
-  - L5514 late frontage keeps every plan law
-  - L5528 fixture: the late run actually meets standing buildings and leaves frontage gaps (
-  - L5529 the late frontage moves no box beyond the highway's own verge (
-  - L5542 omitting a late frontage crossing leaves no new street dead end
-  - L5543 the late frontage uses at least main 01402a54e's strip plots on the identical dated city (
-  - L5547 the opposite diagonal has frontage and keeps every plan law
-  - L5549 the same dated input replays to the identical boxes, street codes and avenue marks
-  - L5555 the grid still passes beneath the diagonal highway, never across it at grade
-  - L5559 the + floor also holds along each frontage arm with its own origin (
-  - L5561 the frontage district keeps every existing plan law
-  - L5629 (RR1) fixture: the frontage arms run on past the highway's turns at both ends of its diagonal, and their runs end in the district
-  - L5630 (RR1) ...each run ends where it last crosses a street, none a stair step past it alongside that street (red before RR1: Jerus's boulevard)
-  - L5631 (RR1) ...and no run's tip is a dead end
-  - L5663 fixture: later arrivals open further frontage cells
-  - L5664 later frontage cells keep all standing boxes, old grid plots and plan laws (
+- **L925 1. the port: the prototype's test district, its own hashes and rules - proto2.py's plan, box for box**
+  - L944 every figure of the spec's 2.5 table, for each of its three budgets, is the prototype's
+  - L945 ...every building's box in the order placed, and every street plot, width and kind, the prototype's
+  - L946 ...and every check holds on each
+- **L954 2. the test district with the game's rules and hashes: the water rule, streets along a cut**
+  - L964 the checks hold for each budget
+  - L965 ...and every building has a place, as in the prototype
+  - L984 a building wider than an estate's strip both ways takes a whole estate cell, its spine closed (2.3)
+- **L992 3. the city's highways: none, and a straight row across the district (H5: no building beside one)**
+  - L1009 with none, the checks hold
+  - L1010 with a straight row, the checks hold: one network, beneath it, and no building beside it
+  - L1011 ...no building plot touches a highway plot, corners included
+  - L1012 ...the streets cross beneath it
+- **L1047 4. how full a district the plan can draw (spec 2.10): flat ground, every plot owned**
+  - L1080 the checks hold at every fill, his city and paved
+  - L1081 at 75% his city's buildings all have a place, as 2.10's table
+  - L1082 ...and at 92% the paved city's do not: the plan draws at most about 80% of a district (2.10, star M)
+- **L1310 5. MapCheck's fixture of Jerus's city: his city x 1 on the design's square city, every district; the dense screen**
+  - L1316 his city x 1
+  - L1318 every district of his city x 1 keeps every check
+  - L1319 ...in one network, each
+  - L1323 ...avenues are laid in his city x 1, and no box stands on an outer plot nor does the + floor along an avenue break (
+  - L1337 the dense screen's districts (x
+  - L1343 every district the dense screen shows keeps every check
+  - L1344 a district's plan, the dense screen's slowest, in no more than
+  - L1399 month
+  - L1401 at every
+  - L1404 ...the avenues were laid in the played city (
+  - L1407 ...the layouts fired: of
+- **L1470 7. estate cells laid to fit what they hold (0.7.90, ESTATE LINES): each estate-band type alone on flat ground, against the prototype's spine**
+  - L1502 each estate-band type alone holds as many in no more cells than on the prototype's spine, or more
+  - L1503 ...a 4 x 4 works in fewer: strips 8 deep, two rows of them to each, where the spine's 15 leave rows out of reach
+  - L1504 ...a 9 x 9 plant in fewer: three rows a cell where the spine holds two
+  - L1505 ...an 11 x 11 works in as many: no street layout of a 31-plot cell holds more than 4 (31 = 2 x 11 + 9)
+  - L1506 ...and every check holds on each, T junctions only in its estate cells
+  - L1516 the same inputs give the same plan, the full cells' layouts worked out afresh or known (each budget of the test district)
+- **L1558 8. industry and the outer kinds share estate cells (0.7.92, SHARED ESTATES): Jerus's mix on a flat district, the bands sharing and apart**
+  - L1570 with cells to spare the plan is the bands-apart plan, box for box and street for street (his roads, and none)
+  - L1571 ...and no outer kind stands in an industry cell
+  - L1592 with no cell left the outer kinds take industry's leftover ground: fewer of them without a place than with the bands apart
+  - L1594 ...every homes and industry building where it stood with the bands apart, in the same order (
+  - L1602 ...his roads too: fewer without a place than with the bands apart
+  - L1603 ...and every check holds on each, T junctions only in its estate cells
+- **L1765 10. homes cells' streets by a hash of their place (CL2): the comb, dropped crossings, brick**
+  - L1827 with combOnly each fixture's plan is 0.8.11's, box for box and street for street, every cell LAYOUT_TODAY
+  - L1828 with the variety on every check holds, each of the five fixtures
+  - L1861 in every fixture each open homes cell's layout is layoutOf of the seed and its place in the world (
+  - L1862 ...and the same Input planned twice gives the same buildings, streets and layouts
+  - L1882 ...LONG with a tenth more
+  - L1892 ...and another seed gives another layout to
+  - L1919 two neighbouring districts disagree along their seam on no more plots than with the comb (
+  - L1926 each fixture has no more dead ends than with the comb (
+  - L1927 ...and in LONG, SQUARED and BOULEVARD, where the ground cuts nothing, no cell of a varied layout has a dead end inside it (
+  - L1951 ...the counter sees a stub: one hung off a varied cell's street takes its dead ends from
+  - L1972 ...a homes cell the highway crosses keeps the comb, the others their place's layout, every check holding
+- **L2201 11. the order of arrival (batch CL3)**
+  - L2211 the fixture's types are in the table: a house, a shop, a works, a farm, a mine and a paved road
+  - L2247 a log that is one batch gives today's plan box for box, street for street and step for step (the dense flat mix, the test district at two budgets)
+  - L2248 ...its leftovers go on as {month, type} pairs, one for each without a place, with the batch's month
+  - L2249 ...and a carry of the batch's months joins its counts, the plan today's with the carry added to them
+  - L2272 a later month's arrivals move none placed before: every box of each month's plan stands in the next
+  - L2273 ...in a district that grew into new cells, where packing again from the counts moves buildings
+  - L2287 a departure frees its own box and moves nothing else: the newest house, then the newest works, gone - the plan has that box less and every other where it was
+  - L2289 ...and the arrival after it moves none: every box standing before it stands still
+  - L2296 ...a first-batch building leaves like any other, the newest of its type: fifteen houses gone, ten of them the later arrivals and five the batch's, each box f...
+  - L2301 ...one that had no place leaves the list of those without one: the district full of the largest farm, one gone, has one less without a place and every box wh...
+  - L2310 the first arrival a works: the nearest cell opened is an estate, the house after it opens the next as homes; packed from the counts the nearest is homes
+  - L2333 the farm, power plant, water works, car plant, truck depot and rail yard each open their cell from the far end of the growth order: a corner of the district'...
+  - L2334 ...where packed from the counts they open beside the homes, none at a corner
+  - L2339 a mine off its site opens its cell from the near end as any works: the cell after the homes', beside it (not at a corner)
+  - L2372 a district with a mine's site in the cell nearest the hub: the first homes cell opened is not beside it (two cells or more off)
+  - L2374 ...nor beside a mine standing on its site (a box of Input.mines)
+  - L2375 ...nor beside a mine the plan placed itself
+  - L2376 ...but with a site in every cell homes still open, in the cell nearest the hub as before
+  - L2398 the ladder is decided once: cells opened while the road was thin keep their layout and every street when the road grows (none squared, none a boulevard, the ...
+  - L2400 ...and cells opened after the road grew take it: some squared, some boulevards, where packed from the counts the first cell is squared
+  - L2407 ...road that comes after the first batch squares none of its cells and moves none of its buildings
+  - L2418 a plan is a pure function of its input: the same input twice, the same plan, box for box, street for street and leftover for leftover, the input as it was
+  - L2437 a carried pair arrives after its own month's buildings and moves none placed before: the plan with it has every box of the plan without, and a later pair mov...
+  - L2439 ...a pair of an earlier month is merged into that month and moves none of the months before it
+  - L2453 what a plan cannot place goes on as {month, type} pairs by month, each with the month it came in (an own building's record's, a carried one's pair's)
+  - L2474 a district given more than it can draw (a farm in each of its cells, and farms, houses and shops of five months more) passes on pairs from several months, th...
+  - L2477 ...its departure is a pair added at the end of the carry, {month, ~k} for the k-th pair, the list as it was up to its old end and nothing taken out of its mi...
+  - L2480 ...the carry counted by type is its arrivals less its departures: the house less, and the plan's own count of those left out the same
+  - L2485 ...a departure whose arrival is missing, comes after it, is itself a departure or has gone already counts for nothing: one arrival and its departure, a secon...
+  - L2495 the district after it places all it is sent, the house among them: no box left out, and a house in it for each pair of that type in the carry
+  - L2497 ...the carry with the departure added moves none of its boxes: the plan has the one box of the house that left less and every other where it stood
+  - L2506 ...with months of its own after the departure's, every box placed before it still stands but the house's, freed, and its plan takes the new months' homes
+  - L2508 ...whereas the same list with the house's pair taken out of its middle moves some of them, the fault this fixture causes
+  - L2516 a district full of the largest farm that is sent the house and cannot place it passes the departure on at the end of its own list, for the house's pair in th...
+  - L2526 a carried building that comes and goes within the first batch's months never stands: the plan is the plan without it, box for box
+  - L2528 ...one that goes after the first batch is placed with it and freed: the plan without it again, no farm standing
+  - L2539 the log is squared with the plan's counts: of a type the log holds more of, the counts' are placed - a log that is one batch gives today's plan from the coun...
+  - L2545 ...the newest beyond the counts are not the plan's, none placed: four fewer than the log's gives the plan of the log with four fewer arrivals, box for box
+  - L2550 ...of a type the log holds fewer of, the missing arrive last: five more than the log's, and every box of the plan without them stands
+  - L2552 ...every plan of this section,
+- **L2688 12. the ground bought: a district that buys land keeps its buildings where they stand (batch FX6)**
+  - L2715 the fixture: the district is full - the old ground leaves buildings without a place - and none of its boxes lies on the cells bought
+  - L2717 land bought after a month's arrivals keeps what stands where it stands: every box of that month's plan stands in the next, the purchase between
+  - L2718 ...and the arrivals after the purchase are placed, some on the cells bought
+  - L2719 ...the streets are joined on today's ground, every check holding
+  - L2720 ...where the same ground owned from the start moves boxes (the fault this section stands against)
+  - L2732 land bought inside a cell already open adds room there and moves nothing: the district is full, every box stands, the arrivals after the purchase are placed,...
+  - L2744 (a) the open cell's own streets are laid on the ground bought inside it: street plots on its new half, and none inside the cells' rings when the switch is off
+  - L2749 (b) the fixture: the two cells the purchase cuts are opened the same way in the plan that owned them whole (kind, layout, direction, square, boulevard): cells
+  - L2754 (b) the new half's streets are the cell's own: at least three quarters of the street plots the cell lays there owned whole are street plots of the cell bough...
+  - L2768 (c) more is built on the new half with the streets than without - the half bought alone, the arrivals after it having no other room - and every box that stoo...
+  - L2770 (d) the streets are joined on today's ground, every check holding, with the streets laid on ground bought
+  - L2771 (e) a plan is a pure function of its input: the plan with the streets laid on ground bought, made twice, is the same plan box for box and street for street
+  - L2775 a plan whose ground was all there at the start (every plot bought in month 0) is the plan with no dates, box for box and street for street
+  - L2782 land bought at or before the month the first batch stands on is ground from the start: the plan is the plan with no dates
+  - L2785 a plan is a pure function of its input: the plan with the land bought, made twice, is the same plan box for box and street for street
+- **L2811 12b. the + floor on ground bought: streets laid across an old cut stop a plot short of a + the plan allows nowhere else (FB5)**
+  - L2875 the fixture: the same arrivals on the ground owned from the start keep every check, and with the floor off the ground bought past a cut breaks the + rules in...
+  - L2877 with the floor every plan keeps every check, at every cut, the floor taking up plots on ground bought
+  - L2878 ...and it moves no box: every box of month
+  - L2879 ...and it takes up no street on ground bought but the plots it counts: at every cut the plan's streets laid there are the plan's without the floor less those...
+  - L2881 ...and costs no works its place: at every cut month
+  - L2882 a plan is a pure function of its input: a plan the floor took plots up in, made twice, is the same plan box for box and street for street
+- **L2927 12c. the + floor at a join along the cut: a join meets no street in a T within LATTICE plots of a +, a + to be when the ground past the c...**
+  - L2982 the fixture: with the + floor at a join off, a strip bought past the box runs the spine through the joins' T, a + within LATTICE plots of the line's, in some...
+  - L2984 with it every plan keeps every check, the + floor at a join turning joins
+  - L2985 ...and it moves no box: every box of month
+  - L2986 ...and costs no building its place: every plan places as many buildings with it as without
+  - L2987 a plan is a pure function of its input: a plan the + floor at a join turned a join in, made twice, is the same plan box for box and street for street
+  - L3000 the case where it was found, district (0, 0) of MapCheck 1's city on 0.9.208: without the + floor at a join two + junctions stand fewer than LATTICE plots apart
+- **L3064 13. the avenues (batch CL4): four at 45 degrees from the founding site, laid when a cell opens**
+  - L3087 (a) the fixture: every cell of the district is open, so each arm's whole staircase lies in open cells
+  - L3088 (a) each arm's staircase is laid plot for plot with its marks (M_DIAG, the arm, M_CORNER):
+  - L3090 (a) ...each a street of the role ROLE_ARTERIAL, the arms CityRuns.diagCode()'s, and the open cells the avenues cross counted
+  - L3091 (a) every check holds with them - one network, the + floor, reach, the surface - none of the
+  - L3100 (a) a cell left closed lays nothing of an avenue: its plots are laid when it opens (the fixture leaves cells closed that an arm crosses)
+  - L3117 (b) where an avenue meets a highway its plots there are beneath it (UNDER), never the highway's plot itself (
+  - L3119 (b) ...one network, no building beside the highway, every check holding
+  - L3135 (c) where an avenue meets the railway its plots there are a crossing, as an arterial's (
+  - L3136 (c) ...one network, every check holding
+  - L3160 (d) no avenue plot on a yard's or an interchange's reserve plot, and the avenue laid on both sides of each (
+  - L3161 (d) ...the plots not laid are counted (avenueBroken
+  - L3186 (e) water
+  - L3189 (e) water
+  - L3192 (e) ...every check holds with the water (one network or pieces the ground parts)
+  - L3225 (f) the condition caused from both sides: with latticeOnly estate streets meet an arm fewer than LATTICE steps from another junction (
+  - L3227 (f) ...every check holds on each of the
+  - L3246 (f) a homes cell an avenue crosses keeps the comb (
+  - L3281 (g) the fixture: cells open month by month across the arms (
+  - L3282 (g) every box of month m stands at month m + 1, with the avenues,
+  - L3283 (g) a cell's avenue plots are the same whichever month it opened, and every check holds each month
+  - L3287 (h) the same input twice is the same plan: boxes, streets, avenue marks and every count
+  - L3316 (h) two neighbouring districts lay the same avenue plots with the same marks on the column and on the row their frames share (an arm crosses each)
+  - L3352 (j) the fixture: the cells the arms leave the origin through open on the old ground, the avenue laid there, none on the half not yet bought
+  - L3354 (j) ground bought after its cell opened: the avenue is laid on it in the month it is bought, every plot (
+  - L3355 (j) ...every box of the month before the purchase stands after it, and every check holds
+  - L3362 (i) avenues are laid in his city x 1, every check holding with them (section 5)
+- **L3615 14. the curves (batch CL4, slice C): crescents far from the founding site, and the streets along a cut drawn smooth**
+  - L3634 (a) the fixture: long-block homes cells only (none squared), and beyond CRESCENT_FROM =
+  - L3636 (a) the crescents are exactly the cells the harness expects - the place's hash and CL2 layout, beyond the distance, uncrossed
+  - L3637 (a) each crescent's streets are its three long streets and the arc the harness walks out for its bulge, plot for plot (both bulges appear,
+  - L3639 (a) ...the arc joins its two rings in T junctions (the ring's plot at each end, the arc's beside it) and crosses its three long streets
+  - L3640 (a) ...its curve is the staircase from ring to ring and the circle of radius (INTERIOR + 1) / sqrt 2, a quarter turn from the middle of one ring plot to the ...
+  - L3641 (a) ...and its band is the plots a street-wide band along the arc reaches, no box standing on one (
+  - L3642 (a) every check holds - one network, the + floor, reach, the surface - and no building wider than a block stands in a crescent, whose blocks are never merged (
+  - L3653 (a) with road to spare the ladder squares homes cells (
+  - L3669 (a) crowded the ladder takes several builds (
+  - L3695 (b) nearer than CRESCENT_FROM no cell is a crescent, though the hash and CL2 layout would make
+  - L3696 (b) ...the threshold from both sides in one plan: of the cells the hash wants, those beyond the distance are crescents (
+  - L3728 (c) a crescent cell a railway plot is laid in (the same input with it) keeps the comb, the other crescents staying
+  - L3729 (c) ...so do the cells an avenue crosses: all
+  - L3749 (d) of the long-block cells beyond CRESCENT_FROM whose CL2 layout is not the comb, the crescents' share is CRESCENT_SHARE within 0.01 (
+  - L3750 (d) ...a third of all the cells are crescents (a third keep the comb, a sixth drop crossings, a sixth are brick) and the arc bulges each way in about half
+  - L3790 (c2) a cell the hash wants as a crescent whose arc the ground would not lay whole (water wider than a street's bridge) keeps its CL2 layout and is counted (
+  - L3792 (c2) ...every check holds with the ponds (one network or pieces the ground parts)
+  - L3799 (c2) with latticeOnly or combOnly no cell is a crescent and the plan lays no curve (
+  - L3807 (f) the same input twice is the same plan: boxes, streets, layouts, counts and every curve, its plots and its band
+  - L3837 (f) the fixture: cells open month by month beyond CRESCENT_FROM and crescents among them (
+  - L3838 (f) every box of month m stands at month m + 1, and every crescent of month m is the same curve at month m + 1 (the arc and its band, plot for plot), every c...
+  - L3861 (f) ground bought under a crescent's band after its cell opened stays free of buildings:
+  - L3867 (g) streets along a cut are drawn as curves in his city x 1, every check holding with them (section 5)
+  - L3949 (e) the fixture: the ground cuts cells and dead ends are joined along the cut (
+  - L3950 (e) each curve's plots run from the dead end's last plot to the street it meets, four-connected, the plots between the cut's join (ROLE_SHORE)
+  - L3951 (e) ...its line starts at the dead end's plot middle and ends at the met street's, and stays within one plot of its own plots' middles (at most
+  - L3952 (e) ...turns at no corner tighter than its radius allows: no corner over CURVE_RADIUS, none whose tangent is over half of a leg beside it (
+  - L3953 (e) ...the plots its band reaches beyond its own are kept free (
+  - L3955 (e) every check holds on the cut ground with its curves, and no building lacks a place that the same ground without them places (
+  - L3986 (g) crescents are laid at the rim of a real city, every check but the one network holding on the
+  - L4034 the order of arrival covers no less than
+  - L4036 ...every check holding on each of its plans
+  - L4037 ...each planned in no more than
+  - L4069 month
+  - L4131 every district of the save keeps every check (one network where the ground does not part it)
+  - L4132 ...each planned in no more than
+- **L4202 15. the runs dated: a run laid across built ground moves off it the buildings it lies across and no others; one lifted moves none (batche...**
+  - L4231 (a) the fixture: the yard lies across boxes the plan of the months before it has built, and the months after it bring buildings
+  - L4232 (a) a yard laid across built ground moves off it the boxes under it (
+  - L4235 (a) ...no box stands on the yard afterwards: those under it are built again in the district (movedOff
+  - L4237 (a) ...and every type is kept: the plan has as many of each, placed and without a place, as the plan with no run
+  - L4238 (b) the arrivals after the yard stand on none of its plots: a free plot a run is laid on is barred
+  - L4239 (a) where the same yard is there from the start, with no dates, the plan moves boxes (the fault this section stands against)
+  - L4252 (c) the fixture: a house comes after month
+  - L4261 (c) a yard lifted moves none of the boxes standing: every box of the plan with it standing stands in the plan with it gone
+  - L4263 (c) ...the arrivals while it stood are on none of its ground
+  - L4264 (c) ...and the ground it left is room again: some of the arrivals after it stand on it
+  - L4265 (c) a plan is a pure function of its input: the plan with the yard come and gone, made twice, is the same plan box for box and street for street
+  - L4280 (d) the fixture: boxes stand on the highway's row or in its verge, and the months after it bring buildings
+  - L4281 (d) a highway laid beside built ground moves off it the boxes on it and in its verge (
+  - L4284 (d) ...none stands on the highway or beside it afterwards, the arrivals after it included: its verge (H5) bars the plots about it, and those it moved are bui...
+  - L4286 (d) ...and every type is kept: the plan has as many of each, placed and without a place, as the plan with no run
+  - L4287 (d) where the same highway is there from the start, with no dates, the plan moves boxes
+  - L4296 (e) records dated at or before the month the first batch stands on are the ground from the start: the plan is the plan with no records, box for box and stree...
+  - L4314 (f) the fixture: the railway lies across boxes the plan stood on, with the log and with its first batch alone
+  - L4315 (f) a run laid after the log's last month moves off it the boxes it lies across (
+  - L4319 (f) ...so does one laid after the first batch of a log that is one batch and no more (
+  - L4324 (g) a plan is a pure function of its input: the plans with the yard and with the highway laid, each made twice, are the same plan box for box and street for ...
+- **L4458 15b. buildings move off a run: a highway and a yard laid across standing boxes leave none on them or on the highway's verge, every type k...**
+  - L4478 (1) the fixture: the yard and the highway's verge share no plot, each lies across boxes the plan of the months before has built, and the district has room (n...
+  - L4480 (1) a highway and a yard laid across standing boxes leave none on them or on the highway's verge: not one of the
+  - L4482 (1) ...exactly the boxes they lie across moved (
+  - L4484 (1) ...every type is kept, placed and without a place together, as in the plan with no runs
+  - L4491 (2) a run laid after the log's last month moves the boxes it lies across and no others:
+  - L4510 (2) ...built again nearby: of the
+  - L4518 (2) ...records of an earlier month that lie across no box do not hide the month's that do: the
+  - L4525 (3) the plan of the month the runs are laid (
+  - L4533 (3) ...a run laid in a month with no arrivals: the plan of that month (
+  - L4547 (3) ...and in a month before a departure: the 40 houses that leave in month
+  - L4559 (4) the fixture: the district is too small for its log (
+  - L4560 (4) a moved box the district cannot hold goes on to the next district (
+  - L4562 (4) ...through the overflow log, append-only in the order of its months: the pairs of the months before the runs are the plan's with no runs, the moved boxes...
+  - L4567 (5) a plan is a pure function of its input: the plans with the runs across, each made twice, are the same plan box for box and street for street
+- **L4729 15c. the ground kept: a plan that lays the runs' records and adds the land bought works out again only the ground they touch, and is the ...**
+  - L4771 a pass that would work more than
+  - L4783 ...the same plan both ways:
+  - L4795 ...and the kept ground costs no more than the whole ground worked out each time
+- **L4825 16. the far bank: a district cut by a river no bridge crosses surfaces its hub's network before the streets beyond it (FW3)**
+  - L4831 the fixture parts the district: streets on both banks, the far bank's not on the network
+  - L4837 (a) road short of the network's full width goes on the network alone: the far bank is dealt none
+  - L4843 (b) the network takes its full width first, and the far bank only what is left (
+- **L4915 17. no street piece walled in by buildings: MapCheck 1's city, every district as the map draws it, the carry from the districts before it...**
+  - L4933 MapCheck 1's city, month
+  - L4956 fixture: the river city causes a street piece the buildings enclose (
+  - L4957 every district as the map draws it keeps every check: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
+  - L4958 ...none left with a piece the ground does not part, in MapCheck's city or this harness's
+  - L4959 ...planned again at most
+  - L4960 ...and a pure function: the same district, the same plan, boxes and streets, the same ways kept clear
+  - L4978 ...the same districts planned with no log keep every check, and every building is placed or left out, once
+- **L5020 18. no street piece walled in by the houses on a resource field: a band of mine sites across a cell, one block of the field in it, the ho...**
+  - L5037 fixture: the cell's streets west of the band and east of it were two pieces that only the field's houses stood between
+  - L5039 fixture: the field is built on (houses stand on its plots beside the way)
+  - L5040 ...the streets one network: the join crossed the houses on the field's plots as it crosses any belt of houses
+  - L5041 ...every check holds: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
+  - L5042 ...the way crosses at most WALL_MOST (
+  - L5044 ...and a pure function: the same district, the same plan, boxes and streets
+  - L5057 ...none left apart: no district of MapCheck's played city, its river fixture, sections 5 and 6, or this section's has a piece the ground does not part
+- **L5063 18b. a walled field belt keeps its way as later houses arrive (DM2)**
+  - L5104 fixture: the dated field belt has a wall way before its arrivals end
+  - L5105 the field belt's later arrivals move no standing box
+  - L5106 the field belt remains one street network through every later month
+  - L5107 no building stands on a kept plot in any month
+  - L5108 new ways have bounded retries, and incoming active ways need no new discovery
+  - L5109 the planner leaves its input wall journal unchanged
+  - L5110 the recorded plan replays identically without adding another wall event
+  - L5115 a field belt first drawn after every arrival has the watched belt's boxes, streets and wall history
+  - L5124 fixture: a first batch alone discovers a field-belt wall way
+  - L5125 a way discovered after the first batch replays in the same phase, with the same boxes, streets and journal
+- **L5131 18c. wall events displace only their boxes and release room for later arrivals (DM2)**
+  - L5143 a dated way displaces its one intersecting box, with every other box standing and no box on its plot
+  - L5149 a way's release preserves every standing box and its earlier displacement
+  - L5154 a later arrival can use the released plot without moving another box
+- **L5160 18d. the first exclusion preserves the raw arrival history and its first-batch boundary (DM2)**
+  - L5187 the source records the excluded unit at month 3, with its type, signed departure and excluded total
+  - L5202 fixture: the excluded unit stood before the adjustment, with later first-month records and mixed departures and arrivals
+  - L5204 the first exclusion leaves every earlier raw record and the original first-batch boundary intact
+  - L5205 the exclusion is one departure at its actual month
+  - L5206 the first exclusion moves no other standing building (
+  - L5208 merging and replaying the exclusion preserve every source record, total, stamp and raw-log boundary
+  - L5210 a repeated input has the same merged history and layout
+  - L5216 the source records the unit's return at month 4, preserving its departure and clearing the excluded total
+  - L5228 the returned unit arrives at its own month, with the exact earlier raw history and first batch preserved
+  - L5231 the returned unit adds one box and moves no building that stood through its exclusion
+  - L5234 replaying the returned unit preserves every source byte array and state, the merged flow and the layout
+- **L5258 18e. a purchase releases an unused wall way in the current picture's month (DM2)**
+  - L5283 fixture: an earlier recorded way displaced one box and remains kept until the purchase
+  - L5285 the current-month purchase releases the unused way at its actual month, with no future wall record
+  - L5286 the purchase and release move no standing box
+  - L5291 the current-month purchase replays the same boxes, streets and wall journal
+- **L5404 18f. a mine growing ring by ring over the houses on its field moves each once: built again off the field, or sent on (DM5)**
+  - L5411 fixture: the houses spill onto the field, the rings cross them, and the cells off the field have room for some of them and not for all
+  - L5413 a mine's ring moves exactly the boxes it crosses (
+  - L5414 ...each of them is built again off the field or sent on at the ring's month, none lost and the carry only appended to
+  - L5416 ...and none of them is moved again by a later ring
+  - L5417 ...where 0.9.244 built them again in the next ring's way and moved them again (
+  - L5419 houses that come afterwards are still built on the field last, and a run's moved boxes too
+- **L5446 19. no avenue through an interchange (batch MF2): an avenue laid before a cloverleaf's reserve stops at the reserve's edge, as one laid a...**
+  - L5464 fixture (the reserve from the arm's step
+  - L5499 a reserve laid after its avenue (step
+  - L5501 ...what the plan took up of the streets the plan before it had in the box is the avenue's alone (
+  - L5503 ...the avenue stands on both sides of the reserve as its twin's does, in each month (
+  - L5505 ...no building off the reserve moved (
+- **L5531 20. frontage avenues along a diagonal highway: the wedges built and the grid streets joined**
+  - L5619 fixture: the district is full (every cell open) and the highway runs through it across its cells, with ground on both sides of it
+  - L5620 the strips beside the highway's verge are used as the same district uses them with no highway:
+  - L5622 no grid street runs to the verge and ends there without a street along the highway to join (
+  - L5640 a late diagonal highway preserves every existing grid street
+  - L5641 late frontage keeps every plan law
+  - L5655 fixture: the late run actually meets standing buildings and leaves frontage gaps (
+  - L5656 the late frontage moves no box beyond the highway's own verge (
+  - L5669 omitting a late frontage crossing leaves no new street dead end
+  - L5670 the late frontage uses at least main 01402a54e's strip plots on the identical dated city (
+  - L5674 the opposite diagonal has frontage and keeps every plan law
+  - L5676 the same dated input replays to the identical boxes, street codes and avenue marks
+  - L5682 the grid still passes beneath the diagonal highway, never across it at grade
+  - L5686 the + floor also holds along each frontage arm with its own origin (
+  - L5688 the frontage district keeps every existing plan law
+  - L5756 (RR1) fixture: the frontage arms run on past the highway's turns at both ends of its diagonal, and their runs end in the district
+  - L5757 (RR1) ...each run ends where it last crosses a street, none a stair step past it alongside that street (red before RR1: Jerus's boulevard)
+  - L5758 (RR1) ...and no run's tip is a dead end
+  - L5790 fixture: later arrivals open further frontage cells
+  - L5791 later frontage cells keep all standing boxes, old grid plots and plan laws (
 
 ## PlantFreightCheck.java - 63 labelled assertions
 

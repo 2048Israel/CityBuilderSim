@@ -1008,6 +1008,9 @@ public final class DistrictPlan {
     /** Street plots laid on ground bought and taken up again for the + floor (Builder.floorBought(), FB5): a harness's figure. */
     public int boughtFloored;
 
+    /** Dead ends whose join along the cut was refused a street it would meet in a T fewer than LATTICE plots from a + (Builder.shore(), PX2): a harness's figure. */
+    public int joinsFloored;
+
     /** The most wall retries at one source month (for an unlogged plan, its rebuilds), and the plots kept clear in the returned picture. */
     public int wallTries, wallClear;
     /** The wall-way journal returned for the map to keep, including this plan's discoveries (DM2). */
@@ -1248,7 +1251,7 @@ public final class DistrictPlan {
         int cvKeepN, cvCurveN, cvOff;
         Curve[] cvCurves;
         final List<int[]> unplacedAt = new ArrayList<>();
-        int shoreJoins, strays, mergesRefused, mergesUndone, onFields, boughtStreets, boughtCells;
+        int shoreJoins, joinsFloored, strays, mergesRefused, mergesUndone, onFields, boughtStreets, boughtCells;
     }
 
     /** src's first n into dst, a new array where dst is null or shorter (KEPT): dst, or the array made. */
@@ -1300,6 +1303,9 @@ public final class DistrictPlan {
 
     /** Whether a + the streets laid on ground bought make against the plan's rules is stopped a plot short (Builder.floorBought(), FB5): true in play; a harness sets it false to show the case its fixture causes. */
     static volatile boolean floorOnBought = true;
+
+    /** Whether a join along a cut keeps the + floor where it meets a street in a T (Builder.shore(), PX2): true in play; a harness sets it false to show the case its fixture causes. */
+    static volatile boolean floorOnJoins = true;
 
     /** Whether each limited pass of the ground is followed by the whole ground worked out, every array it writes compared with what the pass left, the plots that differ counted in groundDiffers: false in play (a harness's check, PlanCheck 15c). */
     static volatile boolean verifyGround;
@@ -3862,6 +3868,7 @@ public final class DistrictPlan {
             t.cellMerged = copyInto(out.cellMerged, t.cellMerged);
             t.cellStreets = copyInto(out.cellStreets, CELLS, t.cellStreets);
             t.shoreJoins = out.shoreJoins;
+            t.joinsFloored = out.joinsFloored;
             t.strays = out.strays;
             t.mergesRefused = out.mergesRefused;
             t.mergesUndone = out.mergesUndone;
@@ -3927,6 +3934,7 @@ public final class DistrictPlan {
             System.arraycopy(t.cellMerged, 0, out.cellMerged, 0, CELLS);
             System.arraycopy(t.cellStreets, 0, out.cellStreets, 0, CELLS);
             out.shoreJoins = t.shoreJoins;
+            out.joinsFloored = t.joinsFloored;
             out.strays = t.strays;
             out.mergesRefused = t.mergesRefused;
             out.mergesUndone = t.mergesUndone;
@@ -5632,6 +5640,15 @@ public final class DistrictPlan {
          * shortest way over dry ground in the ring's box, every plot beside
          * the cut, touching no street but the one it ends on, which it meets
          * in a T. The dead ends taken row by row. The joins laid.
+         *
+         * THE + FLOOR AT THE JOIN (PX2, 2026-12-07). The T a join makes is a + to be: its open side faces the cut, where the
+         * cell's line runs on once the city buys the ground past it (cellsOnGrown()). So a join meets no street in a T fewer
+         * than LATTICE plots along a street from a + that stands (joinBreaks()); its walk goes on to another street, or the
+         * dead end waits for the ground, a stub at the city's edge. The switch is floorOnJoins.
+         * WHY: on 0.9.208's MapCheck 1 city, homes cell 10 of district (0, 0) opened at m73 on 200 of its plots: its spine
+         * (y 48) ended at the cut 3 plots from its + at (72, 48), and two joins met that end from north and south, a T. At
+         * m120 the city bought a strip past the cut and the spine ran on through the T, a + 3 plots from the other, which
+         * floorBought() kept: the only plot laid in that call was the arm that joined the rest of the strip's spine.
          */
         int shore(int bx0, int by0, int bx1, int by1) {
             int joined = 0;
@@ -5676,6 +5693,7 @@ public final class DistrictPlan {
                     // The walk's marks are stamped (BITS): a plot is reached when seen[] holds this walk's stamp.
                     int st = ++shoreStamp;
                     int qh = 0, qt = 0, end = -1, target = -1;
+                    boolean refused = false;
                     from[(y - by0) * bw + (x - bx0)] = -1;
                     seen[(y - by0) * bw + (x - bx0)] = st;
                     q[qt++] = p0;
@@ -5701,6 +5719,8 @@ public final class DistrictPlan {
                                 int s = sy * FRAME + sx;
                                 if (s == u || !(str[s] || under[s])) continue;
                                 if (stub[s] || streetNeighbours(s) > 2 || hit >= 0) bad = true;
+                                // The T it would make, a + to be, keeps the + floor (PX2).
+                                else if (floorOnJoins && streetNeighbours(s) == 2 && joinBreaks(s)) { bad = true; refused = true; }
                                 else hit = s;
                             }
                             if (bad) continue;
@@ -5710,6 +5730,7 @@ public final class DistrictPlan {
                             q[qt++] = a;
                         }
                     }
+                    if (refused && bOut != null) bOut.joinsFloored++;
                     if (end < 0) continue;
                     int walked = 0;
                     for (int ai = (end / FRAME - by0) * bw + (end % FRAME - bx0); ai >= 0 && from[ai] != -1; ai = from[ai]) {
@@ -5736,6 +5757,23 @@ public final class DistrictPlan {
             for (int k = 0; k < nStub; k++) stub[stubAt[k]] = false;
             nStub = 0;
             return joined;
+        }
+
+        /**
+         * Whether street plot s, made a T by a join (shore()), would stand fewer than LATTICE plots along a street from a + (plusAt()):
+         * the + floor (spec 2.4) the T keeps for when a street comes to its open side, as plusBreaks() counts a T for a + laid on
+         * ground bought (PX2).
+         */
+        boolean joinBreaks(int s) {
+            for (int d = 0; d < 4; d++) {
+                int q = s;
+                for (int k = 1; k < LATTICE; k++) {
+                    q = stepOf(q, d);
+                    if (q < 0 || !road(q)) break;
+                    if (plusAt(q)) return true;
+                }
+            }
+            return false;
         }
 
         /** shore()'s stub, its plots (stubAt, nStub), and its walk's stamp a plot (shoreSeen against shoreStamp). */
