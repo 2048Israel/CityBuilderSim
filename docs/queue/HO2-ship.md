@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HO2-r1BFX3FC -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — HO2, Owners through life — 2026-12-07, ready, see docs/queue/HO2-notes.md
