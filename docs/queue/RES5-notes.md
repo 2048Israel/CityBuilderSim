@@ -76,7 +76,7 @@ a cohort ask that stops falling at 80% and rises with the quote. RES5 builds to 
   out of `wanted`, but search's unmet-need loop still told the class the first unmet choice, so when the lot ran out the tenants
   left over leaned the quote that the lot's supply had never been counted in. The loop now skips an exit's let homes too.
 - **The tick at intake** (REV-RES5 4): a cohort's ask is struck at intake, and an exit's at `exit()`, at max(tick, quote), as the
-  first listing strikes one. A positive quote under the tick struck an ask under it that nothing raised: the listing repairs only
+  first listing strikes one (`struck`); a class with no quote yet leaves them unstruck for the first listing, as before. A positive quote under the tick struck an ask under it that nothing raised: the listing repairs only
   an ask not struck, and the markdown touches only asks over the tick.
 - The funnel counts an exit's structures as shed (`Game.retire` returns the decision's quantity), so the distress rule does not
   also run that month, as with a scrap; Real Estate's line reads "Put N homes of KIND up for sale - REASON".
@@ -173,12 +173,13 @@ RES5Check run, the source restored; RES5Check 101 checks, about 11 s):
 | M23 a tenant's unmet ask of its exit home told to the class (REV-RES5 2) | 15 |
 | M24 the first band law: three months a band from intake (REV-RES5 3) | 16 (the fresh homes join the row listed a month or two) |
 | M25 rows that meet take the dearer ask (REV-RES5 3) | 16 |
-| M26 a cohort taken in at a quote under the tick (REV-RES5 4) | 17 |
-| M27 an exit put up at a quote under the tick (REV-RES5 4) | 17 |
+| M26 homes taken in at a quote under the tick, a cohort's and an exit's (`struck`, REV-RES5 4) | 17 |
 | M28 a cohort's months listed not counted (REV-RES5 3) | 16 |
 
-M3, M4, M11, M17, M18 and M22 to M28 were run on the mends (a2e5b3fa0's tree; M3, M11, M17 and M18's lines changed with them, M11's
-to the new band function); the rest on 786f08f2c's, their lines unchanged since.
+M3, M4, M11, M17, M18, M22 to M25 and M28 were run on the mends (a2e5b3fa0's tree; M3, M11, M17 and M18's lines changed with them,
+M11's to the new band function), M26 on 1554ab747's; the rest on 786f08f2c's, their lines unchanged since. The floor's other side,
+a class with no quote left unstruck for its first listing, is HomeMarketCheck 18's: red on a2e5b3fa0, whose floor took a missing
+quote as one and listed an estate at the tick.
 
 ## 5. Played: slot 6, 60 months at 0.5, 1 and 2% (a scratch copy, this laptop)
 
@@ -187,14 +188,16 @@ by a driver kept with this laptop's scratch (`Res5Played`): at load 2% of each f
 exit through `HomeMarket.exit` (the call `Game.retire` makes), 99,256 homes in 7 rows, all of them let; then 60 months of the
 whole game, MARKDOWN set per run. The rules themselves put nothing up in any run: the played city's Real Estate builds and
 holds through all 60 months ("months the rules put homes up: 0"). The control is the same copy with nothing put up. The runs
-are a2e5b3fa0's, after REV-RES5's mends (the classes copied to scratch); 786f08f2c's, before them, are the last bullet.
+are 1554ab747's, after REV-RES5's mends (the classes copied to scratch; a2e5b3fa0's, before the floor's fix for a class with no
+quote, gave the same figures to the home and the cent, every class of the played city being quoted); 786f08f2c's, before the
+mends, are the last bullet.
 
 | run | exit sold in 60 months | months listed (sold) | unsold at the end | carry of the unsold, 60 months | exits' markdown | quotes at the end / at load | cohorts sold; months listed; rows at most | month, mean |
 |---|---|---|---|---|---|---|---|---|
-| control, nothing put up | - | - | - | - | - | 0.911 | 115,373; 0.47; 2,152 | 1,046 ms |
-| 0.5% | 33,037 (33.3%) | 21.9 | 66,219 | 79.1 M | 122.7 M | 0.694 | 114,432; 2.61; 5,574 | 1,116 ms |
-| **1%** | 50,633 (51.0%) | 27.1 | 48,623 | 73.2 M | 200.7 M | 0.644 | 113,101; 1.98; 5,267 | 1,132 ms |
-| 2% | 96,472 (97.2%) | 25.6 | 2,784 | 48.3 M | 237.8 M | 0.736 | 119,468; 2.43; 5,239 | 1,118 ms |
+| control, nothing put up | - | - | - | - | - | 0.911 | 115,373; 0.47; 2,152 | 1,070 ms |
+| 0.5% | 33,037 (33.3%) | 21.9 | 66,219 | 79.1 M | 122.7 M | 0.694 | 114,432; 2.61; 5,574 | 1,106 ms |
+| **1%** | 50,633 (51.0%) | 27.1 | 48,623 | 73.2 M | 200.7 M | 0.644 | 113,101; 1.98; 5,267 | 1,077 ms |
+| 2% | 96,472 (97.2%) | 25.6 | 2,784 | 48.3 M | 237.8 M | 0.736 | 119,468; 2.43; 5,239 | 1,121 ms |
 
 (money in the city's units; carry = the unsold exit homes' tax, common fee, owner's cost and heat, summed over the months; the
 quotes weighted by Real Estate's homes, every class and the exit's classes within 0.0004 of each other.)
@@ -229,7 +232,7 @@ quotes weighted by Real Estate's homes, every class and the exit's classes withi
   the 1% run's exit sells 6,600 fewer and the cohorts 4,200 more (most likely as rows that meet now take the lower ask, so the
   estates and leavers stand cheaper beside the exit's vacant homes; not traced); one path each, the same picture: the rate sets what
   is left, the tenants the months.
-  The A/B above was measured on 786f08f2c's tree; on this laptop the control's month is 1,046 ms after the mends against 1,088 ms
+  The A/B above was measured on 786f08f2c's tree; on this laptop the control's month is 1,070 ms after the mends against 1,088 ms
   before, in the same driver (load noise either way).
 - **The markdown stays 1%**, the spec's selected start (section 6.2): the played evidence leans to 2% (more sold, less carry, the
   quote higher at the end), but it is one city, one shock no rule made and one path per rate, and the spec keeps 2% as the
