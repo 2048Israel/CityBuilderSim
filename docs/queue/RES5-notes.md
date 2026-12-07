@@ -396,15 +396,27 @@ listed 20 months or more asked .8 of it), then 1% less a month. That is the new 
   word on it: not this batch's, and no figure here argues for it beyond the one played city.
 
 
-## 8. Where it stands (04:14, 12-07, before the laptop's 05:00 restart)
+## 8. Where it stands (04:17, 12-07, before the laptop's 05:00 restart)
 
-The 80 is scored and recorded (5a), and "RES5 80 done" has been mailed (03:15). The ALL dry run started at 03:18 on the
-orchestrator's go, from d801fa34f. It runs on the gate box as `/home/jerus/cbs/runs/cbs-gate-RES5-TzfBbUMG` (compiled 03:18:50,
-suite running), and its output is `target/RES5-dry.txt` here. If the restart cuts it off, read that run's `ship.log` on the box;
-the orchestrator looks at it after the boot. When green, the ship file's first line becomes
-`<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-RES5-TzfBbUMG -->`, dropping the provisional marker in its own commit (checked gone
-on origin), then "RES5 ready <commit>, dry <run>" is mailed and `bus.sh state RES5 ready` run. When red, the red lines are mailed,
-with no mend before the boot.
+The 80 is scored and recorded (5a), and "RES5 80 done" was mailed at 03:15.
+
+**The ALL dry run is red.** It ran from d801fa34f as `/home/jerus/cbs/runs/cbs-gate-RES5-TzfBbUMG` (03:18 to 04:15, suite 3,418 s,
+gate exit 1), with two NEW reds and no known ones. Both were mailed to the orchestrator at 04:16. By its rule nothing is mended
+before the boot.
+
+- **PriceLevelCheck**: all four twins (`--twin`, `--twin-built`, `--twin-played`, `--twin-town`) say "the twins part only where
+  rounding parts two cities of one level" FAIL, as does "every live nominal series equal over the factor within 1e-9". The worst
+  is 4.78e-05 in sector.Real Estate.cash at m9, then bank.deposits 1.2e-05; cash and rent are at 1e-8 to 1e-9. First reading:
+  the ask grid is anchored on an absolute tick, so `gridFloor(k q) != k gridFloor(q)`, and a city at another price level picks
+  other points unless its tick scales with the level. A reform scales the tick (RES5Check 20); a twin founded or built at the
+  level does not. To do after the boot: read how PriceLevelCheck makes its twins (`Where PriceLevelCheck`), then tie the tick
+  to the price level the city is founded at, so the twins meet within 1e-9. Restate nothing; this is a defect.
+- **AutoBuildCheck**, 1 failed: "...and every reason it gave was true". Seven WIRES holds of a Diesel Station were not true at
+  m264 to m270 (the log is `clone/target/checks/AutoBuildCheck.log` in the run). The played city's path moves under RES5. Not yet
+  read; it may be a latent hold-reason gap the new path exposes. To do after the boot: run AutoBuildCheck on main and on the
+  branch here, and read the WIRES hold's reason against the city at m264.
+- The pick missed both: neither was in my named set. After the mend, run both, plus RES5Check, HomeMarketCheck and
+  SaveFileCheck, then a fresh ALL dry run on the orchestrator's go.
 
 ## For the manual (not this batch's to publish: the page's next edition)
 
