@@ -18,6 +18,9 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.291 — MED3, Health: the medical rows' steps — 2026-12-07, ready, see docs/queue/MED3-notes.md
+The medical rows now move the causes they act on (health.md §10.2, ★4 (a), ★5 (a)). `CausesOfDeath.STEPS` gains insulin by band (teens .58, adults .931, DK-9), angioplasty, statins and the workplace smoking ban on heart disease in adults and seniors (Ontario's decomposition, HD-24), imatinib and checkpoint immunotherapy on cancer from the teens up, and PCV7 on babies' pneumonia (.61, G-M9). Each factor is a sourced dial computed from its parts. History holds each step: the diabetes knots at 1922 and 1925, and a babies' pneumonia history to 2006, added to what the swing keeps. A city founded the 1900 way that finds a row ahead of the world takes its step that many months early. `research.json` gains M11, M13-M18, M21, M22 and L6 in date order, all in `MedicalRows.CODES`; M14, M15, M16, M18, M21 and M22 are dated entries that move nothing. `MedicineCheck` section 8 (233 assertions, five mutations red), `CausesOfDeathCheck` sections 12-14 restated, and `ResearchCheck`'s counts restated. No save change.
+
 ### 0.9.290 — UX26, The chain's Picture, every sector together — 2026-12-06, ready, see docs/queue/UX26-notes.md
 Sectors > The chain opens a combined Picture in Wide: every sector on its stage,
 its works and stocks beside the month's trades, bought abroad at the left and sold

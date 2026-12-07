@@ -1,11 +1,14 @@
-# gate of Merge batch/UX26: after UX25: The chain's Picture, every sector combined at the same detail (Jerus, 12-02 13:0x: "a total as well aka all combined in an enormous diagram"; UX19E's mockups 20, 21 and 24 to 26, his yes 13:4x): `ChainView.picture` staged from the ground to the final buyers, each sector with its works, runs, gates and tank; abroad a node at both edges and three tiles (imported, exported, the balance; the sale record's measure named, TPF1 the gap); Only abroad; a good lights its path, a sector all through it; UX24's camera (zoom, pan, fit); replaces UX19B's mockup 18; `ChainPictureCheck`; two slices, 0.9.290
+# gate of Merge batch/MED3: health: the medical rows' steps (after R6f and MED2). PM2 by band, M7, M10, L6, M13, M17 and M11 as steps on today's causes. M11, M13-M18, M21, M22 and L6 into `research.json` in date order, the rows with no effect by 2024 as dated entries; M14 on general care's stays by R6f's rule. On MED1's ★4 and ★5, 0.9.291
 # date: 2026-12-07
 # earth-2.bin: named
-# nightly: 2026-12-06 03:02 0.9.286 ed9b03600 4,000 months: RED, exit 1 in 588 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 4 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-06-ed9b03600-v0aRqI6A
-# suite: 298 harnesses run in 3597s: 289 passed, 9 failed
+# nightly: 2026-12-07 03:03 0.9.290 3f84a1bb5 4,000 months: RED, exit 1 in 429 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-07-3f84a1bb5-d2AowBeD
+# suite: 301 harnesses run in 3329s: 289 passed, 12 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
+HousingDoorCheck | exit 1
+HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
+HousingDoorCheck | HousingDoorCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -22,23 +25,30 @@ MonetaryCheck | (c) contrary town 21 names its cause: a grocery shortage in the 
 MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
 MonetaryCheck | 3 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  2.9533079835 != 2.9533096718  (5.72e-07 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  36.9815584230 != 36.9797630564  (4.85e-05 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000456066 != 0.0000456063  (6.77e-06 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  0.6697684749 != 0.6696979769  (0.000105 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0037611982 != 0.0037607911  (0.000108 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  296.0771692441 != 296.0762251903  (3.19e-06 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  204.2347244968 != 204.2464630010  (5.75e-05 apart)
+DenominationCheck | a decade on, output is the same                                FAIL  2.9026580856 != 2.9024493246  (7.19e-05 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  37.0469169439 != 37.0463581820  (1.51e-05 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000448560 != 0.0000448500  (0.000135 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.6661395964 != 0.6661214322  (2.73e-05 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0037714635 != 0.0037716778  (5.68e-05 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  294.9780160206 != 294.9767641881  (4.24e-06 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  204.5311306670 != 204.5423852345  (5.50e-05 apart)
 DenominationCheck | 7 FAILED
-PriceLevelCheck | exit 1
-PriceLevelCheck | --twin-played: the twins part only where rounding parts two cities of one level (month 71: 0 same-level pairs and 1 across) FAIL
-PriceLevelCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+KeptCheck | exit 1
+KeptCheck | the land office with a short buy said (the vault's dollars) opened: the redraw and the next equal a page built new FAIL
+KeptCheck | 1 FAILED
+ChainPictureCheck | exit 1
+ChainPictureCheck | 5. the played m2406 city's retired Automotive has no works, stock or trade edges FAIL
+ChainPictureCheck | ChainPictureCheck: 1 FAILED
+HomeMarketCheck | exit 1
+HomeMarketCheck | the asks as they stand: every figure of the two ways agrees to the cent (the market, the positions, the titles, the cash, the bank, Real Estate's debt): ledger.titles has 23 rows against 24 FAIL
+HomeMarketCheck | a cell short of savings, so later asks are refused: every figure of the two ways agrees to the cent (the market, the positions, the titles, the cash, the bank, Real Estate's debt): ledger.titles has 23 rows against 24 FAIL
+HomeMarketCheck | Real Estate's vacant homes of a class let after the asks: its listings stand on nothing: every figure of the two ways agrees to the cent (the market, the positions, the titles, the cash, the bank, Real Estate's debt): ledger.titles has 23 rows against 24 FAIL
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  2 Rod Mills, 2.5 minutes
 CopperRefiningCheck | 1 FAILED

@@ -27,20 +27,20 @@ import java.util.regex.Pattern;
  * The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses
  * what is not a discovery (R2, slice A: ResearchCatalog and research.json; docs/studies/research-design.md 4, research-1900.md 8).
  *
- * WHY. research.json is 96 entries, 91 typed from two studies' tables, the near future's three (R6b) and the speculative tier's two (R6d), and a wrong figure in it is no error anywhere: a discovery a year late is an
+ * WHY. research.json is 113 entries, 108 typed from the studies' tables (the first two studies' 91, the 1996-2024 study's 17 of which MED3's ten), the near future's three (R6b) and the speculative tier's two (R6d), and a wrong figure in it is no error anywhere: a discovery a year late is an
  * oxygen converter that arrives in 1953, and nobody sees it until the ensemble moves. So the dates, the needs, the work and the fees are held to
  * the studies' tables here, with spot values typed out below as the specification and not read back from the class under test; the law rows are
  * held to PolicyDates, whose dates the Policy gate already reads, so the catalogue and the gate cannot disagree about when a lever opens.
  *
  * What it has to prove:
  *
- *   1. THE FILE READS. The packaged file gives 103 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
+ *   1. THE FILE READS. The packaged file gives 113 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
  *      unique and in the studies' order, the near future's FE1, FE2 and FE4 and the speculative tier's FE8 and FE10 after them; the counts by prefix and by field are the studies'; the
  *      field follows the code (the second letter of an F code); every entry has a name, a world, a touches and an effect; the kinds, the kind
  *      notes and the names of a few are the tables'.
- *   2. NEEDS. Every need is a code in the catalogue, no entry needs itself, history dates each need no later than its entry; the tables' 30
- *      needs of 26 entries and the near future's 3 of 2 are there; M1 needs PM6 (research-1900 8.6), E18 needs E13 and E9, PE17 needs PE14, E22 needs E6, M12 needs M9, B10 needs B1 and B2.
- *   3. HISTORY'S DATES. Every entry's world month is PolicyDates.monthOf() of its year and month; every original non-F row is 1900 to 1995 but E21, E22, M12, L8, L9 (HO4), B10 and E25 (PW3), which are 1996 to 2024, every F row
+ *   2. NEEDS. Every need is a code in the catalogue, no entry needs itself, history dates each need no later than its entry; the tables' 31
+ *      needs of 27 entries and the near future's 3 of 2 are there; M1 needs PM6 (research-1900 8.6), E18 needs E13 and E9, PE17 needs PE14, E22 needs E6, M12 needs M9, M14 needs M7 (MED3), B10 needs B1 and B2.
+ *   3. HISTORY'S DATES. Every entry's world month is PolicyDates.monthOf() of its year and month; every original non-F row is 1900 to 1995 but E21, E22, M11-M18, M21, M22 (MED3), L6 (MED3), L8, L9 (HO4), B10 and E25 (PW3), which are 1996 to 2024, every F row
  *      NEAR_FUTURE's year to 2060, and every row from NEAR_FUTURE on is coded F; values typed from the tables (a dated month, and
  *      the study's model's month where the table names none); every PolicyDates lever with an entry key is a LAW entry on the lever's own year,
  *      month and monthKnown; PL1 and PL11, which have no lever, are in their year's January; nothing is known at the founding.
@@ -111,6 +111,16 @@ public class ResearchCheck {
             new Spot("B5", 1974, 6, true),    // Jun 1974, Troy OH
             new Spot("B10", 2020, 11, true),  // Nov 2020, the bulk of the roll-out
             new Spot("L1", 1967, 3, true),    // Mar 1967 (CDIC)
+            new Spot("L6", 2004, 10, true),   // 1 Oct 2004, Manitoba (MED3)
+            new Spot("M11", 2000, 2, true),   // Feb 2000, Prevnar (MED3)
+            new Spot("M13", 2001, 5, true),   // 10 May 2001, Gleevec (MED3)
+            new Spot("M14", 2003, 4, true),   // 24 Apr 2003, Cypher (MED3)
+            new Spot("M15", 2006, 2, true),   // Feb 2006, RotaTeq (MED3)
+            new Spot("M16", 2006, 6, true),   // 8 Jun 2006, Gardasil (MED3)
+            new Spot("M17", 2011, 3, true),   // 25 Mar 2011, ipilimumab (MED3)
+            new Spot("M18", 2019, 8, true),   // 14 Aug 2019, pretomanid (MED3)
+            new Spot("M21", 2021, 6, true),   // 4 Jun 2021, Wegovy (MED3)
+            new Spot("M22", 2023, 5, true),   // 3 May 2023, Arexvy (MED3)
             new Spot("L8", 2013, 1, true),    // 1 Jan 2013, OSFI
             new Spot("L9", 2016, 10, true),   // 17 Oct 2016, the Department of Finance (insured loans; HO4)
             new Spot("PE1", 1900, 12, true),  // Dec 1900, Heroult
@@ -146,19 +156,19 @@ public class ResearchCheck {
             new Spot("PM5", 1943, 6, false),  // 1943-44
             new Spot("PB1", 1905, 6, false)); // 1905, St. Louis
 
-    /** The entries whose World column names a month: the tables' 33, E25 (PW3), L9 (HO4) and the near future's FE1 and FE2 (FE4 is a projection, a year's window). */
-    static final int MONTH_KNOWN = 37;
+    /** The entries whose World column names a month: the tables' 33, E25 (PW3), L9 (HO4), MED3's ten (M11, M13-M18, M21, M22 and L6, each with its month) and the near future's FE1 and FE2 (FE4 is a projection, a year's window). */
+    static final int MONTH_KNOWN = 47;
 
-    /** The prefixes in the studies' order, and how many entries each has; the counts add to the studies' 98 rows (HISTORY_ROWS; E25 PW3's, L9 HO4's). */
+    /** The prefixes in the studies' order, and how many entries each has; the counts add to the studies' 108 rows (HISTORY_ROWS; E25 PW3's, L9 HO4's, M11 and M13-M22 and L6 MED3's ten: M is 11 and 9 more, L 7 and 1 more). */
     static final String[] PREFIXES = {"E", "M", "B", "L", "PE", "PM", "PB", "PL"};
-    static final int[] PREFIX_COUNTS = {23, 11, 9, 7, 27, 6, 3, 12};
-    static final int HISTORY_ROWS = 98;
+    static final int[] PREFIX_COUNTS = {23, 20, 9, 8, 27, 6, 3, 12};
+    static final int HISTORY_ROWS = 108;
 
-    /** The studies' rows that come after the PL rows, in the file's order: L5, E19-E22, then M12, B10 and L8 (R6f), L9 (HO4, beside L8), then E25 (PW3). */
-    static final List<String> STUDY_TAIL = List.of("L5", "E19", "E20", "E21", "E22", "M12", "B10", "L8", "L9", "E25");
+    /** The studies' rows that come after the PL rows, in the file's order: L5, E19-E22, then M11 to M18, M21 and M22 (MED3's, M12 R6f's, M11 before it, M13 on after it), B10 (R6f), L6 (MED3's) before L8 (R6f), L9 (HO4, beside L8), then E25 (PW3). */
+    static final List<String> STUDY_TAIL = List.of("L5", "E19", "E20", "E21", "E22", "M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M21", "M22", "B10", "L6", "L8", "L9", "E25");
 
-    /** The studies' rows dated after 1995, and the years they may be dated in: E21 (1996), E22 (1997), M12 (2000), E25 (2007, PW3), L8 (2013), L9 (2016, HO4) and B10 (2020); every other non-F row is 1900 to 1995. */
-    static final Set<String> LATE_HISTORY = Set.of("E21", "E22", "M12", "L8", "L9", "B10", "E25");
+    /** The studies' rows dated after 1995, and the years they may be dated in: E21 (1996), E22 (1997), M11 (2000), M12 (2000), M13 (2001), M14 (2003), L6 (2004), M15 and M16 (2006), E25 (2007, PW3), M17 (2011), L8 (2013), L9 (2016, HO4), M18 (2019), B10 (2020), M21 (2021) and M22 (2023); every other non-F row is 1900 to 1995. */
+    static final Set<String> LATE_HISTORY = Set.of("E21", "E22", "M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M21", "M22", "L6", "L8", "L9", "B10", "E25");
     static final int LATE_FROM = 1996;
     static final int LATE_TO = 2024;
 
@@ -166,13 +176,13 @@ public class ResearchCheck {
     static final String[] NEAR_PREFIXES = {"FE", "FM", "FB", "FL"};
     static final int[] NEAR_COUNTS = {5, 0, 0, 0};
 
-    /** The near future's rows, in the file's order, after the studies' 98. */
+    /** The near future's rows, in the file's order, after the studies' 108. */
     static final List<String> NEAR_CODES = List.of("FE1", "FE2", "FE4", "FE8", "FE10");
 
     /** Work typed from the tables (researcher-years at the date); PL1 and PL12 are the 8.4 text's, L5 the 8.6 rule's. */
     static final Object[][] WORK = {
-            {"E1", 444}, {"E5", 545}, {"E12", 1013}, {"E18", 2998}, {"E21", 2151}, {"E25", 7594}, {"M3", 594}, {"M10", 1786}, {"M12", 2234}, {"B1", 421}, {"B4", 656}, {"B8", 4086}, {"B10", 14861},
-            {"L4", 2567}, {"L8", 5176}, {"L9", 6044}, {"PE1", 30}, {"PE14", 73}, {"PE27", 380}, {"PM2", 191}, {"PM6", 436}, {"PB1", 20}, {"PL1", 33}, {"PL12", 171}, {"L5", 457}};
+            {"E1", 444}, {"E5", 545}, {"E12", 1013}, {"E18", 2998}, {"E21", 2151}, {"E25", 7594}, {"M3", 594}, {"M10", 1786}, {"M11", 2792}, {"M12", 2234}, {"M22", 6160}, {"B1", 421}, {"B4", 656}, {"B8", 4086}, {"B10", 14861},
+            {"L4", 2567}, {"L6", 3252}, {"L8", 5176}, {"L9", 6044}, {"PE1", 30}, {"PE14", 73}, {"PE27", 380}, {"PM2", 191}, {"PM6", 436}, {"PB1", 20}, {"PL1", 33}, {"PL12", 171}, {"L5", 457}};
 
     /** The game month of a real calendar month, worked out here and not by PolicyDates. */
     static int monthOf(int year, int monthOfYear) {
@@ -243,18 +253,18 @@ public class ResearchCheck {
         String real = text("/" + ResearchCatalog.FILE_NAME);
 
         /* ==================== 1. the file reads ==================== */
-        System.out.println("--- the packaged file gives 103 entries and reports nothing ---");
+        System.out.println("--- the packaged file gives 113 entries and reports nothing ---");
         Read fresh = read(real);
         int inFile = JsonParser.parseString(real).getAsJsonObject().getAsJsonArray("entries").size();
         int rows = HISTORY_ROWS + NEAR_CODES.size();
         check("the file has " + rows + " entries (the studies' " + HISTORY_ROWS + " and the near future's and the speculative tier's " + NEAR_CODES.size() + ") and the catalogue read " + cat.entries().size() + " of them",
-                inFile == 103 && rows == 103 && cat.entries().size() == 103);
-        check("a fresh reading of the file's text reads all 103 and writes nothing to the log", fresh.catalogue().entries().size() == 103 && fresh.log().isEmpty());
+                inFile == 113 && rows == 113 && cat.entries().size() == 113);
+        check("a fresh reading of the file's text reads all 113 and writes nothing to the log", fresh.catalogue().entries().size() == 113 && fresh.log().isEmpty());
         check("nothing was skipped: the fresh reading has the same codes, in the same order, as the file",
                 codes(fresh.catalogue()).equals(codes(cat)));
         Set<String> unique = new HashSet<>(codes(cat));
-        check("the 103 codes are unique", unique.size() == 103);
-        check("the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M12, B10, L8, L9 (HO4), E25 (PW3), then the near future's FE1, FE2, FE4 and the speculative tier's FE8, FE10",
+        check("the 113 codes are unique", unique.size() == 113);
+        check("the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M11, M12, M13-M18, M21, M22 (MED3's but M12), B10, L6 (MED3), L8, L9 (HO4), E25 (PW3), then the near future's FE1, FE2, FE4 and the speculative tier's FE8, FE10",
                 codes(cat).equals(orderOf()));
         Map<String, Integer> byPrefix = new HashMap<>();
         for (Entry e : cat.entries()) byPrefix.merge(prefixOf(e.code()), 1, Integer::sum);
@@ -267,8 +277,8 @@ public class ResearchCheck {
         }
         Map<Field, Integer> byField = new HashMap<>();
         for (Entry e : cat.entries()) byField.merge(e.field(), 1, Integer::sum);
-        check("ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 17, BUSINESS 12 and LAW 19 (" + byField + ")", byField.get(Field.ENGINEERING) == 55
-                && byField.get(Field.MEDICINE) == 17 && byField.get(Field.BUSINESS) == 12 && byField.get(Field.LAW) == 19);
+        check("ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 26 (the 17 and MED3's nine), BUSINESS 12 and LAW 20 (the 19 and MED3's L6) (" + byField + ")", byField.get(Field.ENGINEERING) == 55
+                && byField.get(Field.MEDICINE) == 26 && byField.get(Field.BUSINESS) == 12 && byField.get(Field.LAW) == 20);
         boolean fieldOfPrefix = true;
         for (Entry e : cat.entries()) {
             String p = prefixOf(e.code());
@@ -325,8 +335,8 @@ public class ResearchCheck {
         check("every need is a code in the catalogue", allCodes);
         check("no entry needs itself", noSelf);
         check("history dates every need no later than the entry that needs it", notLater);
-        check("the tables give 30 needs to 26 entries (E22 needs E6, M12 needs M9, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 needs PE1 and E4) and the speculative tier's 3 to 2 more (FE8 needs PE14 and PE17, FE10 needs FE4): 36 and 30 (" + links + " and " + withNeeds + ")",
-                links == 36 && withNeeds == 30 && of("E22").needs().equals(List.of("E6")) && of("M12").needs().equals(List.of("M9")) && new HashSet<>(of("B10").needs()).equals(Set.of("B1", "B2")) && of("B10").needs().size() == 2
+        check("the tables give 31 needs to 27 entries (E22 needs E6, M12 needs M9, M14 needs M7, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 needs PE1 and E4) and the speculative tier's 3 to 2 more (FE8 needs PE14 and PE17, FE10 needs FE4): 37 and 31 (" + links + " and " + withNeeds + ")",
+                links == 37 && withNeeds == 31 && of("E22").needs().equals(List.of("E6")) && of("M12").needs().equals(List.of("M9")) && of("M14").needs().equals(List.of("M7")) && new HashSet<>(of("B10").needs()).equals(Set.of("B1", "B2")) && of("B10").needs().size() == 2
                         && of("FE1").needs().isEmpty() && of("FE2").needs().equals(List.of("E12"))
                         && new HashSet<>(of("FE4").needs()).equals(Set.of("PE1", "E4")) && of("FE4").needs().size() == 2
                         && new HashSet<>(of("FE8").needs()).equals(Set.of("PE14", "PE17")) && of("FE8").needs().size() == 2 && of("FE10").needs().equals(List.of("FE4")));
@@ -1071,7 +1081,7 @@ public class ResearchCheck {
         return out;
     }
 
-    /** The studies' order: E, M, B, L1-L4, PE, PM, PB, PL, then L5, E19-E22, M12, B10, L8, L9, E25 (STUDY_TAIL), then the near future's rows. */
+    /** The studies' order: E, M, B, L1-L4, PE, PM, PB, PL, then L5, E19-E22, M11-M18, M21, M22, B10, L6, L8, L9, E25 (STUDY_TAIL), then the near future's rows. */
     static List<String> orderOf() {
         List<String> out = new ArrayList<>();
         for (int p = 0; p < PREFIXES.length; p++) {

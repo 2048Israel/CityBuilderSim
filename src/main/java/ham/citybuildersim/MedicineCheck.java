@@ -7,12 +7,15 @@ import ham.citybuildersim.ResearchCatalog.Entry;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Proves the research catalogue's medical rows (R2f) move the constants they map to: a medical row a 1900 city finds ahead of the world brings
@@ -28,18 +31,24 @@ import java.util.Set;
  *
  * What this has to prove:
  *
- *   1. every medical row is mapped: the catalogue's medicine rows are MedicalRows.CODES, each has a group (a step, a stays row, the TB drugs'
- *      long slot, the breathing machine, the building, or nothing), and the rows that move nothing are in no other group
+ *   1. every medical row is mapped: the catalogue's medicine rows in file order, then the law rows with a step on a cause of death (L6,
+ *      health.md call 4 (a)), are exactly MedicalRows.CODES, each has a group (a step, a stays row, the TB drugs' long slot, the breathing
+ *      machine, the building, or nothing), and the rows that move nothing are in no other group
  *   2. the steps are history's: each step's factor is what history's knots do over its dates
- *   3. a city that found nothing is history's path to the bit (TODAY, and a 1900 city with an empty research): ahead() is 1 for every cause
- *      and month, rates() equals the rates of no rows cell for cell, and Sickness's static factors are today's
- *   4. a row found ahead of the world brings its step forward, and history then has it: the product of the step's factors before history's
- *      ramp, 1 after it, one cell of the fixture's rates times the factor, and the formula written out for a find only a year ahead
+ *   3. a city that found nothing is history's path to the bit (TODAY, and a 1900 city with an empty research): ahead() and aheadNamed() are 1
+ *      for every cause, band and month to 2100, todayLevel() and keptFactor() are those of no rows with ==, rates() equals the rates of no
+ *      rows cell for cell, and Sickness's static factors are today's
+ *   4. a row found ahead of the world brings its step on the excess of 1900 forward, and history then has it: the product of the step's
+ *      factors before history's ramp, 1 after it, one cell of the fixture's rates times the factor, and the formula written out for a find
+ *      only a year ahead
  *   5. the undone constants switch at the row's month, and at a find: the long slot's recovery (M1), the served long sick's deaths (M2) and
  *      general care's stays (PM5 and the later rows)
  *   6. a ring reads them: two Sickness twins seeded and turned a month (the last slot's tail before M1, the deaths before M2, the recovery
  *      before the stays rows, and TODAY the ring of before R2f)
  *   7. a real city reads them: a 1900 village and a default village played, M1 found here, a twin with PM1 found at month 1, and M8's building
+ *   8. the steps on today's causes (MED3): history holds each in its bands, a city that found the row ten years ahead takes the ramp from
+ *      nought at its find and has each factor at its ramp's end ten years early, in its bands and its part only, and what the band dies of
+ *      moves by it
  *
  * The 1900 city of sections 3 and 4 is CausesOfDeathCheck's: Canada's 1901 pyramid at 100,000 people with no childcare, general care for
  * everybody, piped water, nobody hungry, and the mean outbreak running.
@@ -121,10 +130,12 @@ public class MedicineCheck {
         return MedicalRows.of(new Research(), true);
     }
 
-    /** The product of the factors of one row's steps on one cause: 1 where it has none. */
-    static double stepsProduct(String code, Cause cause) {
+    /** The product of the factors of one row's steps on one cause that act in a band, on the excess of 1900 (named false) or on the named share of today's base (named true): 1 where it has none. */
+    static double stepsProduct(String code, Cause cause, AgeBand band, boolean named) {
         double f = 1;
-        for (Step s : CausesOfDeath.STEPS) if (s.code().equals(code) && s.cause() == cause) f *= s.factor();
+        for (Step s : CausesOfDeath.STEPS) {
+            if (s.code().equals(code) && s.cause() == cause && s.named() == named && s.in(band)) f *= s.factor();
+        }
         return f;
     }
 
@@ -142,7 +153,7 @@ public class MedicineCheck {
     /** Where a row's group sits in the check's table. */
     enum Group { STEP, STAYS, LONG, SERVED, BUILDING, NOTHING }
 
-    /** Every medical row's group or groups, typed from research-design Q17 and R2f's notes; section 1 holds the model to it. */
+    /** Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. */
     static final Map<String, EnumSet<Group>> TABLE = new LinkedHashMap<>();
 
     static void row(String code, Group first, Group... more) {
@@ -151,7 +162,7 @@ public class MedicineCheck {
 
     static {
         row("PM1", Group.STEP);
-        row("PM2", Group.NOTHING);
+        row("PM2", Group.STEP);
         row("PM3", Group.STEP);
         row("PM4", Group.STEP);
         row("PM5", Group.STEP, Group.STAYS);
@@ -162,11 +173,21 @@ public class MedicineCheck {
         row("M4", Group.NOTHING);
         row("M5", Group.STAYS);
         row("M6", Group.STAYS);
-        row("M7", Group.NOTHING);
+        row("M7", Group.STEP);
         row("M8", Group.BUILDING);
         row("M9", Group.STAYS);
-        row("M10", Group.STAYS);
+        row("M10", Group.STEP, Group.STAYS);
+        row("M11", Group.STEP);
         row("M12", Group.STAYS);
+        row("M13", Group.STEP);
+        row("M14", Group.NOTHING);
+        row("M15", Group.NOTHING);
+        row("M16", Group.NOTHING);
+        row("M17", Group.STEP);
+        row("M18", Group.NOTHING);
+        row("M21", Group.NOTHING);
+        row("M22", Group.NOTHING);
+        row("L6", Group.STEP);
     }
 
     /** The rows that shorten general care's stays: PM5 first, then the later four, then the rows with their own measure (M12, R6f). */
@@ -199,6 +220,7 @@ public class MedicineCheck {
         sectionFive();
         sectionSix();
         sectionSeven();
+        sectionEight();
 
         out.println();
         out.println(fails == 0 ? "The medical rows move what they map to, and a city that finds nothing is history's." : fails + " FAILED");
@@ -209,19 +231,33 @@ public class MedicineCheck {
 
     static void sectionOne() {
         out.println("\n--- 1. every medical row is mapped ---");
-        List<String> catalogue = new ArrayList<>();
-        for (Entry e : ResearchCatalog.get().entries()) if (e.field() == ResearchCatalog.Field.MEDICINE) catalogue.add(e.code());
-        check("the catalogue's medicine rows, in file order, are exactly MedicalRows.CODES", catalogue.equals(MedicalRows.CODES),
-                catalogue + " against " + MedicalRows.CODES);
-        check("...and are the same codes whatever the order", new HashSet<>(catalogue).equals(new HashSet<>(MedicalRows.CODES))
-                && catalogue.size() == MedicalRows.CODES.size(), catalogue + " against " + MedicalRows.CODES);
-        check("the check's own table lists the catalogue's medicine rows", TABLE.keySet().equals(new HashSet<>(catalogue)) && TABLE.size() == catalogue.size(),
-                TABLE.keySet().toString());
-
         Set<String> stepCodes = new HashSet<>();
         for (Step s : CausesOfDeath.STEPS) stepCodes.add(s.code());
+        List<String> medicine = new ArrayList<>();
+        List<String> law = new ArrayList<>();
+        Set<String> inCatalogue = new HashSet<>();
+        for (Entry e : ResearchCatalog.get().entries()) {
+            inCatalogue.add(e.code());
+            if (e.field() == ResearchCatalog.Field.MEDICINE) medicine.add(e.code());
+            else if (stepCodes.contains(e.code())) law.add(e.code());
+        }
+        List<String> catalogue = new ArrayList<>(medicine);
+        catalogue.addAll(law);
+        check("the catalogue's medicine rows in file order, then the law rows with a step on a cause of death (L6, health.md call 4 (a)), are exactly MedicalRows.CODES",
+                catalogue.equals(MedicalRows.CODES), catalogue + " against " + MedicalRows.CODES);
+        check("...and are the same codes whatever the order", new HashSet<>(catalogue).equals(new HashSet<>(MedicalRows.CODES))
+                && catalogue.size() == MedicalRows.CODES.size(), catalogue + " against " + MedicalRows.CODES);
+        Set<String> noEntry = new TreeSet<>(stepCodes);
+        noEntry.removeAll(inCatalogue);
+        check("every code in CausesOfDeath.STEPS is an entry in the catalogue", noEntry.isEmpty(), "no entry for " + noEntry);
+        check("the check's own table lists the codes of MedicalRows.CODES", TABLE.keySet().equals(new HashSet<>(MedicalRows.CODES))
+                && TABLE.size() == MedicalRows.CODES.size(), TABLE.keySet() + " against " + MedicalRows.CODES);
+
         List<String> stays = staysRows();
-        for (String code : catalogue) {
+        Set<String> coded = new LinkedHashSet<>(catalogue);
+        coded.addAll(MedicalRows.CODES);
+        coded.addAll(TABLE.keySet());
+        for (String code : coded) {
             EnumSet<Group> groups = TABLE.get(code);
             check(code + " has at least one group", groups != null && !groups.isEmpty(), String.valueOf(groups));
             if (groups == null) continue;
@@ -235,9 +271,9 @@ public class MedicineCheck {
             }
         }
         boolean stepsAreMedical = true, staysAreMedical = true;
-        for (String code : stepCodes) stepsAreMedical &= catalogue.contains(code);
-        for (String code : Sickness.LATER_STAYS_ROWS) staysAreMedical &= catalogue.contains(code);
-        check("every code in CausesOfDeath.STEPS is a medical row", stepsAreMedical, stepCodes.toString());
+        for (String code : stepCodes) stepsAreMedical &= MedicalRows.CODES.contains(code);
+        for (String code : Sickness.LATER_STAYS_ROWS) staysAreMedical &= medicine.contains(code);
+        check("every code in CausesOfDeath.STEPS is in MedicalRows.CODES", stepsAreMedical, stepCodes.toString());
         check("every code in Sickness.LATER_STAYS_ROWS is a medical row", staysAreMedical, Sickness.LATER_STAYS_ROWS.toString());
         check("Sickness.STAYS_ROWS, the list staysFactor() reads, is exactly the stays rows typed here, in their order", Sickness.STAYS_ROWS.equals(stays),
                 Sickness.STAYS_ROWS + " against " + stays);
@@ -276,6 +312,7 @@ public class MedicineCheck {
     static void sectionThree() {
         out.println("\n--- 3. a city that found nothing is history's path to the bit ---");
         int last = month(1980, 12);
+        int last2100 = month(2100, 12);
         CausesOfDeath model = new CausesOfDeath();
         MedicalRows[] readings = {MedicalRows.TODAY, nothingFound()};
         String[] names = {"TODAY", "a 1900 city with an empty research"};
@@ -283,11 +320,33 @@ public class MedicineCheck {
             MedicalRows rows = readings[i];
             String first = null;
             for (Cause c : Cause.values()) {
-                for (int m = 1; m <= last && first == null; m++) {
-                    if (CausesOfDeath.ahead(c, m, rows) != 1.0) first = c.name() + " in month " + m + " is " + CausesOfDeath.ahead(c, m, rows);
+                for (AgeBand b : AgeBand.values()) {
+                    for (int m = 1; m <= last2100 && first == null; m++) {
+                        double excess = CausesOfDeath.ahead(c, b, m, rows), named = CausesOfDeath.aheadNamed(c, b, m, rows);
+                        if (excess != 1.0) first = "ahead() of " + c.name() + " in " + b.name() + ", month " + m + " is " + excess;
+                        else if (named != 1.0) first = "aheadNamed() of " + c.name() + " in " + b.name() + ", month " + m + " is " + named;
+                    }
                 }
             }
-            check("for " + names[i] + " ahead() is exactly 1 for every cause and every month to December 1980", first == null, first);
+            check("for " + names[i] + " ahead() and aheadNamed() are exactly 1 for every cause, every band and every month to December 2100", first == null, first);
+
+            String level = null;
+            for (AgeBand b : AgeBand.values()) {
+                for (int m = 1; m <= last2100 && level == null; m++) {
+                    if (CausesOfDeath.todayLevel(b, m, rows) != CausesOfDeath.todayLevel(b, m, null)) {
+                        level = "todayLevel() of " + b.name() + " in month " + m + ": " + CausesOfDeath.todayLevel(b, m, rows) + " against "
+                                + CausesOfDeath.todayLevel(b, m, null);
+                    }
+                    for (double f : new double[] {1, 3}) {
+                        if (level == null && CausesOfDeath.keptFactor(b, f, m, rows) != CausesOfDeath.keptFactor(b, f, m, null)) {
+                            level = "keptFactor() of " + b.name() + " at " + f + " in month " + m + ": " + CausesOfDeath.keptFactor(b, f, m, rows)
+                                    + " against " + CausesOfDeath.keptFactor(b, f, m, null);
+                        }
+                    }
+                }
+            }
+            check("for " + names[i] + " todayLevel() and keptFactor() (at 1 and 3) of every band and every month to December 2100 are those of no rows, with ==",
+                    level == null, level);
 
             int[] years = {1914, 1926, 1938, 1946, 1950};
             for (int year : years) {
@@ -330,6 +389,7 @@ public class MedicineCheck {
         CausesOfDeath model = new CausesOfDeath();
         int ahead = 120;
         for (Step s : CausesOfDeath.STEPS) {
+            if (s.named()) continue;   // MED3's steps act on the named share of today's base, which rates() has no cell for: section 8
             String name = s.code() + "'s step on " + s.cause().name();
             Research research = foundAhead(s.code(), ahead);
             MedicalRows rows = MedicalRows.of(research, true);
@@ -337,31 +397,34 @@ public class MedicineCheck {
                     String.valueOf(rows.monthsAhead(s.code())));
 
             int before = monthAtOrAfter(s.from()) - 1;
-            double p = clamp01((decimalYear(before) - s.from()) / s.years());
-            check(name + ": a month before history's ramp has none of it done, and the city's ramp is done (a step takes under ten years)",
-                    p == 0 && s.years() < ahead / 12.0, "p " + p + ", years " + s.years());
-            double expected = stepsProduct(s.code(), s.cause());
-            near(name + ": a month before history's ramp, ahead() is the product of the row's factors on the cause",
-                    CausesOfDeath.ahead(s.cause(), before, rows), expected, 1e-12);
-
-            boolean others = true;
-            for (Cause c : Cause.values()) {
-                if (c == s.cause()) continue;
-                others &= Math.abs(CausesOfDeath.ahead(c, before, rows) - stepsProduct(s.code(), c)) <= 1e-12;
-            }
-            check(name + ": every other cause is its own steps' product for the row, and 1 where it has none", others);
-
             double[][] base = cityWithout(model, before);
             double[][] found = cityWith(model, before, rows);
             int ci = s.cause().ordinal();
             int band = 0;
             for (int b = 1; b < base[ci].length; b++) if (base[ci][b] > base[ci][band]) band = b;
-            check(name + ": the fixture has a rate for the cause in its largest band (" + AgeBand.values()[band] + ")", base[ci][band] > 0,
+            AgeBand largest = AgeBand.values()[band];
+            check(name + ": the fixture has a rate for the cause in its largest band (" + largest + ")", base[ci][band] > 0,
                     String.valueOf(base[ci][band]));
+            check(name + ": it acts in that band (R2f's steps act in every band, on the excess of 1900)", s.in(largest) && !s.named(), largest.name());
+
+            double p = clamp01((decimalYear(before) - s.from()) / s.years());
+            check(name + ": a month before history's ramp has none of it done, and the city's ramp is done (a step takes under ten years)",
+                    p == 0 && s.years() < ahead / 12.0, "p " + p + ", years " + s.years());
+            double expected = stepsProduct(s.code(), s.cause(), largest, false);
+            near(name + ": a month before history's ramp, ahead() is the product of the row's factors on the cause",
+                    CausesOfDeath.ahead(s.cause(), largest, before, rows), expected, 1e-12);
+
+            boolean others = true;
+            for (Cause c : Cause.values()) {
+                if (c == s.cause()) continue;
+                others &= Math.abs(CausesOfDeath.ahead(c, largest, before, rows) - stepsProduct(s.code(), c, largest, false)) <= 1e-12;
+            }
+            check(name + ": every other cause is its own steps' product for the row, and 1 where it has none", others);
+
             nearRel(name + ": the rates() cell of that band is the cell with no rows times the factor", found[ci][band], base[ci][band] * expected, 1e-9);
 
             int after = monthAtOrAfter(s.from() + s.years()) + 1;
-            near(name + ": a month after history's ramp ends, ahead() is 1", CausesOfDeath.ahead(s.cause(), after, rows), 1, 1e-12);
+            near(name + ": a month after history's ramp ends, ahead() is 1", CausesOfDeath.ahead(s.cause(), largest, after, rows), 1, 1e-12);
 
             /* a find a year ahead, in the middle of history's ramp: the formula written out from the step's fields */
             MedicalRows aYear = MedicalRows.of(foundAhead(s.code(), 12), true);
@@ -373,7 +436,7 @@ public class MedicineCheck {
             check(name + ": a find 12 months ahead, midway through history's ramp, has the city's ramp ahead of history's", city > history && formula < 1,
                     "history " + history + ", city " + city + ", formula " + formula);
             near(name + ": ...and ahead() is the step's formula, (1 - (1 - factor) q) over (1 - (1 - factor) p)",
-                    CausesOfDeath.ahead(s.cause(), mid, aYear), formula, 1e-12);
+                    CausesOfDeath.ahead(s.cause(), largest, mid, aYear), formula, 1e-12);
         }
     }
 
@@ -597,8 +660,12 @@ public class MedicineCheck {
         rw.restore(rw.grantsForSave(), Map.of(), Map.of(), Map.of("PM1", 1));
         play(other, 1);
         play(with, 1);
-        double factor = CausesOfDeath.ahead(Cause.TB, with.getMonth(), with.medicalRows());
+        // the band read is the adults': milk's step acts in every band on the excess of 1900 (R2f), so the book's excess is the one factor in any
+        double factor = CausesOfDeath.ahead(Cause.TB, AgeBand.ADULT, with.getMonth(), with.medicalRows());
         check("PM1 found at month 1 brings milk's step on TB forward: the factor in the month played is below 1", factor < 1, String.valueOf(factor));
+        boolean sameEverywhere = true;
+        for (AgeBand b : AgeBand.values()) sameEverywhere &= CausesOfDeath.ahead(Cause.TB, b, with.getMonth(), with.medicalRows()) == factor;
+        check("...and it is the same factor in every band (the adults' is the one read)", sameEverywhere, String.valueOf(factor));
         check("fixture: the twins played the same month", other.getMonth() == with.getMonth(), other.getMonth() + " and " + with.getMonth());
         // MED2: a cause's dead are its excess over today's level (R0b's fourth risk, which the step brings forward) and today's level named in the base
         double base = bookOther.getLastExcessDeaths(Cause.TB);
@@ -616,5 +683,180 @@ public class MedicineCheck {
         Research foundM8 = finds(Map.of("M8", 100));
         check("with M8 found at month 100 it is known at month 100", residence.knownAt(100, foundM8));
         check("...and not the month before", !residence.knownAt(99, foundM8));
+    }
+
+    /* ==================== 8. the steps on today's causes (MED3) ==================== */
+
+    /** The game month a decimal year starts: section 8 reads MED3's ramps' dates there (they start at a month's start and take whole months, and section 8 asserts it). */
+    static int monthAt(double year) {
+        return monthAtOrAfter(year);
+    }
+
+    /** A step's term for a city that found its row this many months ahead, in a month, written out from the step's fields: (1 - (1 - factor) q) over (1 - (1 - factor) p). */
+    static double stepTerm(Step s, int month, int monthsAhead) {
+        double y = decimalYear(month);
+        double p = clamp01((y - s.from()) / s.years());
+        double q = clamp01((y - s.from() + monthsAhead / 12.0) / s.years());
+        return (1 - (1 - s.factor()) * q) / (1 - (1 - s.factor()) * p);
+    }
+
+    /** What history's own step is in a month: 1 - (1 - factor) p, p being the fraction of its ramp done. */
+    static double historyStep(Step s, int month) {
+        return 1 - (1 - s.factor()) * clamp01((decimalYear(month) - s.from()) / s.years());
+    }
+
+    /** The step's path in the city's own months: aheadNamed() in the band times history's own step in the month. */
+    static double cityStep(Step s, AgeBand band, int month, MedicalRows rows) {
+        return CausesOfDeath.aheadNamed(s.cause(), band, month, rows) * historyStep(s, month);
+    }
+
+    /**
+     * Where a city that found one row ahead reads aheadNamed() of a cause and band other than the step's own: null where it is what the row's
+     * steps there make of it (their terms' product within tol, and exactly 1 where the row has no step there), else what was found.
+     */
+    static String namedStray(String code, Cause cause, AgeBand band, int month, int monthsAhead, MedicalRows rows, double tol) {
+        double want = 1;
+        boolean acts = false;
+        for (Step t : CausesOfDeath.STEPS) {
+            if (t.code().equals(code) && t.cause() == cause && t.named() && t.in(band)) { want *= stepTerm(t, month, monthsAhead); acts = true; }
+        }
+        double got = CausesOfDeath.aheadNamed(cause, band, month, rows);
+        if (Math.abs(got - want) <= (acts ? tol : 0)) return null;
+        return cause.name() + " in " + band.name() + ": aheadNamed() " + got + " against " + want + (acts ? "" : " (the row has no step there)");
+    }
+
+    static void sectionEight() {
+        out.println("\n--- 8. the steps on today's causes (MED3): each factor reached at its ramp's end, ten years early for a city ten years ahead ---");
+        final int ahead = 120;
+        final double early = ahead / 12.0;
+        final double tol = 1e-12;
+        final int last2100 = month(2100, 12);
+        MedicalRows none = nothingFound();
+        Set<String> stepCodes = new HashSet<>();
+        for (Step s : CausesOfDeath.STEPS) stepCodes.add(s.code());
+        for (Step s : CausesOfDeath.STEPS) {
+            if (!s.named()) continue;
+            Cause c = s.cause();
+            String who = s.code() + "'s step on " + c.name() + " in " + s.bands() + ": ";
+            check(who + "its ramp starts at a month's start and takes whole months (this section reads its dates there)",
+                    Math.abs(s.from() * 12 - Math.rint(s.from() * 12)) < 1e-9 && Math.abs(s.years() * 12 - Math.rint(s.years() * 12)) < 1e-9 && s.years() > 0,
+                    "from " + s.from() + ", years " + s.years());
+            check(who + "its ramp starts no earlier than its row's month, so a city that finds the row early takes the ramp from nought at its find (REV-MED3)",
+                    s.from() >= decimalYear(world(s.code())) - 1e-9, "from " + s.from() + ", the row's month " + decimalYear(world(s.code())));
+            int from = monthAt(s.from()), end = monthAt(s.from() + s.years());
+            int cityFrom = monthAt(s.from() - early), cityEnd = monthAt(s.from() + s.years() - early);
+            int find = world(s.code()) - ahead;
+            MedicalRows rows = MedicalRows.of(foundAhead(s.code(), ahead), true);
+            check(who + "the city found the row " + ahead + " months before the world", rows.monthsAhead(s.code()) == ahead, String.valueOf(rows.monthsAhead(s.code())));
+
+            for (AgeBand b : AgeBand.values()) {
+                if (!s.in(b)) continue;
+                String tag = s.code() + "'s step on " + c.name() + " in " + b.name() + ": ";
+
+                /* a. history holds it */
+                double held = CausesOfDeath.todayHistory(c, b, end) / CausesOfDeath.todayHistory(c, b, from);
+                check(tag + "history holds it: the band's H over the ramp, " + s.from() + " to " + (s.from() + s.years()) + ", falls by at least the step's factor",
+                        held <= s.factor() + tol, "H falls by " + held + ", the step's factor is " + s.factor());
+
+                /* b. a city ten years ahead */
+                String before = null;
+                for (int m = 1; m < cityFrom && before == null; m++) {
+                    if (CausesOfDeath.aheadNamed(c, b, m, rows) != 1.0) before = "month " + m + ": " + CausesOfDeath.aheadNamed(c, b, m, rows);
+                }
+                check(tag + "in every month before the city's ramp starts, ten years before history's, aheadNamed() is exactly 1", before == null, before);
+                near(tag + "in the month the city finds the row, ten years before the world, its step is nought of the ramp: aheadNamed() is 1",
+                        CausesOfDeath.aheadNamed(c, b, find, rows), 1, tol);
+                double month1 = (1 - s.factor()) / (12 * s.years());
+                check(tag + "in the month after its find the city's step has moved at most one month of its ramp: no jump at the find",
+                        1 - cityStep(s, b, find + 1, rows) / historyStep(s, find + 1) <= month1 + tol,
+                        "moved " + (1 - cityStep(s, b, find + 1, rows) / historyStep(s, find + 1)) + ", one month of the ramp " + month1);
+                near(tag + "the factor is reached at its ramp's end, ten years early: the city's step in the month ten years before history's ramp ends is the step's factor",
+                        cityStep(s, b, cityEnd, rows), s.factor(), tol);
+                String off = null;
+                for (int m = cityFrom; m <= cityEnd && off == null; m++) {
+                    double city = cityStep(s, b, m, rows), history = historyStep(s, m + ahead);
+                    if (Math.abs(city - history) > tol) off = "month " + m + ": the city's step " + city + " against history's own " + ahead + " months on, " + history;
+                }
+                check(tag + "from ten years before history's ramp starts to ten years before it ends, the city's step is history's own step ten years on: it takes it ten years early",
+                        off == null, off);
+                String held2 = null;
+                for (int m = cityEnd; m <= end && held2 == null; m++) {
+                    if (Math.abs(cityStep(s, b, m, rows) - s.factor()) > tol) held2 = "month " + m + ": " + cityStep(s, b, m, rows);
+                }
+                check(tag + "from the month its ramp is done to the month history's is, the city has the whole factor", held2 == null, held2);
+                String late = null;
+                for (int m = end; m <= last2100 && late == null; m++) {
+                    if (Math.abs(CausesOfDeath.aheadNamed(c, b, m, rows) - 1) > tol) late = "month " + m + ": " + CausesOfDeath.aheadNamed(c, b, m, rows);
+                }
+                check(tag + "from the month history's ramp ends to December 2100, aheadNamed() is 1: history then has it", late == null, late);
+
+                /* d. what the band dies of, in the month the city's ramp is done */
+                int m = cityEnd;
+                double share = CausesOfDeath.todayShare(c, b), h = CausesOfDeath.todayHistory(c, b, m), found = CausesOfDeath.aheadNamed(c, b, m, rows);
+                check(tag + "the cause names a share of the band's base today, and the find moves it that month", share > 0 && found != 1.0, "share " + share + ", aheadNamed() " + found);
+                double level = CausesOfDeath.todayLevel(b, m, rows), levelBefore = CausesOfDeath.todayLevel(b, m, none);
+                near(tag + "the band's level moves by the share times H times (aheadNamed() - 1)", level - levelBefore, share * h * (found - 1), tol);
+                if (!CausesOfDeath.isSwung(b)) {
+                    check(tag + "a band the swing does not set is struck at its level: baseFactor() is todayLevel(), with ==", CausesOfDeath.baseFactor(b, m, rows) == level,
+                            CausesOfDeath.baseFactor(b, m, rows) + " against " + level);
+                    near(tag + "its named share of the base is the share times H times aheadNamed() over baseFactor()",
+                            CausesOfDeath.namedShares(m, null, rows)[c.ordinal()][b.ordinal()], share * h * found / CausesOfDeath.baseFactor(b, m, rows), tol);
+                } else {
+                    check(tag + "a band the swing sets is not struck at its level: baseFactor() is exactly 1", CausesOfDeath.baseFactor(b, m, rows) == 1.0,
+                            String.valueOf(CausesOfDeath.baseFactor(b, m, rows)));
+                    for (double f : new double[] {1, 3}) {
+                        near(tag + "at a swing factor of " + f + " the factor the band keeps moves by what the level moves",
+                                CausesOfDeath.keptFactor(b, f, m, rows) - CausesOfDeath.keptFactor(b, f, m, none), level - levelBefore, tol);
+                    }
+                    near(tag + "at a swing factor of .5, below today's, the factor the band keeps is what it kept times the level",
+                            CausesOfDeath.keptFactor(b, .5, m, rows), CausesOfDeath.keptFactor(b, .5) * level, tol);
+                    for (double f : new double[] {.5, 1, 3}) {
+                        double[] struck = new double[AgeBand.values().length];
+                        Arrays.fill(struck, 1);
+                        struck[b.ordinal()] = CausesOfDeath.keptFactor(b, f, m, rows);
+                        double[][] named = CausesOfDeath.namedShares(m, struck, rows);
+                        double sum = CausesOfDeath.restShares(m, struck, rows)[b.ordinal()];
+                        for (Cause k : Cause.values()) sum += named[k.ordinal()][b.ordinal()];
+                        near(tag + "at a swing factor of " + f + " the named and the rest shares at the factor struck sum to 1", sum, 1, tol);
+                    }
+                }
+            }
+
+            /* c. its bands and its part only, in the month the city's ramp is done */
+            String bandStray = null, causeStray = null, excessStray = null;
+            for (Cause k : Cause.values()) {
+                for (AgeBand b : AgeBand.values()) {
+                    if (k == c && s.in(b)) continue;
+                    String stray = namedStray(s.code(), k, b, cityEnd, ahead, rows, tol);
+                    if (stray != null && k == c && bandStray == null) bandStray = stray;
+                    if (stray != null && k != c && causeStray == null) causeStray = stray;
+                }
+                for (AgeBand b : AgeBand.values()) {
+                    double excess = CausesOfDeath.ahead(k, b, cityEnd, rows);
+                    if (excess != 1.0 && excessStray == null) excessStray = "ahead() of " + k.name() + " in " + b.name() + ": " + excess;
+                }
+            }
+            check(who + "in the bands it does not act in, aheadNamed() of its cause is exactly 1, or the row's other step's own term there (PM2's teens and adults)", bandStray == null, bandStray);
+            check(who + "no other cause's aheadNamed() moves, in any band", causeStray == null, causeStray);
+            check(who + "it touches no excess of 1900: ahead() is exactly 1 for every cause and band", excessStray == null, excessStray);
+        }
+
+        /* e. the dated entries */
+        for (String code : new String[] {"M14", "M15", "M16", "M18", "M21", "M22"}) {
+            MedicalRows rows = MedicalRows.of(foundAhead(code, ahead), true);
+            check(code + " has no entry in CausesOfDeath.STEPS (nothing by 2024, health.md 4 call 5)", !stepCodes.contains(code), "in STEPS");
+            check(code + ": the city found the row " + ahead + " months before the world", rows.monthsAhead(code) == ahead, String.valueOf(rows.monthsAhead(code)));
+            String stray = null;
+            for (Cause k : Cause.values()) {
+                for (AgeBand b : AgeBand.values()) {
+                    for (int m = 1; m <= last2100 && stray == null; m++) {
+                        double excess = CausesOfDeath.ahead(k, b, m, rows), named = CausesOfDeath.aheadNamed(k, b, m, rows);
+                        if (excess != 1.0) stray = "ahead() of " + k.name() + " in " + b.name() + ", month " + m + ": " + excess;
+                        else if (named != 1.0) stray = "aheadNamed() of " + k.name() + " in " + b.name() + ", month " + m + ": " + named;
+                    }
+                }
+            }
+            check(code + ": a city that found it ahead reads ahead() and aheadNamed() exactly 1 for every cause, band and month to December 2100", stray == null, stray);
+        }
     }
 }
