@@ -396,12 +396,15 @@ listed 20 months or more asked .8 of it), then 1% less a month. That is the new 
   word on it: not this batch's, and no figure here argues for it beyond the one played city.
 
 
-## 8. Where it stands (03:15, 12-07, before the laptop's 05:00 restart)
+## 8. Where it stands (04:14, 12-07, before the laptop's 05:00 restart)
 
-The 80 is scored and recorded (5a), and "RES5 80 done" has been mailed. Nothing of mine is running: no JVM, check or box job.
-The next step is the ALL dry run, `sh tools/gate.sh RES5 --dry-run`, more than an hour on the box. It starts on the
-orchestrator's go after "laptop back". Then comes the marker in its own commit (checked gone on origin), then "RES5 ready at
-<commit>" and `bus.sh state RES5 ready`.
+The 80 is scored and recorded (5a), and "RES5 80 done" has been mailed (03:15). The ALL dry run started at 03:18 on the
+orchestrator's go, from d801fa34f. It runs on the gate box as `/home/jerus/cbs/runs/cbs-gate-RES5-TzfBbUMG` (compiled 03:18:50,
+suite running), and its output is `target/RES5-dry.txt` here. If the restart cuts it off, read that run's `ship.log` on the box;
+the orchestrator looks at it after the boot. When green, the ship file's first line becomes
+`<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-RES5-TzfBbUMG -->`, dropping the provisional marker in its own commit (checked gone
+on origin), then "RES5 ready <commit>, dry <run>" is mailed and `bus.sh state RES5 ready` run. When red, the red lines are mailed,
+with no mend before the boot.
 
 ## For the manual (not this batch's to publish: the page's next edition)
 
