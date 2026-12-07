@@ -423,6 +423,16 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
      households against 1,018) and its largest cell peaks at 71 (.94, month 270). Its savings run lower in those years
      (3.6 to 4.6 a working household against main's 8.6 to 17.4, months 230 to 263) and do not bind. The premise rested
      on a played city's first car; CFX1 (queued) sells at the pump or the homes' fuel in its own fixture.
+  4. **ChainPictureCheck 7**, "kept redraw equals a page built new at the same camera and switch", on the big city's
+     picture only (the played m2406 city, 122 ribbons; the young town's 69 and the steel town's 90 are exact). UI code
+     HO2 does not touch; HO2's path only draws another chain. The line asks two equalities at once. With them printed
+     (a scratch copy of `ChainPaneCheck`, HO2's tree, the laptop): the kept redraw equals a page built new to the pixel,
+     and the one that fails is the reused pane's first draw at the camera (400% at (120, 180), Only abroad, after its
+     fit draw) against its own next draw: 691 of 1,282,500 pixels a level or two apart, along one ribbon's edge near the
+     right border, (1333-1344, 558-561). Something the fit draw leaves in the pane (a path's sub-pixel geometry or a
+     clip) reaches the camera's first frame and not the next. KMW1's Kept change (dd47ad2bc, a reused node's sizes its
+     draw did not set; its five ui files applied to HO2's tree, never committed) leaves 7 red on the laptop, as plain
+     HO2 does there, 5 known in both. Queued as CPK1; not CPR1, which causes 5's retirement.
 - **REV-HO2's delta** (call 11, on 2b04ed4d4 merged with main 0.9.297), on the laptop: section 45 112 checks, 0 failed
   (the refused group's case its five), red 1 under the order before (section 4). Named, `./batch-check.sh --here`: HomeMarketCheck
   1,715 checks, 0 failed; HousingViewCheck 314, 0 failed; RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck,
