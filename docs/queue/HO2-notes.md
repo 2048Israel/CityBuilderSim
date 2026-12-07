@@ -375,13 +375,54 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
   are booked before its sale, so the homes leave at the cell's average after them (call 11). Traced on the 1900 city
   (seed 0, R1gHProbe, fcebd225b beside 4ecd3c157): every column agrees to m120 but the traders' sums (from m26) and
   netTrade (from m36, in its 4th digit), then the mortgage balance in its 6th digit; 3,108 households at m720 against
-  3,319, 14,408 at m1200 against 17,927, 137,809 at m1860 against 157,040 (main 217,186 at m2400). The order is a nudge of
+  3,319, 14,408 at m1200 against 17,927, 725,486 at m2400 against 852,327 (main 217,186). The order is a nudge of
   the kind section 6's dollar at m60 was (9,418 households at m1200 against 5,096), and the city parts from it no further than from the dollar.
 - **The mends** (REV-HO2 1-3 and call 10), on the laptop: section 45 107 checks, 0 failed, each guard red by its own
   mutation (section 4). `./batch-check.sh --here` named: HomeMarketCheck 1,710 checks, 0 failed; HousingViewCheck 314,
   0 failed (after call 10's restatement); RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck, HouseholdStageCheck and
   OwnerCheck green. Before the floor, buying first left section 29 red in 3 lines and HousingViewCheck in 4 (call 10).
-- **The dry run**: to come.
+- **The dry run** (ALL, the gate box, `cbs-gate-HO2-r1BFX3FC` on 4b4150721 with main d9e891dbe 0.9.297): red in four
+  harnesses, none recorded, beside ChainPictureCheck 5 (known, CPR1). The same four on main d9e891dbe, on the box from a
+  scratch worktree, are green but that line. Each is a played city HO2 moves (moves_playtest=yes), traced below on the
+  laptop with probes of the harness's own fixture on both trees (scratch, never committed; each gives its harness's
+  figures to the digit: 1951's illness 16.494 and 10.021 a 1,000 babies, 2,851 and 3,156 people at month 360, main's 98
+  pump months). They pass by rule 3 under the orchestrator's three conditions (2026-12-07), in the ship file's
+  known-reds, the branch reusing the run:
+  1. **CausesOfDeathCheck, 1951** (babies +167.2%, children +234.3%, teens +214.9%, past 150%; adults +40.1%, past 40%).
+     The rise is illness (`Sickness`, from Health's sick rate): babies 16.494 a 1,000 against main's 10.021, children and
+     teens 2.348 against 1.498, adults 4.679 against 2.982; the babies' base too, 4.482 against 2.753, their childcare
+     thinner (.224 of them covered against .302). The cause is the unburied dead. HO2's default city is the larger from
+     its first decade (2,908 people in 1940 against 1,808; 3,088 in 1951 against 1,850), and in 1950 its cemetery
+     and crematorium run out of room: the dead `Healthcare.settleDeaths()` cannot place put Health's unburied rate at .108
+     in 1950 and at its cap, `MAX_UNBURIED_SICKNESS` .15, through 1951, where main's is 0. That is the whole step: the
+     sick rate .244 against .126, and every other part of it lower on HO2's path (general care .80 of the city against
+     .68, hunger .033 against .041, the unhoused share .009 against .032, crowded households 364 of 1,319 against 261 of
+     751, no outbreak in 1951 on either). Not housing HO2 makes, and not money: `settleDeaths()` weighs plots and ovens
+     only. The 80 does not record deaths; it records death care served, and that says the same: served short (under
+     .999) in 1940-1980 in fewer seed-months on HO2b than on MED4's 0.9.293 (AUTO2 20 of 7,696 against 34, SHOCK 15 of
+     5,776 against 19, HIGH 13 of 3,856 against 13). This city's path (chaos), so under LTC1, the life tables' batch.
+  2. **PromisesFlowCheck**, "with every premium at 0.5%, premiums -> outOfWork (the EI premium) was drawn (0 of 6
+     months)". There are wage earners in every one of the six months: 3,192 to 4,493 posts filled and paid, the pension
+     and health premiums drawn 6 of 6, so the EI premium is raised; nobody claims it. The fixture's layoff
+     (`promisesOn()`'s `layOff()`) left 393 on EI on HO2's path (month 139) and 658 on main's (month 151); the
+     playtest's advisor built the jobs back and both were at work before the premium months began (HO2's by month 148,
+     main's by 163). Main's premium months drew EI from its own town's closures (179 on EI at month 195 after 15 posts
+     lost, 25 at 183, 52 at 206); HO2's town then is growing (5,821 to 8,057 people, 465 to 876 posts open every month)
+     and loses no post. Not HO2's money: a trade left no town without wages. The draw rested on the played town's
+     closures, not on the fixture; CFX1 (queued) lays off in the premium twin itself.
+  3. **SectorStatementCheck**, "Retail's resale to the households, booked with no fill in the record, was counted off
+     the market in 0 sector-months" (main 98). The resale off the market is Retail's pump, its queue and the homes' fuel
+     (`SalesFoot`); the test player's city has no home fuel, so it is the pump, and the pump sells to drivers, who are
+     households with cars. Main's city buys its first car at month 263 and sells at the pump in every month from there
+     to 360 (the 98); HO2's never buys one. Money does not stop it: from month 230 every working household on main's path
+     has a car's deposit over its cushion, on HO2's 81% to 95% of them, and none is going short on either. What stops
+     it is the whole car: a cell wants
+     `floor(ceiling x households x CAR_ADOPTION)` cars (`HouseholdBalance.wantOf()`, 0.02 a month of the room), so the
+     first car is bought when one working cell holds about 76 households at a ceiling near .66. Main's largest reaches
+     80 at month 263 (its want 1.06); HO2's city is the smaller (2,851 people at month 360 against 3,156, 890 working
+     households against 1,018) and its largest cell peaks at 71 (.94, month 270). Its savings run lower in those years
+     (3.6 to 4.6 a working household against main's 8.6 to 17.4, months 230 to 263) and do not bind. The premise rested
+     on a played city's first car; CFX1 (queued) sells at the pump or the homes' fuel in its own fixture.
 - **REV-HO2's delta** (call 11, on 2b04ed4d4 merged with main 0.9.297), on the laptop: section 45 112 checks, 0 failed
   (the refused group's case its five), red 1 under the order before (section 4). Named, `./batch-check.sh --here`: HomeMarketCheck
   1,715 checks, 0 failed; HousingViewCheck 314, 0 failed; RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck,
