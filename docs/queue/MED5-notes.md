@@ -63,9 +63,14 @@ The brief, and what the source and the fixture showed:
        (`CausesOfDeath.undialysed()`, `dialysedShare()`): each band's treated
        incidence, at most its coded rate, times one less the ramp. Adults and
        seniors lose all of their coded rate (2.0 and 36.7 against 35.2 and
-       123.3). Elders lose 95.3 of their 213.8.
-     - At full coverage the elders' base and unserved in 1981 are then main's
+       123.3). Elders lost 95.3 of their 213.8.
+     - At full coverage the elders' base and unserved in 1981 were then main's
        to the bit, 1.097154 against 2000's 1.090936.
+     - REV-MED5's delta: the coded rate is Canada's, so its dialysed part is
+       Canada's treated incidence, USRDS's at 200 over 399 (DK-47). The
+       elders now lose 47.8 of their 213.8; adults and seniors still lose all
+       (2.0 and 36.7 against 17.6 and 61.8). The elders' 1981 figure is
+       1.098820, still above 2000's.
   2. *The pool must move with the cohorts once their month is whole*
      (★ 5). SaveFileCheck REV-HC1 P5 found it: a reloaded city's bank capital
      differed in the 13th digit. The pool had read the cohorts' flows of
@@ -100,8 +105,9 @@ The brief, and what the source and the fixture showed:
     as kidney failure's row of the fourth risk. `book()` then gives kidney
     failure's excess the unserved. The cap, MAX_MONTHLY_MORTALITY, binds
     nowhere near it.
-  - `dialysedShare(band)` is the band's treated incidence today over its
-    coded kidney rate, at most 1. It is nought where the band names no rate,
+  - `dialysedShare(band)` is the band's treated incidence today, at
+    Canada's (CANADA_OVER_US_INCIDENCE), over its coded kidney rate, at
+    most 1. It is nought where the band names no rate,
     the babies, children and teens.
   - `undialysed(cause, band, month, rows)` is that share times one less M4's
     ramp, for kidney failure only.
@@ -115,7 +121,7 @@ The brief, and what the source and the fixture showed:
     the rest, so the book takes it from other causes and from no named
     cause.
   - `ratePer100k1900()` counts the coded rate less its dialysed, plus the
-    pool's whole incidence: 12.72 a 100,000 at 1901's people. The pool's part
+    pool's whole incidence: 12.87 a 100,000 at 1901's people. The pool's part
     is 10.70. Main's figure was 4.62, the coded rate alone at 1900's history.
 - **`Game`:**
   - A `kidneyPool` field.
@@ -150,6 +156,14 @@ The brief, and what the source and the fixture showed:
 4. ★ **The ramp is one straight line through nought,** fitted to 1980 and
    1990. It is not two segments: a line through two points and the origin
    misses each by under .1, and a find ahead must shift a single shape (L6).
+   - **Pending for Jerus (MED5-A): M4's own shape.** The line runs ahead of
+     the real S-curve, which turned up with Medicare's 1973 coverage. The
+     pool is 105 to 122 a million in 1971 on the traces, against the US's
+     about 50 in 1972 (REV-MED5). So the 1960s and early 1970s serve more of
+     the new patients than history did, and book a few fewer kidney dead a
+     100,000. Giving M4 a shape of its own, a slow start and a 1973 knee,
+     departs from L6's one ramp for every row, which a find ahead shifts:
+     that is a call on the design, so it is his. The ship file's Pending row.
 5. ★ **`follow()` at the month's end** (section 1, cause 2), the discharged
    families counted as leavers. A reload then plays on as the unbroken city
    (SaveFileCheck REV-HC1 P5 green).
@@ -170,8 +184,10 @@ The brief, and what the source and the fixture showed:
    (`undialysed()`, section 1, cause 1). Health.md 6 says the served's
    deaths are already in today's base. Before anybody is dialysed there are
    none, and the unserved are those patients' dead instead.
-   - The dialysed's part of a band's coded rate is its treated incidence: in
-     today's steady pool each treated patient dies once.
+   - The dialysed's part of a band's coded rate is its treated incidence at
+     Canada's, since the coded rate is Canada's: in today's steady pool each
+     treated patient dies once. The US's incidence first stood here, and the
+     elders lost 47 a 100,000 of never-dialysed (REV-MED5's delta, P1).
    - Recommendation: keep it. Without it a default city's 1950s kidney
      failure is twice the record. Taking out the whole coded rate instead
      takes the elders' never-dialysed, against Canada's 85+ (section 1).
@@ -197,13 +213,21 @@ The brief, and what the source and the fixture showed:
    Their unserved, 11 and 8 a million a year, are booked on top of the swing.
 10. ★ **DialysisCheck 2's record bound is the US's 1955 to 1950 record,
     11.1 to 18.7 a 100,000.** I had widened it to 1960's 7.6 with no need,
-    since the city gives 12.72; REV-MED5 put it back. The by-decade
+    since the city gives 12.87; REV-MED5 put it back. The by-decade
     comparison of the played city is CausesOfDeathCheck 15's.
-    - The seniors are asserted too (REV-MED5). The US's rate at 70-85 lies
-      between its 65-74 and 75-84 rates in each year. The seniors' 144.0
-      lies between them in 1950, 1951 and 1952. The rest of the decade fell
-      below it, mostly by coding (DK-11's 1971 study). It is 1.25 times the
-      75-84 decade mean, as the elders' 334.7 is 1.28 times theirs.
+    - **The checks by age are held to 1950-52.** The US's record fell
+      through the 1950s mostly as doctors changed how they recorded the
+      cause (DK-11's 1971 study). The model's line before dialysis is flat,
+      so it is held to the decade's first three years (EARLY_YEARS).
+      - The seniors are asserted too (REV-MED5). The US's rate at 70-85 lies
+        between its 65-74 and 75-84 rates in each year. The seniors' 144.0
+        lies between them in each of 1950, 1951 and 1952.
+      - The elders' check is a restatement the mend causes, not a widened
+        tolerance. With Canada's incidence in `dialysedShare()` the elders
+        keep their never-dialysed, 382.3 a 100,000 before dialysis. The old
+        check, within a third of the decade's mean (262.0), went red. The new
+        one holds them within the US's 85 and over of 1950-52, 309.0 to
+        442.2, a span of about a sixth either side, narrower than the third.
 11. ★ **The rest's dialysed come out of the rest alone** (REV-MED5 P1,
     `restUndialysed()`).
     - Heart disease, stroke, cancer and diabetes stand at Canada's record
@@ -217,11 +241,15 @@ The brief, and what the source and the fixture showed:
       certificate, 242,567 of the 648,540 not coded to kidney failure are
       coded to the rest: I12, septicaemia, pneumonia and others (CDC WONDER
       multiple cause, DK-46).
+      - DK-46's own N18.5-only row gives 60,585 of 119,729, .506. At .506
+        the adults would lose 7.9 a 100,000 and the seniors 12.7.
+      - .374 is taken because it agrees with a treated cohort's .388
+        (below). The N18.5 set drops the diabetic and hypertensive end-stage
+        disease that multiple-cause coding merges into E1x.2 and I12.0. The
+        broad set takes in some non-dialysed kidney disease coded to diabetes,
+        so the two straddle the treated.
       - A treated cohort's certificates gave 97 of 250, 38.8% (Maryland
         1980-86, Perneger, Klag and Whelton 1993, DK-45).
-      - Deaths with N18.5 alone give 50.6%. That set drops the diabetic and
-        hypertensive end-stage disease that multiple-cause coding merges into
-        E1x.2 and I12.0.
       - A Kaiser cohort's ICD chapters give at least 18.7%.
     - **At Canada's incidence.** Today's base is Canada's and the pool's
       incidence the US's (health.md 6), so the base holds Canada's
@@ -231,7 +259,7 @@ The brief, and what the source and the fixture showed:
     - **What comes out:** the share times Canada's treated dying less the
       coded part `undialysed()` already takes, times one less the ramp.
       Before M4, a 100,000 a year: teens 0.30, adults 5.85, seniors 9.38,
-      elders nought (their coded part holds all of Canada's). The 1901 city
+      elders nought (their coded rate holds all of Canada's). The 1901 city
       loses 3.64. The bound I mailed, 33.2 and 86.6, was at the US's
       incidence and the whole share.
     - **Pneumonia's part,** 1.3% of the wide set, comes out of other
@@ -247,12 +275,12 @@ The brief, and what the source and the fixture showed:
   assertions in eleven sections. Its header lists what each proves.
   1. USRDS's figures by band.
   2. The adults' history, and check reality:
-     - the 1901 city's 12.72 a 100,000 lies within the US's 11.1-18.7 before
+     - the 1901 city's 12.87 a 100,000 lies within the US's 11.1-18.7 before
        dialysis (1955 to 1950);
-     - by age, the elders' 334.7 lies within a third of the US's 85+ mean
-       for 1950-59, 262.0 (HIST290F, DK-43);
-     - the seniors' 144.0 lies between the US's 65-74 and 75-84 rates of a
-       year of the 1950s (1950-52).
+     - by age, the elders' 382.3 lies within the US's 85+ of 1950-52, 309.0
+       to 442.2 (HIST290F, DK-43);
+     - the seniors' 144.0 lies between the US's 65-74 and 75-84 rates in
+       each of 1950-52.
   3. M4's ramp against research.json and the measured shares.
   4. No M4.
   5. A fully served city's steady pool. At the US's people it is 2,245 a
@@ -314,6 +342,14 @@ The brief, and what the source and the fixture showed:
     - the coded part not taken away;
     - the share at the cohort's 97/250;
     - KIDNEY_H's 2000 knot doubled: the elders and the seniors by age.
+  - **Two more after the delta (REV-MED5), 33 in all:**
+    - `dialysedShare()` at the US's incidence again: section 8's 1900 rate
+      and section 10's elders' share;
+    - KIDNEY_H's 2000 knot at 9.0/9.9: the 11.1 bound and the elders by age.
+    - One equivalent mutant stays green and proves nothing:
+      `restUndialysed()` capping the coded part at the US's incidence. The
+      elders' part is nought either way, and adults and seniors are coded
+      below both incidences.
 
 ## 5. Checks
 
@@ -321,7 +357,7 @@ The brief, and what the source and the fixture showed:
   MedicineCheck, CausesOfDeathCheck, SaveFileCheck, ReadPathCheck,
   DeathRecordCheck and SicknessCheck (`target/med5-named4.txt`, exit 0).
   DialysisCheck alone is green again with section 2's check by age.
-- **After REV-MED5's mends, the five named harnesses are green**
+- **After REV-MED5's mends and again after its delta, the five named harnesses are green**
   (DialysisCheck 160, MedicineCheck, CausesOfDeathCheck, SaveFileCheck,
   ReadPathCheck: `batch-check.sh` on the laptop, suite OK), and so is
   `--fast`.
@@ -333,27 +369,30 @@ The brief, and what the source and the fixture showed:
 
   | decade | pool a million | served (general care) | kidney failure dead | the record |
   |---|---|---|---|---|
-  | 1950s | 0 | .00 (.90) | 27.73 (18.14) | US 18.7 (1950), 11.1 (1955) |
-  | 1960s | 35 | .11 (.87) | 28.39 (16.01) | US 7.6 (1960), 6.2 (1965) |
-  | 1970s | 163 | .32 (.84) | 27.68 (12.65) | US 4.4 (1970) |
-  | 1980-81 | 269 | .51 (.93) | 26.23 (9.94) | US 7.4 (1980); dialysis 210 a million (US 1980), 229 (Canada 1981), 354 (US 1985) |
+  | 1950s | 0 | .00 (.79) | 29.18 (17.84) | US 18.7 (1950), 11.1 (1955) |
+  | 1960s | 34 | .11 (.87) | 29.25 (15.95) | US 7.6 (1960), 6.2 (1965) |
+  | 1970s | 182 | .36 (.93) | 26.12 (11.86) | US 4.4 (1970) |
+  | 1980-81 | 301 | .53 (.97) | 26.19 (9.58) | US 7.4 (1980); dialysis 210 a million (US 1980), 229 (Canada 1981), 354 (US 1985) |
 
-  - The table is the mended model's; its played city takes another path
-    than the review's (27.12, 26.30, 24.07, 24.00, pool 311 in 1980-81).
-  - **The pool** sits within the record: 269 a million in 1980-81, against
+  - The table is the final model's, after REV-MED5's delta. The played
+    city's path moves with each change: the review's read 27.12 in the
+    1950s and 311 a million in 1980-81, the first mends' 27.73 and 269. The
+    elders' never-dialysed, kept since the delta, add to the 1950s.
+  - **The pool** sits within the record: 301 a million in 1980-81, against
     the US's 210 in 1980 and 354 in 1985, and Canada's 229 in 1981.
-  - **The 1950s dead** are 27.73 against the US's crude 18.7. A crude rate
+  - **The 1950s dead** are 29.18 against the US's crude 18.7. A crude rate
     weighs the city's ages, and the played city is older than the US of
     1950, where 0.4% were 85 or over. By age the model sits inside the
     record (DialysisCheck 2):
 
     | band | the model before dialysis | the US's 1950s |
     |---|---|---|
-    | elders (85+) | 334.7 | 442.2 in 1950, 151.9 in 1959, mean 262.0 |
+    | elders (85+) | 382.3 | 442.2 in 1950, 383.4 in 1951, 309.0 in 1952; 151.9 in 1959, mean 262.0 |
     | seniors (70-85) | 144.0 | between 65-74 and 75-84 in 1950-52 (77.0-189.3 in 1950); means 47.4 and 115.0 |
     | adults (18-70) | 11.8 | 45-54 18.8 and 55-64 34.9 in 1950 |
 
     - With the double count the elders were 430.0 and the seniors 180.8.
+      At the US's incidence in `dialysedShare()` the elders were 334.7.
   - **The 1960s to 1980s** stand above the US's coded rates. The US's fall
     after 1950 is in part coding: the ICD revisions of 1958 and 1968, and
     the dialysed's deaths coded to heart disease. Main stood there too,
@@ -366,7 +405,9 @@ The brief, and what the source and the fixture showed:
   section 15, ran to January 2025 on main e9b5a6d2f (before) and this
   branch's final model, with REV-MED5's mends (after). It used scratch
   saves only. The script is `Med5Trace`, scratch, which reads the pool by
-  reflection.
+  reflection. It ran before REV-MED5's delta, which keeps the elders'
+  never-dialysed in their base before 1999: up to 47.5 a 100,000 elders a
+  year more. The 80 (section 7) reads the final model.
 - **The paths part early, so this is one seed's story.** From 1902 the two
   cities diverge. By 1971 the after city has 13,056 people against 7,079.
   The model before the rest's mend took another path again, with 2,869.
@@ -435,7 +476,7 @@ Not this batch's to publish. What a player meets:
   no general care at all.
 - **The patients on dialysis** live on and die at its own rate, about one
   in eight adults a year and more of the old.
-- **Services' 1900 figure** for kidney failure reads 12.7 a 100,000, where
+- **Services' 1900 figure** for kidney failure reads 12.9 a 100,000, where
   it read 4.6.
 - No screen shows the pool yet.
 
@@ -460,14 +501,13 @@ Not this batch's to publish. What a player meets:
     dying at (1 - c). A city at full coverage is today's to the bit. A city
     with none dies of kidney failure as a city before M4. DialysisCheck 6
     and 10-11 restated, each red by mutation.
-- **Not mended, not queued (REV-MED5's three, my call):**
-  - **1971's pool, 105 to 122 a million on the traces,** is 2 to 3 times the US's
-    record, about 50 in 1972. The ramp's line through nought (★ 4) runs
-    ahead of the real S-curve, which climbed after Medicare's 1973 coverage.
-    So the 1960s and early 1970s serve more of the new than history did,
-    and book fewer kidney dead. The ramp is L6's one shape for every row
-    (MED3), which a find ahead shifts. M4 with a shape of its own is a call
-    for the study, if the 80 shows the decade matters.
+- **Pending for Jerus, MED5-A: M4's own shape** (★ 4, the ship file's
+  Pending row). 1971's pool, 105 to 122 a million on the traces, is 2 to 3
+  times the US's record, about 50 in 1972: the ramp's line through nought
+  runs ahead of the real S-curve, and the 1960s and early 1970s book a few
+  fewer kidney dead a 100,000. Contract 1 puts what a batch leaves undone
+  under Pending (REV-MED5's delta).
+- **Not mended, not queued (REV-MED5's two, my call):**
   - **The adults' pool ages at the band's mean** (`follow()`, KidneyPool
     :360), though its patients are mostly 50-69. So too few move up to the
     seniors: the adults' pool runs larger and the seniors' smaller than the
