@@ -4,7 +4,7 @@ Generated 2026-12-06 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 801 files, 867,077 lines, 40,041 methods, 8,796 constants. `GameVersion.VERSION` is "0.9.289", `SAVE_FORMAT` 68.
+**The tree:** 801 files, 867,112 lines, 40,041 methods, 8,796 constants. `GameVersion.VERSION` is "0.9.289", `SAVE_FORMAT` 68.
 
 ## model (325 files)
 
@@ -151,7 +151,7 @@ Generated 2026-12-06 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HomeContracts.java](HomeContracts.md) | 181 | 19 | The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a dollar f... | 5 |
 | [HomeFuel.java](HomeFuel.md) | 162 | 19 | The homes' lamp oil and coal: what the households that light with a lamp and heat with a stove ask of the shops each month, as two shares of the ho... | 4 |
 | [HomeLoan.java](HomeLoan.md) | 685 | 57 | The underwriting of a household mortgage, as pure arithmetic: what a cell's households need in savings and in income to buy one home at one price, ... | 8 |
-| [HomeMarket.java](HomeMarket.md) | 2,571 | 185 | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, a... | 9 |
+| [HomeMarket.java](HomeMarket.md) | 2,585 | 185 | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, a... | 9 |
 | [Household.java](Household.md) | 1,951 | 171 | Every household of one shape at one pay tier, as one ledger. | 77 |
 | [HouseholdAccounts.java](HouseholdAccounts.md) | 1,619 | 124 | The city's residents, treated as one household. | 31 |
 | [HouseholdBalance.java](HouseholdBalance.md) | 7,871 | 505 | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. | 96 |
@@ -629,7 +629,7 @@ Generated 2026-12-06 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HistoricalRecipeCheck.java](HistoricalRecipeCheck.md) | 743 | 31 | Each sourced 1900 undo runs before its entry, knowledge alone does not fit equipment, independent pieces compose, and the default city stays modern. | 7 |
 | [HistoryCheck.java](HistoryCheck.md) | 1,654 | 41 | Verifies the graph history: recording, alignment, and the round trip. | 0 |
 | [HoldersCheck.java](HoldersCheck.md) | 3,176 | 70 | Proves who holds the city's own paper (0.7.1): that the households buy it at the settle, are paid on it, sell it back, and are paid when it is boug... | 3 |
-| [HomeMarketCheck.java](HomeMarketCheck.md) | 7,581 | 233 | Owning a home: the underwriting of a household mortgage, and the sharing of a market's homes among the households that can afford more than one (HO1). | 2 |
+| [HomeMarketCheck.java](HomeMarketCheck.md) | 7,602 | 233 | Owning a home: the underwriting of a household mortgage, and the sharing of a market's homes among the households that can afford more than one (HO1). | 2 |
 | [HomeRailCheck.java](HomeRailCheck.md) | 971 | 30 | The railway's carriage of the city's own bulk, and the port yard, held to FR6's brief: a bulk tonne bought at home rides a siding at the city leg's... | 2 |
 | [HouseholdCheck.java](HouseholdCheck.md) | 2,004 | 20 | Verifies the residents' books and the demolition log. | 0 |
 | [HouseholdFlowCheck.java](HouseholdFlowCheck.md) | 934 | 25 | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the sto... | 4 |
