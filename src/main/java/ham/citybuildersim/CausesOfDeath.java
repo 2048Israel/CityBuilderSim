@@ -499,7 +499,7 @@ public class CausesOfDeath {
     /** ...and takes five years (health.md 4). */
     public static final double CHECKPOINT_YEARS = 5;
 
-    /** The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52) [G-M8], taken for deaths. */
+    /** The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. */
     public static final double PCV7_PNEUMONIA = 1 - .39;
 
     /** Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... */
