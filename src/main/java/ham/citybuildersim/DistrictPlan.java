@@ -1301,6 +1301,9 @@ public final class DistrictPlan {
     /** Whether a + the streets laid on ground bought make against the plan's rules is stopped a plot short (Builder.floorBought(), FB5): true in play; a harness sets it false to show the case its fixture causes. */
     static volatile boolean floorOnBought = true;
 
+    /** Whether an arrival of the homes band that finds no homes cell, with none left to open, takes the leftover ground of the estates' cells (Builder.placeOne(), HOMES ON AN ESTATE'S LEFTOVER, CL7): true in play; a harness sets it false to show the case its fixture causes. */
+    static volatile boolean homesOnEstates = true;
+
     /** Whether each limited pass of the ground is followed by the whole ground worked out, every array it writes compared with what the pass left, the plots that differ counted in groundDiffers: false in play (a harness's check, PlanCheck 15c). */
     static volatile boolean verifyGround;
 
@@ -3723,6 +3726,20 @@ public final class DistrictPlan {
                 best = tryPlace(c, w, h, false);
                 if (best < 0 && whole && closeSpine(out, c)) best = tryPlace(c, w, h, false);
                 if (best >= 0) cellAt = c;
+            }
+            // HOMES ON AN ESTATE'S LEFTOVER (CL7): no cell left to open, an arrival of the homes band takes the leftover ground of
+            // the estates' cells - industry's, then the outer kinds' own, each in the order opened - those beside no mine first.
+            if (best < 0 && ev && g == 0 && homesOnEstates) {
+                for (int pass = 0; pass < 2 && best < 0; pass++) {
+                    for (int b = 1; b <= 2 && best < 0; b++) {
+                        for (int m = 0; m < nB[b] && best < 0; m++) {
+                            int c = mineB[b][m];
+                            if (nearMine(c) != (pass == 1)) continue;
+                            best = tryPlace(c, w, h, false);
+                            if (best >= 0) cellAt = c;
+                        }
+                    }
+                }
             }
             // FIELDS (spec 2.6): a resource's sites are built on last - by a building nothing else holds, at its turn; in
             // the band's own cells first, then those it shares. Not by one a mine moved (moveOff(), A MINE'S GROUND LEFT ONCE).
