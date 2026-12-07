@@ -1,5 +1,9 @@
 # UX26 — The chain's Picture
 
+Latest gate: reviewed b8c573094 over bbbefc617 stopped on NEW BooksPanelCheck
+premises after the approved Picture/Wide default and headline replacement.
+The failed ALL run is retained below; its source checks are being mended,
+the provisional marker remains, and the run is not reusable green evidence.
 Current integration baseline: bbbefc617 (0.9.289), with UX23, MA2 and AP13;
 latest checked Java source d3ea6dfe9 (production UI 522e376ce). Both reviewer P2s
 are mended with default-false chain opt-ins and the real red/green guard. Fast17
@@ -1179,3 +1183,61 @@ Kept implementation or KeptTimingCheck budget; protected publication records
 are identical to main. Earlier picture and byte-identical trace proofs retain
 their original pins rather than being relabelled as 0.9.289 evidence. No 80 is
 owed, as the orchestrator explicitly confirmed for this integration.
+
+## Reviewed ALL dry run: the old books-panel route
+
+The orchestrator relayed REV-UX26's delta SHIP on b8c573094 at 21:09 local,
+6 December: both default-false opt-ins close the two P2s, no shared UI merge
+regression was found, and the funded ChainPictureCheck restatement retains
+every law, all five pairs and its negative control. The same mail explicitly
+authorized the ALL dry run immediately on the free box, over bbbefc617.
+No branch push or tracked file change occurred during that run.
+
+`sh tools/gate.sh UX26 --dry-run` ran on the box with a 7200-second timeout.
+Its exact kept run is `/home/jerus/cbs/runs/cbs-gate-UX26-C77Dm0O8`, copied home
+to `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-UX26-C77Dm0O8`. Its two commits
+are branch b8c5730946ea67806303fbeae7378db7e7a2346d and main
+bbbefc61722bee403aa4b0f016088209a03038b7. Compilation passed in 12 seconds.
+The pick was ALL 311; the gate's existing nightly exclusions selected 298:
+288 passed and ten failed. Nine are the recorded baseline harnesses PowerPlan,
+OrderDoor, Road, AutoBuild, Monetary, Denomination, PriceLevel, RailDraw and Plan.
+BooksPanelCheck is NEW and belongs to this batch's integration. The suite
+exited 4 after 3536 seconds and the gate exited 1. There were no harness skips
+or timeouts; 29 display harnesses started. KeptCheck and ChainPictureCheck
+ended all OK. The timing/admission limits were unchanged.
+
+BooksPanelCheck's eleven explicit assertion failures plus a null-node exception
+produce `12 FAILED`; the gate's fifteen unnamed lines also include the child
+exit, exception records and summary. Its scratch `probeTodayCity` fixture,
+BooksPanelCheck (blob b023fcd2) and BooksBench (55f76ea6) are identical to main.
+`chain()` presses The chain, then assumes its old By stage default. The brief
+requires Picture/Wide and replaces the header figures on both chain views
+(lines 95–104, 122–123). Five assertions demand the removed KEPT/LOSING/abroad
+headers; six demand By stage's heads, rows, money/bars, stage lines and bare
+icons while Picture is selected. Clicking a missing bare icon then throws
+through `BooksBench.every(null)` and prevents the remaining sections from
+running. These are not fifteen independent assertion failures or an Economy
+navigation defect.
+
+The body also iterates `Stage.values()`, now including diagram-only ABROAD and
+BUYERS. Production By stage correctly uses the original four business stages.
+★ Mend the stale guard: assert the required Picture/Wide default and three
+sale-record tiles against their public model figures; retain KEPT and LOSING
+on The list, where those tiles still exist; explicitly select the real By stage
+chip before every original row, money, run, zero/bar, bare/reason and door law.
+Require exactly the original four business stages rather than silently skipping
+two enum values. Keep the economic fixture and all model/save laws unchanged.
+The obsolete abroad-share headlines have no live placement; the brief replaces
+them with the sale-record figures. No unrelated known-red owner is justified.
+This additional presentation-check restatement goes to the stranger's review.
+
+[Failed-run proof](UX26/dry-C77Dm0O8/) preserves the exact pins, selection,
+exit, full compressed ship/suite/BooksPanel logs, unnamed lines, timing receipts
+and gate check manifest. Every raw archive was SHA256-verified against the
+untouched kept copy. It is failed evidence, not a gate-run comment or a green
+reuse candidate. The Bash launcher PID 36276/start 2026-12-07T01:11:41.0455950Z
+ended and its receipt says 1. The outer PowerShell wrapper printed a blank
+ExitCode and returned 0; the canonical gate and fresh Bash exit file both say 1
+and govern this finding. Its untracked launcher now reads that fresh receipt
+and rejects a missing/stale result; parsing passed, with no rerun. No publisher
+or check machinery was changed. The read-only log helper ended with no jobs.
