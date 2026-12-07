@@ -1,0 +1,30 @@
+[
+    {
+        "name":  "KeptCheck",
+        "raw":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-review-checks\\KeptCheck\\KeptCheck.log",
+        "bytes":  1037187,
+        "sha256":  "fde985743a6323681ee99baf543124427c871b97dd9c484c093af6fd3b446541",
+        "archive":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\docs\\queue\\UX26\\review-checks\\KeptCheck\\KeptCheck.log.gz"
+    },
+    {
+        "name":  "MapHooksCheck",
+        "raw":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-review-checks\\MapHooksCheck\\MapHooksCheck.log",
+        "bytes":  43217,
+        "sha256":  "643bb550c9055fdd6880129f2fff8766c53ab9e878815e8ff009576ff2094f10",
+        "archive":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\docs\\queue\\UX26\\review-checks\\MapHooksCheck\\MapHooksCheck.log.gz"
+    },
+    {
+        "name":  "FrameCheck",
+        "raw":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-review-checks\\FrameCheck\\FrameCheck.log",
+        "bytes":  25014,
+        "sha256":  "aa80dbfafed8c3bb4d22206b6fc454ccb920cadafc7684f03f35a1dc0093854a",
+        "archive":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\docs\\queue\\UX26\\review-checks\\FrameCheck\\FrameCheck.log.gz"
+    },
+    {
+        "name":  "UiSteadyCheck",
+        "raw":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\target\\UX26-review-checks\\UiSteadyCheck\\UiSteadyCheck.log",
+        "bytes":  96434,
+        "sha256":  "b4aaccb1b4655a5736c914aebb28ea6b15e80ea67cdd8416936107c3cb18d523",
+        "archive":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26\\docs\\queue\\UX26\\review-checks\\UiSteadyCheck\\UiSteadyCheck.log.gz"
+    }
+]

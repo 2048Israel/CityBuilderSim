@@ -1019,3 +1019,52 @@ works, run, stocks, margins, loss streaks, orders and retirement history before
 any fixture/check decision. The independent remaining UI checks run serially on
 the box against unchanged 522e376ce Java source. Results and the diagnosis's
 resolution follow.
+
+The remaining merged-source box checks all passed: full KeptCheck (19:35:44 to
+19:46:08), MapHooksCheck (19:46:08 to 19:51:18), FrameCheck (19:51:19 to
+19:54:18), and UiSteadyCheck (19:54:18 to 20:03:18), each exit 0. They ran one at
+a time under the UX26 reservation. Driver 2436 ended and the reservation was
+released. [Receipts and complete compressed canonical logs](UX26/review-checks/)
+retain each suite, verdict and raw-log SHA256; the new SankeyCheck receipt is
+there too. No timing budget was changed. These production UI sources remain
+the same as 522e376ce; only the path fixture repair described next is pending.
+
+### Reality first: the retired Automotive works
+
+The unchanged big fixture was traced through its actual month 2406. Automotive
+entered normally (Vehicle Works ordered at 803 and operating profitably by 824)
+and expanded. Its two remaining works retired for distress at months 1844 and
+1869, each at `opLosses == 24`, the model's `DISTRESS_LOSS_MONTHS`/`BLEED_MONTHS`
+threshold. Their recorded running incomes were -2837.024796 and -5719.615996
+in the model's thousands. The final plant's preceding month had loss streak 23;
+the retirement month's residual sale cleared, then from 1870 no Automotive fill
+remained. This is a model event, not a diagram omission.
+
+At 2406 Automotive has zero works, sites, stocks, capacity, production and fills.
+Re-entry is refused: all five candidate profits are negative (Vehicle Works
+-198517.694 and Heavy Truck -52890.1444 per month, in thousands), with power
+ratio .047782 and operating rate .021435. Available fabricated steel is
+1,253,400, allowed 313,350, greater than every candidate draw; staffing gates
+also pass. The generic refusal words about parts are not proof of a material
+shortage. The trace proves distress exit and unprofitable re-entry; it does not
+attribute that trajectory to MA2 alone or establish a model defect.
+
+Closure after sustained losses and low utilization is a real automotive outcome:
+GM's [13 February 2018 Gunsan announcement](https://investor.gm.com/news-releases/news-release-details/gm-korea-announces-first-step-necessary-restructuring)
+reports several years of losses and roughly 20% utilization before closure.
+This supports allowing retirement; it does not calibrate the game's exact
+24-month rule. The model is right to permit the effect. ★ Keep the mature-city
+creation, end month and all its conservation/save/width/UI laws; assert its
+actual absent Automotive activity. Exercise the five original required
+steel/car pairs, unchanged, in an explicitly caused positive trading fixture.
+No conditional skip, available-edge substitution or simulation mend is allowed.
+The check restatement joins the stranger's delta review.
+
+The first tiny positive prototype produced only three of five required pairs:
+cars accumulated in stock with no home/ship sales, so the guard stayed red.
+The next probe used CarCheck's bounded staffed 900-house town, explicitly stood
+a Fabrication Shop and Vehicle Works, and played four fixed months after its
+24-month warm-up. All five required pairs were actual model fills and lit, and
+the existing exact-fill, conservation, figures, widths and scratch-reload laws
+passed. The helper is proving a no-Vehicle-Works control and exporting the
+minimal check-only patch; final merged verification follows.
