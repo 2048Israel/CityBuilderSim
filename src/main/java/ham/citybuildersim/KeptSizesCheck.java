@@ -26,7 +26,8 @@ import ham.citybuildersim.ui.KeptSizesBench;
  *      the page built new, for each size.
  *   2. KEPT WHERE IT IS SET: the same page redrawn unchanged keeps the line's size on the same node, owned by its draw, and changes no size
  *      of the page (the hot path: a size reset and set back would be two changes and a layout); the line said again after a month without
- *      it equals a page built new; and a size set through Pieces.prefSize(), which skips an unchanged setPrefSize, stays.
+ *      it equals a page built new; and a size set through Pieces.prefSize(), which skips an unchanged setPrefSize, stays, and asks no
+ *      layout unchanged of a game region or of a child Kept never hands out, with no size property made before (REV-KMW1).
  *   3. THE NODE'S OWN: a size a node of the game's own was born with, and one it set itself when its picture changed (HousingPane's
  *      height, KeptCheck 50 red on KMW1's first build), stay; so do a size a listener gave a stock region after the draw, a bound one and
  *      one an inline style sets, through a draw that sets none of them; and one a stock region's first draw set under a condition the
@@ -98,6 +99,9 @@ public final class KeptSizesCheck {
         KeptSizesBench.PrefSize p = KeptSizesBench.prefSizeUnchanged();
         check("a region sized through Pieces.prefSize() at 60 x 20 both draws keeps 60 x 20, its size changed by neither", p.width() == 60 && p.height() == 20
                 && p.changes() == 0, p);
+        KeptSizesBench.Unasked a = KeptSizesBench.unaskedLayouts();
+        check("an unchanged redraw asks no layout of a game region sized the same through Pieces.prefSize(), nor of its own child sized so (REV-KMW1)",
+                a.holder() == 0 && a.gauge() == 0, a);
     }
 
     /* ----- 3. the node's own ----- */

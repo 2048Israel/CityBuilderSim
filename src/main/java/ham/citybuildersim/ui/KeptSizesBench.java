@@ -7,6 +7,7 @@ import javafx.beans.InvalidationListener;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -192,6 +193,60 @@ public final class KeptSizesBench {
             watch(r[0], o -> changes[0]++);
             Kept.draw(pool, draw);
             return new PrefSize(r[0].getPrefWidth(), r[0].getPrefHeight(), changes[0]);
+        });
+    }
+
+    /** A pane of the game's own that holds a Gauge. */
+    static final class Holder extends Pane { }
+
+    /**
+     * A region of the game's own, sized through Pieces.prefSize() at each draw, that holds a child of its own Kept never hands out and
+     * sizes it at its set() through Pieces.prefSize() too, as TimeChart sizes its `over` (TimeChart.geometry()).
+     */
+    static final class Gauge extends Region {
+        final Region over = new Region();
+
+        Gauge() {
+            getChildren().add(over);
+        }
+
+        void set(double width, double height) {
+            Pieces.prefSize(over, width, height);
+        }
+    }
+
+    /**
+     * The layouts an unchanged redraw asks (REV-KMW1's P1), counted as the times a parent comes to need one (Parent.needsLayoutProperty():
+     * a child's requestParentLayout() marks it so, through a package-private requestLayout that no override sees): holder, of the pane
+     * that holds a Gauge sized the same through Pieces.prefSize() both draws; gauge, of the Gauge by its own child, sized the same both
+     * draws too. No size property of either is made before (a Region keeps its sizes in plain fields until one is, and its setter then
+     * asks its parent's layout, equal value or not), so the page is laid out on a bare scene and not signed: KeptBench's signature reads
+     * every styleable property, which makes them.
+     */
+    public record Unasked(int holder, int gauge) { }
+
+    public static Unasked unaskedLayouts() throws Exception {
+        return FollowBench.fx(() -> {
+            Kept.Pool pool = new Kept.Pool();
+            Holder[] h = new Holder[1];
+            Gauge[] g = new Gauge[1];
+            Runnable draw = () -> {
+                h[0] = Kept.of(Holder.class, Holder::new);
+                g[0] = Kept.of(Gauge.class, Gauge::new);
+                Pieces.prefSize(g[0], 60, 20);
+                g[0].set(30, 10);
+                Kept.set(h[0].getChildren(), List.of(g[0]));
+            };
+            Kept.draw(pool, draw);
+            StackPane root = new StackPane(h[0]);
+            new Scene(root, 320, 200);
+            root.applyCss();
+            root.layout();
+            int[] asked = new int[2];
+            h[0].needsLayoutProperty().addListener((o, was, now) -> { if (now) asked[0]++; });
+            g[0].needsLayoutProperty().addListener((o, was, now) -> { if (now) asked[1]++; });
+            Kept.draw(pool, draw);
+            return new Unasked(asked[0], asked[1]);
         });
     }
 

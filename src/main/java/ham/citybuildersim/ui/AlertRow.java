@@ -264,8 +264,7 @@ final class AlertRow {
     private void fit() {
         double room = small || margin == null || !(tip.getParent() instanceof Region stage) || stage.getWidth() <= 0 ? Region.USE_PREF_SIZE
                 : Math.max(0, stage.getWidth() - margin.getLeft() - NeedsBar.OFF - NeedsBar.WIDTH - GAP);
-        // Set when unchanged too, which changes nothing, so that a kept row's draw still owns it (Kept.loosen(), KMW1).
-        row.setMaxWidth(room);
+        if (row.getMaxWidth() != room) row.setMaxWidth(room);
     }
 
     private void drawMarks() {
