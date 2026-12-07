@@ -43,7 +43,7 @@ import java.util.Map;
  * Its second (on 80cfab01a, where a seller past twelve asks met its two nearest at the lower, again and again, and the reform keyed the
  * rows with that cap before it scaled the flows):
  * 19. each home's ask, put up beside a seller's rows month after month for ten years at a quote steady, rising, falling and wandering,
- *     stays under its own schedule by less than JOIN_STEPS + 1 markdowns and never rises; at a steady quote a seller adds a row at most
+ *     stays under its own schedule by less than JOIN_STEPS + 1 markdowns (1 - .99^3 = 2.9701% at 1%) and never rises; at a steady quote a seller adds a row at most
  *     every JOIN_STEPS + 1 months, and never more rows than the grid's points;
  * 20. a redenomination with a thirteenth exit row put up since the month's keying changes no row: every ask, the tick and every flow
  *     scaled once, no markdown, and what the rows ask foots before and after.
@@ -109,7 +109,9 @@ public class RES5Check {
         subTick();
         section("18. no row's ask falls faster than its own schedule: not beside a cheaper row, not beside one at the tick");
         ownSchedule();
-        section("19. each home's ask against its own schedule, for years of homes put up beside a seller's rows: never over it, nor JOIN_STEPS + 1 steps under");
+        section(String.format("19. each home's ask against its own schedule, for years of homes put up beside a seller's rows: never over it, nor"
+                + " JOIN_STEPS + 1 markdowns under (1 - %.2f^%d = %.4f%%)", 1 - HomeMarket.MARKDOWN, HomeMarket.JOIN_STEPS + 1,
+                100 * (1 - Math.pow(1 - HomeMarket.MARKDOWN, HomeMarket.JOIN_STEPS + 1))));
         eachHome();
         joinedMonths();
         section("20. a currency reform changes no market: a thirteenth row put up since the month's keying, then a redenomination");
@@ -1313,13 +1315,14 @@ public class RES5Check {
         }
         int dearest = 0;
         for (List<double[]> side : List.of(leavers, exits)) for (double[] in : side) dearest = Math.max(dearest, (int) in[2]);
-        System.out.printf("   %d months of a leaver's homes and %d of an exit's at a quote that held %d months, rose, fell and walked; each intake's ask over its own schedule %.4f to %.4f (the bound %.4f); a seller's rows at most %d (leavers), %d (exits), %d and %d after the steady %d months; the dearest entry point %d%n",
+        System.out.printf("   %d months of a leaver's homes and %d of an exit's at a quote that held %d months, rose, fell and walked; each intake's ask over its own schedule %.6f to %.6f (the bound %.6f, exclusive); a seller's rows at most %d (leavers), %d (exits), %d and %d after the steady %d months; the dearest entry point %d%n",
                 months, exitMonths, steady, worst, best, Math.pow(cut, join + 1), mostL, mostE, steadyL, steadyE, steady, dearest);
         check("fixture: nobody bought, and the exit put homes up " + exitMonths + " months", nobody && exitMonths >= steady);
         check("each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own", found);
         check("...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, and no other",
                 onlyThese);
-        check("...no ask ever over its own schedule, nor JOIN_STEPS + 1 steps under it (" + months + " months, every intake every month)", within);
+        check(String.format("...no ask ever over its own schedule, nor JOIN_STEPS + 1 markdowns under it, a cut of %.4f%% (%d months, every intake every month)",
+                100 * (1 - Math.pow(cut, join + 1)), months), within);
         check("...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask", never);
         int bound = (steady + join) / (join + 1);
         check("at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most " + bound + " in " + steady

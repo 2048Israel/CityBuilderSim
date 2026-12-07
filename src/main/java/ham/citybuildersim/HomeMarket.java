@@ -58,7 +58,7 @@ public final class HomeMarket {
     public static final double MARKDOWN = .01;
     /** The least an exit asks: a cent, the smallest positive price, so an unsold home is held at it and never given away (scaled with the money at a redenomination: the market's tick). */
     public static final double ASK_TICK = .01;
-    /** The most markdown steps under their own struck ask that homes taken in go to join a row their seller already asks of the class (RES5, entering()): a fresh home asks at most three months' markdown under the quote (the struck ask's rounding and two steps), once, and a seller adds a row at most every three months at a steady quote. */
+    /** The most markdown steps under their own struck ask that homes taken in go to join a row their seller already asks of the class (RES5, entering()): a home asks under its own schedule by less than three months' markdown, 1 - .99^3 = 2.9701% at 1% (the struck ask's rounding and two steps), once, at intake, and a seller adds a row at most every three months at a steady quote. */
     public static final int JOIN_STEPS = 2;
     /** The rounding a price is read on the ask grid with (gridFloor()): an ask marked down a step lands on the grid point under it, not the one below that. */
     static final double GRID_EPS = 1e-12;

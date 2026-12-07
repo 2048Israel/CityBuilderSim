@@ -7,7 +7,7 @@ distressed rules put Real Estate's homes up for sale standing (`HomeMarket.Exit`
 own tenants alone; no structure, land, material or debt moves until a buyer funds a close, a short sale is paid from its spare
 cash or refused, and it builds and buys no homes of a kind it is selling. Every seller's row asks its own price, a point of one
 grid tied to the tick: struck at the point at or under the quote, joining the seller's row up to two points under it, then a
-point (1%) lower each unsold month down to the tick. So each home asks its own schedule less under 3%, once, and no ask ever
+point (1%) lower each unsold month down to the tick. So each home asks its own schedule less under 2.9701% (1 - .99^3), once, and no ask ever
 rises; a currency reform scales the grid and changes no row. Slot 6 with 2% of its homes put up: 96% sold in five years at 1%
 (67% at 0.5, 98% at 2), 32 months on the market. The run found let homes for sale sinking the quote 4% a month, mended.
 A month 822 -> 803 ms beside other runs. REV-RES5's four findings and both delta looks mended (tenants see every ask, their unmet asks lean no
