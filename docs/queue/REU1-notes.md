@@ -127,7 +127,7 @@ PagePictures on this laptop, one JVM at a time (33-36% committed), each set on t
   shared bays with 265 cars short).
 
 The eight PNGs (before-young, before-big, after-young, after-big; each `-the-month` and
-`-the-month-wide`) are in `Documents\Civic Ledger	railer-pictures\REU1`. Main's PagePictures also
+`-the-month-wide`) are in `Documents/Civic Ledger/trailer-pictures/REU1`. Main's PagePictures also
 writes a `-wide-whole` picture when the page's largest scroller overflows by 40 px. Main's two
 were barely taller than the window (1790 x 1038) and had no pair on the branch, so they are left
 out of the folder.
