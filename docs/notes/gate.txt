@@ -1,8 +1,8 @@
-# gate of Merge batch/MED4: health: polio (after MED3). A cause on Canada's own years 1927-1964, with its July-November season and its shift in age; M3, the Salk vaccine, as its step; deaths only (★6). An ensemble, 0.9.293
+# gate of Merge batch/CL7: seed 1's industry ring (CopperRefiningCheck's child, LongPlaytest -Dplaytest.seed=1): at m2400 industry stands 0.95 km from the founding site (60 boxes), the homes' band 0.71 km (710). Each district's homes have one cell, packed from the city's first years: the map's homes take about 3 plots a house with their streets, against the model's 0.83. Each cell that the ground bought later brings goes to the works whose purchase brought it, and 163 home buildings stand packed at the edge, where the ring watch does not count them (FB5-notes §3). ★ Recommended: (a) a homes building that finds no homes cell takes an estate's leftover ground, as SHARED ESTATES gives the outer kinds industry's leftover; it moves nothing. The other way, (b) placing the left-out buildings again when the ground grows, moves a box in the district that took them. Measure first which of them turns seed 1 green; FB5's one try, an estate opening only a cell its footprint stands on, moved it the wrong way., 0.9.294
 # date: 2026-12-07
 # earth-2.bin: named
 # nightly: 2026-12-07 03:03 0.9.290 3f84a1bb5 4,000 months: RED, exit 1 in 429 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-07-3f84a1bb5-d2AowBeD
-# suite: 303 harnesses run in 3366s: 292 passed, 11 failed
+# suite: 310 harnesses run in 3619s: 298 passed, 12 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -55,12 +55,14 @@ KeptCheck | fixture: the month the rule was let go settled holdings the fund did
 KeptCheck | fixture: the settled lot watched, null, runs 0 months, past the 3 months its page is watched FAIL
 KeptCheck | fixture: there are bonds to open in the panel (0)                        FAIL
 KeptCheck | 16 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 2.6 minutes; its output: /tmp/citybuildersim-tmp/353250/copperrefiningcheck-rodmills14883099280310455841/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  2 Rod Mills, 2.6 minutes
+CopperRefiningCheck | 3 FAILED
 ChainPictureCheck | exit 1
 ChainPictureCheck | 5. the played m2406 city's retired Automotive has no works, stock or trade edges FAIL
 ChainPictureCheck | ChainPictureCheck: 1 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 38 month(s) FAIL
 GroundSkipCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  2 Rod Mills, 2.5 minutes
-CopperRefiningCheck | 1 FAILED

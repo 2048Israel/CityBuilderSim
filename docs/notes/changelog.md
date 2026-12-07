@@ -18,6 +18,22 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.295 — R1g-H, the 1900 home once mortgages exist: bought or rented (a study) — 2026-12-07, ready, see docs/queue/R1g-H-notes.md
+A measure, no model change. The playtest's 1900 city owns .004-.131 of its homes by window (.056 over 1910-1930), against the census's .30 (1901) to .46-.49 (1921-1931) for a Canadian city, mostly owned outright on loans of half the price for five years; today's city .20-.23 past its 100th year against 66%. What holds the 1900 buyers is not the mortgage: from about 1905 to 1960 the town's working households spend .5-.95 of their take-home on food (42.5% of a 1901 budget, BLS) and the cards take more, so the cash test fails 91-95% at any price, and a home costs 1.05-3.0 times its rent to keep. The loosest credit terms the dials allow add a fifth to the share; the record's halve it. The 1900 home stays rented for now; the cause is queued as VB1, the 1900 terms after it. The probe that measures it, on the playtest itself, is `docs/studies/r1g-h/`.
+
+### 0.9.294 — CL7, the industry ring counts every box the map draws — 2026-12-07, ready, see docs/queue/CL7-notes.md
+LongPlaytest's ring watch (CL3) now counts every box the map draws: each
+district plan's, and the band's packing at the city's edge, which lives in the
+band's Pack and was never read. On 0.9.290 at seed 0's m4000 that packing is
+103,991 boxes, 30% of the drawn city, nearly all homes near 80 km. Counted, the
+nightly's ring is green: industry 54.84 km against the homes' 57.63 (the plans
+alone, 53.39 against 46.62), and on 0.9.292's city 43.53 against 67.94. Seed
+1's child turns red on 0.9.293's city. The packing deals the largest footprint
+first from the farthest tile, so 155 packed industry boxes stand at 18.92 km;
+it stays a known red under RIM1, queued for the packed rim. The brief's tries
+were measured and reverted: (a) moved the ring the wrong way; (b) stayed red
+and moved standing buildings. The flag is unchanged; no model figure moves.
+
 ### 0.9.293 — MED4, Health: polio — 2026-12-07, ready, see docs/queue/MED4-notes.md
 Polio is a cause of death (health.md §5, §10.3, ★6 (a), deaths only). `CausesOfDeath.Cause.POLIO` is a cause of 1900's kind on Canada's own years: the ordinary 0.5 per 100,000 before 1927, then a figure a year 1927-1965 from PHAC's cases and the Year Book's deaths (1953: 481 dead, 3.25 per 100,000; a year with none found takes the Year Book's 1953 pair of what PHAC counts, all cases to 1948, paralytic after), none after. Its dead fall July to November (93.8%, Serfling and Sherman 1953, PO-32) and move from small children to adults between 1926 and 1953 (PO-3, Texas 1952 for the under-fifteens, PO-33). M3, the Salk vaccine, is its step: x.003 over ten years from April 1955, the row's month, so a city that finds it in 1940 has no 1953. A twelve-cause save is read as it was, nobody dead of polio. CausesOfDeathCheck section 16, each guard red by mutation; MedicineCheck's M3 a step.
 
