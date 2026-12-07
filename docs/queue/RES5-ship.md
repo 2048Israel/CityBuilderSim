@@ -1,4 +1,6 @@
 <!-- readiness: provisional -->
+<!-- validation: REV-RES5 SHIP at 72b609114 (second delta look), wording bf68e1699; named checks and fast exit 0; 28 mutants red as expected; 80/80 hard 10/10 PASS against 0.9.288; dry pending -->
+<!-- ensemble: RES5 on gatebox, snapshot 72b609114, baseline docs/ensemble/RES5.md -->
 ## changelog
 ### {next} — RES5, Real Estate's homes sold standing, and every unsold ask lowered 1% a month — 2026-12-07, ready, see docs/queue/RES5-notes.md
 On main a landlord that could not make its homes pay held them for ever: HO1's no-demolition rule refused the exit and nothing was

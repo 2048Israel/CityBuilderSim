@@ -322,6 +322,47 @@ quotes weighted by Real Estate's homes, every class and the exit's classes withi
   path per rate; the spec keeps 2% as the sensitivity case. A faster distressed markdown is the natural next calibration (calls,
   section 7).
 
+## 5a. The 80 (the ensemble)
+
+REV-RES5 said SHIP on 72b609114 (its second delta look, 02:10, no findings; one wording, the bound exactly 1 - .99^3 = 2.9701%,
+mended in bf68e1699: notes, labels and comments only). On the orchestrator's go the ensemble **RES5** ran on gatebox from
+72b609114 (0.9.290's classes: the branch holds main 3f84a1bb5), 80 of 80, no missing or short runs; it gave way to the box's
+nightly as GB3 says (its started runs finished, the rest waited) and resumed after it; scored here against
+`docs/ensemble/0.9.288.md`, the newest baseline, never a rerun of main. Its baseline is kept as `docs/ensemble/RES5.md` (the
+heading and introduction's version the `{next}` token, one trailing space removed; figures, JSON and provenance as generated);
+the full output is `target/ensemble/RES5/` on this laptop.
+
+**The verdict: PASS.** Hard criteria 10 of 10 (M1: no month's money audit failed or unread, F1: no LongPlaytest finding, in every
+policy); 24 of 25 counted criteria; no verdict changed. A2 fails as in the baseline; H1 is retired and H2 vacuous, as there.
+
+| reading | RES5 | 0.9.288 |
+|---|---|---|
+| A1 inflation m240-end, a year | 2.68% [2.31% to 3.14%], 13/16 in band, PASS | 2.55% [2.28% to 3.61%], 15/16, PASS |
+| A2 longest spell of yoy > 10% from m240 | 21 [11 to 36] months, FAIL | 21 [13 to 32], FAIL |
+| A3 deflation spell; final/peak people | 0 [0 to 6]; 99.54% [93.63% to 100%], PASS | 0 [0 to 5]; 100.00% [98.79% to 100%], PASS |
+| S1 ZERO_SLACK m1800-2040 over its twin | 2.99% [0.19% to 6.00%], 16/16 within, PASS | 2.86% [1.80% to 8.01%], PASS |
+| K1; K2 SHOCK | 20.75%; 1.82%, -0.20%, PASS | 20.74%; 1.91%, -0.35%, PASS |
+| R1; R2; R3 HIGH | -3.32%; +1.13 pts; -3.18%, PASS | -4.12%; +1.77 pts; -3.57%, PASS |
+| T1 AUTO2 seeds reaching 40,000 people | 16/16, m780 [643 to 1,522] | 16/16, m738 [626 to 1,430] |
+| T2 final people, AUTO2 | 4,684,328 [956,344 to 6,711,109] (0.93) | 5,030,442 [968,331 to 8,177,836] |
+| T2 ZERO_SLACK | 2,746,598 [285,387 to 4,095,009] (0.88) | 3,125,596 [434,780 to 4,153,579] |
+| T2 ZERO_HOT | 5,683 [3,497 to 7,605] (0.86) | 6,601 [3,396 to 8,739] |
+| T2 SHOCK | 53,616 [5,857 to 119,107] (0.76) | 70,195 [35,019 to 133,764] |
+| T2 HIGH | 23,384 [4,857 to 49,675] (0.96) | 24,418 [17,799 to 49,418] |
+| M1; F1, every policy | 0 (0 unread); 0/16 | 0 (0); 0/16 |
+
+(medians [min to max] of 16 seeds; in brackets after T2, the median over the baseline's.)
+
+- **The trace moved**, as it must: from a city's first estate, leaver or default every cohort asks its own grid point and falls
+  1% a month with no floor, where main's asked the quote less an age's cut, never under 80% of it.
+- **Reading a lag** (`tools/ensemble/README.md`): every policy's median people within 1.5x of the baseline's (0.76 to 0.96), T1's
+  month 1.06x. Two medians of 16 part by 1.5x by chance, so the differences say nothing; no control was run and no mechanism
+  hunted. SHOCK's 0.76 is the widest, its range overlapping the baseline's (5,857 to 119,107 against 35,019 to 133,764).
+- **What the 80 cannot show**: its retirements log records demolitions only (Real Estate demolished nothing in any of the 80, as
+  on main, where HO1 holds every home), and its CSVs carry no housing column, so whether its cities put homes up for sale is not
+  read from them. The played results the brief asks for (time on market, clearance, carry and the 0.5/1/2% sensitivity) are
+  section 5's, on slot 6.
+
 ## 6. Saves
 
 The new saved fields: each cohort's and each exit's `ask`, the exits (`HomeMarket.Snapshot.exits`), and the tick. `SaveFileCheck`'s
@@ -354,6 +395,13 @@ listed 20 months or more asked .8 of it), then 1% less a month. That is the new 
   (overdrawn, a lender covering it) cutting faster than an ordinary one is the natural next calibration, with the ensemble's
   word on it: not this batch's, and no figure here argues for it beyond the one played city.
 
+
+## 8. Where it stands (03:15, 12-07, before the laptop's 05:00 restart)
+
+The 80 is scored and recorded (5a), and "RES5 80 done" has been mailed. Nothing of mine is running: no JVM, check or box job.
+The next step is the ALL dry run, `sh tools/gate.sh RES5 --dry-run`, more than an hour on the box. It starts on the
+orchestrator's go after "laptop back". Then comes the marker in its own commit (checked gone on origin), then "RES5 ready at
+<commit>" and `bus.sh state RES5 ready`.
 
 ## For the manual (not this batch's to publish: the page's next edition)
 
