@@ -743,6 +743,19 @@ public final class HomeMarket {
     }
 
     /**
+     * REU1, read-only: a COMMON recipe's month's budget struck now, at the month's prices, by who carries it: {the owners' due (dueOf(),
+     * what settleCommon() bills them), what Real Estate's own unsold homes carry of the same budget (the same base fee over its titles)}.
+     * {0, 0} for a freehold recipe or one nobody holds. Changes nothing (the Real Estate page, HousingView, reads it).
+     */
+    public double[] commonDue(Game game, int recipe) {
+        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        Map<Key, Info> infos = infos(game);
+        double owners = dueOf(infos, inv, recipe)[0], own = 0;
+        for (Info i : infos.values()) if (i.key.recipe() == recipe && i.common) own += inv.owned(i.key, Owner.REAL_ESTATE) * baseFee(i);
+        return new double[] {owners, own};
+    }
+
+    /**
      * What the account still owes, and what the pool's does for the facility (Parking's callDue), less the cash of both: what the owners'
      * next fees carry beside the month's own budget (REV-HO1 4: a deficit nobody is billed for is nobody's).
      */

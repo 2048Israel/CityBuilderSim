@@ -4556,7 +4556,7 @@ public class KeptCheck {
         });
     }
 
-    /** Section 50: IndustryPane, LegBar and RefineryPicture retain identity/nine-in-ten shapes, repaint only changed views and equal fresh without same-month repaint. */
+    /** Section 50: IndustryPane, LegBar, HousingPane (REU1) and RefineryPicture retain identity/nine-in-ten shapes, repaint only changed views and equal fresh without same-month repaint. */
     static void sectorsPictures(Game g, KeptBench bench, String works, String worksName) throws Exception {
         System.out.println("\n--- 50: the pictures on a business's page are kept ---");
         // REV-FC2, the second review: the picture needs a counted materials month with works to draw here, not only at section
@@ -4569,6 +4569,10 @@ public class KeptCheck {
                 b -> b.industryPane() == null ? List.of() : List.of(b.industryPane()), true);
         KeptBench.Page legs = fx(() -> bench.sectors(possessive(called(g, Sectors.RETAIL)) + " Operations page", Sectors.RETAIL, ops, false));
         picturesKept(g, bench, legs, "the legs' bars (" + called(g, Sectors.RETAIL) + ")", KeptBench::legBars, false);
+        // ...and the landlords' homes picture (REU1): one pane across the month, repainted only where the view of the homes moved.
+        KeptBench.Page homes = fx(() -> bench.sectors(possessive(called(g, Sectors.REAL_ESTATE)) + " Operations page", Sectors.REAL_ESTATE, ops, false));
+        picturesKept(g, bench, homes, "the homes picture (" + called(g, Sectors.REAL_ESTATE) + ")",
+                b -> b.housingPane() == null ? List.of() : List.of(b.housingPane()), true);
 
         // The refinery: a town of its own (RefineryViewCheck's: a refinery with a campus of units, two land wells on fiat sites, played two years).
         Game town = fx(() -> RefineryViewCheck.town("keptcheck-refinery", RefineryViewCheck.WELLS, RefineryViewCheck.CAMPUS));

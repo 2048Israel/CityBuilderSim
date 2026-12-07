@@ -99,6 +99,7 @@ adds its line here, not in `CLAUDE.md`.
                                    dollar first lent on each owes and pays; held by every position that carries it, saved
         HomeMarketCheck.java       HO1: sections 1-42, from the annuity to sixty-six months of a trading city's books
         RES5Check.java             RES5: sections 1-13, exits listed standing, the declining ask, the funded close, the rows bounded
+        HousingViewCheck.java      REU1: sections 1-10, five fixtures reconciled to the inventory, the market and the books, to scale
         HousingChoiceCheck.java, HousingMarketCheck.java
                                    caused choice, rent, budget, construction and native continuation proofs;
                                    actual historical/present-day catalogue report and integrated profiles
@@ -366,7 +367,18 @@ adds its line here, not in `CLAUDE.md`.
                                    to their run, the tank under the sector's roof (shop, kitchen, office,
                                    site, depot and the materials' five), the takers; ribbon tips, the strip
                                    and the words - pure, ui/SectorScreen's The month paints it first on the
-                                   page (SectorPane, on UX24's camera), SectorPictureCheck 5 holds it
+                                   page (SectorPane, on UX24's camera; on Real Estate's under the homes card,
+                                   REU1), SectorPictureCheck 5 holds it
+        HousingView.java           the landlords' homes as the model holds them (REU1): every form standing or
+                                   on site, its classes' four owners' titles let, empty and listed, rents,
+                                   quotes, last trades and their staleness, the listings by seller and age,
+                                   who the month left out, Real Estate's books, the owners' bills, the common
+                                   accounts and the parking pool's S = I + L + V - pure, every figure a model
+                                   getter's, HousingViewCheck holds it
+        HousingPicture.java        HousingView laid out to one scale (REU1): a bar a form in its owners' parts,
+                                   the listed hatched, the on-site dashed, one mark a form; the parking block,
+                                   the legend, the strip of eight cells, the listings and the table of classes
+                                   - pure, ui/SectorScreen's THE MONTH · THE HOMES paints it (HousingPane)
         Sankey.java                one flow as nodes and links (UX24): the links put by the builder (a zero
                                    draws nothing, a negative is refused and listed, close() adds the one
                                    CLOSING band a node needs to foot), what does not foot (foot()), and the
