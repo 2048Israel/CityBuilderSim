@@ -1854,7 +1854,7 @@ public class SaveFileCheck {
         double[] kidneyPeople = new double[AgeBand.values().length];
         for (AgeBand b : AgeBand.values()) kidneyPeople[b.ordinal()] = full.getCohorts().get(b);
         for (int m = PolicyDates.monthOf(1985, 1); m <= PolicyDates.monthOf(1985, 6); m++) {
-            full.getKidneyPool().month(m, kidneyPeople, .7, null, null);
+            full.getKidneyPool().month(m, kidneyPeople, .7, null);
         }
 
         assertTrue("saved a city with one of everything in it",

@@ -30,8 +30,8 @@ import java.util.Arrays;
  *      and all kidney failure a million
  *   6. the unserved at low coverage: the unserved share is one less the coverage, a fall in coverage keeps the pool, and a month with no
  *      general care, or before M4, takes it
- *   7. the pool ages and leaves with the cohorts: what ages leaves one band for the next and nothing is lost, and the leavers' share
- *      leaves each band
+ *   7. the pool ages and leaves with the cohorts at the month's end: what ages leaves one band for the next and nothing is lost, and the leavers' share,
+ *      the discharged families' too, leaves each band
  *   8. the causes of death book the unserved as kidney failure: rates() places the row (and the call without it does not), book()
  *      gives kidney failure's excess the unserved, a served city has none, and ratePer100k1900() counts the pool's incidence
  *   9. the save: the state round-trips to the bit, a null or a wrong length is refused and changes nothing, and an empty pool (a save
@@ -323,7 +323,7 @@ public class DialysisCheck {
         boolean none = true, whole = true, chance = true;
         for (int mo = 1; mo <= 12; mo++) {
             int m = month(1950, mo);
-            double[] row = k.month(m, people, 1, null, null);
+            double[] row = k.month(m, people, 1, null);
             none &= k.getLastServed() == 0 && k.getPool() == 0;
             for (AgeBand b : BANDS) {
                 int i = b.ordinal();
@@ -345,8 +345,8 @@ public class DialysisCheck {
         MedicalRows ahead = m4Ahead(ResearchCatalog.get().worldMonth(KidneyPool.ROW) - month(1940, 1));
         double foundDead = 0, historyDead = 0;
         for (int m = month(1940, 1); m <= month(1955, 12); m++) {
-            found.month(m, people, 1, ahead, null);
-            history.month(m, people, 1, null, null);
+            found.month(m, people, 1, ahead);
+            history.month(m, people, 1, null);
             if (m >= month(1955, 1)) {
                 foundDead += found.getLastUnserved();
                 historyDead += history.getLastUnserved();
@@ -366,7 +366,7 @@ public class DialysisCheck {
         double[] start = new double[BANDS.length];
         for (int b = 0; b < start.length; b++) start[b] = 1000 * (b + 1);
         KidneyPool k = holding(start);
-        k.month(m, people, 1, null, null);
+        k.month(m, people, 1, null);
         check("a city in 2030 with general care for everybody serves all of its new patients", k.getLastServed() == 1);
         check("...so nobody is unserved", k.getLastUnserved() == 0);
         boolean dead = true, kept = true;
@@ -381,7 +381,7 @@ public class DialysisCheck {
         double[] steady = new double[BANDS.length];
         for (int b = 0; b < steady.length; b++) steady[b] = entered(people, b, m) / q(b);
         KidneyPool s = holding(steady);
-        for (int i = 0; i < 12; i++) s.month(m + i, people, 1, null, null);
+        for (int i = 0; i < 12; i++) s.month(m + i, people, 1, null);
         boolean fixed = true;
         for (int b = 0; b < steady.length; b++) fixed &= Math.abs(s.getPool(BANDS[b]) - steady[b]) <= 1e-9 * steady[b];
         check("the steady pool, each band's new patients over its monthly chance of dying, holds a year to the nine places", fixed);
@@ -401,7 +401,7 @@ public class DialysisCheck {
         double[] start = {10, 20, 30, 4000, 3000, 500};
 
         KidneyPool low = holding(start);
-        low.month(m, people, .4, null, null);
+        low.month(m, people, .4, null);
         boolean share = true, kept = true;
         for (int b = 0; b < BANDS.length; b++) {
             double e = entered(people, b, m);
@@ -413,9 +413,9 @@ public class DialysisCheck {
         check("...and its pool keeps its places, less its dead, with 40% of the new", kept);
 
         KidneyPool fall = holding(start);
-        fall.month(m, people, 1, null, null);
+        fall.month(m, people, 1, null);
         double[] before = pool(fall);
-        fall.month(m + 1, people, .5, null, null);
+        fall.month(m + 1, people, .5, null);
         boolean places = true;
         for (int b = 0; b < BANDS.length; b++) {
             double e = entered(people, b, m + 1);
@@ -425,7 +425,7 @@ public class DialysisCheck {
         check("a coverage that falls from 1 to .5 keeps the served in their places: only half the new are lost", places);
 
         KidneyPool none = holding(start);
-        none.month(m, people, 0, null, null);
+        none.month(m, people, 0, null);
         boolean taken = true;
         for (int b = 0; b < BANDS.length; b++) {
             double e = entered(people, b, m);
@@ -435,63 +435,76 @@ public class DialysisCheck {
         check("a month with no general care serves nobody: the new and the pool (less its dialysis dead) are its unserved", taken && none.getLastServed() == 0);
 
         KidneyPool early = holding(start);
-        early.month(month(1955, 1), people, 1, null, null);
+        early.month(month(1955, 1), people, 1, null);
         check("a pool before M4 (a fixture: history's has none) is taken whole, at full coverage", early.getPool() == 0
                 && Math.abs(early.getLastUnserved() - (early.getLastEntered() + sum(start) - early.getLastServedDead())) <= 1e-9 * sum(start));
 
         double[] someEmpty = people.clone();
         someEmpty[AgeBand.ELDER.ordinal()] = 0;
-        double[] row = new KidneyPool().month(m, someEmpty, .3, null, null);
+        double[] row = new KidneyPool().month(m, someEmpty, .3, null);
         check("a band with nobody in it has no chance of dying unserved", row[AgeBand.ELDER.ordinal()] == 0);
         check("...and every band's chance is in [0, 1]", Arrays.stream(row).allMatch(v -> v >= 0 && v <= 1));
         check("a null, or a wrong length, of people plays nothing and gives noughts",
-                sum(new KidneyPool().month(m, null, 1, null, null)) == 0 && sum(new KidneyPool().month(m, new double[3], 1, null, null)) == 0);
+                sum(new KidneyPool().month(m, null, 1, null)) == 0 && sum(new KidneyPool().month(m, new double[3], 1, null)) == 0);
     }
 
     /* ==================== 7. the pool ages and leaves with the cohorts ==================== */
 
     static void sectionSeven() {
         out.println("\n--- 7. the pool ages and leaves with the cohorts ---");
-        int m = month(2030, 1);
         double[] start = {10, 20, 30, 4000, 3000, 500};
 
         /* a settled city aged a month, nobody leaving */
         PopulationCohorts aged = new PopulationCohorts();
         aged.migrate(100_000);
         aged.advanceMonth();
-        double[] people = new double[BANDS.length];
-        for (AgeBand b : BANDS) people[b.ordinal()] = aged.get(b);
-        check("the fixture's cohorts aged a month, and nobody left", aged.promotedShare(AgeBand.SENIOR) > 0 && aged.getLeftShare() == 0);
+        check("the fixture's cohorts aged a month, and nobody left", aged.promotedShare(AgeBand.SENIOR) > 0 && aged.promotedShare(AgeBand.ADULT) > 0
+                && aged.getLeftShare() == 0);
         KidneyPool k = holding(start);
-        k.month(m, people, 1, null, aged);
-        double in = 0;
-        for (int b = 0; b < BANDS.length; b++) in += entered(people, b, m);
-        near("ageing loses nobody: the pool is what it held, less its dead, with the new", k.getPool(), sum(start) - k.getLastServedDead() + in, 1e-9 * sum(start));
-        int e = AgeBand.ELDER.ordinal(), s = AgeBand.SENIOR.ordinal();
-        double elders = start[e] + start[s] * aged.promotedShare(AgeBand.SENIOR);
+        k.follow(aged, null);
+        near("ageing loses nobody: the pool holds what it held", k.getPool(), sum(start), 1e-12 * sum(start));
+        int e = AgeBand.ELDER.ordinal(), s = AgeBand.SENIOR.ordinal(), a = AgeBand.ADULT.ordinal();
         near("the elders' pool takes the seniors' who aged, at the cohorts' promoted share", k.getPool(AgeBand.ELDER),
-                elders * (1 - q(e)) + entered(people, e, m), 1e-9 * elders);
-        double seniors = start[s] * (1 - aged.promotedShare(AgeBand.SENIOR)) + start[AgeBand.ADULT.ordinal()] * aged.promotedShare(AgeBand.ADULT);
+                start[e] + start[s] * aged.promotedShare(AgeBand.SENIOR), 1e-12 * start[e]);
         near("...and the seniors' gives them up and takes the adults' who retired", k.getPool(AgeBand.SENIOR),
-                seniors * (1 - q(s)) + entered(people, s, m), 1e-9 * seniors);
+                start[s] * (1 - aged.promotedShare(AgeBand.SENIOR)) + start[a] * aged.promotedShare(AgeBand.ADULT), 1e-12 * start[s]);
 
-        /* a new city (nobody aged yet) a tenth of which left, and a thousand adults on their own account */
+        /* a new city (nobody aged yet): a thousand adults leave on their own account, then a tenth of the city, as the month runs */
         PopulationCohorts left = new PopulationCohorts();
         left.migrate(100_000);
-        left.migrate(-10_000);
         double adultsBefore = left.get(AgeBand.ADULT);
         double gone = left.leave(AgeBand.ADULT, 1000);
-        for (AgeBand b : BANDS) people[b.ordinal()] = left.get(b);
-        check("the second fixture's cohorts: a tenth left, a thousand adults too, nobody aged",
-                Math.abs(left.getLeftShare() - .1) <= 1e-9 && gone == 1000 && left.promotedShare(AgeBand.ADULT) == 0, left.getLeftShare() + ", " + gone);
+        double total = left.total();
+        left.migrate(-total / 10);
+        check("the second fixture's cohorts: a thousand adults left, then a tenth of the city, nobody aged",
+                Math.abs(left.getLeftShare() - .1) <= 1e-12 && gone == 1000 && left.getLeft(AgeBand.ADULT) == 1000
+                        && left.promotedShare(AgeBand.ADULT) == 0, left.getLeftShare() + ", " + gone);
         KidneyPool l = holding(start);
-        l.month(m, people, 1, null, left);
+        l.follow(left, null);
         boolean tenth = true;
         for (int b = 0; b < BANDS.length; b++) {
-            double share = left.getLeftShare() + (b == AgeBand.ADULT.ordinal() ? 1000 / adultsBefore : 0);
-            tenth &= Math.abs(l.getPool(BANDS[b]) - (start[b] * (1 - share) * (1 - q(b)) + entered(people, b, m))) <= 1e-9 * start[b];
+            double stayed = (b == a ? 1 - 1000 / adultsBefore : 1) * .9;
+            tenth &= Math.abs(l.getPool(BANDS[b]) - start[b] * stayed) <= 1e-9 * start[b];
         }
-        check("each band's pool loses the tenth that left, the adults' the thousand's share of the adults too", tenth);
+        check("each band's pool keeps the nine tenths who stayed, the adults' less the thousand's share of the adults first", tenth);
+
+        /* the discharged families' people leave by band, beside the cohorts' own */
+        PopulationCohorts settled = new PopulationCohorts();
+        settled.migrate(100_000);
+        double[] discharged = new double[BANDS.length];
+        discharged[a] = 500;
+        KidneyPool d = holding(start);
+        d.follow(settled, discharged);
+        double adults = settled.get(AgeBand.ADULT);
+        boolean others = true;
+        for (int b = 0; b < BANDS.length; b++) if (b != a) others &= d.getPool(BANDS[b]) == start[b];
+        near("the adults' pool loses the discharged adults' share of the adults before them", d.getPool(AgeBand.ADULT),
+                start[a] * adults / (adults + 500), 1e-9 * start[a]);
+        check("...and no other band's", others);
+
+        KidneyPool still = holding(start);
+        still.follow(null, discharged);
+        check("no cohorts move nothing", Arrays.equals(pool(still), start));
     }
 
     /* ==================== 8. the causes of death book the unserved as kidney failure ==================== */
@@ -501,7 +514,7 @@ public class DialysisCheck {
         double[] people = city1901();
         int m = month(1950, 6);
         KidneyPool k = new KidneyPool();
-        double[] unserved = k.month(m, people, 1, null, null);
+        double[] unserved = k.month(m, people, 1, null);
         CausesOfDeath with = new CausesOfDeath(), without = new CausesOfDeath();
         double[] factor = CausesOfDeathCheck.topOfSwing();
         double[][] rates = with.rates(m, people, factor, 1, 0, 1, CausesOfDeath.OUTBREAK_MEAN_SEVERITY, CausesOfDeathCheck.births(), null, unserved);
@@ -525,7 +538,7 @@ public class DialysisCheck {
 
         KidneyPool served = new KidneyPool();
         int later = month(2030, 6);
-        double[] none = served.month(later, people, 1, null, null);
+        double[] none = served.month(later, people, 1, null);
         double[][] today = new CausesOfDeath().rates(later, people, factor, 1, 0, 1, CausesOfDeath.OUTBREAK_MEAN_SEVERITY, CausesOfDeathCheck.births(), null, none);
         check("a city whose dialysis serves everybody hands the causes of death no kidney row", sum(today[KIDNEY]) == 0);
 
@@ -556,7 +569,10 @@ public class DialysisCheck {
         c.migrate(100_000);
         c.advanceMonth();
         KidneyPool k = new KidneyPool();
-        for (int m = month(1990, 1); m < month(1992, 1); m++) k.month(m, people, .8, null, c);
+        for (int m = month(1990, 1); m < month(1992, 1); m++) {
+            k.month(m, people, .8, null);
+            k.follow(c, null);
+        }
         double[] state = k.getState();
         check("the state has KidneyPool.STATE_LENGTH figures", state.length == KidneyPool.STATE_LENGTH);
         check("...the fixture's every figure is more than nothing (a pool, its flows, the share served)",
@@ -564,7 +580,9 @@ public class DialysisCheck {
         KidneyPool back = new KidneyPool();
         check("a pool restores its state", back.restore(state));
         check("...to the bit", Arrays.equals(back.getState(), state));
-        double[] next = k.month(month(1992, 1), people, .8, null, c), nextBack = back.month(month(1992, 1), people, .8, null, c);
+        double[] next = k.month(month(1992, 1), people, .8, null), nextBack = back.month(month(1992, 1), people, .8, null);
+        k.follow(c, null);
+        back.follow(c, null);
         check("...and plays the next month the same", Arrays.equals(next, nextBack) && Arrays.equals(k.getState(), back.getState()));
 
         double[] kept = back.getState();
@@ -578,7 +596,7 @@ public class DialysisCheck {
         KidneyPool empty = new KidneyPool();
         double steady = 0;
         for (int b = 0; b < BANDS.length; b++) steady += entered(people, b, month(2030, 1)) / q(b);
-        for (int m = month(2030, 1); m < month(2040, 1); m++) empty.month(m, people, 1, null, null);
+        for (int m = month(2030, 1); m < month(2040, 1); m++) empty.month(m, people, 1, null);
         out.printf("       an empty pool after ten years served: %.0f of the steady %.0f%n", empty.getPool(), steady);
         check("an empty pool, a save from before MED5, fills: past half its steady size in ten years", empty.getPool() > steady / 2 && empty.getPool() < steady);
     }

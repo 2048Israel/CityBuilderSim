@@ -17017,7 +17017,7 @@ public class Game {
          * the causes book it as kidney failure. Held off, nobody enters it.
          */
         double[] kidneyUnserved = causesOfDeath.isHeldOff() ? null
-                : kidneyPool.month(month, inBand, generalCoverage, medicalRows, cohorts);
+                : kidneyPool.month(month, inBand, generalCoverage, medicalRows);
         double[][] causeRates = causesOfDeath.rates(month, inBand, mortalityFactors,
                 getWaterRatio(), householdBalance.getHungerRate(), generalCoverage,
                 health.getOutbreakSeverity(), cohorts.getLastBirths(), medicalRows, kidneyUnserved);
@@ -17131,6 +17131,8 @@ public class Game {
                 populationManager);
         discharged = householdBalance.limitBankruptcyDepartures(discharged, migration.getLastBankruptcyDepartures());
         cohorts.migrate(netMigration, discharged);
+        // MED5: kidney failure's pool ages and leaves with the cohorts once their month is whole, so a save keeps it moved
+        kidneyPool.follow(cohorts, discharged.ages());
 
         population = populationManager.applyPopulation(
                 Math.round(cohorts.total()), adultsAlreadyHere);

@@ -34,7 +34,8 @@ package ham.citybuildersim;
  * NOBODY DIES HERE. Like CausesOfDeath, this class says how likely each band
  * is to die unserved this month; PopulationCohorts does the dying, off the
  * same opening balance as the other risks, and CausesOfDeath books it under
- * KIDNEY. The pool ages with the cohorts and leaves the city with them.
+ * KIDNEY. The pool ages with the cohorts and leaves the city with them, at
+ * the month's end once theirs is whole (follow()), so a save keeps it moved.
  */
 public final class KidneyPool {
 
@@ -303,39 +304,23 @@ public final class KidneyPool {
     /**
      * Plays the pool's month and gives each band's MONTHLY chance of dying of
      * kidney failure unserved, to hand CausesOfDeath.rates() as kidney
-     * failure's row of the fourth risk. In order: the pool ages and leaves with
-     * the cohorts' last month (their promoted and leaving shares; none for a
-     * null), the served die at ON_DIALYSIS_DEATHS (today's base's dead, not
-     * booked here), a month that serves nobody takes the pool, and the
-     * month's new patients, people x incidence() / 12, join it at the share
-     * served; the rest of them die, and the pool too in such a month.
+     * failure's row of the fourth risk. In order: the served die at
+     * ON_DIALYSIS_DEATHS (today's base's dead, not booked here), a month that
+     * serves nobody takes the pool, and the month's new patients, people x
+     * incidence() / 12, join it at the share served; the rest of them die,
+     * and the pool too in such a month. The pool ages and leaves the city at
+     * the month's end, follow().
      *
      * @param people          the people of each band at the month's opening, the cohorts' own
      * @param generalCoverage general care's coverage this month, the price at the door taken off it
      * @param rows            the medical rows the city found ahead (R2f), or null for history's path
-     * @param cohorts         the cohorts whose last month the pool ages and leaves with, or null
      */
-    public double[] month(int month, double[] people, double generalCoverage, MedicalRows rows,
-                          PopulationCohorts cohorts) {
+    public double[] month(int month, double[] people, double generalCoverage, MedicalRows rows) {
         double[] out = new double[BANDS.length];
         java.util.Arrays.fill(lastEntered, 0);
         java.util.Arrays.fill(lastUnserved, 0);
         java.util.Arrays.fill(lastServedDead, 0);
         if (people == null || people.length != BANDS.length) return out;
-
-        /* the pool ages with the cohorts, the top band first so nobody moves twice, and leaves the city with them */
-        if (cohorts != null) {
-            for (int b = BANDS.length - 2; b >= 0; b--) {
-                double up = pool[b] * cohorts.promotedShare(BANDS[b]);
-                pool[b] -= up;
-                pool[b + 1] += up;
-            }
-            for (int b = 0; b < BANDS.length; b++) {
-                double n = clean(people[b]), left = clean(cohorts.getLeft(BANDS[b]));
-                double share = Math.min(1, clean(cohorts.getLeftShare()) + (n + left > 0 ? left / (n + left) : 0));
-                pool[b] -= pool[b] * share;
-            }
-        }
 
         double served = servedShare(month, generalCoverage, rows);
         double fall = served > 0 ? 0 : 1;   // the served keep their places while general care serves anybody
@@ -355,6 +340,38 @@ public final class KidneyPool {
         }
         lastServed = served;
         return out;
+    }
+
+    /**
+     * Moves the pool with the cohorts once their month is whole: what aged
+     * moves up a band at the cohorts' promoted share, the top band first so
+     * nobody moves twice; then each band keeps the share of its people who
+     * stayed in the city: those who left on their own account (leave()) and
+     * with the discharged families went first, the month's net leavers after
+     * them, as the month runs. WHY AT THE MONTH'S END: the cohorts' shares are
+     * the month's and are not saved, so a pool that read them at the next
+     * month's start played a reloaded city's first month without them, and
+     * the reload was no longer the unbroken city (SaveFileCheck, REV-HC1 P5).
+     * Run here, the pool a save keeps is the one the next month plays.
+     *
+     * @param cohorts    the cohorts, their month played; null moves nothing
+     * @param discharged the people of each band who left with the discharged families this month, or null
+     */
+    public void follow(PopulationCohorts cohorts, double[] discharged) {
+        if (cohorts == null) return;
+        for (int b = BANDS.length - 2; b >= 0; b--) {
+            double up = pool[b] * Math.max(0, Math.min(1, cohorts.promotedShare(BANDS[b])));
+            pool[b] -= up;
+            pool[b + 1] += up;
+        }
+        double net = Math.min(1, clean(cohorts.getLeftShare()));
+        for (int b = 0; b < BANDS.length; b++) {
+            double left = clean(cohorts.getLeft(BANDS[b]))
+                    + (discharged != null && discharged.length == BANDS.length ? clean(discharged[b]) : 0);
+            double before = net < 1 ? clean(cohorts.get(BANDS[b])) / (1 - net) : 0;   // the band before the net leavers
+            double stayed = (left > 0 ? before / (before + left) : 1) * (1 - net);
+            pool[b] = clean(pool[b] * stayed);
+        }
     }
 
     /* ---------------------------- reading it ---------------------------- */
