@@ -472,6 +472,30 @@ both mailed at 04:16 and mended after the 05:00 restart on the orchestrator's go
   the gate box from 069f1abb5, against `docs/ensemble/0.9.291.md` (MED3's, main's newest); section 5a gives its scores: PASS, hard 10 of 10, no verdict changed, median people 0.90 to 1.35 of the baseline's. Then
   the ALL dry run.
 
+- **The ALL dry run on 8b40e68ae** (cbs-gate-RES5-w7oF3j8d, the box, 07:2x to 08:23; the orchestrator's go 07:23): exit 1,
+  "NEW red line(s) on the merge", two harnesses, both the kept drawing against a page built new. HomeMarketCheck 29's three
+  lines are OK (MED3's rows, vetoed by `tools/known-reds.sh RES5`); RES5Check, PriceLevelCheck and AutoBuildCheck are green.
+  - **KeptCheck 31**, "a plot bought (its receipt, the plots that came onto the shelf): the redraw and the next equal a page
+    built new": the land office at month 1044 (sections 29 to 31, KMW1's page), page line 123 from character 259: a hidden
+    empty Plex Mono SmBld label at 147.6, 4.0 is 0 x 15 kept and 0 x 0 fresh, four more lines parting after it. The text
+    and every property before the size agree; only the reused node's size differs.
+  - **SectorPictureCheck 8**, "the big city: Manufacturing (goods), The month: the picture: the page equals a page built new
+    at every month (2 differ)": month 2416, picture line 194 from character 166: the text "132k t" (a run or halo of
+    `SectorScreen.text`, reused through `Kept.of` in `run`/`halo`, which set its text, font and fill) is 36 x 15 at y 255.9
+    kept and 36 x 13 at y 256.7 fresh, "repeated held still 2 times: a kept fault" in the harness's own words. The font and
+    text agree; only the reused node's bounds differ.
+  - **The reading: both latent in the kept drawing, not RES5's code.** Each line compares two drawings of one model state, so
+    no model change can part them; RES5's diff touches no file in `ui/` (`git diff --stat origin/main...HEAD -- ui` is empty).
+    RES5 moves the two played cities (the asks from the founding, the tick), and their pages reach a state where a reused node
+    keeps the layout of its last use, as MED3's path did for KMW1 (a reused node's min width, the same land office). Both
+    harnesses were green on d801fa34f's dry run (RES5 before the tick) and on MED3's gate: the path, not the drawing, moved.
+    Filed by contract rule 3 as **KLB1** (ship file, `## queued`: a caused fixture for each, red on main; the laws as they
+    are) with four known-reds rows: the two assertions, and SectorPictureCheck's per-section tallies, the failing section's
+    and those with no failure (`section %-40s %3d OK %3d FAIL`, which `KnownReds.count()` does not read as counts, so they
+    stay NEW while any assertion of the harness is red; every assertion line is still judged on its own).
+  - **Rejudged here** with the run's `checks/suite.txt` and the list the gate builds (main's gate.txt, the vetoed rows, the
+    branch's parts): `batch-check.sh --judge` exit 3, "known red only - 10 harnesses", no NEW line.
+
 ## For the manual (not this batch's to publish: the page's next edition)
 
 - **A landlord that cannot make its homes pay sells them standing.** Six months of losses with homes to spare, or two years of
