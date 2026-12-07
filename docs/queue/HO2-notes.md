@@ -31,6 +31,9 @@ on the screens. Designed in `docs/studies/spec-credit-housing.md` §2.4 and §7.
   carried into its new cell by class (`stageMoved`, transient, cleared at the next month's moves); `takeStageMoves()`
   hands them to the market; `tradeHomes(cell, key, homes)` takes that many homes of a class out of a cell's position,
   as a `HomeFlow` (the position's sums, its loans with it), the same shape as the estates' and leavers' captures.
+  `addHomes(cell, key, total, cash, leaving)` (REV-HO2's delta, call 11), beside the four-argument one, which calls it
+  with 0: `leaving` of the cell's homes, its traders' old ones that the market sells once the purchase is booked, count
+  as gone from the room its households have to own homes. A piece another batch's swaps could use; no other caller.
 - **`HomeMarket`**: a fifth seller kind, `Kind.TRADE` (seller 5, "trade"), sold as a spare home is: listed at its ask,
   closed when a buyer funds it, the claims in priority, the net (`NET_TRADE`) to the selling cell's savings, and a
   shortfall from its savings as a spare home's (`soldShort`, `SPARE_FROM_SAVINGS`). `trades(m)`, after the month's context
@@ -40,9 +43,10 @@ on the screens. Designed in `docs/studies/spec-credit-housing.md` §2.4 and §7.
   quote with the home's equity put down beside their savings (`HomeLoan.regions`, the city's own rules and rate, the
   cell's credit shut-out) seek a door in a search of their own, bounded to more bedrooms (up) or fewer (down) than they
   have. The search carries the share that passed (`Search.pass`) and the trade it is (`Search.trade`, its place in the
-  month's `pending` trades). **They buy before they sell** (REV-HO2 2, call 6): as the closings run (`closeBatch`), the
-  homes of the traders who bought leave their cells' positions (`tradersSell`) before the books take the new doors, and go
-  up as a TRADE cohort listed from the next month; a trader that finds no door keeps its home. A search's traders are
+  month's `pending` trades). **They buy before they sell** (REV-HO2 2, call 6): as the closings run (`closeBatch`), each
+  group of new doors is booked with its traders' old homes counted as leaving (`tradersLeaving`), and those homes leave
+  their cells' positions (`tradersSell`) only once the books took the group, a group the books refuse selling nothing
+  (call 11); they go up as a TRADE cohort listed from the next month, and a trader that finds no door keeps its home. A search's traders are
   spread over the doors they can afford up to the share that passed, the rest finding none (REV-HO2 1, call 9).
   `Purchase` carries its trade (-1 a cell's own ask), so what each trade bought is told apart; a trader's ask is not held
   to the cell's owners cap, as it swaps a home for a home. A trade whose asks come to less than `TRADE_LEAST` (a
@@ -112,6 +116,13 @@ on the screens. Designed in `docs/studies/spec-credit-housing.md` §2.4 and §7.
    rows (`HousingView.listings`), and the check summed every cohort into its model rows. ★ Its model rows now take the
    page's own rule (an exit or cohort over `HousingView.DUST`), as the homes' total beside it already did (closed to
    DUST). It is a view check, REU1's, beside what is there; green after.
+11. ★ **A group the books refuse sells nothing** (REV-HO2's delta). The traders' old homes left their cells just before
+   each group's booking, and the households' books may still refuse a group (it then closes nothing, `done` 0): its
+   traders would have sold their homes and bought nothing, the sell-and-rent call 6 removed, counted in both TRADED_UP or
+   DOWN and TRADERS_KEPT. Today only a rounding could cause it. Putting the homes back through `addHomes` cannot work (its
+   contracts check is for a new purchase, and the flow carries no lent contracts), so the order turned: the group is
+   booked with its traders' homes counted as leaving (the overload in section 2, so the cell's owners cap sees the swap),
+   and the sale follows only a booking that held. No money moves differently on a booking that holds.
 
 ## 4. HomeMarketCheck section 45, owners through life
 
@@ -128,8 +139,9 @@ down); no more down than the homes of more bedrooms than the door; no cell puts 
 every home put up is closed or still listed; the cells' own searches seek the same first homes as the trades begin and
 as the last trader search is put up (the traders own their homes until they buy); the net comes back to the cells, the
 loans first; each trader search asks only doors inside its bounds; a lifted door: none traded; under water, and just
-under: none traded; the door listed dear: no more buy it than passed and can pay it; a month of slivers: none closes;
-and each case saves and loads at its month. 107 checks, 0 failed.
+under: none traded; the door listed dear: no more buy it than passed and can pay it; a month of slivers: none closes; the books refusing the first traders' group (a filler position of no money
+takes its cell past one home a household): its traders keep their homes, none of theirs is put up, and the homes put up
+are the doors bought; and each case saves and loads at its month. 112 checks, 0 failed.
 
 **Each guard red by its own mutation** (REV-HO2 3; HomeMarket.java copied, one line changed, section 45 run on it):
 
@@ -140,6 +152,7 @@ and each case saves and loads at its month. 107 checks, 0 failed.
 | the scale (call 9) | back to `all / able` | 1 |
 | buying first (call 6) | every trader's home put up as the trades begin | 2 |
 | the floor (call 10) | the floor removed | 1 |
+| the order (call 11) | the sale before the books, the leaving homes not counted (the order before) | 1 |
 
 The `trading` gap the reviewer named (`searches()`: the cell's own search did not seek again the homes its traders put
 up) is gone with buying first: no home leaves a cell before its trader has bought, so there is no gap to keep its search
@@ -236,9 +249,9 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
 - Every home a trader sells goes through the same intake, listing and funded close as an estate's: the claims in
   priority, then NET_TRADE to the cell's savings, both in MoneyAudit (HomeSaleProceeds; a shortfall from savings is
   HomeSoldShort). Section 45 audits every month it plays.
-- A trader's purchase and its sale are one closing's: the old home leaves the cell's position (its loans with it) in the
-  same `closeBatch` that books the new one, before the books take it, so no household owns two homes and none is between
-  them at a month's end.
+- A trader's purchase and its sale are one closing's: the new home is booked with the old one counted as leaving, and the
+  old home leaves the cell's position (its loans with it) straight after, in the same `closeBatch`, so no household owns
+  two homes and none is between them at a month's end; a booking the books refuse sells nothing (call 11).
 - No saved field. `Kind.TRADE` is a new value of the cohorts' saved kind (Gson, by name: an old save has none); the
   stage moves, the pending trades and the trader searches are struck and cleared within the month. No format bump (the old-saves rule). Section
   45 saves and loads each case at its month, a trade's cohort for sale among them.
@@ -304,6 +317,11 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
   0 failed (after call 10's restatement); RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck, HouseholdStageCheck and
   OwnerCheck green. Before the floor, buying first left section 29 red in 3 lines and HousingViewCheck in 4 (call 10).
 - **The dry run**: to come.
+- **REV-HO2's delta** (call 11, on 2b04ed4d4 merged with main 0.9.297), on the laptop: section 45 112 checks, 0 failed
+  (the refused group's case its five), red 1 under the order before (section 4). Named, `./batch-check.sh --here`: HomeMarketCheck
+  1,715 checks, 0 failed; HousingViewCheck 314, 0 failed; RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck,
+  HouseholdStageCheck, OwnerCheck and HouseholdFlowCheck green (SaveFileCheck after a full compile: a partial one had left
+  the version before the merge inlined in `Game`).
 
 ## For the manual
 
