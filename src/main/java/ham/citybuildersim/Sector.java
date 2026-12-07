@@ -4371,6 +4371,15 @@ public abstract class Sector implements Shipper {
     public boolean mayRetire(BuildingsTemplate t) { return true; }
 
     /**
+     * Whether a holding of this template is SOLD STANDING when a retirement rule decides to shed it (RES5): its titles are put up for sale
+     * and the structures stay, as the landlords' homes are (Game.retire() sends the decision to the home market). False: it is scrapped.
+     */
+    public boolean sellsStanding(BuildingsTemplate t) { return false; }
+
+    /** How many structures' worth of a template sold standing this sector still holds outside its sale: what its rules may put up. */
+    public long standingHeld(BuildingsTemplate t) { return 0; }
+
+    /**
      * Whether this sector sells plant it is using while a lender still covers its losses (AQ1): a price taker with no
      * demand reading, whose only shrink is the distress rule (BusinessInvestment.BLEED_MONTHS). Its own override says why.
      */

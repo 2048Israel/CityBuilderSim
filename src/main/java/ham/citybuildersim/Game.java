@@ -7058,6 +7058,11 @@ public class Game {
     private long branchesClosed;
     public long getBranchesClosed() { return branchesClosed; }
 
+    /** RES5Check's door to the funnel the month's retirement rules go through: a decision retired as runRetirement() would. */
+    long retireForCheck(BusinessInvestment.Decision decision, boolean distress) {
+        return retire(decision, decision == null ? null : sectorInvestor(decision.sector), distress);
+    }
+
     /**
      * Scraps what the decision named, sells the plot back to the city, and
      * sells the building's material to the builders (0.7.8 - see THE PLANT'S
@@ -7073,6 +7078,17 @@ public class Game {
 
         if (decision == null || !decision.build) {
             return 0;   // planRetirement's reasons are noise on the sector screens
+        }
+        // ...a home its owner sheds is put up for sale standing (RES5): its titles listed, its structure, ground and material where they
+        // are, no money moving until a buyer pays (HomeMarket.exit()); the decision's quantity counts as shed, so distress waits a month.
+        Sector owner = getSectors().byKey(decision.sector);
+        if (owner != null && owner.sellsStanding(decision.template)) {
+            double homes = getSectors().realEstate().homeMarket().exit(this, decision.template, decision.quantity,
+                    distress ? HomeMarket.Intent.DISTRESSED : HomeMarket.Intent.ORDINARY);
+            if (!(homes > 0)) return 0;
+            lastInvestment.put(decision.sector, String.format("Put %,.0f homes of %s up for sale - %s",
+                    homes, decision.template.getName(), decision.reason));
+            return decision.quantity;
         }
         // ...a home is held, not sold for money, whichever rule decided (HO1; RealEstate.mayRetire() says so for the landlords - this is the funnel every rule goes through).
         if (!economyManager.mayRetireForMoney(decision.template)) return 0;
@@ -23599,7 +23615,7 @@ public class Game {
             // RES4: the bays beside the homes; a save without the key has no leases and no bills.
             getSectors().realEstate().parking().restore(loaded.getParking());
             // HO1: the home market beside them, as it stood (a save without the key: a market that has sold no home).
-            getSectors().realEstate().homeMarket().restore(loaded.getHomeMarket());
+            getSectors().realEstate().homeMarket().restore(loaded.getHomeMarket(), denomination.getUnit());   // RES5: a tick missing is the founding's cent in the restored unit
             // ...and the fittings on site, with them (R1b): a save with none has none.
             fittings.restore(loaded.getFittings());
             // ...and the city's research (R3): its grants, the posts the month struck, the work piled and the finds, with the bill that month paid.
@@ -24110,7 +24126,7 @@ public class Game {
             getSectors().realEstate().housingMarket().restore(restoredFlows.getHousingMarket(),buildingManager);
             // RES4: restored from the same save the housing market is.
             getSectors().realEstate().parking().restore(restoredFlows.getParking());
-            getSectors().realEstate().homeMarket().restore(restoredFlows.getHomeMarket());
+            getSectors().realEstate().homeMarket().restore(restoredFlows.getHomeMarket(), denomination.getUnit());
             motoring.restoreUsedTrade(restoredFlows.getUsedCarTrade());
             motoring.restoreNewTrade(restoredFlows.getNewCarTrade());
             motoring.restorePetrolPrices(restoredFlows.getPetrolPrices());
