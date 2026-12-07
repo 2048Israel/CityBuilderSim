@@ -28,30 +28,54 @@ a cohort ask that stops falling at 80% and rises with the quote. RES5 builds to 
   own ask in money, struck at intake from the class quote (the comparable: section 6.2's "not a mandatory rental-value floor"),
   and every row listed and unsold at the month's end asks MARKDOWN (1%) less next month, never under the tick (a cent, scaled by a
   redenomination with the asks). The quote no longer moves an exit's ask: inflation cannot lift it.
-- ★ **Rows keyed by their ask** (REV-RES5's third finding, then its delta look on 1553f908f): a row is a seller (its kind,
-  household cell and insurance; an exit's intent), a class and an ask, so rows meet only where their asks agree to the bit
-  (`rekey()`, after each markdown), at their value-weighted ask (`meanAsk`), which then moves neither. Two laws hold: no meeting
-  lifts an ask (the third finding: under the first law, homes at 120 met a row at 99 and lifted it to 109.5), and no ask falls
-  faster than its own schedule, the quote it came in at less MARKDOWN for each month listed (the delta look: under ask bands, rows
-  listed about as long met at the lower ask, so homes taken in at 120 a month after homes at 100 asked 98.01, not 118.80, after
-  one month listed, and past the cap every entering row met an ancient one at the tick). Rows at two asks can meet at no ask
-  without breaking one law or the other, so none do. A cohort's months are its months listed, counted as the month marks it down,
-  as an exit's are (`COHORT_MONTHS_SOLD`, "months listed", says what it counts); they key nothing.
-- ★ **A seller keeps ROWS_APART (12) asks of a class; past it the two nearest meet at the lower** (`capRows()`). Of the
-  orchestrator's three ways to keep the count bounded (a fixed count by intake cohort; at the cap, a meeting only of asks that
-  agree within a tick; a few ask bands for the capped tail) I took the second first, at every age and to the bit, and measured
-  it, then the first: homes come in each month at that month's quote and keep their own schedule, so a seller's rows were as many as its months of
-  homes unsold, and they meet at the tick only a cent away, 1,700 months from an ask of 300,000. SaveFileCheck's "everything"
-  city (month 154, 121 household cells, 4 classes) held 55,353 rows with 6.4 homes in them, 87 for one seller, and its harness ran
-  out of its 2 GB heap (twice on the box, at the same load); slot 6 reached 11,644 to 13,447 rows (section 5). With both laws to the letter no count is bounded, since any two asks
-  that meet break one of them, so the cap bends the second, bounded and stated: no ask ever rises; an ask falls past its own
-  schedule only when its seller already holds 12 asks of the class, and then to the nearest ask below it, the cut booked as
-  markdown. So a row is a month's homes at their own ask, and a seller keeps a fixed count of them, the first way. The nearest pair is the least ratio, and of ratios within a rounding of it the cheapest pair, so in a steady market
-  (every neighbour a month's markdown apart) a seller's two oldest rows meet: each home is cut once, by about a month's markdown,
-  as it becomes its seller's 12th-oldest ask, and never to the tick unless the next ask below it is there. Twelve is a year of
-  months' homes each at its own ask; the bands' eight covered 21 months by merging every three. The delta look's two cases hold
-  whatever the cap (a seller with two rows meets none), and section 19 causes the cap. A lot is a seller kind's rows of a class at
-  one ask, so a class's lots are its sellers' asks, kind by kind.
+- ★ **Rows keyed by their ask, every ask a point of one grid** (REV-RES5's third finding, its delta look on 1553f908f, and its
+  second on 80cfab01a): a row is a seller (its kind, household cell and insurance; an exit's intent), a class and an ask, and rows
+  meet only where their asks agree to the bit (`rekey()`, after each markdown), at their value-weighted ask (`meanAsk`), which then
+  moves neither. Every ask is a point of a geometric grid tied to the tick, `askAt(n)` = tick x (1 / (1 - MARKDOWN))^n: a fresh ask
+  is the dearest point at or under the quote (`gridFloor`), and the markdown moves an ask one point down, the point under it
+  exactly (`gridFloor(ask x (1 - MARKDOWN))`), so rows at one point stay at one point. ★ Homes coming in join their seller's row of
+  the class at the dearest point at most JOIN_STEPS (2) under their own (`entering()`), never one over it, else a row of their own;
+  the row's months listed are then its homes' mean (`monthsOf`), the fresh ones bringing none. A lot is a seller kind's rows of a
+  class at one ask, so a class's lots are its sellers' points, kind by kind, and household cells at one point are one lot.
+- ★ **The two bounds** (the second delta look's law: real sellers cut in steps of a few percent, so a bounded extra cut is
+  acceptable if it is a stated number, proved and asserted; no ask may ever rise):
+  - *The extra cut, per home:* a home's ask is its own schedule (the quote it came in at, less MARKDOWN for each month listed) less
+    under JOIN_STEPS + 1 markdowns, never over it, fixed at intake for its life. Proof: the grid point at or under the quote is
+    over the quote x (1 - MARKDOWN) (the next point up is over the quote); the join moves it at most JOIN_STEPS points down; each
+    month after moves the ask one point, the factor (1 - MARKDOWN) exactly, as the schedule moves; rows meet only at one ask, which
+    moves neither; and a reform scales the grid with the tick (below). At 1% and JOIN_STEPS 2: under 2.97% (1 - .99^3), once, at
+    intake. No ask ever rises; at the tick an ask is held there, above its schedule. RES5Check 19 tracks every intake of a seller
+    putting homes up beside its own rows every month for ten years (a leaver's and an exit's; the quote steady two years, then 5%
+    up a month for one, 4% down a month for one, then a walk of up to 6% a month either way): every month each intake's ask stood
+    0.9709 to 0.9999 of its schedule (the bound 0.9703), and no seller's row rose.
+  - *The row count, per seller and class:* rows at distinct points, so at most the grid's points from the tick to the seller's
+    dearest ask; a month's homes add at most one row, and at a steady quote one every JOIN_STEPS + 1 months (a row is j points under
+    the fresh point j months on, so the next two months' homes join it: RES5Check 19, 8 rows a side in 24 steady months, the bound
+    8). Rows leave when sold out, and all of a seller's meet at the tick. A quote falling faster than the markdown strikes each
+    month's homes under every row before, so they meet none: no rule with a bounded cut can meet them (two asks meeting lift one or
+    cut the other by their gap), and a seller then holds a row for each month of the fall until its homes sell or reach the tick
+    (RES5Check 13's city, every form put up every month as its quotes fell: 18 rows of a class and intent in 18 months, 1,134 rows
+    of 32 classes at most).
+  - *Measured:* SaveFileCheck's "everything" city (month 154, 121 household cells) at most 22,586 rows holding 6.02 homes, 40 for
+    one seller, the harness finishing in its 2 GB heap (with asks to the bit and no grid: 55,353 rows, 87 a seller, out of heap);
+    slot 6 at most 7,406-9,896 cohort rows with an exit put up and 1,608 in the control (section 5; 10,252-10,619 and 2,864 under
+    the cap, 533 on main). Rows are many and each small (the everything city's held 0.0003 homes on average): a household cell's
+    share of a month's estates, leavers or defaults, sold off pro rata with the lot it is in.
+  - ★ *JOIN_STEPS 2:* 0 joins nothing (a row a month, as asks to the bit, 55,353 above); 1 halves the rows at a steady quote; 2
+    makes them a third for an extra cut under 3%, once, about one of the few-percent steps a real seller takes; more buys fewer
+    rows only at a steady quote, at a dearer cut for every home.
+- **Why not the cap** (the second delta look's first P1): ROWS_APART met a seller's two nearest asks at the lower once it held
+  twelve; a met row could be the dearer again when another ask arrived below it, so the same homes were cut again and again, and
+  thirteen asks far apart cut the dearer by their gap, far past 1%; RES5Check 19's old check stopped at the first meeting. The cap
+  and its dials are gone; RES5Check 19 is now the ten-year track above.
+- **A currency reform changes no market** (its second P1): `redenominate()` scales the tick, sets each ask on the grid to its own
+  point of the new grid (an ask off it, a fixture's, scaled), keys the rows (on the grid, distinct points before are distinct
+  after, so none meet), with no cap and no markdown, and scales every account and flow once. Under the cap the reform keyed the
+  rows with it after scaling the asks and before the flows, so a thirteenth row put up since the month's keying was cut at the
+  reform, in the new money, and the cut scaled again with the flows. RES5Check 20 causes it (twelve rows keyed by the month, a
+  thirteenth put up since, then `redenominate(1e-3)`), red on 80cfab01a's classes (a scratch copy of the section without its grid
+  check: 13 rows became 12, the listed value 673.783 became 0.671057 for 0.673783, the markdown flow 5.89009 became 0.00589282
+  for 0.00589009; 4 of its 6 checks red), green after.
 - **Real Estate's exits** (`HomeMarket.Exit`, saved): its titles of a class under exit intent (ORDINARY or DISTRESSED), by ask. The planners (`BusinessInvestment.planRetirement`, `planDistressRetirement`) now plan for a housing template
   through `Sector.sellsStanding` (Real Estate: a housing recipe), held = the structures' worth of its titles not already listed;
   `Game.retire` sends such a decision to `HomeMarket.exit()` instead of the funnel that refused it. No structure, land, material or
@@ -85,8 +109,8 @@ a cohort ask that stops falling at 80% and rises with the quote. RES5 builds to 
 - **A tenant's unmet ask of its exit home is not the class's demand** (REV-RES5 2): ration() left a met ask of an exit's let home
   out of `wanted`, but search's unmet-need loop still told the class the first unmet choice, so when the lot ran out the tenants
   left over leaned the quote that the lot's supply had never been counted in. The loop now skips an exit's let homes too.
-- **The tick at intake** (REV-RES5 4): a cohort's ask is struck at intake, and an exit's at `exit()`, at max(tick, quote), as the
-  first listing strikes one (`struck`); a class with no quote yet leaves them unstruck for the first listing, as before. A positive quote under the tick struck an ask under it that nothing raised: the listing repairs only
+- **The tick at intake** (REV-RES5 4): a cohort's ask is struck at intake, and an exit's at `exit()`, at the quote's grid point,
+  never under the tick (the grid's first point), as the first listing strikes one (`struck`); a class with no quote yet leaves them unstruck for the first listing, as before. A positive quote under the tick struck an ask under it that nothing raised: the listing repairs only
   an ask not struck, and the markdown touches only asks over the tick.
 - The funnel counts an exit's structures as shed (`Game.retire` returns the decision's quantity), so the distress rule does not
   also run that month, as with a scrap; Real Estate's line reads "Put N homes of KIND up for sale - REASON".
@@ -104,15 +128,15 @@ All five red on main; green on the branch (sections 1-3).
 
 ## 4. The checks
 
-**RES5Check** (new, `AllChecks.HARNESSES` beside HomeMarketCheck; 117 checks, about 12 s): one section per caused-acceptance item, each
+**RES5Check** (new, `AllChecks.HARNESSES` beside HomeMarketCheck; 124 checks, about 12 s): one section per caused-acceptance item, each
 fixture causing its condition (`HomeMarketCheck.homeCity` with every form at 40 structures, nobody buying, unless named).
 
 | section | what it causes and proves |
 |---|---|
 | 1 | six loss months in a glut: the ordinary rule plans, `Game.retire` (through `retireForCheck`) puts the homes up as ORDINARY exits; structures, Real Estate's land, the old steel, its till and every `MoneyAudit` pool unchanged; its own book's room falls; the month lists the exit and no ordinary lot |
 | 2 | 24 loss months, overdrawn: the distress rule the same, DISTRESSED, the intent kept across a restore |
-| 3 | an exit unsold eight months: its ask x (1 - MARKDOWN) each month exactly, the quote's 10% rise ignored, the markdown flow = homes x cut, no sale, every title held; at the tick it stays, held; an estate's homes taken in (the month's `takeIn`) the same, and the cohorts' value identity |
-| 4 | a row listed three months, the quote up 20%, more homes put up: a row of their own at the quote, the old row's markdown all the same, the class mean up by composition, the markdown its own flow, value = before + in - sold - markdown |
+| 3 | an exit unsold eight months: struck at the quote's grid point, its ask x (1 - MARKDOWN) each month exactly (a point down the grid), the quote's 10% rise ignored, the markdown flow = homes x cut, no sale, every title held; at the tick it stays, held; an estate's homes taken in (the month's `takeIn`) the same, and the cohorts' value identity |
+| 4 | a row listed three months, the quote up 20%, more homes put up: a row of their own at the quote's grid point, the old row's markdown all the same, the class mean up by composition, the markdown its own flow, value = before + in - sold - markdown |
 | 5 | nobody with savings: at a cent a home nothing sells, two months of the market leave the row whole and held; the control (savings, the bank's room) buys one |
 | 6 | the quotes lifted so Real Estate lists at its pace: with an exit the class lists the exit's homes once and no ordinary lot; other classes as before |
 | 7 | half the class let, the exit past its vacant homes: vacant first, the rest with their tenants; a tenant without the down payment refuses and stays let; one with it buys its home (let -> owner-occupied); a vacant one sold is lived in by its buyer; both off the row. Twin cities six months: a class all let and all for sale keeps its twin's quote to the bit, a class all empty and all for sale leans under its twin's; a tenant's ask of its own exit home is not the class's demand, an ask of an empty one is (section 5's fault) |
@@ -121,13 +145,14 @@ fixture causing its condition (`HomeMarketCheck.homeCity` with every form at 40 
 | 10 | a partial sale leaves the rest at the ask; the last takes the rest; the row ends at the markdown; the sales' value and months listed |
 | 11 | the live village (`ownerVillage`, buying on) four months into marketing an exit, saved to slot 10 on scratch and loaded: the rows the same, and the next month the same to the bit; and the village's nine forms never built: none held, none put up, `limitSpareRetirement` 0, no fault (the played city's fault, section 5) |
 | 12 | `redenominate(1e-3)`: the asks and the tick scale; an ask falls to the new tick |
-| 13 | 36 months of exits of every form, the intents in turn (18 months each): no two rows of a class and intent at one ask, and at most ROWS_APART of them, the cap reached (768 rows at most, 32 classes x 2 x 12); then every row set an ask of its own within a markdown of the tick: a month on, 1,152 rows are 64, one a class and intent, at the tick; a thousand structures' worth makes as many rows as one |
+| 13 | 36 months of exits of every form, the intents in turn (18 months each), the quotes falling: no two rows of a class and intent at one ask, every ask a grid point, a class and intent at most a row a month it put homes up in and at most the grid's points from the tick to its dearest ask (18 of 18, 1,134 rows at most, 32 classes); then every row set an ask of its own within a markdown of the tick: a month on, one a class and intent, at the tick; a thousand structures' worth makes as many rows as one |
 | 14 | (REV-RES5 1) a class all let, an exit put up and listed three months, its ask set to .6 of the quote, then another put up at the quote: two let offers to the class's tenants. Tenants with the least down payment for the older row's ask and not the fresh one's, the class's exit lots alone on the market, buy all of the older row's lot and nothing of the fresh one's (on 786f08f2c they bought nothing: the fresh row was their only offer) |
 | 15 | (REV-RES5 2) twin cities, a class all let and an exit put up at .4 of the least quote of any class, 1,000 tenants who can pay it in one twin, through the month's own steps (`list`, `search`, `closeMonth`, `strikeTrades`): the lot sells out, the class's `wanted` is 0 in both twins, and the quotes are equal to the bit (on 786f08f2c the tenants left over were the class's demand and its quote leant over its twin's) |
 | 16 | (REV-RES5 3) leavers' homes taken in each month in one class and exits put up each month in another, three months, the quotes 20% dearer before the second and the third: each one's oldest row asks its last ask less the markdown, exactly (was "no more than", which the delta look found too weak), and the cohorts' and the exits' value identities hold (on 786f08f2c the fresh, dearer homes averaged into the marked-down row and raised its ask); fresh homes a month and two after the first markdown are a lot of their own at their quote |
 | 17 | (REV-RES5 4) a class quoted at .4 of the tick: an exit put up there asks the tick; a leaver's homes taken in by the month ask the tick and sell at it or not at all; the exit's homes, bought by a household with the least down payment (an insured loan; Real Estate's spare cash funds the short sale, section 9), close at the tick (on 786f08f2c the asks and the close were at .4 of the tick) |
-| 18 | (the delta look) one class, a leaver's homes (the month's intake) and an exit's: taken in at the quote, then a month later at 1.2 times it: a month on they ask 98.01 and 118.80 per 100 of the first quote, each row on its own schedule; and beside a leaver's and an exit's row already at the tick, listed 100 months, homes put up at the quote ask it less MARKDOWN a month for every one of 30 months, past the old cap's 21. Red on 1553f908f (4 checks: the younger asked 98.01; the entering rows met the tick after 18 months), the fixtures green there |
-| 19 | (the cap) one class, a leaver's homes and an exit's put up every month at one quote for 13 months: 12 rows each on its schedule, then 12 after the 13th, the two oldest one row at the older's ask, every row at its oldest homes' schedule and none above it, the cut booked as markdown (value identity); then homes put up 0.1% over the youngest row's ask meet that row, the nearest pair, and the oldest keeps its schedule |
+| 18 | (the delta look) one class, a leaver's homes (the month's intake) and an exit's: taken in at the quote, then a month later at 1.2 times it: a month on they ask their own grid points less a point a month listed (97.88 after two months and 118.48 after one, per 100 of the first quote: under 98.01 and 118.80 by less than a step), each row on its own schedule; and beside a leaver's and an exit's row already at the tick, listed 100 months, homes put up at the quote ask its grid point less a point a month for every one of 30 months. Red on 1553f908f (4 checks: the younger asked 98.01; the entering rows met the tick after 18 months), the fixtures green there |
+| 19 | (the second delta look) one class, ten years: a leaver's tenth of a home every month and an exit's structure every month while titles last (27 months), the quote 50 times the class's (nobody buys), steady 24 months, then 5% up a month for 12, 4% down for 12, then a seeded walk of up to 6% a month: every month each intake's homes are where the rule puts them (a model of points and homes, matched to the bit), each intake's ask within (0.9703, 1] of its own schedule (measured 0.9709 to 0.9999), no seller's dearest point rose, at most 8 rows a side in the 24 steady months (the bound), and never more than the grid's points. Then a tenth of a home listed a month and three tenths joining it: one row, its months the homes' mean (1), not the oldest's (2) |
+| 20 | (the second delta look) a seller's twelve exit rows of a class 10% apart, keyed by the month, a thirteenth put up since, then `redenominate(1e-3)`: the 13 rows and their homes and months the same, every ask scaled once and on the new grid, the tick scaled, every flow scaled once and no markdown booked, and what the rows ask foots before and after. Red on 80cfab01a (a scratch copy without the grid check: 4 of 6) |
 
 **Restated to the new law** (each is HO1's rule this batch replaces, not a loosening):
 
@@ -155,53 +180,62 @@ fixture causing its condition (`HomeMarketCheck.homeCity` with every form at 40 
   their months listed; 13 is restated (above); 16's oldest-row check is equality, not `<=`, and its fixture counts the class's
   homes, not the oldest row's (fresh homes are a row of their own). `SaveFileCheck`'s exits line compared the rows' bands; it
   compares their count.
+- After its second look (the ask grid, section 2): each check that read a fresh ask as the quote reads it as the quote's grid
+  point (`gridFloor`, under it by less than a step): `HomeMarketCheck` 18's estate lot, `RES5Check` 3's and 4's fixtures and
+  fresh row, 16's fresh lots. `RES5Check` 13's bound is the grid's (at most a row a month put up and the grid's points), not
+  ROWS_APART; 18's figures are grid points (97.88 and 118.48 for 98.01 and 118.80, under them by less than a step); 19 is the
+  ten-year track, the cap's check gone with the cap.
 - `HousingMarketCheck` (the doubled-door retirement, and the closed-debt vacant form): `limitSpareRetirement` was 0 for a home (HO1
   held every one); now a rule sells homes standing, so the limit is what Real Estate holds outside its sale, and `mayRetire` is
   still false (no demolition), `sellsStanding` true.
 
 **Each guard red by mutation** (`target/res5-mut/mutate.py`, kept on this laptop: each line broken alone, the tree compiled,
-RES5Check run, the source restored; RES5Check 117 checks, about 12 s; the run's record `target/res5-mut/run-delta.txt`):
+RES5Check run, the source restored; RES5Check 124 checks; the run's record `target/res5-mut/run-grid.txt`, the cap's run
+`run-delta.txt` beside it):
 
 | mutation | red in |
 |---|---|
 | M1 `Game.retire` without the standing branch (the HO1 funnel) | 1, 2 |
-| M2 no markdown on an exit row | 3, 4, 12, 13, 16, 18, 19 |
-| M3 an exit's ask struck from the quote every month | 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 18, 19 |
-| M4 fresh homes taken in at the least ask of the class's rows | 4, 13, 14, 16, 18, 19 |
+| M2 no markdown on an exit row | 3, 4, 16, 18, 19 |
+| M3 an exit's ask struck from the quote every month | 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 18, 19, 20 |
+| M4 fresh homes taken in at the least ask of the class's rows | 4, 13, 14, 16, 18, 19, 20 |
 | M5 Real Estate's ordinary pace beside an exit | 6 (the inventory refuses the listing past its vacant homes) |
 | M6 the let homes listed first | 7 |
 | M7 Real Estate bidding in a class it is selling | 8 |
 | M8 a sale not taken off the exit row | 7, 10 |
 | M9 the exits not saved | 2, and 3 throws (its fixture sets an ask through a snapshot) |
-| M10 the tick not redenominated | 12 |
+| M10 the tick not redenominated | 12, 20 |
 | M12 the ordinary rule on the city's totals | 1 |
-| M13 no floor at the tick | 3, 12, 13 |
+| M13 no floor at the tick (`gridFloor` under it) | 3, 12, 13, 17 |
 | M15 no markdown on a cohort row | 3, 16, 18, 19 |
-| M16 a cohort's ask struck from the quote every month | 3, 8, 16, 18, 19 |
-| M17 a cohort's inflow value not recorded | 3, 16, 19 (the value identity) |
-| M18 an exit's inflow value not recorded | 4 (the value identity) |
+| M16 a cohort's ask struck from the quote every month | 3, 16, 18, 19 |
+| M17 a cohort's inflow value not recorded | 3, 16 (the value identity) |
+| M18 an exit's inflow value not recorded | 4, 20 (the value identity) |
 | M19 `standingHeld` over the recipe's mix, not the classes held | 11 (`Unknown housing class` on a form never built) |
 | M20 an exit's let homes counted in the class's supply | 7 |
 | M21 a tenant's ask of its own exit home counted in the class's demand | 7, 15 |
 | M22 a class's let homes one offer to its tenants, the last ask's (REV-RES5 1) | 14 |
 | M23 a tenant's unmet ask of its exit home told to the class (REV-RES5 2) | 15 |
-| M26 homes taken in at a quote under the tick, a cohort's and an exit's (`struck`, REV-RES5 4) | 17 |
+| M26 homes taken in at a quote under the tick, a cohort's and an exit's (`struck`, REV-RES5 4) | 3, 4, 16, 17, 19, 20 |
 | M28 a cohort's months listed not counted (REV-RES5 3) | 18, 19 |
-| M29 rows keyed by their months listed, three a band to 21, meeting at the value-weighted ask (REV-RES5 3's mend) | 13, 16, 18, 19 |
-| M30 the same bands meeting at the lower ask (1553f908f's, the delta look) | 13, 18, 19 |
-| M31 the rows not keyed again after the markdown | 13, 19 |
-| M32 no cap on a seller's rows | 13, 19 |
-| M33 the cap's two asks meeting at the dearer | 19 |
-| M34 the cap meeting the oldest pair, not the nearest | 19 |
-| M35 the cap's cut not booked as markdown | 19 (the value identity) |
+| M29 rows keyed by their months listed, three a band to 21, meeting at the value-weighted ask (REV-RES5 3's mend) | 13, 16, 18, 19 (19 throws) |
+| M30 the same bands meeting at the lower ask (1553f908f's, the delta look) | 13, 18, 19 (19 throws) |
+| M31 the rows not keyed again after the markdown | 13 |
+| M36 no grid at intake: homes ask the quote as it stands (the second look) | 3, 4, 16, 19, 20 |
+| M37 homes joining a row over their own ask too | 19 |
+| M38 homes joining a row a point past JOIN_STEPS | 19 |
+| M39 the markdown off the grid (ask x (1 - MARKDOWN), not the point under) | 13, 19, 20 |
+| M40 the reform scaling the asks as they stand, off the new grid | 20 |
+| M41 the reform scaling the flows twice | 20 |
+| M42 homes joining a row taking its months | 19 |
+| M43 rows meeting keeping the older months (`monthsOf` the most) | 19 |
 
-All were run on the delta look's tree (d1f94e245) but M19, run on 786f08f2c's, its line unchanged since. M11 (the bands not
-capped), M14 (the band not set again on restore), M24 (the first band law) and M25 (rows meeting at the dearer ask) are retired
-with the bands they broke; M29 and M30 put the bands back whole, and M33 is M25's law at the cap. The floor's other side, a class
-with no quote left unstruck for its first listing, is HomeMarketCheck 18's: red on a2e5b3fa0, whose floor took a missing quote as
-one and listed an estate at the tick. The strike's re-keying in the listing is HomeMarketCheck 18's too: without it a row struck
-in the listing and homes taken in later that month at the same quote are two rows at one ask, and the restore refuses the save ("A
-cohort is repeated").
+All were run on this mend's tree but M19, run on 786f08f2c's, its line unchanged since. M32 to M35 (the cap's) are retired with the
+cap; M2, M4, M13, M15 and M26 now break the grid's lines (the markdown's point, the join's key, `gridFloor`'s floor, the
+struck point). M11, M14, M24 and M25 were retired with the bands. The floor's other side, a class with no quote left unstruck
+for its first listing, is HomeMarketCheck 18's: red on a2e5b3fa0, whose floor took a missing quote as one and listed an estate at
+the tick. The strike's re-keying in the listing is HomeMarketCheck 18's too: without it a row struck in the listing and homes taken
+in later that month at the same point are two rows at one ask, and the restore refuses the save ("A cohort is repeated").
 
 ## 5. Played: slot 6, 60 months at 0.5, 1 and 2% (a scratch copy, this laptop)
 
@@ -210,52 +244,71 @@ by a driver kept with this laptop's scratch (`Res5Played`): at load 2% of each f
 exit through `HomeMarket.exit` (the call `Game.retire` makes), 99,256 homes in 7 rows, all of them let; then 60 months of the
 whole game, MARKDOWN set per run. The rules themselves put nothing up in any run: the played city's Real Estate builds and
 holds through all 60 months ("months the rules put homes up: 0"). The control is the same copy with nothing put up. The runs
-are d1f94e245's, after the delta look's mend (rows keyed by their ask, ROWS_APART 12; the classes copied to scratch); the
-earlier trees' runs are the last bullets.
+are this mend's tree (the ask grid, section 2; the classes copied to scratch), run beside the mutation run, so the month column
+is this laptop's load; the earlier trees' runs are the last bullets.
 
 | run | exit sold in 60 months | months listed (sold) | unsold at the end | carry of the unsold, 60 months | exits' markdown | quotes at the end / at load | cohorts sold; months listed; rows at most | month, mean |
 |---|---|---|---|---|---|---|---|---|
-| control, nothing put up | - | - | - | - | - | 0.928 | 113,967; 0.11; 2,864 | 1,075 ms |
-| 0.5% | 67,299 (67.8%) | 33.0 | 31,957 | 70.8 M | 110.1 M | 0.717 | 115,308; 2.11; 10,619 | 1,180 ms |
-| **1%** | 94,675 (95.4%) | 32.9 | 4,581 | 59.6 M | 168.2 M | 0.715 | 116,406; 2.20; 10,252 | 1,154 ms |
-| 2% | 97,076 (97.8%) | 24.0 | 2,180 | 45.1 M | 226.6 M | 0.768 | 119,073; 1.78; 10,560 | 1,158 ms |
+| control, nothing put up | - | - | - | - | - | 0.929 | 113,691; 0.08; 1,608 | 1,215 ms |
+| 0.5% | 66,112 (66.6%) | 32.4 | 33,144 | 70.7 M | 109.5 M | 0.730 | 115,151; 1.83; 9,896 | 1,416 ms |
+| **1%** | 95,499 (96.2%) | 32.5 | 3,757 | 58.7 M | 164.3 M | 0.721 | 116,547; 1.93; 7,406 | 1,829 ms |
+| 2% | 97,615 (98.3%) | 23.7 | 1,641 | 44.3 M | 221.8 M | 0.770 | 119,244; 1.49; 8,235 | 1,429 ms |
 
 (money in the city's units; carry = the unsold exit homes' tax, common fee, owner's cost and heat, summed over the months; the
-quotes weighted by Real Estate's homes, every class and the exit's classes within 0.0004 of each other.)
+quotes weighted by Real Estate's homes, every class and the exit's classes within 0.0003 of each other.)
 
 - **Who buys**: every exit home was let, so at first only its tenant may buy it (★8); the sales are the tenants who can fund their
   homes (about 1,000 a month) and, as tenants leave, the vacant ones to anyone. The months listed move little with the rate
-  (24-33): the tenants' turnover sets them. The rate sets how much is left: 2% sells 98% in five years, 1% 95%, 0.5% 68%.
+  (24-33): the tenants' turnover sets them. The rate sets how much is left: 2% sells 98% in five years, 1% 96%, 0.5% 67%.
 - **The quote**: the control's quotes drift to 0.93 in five years; with an exit they end at 0.72-0.77. The exit's homes are let
   at first and count for nothing (section 2); as tenants leave they stand empty for sale, the class's supply over its funded
   demand, and the quote leans down (HO1's pressure, 4% a month at most). That is the overhang read as HO1 reads any empty home
   for sale, not a fake trade: no title, cash or lender's value moves with it (nothing outside `HomeMarket` reads the quote; the
   lender values a home at V_L), and it moves only the asks new sellers strike. The 2% run ends with the quote highest because the
   overhang is gone soonest.
-- **The rows** (the delta look's "measure it on the slot 6 copy"): a cohort row is a seller kind, a household cell, a class,
-  insured or not, and an ask, and a lot one per class, kind and ask. The cohorts' rows at most: 10,252-10,619 with an exit and
-  2,864 in the control under ROWS_APART; 11,644-13,447 and 6,735 with no cap (asks to the bit at every age, the same figures to
-  within 0.2% sold); 5,239-5,574 and 2,152 under 1553f908f's bands; 533 on main (the A/B below). They are many, and each small:
-  the control's most, month 2534, held 376 homes in 2,864 rows, a household cell's share of a month's estates or leavers each;
-  the cap takes 9-21% off the counts with an exit and 57% off the control's, and holds the "everything" city's (55,353
-  uncapped, section 2) to twelve a seller and class, SaveFileCheck passing in its heap. The exits stay 7 rows: one put-up, one ask
-  a form.
-- **The cohorts**: estates, leavers and defaults now compete with the exit and wait longer (0.11 -> 1.8-2.2 months listed: a home
+- **The rows** (both delta looks' "measure it on the slot 6 copy"): a cohort row is a seller kind, a household cell, a class,
+  insured or not, and an ask, and a lot one per class, kind and ask. The cohorts' rows at most: 7,406-9,896 with an exit and
+  1,608 in the control on the grid; 10,252-10,619 and 2,864 under the cap (d1f94e245); 11,644-13,447 and 6,735 with asks to the
+  bit and no cap; 5,239-5,574 and 2,152 under 1553f908f's bands; 533 on main (the A/B below). They are many, and each small (the
+  control's most held 365 homes in 1,608 rows on the grid): a household cell's share of a month's estates or leavers each. The
+  grid has fewer than the cap had: cells' rows meet at its points, and a seller's homes join its row for three months. The exits
+  stay 7 rows: one put-up, one ask a form.
+- **The cohorts**: estates, leavers and defaults now compete with the exit and wait longer (0.08 -> 1.5-1.9 months listed: a home
   sold in the month it came in was listed no full month).
-- **Main against the branch, nothing put up** (a second driver, `Res5Time`, on the same copy, 60 months each, back to back on
-  this laptop beside other builders, on d1f94e245's classes): a month 701 ms on main, 704 ms on the branch (0.4%, inside this
-  laptop's noise; the first month after the load 22.7 and 22.6 s, AP14's). Cohort rows at most 533 on main and 2,864 on the
-  branch, homes waiting at most 447 and 448; sold over the 60 months 113,972 and 113,967; the quotes at the end 0.934 and 0.928.
-  With nothing put up the branch's estates and leavers sell as main's do; their rows are more because each month's homes keep
-  their own ask.
-- **Under the bands** (1554ab747's tree, 1553f908f's code, whose meetings at the lower ask the delta look found): 33.3% sold at
-  0.5%, 51.0% at 1% and 97.2% at 2%, 22-27 months listed; the quotes at the end 0.911 (control), 0.694, 0.644 and 0.736. The 1%
-  runs stay close to about month 2509 (73,337 and 70,234 exit homes unsold); from there the bands kept 6,500-7,300 cohort homes
-  listed to the end, where with rows keyed by their ask they fell from 10,204 at month 2519 to 281 at 2539; the offered supply over the funded demand
-  leaned the bands' quotes down further (0.644 at the end against 0.715), so the exit's schedule, the same in both runs, stood
-  1.12-1.23 times the quote from month 2519 and sold 300-700 homes a month, against 1,700-2,500 with the asks keyed. Why the band
-  meetings, which cut asks, left more cohort homes listed is not traced: they cut cohort asks past their own schedule (cohort
-  markdown 19.8 M against 12.5 M), and the exits' rows are the same 7 in both.
+- **Main against the branch, nothing put up** (a second driver, `Res5Time`, on the same copy, 60 months each, back to back,
+  beside the mutation run): a month 822 ms on main, 803 ms on the branch (inside this laptop's noise; the first month after the
+  load 25.5 and 26.8 s, AP14's). Cohort rows at most 533 on main and 1,608 on the branch, homes waiting at most 447 and 365; sold
+  over the 60 months 113,972 and 113,691; the quotes at the end 0.934 and 0.929. Under the cap the same A/B, with less beside it,
+  was 701 and 704 ms.
+- **The jump from 51% to 95% sold, traced** (the second look's P2). Scratch counters put into the buyers' search (`weighed()` and
+  `HomeLoan.share`, `trace/patch.py` on this laptop's scratch) of three trees' `HomeMarket`, the same 1% run on each: the bands'
+  (1553f908f, 51.0% sold), the cap's (d1f94e245, 95.4%) and the grid's (this tree, 96.2%). Months 2510-2542, after the runs part:
+
+  | tree | seekers whose list kept the exit's vacant lot | ...whose list dropped it at MAX_LOTS | cheaper vacant lots of its class ahead of it | funded requests unfilled | the exit's vacant homes bought | let homes bought |
+  |---|---|---|---|---|---|---|
+  | bands | 25.5% | 16.2% | 3.93 | 138,315 of 234,458 (59%) | 2,602 | 22,203 |
+  | cap | 55.5% | 0.3% | 1.70 | 69,872 of 209,494 (33%) | 18,881 | 46,873 |
+  | grid | 53.7% | 0.2% | 1.52 | 66,898 of 206,740 (32%) | 17,451 | 48,359 |
+
+  (cheaper lots ahead: the mean, by the exit lot's supply; let homes: an exit's to its tenants, and HO1's own listing elsewhere.)
+  A buyer weighs at most MAX_LOTS (4) lots of a class, the best first (`HomeMarket.java:1870`), and a tenant its own let
+  home only if it is among the MAX_CONSIDERED (12) best for anyone or cheaper than the cheapest (`:1886`). The bands met rows
+  at the lower ask, cutting cohort asks past their own schedule (cohort markdown 19.8 M against 12.5 M under the cap), so about
+  four cheaper cohort lots of the class, each a few cells' crumbs, filled its four places ahead of the exit's vacant lot; the
+  buyers chose them, they sold out, and the funded buyers were left unfilled, the exit's homes never on their lists. The let homes
+  bought halved too: a tenant weighs its own home only among the best twelve or under the cheapest lot, and the cheap lots stood
+  ahead of it as well (that count is not traced apart). The exits' rows and asks are the same 7 in every tree. It is
+  not the exact-price grouping: the bands grouped a kind's rows by band, at the band's mean ask (one lot a band), and the cap and
+  the grid group them by their one ask (`:2194`), more lots, yet fewer of them stand ahead of the exit, because none is cut past
+  its schedule. Nor intended clearing: the same buyers and the same exit asks; the bands' extra cuts hid the exit from them. So the
+  jump corrects the bands' defect, the one the delta look found, through MAX_LOTS; the cheap lots also leaned the bands' quotes
+  down (the cohort homes offered count in the class's supply, `:2195`, against its funded demand, `:2579`, through `pressure()`, `:944`:
+  0.644 at the end against 0.715 under the cap), so the exit's schedule stood 1.12-1.23 times the quote from month 2519.
+- **Under the cap** (d1f94e245's tree, which the second look found unbounded): 67.8% sold at 0.5%, 95.4% at 1% and 97.8% at 2%,
+  24-33 months listed; the quotes at the end 0.928 (control), 0.717, 0.715 and 0.768; a month 1,075-1,180 ms with less beside it.
+  The grid sells within a point of it at each rate, its cohorts' markdown a little less (11.6 M against 12.5 M at 1%).
+- **Under the bands** (1554ab747's tree, 1553f908f's code): 33.3% sold at 0.5%, 51.0% at 1% and 97.2% at 2%, 22-27 months listed;
+  the quotes at the end 0.911 (control), 0.694, 0.644 and 0.736 (traced above).
 - **Before the fix** (the same 1% run with the let homes counted as supply, kept as `prefix/` on scratch): 61.4% sold, but the
   exit classes' quotes fell 4% a month from the first month, to about a third by month 33, the exit asking 2.3 times it; every
   estate and leaver in those classes struck its ask there. That is the fault section 2's call mends (RES5Check 7, M20 and M21).
@@ -264,10 +317,10 @@ quotes weighted by Real Estate's homes, every class and the exit's classes withi
   at the end 0.922 (control), 0.677, 0.623 and 0.744; cohort rows at most 1,969 to 4,983. Its A/B, 666 ms on main and 684 on the
   branch, had the branch's cohorts waiting (homes at most 3,722 against 447): their meetings then lifted asks (REV-RES5's third
   finding), so they stood dearer than the falling quote.
-- **The markdown stays 1%**, the spec's selected start (section 6.2): the played evidence still leans to 2% (98% sold against 95,
-  the carry 45 M against 60 M, the quote higher at the end), but by less than under the bands, and it is one city, one shock no
-  rule made and one path per rate; the spec keeps 2% as the sensitivity case. A faster distressed markdown is the natural next
-  calibration (calls, section 7).
+- **The markdown stays 1%**, the spec's selected start (section 6.2): the played evidence still leans to 2% (98% sold against 96,
+  the carry 44 M against 59 M, the quote higher at the end), but by little, and it is one city, one shock no rule made and one
+  path per rate; the spec keeps 2% as the sensitivity case. A faster distressed markdown is the natural next calibration (calls,
+  section 7).
 
 ## 6. Saves
 
@@ -290,11 +343,13 @@ listed 20 months or more asked .8 of it), then 1% less a month. That is the new 
   its let homes at their asks by their supply: a tenant lives in one home, at one ask, and the class's tenants are at each ask as
   its homes are, which is what the aggregate can know of them.
 - REV-RES5's delta look (on 1553f908f) found one P1: rows that met at the lower ask cut younger homes faster than their own
-  markdown, and at the cap to the tick. Mended (section 2): rows keyed by their ask, meeting only at one ask; a seller keeps 12
-  asks of a class, past which the two nearest meet at the lower (no ask rises; a meeting cuts the dearer row at most to the next
-  ask below, in a steady market a month's markdown, once a home). RES5Check 18 causes both of the reviewer's cases (4 checks red on
-  1553f908f, green after), 19 the cap; HomeMarketCheck 29's meeting is meanAsk's again. ★ The cap, and twelve: the laws to the
-  letter bound no count (section 2), and the uncapped tree ran SaveFileCheck's city out of heap.
+  markdown, and at the cap to the tick. Mended: rows keyed by their ask, meeting only at one ask (section 2). RES5Check 18 causes
+  both of the reviewer's cases (4 checks red on 1553f908f, green after); HomeMarketCheck 29's meeting is meanAsk's again.
+- Its second look (on 80cfab01a) found two P1s and a P2, each mended: the twelve-ask cap bounded the rows but not a home's cut,
+  so the ask grid and the join replace it, with both bounds stated, proved and asserted (section 2, RES5Check 19 and 13); a reform
+  keyed the rows with the cap between scaling the asks and the flows, so it now scales the tick, every ask and every flow once and
+  meets no row (RES5Check 20, red on 80cfab01a); and the jump from 51% to 95% sold is traced to MAX_LOTS (section 5). Homes joining
+  a row now bring their own months (`monthsOf`; the join's own find, RES5Check 19). ★ JOIN_STEPS 2 (section 2).
 - One markdown for both intents, as the spec has it (6.2). The played evidence (section 5) leans faster; a distressed seller
   (overdrawn, a lender covering it) cutting faster than an ordinary one is the natural next calibration, with the ensemble's
   word on it: not this batch's, and no figure here argues for it beyond the one played city.
