@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-REU1-xasyRzrt -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — REU1, The Real Estate page: pictograms and the model's figures — 2026-12-07, ready, see docs/queue/REU1-notes.md

@@ -155,6 +155,20 @@ writes a `-wide-whole` picture when the page's largest scroller overflows by 40 
 were barely taller than the window (1790 x 1038) and had no pair on the branch, so they are left
 out of the folder.
 
+## 6. The ALL dry run on 40837db2b (main 84bfdac62, 0.9.295), on the orchestrator's go (12-07)
+
+- **cbs-gate-REU1-hauI6OTC:** the suite finished in 3,395 s, exit 3, known reds only (ChainPictureCheck,
+  DenominationCheck, GroundSkipCheck, HousingDoorCheck, KeptCheck, MonetaryCheck, OrderDoorCheck,
+  PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck), with 0 unnamed lines. The run then stopped at
+  "cannot read origin's batch/REU1 before commit": the network dropped, the box could not resolve
+  github.com and the laptop's ssh was reset, so it gave exit 1 for no check's reason.
+- **cbs-gate-REU1-xasyRzrt:** `--reuse` of that run, on the same two commits, gave gate exit 0.
+  The ship file's gate-run line names this one, which holds its own checks and their hashes.
+- **Timing:** KeptTimingCheck ran soft in the gate ("SKIPPED soft timing: every section is a
+  clock's verdict"), as every timing harness does there, so its sections, the new landlords'
+  page included, have no hard verdict from the dry run. A laptop `--timing` run is noise. The hard
+  verdict needs the held box (`--timing` in a scratch clone there) or the nightly.
+
 ## For the manual (not this batch's to publish: the page's next edition)
 
 Real Estate's The month opens with THE HOMES. A bar a form shows every home standing, split by
