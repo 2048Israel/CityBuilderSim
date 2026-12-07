@@ -79,7 +79,7 @@ public class CL7Probe {
         System.out.printf("the ring with the packed counted: homes %.2f km (%d), industry %.2f km (%d), outer %.2f km (%d)%n",
                 all[0], n[0][0] + n[1][0], all[1], n[0][1] + n[1][1], all[2], n[0][2] + n[1][2]);
         int[] pk = m.packedCounts();
-        System.out.printf("packedCounts: %,d (%,d drawn smaller, %,d with no ground)%n", pk[0], pk[1], pk[2]);
+        System.out.printf("packedCounts: %,d (%,d drawn smaller, %,d with no ground, %,d beyond the ground the city owns)%n", pk[0], pk[1], pk[2], pk[3]);
         System.out.print(per);
         System.exit(0);
     }

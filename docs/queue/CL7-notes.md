@@ -95,13 +95,33 @@ judges (GR2). Both are green above, on 0.9.290 and on the merge.
 ## 6. Calls taken
 
 - ★ Count every drawn box (taken), rather than make the map put the rim's homes nearer. (a) and (b) are the two
-  ways of placing them nearer, and both fail as measured. The rim's share of the drawn city (30% at m4000,
-  nearly all homes) is now printed in the report on every run, for whoever takes the map's packing next.
+  ways of placing them nearer, and both fail as measured. The rim's share of the drawn city is now printed in
+  the report on every run: 31% at 0.9.290's m4000 on the box, about 26% on 0.9.292's, nearly all of it homes.
+  Its cause is the map/model homes-density mismatch (DM3, FB5): the map's homes take about 3 plots a house with
+  their streets, against the model's 0.83. That cause is queued as **RIM1** (the ship file's `## queued`), on
+  REV-CL7's finding 2: once CL7 closes, the packed rim has no other owner.
 - Seed 1's row: nothing to mend on main. The watch's wider count keeps it green (11.20 against 8.66).
+- REV-CL7's nit goes in RIM1 too. A band's packing that is not current when the ring is read drops its boxes
+  silently (`packedIn` gives null). The report's "N box(es) of the M the map's packing drew" shows the gap in
+  print, but no flag fires on it. A flag there (the packed boxes counted against those drawn) would be code after
+  the review, with the LongPlaytest reruns it needs, so it goes to RIM1.
+
+**The packed rim and the ground the city owns** (`CityMap.packedCounts()`: packed, drawn smaller, with no
+ground, beyond the ground the city owns). These come from the probe, `docs/queue/CL7/CL7Probe.java`, on kept
+laptop cities.
+
+| city | packed | drawn smaller | no ground | beyond | drawn in all | packed share |
+|---|---|---|---|---|---|---|
+| 0.9.290, seed 0, m4005 | 105,680 | 7,805 | 0 | 0 | 370,965 | 28.5% |
+| 0.9.292, seed 0, m4005 | 88,725 | 7,191 | 0 | 0 | 341,459 | 26.0% |
+
+At m4005 the founding district's plan alone leaves out 77,803 homes against the 453 it places (0.9.290), and
+76,344 against 379 (0.9.292). No packed box stands beyond the ground the city owns on either.
 
 ## 7. Left for Jerus
 
-Nothing.
+Nothing for Jerus now. RIM1 is queued: the packed rim, its share of the drawn city, and the map/model
+homes-density mismatch behind it. Its place on the queue is the orchestrator's.
 
 ## For the manual
 
