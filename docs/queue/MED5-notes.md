@@ -458,8 +458,66 @@ The other named causes, a 100,000 a year, before / after:
 
 ## 7. The ensemble
 
-On the orchestrator's go after the review: one 80 on the box against the
-newest baseline on main.
+On the orchestrator's go after REV-MED5's delta 2: one 80 on the gate box,
+on 664445501, against main's newest baseline, `docs/ensemble/0.9.293.md`
+(MED4's, on 5b5ce7c13). 80 of 80 runs in 27.4 minutes. Its `baseline.md` is
+`docs/ensemble/MED5.md`.
+
+- **The verdict: PASS.** Hard criteria 10 of 10; 24 of 25 counted; no
+  verdict changed. M1 is 0 and F1 0 of 16 in every policy. H2 is VACUOUS
+  and H1 RETIRED, as on the baseline. A2 (info) fails as on the baseline.
+- **The scores beside the baseline's:**
+
+  | policy | id | MED5 | 0.9.293 |
+  |---|---|---|---|
+  | AUTO2 | A1 | 2.73% [2.17% to 3.38%], 14/16 in band | 2.78% [1.93% to 2.97%], 16/16 |
+  | AUTO2 | A2 | 22 [12 to 54], FAIL | 20 [11 to 40], FAIL |
+  | AUTO2 | A3 | 0 [0 to 5]; 100.00% | 0 [0 to 11]; 99.99% |
+  | ZERO_SLACK | S1 | 3.48% [0.47% to 8.16%], 16/16 within | 2.92% [0.16% to 7.33%], 16/16 |
+  | SHOCK | K1 | 20.56% [18.03% to 22.16%] | 20.26% [16.93% to 23.18%] |
+  | SHOCK | K2 | 1.57%; -0.21% | 1.67%; -0.07% |
+  | HIGH | R1 | -3.52% | -3.37% |
+  | HIGH | R2 | 0.79% | 0.97% |
+  | HIGH | R3 | -3.11%, 1 above +1 pt | -3.12%, 0 above |
+  | ALL | T1 | 16/16, m748 [586 to 2,288] | 16/16, m746 [640 to 2,024] |
+  | AUTO2 | T2 | 4,593,850 [143,151 to 6,832,594] | 5,023,574 [284,761 to 8,225,705] |
+  | ZERO_SLACK | T2 | 2,883,170 | 2,936,628 |
+  | ZERO_HOT | T2 | 5,834 | 5,932 |
+  | SHOCK | T2 | 63,222 | 56,954 |
+  | HIGH | T2 | 25,744 | 26,980 |
+  | ALL | pairing | 64/64 | 64/64 |
+
+- **The people, against the baseline by seed.** The baseline's runs are
+  still on the box (`~/cbs/tools/5b5ce7c13.../target/ensemble/MED4`); the
+  population is read from both trees' CSVs at the same months. AUTO2:
+
+  | month | MED5 median | 0.9.293 median | ratio | seeds above | Welch's t, logs | sd of logs |
+  |---|---|---|---|---|---|---|
+  | 240 | 5,072 | 5,260 | .96 | 9/16 | -.37 | .34/.37 |
+  | 480 | 7,142 | 6,628 | 1.08 | 7/16 | -.28 | .38/.43 |
+  | 600 | 18,418 | 15,714 | 1.17 | 10/16 | +.08 | .56/.59 |
+  | 720 | 34,304 | 35,302 | .97 | 9/16 | +.02 | .61/.84 |
+  | 960 | 92,808 | 92,803 | 1.00 | 8/16 | -.21 | .87/1.02 |
+  | 1200 | 208,342 | 202,166 | 1.03 | 8/16 | -.12 | 1.06/1.20 |
+  | 1800 | 1,705,810 | 1,663,342 | 1.03 | 7/16 | -.04 | 1.33/1.28 |
+  | 2400 | 4,593,850 | 5,023,574 | .91 | 9/16 | +.11 | .91/.86 |
+
+  - Every median from month 480 to 1,200 is within 1.5x (.97 to 1.17), and
+    no |t| reaches .4. By the README's "Reading a lag" this says nothing, so
+    no control was run.
+  - Seed by seed the ratios run from .08 (seed 10 at 1,200) to 4.54 (seed 0),
+    both ways: the trees part in the founding, as the kidney dead move from
+    1900. Seeds do not pair (the README's r of .1 to .3), so these are
+    two samples, not sixteen pairs.
+  - The other policies' finals: ZERO_SLACK .98 of the baseline's median
+    (t -.20), ZERO_HOT .98 (-.38), SHOCK 1.11 (+.31), HIGH .95 (+.18).
+    ZERO_HOT stands at 1.27 at month 240 (t +1.68, within 1.5x); its final
+    is .98.
+- **Why so little:** the mend adds about 8 kidney dead a 100,000 a year
+  before M4 (the 1901 city's 4.62 to 12.87), well under 1% of the city's
+  deaths. After M4, as dialysis ramps up, the extra deaths fall away.
+- The CSVs carry no deaths by cause or life expectancy. Those, and the pool,
+  are section 6's trace and section 5's tables.
 
 ## 8. For the manual
 

@@ -10,6 +10,7 @@ to each band's treated incidence, and from the other causes, the 37% of the rest
 city before dialysis then dies of it within the US's early-1950s record (85 and over: 382.3 a 100,000 against 309.0 to
 442.2). A city that finds dialysis early, or keeps its general care, loses fewer. The pool ages and leaves with the cohorts
 at the month's end, so a reload plays on unbroken. An old save starts it empty and it fills, with no format bump.
+Its 80 against 0.9.293 passes, hard criteria 10 of 10, its people level with the baseline's (docs/ensemble/MED5.md).
 ## pending
 | MED5-A | M4's own uptake shape ({next}): the ramp is L6's one straight line through nought, fitted to 1980 and 1990, so it runs ahead of the real S-curve (1971's pool 105-122 a million against the US's about 50 in 1972) and the 1960s and early 1970s book a few fewer kidney dead a 100,000 than history; the knee is Medicare's 1973 coverage | a shape for M4 alone departs from L6's one ramp for every row, which a find ahead shifts: a design call, Jerus's | docs/queue/MED5-notes.md §3 ★4 |
 ## queued
