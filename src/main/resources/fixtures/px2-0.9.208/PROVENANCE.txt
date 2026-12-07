@@ -1,0 +1,9 @@
+PX2's pinned district plan input; 2026-12-07
+Tree: tag 0.9.208, commit 4c3a71828954d2794d2d928c6025b1ba466e6565
+Made by: MapCheck.playedCity(TempDirs.create(...)) (MapCheck 1's city, 120 months), then for each
+district CityMap.planJobs(d) run and adopted as PlanCheck.planDrawn() does; the PlanJob.in of district (0, 0)
+at month 121 written by Gson (serializeSpecialFloatingPointValues), gzip.
+DistrictPlan.Input.mineMovesToField (DM5, after 0.9.208) is absent: false, play's.
+Read by PlanCheck 12c (JOIN_FIXTURE). On 0.9.208 and on 0.9.295's DistrictPlan it plans + junctions at
+(72, 48) and (75, 48), 3 plots apart, in homes cell 10.
+district-0-0.json.gz sha256 db5a4c644edfaafe17918fae6ce93d7a54add5661f2d2fd8bacb8d8402a4bd40

@@ -395,6 +395,7 @@ public class PlanCheck {
         arrivals(types);
         groundBought(types);
         floorBought(types);
+        joinFloor(types);
         avenues(types);
         curves(types);
         runsDated(types);
@@ -1096,6 +1097,9 @@ public class PlanCheck {
         /** Street plots the + floor took up on ground bought (FB5's DistrictPlan.boughtFloored), summed over the plans, and the plans it took any in. */
         long boughtFloored;
         int flooredPlans;
+        /** Dead ends whose join along the cut the + floor turned from a street (PX2's DistrictPlan.joinsFloored), summed over the plans, and the plans it turned any in. */
+        long joinsFloored;
+        int joinedPlans;
         long buildings, placed, overflow, overflowPlots, needPlots, streets, tracks, seams, under, surplusDistricts;
         double surplus, worstFill, worstLost;
         String worstWhere = "", firstFail = "";
@@ -1147,6 +1151,8 @@ public class PlanCheck {
             kept += p.wallClear;
             boughtFloored += p.boughtFloored;
             if (p.boughtFloored > 0) flooredPlans++;
+            joinsFloored += p.joinsFloored;
+            if (p.joinsFloored > 0) joinedPlans++;
             if (f.closestPlus >= DistrictPlan.LATTICE) floor++;
             if (f.outOfReach == 0) reach++;
             if (f.onStreet == 0) onStreet++;
@@ -1394,6 +1400,7 @@ public class PlanCheck {
         count(t);
         check("at every " + MapCheck.DRAWN_EVERY + "th month every district's plan keeps every check", t.allHold() && samples == MapCheck.MONTHS / MapCheck.DRAWN_EVERY);
         playedFloored = new long[] { t.boughtFloored, t.flooredPlans, t.districts };
+        playedJoins = new long[] { t.joinsFloored, t.joinedPlans, t.districts };
         check("...the avenues were laid in the played city (" + t.av[0] + " plots in " + t.av[7] + " open cells over the samples), every check holding with them", t.allHold());
         // CL2: how often the variety fired in this run. A city of a few homes cells says little, so the assertion waits for enough of them.
         if (t.distinctHomesCells() >= HOMES_ENOUGH) {
@@ -2874,6 +2881,125 @@ public class PlanCheck {
         check("...and costs no works its place: at every cut month " + (bought + 1) + "'s works stand as many with the floor as without it", worksLost == 0 && worksOff > 0);
         check("a plan is a pure function of its input: a plan the floor took plots up in, made twice, is the same plan box for box and street for street",
                 pureIn != null && samePlan(DistrictPlan.make(pureIn), DistrictPlan.make(pureIn)));
+    }
+
+    /* ----- 12c. the + floor at a join along the cut (PX2) ----- */
+
+    /** Section 6's played city: the dead ends whose join the + floor at a join turned from a street over its samples' plans, the plans it turned any in, and the plans (Tally): null until section 6 has run. */
+    static long[] playedJoins;
+
+    /** Where the case was found (PX2): district (0, 0) of MapCheck 1's played city on 0.9.208 at month 121, its plan's input as the map made it, pinned. */
+    static final String JOIN_FIXTURE = "/fixtures/px2-0.9.208/district-0-0.json.gz";
+
+    /** The plan made with the + floor at a join along the cut (`on`, play's) or without it; the switch back to play's after. */
+    static DistrictPlan makeJoined(DistrictPlan.Input in, boolean on) {
+        DistrictPlan.floorOnJoins = on;
+        try {
+            return DistrictPlan.make(in);
+        } finally {
+            DistrictPlan.floorOnJoins = true;
+        }
+    }
+
+    /**
+     * 12c's ground: a flat district owning a box inside cell (ci, cj), the hub at the cell's middle. Across the cell (u, from the side
+     * `dir` faces: 0 east, 1 west, 2 south, 3 north) the box runs from plot 4 past the lattice line at LATTICE to `gap` plots beyond it;
+     * along it (v), from LATTICE to 3 LATTICE - 1, so the cell's line on LATTICE is cut at both ends and its spine at the box's edge.
+     * With `grown`, the strip past the box to 2 LATTICE - 1 is owned too, short of the next line.
+     */
+    static DistrictPlan.Input joinGround(BuildingVisual.Type[] types, int ci, int cj, int dir, int gap, boolean grown) {
+        DistrictPlan.Input in = flat(types);
+        Arrays.fill(in.owned, false);
+        int x0 = ci * DistrictPlan.CELL, y0 = cj * DistrictPlan.CELL, l = DistrictPlan.LATTICE;
+        for (int u = 4; u <= (grown ? 2 * l - 1 : l + gap); u++) {
+            int uu = dir == 1 || dir == 3 ? DistrictPlan.CELL - u : u;
+            for (int v = l; v <= 3 * l - 1; v++) {
+                int x = dir < 2 ? x0 + uu : x0 + v, y = dir < 2 ? y0 + v : y0 + uu;
+                in.owned[y * DistrictPlan.FRAME + x] = true;
+            }
+        }
+        in.hubX = x0 + DistrictPlan.CELL / 2;
+        in.hubY = y0 + DistrictPlan.CELL / 2;
+        return in;
+    }
+
+    static void joinFloor(BuildingVisual.Type[] types) throws Exception {
+        out.println("\n--- 12c. the + floor at a join along the cut: a join meets no street in a T within LATTICE plots of a +, a + to be when the ground past the cut is bought (PX2) ---");
+        final int house = pick(types, 1, t -> t.category() == BuildingType.RESIDENTIAL && !t.outer() && t.site() == null);
+        final int paved = pavedRoad(types);
+        final int bought = 5, l = DistrictPlan.LATTICE;
+        // Houses open a homes cell on a box of ground inside it: its line on the lattice cut at the box's ends, its spine at the box's edge
+        // gap plots past that line, and the line's dead ends joined along the cut to the spine's end from both sides (shore()), a T. In
+        // month 5 the city buys a strip past the edge, short of the next line, and cellsOnGrown() runs the spine on across the old cut.
+        Log log = new Log();
+        log.add(0, house, 30).add(0, paved, 3).batch();
+        for (int m = 1; m <= bought; m++) log.add(m, house, 10).add(m, paved, 2);
+        log.add(bought + 1, house, 20).add(bought + 1, paved, 2);
+        Log until = log.until(bought);
+        int cases = 0, breaks = 0, flooredBreaks = 0, held = 0, firedCases = 0, moved = 0, fewer = 0, more = 0, closest = Integer.MAX_VALUE;
+        long fired = 0;
+        String firstBreak = "", firstFail = "";
+        DistrictPlan.Input pureIn = null;
+        for (int cj = 2; cj <= 5; cj++) {
+            for (int ci = 2; ci <= 5; ci++) {
+                for (int dir = 0; dir < 4; dir++) {
+                    for (int gap = 1; gap < l; gap++) {
+                        cases++;
+                        DistrictPlan.Input in = log.into(joinGround(types, ci, cj, dir, gap, true));
+                        in.boughtAt = boughtOn(joinGround(types, ci, cj, dir, gap, true), joinGround(types, ci, cj, dir, gap, false), bought);
+                        DistrictPlan off = makeJoined(in, false), on = makeJoined(in, true);
+                        DistrictPlan before = DistrictPlan.make(until.into(joinGround(types, ci, cj, dir, gap, false)));
+                        Figures fo = figures(off, in), fn = figures(on, in);
+                        String where = String.format("cell (%d, %d) %s, %d past its line", ci, cj, dir == 0 ? "east" : dir == 1 ? "west" : dir == 2 ? "south" : "north", gap);
+                        if (fo.closestPlus < l) {
+                            breaks++;
+                            closest = Math.min(closest, fo.closestPlus);
+                            // FB5's floor on ground bought took nothing up there: the arm laid on it is all that joins the spine run on.
+                            if (off.boughtFloored == 0) flooredBreaks++;
+                            if (firstBreak.isEmpty()) firstBreak = where + ": " + line(off, fo);
+                        }
+                        if (fn.holds(on, in)) held++;
+                        else if (firstFail.isEmpty()) firstFail = where + ": " + line(on, fn);
+                        fired += on.joinsFloored;
+                        if (on.joinsFloored > 0) {
+                            firedCases++;
+                            if (pureIn == null) pureIn = in;
+                        }
+                        if (on.buildings < off.buildings) fewer++;
+                        else if (on.buildings > off.buildings) more++;
+                        moved += missing(before, on);
+                    }
+                }
+            }
+        }
+        out.printf("      %d boxes (cells 2 to 5 each way, the edge cut east, west, south and north, 1 to %d plots past the line), the strip past each bought in month %d:"
+                + " without the + floor at the join %d plans break the + floor (the closest pair %s plots apart against LATTICE %d; FB5's floor on ground bought took nothing up in %d of them;"
+                + " the first, %s); with it %d of %d keep every check, the joins turned in %d of them (%,d dead ends)%s%n", cases, l - 1, bought, breaks,
+                closest == Integer.MAX_VALUE ? "none" : Integer.toString(closest), l, flooredBreaks, firstBreak.isEmpty() ? "none" : firstBreak, held, cases, firedCases, fired,
+                firstFail.isEmpty() ? "" : "; the first that breaks, " + firstFail);
+        out.printf("      ...buildings placed with it against without: fewer in %d plans, more in %d (the join's plots free for houses), the same in %d%n", fewer, more, cases - fewer - more);
+        if (playedJoins != null) out.printf("      section 6's played city: the + floor at a join turned %,d dead ends' joins, in %d of its %d samples' district plans%n", playedJoins[0], playedJoins[1], playedJoins[2]);
+        check("the fixture: with the + floor at a join off, a strip bought past the box runs the spine through the joins' T, a + within LATTICE plots of the line's, in some plans,"
+                + " and FB5's floor on ground bought takes up nothing in them", breaks > 0 && flooredBreaks > 0);
+        check("with it every plan keeps every check, the + floor at a join turning joins", held == cases && fired > 0);
+        check("...and it moves no box: every box of month " + bought + "'s plan on the box stands in month " + (bought + 1) + "'s, in every plan", moved == 0);
+        check("...and costs no building its place: every plan places as many buildings with it as without", fewer == 0);
+        check("a plan is a pure function of its input: a plan the + floor at a join turned a join in, made twice, is the same plan box for box and street for street",
+                pureIn != null && samePlan(DistrictPlan.make(pureIn), DistrictPlan.make(pureIn)));
+        // Where it was found: homes cell 10 opened at m73 on 200 of its plots, its spine ending at the cut 3 plots from the + at (72, 48), two
+        // joins meeting that end; at m120 the strip bought past it ran the spine on, a + at (75, 48) that FB5's floor kept.
+        DistrictPlan.Input real;
+        try (var gz = new java.util.zip.GZIPInputStream(PlanCheck.class.getResourceAsStream(JOIN_FIXTURE))) {
+            real = new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create()
+                    .fromJson(new String(gz.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), DistrictPlan.Input.class);
+        }
+        DistrictPlan off = makeJoined(real, false), on = makeJoined(real, true);
+        Figures fo = figures(off, real), fn = figures(on, real);
+        out.printf("      where it was found, district (0, 0) of MapCheck 1's city on 0.9.208 at month 121 (%s): without the + floor at a join %s; with it %s, %d dead end(s) turned%n",
+                JOIN_FIXTURE, line(off, fo), line(on, fn), on.joinsFloored);
+        check("the case where it was found, district (0, 0) of MapCheck 1's city on 0.9.208: without the + floor at a join two + junctions stand fewer than LATTICE plots apart"
+                + " (" + (fo.closestPlus == Integer.MAX_VALUE ? "none" : fo.closestPlus) + "); with it the plan keeps every check, as many buildings placed",
+                fo.closestPlus < l && fn.holds(on, real) && on.joinsFloored > 0 && on.buildings >= off.buildings);
     }
 
     /* =====================================================================
@@ -4805,6 +4931,7 @@ public class PlanCheck {
         List<DistrictPlan.Input> walledIns = new ArrayList<>();
         planDrawn(map, t, walledIns, ok);
         t.report("MapCheck 1's city, month " + g.getMonth());
+        out.printf("      ...the + floor at a join along the cut (PX2) turned %,d dead ends' joins, in %d of its %d district plans%n", t.joinsFloored, t.joinedPlans, t.districts);
         int left = t.districts - t.network - t.apart;
         out.printf("      the case (a street piece only buildings, or buildings and ground the city does not own, enclose): in MapCheck's city %d of %d district(s) -"
                 + " planned again with the way kept clear in %d (%d plots), %d left (before the fix %d of %d)%n", t.walled + left, t.districts, t.walled, t.kept, left,
