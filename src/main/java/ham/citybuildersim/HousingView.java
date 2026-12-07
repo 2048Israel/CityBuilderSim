@@ -63,12 +63,14 @@ public final class HousingView {
      * @param lastSale      the last cleared sale price per home (ClassRow.lastTrade)
      * @param sold          homes sold this month (ClassRow.tradeQuantity), and `soldValue` what they fetched (ClassRow.tradeValue)
      * @param saleStale     months since a home of the class was sold (ClassRow.stale)
+     * @param lotVacant     Real Estate's ordinary lot, vacant, and `lotOccupied` with a tenant: the inventory's listing of its homes of a class
+     *                      with no exit listed (HomeMarket.list() lists an exit and no ordinary lot beside it), at the quote
      * @param charge        what an owner of one home is struck for the next settlement (HomeMarket.charge())
      */
     public record Home(Key key, String id, int bedrooms, double area, double quality, int perBuilding, int capacity,
                        double homes, double onSite, Tenure realEstate, Tenure household, Tenure estate, Tenure outbound,
                        double rent, double rentAsk, double let, int rentStale,
-                       double quote, double lastSale, double sold, double soldValue, int saleStale,
+                       double quote, double lastSale, double sold, double soldValue, int saleStale, double lotVacant, double lotOccupied,
                        HomeMarket.Charge charge) {
         /** Every holder's share at once: the homes standing (the inventory's owned() add up to its stock). */
         public Tenure all() { return realEstate.plus(household).plus(estate).plus(outbound); }
@@ -114,8 +116,11 @@ public final class HousingView {
      * @param seller "Real Estate", or a cohort's kind in words ("an estate", "a leaver", "a default", "a spare home")
      * @param ask    per home, model money; 0 is not struck yet (its first listing strikes it at the quote)
      * @param age    months listed
+     * @param ordinary Real Estate's ordinary lot (Home.lotVacant() and lotOccupied(), at the class's quote, struck afresh each month:
+     *                 no age); false for an exit or a cohort. Households' own listings have no row: no model step makes one, and there
+     *                 is no ask or age to write (the inventory's figure is hatched and counted in the cell all the same)
      */
-    public record Listing(String seller, Key key, String form, String id, double homes, double ask, int age) { }
+    public record Listing(String seller, Key key, String form, String id, double homes, double ask, int age, boolean ordinary) { }
 
     /** The month's sales (HomeMarket's flows): homes and money by seller, in HomeMarket's SELLERS order, and RES5's exits. */
     public record Sales(List<Double> homes, List<Double> value, double proceeds, double bought, double boughtHomes,
@@ -212,12 +217,15 @@ public final class HousingView {
                 HousingRecipe.Dwelling d = s.dwelling();
                 HousingMarket.ClassState st = states.get(k);
                 HomeMarket.ClassRow row = homes.classRow(k);
+                // Real Estate's ordinary lot: its listing of a class no exit is listed in (beside an exit no ordinary listing, HomeMarket.list()).
+                boolean exiting = homes.exitHomes(k) > DUST;
+                double lotV = exiting ? 0 : inv.listed(k, Owner.REAL_ESTATE, false), lotO = exiting ? 0 : inv.listed(k, Owner.REAL_ESTATE, true);
                 classes.add(new Home(k, d.id(), d.bedrooms(), d.area(), d.quality(), d.count(), d.capacity(), s.homes(), s.pipeline(),
                         tenure(inv, k, Owner.REAL_ESTATE), tenure(inv, k, Owner.HOUSEHOLD), tenure(inv, k, Owner.ESTATE),
                         tenure(inv, k, Owner.OUTBOUND),
                         st == null ? 0 : st.lastTrade, st == null ? 0 : st.ask, st == null ? 0 : st.tradeQuantity, st == null ? 0 : st.stale,
                         row == null ? 0 : row.quote, row == null ? 0 : row.lastTrade, row == null ? 0 : row.tradeQuantity,
-                        row == null ? 0 : row.tradeValue, row == null ? 0 : row.stale, homes.charge(k)));
+                        row == null ? 0 : row.tradeValue, row == null ? 0 : row.stale, lotV, lotO, homes.charge(k)));
                 formHomes += s.homes();
                 formSite += s.pipeline();
             }
@@ -266,11 +274,16 @@ public final class HousingView {
             At a = e.getKey();
             HousingForms.Form f = HousingForms.of(a.recipe());
             String form = names.getOrDefault(a.recipe(), f == null ? String.valueOf(a.recipe()) : f.name());
-            out.add(new Listing(a.seller(), new Key(a.recipe(), a.dwelling()), form, a.dwelling(), e.getValue(), a.ask(), a.age()));
+            out.add(new Listing(a.seller(), new Key(a.recipe(), a.dwelling()), form, a.dwelling(), e.getValue(), a.ask(), a.age(), false));
+        }
+        // ...and Real Estate's ordinary lots, a class's at its quote (the inventory lists them beside the exits and the cohorts).
+        for (Form f : forms) for (Home h : f.classes()) {
+            double lot = h.lotVacant() + h.lotOccupied();
+            if (lot > DUST) out.add(new Listing(REAL_ESTATE, h.key(), f.name(), h.id(), lot, h.quote(), 0, true));
         }
         // ...by form, class, seller (the landlords first) and the dearest ask first: an order of the rows' own fields, no other.
         out.sort(java.util.Comparator.comparingInt((Listing l) -> l.key().recipe()).thenComparing(l -> l.key().dwelling())
-                .thenComparing(l -> !REAL_ESTATE.equals(l.seller())).thenComparing(Listing::seller)
+                .thenComparing(l -> !REAL_ESTATE.equals(l.seller())).thenComparing(l -> !l.ordinary()).thenComparing(Listing::seller)
                 .thenComparing(Listing::ask, java.util.Comparator.reverseOrder()).thenComparingInt(Listing::age));
         return List.copyOf(out);
     }

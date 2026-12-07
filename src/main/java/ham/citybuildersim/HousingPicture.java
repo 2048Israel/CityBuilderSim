@@ -372,7 +372,7 @@ public final class HousingPicture {
         List<IndustryPicture.Row> rows = new ArrayList<>();
         rows.add(row("Real Estate's homes let", count(re.occupied())));
         rows.add(row("...empty", count(re.vacant())));
-        rows.add(row("rent collected", money(v.books().rents())));
+        rows.add(row("rent billed", money(v.books().rents())));
         rows.add(row("homes sold", count(s.soldHomes()) + " for " + money(s.soldValue())));
         for (int i = 0; i < HousingView.SELLERS; i++)
             if (s.homes().get(i) > HousingView.DUST) rows.add(row("..." + SELLER_WORDS[i], count(s.homes().get(i)) + " for " + money(s.value().get(i))));
@@ -384,18 +384,22 @@ public final class HousingPicture {
 
     static IndustryPicture.Cell listingsCell(View v) {
         HousingView.Sales s = v.sales();
-        double ours = 0, theirs = 0;
-        for (HousingView.Listing l : v.listings()) if (HousingView.REAL_ESTATE.equals(l.seller())) ours += l.homes(); else theirs += l.homes();
+        // The inventory's listed homes by owner (the hatching's figures), and Real Estate's split into its ordinary lots and its exits.
+        double ours = v.realEstate().listed(), theirs = v.mustSell().listed(), owners = v.household().listed(), lots = 0, exits = 0;
+        for (HousingView.Listing l : v.listings()) if (HousingView.REAL_ESTATE.equals(l.seller())) { if (l.ordinary()) lots += l.homes(); else exits += l.homes(); }
         List<IndustryPicture.Row> rows = new ArrayList<>();
         rows.add(row("listed by Real Estate", count(ours)));
-        rows.add(row("listed by those who must sell", count(theirs)));
+        rows.add(row("...its lots at the quote", count(lots)));
+        rows.add(row("...its exits, marked down unsold", count(exits)));
+        rows.add(row("listed by estates and leavers", count(theirs)));
+        if (owners > HousingView.DUST) rows.add(row("listed by owners", count(owners)));
         rows.add(row("put up this month", count(s.exitHomesIn() + s.cohortHomesIn())));
         rows.add(row("sold from Real Estate's listings", count(s.exitHomesSold())));
         if (s.exitHomesSold() > HousingView.DUST) rows.add(row("...months they waited, on average", String.format("%.1f", s.exitMonthsSold() / s.exitHomesSold())));
         rows.add(row("asks marked down this month", money(s.markdownExits() + s.markdownCohorts())));
         rows.add(row("markdown a month unsold", String.format("%.1f%%", 100 * s.markdown())));
         return new IndustryPicture.Cell("For sale", Part.MUST_SELL.colour,
-                bar(new double[]{ours, theirs}, new String[]{Part.EMPTY.colour, Part.MUST_SELL.colour}), rows);
+                bar(new double[]{ours, theirs, owners}, new String[]{Part.EMPTY.colour, Part.MUST_SELL.colour, Part.OWNER_LIVED.colour}), rows);
     }
 
     static IndustryPicture.Cell leftCell(View v) {
@@ -420,9 +424,10 @@ public final class HousingPicture {
         HousingView.Books b = v.books();
         List<IndustryPicture.Row> rows = new ArrayList<>();
         rows.add(row("revenue", money(b.revenue())));
-        rows.add(row("...rent collected", money(b.rents())));
-        for (Map.Entry<String, Double> e : b.parts().entrySet()) rows.add(row("..." + e.getKey(), money(e.getValue())));
-        if (Math.abs(b.upkeepAsAgent()) > HousingView.DUST) rows.add(row("...billed on as the owners' agent", money(b.upkeepAsAgent())));
+        // Lines of their own, not parts of the revenue above them: the statement's revenue holds sales the rent is not (HousingViewCheck 3).
+        rows.add(row("rent billed", money(b.rents())));
+        for (Map.Entry<String, Double> e : b.parts().entrySet()) rows.add(row(e.getKey(), money(e.getValue())));
+        if (Math.abs(b.upkeepAsAgent()) > HousingView.DUST) rows.add(row("billed on as the owners' agent", money(b.upkeepAsAgent())));
         rows.add(row("staff", money(b.payroll())));
         rows.add(row("power", money(b.electricity())));
         rows.add(row("water", money(b.water())));
@@ -548,7 +553,9 @@ public final class HousingPicture {
         List<HousingView.Listing> ls = v.listings();
         for (int i = 0; i < ls.size() && i < LISTINGS_MOST; i++) {
             HousingView.Listing l = ls.get(i);
-            out.add(String.format("%s · %s %s · %s homes at %s, %d mo listed", l.seller(), l.form(), l.id(), count(l.homes()),
+            out.add(l.ordinary()
+                    ? String.format("%s · %s %s · %s homes at the quote, %s, listed this month", l.seller(), l.form(), l.id(), count(l.homes()), money(l.ask()))
+                    : String.format("%s · %s %s · %s homes at %s, %d mo listed", l.seller(), l.form(), l.id(), count(l.homes()),
                     l.ask() > 0 ? money(l.ask()) : "the quote", l.age()));
         }
         if (ls.size() > LISTINGS_MOST) {
