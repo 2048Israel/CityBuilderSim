@@ -409,8 +409,9 @@ public class MedicineCheck {
             check(name + ": it acts in that band (R2f's steps act in every band, on the excess of 1900)", s.in(largest) && !s.named(), largest.name());
 
             double p = clamp01((decimalYear(before) - s.from()) / s.years());
-            check(name + ": a month before history's ramp has none of it done, and the city's ramp is done (it found the row more than the ramp ahead)",
-                    p == 0 && s.years() < ahead / 12.0, "p " + p + ", years " + s.years());
+            check(name + ": a month before history's ramp has none of it done", p == 0, "p " + p);
+            check(name + ": fixture: the city's ramp is done (it found the row more than the ramp ahead)", s.years() < ahead / 12.0,
+                    "years " + s.years() + ", ahead " + ahead);
             double expected = stepsProduct(s.code(), s.cause(), largest, false);
             near(name + ": a month before history's ramp, ahead() is the product of the row's factors on the cause",
                     CausesOfDeath.ahead(s.cause(), largest, before, rows), expected, 1e-12);

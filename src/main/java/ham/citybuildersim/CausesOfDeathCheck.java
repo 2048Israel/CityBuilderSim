@@ -1157,10 +1157,20 @@ public class CausesOfDeathCheck {
         assertTrue("...and the cap takes no more than the children's own share of the source",
                 in1953[pi] <= POLIO_1953 * (1 + 1e-12) && in1953[pi] >= POLIO_1953 * (1 - p53[CHILD]));
         check("before Canada's own years polio kills at POLIO_1900, the ordinary 0.5 (1926)", CausesOfDeath.polioPer100k(1926), CausesOfDeath.POLIO_1900, 0);
-        check("in 1937, with no deaths found, PHAC's 35.41 cases per 100,000 times the Year Book's 481 dead of 4,963 paralytic",
-                CausesOfDeath.polioPer100k(1937), 35.41 * 481 / 4_963.0, 1e-12);
+        // REV-MED4: PHAC's file counts every notified case to 1948 and the paralytic from 1949, so a year with no deaths
+        // found takes the Year Book's 1953 pair of the same kind [PO-3]: 481 of 8,736 cases in all, or of 4,963 paralytic
+        check("in 1937, with no deaths found, PHAC's 35.41 notified cases per 100,000 times the Year Book's 481 dead of 8,736 in all",
+                CausesOfDeath.polioPer100k(1937), 35.41 * 481 / 8_736.0, 1e-12);
+        check("in 1948, the last year PHAC counts every case, its 9.13 per 100,000 times 481 of 8,736", CausesOfDeath.polioPer100k(1948), 9.13 * 481 / 8_736.0, 1e-12);
+        check("in 1949, the first it counts the paralytic only, its 18.31 per 100,000 times 481 of 4,963 paralytic",
+                CausesOfDeath.polioPer100k(1949), 18.31 * 481 / 4_963.0, 1e-12);
+        check("in 1955, with no deaths found, PHAC's 3.73 paralytic per 100,000 times 481 of 4,963", CausesOfDeath.polioPer100k(1955), 3.73 * 481 / 4_963.0, 1e-12);
         check("in 1959 the Year Book's 182 dead over the people of PHAC's 1,887 cases at 10.79", CausesOfDeath.polioPer100k(1959), 182 * 10.79 / 1_887, 1e-12);
-        check("in 1965, the last of its years, PHAC's 0.02 per 100,000 times the dead per case", CausesOfDeath.polioPer100k(1965), .02 * 481 / 4_963.0, 1e-12);
+        check("in 1965, the last of its years, PHAC's 0.02 paralytic per 100,000 times 481 of 4,963", CausesOfDeath.polioPer100k(1965), .02 * 481 / 4_963.0, 1e-12);
+        System.out.printf("   1937: %.3f dead of polio per 100,000 against 1953's %.3f (Ontario's own 1937: 119 dead [PO-2] of about 3.7 million, about 3.2)%n",
+                CausesOfDeath.polioPer100k(1937), CausesOfDeath.polioPer100k(1953));
+        assertTrue("Canada's 1937 epidemic kills fewer per 100,000 than its 1953, the worst year: an all-case count takes the all-case pair",
+                CausesOfDeath.polioPer100k(1937) < CausesOfDeath.polioPer100k(1953));
         assertTrue("Canada's own years run 1927 to 1965", CausesOfDeath.POLIO_FIRST_YEAR == 1927 && CausesOfDeath.polioLastYear() == 1965);
         boolean noneAfter = CausesOfDeath.polioPer100k(1966) == 0;
         for (int m = month(1966, 1); m <= month(2100, 12); m++) noneAfter &= CausesOfDeath.history(po, m) == 0;

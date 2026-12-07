@@ -403,22 +403,37 @@ public class CausesOfDeath {
     };
 
     /**
-     * About one paralytic case in ten died: 481 of 1953's 4,963 paralytic cases, the Year Book's own pair [PO-3];
-     * a year with no deaths found takes PHAC's cases times this (est., health.md 5).
+     * The last year PHAC's file counts every notified case: it agrees with Rutty's all-case series to 1946, and from
+     * 1949, when paralytic and non-paralytic cases were reported apart, it carries the paralytic only (the sheet's
+     * reading, PO-1 and PO-2; REV-MED4).
      */
-    public static final double POLIO_DEATHS_PER_CASE = 481.0 / 4_963;
+    public static final int POLIO_ALL_CASES_TO = 1948;
+
+    /**
+     * About one notified case in eighteen died: 481 of 1953's 8,736 cases in all, the Year Book's own pair [PO-3];
+     * a year to POLIO_ALL_CASES_TO with no deaths found takes PHAC's all-case rate times this (est., REV-MED4).
+     */
+    public static final double POLIO_DEATHS_PER_NOTIFIED = 481.0 / 8_736;
+
+    /**
+     * About one paralytic case in ten died: 481 of 1953's 4,963 paralytic cases, the Year Book's own pair [PO-3];
+     * a later year with no deaths found (1949, 1954-56, 1961-62) takes PHAC's paralytic rate times this (est., health.md 5).
+     */
+    public static final double POLIO_DEATHS_PER_PARALYTIC = 481.0 / 4_963;
 
     /**
      * Canada's polio deaths per 100,000 people in a calendar year: POLIO_1900 before 1927; from 1927 to 1965 the
-     * Year Books' deaths over the people PHAC's rate is of (its cases over its rate), or PHAC's rate times
-     * POLIO_DEATHS_PER_CASE where no deaths were found; none from 1966.
+     * Year Books' deaths over the people PHAC's rate is of (its cases over its rate), or, where no deaths were found,
+     * PHAC's rate times the deaths per case of what it counts: POLIO_DEATHS_PER_NOTIFIED to POLIO_ALL_CASES_TO,
+     * POLIO_DEATHS_PER_PARALYTIC after; none from 1966.
      */
     public static double polioPer100k(int year) {
         if (year < POLIO_FIRST_YEAR) return POLIO_1900;
         int i = year - POLIO_FIRST_YEAR;
         if (i >= POLIO_CASES.length) return 0;
         double rate = POLIO_CASE_RATE[i];
-        return POLIO_DEATHS[i] >= 0 ? POLIO_DEATHS[i] * rate / POLIO_CASES[i] : rate * POLIO_DEATHS_PER_CASE;
+        if (POLIO_DEATHS[i] >= 0) return POLIO_DEATHS[i] * rate / POLIO_CASES[i];
+        return rate * (year <= POLIO_ALL_CASES_TO ? POLIO_DEATHS_PER_NOTIFIED : POLIO_DEATHS_PER_PARALYTIC);
     }
 
     /** The last of Canada's own years of polio: none die of it after. */
