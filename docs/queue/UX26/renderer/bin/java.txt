@@ -1,0 +1,7 @@
+#!/bin/bash
+set -u
+base=$(cd "$(dirname "$0")/.." && pwd)
+argfile="$base/launch-$$.nul"
+printf '%s\0' "$@" > "$argfile"
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$(cygpath -m "$base/launch.ps1")" -ArgumentFile "$(cygpath -m "$argfile")" -Tag "batch-$$"
+exit $?

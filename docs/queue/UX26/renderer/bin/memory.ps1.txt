@@ -1,0 +1,23 @@
+$ErrorActionPreference = 'Stop'
+$artifactBase = Split-Path $PSScriptRoot -Parent
+while ($true) {
+    try {
+        if ($env:UX26_RASTER_ADMIT_OWNER) {
+            $identity = [IO.File]::ReadAllText($env:UX26_RASTER_ADMIT_OWNER)
+            $ownerId = [int]([regex]::Match($identity, 'pid=(\d+)').Groups[1].Value)
+            $foreign = @(Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javac.exe'" | Where-Object {$_.ProcessId -ne $ownerId})
+            if ($foreign.Count -gt 0) {
+                [Console]::Error.WriteLine('Held for foreign JVMs: '+(($foreign | ForEach-Object ProcessId) -join ','))
+                Start-Sleep -Seconds 10
+                continue
+            }
+        }
+        $sample = (Get-Counter '\Memory\% Committed Bytes In Use').CounterSamples[0].CookedValue
+        if ([double]::IsNaN($sample) -or $sample -lt 0 -or $sample -gt 100) { throw 'Invalid committed percentage' }
+        $line = '{0:o} committed={1:F6}% guard_pid={2}' -f (Get-Date), $sample, $PID
+        Add-Content -LiteralPath (Join-Path $artifactBase 'memory.log') -Value $line
+        if ($sample -le 80) { Write-Output $sample.ToString('F6', [Globalization.CultureInfo]::InvariantCulture); exit 0 }
+        [Console]::Error.WriteLine("Held: $line")
+        Start-Sleep -Seconds 10
+    } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 90 }
+}

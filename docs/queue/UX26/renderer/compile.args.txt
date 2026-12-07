@@ -1,0 +1,7 @@
+-encoding
+UTF-8
+-classpath
+"C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26/target/classes;C:/Users/Jerus/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-controls/21/javafx-controls-21.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-controls/21/javafx-controls-21-win.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-graphics/21/javafx-graphics-21.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-graphics/21/javafx-graphics-21-win.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-base/21/javafx-base-21.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-base/21/javafx-base-21-win.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-fxml/21/javafx-fxml-21.jar;C:/Users/Jerus/.m2/repository/org/openjfx/javafx-fxml/21/javafx-fxml-21-win.jar;C:/Users/Jerus/.m2/repository/org/testfx/openjfx-monocle/21.0.2/openjfx-monocle-21.0.2.jar"
+-d
+"C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26-raster/target/UX26-raster/classes"
+"C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26-raster/target/UX26-raster/RasterProbe.java"

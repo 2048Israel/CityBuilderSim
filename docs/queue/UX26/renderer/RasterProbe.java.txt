@@ -1,0 +1,61 @@
+package ham.citybuildersim;
+import ham.citybuildersim.ui.*;
+import javafx.scene.*;
+import javafx.scene.image.*;
+import javafx.scene.layout.*;
+import javafx.scene.shape.*;
+import java.util.*;
+import java.lang.reflect.*;
+import java.nio.file.*;
+public final class RasterProbe {
+ static Method draw,pixels; static Constructor<?> ctor; static final java.nio.file.Path OUT=Paths.get("target/UX26-raster");
+ public static void main(String[] args)throws Exception {
+  Locale.setDefault(Locale.CANADA);
+  String mode=args.length==0?"pixels":args[0];
+  if(mode.equals("fx-first")) System.out.println("FX="+FollowBench.startJavaFx());
+  Game game=ChainPictureCheck.steelCity(); ChainPictureCheck.run("active steel and cars",game);
+  System.out.println("FX="+FollowBench.startJavaFx());
+  if(mode.equals("guard")) {ChainPaneCheck.run(game);System.out.println("FAILS="+ChainPictureCheck.fails);System.exit(ChainPictureCheck.fails==0?0:1);}
+  var poolType=Class.forName("ham.citybuildersim.ui.Kept$Pool");ctor=poolType.getDeclaredConstructor();ctor.setAccessible(true);
+  draw=ChainPaneCheck.class.getDeclaredMethod("draw",poolType,ChainView.Chain.class,ChainPane.State.class);draw.setAccessible(true);
+  pixels=ChainPaneCheck.class.getDeclaredMethod("pixels",ChainPane.class);pixels.setAccessible(true);
+  FollowBench.fx(()->{probe(game,mode);return null;});
+  System.out.println("FAILS="+ChainPictureCheck.fails);System.exit(ChainPictureCheck.fails==0?0:1);
+ }
+ static ChainPane draw(Object p,ChainView.Chain c,ChainPane.State s)throws Exception{return (ChainPane)draw.invoke(null,p,c,s);}
+ static void probe(Game g,String mode)throws Exception {
+  var chain=ChainView.picture(g);var pool=ctor.newInstance();var state=new ChainPane.State();
+  draw(pool,chain,state);state.camera.set(4,120,180);state.onlyAbroad=true;
+  var pane=draw(pool,chain,state);
+  var all=new ArrayList<Node>();walk(pane,all);
+  StackPane root=null;
+  if(mode.equals("same-scene")){root=new StackPane(pane);new Scene(root,1350,950);root.applyCss();root.layout();}
+  System.out.println("CAPTURE first");
+  int[] a=root==null?(int[])pixels.invoke(null,pane):snapshot(root);write(mode+"-first",a);
+  for(int n=0;n<all.size();n++)if(all.get(n) instanceof Shape s&&s.getUserData() instanceof Sankey.Link l&&l.kind()==Sankey.Kind.CLOSING){
+   var peer=(com.sun.javafx.sg.prism.NGShape)com.sun.javafx.scene.NodeHelper.getPeer(s);System.out.println("PEER "+n+" "+l.to()+" "+peer+" shape="+peer.getShape());
+  }
+  System.out.println("CAPTURE second");
+  int[] b=root==null?(int[])pixels.invoke(null,pane):snapshot(root);write(mode+"-second",b);
+  if(root!=null)root.getChildren().clear();
+  diff("cold-repeat",a,b);
+  for(int i=0;i<a.length;i++)if(a[i]!=b[i]){
+   int x=i%1350,y=i/1350;System.out.printf("PIXEL %d,%d %08x -> %08x%n",x,y,a[i],b[i]);
+   for(int n=0;n<all.size();n++){
+    Node node=all.get(n);if(node instanceof Parent)continue;
+    var point=node.sceneToLocal(x+.5,y+.5);
+    if(node.contains(point)) System.out.println("HIT "+n+" "+describe(node)+" local="+point);
+   }
+  }
+  var kept=draw(pool,ChainView.picture(g),state);
+  draw(pool,new ChainView.Chain(chain.month()+1,chain.nodes(),chain.edges(),chain.figures(),chain.recorded(),chain.recipes()),state);
+  System.out.println("CAPTURE after");int[] c=(int[])pixels.invoke(null,kept);write(mode+"-after",c);diff("first-after",a,c);diff("second-after",b,c);
+  var freshState=new ChainPane.State();freshState.camera.set(4,state.camera.x(),state.camera.y());freshState.onlyAbroad=true;
+  var fresh=draw(ctor.newInstance(),chain,freshState);System.out.println("CAPTURE fresh");int[] d=(int[])pixels.invoke(null,fresh);write(mode+"-fresh",d);diff("after-fresh",c,d);
+ }
+ static void walk(Node n,List<Node> nodes){nodes.add(n);if(n instanceof Parent p)for(Node c:p.getChildrenUnmodifiable())walk(c,nodes);}
+ static String describe(Node n){return n.getClass().getSimpleName()+" user="+n.getUserData()+" opacity="+n.getOpacity()+" bounds="+n.getBoundsInLocal()+" transform="+n.getLocalToSceneTransform()+" fill="+(n instanceof Shape s?s.getFill():"");}
+ static void diff(String label,int[] a,int[] b){int count=0;for(int i=0;i<a.length;i++)if(a[i]!=b[i])count++;System.out.println("DIFF "+label+"="+count);}
+ static int[] snapshot(StackPane root){WritableImage image=root.snapshot(null,null);int[] a=new int[1350*950];image.getPixelReader().getPixels(0,0,1350,950,PixelFormat.getIntArgbInstance(),a,0,1350);return a;}
+ static void write(String tag,int[] pixels)throws Exception{var image=new java.awt.image.BufferedImage(1350,950,java.awt.image.BufferedImage.TYPE_INT_ARGB);image.setRGB(0,0,1350,950,pixels,0,1350);javax.imageio.ImageIO.write(image,"png",OUT.resolve(tag+".png").toFile());}
+}

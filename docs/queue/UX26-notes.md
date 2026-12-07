@@ -1,15 +1,23 @@
 # UX26 — The chain's Picture
 
-Current integration baseline: bbbefc617 (0.9.289), with UX23, MA2 and AP13.
-The reviewer requested the two UI presentation mends recorded at the end; their
-fresh guard and merged-source verification are in progress. Previous checked source:
+Current integration baseline: bbbefc617 (0.9.289), with UX23, MA2 and AP13;
+latest checked Java source d3ea6dfe9 (production UI 522e376ce). Both reviewer P2s
+are mended with default-false chain opt-ins and the real red/green guard. Fast17
+passed locally; SankeyCheck, ChainPictureCheck, full KeptCheck, MapHooksCheck,
+FrameCheck and UiSteadyCheck pass on the box. The registered native
+ChainPictureCheck also passes with every exact pixel assertion unchanged. The
+integrated mature city's real Automotive retirement is retained alongside a
+caused five-pair path fixture. The isolated cold-capture observation is traced
+to JavaFX's software offscreen pool/clipping below; no rendering mend is adopted.
+Previous checked source:
 0aa5fc6aa (the click and label-ownership mends). Fast15 and its final named
 guards are complete, including unchanged full Kept and hard Kept timing on the
 box; the native SectorPicture coverage failure is retained separately below.
 Native paired pictures are complete and inspected. Both official default traces
 passed and all eight raw CSV pairs are byte-identical. No ensemble is owed.
-See [final guards](#final-combined-source-verification-0aa5fc6aa) and
-[native pictures](#native-paired-pictures-ed9--0aa) for the current evidence.
+See [earlier final guards](#final-combined-source-verification-0aa5fc6aa) and
+[native pictures](#native-paired-pictures-ed9--0aa) for those pinned proofs;
+the reviewer-delta section below records the new merged-source checks.
 Earlier same-main evidence
 uses d76c762e4 (0.9.285) / a1ebccbc4 and is retained below with its own pins.
 Original dependency base: batch/UX25 at 1d26b8d20; historical main comparison
@@ -1099,8 +1107,9 @@ All requested named box checks are now green. The production UI source is still
 522e376ce; only the dedicated check changed after its five UI passes.
 
 The focused native caller has a separate exact pixel red: consecutive snapshots
-of the same pane, without a model redraw, differ at 31 one-channel least-bit
-pixels. Leaf bounds, transforms, opacity, fill and stroke signatures do not
+of the same pane, without a model redraw, differ at 31 pixels, with maximum
+channel difference one (ten pixels change multiple channels). Leaf bounds,
+transforms, opacity, fill and stroke signatures do not
 change; the second sample, the equal-model redraw and a fresh pane are exact.
 An extra CSS/layout pass before the first capture failed the same observation,
 so that proposed setup change was rejected. No screenshot is discarded, no
@@ -1110,3 +1119,63 @@ proved UI defect; the canonical full box harness passes its unchanged pixel law.
 The [renderer handoff](UX26/retirement/renderer-handoff.txt) preserves exact
 commands, source caveats and observations for a focused diagnosis. All 61 probe,
 compiler and Where JVMs ended; [PID/start audit](UX26/retirement/process-audit.txt).
+
+### Native renderer disposition and completed delta
+
+The focused renderer helper reproduced the cold red without a model redraw or
+Scene replacement. It found the identical dimmed Retail closing Path2D, stroke
+and transform rendered first into a 1312 by 256 temporary target and later into
+a pooled 1312 by 320 target, with different clip bounds. The 31 changed pixels
+have maximum channel difference one; ten affect multiple channels. This is a
+reproducible renderer-state dependency, not an unexplained redraw difference.
+
+Pinned OpenJFX 21+31 primary sources explain the relevant path:
+[NGNode.renderOpacity](https://github.com/openjdk/jfx/blob/7e2c0d435a46cd4df9fa8d215f2a943d21cab7d9/modules/javafx.graphics/src/main/java/com/sun/javafx/sg/prism/NGNode.java)
+flattens overlapping fill/stroke at partial opacity into a temporary effect image;
+[ImagePool.checkOut](https://github.com/openjdk/jfx/blob/7e2c0d435a46cd4df9fa8d215f2a943d21cab7d9/modules/javafx.graphics/src/main/java/com/sun/scenario/effect/impl/ImagePool.java)
+rounds allocations and can reuse larger images without resizing their content.
+[SWContext](https://github.com/openjdk/jfx/blob/7e2c0d435a46cd4df9fa8d215f2a943d21cab7d9/modules/javafx.graphics/src/main/java/com/sun/prism/sw/SWContext.java)
+passes the actual clip into DMarlin, whose
+[PathClipFilter](https://github.com/openjdk/jfx/blob/7e2c0d435a46cd4df9fa8d215f2a943d21cab7d9/modules/javafx.graphics/src/main/java/com/sun/marlin/TransformingPathConsumer2D.java)
+splits curves against it. A target-only `-Dprism.marlin.clip=false` control passes
+the original exact guard. The observed target/clip change, control and source
+support the inference that clipping changes curve coverage rounding. That flag
+is diagnostic only and is not adopted by production or the checks.
+
+The one full registered native run, `./batch-check.sh --here ChainPictureCheck`,
+passed, exit 0, 771.6 seconds, on Oracle JDK 21.0.4+8 and native Glass/software
+Prism. It retains young, full 2400-month big and explicit steel fixtures, then
+starts JavaFX and runs all three pane comparisons, independent stocks and every
+loaded picture. Every original exact pixel comparison passes. The existing
+`CBS_CHECK_PART=renderer-lifecycle` route only avoids tracked map regeneration;
+it does not change the registered main or skip an assertion. Its newly compiled
+ChainPictureCheck, ChainPaneCheck, SankeyPane and Game class hashes equal the
+parent's checked classes. The initial launcher argument failure happened before
+any harness and is kept separately, not counted as a run.
+
+★ Retain production and strict assertions unchanged. Both canonical box and
+registered native harnesses pass; the isolated unattached first-steel software
+snapshot caller has a traced image-pool lifecycle dependency. It has not
+demonstrated a live Stage/default-pipeline defect or a reason to change a model,
+fixture, tolerance or screenshot sequence. No warm-up capture is introduced,
+no capture is discarded, and no speculative known-red owner is assigned.
+The [15-line report](UX26/renderer/final-report.txt),
+[exact draw receipts](UX26/renderer/retail-clip-evidence.txt),
+[full native result](UX26/renderer/native-checks/ChainPictureCheck.log.txt),
+commands, retained cold captures and compressed raw renderer logs are kept in
+[renderer evidence](UX26/renderer/). All raw artifacts were SHA256-verified
+against the helper's originals; Windows text is preserved verbatim in archives
+beside LF reading copies, with both hashes in the manifest. Its 31 captured native
+PID/start identities, including harness 5008, all ended naturally; no jobs or
+owned JVMs remain. The helper turn ended before this delta was closed.
+
+Final fetch still names bbbefc617 (0.9.289). Ship-row validation passes and the
+pick is ALL, 311 harnesses. Its review floor says no money, saves or threading
+in the diff; the requested stranger delta explicitly includes the shared UI
+opt-ins, merged UI and the reality-based check restatement. No ALL run, ensemble
+or dry run is started before the required review/go. The provisional ship
+marker remains. Current source differs from main in no simulation/save class,
+Kept implementation or KeptTimingCheck budget; protected publication records
+are identical to main. Earlier picture and byte-identical trace proofs retain
+their original pins rather than being relabelled as 0.9.289 evidence. No 80 is
+owed, as the orchestrator explicitly confirmed for this integration.

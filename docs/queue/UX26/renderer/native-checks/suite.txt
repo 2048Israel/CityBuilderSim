@@ -1,0 +1,32 @@
+batch-590443 started native=38720 start=2026-12-07T00:44:05.3096182Z committed=55.3921282886043
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100 -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dprism.order=sw -Dcbs.display=native
+pid=5008 start=2026-12-07T00:44:08.2926866Z parent=38720 command="C:\Program Files\Java\jdk-21\bin\java" -Xmx2048m -Xms64m -XX:+ExitOnOutOfMemoryError -XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100 -Dcbs.observations.harness=ChainPictureCheck -Dcbs.timing=soft -Dcbs.timing.tsv=target/checks/timing.tsv -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp target/classes;C:\Users\Jerus\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\Jerus\.m2\repository\org\testfx\openjfx-monocle\21.0.2\openjfx-monocle-21.0.2.jar ham.citybuildersim.ChainPictureCheck
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+batch-590443 running native=38720
+
+1 harness run in 775s: 1 passed, 0 failed
+display: native: 1 display harness started, none can skip here (red if the toolkit cannot start): ChainPictureCheck
+batch-590443 exit=0 native=38720 start=2026-12-07T00:44:05.3096182Z ended=True

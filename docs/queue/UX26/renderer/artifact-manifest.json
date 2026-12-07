@@ -1,0 +1,389 @@
+{
+    "value":  [
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\final-report.txt",
+                      "kept":  "final-report.txt",
+                      "length":  3957,
+                      "sha256":  "E65BBBCCCE8B86F2948B8CA52352B763D2A1CA6D9ED9CCFABA4F0B42F1E72311"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\pins.txt",
+                      "kept":  "pins.txt",
+                      "length":  1118,
+                      "sha256":  "DA9236D31804A6A8CE790C9DE985D119616C4EAD20A2E243D4A4441416D73604"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\compiled-parent-match.txt",
+                      "kept":  "compiled-parent-match.txt",
+                      "length":  487,
+                      "sha256":  "D938D6D17065D3FE5598FCC43B20D6424A5FF8570F6048B1EE92AE60555F1C33"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\retail-clip-evidence.txt",
+                      "kept":  "retail-clip-evidence.txt",
+                      "length":  3016,
+                      "sha256":  "29E477A81CB0E14C690A9A11A68EF45A250EC36AA8D0803A8840023804335F66"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\difference-summary.txt",
+                      "kept":  "difference-summary.txt.gz",
+                      "length":  51,
+                      "sha256":  "81D2392DF25F9208D728C5D634962B95870186C83B967ECBA8BD4634626AE573",
+                      "view":  "difference-summary.txt",
+                      "viewSha256":  "EE4FEB3ED24C457CFFE7B107AD775EB48FED5777A53AD822B3608FBBC5713003"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\process-audit.txt",
+                      "kept":  "process-audit.txt",
+                      "length":  4625,
+                      "sha256":  "586DFF44E9048F6790229C6B31C3D5FF48711CEE7C038358FD422646512B1B44"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\harness-pids.log",
+                      "kept":  "harness-pids.log",
+                      "length":  1254,
+                      "sha256":  "2885739CF2F38F771F3FADFAC21DE2BE6CF9172AE38E8EF199AEC5099704546D"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\memory.log",
+                      "kept":  "memory.log.gz",
+                      "length":  72,
+                      "sha256":  "4DBF88918AC29DAE0CB04B2209FA2C86DCDE480667E6305526F3AAC84B94257D",
+                      "view":  "memory.log",
+                      "viewSha256":  "DCFB8D021307622AE0624436520829ACCBDFC615775CAD5C84ACE7B9B1C4F1D1"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-registered.log",
+                      "kept":  "native-registered.log.gz",
+                      "length":  710,
+                      "sha256":  "3E69EC27B51C9A680766907ED0998912E77A1732A14A3A90114C16B8086AF10B",
+                      "view":  "native-registered.log",
+                      "viewSha256":  "B55AD9C26B7E65248789F151152EE0DE0C31423B65645EB95EF1B07BE9B47AC9"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-registered.exit",
+                      "kept":  "native-registered.exit",
+                      "length":  2,
+                      "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\manifest.sha256",
+                      "kept":  "manifest.sha256",
+                      "length":  1082,
+                      "sha256":  "187524B8642F0C379FA7E977982E6110E2D8C49BB176B3AAC9D8CAC1458BE0EA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\pixels-first.png",
+                      "kept":  "pixels-first.png",
+                      "length":  157194,
+                      "sha256":  "264BEED0EC15BB815B671ECAC6FA4521180FA55221ABFF5907F9EC0666F72651"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\pixels-second.png",
+                      "kept":  "pixels-second.png",
+                      "length":  157166,
+                      "sha256":  "95917220F636F884325B574AEB45F40B2462CA8F147615E20143DD80C148887E"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\RasterProbe.java",
+                      "kept":  "RasterProbe.java.txt",
+                      "length":  4707,
+                      "sha256":  "AE68CB2088470896D281BC31F57CDD17AE2DEBBCA614B8B00515321EE28709AC"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\probe.ps1",
+                      "kept":  "probe.ps1.txt",
+                      "length":  360,
+                      "sha256":  "B1A9E0517EC7B991E02C7274D0726B71910E451A0D860FEA09EC46BB06C4331C"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\jvm.ps1",
+                      "kept":  "jvm.ps1.txt",
+                      "length":  2456,
+                      "sha256":  "8BE3FF95B669A8BAE19D0CD4630BE814D05D1D755A95A034F08F89B14F779D8F"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\launch.ps1",
+                      "kept":  "launch.ps1.txt",
+                      "length":  3095,
+                      "sha256":  "8FD104E3B268F07AF0CF5C4D9DD3A67758744F23A272E6BF4E8198295D354FF7"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\compile.ps1",
+                      "kept":  "compile.ps1.txt",
+                      "length":  617,
+                      "sha256":  "140D78C9DDDB739DB31DEE31EA863974D00E427E05218BCF3155641AE3FA57C1"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\compile.args",
+                      "kept":  "compile.args.txt",
+                      "length":  1203,
+                      "sha256":  "47A9465D4AE890D750CAD35A8418295DDD6D46AF3D750BBE5382CC1787D98FF5"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\cp.txt",
+                      "kept":  "cp.txt.txt",
+                      "length":  923,
+                      "sha256":  "6F07159328E279511EC1D04CA33514F0F717803AE9DA0EFB371017470C748F01"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\run-native.sh",
+                      "kept":  "run-native.sh.txt",
+                      "length":  809,
+                      "sha256":  "0EB250E2ADCD1ED4789C11F02F89424369B06E20C6FC778E0AAA4E6EC4B121D9"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\process-audit.ps1",
+                      "kept":  "process-audit.ps1.txt",
+                      "length":  1422,
+                      "sha256":  "48A9113E367CBFC756073933130701CBF44DF022CC656E24B127C50E128146FA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\current-guard.command.txt",
+                      "kept":  "current-guard.command.txt",
+                      "length":  1184,
+                      "sha256":  "80AD3AFCBE80B0C948F7C0442591FD6BC253FD6353132B6878B4A230C82A35B0"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\current-guard.err",
+                      "kept":  "current-guard.err.gz",
+                      "length":  378,
+                      "sha256":  "15703EE91F19F09B5BD0ABDEDD90F7BDB19303637E8F6DCA1148B373A1585F4F",
+                      "view":  "current-guard.err",
+                      "viewSha256":  "B71F0CAD86E8B4C8594CD3C7C5D3CD73CD0796FED6E3E3E696D6C3E6C0A023CA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\current-guard.exit",
+                      "kept":  "current-guard.exit",
+                      "length":  2,
+                      "sha256":  "4355A46B19D348DC2F57C046F8EF63D4538EBB936000F3C9EE954A27460DD865"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\current-guard.pid",
+                      "kept":  "current-guard.pid",
+                      "length":  69,
+                      "sha256":  "F0862A3CC2307B0347694F123D75FF84C4BFE2904C4A9660D3A217445D755996"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\clip-off-guard.command.txt",
+                      "kept":  "clip-off-guard.command.txt",
+                      "length":  1210,
+                      "sha256":  "1B01D1DAB765075D8D4664F030C32B9B1E1911CDF7EFBAC5FE646A1A10CBF097"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\clip-off-guard.err",
+                      "kept":  "clip-off-guard.err.gz",
+                      "length":  378,
+                      "sha256":  "F32EDD44437D369FE32702E2997BA0F636CEB6EF1D2C49A58CF0D716F0E270D7",
+                      "view":  "clip-off-guard.err",
+                      "viewSha256":  "262D42394FA8323290F994085ADE80C0C7377F321BEFA68D365DDE9ADEB07F18"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\clip-off-guard.exit",
+                      "kept":  "clip-off-guard.exit",
+                      "length":  2,
+                      "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\clip-off-guard.pid",
+                      "kept":  "clip-off-guard.pid",
+                      "length":  69,
+                      "sha256":  "B72444B8DABE2E047DA5EF8606632A484F8C6428C1F0365CFAD57B8DB9BC92AD"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\same-scene.command.txt",
+                      "kept":  "same-scene.command.txt",
+                      "length":  1189,
+                      "sha256":  "6893153D49A5513EFE490E5B2385C0227BEEE4A56EB944A2D289627CC490CEED"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\same-scene.err",
+                      "kept":  "same-scene.err.gz",
+                      "length":  378,
+                      "sha256":  "3AC31B69B957AF67399FD0CCB64CD04BE4CC10AE80479C22E5092B1E6261AE08",
+                      "view":  "same-scene.err",
+                      "viewSha256":  "DDC05DEFC09146A6A1C9ADB34356C7A0E4FB6618A3A14DD9DEF49399A208827E"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\same-scene.exit",
+                      "kept":  "same-scene.exit",
+                      "length":  2,
+                      "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\same-scene.pid",
+                      "kept":  "same-scene.pid",
+                      "length":  69,
+                      "sha256":  "A116DB43B0ACB096157A884C06B76FAF233A04AAE975B91839F477A6DAE83030"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\cold-current.command.txt",
+                      "kept":  "cold-current.command.txt",
+                      "length":  1185,
+                      "sha256":  "AB1DC6371203AB2D9C8C8C99137CEDEE79F2C138F7F97C074DE56E6ED6355475"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\cold-current.err",
+                      "kept":  "cold-current.err.gz",
+                      "length":  378,
+                      "sha256":  "3943C0D88B8D1A83EF252B1721C47B91566648016B1F0637B9199D4DC5E5B69A",
+                      "view":  "cold-current.err",
+                      "viewSha256":  "AC7192D4D42D5E784AC708C518EABC817657BA041CC590B3DF88973A6EA64C87"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\cold-current.exit",
+                      "kept":  "cold-current.exit",
+                      "length":  2,
+                      "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\cold-current.pid",
+                      "kept":  "cold-current.pid",
+                      "length":  69,
+                      "sha256":  "3ABDB70B9BD2927188284A6145166D867AADE42FBA342E0D1AC94C0E5BCF4A4A"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\debug-default.command.txt",
+                      "kept":  "debug-default.command.txt",
+                      "length":  1203,
+                      "sha256":  "B7A3764A1DFCB554B50C09A24587388723190941A4E81FA59F355294687EC27F"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\debug-default.err",
+                      "kept":  "debug-default.err.gz",
+                      "length":  378,
+                      "sha256":  "C10167142BC1D2B8A99F8C4E0D52C60786976A64425610D42DA1F4420F4C1924",
+                      "view":  "debug-default.err",
+                      "viewSha256":  "1E63D7826BB236CB9BC63F919A3F49FE1BF429034310BB65504F7DCF47C8ABA6"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\debug-default.exit",
+                      "kept":  "debug-default.exit",
+                      "length":  2,
+                      "sha256":  "9A271F2A916B0B6EE6CECB2426F0B3206EF074578BE55D9BC94F6F3FE3AB86AA"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\debug-default.pid",
+                      "kept":  "debug-default.pid",
+                      "length":  69,
+                      "sha256":  "AF7EF114544D84689BD1A194B16CC0485D00AE408E57D7607F2899CF70B6F37E"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\current-guard.log",
+                      "kept":  "current-guard.log.txt.gz",
+                      "length":  5710,
+                      "sha256":  "6EAAF53F8DC57F3382C833142743734D5EC057536B5FCF5A53318F1A6268FF74",
+                      "view":  "current-guard.log.txt",
+                      "viewSha256":  "A8EC840678C5F8F9CA24E976EA07D80885E7CA8043F677215257A8E6E0823931"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\clip-off-guard.log",
+                      "kept":  "clip-off-guard.log.txt.gz",
+                      "length":  5708,
+                      "sha256":  "8CEBCD7FF2DB099FDDAA571E29216867B913A4B3F2A934DBD4F38E46654862CD",
+                      "view":  "clip-off-guard.log.txt",
+                      "viewSha256":  "1481237614430AB8B936C8064D03B7A62D886555A6CF2EDC7EC58CBA1A6A5808"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\same-scene.log",
+                      "kept":  "same-scene.log.txt.gz",
+                      "length":  34277,
+                      "sha256":  "26F0F56BD03F7D0A1086EC13BC3572A69EA82CC0136FDFCA3842C26B29DDA711",
+                      "view":  "same-scene.log.txt",
+                      "viewSha256":  "0DDC03F9046F351F9DE6A0F4E76768653BA7FCCEB269A0D6734D0DEC2A7294F2"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-checks\\ChainPictureCheck.log",
+                      "kept":  "native-checks/ChainPictureCheck.log.txt.gz",
+                      "length":  17747,
+                      "sha256":  "CC6E57203651007EAC0CD0864E2FF5012F0723C63BC7ECB46BB75003307541FE",
+                      "view":  "native-checks/ChainPictureCheck.log.txt",
+                      "viewSha256":  "6700E238129D2BBC18866F0D86E9C0144D0304E1D571571FB2687F6219B26EC8"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-checks\\suite.txt",
+                      "kept":  "native-checks/suite.txt",
+                      "length":  2750,
+                      "sha256":  "79B5532A288D1F28235911CFD787EED2D928F91D3AA16C550962E1C2AF4CD761"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-checks\\times.tsv",
+                      "kept":  "native-checks/times.tsv.gz",
+                      "length":  27,
+                      "sha256":  "228832438A0CAC15B5653CB82F00AE513879EBF6814F3EC05C49137F86BE9BFE",
+                      "view":  "native-checks/times.tsv",
+                      "viewSha256":  "51EABE7CF947A2F2377DBB8AA9DAF119D179A0810D053FF60267AFBB7D3121AB"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-checks\\compile.txt",
+                      "kept":  "native-checks/compile.txt.gz",
+                      "length":  559,
+                      "sha256":  "BFCFF2D9D211A5765BD4F6B839668AC76BB6E5D6DEF77BF8B908B62E7154A3A7",
+                      "view":  "native-checks/compile.txt",
+                      "viewSha256":  "C69365A6E98E53DD24BE6AECDC65566E583E5FCA30F03EEAEF57B916785E8E34"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-checks\\new-reds.txt",
+                      "kept":  "native-checks/new-reds.txt",
+                      "length":  0,
+                      "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-checks\\reds.txt",
+                      "kept":  "native-checks/reds.txt",
+                      "length":  0,
+                      "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-checks\\used-reds.txt",
+                      "kept":  "native-checks/used-reds.txt",
+                      "length":  0,
+                      "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\bin\\java",
+                      "kept":  "bin/java.txt",
+                      "length":  292,
+                      "sha256":  "16C328A6241A160920E7B5BB93F9AE7485BE93A093E6865BDE7DC51428F57D2A"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\bin\\memory.ps1",
+                      "kept":  "bin/memory.ps1.txt",
+                      "length":  1372,
+                      "sha256":  "CB26826FA461DD585C8E65393B68481C7A7051D8F2EFBF3E7F418A25DB65C888"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\bin\\admit.cmd",
+                      "kept":  "bin/admit.cmd.txt",
+                      "length":  197,
+                      "sha256":  "BC91BD13A6A9C2CA0BDC8FD392781228D4234CD5D863B398511F1DFAABD38D64"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\debug-default.log",
+                      "kept":  "debug-default.log.gz",
+                      "length":  2755806,
+                      "sha256":  "5BF2E9D17876B7C1C9724E1540FCD27DA2ABA27D9F329A47A1C9316D24310E48"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\cold-current.log",
+                      "kept":  "cold-current.log.gz",
+                      "length":  702081,
+                      "sha256":  "49A0190CEBBBF04A57B323B29AF1FC0178BF9266C7333D47B83C90268E296283"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-launch-failed-before-harness.log",
+                      "kept":  "native-launch-failed-before-harness.log.txt",
+                      "length":  1698,
+                      "sha256":  "FB3DAD111BA6288D07B3B175AFBE0227F3207E70AC3A228E0A40D5408F0F41E0"
+                  },
+                  {
+                      "source":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-raster\\target\\UX26-raster\\native-launch-failed-before-harness-compile.txt",
+                      "kept":  "native-launch-failed-before-harness-compile.txt.gz",
+                      "length":  1553,
+                      "sha256":  "EF5169240F81B5484B5B289D32B59F290D7286B2E980F6D81F16E12725F6A6FE",
+                      "view":  "native-launch-failed-before-harness-compile.txt",
+                      "viewSha256":  "5C29AA89134EA8E130808CCE2F67C9E89461C947F9EA257522A6AD574864F7EC"
+                  }
+              ],
+    "Count":  59
+}
