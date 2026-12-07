@@ -108,7 +108,20 @@ KCP1 is not on main, so there is nothing to take.
 
 - `./batch-check.sh --fast`: compile OK. The maps were regenerated. Stale: one firm finding, CLAUDE.md's "113 files" with ui/ now
   114, mended. Tree OK.
-- KeptSizesCheck, KeptCheck, SectorPictureCheck, KeptTimingCheck: RESULT
+- `./batch-check.sh KeptSizesCheck KeptCheck SectorPictureCheck KeptTimingCheck` on the final build. It ran on the laptop: HO2's dry
+  run took the box. Exit 4, NEW red only in KeptCheck's three pixel lines.
+  - KeptSizesCheck all OK (43). SectorPictureCheck "All checks passed". KeptTimingCheck soft-skipped (laptop).
+  - KeptCheck 33 (KMW1's own known-red row, vetoed at the gate) is green, each of its three land offices.
+  - KeptCheck 31 (a plot bought) is still red, KLB1's, as the known-reds row says.
+  - Sections 50 and 71's pictures are equal to new at every month: the homes picture, and DeskCurve, DeskBars, PathChart and
+    BuybackLadder on their pages.
+  - The three NEW lines are "the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS" in sections 83
+    (Household money), 108 (Sectors, The chain) and 109 (Retail's The month). Their signatures are equal at every month. They are
+    the laptop's D3D shape cache (UX25's trace: gone under `-Dprism.order=sw` or `-Dprism.cacheshapes=false`), red on main's laptop
+    runs (UXM1's and NRD1's controls; UX21, UX23 and REU1's notes) and green on the box.
+- The first build owned every Region's sizes. On it, KeptCheck on the laptop had new reds in sections 50 (the homes picture, 6
+  months) and 71 (DeskCurve, DeskBars, PathChart and BuybackLadder on a line's page and Close it now). All of these are game
+  classes. That run was stopped at section 72 when the stock scoping replaced it; on the final build every one of those lines is OK.
 - The pick (`sh tools/pick.sh origin/main HEAD`): ALL. Kept has more than 50 readers.
 - No model file is touched, so no model figure moves and no 80 is owed.
 
