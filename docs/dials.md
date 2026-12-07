@@ -2,9 +2,9 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,835 constants in 804 files.**
+**8,884 constants in 807 files.**
 
-## model (3479 constants)
+## model (3523 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -593,94 +593,119 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 78 | `CausesOfDeath.CAUSES` | `Cause.values()` |  |
-| 79 | `CausesOfDeath.BANDS` | `AgeBand.values()` |  |
-| 82 | `CausesOfDeath.OF_1900` | `List.of(Cause.TYPHOID, Cause.DIARRHOEA, Cause.OUTBREAK, Cause.TB, Cause.PNEUMONIA, Caus...` | The causes of 1900 (R0b), in the enum's order. |
-| 86 | `CausesOfDeath.TODAYS` | `List.of(Cause.HEART, Cause.STROKE, Cause.CANCER, Cause.DIABETES, Cause.KIDNEY)` | Today's causes (MED2), in the enum's order. |
-| 96 | `CausesOfDeath.PEOPLE_1901` | `{.143,.154,.102,.566,.032,.003 }` | Canada's 1901 people by band, in band order (est., from the census's five-year groups); it turns an all-ages rate into a band's. |
-| 107 | `CausesOfDeath.RATE_1900` | `{ 40.8, 155, 82, 180, 202, 0, 0, 0, 0, 0, 0, 0 }` | The 1900 death rate of each cause, per 100,000 people a year, all ages. |
-| 114 | `CausesOfDeath.DEATH_SHARE` | `{ {.03,.12,.12,.68,.05, 0 }, {.85,.02, 0,.05,.06,.02 }, {.65,.32,.03, 0, 0, 0 }, {.05,....` | The share of each cause's deaths that falls on each band, in band order (est.; each 1900 cause's row sums to 1, today's five have none): who died of it in 1900, judged from each disease's age pattern. |
-| 133 | `CausesOfDeath.MOTHERS_1900` | `4.7` | Mothers dying in childbirth per 1,000 live births in 1900: Canada 1921's 4.7, the first figure there is, held back to 1900 [SC-B51]. |
-| 136 | `CausesOfDeath.INFLUENZA_DEATHS` | `.006` | The 1918 influenza killed .6% of the people: about 50,000 Canadians [FLU-W]. |
-| 139 | `CausesOfDeath.INFLUENZA_SICK` | `.25` | A quarter of the people were ill in the 1918 influenza (est.). |
-| 142 | `CausesOfDeath.INFLUENZA_FIRST` | `monthOf(1918, 10)` | The first month of the influenza: October 1918. |
-| 145 | `CausesOfDeath.INFLUENZA_LAST` | `monthOf(1920, 3)` | The last month of the influenza: March 1920, its third wave. |
-| 154 | `CausesOfDeath.FLU_MONTHS` | `{ monthOf(1918, 10), monthOf(1918, 11), monthOf(1918, 12), monthOf(1919, 1), monthOf(19...` | The three waves: October-December 1918 (.35, .35, .10 of the dead and the sick), January-April 1919 (.03 each), January-March 1920 (.08 between them). |
-| 159 | `CausesOfDeath.FLU_SHARES` | `{.35,.35,.10,.03,.03,.03,.03,.08 / 3,.08 / 3,.08 / 3 }` |  |
-| 168 | `CausesOfDeath.DIARRHOEA_SUMMER` | `2.5` | Summer diarrhoea in July, August and September is two and a half times a mean month's. |
-| 171 | `CausesOfDeath.DIARRHOEA_REST` | `(12 - 3 * DIARRHOEA_SUMMER) / 9` | ...and in the other nine months, what makes the year average 1. |
-| 174 | `CausesOfDeath.PNEUMONIA_WINTER` | `1.6` | Pneumonia in December, January, February and March is one and six-tenths a mean month's. |
-| 177 | `CausesOfDeath.PNEUMONIA_REST` | `(12 - 4 * PNEUMONIA_WINTER) / 8` | ...and in the other eight months, what makes the year average 1. |
-| 194 | `CausesOfDeath.OUTBREAK_MEAN_SEVERITY` | `meanOutbreakSeverity()` | The long-run mean of Health's unmitigated outbreakSeverity, so that the childhood outbreaks' rate, which is 1900's on average, rises and falls with the outbreaks the city actually has. |
-| 218 | `CausesOfDeath.TB_HUNGER` | `2.0` | TB is 1 + 2 x the hungry share higher: hunger is what lets it take hold (est.). |
-| 221 | `CausesOfDeath.DIARRHOEA_HUNGER` | `1.0` | Summer diarrhoea is 1 + 1 x the hungry share higher (est.). |
-| 228 | `CausesOfDeath.UNCARED` | `.5` | TB, pneumonia and childbirth are 1 + .5 x the share with no general care higher (est.), for teenagers and over: babies' and children's care is childcare's, "one care type per band" (Healthcare). |
-| 231 | `CausesOfDeath.CONDITION_CAP` | `3.0` | All the multipliers on one cause together never come to more than this (est.). |
-| 238 | `CausesOfDeath.MAX_SPLIT` | `.9` | The splitting bands' causes never name more than this share of the swing's excess (est.): the children's shares sum to about 1.05 at the game's own rates, and a cause cannot take more than the swin... |
-| 246 | `CausesOfDeath.KNOTS` | `{ { { 1900, 1 }, { 1910, 1 }, { 1915, 1 / 40.8 }, { 1950,.5 / 40.8 }, { 1980, 0 } }, { ...` | Each cause's knots: {decimal year, factor of the 1900 rate}. |
-| 358 | `CausesOfDeath.MILK_TB` | `.85` | Pasteurised milk (PM1) leaves TB at this factor: about 15% of TB cases came from dairy, c.1900 [MOH-MILK]. |
-| 361 | `CausesOfDeath.MILK_FROM` | `1914 + 5 / 12.0` | The milk's step starts in history at Toronto's by-law, June 1914 [TOR-MILK]... |
-| 364 | `CausesOfDeath.MILK_YEARS` | `1` | ...and takes this many years, a city's milk being pasteurised within a year of its by-law (est.). |
-| 372 | `CausesOfDeath.TOXOID_OUTBREAK` | `1 -.9 * 40.3 / RATE_1900 [ Cause.OUTBREAK.ordinal() ]` | The diphtheria toxoid (PM3) leaves the childhood outbreaks at this factor: diphtheria killed 40.3 per 100,000 in the US in 1900 [MMWR99], of the outbreaks' RATE_1900, and three doses cut its cases ... |
-| 375 | `CausesOfDeath.TOXOID_FROM` | `1925 + 8 / 12.0` | The toxoid's step starts in history with Connaught's trials, September 1925 [CON-D]... |
-| 378 | `CausesOfDeath.TOXOID_YEARS` | `1931 - TOXOID_FROM` | ...and ends with Hamilton's 5 cases and no deaths in 1931 [CON-D]. |
-| 381 | `CausesOfDeath.SULFA_PNEUMONIA` | `.75` | Sulfa (PM4) leaves pneumonia at this factor: deaths -17% to -32%, US 1937-43, -25% taken [JLS]; the PNEUMONIA knots' 1937 to 1940. |
-| 384 | `CausesOfDeath.SULFA_CHILDBIRTH` | `.7` | Sulfa leaves mothers' deaths at this factor: -24% to -36%, -30% taken [JLS]; the CHILDBIRTH knots' 1937 to 1940. |
-| 387 | `CausesOfDeath.SULFA_FROM` | `1937` | Sulfa's step starts in history in 1937, when Canada had it [SULF]... |
-| 390 | `CausesOfDeath.SULFA_YEARS` | `3` | ...and takes the knots' three years. |
-| 393 | `CausesOfDeath.PENICILLIN_CHILDBIRTH` | `2.8 /(5.8 *.7)` | Penicillin (PM5) leaves mothers' deaths at this factor: 2.8 per 1,000 births in 1944 against sulfa's 1940 level [SC-B51]; the CHILDBIRTH knots' 1940 to 1944. |
-| 396 | `CausesOfDeath.PENICILLIN_FROM` | `1940` | Penicillin's step starts in history in 1940, the knot before 1944's... |
-| 399 | `CausesOfDeath.PENICILLIN_YEARS` | `4` | ...and takes the knots' four years. |
-| 402 | `CausesOfDeath.STREPTOMYCIN_TB` | `.26` | Streptomycin (PM6) leaves TB at this factor: deaths within six months 27% to 7% (MRC trial, 1946-48), .26 taken [STREP]; the TB knots' 1948 to 1952. |
-| 405 | `CausesOfDeath.STREPTOMYCIN_FROM` | `1948` | Streptomycin's step starts in history in 1948, when Canada had it [R4]... |
-| 408 | `CausesOfDeath.STREPTOMYCIN_YEARS` | `4` | ...and takes the knots' four years. |
-| 432 | `CausesOfDeath.ISCHAEMIC_SHARE_2000` | `.77` | The share of heart deaths that were ischaemic heart disease in 2000, c: .77 (HD-1, 2011 standard; health.md 4). |
-| 435 | `CausesOfDeath.ATTACK_SHARE_2004` | `.33` | The share of heart deaths that were heart attacks in 2004, a: .36 in 2000 falling to .21 in 2023 (HD-1), about .33 in 2004 (health.md 4). |
-| 438 | `CausesOfDeath.ONTARIO_CORONARY_FALL` | `.35` | Ontario's coronary deaths at 25-84 fell 35%, 191 to 125 per 100,000, from 1994 to 2005; the treatments and risk factors below are shares of that fall [HD-24]. |
-| 446 | `CausesOfDeath.INSULIN_TEEN` | `2.9 / 5.0` | Insulin (PM2) leaves the teens' diabetes at this factor: the US registration states' rate at 15-24, the ages the teens' H reads, fell from 5.0 in 1922 to 2.9 in 1925, -42% [DK-9]. |
-| 449 | `CausesOfDeath.INSULIN_ADULT` | `1 -.15 *.46` | ...and the adults' at this factor (est.): the under-35s, about .15 of the band's diabetes deaths in 1921, fell 46% [DK-9]; the old did not improve (health.md 4). |
-| 452 | `CausesOfDeath.INSULIN_FROM` | `1922` | Insulin's step starts in history in January 1922, Leonard Thompson's first injection [DK-15]... |
-| 455 | `CausesOfDeath.INSULIN_YEARS` | `3` | ...and takes the three years over which the registration states' rates fell, 1922 to 1925 [DK-9]. |
-| 458 | `CausesOfDeath.ANGIOPLASTY_HEART` | `1 -.08 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Angioplasty (M7) leaves heart disease at this factor (est.): the first treatment of a heart attack was 8% of Ontario's fall [HD-24], on the ischaemic share. |
-| 461 | `CausesOfDeath.ANGIOPLASTY_FROM` | `1978` | Angioplasty's step starts in history in 1978, the year after Gruentzig's first, September 1977 [HD-41]... |
-| 464 | `CausesOfDeath.ANGIOPLASTY_YEARS` | `22` | ...and takes until 2000 (health.md 4). |
-| 467 | `CausesOfDeath.STATIN_HEART` | `1 -.23 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Statins (M10) leave heart disease at this factor (est.): cholesterol was 23% of Ontario's fall [HD-24], all of it given to statins though part was diet, on the ischaemic share. |
-| 470 | `CausesOfDeath.STATIN_FROM` | `1988` | The statins' step starts in history in 1988, the year after the first (Sep 1987)... |
-| 473 | `CausesOfDeath.STATIN_YEARS` | `17` | ...and takes until 2005 (health.md 4). |
-| 476 | `CausesOfDeath.SMOKING_BAN_HEART` | `1 -(1 -.83) * ATTACK_SHARE_2004` | The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack ... |
-| 483 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004 + 9 / 12.0` | The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003 to 2006) [HD-40], never before the row: a city that finds it... |
-| 486 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
-| 489 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
-| 492 | `CausesOfDeath.IMATINIB_FROM` | `2001 + 4 / 12.0` | Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... |
-| 495 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 498 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
-| 501 | `CausesOfDeath.CHECKPOINT_FROM` | `2011 + 2 / 12.0` | Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... |
-| 504 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
-| 507 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
-| 510 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
-| 513 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
-| 516 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
-| 519 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
-| 523 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
-| 550 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's on the excess of 1900, then MED3's on today's base. |
-| 624 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
-| 734 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
-| 755 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
-| 763 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
-| 774 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
-| 787 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
-| 791 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
-| 795 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
-| 799 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
-| 805 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
-| 817 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
-| 851 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
-| 854 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
-| 857 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
-| 859 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
-| 1067 | `CausesOfDeath.MONTHS` | `12` |  |
-| 1324 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
-| 1424 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
+| 86 | `CausesOfDeath.CAUSES` | `Cause.values()` |  |
+| 87 | `CausesOfDeath.BANDS` | `AgeBand.values()` |  |
+| 90 | `CausesOfDeath.OF_1900` | `List.of(Cause.TYPHOID, Cause.DIARRHOEA, Cause.OUTBREAK, Cause.TB, Cause.PNEUMONIA, Caus...` | The causes of 1900's kind, each an excess above today's level: R0b's seven and polio (MED4), in the enum's order. |
+| 94 | `CausesOfDeath.TODAYS` | `List.of(Cause.HEART, Cause.STROKE, Cause.CANCER, Cause.DIABETES, Cause.KIDNEY)` | Today's causes (MED2), in the enum's order. |
+| 104 | `CausesOfDeath.PEOPLE_1901` | `{.143,.154,.102,.566,.032,.003 }` | Canada's 1901 people by band, in band order (est., from the census's five-year groups); it turns an all-ages rate into a band's. |
+| 111 | `CausesOfDeath.POLIO_1900` | `.5` | Polio's death rate before Canada's own years begin in 1927, per 100,000 people a year, all ages: the low end of the ordinary years' 0.5 to 2.0 [PO-8] (est., health.md 5). |
+| 123 | `CausesOfDeath.RATE_1900` | `{ 40.8, 155, 82, 180, 202, 0, 0, 0, 0, 0, 0, 0, POLIO_1900 }` | The 1900 death rate of each cause, per 100,000 people a year, all ages. |
+| 131 | `CausesOfDeath.DEATH_SHARE` | `{ {.03,.12,.12,.68,.05, 0 }, {.85,.02, 0,.05,.06,.02 }, {.65,.32,.03, 0, 0, 0 }, {.05,....` | The share of each cause's deaths that falls on each band, in band order (est.; each 1900 cause's row sums to 1, today's five have none): who died of it in 1900, judged from each disease's age pattern. |
+| 151 | `CausesOfDeath.MOTHERS_1900` | `4.7` | Mothers dying in childbirth per 1,000 live births in 1900: Canada 1921's 4.7, the first figure there is, held back to 1900 [SC-B51]. |
+| 154 | `CausesOfDeath.INFLUENZA_DEATHS` | `.006` | The 1918 influenza killed .6% of the people: about 50,000 Canadians [FLU-W]. |
+| 157 | `CausesOfDeath.INFLUENZA_SICK` | `.25` | A quarter of the people were ill in the 1918 influenza (est.). |
+| 160 | `CausesOfDeath.INFLUENZA_FIRST` | `monthOf(1918, 10)` | The first month of the influenza: October 1918. |
+| 163 | `CausesOfDeath.INFLUENZA_LAST` | `monthOf(1920, 3)` | The last month of the influenza: March 1920, its third wave. |
+| 172 | `CausesOfDeath.FLU_MONTHS` | `{ monthOf(1918, 10), monthOf(1918, 11), monthOf(1918, 12), monthOf(1919, 1), monthOf(19...` | The three waves: October-December 1918 (.35, .35, .10 of the dead and the sick), January-April 1919 (.03 each), January-March 1920 (.08 between them). |
+| 177 | `CausesOfDeath.FLU_SHARES` | `{.35,.35,.10,.03,.03,.03,.03,.08 / 3,.08 / 3,.08 / 3 }` |  |
+| 186 | `CausesOfDeath.DIARRHOEA_SUMMER` | `2.5` | Summer diarrhoea in July, August and September is two and a half times a mean month's. |
+| 189 | `CausesOfDeath.DIARRHOEA_REST` | `(12 - 3 * DIARRHOEA_SUMMER) / 9` | ...and in the other nine months, what makes the year average 1. |
+| 192 | `CausesOfDeath.PNEUMONIA_WINTER` | `1.6` | Pneumonia in December, January, February and March is one and six-tenths a mean month's. |
+| 195 | `CausesOfDeath.PNEUMONIA_REST` | `(12 - 4 * PNEUMONIA_WINTER) / 8` | ...and in the other eight months, what makes the year average 1. |
+| 202 | `CausesOfDeath.POLIO_SEASON_SHARE` | `.938` | Polio's share of a year's deaths that falls from July to November [PO-8]: 93.8% of the cases, 1942-51, in the US divisions on Canada's border, East North Central and New England, each 93.8% [PO-32,... |
+| 205 | `CausesOfDeath.POLIO_SUMMER` | `12 * POLIO_SEASON_SHARE / 5` | Polio in July, August, September, October and November is this many times a mean month's... |
+| 208 | `CausesOfDeath.POLIO_REST` | `(12 - 5 * POLIO_SUMMER) / 7` | ...and in the other seven months, what makes the year average 1. |
+| 225 | `CausesOfDeath.OUTBREAK_MEAN_SEVERITY` | `meanOutbreakSeverity()` | The long-run mean of Health's unmitigated outbreakSeverity, so that the childhood outbreaks' rate, which is 1900's on average, rises and falls with the outbreaks the city actually has. |
+| 249 | `CausesOfDeath.TB_HUNGER` | `2.0` | TB is 1 + 2 x the hungry share higher: hunger is what lets it take hold (est.). |
+| 252 | `CausesOfDeath.DIARRHOEA_HUNGER` | `1.0` | Summer diarrhoea is 1 + 1 x the hungry share higher (est.). |
+| 259 | `CausesOfDeath.UNCARED` | `.5` | TB, pneumonia and childbirth are 1 + .5 x the share with no general care higher (est.), for teenagers and over: babies' and children's care is childcare's, "one care type per band" (Healthcare). |
+| 262 | `CausesOfDeath.CONDITION_CAP` | `3.0` | All the multipliers on one cause together never come to more than this (est.). |
+| 269 | `CausesOfDeath.MAX_SPLIT` | `.9` | The splitting bands' causes never name more than this share of the swing's excess (est.): the children's shares sum to about 1.05 at the game's own rates, and a cause cannot take more than the swin... |
+| 277 | `CausesOfDeath.KNOTS` | `{ { { 1900, 1 }, { 1910, 1 }, { 1915, 1 / 40.8 }, { 1950,.5 / 40.8 }, { 1980, 0 } }, { ...` | Each cause's knots: {decimal year, factor of the 1900 rate}. |
+| 379 | `CausesOfDeath.POLIO_FIRST_YEAR` | `1927` | The first of Canada's own years of polio; before it the rate is POLIO_1900. |
+| 386 | `CausesOfDeath.POLIO_CASES` | `{ 609, 787, 770, 1027, 1342, 956, 255, 520, 363, 978, 3905, 577, 359, 192, 1881, 687, 3...` | Canada's polio, a year to a slot from 1927 to 1965 (health.md 5): PHAC's notified cases [PO-1], their rate per 100,000 people [PO-1], and the deaths where the DBS Year Books give them [PO-3 to PO-7... |
+| 392 | `CausesOfDeath.POLIO_CASE_RATE` | `{ 6.39, 8.09, 7.69, 10.07, 12.95, 9.11, 2.40, 4.85, 3.35, 8.94, 35.41, 5.18, 3.19, 1.69...` |  |
+| 398 | `CausesOfDeath.POLIO_DEATHS` | `{ - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, - 1, ...` |  |
+| 410 | `CausesOfDeath.POLIO_ALL_CASES_TO` | `1948` | The last year PHAC's file counts every notified case: it agrees with Rutty's all-case series to 1946, and from 1949, when paralytic and non-paralytic cases were reported apart, it carries the paral... |
+| 416 | `CausesOfDeath.POLIO_DEATHS_PER_NOTIFIED` | `481.0 / 8_736` | About one notified case in eighteen died: 481 of 1953's 8,736 cases in all, the Year Book's own pair [PO-3]; a year to POLIO_ALL_CASES_TO with no deaths found takes PHAC's all-case rate times this ... |
+| 422 | `CausesOfDeath.POLIO_DEATHS_PER_PARALYTIC` | `481.0 / 4_963` | About one paralytic case in ten died: 481 of 1953's 4,963 paralytic cases, the Year Book's own pair [PO-3]; a later year with no deaths found (1949, 1954-56, 1961-62) takes PHAC's paralytic rate ti... |
+| 448 | `CausesOfDeath.POLIO_UNDER_15_1926` | `.70` | In 1926, 70% of polio's dead were children under fifteen [PO-3]... |
+| 451 | `CausesOfDeath.POLIO_UNDER_15_1953` | `.30` | ...in 1953, 30% [PO-3]... |
+| 454 | `CausesOfDeath.POLIO_OVER_20_1953` | `.609` | ...and in 1953, 60.9% were over twenty [PO-3]... |
+| 457 | `CausesOfDeath.POLIO_OVER_20_1926` | `(1 - POLIO_UNDER_15_1926) * POLIO_OVER_20_1953 /(1 - POLIO_UNDER_15_1953)` | ...and in 1926 the fifteen-and-over split as in 1953 (est.: no figure for 1926 was found). |
+| 460 | `CausesOfDeath.POLIO_UNDER_5` | `26` | Texas's 1952 polio deaths: 26% under five [PO-33]... |
+| 463 | `CausesOfDeath.POLIO_5_TO_9` | `18` | ...18% at five to nine... |
+| 466 | `CausesOfDeath.POLIO_10_TO_14` | `9` | ...and 9% at ten to fourteen: the one split of the under-fifteens' deaths by age found, taken for both years (est.). |
+| 469 | `CausesOfDeath.POLIO_OLDEST` | `70` | The over-twenties' deaths are counted to seventy (est.): none was found by age past twenty, and polio took the young and the young adults [PO-2, PO-8]. |
+| 472 | `CausesOfDeath.POLIO_AGES_FROM` | `1926, POLIO_AGES_TO = 1953` | The years of the two patterns: 1926's held back to 1900, 1953's held after it, linear between (est., health.md 5). |
+| 532 | `CausesOfDeath.MILK_TB` | `.85` | Pasteurised milk (PM1) leaves TB at this factor: about 15% of TB cases came from dairy, c.1900 [MOH-MILK]. |
+| 535 | `CausesOfDeath.MILK_FROM` | `1914 + 5 / 12.0` | The milk's step starts in history at Toronto's by-law, June 1914 [TOR-MILK]... |
+| 538 | `CausesOfDeath.MILK_YEARS` | `1` | ...and takes this many years, a city's milk being pasteurised within a year of its by-law (est.). |
+| 546 | `CausesOfDeath.TOXOID_OUTBREAK` | `1 -.9 * 40.3 / RATE_1900 [ Cause.OUTBREAK.ordinal() ]` | The diphtheria toxoid (PM3) leaves the childhood outbreaks at this factor: diphtheria killed 40.3 per 100,000 in the US in 1900 [MMWR99], of the outbreaks' RATE_1900, and three doses cut its cases ... |
+| 549 | `CausesOfDeath.TOXOID_FROM` | `1925 + 8 / 12.0` | The toxoid's step starts in history with Connaught's trials, September 1925 [CON-D]... |
+| 552 | `CausesOfDeath.TOXOID_YEARS` | `1931 - TOXOID_FROM` | ...and ends with Hamilton's 5 cases and no deaths in 1931 [CON-D]. |
+| 555 | `CausesOfDeath.SULFA_PNEUMONIA` | `.75` | Sulfa (PM4) leaves pneumonia at this factor: deaths -17% to -32%, US 1937-43, -25% taken [JLS]; the PNEUMONIA knots' 1937 to 1940. |
+| 558 | `CausesOfDeath.SULFA_CHILDBIRTH` | `.7` | Sulfa leaves mothers' deaths at this factor: -24% to -36%, -30% taken [JLS]; the CHILDBIRTH knots' 1937 to 1940. |
+| 561 | `CausesOfDeath.SULFA_FROM` | `1937` | Sulfa's step starts in history in 1937, when Canada had it [SULF]... |
+| 564 | `CausesOfDeath.SULFA_YEARS` | `3` | ...and takes the knots' three years. |
+| 567 | `CausesOfDeath.PENICILLIN_CHILDBIRTH` | `2.8 /(5.8 *.7)` | Penicillin (PM5) leaves mothers' deaths at this factor: 2.8 per 1,000 births in 1944 against sulfa's 1940 level [SC-B51]; the CHILDBIRTH knots' 1940 to 1944. |
+| 570 | `CausesOfDeath.PENICILLIN_FROM` | `1940` | Penicillin's step starts in history in 1940, the knot before 1944's... |
+| 573 | `CausesOfDeath.PENICILLIN_YEARS` | `4` | ...and takes the knots' four years. |
+| 576 | `CausesOfDeath.STREPTOMYCIN_TB` | `.26` | Streptomycin (PM6) leaves TB at this factor: deaths within six months 27% to 7% (MRC trial, 1946-48), .26 taken [STREP]; the TB knots' 1948 to 1952. |
+| 579 | `CausesOfDeath.STREPTOMYCIN_FROM` | `1948` | Streptomycin's step starts in history in 1948, when Canada had it [R4]... |
+| 582 | `CausesOfDeath.STREPTOMYCIN_YEARS` | `4` | ...and takes the knots' four years. |
+| 606 | `CausesOfDeath.ISCHAEMIC_SHARE_2000` | `.77` | The share of heart deaths that were ischaemic heart disease in 2000, c: .77 (HD-1, 2011 standard; health.md 4). |
+| 609 | `CausesOfDeath.ATTACK_SHARE_2004` | `.33` | The share of heart deaths that were heart attacks in 2004, a: .36 in 2000 falling to .21 in 2023 (HD-1), about .33 in 2004 (health.md 4). |
+| 612 | `CausesOfDeath.ONTARIO_CORONARY_FALL` | `.35` | Ontario's coronary deaths at 25-84 fell 35%, 191 to 125 per 100,000, from 1994 to 2005; the treatments and risk factors below are shares of that fall [HD-24]. |
+| 620 | `CausesOfDeath.INSULIN_TEEN` | `2.9 / 5.0` | Insulin (PM2) leaves the teens' diabetes at this factor: the US registration states' rate at 15-24, the ages the teens' H reads, fell from 5.0 in 1922 to 2.9 in 1925, -42% [DK-9]. |
+| 623 | `CausesOfDeath.INSULIN_ADULT` | `1 -.15 *.46` | ...and the adults' at this factor (est.): the under-35s, about .15 of the band's diabetes deaths in 1921, fell 46% [DK-9]; the old did not improve (health.md 4). |
+| 626 | `CausesOfDeath.INSULIN_FROM` | `1922` | Insulin's step starts in history in January 1922, Leonard Thompson's first injection [DK-15]... |
+| 629 | `CausesOfDeath.INSULIN_YEARS` | `3` | ...and takes the three years over which the registration states' rates fell, 1922 to 1925 [DK-9]. |
+| 632 | `CausesOfDeath.ANGIOPLASTY_HEART` | `1 -.08 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Angioplasty (M7) leaves heart disease at this factor (est.): the first treatment of a heart attack was 8% of Ontario's fall [HD-24], on the ischaemic share. |
+| 635 | `CausesOfDeath.ANGIOPLASTY_FROM` | `1978` | Angioplasty's step starts in history in 1978, the year after Gruentzig's first, September 1977 [HD-41]... |
+| 638 | `CausesOfDeath.ANGIOPLASTY_YEARS` | `22` | ...and takes until 2000 (health.md 4). |
+| 641 | `CausesOfDeath.STATIN_HEART` | `1 -.23 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000` | Statins (M10) leave heart disease at this factor (est.): cholesterol was 23% of Ontario's fall [HD-24], all of it given to statins though part was diet, on the ischaemic share. |
+| 644 | `CausesOfDeath.STATIN_FROM` | `1988` | The statins' step starts in history in 1988, the year after the first (Sep 1987)... |
+| 647 | `CausesOfDeath.STATIN_YEARS` | `17` | ...and takes until 2005 (health.md 4). |
+| 650 | `CausesOfDeath.SMOKING_BAN_HEART` | `1 -(1 -.83) * ATTACK_SHARE_2004` | The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack ... |
+| 657 | `CausesOfDeath.SMOKING_BAN_FROM` | `2004 + 9 / 12.0` | The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003 to 2006) [HD-40], never before the row: a city that finds it... |
+| 660 | `CausesOfDeath.SMOKING_BAN_YEARS` | `2` | ...and takes two years. |
+| 663 | `CausesOfDeath.IMATINIB_CANCER` | `1 - 203.0 / 62_672 *.5` | Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. |
+| 666 | `CausesOfDeath.IMATINIB_FROM` | `2001 + 4 / 12.0` | Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... |
+| 669 | `CausesOfDeath.IMATINIB_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 672 | `CausesOfDeath.CHECKPOINT_CANCER` | `1 -.0153 *(1 -.68)` | Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. |
+| 675 | `CausesOfDeath.CHECKPOINT_FROM` | `2011 + 2 / 12.0` | Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... |
+| 678 | `CausesOfDeath.CHECKPOINT_YEARS` | `5` | ...and takes five years (health.md 4). |
+| 681 | `CausesOfDeath.PCV7_PNEUMONIA` | `1 -.39` | The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. |
+| 684 | `CausesOfDeath.PCV7_FROM` | `2002` | Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... |
+| 687 | `CausesOfDeath.PCV7_YEARS` | `4` | ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). |
+| 690 | `CausesOfDeath.ALL_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class))` | Every band. |
+| 693 | `CausesOfDeath.UNSWUNG` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT,...` | The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. |
+| 697 | `CausesOfDeath.HEART_BANDS` | `java.util.Collections.unmodifiableSet(java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR))` | Ontario's ages, 25-84, the heart rows' bands: adults and seniors. |
+| 727 | `CausesOfDeath.SALK_POLIO` | `1 -.997` | The polio vaccine (M3) leaves polio at this factor: US paralytic cases fell 99.7% in ten years (M3's row [M-M1a]; health.md 5). |
+| 733 | `CausesOfDeath.SALK_FROM` | `1955 + 3 / 12.0` | Its step starts in history in April 1955, when Connaught's Salk vaccine went into Canadian arms (grades 1-3) and the row's own month (research.json M3) [PO-2, PO-3], so a find ahead takes it from n... |
+| 736 | `CausesOfDeath.SALK_YEARS` | `10` | ...and takes the ten years of the 99.7% (health.md 5). |
+| 739 | `CausesOfDeath.STEPS` | `List.of(new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS), new Step("PM3", Caus...` | Every step, in the catalogue's order: R2f's and MED4's on the excess of 1900, then MED3's on today's base. |
+| 814 | `CausesOfDeath.SPLIT` | `new double [ CAUSES.length ] [ BANDS.length ]` |  |
+| 924 | `CausesOfDeath.RATE_2024` | `{ { 0, 0, 0, 0, 0, 0 }, {.123,.012, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0,.141,...` | Canada's 2024 death rate of each cause in each band, per 100,000 a year, [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics Canada 13-10-0394-01, 13-10-0392-01 and 13-10-09... |
+| 946 | `CausesOfDeath.HEART_H` | `{ { 1900, 2.48 }, { 1910, 3.23 }, { 1920, 3.51 }, { 1930, 4.38 }, { 1940, 5.23 }, { 195...` | Heart disease's history factor, all ages: its age-standardized rate in a year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000 [HD-1], Canada's circulatory ratio 1950-2000 chained o... |
+| 954 | `CausesOfDeath.STROKE_H` | `{ { 1900, 9.02 }, { 1910, 8.81 }, { 1920, 8.81 }, { 1930, 7.53 }, { 1940, 6.55 }, { 195...` | Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). |
+| 965 | `CausesOfDeath.CANCER_H` | `{ { 1900,.789 }, { 1910,.984 }, { 1920, 1.093 }, { 1930, 1.200 }, { 1940, 1.291 }, { 19...` | Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape before [CA-12] (est.). |
+| 978 | `CausesOfDeath.DIABETES_TEEN_H` | `{ { 1900, 4.2 /.185 }, { 1921, 4.8 /.185 }, { 1922, 5.0 /.185 }, { 1925, 2.9 /.185 }, {...` | Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024 rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1... |
+| 982 | `CausesOfDeath.DIABETES_ADULT_H` | `{ { 1900, 2.7 }, { 1921, 4.2 }, { 1922,(26.2 / 6.0 + 73.7 / 15.4) / 2 }, { 1925,(23.1 /...` |  |
+| 986 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16...` |  |
+| 990 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
+| 996 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
+| 1008 | `CausesOfDeath.PNEUMONIA_BABY_H` | `{ { PCV7_FROM, 1 / PCV7_PNEUMONIA }, { PCV7_FROM + PCV7_YEARS, 1 } }` | The babies' pneumonia's, named at today's level (MED3): today's over the infants' vaccine's factor before Canada's programmes, falling to today's by their end, so that history holds M11's step (hea... |
+| 1042 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
+| 1045 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
+| 1048 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
+| 1050 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
+| 1258 | `CausesOfDeath.MONTHS` | `12` |  |
+| 1516 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 1622 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
+| 1625 | `CausesOfDeath.CAUSES_BEFORE_MED4` | `Cause.KIDNEY.ordinal() + 1` | The causes a save from MED2 to MED3 holds: the seven and today's five, no polio. |
+| 1628 | `CausesOfDeath.BEFORE_MED4` | `stateLength(CAUSES_BEFORE_MED4)` | A state from MED2 to MED3: getState()'s layout for those twelve causes. |
 
 ### CellSpread.java ([map](map/CellSpread.md))
 
@@ -1987,7 +2012,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7372 | `GameVersion.VERSION` | `"0.9.292"` | Bump on release. |
+| 7372 | `GameVersion.VERSION` | `"0.9.293"` | Bump on release. |
 | 8403 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8474 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads: a batch that bumps SAVE_FORMAT because an older save would load wrongly raises this to the new format in the same batch, so that save is refused cleanly (is... |
 | 8482 | `GameVersion.NAME` | `"Civic Ledger"` | The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose Civic Ledger, the name itch.io and the releases already wore). |
@@ -2492,11 +2517,40 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 14 | `HousingMarket.SAVINGS_MONTHS` | `12` | Liquid savings can fund one year of recurring housing; no unfunded credit is assumed. |
 
+### HousingPicture.java ([map](map/HousingPicture.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 90 | `HousingPicture.ON_SITE` | `"#8a9bb0"` | The dashed outline of what is on site, and the hatching of what is listed (in each part's own colour). |
+| 93 | `HousingPicture.INCLUDED` | `"#7e6bd6", LEASED = "#5b8def", FREE = "#3a4a63", UNSERVED = "#e0714f", PRIVATE_USED = "...` | The parking bars' parts: S = I + L + V, then the cars with no bay; the private bays used and not. |
+| 99 | `HousingPicture.ROW` | `30, BAR = 14, ICON = 22` | A form's row, px; its bar's height; its pictogram's size. |
+| 102 | `HousingPicture.BAR_X` | `230, COUNT_ROOM = 170` | Where a row's bar starts (its pictogram and name stand left of it), and the room kept right of the widest bar for its count. |
+| 105 | `HousingPicture.TOP` | `8, BOTTOM = 8, GAP = 14, LEGEND_LINE = 18` | The picture's top and bottom margins, the gap over the parking and over the legend, a legend line. |
+| 108 | `HousingPicture.LEAST_WIDTH` | `BAR_X + COUNT_ROOM + 120` | The least the picture is drawn at: a bar needs some room right of the names. |
+| 111 | `HousingPicture.NAME_SIZE` | `11, COUNT_SIZE = 10.5, LEGEND_SIZE = 10.5` | The words' size and the names' and the counts'. |
+| 115 | `HousingPicture.PARKING` | `"parking"` |  |
+| 231 | `HousingPicture.PARKING_HEAD` | `"PARKING · SHARED BAYS S = I + L + V, AND THE CARS WITH NONE"` | The heading over the parking's bars. |
+| 343 | `HousingPicture.STRIP_HEAD` | `"THIS MONTH, BY WHO PAYS AND WHO WAITS"` | The strip's heading and its words. |
+| 344 | `HousingPicture.STRIP_WORDS` | `"every figure the model's own; a bar's parts in the picture's colours"` |  |
+| 346 | `HousingPicture.STRIP_ACROSS` | `4` | The strip's cells a row on the wide page: all eight in one row left each too narrow for its lines' words and figures. |
+| 376 | `HousingPicture.SELLER_WORDS` | `{ "from Real Estate", "from estates", "from leavers", "from defaults", "spare homes" }` | The sellers' words in HomeMarket's SELLERS order. |
+| 518 | `HousingPicture.TABLE_HEADS` | `List.of("form · home", "homes", "on site", "owners'", "let", "empty", "listed", "rent",...` | The table's columns. |
+| 557 | `HousingPicture.LISTINGS_MOST` | `12` | The most rows of listings the page writes; the rest are summed in one line. |
+
 ### HousingRecipe.java ([map](map/HousingRecipe.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 13 | `HousingRecipe.MAX_CLASSES` | `32` | Initial catalogue budget, independent of the population represented. |
+
+### HousingView.java ([map](map/HousingView.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 37 | `HousingView.DUST` | `1e-6` | A difference in homes, bays or households below which two counts are the same count (the inventory's own tolerance is finer). |
+| 41 | `HousingView.Tenure.NONE` | `new Tenure(0, 0, 0, 0)` |  |
+| 185 | `HousingView.REAL_ESTATE` | `"Real Estate"` | The landlords' word for themselves as a seller. |
+| 292 | `HousingView.SELLERS` | `5` | The sellers HomeMarket counts its closes by (its SELLERS), in its order. |
 
 ### HydroSites.java ([map](map/HydroSites.md))
 
@@ -5156,7 +5210,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (2005 constants)
+## interface (2006 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -6286,12 +6340,12 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3320 | `KeptBench.FUNDING_CAP_TITLE` | `"THE HIGHEST YIELD YOU WILL TAKE"` | The title over the funding page's cap chips, as BuildScreen.shortAnswers() writes it. |
 | 3455 | `KeptBench.ABSENT` | `"absent"` | What hoverKept() says when the page has no node of the kind asked for. |
 | 3674 | `KeptBench.CENTRAL_DIALS` | `CentralBankScreen.DIALS` | The central bank's The dials page (UX22): the policy rate, the target, how strictly, the holdings, the advances, the currency and its reform - central(name, CENTRAL_DIALS) draws it. |
-| 5195 | `KeptBench.PRECISE` | `Boolean.getBoolean("keptbench.precise")` | Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). |
-| 5607 | `KeptBench.TAXES_UNLINKED` | `PolicyScreen.UNLINKED` | The line Taxes keeps open once its income rates are a dial each, not the one (PolicyScreen.UNLINKED): policy(...)'s `open`. |
-| 6685 | `KeptBench.PEOPLE_GROUPS` | `List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLDS", "WORK"...` | People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. |
-| 7534 | `KeptBench.WALK_UNIT` | `100, WALK_FIGURE_ROOM = 100` | The money the walks of walkAxisProbe() are made of, and the width a page gives a figure beside the name and the bar. |
-| 7537 | `KeptBench.LOOK_PROPERTIES` | `{ "translateX", "translateY", "translateZ", "layoutX", "layoutY", "scaleX", "scaleY", "...` | The names of what bitDifference() compares: a node's look, a region's size beyond it, a node's bounds in its parent. |
-| 7692 | `KeptBench.RECURRING_LINES` | `{ "Raised by issuing paper", "Principal repaid", "Interest that was no cash", "Gain(los...` | KS1-Gov: the rows a scope parks are the ones last asked for. |
+| 5201 | `KeptBench.PRECISE` | `Boolean.getBoolean("keptbench.precise")` | Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). |
+| 5613 | `KeptBench.TAXES_UNLINKED` | `PolicyScreen.UNLINKED` | The line Taxes keeps open once its income rates are a dial each, not the one (PolicyScreen.UNLINKED): policy(...)'s `open`. |
+| 6691 | `KeptBench.PEOPLE_GROUPS` | `List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLDS", "WORK"...` | People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. |
+| 7540 | `KeptBench.WALK_UNIT` | `100, WALK_FIGURE_ROOM = 100` | The money the walks of walkAxisProbe() are made of, and the width a page gives a figure beside the name and the bar. |
+| 7543 | `KeptBench.LOOK_PROPERTIES` | `{ "translateX", "translateY", "translateZ", "layoutX", "layoutY", "scaleX", "scaleY", "...` | The names of what bitDifference() compares: a node's look, a region's size beyond it, a node's bounds in its parent. |
+| 7698 | `KeptBench.RECURRING_LINES` | `{ "Raised by issuing paper", "Principal repaid", "Interest that was no cash", "Gain(los...` | KS1-Gov: the rows a scope parks are the ones last asked for. |
 
 ### Ladder.java ([map](map/Ladder.md))
 
@@ -7223,42 +7277,43 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 4794 | `SectorScreen.WAITING_INFO` | `"This business wants to build and there is nowhere to put it.It is the one " + "refusal...` | The waiting-on-ground alert's (i). |
 | 5179 | `SectorScreen.EQUIPMENT_INFO` | `"A piece is fitted only when it pays over its own life: what it saves a month, counted ...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
 | 5384 | `SectorScreen.FLOW_INFO` | `"Each row's money is the month the books closed on - the Income page's - and its " + "u...` | The flow's money and units: which month each is (SectorFlow's two months). |
-| 5452 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, the road, he...` | The (i) of WHAT HOLDS THE PLANT. |
-| 5457 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid gives it ...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
-| 5629 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it " + "boug...` | What the strip's (i) says. |
-| 5639 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses...` | The siding line's (i) is its own sentence; the plant card's. |
-| 5646 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
-| 5736 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
-| 5978 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
-| 5980 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
-| 5982 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the world." + "...` | ...and the (i)'s words: the picture read from left to right. |
-| 6324 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
-| 6440 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled to " + "wh...` | What the materials card's (i) says: the picture read from left to right. |
-| 6673 | `SectorScreen.SECTOR_INFO` | `"On the left is what the month bought, by who sold it: another sector here, the househo...` | What the sector card's (i) says: the picture read from left to right. |
-| 6686 | `SectorScreen.SECTOR_STRIP_WORDS` | `"a works' bar its run, then what holds it · a feed's or a sale's bar the city's share "...` | The words beside the strip's heading under a sector's picture. |
-| 6995 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under the city's ...` | What the oil industry's (i)s say. |
-| 7001 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its feed, less" ...` | ...THE REFINERY's, its units' table... |
-| 7006 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, the" + " wor...` | ...PRODUCTS', crude's and the nine products' table... |
-| 7010 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for the next"...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
-| 7016 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot take lapses"` | The Fill card's caveat under its effects... |
-| 7018 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the" + " refi...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
-| 7022 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
-| 7025 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
-| 7448 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
-| 7451 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
-| 7594 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "railway an...` | What the division strip's (i) says. |
-| 7600 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "world's lo...` | The legs card's (i). |
-| 7608 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each sector's is ...` | The shippers card's (i). |
-| 7815 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
-| 7854 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
-| 8003 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " + "carry t...` | Haulage's fleet card's (i). |
-| 8008 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "cost plus a...` | Haulage's price card's (i). |
-| 8155 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." + "The tra...` | The railway's fleet card's (i). |
-| 8162 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " + "same ton...` | The railway's price card's (i). |
-| 8192 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + "against w...` | The berths card's (i). |
-| 8336 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of the way " + ...` | THE SHELF's (i). |
-| 8474 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
-| 8510 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
+| 5455 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, the road, he...` | The (i) of WHAT HOLDS THE PLANT. |
+| 5460 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid gives it ...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
+| 5632 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it " + "boug...` | What the strip's (i) says. |
+| 5642 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses...` | The siding line's (i) is its own sentence; the plant card's. |
+| 5649 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
+| 5739 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
+| 5981 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
+| 5983 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
+| 5985 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the world." + "...` | ...and the (i)'s words: the picture read from left to right. |
+| 6327 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
+| 6443 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled to " + "wh...` | What the materials card's (i) says: the picture read from left to right. |
+| 6675 | `SectorScreen.HOMES_INFO` | `"Each form of home standing in the city, or on site, is one row: its building's " + "pi...` |  |
+| 6895 | `SectorScreen.SECTOR_INFO` | `"On the left is what the month bought, by who sold it: another sector here, the househo...` | What the sector card's (i) says: the picture read from left to right. |
+| 6908 | `SectorScreen.SECTOR_STRIP_WORDS` | `"a works' bar its run, then what holds it · a feed's or a sale's bar the city's share "...` | The words beside the strip's heading under a sector's picture. |
+| 7217 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under the city's ...` | What the oil industry's (i)s say. |
+| 7223 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its feed, less" ...` | ...THE REFINERY's, its units' table... |
+| 7228 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, the" + " wor...` | ...PRODUCTS', crude's and the nine products' table... |
+| 7232 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for the next"...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
+| 7238 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot take lapses"` | The Fill card's caveat under its effects... |
+| 7240 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the" + " refi...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
+| 7244 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
+| 7247 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
+| 7670 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
+| 7673 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
+| 7816 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "railway an...` | What the division strip's (i) says. |
+| 7822 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "world's lo...` | The legs card's (i). |
+| 7830 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each sector's is ...` | The shippers card's (i). |
+| 8037 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
+| 8076 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
+| 8225 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " + "carry t...` | Haulage's fleet card's (i). |
+| 8230 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "cost plus a...` | Haulage's price card's (i). |
+| 8377 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." + "The tra...` | The railway's fleet card's (i). |
+| 8384 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " + "same ton...` | The railway's price card's (i). |
+| 8414 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + "against w...` | The berths card's (i). |
+| 8558 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of the way " + ...` | THE SHELF's (i). |
+| 8696 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
+| 8732 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
 
 ### ServicesScreen.java ([map](map/ServicesScreen.md))
 
@@ -7274,47 +7329,47 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 854 | `ServicesScreen.MONEY_NAME` | `130, MONEY_NAME_NARROW = 78` | The width of a money row's name, wide and in the panel. |
 | 1011 | `ServicesScreen.SICK_INFO` | `String.format("The bar is today's sick rate split into what makes it, in points of the ...` | The sick rate's (i): what the bar is, its floor and its cap, and why it is a cost of output and not of wages. |
 | 1119 | `ServicesScreen.CAUSES_OF_DEATH_INFO` | `"What people died of in 1900, and how many still do.Each cause " + "follows Canada's ow...` | What people die of's (i): the seven causes of 1900, that each follows Canada's own history, that a city short of water, food or care dies of them sooner, and that the children's share sits inside c... |
-| 1391 | `ServicesScreen.BURIAL_INFO` | `"A household that can save a plot's price over ten years chooses burial; " + "the ones ...` | The burial choice (the death care page's note). |
-| 1425 | `ServicesScreen.LONG_SICK_INFO` | `String.format("Everybody sick this month, by how long they have been ill: the left bar ...` | The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). |
-| 1434 | `ServicesScreen.RECOVERY_INFO` | `String.format("The share of the sick who get better in a month: %.0f%% with no general ...` | What care cures, in words. |
-| 1550 | `ServicesScreen.INFANT_DEATHS_INFO` | `"The largest single effect in the health model — an uncovered city loses babies at many...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
-| 1611 | `ServicesScreen.PLOTS_INFO` | `"Plots are consumed permanently — the land never comes back, and a cemetery " + "cannot...` | Plots are permanent (the ground's note). |
-| 1615 | `ServicesScreen.CREMATORIA_INFO` | `"A rate rather than a stock, and it needs almost no land — which makes it " + "the answ...` | The crematoria's note. |
-| 2278 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
-| 2281 | `ServicesScreen.DISEASES_GONE` | `diseasesDownWords()` | What the wide page says where the diseases of 1900 are down to today's level, and which of them still kill (MED2). |
-| 2294 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
-| 2316 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No care building stands; nothing is spent.", HEALTH_BOOKS_NOT_RUN = "Nothing was spent...` |  |
-| 2330 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
-| 2333 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
-| 2372 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
-| 2387 | `ServicesScreen.GAUGES_WORDS` | `"The wage return and who can afford it read off live wages, so they answer the question...` | What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. |
-| 2391 | `ServicesScreen.NOBODY_WOULD_COME` | `"Nobody would come, at today's wages and tuition: a school built now would teach nobody."` | What a course page says first where nobody would come: the school would teach nobody. |
-| 2419 | `ServicesScreen.SCHOOLS` | `"Schools", AFTER_SCHOOL = "After school"` | Education's pages after the overview (UX20): the basic ladder as steps, and the qualification ladder with the schools above it. |
-| 2680 | `ServicesScreen.SUBSIDY_INFO` | `"The subsidy is one dial for every course in the city, on the Policy screen, beside the...` | What the subsidy is, as the seat's price line said it: one dial, and what its ends do. |
-| 2785 | `ServicesScreen.WOULD_COME_ROWS` | `4` | The most rows the overview's group draws: the rest are one line. |
-| 2880 | `ServicesScreen.QUALIFICATION_INFO` | `"Pay after cost is a whole path: every fee along it after subsidy, and nothing earned w...` | What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). |
-| 3106 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
-| 3124 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
-| 3313 | `ServicesScreen.DIPLOMA_INFO` | `"Teens age out at a steady rate and the ones who were in school leave with " + "a diplo...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
-| 3321 | `ServicesScreen.LADDER_INFO` | `String.format("The ladder serves the minimum of its three stages, not the average — the...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
-| 3331 | `ServicesScreen.PROFESSIONS_INFO` | `"A band row on the People screen can say the city has eight hundred " + "graduates and ...` | The professions page's sentence. |
-| 3486 | `ServicesScreen.GATES_INFO` | `String.format("The funnel is why that many and not more.Who could enrol holds the level...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
-| 3498 | `ServicesScreen.COULD_ENROL` | `"Who holds the level this course takes, in the workforce - and for a " + "professional ...` | Who could enrol, in words (the old page's note). |
-| 3502 | `ServicesScreen.RETURN_INFO_PREFIX` | `"How much better off somebody is for doing it - 0 means not worth it.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
-| 3771 | `ServicesScreen.POWER_INFO` | `"Power is counted in kilowatts, a rate - the screens wrote watts until " + "0.7.28, a t...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
-| 3781 | `ServicesScreen.BROWNOUT_INFO` | `"Every industrial and commercial building's output is cut in proportion " + "— a browno...` | A brownout's (i), as the grid's old alert said it. |
-| 3786 | `ServicesScreen.WATER_INFO` | `"Water is counted in units of 10,000 gallons a month.The people draw " + "their own(res...` | The water row's (i). |
-| 3967 | `ServicesScreen.CAUSES_INFO` | `"Every adult at liberty is counted once, at the heaviest reason they have.The" + " last...` | The causes' (i). |
-| 3973 | `ServicesScreen.STOLEN_INFO` | `"What is stolen goes to the offenders' households.The killings are next" + " month's de...` | What is stolen, and the injured (the old "what it did" note). |
-| 3977 | `ServicesScreen.CAUGHT_INFO` | `"Anybody caught with no staffed cell free stays on the street and keeps" + " offending....` | Anybody caught with no cell (the prisons' note). |
-| 3982 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("%s officers per 100,000 people.Canada has %s; full coverage is ...` | The officers against Canada, and the founding constabulary. |
-| 4200 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
-| 4203 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
-| 4380 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Only the founding sc...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
-| 4484 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"The plants sell nothing and cost nothing this month."` | ...and the one line it is. |
-| 4546 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No police station or prison stands; nothing is spent.", SAFETY_BOOKS_NOT_RUN = "Nothin...` |  |
-| 4599 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
-| 4602 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
+| 1392 | `ServicesScreen.BURIAL_INFO` | `"A household that can save a plot's price over ten years chooses burial; " + "the ones ...` | The burial choice (the death care page's note). |
+| 1426 | `ServicesScreen.LONG_SICK_INFO` | `String.format("Everybody sick this month, by how long they have been ill: the left bar ...` | The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). |
+| 1435 | `ServicesScreen.RECOVERY_INFO` | `String.format("The share of the sick who get better in a month: %.0f%% with no general ...` | What care cures, in words. |
+| 1551 | `ServicesScreen.INFANT_DEATHS_INFO` | `"The largest single effect in the health model — an uncovered city loses babies at many...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
+| 1612 | `ServicesScreen.PLOTS_INFO` | `"Plots are consumed permanently — the land never comes back, and a cemetery " + "cannot...` | Plots are permanent (the ground's note). |
+| 1616 | `ServicesScreen.CREMATORIA_INFO` | `"A rate rather than a stock, and it needs almost no land — which makes it " + "the answ...` | The crematoria's note. |
+| 2279 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
+| 2282 | `ServicesScreen.DISEASES_GONE` | `diseasesDownWords()` | What the wide page says where the diseases of 1900 are down to today's level, and which of them still kill (MED2). |
+| 2295 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
+| 2317 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No care building stands; nothing is spent.", HEALTH_BOOKS_NOT_RUN = "Nothing was spent...` |  |
+| 2331 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
+| 2334 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
+| 2373 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
+| 2388 | `ServicesScreen.GAUGES_WORDS` | `"The wage return and who can afford it read off live wages, so they answer the question...` | What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. |
+| 2392 | `ServicesScreen.NOBODY_WOULD_COME` | `"Nobody would come, at today's wages and tuition: a school built now would teach nobody."` | What a course page says first where nobody would come: the school would teach nobody. |
+| 2420 | `ServicesScreen.SCHOOLS` | `"Schools", AFTER_SCHOOL = "After school"` | Education's pages after the overview (UX20): the basic ladder as steps, and the qualification ladder with the schools above it. |
+| 2681 | `ServicesScreen.SUBSIDY_INFO` | `"The subsidy is one dial for every course in the city, on the Policy screen, beside the...` | What the subsidy is, as the seat's price line said it: one dial, and what its ends do. |
+| 2786 | `ServicesScreen.WOULD_COME_ROWS` | `4` | The most rows the overview's group draws: the rest are one line. |
+| 2881 | `ServicesScreen.QUALIFICATION_INFO` | `"Pay after cost is a whole path: every fee along it after subsidy, and nothing earned w...` | What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). |
+| 3107 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
+| 3125 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
+| 3314 | `ServicesScreen.DIPLOMA_INFO` | `"Teens age out at a steady rate and the ones who were in school leave with " + "a diplo...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
+| 3322 | `ServicesScreen.LADDER_INFO` | `String.format("The ladder serves the minimum of its three stages, not the average — the...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
+| 3332 | `ServicesScreen.PROFESSIONS_INFO` | `"A band row on the People screen can say the city has eight hundred " + "graduates and ...` | The professions page's sentence. |
+| 3487 | `ServicesScreen.GATES_INFO` | `String.format("The funnel is why that many and not more.Who could enrol holds the level...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
+| 3499 | `ServicesScreen.COULD_ENROL` | `"Who holds the level this course takes, in the workforce - and for a " + "professional ...` | Who could enrol, in words (the old page's note). |
+| 3503 | `ServicesScreen.RETURN_INFO_PREFIX` | `"How much better off somebody is for doing it - 0 means not worth it.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
+| 3772 | `ServicesScreen.POWER_INFO` | `"Power is counted in kilowatts, a rate - the screens wrote watts until " + "0.7.28, a t...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
+| 3782 | `ServicesScreen.BROWNOUT_INFO` | `"Every industrial and commercial building's output is cut in proportion " + "— a browno...` | A brownout's (i), as the grid's old alert said it. |
+| 3787 | `ServicesScreen.WATER_INFO` | `"Water is counted in units of 10,000 gallons a month.The people draw " + "their own(res...` | The water row's (i). |
+| 3968 | `ServicesScreen.CAUSES_INFO` | `"Every adult at liberty is counted once, at the heaviest reason they have.The" + " last...` | The causes' (i). |
+| 3974 | `ServicesScreen.STOLEN_INFO` | `"What is stolen goes to the offenders' households.The killings are next" + " month's de...` | What is stolen, and the injured (the old "what it did" note). |
+| 3978 | `ServicesScreen.CAUGHT_INFO` | `"Anybody caught with no staffed cell free stays on the street and keeps" + " offending....` | Anybody caught with no cell (the prisons' note). |
+| 3983 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("%s officers per 100,000 people.Canada has %s; full coverage is ...` | The officers against Canada, and the founding constabulary. |
+| 4201 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
+| 4204 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
+| 4381 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Only the founding sc...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
+| 4485 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"The plants sell nothing and cost nothing this month."` | ...and the one line it is. |
+| 4547 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No police station or prison stands; nothing is spent.", SAFETY_BOOKS_NOT_RUN = "Nothin...` |  |
+| 4600 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
+| 4603 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
 
 ### Settings.java ([map](map/Settings.md))
 
@@ -7643,7 +7698,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3051 constants)
+## harnesses (3055 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -8084,19 +8139,21 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 59 | `CausesOfDeathCheck.CAUSES` | `Cause.values()` |  |
-| 60 | `CausesOfDeathCheck.BANDS` | `AgeBand.values()` |  |
-| 61 | `CausesOfDeathCheck.BABY` | `AgeBand.BABY.ordinal()` |  |
-| 62 | `CausesOfDeathCheck.CHILD` | `AgeBand.CHILD.ordinal()` |  |
-| 63 | `CausesOfDeathCheck.TEEN` | `AgeBand.TEEN.ordinal()` |  |
-| 64 | `CausesOfDeathCheck.ADULT` | `AgeBand.ADULT.ordinal()` |  |
-| 67 | `CausesOfDeathCheck.CITY` | `100_000` | The people in the 1900 city. |
-| 646 | `CausesOfDeathCheck.TABLE_YEARS` | `{ 1921, 1951, 1981 }` | The three life tables' years: Statistics Canada's abridged tables for 1920-22, 1950-52 and 1980-82, both sexes [LT-N]. |
-| 649 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
-| 655 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76633, 73859...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
-| 662 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
-| 1088 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
-| 1103 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
+| 61 | `CausesOfDeathCheck.CAUSES` | `Cause.values()` |  |
+| 62 | `CausesOfDeathCheck.BANDS` | `AgeBand.values()` |  |
+| 63 | `CausesOfDeathCheck.BABY` | `AgeBand.BABY.ordinal()` |  |
+| 64 | `CausesOfDeathCheck.CHILD` | `AgeBand.CHILD.ordinal()` |  |
+| 65 | `CausesOfDeathCheck.TEEN` | `AgeBand.TEEN.ordinal()` |  |
+| 66 | `CausesOfDeathCheck.ADULT` | `AgeBand.ADULT.ordinal()` |  |
+| 69 | `CausesOfDeathCheck.CITY` | `100_000` | The people in the 1900 city. |
+| 660 | `CausesOfDeathCheck.TABLE_YEARS` | `{ 1921, 1951, 1981 }` | The three life tables' years: Statistics Canada's abridged tables for 1920-22, 1950-52 and 1980-82, both sexes [LT-N]. |
+| 663 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
+| 669 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76633, 73859...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
+| 676 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
+| 1120 | `CausesOfDeathCheck.POLIO_1953` | `481 * 36.33 / 5_384` | The source's 1953, per 100,000: 481 dead [PO-3] over the people PHAC's 5,384 cases at 36.33 per 100,000 are of [PO-1]. |
+| 1123 | `CausesOfDeathCheck.POLIO_BY_MONTH` | `{.6,.4,.3,.3,.4, 1.2, 7.6, 29.1, 30.7, 18.6, 7.8, 3.0 }` | The source's season, Jan to Dec: the share of the cases in each month, 1942-51, East North Central [PO-32, Table 9]. |
+| 1295 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
+| 1310 | `CausesOfDeathCheck.ELDERS_1951_ABOVE` | `.4` | How far over the 1951 table the elders may die (HF1): 40%, where TOLERANCE holds them within 25% under it, so a fault that lowers their deaths still reads red there. |
 
 ### CementConcreteCheck.java ([map](map/CementConcreteCheck.md))
 
@@ -9487,6 +9544,13 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 16 | `HousingMarketCheck.JSON` | `new Gson()` |  |
 | 18 | `HousingMarketCheck.SECTOR_ENDOWMENT` | `2_000_000 * PriceLevel.FACTOR` | Two billion present-day dollars of fixture equity, before the first audit opens. |
 
+### HousingViewCheck.java ([map](map/HousingViewCheck.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 63 | `HousingViewCheck.WIDTH` | `1480` | The width every picture here is laid out at (the pane's own, wide enough that nothing is clamped). |
+| 66 | `HousingViewCheck.BASE` | `10, SCALE_UP = 4` | Structures of every form in the base mixed city, and the factor the larger one has (section 5). |
+
 ### HungerCheck.java ([map](map/HungerCheck.md))
 
 | line | constant | value | says |
@@ -9669,33 +9733,33 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3976 | `KeptCheck.PICTURE_MONTHS` | `6` | The months the pictures are watched through (section 50): each month a repaint or not, and a page built new beside it. |
 | 3982 | `KeptCheck.NOT_PLAIN` | `java.util.Set.of(Sectors.RETAIL, Sectors.RESTAURANTS, Sectors.LUXURY_RETAIL, Sectors.RE...` | The keys a plain business is not taken from: the shops, the kitchens, the counters, the landlords, the haulier and the fuel's two. |
 | 4055 | `KeptCheck.R5_MONTHS` | `6` | The months each of the research sections plays on its page, kept over last month's nodes against a page built new. |
-| 4787 | `KeptCheck.SWING_STEPS` | `3` | How many of its printed steps the swing moves the business's net income by each month (KS2): past a rounding with room to spare. |
-| 5129 | `KeptCheck.BANK_FOLDS` | `{ { "Profit", "profit:statement", "Interest earned", "Fees", "Provisions for loans expe...` | What the Bank's folds hold, by page: the fold's key, then the lines a player opens inside it (each a key the page's own bookLine opens by). |
-| 5588 | `KeptCheck.PAPER` | `{ { "Note", "12", "" }, { "Float", "5", "" }, { "Serial", "10", "" }, { "Term", "10", "...` | The paper the money sections sell, one of each kind the Borrow page offers (and a callable bond too): {kind, term, "callable" or ""}. |
-| 5596 | `KeptCheck.SELL_ORDER` | `{ 4, 0, 1, 2, 3, 5 }` | The order sellPaper sells PAPER in: the 20-year bond first, the piece that falls due last, which sections 64, 66 and 67 draw for dozens of months, then the rest as PAPER has them. |
-| 5864 | `KeptCheck.IN_THE_PANEL` | `2` | How many of the book's kinds of line, and of the market's bonds, are opened in the panel: the ones that run longest. |
-| 6460 | `KeptCheck.SETTLED_WATCH` | `3` | The months a lot the let-go month settled is watched through in 63: its page and its two reviews, a month landing after each. |
-| 6464 | `KeptCheck.FUND_PAY_IN_ISSUES` | `200` | What 61 pays into a fund that holds nothing, in the city's smallest bond issues: a fund with something to buy whatever the treasury holds (FS5). |
-| 6467 | `KeptCheck.FUND_HELD_DUES` | `3` | How many months of the fund's transfer its cash is kept over while 63's choices are watched: the transfer is paid from cash, and nothing is sold for it (KF63). |
-| 7193 | `KeptCheck.SHOW_MORE_PRESSES` | `2, SHOW_MORE_MONTHS = 3` | The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). |
-| 7557 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
-| 7733 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
-| 7736 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
-| 7746 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
-| 7749 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
-| 7934 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "BuybackLadder")` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
-| 8906 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
-| 9130 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
-| 9133 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
-| 9136 | `KeptCheck.PINNED_BAND` | `"Your rate is pinned at the top of the curve"` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
-| 9658 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
-| 9941 | `KeptCheck.DIALS` | `KeptBench.CENTRAL_DIALS` | The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. |
-| 11901 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
-| 12468 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
-| 12706 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
-| 12818 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
-| 13396 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
-| 13907 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
+| 4791 | `KeptCheck.SWING_STEPS` | `3` | How many of its printed steps the swing moves the business's net income by each month (KS2): past a rounding with room to spare. |
+| 5133 | `KeptCheck.BANK_FOLDS` | `{ { "Profit", "profit:statement", "Interest earned", "Fees", "Provisions for loans expe...` | What the Bank's folds hold, by page: the fold's key, then the lines a player opens inside it (each a key the page's own bookLine opens by). |
+| 5592 | `KeptCheck.PAPER` | `{ { "Note", "12", "" }, { "Float", "5", "" }, { "Serial", "10", "" }, { "Term", "10", "...` | The paper the money sections sell, one of each kind the Borrow page offers (and a callable bond too): {kind, term, "callable" or ""}. |
+| 5600 | `KeptCheck.SELL_ORDER` | `{ 4, 0, 1, 2, 3, 5 }` | The order sellPaper sells PAPER in: the 20-year bond first, the piece that falls due last, which sections 64, 66 and 67 draw for dozens of months, then the rest as PAPER has them. |
+| 5868 | `KeptCheck.IN_THE_PANEL` | `2` | How many of the book's kinds of line, and of the market's bonds, are opened in the panel: the ones that run longest. |
+| 6464 | `KeptCheck.SETTLED_WATCH` | `3` | The months a lot the let-go month settled is watched through in 63: its page and its two reviews, a month landing after each. |
+| 6468 | `KeptCheck.FUND_PAY_IN_ISSUES` | `200` | What 61 pays into a fund that holds nothing, in the city's smallest bond issues: a fund with something to buy whatever the treasury holds (FS5). |
+| 6471 | `KeptCheck.FUND_HELD_DUES` | `3` | How many months of the fund's transfer its cash is kept over while 63's choices are watched: the transfer is paid from cash, and nothing is sold for it (KF63). |
+| 7197 | `KeptCheck.SHOW_MORE_PRESSES` | `2, SHOW_MORE_MONTHS = 3` | The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). |
+| 7561 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
+| 7737 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
+| 7740 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
+| 7750 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
+| 7753 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
+| 7938 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "BuybackLadder")` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
+| 8910 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
+| 9134 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
+| 9137 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
+| 9140 | `KeptCheck.PINNED_BAND` | `"Your rate is pinned at the top of the curve"` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
+| 9662 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
+| 9945 | `KeptCheck.DIALS` | `KeptBench.CENTRAL_DIALS` | The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. |
+| 11905 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
+| 12472 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
+| 12710 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
+| 12822 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
+| 13400 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
+| 13911 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
 
 ### KeptTimingCheck.java ([map](map/KeptTimingCheck.md))
 
@@ -10352,7 +10416,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 61 | `MedicineCheck.out` | `System.out` | The real output: quietly() swaps System.out, and the log is this. |
 | 157 | `MedicineCheck.TABLE` | `new LinkedHashMap<>()` | Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. |
-| 508 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
+| 510 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
 
 ### MiningCheck.java ([map](map/MiningCheck.md))
 
@@ -11497,7 +11561,7 @@ Generated 2026-12-07 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1214 | `SectorPictureCheck.LAYOUTS` | `{ { IndustryViewCheck.FRAME_WIDTH, IndustryPicture.HEIGHT }, { SankeyPane.WIDE, Industr...` | The layouts each drawn view is laid out at, { width, height }: the card at the 1,389 x 868 window, Wide's, and the pane's camera at 200% (its width and its height times the zoom). |
 | 1432 | `SectorPictureCheck.SLOT` | `7` | The slot each city is saved to, in the scratch folder of its own GameFiles (never one of the player's). |
 | 1435 | `SectorPictureCheck.NOTICE` | `"Who sold and who bought shows once a month has run: these are the books' figures."` | The one line the money form says after a load (SectorView.View.notice()), as the brief's words have it. |
-| 1642 | `SectorPictureCheck.MONTH_PAGE` | `0` | The page a business's picture is first on: SectorScreen.SECTOR_PAGES is { "The month", "The books", "Investors" } and monthPage() puts the "picture" scope first, so it is the first of KeptBench.sec... |
+| 1642 | `SectorPictureCheck.MONTH_PAGE` | `0` | The page a business's picture is first on: SectorScreen.SECTOR_PAGES is { "The month", "The books", "Investors" } and monthPage() puts the "picture" scope on it (first, but under the homes card on ... |
 | 1645 | `SectorPictureCheck.WHEEL` | `2.5, PAN_X = 37, PAN_Y = 21` | The factor the wheel zooms the pane by in section 8, and the pixels the camera is then panned by. |
 
 ### SectorStatementCheck.java ([map](map/SectorStatementCheck.md))

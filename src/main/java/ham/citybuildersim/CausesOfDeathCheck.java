@@ -29,6 +29,8 @@ import java.util.Map;
  *  13. the base conserves: the named and the rest sum to the base by band, every month 1900-2100, and in a real run
  *  14. naming is not dying: the bands and years the study calls a naming keep their deaths; the save holds the book
  *  15. every band's 1921, 1951 and 1981 deaths in the default city against Statistics Canada's life tables
+ *  16. polio (MED4): 1953 per 100,000 in the default city against the source, the July-November season,
+ *      its dead moving up in age from 1926 to 1953, and a city that found M3 in 1940 has no 1953
  *
  * The 1900 city of sections 2, 4, 5 and 6 is Canada's 1901 pyramid at 100,000
  * people with no childcare (the swing at its top), general care for everybody,
@@ -221,13 +223,24 @@ public class CausesOfDeathCheck {
             for (int m = 1; m <= lastMonth; m++) {
                 double h = CausesOfDeath.history(c, m);
                 nonNegative &= h >= 0;
-                if (c != Cause.CHILDBIRTH) notAbove &= h <= 1 + 1e-12;
+                // MED4: polio's epidemics rose above its ordinary 1900 level, as Canada's did from 1927 to 1953 (section 16)
+                if (c != Cause.CHILDBIRTH && c != Cause.POLIO) notAbove &= h <= 1 + 1e-12;
             }
         }
         assertTrue("history is 1 in January 1900 for every cause of 1900", januaryOk);
         assertTrue("...and 0 in January 1980 for every cause but the influenza, whose months carry it", endsOk);
         assertTrue("...never negative in two hundred years", nonNegative);
-        assertTrue("...and never above 1900's value, childbirth aside", notAbove);
+        assertTrue("...and never above 1900's value, childbirth and polio aside", notAbove);
+        boolean polioRisesInItsYears = true;
+        for (int m = 1; m <= lastMonth; m++) {
+            int y = CityCalendar.yearOf(m);
+            if (y < CausesOfDeath.POLIO_FIRST_YEAR || y > CausesOfDeath.polioLastYear()) {
+                polioRisesInItsYears &= CausesOfDeath.history(Cause.POLIO, m) <= 1 + 1e-12;
+            }
+        }
+        assertTrue("...polio above it only in Canada's own years of it, " + CausesOfDeath.POLIO_FIRST_YEAR + " to " + CausesOfDeath.polioLastYear()
+                + ", and there in the epidemics", polioRisesInItsYears && CausesOfDeath.history(Cause.POLIO, month(1953, 8)) > 1
+                && CausesOfDeath.history(Cause.POLIO, month(1937, 8)) > 1);
         double maxBirth = 0;
         int firstUp = Integer.MAX_VALUE, lastUp = 0;
         for (int m = 1; m <= lastMonth; m++) {
@@ -626,6 +639,7 @@ public class CausesOfDeathCheck {
         theBaseConserves();
         namingIsNotDying();
         todaysCausesSaved();
+        polio(model);
 
         Game city = founded();
         realCityBooksTheCauses(city);
@@ -1047,7 +1061,7 @@ public class CausesOfDeathCheck {
         assertTrue("fixture: the book holds named dead of heart disease and an excess of TB", book.getLastNamed(Cause.HEART, AgeBand.ELDER) > 0
                 && book.getLastExcessDeaths(Cause.TB) > 0);
         // a save from before MED2: the seven causes of 1900's last month, totals and ring (cause by cause), and the TB sick
-        int seven = CausesOfDeath.OF_1900.size();
+        int seven = 7;   // R0b's seven: OF_1900 holds polio too since MED4
         double[] old = new double[seven + seven + seven * 12 + 1];
         int at = 0;
         for (int c = 0; c < seven; c++) old[at++] = book.getLastDeaths(CAUSES[c]);
@@ -1064,13 +1078,206 @@ public class CausesOfDeathCheck {
         }
         boolean blank = back.getLastRest() == 0;
         for (Cause c : CausesOfDeath.TODAYS) blank &= back.getTotalDeaths(c) == 0 && back.getYearDeaths(c) == 0 && back.getLastDeaths(c) == 0;
+        blank &= back.getTotalDeaths(Cause.POLIO) == 0 && back.getYearDeaths(Cause.POLIO) == 0;
         for (AgeBand b : BANDS) for (Cause c : CAUSES) blank &= back.getLastNamed(c, b) == 0;
         assertTrue("...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess", kept);
-        assertTrue("...and today's causes nobody dead, the base not yet named", blank);
+        assertTrue("...and today's causes and polio nobody dead, the base not yet named", blank);
         back.book(month(1921, 4), rates, new double[]{1, 1, 1, 1, 1, 1}, base, swungAt(1), null);
         assertTrue("...then the next month names the base on the constant shares",
                 back.getTotalDeaths(Cause.HEART) == back.getLastDeaths(Cause.HEART) && back.getLastNamed(Cause.HEART, AgeBand.ELDER) > 0
                         && back.getTotalDeaths(Cause.TYPHOID) >= 10);
+
+        // a save from MED2 to MED3 (MED4): getState()'s layout for the twelve causes before polio, cut from this book's own state
+        int twelve = CausesOfDeath.CAUSES_BEFORE_MED4, n = CAUSES.length, nb = BANDS.length;
+        assertTrue("fixture: the book holds polio dead, so a save that drops them is seen", book.getLastDeaths(Cause.POLIO) > 0
+                && book.getTotalDeaths(Cause.POLIO) > 0 && twelve == Cause.POLIO.ordinal() && twelve == n - 1);
+        double[] med3 = withoutTheLastCause(state, n, nb);
+        assertTrue("fixture: the MED2-to-MED3 layout is " + CausesOfDeath.BEFORE_MED4 + " numbers", med3.length == CausesOfDeath.BEFORE_MED4
+                && med3.length != state.length && med3.length != CausesOfDeath.BEFORE_MED2);
+        CausesOfDeath fromMed3 = new CausesOfDeath();
+        assertTrue("a save from MED2 to MED3 (twelve causes, " + med3.length + " numbers) is taken", fromMed3.restore(med3));
+        boolean whole = fromMed3.getTbSick() == book.getTbSick() && fromMed3.getLastRest() == book.getLastRest();
+        for (int c = 0; c < twelve; c++) {
+            Cause cause = CAUSES[c];
+            whole &= fromMed3.getLastDeaths(cause) == book.getLastDeaths(cause) && fromMed3.getTotalDeaths(cause) == book.getTotalDeaths(cause)
+                    && fromMed3.getYearDeaths(cause) == book.getYearDeaths(cause) && fromMed3.getLastExcessDeaths(cause) == book.getLastExcessDeaths(cause);
+            for (AgeBand b : BANDS) whole &= fromMed3.getLastNamed(cause, b) == book.getLastNamed(cause, b);
+        }
+        for (AgeBand b : BANDS) whole &= fromMed3.getLastRest(b) == book.getLastRest(b) && fromMed3.getLastBase(b) == book.getLastBase(b);
+        assertTrue("...with its twelve causes' dead, totals, year, excess, named dead, rest, base and TB sick to the bit", whole);
+        assertTrue("...and polio nobody dead", fromMed3.getLastDeaths(Cause.POLIO) == 0 && fromMed3.getTotalDeaths(Cause.POLIO) == 0
+                && fromMed3.getYearDeaths(Cause.POLIO) == 0 && fromMed3.getLastExcessDeaths(Cause.POLIO) == 0);
+        fromMed3.book(month(1921, 4), rates, new double[]{1, 1, 1, 1, 1, 1}, base, swungAt(1), null);
+        assertTrue("...then the next month books polio's dead", fromMed3.getTotalDeaths(Cause.POLIO) == fromMed3.getLastDeaths(Cause.POLIO)
+                && fromMed3.getLastDeaths(Cause.POLIO) > 0);
+    }
+
+    /* ===================================================================
+       16. POLIO (MED4): Canada's own years, July to November, its move up in age, and M3
+       =================================================================== */
+
+    /** The source's 1953, per 100,000: 481 dead [PO-3] over the people PHAC's 5,384 cases at 36.33 per 100,000 are of [PO-1]. */
+    static final double POLIO_1953 = 481 * 36.33 / 5_384;
+
+    /** The source's season, Jan to Dec: the share of the cases in each month, 1942-51, East North Central [PO-32, Table 9]. */
+    static final double[] POLIO_BY_MONTH = {.6, .4, .3, .3, .4, 1.2, 7.6, 29.1, 30.7, 18.6, 7.8, 3.0};
+
+    /** Each cause's dead in a calendar year, per 100,000 people, in the 1900 city with the rows given. */
+    static double[] yearWith(CausesOfDeath m, int year, MedicalRows rows) {
+        double[] out = new double[CAUSES.length];
+        for (int k = 1; k <= 12; k++) {
+            double[] d = dead(MedicineCheck.cityWith(m, month(year, k), rows));
+            for (int c = 0; c < out.length; c++) out[c] += d[c] * 100_000 / CITY;
+        }
+        return out;
+    }
+
+    static void polio(CausesOfDeath model) {
+        System.out.println("\n--- polio (MED4): Canada's own years, July to November, its move up in age, and M3 takes 1953 away ---");
+        Cause po = Cause.POLIO;
+        int pi = po.ordinal();
+        double top = Healthcare.CHILDCARE_SWING;
+
+        /* a. 1953's deaths per 100,000 in a default city (no row found ahead: ahead() is 1), against the source */
+        check("polio's 1953 is the source's: 481 dead [PO-3] over the people of PHAC's 5,384 cases at 36.33 per 100,000 [PO-1]",
+                CausesOfDeath.polioPer100k(1953), POLIO_1953, 1e-12);
+        double[] in1953 = year(model, 1953);
+        double[] p53 = CausesOfDeath.polioShares(1953);
+        double expected = 0;
+        for (AgeBand b : BANDS) {
+            double r = CausesOfDeath.rate1900(po, b);
+            // the swing's cap (MAX_SPLIT) scales a swung band's shares down together: what is left of 1900's rate there
+            double capped = CausesOfDeath.isSwung(b) && r > 0 ? CausesOfDeath.share(po, b) * b.getAnnualMortality() * (top - 1) / r : 1;
+            expected += POLIO_1953 * p53[b.ordinal()] * capped;
+        }
+        System.out.printf("   1953: %.4f dead of polio per 100,000 in the 1900 city against the source's %.4f (%.2f%% of it; the children's cap takes the rest)%n",
+                in1953[pi], POLIO_1953, 100 * in1953[pi] / POLIO_1953);
+        checkRel("a default city's 1953 (Canada's 1901 pyramid, no childcare) dies of polio at the source's rate, each band at 1953's share, the children's cap aside",
+                in1953[pi], expected, 1e-9);
+        assertTrue("...and the cap takes no more than the children's own share of the source",
+                in1953[pi] <= POLIO_1953 * (1 + 1e-12) && in1953[pi] >= POLIO_1953 * (1 - p53[CHILD]));
+        check("before Canada's own years polio kills at POLIO_1900, the ordinary 0.5 (1926)", CausesOfDeath.polioPer100k(1926), CausesOfDeath.POLIO_1900, 0);
+        // REV-MED4: PHAC's file counts every notified case to 1948 and the paralytic from 1949, so a year with no deaths
+        // found takes the Year Book's 1953 pair of the same kind [PO-3]: 481 of 8,736 cases in all, or of 4,963 paralytic
+        check("in 1937, with no deaths found, PHAC's 35.41 notified cases per 100,000 times the Year Book's 481 dead of 8,736 in all",
+                CausesOfDeath.polioPer100k(1937), 35.41 * 481 / 8_736.0, 1e-12);
+        check("in 1948, the last year PHAC counts every case, its 9.13 per 100,000 times 481 of 8,736", CausesOfDeath.polioPer100k(1948), 9.13 * 481 / 8_736.0, 1e-12);
+        check("in 1949, the first it counts the paralytic only, its 18.31 per 100,000 times 481 of 4,963 paralytic",
+                CausesOfDeath.polioPer100k(1949), 18.31 * 481 / 4_963.0, 1e-12);
+        check("in 1955, with no deaths found, PHAC's 3.73 paralytic per 100,000 times 481 of 4,963", CausesOfDeath.polioPer100k(1955), 3.73 * 481 / 4_963.0, 1e-12);
+        check("in 1959 the Year Book's 182 dead over the people of PHAC's 1,887 cases at 10.79", CausesOfDeath.polioPer100k(1959), 182 * 10.79 / 1_887, 1e-12);
+        check("in 1965, the last of its years, PHAC's 0.02 paralytic per 100,000 times 481 of 4,963", CausesOfDeath.polioPer100k(1965), .02 * 481 / 4_963.0, 1e-12);
+        System.out.printf("   1937: %.3f dead of polio per 100,000 against 1953's %.3f (Ontario's own 1937: 119 dead [PO-2] of about 3.7 million, about 3.2)%n",
+                CausesOfDeath.polioPer100k(1937), CausesOfDeath.polioPer100k(1953));
+        assertTrue("Canada's 1937 epidemic kills fewer per 100,000 than its 1953, the worst year: an all-case count takes the all-case pair",
+                CausesOfDeath.polioPer100k(1937) < CausesOfDeath.polioPer100k(1953));
+        assertTrue("Canada's own years run 1927 to 1965", CausesOfDeath.POLIO_FIRST_YEAR == 1927 && CausesOfDeath.polioLastYear() == 1965);
+        boolean noneAfter = CausesOfDeath.polioPer100k(1966) == 0;
+        for (int m = month(1966, 1); m <= month(2100, 12); m++) noneAfter &= CausesOfDeath.history(po, m) == 0;
+        assertTrue("none die of polio from 1966 to 2100", noneAfter);
+        assertTrue("the epidemics come in every city's 1937 and 1953: each above the years either side",
+                CausesOfDeath.polioPer100k(1937) > 2 * Math.max(CausesOfDeath.polioPer100k(1936), CausesOfDeath.polioPer100k(1938))
+                        && CausesOfDeath.polioPer100k(1953) > Math.max(CausesOfDeath.polioPer100k(1952), CausesOfDeath.polioPer100k(1954)));
+        boolean flat = true;
+        for (int k = 2; k <= 12; k++) flat &= CausesOfDeath.history(po, month(1953, k)) == CausesOfDeath.history(po, month(1953, 1));
+        assertTrue("...a figure a year: every month of 1953 has 1953's history, so its season, not a ramp, shapes the months", flat);
+
+        /* b. the season's months */
+        double[] monthly = new double[12];
+        double all = 0, summer = 0;
+        for (int k = 1; k <= 12; k++) {
+            monthly[k - 1] = dead(city(model, month(1953, k)))[pi];
+            all += monthly[k - 1];
+            if (k >= 7 && k <= 11) summer += monthly[k - 1];
+        }
+        double sourceSummer = 0;
+        for (int k = 7; k <= 11; k++) sourceSummer += POLIO_BY_MONTH[k - 1] / 100;
+        check("1953's polio dead from July to November are the source's share in those months, East North Central's 93.8% [PO-32]",
+                summer / all, sourceSummer, 1e-9);
+        double leastSummer = Double.MAX_VALUE, mostElse = 0;
+        for (int k = 1; k <= 12; k++) {
+            if (k >= 7 && k <= 11) leastSummer = Math.min(leastSummer, monthly[k - 1]);
+            else mostElse = Math.max(mostElse, monthly[k - 1]);
+        }
+        assertTrue("every month of July to November has more polio dead than any other month", leastSummer > mostElse && mostElse > 0);
+        check("each of July to November is POLIO_SUMMER over POLIO_REST times a month outside them (August against February)",
+                monthly[7] / monthly[1], CausesOfDeath.POLIO_SUMMER / CausesOfDeath.POLIO_REST, 1e-9);
+
+        /* c. its move up in age: 1926's pattern to 1953's */
+        double[] p26 = CausesOfDeath.polioShares(1926);
+        check("1926's pattern sums to 1", sum(p26), 1, 1e-12);
+        check("1953's pattern sums to 1", sum(p53), 1, 1e-12);
+        assertTrue("1926's is DEATH_SHARE's polio row, held back to 1900", Arrays.equals(p26, CausesOfDeath.DEATH_SHARE[pi])
+                && Arrays.equals(p26, CausesOfDeath.polioShares(1900)));
+        int senior = AgeBand.SENIOR.ordinal(), elder = AgeBand.ELDER.ordinal();
+        assertTrue("1926: 70% under fifteen [PO-3]: babies and children (to 13) at most that, with the teens (to 18) at least",
+                p26[BABY] + p26[CHILD] <= .70 && p26[BABY] + p26[CHILD] + p26[TEEN] >= .70);
+        assertTrue("1953: 30% under fifteen [PO-3]: babies and children at most that, with the teens at least",
+                p53[BABY] + p53[CHILD] <= .30 && p53[BABY] + p53[CHILD] + p53[TEEN] >= .30);
+        assertTrue("1953: 60.9% over twenty [PO-3]: the adults (from 18) at least that, and at most that and the fifteen to nineteens",
+                p53[ADULT] >= .609 && p53[ADULT] <= 1 - .30 + 1e-12);
+        assertTrue("no senior or elder dies of polio in either year (est.: none found by age past twenty, POLIO_OLDEST)",
+                p26[senior] == 0 && p26[elder] == 0 && p53[senior] == 0 && p53[elder] == 0);
+        check("linear between: 1940's adults are 14/27 of the way from 1926's to 1953's", CausesOfDeath.polioShares(1940)[ADULT],
+                p26[ADULT] + 14 / 27.0 * (p53[ADULT] - p26[ADULT]), 1e-12);
+        assertTrue("...and 1953's held after it (1960)", Arrays.equals(p53, CausesOfDeath.polioShares(1960)));
+        double[][] august = city(model, month(1953, 8));
+        double h = CausesOfDeath.history(po, month(1953, 8));
+        for (int b : new int[]{TEEN, ADULT}) {
+            checkRel("August 1953's " + BANDS[b].getLabel().toLowerCase() + " die of polio at 1900's rate times its history, its season and 1953's share over 1926's",
+                    august[pi][b], CausesOfDeath.rate1900(po, BANDS[b]) * h * CausesOfDeath.POLIO_SUMMER / 12 * p53[b] / p26[b], 1e-9);
+        }
+        assertTrue("fixture: the adults' share rose from 1926 to 1953 and the babies' fell", p53[ADULT] > p26[ADULT] && p53[BABY] < p26[BABY]);
+        assertTrue("the babies' and children's polio splits the swing's excess; the teens' and the adults' is added", CausesOfDeath.share(po, AgeBand.BABY) > 0
+                && CausesOfDeath.share(po, AgeBand.CHILD) > 0 && CausesOfDeath.share(po, AgeBand.TEEN) == 0 && CausesOfDeath.share(po, AgeBand.ADULT) == 0);
+
+        /* d. M3: a city that finds the polio vaccine in 1940 has no 1953 */
+        int world = ResearchCatalog.get().worldMonth("M3"), find = month(1940, 1);
+        MedicalRows in1940 = MedicalRows.of(MedicineCheck.finds(Map.of("M3", find)), true);
+        assertTrue("fixture: the city found M3 in January 1940, " + (world - find) + " months before the world's April 1955",
+                in1940.monthsAhead("M3") == world - find && world == month(1955, 4));
+        check("M3's ramp starts at its row's month, April 1955, so a find ahead takes it from nought", CausesOfDeath.SALK_FROM,
+                MedicineCheck.decimalYear(world), 1e-9);
+        assertTrue("fixture: the find is more than the ramp ahead, so the city's ramp is done by 1953",
+                world - find > CausesOfDeath.SALK_YEARS * 12 && find + CausesOfDeath.SALK_YEARS * 12 <= month(1953, 1));
+        double[] with = yearWith(model, 1953, in1940);
+        System.out.printf("   1953 with M3 found in 1940: %.5f dead of polio per 100,000, against the default city's %.4f%n", with[pi], in1953[pi]);
+        checkRel("a city that found M3 in 1940 has no 1953: its polio dead are SALK_POLIO of a default city's", with[pi], in1953[pi] * CausesOfDeath.SALK_POLIO, 1e-9);
+        assertTrue("...under 0.01 per 100,000, where the default city's are over 3", with[pi] < .01 && in1953[pi] > 3);
+        boolean bands = true;
+        double[][] foundAugust = MedicineCheck.cityWith(model, month(1953, 8), in1940);
+        for (int b = 0; b < BANDS.length; b++) {
+            if (august[pi][b] > 0) bands &= Math.abs(foundAugust[pi][b] / august[pi][b] - CausesOfDeath.SALK_POLIO) < 1e-12;
+        }
+        assertTrue("...in every band that dies of it", bands);
+        boolean othersAlike = true;
+        for (int c = 0; c < CAUSES.length; c++) if (c != pi) othersAlike &= with[c] == in1953[c];
+        assertTrue("...and M3 moves no other cause's 1953", othersAlike);
+        MedicalRows in1953Found = MedicalRows.of(MedicineCheck.finds(Map.of("M3", month(1953, 1))), true);
+        double late = yearWith(model, 1953, in1953Found)[pi];
+        assertTrue("a city that found M3 only in January 1953 still has most of 1953: an early find is what takes it away",
+                late > .5 * in1953[pi] && late < in1953[pi]);
+        MedicalRows today = MedicalRows.TODAY;
+        assertTrue("a city founded today's way has the default city's 1953", yearWith(model, 1953, today)[pi] == in1953[pi]);
+        check("the world's own ten years: polio in 1965 is under 1% of 1955's (Canada's own fall, against M3's x0.003)",
+                CausesOfDeath.polioPer100k(1965) / CausesOfDeath.polioPer100k(1955), 0, .01);
+    }
+
+    /** getState()'s layout for n causes cut to the first n - 1: a save from before the last cause was added at the end. */
+    static double[] withoutTheLastCause(double[] state, int n, int nb) {
+        int m = n - 1;
+        double[] out = new double[m + m + m * 12 + 1 + m + m * nb + nb + nb];
+        int from = 0, to = 0;
+        for (int block = 0; block < 2; block++, from += n, to += m) System.arraycopy(state, from, out, to, m);   // last month's dead, the totals
+        System.arraycopy(state, from, out, to, m * 12);                                                         // the ring, cause by cause
+        from += n * 12; to += m * 12;
+        out[to++] = state[from++];                                                                              // the TB sick
+        System.arraycopy(state, from, out, to, m);                                                              // last month's excess
+        from += n; to += m;
+        System.arraycopy(state, from, out, to, m * nb);                                                         // the named, cause by cause
+        from += n * nb; to += m * nb;
+        System.arraycopy(state, from, out, to, nb + nb);                                                        // the rest and the base
+        return out;
     }
 
     /* ----------------- 15. against the life tables ----------------- */
@@ -1112,6 +1319,8 @@ public class CausesOfDeathCheck {
                 caused = new double[nt][nb], years = new double[nt][nb], factor = new double[nt][nb];
         double[] seniorCare = new double[nt];                       // HF1: the year's senior care, summed by month
         int[] careMonths = new int[nt];
+        double[][] polioDead = new double[3][12];                   // MED4: the played city's polio, 1952-1954 by month
+        double[] polioYears = new double[3];
         String[] broke = {null};
         int[] checked = {0}, ran = {0};
         int last = month(1981, 12);
@@ -1127,6 +1336,11 @@ public class CausesOfDeathCheck {
             String why = unconserved(city);
             if (why != null && broke[0] == null) broke[0] = "month " + ran[0] + ": " + why;
             checked[0]++;
+            int played = city.getMonth(), pk = CityCalendar.yearOf(played) - 1952;   // the month that ran: nextMonth() counts it before the engine
+            if (pk >= 0 && pk < 3) {
+                polioDead[pk][CityCalendar.monthOfYear(played) - 1] += book.getLastDeaths(Cause.POLIO);
+                polioYears[pk] += sum(opening) / 12;
+            }
             int k = Arrays.binarySearch(TABLE_YEARS, CityCalendar.yearOf(ran[0]));
             if (k < 0) return;
             seniorCare[k] += city.getHealthcare().getCoverage(CareType.SENIOR);
@@ -1152,6 +1366,17 @@ public class CausesOfDeathCheck {
         assertTrue("fixture: the default city played through December 1981", g.getMonth() > last);
         assertTrue("in every month of the run the named and the rest are the base by band, to the person ("
                 + checked[0] + " months)" + (broke[0] == null ? "" : ": " + broke[0]), broke[0] == null && checked[0] > 0);
+        /* MED4: the played city's polio (its childcare takes the babies' and children's share down, so the shape, not the level) */
+        double[] polioRate = new double[3];
+        for (int y = 0; y < 3; y++) polioRate[y] = polioYears[y] > 0 ? sum(polioDead[y]) / polioYears[y] * 100_000 : 0;
+        double polioSummer = 0;
+        for (int m = 6; m <= 10; m++) polioSummer += polioDead[1][m];
+        double polioSeason = sum(polioDead[1]) > 0 ? polioSummer / sum(polioDead[1]) : 0;
+        System.out.printf("   polio in the played city, per 100,000: 1952 %.3f, 1953 %.3f, 1954 %.3f (the source's 1953 %.3f); 1953's July to November %.1f%%%n",
+                polioRate[0], polioRate[1], polioRate[2], POLIO_1953, polioSeason * 100);
+        assertTrue("the played city dies of polio in its 1953 epidemic, above its 1952 and its 1954", polioRate[1] > polioRate[0]
+                && polioRate[1] > polioRate[2] && polioRate[2] > 0);
+        check("...and its 1953 dead come from July to November at the season's share", polioSeason, CausesOfDeath.POLIO_SEASON_SHARE, .02);
         for (int k = 0; k < nt; k++) {
             System.out.printf("   %d, per 1,000 a year:  the city (base + illness + violence + 1900's causes) against the table; senior care %.0f%% of seniors%n",
                     TABLE_YEARS[k], careMonths[k] > 0 ? seniorCare[k] / careMonths[k] * 100 : Double.NaN);
