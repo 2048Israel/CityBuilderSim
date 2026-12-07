@@ -4,11 +4,12 @@
 An owner whose stage of life changes now trades its home. When the young turn 35 or a couple retires, the homes they
 bring into the new stage are weighed against the door that stage would choose. Where it has more bedrooms the owners trade
 up, where fewer, down. Those who can buy that door at its quote, their home's equity put down beside their savings under the
-city's lending rules, put their homes up for sale as a new kind of seller, a trade (HomeMarket.Kind.TRADE). The home is
-listed at the month's quote and closed when a buyer funds it: the loan is paid first and the rest goes to the cell's
-savings (MoneyAudit's HomeSaleProceeds). The sellers then seek a home of the size they want. An owner who cannot buy, or
-whose home is worth less than it owes, keeps it. Estates and leavers already sold through the market (HO1). HomeMarketCheck
-section 45 proves the trades on a live village, every month audited; it is red without them. No saved field, no format bump.
+city's lending rules, seek a home of that size, and those who buy one put the old home up for sale, as a mover lists once
+it has its next door, under a new kind of seller, a trade (HomeMarket.Kind.TRADE). It is listed from the next month and
+closed when a buyer funds it: the loan is paid first and the rest goes to the cell's savings (MoneyAudit's
+HomeSaleProceeds). An owner who cannot buy, who finds no door that month, or whose home is worth less than it owes, keeps
+it. Estates and leavers already sold through the market (HO1). HomeMarketCheck section 45 proves the trades on a live
+village, every month audited and each guard red by its own mutation; it is red without them. No saved field, no format bump.
 ## pending
 | HO2-A | Owning outright ({next}): every owning position still carries a loan, since a new buyer's loan blends into its cell's average; R1g-H's record has 31-46% of owners mortgaged. Recommended: (b) prepaying from savings above a buffer, a few per cent of the balance a year; or (a) positions by vintage | a change to HO1's books that moves the playtest; not in HO2's design | [HO2 notes 6](docs/queue/HO2-notes.md) |
 ## queued

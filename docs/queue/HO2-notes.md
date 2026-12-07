@@ -31,16 +31,24 @@ on the screens. Designed in `docs/studies/spec-credit-housing.md` §2.4 and §7.
   carried into its new cell by class (`stageMoved`, transient, cleared at the next month's moves); `takeStageMoves()`
   hands them to the market; `tradeHomes(cell, key, homes)` takes that many homes of a class out of a cell's position,
   as a `HomeFlow` (the position's sums, its loans with it), the same shape as the estates' and leavers' captures.
-- **`HomeMarket`**: a fifth seller kind, `Kind.TRADE` (seller 5, "trade"), sold as a spare home is: listed at the class's
-  quote that month, closed when a buyer funds it, the claims in priority, the net (`NET_TRADE`) to the selling cell's
-  savings, and a shortfall from its savings as a spare home's (`soldShort`, `SPARE_FROM_SAVINGS`). `trades(m)`, after the
-  month's context is struck and before the listings: for each cell that buys, the door its stage would choose
-  (`chosen()`, the best `HousingChoice.score` of the priced classes that suit its demand row: the renters' and the buyers'
-  own choice), and for each class its movers brought, whether it is that door; if not, the share of them that can buy the
-  chosen door at its quote with the home's equity put down beside their savings (`HomeLoan.regions`, the city's own
-  rules and rate, the cell's credit shut-out) put their homes up and seek in a search of their own, bounded to more
-  bedrooms (up) or fewer (down) than they sold. The cell's own search does not seek again what its traders put up
-  (`trading`). Flows: STAGE_HOMES, TRADED_UP, TRADED_DOWN, TRADERS_SEEKING, NET_TRADE.
+- **`HomeMarket`**: a fifth seller kind, `Kind.TRADE` (seller 5, "trade"), sold as a spare home is: listed at its ask,
+  closed when a buyer funds it, the claims in priority, the net (`NET_TRADE`) to the selling cell's savings, and a
+  shortfall from its savings as a spare home's (`soldShort`, `SPARE_FROM_SAVINGS`). `trades(m)`, after the month's context
+  is struck and before the listings: for each cell that buys, the door its stage would choose (`chosen()`, the best
+  `HousingChoice.score` of the priced classes that suit its demand row: the renters' and the buyers' own choice), and for
+  each class its movers brought, whether it is that door; if not, the share of them that can buy the chosen door at its
+  quote with the home's equity put down beside their savings (`HomeLoan.regions`, the city's own rules and rate, the
+  cell's credit shut-out) seek a door in a search of their own, bounded to more bedrooms (up) or fewer (down) than they
+  have. The search carries the share that passed (`Search.pass`) and the trade it is (`Search.trade`, its place in the
+  month's `pending` trades). **They buy before they sell** (REV-HO2 2, call 6): as the closings run (`closeBatch`), the
+  homes of the traders who bought leave their cells' positions (`tradersSell`) before the books take the new doors, and go
+  up as a TRADE cohort listed from the next month; a trader that finds no door keeps its home. A search's traders are
+  spread over the doors they can afford up to the share that passed, the rest finding none (REV-HO2 1, call 9).
+  `Purchase` carries its trade (-1 a cell's own ask), so what each trade bought is told apart; a trader's ask is not held
+  to the cell's owners cap, as it swaps a home for a home. A trade whose asks come to less than `TRADE_LEAST` (a
+  millionth of a home, the page's own `HousingView.DUST`) closes none of them (call 10). Flows: STAGE_HOMES, TRADERS_SEEKING, TRADERS_BOUGHT,
+  TRADERS_KEPT (the two together the traders sought), TRADED_UP and TRADED_DOWN (the homes put up, as their traders
+  bought), NET_TRADE.
 - **`MoneyAudit`**: HomeSaleProceeds adds NET_TRADE; HomeSoldShort's line names a traded home.
 - **`HomeMarketCheck`**: section 29 puts up a row of every kind in two classes of three vacant titles; TRADE's three rows
   took it past them ("Transfer exceeds source holding", a crash, not a red), so each row is now a share of the three
@@ -50,7 +58,9 @@ on the screens. Designed in `docs/studies/spec-credit-housing.md` §2.4 and §7.
   picture and its check counted five sellers by hand. `HousingView.SELLERS` is now `1 + HomeMarket.Kind.values().length`;
   the words for the sixth are "an owner moving" (the view's listings, `HousingViewCheck.sellerWords`) and "from owners
   moving" (`HousingPicture.SELLER_WORDS`, a row only when a trader's home closed that month). No shared method changed.
-- **The probe** (`docs/studies/r1g-h/R1gHProbe.java`) counts the sixth seller and the stage trades (five new columns).
+  `HousingViewCheck.listingRows` builds its model rows under the page's dust rule (call 10).
+- **The probe** (`docs/studies/r1g-h/R1gHProbe.java`) counts the sixth seller and the stage trades (eight new columns:
+  the stage homes, traded up and down, the traders' homes sold, the net, and the traders sought, bought and kept).
 
 ## 3. The calls (★, each with its recommendation taken)
 
@@ -68,28 +78,72 @@ on the screens. Designed in `docs/studies/spec-credit-housing.md` §2.4 and §7.
    savings mean: the down payment, GDS, TDS, the cash test and the stress rate as HO4's rules set them. The study's
    "borrows the difference if it passes" is this test.
 5. ★ **Who trades is a share, not a cell**: the traders are the movers' homes times the share of the region masses that
-   can buy the chosen door, times one less the cell's credit shut-out; the rest keep their homes (the traders' share
-   leaves the cell's position, the rest stays averaged in it). No new dial.
-6. ★ **The traders seek this month only.** A trader whose search finds no door this month rents, as a seller who must;
-   next month it is one of its cell's renters, which seeks with its cell's wanted share (BUY_PACE). No "between homes"
-   state: the study's "sells and rents if not" at the end of the month.
+   can buy the chosen door, times one less the cell's credit shut-out; the rest keep their homes (the homes of the traders
+   who buy leave the cell's position, the rest stay averaged in it). No new dial.
+6. ★ **A trader buys before it sells, and one that finds no door keeps its home** (REV-HO2 2, restated). Built first as
+   the study has it ("sells and rents if not"): the trader's home left its position and was listed as the month began, and
+   a trader whose search found no door rented. Check reality: an owner moving lists once it has its next door, or sells on
+   a bridge loan or a sale condition, and lives in the home until closing; one that finds nothing stays. The model's way
+   made them renters while their homes stood empty, and Real Estate lets only its own titles (`HousingMarket`), so those
+   homes stood unlettable too. Measured on seed 0's 1900 city: 4.5% of the traders rented over m601-1300 as first built;
+   with call 9 in, 27.68 of 152.40 to m2400 (18.2%), material. Of the reviewer's two ways (an occupied listing, or the
+   listing lapsing) this is the second at its root: nothing is listed until it has bought, so nothing lapses. The
+   traders' search runs with the month's (`traderSearches`); as the closings run, the homes of those who bought leave
+   their positions (`tradersSell`, before the books take the new doors, so no household ever owns two) and go up as a
+   TRADE cohort, listed from the next month. TRADERS_BOUGHT and TRADERS_KEPT split TRADERS_SEEKING.
 7. ★ **HO3 is its own row, HO5** (below, section 5).
 8. ★ **Section 45 watches the model through two private lists, set by reflection** (`stageMoved`, `traderSearches`,
    replaced by lists that log on clear()). The model's code runs untouched; a rename breaks the section loudly. Precedent:
    section 34's `captureSpareHomes` by reflection.
+9. ★ **Traders buy no more than passed the tests** (REV-HO2 1, P1). A trader search spreads its traders over the doors
+   they can afford; it divided by the share that could afford what was listed, so where the chosen class was unlisted
+   (Real Estate lists a class only while its quote clears the reserve) and only dearer doors fit the bedrooms, every trader
+   was pushed into the few rich buyers' sets at their down tiers, and the close checks only pooled cash and the bank's
+   room. The search now carries the share that passed at the chosen door (`Search.pass`) and divides by the larger of
+   that and what can afford the listings (`all / max(able, pass)`); the rest find no door and keep their homes.
+10. ★ **A sliver of a trade does not close** (`TRADE_LEAST`, 1e-6 homes). Buying first, a trade puts up what it bought,
+   and on a small city those are slivers: the section-29 village held 113 TRADE cohorts of 1e-9 to 1e-6 homes. They split
+   section 29's two closings by title rows of 1e-21 homes (a class's slivers sold out, one way leaving a rounding and the
+   other none) and HousingViewCheck's listings from its model rows (the page shows no cohort under `HousingView.DUST`, 46
+   rows against 40). No owner moves for a millionth of a home: a trade asking less closes nothing and its traders keep
+   their homes. Section 29 is unchanged and green. HousingViewCheck was left one line red, its model rows 53 against
+   41 listings: with the village's movers keeping their homes, the smallest cells' estates, leavers and defaults (HO1's
+   kinds) are cohorts of 1e-9 to 7e-9 homes, under the page's DUST. The page drops each such cohort before it sums its
+   rows (`HousingView.listings`), and the check summed every cohort into its model rows. ★ Its model rows now take the
+   page's own rule (an exit or cohort over `HousingView.DUST`), as the homes' total beside it already did (closed to
+   DUST). It is a view check, REU1's, beside what is there; green after.
 
 ## 4. HomeMarketCheck section 45, owners through life
 
 A live village (`ownerVillage` with its vacant blocks), buying on, the pension paid (the founding opens it at zero, OP1,
 so the retired would have no take-home and neither buy nor trade), its working cells given cash to buy what is vacant and
-four months played. Every month played is audited (the pools and the households conserve money). Then, each from a
-reload: the established retire (half of them, `setFlows`), the young move up (half), the young move up to doors lifted
-1,000 times past anyone's reach, and both with every class under water. It proves: the homes each cell brought are the
-ones the market weighed; traded up and down are the traders sought, no more than the movers brought, no more down than
-the homes of more bedrooms than the door; no cell puts up the class its stage would choose; every home put up is closed or
-still listed; the net comes back to the cells, the loans first; each trader search asks only doors inside its bounds
-(36 down and 24 up asks retiring, 160 and 348 moving up); a lifted door: none traded (5.3e-78 against 0.03018 unlifted);
-under water: none traded; and each case saves and loads at its month. 84 checks.
+four months played; the village's own trades are then sold to a rich cell, so each case starts with none for sale.
+Every month played is audited (the pools and the households conserve money). Then, each from a reload: the established
+retire (half of them, `setFlows`), the young move up (half), the young move up to doors lifted 1,000 times past anyone's
+reach, both with every class under water, a home just under water (.99 of the least owed: the shortfall a sliver of the
+savings, so the buyer's test alone would pass and the equity guard alone keeps them), the traders' door listed alone
+and dear, and a month of slivers. It proves: the homes each cell brought are the ones the market weighed; the traders
+sought no more than the movers brought, bought plus kept is sought, and the homes put up are what they bought (up plus
+down); no more down than the homes of more bedrooms than the door; no cell puts up the class its stage would choose;
+every home put up is closed or still listed; the cells' own searches seek the same first homes as the trades begin and
+as the last trader search is put up (the traders own their homes until they buy); the net comes back to the cells, the
+loans first; each trader search asks only doors inside its bounds; a lifted door: none traded; under water, and just
+under: none traded; the door listed dear: no more buy it than passed and can pay it; a month of slivers: none closes;
+and each case saves and loads at its month. 107 checks, 0 failed.
+
+**Each guard red by its own mutation** (REV-HO2 3; HomeMarket.java copied, one line changed, section 45 run on it):
+
+| guard | mutation | red |
+|---|---|---:|
+| the equity guard (`trades()`, a home under water does not trade) | the test removed | 3 |
+| the bedroom bound (`Shopper`, a trader's doors more or fewer bedrooms than its own) | the bound removed | 4 |
+| the scale (call 9) | back to `all / able` | 1 |
+| buying first (call 6) | every trader's home put up as the trades begin | 2 |
+| the floor (call 10) | the floor removed | 1 |
+
+The `trading` gap the reviewer named (`searches()`: the cell's own search did not seek again the homes its traders put
+up) is gone with buying first: no home leaves a cell before its trader has bought, so there is no gap to keep its search
+from filling, and main's line is back. On the design before buying first its mutation was red 2.
 
 ## 5. HO3, the screens: queued as HO5
 
@@ -139,6 +193,7 @@ home. The probe (`docs/studies/r1g-h/R1gHProbe.java`, R1g-H's, with the trade co
 |---|---|---|---|
 | main, seed 0 (R1g-H §2, rerun here to the digit) | 5,096 / .131 | 32,781 / .054 | 217,186 / .028 |
 | HO2, seed 0 | 1,556 / .237 | 1,764 / .324 | 8,315 / .206 |
+| HO2 mended (calls 6 and 9), seed 0 | 4,832 / .091 | 18,271 / .050 | 87,042 / .015 |
 | main, seed 1 | 6,353 / .139 | 22,643 / .074 | 183,102 / .017 |
 | HO2, seed 1 | 4,897 / .125 | 23,332 / .087 | 257,004 / .017 |
 
@@ -150,7 +205,21 @@ home. The probe (`docs/studies/r1g-h/R1gHProbe.java`, R1g-H's, with the trade co
 - **Seed 1 goes the other way**: HO2's town ends larger than main's (257,004 households against 183,102). The stall is
   one path's draw, not a mechanism, as far as two seeds show; the 80-run ensemble is the verdict (section 8).
 - The 1900 town's owner share rises where its path stalls (.324 over m1201-1800 on seed 0), most in its retired cells
-  (.612 at m1200 against main's .154). Not traced: the ensemble decides whether it is a mechanism.
+  (.612 at m1200 against main's .154): the same owners over fewer households.
+- **Seed 0 traced (REV-HO2 4, on 24272b317)**, from m60 where it parts, the trades by window: traders sought .10 / .02
+  / .20 doors at m61-200 / m201-400 / m401-600, 11.98 at m601-800, 25.95 at m801-1000, 41.02 at m1001-1300, of
+  which .04 / .02 / .20 / 11.12 / 24.49 / 39.75 found one; those who found none and rented, 4.5% over m601-1300; homes
+  sold short from savings $3, $6 and $65 a window; savings a household rose from 11 to 95. The towns are equal at m720
+  (1,456 households against 1,457); main's wave comes at m800-1036 and HO2's town's jobs stay near 2,400. Its owners at
+  m1200 are main's (517 against 494): the share is the denominator. No forced seller (calls 1 and 2 keep the shut-out and
+  the under water), no savings drained, no supply pulled: the trades before the parting total .3 of a household.
+- **The control: main with a dollar moved at m60** (one cell's savings, nothing else): 2,123 households at m840
+  against main's 2,403, 8,743 at m1080 against 4,328, 9,418 at m1200 against 5,096. A dollar at m60 parts the path as
+  far as HO2's trades do: **chaos on one path, not a mechanism.** The 80 agrees (section 8).
+- **Mended, seed 0 to m2400** (calls 6 and 9; the floor of call 10 rerun to come): 87,042 households at m2400 (main
+  217,186; HO2 as first built 8,315). The retired owners .189 at m1200 (main .154, first built .612) and .006 at m2400
+  (main .011); all owners .092 at m1200 and .013 at m2400. Of 107.03 doors the traders sought to m2400, 58.92 bought and
+  48.11 kept their homes; none rented.
 
 **Settled:** the row's "trades on equity" is HO2's and built; the owner share is held by the first buyer's tests, which
 HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with HO2.
@@ -160,13 +229,16 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
 - Every home a trader sells goes through the same intake, listing and funded close as an estate's: the claims in
   priority, then NET_TRADE to the cell's savings, both in MoneyAudit (HomeSaleProceeds; a shortfall from savings is
   HomeSoldShort). Section 45 audits every month it plays.
+- A trader's purchase and its sale are one closing's: the old home leaves the cell's position (its loans with it) in the
+  same `closeBatch` that books the new one, before the books take it, so no household owns two homes and none is between
+  them at a month's end.
 - No saved field. `Kind.TRADE` is a new value of the cohorts' saved kind (Gson, by name: an old save has none); the
-  stage moves and the trader searches are taken the month they are made. No format bump (the old-saves rule). Section
+  stage moves, the pending trades and the trader searches are struck and cleared within the month. No format bump (the old-saves rule). Section
   45 saves and loads each case at its month, a trade's cohort for sale among them.
 
 ## 8. Checks
 
-- **Section 45 red without the trades** (section 1): 13 of 84 with `trades(m)` out, 84 of 84 with it.
+- **Section 45 red without the trades** (section 1, as first built): 13 of 84 with `trades(m)` out, 84 of 84 with it.
 - **Before the merge, on the laptop** (the box was dry-running REU1), `./batch-check.sh` named: HouseholdFlowCheck,
   HouseholdStageCheck, MortgageCheck, OwnerCheck, SaveFileCheck, HousingMarketCheck and LongPlaytest green. HomeMarketCheck
   was red in section 29 (6 lines, its fixture short of the class it asked for, section 2), mended in d7a70c175; the
@@ -186,12 +258,51 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
 - **The pick**: ALL, 313 harnesses (`HouseholdBalance.java`, 62 readers). Its review line says "not needed - no money,
   saves or threading in the diff", but HO2 moves money (the traders' sales, NET_TRADE in MoneyAudit), so a review is
   worth having all the same.
-- **The ensemble (80) and the dry run**: to come.
+- **The 80 on 24272b317** (the gate box, against MED4's 80 on 0.9.292, `docs/ensemble/0.9.293.md`, the newest on main):
+  PASS, the hard criteria 10 of 10, 24 of 25 criteria (A2 fails, as in the baseline), M1 and F1 none in any policy.
+
+  | AUTO2 median people | m480 | m720 | m960 | m1200 | m1800 | m2400 |
+  |---|---:|---:|---:|---:|---:|---:|
+  | HO2 | 6,600 | 34,393 | 77,314 | 189,401 | 1,406,877 | 4,622,127 |
+  | MED4 (baseline) | 6,628 | 35,302 | 92,803 | 202,166 | 1,663,342 | 5,023,574 |
+  | ratio | 1.00 | .97 | .83 | .94 | .85 | .92 |
+
+  Every ratio inside 1.5x: no lag by "Reading a lag" (`tools/ensemble/README.md`), no control needed. T1 at m763 against
+  m746. T2: ZERO_SLACK 2.55 million against 2.94, ZERO_HOT 6,387 against 5,932, SHOCK 51,911 against 56,954, HIGH 25,729
+  against 26,980. The ensemble records people, not households or the owner share; AUTO2's people by seed (HO2 / MED4):
+
+  | seed | m720 | m1200 | m2400 | ratio m2400 |
+  |---:|---:|---:|---:|---:|
+  | 0 | 5,641 / 5,470 | 34,703 / 21,906 | 1,088,360 / 857,404 | 1.27 |
+  | 1 | 6,113 / 5,873 | 11,259 / 8,358 | 64,482 / 284,761 | .23 |
+  | 2 | 38,373 / 43,406 | 296,377 / 278,897 | 4,444,267 / 3,317,403 | 1.34 |
+  | 3 | 36,826 / 72,328 | 111,210 / 598,331 | 4,431,738 / 5,861,090 | .76 |
+  | 4 | 14,813 / 11,916 | 87,510 / 89,535 | 2,598,152 / 2,585,907 | 1.00 |
+  | 5 | 34,196 / 35,455 | 253,765 / 205,909 | 5,075,656 / 3,699,771 | 1.37 |
+  | 6 | 52,558 / 16,715 | 342,733 / 96,114 | 4,992,905 / 3,832,209 | 1.30 |
+  | 7 | 59,899 / 59,442 | 414,167 / 306,197 | 5,746,304 / 5,549,235 | 1.04 |
+  | 8 | 23,591 / 35,150 | 156,657 / 152,138 | 4,799,987 / 4,693,295 | 1.02 |
+  | 9 | 34,179 / 68,224 | 292,073 / 569,916 | 4,935,447 / 5,353,854 | .92 |
+  | 10 | 34,590 / 34,196 | 121,926 / 154,573 | 4,301,423 / 6,607,063 | .65 |
+  | 11 | 28,760 / 27,509 | 184,896 / 142,568 | 4,133,432 / 4,269,148 | .97 |
+  | 12 | 23,203 / 22,819 | 193,906 / 198,423 | 5,208,095 / 5,787,027 | .90 |
+  | 13 | 40,800 / 49,277 | 169,190 / 715,190 | 3,949,541 / 6,617,971 | .60 |
+  | 14 | 94,388 / 54,865 | 708,552 / 463,668 | 7,108,227 / 8,225,705 | .86 |
+  | 15 | 60,466 / 80,339 | 315,712 / 408,716 | 5,256,143 / 5,489,608 | .96 |
+
+  Nine seeds above MED4 at m1200, seven below; seed 1 alone is far under at m2400, seed 0 above. The ensemble's seed 0 is
+  not the playtest's 1900 city. The mends change behaviour, so a fresh 80 on the mended commit follows it.
+- **The mends** (REV-HO2 1-3 and call 10), on the laptop: section 45 107 checks, 0 failed, each guard red by its own
+  mutation (section 4). `./batch-check.sh --here` named: HomeMarketCheck 1,710 checks, 0 failed; HousingViewCheck 314,
+  0 failed (after call 10's restatement); RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck, HouseholdStageCheck and
+  OwnerCheck green. Before the floor, buying first left section 29 red in 3 lines and HousingViewCheck in 4 (call 10).
+- **The dry run**: to come.
 
 ## For the manual
 
 When a household moves into a new stage of life (the young turning 35, a couple retiring), an owner whose home no longer
-fits trades: the young sell their flat for a bigger home, retirees sell the family house for a smaller one. They sell at
-the month's price, pay off the mortgage first, and put the equity down on the next home, under the same lending rules as
-any buyer. An owner who cannot buy the home it wants, or whose home is worth less than it owes, stays. A household's home
+fits trades: the young trade their flat for a bigger home, retirees the family house for a smaller one. They buy the next
+home first, putting the old one's equity down under the same lending rules as any buyer, then sell the old one at the
+market's price, the mortgage paid off first. An owner who cannot buy the home it wants, or whose home is worth less than
+it owes, stays. A household's home
 is sold when it dies (the mortgage first, the rest to the heirs) or leaves the city (the rest goes with it), as before.
