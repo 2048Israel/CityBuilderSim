@@ -194,6 +194,7 @@ home. The probe (`docs/studies/r1g-h/R1gHProbe.java`, R1g-H's, with the trade co
 | main, seed 0 (R1g-H §2, rerun here to the digit) | 5,096 / .131 | 32,781 / .054 | 217,186 / .028 |
 | HO2, seed 0 | 1,556 / .237 | 1,764 / .324 | 8,315 / .206 |
 | HO2 mended (calls 6 and 9), seed 0 | 4,832 / .091 | 18,271 / .050 | 87,042 / .015 |
+| HO2 mended (calls 6, 9 and 10, 4ecd3c157), seed 0 | 17,927 / .015 | 130,632 / .012 | 852,327 / .006 |
 | main, seed 1 | 6,353 / .139 | 22,643 / .074 | 183,102 / .017 |
 | HO2, seed 1 | 4,897 / .125 | 23,332 / .087 | 257,004 / .017 |
 
@@ -216,10 +217,16 @@ home. The probe (`docs/studies/r1g-h/R1gHProbe.java`, R1g-H's, with the trade co
 - **The control: main with a dollar moved at m60** (one cell's savings, nothing else): 2,123 households at m840
   against main's 2,403, 8,743 at m1080 against 4,328, 9,418 at m1200 against 5,096. A dollar at m60 parts the path as
   far as HO2's trades do: **chaos on one path, not a mechanism.** The 80 agrees (section 8).
-- **Mended, seed 0 to m2400** (calls 6 and 9; the floor of call 10 rerun to come): 87,042 households at m2400 (main
-  217,186; HO2 as first built 8,315). The retired owners .189 at m1200 (main .154, first built .612) and .006 at m2400
-  (main .011); all owners .092 at m1200 and .013 at m2400. Of 107.03 doors the traders sought to m2400, 58.92 bought and
-  48.11 kept their homes; none rented.
+- **Mended, seed 0 to m2400**, the playtest's audit green in both runs:
+  - calls 6 and 9: 87,042 households at m2400 (main 217,186; HO2 as first built 8,315). Retired owners .189 at m1200
+    (main .154, first built .612) and .006 at m2400 (main .011); all owners .092 and .013. Of 107.03 doors the traders
+    sought, 58.92 bought and 48.11 kept their homes; none rented.
+  - with call 10 too (4ecd3c157, the code as it ships): 17,927 households at m1200 and 852,327 at m2400. Retired owners
+    .014 at m1200 and .004 at m2400; all owners .014 and .009 (7,397 owners against main's 8,764). Of 39.75 doors sought,
+    9.62 bought and 30.13 kept.
+  Three builds of HO2 put seed 0's 1900 city at 8,315, 87,042 and 852,327 households at m2400, on both sides of main's
+  217,186, and its share of owners with them (the last run's 7,397 owners near main's 8,764 in four times the
+  households). That is one path's draw, as the dollar's control showed; the 80 on the mended commit is the verdict.
 
 **Settled:** the row's "trades on equity" is HO2's and built; the owner share is held by the first buyer's tests, which
 HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with HO2.
