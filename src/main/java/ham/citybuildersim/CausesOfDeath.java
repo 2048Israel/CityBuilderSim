@@ -47,10 +47,17 @@ import java.util.List;
  * with H = 1 (R6-G-K call 2): their history is R0b's excess above. The base's
  * dead are named by book(): each share of them, and the rest unnamed, "other
  * causes", summing to the base by band.
+ *
+ * POLIO IS A CAUSE OF 1900'S KIND, ON CANADA'S OWN YEARS (MED4,
+ * docs/studies/health.md 5). WHY: polio's epidemics, 1937's and 1953's, were
+ * nowhere in the game, and the polio vaccine (M3) moved nothing. It is an
+ * excess above today's level, as the seven are, but its history is a figure a
+ * year (polioHistory()), its season July to November, and its deaths move up
+ * in age from 1926's pattern to 1953's (polioShift()). M3 is its step.
  */
 public class CausesOfDeath {
 
-    /** The seven causes of 1900 and today's five (MED2, at the end: saves are indexed by the order), in the order every array here is indexed. */
+    /** The seven causes of 1900, today's five (MED2) and polio (MED4), each at the end in its turn (saves are indexed by the order), in the order every array here is indexed. */
     public enum Cause {
         TYPHOID("typhoid"),
         DIARRHOEA("summer diarrhoea"),
@@ -63,7 +70,8 @@ public class CausesOfDeath {
         STROKE("stroke"),
         CANCER("cancer"),
         DIABETES("diabetes"),
-        KIDNEY("kidney failure");
+        KIDNEY("kidney failure"),
+        POLIO("polio");
 
         private final String label;
 
@@ -71,16 +79,16 @@ public class CausesOfDeath {
 
         public String label() { return label; }
 
-        /** One of today's causes (MED2): a named share of the base with a history factor, and no 1900 rate of its own. */
-        public boolean isToday() { return ordinal() >= HEART.ordinal(); }
+        /** One of today's causes (MED2): a named share of the base with a history factor, and no 1900 rate of its own. Polio, after them, is of 1900's kind. */
+        public boolean isToday() { return ordinal() >= HEART.ordinal() && ordinal() <= KIDNEY.ordinal(); }
     }
 
     private static final Cause[] CAUSES = Cause.values();
     private static final AgeBand[] BANDS = AgeBand.values();
 
-    /** The causes of 1900 (R0b), in the enum's order. */
+    /** The causes of 1900's kind, each an excess above today's level: R0b's seven and polio (MED4), in the enum's order. */
     public static final List<Cause> OF_1900 = List.of(Cause.TYPHOID, Cause.DIARRHOEA, Cause.OUTBREAK, Cause.TB,
-            Cause.PNEUMONIA, Cause.CHILDBIRTH, Cause.INFLUENZA);
+            Cause.PNEUMONIA, Cause.CHILDBIRTH, Cause.INFLUENZA, Cause.POLIO);
 
     /** Today's causes (MED2), in the enum's order. */
     public static final List<Cause> TODAYS = List.of(Cause.HEART, Cause.STROKE, Cause.CANCER, Cause.DIABETES, Cause.KIDNEY);
@@ -96,20 +104,29 @@ public class CausesOfDeath {
     public static final double[] PEOPLE_1901 = {.143, .154, .102, .566, .032, .003};
 
     /**
+     * Polio's death rate before Canada's own years begin in 1927, per 100,000
+     * people a year, all ages: the low end of the ordinary years' 0.5 to 2.0
+     * [PO-8] (est., health.md 5).
+     */
+    public static final double POLIO_1900 = .5;
+
+    /**
      * The 1900 death rate of each cause, per 100,000 people a year, all ages.
      * Typhoid is Toronto 1910 [TOR-W]; summer diarrhoea the US 1900 [GOR53];
      * the childhood outbreaks the US 1900's 243 per 100,000 children under 15
      * times the under-15s' .338 share of 1901's people; TB Canada 1901
      * [LAC-TB]; pneumonia the US 1900's influenza and pneumonia [VCU].
      * Childbirth and the influenza have their own dials below, so 0 here, and
-     * today's five have no 1900 excess (their path is todayHistory()).
+     * today's five have no 1900 excess (their path is todayHistory()). Polio
+     * is POLIO_1900.
      */
-    public static final double[] RATE_1900 = {40.8, 155, 82, 180, 202, 0, 0, 0, 0, 0, 0, 0};
+    public static final double[] RATE_1900 = {40.8, 155, 82, 180, 202, 0, 0, 0, 0, 0, 0, 0, POLIO_1900};
 
     /**
      * The share of each cause's deaths that falls on each band, in band order
      * (est.; each 1900 cause's row sums to 1, today's five have none): who died
-     * of it in 1900, judged from each disease's age pattern.
+     * of it in 1900, judged from each disease's age pattern. Polio's is 1926's,
+     * the first there is, held back to 1900 (polioShares()).
      */
     public static final double[][] DEATH_SHARE = {
         /* TYPHOID   */ {.03, .12, .12, .68, .05, 0},
@@ -123,7 +140,8 @@ public class CausesOfDeath {
         /* STROKE    */ {0, 0, 0, 0, 0, 0},
         /* CANCER    */ {0, 0, 0, 0, 0, 0},
         /* DIABETES  */ {0, 0, 0, 0, 0, 0},
-        /* KIDNEY    */ {0, 0, 0, 0, 0, 0}
+        /* KIDNEY    */ {0, 0, 0, 0, 0, 0},
+        /* POLIO     */ polioShares(1926)
     };
 
     /**
@@ -175,6 +193,19 @@ public class CausesOfDeath {
 
     /** ...and in the other eight months, what makes the year average 1. */
     public static final double PNEUMONIA_REST = (12 - 4 * PNEUMONIA_WINTER) / 8;
+
+    /**
+     * Polio's share of a year's deaths that falls from July to November [PO-8]: 93.8% of the cases, 1942-51, in
+     * the US divisions on Canada's border, East North Central and New England, each 93.8% [PO-32, Table 9]; no
+     * Canadian count by month was found (MED4), and the dead are taken to follow the cases.
+     */
+    public static final double POLIO_SEASON_SHARE = .938;
+
+    /** Polio in July, August, September, October and November is this many times a mean month's... */
+    public static final double POLIO_SUMMER = 12 * POLIO_SEASON_SHARE / 5;
+
+    /** ...and in the other seven months, what makes the year average 1. */
+    public static final double POLIO_REST = (12 - 5 * POLIO_SUMMER) / 7;
 
     /* ===================================================================
        OUTBREAKS - Health's, the same ones
@@ -292,7 +323,8 @@ public class CausesOfDeath {
         /* STROKE    */ {{1900, 0}},
         /* CANCER    */ {{1900, 0}},
         /* DIABETES  */ {{1900, 0}},
-        /* KIDNEY    */ {{1900, 0}}
+        /* KIDNEY    */ {{1900, 0}},
+        /* POLIO     */ {}          // a figure a year, Canada's own: polioHistory()
     };
 
     /**
@@ -300,9 +332,11 @@ public class CausesOfDeath {
      * straight line over the decimal year, 1 before the first, and 0 from 1980
      * on. Never negative. The influenza is 1 always: influenzaShare() carries it.
      * Today's five are 0 always: they have no 1900 rate (todayHistory() is theirs).
+     * Polio's is a figure a year, Canada's own (polioHistory(), MED4).
      */
     public static double history(Cause cause, int month) {
         if (cause == null) return 0;
+        if (cause == Cause.POLIO) return polioHistory(month);
         double[][] knots = KNOTS[cause.ordinal()];
         if (knots.length == 0) return 1;
         double year = CityCalendar.yearOf(month) + (CityCalendar.monthOfYear(month) - 1) / 12.0;
@@ -333,7 +367,132 @@ public class CausesOfDeath {
         int m = CityCalendar.monthOfYear(month);
         if (cause == Cause.DIARRHOEA) return m >= 7 && m <= 9 ? DIARRHOEA_SUMMER : DIARRHOEA_REST;
         if (cause == Cause.PNEUMONIA) return m == 12 || m <= 3 ? PNEUMONIA_WINTER : PNEUMONIA_REST;
+        if (cause == Cause.POLIO) return m >= 7 && m <= 11 ? POLIO_SUMMER : POLIO_REST;
         return 1;
+    }
+
+    /* ===================================================================
+       POLIO (MED4) - Canada's own years, and the deaths' move up in age
+       =================================================================== */
+
+    /** The first of Canada's own years of polio; before it the rate is POLIO_1900. */
+    public static final int POLIO_FIRST_YEAR = 1927;
+
+    /*
+     * Canada's polio, a year to a slot from 1927 to 1965 (health.md 5): PHAC's notified cases [PO-1], their rate per
+     * 100,000 people [PO-1], and the deaths where the DBS Year Books give them [PO-3 to PO-7], -1 where none was
+     * found. From 1966 there are none: three cases in 1966, none dead of acute polio 2000-2024 [PO-1, PO-19].
+     */
+    private static final int[] POLIO_CASES = {
+        /* 1927 */ 609, 787, 770, 1027, 1342, 956, 255, 520, 363, 978,
+        /* 1937 */ 3905, 577, 359, 192, 1881, 687, 327, 722, 384, 2527,
+        /* 1947 */ 2291, 1168, 2458, 911, 2568, 2334, 5384, 1526, 584, 404,
+        /* 1957 */ 185, 249, 1887, 909, 188, 88, 122, 19, 3
+    };
+    private static final double[] POLIO_CASE_RATE = {
+        /* 1927 */ 6.39, 8.09, 7.69, 10.07, 12.95, 9.11, 2.40, 4.85, 3.35, 8.94,
+        /* 1937 */ 35.41, 5.18, 3.19, 1.69, 16.37, 5.90, 2.78, 6.05, 3.19, 20.60,
+        /* 1947 */ 18.29, 9.13, 18.31, 6.66, 18.36, 16.17, 36.33, 10.00, 3.73, 2.52,
+        /* 1957 */ 1.12, 1.46, 10.79, 5.09, 1.03, 0.47, 0.64, 0.10, 0.02
+    };
+    private static final int[] POLIO_DEATHS = {
+        /* 1927 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+        /* 1937 */ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+        /* 1947 */ -1, -1, -1, 41, 162, 311, 481, -1, -1, -1,
+        /* 1957 */ 26, 26, 182, 83, -1, -1, 16, 5, -1
+    };
+
+    /**
+     * About one paralytic case in ten died: 481 of 1953's 4,963 paralytic cases, the Year Book's own pair [PO-3];
+     * a year with no deaths found takes PHAC's cases times this (est., health.md 5).
+     */
+    public static final double POLIO_DEATHS_PER_CASE = 481.0 / 4_963;
+
+    /**
+     * Canada's polio deaths per 100,000 people in a calendar year: POLIO_1900 before 1927; from 1927 to 1965 the
+     * Year Books' deaths over the people PHAC's rate is of (its cases over its rate), or PHAC's rate times
+     * POLIO_DEATHS_PER_CASE where no deaths were found; none from 1966.
+     */
+    public static double polioPer100k(int year) {
+        if (year < POLIO_FIRST_YEAR) return POLIO_1900;
+        int i = year - POLIO_FIRST_YEAR;
+        if (i >= POLIO_CASES.length) return 0;
+        double rate = POLIO_CASE_RATE[i];
+        return POLIO_DEATHS[i] >= 0 ? POLIO_DEATHS[i] * rate / POLIO_CASES[i] : rate * POLIO_DEATHS_PER_CASE;
+    }
+
+    /** The last of Canada's own years of polio: none die of it after. */
+    public static int polioLastYear() { return POLIO_FIRST_YEAR + POLIO_CASES.length - 1; }
+
+    /** Polio's factor of POLIO_1900 in a game month: its calendar year's figure, the same in every month of the year (the season shapes the months). */
+    public static double polioHistory(int month) {
+        return polioPer100k(CityCalendar.yearOf(month)) / POLIO_1900;
+    }
+
+    /** In 1926, 70% of polio's dead were children under fifteen [PO-3]... */
+    public static final double POLIO_UNDER_15_1926 = .70;
+
+    /** ...in 1953, 30% [PO-3]... */
+    public static final double POLIO_UNDER_15_1953 = .30;
+
+    /** ...and in 1953, 60.9% were over twenty [PO-3]... */
+    public static final double POLIO_OVER_20_1953 = .609;
+
+    /** ...and in 1926 the fifteen-and-over split as in 1953 (est.: no figure for 1926 was found). */
+    public static final double POLIO_OVER_20_1926 = (1 - POLIO_UNDER_15_1926) * POLIO_OVER_20_1953 / (1 - POLIO_UNDER_15_1953);
+
+    /** Texas's 1952 polio deaths: 26% under five [PO-33]... */
+    public static final double POLIO_UNDER_5 = 26;
+
+    /** ...18% at five to nine... */
+    public static final double POLIO_5_TO_9 = 18;
+
+    /** ...and 9% at ten to fourteen: the one split of the under-fifteens' deaths by age found, taken for both years (est.). */
+    public static final double POLIO_10_TO_14 = 9;
+
+    /** The over-twenties' deaths are counted to seventy (est.): none was found by age past twenty, and polio took the young and the young adults [PO-2, PO-8]. */
+    public static final int POLIO_OLDEST = 70;
+
+    /** The years of the two patterns: 1926's held back to 1900, 1953's held after it, linear between (est., health.md 5). */
+    public static final int POLIO_AGES_FROM = 1926, POLIO_AGES_TO = 1953;
+
+    /**
+     * The share of polio's dead in each band in a calendar year, in band order, summing to 1: the under-fifteens,
+     * the fifteen to nineteens and the over-twenties of the year's pattern, the under-fifteens split as Texas's 1952
+     * dead, each age group spread evenly over its years and cut at the bands' birthdays (est.). Reads only
+     * constants, so DEATH_SHARE can take 1926's at its own initialisation.
+     */
+    public static double[] polioShares(int year) {
+        double t = Math.max(0, Math.min(1, (year - POLIO_AGES_FROM) / (double) (POLIO_AGES_TO - POLIO_AGES_FROM)));
+        double under15 = POLIO_UNDER_15_1926 + t * (POLIO_UNDER_15_1953 - POLIO_UNDER_15_1926);
+        double over20 = POLIO_OVER_20_1926 + t * (POLIO_OVER_20_1953 - POLIO_OVER_20_1926);
+        double young = POLIO_UNDER_5 + POLIO_5_TO_9 + POLIO_10_TO_14;
+        double[][] groups = {           // {from, to (not included), share of the dead}
+            {0, 5, under15 * POLIO_UNDER_5 / young},
+            {5, 10, under15 * POLIO_5_TO_9 / young},
+            {10, 15, under15 * POLIO_10_TO_14 / young},
+            {15, 20, 1 - under15 - over20},
+            {20, POLIO_OLDEST, over20}
+        };
+        AgeBand[] bands = AgeBand.values();
+        double[] out = new double[bands.length];
+        for (AgeBand b : bands) {
+            for (double[] g : groups) {
+                double overlap = Math.min(g[1], b.getToAge()) - Math.max(g[0], b.getFromAge());
+                if (overlap > 0) out[b.ordinal()] += g[2] * overlap / (g[1] - g[0]);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Polio's move up in age in a band and game month: the band's share of the year's dead over 1926's, which
+     * DEATH_SHARE holds and rate1900() reads; 1 before 1927 and in a band 1926's pattern gives none.
+     */
+    public static double polioShift(AgeBand band, int month) {
+        if (band == null) return 1;
+        double then = DEATH_SHARE[Cause.POLIO.ordinal()][band.ordinal()];
+        return then > 0 ? polioShares(CityCalendar.yearOf(month))[band.ordinal()] / then : 1;
     }
 
     /* ===================================================================
@@ -546,7 +705,22 @@ public class CausesOfDeath {
         }
     }
 
-    /** Every step, in the catalogue's order: R2f's on the excess of 1900, then MED3's on today's base. */
+    /**
+     * The polio vaccine (M3) leaves polio at this factor: US paralytic cases fell 99.7% in ten years (M3's row
+     * [M-M1a]; health.md 5). Polio's deaths only (health.md call 6 (a)): no survivor enters the long-sick pool.
+     */
+    public static final double SALK_POLIO = 1 - .997;
+
+    /**
+     * Its step starts in history in April 1955, when Connaught's Salk vaccine went into Canadian arms (grades 1-3)
+     * and the row's own month (research.json M3) [PO-2, PO-3], so a find ahead takes it from nought...
+     */
+    public static final double SALK_FROM = 1955 + 3 / 12.0;
+
+    /** ...and takes the ten years of the 99.7% (health.md 5). */
+    public static final double SALK_YEARS = 10;
+
+    /** Every step, in the catalogue's order: R2f's and MED4's on the excess of 1900, then MED3's on today's base. */
     public static final List<Step> STEPS = List.of(
             new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS),
             new Step("PM3", Cause.OUTBREAK, TOXOID_OUTBREAK, TOXOID_FROM, TOXOID_YEARS),
@@ -554,6 +728,7 @@ public class CausesOfDeath {
             new Step("PM4", Cause.CHILDBIRTH, SULFA_CHILDBIRTH, SULFA_FROM, SULFA_YEARS),
             new Step("PM5", Cause.CHILDBIRTH, PENICILLIN_CHILDBIRTH, PENICILLIN_FROM, PENICILLIN_YEARS),
             new Step("PM6", Cause.TB, STREPTOMYCIN_TB, STREPTOMYCIN_FROM, STREPTOMYCIN_YEARS),
+            new Step("M3", Cause.POLIO, SALK_POLIO, SALK_FROM, SALK_YEARS),
             new Step("PM2", Cause.DIABETES, INSULIN_TEEN, INSULIN_FROM, INSULIN_YEARS, only(AgeBand.TEEN), true),
             new Step("PM2", Cause.DIABETES, INSULIN_ADULT, INSULIN_FROM, INSULIN_YEARS, only(AgeBand.ADULT), true),
             new Step("M7", Cause.HEART, ANGIOPLASTY_HEART, ANGIOPLASTY_FROM, ANGIOPLASTY_YEARS, HEART_BANDS, true),
@@ -743,7 +918,8 @@ public class CausesOfDeath {
         /* STROKE    */ {0, 0, 0, 8.1, 118.7, 665.7},
         /* CANCER    */ {2.2, 2.1, 2.4, 98.4, 892, 2026},
         /* DIABETES  */ {0, 0, .185, 7.2, 62.4, 228.8},
-        /* KIDNEY    */ {0, 0, 0, 2.0, 36.7, 213.8}
+        /* KIDNEY    */ {0, 0, 0, 2.0, 36.7, 213.8},
+        /* POLIO     */ {0, 0, 0, 0, 0, 0}     // none dead of acute polio 2000-2024 [PO-19]
     };
 
     /**
@@ -1166,6 +1342,7 @@ public class CausesOfDeath {
                 int bi = b.ordinal();
                 /* the band's steps found ahead (R2f's act in every band), then the water's share back to 1900 */
                 double history = path;
+                if (c == Cause.POLIO) history *= polioShift(b, month);   // MED4: its dead move up in age, 1926 to 1953
                 double found = ahead(c, b, month, rows);
                 if (found != 1) history *= found;
                 if (c == Cause.TYPHOID || c == Cause.DIARRHOEA) history = piped * history + (1 - piped);
@@ -1395,7 +1572,12 @@ public class CausesOfDeath {
 
     /* the state's length: last month's dead, the totals, the ring, the TB sick; then (MED2) last month's excess, the named by band, the rest and the base */
     private static int stateLength() {
-        int n = CAUSES.length, b = BANDS.length;
+        return stateLength(CAUSES.length);
+    }
+
+    /* the same for the first n causes of the enum: a save from before a cause was added at the end */
+    private static int stateLength(int n) {
+        int b = BANDS.length;
         return n + n + n * MONTHS + 1 + n + n * b + b + b;
     }
 
@@ -1404,7 +1586,8 @@ public class CausesOfDeath {
      * cause), the TB sick; then (MED2) last month's excess of each cause, the
      * base's named dead (cause by cause, band by band), the rest and the base
      * by band. A save from before MED2 has the seven causes of 1900 alone
-     * (BEFORE_MED2 numbers), and restore() reads it as it was (see there).
+     * (BEFORE_MED2 numbers), one from before MED4 the twelve with no polio
+     * (BEFORE_MED4), and restore() reads each as it was (see there).
      */
     public double[] getState() {
         double[] out = new double[stateLength()];
@@ -1423,10 +1606,16 @@ public class CausesOfDeath {
     /** A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. */
     static final int BEFORE_MED2 = 7 + 7 + 7 * MONTHS + 1;
 
+    /** The causes a save from MED2 to MED3 holds: the seven and today's five, no polio. */
+    static final int CAUSES_BEFORE_MED4 = Cause.KIDNEY.ordinal() + 1;
+
+    /** A state from MED2 to MED3: getState()'s layout for those twelve causes. */
+    static final int BEFORE_MED4 = stateLength(CAUSES_BEFORE_MED4);
+
     /**
      * Puts a saved state back. Refused whole, leaving this as it was, on a null
-     * or a length that is neither getState()'s nor BEFORE_MED2: a half-restored
-     * ring would give a twelve-month figure that matches no month.
+     * or a length that is none of getState()'s, BEFORE_MED4 and BEFORE_MED2: a
+     * half-restored ring would give a twelve-month figure that matches no month.
      *
      * A SAVE FROM BEFORE MED2 (the old-saves rule) keeps its seven causes'
      * dead, totals and ring, the first seven of the enum still, and its TB
@@ -1434,12 +1623,15 @@ public class CausesOfDeath {
      * is its last month's dead. Today's causes read nobody dead until the next
      * month names the base: the shares are constants, derived from the month,
      * never saved.
+     *
+     * A SAVE FROM BEFORE MED4 keeps its twelve causes' state whole, the first
+     * twelve of the enum still; polio, added at the end, reads nobody dead.
      */
     public boolean restore(double[] saved) {
-        int n = CAUSES.length, nb = BANDS.length;
+        int n = CAUSES.length;
         if (saved != null && saved.length == BEFORE_MED2) {
             reset();
-            int old = OF_1900.size(), i = 0;
+            int old = 7, i = 0;
             for (int c = 0; c < old; c++) lastDeaths[c] = clean(saved[i++]);
             for (int c = 0; c < old; c++) totals[c] = clean(saved[i++]);
             for (int c = 0; c < old; c++) for (int k = 0; k < MONTHS; k++) ring[c][k] = clean(saved[i++]);
@@ -1447,7 +1639,19 @@ public class CausesOfDeath {
             for (int c = 0; c < old; c++) lastExcess[c] = lastDeaths[c];
             return true;
         }
+        if (saved != null && saved.length == BEFORE_MED4) {
+            reset();
+            read(saved, CAUSES_BEFORE_MED4);
+            return true;
+        }
         if (saved == null || saved.length != stateLength()) return false;
+        read(saved, n);
+        return true;
+    }
+
+    /* getState()'s layout for the first n causes of the enum, read into this */
+    private void read(double[] saved, int n) {
+        int nb = BANDS.length;
         int i = 0;
         for (int c = 0; c < n; c++) lastDeaths[c] = clean(saved[i++]);
         for (int c = 0; c < n; c++) totals[c] = clean(saved[i++]);
@@ -1457,7 +1661,6 @@ public class CausesOfDeath {
         for (int c = 0; c < n; c++) for (int b = 0; b < nb; b++) lastNamed[c][b] = clean(saved[i++]);
         for (int b = 0; b < nb; b++) lastRest[b] = clean(saved[i++]);
         for (int b = 0; b < nb; b++) lastBase[b] = clean(saved[i++]);
-        return true;
     }
 
     public void reset() {

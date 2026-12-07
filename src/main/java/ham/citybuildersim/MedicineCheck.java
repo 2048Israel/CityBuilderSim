@@ -169,7 +169,7 @@ public class MedicineCheck {
         row("PM6", Group.STEP);
         row("M1", Group.LONG);
         row("M2", Group.SERVED);
-        row("M3", Group.NOTHING);
+        row("M3", Group.STEP);                    // MED4: polio, the excess of 1900
         row("M4", Group.NOTHING);
         row("M5", Group.STAYS);
         row("M6", Group.STAYS);
@@ -387,10 +387,11 @@ public class MedicineCheck {
     static void sectionFour() {
         out.println("\n--- 4. a row found ahead of the world brings its step forward, and history then has it ---");
         CausesOfDeath model = new CausesOfDeath();
-        int ahead = 120;
         for (Step s : CausesOfDeath.STEPS) {
             if (s.named()) continue;   // MED3's steps act on the named share of today's base, which rates() has no cell for: section 8
             String name = s.code() + "'s step on " + s.cause().name();
+            // ten years ahead, or a year more than the step's ramp where that is longer (MED4: M3's takes ten), so the city's ramp is done before history's starts
+            int ahead = Math.max(120, (int) Math.ceil(s.years() * 12) + 12);
             Research research = foundAhead(s.code(), ahead);
             MedicalRows rows = MedicalRows.of(research, true);
             check(name + ": the city found it " + ahead + " months before the world", rows.monthsAhead(s.code()) == ahead,
@@ -408,7 +409,7 @@ public class MedicineCheck {
             check(name + ": it acts in that band (R2f's steps act in every band, on the excess of 1900)", s.in(largest) && !s.named(), largest.name());
 
             double p = clamp01((decimalYear(before) - s.from()) / s.years());
-            check(name + ": a month before history's ramp has none of it done, and the city's ramp is done (a step takes under ten years)",
+            check(name + ": a month before history's ramp has none of it done, and the city's ramp is done (it found the row more than the ramp ahead)",
                     p == 0 && s.years() < ahead / 12.0, "p " + p + ", years " + s.years());
             double expected = stepsProduct(s.code(), s.cause(), largest, false);
             near(name + ": a month before history's ramp, ahead() is the product of the row's factors on the cause",
