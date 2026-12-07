@@ -497,6 +497,9 @@ both mailed at 04:16 and mended after the 05:00 restart on the orchestrator's go
     stay NEW while any assertion of the harness is red; every assertion line is still judged on its own).
   - **Rejudged here** with the run's `checks/suite.txt` and the list the gate builds (main's gate.txt, the vetoed rows, the
     branch's parts): `batch-check.sh --judge` exit 3, "known red only - 10 harnesses", no NEW line.
+  - **The judge's gap, queued as JTC1** (the orchestrator's 08:29): `KnownReds.count()` reads only "exit N" and "N FAILED"
+    as counts, so a harness's per-section tallies each need a known-reds row while any of its assertions is red. JTC1 has the
+    judge pass a tally line when every FAIL it counts is a known line, with a caused fixture red on main.
 
 ## For the manual (not this batch's to publish: the page's next edition)
 
