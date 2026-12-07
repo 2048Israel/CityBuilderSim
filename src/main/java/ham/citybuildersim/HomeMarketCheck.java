@@ -3598,7 +3598,8 @@ public class HomeMarketCheck {
         close("accrual: the interest on the balance, a month of it, into what is owed on the loan", e1.owedLoan - e0.owedLoan, e0.rateWeight / 12, 1e-9);
         close("...the tax on every home", e1.owedTax - e0.owedTax, ch.tax() * e0.homes, 1e-9);
         close("...the owner costs on every home", e1.owedCost - e0.owedCost, ch.ownerCost() * e0.homes, 1e-9);
-        check("...a month older, nothing else moved, and no row made", e1.age == 1 && e1.homes == e0.homes && e1.balance == e0.balance && hm.cohorts().size() == 3);
+        // (REV-RES5 3: a row's months are its months listed, counted as the month marks it down, as an exit's; accrual leaves them)
+        check("...nothing else moved, its months listed the same, and no row made", e1.age == e0.age && e1.homes == e0.homes && e1.balance == e0.balance && hm.cohorts().size() == 3);
 
         // ---- a sale pays its claims in priority and the net goes to the heirs
         var infos = hm.infos(g);
@@ -5552,12 +5553,13 @@ public class HomeMarketCheck {
         java.util.TreeSet<Integer> steps = new java.util.TreeSet<>();
         for (int age = 0; age < 200; age++) steps.add(HomeMarket.band(age));
         int step = HomeMarket.COHORT_AGE_STEP, cap = HomeMarket.COHORT_AGE_CAP;
-        check("the ask band steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP's: " + steps.size() + " bands in all, 0 to " + cap / step,
+        // (REV-RES5 3: band 0 is the homes never yet listed, then the steps, so fresh homes meet no row marked down)
+        check("the ask band is 0 for homes never listed, then steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP's: " + steps.size() + " bands in all, 0 to " + cap / step,
                 steps.size() == cap / step + 1 && steps.first() == 0 && steps.last() == cap / step
-                && HomeMarket.band(step - 1) == 0 && HomeMarket.band(step) == 1 && HomeMarket.band(2 * step + 1) == 2
-                && HomeMarket.band(cap + 1) == cap / step && HomeMarket.band(1000) == cap / step);
-        check("two rows meet at their value-weighted ask, and a row not yet struck takes the other's",
-                HomeMarket.meanAsk(2, 10, 1, 4) == 8 && HomeMarket.meanAsk(3, 0, 1, 5) == 5 && HomeMarket.meanAsk(1, 5, 2, 0) == 5);
+                && HomeMarket.band(0) == 0 && HomeMarket.band(1) == 1 && HomeMarket.band(step) == 1 && HomeMarket.band(step + 1) == 2
+                && HomeMarket.band(cap) == cap / step && HomeMarket.band(cap + 1) == cap / step && HomeMarket.band(1000) == cap / step);
+        check("two rows meet at the lower ask, so a meeting lifts none, and a row not yet struck takes the other's (REV-RES5 3)",
+                HomeMarket.lowerAsk(10, 4) == 4 && HomeMarket.lowerAsk(4, 10) == 4 && HomeMarket.lowerAsk(0, 5) == 5 && HomeMarket.lowerAsk(5, 0) == 5);
 
         // ---- lots: a class lists at most the bound, however many cohorts it has
         Game g0 = costCity("ho1-cost");
