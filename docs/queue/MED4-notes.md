@@ -257,6 +257,72 @@ generated docs, taken from main and regenerated).
   gate box): exit 0, all three green. Section 16 prints 1937 at 1.950 against
   1953's 3.246.
 
+### 5a. The ALL dry run, Sk65M83w: KeptCheck's bond fixtures, known by name (KBM1)
+
+`sh tools/gate.sh MED4 --dry-run` on 26e9c2edb, run
+`/home/jerus/cbs/runs/cbs-gate-MED4-Sk65M83w`. The suite took 3,390 s.
+
+**The verdict.**
+
+- One harness red, KeptCheck: 16 failed and exit 16. The 16th is section 31's
+  "a plot bought", main's known KLB1, judged `[known]`.
+- The 15 NEW lines are all on the bond market and the fund's pages.
+- Every other harness is green.
+
+**The cause, traced against main's run** (RES5's dry run
+`cbs-gate-RES5-w7oF3j8d`, the tree main became at 0.9.292, whose KeptCheck
+has only the KLB1 line).
+
+- **The city.** KeptCheck plays `LongPlaytest.probeTodayCity`, founded today's
+  way. Polio itself is 0 there (its history is 0 after 1965, and M3's
+  `ahead` is 1 in a TODAY city).
+- **How MED4 moves it.** It moves through the children's split: polio takes its
+  share of the capped swing excess, so the children's other causes are about
+  0.3% lower. The path parts from there.
+- **On MED4's path the city has no business bonds:**
+
+| reading | MED4 | main |
+|---|---|---|
+| businesses' bonds outstanding (section 60) | 0 | 140 |
+| "every bond a row" lines | 75, then 75 | 286, then 2,208 |
+| the fund's lots / securities in its reach | 13 / 17 | 26 / 159 |
+| a lasting bond the fund holds (section 62) | none (`null`) | B:3436, 30 months |
+| FP1's securities listed (section 63) | 31 | 173 |
+| KF63's let-go month | 0 settled | 150 settled |
+| bonds in the panel (UX11) | 0 at m5606 | 198 at m5625 |
+
+**Every red is downstream of that premise.**
+
+- **The five "the redraw and the next equal a page built new" lines** are
+  refused choices: Show more is absent (31 rows is under 40), or the fund's
+  reach has no lasting bond.
+- **The two row-position lines** fail on an empty Bonds list. The next line,
+  "the replaced rows' fields equal a page built new", is OK.
+- **`searchPagesLong` tries to cause its own premise,** but it copies an
+  existing bond's issuer and coupon, so on an empty market it sells nothing.
+- **No line is a page drawn differently while its fixture holds.**
+- **It has happened before.** The same 14 lines (all but the panel's) were red
+  on RES5's first dry run, `cbs-gate-RES5-TzfBbUMG`, on the same empty market
+  (0 bonds, 17 securities). They went green when RES5's mend moved the path
+  back.
+
+**By rule 3** they pass by name: fifteen `## known-reds` rows under KBM1,
+queued in the ship file.
+
+- **KBM1** makes KeptCheck cause its own bond market. It issues long native
+  business bonds through `BondMarket.issue`, with an issuer from a sector and
+  a coupon at the market rate.
+- That gives at least two lasting bonds, more than two Search pages, and one
+  held outside the fund.
+- Its fixtures must stay red on the empty-market path without it, and no
+  assertion is weakened.
+- The ship file's first line is the run's gate-run comment.
+
+**For the record, check reality.** A city of this size with no business bonds
+at months 2,151 to 5,606 is worth a look. Its bank's wholesale spread reads
+0.0000 against main's 0.0300. That is a path property main's model reached
+too (RES5's first dry run), not MED4's code, and not this batch's.
+
 ## 6. Deaths and life expectancy, before and after
 
 **The trace** is a scratch run on the laptop of section 15's city
