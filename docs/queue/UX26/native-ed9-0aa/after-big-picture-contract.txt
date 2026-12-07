@@ -1,0 +1,5 @@
+UX26 picture contract PASS ChainView.picture(Game)=present (ham.citybuildersim.ChainView$Chain) Only abroad page entry=present
+fixture=big initial=19 afterProbePlay=2405 measured=2406 probeCadenceInitial=0
+moneyUnit=thousands trades=95 edges=62 importTrades=40 importEdges=38 exportTrades=8 exportEdges=8
+recordImports=215651472.395839000000 recordExports=558094773.370334100000 recordBalance=342443300.974495200000 allTradeValue=852659436.496590500000
+foreignExports=563267252.616678700000 foreignTradeImports=234489913.839799760000

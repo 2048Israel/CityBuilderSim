@@ -9,6 +9,9 @@ adds its line here, not in `CLAUDE.md`.
 
 
     src/main/java/ham/citybuildersim/
+        ChainView.java             UX21's four business stages and breaks; UX26's combined picture, every sector's View structure, every seller/buyer/good sale-record edge, named work and explicit closing bands; the abroad figures and recipe-path lighting, pure and unsaved
+        ChainPictureCheck.java     UX26's exact young and 2,400-month fixtures: every trade and named bill, stage, structure and run getter, dollar width, abroad measure, recipe path, scratch reload and the kept camera; ui/ChainPaneCheck.java proves the pane by pixels and actual lighting
+        ui/ChainPane.java          UX26: the combined Picture on the existing SankeyPane drawer and camera, sector works and tanks, three sale-record tiles, Only abroad, the good's path, live hairline foot and the after-load structure; view state only
         Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
         AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
         NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month

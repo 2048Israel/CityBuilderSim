@@ -1,0 +1,166 @@
+{
+  "pins": {
+    "before": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+    "after": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab"
+  },
+  "fixtures": {
+    "before/young": {
+      "actualExit": 1,
+      "measurements": "fixture=young initial=19 afterProbePlay=27 measured=27 probeCadenceInitial=0\nmoneyUnit=thousands trades=51 edges=48 importTrades=35 importEdges=34 exportTrades=2 exportEdges=2\nrecordImports=20.297581262788 recordExports=5.511827832319 recordBalance=-14.785753430470 allTradeValue=36.438496283235\nforeignExports=5.313131830497 foreignTradeImports=20.235686018996\n",
+      "nativePlatform": "host=JERUSALEM\ndefaultFont=Font[name=System Regular, family=System, style=Regular, size=12.0]\nos=Windows 11\njava=21.0.4\ngraphicsPipeline=com.sun.prism.sw.SWPipeline\nglassApplication=com.sun.glass.ui.win.WinApplication\nprism.order=sw\nglass.platform=null\nmonocle.platform=null\nheadless.geometry=null\nstage=1920.0x1080.0\nscene=1920.0x1080.0\noutputScale=1.25x1.25\n",
+      "perf": "FX-thread real page timings; first open includes page.open, redraw, CSS, layout; repeat samples after settled shoot.\nyoung 050-sectors-chain repeats=15 firstOpenMs=657.783000 medianMs=61.571900 p95Ms=107.398400 maxMs=107.398400\nsupplementalModelMeanMs=128.179875\n",
+      "rawFillRows": 51,
+      "saleEdgeRows": 48,
+      "edgeFillCount": 51,
+      "rawArtifacts": {
+        "dimensions.csv": "6b84772e5341551ccb1705449d3816a1652202f0ee8f493060148637b0e54993",
+        "measurements.txt": "3cbc8c1d3f4659102c90301148a265bdb7a3cc1aad1393772ca8a470ec0241eb",
+        "native-platform.txt": "f2166eef5f0050aa0a703607ac8ccdc5bbc2825eec6036156c5ff6583bf96fd6",
+        "page-perf.csv": "d41e3efa45f8aad8018b8cb2cfcc44aa64f3bfff5e9f51fa3445294d3319f30e",
+        "page-perf.txt": "1611cfd345ac3b1eb257e09d19cb44e9be0bd7f8c170bc5006c2ddb2a8275e85",
+        "picture-contract.txt": "e22cad1f216b22577ce0901bd420423918455de5a544f0715d17bf4940c79018",
+        "sale-edges.csv": "1f24fe27da0a342d3919cae62e5ad00588fe8f0a34794e8019699d11c86fd7b2",
+        "sale-fills.csv": "2e768f233075feae2a4a26358275012f46e2b4006776c30e373b8e5431b4b1dd",
+        "works-empty-tanks.txt": "033ee07b8e2810d472cea8d7d923315bc88de420be4b5349bcb539155880f569"
+      }
+    },
+    "before/big": {
+      "actualExit": 1,
+      "measurements": "fixture=big initial=19 afterProbePlay=2405 measured=2406 probeCadenceInitial=0\nmoneyUnit=thousands trades=95 edges=62 importTrades=40 importEdges=38 exportTrades=8 exportEdges=8\nrecordImports=215651472.395839000000 recordExports=558094773.370334100000 recordBalance=342443300.974495200000 allTradeValue=852659436.496590500000\nforeignExports=563267252.616678700000 foreignTradeImports=234489913.839799760000\n",
+      "nativePlatform": "host=JERUSALEM\ndefaultFont=Font[name=System Regular, family=System, style=Regular, size=12.0]\nos=Windows 11\njava=21.0.4\ngraphicsPipeline=com.sun.prism.sw.SWPipeline\nglassApplication=com.sun.glass.ui.win.WinApplication\nprism.order=sw\nglass.platform=null\nmonocle.platform=null\nheadless.geometry=null\nstage=1920.0x1080.0\nscene=1920.0x1080.0\noutputScale=1.25x1.25\n",
+      "perf": "FX-thread real page timings; first open includes page.open, redraw, CSS, layout; repeat samples after settled shoot.\nbig 050-sectors-chain repeats=15 firstOpenMs=859.146300 medianMs=74.468500 p95Ms=106.811900 maxMs=106.811900\nsupplementalModelMeanMs=358.948045\n",
+      "rawFillRows": 95,
+      "saleEdgeRows": 62,
+      "edgeFillCount": 95,
+      "rawArtifacts": {
+        "dimensions.csv": "abd48ffb5515955280455b6b1f89f3ef24b55a7945548c2397006281501000ec",
+        "measurements.txt": "d403378621b8a0154f767481fe5a2b061e339d459ec7ee0e8368b8df70190ebc",
+        "native-platform.txt": "f2166eef5f0050aa0a703607ac8ccdc5bbc2825eec6036156c5ff6583bf96fd6",
+        "page-perf.csv": "fc44ed6abc14012f80dda5b6749be8801850162813dac5e6eddacc851f8b4cf9",
+        "page-perf.txt": "ca7dc14396d4aeb99a9f8b3221c110d58c82e6e59f39ba451b732c7ef4f4612a",
+        "picture-contract.txt": "66d730b52e5a46ea67d979b90cd26825b4f5ac1abd6c9bd6405d089405c605be",
+        "sale-edges.csv": "9a5113c42dcda5936b1d9118319264c757a15f67a64ffa4e2bba8b63c9f2ddc9",
+        "sale-fills.csv": "dffd644c659d95448bbd444d653ff735929137a94c911f04d67a423c77dff2a3",
+        "works-empty-tanks.txt": "033ee07b8e2810d472cea8d7d923315bc88de420be4b5349bcb539155880f569"
+      }
+    },
+    "after/young": {
+      "actualExit": 0,
+      "measurements": "fixture=young initial=19 afterProbePlay=27 measured=27 probeCadenceInitial=0\nmoneyUnit=thousands trades=51 edges=48 importTrades=35 importEdges=34 exportTrades=2 exportEdges=2\nrecordImports=20.297581262788 recordExports=5.511827832319 recordBalance=-14.785753430470 allTradeValue=36.438496283235\nforeignExports=5.313131830497 foreignTradeImports=20.235686018996\n",
+      "nativePlatform": "host=JERUSALEM\ndefaultFont=Font[name=System Regular, family=System, style=Regular, size=12.0]\nos=Windows 11\njava=21.0.4\ngraphicsPipeline=com.sun.prism.sw.SWPipeline\nglassApplication=com.sun.glass.ui.win.WinApplication\nprism.order=sw\nglass.platform=null\nmonocle.platform=null\nheadless.geometry=null\nstage=1920.0x1080.0\nscene=1920.0x1080.0\noutputScale=1.25x1.25\n",
+      "perf": "FX-thread real page timings; first open includes page.open, redraw, CSS, layout; repeat samples after settled shoot.\nyoung 050-sectors-chain repeats=15 firstOpenMs=991.049300 medianMs=66.032300 p95Ms=147.087100 maxMs=147.087100\nyoung 051-sectors-chain-abroad repeats=15 firstOpenMs=303.907200 medianMs=47.847800 p95Ms=76.976300 maxMs=76.976300\nyoung 052-sectors-chain-by-stage repeats=15 firstOpenMs=171.015200 medianMs=38.006400 p95Ms=52.118400 maxMs=52.118400\nsupplementalModelMeanMs=136.834800\n",
+      "rawFillRows": 51,
+      "saleEdgeRows": 48,
+      "edgeFillCount": 51,
+      "rawArtifacts": {
+        "dimensions.csv": "9214b82f4ff026430dbb391f28151d8cbc36df89ef96b24c8b4f9ad27e1eead1",
+        "measurements.txt": "3cbc8c1d3f4659102c90301148a265bdb7a3cc1aad1393772ca8a470ec0241eb",
+        "native-platform.txt": "f2166eef5f0050aa0a703607ac8ccdc5bbc2825eec6036156c5ff6583bf96fd6",
+        "page-perf.csv": "322f9700905571277b46d107f59e02ba54583be337965e78b772a7815b991dcb",
+        "page-perf.txt": "bfcac4ef5541ec1f6448d1b373b5cb8f37d61bd8e7513f7d4bb9e4ea0ad750c9",
+        "picture-contract.txt": "03235c668e2ead6187a1073480f85e7173ad2249b17725b82d059c1b989e0006",
+        "sale-edges.csv": "1f24fe27da0a342d3919cae62e5ad00588fe8f0a34794e8019699d11c86fd7b2",
+        "sale-fills.csv": "2e768f233075feae2a4a26358275012f46e2b4006776c30e373b8e5431b4b1dd",
+        "works-empty-tanks.txt": "f9999391efe17345b30afb300b82f43d4114760aee52f013f64c47696ba60a9f"
+      }
+    },
+    "after/big": {
+      "actualExit": 0,
+      "measurements": "fixture=big initial=19 afterProbePlay=2405 measured=2406 probeCadenceInitial=0\nmoneyUnit=thousands trades=95 edges=62 importTrades=40 importEdges=38 exportTrades=8 exportEdges=8\nrecordImports=215651472.395839000000 recordExports=558094773.370334100000 recordBalance=342443300.974495200000 allTradeValue=852659436.496590500000\nforeignExports=563267252.616678700000 foreignTradeImports=234489913.839799760000\n",
+      "nativePlatform": "host=JERUSALEM\ndefaultFont=Font[name=System Regular, family=System, style=Regular, size=12.0]\nos=Windows 11\njava=21.0.4\ngraphicsPipeline=com.sun.prism.sw.SWPipeline\nglassApplication=com.sun.glass.ui.win.WinApplication\nprism.order=sw\nglass.platform=null\nmonocle.platform=null\nheadless.geometry=null\nstage=1920.0x1080.0\nscene=1920.0x1080.0\noutputScale=1.25x1.25\n",
+      "perf": "FX-thread real page timings; first open includes page.open, redraw, CSS, layout; repeat samples after settled shoot.\nbig 050-sectors-chain repeats=15 firstOpenMs=1875.612500 medianMs=136.331500 p95Ms=194.373200 maxMs=194.373200\nbig 051-sectors-chain-abroad repeats=15 firstOpenMs=758.932400 medianMs=119.017700 p95Ms=168.678000 maxMs=168.678000\nbig 052-sectors-chain-by-stage repeats=15 firstOpenMs=291.663800 medianMs=73.640000 p95Ms=84.508800 maxMs=84.508800\nsupplementalModelMeanMs=356.131243\n",
+      "rawFillRows": 95,
+      "saleEdgeRows": 62,
+      "edgeFillCount": 95,
+      "rawArtifacts": {
+        "dimensions.csv": "6c6d73e9f56721c5d93b951791e5fb03254b2d5079965f8cb832b373e396c434",
+        "measurements.txt": "d403378621b8a0154f767481fe5a2b061e339d459ec7ee0e8368b8df70190ebc",
+        "native-platform.txt": "f2166eef5f0050aa0a703607ac8ccdc5bbc2825eec6036156c5ff6583bf96fd6",
+        "page-perf.csv": "1ff3e18720d16f4f3e6d827f1c9e36c55c3196aa2a88434cdc30732c3ae56cc3",
+        "page-perf.txt": "bf2f75638d77872e82c24b9c639fdc51df43c26961775af2d836bca7f1d39ba0",
+        "picture-contract.txt": "6cb4ff3c63a965fb926a7b34782dde9deb12c682e0adc11dcad073208fedfb53",
+        "sale-edges.csv": "9a5113c42dcda5936b1d9118319264c757a15f67a64ffa4e2bba8b63c9f2ddc9",
+        "sale-fills.csv": "dffd644c659d95448bbd444d653ff735929137a94c911f04d67a423c77dff2a3",
+        "works-empty-tanks.txt": "f9999391efe17345b30afb300b82f43d4114760aee52f013f64c47696ba60a9f"
+      }
+    }
+  },
+  "originalImages": [
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\pictures\\young\\young-050-sectors-chain.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 307690,
+      "sha256": "7eabbde5e7b7cb5c8dd37e79084b8fd759a967edf9975222d136a0000197794b",
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60"
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\pictures\\big\\big-050-sectors-chain.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 316017,
+      "sha256": "8a8bf42e69a320be70a9d21ca078e6088f521b974985301ec9cfefc4179164e8",
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60"
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\pictures\\young\\young-050-sectors-chain.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 580175,
+      "sha256": "1ca9080706af55fff501be27a120b8305dfe4471950692f6b258d2dbdf2ecd28",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab"
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\pictures\\young\\young-051-sectors-chain-abroad.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 502808,
+      "sha256": "d3591f3e05548234eb9ddb618cf1dffdc55e741b1d89b950e3f500aaedd3c6ac",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab"
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\pictures\\young\\young-052-sectors-chain-by-stage.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 202203,
+      "sha256": "d9315a260492b521ee2d97229ed0553b905f40b8cfa14cafe97b6a83cd05ec1c",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab"
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\pictures\\big\\big-050-sectors-chain.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 671609,
+      "sha256": "be2e1f28da58d5b16bde57cce7e725b16dd79ed36c824c9ec28b4e4ba5da4e71",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab"
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\pictures\\big\\big-051-sectors-chain-abroad.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 591628,
+      "sha256": "547493a296aa54bad4808b3bc2f749e3c74a9e9758954c8b64801e758d46316e",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab"
+    },
+    {
+      "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\pictures\\big\\big-052-sectors-chain-by-stage.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 191482,
+      "sha256": "ae6d33c97c81c221b2f65f6cdec73d47dfaabe0f56349dd62962c986cf747814",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab"
+    }
+  ],
+  "marketByteComparisons": {
+    "young": {
+      "measurements.txt": true,
+      "sale-fills.csv": true,
+      "sale-edges.csv": true
+    },
+    "big": {
+      "measurements.txt": true,
+      "sale-fills.csv": true,
+      "sale-edges.csv": true
+    }
+  }
+}

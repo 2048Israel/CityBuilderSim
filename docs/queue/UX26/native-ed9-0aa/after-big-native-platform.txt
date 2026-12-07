@@ -1,0 +1,13 @@
+host=JERUSALEM
+defaultFont=Font[name=System Regular, family=System, style=Regular, size=12.0]
+os=Windows 11
+java=21.0.4
+graphicsPipeline=com.sun.prism.sw.SWPipeline
+glassApplication=com.sun.glass.ui.win.WinApplication
+prism.order=sw
+glass.platform=null
+monocle.platform=null
+headless.geometry=null
+stage=1920.0x1080.0
+scene=1920.0x1080.0
+outputScale=1.25x1.25

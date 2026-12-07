@@ -1,0 +1,4 @@
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+condition=true samePane=true signatures=true pixels=false
+graphics=[4, 4, 4] detached=[3, 0, 3]
+verdict=FAIL expected=FAIL

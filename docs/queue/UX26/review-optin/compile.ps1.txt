@@ -1,0 +1,12 @@
+param([string]$Phase,[switch]$Production)
+$ErrorActionPreference='Stop'
+$root=(Get-Location).Path.Replace('\','/')
+$base='C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26'
+$jars=[IO.File]::ReadAllText($base+'/target/classpath.txt').Trim().Replace('\','/')
+$cp=$base+'/target/classes;'+$jars
+New-Item -ItemType Directory -Force ('target/UX26-optin/'+$Phase+'-classes') | Out-Null
+$files=@("$root/src/main/java/ham/citybuildersim/ui/KeptBench.java","$root/src/main/java/ham/citybuildersim/SankeyPaneSections.java","$root/target/UX26-optin/OptInGuard.java")
+if($Production){$files+=@("$root/src/main/java/ham/citybuildersim/ui/SankeyPane.java","$root/src/main/java/ham/citybuildersim/ui/ChainPane.java")}
+$lines=@('-encoding','UTF-8','-classpath',('"'+$cp+'"'),'-d',('"'+$root+'/target/UX26-optin/'+$Phase+'-classes"'))+($files | ForEach-Object { '"'+$_+'"' })
+[IO.File]::WriteAllText($root+'/target/UX26-optin/'+$Phase+'.args',($lines -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
+& ./target/UX26-optin/jvm.ps1 -Tag ($Phase+'-compile') -JvmArgs @('com.sun.tools.javac.Main',('@'+$root+'/target/UX26-optin/'+$Phase+'.args'))

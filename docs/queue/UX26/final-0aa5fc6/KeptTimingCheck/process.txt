@@ -1,0 +1,2 @@
+bashPid=496937 parent=1 started=2026-12-06T04:41:39-04:00
+finished=2026-12-06T04:44:57-04:00 exit=0

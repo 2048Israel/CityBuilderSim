@@ -1,0 +1,13 @@
+Audit pin 522e376ce, integration base bbbefc617 (0.9.289); evidence read from ../cl-UX26/target and committed docs/queue/UX26/review-optin.
+fast16: exit0, compile85s, maps regenerated, Stale0 firm/251 soft. Exact receipt UX26-fast16.txt; process6528/start2026-12-06T19:24:10.5611501-04:00. This is compile/maps/Stale evidence, not a full suite.
+Final pick receipt: ALL311 because AllChecks changed; review floor says no money/saves/threading. No final full-suite pass inferred.
+New serial SankeyCheck: exit0, box compile11s, suite1/1 green in9s, Monocle display admission succeeded; returned in28s. Canonical log ends SankeyCheck: all OK.
+All eight additive presentation assertions fired and passed (SankeyCheck.log:134-142), with real TradeRiver: globes2/hatched0; unrelated boxes5/labels5/dim0; ribbons1lit/5dim; chainHatches/chainLights/transitions/fresh true.
+Committed final negative uses f1 production + final guard overlay: negative-final-f1.exit1, three expected failures (ordinary hatching, unrelated node dimming, pooled reset). repaired-f1.exit0, all8 pass with same positive conditions; provenance/commands/PID/start/compilers retained.
+Guard is not only a check restatement: rendered fills/opacities and pooled/fresh signatures are inspected, with positive globe/unrelated/ribbon counts and retained failing-production control. Chain path selection guard alone does not prove the missing Automotive trades.
+Source opt-in mend: all six public SankeyPane factories converge to false,false; package factory is used by ChainPane with true,true; style flags join paint cache; ordinary node opacity restores LIT; ribbon law remains.
+Named route: SankeyCheck.main:78->SankeyPaneSections.run:88; sections4/5 include kept/camera/tagOwnership/presentation. Helpers have no standalone main.
+Named route: ChainPictureCheck.main:43-45 starts FX then ChainPaneCheck.run(young/big), stocksWithoutWorks(big), afterLoad(each loaded picture); canonical new log confirms all these assertions green despite earlier premise failures.
+Full Kept source entries remain: screensKP6/trade toggles + river tips; ux21Pages->sectorTabs (108), first CHAIN_VIEWS entry Picture (SectorScreen:475), and sectorBooksKept/booksPicture (113). This is route coverage only; new full Kept not yet run.
+MapHooksCheck/FrameCheck/UiSteadyCheck remain the parent's UX23 integration validation; none has a new serial result in the stopped UX26-review-checks driver. Mail 20261206-193543-451 says parent started a separate rest driver (Kept/MapHooks/Frame/UiSteady) on frozen522, wholly parent-owned; no result claimed here.
+Parent owns source decisions/review/records/commits and restart; all audit writes confined to own target/UX26-audit. No owned job at report.

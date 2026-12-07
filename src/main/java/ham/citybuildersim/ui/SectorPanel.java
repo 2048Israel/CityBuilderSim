@@ -76,11 +76,12 @@ final class SectorPanel {
 
     /** The chain's four figures: the list's KEPT and LOSING, and what is bought and sold abroad (the wide strip's own). */
     private Region chainFigures(SectorBooks books, List<Sector> order) {
-        SectorsView.Figures l = SectorsView.figures(books, order);
-        ChainView.Chain chain = ChainView.of(s.ui.game);
-        return PanelPieces.figures(List.of(keptFigure(l), losingFigure(l, order.size()),
-                new PanelPieces.Figure("BOUGHT ABROAD", SectorScreen.abroadWords(chain.bought()), Palette.TEXT_HEAD, SectorScreen.boughtNote(chain), null, SectorScreen.BOUGHT_INFO, null),
-                new PanelPieces.Figure("SOLD ABROAD", SectorScreen.abroadWords(chain.sold()), Palette.TEXT_HEAD, SectorScreen.soldNote(chain), null, SectorScreen.SOLD_INFO, null)));
+        ChainView.Chain chain = ChainView.picture(s.ui.game);
+        ChainView.Figures f = chain.figures();
+        return PanelPieces.figures(List.of(
+                new PanelPieces.Figure("IMPORTED", chain.recorded() ? SectorScreen.m(f.imported()) : "—", Palette.TEXT_HEAD, f.importedNote(), null, f.measure(), null),
+                new PanelPieces.Figure("EXPORTED", chain.recorded() ? SectorScreen.m(f.exported()) : "—", Palette.TEXT_HEAD, f.exportedNote(), null, f.measure(), null),
+                new PanelPieces.Figure("THE BALANCE", chain.recorded() ? SectorScreen.m(f.balance()) : "—", Palette.TEXT_HEAD, "sold abroad less bought", null, f.measure(), null)));
     }
 
     /** KEPT, the list's first figure and the chain's. */

@@ -1,0 +1,8 @@
+HEAD f1afe6389b6e2925c38e47039a8cee93801e9c9c
+base classes source 0aa5fc6aab90fbe090ed76b7592c9f4905663eab
+git diff compiled..HEAD -- src/main/java: empty
+d1b1a6fdf073ff34cac95a13bf6ef0f5ea77057fdc94ba3385412a27d544cc55 src/main/java/ham/citybuildersim/ui/SankeyPane.java
+8c869cbe36e4677170f8b42c002c643c522f8a3aa17e95750a036b6e1c598437 src/main/java/ham/citybuildersim/ui/ChainPane.java
+acc4754f92db4d6882f6a5cb18df1a474b9707a4ff5d5f37bb2eb16ead9b9c3b src/main/java/ham/citybuildersim/ui/KeptBench.java
+2de6d0be4ec523e19672e6ed0992e6f7fd691e6a4a101c2948e2abebc1be8a97 src/main/java/ham/citybuildersim/SankeyPaneSections.java
+329176ea510ec8139ae379cd38c313893d6a14468d82255429e3a022b4f18370 target/UX26-optin/mend.patch

@@ -1,0 +1,15 @@
+UX26 Books guard proposal; base b8c5730946ea67806303fbeae7378db7e7a2346d.
+Changed only BooksPanelCheck.java and ui/BooksBench.java; no production/model/save/resource changes.
+UX26 brief lines 90,95-104,122-123: Picture opens Wide; three sale-record tiles replace old chain headlines; By stage and breaks stay.
+Added first real The chain tab press => picked Picture chip, visible ChainPane, Wide; no private state forcing.
+Added Imported/Exported/The balance figures and meaningful notes from ChainView.picture(g).figures() on Picture and By stage.
+Moved original KEPT/LOSING getter relations to real The list; retained original KEPT sum law.
+Removed only absent BOUGHT ABROAD/SOLD ABROAD headline shares and their two obsolete notes; original abroad fixture remains.
+Retained original four-stage order/row/standing/bare/model-money/kept/run/zero-muted/bar/head/key/raw-name laws.
+Retained original stage labels/icons/count/reasons/break order/money/gate/maker/all-vs-part/sector-Freight-break doors.
+Retained empty SectorBooks swap/restore, panel and Wide coverage; explicitly click By stage before affected assertions.
+businessStages() must equal exactly GROUND,WORKS,MAKERS,SHOPS; six-stage Picture/closure guard untouched.
+Validation: git diff --check clean; both changed files i/lf w/lf; no compile/harness/probe, as requested.
+Process receipt: no JVM or background process launched; no processes stopped; no root worktree edit/commit/push/bus action.
+Parent must stranger-review/apply this proposal, then authorize fast + named guards; no test result claimed.
+All owned jobs done.

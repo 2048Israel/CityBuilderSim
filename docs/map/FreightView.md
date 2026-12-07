@@ -1,6 +1,6 @@
 # FreightView.java - 569 lines · 35 methods · 2 constants · model
 
-`ham/citybuildersim/FreightView.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FreightView.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The Freight sector's divisions as the screens draw them (batch FR4;
 > docs/studies/spec-freight-and-infrastructure.md 6): the city's freight this
@@ -50,7 +50,7 @@
 
 **Uses:** [Good](Good.md) (14), [Ports](Ports.md) (11), [Freight](Freight.md) (11), [Haulage](Haulage.md) (11), [Game](Game.md) (8), [Shipper](Shipper.md) (7), [PortDivision](PortDivision.md) (7), [BuildingManager](BuildingManager.md) (3), [InfrastructureManager](InfrastructureManager.md) (3), [GoodsMarket](GoodsMarket.md) (3), [Sector](Sector.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [Traffic](Traffic.md) (2), [BoatSchedule](BoatSchedule.md) (1), [ServicesManager](ServicesManager.md) (1), [Recipe](Recipe.md) (1)
 
-**Used by (12):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [FreightViewCheck](FreightViewCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [PanelPagesCheck](PanelPagesCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [TradeBandCheck](TradeBandCheck.md), [TradeScreen](TradeScreen.md)
+**Used by (14):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainPictureCheck](ChainPictureCheck.md), [ChainView](ChainView.md), [FreightViewCheck](FreightViewCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [PanelPagesCheck](PanelPagesCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorView](SectorView.md), [TradeBandCheck](TradeBandCheck.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 

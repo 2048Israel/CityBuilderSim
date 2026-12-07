@@ -1,0 +1,7 @@
+param([string]$Phase,[string]$Tag=$Phase,[string]$Main='ham.citybuildersim.OptInGuard',[string]$Property='')
+$root=(Get-Location).Path.Replace('\','/')
+$base='C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26'
+$cp=$root+'/target/UX26-optin/'+$Phase+'-classes;'+$base+'/target/classes;'+[IO.File]::ReadAllText($base+'/target/classpath.txt').Trim().Replace('\','/')
+$opts=@()
+if($Property){$opts+=$Property}
+& ./target/UX26-optin/jvm.ps1 -Tag $Tag -JvmArgs ($opts+@('-cp',('"'+$cp+'"'),$Main))

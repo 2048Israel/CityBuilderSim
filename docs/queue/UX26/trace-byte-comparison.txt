@@ -1,0 +1,11 @@
+bank.csv rows(before/after)=2404/2404 bytes=902829/902829 equal=True SHA256(before)=d76d7d9627815766000c400bf3f53e836fa11d80dce5c63c5c5ee5305fd41f9a SHA256(after)=d76d7d9627815766000c400bf3f53e836fa11d80dce5c63c5c5ee5305fd41f9a
+bonds.csv rows(before/after)=2404/2404 bytes=5425634/5425634 equal=True SHA256(before)=adc5fdd0a4b8cbab26ccf40e016c79c1552e6a77842573b8690b9a910cb8c7f5 SHA256(after)=adc5fdd0a4b8cbab26ccf40e016c79c1552e6a77842573b8690b9a910cb8c7f5
+borrow.csv rows(before/after)=30/30 bytes=2270/2270 equal=True SHA256(before)=21e17071a8994d4b04ac0fa2326c549e9df26a040bb92b300ca2942ee8b901ec SHA256(after)=21e17071a8994d4b04ac0fa2326c549e9df26a040bb92b300ca2942ee8b901ec
+build.csv rows(before/after)=2404/2404 bytes=683580/683580 equal=True SHA256(before)=94f6f4245d003d31433d1543ee63434704febc667b3acb7f9de00ee80f1ef142 SHA256(after)=94f6f4245d003d31433d1543ee63434704febc667b3acb7f9de00ee80f1ef142
+house.csv rows(before/after)=2404/2404 bytes=925148/925148 equal=True SHA256(before)=18cdd17fa207965cfce6b15d0b557e43f20579c32fcd4798b8ff1257d6c756ed SHA256(after)=18cdd17fa207965cfce6b15d0b557e43f20579c32fcd4798b8ff1257d6c756ed
+labour.csv rows(before/after)=2404/2404 bytes=786436/786436 equal=True SHA256(before)=ac054e12a343daabb79dc480a6ce11cc5c5d52dd1d234b69fd21ba8ef7019cca SHA256(after)=ac054e12a343daabb79dc480a6ce11cc5c5d52dd1d234b69fd21ba8ef7019cca
+month.csv rows(before/after)=2404/2404 bytes=942030/942030 equal=True SHA256(before)=193b982663d0d0dfd9f5f94fa23bfe8021dd809699ac264bb56f274174d17877 SHA256(after)=193b982663d0d0dfd9f5f94fa23bfe8021dd809699ac264bb56f274174d17877
+pop.csv rows(before/after)=2404/2404 bytes=450922/450922 equal=True SHA256(before)=9a4dc5f7aff47f81ca5d472d69500cf18a79721b4da74c5dd7cf64c0848ed5e2 SHA256(after)=9a4dc5f7aff47f81ca5d472d69500cf18a79721b4da74c5dd7cf64c0848ed5e2
+SHA256 of unmodified raw file bytes concatenated in suffix order bank,bonds,borrow,build,house,labour,month,pop
+aggregate SHA256 {"before": "1bfcf5ccc52fe5f2fb5d3b2df1a45d46a7d75175f0a489825d6b8086469e7e94", "after": "1bfcf5ccc52fe5f2fb5d3b2df1a45d46a7d75175f0a489825d6b8086469e7e94"}
+allEightByteIdentical=True

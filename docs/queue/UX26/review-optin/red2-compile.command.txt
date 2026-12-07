@@ -1,0 +1,1 @@
+-XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100 -Xms64m -Xmx2g -Dprism.order=sw com.sun.tools.javac.Main @C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-UX26-optin/target/UX26-optin/red2.args

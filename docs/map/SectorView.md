@@ -1,6 +1,6 @@
-# SectorView.java - 871 lines · 42 methods · 5 constants · model
+# SectorView.java - 913 lines · 43 methods · 5 constants · model
 
-`ham/citybuildersim/SectorView.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorView.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25):
 > what it bought and from whom, each kind of its works with its run and the gate one more would fail, what it made
@@ -31,9 +31,9 @@
 > 
 > Pure: it reads the city and changes nothing; the rows are read without making any (Sector.inputRow(), outputRow()).
 
-**Uses:** [Good](Good.md) (57), [Sector](Sector.md) (13), [SectorFlow](SectorFlow.md) (12), [Sectors](Sectors.md) (10), [SectorStatements](SectorStatements.md) (10), [IndustryView](IndustryView.md) (6), [Game](Game.md) (5), [Trade](Trade.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [BuildCard](BuildCard.md) (3), [Markets](Markets.md) (3), [Haulage](Haulage.md) (3), [FreightView](FreightView.md) (3), [PortDivision](PortDivision.md) (3), [SectorBooks](SectorBooks.md) (2), [Consumption](Consumption.md) (2), [BuildingManager](BuildingManager.md) (1), [HousingMarket](HousingMarket.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Freight](Freight.md) (1)
+**Uses:** [Good](Good.md) (58), [Sector](Sector.md) (14), [SectorFlow](SectorFlow.md) (12), [Sectors](Sectors.md) (10), [IndustryView](IndustryView.md) (10), [SectorStatements](SectorStatements.md) (10), [Game](Game.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [Trade](Trade.md) (4), [RefineryView](RefineryView.md) (4), [BuildCard](BuildCard.md) (3), [Markets](Markets.md) (3), [Haulage](Haulage.md) (3), [FreightView](FreightView.md) (3), [PortDivision](PortDivision.md) (3), [SectorBooks](SectorBooks.md) (2), [Consumption](Consumption.md) (2), [BuildingManager](BuildingManager.md) (1), [HousingMarket](HousingMarket.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Freight](Freight.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)
 
-**Used by (4):** [KeptCheck](KeptCheck.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
+**Used by (9):** [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChainPictureCheck](ChainPictureCheck.md), [ChainView](ChainView.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 
@@ -52,6 +52,7 @@
 | 660 | · a product |
 | 750 | · the shares, the parts' money, the added value |
 | 849 | THE WORDS |
+| 872 | THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) |
 
 ## Enum constants
 
@@ -79,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 824 | **type** `public final class SectorView` | One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25): what it bought and from whom, each kind of its works with its run and the gate one more would fail, w... |
+| 48 | 866 | **type** `public final class SectorView` | One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25): what it bought and from whom, each kind of its works with its run and the gate one more would fail, w... |
 | 50 | 1 | `private SectorView()` |  |
 
 ### WHO IS DRAWN HOW (lines 52-89)
@@ -167,4 +168,11 @@
 |---:|---:|---|---|
 | 854 | 11 | `public static String unitOf(Good g, double units)` | A good's own unit as a short word for a figure's label: "t", "kg", "L", "m³", "oz", and the others' nouns, plural but for one: "cars", "meals", "wagon set". |
 | 867 | 4 | `public static String unitsWords(Good g, double units)` | A good's quantity in its own unit, whole, with the unit: "148 cars", "2,406 t". |
+
+### THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) (lines 872-913)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 877 | 1 | **type** `public record Structure(List<Works> works, Tank tank)` | The works and ending tank a combined picture reads, also before a month has run. |
+| 884 | 29 | `public static Structure structure(Game game, Sector sector)` | Every sector's structure, through its own View. |
 

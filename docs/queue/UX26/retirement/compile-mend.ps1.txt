@@ -1,0 +1,10 @@
+param([string]$Phase='mend',[string]$Source='src/main/java/ham/citybuildersim/ChainPictureCheck.java',[string]$ExtraSource='')
+$ErrorActionPreference='Stop'
+$root=(Get-Location).Path.Replace('\','/')
+$cp=[IO.File]::ReadAllText($root+'/target/UX26-trace/cp.txt').Trim()
+New-Item -ItemType Directory -Force ('target/UX26-trace/'+$Phase+'-classes') | Out-Null
+$lines=@('-encoding','UTF-8','-classpath',('"'+$cp+'"'),'-d',('"'+$root+'/target/UX26-trace/'+$Phase+'-classes"'),('"'+$root+'/'+$Source+'"'),('"'+$root+'/target/UX26-trace/MendGuard.java"'))
+if($ExtraSource){$lines+=('"'+$root+'/'+$ExtraSource+'"')}
+[IO.File]::WriteAllText($root+'/target/UX26-trace/'+$Phase+'.args',($lines -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
+& ./target/UX26-trace/jvm.ps1 -Tag ($Phase+'-compile') -JvmArgs @('com.sun.tools.javac.Main',('@'+$root+'/target/UX26-trace/'+$Phase+'.args'))
+if([IO.File]::ReadAllText($root+'/target/UX26-trace/'+$Phase+'-compile.exit').Trim() -ne '0'){throw 'target overlay compile failed'}

@@ -1,0 +1,5 @@
+param([string]$Mode='pixels',[string]$Tag=$Mode,[string[]]$Extra=@())
+$root=(Get-Location).Path.Replace('\','/')
+$cp=$root+'/target/UX26-raster/classes;'+[IO.File]::ReadAllText($root+'/target/UX26-raster/cp.txt').Trim()
+& ./target/UX26-raster/jvm.ps1 -Tag $Tag -JvmArgs ($Extra+@('-cp',('"'+$cp+'"'),'ham.citybuildersim.RasterProbe',$Mode))
+exit $LASTEXITCODE

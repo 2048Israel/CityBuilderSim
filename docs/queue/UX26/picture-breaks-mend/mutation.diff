@@ -1,0 +1,12 @@
+diff --git a/src/main/java/ham/citybuildersim/ui/SectorScreen.java b/src/main/java/ham/citybuildersim/ui/SectorScreen.java
+index 85a86385a..34c9e56f1 100644
+--- a/src/main/java/ham/citybuildersim/ui/SectorScreen.java
++++ b/src/main/java/ham/citybuildersim/ui/SectorScreen.java
+@@ -509,7 +509,6 @@ final class SectorScreen {
+             pane.navigationContext(List.of(pictureGame, panel), () -> ui.game == pictureGame && chainOnShow()
+                     && "Picture".equals(chainView) && ui.narrowNow() == panel);
+             body.getChildren().add(pane);
+-            body.getChildren().add(Kept.scope("breaks", () -> breaksOf(chain)));
+             return body;
+         }
+         boolean empty = ui.game.getSectorBooks().isEmpty();

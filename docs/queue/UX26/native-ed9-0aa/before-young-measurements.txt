@@ -1,0 +1,4 @@
+fixture=young initial=19 afterProbePlay=27 measured=27 probeCadenceInitial=0
+moneyUnit=thousands trades=51 edges=48 importTrades=35 importEdges=34 exportTrades=2 exportEdges=2
+recordImports=20.297581262788 recordExports=5.511827832319 recordBalance=-14.785753430470 allTradeValue=36.438496283235
+foreignExports=5.313131830497 foreignTradeImports=20.235686018996

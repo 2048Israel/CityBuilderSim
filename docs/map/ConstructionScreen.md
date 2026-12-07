@@ -1,6 +1,6 @@
 # ConstructionScreen.java - 1,671 lines · 77 methods · 12 constants · interface
 
-`ham/citybuildersim/ui/ConstructionScreen.java` - generated 2026-12-06 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ConstructionScreen.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The construction page (0.7.22; one page in the panel since UX23): the builders in four figures, the queue on a
 > gauge of its own, every site once in one list with its order, its crews, its finish on a time line the sites

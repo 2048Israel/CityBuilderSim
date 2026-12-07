@@ -1,0 +1,10 @@
+presentation counts: SankeyPresentation[globes=2, hatched=0, unrelatedBoxes=5, unrelatedLabels=5, dimBoxes=0, dimLabels=0, litRibbons=1, dimRibbons=5, ribbons=true, chainHatches=true, chainLights=true, transitions=true, fresh=true]
+TradeRiver fires globe and unrelated box/label conditions                                                      OK
+ordinary TradeRiver globe boxes are not hatched                                                                OK
+ordinary node hover never dims unrelated boxes or labels                                                       OK
+ordinary node hover still lights and dims ribbons                                                              OK
+ChainPane still hatches globe boxes                                                                            OK
+ChainPane still lights selected paths and abroad node marks                                                    OK
+all ordinary factories reset reused chain styling and ChainPane restores it                                    OK
+reused and fresh ordinary drawers have equal signatures                                                        OK
+OptInGuard: 0 FAILED

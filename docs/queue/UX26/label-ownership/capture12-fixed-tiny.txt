@@ -1,0 +1,16 @@
+renderer=SWPipeline
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+mode10-m1-kept graphics=4 orphan=0
+mode10-m1-fresh graphics=4 orphan=0
+mode=10 month=1 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=10 month=2 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=10 month=3 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=10 month=4 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=10 month=5 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode11-m1-kept graphics=4 orphan=0
+mode11-m1-fresh graphics=4 orphan=0
+mode=11 month=1 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=11 month=2 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=11 month=3 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=11 month=4 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0
+mode=11 month=5 signature=true pixels=0 above64=0 max=0 bounds=1456,900..0,0

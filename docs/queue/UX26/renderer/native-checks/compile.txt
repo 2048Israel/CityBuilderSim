@@ -1,0 +1,5 @@
+batch-590299 started native=30612 start=2026-12-07T00:42:39.7125051Z committed=58.171324329025
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100 -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dprism.order=sw -Dcbs.display=native
+batch-590299 running native=30612
+batch-590299 running native=30612
+batch-590299 exit=0 native=30612 start=2026-12-07T00:42:39.7125051Z ended=True

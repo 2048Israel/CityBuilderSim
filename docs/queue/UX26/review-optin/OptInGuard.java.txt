@@ -1,0 +1,17 @@
+package ham.citybuildersim;
+
+/** Focused caller of the actual additive SankeyCheck section; no registry edits. */
+public final class OptInGuard {
+    public static void main(String[] args) throws Exception {
+        String down = KeptCheck.startJavaFx();
+        if (down != null) throw new IllegalStateException(down);
+        try {
+            SankeyPaneSections.presentation(SankeyPaneSections.town());
+            System.out.println("OptInGuard: " + SankeyCheck.fails + " FAILED");
+            System.exit(SankeyCheck.fails == 0 ? 0 : 1);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            System.exit(2);
+        }
+    }
+}

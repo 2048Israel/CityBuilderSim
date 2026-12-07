@@ -1,0 +1,18 @@
+{
+  "nativeExit": 1,
+  "failures": [
+    "the big city: Haulage pairing includes shippers with another kind of picture                         FAIL  0 model input rows outside SectorView",
+    "the big city: Rail freight pairing includes shippers with another kind of picture                    FAIL  0 model input rows outside SectorView",
+    "the big city: Port handling pairing includes shippers with another kind of picture                   FAIL  0 model input rows outside SectorView"
+  ],
+  "previousLog": "..\\cl-UX26\\target\\UX26-direct-SectorPictureCheck-final1.log",
+  "exactFailingLinesEqual": true,
+  "harnessSourceSha256": {
+    "d76c762e40468eb6dc363e242d1137e99a2613e5": "7e4fc0f0978fb099d18253ba899bfbef391874fdf79dda1dfec35173be9059aa",
+    "ed9b03600c8ccb35886cbf734273a75c2907cc60": "7e4fc0f0978fb099d18253ba899bfbef391874fdf79dda1dfec35173be9059aa",
+    "0aa5fc6aab90fbe090ed76b7592c9f4905663eab": "7e4fc0f0978fb099d18253ba899bfbef391874fdf79dda1dfec35173be9059aa"
+  },
+  "cause": "Fixture coverage: each freight family sees zero model input rows outside SectorView; assertion otherPictures > 0 fails. Remaining reconciliation, units, load and pane sections pass.",
+  "classification": "Reported to parent; native remains red. Box control pending.",
+  "trackedEdits": []
+}

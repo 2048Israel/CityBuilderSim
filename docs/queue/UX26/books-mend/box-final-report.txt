@@ -1,0 +1,15 @@
+BooksPanelCheck BOX GREEN: Bash driver/named command exit 0; compile 11 s, harness 205.2 s, total box 222 s.
+Actual branch batch/UX26, HEAD 42cb8d7b39b2473c6f6956424666061f2489c79e; canonical remote /home/jerus/cbs/runs/check-UX26.PKIw77.
+Source pins unchanged: BooksPanelCheck b4dc5f19d17cb4d5996985978d149143e201fed723e9cb5485ccd6bc1aacdd60; BooksBench 313e249b48d33afa2accb78f1ac7245fb0ca2132324445071b4806ab7b24e04d.
+406 OK assertions; no FAIL/exception/skipped/timeout; BooksPanelCheck: all OK; suite 1 passed, 0 failed.
+All original sections 1-11 reached; sections 6/7 ran on young and stocked towns; Investors, fits, wide, and aDraw completed.
+Picture/Wide default: 1; each sale-record tile: 5; four-stage model-money/zero-muted-bars/stage-icons/break laws: 4 each, all OK.
+Bare-icon doors: 4; row doors: 6; Freight doors: 3; break doors: 4; empty-books/restore and By-stage panel fit all OK.
+Classification: new-reds.txt, reds.txt, used-reds.txt all 0 bytes; no known or NEW red exemption used.
+Display: Monocle, 1 display harness started, toolkit cannot skip; no local Java started.
+Native Bash PID 20620 started 2026-12-07T02:27:50.0005204Z; fresh driver.exit 0 at 2026-12-07T02:31:37Z; driver and supervisor PID 38584 absent after completion.
+Reservation UX26 admitted; released normally, exit 0; every waiting job ended; nothing killed.
+Canonical logs: checks/BooksPanelCheck.log, checks/suite.txt, BooksPanelCheck-box.txt; metadata: source pins, native-driver.json, process-audit.txt.
+Books log SHA256 7D97735124C05B6CD6F036FCBE6365337CBC04487DD5BD2F5AEC27C551F13D09.
+Corrected proposal SHA256 355977172179C50F01C544EF8D25628E742DD1804549C2AEC1F16E1D514EDD27; initial local-name collision fixed before any box launch.
+All owned jobs done.

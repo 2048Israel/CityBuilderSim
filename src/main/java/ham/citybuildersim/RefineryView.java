@@ -59,6 +59,14 @@ public final class RefineryView {
 
     private RefineryView() { }
 
+    /** A building kind's run as a fraction of its feed nameplate (UX26), read from this month's View. */
+    public static double runOf(View v, BuildingsTemplate template) {
+        if (Refining.isCrudeUnit(template)) return v.rate();
+        if (!Refining.isConversionUnit(template)) return Double.NaN;
+        for (Unit u : v.units()) if (u.kind() == template.refineryUnit()) return v.rate() * u.share();
+        return Double.NaN;
+    }
+
     /* =====================================================================
        THE FIGURES
        ===================================================================== */

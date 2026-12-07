@@ -1,0 +1,88 @@
+{
+  "checkouts": [
+    {
+      "root": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline",
+      "pin": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+      "status": ""
+    },
+    {
+      "root": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "status": ""
+    },
+    {
+      "root": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-final-box",
+      "pin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+      "status": ""
+    }
+  ],
+  "nativeRuns": [
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\ChainPictureCheck",
+      "pid": 37616,
+      "actualExit": 0,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\ChainViewCheck",
+      "pid": 35448,
+      "actualExit": 0,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\FrameCheck",
+      "pid": 28972,
+      "actualExit": 0,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\MapHooksCheck",
+      "pid": 14076,
+      "actualExit": 0,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\SankeyCheck",
+      "pid": 8472,
+      "actualExit": 0,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\SectorPictureCheck",
+      "pid": 27936,
+      "actualExit": 1,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\guards\\UiSteadyCheck",
+      "pid": 944,
+      "actualExit": 0,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\compile-retry1\\Compile",
+      "pid": 33200,
+      "actualExit": 0,
+      "complete": true
+    },
+    {
+      "run": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\local\\compile\\Compile",
+      "pid": 36080,
+      "actualExit": 4,
+      "complete": true
+    }
+  ],
+  "pending": [
+    "Phase2 native PagePictures",
+    "Phase3 official default native LongPlaytest and eight raw byte comparisons"
+  ],
+  "trackedRestoration": "No tracked edit ever made; evidence overlays only under target and excluded from harness classpath.",
+  "pidReuse": {
+    "pid": 35448,
+    "ownedRunStart": "2026-12-06T04:32",
+    "ownedExit": 0,
+    "currentUnrelatedProcessStart": "2026-12-06T05:10:42",
+    "action": "untouched; own earlier process exited"
+  },
+  "ownJobsRemaining": 0
+}

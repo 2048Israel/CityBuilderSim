@@ -1,0 +1,32 @@
+batch-590213 pid=36272 start=2026-12-07T00:42:13.6146001Z memory=57.8596793715515 same_identity_live=False
+batch-590237 pid=35884 start=2026-12-07T00:42:11.7386570Z memory=57.8569104796874 same_identity_live=False
+batch-590299 pid=30612 start=2026-12-07T00:42:39.7125051Z memory=58.171324329025 same_identity_live=False
+batch-590323 pid=28180 start=2026-12-07T00:42:37.9024903Z memory=58.153428034427 same_identity_live=False
+batch-590387 pid=6280 start=2026-12-07T00:44:00.2247371Z memory=55.414344639381 same_identity_live=False
+batch-590411 pid=26832 start=2026-12-07T00:43:58.3955328Z memory=55.413438578931 same_identity_live=False
+batch-590443 pid=38720 start=2026-12-07T00:44:05.3096182Z memory=55.3921282886043 same_identity_live=False
+batch-591290 pid=18876 start=2026-12-07T00:57:01.7618835Z memory=55.0934289710348 same_identity_live=False
+clip-off-guard pid=14272 start=2026-12-07T00:37:16.8582932Z memory=57.9139553843797 same_identity_live=False
+cold-current pid=27160 start=2026-12-07T00:34:15.8469114Z memory=58.5923476513923 same_identity_live=False
+compile pid=1944 start=2026-12-07T00:38:07.3506602Z memory=57.7677044220659 same_identity_live=False
+current-guard pid=17288 start=2026-12-07T00:35:55.4869970Z memory=55.3173320496728 same_identity_live=False
+debug-default pid=37088 start=2026-12-07T00:38:19.0768505Z memory=58.0797698018327 same_identity_live=False
+same-scene pid=22360 start=2026-12-07T00:36:30.2417937Z memory=55.4499850039021 same_identity_live=False
+where-AllChecks.command pid=31820 start=2026-12-07T00:39:40.0489846Z memory=55.3310677538 same_identity_live=False
+where-AllChecks.main pid=2080 start=2026-12-07T00:40:20.3243405Z memory=57.9369400762806 same_identity_live=False
+where-AllChecks.run pid=10188 start=2026-12-07T00:39:56.8607481Z memory=56.5584683456827 same_identity_live=False
+where-ChainPaneCheck.pixels pid=27160 start=2026-12-07T00:32:17.5374914Z memory=55.0931317860012 same_identity_live=False
+where-ChainPaneCheck.run pid=32216 start=2026-12-07T00:32:21.2217256Z memory=55.1683556882591 same_identity_live=False
+where-ChainPictureCheck.main pid=30832 start=2026-12-07T00:32:02.2410961Z memory=55.0062307051863 same_identity_live=False
+where-ChainPictureCheck.steelCity pid=6948 start=2026-12-07T00:32:06.1920477Z memory=54.926172144461 same_identity_live=False
+where-FollowBench.fx pid=20736 start=2026-12-07T00:32:13.7068549Z memory=55.1158845087318 same_identity_live=False
+where-FollowBench.start pid=11480 start=2026-12-07T00:40:59.9242824Z memory=58.4623983265977 same_identity_live=False
+where-FollowBench.startJavaFx pid=29060 start=2026-12-07T00:32:10.0132000Z memory=55.1256626041433 same_identity_live=False
+where-SankeyPane.band pid=31524 start=2026-12-07T00:32:28.7813115Z memory=55.1992266101761 same_identity_live=False
+where-SankeyPane.ribbon pid=7808 start=2026-12-07T00:32:25.0339493Z memory=55.1812940638469 same_identity_live=False
+where-SectorScreen.hatch pid=38324 start=2026-12-07T00:35:02.7688115Z memory=55.5163513532645 same_identity_live=False
+registered-harness pid=5008 start=2026-12-07T00:44:08.2926866Z parent=38720 command="C:\Program Files\Java\jdk-21\bin\java" -Xmx2048m -Xms64m -XX:+ExitOnOutOfMemoryError -XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100 -Dcbs.observations.harness=ChainPictureCheck -Dcbs.timing=soft -Dcbs.timing.tsv=target/checks/timing.tsv -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp target/classes;C:\Users\Jerus\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21.jar;C:\Users\Jerus\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\Jerus\.m2\repository\org\testfx\openjfx-monocle\21.0.2\openjfx-monocle-21.0.2.jar ham.citybuildersim.ChainPictureCheck same_identity_live=False
+compile1 pid=36608 start=2026-12-07T00:34:04.7772999Z exit=0 same_identity_live=False
+compile2 pid=23012 start=2026-12-07T00:35:30.0753528Z exit=0 same_identity_live=False
+compile3 pid=6140 start=2026-12-07T00:36:20.8449221Z exit=0 same_identity_live=False
+owned_receipts=31 same_identity_live=0

@@ -1,0 +1,141 @@
+{
+  "beforePin": "ed9b03600c8ccb35886cbf734273a75c2907cc60",
+  "afterPin": "0aa5fc6aab90fbe090ed76b7592c9f4905663eab",
+  "aggregateDefinition": "SHA256 of unmodified raw file bytes concatenated in suffix order bank,bonds,borrow,build,house,labour,month,pop",
+  "aggregateSha256": {
+    "before": "cf275003b8cc8470bead2193fc44b4beacc5fede07440ea5b802309bd66b9998",
+    "after": "cf275003b8cc8470bead2193fc44b4beacc5fede07440ea5b802309bd66b9998"
+  },
+  "allEightByteIdentical": true,
+  "differentFiles": [],
+  "files": [
+    {
+      "file": "bank.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-bank.csv",
+        "dataRows": 2404,
+        "bytes": 902576,
+        "sha256": "db8092b507fc40ad32904005a2c1a72b17eb38f5a3677740789a81dae4dc234d"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-bank.csv",
+        "dataRows": 2404,
+        "bytes": 902576,
+        "sha256": "db8092b507fc40ad32904005a2c1a72b17eb38f5a3677740789a81dae4dc234d"
+      },
+      "byteIdentical": true
+    },
+    {
+      "file": "bonds.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-bonds.csv",
+        "dataRows": 2404,
+        "bytes": 5444900,
+        "sha256": "cd351bd55ded3c04390b885877c8715ef21f0e4d686beac0f4fb049d8b9249dc"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-bonds.csv",
+        "dataRows": 2404,
+        "bytes": 5444900,
+        "sha256": "cd351bd55ded3c04390b885877c8715ef21f0e4d686beac0f4fb049d8b9249dc"
+      },
+      "byteIdentical": true
+    },
+    {
+      "file": "borrow.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-borrow.csv",
+        "dataRows": 30,
+        "bytes": 2254,
+        "sha256": "b987167b377e98a993616541991acb5d2dc5d4b3d809f82559d86e09d53ad35b"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-borrow.csv",
+        "dataRows": 30,
+        "bytes": 2254,
+        "sha256": "b987167b377e98a993616541991acb5d2dc5d4b3d809f82559d86e09d53ad35b"
+      },
+      "byteIdentical": true
+    },
+    {
+      "file": "build.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-build.csv",
+        "dataRows": 2404,
+        "bytes": 687982,
+        "sha256": "0cfd00bcd3f95115e2bc0014e28c22dc249aa0392e2fb9ed2a3fae92cb3ea380"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-build.csv",
+        "dataRows": 2404,
+        "bytes": 687982,
+        "sha256": "0cfd00bcd3f95115e2bc0014e28c22dc249aa0392e2fb9ed2a3fae92cb3ea380"
+      },
+      "byteIdentical": true
+    },
+    {
+      "file": "house.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-house.csv",
+        "dataRows": 2404,
+        "bytes": 932299,
+        "sha256": "2b111e3ee0766730e6719644f0feab2c6518ca594552629336acf0dcdbc1887f"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-house.csv",
+        "dataRows": 2404,
+        "bytes": 932299,
+        "sha256": "2b111e3ee0766730e6719644f0feab2c6518ca594552629336acf0dcdbc1887f"
+      },
+      "byteIdentical": true
+    },
+    {
+      "file": "labour.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-labour.csv",
+        "dataRows": 2404,
+        "bytes": 788621,
+        "sha256": "48d0cc6a49be19559a1e012ebb5925f0a2003d2aeea86705bfac946c2422dee3"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-labour.csv",
+        "dataRows": 2404,
+        "bytes": 788621,
+        "sha256": "48d0cc6a49be19559a1e012ebb5925f0a2003d2aeea86705bfac946c2422dee3"
+      },
+      "byteIdentical": true
+    },
+    {
+      "file": "month.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-month.csv",
+        "dataRows": 2404,
+        "bytes": 943816,
+        "sha256": "39764a73885c12920d80b65193e23122e4896a65954d61555b5edfc8e8c8d5f2"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-month.csv",
+        "dataRows": 2404,
+        "bytes": 943816,
+        "sha256": "39764a73885c12920d80b65193e23122e4896a65954d61555b5edfc8e8c8d5f2"
+      },
+      "byteIdentical": true
+    },
+    {
+      "file": "pop.csv",
+      "before": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-baseline\\target\\UX26-final-evidence\\before-combined\\trace\\UX26-before-combined-default-pop.csv",
+        "dataRows": 2404,
+        "bytes": 453452,
+        "sha256": "0c56cb627b5df35624bfbb4bbb771ab9daade366ea689226eb52fa0c8023c4c7"
+      },
+      "after": {
+        "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\cl-UX26-after\\target\\UX26-final-evidence\\after-combined\\trace\\UX26-after-combined-default-pop.csv",
+        "dataRows": 2404,
+        "bytes": 453452,
+        "sha256": "0c56cb627b5df35624bfbb4bbb771ab9daade366ea689226eb52fa0c8023c4c7"
+      },
+      "byteIdentical": true
+    }
+  ]
+}

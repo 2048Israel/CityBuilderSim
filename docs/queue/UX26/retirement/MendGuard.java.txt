@@ -1,0 +1,40 @@
+package ham.citybuildersim;
+import ham.citybuildersim.ui.*;
+public class MendGuard {
+ public static void main(String[] args)throws Exception {
+  Game g=ChainPictureCheck.steelCity();
+  ChainPictureCheck.run("active steel and cars",g);
+  String fx=FollowBench.startJavaFx();
+  ChainPictureCheck.check("guard FX",fx==null,fx);
+  if(fx==null){if(args.length>0&&args[0].equals("pixels"))pixelDiff(g);else{ChainPaneCheck.run(g);for(var c:ChainPictureCheck.loadedPictures)ChainPaneCheck.afterLoad(c);}}
+  System.out.println("MendGuard fails="+ChainPictureCheck.fails);
+  System.exit(ChainPictureCheck.fails==0?0:1);
+ }
+ static void pixelDiff(Game g)throws Exception {
+  var poolType=Class.forName("ham.citybuildersim.ui.Kept$Pool");var ctor=poolType.getDeclaredConstructor();ctor.setAccessible(true);
+  var draw=ChainPaneCheck.class.getDeclaredMethod("draw",poolType,ChainView.Chain.class,ChainPane.State.class);draw.setAccessible(true);
+  var pixels=ChainPaneCheck.class.getDeclaredMethod("pixels",ChainPane.class);pixels.setAccessible(true);
+  var chain=ChainView.picture(g);
+  FollowBench.fx(()->{
+   var pool=ctor.newInstance();var state=new ChainPane.State();
+   draw.invoke(null,pool,chain,state);state.camera.set(4,120,180);state.onlyAbroad=true;
+   var pane=(ChainPane)draw.invoke(null,pool,chain,state);
+   int[] before=(int[])pixels.invoke(null,pane);var sigBefore=signatures(pane);
+   int[] again=(int[])pixels.invoke(null,pane);
+   var sigAgain=signatures(pane);for(int i=0;i<sigBefore.size();i++)if(!sigBefore.get(i).equals(sigAgain.get(i)))System.out.println("CHANGED part="+i+" before="+sigBefore.get(i)+" after="+sigAgain.get(i));
+   diff("before-again-without-redraw",before,again);
+   var kept=(ChainPane)draw.invoke(null,pool,ChainView.picture(g),state);
+   draw.invoke(null,pool,new ChainView.Chain(chain.month()+1,chain.nodes(),chain.edges(),chain.figures(),chain.recorded(),chain.recipes()),state);
+   int[] after=(int[])pixels.invoke(null,kept);
+   var freshState=new ChainPane.State();freshState.camera.set(4,state.camera.x(),state.camera.y());freshState.onlyAbroad=true;
+   var fresh=(ChainPane)draw.invoke(null,ctor.newInstance(),chain,freshState);
+   int[] freshPixels=(int[])pixels.invoke(null,fresh);
+   diff("before-after",before,after);diff("again-after",again,after);diff("after-fresh",after,freshPixels);
+   System.out.println("WIDTH kept="+kept.getWidth()+" fresh="+fresh.getWidth()+" drawer="+kept.drawer().viewWidth()+"/"+fresh.drawer().viewWidth());
+   for(var p:new ChainPane[]{kept,fresh})for(var n:p.getChildrenUnmodifiable())if(n instanceof javafx.scene.control.Label l)System.out.println("LABEL pane="+(p==kept?"kept":"fresh")+" width="+l.getWidth()+" max="+l.getMaxWidth()+" layout="+l.getLayoutX()+","+l.getLayoutY()+" text="+l.getText());
+   return null;
+  });
+ }
+ static java.util.List<String> signatures(ChainPane p)throws Exception {var method=SankeyPane.class.getDeclaredMethod("parts");method.setAccessible(true);var nodes=(Iterable<javafx.scene.Node>)method.invoke(p.drawer());var list=new java.util.ArrayList<String>();for(var n:nodes){var b=n.getBoundsInLocal();var tx=n.getLocalToSceneTransform();list.add(n.getClass().getSimpleName()+" "+n.getUserData()+" "+n.getOpacity()+" "+Double.toHexString(b.getMinX())+","+Double.toHexString(b.getMinY())+","+Double.toHexString(b.getWidth())+","+Double.toHexString(b.getHeight())+" "+tx+" style="+n.getStyle()+" "+(n instanceof javafx.scene.shape.Shape s?s.getFill()+"/"+s.getStroke()+"/"+s.getStrokeWidth():""));}return list;}
+ static void diff(String name,int[] a,int[] b){int count=0,minX=1350,minY=950,maxX=0,maxY=0;for(int i=0;i<a.length;i++)if(a[i]!=b[i]){count++;int x=i%1350,y=i/1350;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);if(count<=4)System.out.println("COLOR "+name+" "+x+","+y+" "+Integer.toHexString(a[i])+" -> "+Integer.toHexString(b[i]));}System.out.println("PIXEL "+name+" different="+count+" bbox="+minX+","+minY+".."+maxX+","+maxY);}
+}

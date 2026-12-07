@@ -27,6 +27,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collection;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -53,6 +55,50 @@ import java.util.function.Consumer;
  * works out nothing.
  */
 public final class SankeyPane extends Pane {
+
+    /** Extra marks beside a node, drawn in the drawer's kept paint scope. Equality is the paint stamp. */
+    public interface NodePainter { List<Node> paint(Sankey.Node node, Sankey.Box box); }
+
+    private NodePainter nodePainter, paintedNodePainter;
+    private boolean hatchGlobeNodes, lightNodes, paintedHatchGlobeNodes, paintedLightNodes;
+    private Set<Sankey.Link> selected;
+    private Consumer<Sankey.Link> linkHover;
+    private java.util.function.Function<Sankey.Link, String> linkTip;
+    private Consumer<Sankey.Layout> layoutChanged;
+    private final Map<String, List<Node>> nodeMarks = new HashMap<>();
+    private final Map<Sankey.Link, Label> linkLabels = new HashMap<>();
+
+    /** Lights these exact links and their ends; null restores the ordinary pointer light. */
+    public void lit(Collection<Sankey.Link> links) { selected = links == null ? null : Set.copyOf(links); refreshLight(); }
+    public void onLink(Consumer<Sankey.Link> hover) { linkHover = hover; }
+    public void linkTip(java.util.function.Function<Sankey.Link, String> tip) { linkTip = tip; }
+    public void onLayout(Consumer<Sankey.Layout> changed) { layoutChanged = changed; }
+
+    /** The normal camera and drawer, with a sector's works and tank painted by its caller (UX26). */
+    public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, NodePainter paint) {
+        return of(s, width, height, open, null, null, paint);
+    }
+
+    public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
+                                java.util.function.Function<Sankey.Node, String> icon, NodePainter paint) {
+        return of(s, width, height, open, camera, icon, paint, false, false);
+    }
+
+    /** ChainPane alone opts in to globe hatching and lighting the nodes as well as the ribbons. */
+    static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
+                         java.util.function.Function<Sankey.Node, String> icon, NodePainter paint,
+                         boolean hatchGlobeNodes, boolean lightNodes) {
+        SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
+        if (paint == null) p.deferNodeOpen(null, null);
+        p.open = open;
+        p.icon = icon;
+        p.nodePainter = paint;
+        p.hatchGlobeNodes = hatchGlobeNodes;
+        p.lightNodes = lightNodes;
+        if (camera != null) p.camera = camera;
+        p.set(s, width, height);
+        return p;
+    }
 
     /* ================================================================
        THE SIZES
@@ -154,6 +200,15 @@ public final class SankeyPane extends Pane {
     private Sankey sankey;
     private double width = PANEL, height = TALL, least = TALL;
     private Consumer<String> open;
+    /** Only the combined chain opts in; other callers retain immediate navigation. All state is FX-thread only. */
+    private Object nodeOpenContext;
+    private java.util.function.BooleanSupplier nodeOpenActive;
+    private javafx.animation.PauseTransition pendingNodeOpen;
+    private long nodeOpenTicket;
+    private boolean watchesNodeOpen;
+    private final javafx.event.EventHandler<MouseEvent> cancelNodePress = e -> cancelNodeOpen();
+    private final javafx.event.EventHandler<javafx.scene.input.ScrollEvent> cancelNodeScroll = e -> cancelNodeOpen();
+
     private Camera camera = new Camera();
     /** What picture each node wears beside its name (a Pieces.icon path), or null for none: set by of(), never compared as a function (see paintedIcons). */
     private java.util.function.Function<Sankey.Node, String> icon;
@@ -271,12 +326,7 @@ public final class SankeyPane extends Pane {
 
     /** ...at the screen's camera, which a page built new shares, and the clock's redraw never moves. */
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera) {
-        SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
-        p.open = open;
-        p.icon = null;
-        if (camera != null) p.camera = camera;
-        p.set(s, width, height);
-        return p;
+        return of(s, width, height, open, camera, null, null);
     }
 
     /**
@@ -293,12 +343,7 @@ public final class SankeyPane extends Pane {
     /** ...at the screen's camera, with the pictures. */
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
                                 java.util.function.Function<Sankey.Node, String> icon) {
-        SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
-        p.open = open;
-        p.icon = icon;
-        if (camera != null) p.camera = camera;
-        p.set(s, width, height);
-        return p;
+        return of(s, width, height, open, camera, icon, null);
     }
 
     /** The month's Sankey: painted again only where it, the size or the camera's zoom moved. */
@@ -422,13 +467,17 @@ public final class SankeyPane extends Pane {
         double laidW = width * camera.zoom, laidH = height * camera.zoom;
         Sankey.Layout L = painted != null && laidW == paintedW && laidH == paintedH && sankey.equals(paintedSankey) ? painted : sankey.layout(laidW, laidH);
         Map<String, String> icons = iconsOf();
-        if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons))) {
+        if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons) && java.util.Objects.equals(nodePainter, paintedNodePainter)
+                && hatchGlobeNodes == paintedHatchGlobeNodes && lightNodes == paintedLightNodes)) {
             Sankey.Layout atFit = camera.zoom == 1 ? L : sankey.layout(width, height);
             painted = L;
             paintedW = laidW;
             paintedH = laidH;
             paintedSankey = sankey;
             paintedIcons = icons;
+            paintedNodePainter = nodePainter;
+            paintedHatchGlobeNodes = hatchGlobeNodes;
+            paintedLightNodes = lightNodes;
             fitted = atFit;
             List<Node> shown = new ArrayList<>(), words = new ArrayList<>(), small = new ArrayList<>();
             // A node under the pointer keeps its light across a repaint (a pointer that has not moved sends no mouse-entered).
@@ -439,14 +488,57 @@ public final class SankeyPane extends Pane {
             lit = hover;
             Kept.draw(shapes, () -> {
                 ribbonsPainted.clear();
+                nodeMarks.clear();
+                linkLabels.clear();
                 Kept.scope("ribbons", () -> {
                     for (Sankey.Ribbon r : L.ribbons()) shown.add(band(r));
                 });
                 Kept.scope("boxes", () -> {
-                    for (Sankey.Box b : L.boxes()) shown.add(box(b));
+                    for (Sankey.Box b : L.boxes()) {
+                        List<Node> marks = new ArrayList<>();
+                        marks.add(box(b));
+                        if (nodePainter != null) {
+                            List<Node> extra = Kept.scope(b.key(), () -> nodePainter.paint(sankey.node(b.key()), b));
+                            for (Node mark : extra) if (!mark.isMouseTransparent()) {
+                                Kept.give(mark.onMouseEnteredProperty(), e -> light(b.key()));
+                                Kept.give(mark.onMouseExitedProperty(), e -> light((String) null));
+                                Kept.give(mark.onMouseClickedProperty(), e -> nodeClick(b.key(), e, true));
+                            }
+                            marks.addAll(extra);
+                        }
+                        nodeMarks.put(b.key(), marks);
+                        shown.addAll(marks);
+                    }
                 });
                 Kept.scope("labels", () -> {
-                    for (Sankey.Tag t : L.tags()) shown.add(tag(t));
+                    for (Sankey.Tag t : L.tags()) {
+                        Node tag = Kept.scope(t.key(), () -> tag(t));
+                        shown.add(tag);
+                        nodeMarks.get(t.key()).add(tag);
+                    }
+                });
+                if (nodePainter != null) Kept.scope("ribbon-labels", () -> {
+                    List<javafx.geometry.Bounds> occupied = new ArrayList<>();
+                    for (Sankey.Tag tag : L.tags()) occupied.add(new javafx.geometry.BoundingBox(
+                            tag.x() - (tag.side() == Sankey.Side.LEFT ? tag.width() : tag.side() == Sankey.Side.CENTER ? tag.width() / 2 : 0),
+                            tag.y(), tag.width(), sankey.style().labelTall()));
+                    List<Sankey.Ribbon> largest = new ArrayList<>(L.ribbons());
+                    largest.sort(java.util.Comparator.comparingDouble((Sankey.Ribbon r) -> r.link().amount()).reversed());
+                    for (Sankey.Ribbon r : largest) {
+                        if (r.link().note() == null || r.x2() <= r.x1()) continue;
+                        double x = (r.x1() + r.x2()) / 2 - 85, y = (r.a0() + r.b0()) / 2;
+                        javafx.geometry.Bounds bounds = new javafx.geometry.BoundingBox(x, y, 170, 28);
+                        if (occupied.stream().anyMatch(b -> b.intersects(bounds))) continue;
+                        occupied.add(bounds);
+                        Label label = Kept.label(r.link().note());
+                        label.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL) + ";-fx-background-color:" + Palette.RAISED + ";");
+                        label.setMaxWidth(170);
+                        label.setWrapText(true);
+                        label.resizeRelocate(x, y, 170, 28);
+                        label.setMouseTransparent(true);
+                        shown.add(label);
+                        linkLabels.put(r.link(), label);
+                    }
                 });
                 Kept.scope("heads", () -> {
                     for (Sankey.Head h : L.heads()) if (!h.words().isEmpty()) words.add(head(h));
@@ -474,6 +566,8 @@ public final class SankeyPane extends Pane {
             overview.resizeRelocate(width - OVERVIEW_WIDE - 6, 6, OVERVIEW_WIDE, height * k);
         }
         place();
+        refreshLight();
+        if (layoutChanged != null) layoutChanged.accept(painted);
     }
 
     /** A band: the one painter, in its outer node's colour (a source's on the left, a use's on the right), hatched abroad, outlined when it closes. */
@@ -485,10 +579,29 @@ public final class SankeyPane extends Pane {
         Path p = ribbon(r.x1(), r.a0(), r.a1(), r.x2(), r.b0(), r.b1(), closing ? Palette.TEXT_LABEL : c, closing ? Palette.TEXT_LABEL : c,
                 closing ? 1 : RIBBON_ALPHA, closing || l.kind() == Sankey.Kind.ABROAD, closing);
         ribbonsPainted.put(l, p);
+        p.setUserData(l);
+        if (r.x2() <= r.x1()) {
+            // Real returns use a lane at the foot; both attachments keep the one dollar scale.
+            double lane = paintedH - 8, t = r.thickness(), x1 = r.x1(), x2 = r.x2();
+            p.getElements().setAll(new MoveTo(x1, r.a0()),
+                    new CubicCurveTo(x1 + 24, r.a0(), x1 + 24, lane - t, x1, lane - t), new LineTo(x2, lane - t),
+                    new CubicCurveTo(x2 - 24, lane - t, x2 - 24, r.b0(), x2, r.b0()), new LineTo(x2, r.b1()),
+                    new CubicCurveTo(x2 - 24, r.b1(), x2 - 24, lane, x2, lane), new LineTo(x1, lane),
+                    new CubicCurveTo(x1 + 24, lane, x1 + 24, r.a1(), x1, r.a1()), new ClosePath());
+        }
+        Kept.give(p.onMouseEnteredProperty(), e -> {
+            if (linkHover != null) linkHover.accept(l);
+            if (linkTip != null) Kept.tip(p, linkTip.apply(l), TIP_MILLIS);
+        });
+        Kept.give(p.onMouseExitedProperty(), e -> { if (linkHover != null) linkHover.accept(null); });
         Kept.give(p.mouseTransparentProperty(), false);
         Kept.give(p.opacityProperty(), light(l));
-        Kept.tip(p, a.label() + " → " + b.label() + ": " + figure(l.amount()) + ", " + Formats.INSTANCE.pct(sankey.share(l)) + " of "
+        Kept.tip(p, l.note() != null ? l.note() : a.label() + " → " + b.label() + ": " + figure(l.amount()) + ", " + Formats.INSTANCE.pct(sankey.share(l)) + " of "
                 + a.label().toLowerCase(), TIP_MILLIS);
+        if (l.key() != null && l.key().startsWith("UNRECORDED:")) {
+            p.setStroke(Color.web(c));
+            p.getStrokeDashArray().setAll(4.0, 3.0);
+        }
         return p;
     }
 
@@ -507,7 +620,7 @@ public final class SankeyPane extends Pane {
             r.setStroke(Color.web(Palette.TEXT_LABEL));
             r.getStrokeDashArray().setAll(3.0, 2.0);
         } else {
-            r.setFill(Color.web(colour(n)));
+            r.setFill(hatchGlobeNodes && n.icon() == Sankey.Icon.GLOBE ? SectorScreen.hatch(colour(n), 1) : Color.web(colour(n)));
             r.setStroke(null);
             r.getStrokeDashArray().setAll();
         }
@@ -515,15 +628,93 @@ public final class SankeyPane extends Pane {
         String key = n.key(), door = n.door();
         Kept.give(r.onMouseEnteredProperty(), e -> light(key));
         Kept.give(r.onMouseExitedProperty(), e -> light((String) null));
-        Kept.give(r.onMouseClickedProperty(), e -> {
-            if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
-            if (e.getClickCount() == 2) focus(key);
-            else if (e.getClickCount() == 1 && door != null && open != null) open.accept(door);
-        });
+        Kept.give(r.onMouseClickedProperty(), e -> nodeClick(key, e, false));
         Kept.give(r.cursorProperty(), door != null ? Cursor.HAND : Cursor.DEFAULT);
         Kept.tip(r, n.label() + "\n" + figure(sankey.value(key)) + (n.note() == null ? "" : "\n" + n.note()), TIP_MILLIS);
         return r;
     }
+
+    /** Platform multi-click time, milliseconds; Glass requires its event thread (the FX thread here). */
+    static long multiClickMillis() { return com.sun.glass.ui.View.getMultiClickTime(); }
+
+    /** Opt in to single-open / double-focus only while this exact caller context is still current. */
+    public void deferNodeOpen(Object context, java.util.function.BooleanSupplier active) {
+        boolean wasActive = nodeOpenActive != null;
+        if (!java.util.Objects.equals(context, nodeOpenContext) || (wasActive && active == null)) cancelNodeOpen();
+        nodeOpenContext = context;
+        nodeOpenActive = active;
+        if (active != null && !watchesNodeOpen) {
+            watchesNodeOpen = true;
+            sceneProperty().addListener((o, before, after) -> nodeOpenScene(before, after));
+            visibleProperty().addListener((o, before, after) -> { if (!after) cancelNodeOpen(); });
+            nodeOpenScene(null, getScene());
+        } else if (watchesNodeOpen && wasActive != (active != null)) {
+            nodeOpenScene(getScene(), getScene());
+        }
+    }
+
+    private void nodeOpenScene(javafx.scene.Scene before, javafx.scene.Scene after) {
+        cancelNodeOpen();
+        if (before != null) {
+            before.removeEventFilter(MouseEvent.MOUSE_PRESSED, cancelNodePress);
+            before.removeEventFilter(MouseEvent.MOUSE_DRAGGED, cancelNodePress);
+            before.removeEventFilter(javafx.scene.input.ScrollEvent.SCROLL, cancelNodeScroll);
+        }
+        if (after != null && nodeOpenActive != null) {
+            after.addEventFilter(MouseEvent.MOUSE_PRESSED, cancelNodePress);
+            after.addEventFilter(MouseEvent.MOUSE_DRAGGED, cancelNodePress);
+            after.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, cancelNodeScroll);
+        }
+    }
+
+    /** Invalidate both the timer and a finished event that might already be queued. */
+    public void cancelNodeOpen() {
+        nodeOpenTicket++;
+        if (pendingNodeOpen != null) {
+            pendingNodeOpen.stop();
+            pendingNodeOpen.setOnFinished(null);
+            pendingNodeOpen = null;
+        }
+    }
+
+    private boolean nodeOpenShown() {
+        if (nodeOpenActive == null || !nodeOpenActive.getAsBoolean() || getScene() == null
+                || getScene().getWindow() == null || !getScene().getWindow().isShowing()) return false;
+        for (Node n = this; n != null; n = n.getParent()) if (!n.isVisible()) return false;
+        return true;
+    }
+
+    private void nodeClick(String key, MouseEvent e, boolean painterMark) {
+        if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
+        Sankey.Node node = sankey.node(key);
+        if (node == null) return;
+        if (nodeOpenActive == null) {
+            if (e.getClickCount() == 2) focus(key);
+            else if ((e.getClickCount() == 1 || painterMark) && node.door() != null && open != null) open.accept(node.door());
+            return;
+        }
+        cancelNodeOpen();
+        if (!nodeOpenShown()) return;
+        if (e.getClickCount() == 2) { focus(key); return; }
+        if (e.getClickCount() != 1 || node.door() == null || open == null) return;
+        long ticket = nodeOpenTicket;
+        Object context = nodeOpenContext;
+        String door = node.door();
+        javafx.animation.PauseTransition timer = new javafx.animation.PauseTransition(javafx.util.Duration.millis(multiClickMillis()));
+        pendingNodeOpen = timer;
+        timer.setOnFinished(event -> {
+            if (pendingNodeOpen != timer || nodeOpenTicket != ticket) return;
+            pendingNodeOpen = null;
+            timer.setOnFinished(null);
+            Sankey.Node current = sankey.node(key);
+            if (nodeOpenShown() && java.util.Objects.equals(context, nodeOpenContext) && current != null
+                    && java.util.Objects.equals(door, current.door()) && open != null) open.accept(door);
+        });
+        timer.play();
+    }
+
+    /** Actual painted hit targets for the real-window guard. */
+    List<Node> nodeParts(String key) { return List.copyOf(nodeMarks.getOrDefault(key, List.of())); }
 
     /** The picture each node wears now, by key: none where there is no function, or where it answers null. */
     private Map<String, String> iconsOf() {
@@ -542,11 +733,9 @@ public final class SankeyPane extends Pane {
         boolean left = t.side() == Sankey.Side.LEFT, centre = t.side() == Sankey.Side.CENTER;
         String mark = paintedIcons.get(n.key());
         Label name = mark == null ? Kept.label(n.label()) : Kept.label(n.label(), Pieces.icon(mark, Palette.TEXT_BODY, TAG_ICON));
-        if (mark != null) {
-            // The picture on the side the box is: before the words of a label on the right, after those of one on the left.
-            Kept.give(name.contentDisplayProperty(), left ? ContentDisplay.RIGHT : ContentDisplay.LEFT);
-            Kept.give(name.graphicTextGapProperty(), 3.0);
-        }
+        // Declare both states even without a mark: a pooled label may previously have carried an icon.
+        Kept.give(name.contentDisplayProperty(), left ? ContentDisplay.RIGHT : ContentDisplay.LEFT);
+        Kept.give(name.graphicTextGapProperty(), 3.0);
         name.setWrapText(true);
         name.setMaxWidth(t.width());
         name.setAlignment(left ? Pos.CENTER_RIGHT : centre ? Pos.CENTER : Pos.CENTER_LEFT);
@@ -582,10 +771,21 @@ public final class SankeyPane extends Pane {
     /** The bands' light: the node under the pointer lifts its own and dims the rest. */
     private void light(String key) {
         lit = key;
+        refreshLight();
+    }
+
+    private void refreshLight() {
         for (Map.Entry<Sankey.Link, Path> e : ribbonsPainted.entrySet()) e.getValue().setOpacity(light(e.getKey()));
+        for (Map.Entry<Sankey.Link, Label> e : linkLabels.entrySet()) e.getValue().setOpacity(light(e.getKey()));
+        for (Map.Entry<String, List<Node>> e : nodeMarks.entrySet()) {
+            boolean litNode = !lightNodes || (selected != null ? selected.stream().anyMatch(l -> l.from().equals(e.getKey()) || l.to().equals(e.getKey()))
+                    : lit == null || sankey.links().stream().anyMatch(l -> (l.from().equals(lit) || l.to().equals(lit)) && (l.from().equals(e.getKey()) || l.to().equals(e.getKey()))));
+            for (Node node : e.getValue()) node.setOpacity(litNode ? LIT : DIM);
+        }
     }
 
     private double light(Sankey.Link l) {
+        if (selected != null) return selected.contains(l) ? LIT : DIM;
         if (lit == null) return LIT;
         return l.from().equals(lit) || l.to().equals(lit) ? LIT : DIM;
     }
