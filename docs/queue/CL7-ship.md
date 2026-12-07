@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-CL7-V3gFAEV6 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — CL7, the industry ring counts every box the map draws — 2026-12-07, ready, see docs/queue/CL7-notes.md
 LongPlaytest's ring watch (CL3) now counts every box the map draws: each
