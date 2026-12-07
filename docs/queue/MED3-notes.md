@@ -207,6 +207,61 @@ Brief: `QUEUE.md`'s MED3 row and `docs/studies/health.md` §10.2 (§4, ★4 (a),
     rows unfound.
   - A today-founded city (`MedicalRows.TODAY`) takes no step ahead.
 
+### 5a. The ALL dry run, rgO3VBeK: three reds, known by name
+
+`/home/jerus/cbs/runs/cbs-gate-MED3-rgO3VBeK`, on the gate box, ran 719b80246
+on main 3f84a1bb5. The suite took 3,352 s and exited 4, the gate exited 1.
+
+- **What was red:** ten unnamed lines in three harnesses, all of them NEW.
+  None is in `docs/notes/gate.txt` or the known reds. All three harnesses
+  were green on main in UX26's gate run (`cbs-gate-UX26-vC1GdnaN`).
+- **The ssh connection dropped.** It was reset at about 10:15, so the
+  laptop's `gate.sh` reported "gave no exit". The box's run went on by
+  itself and finished at 10:38.
+- **The orchestrator's call (06:41) was rule 3:** a red caused outside the
+  batch passes by name. MED3 touches none of these classes. Its 1900 city
+  parts from main's at month 2, by the 1.6e-5 that REV-MED3 accepted (the
+  babies' pneumonia history, section 6). Each red is a latent fault in the
+  tree that the new path exposes.
+
+1. **KeptCheck 33**, "the land office with a short buy said (the vault's
+   dollars) opened: the redraw and the next equal a page built new". The
+   city is the month-1044 land office (section 29).
+   - **The difference:** the kept "THE LAND IS NOT BOUGHT" label carries
+     `-fx-min-width=-Infinity` (USE_PREF_SIZE), and a fresh page lacks it.
+     The look is at line 152, from character 85, twice.
+   - **The cause:** MED3's city draws 316 nodes there, against main's 300.
+     The redraw reuses a node that had a min width set, and never resets it.
+   - **Filed:** queued as KMW1 (UI), a kept node resets the min width it does
+     not own. It comes with a caused fixture, red on main.
+2. **ChainPictureCheck 5**, "the played m2406 city's retired Automotive has
+   no works, stock or trade edges". This is a premise on the played path,
+   not a law. The check's own javadoc says the long fixture lost its last
+   Vehicle Works at m1869 through the lender-bleed rule, which held on main's
+   path. On MED3's path Automotive is not retired that way at m2406.
+   - **Filed:** queued as CPR1. The check causes the retirement in its own
+     fixture, as UX26's five pairs do. The law (a retired sector has no
+     works, stock or trade edges) stays asserted on the played city for
+     whichever sector is retired there.
+3. **HomeMarketCheck 29**, three lines, each "every figure of the two ways
+   agrees to the cent (the market, the positions, the titles, the cash, the
+   bank, Real Estate's debt): ledger.titles has 23 rows against 24". The
+   three are: the asks as they stand; a cell short of savings; Real
+   Estate's vacant homes let.
+   - **The twins match main's to 1e-8.** Each has 172 cohorts in 5 classes,
+     36 lots and 1,606 asks. Sold: 5.059351871 against main's 5.059351737,
+     and 4.450918334 against 4.450918319.
+   - **The cause:** the aggregate closing and the one-by-one closing book
+     the titles ledger one row apart, at a threshold. That is HomeMarket's
+     own equivalence, and MED3 changes no HomeMarket line.
+   - **Filed:** owned by RES5, which is on the queue and rewrites this code.
+     The orchestrator tells RES5 that its dry run, on the main MED3 ships
+     onto, turns the rows green or traces and keeps them.
+
+The five assertion lines have their `## known-reds` rows in the ship file;
+the "exit 1" and "N FAILED" lines follow them. `sh tools/known-reds.sh MED3
+docs/queue/MED3-ship.md` exits 0. The gate reuses rgO3VBeK.
+
 ## 6. Deaths and life expectancy, before and after
 
 **The city.** Section 15 of `CausesOfDeathCheck` plays the default 1900 city
