@@ -1102,7 +1102,7 @@ public final class HomeMarket {
                 n.kind = kind; n.cell = cell; n.recipe = k.recipe(); n.dwelling = k.dwelling(); n.insured = k.insured();
                 return n;
             });
-            double fresh = Math.max(tick, quote(new Key(f.key().recipe(), f.key().dwelling()))), was = c.homes * Math.max(0, c.ask);
+            double fresh = struck(new Key(f.key().recipe(), f.key().dwelling())), was = c.homes * Math.max(0, c.ask);
             double came = homes * fresh + (c.ask > 0 ? 0 : c.homes * fresh);      // ...and a row there not yet struck (a save from before RES5) struck with them
             c.ask = c.homes > 0 ? lowerAsk(c.ask, fresh) : fresh;                    // a row there unlisted since it came in meets them at the lower ask
             // ...and what they cost and owe whole: a title short by a rounding takes no loan off the bank's book.
@@ -1163,8 +1163,8 @@ public final class HomeMarket {
                 n.recipe = k.recipe(); n.dwelling = k.dwelling(); n.intent = k.intent();
                 return n;
             });
-            double fresh = Math.max(tick, quote(key)), was = e.homes * Math.max(0, e.ask), in = take * fresh + (e.ask > 0 ? 0 : e.homes * fresh);
-            e.ask = e.homes > 0 ? lowerAsk(e.ask, fresh) : fresh;                 // never under the tick (REV-RES5 4); a row unlisted since it was put up meets them at the lower ask
+            double fresh = struck(key), was = e.homes * Math.max(0, e.ask), in = take * fresh + (e.ask > 0 ? 0 : e.homes * fresh);
+            e.ask = e.homes > 0 ? lowerAsk(e.ask, fresh) : fresh;                 // a row unlisted since it was put up meets them at the lower ask
             e.homes += take;
             add(EXIT_HOMES_IN, take); add(EXIT_VALUE_IN, in);
             merged(was + in - e.homes * e.ask, MARKDOWN_EXITS, EXIT_VALUE_IN);
@@ -1240,6 +1240,16 @@ public final class HomeMarket {
             Exit there = exits.get(e.exitKey());
             if (there == null) exits.put(e.exitKey(), e); else merged(there.absorb(e), MARKDOWN_EXITS, EXIT_VALUE_IN);
         }
+    }
+
+    /**
+     * What homes coming in ask: the class's quote, never under the tick, or 0 (not struck) while the class has no quote, for its first
+     * listing to strike. WHY (REV-RES5 4): intake took a positive quote under the tick as it stood, and nothing raised it after: the
+     * listing strikes only an ask not struck, and the markdown touches only asks over the tick, so the row listed and closed under it.
+     */
+    private double struck(Key key) {
+        double q = quote(key);
+        return q > 0 ? Math.max(tick, q) : 0;
     }
 
     /** What rows meeting changed of their asked value, booked: a cut as the month's markdown, a row not yet struck taking the other's ask as what came in. */
