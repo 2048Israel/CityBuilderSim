@@ -1321,6 +1321,12 @@ public class CausesOfDeathCheck {
         int[] careMonths = new int[nt];
         double[][] polioDead = new double[3][12];                   // MED4: the played city's polio, 1952-1954 by month
         double[] polioYears = new double[3];
+        /* MED5: kidney failure's pool in the played city by decade from 1950 (the last 1980-81), and the months it broke a rule */
+        int decades = 4, dialysis = ResearchCatalog.get().worldMonth(KidneyPool.ROW);
+        double[] kidneyYears = new double[decades], kidneyDead = new double[decades], kidneyUnserved = new double[decades],
+                kidneyPool = new double[decades], kidneyServed = new double[decades], kidneyCare = new double[decades];
+        int[] kidneyMonths = new int[decades];
+        String[] kidneyBroke = {null}, poolEarly = {null};
         String[] broke = {null};
         int[] checked = {0}, ran = {0};
         int last = month(1981, 12);
@@ -1340,6 +1346,22 @@ public class CausesOfDeathCheck {
             if (pk >= 0 && pk < 3) {
                 polioDead[pk][CityCalendar.monthOfYear(played) - 1] += book.getLastDeaths(Cause.POLIO);
                 polioYears[pk] += sum(opening) / 12;
+            }
+            KidneyPool pool = city.getKidneyPool();
+            double unserved = pool.getLastUnserved(), booked = book.getLastExcessDeaths(Cause.KIDNEY);
+            if (Math.abs(booked - unserved) > 1e-9 * Math.max(1, unserved) && kidneyBroke[0] == null) {
+                kidneyBroke[0] = "month " + played + ": booked " + booked + ", unserved " + unserved;
+            }
+            if (played <= dialysis && pool.getPool() != 0 && poolEarly[0] == null) poolEarly[0] = "month " + played + ": " + pool.getPool();
+            int dk = (CityCalendar.yearOf(played) - 1950) / 10;
+            if (CityCalendar.yearOf(played) >= 1950 && dk < decades && sum(opening) > 0) {
+                kidneyYears[dk] += sum(opening) / 12;
+                kidneyDead[dk] += book.getLastDeaths(Cause.KIDNEY);
+                kidneyUnserved[dk] += unserved;
+                kidneyPool[dk] += pool.getPool() / sum(opening) * 1e6;
+                kidneyServed[dk] += pool.getLastServed();
+                kidneyCare[dk] += city.getHealthcare().getCoverage(CareType.GENERAL);
+                kidneyMonths[dk]++;
             }
             int k = Arrays.binarySearch(TABLE_YEARS, CityCalendar.yearOf(ran[0]));
             if (k < 0) return;
@@ -1377,6 +1399,21 @@ public class CausesOfDeathCheck {
         assertTrue("the played city dies of polio in its 1953 epidemic, above its 1952 and its 1954", polioRate[1] > polioRate[0]
                 && polioRate[1] > polioRate[2] && polioRate[2] > 0);
         check("...and its 1953 dead come from July to November at the season's share", polioSeason, CausesOfDeath.POLIO_SEASON_SHARE, .02);
+        /* MED5: kidney failure in the played city by decade, against the record (check reality) */
+        assertTrue("every month the causes' kidney-failure excess is the pool's unserved, to the person"
+                + (kidneyBroke[0] == null ? "" : ": " + kidneyBroke[0]), kidneyBroke[0] == null);
+        assertTrue("...and the pool holds nobody to M4's month, March 1960" + (poolEarly[0] == null ? "" : ": " + poolEarly[0]), poolEarly[0] == null);
+        String[] decade = {"1950s", "1960s", "1970s", "1980-81"};
+        System.out.println("   kidney failure in the played city: the pool a million, the share served (general care's coverage),"
+                + " the dead of kidney failure per 100,000 a year (the pool's unserved)");
+        for (int d = 0; d < decades; d++) {
+            double py = kidneyYears[d], n = Math.max(1, kidneyMonths[d]);
+            System.out.printf("     %-8s pool %6.0f   served %.2f (%.2f)   dead %5.2f (%5.2f)%n", decade[d], kidneyPool[d] / n,
+                    kidneyServed[d] / n, kidneyCare[d] / n, py > 0 ? kidneyDead[d] / py * 1e5 : Double.NaN, py > 0 ? kidneyUnserved[d] / py * 1e5 : Double.NaN);
+        }
+        System.out.println("     the record: the US's dialysis 210 a million (1980), 354 (1985); Canada's renal replacement 229 (1981);"
+                + " the US's nephritis and nephrosis dead 18.7 per 100,000 (1950), 7.6 (1960), 4.4 (1970)");
+        assertTrue("by the 1980s the played city's dialysis serves, and its pool holds people", kidneyServed[3] > 0 && kidneyPool[3] > 0);
         for (int k = 0; k < nt; k++) {
             System.out.printf("   %d, per 1,000 a year:  the city (base + illness + violence + 1900's causes) against the table; senior care %.0f%% of seniors%n",
                     TABLE_YEARS[k], careMonths[k] > 0 ? seniorCare[k] / careMonths[k] * 100 : Double.NaN);
