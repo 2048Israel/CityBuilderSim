@@ -1,0 +1,282 @@
+# MED3 notes: health, the medical rows' steps
+
+Brief: `QUEUE.md`'s MED3 row and `docs/studies/health.md` §10.2 (§4, ★4 (a),
+★5 (a)). Built by MED3 (Claude) on `batch/MED3`, 2026-12-07, from main at
+3f84a1bb5.
+
+## 1. The brief against the source
+
+- **Red on main.** `CausesOfDeath.STEPS` held R2f's six steps on 1900's
+  causes and none on today's; `research.json` had none of M11, M13-M18, M21,
+  M22 or L6, so the new `MedicineCheck` section 8 was red on every one of them.
+- **"History holds each step"** (R2f's rule: a city that finds a row N months
+  ahead takes its step N months early; `ahead()` is the product of
+  (1 - (1 - f) q) / (1 - (1 - f) p)). The premise held for some causes and
+  failed in four places. Where history is flat across a step's ramp, a city
+  that finds the row ahead goes below the path and then comes back up.
+  1. The elders' heart H is flat (MED2's ELDER k = 0).
+  2. The babies' pneumonia H was 1 (a swung band).
+  3. The teens' diabetes knots fell 33% over 1922-25, against the .54 step.
+  4. The adults' diabetes knots rose across the ramp.
+
+  I built each to its cause; section 3 gives the calls.
+- **M14 joins general care's stays "if its share of stays is sourced".** It
+  is not sourced. The drug-coated stent's figure is repeat
+  revascularisation, and a repeat is a second admission, not a longer stay.
+  So M14 is a dated entry (★5 (a)).
+- **The ensemble does not score health.** `score.py` and `Ensemble.java` read
+  no deaths and no life expectancy. Section 6's before and after come from
+  section 15 of `CausesOfDeathCheck` and from a scratch trace of the same
+  city.
+
+## 2. What was built
+
+- **`CausesOfDeath`.**
+  - **The steps.** Each factor is a `static final` dial with its sourced
+    sentence, computed from its parts: PM2 by band, M7, M10, L6, M13, M17
+    and M11.
+  - **Who each step reaches.** `Step` gained the bands it acts in and
+    `named`: a named step acts on the cause's named share of today's base,
+    not on 1900's excess.
+  - **Two readings of a step.** `ahead(cause, band, month, rows)` takes the
+    excess's steps and `aheadNamed` the named ones. The 3-argument `ahead`
+    is gone.
+  - **The rates.** `rates()` now takes `ahead` band by band. It is
+    bit-identical when nothing is found ahead.
+  - **Today's level.** `todayLevel(band, month, rows)` is the band's today's
+    level, with history and the steps found ahead. `baseFactor` returns it
+    for unswung bands.
+  - **The 4-argument `keptFactor`.** A swung band's today's level is added to
+    what the swing keeps, so the swing's excess stays the swing's. This is
+    `kept + (t - 1)` when kept >= 1, else `kept x t`.
+  - **The shares.** `namedShares` and `restShares` divide by that level.
+    Where t == 1 they take the old formulas exactly.
+- **Knots and history.**
+  - The diabetes knots at 1922 and 1925 (DK-9).
+  - The babies' pneumonia history, `PNEUMONIA_BABY_H`: 1/0.61 to 2002,
+    ramped to 1 in 2006 (PCV7, G-M9).
+- **`Game`.** One line: the cohorts' kept factor takes the month and the rows
+  (the 4-argument `keptFactor`).
+- **`research.json`.**
+  - Ten rows in date order. Their work comes from research-1996-2024 §3.2.
+    `touches` names each step's dial; the dated entries read "nothing: a dated
+    entry (health.md 4)".
+  - L6 is a LAW row, `kindNote` "a law", with no fee.
+  - M14 needs M7.
+  - The readme now counts 113 entries (it said 101: E25 and L9 had not been
+    added).
+- **`MedicalRows.CODES`** is the medicine rows in file order, then L6.
+
+## 3. The calls (★)
+
+- **Named or excess.** Today's causes are named shares of the base, so their
+  steps act on the named share (`named`). 1900's causes keep R2f's steps on
+  the excess. Recommended, and taken.
+- **The heart steps (M7, M10, L6) act on adults and seniors only.**
+  - Wijeysundera's Ontario decomposition [HD-24] covers ages 25-84.
+  - The elders' heart H is flat (k = 0), so history cannot hold the step
+    there.
+  - The other way would give elders the steps and lift their H to hold them,
+    which refits MED2's k. That was not this batch's to do.
+- **The cancer steps (M13, M17) act on the unswung bands.** Teens, adults,
+  seniors and elders. In the swung bands the swing owns the level.
+- **The teens' insulin step is .58, not .54.**
+  - DK-9's 1922 and 1925 knots fall .58 exactly. .58 is 2.9/5.0 (DK-9, §2c).
+  - At .54 history could not hold the step.
+  - The adults' step is .931 (1 - .15 x .46). The knots fall at most .931,
+    and the adults' fall over the ramp is .916.
+- **M11 acts on the babies.** It holds through a new babies' pneumonia
+  history and the additive kept level (section 2).
+- **L6 is a law row**, last in `CODES` (★4 (a)).
+- **Dated entries (★5 (a)): M14, M15, M16, M18, M21 and M22.** They carry no
+  sourced step on a cause the game names.
+  The reasons are the study's (health.md §4's table):
+  - M14: see section 1.
+  - M15: children's diarrhoea deaths were one to seven a year before it.
+  - M16: the girls vaccinated in 2007 reach cervical cancer's ages after
+    2035.
+  - M18: about 17 drug-resistant cases a year in Canada.
+  - M21: SELECT's 0.80 is a trial result; Canada's heart rate was flat
+    2019-23 (HD-28).
+  - M22: -82.6% in trials, little uptake by 2024.
+- **The factors, from their parts.**
+
+  | step | factor | parts |
+  |---|---|---|
+  | M7 | .97844 | .08 of Ontario's coronary fall (.35) x the ischaemic share (.77) |
+  | M10 | .93801 | .23 x .35 x .77 |
+  | L6 | .9439 | (1 - .83) x the attack share, 2004 (.33) |
+  | M13 | .99838 | 203/62,672 x .5 |
+  | M17 | .99510 | .0153 x (1 - .68) |
+  | M11 | .61 | babies' pneumonia admissions -39% (G-M9) |
+  | PM2, teens | .58 | 2.9/5.0 (DK-9) |
+  | PM2, adults | .931 | 1 - .15 x .46 (DK-9) |
+
+- **Source corrections.**
+  - M11's -39% is G-M9 (Grijalva). health.md §4 has it as G-M8.
+  - M15's -75% stays is G-M13.
+
+## 4. The harnesses
+
+- **`MedicineCheck`**, 488 OK.
+  - Section 1, restated: the medicine rows in file order, then the law rows
+    that have a step, equal `CODES`. Every `STEPS` code is in the catalogue
+    and in `CODES`.
+  - Section 3 sweeps every cause and band to 2100 for `ahead`, `aheadNamed`,
+    `todayLevel` and `keptFactor`.
+  - Section 4 covers the excess's steps only.
+  - Section 7 reads adults, and adds one all-bands assertion.
+  - **Section 8, new, 233 assertions:**
+    - 8a: history holds each step.
+    - 8b: the factor is reached at the ramp's end, and a city that finds the
+      row 10 years early takes it 10 years early.
+    - 8c: the step acts in its bands and part only.
+    - 8d: what the band dies of moves by the step.
+    - 8e: the dated entries move nothing.
+  - Mutations, each red:
+    - (i) M7 given every band: "M7's step on HEART in BABY: history holds it".
+    - (ii) the babies' pneumonia line dropped: "M11's step on PNEUMONIA in
+      BABY: history holds it".
+    - (iii) `INSULIN_TEEN = .54`: "PM2's step on DIABETES in TEEN: history
+      holds it".
+    - (iv) the band filter dropped: "the factor is reached at its ramp's end"
+      and 8c.
+    - (v) the named filter dropped: "PM2 ... it touches no excess of 1900:
+      ahead() is exactly 1".
+- **`CausesOfDeathCheck`**, 350 OK.
+  - Section 12: the babies' pneumonia H, the children's H, and the teens'
+    1925/1922 ratio, which equals `INSULIN_TEEN`.
+  - Section 13: a conservation sweep with the 4-argument `keptFactor` (6
+    readings x 2,412 months x f in {.4, 1, 4}), the babies' pneumonia share,
+    and a law check on `keptFactor`'s formula.
+  - Section 14, restated: the children's `todayLevel` is exactly 1. The
+    babies' is exactly 1 from 2006 and above 1 before. The 4-argument
+    `keptFactor` equals the 2-argument from 2006.
+  - Mutations, each red:
+    - (i) `keptFactor` as `kept x t` in both branches: the law check. The
+      sweep alone did not catch it, so the law check was added.
+    - (ii) `restShares`' swung branch changed: section 13.
+- **`ResearchCheck`**, restated:
+  - the counts: 113 entries, MEDICINE 26, LAW 20, needs 31 on 27 entries;
+  - the dates, the study's tail, the late history and the work.
+
+## 5. Checks
+
+- `./batch-check.sh --fast`: compile OK, maps regenerated, 0 firm Stale
+  findings.
+- The named run on the box, 12 harnesses, exit 0 (838 s): MedicineCheck,
+  CausesOfDeathCheck, ResearchCheck, ResearchViewCheck,
+  ResearchPreviewCheck, ModernRowsCheck, SaveFileCheck, ReadPathCheck,
+  PanelPagesCheck, DiscoveryCheck, HealthCheck and LongPlaytest.
+- `tools/pick.sh origin/main HEAD`: ALL, 311 harnesses (Game.java has 267
+  readers). Review: "not needed - no money, saves or threading in the diff".
+  The stranger's review is owed anyway: the diff restates checks
+  (MedicineCheck sections 1 and 4, CausesOfDeathCheck section 14,
+  ResearchCheck's counts).
+- **Saves.**
+  - No new field and no format bump.
+  - `Research` saves its finds by code, so an old save loads with the new
+    rows unfound.
+  - A today-founded city (`MedicalRows.TODAY`) takes no step ahead.
+
+## 6. Deaths and life expectancy, before and after
+
+**The city.** Section 15 of `CausesOfDeathCheck` plays the default 1900 city
+(`LongPlaytest.probeCity`). Both columns below are from the gate box:
+
+- before is UX26's gate run on main;
+- after is MED3's named run.
+
+**The targets** are Statistics Canada's life tables [LT-N]. The percentages
+are each band's deaths against the table's; all are inside section 15's
+tolerances on both trees.
+
+| year | band | before | after |
+|---|---|---|---|
+| 1921 | babies | -6.5% | +6.1% |
+| 1921 | children | +9.3% | +19.7% |
+| 1921 | teens | +95.6% | +103.4% |
+| 1921 | adults | +37.6% | +41.0% |
+| 1921 | seniors | +30.0% | +32.0% |
+| 1921 | elders | +51.6% | +53.0% |
+| 1951 | babies | +49.6% | +103.2% |
+| 1951 | children | +85.3% | +125.4% |
+| 1951 | teens | +99.5% | +128.9% |
+| 1951 | adults | +14.4% | +19.0% |
+| 1951 | seniors | +18.7% | +34.5% |
+| 1951 | elders | +9.1% | +36.1% |
+| 1981 | babies | +381.0% | +627.7% |
+| 1981 | children | +36.0% | +131.5% |
+| 1981 | teens | -31.2% | +5.5% |
+| 1981 | adults | -17.6% | -7.5% |
+| 1981 | seniors | +8.4% | +28.9% |
+| 1981 | elders | +17.7% | +62.5% |
+
+**The trace.** A scratch trace of the same city on the laptop, deaths per
+100,000, before to after. Life expectancy is `CityMeasures.lifeTable` on the
+year's deaths by band. Its target is the life tables' e0 [LT-N]: 59.73 in
+1921, 68.51 in 1951 and 75.39 in 1981.
+
+| year | heart | stroke | cancer | diabetes | pneumonia | TB | life expectancy |
+|---|---|---|---|---|---|---|---|
+| 1921 | 344 to 341 | 165 to 164 | 229 to 227 | 37.4 to 37.9 | 227 to 228 | 200 to 202 | 54.5 to 53.6 (59.7) |
+| 1951 | 442 to 504 | 120 to 137 | 255 to 298 | 43.6 to 48.5 | 92 to 105 | 25.5 to 27.0 | 60.7 to 57.2 (68.5) |
+| 1981 | 328 to 387 | 76 to 91 | 311 to 368 | 38.7 to 45.5 | 21 to 27 | 0.3 to 0.3 | 69.7 to 65.6 (75.4) |
+| 2001 | 291 to 291 | 75 to 75 | 386 to 383 | 49.4 to 49.1 | 30 to 30 | 0.3 to 0.3 | 68.2 to 66.3 |
+| 2011 | 239 to 244 | 59 to 61 | 344 to 348 | 35.2 to 35.7 | 30 to 31 | 0.3 to 0.3 | 70.0 to 68.3 |
+| 2024 | 236 to 232 | 57 to 56 | 296 to 294 | 25.4 to 25.1 | 33 to 32 | 0.4 to 0.4 | 70.5 to 71.1 |
+
+**Why the two columns differ: the city's path, not the steps.** A second
+trace wrote every month of both cities to December 1985.
+
+- **No step acts in this city.** It finds no medical row, and its
+  `medicalRows()` is TODAY (it is not founded unfitted), so every step's
+  `ahead` is exactly 1 in both trees.
+- **What does act** is the history MED3 added to hold the steps:
+  - the diabetes knots at 1922 and 1925;
+  - the babies' pneumonia at 1/0.61 before 2002, which adds about 0.44% to
+    the babies' today's level.
+- **How the paths part.**
+  - Month 1 is bit-identical.
+  - Month 2's deaths differ by 1.6e-5 of themselves (the babies), and the
+    people by 2e-5 at month 120.
+  - The people first part by over 1% at month 264, in 1922, through the
+    1918-20 influenza years.
+  - By December 1985 the branch's city has 8,585 people against 6,956.
+- **So these columns are one draw of a chaotic path,** about a quarter
+  larger on the branch, and every band's deaths move together with it.
+  - Where the paths are close, the causes are within a few per 100,000 and
+    life expectancy is within a year: 1921 and 2024.
+- **The steps' own effect** is what `MedicineCheck` section 8 asserts. The
+  ensemble's 80 (section 7) judges whether the paths move systematically.
+
+## 7. The ensemble
+
+After the stranger's review: one 80 on the box. The verdict goes here.
+
+## 8. For the manual
+
+Not this batch's to publish. For the next edition:
+
+- **The Research tab's medicine list.** It gains PCV7 (2000), imatinib
+  (2001), the drug-coated stent (2003), the rotavirus and HPV vaccines (2006),
+  checkpoint immunotherapy (2011), the all-oral cure for drug-resistant TB
+  (2019), GLP-1 drugs (2021) and the RSV vaccine at 60 and over (2023). The
+  law list gains the workplace smoking ban (2004).
+- **What a find does.**
+  - A city founded the 1900 way that finds insulin, angioplasty, statins,
+    the smoking ban, imatinib, checkpoint immunotherapy or PCV7 ahead of the
+    world takes that row's fall in its cause that many months early.
+  - Each acts in the ages the evidence covers: heart steps in adults and
+    seniors, the cancer drugs from the teens up, PCV7 in babies.
+  - The rest are dated entries, found and shown but moving no cause.
+
+## 9. What is left
+
+- **ServicesScreen.lowers()** is UX20's screen. Its words name only R2f's
+  rows; naming the new ones is a screen batch's.
+- **The elders' heart steps** wait on an elders' heart history that is not
+  flat (LTC1, or a refit of MED2's k).
+- **The adults' diabetes H across 1922-25** is an estimate from DK-9's
+  by-age rates, averaged over two age groups. A sourced adults' series would
+  replace it.

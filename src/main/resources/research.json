@@ -1,7 +1,7 @@
 {
  "_readme": [
   "The research catalogue (R2): every discovery the city's schools can make, which field researches it, what it unlocks, history's date, what it needs first and what the work costs.",
-  "Read by ResearchCatalog. The file is packaged with the game, so a change here needs a rebuild. 101 entries: the original 89, the first study's 40 (research-design.md 4), the 1900 study's 48 (research-1900.md 8.1-8.4) and L5 (research-1900.md 8.6), plus E19/E20 (research-1900 Q13, R2e-notes), E21 (research-1996-2024 3.3, R6e-notes), E22 (research-1996-2024 3.3, R6e-rest-notes), M12, B10 and L8 (research-1996-2024 3.3, R6f-notes), the near future's FE1, FE2 and FE4 (research-near-future.md 3, R6b) and the speculative tier's FE8 and FE10 (research-speculative.md 3, R6d).",
+  "Read by ResearchCatalog. The file is packaged with the game, so a change here needs a rebuild. 113 entries: the original 89, the first study's 40 (research-design.md 4), the 1900 study's 48 (research-1900.md 8.1-8.4) and L5 (research-1900.md 8.6), plus E19/E20 (research-1900 Q13, R2e-notes), E21 (research-1996-2024 3.3, R6e-notes), E22 (research-1996-2024 3.3, R6e-rest-notes), M12, B10 and L8 (research-1996-2024 3.3, R6f-notes), E25 (PW3), L9 (HO4), M11, M13-M18, M21, M22 and L6 (research-1996-2024 3.3, MED3-notes), the near future's FE1, FE2 and FE4 (research-near-future.md 3, R6b) and the speculative tier's FE8 and FE10 (research-speculative.md 3, R6d).",
   "",
   "CODE IS PERMANENT. buildings.json's \"since\" names a discovery by its code (\"E1\", \"PE14\") and saves will key by it. Never renumber or reuse a code; a new discovery takes the next free number in its field.",
   "Reordering entries is safe. The order here is the order the studies print them in.",
