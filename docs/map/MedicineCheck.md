@@ -1,4 +1,4 @@
-# MedicineCheck.java - 862 lines · 41 methods · 3 constants · harnesses
+# MedicineCheck.java - 864 lines · 41 methods · 3 constants · harnesses
 
 `ham/citybuildersim/MedicineCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
@@ -50,10 +50,10 @@
 | 287 | 2. the steps are history's |
 | 310 | 3. a city that found nothing is history's path to the bit |
 | 385 | 4. a row found ahead of the world brings its step forward, and history then has it |
-| 443 | 5. the undone constants switch at the row's month, and at a find |
-| 490 | 6. a ring reads them |
-| 591 | 7. a real city reads them |
-| 688 | 8. the steps on today's causes (MED3) |
+| 445 | 5. the undone constants switch at the row's month, and at a find |
+| 492 | 6. a ring reads them |
+| 593 | 7. a real city reads them |
+| 690 | 8. the steps on today's causes (MED3) |
 
 ## Enum constants
 
@@ -72,7 +72,7 @@
 |---:|---|---|---|
 | 61 | `MedicineCheck.out` | `System.out` | The real output: quietly() swaps System.out, and the log is this. |
 | 157 | `MedicineCheck.TABLE` | `new LinkedHashMap<>()` | Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. |
-| 508 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
+| 510 | `MedicineCheck.RATE` | `.05` | The sick rate the twins are seeded at. |
 
 ## Fields (state)
 
@@ -85,7 +85,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 807 | **type** `public class MedicineCheck` | Proves the research catalogue's medical rows (R2f) move the constants they map to: a medical row a 1900 city finds ahead of the world brings its step on a cause of death forward, and a row it lacks leaves its constant... |
+| 56 | 809 | **type** `public class MedicineCheck` | Proves the research catalogue's medical rows (R2f) move the constants they map to: a medical row a 1900 city finds ahead of the world brings its step on a cause of death forward, and a row it lacks leaves its constant... |
 | 65 | 5 | `static void quietly(Runnable r)` |  |
 | 71 | 3 | `static void check(String label, boolean ok)` |  |
 | 76 | 5 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
@@ -133,45 +133,45 @@
 |---:|---:|---|---|
 | 312 | 72 | `static void sectionThree()` |  |
 
-### 4. a row found ahead of the world brings its step forward, and history then has it (lines 385-442)
+### 4. a row found ahead of the world brings its step forward, and history then has it (lines 385-444)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 387 | 55 | `static void sectionFour()` |  |
+| 387 | 57 | `static void sectionFour()` |  |
 
-### 5. the undone constants switch at the row's month, and at a find (lines 443-489)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 445 | 44 | `static void sectionFive()` |  |
-
-### 6. a ring reads them (lines 490-590)
+### 5. the undone constants switch at the row's month, and at a find (lines 445-491)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 493 | 5 | `static MedicalRows knowing(List<String> codes)` | Every code in the list found at month 1: those rows are known in any month. |
-| 500 | 6 | `static Sickness twin(MedicalRows rows, double coverage)` | A ring seeded at the rate with the month-1 medicine of the rows, general care at the coverage. |
-| 510 | 5 | `static double ringSum(Sickness s, AgeBand band)` |  |
-| 517 | 12 | `static void keepsItsShare(String name, Sickness s, double coverage)` | One advanceMonth on a twin keeps every slot finite and every ring at its band's share. |
-| 530 | 60 | `static void sectionSix()` |  |
+| 447 | 44 | `static void sectionFive()` |  |
 
-### 7. a real city reads them (lines 591-687)
+### 6. a ring reads them (lines 492-592)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 594 | 9 | `static Game hospitalVillage(String label, boolean the1900Way)` | A village (FittingCheck.village) with a General Hospital stack standing and the staff handed; founded the 1900 way or the default way. |
-| 604 | 3 | `static void play(Game g, int months)` |  |
-| 608 | 4 | `static boolean stands(Game g, String name)` |  |
-| 613 | 74 | `static void sectionSeven()` |  |
+| 495 | 5 | `static MedicalRows knowing(List<String> codes)` | Every code in the list found at month 1: those rows are known in any month. |
+| 502 | 6 | `static Sickness twin(MedicalRows rows, double coverage)` | A ring seeded at the rate with the month-1 medicine of the rows, general care at the coverage. |
+| 512 | 5 | `static double ringSum(Sickness s, AgeBand band)` |  |
+| 519 | 12 | `static void keepsItsShare(String name, Sickness s, double coverage)` | One advanceMonth on a twin keeps every slot finite and every ring at its band's share. |
+| 532 | 60 | `static void sectionSix()` |  |
 
-### 8. the steps on today's causes (MED3) (lines 688-862)
+### 7. a real city reads them (lines 593-689)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 691 | 3 | `static int monthAt(double year)` | The game month a decimal year starts: section 8 reads MED3's ramps' dates there (they start at a month's start and take whole months, and section 8 asserts it). |
-| 696 | 6 | `static double stepTerm(Step s, int month, int monthsAhead)` | A step's term for a city that found its row this many months ahead, in a month, written out from the step's fields: (1 - (1 - factor) q) over (1 - (1 - factor) p). |
-| 704 | 3 | `static double historyStep(Step s, int month)` | What history's own step is in a month: 1 - (1 - factor) p, p being the fraction of its ramp done. |
-| 709 | 3 | `static double cityStep(Step s, AgeBand band, int month, MedicalRows rows)` | The step's path in the city's own months: aheadNamed() in the band times history's own step in the month. |
-| 717 | 10 | `static String namedStray(String code, Cause cause, AgeBand band, int month, int monthsAhead, MedicalRows rows, double tol)` | Where a city that found one row ahead reads aheadNamed() of a cause and band other than the step's own: null where it is what the row's steps there make of it (their terms' product within tol, and exactly 1 where the ... |
-| 728 | 134 | `static void sectionEight()` |  |
+| 596 | 9 | `static Game hospitalVillage(String label, boolean the1900Way)` | A village (FittingCheck.village) with a General Hospital stack standing and the staff handed; founded the 1900 way or the default way. |
+| 606 | 3 | `static void play(Game g, int months)` |  |
+| 610 | 4 | `static boolean stands(Game g, String name)` |  |
+| 615 | 74 | `static void sectionSeven()` |  |
+
+### 8. the steps on today's causes (MED3) (lines 690-864)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 693 | 3 | `static int monthAt(double year)` | The game month a decimal year starts: section 8 reads MED3's ramps' dates there (they start at a month's start and take whole months, and section 8 asserts it). |
+| 698 | 6 | `static double stepTerm(Step s, int month, int monthsAhead)` | A step's term for a city that found its row this many months ahead, in a month, written out from the step's fields: (1 - (1 - factor) q) over (1 - (1 - factor) p). |
+| 706 | 3 | `static double historyStep(Step s, int month)` | What history's own step is in a month: 1 - (1 - factor) p, p being the fraction of its ramp done. |
+| 711 | 3 | `static double cityStep(Step s, AgeBand band, int month, MedicalRows rows)` | The step's path in the city's own months: aheadNamed() in the band times history's own step in the month. |
+| 719 | 10 | `static String namedStray(String code, Cause cause, AgeBand band, int month, int monthsAhead, MedicalRows rows, double tol)` | Where a city that found one row ahead reads aheadNamed() of a cause and band other than the step's own: null where it is what the row's steps there make of it (their terms' product within tol, and exactly 1 where the ... |
+| 730 | 134 | `static void sectionEight()` |  |
 

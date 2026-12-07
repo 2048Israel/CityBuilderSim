@@ -150,7 +150,7 @@
     "fee": true, "feeNote": "", "work": 428, "study": "research-design 4" },
   { "code": "M3", "name": "Polio vaccine", "field": "MEDICINE", "kind": ["drug"], "size": "drug",
     "year": 1955, "month": 4, "monthKnown": true, "world": "Apr 1955",
-    "touches": "summer outbreaks lose their polio share; fewer enter the long-sick pool disabled",
+    "touches": "polio deaths (CausesOfDeath.SALK_POLIO)",
     "effect": "US paralytic cases -90% in 5 years, -99.7% in 10; Canada 1953: about 9,000 cases, 494 deaths", "sources": ["M-M1a", "M-M1b"],
     "needs": [], "requires": "",
     "fee": false, "feeNote": "not patented; unverified", "work": 594, "study": "research-design 4" },
