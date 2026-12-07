@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**314 harness files, 39,128 labelled assertions.** AllChecks runs 314 of them.
+**314 harness files, 39,143 labelled assertions.** AllChecks runs 314 of them.
 
 ## Which harnesses read which class
 
@@ -11207,7 +11207,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L270 C's log has the line that begins \"world-1.bin not named\" (stderr)
   - L272 C's town differs from A's: the world file is an input to the month
 
-## DialysisCheck.java - 101 labelled assertions
+## DialysisCheck.java - 116 labelled assertions
 
 > Proves kidney failure's pool (MED5, KidneyPool): its incidence by band is USRDS's, M4's ramp serves it at general care's coverage
 > from history's month or the city's find, and the new patients it does not serve are kidney failure's dead in the fourth risk.
@@ -11223,117 +11223,133 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. the incidence and the dialysis deaths are USRDS's: each band lies within its groups' rates, the bands written out where one group
 > ...
 
-- **L160 1. the incidence and the dialysis deaths are USRDS's**
-  - L162 the four USRDS tables have a figure for each of the
-  - L167 the groups start at age 0 and rise, the last (85 and over) running to the oldest band's end
-  - L188 the babies' incidence is 0-4's and a fifth of 5-9's people at their A.2 rates
-  - L190 the babies' deaths on dialysis are 0-4's and a fifth of 5-9's patients at their H.4 rates
-  - L192 the elders' incidence is A.2's 85 and over, 953.0 a million
-  - L193 the elders' deaths on dialysis are H.4's 85 and over, 386.0 per 1,000
-  - L202 the US's 2023 people split into the bands are M.1's people, every group counted once
-  - L203 the bands' incidence at the US's 2023 people is A.2's all-ages 378.3 new patients a million
-- **L217 2. the adults' history**
-  - L220 the knots are the series' years and 2023
-  - L237 the adults' incidence before 1980 is held at 1980's knot
-  - L240 the adults' incidence from January 2023 is today's
-  - L241 January 1985's is halfway between 1980's knot and 1990's
-  - L248 every other band's incidence is today's in every month (their 1980 figures were rationing; 1950-60's nephritis brackets today's)
-  - L257 a 1901 city's kidney deaths before dialysis lie within the US's record before dialysis, 7.6 per 100,000 (1960) to 18.7 (1950)
-  - L273 the elders' kidney failure before dialysis lies within a third of the US's 85 and over in the 1950s, before any dialysis (NCHS HIST290F, DK-43)
-- **L286 3. M4's ramp**
-  - L288 DIALYSIS_FROM is research.json M4's month, Seattle's March 1960
-  - L289 research.json M4's month is March 1960
-  - L292 the ramp is nought in every month to M4's
-  - L293 ...and above nought the month after
-  - L300 ...and 1 to 2100
-  - L301 the ramp in January 1980 is the straight line's
-  - L315 DIALYSIS_YEARS is the least squares through nought: the residuals weighted by the years are nought
-  - L316 DIALYSIS_YEARS is 38.615
-  - L317 1980's measured share is .4419
-  - L318 1990's measured share is .8423
-  - L327 a default city's ramp, and a 1900 city's that found nothing, are history's in every month to 2010
-  - L329 a 1900 city that found M4 ten years ahead knows it so
-  - L332 ...and its ramp in every month is history's ten years on
-  - L333 ...so it serves in 1955, when history's serves nobody
-  - L338 the share served is general care's coverage times the ramp
-  - L339 ...a coverage above 1 serves at the ramp
-  - L340 ...and a coverage below nought, or not a number, serves nobody
-- **L347 4. a city with no M4 loses its whole incidence**
-  - L364 a city in 1950, with general care for everybody, serves nobody and pools nobody
-  - L365 ...each month's unserved are its new patients, the people times the incidence over twelve
-  - L366 ...and the row it hands the causes of death is each band's unserved over its people
-  - L367 the year's unserved are the bands' people times their incidence
-  - L369 ...10.70 per 100,000 a year
-  - L384 a city that found M4 in 1940 has fewer kidney-failure dead in 1955 than history's
-  - L385 ...and holds a pool, history's none
-- **L391 5. a fully served city keeps its pool at the dialysis death rate**
-  - L398 a city in 2030 with general care for everybody serves all of its new patients
-  - L399 ...so nobody is unserved
-  - L405 ...the pool's dead in each band are the pool times its monthly chance of dying on dialysis
-  - L406 ...and the pool is what it held, less its dead, with the month's new patients
-  - L415 the steady pool, each band's new patients over its monthly chance of dying, holds a year to the nine places
-  - L416 ...its dead each month are its new patients
-  - L419 ...and at the US's people it lies between USRDS's 2023 dialysis, 1,666 a million, and all kidney failure, 2,413.5
-- **L426 6. the unserved at low coverage**
-  - L439 a city whose general care covers 40% serves 40%
-  - L440 ...its unserved are 60% of each band's new patients
-  - L441 ...and its pool keeps its places, less its dead, with 40% of the new
-  - L453 a coverage that falls from 1 to .5 keeps the served in their places: only half the new are lost
-  - L463 a month with no general care serves nobody: the new and the pool (less its dialysis dead) are its unserved
-  - L467 a pool before M4 (a fixture: history's has none) is taken whole, at full coverage
-  - L473 a band with nobody in it has no chance of dying unserved
-  - L474 ...and every band's chance is in [0, 1]
-  - L475 a null, or a wrong length, of people plays nothing and gives noughts
-- **L482 7. the pool ages and leaves with the cohorts**
-  - L489 the fixture's cohorts aged a month, and nobody left
-  - L493 ageing loses nobody: the pool holds what it held
-  - L495 the elders' pool takes the seniors' who aged, at the cohorts' promoted share
-  - L497 ...and the seniors' gives them up and takes the adults' who retired
-  - L507 the second fixture's cohorts: a thousand adults left, then a tenth of the city, nobody aged
-  - L517 each band's pool keeps the nine tenths who stayed, the adults' less the thousand's share of the adults first
-  - L529 the adults' pool loses the discharged adults' share of the adults before them
-  - L531 ...and no other band's
-  - L535 no cohorts move nothing
-- **L541 8. the causes of death book the unserved as kidney failure**
-  - L550 rates() with the pool's row gives kidney failure that row, band for band
-  - L551 ...the call without it gives kidney failure nothing
-  - L554 ...and every other cause the same, cell for cell
-  - L564 book() gives kidney failure's excess the pool's unserved
-  - L565 ...which is more than nothing: a city without M4 has more kidney-failure dead
-  - L571 a city whose dialysis serves everybody hands the causes of death no kidney row
-  - L576 causes held off place no kidney row either
-  - L578 ...nor does a row of the wrong length
-  - L588 ratePer100k1900() of kidney failure is today's coded rate at 1900's history less its dialysed (the rate up to the band's treated
-  - L590 ...the pool's part more than nothing
-- **L596 9. the save**
-  - L607 the state has KidneyPool.STATE_LENGTH figures
-  - L608 ...the fixture's every figure is more than nothing (a pool, its flows, the share served)
-  - L611 a pool restores its state
-  - L612 ...to the bit
-  - L616 ...and plays the next month the same
-  - L619 a null (a save from before MED5) is refused
-  - L620 ...and a wrong length
-  - L621 ...and neither changes the pool
-  - L623 reset() empties it
-  - L631 an empty pool, a save from before MED5, fills: past half its steady size in ten years
-- **L637 10. today's named kidney dead hold the dialysed's, whom nobody dialyses before M4**
-  - L640 the elders' dialysed share is their treated incidence over their coded rate, USRDS's 95.3 a 100,000 of Canada's 213.8
-  - L642 ...under half: most of the elders' kidney dead are never dialysed, and died of it before M4 as after
-  - L647 the adults' and seniors' are the whole: each is coded below its treated incidence (2.0 and 36.7 a 100,000 against 35.2 and 123.3)
-  - L649 ...and a band that names no kidney rate today has none
-  - L664 undialysed() of kidney failure is the band's dialysed share times one less M4's ramp, every band and month 1900-2100, with ==
-  - L665 ...so nought for the babies and children, who name no kidney rate today: their level stays the swing's (health.md 3.1)
-  - L666 ...and nought for every other cause, band and month
-  - L668 ...so the elders lose their whole dialysed share in M4's month, nobody yet dialysed
-  - L671 ...and nothing from the ramp's end, today's named share whole
-  - L690 ...and its named kidney share of the base is the share x (H less the dialysed share) over the base's factor
-  - L693 fixture: kidney failure names a share of today's base in three bands the swing does not set or more
-  - L694 in 1950 the elders still name kidney dead, their never-dialysed
-  - L699 in 2030 the elders' named kidney share is today's, the dialysed dying in today's base (health.md 6)
-  - L706 fixture: the 1940 find's ramp is above nought in 1955, and history's nought
-  - L708 ...and the elders' named kidney share in 1955 is the share x (H less the dialysed share not yet served) over the base's factor
-  - L710 ...which is more than history's: the city's dialysed die in its base
-  - L718 the elders' base and their unserved kidney failure are no higher in 2000 than in 1981, as Canada's 85+ died less
+- **L164 1. the incidence and the dialysis deaths are USRDS's**
+  - L166 the four USRDS tables have a figure for each of the
+  - L171 the groups start at age 0 and rise, the last (85 and over) running to the oldest band's end
+  - L192 the babies' incidence is 0-4's and a fifth of 5-9's people at their A.2 rates
+  - L194 the babies' deaths on dialysis are 0-4's and a fifth of 5-9's patients at their H.4 rates
+  - L196 the elders' incidence is A.2's 85 and over, 953.0 a million
+  - L197 the elders' deaths on dialysis are H.4's 85 and over, 386.0 per 1,000
+  - L206 the US's 2023 people split into the bands are M.1's people, every group counted once
+  - L207 the bands' incidence at the US's 2023 people is A.2's all-ages 378.3 new patients a million
+- **L221 2. the adults' history**
+  - L224 the knots are the series' years and 2023
+  - L241 the adults' incidence before 1980 is held at 1980's knot
+  - L244 the adults' incidence from January 2023 is today's
+  - L245 January 1985's is halfway between 1980's knot and 1990's
+  - L252 every other band's incidence is today's in every month (their 1980 figures were rationing; 1950-60's nephritis brackets today's)
+  - L261 a 1901 city's kidney deaths before dialysis lie within the US's record before dialysis, 11.1 per 100,000 (1955) to 18.7 (1950)
+  - L276 the elders' kidney failure before dialysis lies within a third of the US's 85 and over in the 1950s, before any dialysis (NCHS HIST290F, DK-43)
+  - L286 the seniors' kidney failure before dialysis lies within the US's at 70-85 in a year of the 1950s, between that year's 65-74 and 75-84
+- **L306 3. M4's ramp**
+  - L308 DIALYSIS_FROM is research.json M4's month, Seattle's March 1960
+  - L309 research.json M4's month is March 1960
+  - L312 the ramp is nought in every month to M4's
+  - L313 ...and above nought the month after
+  - L320 ...and 1 to 2100
+  - L321 the ramp in January 1980 is the straight line's
+  - L335 DIALYSIS_YEARS is the least squares through nought: the residuals weighted by the years are nought
+  - L336 DIALYSIS_YEARS is 38.615
+  - L337 1980's measured share is .4419
+  - L338 1990's measured share is .8423
+  - L347 a default city's ramp, and a 1900 city's that found nothing, are history's in every month to 2010
+  - L349 a 1900 city that found M4 ten years ahead knows it so
+  - L352 ...and its ramp in every month is history's ten years on
+  - L353 ...so it serves in 1955, when history's serves nobody
+  - L358 the share served is general care's coverage times the ramp
+  - L359 ...a coverage above 1 serves at the ramp
+  - L360 ...and a coverage below nought, or not a number, serves nobody
+- **L367 4. a city with no M4 loses its whole incidence**
+  - L384 a city in 1950, with general care for everybody, serves nobody and pools nobody
+  - L385 ...each month's unserved are its new patients, the people times the incidence over twelve
+  - L386 ...and the row it hands the causes of death is each band's unserved over its people
+  - L387 the year's unserved are the bands' people times their incidence
+  - L389 ...10.70 per 100,000 a year
+  - L404 a city that found M4 in 1940 has fewer kidney-failure dead in 1955 than history's
+  - L405 ...and holds a pool, history's none
+- **L411 5. a fully served city keeps its pool at the dialysis death rate**
+  - L418 a city in 2030 with general care for everybody serves all of its new patients
+  - L419 ...so nobody is unserved
+  - L425 ...the pool's dead in each band are the pool times its monthly chance of dying on dialysis
+  - L426 ...and the pool is what it held, less its dead, with the month's new patients
+  - L435 the steady pool, each band's new patients over its monthly chance of dying, holds a year to the nine places
+  - L436 ...its dead each month are its new patients
+  - L439 ...and at the US's people it lies between USRDS's 2023 dialysis, 1,666 a million, and all kidney failure, 2,413.5
+- **L446 6. the unserved at low coverage**
+  - L459 a city whose general care covers 40% serves 40%
+  - L460 ...its unserved are 60% of each band's new patients
+  - L461 ...and its pool keeps its places, less its dead, with 40% of the new
+  - L473 a coverage that falls from 1 to .5 keeps the served in their places: only half the new are lost
+  - L483 a month with no general care serves nobody: the new and the pool (less its dialysis dead) are its unserved
+  - L487 a pool before M4 (a fixture: history's has none) is taken whole, at full coverage
+  - L493 a band with nobody in it has no chance of dying unserved
+  - L494 ...and every band's chance is in [0, 1]
+  - L495 a null, or a wrong length, of people plays nothing and gives noughts
+- **L502 7. the pool ages and leaves with the cohorts**
+  - L509 the fixture's cohorts aged a month, and nobody left
+  - L513 ageing loses nobody: the pool holds what it held
+  - L515 the elders' pool takes the seniors' who aged, at the cohorts' promoted share
+  - L517 ...and the seniors' gives them up and takes the adults' who retired
+  - L527 the second fixture's cohorts: a thousand adults left, then a tenth of the city, nobody aged
+  - L537 each band's pool keeps the nine tenths who stayed, the adults' less the thousand's share of the adults first
+  - L549 the adults' pool loses the discharged adults' share of the adults before them
+  - L551 ...and no other band's
+  - L555 no cohorts move nothing
+- **L561 8. the causes of death book the unserved as kidney failure**
+  - L570 rates() with the pool's row gives kidney failure that row, band for band
+  - L571 ...the call without it gives kidney failure nothing
+  - L574 ...and every other cause the same, cell for cell
+  - L584 book() gives kidney failure's excess the pool's unserved
+  - L585 ...which is more than nothing: a city without M4 has more kidney-failure dead
+  - L591 a city whose dialysis serves everybody hands the causes of death no kidney row
+  - L596 causes held off place no kidney row either
+  - L598 ...nor does a row of the wrong length
+  - L608 ratePer100k1900() of kidney failure is today's coded rate at 1900's history less its dialysed (the rate up to the band's treated
+  - L610 ...the pool's part more than nothing
+- **L616 9. the save**
+  - L627 the state has KidneyPool.STATE_LENGTH figures
+  - L628 ...the fixture's every figure is more than nothing (a pool, its flows, the share served)
+  - L631 a pool restores its state
+  - L632 ...to the bit
+  - L636 ...and plays the next month the same
+  - L639 a null (a save from before MED5) is refused
+  - L640 ...and a wrong length
+  - L641 ...and neither changes the pool
+  - L643 reset() empties it
+  - L651 an empty pool, a save from before MED5, fills: past half its steady size in ten years
+- **L657 10. today's named kidney dead hold the dialysed's, whom nobody dialyses before M4**
+  - L660 the elders' dialysed share is their treated incidence over their coded rate, USRDS's 95.3 a 100,000 of Canada's 213.8
+  - L662 ...under half: most of the elders' kidney dead are never dialysed, and died of it before M4 as after
+  - L667 the adults' and seniors' are the whole: each is coded below its treated incidence (2.0 and 36.7 a 100,000 against 35.2 and 123.3)
+  - L669 ...and a band that names no kidney rate today has none
+  - L684 undialysed() of kidney failure is the band's dialysed share times one less M4's ramp, every band and month 1900-2100, with ==
+  - L685 ...so nought for the babies and children, who name no kidney rate today: their level stays the swing's (health.md 3.1)
+  - L686 ...and nought for every other cause, band and month
+  - L688 ...so the elders lose their whole dialysed share in M4's month, nobody yet dialysed
+  - L691 ...and nothing from the ramp's end, today's named share whole
+  - L711 ...and its named kidney share of the base is the share x (H less the dialysed share) over the base's factor
+  - L714 fixture: kidney failure names a share of today's base in three bands the swing does not set or more
+  - L715 in 1950 the elders still name kidney dead, their never-dialysed
+  - L720 in 2030 the elders' named kidney share is today's, the dialysed dying in today's base (health.md 6)
+  - L727 fixture: the 1940 find's ramp is above nought in 1955, and history's nought
+  - L729 ...and the elders' named kidney share in 1955 is the share x (H less the dialysed share not yet served) over the base's factor
+  - L731 ...which is more than history's: the city's dialysed die in its base
+  - L739 the elders' base and their unserved kidney failure are no higher in 2000 than in 1981, as Canada's 85+ died less
+- **L758 11. today's rest holds the dialysed's dying coded to it, whom nobody dialyses before M4**
+  - L759 DIALYSED_REST_SHARE is the US's 2015-19 certificates naming end-stage, diabetic or hypertensive kidney disease: 242,567 of the
+  - L762 ...within a standard error of a treated cohort's certificates, 97 of 250 (Maryland 1980-86, DK-45)
+  - L764 CANADA_OVER_US_INCIDENCE is USRDS's 2023 treated incidence, Canada's 200 a million over the US's 399 (DK-47)
+  - L779 restUndialysed() is the rest's share of Canada's treated dying not coded to kidney failure, over the band's base, times one less
+  - L781 fixture: the babies are treated for kidney failure today and name no kidney rate
+  - L783 ...yet the babies and children lose nothing: their level is the record's whole, the swing's (health.md 3.1)
+  - L794 before M4 the adults and seniors lose some: Canada's treated dying runs above their coded kidney rate
+  - L796 ...Canada's, below the same share of the US's treated dying: today's base is Canada's (health.md 6)
+  - L798 ...and the elders none: their coded kidney part holds all Canada's treated dying
+  - L802 the adults lose the whole in M4's month, nobody yet dialysed, and nothing from the ramp's end
+  - L823 ...each named cause's dead its share at its history, none taken from a named cause
+  - L824 ...and the named and the rest the whole of the struck base
+  - L831 fixture: the 1940 find's ramp is above nought in 1955, and history's nought
+  - L832 ...and the adults lose only the part the find's ramp does not yet serve
 
 ## DiscoveryCheck.java - 221 labelled assertions
 

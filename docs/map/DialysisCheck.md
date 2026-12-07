@@ -1,4 +1,4 @@
-# DialysisCheck.java - 721 lines · 26 methods · 5 constants · harnesses
+# DialysisCheck.java - 835 lines · 29 methods · 5 constants · harnesses
 
 `ham/citybuildersim/DialysisCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
@@ -16,8 +16,8 @@
 >   1. the incidence and the dialysis deaths are USRDS's: each band lies within its groups' rates, the bands written out where one group
 >      or two make them, and the bands at the US's 2023 people give A.2's all-ages 378.3 a million
 >   2. the adults' history: the knots are the three adult series' ratios to 2023, held before 1980 and 1 from 2023, the other bands
->      today's in every month; a city before dialysis dies of kidney failure within the US's record before dialysis, 1950 to 1960, and
->      its elders within a third of the US's 85 and over in the 1950s
+>      today's in every month; a city before dialysis dies of kidney failure within the US's record before dialysis, 1950 to 1955, its
+>      elders within a third of the US's 85 and over in the 1950s, and its seniors within the US's 70-85 of a year of the 1950s
 >   3. M4's ramp: nought to research.json M4's month, 1 from DIALYSIS_FROM + DIALYSIS_YEARS, the least squares through nought of the
 >      measured served shares and within .1 of each, a default city's on history's, and a find ahead moves it earlier by its months
 >   4. a city with no M4 loses its whole incidence: nobody served, nobody pooled, the year's unserved the bands' people times
@@ -37,127 +37,139 @@
 >  10. today's named kidney dead hold the dialysed's: each band's dialysed share is its treated incidence over its coded rate, at most
 >      the whole; before M4 the base loses it (undialysed()), less as the ramp serves and none from its end; a city that found M4 ahead
 >      names its dialysed earlier; and the elders, whose kidney dead are mostly never dialysed, die no more in 2000 than in 1981
+>  11. today's rest holds the dialysed's dying coded to it: the rest's share of Canada's treated dying not coded to kidney failure leaves
+>      the base before M4 (restUndialysed()), less as the ramp serves and none from its end, nought for the elders and the swung bands;
+>      and the book takes it from other causes, never from a named cause
 > 
 > The 1901 city is CausesOfDeathCheck's: Canada's 1901 pyramid at 100,000 people.
 
-**Uses:** [KidneyPool](KidneyPool.md) (146), [AgeBand](AgeBand.md) (68), [CausesOfDeath](CausesOfDeath.md) (53), [PopulationCohorts](PopulationCohorts.md) (8), [CausesOfDeathCheck](CausesOfDeathCheck.md) (7), [MedicalRows](MedicalRows.md) (7), [CityCalendar](CityCalendar.md) (5), [ResearchCatalog](ResearchCatalog.md) (3), [MedicineCheck](MedicineCheck.md) (2), [PolicyDates](PolicyDates.md) (1)
+**Uses:** [KidneyPool](KidneyPool.md) (156), [AgeBand](AgeBand.md) (89), [CausesOfDeath](CausesOfDeath.md) (83), [MedicalRows](MedicalRows.md) (9), [PopulationCohorts](PopulationCohorts.md) (8), [CausesOfDeathCheck](CausesOfDeathCheck.md) (7), [CityCalendar](CityCalendar.md) (5), [ResearchCatalog](ResearchCatalog.md) (4), [MedicineCheck](MedicineCheck.md) (2), [PolicyDates](PolicyDates.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 74 | · the check's own readings |
-| 157 | 1. the incidence and the dialysis deaths are USRDS's |
-| 214 | 2. the adults' history |
-| 283 | 3. M4's ramp |
-| 344 | 4. a city with no M4 loses its whole incidence |
-| 388 | 5. a fully served city keeps its pool at the dialysis death rate |
-| 423 | 6. the unserved at low coverage |
-| 479 | 7. the pool ages and leaves with the cohorts |
-| 538 | 8. the causes of death book the unserved as kidney failure |
-| 593 | 9. the save |
-| 634 | 10. today's named kidney dead hold the dialysed's |
+| 77 | · the check's own readings |
+| 161 | 1. the incidence and the dialysis deaths are USRDS's |
+| 218 | 2. the adults' history |
+| 303 | 3. M4's ramp |
+| 364 | 4. a city with no M4 loses its whole incidence |
+| 408 | 5. a fully served city keeps its pool at the dialysis death rate |
+| 443 | 6. the unserved at low coverage |
+| 499 | 7. the pool ages and leaves with the cohorts |
+| 558 | 8. the causes of death book the unserved as kidney failure |
+| 613 | 9. the save |
+| 654 | 10. today's named kidney dead hold the dialysed's |
+| 743 | 11. today's rest holds the dialysed's dying coded to it |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 51 | `DialysisCheck.out` | `System.out` |  |
-| 76 | `DialysisCheck.BANDS` | `AgeBand.values()` |  |
-| 77 | `DialysisCheck.KIDNEY` | `Cause.KIDNEY.ordinal()` |  |
-| 278 | `DialysisCheck.US_85_1950S` | `{ 442.2, 383.4, 309.0, 279.9, 235.9, 217.2, 215.1, 198.7, 186.2, 151.9 }` | The US's deaths of nephritis and nephrosis (ICD-6 590-594) a 100,000 people of 85 and over, 1950 to 1959 (NCHS HIST290F) [DK-43]. |
-| 281 | `DialysisCheck.US_65_74_1950S_MEAN` | `47.4, US_75_84_1950S_MEAN = 115.0` | ...and the means of 1950-59 at 65-74 and 75-84, which the seniors' 70-85 straddle, printed beside them [DK-43]. |
+| 54 | `DialysisCheck.out` | `System.out` |  |
+| 79 | `DialysisCheck.BANDS` | `AgeBand.values()` |  |
+| 80 | `DialysisCheck.KIDNEY` | `Cause.KIDNEY.ordinal()` |  |
+| 297 | `DialysisCheck.US_85_1950S` | `{ 442.2, 383.4, 309.0, 279.9, 235.9, 217.2, 215.1, 198.7, 186.2, 151.9 }` | The US's deaths of nephritis and nephrosis (ICD-6 590-594) a 100,000 people of 85 and over, 1950 to 1959 (NCHS HIST290F) [DK-43]. |
+| 300 | `DialysisCheck.US_65_74_1950S` | `{ 77.0, 65.5, 57.9, 51.4, 45.3, 41.1, 38.8, 36.6, 33.2, 27.2 }, US_75_84_1950...` | ...at 65-74 and 75-84, 1950 to 1959, which bracket the seniors' 70-85 year by year [DK-43]. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 49 | `static int fails` |  |
+| 52 | `static int fails` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 675 | **type** `public class DialysisCheck` | Proves kidney failure's pool (MED5, KidneyPool): its incidence by band is USRDS's, M4's ramp serves it at general care's coverage from history's month or the city's find, and the new patients it does not serve are kid... |
-| 53 | 3 | `static void check(String label, boolean ok)` |  |
-| 58 | 5 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
-| 64 | 4 | `static void near(String label, double actual, double expected, double tolerance)` |  |
-| 70 | 3 | `static void nearRel(String label, double actual, double expected, double rel)` | Within a relative tolerance of the expected value. |
+| 50 | 786 | **type** `public class DialysisCheck` | Proves kidney failure's pool (MED5, KidneyPool): its incidence by band is USRDS's, M4's ramp serves it at general care's coverage from history's month or the city's find, and the new patients it does not serve are kid... |
+| 56 | 3 | `static void check(String label, boolean ok)` |  |
+| 61 | 5 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
+| 67 | 4 | `static void near(String label, double actual, double expected, double tolerance)` |  |
+| 73 | 3 | `static void nearRel(String label, double actual, double expected, double rel)` | Within a relative tolerance of the expected value. |
 
-### the check's own readings (lines 74-156)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 79 | 3 | `static int month(int year, int monthOfYear)` |  |
-| 84 | 3 | `static double decimalYear(int month)` | A game month's decimal year, January 1900 being 1900.0. |
-| 89 | 3 | `static int monthAtOrAfter(double decimalYear)` | The first game month whose decimal year is at or after a decimal year. |
-| 94 | 3 | `static double[] city1901()` | The 1901 city's people by band, 100,000 in all. |
-| 99 | 5 | `static double[] usPeople()` | The US's 2023 people by band, as KidneyPool splits its groups. |
-| 106 | 3 | `static double q(int b)` | A band's monthly chance of dying on dialysis. |
-| 111 | 3 | `static double entered(double[] people, int b, int month)` | A band's month of new patients: its people times its incidence, over twelve. |
-| 116 | 7 | `static KidneyPool holding(double[] pool)` | A pool holding these people by band, its flows nought. |
-| 124 | 5 | `static double[] pool(KidneyPool k)` |  |
-| 130 | 5 | `static double sum(double[] v)` |  |
-| 137 | 3 | `static MedicalRows m4Ahead(int monthsAhead)` | A research that found M4 this many months before the world, as a 1900-way city knows it. |
-| 141 | 15 | `public static void main(String[] args)` |  |
-
-### 1. the incidence and the dialysis deaths are USRDS's (lines 157-213)
+### the check's own readings (lines 77-160)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 159 | 54 | `static void sectionOne()` |  |
+| 82 | 3 | `static int month(int year, int monthOfYear)` |  |
+| 87 | 3 | `static double decimalYear(int month)` | A game month's decimal year, January 1900 being 1900.0. |
+| 92 | 3 | `static int monthAtOrAfter(double decimalYear)` | The first game month whose decimal year is at or after a decimal year. |
+| 97 | 3 | `static double[] city1901()` | The 1901 city's people by band, 100,000 in all. |
+| 102 | 5 | `static double[] usPeople()` | The US's 2023 people by band, as KidneyPool splits its groups. |
+| 109 | 3 | `static double q(int b)` | A band's monthly chance of dying on dialysis. |
+| 114 | 3 | `static double entered(double[] people, int b, int month)` | A band's month of new patients: its people times its incidence, over twelve. |
+| 119 | 7 | `static KidneyPool holding(double[] pool)` | A pool holding these people by band, its flows nought. |
+| 127 | 5 | `static double[] pool(KidneyPool k)` |  |
+| 133 | 5 | `static double sum(double[] v)` |  |
+| 140 | 3 | `static MedicalRows m4Ahead(int monthsAhead)` | A research that found M4 this many months before the world, as a 1900-way city knows it. |
+| 144 | 16 | `public static void main(String[] args)` |  |
 
-### 2. the adults' history (lines 214-282)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 216 | 60 | `static void sectionTwo()` |  |
-
-### 3. M4's ramp (lines 283-343)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 285 | 58 | `static void sectionThree()` |  |
-
-### 4. a city with no M4 loses its whole incidence (lines 344-387)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 346 | 41 | `static void sectionFour()` |  |
-
-### 5. a fully served city keeps its pool at the dialysis death rate (lines 388-422)
+### 1. the incidence and the dialysis deaths are USRDS's (lines 161-217)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 390 | 32 | `static void sectionFive()` |  |
+| 163 | 54 | `static void sectionOne()` |  |
 
-### 6. the unserved at low coverage (lines 423-478)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 425 | 53 | `static void sectionSix()` |  |
-
-### 7. the pool ages and leaves with the cohorts (lines 479-537)
+### 2. the adults' history (lines 218-302)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 481 | 56 | `static void sectionSeven()` |  |
+| 220 | 69 | `static void sectionTwo()` |  |
+| 290 | 5 | `static double mean(double[] v)` |  |
 
-### 8. the causes of death book the unserved as kidney failure (lines 538-592)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 540 | 52 | `static void sectionEight()` |  |
-
-### 9. the save (lines 593-633)
+### 3. M4's ramp (lines 303-363)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 595 | 38 | `static void sectionNine()` |  |
+| 305 | 58 | `static void sectionThree()` |  |
 
-### 10. today's named kidney dead hold the dialysed's (lines 634-721)
+### 4. a city with no M4 loses its whole incidence (lines 364-407)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 636 | 85 | `static void sectionTen()` |  |
+| 366 | 41 | `static void sectionFour()` |  |
+
+### 5. a fully served city keeps its pool at the dialysis death rate (lines 408-442)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 410 | 32 | `static void sectionFive()` |  |
+
+### 6. the unserved at low coverage (lines 443-498)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 445 | 53 | `static void sectionSix()` |  |
+
+### 7. the pool ages and leaves with the cohorts (lines 499-557)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 501 | 56 | `static void sectionSeven()` |  |
+
+### 8. the causes of death book the unserved as kidney failure (lines 558-612)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 560 | 52 | `static void sectionEight()` |  |
+
+### 9. the save (lines 613-653)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 615 | 38 | `static void sectionNine()` |  |
+
+### 10. today's named kidney dead hold the dialysed's (lines 654-742)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 656 | 86 | `static void sectionTen()` |  |
+
+### 11. today's rest holds the dialysed's dying coded to it (lines 743-835)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 750 | 6 | `static double restDialysed(AgeBand b, int m, MedicalRows rows)` | The check's own reading of what a band's base loses for the rest's dialysed, over today's annual rate: the rest's share of Canada's treated dying not coded to kidney failure (the US's incidence at Canada's ratio, less... |
+| 757 | 78 | `static void sectionEleven()` |  |
 
