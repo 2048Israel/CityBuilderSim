@@ -156,10 +156,10 @@ House (C02, H120: the village's 60 founding homes, 165 by m120):
 | own (carry + payment) over rent | 1.65 | 1.24 | 1.80 | 2.05 | 2.34 | 1.78 |
 
 The cottages (C01 H55), the duplexes (C04 D90), the terraces (C05 T100) and the walk-ups (C07) stand alike: from m240 to
-m372 a home that costs nothing to buy costs its owner 1.1 to 4.5 times its rent in tax, fees and upkeep. The House's upkeep
-to its owner is 2.4% of its price a year at m12 and 6.4% at m60 (the tax 3.0% and 1.7%), against the record's 1-2% for
-repairs and 1-2% in tax; its heat, .33-.38 of take-home from m60, is several times the record's fuel and light (about 6% of
-1901's spending, the same report). A Real Estate whose costs per home stand over its rents puts its homes up: from m121 its
+m372 a home that costs nothing to buy costs its owner 1.05 to 3.0 times its rent in tax, fees and upkeep. The House's upkeep
+to its owner is 2.4% of its price a year at m12 and 6.4% at m60 (the tax 3.0% and 1.7%), against about 1-2% for
+repairs and 1-2% in tax (RECALLED, not read: an estimate); its heat, .33-.38 of take-home from m60, is several times what
+fuel and light took of a 1901 budget (RECALLED: a few per cent). A Real Estate whose costs per home stand over its rents puts its homes up: from m121 its
 RES5 exits list 565-749 homes a month in a town of 776-1,508 households, and every class's quote falls to nothing by m240.
 
 ## 5. The terms do not move it: two counterfactuals
@@ -177,3 +177,55 @@ to 10,038 households by m600 against the baseline's 1,508), so read the owner sh
 The record's terms were harder still than the dials go (about 50% down, a 5-year interest-only loan, `MIN_DOWN` at most
 .20 here and every loan amortized): they halve the share, the savings test binding harder. The loosest terms add a fifth.
 Neither comes near .30-.49.
+
+## 6. The row's question answered: should the 1900 home be bought rather than rented, and on what terms?
+
+**By the record, yes, for about half of the households:** a Canadian city's households owned their home at about .30 in
+1901 (three Ontario towns), .45 in 1911 and .46-.49 in 1921-1931; the young few (urban heads under 25 .07, 25-34 .19), the
+old most (55 and over .61). Most owners owned outright: 31% of non-farm owners had a mortgage in 1941 (46% in cities over
+30,000), 28-40% in the U.S. in 1890-1920. The loans were short and shallow: about half the price lent, for about five
+years, interest only, the whole balance due at the end and renewed (60% of value at most in the 1920s, amortization rarely
+over ten years); long amortized loans came with the Dominion Housing Act of 1935 and the NHA of 1938 and 1944.
+
+**In the model, not yet, and not because of the terms.** The 1900 city's owner share is .004-.131 by window (.056 over
+1910-1930), five to ten times under the record, and the measure says why: its working households cannot carry any home
+past their food and their debts (the cash test fails 91-95% at any price from m120), and a home costs more to keep than
+to rent. Neither is in the mortgage: the loosest terms the dials allow add a fifth to the share, the record's halve it.
+So the 1900 home stays rented in the model for now; the cause is queued as **VB1** (`docs/queue/VB1.md`), and the 1900
+terms wait on it: dated once the budget is near the record, if the share is still off then.
+
+## 7. The calls (★ mine)
+
+- ★ **No model change; the measure ships as a study.** The brief: "if it is far off, build the smallest change the measure
+  shows". It is far off, but the measure shows the cause outside the home's tenure: no mortgage term moves it (section 5),
+  and the brief's other example, owners at the founding's entry, would set a share for the village's first 100 households
+  that the town's newcomers, who cannot buy, dilute within a decade (the town is 1,110 households at m120), and would need
+  money the founding households do not hold (savings .15 a household at m12 against a House's price of 2-3). Building to
+  the cause, the 1900 town's household budget and its homes' running costs, is a playtest mover across the month's flow
+  (wages, the basket, the cards, Real Estate's costs), not the smallest change: it is queued as VB1 with the figures. The
+  brief's own rule ("if the cause differs from the brief, build to the cause and say so") is met by the queued row, not
+  here: the cause is two mechanisms in other owners' code, each needing its own trace.
+- ★ **Measured on the playtest itself** (`LongPlaytest.main` with a passive observer), not on a harness's city: the brief
+  asks for "the playtest's 1900 city and today's". The probe is a study's prototype in `docs/studies/r1g-h/`, compiled
+  into `target/`, never into the jar; nothing in the game or the harnesses reads it.
+- ★ **The cheapest class** is the tests' offer in section 3 (the most a buyer can do); section 4 gives every class.
+- ★ **Today's city** is far off too (.20-.23 past its 100th year, .01-.06 before, against Canada's 66-69%), but there GDS
+  and the down payment bind, every buyer is a first buyer and no owner carries equity into a trade: HO2's ground. A Pending
+  row "For HO2" carries the figures to it.
+- ★ **Every owner carries a loan** (the share of owning positions with a balance is 1.00 in every window; the positions
+  are per cell and kind, so this counts a position with any loan in it: an upper bound). The record's owners mostly owned
+  outright. Also HO2's (an owner who stays pays off; an estate sells): in the same Pending row.
+- ★ **The RES5 exits' homes that stay unsold**: 260 homes listed from m1500 to m2400 in the 1900 run while the city grows
+  to 600,000; not traced here (the asks are marked down to the tick, so a class nobody can carry is the likely reason).
+  Noted for VB1, which reads the same exits.
+
+## 8. Checks
+
+- The two 2,400-month runs ended "All checks passed" (the playtest's own audit, the probe reading only).
+- `./batch-check.sh --fast` and the pick: below, at the end.
+
+## For the manual
+
+Nothing in play changes. If the page speaks of owning a home in a city founded in 1900: few households own their home
+there (a few in a hundred, against about half in a real Canadian city of 1911-1931), because the town's families spend
+most of their pay on food and a home costs more to keep than to rent; the mortgage's terms are not what holds them.
