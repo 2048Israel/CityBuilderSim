@@ -33,7 +33,7 @@ import java.util.TreeSet;
  *
  *   1. every medical row is mapped: the catalogue's medicine rows in file order, then the law rows with a step on a cause of death (L6,
  *      health.md call 4 (a)), are exactly MedicalRows.CODES, each has a group (a step, a stays row, the TB drugs' long slot, the breathing
- *      machine, the building, or nothing), and the rows that move nothing are in no other group
+ *      machine, the building, kidney failure's pool (MED5), or nothing), and the rows that move nothing are in no other group
  *   2. the steps are history's: each step's factor is what history's knots do over its dates
  *   3. a city that found nothing is history's path to the bit (TODAY, and a 1900 city with an empty research): ahead() and aheadNamed() are 1
  *      for every cause, band and month to 2100, todayLevel() and keptFactor() are those of no rows with ==, rates() equals the rates of no
@@ -151,7 +151,7 @@ public class MedicineCheck {
     }
 
     /** Where a row's group sits in the check's table. */
-    enum Group { STEP, STAYS, LONG, SERVED, BUILDING, NOTHING }
+    enum Group { STEP, STAYS, LONG, SERVED, BUILDING, POOL, NOTHING }
 
     /** Every medical row's group or groups, typed from research-design Q17, R2f's notes and MED3's (health.md 4); section 1 holds the model to it. */
     static final Map<String, EnumSet<Group>> TABLE = new LinkedHashMap<>();
@@ -170,7 +170,7 @@ public class MedicineCheck {
         row("M1", Group.LONG);
         row("M2", Group.SERVED);
         row("M3", Group.STEP);                    // MED4: polio, the excess of 1900
-        row("M4", Group.NOTHING);
+        row("M4", Group.POOL);                    // MED5: dialysis, kidney failure's pool (KidneyPool.ROW)
         row("M5", Group.STAYS);
         row("M6", Group.STAYS);
         row("M7", Group.STEP);
@@ -265,6 +265,8 @@ public class MedicineCheck {
                     groups.contains(Group.STEP) == stepCodes.contains(code), groups + ", in STEPS: " + stepCodes.contains(code));
             check(code + " is a STAYS row exactly when it is PM5, in Sickness.LATER_STAYS_ROWS or M12",
                     groups.contains(Group.STAYS) == stays.contains(code), groups + ", in the stays rows: " + stays.contains(code));
+            check(code + " is a POOL row exactly when it is KidneyPool.ROW, the row whose ramp serves kidney failure's pool (MED5)",
+                    groups.contains(Group.POOL) == code.equals(KidneyPool.ROW), groups.toString());
             if (groups.contains(Group.NOTHING)) {
                 check(code + " moves nothing: in no other group, in neither STEPS nor Sickness.STAYS_ROWS",
                         groups.size() == 1 && !stepCodes.contains(code) && !Sickness.STAYS_ROWS.contains(code), groups.toString());
