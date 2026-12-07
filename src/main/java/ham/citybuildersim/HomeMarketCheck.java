@@ -3604,9 +3604,13 @@ public class HomeMarketCheck {
         var infos = hm.infos(g);
         List<HomeMarket.Listing> ls = hm.list(g, infos);
         HomeMarket.Listing lst = listingOf(ls, HomeMarket.Kind.ESTATE, key);
-        // restated in RES5: a cohort asks its own money, struck from the quote when it came in and marked down only after a month offered it unsold
+        // restated in RES5: a cohort asks its own money, struck from the quote when it came in (here at its first listing: it came in before
+        // the class had a quote) and marked down only after a month offered it unsold
+        HomeMarket.Cohort listed = cohortOf(hm, HomeMarket.Kind.ESTATE, source.key(), key);
+        System.out.printf("   the estate's row asks %.9f (%.9f before its listing), the quote %.9f, its lot %.9f for %.3f homes%n",
+                listed.ask, e1.ask, hm.quote(key), lst == null ? 0 : lst.price, lst == null ? 0 : lst.left);
         check("the estate lists everything it holds at its own ask, the quote it came in at, nothing offered yet to mark down", lst != null
-                && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - e1.ask) < 1e-9 * price && Math.abs(e1.ask - hm.quote(key)) < 1e-9 * price);
+                && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - listed.ask) < 1e-9 * price && Math.abs(listed.ask - hm.quote(key)) < 1e-9 * price);
         if (lst == null) return;
         double q = .6 * lst.left, f = q / e1.homes, gross = lst.price * q, down = HomeLoan.DOWN_TIERS[0];
         double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, AM) * base, loan = base + premium, tax = HomeLoan.CLOSING_TAX * gross;
@@ -3736,7 +3740,11 @@ public class HomeMarketCheck {
         // ---- Real Estate buys what is listed below V_L, with spare cash only, and never its own
         hm.takeIn(g, List.of(new HomeFlow(source.key(), insuredKey, totalPosition(6, price, .5 * price, rate, 0, 0, 0, 0))), HomeMarket.Kind.ESTATE);
         HomeMarket.Snapshot sn = hm.snapshot();
-        for (HomeMarket.Cohort c : sn.cohorts) c.age = 40;
+        // restated in RES5: forty months listed unsold are forty markdowns on the row's own ask (main: the quote x COHORT_FLOOR at that age)
+        for (HomeMarket.Cohort c : sn.cohorts) {
+            c.age = 40;
+            c.ask = Math.max(hm.tick(), (c.ask > 0 ? c.ask : hm.quote(new Key(c.recipe, c.dwelling))) * Math.pow(1 - HomeMarket.MARKDOWN, 40));
+        }
         hm.restore(sn);
         for (HousingInventory.Stock x : inv.stock()) if (x.structures() > 0) fullOccupancy(inv, x.key());
         var infos2 = hm.infos(g);
@@ -5433,6 +5441,14 @@ public class HomeMarketCheck {
         int[] ages = {1, 2, 2, 4, 5, 8, 13, 40};
         HomeMarket.Snapshot sn = hm.snapshot();
         for (int j = before; j < sn.cohorts.size(); j++) sn.cohorts.get(j).age = ages[(j - before) % ages.length];
+        // restated in RES5: a row is keyed by its band, so a row aged by hand into a band its key already holds (the village's own rows of
+        // a few months) is one row with it, as the month's reband makes it: Cohort.absorb, the claims summed, the value-weighted ask, the older age
+        Map<String, HomeMarket.Cohort> banded = new java.util.LinkedHashMap<>();
+        for (HomeMarket.Cohort c : sn.cohorts) {
+            HomeMarket.Cohort there = banded.putIfAbsent(c.kind + "/" + c.cell + "/" + c.recipe + "/" + c.dwelling + "/" + c.insured + "/" + HomeMarket.band(c.age), c);
+            if (there != null) there.absorb(c);
+        }
+        sn.cohorts = new ArrayList<>(banded.values());
         hm.restore(sn);
         int rich = 0;
         for (Household c : balance.cells()) if ((c instanceof WorkingHousehold || c instanceof RetiredHousehold) && c.households() > 0 && rich++ < 4)
@@ -5610,6 +5626,7 @@ public class HomeMarketCheck {
 
         // ---- the aggregate closing agrees with the closings one by one
         int plain = agree("the asks as they stand", g0, (g, listings, asks) -> { });
+        boolean[] sellsToo = {false};
         int starved = agree("a cell short of savings, so later asks are refused", g0, (g, listings, asks) -> {
             Map<String, Double> need = new java.util.LinkedHashMap<>();
             for (HomeMarket.Purchase p : asks) {
@@ -5620,7 +5637,11 @@ public class HomeMarketCheck {
             for (Map.Entry<String, Double> e : need.entrySet()) if (worst == null || e.getValue() > need.get(worst)) worst = e.getKey();
             Household c = g.getHouseholdBalance().cellByKey(worst);
             c.savings = .4 * need.get(worst) / c.households();
+            for (HomeMarket.Cohort r : marketOf(g).cohorts()) if (worst.equals(r.cell) && r.kind == HomeMarket.Kind.SPARE && r.homes > .01) sellsToo[0] = true;
         });
+        // RES5: the cell is a seller too, its spare home in the month's lots; one by one, its proceeds were paid as each closing posted and funded its
+        // later asks, which the aggregate's decisions never count (HomeMarket.MonthContext.cashLeft)
+        check("fixture: the cell short of savings has a spare home for sale in the month's lots, so its own proceeds come in as the closings run", sellsToo[0]);
         int shortOfTitles = agree("Real Estate's vacant homes of a class let after the asks: its listings stand on nothing", g0, (g, listings, asks) -> {
             HousingInventory inv = invOf(g);
             HousingInventory.Key key = null;

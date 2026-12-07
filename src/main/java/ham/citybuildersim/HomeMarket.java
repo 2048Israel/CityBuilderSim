@@ -371,6 +371,13 @@ public final class HomeMarket {
         private double move = Double.NaN;
         /** The city's lending rules as the month found them (HO4, CreditRules): one copy, so a search, its closings and their contracts are struck by the same rules. */
         final CreditRules rules;
+        /**
+         * What each buying cell may still put down in the one-by-one closings (closePurchases()): the savings it held as they began, less what it has put
+         * down since, as closeBatch's CellLeft decides. WHY (RES5): close() read the cell's savings as each closing left them, so a cell that sold a
+         * spare home in one of the month's lots had its own proceeds (post()) fund its later asks, which the month's aggregate never counts; the two
+         * ways parted once RES5's rows asked enough to leave their sellers a net. Empty for a single closing: the cell's savings as they stand.
+         */
+        final Map<String, Double> cashLeft = new HashMap<>();
         MonthContext(Game game, Map<Key, Info> infos) { this(game, infos, game.getBank().credit().copy()); }
         /** ...under the rules given: the month's own copy (HomeMarket.month()). */
         MonthContext(Game game, Map<Key, Info> infos, CreditRules rules) {
@@ -1266,7 +1273,8 @@ public final class HomeMarket {
         } else {
             Household cell = balance.cellByKey(buyerCell);
             if (cell == null || !(cell.households() > 0)) return Closed.NONE;
-            if (cash > cell.savings() * cell.households() * (1 + DUST)) return Closed.NONE;
+            Double left = m.cashLeft.get(buyerCell);
+            if (cash > (left != null ? left : cell.savings() * cell.households()) * (1 + DUST)) return Closed.NONE;
             if (bank.homeRoom().refuses(insured, loan, 0, 0)) return Closed.NONE;
         }
         if (l.cohort == null && released > gross + spareCash(game, infos) + DUST * Math.max(1, gross)) return Closed.NONE;
@@ -1280,6 +1288,7 @@ public final class HomeMarket {
             } catch (IllegalArgumentException refused) {
                 return Closed.NONE;
             }
+            m.cashLeft.computeIfPresent(buyerCell, (c, was) -> Math.max(0, was - cash));
         }
         double soldCapacity = inv.ownedCapacity(Owner.REAL_ESTATE, true);
         // the title, once
@@ -2122,6 +2131,11 @@ public final class HomeMarket {
     void closePurchases(Game game, List<Listing> listings, Map<Key, Info> infos, List<Purchase> asks) {
         MonthContext m = new MonthContext(game, infos);
         double[] q = ration(m, listings, asks);
+        HouseholdBalance balance = game.getHouseholdBalance();
+        for (Purchase p : asks) if (p.cell() != null && !m.cashLeft.containsKey(p.cell())) {      // the savings as the closings begin (MonthContext.cashLeft)
+            Household cell = balance.cellByKey(p.cell());
+            if (cell != null) m.cashLeft.put(p.cell(), cell.savings() * cell.households());
+        }
         for (int k = 0; k < asks.size(); k++) if (q[k] > 0) close(m, listings.get(asks.get(k).listing()), q[k], asks.get(k).cell(), asks.get(k).tier());
         settleRemnants(m);
     }

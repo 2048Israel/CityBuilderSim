@@ -97,10 +97,21 @@ fixture causing its condition (`HomeMarketCheck.homeCity` with every form at 40 
 **Restated to the new law** (each is HO1's rule this batch replaces, not a loosening):
 
 - `HomeMarketCheck` 18: the estate's lot asked `quote x max(COHORT_FLOOR, 1 - COHORT_CUT x askAge(age))`; now it asks its own ask, the
-  quote it came in at, nothing offered yet to mark down.
+  quote it came in at, nothing offered yet to mark down. The ask is read from the row once it is listed (a row's ask is struck at its
+  first listing, 0 before). The old cohort's fixture set only the age (40 months); it now sets the ask forty markdowns would have left
+  it too, since the ask, not the age, is what a row has to show for its months unsold.
 - `HomeMarketCheck` 29: the asking age's steps (askAge) become the ask band's (`band()`), the same 8; the "quote less COHORT_CUT,
   never under COHORT_FLOOR" check becomes meanAsk's (rows meet at their value-weighted ask); a lot's price is its rows' asks
-  value-weighted, all of one band.
+  value-weighted, all of one band. `costCity` ages its rows by hand, so rows it ages into one band are merged as `reband()` merges
+  them (the section's "no cohort is repeated" holds that).
+- `HomeMarketCheck` 29, "a cell short of savings": not a restatement, a fault in the reference. One by one (`closePurchases`, the
+  check's only caller), `close()` read the buyer's savings as each closing left them, so a cell that also sold a spare home in the
+  month's lots had its own proceeds (paid by `post()` as each closing posted) fund its later asks; the game's aggregate
+  (`closeBatch`, `CellLeft`) decides on the savings the month began with, less what it puts down. On main the section agrees with the
+  same cell starved and a seller too (probed on main's classes), its rows asking the quote less their age's cut; on RES5 the rows ask
+  the quote they came in at, the cell's spare row netted it 5.4e-5 at ask 21, and the two ways parted (`ledger.bank[0]` 5.2510 against 5.2431). The reference now keeps `MonthContext.cashLeft`, CellLeft's rule; the
+  game's month is unchanged. A fixture check holds that the starved cell has a spare home in the lots; without `cashLeft` the
+  section is red as above.
 - `HousingMarketCheck` (the doubled-door retirement, and the closed-debt vacant form): `limitSpareRetirement` was 0 for a home (HO1
   held every one); now a rule sells homes standing, so the limit is what Real Estate holds outside its sale, and `mayRetire` is
   still false (no demolition), `sellsStanding` true.
