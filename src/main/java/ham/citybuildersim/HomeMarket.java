@@ -2286,7 +2286,9 @@ public final class HomeMarket {
     /**
      * A booked group's traders' old homes out of their cells' positions for the market (REV-HO2 2): each trade's leaving homes (tradersLeaving())
      * taken out of the class it leaves; the closing puts them in a TRADE cohort once its titles have moved. A trade's door is never of the class
-     * it leaves (trades(): more bedrooms, fewer, or a class its own door does not suit), so the sale never touches the homes just booked.
+     * it leaves (trades(): more bedrooms, fewer, or a class its own door does not suit), so its own group's homes are never in the sale; the cell's
+     * own buyers' doors of that class booked earlier in the closing are, and the homes leave at the cell's average after them (selling before
+     * every booking, 4ecd3c157 sold the same homes at the average before them: the sums a little apart, docs/queue/HO2-notes.md call 11).
      */
     private List<Sold> tradersSell(HouseholdBalance balance, Map<Integer, Double> leaving, double[] unsold) {
         List<Sold> out = new ArrayList<>();

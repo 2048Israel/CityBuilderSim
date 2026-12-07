@@ -122,7 +122,18 @@ on the screens. Designed in `docs/studies/spec-credit-housing.md` §2.4 and §7.
    DOWN and TRADERS_KEPT. Today only a rounding could cause it. Putting the homes back through `addHomes` cannot work (its
    contracts check is for a new purchase, and the flow carries no lent contracts), so the order turned: the group is
    booked with its traders' homes counted as leaving (the overload in section 2, so the cell's owners cap sees the swap),
-   and the sale follows only a booking that held. No money moves differently on a booking that holds.
+   and the sale follows only a booking that held. Money balances on every path.
+   **What the order moves** (found on the fresh 80's seed 0, traced on the 1900 city). A trade's own group never books into
+   the class it leaves, but the cell's own first buyers may buy that class in the same closing, and their group is often
+   booked before the traders' sale: the homes then leave at the cell's average after those fresh homes, where 4ecd3c157,
+   selling before every booking, sold them at the average before. The same homes leave and the city's money is right
+   either way (the position is the cell's); their sums differ: at m26 the first trade's basis and loans a home 1.2e-4
+   over 4ecd3c157's. Instrumented to m132, neither order refused a group and no trader bought the class it leaves; the
+   sale run once after every booking (4ecd3c157's own `tradersSell`, deferred) parts the same way, so it is the booking
+   before the sale, not the sale split by group. ★ Taken as it is: a capture is at the cell's average (`tradeHomes()`,
+   as every capture is), and the average after the closing's bookings is the cell's as much as the one before. Selling
+   first and putting a refused group's homes back exactly needs the loans' contracts kept beside the flow (a
+   `HouseholdBalance` method to give them back), more than the few lines the delta allowed: a follow-up if wanted.
 
 ## 4. HomeMarketCheck section 45, owners through life
 
@@ -312,6 +323,60 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
 
   Nine seeds above MED4 at m1200, seven below; seed 1 alone is far under at m2400, seed 0 above. The ensemble's seed 0 is
   not the playtest's 1900 city. The mends change behaviour, so a fresh 80 on the mended commit follows it.
+- **The fresh 80 on fcebd225b** (label HO2b, the gate box: the mends, REV-HO2's delta and main 0.9.297; against MED4's
+  80, `docs/ensemble/0.9.293.md`, still the newest on main; its baseline `docs/ensemble/HO2.md`): PASS, the hard criteria
+  10 of 10, 23 of 25 criteria (A2 fails, as in the baseline; SHOCK's T2, info, changed from PASS to FAIL), M1 and F1 none
+  in any policy.
+
+  | AUTO2 median people | m480 | m720 | m960 | m1200 | m1800 | m2400 |
+  |---|---:|---:|---:|---:|---:|---:|
+  | HO2b (fcebd225b) | 7,184 | 28,353 | 64,571 | 156,230 | 1,212,277 | 4,522,988 |
+  | HO2 (24272b317) | 6,600 | 34,393 | 77,314 | 189,401 | 1,406,877 | 4,622,127 |
+  | MED4 (baseline) | 6,628 | 35,302 | 92,803 | 202,166 | 1,663,342 | 5,023,574 |
+  | HO2b over MED4 | 1.08 | .80 | .70 | .77 | .73 | .90 |
+
+  Every ratio inside 1.5x (the least, .70 at m960, is 1.43x): no lag by "Reading a lag", so no control is needed.
+  T1: 15 of 16 seeds reach 40,000 people (14 needed), at m773 against m746; seed 1 stays a town, 30,891 people at m2400.
+  T2: ZERO_SLACK 2.24 million against 2.94, ZERO_HOT 6,310 against 5,932, HIGH 22,032 against 26,980, and SHOCK 41,585
+  against 56,954 (.73, under T2's 75%: info). SHOCK's median on main's last sixteen baselines runs from 51,169 (0.9.284)
+  to 140,152 (0.9.266), and two mains in a row moved it by .66 (0.9.282's 77,594 to 0.9.284's 51,169); 1.37x is inside
+  the 1.5x that says nothing, and HO2's first 80 read 51,911.
+
+  **Households and the owner share**, AUTO2 by seed: this 80 ran with
+  `-Densemble.extra=households=getFamilies.totalHouseholds;owners=getHouseholdBalance.ownerHouseholds` (the owner share is
+  owners over households). MED4's 80 recorded neither, and main is never rerun, so these stand alone; the comparison with
+  main by households is the 1900 city's (section 6). People (HO2b) beside HO2's first 80 and MED4's at m2400:
+
+  | seed | people m720 / m1200 / m2400 | m2400 HO2 / MED4 | over MED4 | households m720 / m1200 / m2400 | owner share m720 / m1200 / m2400 |
+  |---:|---|---|---:|---|---|
+  | 0 | 6,069 / 28,977 / 662,768 | 1,088,360 / 857,404 | .77 | 2,314 / 10,954 / 238,860 | .033 / .016 / .006 |
+  | 1 | 6,508 / 11,120 / 30,891 | 64,482 / 284,761 | .11 | 2,377 / 3,889 / 9,841 | .078 / .137 / .079 |
+  | 2 | 42,883 / 251,581 / 4,603,944 | 4,444,267 / 3,317,403 | 1.39 | 14,199 / 86,108 / 1,479,916 | .046 / .009 / .052 |
+  | 3 | 57,997 / 364,157 / 5,794,602 | 4,431,738 / 5,861,090 | .99 | 19,495 / 120,186 / 1,878,073 | .039 / .013 / .055 |
+  | 4 | 19,516 / 117,201 / 3,400,740 | 2,598,152 / 2,585,907 | 1.32 | 6,817 / 44,744 / 1,368,200 | .066 / .016 / .009 |
+  | 5 | 30,734 / 186,490 / 5,213,660 | 5,075,656 / 3,699,771 | 1.41 | 10,452 / 63,001 / 1,706,680 | .051 / .013 / .078 |
+  | 6 | 19,203 / 107,700 / 4,677,658 | 4,992,905 / 3,832,209 | 1.22 | 6,597 / 39,562 / 1,533,702 | .056 / .015 / .033 |
+  | 7 | 53,830 / 455,441 / 5,269,179 | 5,746,304 / 5,549,235 | .95 | 18,005 / 156,226 / 1,822,958 | .025 / .006 / .038 |
+  | 8 | 15,073 / 37,415 / 1,732,047 | 4,799,987 / 4,693,295 | .37 | 5,350 / 13,576 / 586,520 | .027 / .016 / .029 |
+  | 9 | 42,727 / 331,953 / 5,004,074 | 4,935,447 / 5,353,854 | .93 | 14,588 / 109,359 / 1,673,947 | .036 / .015 / .082 |
+  | 10 | 25,693 / 103,927 / 4,247,713 | 4,301,423 / 6,607,063 | .64 | 8,859 / 33,652 / 1,388,609 | .031 / .013 / .052 |
+  | 11 | 25,972 / 106,510 / 3,383,562 | 4,133,432 / 4,269,148 | .79 | 9,060 / 38,468 / 1,152,592 | .040 / .012 / .027 |
+  | 12 | 9,931 / 125,970 / 4,442,032 | 5,208,095 / 5,787,027 | .77 | 3,444 / 43,619 / 1,441,703 | .120 / .019 / .074 |
+  | 13 | 56,982 / 659,858 / 5,724,387 | 3,949,541 / 6,617,971 | .86 | 18,755 / 223,202 / 1,918,145 | .023 / .007 / .023 |
+  | 14 | 40,706 / 208,931 / 4,034,834 | 7,108,227 / 8,225,705 | .49 | 13,469 / 75,894 / 1,296,862 | .047 / .014 / .064 |
+  | 15 | 61,507 / 404,412 / 5,002,919 | 5,256,143 / 5,489,608 | .91 | 21,438 / 141,058 / 1,834,249 | .034 / .010 / .060 |
+
+  Medians: households 9,756 / 53,873 / 1,460,809; the owner share .039 / .014 / .052. Seven seeds over MED4 at m2400
+  in HO2's first 80, four in this one (2, 4, 5 and 6); seeds 1, 8 and 14 the furthest under (.11, .37, .49).
+  **Seed 0** parts from main the way the dollar's control showed (chaos): 662,768 people at m2400, .77 of MED4's
+  857,404, where HO2's first 80 (before the mends) had it at 1.27, the same seed on both sides of main. The new order
+  (call 11) moves it only as a nudge does: on a booking the books take, the two orders sell the same homes and
+  give the same figures but in what the traders' homes carry: the closing's own first buyers of the class a trade leaves
+  are booked before its sale, so the homes leave at the cell's average after them (call 11). Traced on the 1900 city
+  (seed 0, R1gHProbe, fcebd225b beside 4ecd3c157): every column agrees to m120 but the traders' sums (from m26) and
+  netTrade (from m36, in its 4th digit), then the mortgage balance in its 6th digit; 3,108 households at m720 against
+  3,319, 14,408 at m1200 against 17,927, 137,809 at m1860 against 157,040 (main 217,186 at m2400). The order is a nudge of
+  the kind section 6's dollar at m60 was (9,418 households at m1200 against 5,096), and the city parts from it no further than from the dollar.
 - **The mends** (REV-HO2 1-3 and call 10), on the laptop: section 45 107 checks, 0 failed, each guard red by its own
   mutation (section 4). `./batch-check.sh --here` named: HomeMarketCheck 1,710 checks, 0 failed; HousingViewCheck 314,
   0 failed (after call 10's restatement); RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck, HouseholdStageCheck and
