@@ -1401,7 +1401,8 @@ public final class MoneyAudit {
          * out of the proceeds: taken back here, on both identities (the households' too: it is in neither's payment).
          */
         HomeMarket homeMarket = g.getSectors().realEstate().homeMarket();
-        out += debit.apply("- households HomeSaleProceeds", homeMarket.flow(HomeMarket.NET_HEIRS) + homeMarket.flow(HomeMarket.NET_DEFAULTED) + homeMarket.flow(HomeMarket.NET_SPARE), Scope.DOMESTIC);
+        out += debit.apply("- households HomeSaleProceeds", homeMarket.flow(HomeMarket.NET_HEIRS) + homeMarket.flow(HomeMarket.NET_DEFAULTED) + homeMarket.flow(HomeMarket.NET_SPARE)
+                + homeMarket.flow(HomeMarket.NET_TRADE), Scope.DOMESTIC);
         out += debit.apply("- households HomeProceedsLeft", homeMarket.leftTheCity(), Scope.FINANCIAL);
         out += debit.apply("- bank HomeSaleInterest (paid out of the proceeds)", homeMarket.flow(HomeMarket.CLAIM_INTEREST), Scope.DOMESTIC);
         /*
