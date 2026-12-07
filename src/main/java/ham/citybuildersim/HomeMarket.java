@@ -2264,24 +2264,45 @@ public final class HomeMarket {
     }
 
     /**
-     * The homes of the month's traders who bought a door (REV-HO2 2), out of their cells' positions for the market as their purchases close:
-     * each trade's closed asks (done) taken out of the class it would leave, and counted up or down. Called by closeBatch() before the books
-     * take the new doors, so a cell's households never hold two homes each; the closing puts them in a TRADE cohort once its titles have moved.
+     * The homes of one group's traders who bought a door (REV-HO2 2, its delta): per trade, what its asks in the group closed (ks, done), no
+     * more than the trade has left unsold or its cell still holds of the class it leaves. closeBatch() books the group with these counted as
+     * gone (HouseholdBalance.addHomes()'s `leaving`), then sells them (tradersSell()) only if the books took it: a group the books refuse
+     * sells nothing, and its traders keep the homes they have, as a trader that finds no door does.
      */
-    private List<HomeFlow> tradersSell(HouseholdBalance balance, List<Purchase> asks, double[] done) {
-        if (pending.isEmpty()) return List.of();
-        double[] got = new double[pending.size()];
-        for (int k = 0; k < asks.size(); k++) { int t = asks.get(k).trade(); if (done[k] > 0 && t >= 0 && t < got.length) got[t] += done[k]; }
-        List<HomeFlow> out = new ArrayList<>();
-        for (int t = 0; t < got.length; t++) {
-            StageTrade tr = pending.get(t);
-            HomeFlow f = got[t] > 0 ? balance.tradeHomes(tr.cell(), tr.key(), Math.min(got[t], tr.homes())) : null;
-            if (f == null || !(f.total().homes > 0)) continue;
-            out.add(f);
-            add(tr.up() ? TRADED_UP : TRADED_DOWN, f.total().homes);
+    private Map<Integer, Double> tradersLeaving(HouseholdBalance balance, List<Purchase> asks, double[] done, List<Integer> ks, double[] unsold) {
+        Map<Integer, Double> out = new TreeMap<>();
+        if (ks == null) return out;
+        for (int k : ks) { int t = asks.get(k).trade(); if (t >= 0 && t < unsold.length) out.merge(t, done[k], Double::sum); }
+        for (Map.Entry<Integer, Double> e : out.entrySet()) {
+            StageTrade tr = pending.get(e.getKey());
+            Household c = balance.cellByKey(tr.cell());
+            HomePosition p = c == null ? null : c.homes.get(tr.key());
+            double held = p == null || tr.key().lost() ? 0 : Math.max(0, p.homes * c.households());
+            e.setValue(Math.max(0, Math.min(e.getValue(), Math.min(unsold[e.getKey()], held))));
         }
         return out;
     }
+
+    /**
+     * A booked group's traders' old homes out of their cells' positions for the market (REV-HO2 2): each trade's leaving homes (tradersLeaving())
+     * taken out of the class it leaves; the closing puts them in a TRADE cohort once its titles have moved. A trade's door is never of the class
+     * it leaves (trades(): more bedrooms, fewer, or a class its own door does not suit), so the sale never touches the homes just booked.
+     */
+    private List<Sold> tradersSell(HouseholdBalance balance, Map<Integer, Double> leaving, double[] unsold) {
+        List<Sold> out = new ArrayList<>();
+        for (Map.Entry<Integer, Double> e : leaving.entrySet()) {
+            int t = e.getKey();
+            StageTrade tr = pending.get(t);
+            HomeFlow f = e.getValue() > 0 ? balance.tradeHomes(tr.cell(), tr.key(), e.getValue()) : null;
+            if (f == null || !(f.total().homes > 0)) continue;
+            unsold[t] -= f.total().homes;
+            out.add(new Sold(t, f));
+        }
+        return out;
+    }
+
+    /** One trade's old homes out of its cell for a group's purchases: which trade, and the flow its position gave. */
+    private record Sold(int trade, HomeFlow flow) { }
 
     /**
      * The city's lending rules as this month found them (HO4, CreditRules): struck once at the month's start (month()) and read by its
@@ -2678,19 +2699,30 @@ public final class HomeMarket {
             groupOf[k] = g.at;
             g.homes += qk; g.gross += t.gross(); g.loan += t.loan(); g.cash += t.cash();
         }
-        // ...the traders' old homes out of their cells first, so the books never see a household with two (REV-HO2 2)
-        List<HomeFlow> traded = tradersSell(balance, asks, done);
-        // ...the households' books may still refuse a group, and it closes nothing
+        // ...each group booked with its traders' old homes counted as leaving, so the books never see a household with two (REV-HO2 2), and
+        // those sold only once the books took it: a group they refuse closes nothing and its traders keep their homes (REV-HO2's delta)
+        Map<Integer, List<Integer>> tradersOf = new HashMap<>();
+        for (int k = 0; k < n; k++) if (done[k] > 0 && asks.get(k).traders()) tradersOf.computeIfAbsent(groupOf[k], x -> new ArrayList<>()).add(k);
+        double[] unsold = new double[pending.size()];
+        for (int t = 0; t < unsold.length; t++) unsold[t] = pending.get(t).homes();
+        List<Sold> sales = new ArrayList<>();
         for (Bought g : groups) {
+            Map<Integer, Double> leaving = tradersLeaving(balance, asks, done, tradersOf.get(g.at), unsold);
+            double gone = 0;
+            for (double v : leaving.values()) gone += v;
             HomePosition pos = new HomePosition();
             pos.homes = g.homes; pos.basis = g.gross;
             if (g.loan > 0) pos.lend(contract(game, g.insured, m.rate(g.insured), m.rules.amortizationMonths()), g.loan);
             try {
-                balance.addHomes(g.cell, new HomeKey(g.key.recipe(), g.key.dwelling(), g.insured), pos, g.cash);
+                balance.addHomes(g.cell, new HomeKey(g.key.recipe(), g.key.dwelling(), g.insured), pos, g.cash, gone);
             } catch (IllegalArgumentException refused) {
                 for (int k = 0; k < n; k++) if (done[k] > 0 && groupOf[k] == g.at) done[k] = 0;
+                continue;
             }
+            sales.addAll(tradersSell(balance, leaving, unsold));
         }
+        List<HomeFlow> traded = new ArrayList<>();
+        for (Sold s : sales) { traded.add(s.flow()); add(pending.get(s.trade()).up() ? TRADED_UP : TRADED_DOWN, s.flow().total().homes); }
         // ---- 3. what closed, summed
         double[] titleHomes = new double[titleKeys.size()], classHomes = new double[infos.length], classValue = new double[infos.length];
         List<Integer> titles = new ArrayList<>();                         // the titles that move, in the order their first sale came

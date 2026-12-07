@@ -7406,7 +7406,13 @@ public class HouseholdBalance {
      * figure that is negative or not finite, a balance or a payment that is not its loans' on their contracts
      * (HomePosition.lend()), more cash than the cell has saved, or more homes than the cell has households to own them.
      */
-    public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings) {
+    public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings) { addHomes(cell, key, total, cashFromSavings, 0); }
+
+    /**
+     * ...and as a stage's traders buy (HO2, REV-HO2's delta): `leaving` of the cell's homes (totals), its traders' old ones, which the market
+     * sells once this purchase is booked (HomeMarket.closeBatch()), count as gone from the room its households have to own homes.
+     */
+    public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings, double leaving) {
         Household c = homeCell(cell);
         if (key == null || total == null) throw new IllegalArgumentException("No home to add");
         checkHomeAmounts(total, "A home purchase's");
@@ -7419,7 +7425,8 @@ public class HouseholdBalance {
         if (!(h > 0)) throw new IllegalArgumentException("Cell " + cell + " has no households to own a home");
         double have = c.savings * h;
         if (cashFromSavings > have * (1 + HOME_DUST)) throw new IllegalArgumentException("Cell " + cell + " has saved " + have + ", not " + cashFromSavings);
-        if (c.owners() + total.homes / h > 1 + HOME_DUST) throw new IllegalArgumentException("Cell " + cell + " has no households left to own " + total.homes + " more homes");
+        if (c.owners() + (total.homes - Math.max(0, leaving)) / h > 1 + HOME_DUST)
+            throw new IllegalArgumentException("Cell " + cell + " has no households left to own " + total.homes + " more homes");
         Household.HomePosition add = total.scaled(1 / h);
         if (!add.isEmpty()) {
             c.homes.computeIfAbsent(key, k -> new Household.HomePosition()).addScaled(add, 1);      // its sums are its loans' (asked above), so the two together are

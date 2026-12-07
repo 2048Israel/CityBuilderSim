@@ -692,6 +692,8 @@ public class HomeMarketCheck {
     static final double EDGE = .99;
     /** The factors section 45 tries, of a door's quote, for the price it lists the traders' door at alone (REV-HO2 1): the first that some but not all of those who passed at the quote can pay. */
     static final double[] DEAR = {1.25, 1.5, 2, 3, 4, 6};
+    /** ...and how far past one home a household a filler position takes the cell of the first traders' group reckoned (REV-HO2's delta), so the books cannot hold what it bought. */
+    static final double BOOKS_OVER = 1e-3;
 
     static String f5(double v) { return String.format("%.5f", v); }
 
@@ -911,6 +913,7 @@ public class HomeMarketCheck {
         staying(base);
         pastTheirDoor(base);
         slivers(base);
+        refusedBooks(base);
         theSale(base);
         theSave(base);
     }
@@ -1121,6 +1124,69 @@ public class HomeMarketCheck {
                 seek > 0 && seek < HomeMarket.TRADE_LEAST);
         check("a month of slivers: no trade closes (" + bought + " bought), every trader keeps its home (" + kept + " of " + seek + "), and none is put up (" + (up + down) + ", "
                 + f5(tradeLeft(hb)) + " for sale)", bought == 0 && kept == seek && up + down == 0 && tradeLeft(hb) == 0);
+    }
+
+    /**
+     * REV-HO2's delta: the books refuse a group of traders' doors. closeBatch() books a group with its traders' old homes counted as leaving
+     * and sells them only once the books took it; in play only a rounding can cause the refusal. Here, as the first traders' group is
+     * reckoned (tradersLeaving()), its cell is given a filler position of no money, homes enough that its households own past one each
+     * (BOOKS_OVER), so the books cannot hold what it bought; the filler goes as the month's trades are cleared. The refused traders keep
+     * their homes, as one that finds no door does, none of theirs is put up, and the homes put up are the doors bought.
+     */
+    static void refusedBooks(Game base) {
+        Game g = reloaded(base, "the books refuse the traders' doors");
+        HomeMarket hm = marketOf(g);
+        HouseholdBalance b = g.getHouseholdBalance();
+        String[] cell = {null};
+        HomeKey[] key = {null, null};                                  // the class the traders leave; the filler's
+        double[] at = {-1, -1};                                        // the class's homes a household as the group was reckoned, and as the trades cleared
+        hookField(hm, "pending", new ArrayList<Object>() {
+            @Override public Object get(int t) {
+                Object tr = super.get(t);
+                if (cell[0] == null && "tradersLeaving".equals(StackWalker.getInstance().walk(s -> s.skip(1).findFirst().map(StackWalker.StackFrame::getMethodName).orElse("")))) {
+                    cell[0] = (String) component(tr, "cell");
+                    key[0] = (HomeKey) component(tr, "key");
+                    Household c = b.cellByKey(cell[0]);
+                    Household.HomePosition p = c.homes.get(key[0]);
+                    at[0] = p == null ? 0 : p.homes;
+                    for (HomeKey f : List.of(key[0].destroyed(), new HomeKey(key[0].recipe(), key[0].dwelling(), !key[0].insured()),
+                            new HomeKey(key[0].recipe(), key[0].dwelling(), !key[0].insured()).destroyed()))
+                        if (key[1] == null && !c.homes.containsKey(f)) key[1] = f;
+                    Household.HomePosition filler = new Household.HomePosition();
+                    filler.homes = Math.max(0, 1 + BOOKS_OVER - c.owners());
+                    if (key[1] != null) c.homes.put(key[1], filler);
+                }
+                return tr;
+            }
+            @Override public void clear() {
+                if (cell[0] != null && key[1] != null) {
+                    Household c = b.cellByKey(cell[0]);
+                    c.homes.remove(key[1]);
+                    Household.HomePosition p = c.homes.get(key[0]);
+                    at[1] = p == null ? 0 : p.homes;
+                    key[1] = null;
+                }
+                super.clear();
+            }
+        });
+        stageMonth(g, 0, STAGE_SHARE, "the month the young move up, the books refusing the first traders' doors");
+        check("fixture: a traders' group was booked, its cell's (" + cell[0] + ") traders leaving " + key[0] + ", of which it held " + f5(at[0]) + " homes a household",
+                cell[0] != null && at[0] > 0 && at[1] >= 0);
+        if (cell[0] == null) return;
+        boolean put = false;
+        for (HomeMarket.Cohort c : hm.cohorts()) put |= c.kind == HomeMarket.Kind.TRADE && cell[0].equals(c.cell);
+        double up = hm.flow(HomeMarket.TRADED_UP), down = hm.flow(HomeMarket.TRADED_DOWN), bought = hm.flow(HomeMarket.TRADERS_BOUGHT);
+        check("the books refused its traders' doors: they keep their homes (" + f5(at[1]) + " a household of " + f5(at[0]) + "), none of theirs is put up, and the homes put up are the doors"
+                + " bought (" + f5(up + down) + " against " + f5(bought) + ")", near(at[1], at[0]) && !put && near(up + down, bought));
+    }
+
+    /** A record's component by name (the market's private trades, read as section 45 watches its private lists). */
+    static Object component(Object rec, String name) {
+        try {
+            java.lang.reflect.Method m = rec.getClass().getDeclaredMethod(name);
+            m.setAccessible(true);
+            return m.invoke(rec);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     static void theSale(Game base) {
