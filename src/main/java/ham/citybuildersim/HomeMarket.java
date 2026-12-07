@@ -56,8 +56,8 @@ public final class HomeMarket {
     public static final int VACANCY_LAG = 12;
     /** The share an exit's ask falls each month it stays listed and unsold, a cohort's or Real Estate's: RES1's starting value (spec-real-estate 7.3, ★6; 0.5% and 2% are its sensitivity, docs/queue/RES5-notes.md). */
     public static final double MARKDOWN = .01;
-    /** The least an exit asks: a cent, the smallest positive price, so an unsold home is held at it and never given away (scaled with the money at a redenomination: the market's tick). */
-    public static final double ASK_TICK = .01;
+    /** The least an exit asks: today's cent priced at the founding's level (times PriceLevel.FACTOR, EP1), so an unsold home is held at it and never given away, and a city at any price level asks on the same points of the grid (scaled with the money at a redenomination: the market's tick). */
+    public static final double ASK_TICK = PriceLevel.atFounding(.01);
     /** The most markdown steps under their own struck ask that homes taken in go to join a row their seller already asks of the class (RES5, entering()): a home asks under its own schedule by less than three months' markdown, 1 - .99^3 = 2.9701% at 1% (the struck ask's rounding and two steps), once, at intake, and a seller adds a row at most every three months at a steady quote. */
     public static final int JOIN_STEPS = 2;
     /** The rounding a price is read on the ask grid with (gridFloor()): an ask marked down a step lands on the grid point under it, not the one below that. */
@@ -291,7 +291,7 @@ public final class HomeMarket {
         public List<Account> accounts = new ArrayList<>();
         public Map<String, Double> flows = new TreeMap<>();
         public boolean struck;
-        /** RES5: Real Estate's exits, and the least an ask falls to in the money of the save (0, an older save's: ASK_TICK). */
+        /** RES5: Real Estate's exits, and the least an ask falls to in the money of the save (0, an older save's: ASK_TICK, the founding's cent). */
         public List<Exit> exits = new ArrayList<>();
         public double tick;
     }
@@ -460,7 +460,13 @@ public final class HomeMarket {
 
     /** RES5: Real Estate's exits, keyed by class, intent and ask (saved). */
     private final Map<ExitKey, Exit> exits = new LinkedHashMap<>();
-    /** RES5: the least an ask falls to, in the city's money: ASK_TICK, scaled with every redenomination (saved). */
+    /**
+     * RES5: the least an ask falls to, in the city's money: ASK_TICK, the founding's cent, scaled with every redenomination (saved). WHY (the
+     * ALL dry run on d801fa34f, PriceLevelCheck's twins): it was today's cent in a city founded at 1900's prices, so the grid it anchors
+     * (askAt()) lay 363.58 steps of the markdown from today's: its points .58 of a step off those of the city at today's prices, and
+     * the twins struck their asks on points apart. At the founding's cent a city at k times the prices strikes the same points, every
+     * ask k times its twin's.
+     */
     private double tick = ASK_TICK;
     /** RES5: the markdown this market applies: MARKDOWN, or a harness's sensitivity case (setMarkdown; not saved). */
     private double markdown = MARKDOWN;
@@ -2653,7 +2659,7 @@ public final class HomeMarket {
                 if (out.put(k.exitKey(), k) != null) throw new IllegalArgumentException("An exit is repeated");
             }
             finite(s.tick, "tick");
-            if (s.tick > 0) tick0 = s.tick;                                    // 0: a save from before RES5, whose money is in today's units
+            if (s.tick > 0) tick0 = s.tick;                                    // 0: a save from before RES5, founded at the level as every constant is
             struck0 = s.struck;
         }
         classes.clear(); classes.putAll(rows);

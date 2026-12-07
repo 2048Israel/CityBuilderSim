@@ -47,6 +47,10 @@ import java.util.Map;
  *     every JOIN_STEPS + 1 months, and never more rows than the grid's points;
  * 20. a redenomination with a thirteenth exit row put up since the month's keying changes no row: every ask, the tick and every flow
  *     scaled once, no markdown, and what the rows ask foots before and after.
+ * The ALL dry run on d801fa34f (PriceLevelCheck's twins parted: the tick was today's cent in a city founded at 1900's prices):
+ * 21. money is neutral to the grid: the same city founded in a JVM of its own at today's prices and at 25 times them, its homes put up
+ *     month after month at a quote steady, rising, falling and wandering, strikes every ask on the same point of the grid, as many rows
+ *     the same months listed, every ask and the tick its level times the founding's, within PriceLevelCheck's tolerances.
  */
 public class RES5Check {
 
@@ -69,6 +73,10 @@ public class RES5Check {
     }
 
     public static void main(String[] args) {
+        if (args.length > 0 && args[0].equals(LEVEL_CHILD)) {
+            for (String r : levelRows()) System.out.println("ROW\t" + r);
+            System.exit(0);
+        }
         section("1. an ordinary exit lists Real Estate's homes standing: structure, land, material and money stay");
         ordinaryExit();
         section("2. a distressed exit lists them too, its intent kept");
@@ -116,6 +124,8 @@ public class RES5Check {
         joinedMonths();
         section("20. a currency reform changes no market: a thirteenth row put up since the month's keying, then a redenomination");
         reform();
+        section("21. a city at another price level asks on the same points of the grid, every ask its level times its twin's");
+        levels();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -317,7 +327,7 @@ public class RES5Check {
         HomeMarket.Exit last = hm.exits().get(0);
         check("an ask falls no lower than the tick, and stays there with its homes held (" + last.ask + ")",
                 atTick == hm.tick() && last.ask == hm.tick() && last.homes == homes && HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE) == owned0);
-        check("...the tick is a cent of today's money", hm.tick() == HomeMarket.ASK_TICK);
+        check("...the tick is today's cent at the founding's level (ASK_TICK)", hm.tick() == HomeMarket.ASK_TICK);
     }
 
     /** ...and a seller who must sell (an estate's homes, as the month takes them in) the same: its own ask, marked down, not the quote's. */
@@ -1433,5 +1443,144 @@ public class RES5Check {
         check("...what the rows ask foots after the reform: the same sum in the new money",
                 Math.abs(hm.exitValue() - v1 * scale) <= 1e-12 * v1 * scale
                 && Math.abs(hm.exitValue() - (v0 + (in1 - in0) - (md1 - md0)) * scale) <= 1e-9 * v1 * scale);
+    }
+
+    /* ----- 21. the grid at another price level ----- */
+
+    /** The flag a child JVM is started with to print section 21's rows for the city at its own price level. */
+    static final String LEVEL_CHILD = "--level-rows";
+
+    /** The price levels, as multiples of today's, the twins of section 21 are founded at in JVMs of their own: today's, and dearer than any. */
+    static final double[] LEVELS = {1, 25};
+
+    /** The months section 21's city puts homes up. */
+    static final int LEVEL_MONTHS = 36;
+
+    /**
+     * Section 21's class quote at the start, in today's money, priced at the founding's level: set, not read from the fixture city, whose
+     * wages, land and utilities are literals (HomeMarketCheck.homeCity) and whose quotes are therefore no twin's.
+     */
+    static final double LEVEL_QUOTE = 50_000;
+
+    /** The minutes a child of section 21 may take before it is killed and fails. */
+    static final int LEVEL_CHILD_MINUTES = 5;
+
+    /**
+     * Section 21's city at the level its JVM is founded at (PriceLevel.FACTOR): a leaver's homes put up each month and an exit's every third, for
+     * LEVEL_MONTHS months at a quote from LEVEL_QUOTE steady, rising, falling and wandering (the walk seeded), nobody buying. First the tick and
+     * the class, then, each month, every row of the class as "month kind months-listed point ask homes", the tick and the asks in today's
+     * money (over the level).
+     */
+    static List<String> levelRows() {
+        List<String> rows = new ArrayList<>();
+        Game g = city("res5-level");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) return rows;
+        Key key = s.key();
+        BuildingsTemplate t = templateOf(g, key);
+        Household.HomeKey hk = new Household.HomeKey(key.recipe(), key.dwelling(), false);
+        double each = .1, level = PriceLevel.FACTOR;
+        HomeMarketCheck.giveTitles(g, key, LEVEL_MONTHS + 1);
+        double q = PriceLevel.atFounding(LEVEL_QUOTE);
+        java.util.Random walk = new java.util.Random(21);
+        rows.add("tick " + hm.tick() / level);
+        rows.add("class " + key.recipe() + "/" + key.dwelling());
+        for (int month = 1; month <= LEVEL_MONTHS; month++) {
+            if (month > 6 && month <= 12) q *= 1.05;
+            else if (month > 12 && month <= 18) q *= .96;
+            else if (month > 18) q *= 1 + .06 * (2 * walk.nextDouble() - 1);
+            HomeMarket.Snapshot sn = hm.snapshot();
+            for (HomeMarket.ClassRow r : sn.classes) if (r.key().equals(key)) r.quote = q;
+            hm.restore(sn);
+            g.getHouseholdBalance().captureOutboundHomes(hk, HomeMarketCheck.totalPosition(each, q, 0, 0, 0, 0, 0, 0), 1);
+            if (month % 3 == 1) hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);
+            hm.month(g);
+            for (HomeMarket.Cohort r : hm.cohorts()) if (r.kind == HomeMarket.Kind.OUTBOUND && r.key().equals(key))
+                rows.add(month + " leavers " + r.age + " " + hm.stepOf(r.ask) + " " + r.ask / level + " " + r.homes);
+            for (HomeMarket.Exit r : hm.exits()) if (r.key().equals(key))
+                rows.add(month + " exit " + r.age + " " + hm.stepOf(r.ask) + " " + r.ask / level + " " + r.homes);
+        }
+        return rows;
+    }
+
+    /** Section 21's rows from a JVM founded at `level` times today's prices, or null when it failed (and said so). */
+    static List<String> levelChild(double level) {
+        try {
+            String javaExe = System.getProperty("java.home") + java.io.File.separator + "bin" + java.io.File.separator + "java";
+            List<String> cmd = new ArrayList<>(AllChecks.command(javaExe, System.getProperty("java.class.path"), "RES5Check", true));
+            int at = cmd.indexOf("-cp");
+            cmd.add(at, "-D" + PriceLevelCheck.DOOR + "=" + level);
+            for (String k : new String[] {"cbs.earth", WorldData.PROPERTY}) {
+                String v = System.getProperty(k);
+                if (v != null) cmd.add(at, "-D" + k + "=" + v);
+            }
+            cmd.add(LEVEL_CHILD);
+            ProcessBuilder pb = new ProcessBuilder(cmd);
+            pb.redirectErrorStream(true);
+            // to a file, so the wait below can time out on a child that hangs (PriceLevelCheck's reason)
+            java.nio.file.Path log = TempDirs.create("res5-level").resolve("level-" + level + ".txt");
+            pb.redirectOutput(log.toFile());
+            Process p = pb.start();
+            if (!p.waitFor(LEVEL_CHILD_MINUTES, java.util.concurrent.TimeUnit.MINUTES)) {
+                p.destroyForcibly();
+                p.waitFor(1, java.util.concurrent.TimeUnit.MINUTES);
+                check("the child at " + level + " times today's prices finished in " + LEVEL_CHILD_MINUTES + " minutes (" + log + ")", false);
+                return null;
+            }
+            List<String> rows = new ArrayList<>();
+            for (String line : java.nio.file.Files.readAllLines(log, java.nio.charset.StandardCharsets.UTF_8))
+                if (line.startsWith("ROW\t")) rows.add(line.substring(4));
+            if (p.exitValue() != 0) { check("the child at " + level + " times today's prices exited 0 (" + p.exitValue() + ", " + log + ")", false); return null; }
+            return rows;
+        } catch (Exception e) {
+            check("the child at " + level + " times today's prices ran (" + e + ")", false);
+            return null;
+        }
+    }
+
+    /**
+     * Money is neutral to the grid (the ALL dry run on d801fa34f: PriceLevelCheck's four twins parted, worst 4.78e-05 of Real Estate's cash at
+     * month 9, as the tick was today's cent in a city founded at 1900's prices and its grid lay .58 of a step off its twin's). The city of
+     * levelRows() here, at the founding's level, and in a JVM of its own at each of LEVELS times today's: every row on the same point of the
+     * grid, as many rows the same months listed, the tick and every ask in today's money within PriceLevelCheck.TWIN_NOMINAL_TOLERANCE and the
+     * homes within TWIN_REAL_TOLERANCE: the rounding the twins already allow, nothing widened.
+     */
+    static void levels() {
+        List<String> here = levelRows();
+        check(String.format("fixture: the city at the founding's level (%.5f of today's) put homes up and kept rows (%d lines)", PriceLevel.FACTOR, here.size()),
+                here.size() > LEVEL_MONTHS + 2);
+        for (double level : LEVELS) {
+            List<String> there = levelChild(level);
+            if (there == null) continue;
+            boolean shape = there.size() == here.size(), points = shape;
+            double worstAsk = 0, worstHomes = 0;
+            int differ = 0;
+            String first = null;
+            for (int i = 0; shape && i < here.size(); i++) {
+                String[] a = here.get(i).split(" "), b = there.get(i).split(" ");
+                if (i == 0) {
+                    worstAsk = Math.max(worstAsk, Math.abs(Double.parseDouble(a[1]) / Double.parseDouble(b[1]) - 1));
+                    continue;
+                }
+                if (i == 1) {
+                    if (!here.get(i).equals(there.get(i))) { points = false; differ++; first = here.get(i) + " | " + there.get(i); }
+                    continue;
+                }
+                boolean same = a.length == 6 && b.length == 6 && a[0].equals(b[0]) && a[1].equals(b[1]) && a[2].equals(b[2]) && a[3].equals(b[3]);
+                if (!same) { points = false; differ++; if (first == null) first = here.get(i) + " | " + there.get(i); continue; }
+                worstAsk = Math.max(worstAsk, Math.abs(Double.parseDouble(a[4]) / Double.parseDouble(b[4]) - 1));
+                double ha = Double.parseDouble(a[5]), hb = Double.parseDouble(b[5]);
+                worstHomes = Math.max(worstHomes, Math.abs(ha - hb) / Math.max(ha, hb));
+            }
+            String at = "at " + (level == 1 ? "today's prices" : level + " times today's");
+            check(String.format("%s: as many rows as here, month by month (%d lines, here %d)", at, there.size(), here.size()), shape);
+            check(String.format("%s: every row on the same point of the grid, the same months listed (%s)", at, !shape ? "not compared: the rows differ in number"
+                    : differ + " apart" + (first == null ? "" : "; first: " + first)), shape && points);
+            check(String.format("%s: the tick and every ask its level times here's, within %.0e (worst %.2e)", at,
+                    PriceLevelCheck.TWIN_NOMINAL_TOLERANCE, worstAsk), shape && points && worstAsk <= PriceLevelCheck.TWIN_NOMINAL_TOLERANCE);
+            check(String.format("%s: the homes of every row the same, within %.0e (worst %.2e)", at,
+                    PriceLevelCheck.TWIN_REAL_TOLERANCE, worstHomes), shape && points && worstHomes <= PriceLevelCheck.TWIN_REAL_TOLERANCE);
+        }
     }
 }

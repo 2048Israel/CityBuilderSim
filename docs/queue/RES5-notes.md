@@ -26,8 +26,8 @@ a cohort ask that stops falling at 80% and rises with the quote. RES5 builds to 
   spare) alike. Spec 6.2: "Ordinary and distressed exits go through it"; an estate or a leaver is an ordinary exit, a default a
   distressed one, and Jerus's "if no one then lower and lower prices, but not demolish" has no 80% floor in it. Each row carries its
   own ask in money, struck at intake from the class quote (the comparable: section 6.2's "not a mandatory rental-value floor"),
-  and every row listed and unsold at the month's end asks MARKDOWN (1%) less next month, never under the tick (a cent, scaled by a
-  redenomination with the asks). The quote no longer moves an exit's ask: inflation cannot lift it.
+  and every row listed and unsold at the month's end asks MARKDOWN (1%) less next month, never under the tick (today's cent at the
+  founding's level, scaled by a redenomination with the asks). The quote no longer moves an exit's ask: inflation cannot lift it.
 - ★ **Rows keyed by their ask, every ask a point of one grid** (REV-RES5's third finding, its delta look on 1553f908f, and its
   second on 80cfab01a): a row is a seller (its kind, household cell and insurance; an exit's intent), a class and an ask, and rows
   meet only where their asks agree to the bit (`rekey()`, after each markdown), at their value-weighted ask (`meanAsk`), which then
@@ -76,6 +76,20 @@ a cohort ask that stops falling at 80% and rises with the quote. RES5 builds to 
   thirteenth put up since, then `redenominate(1e-3)`), red on 80cfab01a's classes (a scratch copy of the section without its grid
   check: 13 rows became 12, the listed value 673.783 became 0.671057 for 0.673783, the markdown flow 5.89009 became 0.00589282
   for 0.00589009; 4 of its 6 checks red), green after.
+- ★ **Money is neutral to the grid: the tick is today's cent at the founding's level** (the ALL dry run on d801fa34f, PriceLevelCheck's
+  four twins). `ASK_TICK` was .01, today's cent, in a city founded at 1900's prices (`PriceLevel.FACTOR` .02588): the grid it anchors
+  lay 363.58 steps of the markdown under today's, its points .58 of a step off those of the same city at today's prices, so the
+  twins struck their asks on points apart and parted from month 6 to 9 (worst 4.78e-05 of Real Estate's cash, every twin). Now
+  `ASK_TICK = PriceLevel.atFounding(.01)`, as `Game.CENTS_PER_UNIT` and every founding constant carry the factor (EP1). A city at k
+  times the prices then has k times the tick, `gridFloor(k q) = k gridFloor(q)` up to one product's rounding, the same point n for
+  every ask, and the same rows. The tick stays a stored figure: founded at the level, scaled by each reform, saved; a reload reads
+  it back and strikes the same next ask (RES5Check 11). An old save's 0 reads `ASK_TICK`, the founding's cent, as every constant it
+  was founded with; a city reformed before RES5 then anchors its grid a cent of the old money from where a reform since RES5 would
+  have, which moves its points and no other figure. Derived from the level instead, the tick would need the reforms' product saved
+  to reproduce it: a field more, for the same figure. RES5Check 21 causes the law: the same city in JVMs of its own at the founding's
+  level, today's and 25 times today's, homes put up for 36 months at a quote steady, rising, falling and wandering. The same point
+  for each of its 469 rows over the 36 months, the asks within 2.22e-16 (PriceLevelCheck's 1e-9 untouched), red on a661d82a9's `HomeMarket`
+  (its 8 checks but the fixture's: the rows differ in number, 445 against 471 and 451).
 - **Real Estate's exits** (`HomeMarket.Exit`, saved): its titles of a class under exit intent (ORDINARY or DISTRESSED), by ask. The planners (`BusinessInvestment.planRetirement`, `planDistressRetirement`) now plan for a housing template
   through `Sector.sellsStanding` (Real Estate: a housing recipe), held = the structures' worth of its titles not already listed;
   `Game.retire` sends such a decision to `HomeMarket.exit()` instead of the funnel that refused it. No structure, land, material or
@@ -153,6 +167,7 @@ fixture causing its condition (`HomeMarketCheck.homeCity` with every form at 40 
 | 18 | (the delta look) one class, a leaver's homes (the month's intake) and an exit's: taken in at the quote, then a month later at 1.2 times it: a month on they ask their own grid points less a point a month listed (97.88 after two months and 118.48 after one, per 100 of the first quote: under 98.01 and 118.80 by less than a step), each row on its own schedule; and beside a leaver's and an exit's row already at the tick, listed 100 months, homes put up at the quote ask its grid point less a point a month for every one of 30 months. Red on 1553f908f (4 checks: the younger asked 98.01; the entering rows met the tick after 18 months), the fixtures green there |
 | 19 | (the second delta look) one class, ten years: a leaver's tenth of a home every month and an exit's structure every month while titles last (27 months), the quote 50 times the class's (nobody buys), steady 24 months, then 5% up a month for 12, 4% down for 12, then a seeded walk of up to 6% a month: every month each intake's homes are where the rule puts them (a model of points and homes, matched to the bit), each intake's ask within (0.970299, 1] of its own schedule, a cut under 1 - .99^3 = 2.9701% (measured 0.970857 to 0.999911), no seller's dearest point rose, at most 8 rows a side in the 24 steady months (the bound), and never more than the grid's points. Then a tenth of a home listed a month and three tenths joining it: one row, its months the homes' mean (1), not the oldest's (2) |
 | 20 | (the second delta look) a seller's twelve exit rows of a class 10% apart, keyed by the month, a thirteenth put up since, then `redenominate(1e-3)`: the 13 rows and their homes and months the same, every ask scaled once and on the new grid, the tick scaled, every flow scaled once and no markdown booked, and what the rows ask foots before and after. Red on 80cfab01a (a scratch copy without the grid check: 4 of 6) |
+| 21 | (the ALL dry run) the same city at the founding's level, at today's prices and at 25 times them, each in a JVM of its own (`cbs.priceLevel`), a leaver's tenth of a home a month and an exit every third for 36 months from a set quote (`LEVEL_QUOTE`, the fixture city's own quotes rest on literals): every row the same point, months and homes, every ask and the tick its level times the founding's within PriceLevelCheck's tolerances (worst 2.22e-16); red on a661d82a9's `HomeMarket` (8 of 9) |
 
 **Restated to the new law** (each is HO1's rule this batch replaces, not a loosening):
 
@@ -229,6 +244,7 @@ RES5Check run, the source restored; RES5Check 124 checks; the run's record `targ
 | M41 the reform scaling the flows twice | 20 |
 | M42 homes joining a row taking its months | 19 |
 | M43 rows meeting keeping the older months (`monthsOf` the most) | 19 |
+| M44 the tick today's cent (`ASK_TICK = .01`, a661d82a9's `HomeMarket`) | 21 (8 of its 9) |
 
 All were run on this mend's tree but M19, run on 786f08f2c's, its line unchanged since. M32 to M35 (the cap's) are retired with the
 cap; M2, M4, M13, M15 and M26 now break the grid's lines (the markdown's point, the join's key, `gridFloor`'s floor, the
@@ -368,7 +384,7 @@ policy); 24 of 25 counted criteria; no verdict changed. A2 fails as in the basel
 The new saved fields: each cohort's and each exit's `ask`, the exits (`HomeMarket.Snapshot.exits`), and the tick. `SaveFileCheck`'s
 homes case now carries a distressed exit and checks the exits, the tick and every row's ask and months across the save (section 4).
 No format bump: a save from before RES5 has no ask, no exit and no tick; its cohorts, one row per seller and class as main kept
-them, strike their asks from the class quote at their first listing (`list()`), and the tick reads 0 and is set to ASK_TICK. So an old city's waiting
+them, strike their asks from the class quote at their first listing (`list()`), and the tick reads 0 and is set to ASK_TICK (the founding's cent). So an old city's waiting
 estates and leavers start again at the going price, not at main's `quote x max(.8, 1 - .01 x months)`: up to a quarter dearer (one
 listed 20 months or more asked .8 of it), then 1% less a month. That is the new rule read from the old record, not a wrong reading, so no conversion code.
 
@@ -396,29 +412,32 @@ listed 20 months or more asked .8 of it), then 1% less a month. That is the new 
   word on it: not this batch's, and no figure here argues for it beyond the one played city.
 
 
-## 8. Where it stands (04:17, 12-07, before the laptop's 05:00 restart)
+## 8. The ALL dry run on d801fa34f, and its mends (12-07)
 
-The 80 is scored and recorded (5a), and "RES5 80 done" was mailed at 03:15.
+The 80 is scored and recorded (5a), and "RES5 80 done" was mailed at 03:15. The ALL dry run ran from d801fa34f as
+`/home/jerus/cbs/runs/cbs-gate-RES5-TzfBbUMG` (03:18 to 04:15, suite 3,418 s, gate exit 1). It had two NEW reds and no known ones,
+both mailed at 04:16 and mended after the 05:00 restart on the orchestrator's go.
 
-**The ALL dry run is red.** It ran from d801fa34f as `/home/jerus/cbs/runs/cbs-gate-RES5-TzfBbUMG` (03:18 to 04:15, suite 3,418 s,
-gate exit 1), with two NEW reds and no known ones. Both were mailed to the orchestrator at 04:16. By its rule nothing is mended
-before the boot.
-
-- **PriceLevelCheck**: all four twins (`--twin`, `--twin-built`, `--twin-played`, `--twin-town`) say "the twins part only where
-  rounding parts two cities of one level" FAIL, as does "every live nominal series equal over the factor within 1e-9". The worst
-  is 4.78e-05 in sector.Real Estate.cash at m9, then bank.deposits 1.2e-05; cash and rent are at 1e-8 to 1e-9. First reading:
-  the ask grid is anchored on an absolute tick, so `gridFloor(k q) != k gridFloor(q)`, and a city at another price level picks
-  other points unless its tick scales with the level. A reform scales the tick (RES5Check 20); a twin founded or built at the
-  level does not. To do after the boot: read how PriceLevelCheck makes its twins (`Where PriceLevelCheck`), then tie the tick
-  to the price level the city is founded at, so the twins meet within 1e-9. Restate nothing; this is a defect. Found by grep before the boot: `HomeMarket.tick` starts at `ASK_TICK` (.01,
-  HomeMarket.java:60 and 464, the load's default 2613), today's cent, while the game is founded at `PriceLevel.FACTOR`. The likely
-  mend is `PriceLevel.atFounding(ASK_TICK)` there (a call to state), after which AutoBuildCheck's city moves again: rerun it first.
-- **AutoBuildCheck**, 1 failed: "...and every reason it gave was true". Seven WIRES holds of a Diesel Station were not true at
-  m264 to m270 (the log is `clone/target/checks/AutoBuildCheck.log` in the run). The played city's path moves under RES5. Not yet
-  read; it may be a latent hold-reason gap the new path exposes. To do after the boot: run AutoBuildCheck on main and on the
-  branch here, and read the WIRES hold's reason against the city at m264.
-- The pick missed both: neither was in my named set. After the mend, run both, plus RES5Check, HomeMarketCheck and
-  SaveFileCheck, then a fresh ALL dry run on the orchestrator's go.
+- **PriceLevelCheck's four twins** parted, worst 4.78e-05 of Real Estate's cash at m9. The model was wrong: the tick was today's
+  cent in a city founded at 1900's prices. It is now the founding's cent (section 2, ★), and RES5Check 21 causes the law, red on
+  a661d82a9's `HomeMarket`. The check is unchanged and green here (10 min). Every twin, `--twin`, `--twin-built`, `--twin-played`,
+  `--twin-town` and `--twin-1900`, says "none part", and every live nominal series is within 1e-9, worst 2.5e-12 in mkt.FATS.export
+  (Real Estate's no longer the worst). No rounding at a grid point is left to excuse, and no tolerance was widened.
+- **AutoBuildCheck**: "...and every reason it gave was true" was red with seven WIRES holds of a Diesel Station at m264 to m270.
+  The laptop reproduces it on d801fa34f's `HomeMarket` (`{WIRES=7}`, 1 FAILED), and the mended tree is green (2 min 46 s): its
+  city holds no plant on its wires. The cause underneath is latent on main. PW9-G (11-28) gave the AutoBuilder `Cut.WIRES`, and
+  AutoBuildCheck's truth test (`heldBuildingIsTrue()`) has no case for it, so its `default: return false` (AutoBuildCheck.java:854)
+  counts every wires hold untrue, true or not. Main's city holds none, and d801fa34f's path happened to. As the mended tree is
+  green there is no red to carry. It is not small to mend here, since it needs PW9-G's wires read as the pass reads them and a
+  fixture holding a plant on its wires, so it is filed as **ABW1** (the ship file's queued row, `docs/queue/ABW1.md`), the
+  assertion untouched.
+- **Run here on the mended tree**, one JVM at a time, as the box held MED3's 80: RES5Check (133 checks, 0 failed, 15 s),
+  PriceLevelCheck, AutoBuildCheck, and every harness that reads `HomeMarket` (HomeMarketCheck, HousingMarketCheck, HousingCheck,
+  ParkingCheck, OilCheck and SaveFileCheck, all exit 0), then `batch-check.sh --fast` exit 0. The pick is ALL against main, so the
+  ALL dry run is the coverage; PriceLevelCheck reads `PriceLevel`, not `HomeMarket`, which is why my named set missed it.
+- **Owed**: REV-RES5's delta look (the ask rule and the saves' tick change), then, on main after MED3 ships, a fresh 80 (the tick
+  moves every 1900-founded city's asks, so d801fa34f's 80 does not cover the code) and a fresh ALL dry run. The played results of
+  section 5 were taken on the old tick; they are rerun on the mended classes, and section 5 says which figures moved.
 
 ## For the manual (not this batch's to publish: the page's next edition)
 
