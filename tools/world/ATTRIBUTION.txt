@@ -407,18 +407,32 @@ Historical causes of death in the United States (National Center for Health Stat
   Sources: https://data.cdc.gov/d/6rkc-nb2q
           https://www.cdc.gov/nchs/data/dvs/hist290_0039.pdf (read 2026-12-02).
 
+Kidney failure on United States death certificates (National Center for Health Statistics, CDC WONDER)
+  Credit: Centers for Disease Control and Prevention, National Center for Health Statistics. National Vital
+          Statistics System, Mortality 1999-2020 on CDC WONDER Online Database, released in 2021. Data are
+          from the Multiple Cause of Death Files, 1999-2020, as compiled from data provided by the 57 vital
+          statistics jurisdictions through the Vital Statistics Cooperative Program.
+  Licence: US government work, public domain (https://www.usa.gov/government-works), under WONDER's data-use
+          terms (https://wonder.cdc.gov/datause.html).
+  Changed: CausesOfDeath takes the share of the deaths of 2015-19 with end-stage, diabetic or hypertensive
+          kidney disease on the certificate whose underlying cause is none of kidney disease, heart disease,
+          stroke, cancer or diabetes; no endorsement is implied.
+  Sources: http://wonder.cdc.gov/mcd-icd10.html (queried 2026-12-07).
+
 Kidney failure in the United States (United States Renal Data System)
-  Credit: Source: USRDS Annual Data Report 2025 (data year 2023), reference tables M.1, A.2, B.2, D.6 and H.4;
-          USRDS Annual Data Report 2018, Table 1.1 and reference table A.2; USRDS Annual Data Report 2013,
-          reference table A.2. The data reported here have been supplied by the United States Renal Data
-          System (USRDS). The interpretation and reporting of these data are the responsibility of the
+  Credit: Source: USRDS Annual Data Report 2025 (data year 2023), reference tables M.1, A.2, B.2, D.6 and H.4,
+          and volume 2 chapter 11, Figure 11.2; USRDS Annual Data Report 2018, Table 1.1 and reference table A.2;
+          USRDS Annual Data Report 2013, reference table A.2. The data reported here have been supplied by
+          the United States Renal Data System (USRDS). The interpretation and reporting of these data are the responsibility of the
           author(s) and in no way should be seen as an official policy or interpretation of the U.S. government.
   Licence: US government work, public domain (https://www.niddk.nih.gov/about-niddk/strategic-plans-reports/usrds/about-usrds).
   Changed: KidneyPool sets each age band's incidence of kidney failure and its deaths on dialysis from the
           2023 rates by age, weighted by the people and the patients of each age; the adults' incidence before
           2023 follows the 1980-2016 rates by age; dialysis's reach from 1960 is a line the game fits to the
-          1980 and 1990 incidence. No endorsement is implied.
+          1980 and 1990 incidence; CausesOfDeath takes Canada's 2023 treated incidence over the US's from the
+          international comparisons. No endorsement is implied.
   Sources: https://usrds-adr-api.niddk.nih.gov/api/referenceTables?year=2025
+          https://usrds-adr.niddk.nih.gov/2025/end-stage-renal-disease/11-international-comparisons
           https://www.niddk.nih.gov/-/media/Files/USRDS/2018-Previous-ADR/Volume-2/Tables/v2_c01_incprev_18_web.xlsx
           https://www.niddk.nih.gov/-/media/Files/USRDS/2013-Previous-ADR/Reference-Tables/a_incid_13.xls (read 2026-12-07).
 

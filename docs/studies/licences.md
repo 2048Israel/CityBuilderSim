@@ -145,11 +145,13 @@ Heart disease, stroke, cancer, diabetes, kidney failure and today's pneumonia, T
 
 ### Kidney failure's pool: `KidneyPool` (in the code; MED5, 2026-12-07)
 
-Each band's incidence of kidney failure and its deaths on dialysis at the US's 2023 rates by age, the adults' incidence back to 1980 by the US's series, and dialysis's reach from 1960 fitted to the US's 1980 and 1990 incidence. The figures and their keys are `docs/studies/health/diabetes-kidney.md` (DK-40 to DK-44); the calls are `docs/queue/MED5-notes.md`. Read on 2026-12-07.
+Each band's incidence of kidney failure and its deaths on dialysis at the US's 2023 rates by age, the adults' incidence back to 1980 by the US's series, and dialysis's reach from 1960 fitted to the US's 1980 and 1990 incidence. Before dialysis, the share of today's dialysed dying that the certificate codes to the causes held at today's level, at Canada's incidence over the US's (`CausesOfDeath.restUndialysed()`). The figures and their keys are `docs/studies/health/diabetes-kidney.md` (DK-40 to DK-47); the calls are `docs/queue/MED5-notes.md`. Read on 2026-12-07.
 
 | source | licence | read at | commercial | attribution it asks |
 |---|---|---|---|---|
-| USRDS Annual Data Reports 2025, 2018 and 2013 (reference tables M.1, A.2, B.2, D.6, H.4; Table 1.1) | US public domain, a US government work (DK-36) | https://www.niddk.nih.gov/about-niddk/strategic-plans-reports/usrds/about-usrds | yes | USRDS's data statement, in tools/world/ATTRIBUTION.txt |
+| USRDS Annual Data Reports 2025, 2018 and 2013 (reference tables M.1, A.2, B.2, D.6, H.4; Table 1.1; 2025 chapter 11, Figure 11.2) | US public domain, a US government work (DK-36) | https://www.niddk.nih.gov/about-niddk/strategic-plans-reports/usrds/about-usrds | yes | USRDS's data statement, in tools/world/ATTRIBUTION.txt |
+| NCHS, Multiple Cause of Death 1999-2020 on CDC WONDER, deaths of 2015-19 with kidney failure on the certificate by underlying cause (DK-46) | US public domain, a US government work; WONDER's data-use terms: statistical use, no person identified, no counts of 1-9 shown | https://wonder.cdc.gov/datause.html | yes | WONDER's citation, in tools/world/ATTRIBUTION.txt |
+| Perneger, Klag and Whelton, Am J Public Health 1993 (the harness's check of reality, not shipped) | facts only | https://pmc.ncbi.nlm.nih.gov/articles/PMC1694925/ | facts only | none: no figure of it ships |
 | NCHS HIST290 worktables, nephritis and nephrosis 1950-1978 (the harness's check of reality, not shipped) | US public domain, a US government work | https://www.usa.gov/government-works | yes | none required |
 | Office of Health Economics (UK), End Stage Renal Failure, 1980 (the harness's check of reality, not shipped) | facts only | https://www.ohe.org/wp-content/uploads/2014/07/108-End_Stage_Renal_1980.pdf | facts only | none: no figure of it ships |
 

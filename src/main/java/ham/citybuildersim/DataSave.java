@@ -2876,8 +2876,8 @@ public class DataSave implements Cloneable {
      * with it whom dialysis serves, by band, and last month's flows (who
      * entered it, the unserved, the served who died) and the share served.
      * STATE AND FLOWS: the pool is the patients alive now, which the people do
-     * not show, and a fall in the share served is measured against last
-     * month's. Null in a save from before, which KidneyPool takes as an empty
+     * not show; the flows and the share served are last month's, which the
+     * readers show and no month reads. Null in a save from before, which KidneyPool takes as an empty
      * pool that fills with the next months' served.
      */
     private double[] kidneyPool;
