@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**311 harness files, 38,590 labelled assertions.** AllChecks runs 311 of them.
+**311 harness files, 38,610 labelled assertions.** AllChecks runs 311 of them.
 
 ## Which harnesses read which class
 
@@ -6302,7 +6302,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L410 a risk-off with no book to repay repays nothing and counts no month
   - L413 what was repaid in a risk-off survives being written down
 
-## CausesOfDeathCheck.java - 195 labelled assertions
+## CausesOfDeathCheck.java - 212 labelled assertions
 
 > Proves the causes of death of 1900 (R0b, slice 1): the model on its own,
 > before the month hands its rates to the cohorts. Every claim below sets its
@@ -6419,119 +6419,136 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L618 ...and null
   - L619 a refused state leaves the instance as it was
   - L621 a reset city has booked nothing
-- **L711 today's causes: each share is Canada's 2024 rate over the band's base (MED2)**
-  - L728 babies' cancer is 2.2% of their base
-  - L729 children's is 28%
-  - L730 teens' is 12%
-  - L731 pneumonia names about 3.4% of the elders' base (health.md 3.7)
-  - L739 no band's named shares come to MAX_SPLIT
-  - L740 pneumonia, TB and children's diarrhoea name today's level past 1980 (R6-G-K call 2), and diarrhoea only the young
-  - L743 ...and typhoid, the outbreaks, childbirth and the influenza name nothing today
-  - L747 so pneumonia can kill in 2100, and typhoid cannot
-  - L754 TB and pneumonia kill above today's level in 1950 and not in 2100; today's five never do
-  - L757 ...the influenza only in its months
-  - L759 the causes of 1900 still killing once down are those today's base names: diarrhoea, TB and pneumonia
-  - L762 the diseases of 1900 are down in 2100 and not in 1950: no longer \"gone\" never
-  - L770 ...but not in 2100 in a month typhoid killed (the water not piped)
-  - L775 TB's sick are its 1900 excess's: some in 1950, none in 1990 though TB still kills, so the note goes with the excess
-- **L782 today's causes' history: H on its knots, and 1 from 2024**
-  - L783 heart disease's H is 5.51 in January 1950 (health.md 3.2)
-  - L784 ...and 1.945 in 2000, Canada's own
-  - L785 the elders' heart disease is today's in 2000: k holds at the 1981 fit to 2024, no rise to HD-3's 1.70 (MED2 review, P2)
-  - L787 ...so the elders' base factor is no higher in 2000 than in 1981, as Canada's 85+ died less
-  - L793 the elders'
-  - L797 stroke's is 9.02 in 1900
-  - L798 cancer's .789 in 1900
-  - L799 ...and 1.548 at the 1988 peak
-  - L800 diabetes's 2.15 at the 2002 peak
-  - L801 ...the elders' .21 in 1900, when few lived to die of it
-  - L802 kidney failure's 1.566 in 2000, and held there before
-  - L815 H is never negative, 1900 to 2100
-  - L816 H is 1 for every cause and band from January 2024 to 2100
-  - L817 ...and 1 for babies and children in every month: their history is the swing's excess
-  - L818 today's five have no 1900 excess: history() is 0 for them in every month
-  - L822 ...so rates() gives them no fourth-risk rate: they are named in the base
-- **L835 the base conserves: the named and the rest are the base by band, every month**
-  - L859 every month 1900-2100 the named shares and the rest's make 1 in every band (
-  - L860 ...and none is negative
-  - L884 book(): each band's named dead and its rest are its base dead, to the person, and a cause's dead its bands' sum
-  - L885 ...with no fourth-risk dead, nothing is booked as excess, and the named and the rest are every base death
-  - L889 held off, the base is named by nobody
-  - L892 ...nor by the three-argument book(), which books the causes of 1900 alone
-- **L917 naming is not dying: the factor is exactly 1 where the study calls it a naming**
-  - L925 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names
-  - L926 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
-  - L930 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
-  - L932 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
-- **L936 the save holds the named dead**
-  - L943 a state with today's causes is taken
-  - L948 ...and gives back the named dead, the rest, the base and the excess, to the bit
-  - L949 fixture: the book holds named dead of heart disease and an excess of TB
-  - L959 fixture: the old layout is
-  - L960 a save from before MED2 (seven causes,
-  - L970 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
-  - L971 ...and today's causes nobody dead, the base not yet named
-  - L973 ...then the next month names the base on the constant shares
-- **L1008 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
-  - L1054 fixture: the default city played through December 1981
-  - L1055 in every month of the run the named and the rest are the base by band, to the person (
-  - L1063 fixture:
-- **L1086 a real city's month books the causes**
-  - L1106 fixture: the first month brought people to the city
-  - L1115 the city played all
-  - L1116 every month the cohorts' cause dead are the causes' booked excess
-  - L1117 ...and the month's dead add up: of age, illness, killed, aged out and the causes
-  - L1118 ...and, once there were people, somebody died of the causes in every month
-  - L1120 over the
-  - L1121 ...and the book's total for it is the months' sum
-  - L1125 adults die at more than AgeBand's
-- **L1143 the 1918 influenza in a real city**
-  - L1182 the city played on to December 1918, game month
-  - L1183 every month ran (nothing stopped the skip)
-  - L1184 the influenza booked nobody before October 1918
-  - L1185 ...Health had none of its sick before October 1918
-  - L1186 ...and the inbox had no influenza notice before it
-  - L1187 it booked somebody in October 1918
-  - L1188 ...in November
-  - L1189 ...and in December
-  - L1190 Health's influenza sick in October 1918 are the model's for that month
-  - L1192 ...which is a quarter of the people times its first wave's share, not nothing
-  - L1193 ...and they are in the sick rate: its parts, capped, make it
-  - L1195 Health's influenza sick in December 1918 are the model's
-  - L1197 the inbox holds a live influenza notice in October 1918
-  - L1198 ...and in November 1918, titled for it
-  - L1199 ...which names the dead and the sick
-  - L1208 fixture: the influenza has dead on the books in December 1918
-  - L1216 a reloaded city keeps every cause's last month, year and total
-  - L1217 ...the cohorts' dead of the causes
-  - L1218 ...and Health's influenza sick
-- **L1290 complete bulk stock: early reloads played on (SR1)**
-  - L1299 fixture: month
-  - L1303 fixture: the bulk-stocked city and its reload reached month
-  - L1305 month
-  - L1308 month
-  - L1313 fixture: both bulk-stocked twins played the month after
-  - L1316 month
-  - L1344 fixture:
-  - L1345 fixture: it had influenza sick in December 1918, on Health's rate
-  - L1346 fixture: the reload is at the same month, and has the same people
-  - L1348 the December reload keeps
-  - L1367 every month ran on both cities, and they are in the same game month
-  - L1369 fixture:
-- **L1383 the influenza sick counted once: September 1918 twins (R0h)**
-  - L1388 fixture: both twins loaded the same September 1918 city with causes on
-  - L1419 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
-  - L1421 the epidemic remains in the visible adult sick share every month
-  - L1422 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
-  - L1424 January-April 1919 month
-- **L1450 the fixtures' hold kept across a load**
-  - L1456 fixture: the held twin loaded the city of September 1918
-  - L1457 a held twin keeps the influenza's hold in Health after the load
-  - L1458 ...and the causes' hold
-  - L1471 fixture: the held twin played every month from October 1918 to March 1920
-  - L1473 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
-  - L1475 the held twin has no influenza sick in any month from October 1918 to March 1920
-  - L1476 ...and its causes booked no influenza dead in any of them
+- **L713 today's causes: each share is Canada's 2024 rate over the band's base (MED2)**
+  - L730 babies' cancer is 2.2% of their base
+  - L731 children's is 28%
+  - L732 teens' is 12%
+  - L733 pneumonia names about 3.4% of the elders' base (health.md 3.7)
+  - L741 no band's named shares come to MAX_SPLIT
+  - L742 pneumonia, TB and children's diarrhoea name today's level past 1980 (R6-G-K call 2), and diarrhoea only the young
+  - L745 ...and typhoid, the outbreaks, childbirth and the influenza name nothing today
+  - L749 so pneumonia can kill in 2100, and typhoid cannot
+  - L756 TB and pneumonia kill above today's level in 1950 and not in 2100; today's five never do
+  - L759 ...the influenza only in its months
+  - L761 the causes of 1900 still killing once down are those today's base names: diarrhoea, TB and pneumonia
+  - L764 the diseases of 1900 are down in 2100 and not in 1950: no longer \"gone\" never
+  - L772 ...but not in 2100 in a month typhoid killed (the water not piped)
+  - L777 TB's sick are its 1900 excess's: some in 1950, none in 1990 though TB still kills, so the note goes with the excess
+- **L784 today's causes' history: H on its knots, and 1 from 2024**
+  - L785 heart disease's H is 5.51 in January 1950 (health.md 3.2)
+  - L786 ...and 1.945 in 2000, Canada's own
+  - L787 the elders' heart disease is today's in 2000: k holds at the 1981 fit to 2024, no rise to HD-3's 1.70 (MED2 review, P2)
+  - L789 ...so the elders' base factor is no higher in 2000 than in 1981, as Canada's 85+ died less
+  - L795 the elders'
+  - L799 stroke's is 9.02 in 1900
+  - L800 cancer's .789 in 1900
+  - L801 ...and 1.548 at the 1988 peak
+  - L802 diabetes's 2.15 at the 2002 peak
+  - L803 ...the elders' .21 in 1900, when few lived to die of it
+  - L804 kidney failure's 1.566 in 2000, and held there before
+  - L817 H is never negative, 1900 to 2100
+  - L818 H is 1 for every cause and band from January 2024 to 2100
+  - L819 ...and today's five are 1 for babies and children in every month: their history is the swing's excess (the babies' pneumonia, below, is not one of the five)
+  - L820 today's five have no 1900 excess: history() is 0 for them in every month
+  - L823 babies' pneumonia's H is 1 / PCV7_PNEUMONIA in January 1950: the infants' vaccine came after 1980 (MED3)
+  - L825 ...and in January 2002, PCV7_FROM, where the vaccine starts
+  - L827 ...and halfway between in January 2004, half way from 1 / PCV7_PNEUMONIA down to 1
+  - L834 ...and exactly 1 from January 2006 (PCV7_FROM + PCV7_YEARS) to 2100: the vaccine is today's
+  - L835 children's pneumonia's H is exactly 1 in every month 1900-2100: the vaccine was the babies'
+  - L836 teens' diabetes H in January 1925 over January 1922 is INSULIN_TEEN: insulin's fall, on DK-9's 1922 and 1925 knots
+  - L842 ...so rates() gives them no fourth-risk rate: they are named in the base
+- **L855 the base conserves: the named and the rest are the base by band, every month**
+  - L879 every month 1900-2100 the named shares and the rest's make 1 in every band (
+  - L880 ...and none is negative
+  - L923 fixture: babies name pneumonia of their base today, so the vaccine's history has a share to move
+  - L924 keptFactor(band, f, month, rows): kept + (T - 1) where a swung band keeps today's level or more, kept x T below, T its todayLevel(); f for the rest
+  - L926 every month 1900-2100, every reading, f at .4, 1 and 4: the named and the rest make 1 in every band, with today's level moved (
+  - L928 ...and none is negative
+  - L929 babies' pneumonia before 2002, a reading that found nothing: today's share x H x min(1, kept) over the struck factor (
+  - L954 book(): each band's named dead and its rest are its base dead, to the person, and a cause's dead its bands' sum
+  - L955 ...with no fourth-risk dead, nothing is booked as excess, and the named and the rest are every base death
+  - L959 held off, the base is named by nobody
+  - L962 ...nor by the three-argument book(), which books the causes of 1900 alone
+- **L987 naming is not dying: the factor is exactly 1 where the study calls it a naming**
+  - L995 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their today's level moves on what they keep (MED3), not on the base
+  - L996 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
+  - L1019 children's todayLevel() is exactly 1 in every month 1900-2100, every reading: no history, no step of theirs acts on a named share
+  - L1020 babies' is exactly 1 from January 2006 on, every reading: the vaccine's history is 1 and any row found ahead is done
+  - L1021 ...and above 1 in January 1950, in a reading that found nothing: the babies' pneumonia before the vaccine (PNEUMONIA_BABY_H)
+  - L1022 ...and in January 2001
+  - L1023 keptFactor(band, f, month, rows) is keptFactor(band, f) to the bit, every band at f of .4, 1 and 4, from January 2006 on, every reading
+  - L1024 ...and for the children in every month 1900-2100: a default city from 2025 dies as before MED2, kept factor too
+  - L1028 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
+  - L1030 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
+- **L1034 the save holds the named dead**
+  - L1041 a state with today's causes is taken
+  - L1046 ...and gives back the named dead, the rest, the base and the excess, to the bit
+  - L1047 fixture: the book holds named dead of heart disease and an excess of TB
+  - L1057 fixture: the old layout is
+  - L1058 a save from before MED2 (seven causes,
+  - L1068 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
+  - L1069 ...and today's causes nobody dead, the base not yet named
+  - L1071 ...then the next month names the base on the constant shares
+- **L1106 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
+  - L1152 fixture: the default city played through December 1981
+  - L1153 in every month of the run the named and the rest are the base by band, to the person (
+  - L1161 fixture:
+- **L1184 a real city's month books the causes**
+  - L1204 fixture: the first month brought people to the city
+  - L1213 the city played all
+  - L1214 every month the cohorts' cause dead are the causes' booked excess
+  - L1215 ...and the month's dead add up: of age, illness, killed, aged out and the causes
+  - L1216 ...and, once there were people, somebody died of the causes in every month
+  - L1218 over the
+  - L1219 ...and the book's total for it is the months' sum
+  - L1223 adults die at more than AgeBand's
+- **L1241 the 1918 influenza in a real city**
+  - L1280 the city played on to December 1918, game month
+  - L1281 every month ran (nothing stopped the skip)
+  - L1282 the influenza booked nobody before October 1918
+  - L1283 ...Health had none of its sick before October 1918
+  - L1284 ...and the inbox had no influenza notice before it
+  - L1285 it booked somebody in October 1918
+  - L1286 ...in November
+  - L1287 ...and in December
+  - L1288 Health's influenza sick in October 1918 are the model's for that month
+  - L1290 ...which is a quarter of the people times its first wave's share, not nothing
+  - L1291 ...and they are in the sick rate: its parts, capped, make it
+  - L1293 Health's influenza sick in December 1918 are the model's
+  - L1295 the inbox holds a live influenza notice in October 1918
+  - L1296 ...and in November 1918, titled for it
+  - L1297 ...which names the dead and the sick
+  - L1306 fixture: the influenza has dead on the books in December 1918
+  - L1314 a reloaded city keeps every cause's last month, year and total
+  - L1315 ...the cohorts' dead of the causes
+  - L1316 ...and Health's influenza sick
+- **L1388 complete bulk stock: early reloads played on (SR1)**
+  - L1397 fixture: month
+  - L1401 fixture: the bulk-stocked city and its reload reached month
+  - L1403 month
+  - L1406 month
+  - L1411 fixture: both bulk-stocked twins played the month after
+  - L1414 month
+  - L1442 fixture:
+  - L1443 fixture: it had influenza sick in December 1918, on Health's rate
+  - L1444 fixture: the reload is at the same month, and has the same people
+  - L1446 the December reload keeps
+  - L1465 every month ran on both cities, and they are in the same game month
+  - L1467 fixture:
+- **L1481 the influenza sick counted once: September 1918 twins (R0h)**
+  - L1486 fixture: both twins loaded the same September 1918 city with causes on
+  - L1517 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
+  - L1519 the epidemic remains in the visible adult sick share every month
+  - L1520 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
+  - L1522 January-April 1919 month
+- **L1548 the fixtures' hold kept across a load**
+  - L1554 fixture: the held twin loaded the city of September 1918
+  - L1555 a held twin keeps the influenza's hold in Health after the load
+  - L1556 ...and the causes' hold
+  - L1569 fixture: the held twin played every month from October 1918 to March 1920
+  - L1571 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
+  - L1573 the held twin has no influenza sick in any month from October 1918 to March 1920
+  - L1574 ...and its causes booked no influenza dead in any of them
 
 ## CementConcreteCheck.java - 24 labelled assertions
 
@@ -31160,7 +31177,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2398 a recipe of the ovens is weighed at the industry price for its draw and the works' for its surplus, and a shop's at the commerce price
   - L2402 the month's money audit closes
 
-## MedicineCheck.java - 67 labelled assertions
+## MedicineCheck.java - 70 labelled assertions
 
 > Proves the research catalogue's medical rows (R2f) move the constants they map to: a medical row a 1900 city finds ahead of the world brings
 > its step on a cause of death forward, and a row it lacks leaves its constant undone until the month history had it or the month the city found
@@ -31176,80 +31193,84 @@ _(this harness does not label its checks through a helper - it prints its findin
 > What this has to prove:
 > ...
 
-- **L211 1. every medical row is mapped**
-  - L214 the catalogue's medicine rows, in file order, are exactly MedicalRows.CODES
-  - L216 ...and are the same codes whatever the order
-  - L218 the check's own table lists the catalogue's medicine rows
-  - L240 every code in CausesOfDeath.STEPS is a medical row
-  - L241 every code in Sickness.LATER_STAYS_ROWS is a medical row
-  - L242 Sickness.STAYS_ROWS, the list staysFactor() reads, is exactly the stays rows typed here, in their order
-  - L246 ...and Sickness.staysBefore() gives each the share typed here
-  - L247 the even split and the rows with their own measure come home to 1950's 10.0 days against 2022-23's 7.3: STAYS_BEFORE_LATER_ROW to the fourth times STAYS_BEFO...
-- **L254 2. the steps are history's**
-  - L256 history's pneumonia in January 1940 over January 1937 is sulfa's factor on pneumonia
-  - L259 history's childbirth in January 1940 over January 1937 is sulfa's factor on mothers
-  - L262 history's childbirth in January 1944 over January 1940 is penicillin's factor on mothers
-  - L265 history's TB in January 1952 over January 1948 is streptomycin's factor on TB
-- **L277 3. a city that found nothing is history's path to the bit**
-  - L290 for
-  - L303 for
-  - L314 Sickness's three static factors read 1, 1 and 0 for TODAY in every month to December 1980
-  - L319 a 1900 city that found nothing reads 1, 1 and 0 from the month of the last medical row on
-- **L329 4. a row found ahead of the world brings its step forward, and history then has it**
-- **L383 5. the undone constants switch at the row's month, and at a find**
-  - L386 the month before M1 the long slot recovers at LONG_RECOVERY_BEFORE_M1 of the month's recovery
-  - L388 ...and in full from M1's month
-  - L389 the served long sick die SERVED_DEATHS_BEFORE_M2 more the month before M2
-  - L391 ...and no more from M2's month
-  - L397 fixture: the stays rows are dated in different months, all after the first
-  - L398 general care's part of the recovery in month 1 is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
-  - L407 ...and once every stays row is known the factor is 1
-  - L414 M1, M2 and M5 each found
-  - L417 with M1 found here the long slot is undone the month before the find
-  - L418 ...and recovers in full from the month of the find
-  - L419 with M2 found here the served long sick die more the month before the find
-  - L420 ...and no more from the month of the find
-  - L421 with M5 found here the stays factor in the month of the find over the month before is one over STAYS_BEFORE_LATER_ROW
-  - L423 ...while a city that found nothing is still undone the month of M5's find
-- **L468 6. a ring reads them**
-  - L477 fixture: the M1-unknown twin has the long slot undone and the other has it whole
-  - L485 the M1-unknown ring's last slot over the one before is q over one less (1 - h)(1 - r x LONG_RECOVERY_BEFORE_M1)
-  - L488 the ring with M1 known has its last slot over the one before q over one less q
-  - L490 the M1-unknown ring keeps more of its sick in the year-or-more slot
-  - L493 the M1-unknown ring's slots sum to the adults' share
-  - L494 the ring with M1 known has its slots sum to the adults' share
-  - L500 with only M2 unknown at half coverage the death lift is SERVED_DEATHS_BEFORE_M2 times a half
-  - L502 ...and the adults' death rate is the share sick past two months times their chance times one plus the lift
-  - L509 a twin on 1900's rows at month 1 recovers at the untreated share plus the served part times the stays factors, general care at 1
-  - L512 a TODAY twin recovers at RECOVERY_SERVED
-  - L517 a TODAY twin's ring is, slot for slot with ==, a ring that was never given its medicine
-  - L518 ...and its stays factor, long slot and death lift are 1, 1 and 0
-  - L521 the M1-unknown twin
-  - L522 the twin with M1 known
-  - L523 the M2-unknown twin
-  - L524 the twin on 1900's rows
-  - L525 the TODAY twin
-- **L551 7. a real city reads them**
-  - L554 fixture: both villages have a General Hospital standing
-  - L555 fixture: the 1900 village is founded the 1900 way and reads its research, the default one reads TODAY
-  - L563 the 1900 village's stays factor after two months is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
-  - L565 ...its long slot recovers at LONG_RECOVERY_BEFORE_M1
-  - L566 fixture: its general care covers some of the people
-  - L567 ...and its death lift is SERVED_DEATHS_BEFORE_M2 times the month's general coverage
-  - L569 ...and above nothing
-  - L572 the default village's factors are 1, 1 and 0 and it reads TODAY
-  - L580 with M1 found here the 1900 village's long slot recovers in full the next month
-  - L582 ...while the stays are still undone
-  - L590 fixture: the twins are identical before the find, in people and in the TB dead last month
-  - L601 PM1 found at month 1 brings milk's step on TB forward: the factor in the month played is below 1
-  - L602 fixture: the twins played the same month
-  - L605 fixture: the twin without the find booked TB dead above today's level
-  - L606 the found twin's TB excess over the other's is CausesOfDeath.ahead() for the month
-  - L610 the Assisted Living Residence is dated by M8
-  - L614 it is unknown in a city that found nothing the month before M8's
-  - L615 ...and known from M8's month
-  - L617 with M8 found at month 100 it is known at month 100
-  - L618 ...and not the month before
+- **L233 1. every medical row is mapped**
+  - L246 the catalogue's medicine rows in file order, then the law rows with a step on a cause of death (L6, health.md call 4 (a)), are exactly MedicalRows.CODES
+  - L248 ...and are the same codes whatever the order
+  - L252 every code in CausesOfDeath.STEPS is an entry in the catalogue
+  - L253 the check's own table lists the codes of MedicalRows.CODES
+  - L276 every code in CausesOfDeath.STEPS is in MedicalRows.CODES
+  - L277 every code in Sickness.LATER_STAYS_ROWS is a medical row
+  - L278 Sickness.STAYS_ROWS, the list staysFactor() reads, is exactly the stays rows typed here, in their order
+  - L282 ...and Sickness.staysBefore() gives each the share typed here
+  - L283 the even split and the rows with their own measure come home to 1950's 10.0 days against 2022-23's 7.3: STAYS_BEFORE_LATER_ROW to the fourth times STAYS_BEFO...
+- **L290 2. the steps are history's**
+  - L292 history's pneumonia in January 1940 over January 1937 is sulfa's factor on pneumonia
+  - L295 history's childbirth in January 1940 over January 1937 is sulfa's factor on mothers
+  - L298 history's childbirth in January 1944 over January 1940 is penicillin's factor on mothers
+  - L301 history's TB in January 1952 over January 1948 is streptomycin's factor on TB
+- **L313 3. a city that found nothing is history's path to the bit**
+  - L331 for
+  - L348 for
+  - L362 for
+  - L373 Sickness's three static factors read 1, 1 and 0 for TODAY in every month to December 1980
+  - L378 a 1900 city that found nothing reads 1, 1 and 0 from the month of the last medical row on
+- **L388 4. a row found ahead of the world brings its step forward, and history then has it**
+- **L446 5. the undone constants switch at the row's month, and at a find**
+  - L449 the month before M1 the long slot recovers at LONG_RECOVERY_BEFORE_M1 of the month's recovery
+  - L451 ...and in full from M1's month
+  - L452 the served long sick die SERVED_DEATHS_BEFORE_M2 more the month before M2
+  - L454 ...and no more from M2's month
+  - L460 fixture: the stays rows are dated in different months, all after the first
+  - L461 general care's part of the recovery in month 1 is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
+  - L470 ...and once every stays row is known the factor is 1
+  - L477 M1, M2 and M5 each found
+  - L480 with M1 found here the long slot is undone the month before the find
+  - L481 ...and recovers in full from the month of the find
+  - L482 with M2 found here the served long sick die more the month before the find
+  - L483 ...and no more from the month of the find
+  - L484 with M5 found here the stays factor in the month of the find over the month before is one over STAYS_BEFORE_LATER_ROW
+  - L486 ...while a city that found nothing is still undone the month of M5's find
+- **L531 6. a ring reads them**
+  - L540 fixture: the M1-unknown twin has the long slot undone and the other has it whole
+  - L548 the M1-unknown ring's last slot over the one before is q over one less (1 - h)(1 - r x LONG_RECOVERY_BEFORE_M1)
+  - L551 the ring with M1 known has its last slot over the one before q over one less q
+  - L553 the M1-unknown ring keeps more of its sick in the year-or-more slot
+  - L556 the M1-unknown ring's slots sum to the adults' share
+  - L557 the ring with M1 known has its slots sum to the adults' share
+  - L563 with only M2 unknown at half coverage the death lift is SERVED_DEATHS_BEFORE_M2 times a half
+  - L565 ...and the adults' death rate is the share sick past two months times their chance times one plus the lift
+  - L572 a twin on 1900's rows at month 1 recovers at the untreated share plus the served part times the stays factors, general care at 1
+  - L575 a TODAY twin recovers at RECOVERY_SERVED
+  - L580 a TODAY twin's ring is, slot for slot with ==, a ring that was never given its medicine
+  - L581 ...and its stays factor, long slot and death lift are 1, 1 and 0
+  - L584 the M1-unknown twin
+  - L585 the twin with M1 known
+  - L586 the M2-unknown twin
+  - L587 the twin on 1900's rows
+  - L588 the TODAY twin
+- **L614 7. a real city reads them**
+  - L617 fixture: both villages have a General Hospital standing
+  - L618 fixture: the 1900 village is founded the 1900 way and reads its research, the default one reads TODAY
+  - L626 the 1900 village's stays factor after two months is STAYS_BEFORE_PM5 times STAYS_BEFORE_LATER_ROW for each later row and STAYS_BEFORE_M12
+  - L628 ...its long slot recovers at LONG_RECOVERY_BEFORE_M1
+  - L629 fixture: its general care covers some of the people
+  - L630 ...and its death lift is SERVED_DEATHS_BEFORE_M2 times the month's general coverage
+  - L632 ...and above nothing
+  - L635 the default village's factors are 1, 1 and 0 and it reads TODAY
+  - L643 with M1 found here the 1900 village's long slot recovers in full the next month
+  - L645 ...while the stays are still undone
+  - L653 fixture: the twins are identical before the find, in people and in the TB dead last month
+  - L665 PM1 found at month 1 brings milk's step on TB forward: the factor in the month played is below 1
+  - L668 ...and it is the same factor in every band (the adults' is the one read)
+  - L669 fixture: the twins played the same month
+  - L672 fixture: the twin without the find booked TB dead above today's level
+  - L673 the found twin's TB excess over the other's is CausesOfDeath.ahead() for the month
+  - L677 the Assisted Living Residence is dated by M8
+  - L681 it is unknown in a city that found nothing the month before M8's
+  - L682 ...and known from M8's month
+  - L684 with M8 found at month 100 it is known at month 100
+  - L685 ...and not the month before
+- **L729 8. the steps on today's causes (MED3): each factor reached at its ramp's end, ten years early for a city ten years ahead**
 
 ## MiningCheck.java - 36 labelled assertions
 
@@ -40162,187 +40183,187 @@ _(no printed sections or labelled assertions found)_
 > The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses
 > what is not a discovery (R2, slice A: ResearchCatalog and research.json; docs/studies/research-design.md 4, research-1900.md 8).
 > 
-> WHY. research.json is 96 entries, 91 typed from two studies' tables, the near future's three (R6b) and the speculative tier's two (R6d), and a wrong figure in it is no error anywhere: a discovery a year late is an
+> WHY. research.json is 113 entries, 108 typed from the studies' tables (the first two studies' 91, the 1996-2024 study's 17 of which MED3's ten), the near future's three (R6b) and the speculative tier's two (R6d), and a wrong figure in it is no error anywhere: a discovery a year late is an
 > oxygen converter that arrives in 1953, and nobody sees it until the ensemble moves. So the dates, the needs, the work and the fees are held to
 > the studies' tables here, with spot values typed out below as the specification and not read back from the class under test; the law rows are
 > held to PolicyDates, whose dates the Policy gate already reads, so the catalogue and the gate cannot disagree about when a lever opens.
 > 
 > What it has to prove:
 > 
->   1. THE FILE READS. The packaged file gives 103 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
+>   1. THE FILE READS. The packaged file gives 113 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
 >      unique and in the studies' order, the near future's FE1, FE2 and FE4 and the speculative tier's FE8 and FE10 after them; the counts by prefix and by field are the studies'; the
 > ...
 
-- **L245 1. the file reads**
-  - L250 the file has
-  - L252 a fresh reading of the file's text reads all 103 and writes nothing to the log
-  - L253 nothing was skipped: the fresh reading has the same codes, in the same order, as the file
-  - L256 the 103 codes are unique
-  - L257 the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M12, B10, L8, L9 (HO4), E25 (PW3), then the ...
-  - L270 ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 17, BUSINESS 12 and LAW 19 (
-  - L284 the field follows the code: E and PE engineering, M and PM medicine, B and PB business, L and PL law, and in an F code the second letter (FE, FM, FB, FL)
-  - L289 every entry has a name, a world, a touches, an effect and the study it comes from
-  - L290 the fields are read by the school that researches them
-  - L293 names are the tables': Cash machine (not the prototype's \"(ATM)\"), the tractor, the long pulverised-coal name, the by-law
-  - L296 a table's kind is read: E1 equipment, E4 building, E3 recipe, M1 and M3 and PM2 a drug
-  - L299 two kinds where the table says two: PE4 building + equipment, PE13 building + recipe, M9 equipment + recipe
-  - L302 is() asks the kinds: PE4 is a building and a piece of equipment and no recipe
-  - L304 PM1 (a by-law) is a recipe; the law rows are recipes with their notes: L1 a Policy dial, L2 a market rule, L3 a sentencing option, every PL and L5 a Policy l...
-- **L309 2. needs**
-  - L325 every need is a code in the catalogue
-  - L326 no entry needs itself
-  - L327 history dates every need no later than the entry that needs it
-  - L328 the tables give 30 needs to 26 entries (E22 needs E6, M12 needs M9, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 needs PE1 and E4)...
-  - L333 M1 needs PM6, streptomycin (research-1900 8.6)
-  - L334 E18 needs E13 and E9, and E13 needs E9
-  - L336 PE17 needs PE14 (the combine and the tractor); PE16 needs PE6; PB3 needs PB2; B6 needs B1 and B2; B8 needs B1 and B5
-  - L339 what is not a discovery is in words: E1 needs hot iron from a blast furnace, E5 a coast, E4 a magnetite field, E10 fertiliser
-- **L343 3. history's dates**
-  - L357 every entry's world month is PolicyDates.monthOf(year, month), the game's one formula
-  - L358 no discovery is known at the founding (every world month is after month 1)
-  - L359 every original non-F row is 1900 to 1995 but
-  - L360 every row dated from NEAR_FUTURE on is coded F, and every F row is dated from it
-  - L369 the tables name a month for
-  - L370 E1 is November 1952:
-  - L385 PolicyDates has law levers, each held to the catalogue, and Money has no discovery key (
-  - L387 PL1 (1915) and PL11 (1942) have no lever: each is in its year's January, the year alone
-  - L390 every law entry is a recipe of the Law school: PL1-PL12 and L5 are Policy levers
-- **L392 4. the work**
-  - L401 every entry's work is within 1 of the rule, rounded (workByRule of its size, field and year)
-  - L407 B4, B6 and PB1 are buildings with a recipe's work
-  - L409 M1, M3, M10 and PM2 to PM6 are a drug's work
-  - L411 M9, PE4 and L4 are equipment's work; PE13 a building's; PM1 and M5 a recipe's
-  - L414 the rule's 1950 figures are the study's: a building 400, equipment 400, a recipe 200, a drug 500
-  - L426 in the rule's year the work is the kind's own figure, and a discovery costs more every year
-  - L430 work grows 5.3% a year, and 3.5% in medicine (ten years: x
-- **L435 5. known from**
-  - L437 a year is known from its January: \"1900\" is month 1, \"1907\" is PolicyDates.monthOf(1907, 1)
-  - L440 a code is known from its entry's month: E1 is November 1952
-  - L442 PE14 (the tractor) is known from its entry's month, June 1917
-  - L444 a code the catalogue lacks, a blank and null are never known
-  - L447 worldMonth(code) is never for a code the catalogue lacks, and entry() is null for it, for a blank and for null
-  - L456 buildings.json's since \"
-  - L459 every code buildings.json carries in a \"since\" is a discovery in the catalogue (
-  - L466 entries() is unmodifiable
-  - L477 get() is one catalogue, the same for every thread
-- **L479 6. the reader's refusals, and the fees**
-  - L482 a clean file is read whole and reports nothing
-  - L485 a fixture entry is read as written: engineering, a building's size, 1960 month 6, worldMonth = PolicyDates'
-  - L490 a duplicate code keeps the first entry and reports it
-  - L495 an unknown field is skipped and reported, and the next entry is still read
-  - L499 an unknown size is skipped and reported
-  - L503 an unknown kind is skipped and reported
-  - L507 an entry with no kind is skipped and reported
-  - L510 a month 13 and a month 0 are skipped and reported
-  - L514 a year before the epoch (
-  - L518 a negative work is skipped and reported; a work of 0 is read
-  - L522 a blank code is skipped and reported
-  - L526 a need that is not in the catalogue is reported, and the entry stays
-  - L531 a need dated after its entry is reported, and the entry stays
-  - L535 a need in the entry's own month is no fault and reports nothing
-  - L538 an entry that needs itself is reported and stays
-  - L541 a text that is not JSON gives an empty catalogue and a report
-  - L543 a text with no entries array gives an empty catalogue and a report
-  - L545 an entry that is not an object is skipped and reported, the rest read
-  - L547 an empty catalogue answers like the real one: no entry, never known
-- **L550 the fees the tables carry**
-  - L553 no law entry carries a licence fee (law is not patented, research-design 2.4) but L4's DNA lab, which is equipment, as its table says
-  - L555 E1 carries one and E10 does not; M3 does not (not patented, unverified); B1 does and B5 does not
-  - L558 PM4 carries one \"partly\"; M9's equipment does; E5 does not (est.); PE3 does (est.); PM2 does, University of Toronto, for $1; PE14 does not
-  - L562 the business methods are free: B7 lean production, B8 the online shop, PB2 the self-service grocery, PB3 the supermarket
-  - L565 E21 is an independent historical engineering recipe with no invented prerequisite or measured seed royalty
-- **L604 every code buildings.json carries is the right kind of discovery, and the dated rows are the studies'**
-  - L606 fixture: buildings.json loads
-  - L633 every template whose since is not a year has a code that is a discovery in the catalogue unlocking a building, and the template's year is the entry's (
-  - L635 ...every piece of equipment whose since is a code has one that unlocks equipment (
-  - L636 ...and every recipe whose since is a code has one that is not a building alone (
-  - L637 the templates dated by a code are exactly research-1900.md 1.2's list, 31 of them, and the near future's two (153 by FE2, 154 by FE4), 33 in all, each by the...
-  - L641 the Oxygen Steel Shop is dated 1900 (its Bessemer and open-hearth recipes are its 1900 ways; E1 dates its recipe, not the building)
-  - L643 the Panel Mill is E19 at sourced 1981 and the Wood Pellet Mill E20 at retained 1970 (Q13, R2e)
-  - L648 the power plants PW2 dates by a year after 1900 are dated exactly so (spec-electricity 2.3, Q2): the diesel station 1910, the turbine 1949, the biomass plant...
-  - L664 all fourteen residential rows retain their catalogue form years
-  - L666 every other template is undated or 1900
-  - L675 every discovery that unlocks a building (
-  - L693 fixture: a file of four buildings, a code, a year, none and a ghost code, reads all four
-  - L697 a code is kept as written, its year is the entry's, and it is known from the entry's month (PE4, June 1902) and not the month before
-  - L699 a year is its digits, and is known from its January (the file's \"since\": 1902 and the code's year are the same year, not the same month)
-  - L701 no since is undated: empty text, year 0, known from the first month
-  - L702 a code the catalogue lacks is reported by name, kept as written, year 0, and never known
-  - L706 setSince(int) is setSince(String) of the digits, and 0 or less is undated; setSince(String) takes a code, trims, and blank or null is undated
-- **L715 a piece, a recipe and a building are known from history's month, and asking by the year agrees**
-  - L720 fixture: the Grain Farm, the Oxygen Steel Shop, the Container Terminal, the House, the Pulp Mill, the Electric Arc Furnace, the Scrap Yard and the Bakery are...
-  - L726 fixture: the tractor piece and recipe, the oxygen converter's recipe, kraft, the horses' recipe and the drive are read
-  - L731 the Grain Farm's tractor piece is known from PE14's month, June 1917, and not the month before; its tractor recipe the same
-  - L734 the Oxygen Steel Shop's recipe dated \"E1\" is known from E1's month, November 1952, and not the month before
-  - L736 the Container Terminal (96) is known from E5's month, April 1956, and not before; its year is 1956 and its text \"E5\"
-  - L738 the Electric Arc Furnace (11) is known from PE1's month, December 1900, and not the month before: a building a first-year discovery opens
-  - L740 the Pulp Mill's kraft recipe (\"1907\") is known from January 1907 and not the month before
-  - L749 an undated template (a House, and each of the
-  - L750 a template dated 1900 (the Scrap Yard) is known from the first month too
-  - L765 knownIn(y) is knownAt(PolicyDates.monthOf(y, 1)) for each of these, 1900 to 1960
-  - L766 ...and none of them, dated 1900 or later, is known in 1899, the year before the start (PolicyDates.monthOf clamps 1899 to month 1; Equipment.januaryOf does not)
-  - L767 a year since reads the same way at the boundary: the 1907 recipe is known in 1907 and not in 1906; the tractor in 1918 and not in 1917 (its June is after tha...
-- **L770 the verdict and the choice are made on history's month**
-  - L779 fixture: a gain a thousandth over both lines (the annuity's and the hurdle) earns back the cost and passes the gate
-  - L781 the tractor with figures that pay is NOT_KNOWN the month before PE14's, pricing nothing
-  - L782 ...and PAYS at PE14's month, with one building unfitted
-  - L783 ...while figures a thousandth short of paying are NOT_YET at that month: the rule runs once the piece is known
-  - L784 ...and with no building unfitted it is FITTED before it is known, as it always was
-  - L788 fixture: the Oxygen Steel Shop's recipe piece is the open hearth, which the basic-oxygen recipe does not need, and the open-hearth recipe does
-  - L790 the basic-oxygen recipe cannot be run by the part without the open hearth the month before E1's, and can at it
-  - L792 ...and the later oxygen process can supersede the old furnace from E1, while open hearth is available from the first month
-  - L795 the Grain Farm's tractor recipe is the fitted part's, from PE14's month and not before, and the horses' recipe is the unfitted part's throughout
-- **L823 10. buildings are candidates and orders only once known in a 1900 city**
-  - L841 fixture: the actual catalogue contains unknown buildings in January 1900
-  - L842 every sector's candidate list leaves out every unknown building
-  - L843 every category's candidate list leaves out every unknown building
-  - L844 every dated building joins its sector's candidates on its date, never the month before
-  - L849 the city's Build categories also contain only known candidates
-  - L871 fixture: with feed, staff, ground and money the spread planner really chooses the unknown cracker
-  - L874 the same paying cracker cannot be chosen from the 1900 city's candidates
-  - L878 on its date the spread planner chooses that paying cracker
-  - L881 a 1900 refinery's appraisals and their packages contain no future conversion unit
-  - L884 a local discovery does not make the cracker a candidate before the discovery's month
-  - L886 a local discovery makes the cracker a candidate before history's date
-  - L890 fixture: enough container trade pays back the actual Container Terminal
-  - L892 the berth planner never chooses that unknown terminal in 1900
-  - L895 on its date the berth planner chooses that paying terminal
-  - L905 a directly placed unknown order is refused before a site, cash or ground changes
-  - L907 the instant-build route refuses it too
-  - L908 a funded private order also refuses it before charging its payer
-  - L910 the run's preflight refuses an unknown order too
-  - L913 on its date the direct order succeeds and puts the building on site
-  - L915 on its date the private order also succeeds and charges its payer
-  - L928 fixture: the city has a power load and no generation to cover it
-  - L933 fixture: the city's power shortage actually selects a Wind Farm when known
-  - L936 the city's works never choose the same unknown Wind Farm in 1900
-  - L950 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
-  - L952 a default city's direct order for the December 1900 arc furnace succeeds in January
-- **L959 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
-  - L976 every entry is projected exactly when its world month is after HISTORY_ENDS (
-  - L977 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
-  - L978 no history entry has a window
-  - L979 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
-  - L983 a history entry's dateWords() is its world column and its mark is empty
-  - L984 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
-  - L985 FE4's date words as the screens print them:
-  - L990 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
-  - L993 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
-  - L1011 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
-  - L1013 every near-future code starts with F and every F code is near-future
-  - L1014 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
-  - L1017 ...and for a history row's code: E1, PE1, PL12 and L5
-  - L1019 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
-  - L1022 the Research screens' count of what a city founded the default way never knows is the near future's rows (
-- **L1029 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
-  - L1037 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
-  - L1042 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
-  - L1044 ...and knows the oxide Leach & SX-EW Plant, which it always did
-  - L1045 ...neither near-future building is a candidate of its sector there, and the oxide plant is
-  - L1047 ...and a direct order for the Hydrogen Steel Works is refused as not known
-  - L1057 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
-  - L1062 ...and the Hydrogen Steel Works from FE4's month (
-  - L1063 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
+- **L255 1. the file reads**
+  - L260 the file has
+  - L262 a fresh reading of the file's text reads all 113 and writes nothing to the log
+  - L263 nothing was skipped: the fresh reading has the same codes, in the same order, as the file
+  - L266 the 113 codes are unique
+  - L267 the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M11, M12, M13-M18, M21, M22 (MED3's but M12)...
+  - L280 ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 26 (the 17 and MED3's nine), BUSINESS 12 and LAW 20 (the 19 and MED3's L6) (
+  - L294 the field follows the code: E and PE engineering, M and PM medicine, B and PB business, L and PL law, and in an F code the second letter (FE, FM, FB, FL)
+  - L299 every entry has a name, a world, a touches, an effect and the study it comes from
+  - L300 the fields are read by the school that researches them
+  - L303 names are the tables': Cash machine (not the prototype's \"(ATM)\"), the tractor, the long pulverised-coal name, the by-law
+  - L306 a table's kind is read: E1 equipment, E4 building, E3 recipe, M1 and M3 and PM2 a drug
+  - L309 two kinds where the table says two: PE4 building + equipment, PE13 building + recipe, M9 equipment + recipe
+  - L312 is() asks the kinds: PE4 is a building and a piece of equipment and no recipe
+  - L314 PM1 (a by-law) is a recipe; the law rows are recipes with their notes: L1 a Policy dial, L2 a market rule, L3 a sentencing option, every PL and L5 a Policy l...
+- **L319 2. needs**
+  - L335 every need is a code in the catalogue
+  - L336 no entry needs itself
+  - L337 history dates every need no later than the entry that needs it
+  - L338 the tables give 31 needs to 27 entries (E22 needs E6, M12 needs M9, M14 needs M7, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 nee...
+  - L343 M1 needs PM6, streptomycin (research-1900 8.6)
+  - L344 E18 needs E13 and E9, and E13 needs E9
+  - L346 PE17 needs PE14 (the combine and the tractor); PE16 needs PE6; PB3 needs PB2; B6 needs B1 and B2; B8 needs B1 and B5
+  - L349 what is not a discovery is in words: E1 needs hot iron from a blast furnace, E5 a coast, E4 a magnetite field, E10 fertiliser
+- **L353 3. history's dates**
+  - L367 every entry's world month is PolicyDates.monthOf(year, month), the game's one formula
+  - L368 no discovery is known at the founding (every world month is after month 1)
+  - L369 every original non-F row is 1900 to 1995 but
+  - L370 every row dated from NEAR_FUTURE on is coded F, and every F row is dated from it
+  - L379 the tables name a month for
+  - L380 E1 is November 1952:
+  - L395 PolicyDates has law levers, each held to the catalogue, and Money has no discovery key (
+  - L397 PL1 (1915) and PL11 (1942) have no lever: each is in its year's January, the year alone
+  - L400 every law entry is a recipe of the Law school: PL1-PL12 and L5 are Policy levers
+- **L402 4. the work**
+  - L411 every entry's work is within 1 of the rule, rounded (workByRule of its size, field and year)
+  - L417 B4, B6 and PB1 are buildings with a recipe's work
+  - L419 M1, M3, M10 and PM2 to PM6 are a drug's work
+  - L421 M9, PE4 and L4 are equipment's work; PE13 a building's; PM1 and M5 a recipe's
+  - L424 the rule's 1950 figures are the study's: a building 400, equipment 400, a recipe 200, a drug 500
+  - L436 in the rule's year the work is the kind's own figure, and a discovery costs more every year
+  - L440 work grows 5.3% a year, and 3.5% in medicine (ten years: x
+- **L445 5. known from**
+  - L447 a year is known from its January: \"1900\" is month 1, \"1907\" is PolicyDates.monthOf(1907, 1)
+  - L450 a code is known from its entry's month: E1 is November 1952
+  - L452 PE14 (the tractor) is known from its entry's month, June 1917
+  - L454 a code the catalogue lacks, a blank and null are never known
+  - L457 worldMonth(code) is never for a code the catalogue lacks, and entry() is null for it, for a blank and for null
+  - L466 buildings.json's since \"
+  - L469 every code buildings.json carries in a \"since\" is a discovery in the catalogue (
+  - L476 entries() is unmodifiable
+  - L487 get() is one catalogue, the same for every thread
+- **L489 6. the reader's refusals, and the fees**
+  - L492 a clean file is read whole and reports nothing
+  - L495 a fixture entry is read as written: engineering, a building's size, 1960 month 6, worldMonth = PolicyDates'
+  - L500 a duplicate code keeps the first entry and reports it
+  - L505 an unknown field is skipped and reported, and the next entry is still read
+  - L509 an unknown size is skipped and reported
+  - L513 an unknown kind is skipped and reported
+  - L517 an entry with no kind is skipped and reported
+  - L520 a month 13 and a month 0 are skipped and reported
+  - L524 a year before the epoch (
+  - L528 a negative work is skipped and reported; a work of 0 is read
+  - L532 a blank code is skipped and reported
+  - L536 a need that is not in the catalogue is reported, and the entry stays
+  - L541 a need dated after its entry is reported, and the entry stays
+  - L545 a need in the entry's own month is no fault and reports nothing
+  - L548 an entry that needs itself is reported and stays
+  - L551 a text that is not JSON gives an empty catalogue and a report
+  - L553 a text with no entries array gives an empty catalogue and a report
+  - L555 an entry that is not an object is skipped and reported, the rest read
+  - L557 an empty catalogue answers like the real one: no entry, never known
+- **L560 the fees the tables carry**
+  - L563 no law entry carries a licence fee (law is not patented, research-design 2.4) but L4's DNA lab, which is equipment, as its table says
+  - L565 E1 carries one and E10 does not; M3 does not (not patented, unverified); B1 does and B5 does not
+  - L568 PM4 carries one \"partly\"; M9's equipment does; E5 does not (est.); PE3 does (est.); PM2 does, University of Toronto, for $1; PE14 does not
+  - L572 the business methods are free: B7 lean production, B8 the online shop, PB2 the self-service grocery, PB3 the supermarket
+  - L575 E21 is an independent historical engineering recipe with no invented prerequisite or measured seed royalty
+- **L614 every code buildings.json carries is the right kind of discovery, and the dated rows are the studies'**
+  - L616 fixture: buildings.json loads
+  - L643 every template whose since is not a year has a code that is a discovery in the catalogue unlocking a building, and the template's year is the entry's (
+  - L645 ...every piece of equipment whose since is a code has one that unlocks equipment (
+  - L646 ...and every recipe whose since is a code has one that is not a building alone (
+  - L647 the templates dated by a code are exactly research-1900.md 1.2's list, 31 of them, and the near future's two (153 by FE2, 154 by FE4), 33 in all, each by the...
+  - L651 the Oxygen Steel Shop is dated 1900 (its Bessemer and open-hearth recipes are its 1900 ways; E1 dates its recipe, not the building)
+  - L653 the Panel Mill is E19 at sourced 1981 and the Wood Pellet Mill E20 at retained 1970 (Q13, R2e)
+  - L658 the power plants PW2 dates by a year after 1900 are dated exactly so (spec-electricity 2.3, Q2): the diesel station 1910, the turbine 1949, the biomass plant...
+  - L674 all fourteen residential rows retain their catalogue form years
+  - L676 every other template is undated or 1900
+  - L685 every discovery that unlocks a building (
+  - L703 fixture: a file of four buildings, a code, a year, none and a ghost code, reads all four
+  - L707 a code is kept as written, its year is the entry's, and it is known from the entry's month (PE4, June 1902) and not the month before
+  - L709 a year is its digits, and is known from its January (the file's \"since\": 1902 and the code's year are the same year, not the same month)
+  - L711 no since is undated: empty text, year 0, known from the first month
+  - L712 a code the catalogue lacks is reported by name, kept as written, year 0, and never known
+  - L716 setSince(int) is setSince(String) of the digits, and 0 or less is undated; setSince(String) takes a code, trims, and blank or null is undated
+- **L725 a piece, a recipe and a building are known from history's month, and asking by the year agrees**
+  - L730 fixture: the Grain Farm, the Oxygen Steel Shop, the Container Terminal, the House, the Pulp Mill, the Electric Arc Furnace, the Scrap Yard and the Bakery are...
+  - L736 fixture: the tractor piece and recipe, the oxygen converter's recipe, kraft, the horses' recipe and the drive are read
+  - L741 the Grain Farm's tractor piece is known from PE14's month, June 1917, and not the month before; its tractor recipe the same
+  - L744 the Oxygen Steel Shop's recipe dated \"E1\" is known from E1's month, November 1952, and not the month before
+  - L746 the Container Terminal (96) is known from E5's month, April 1956, and not before; its year is 1956 and its text \"E5\"
+  - L748 the Electric Arc Furnace (11) is known from PE1's month, December 1900, and not the month before: a building a first-year discovery opens
+  - L750 the Pulp Mill's kraft recipe (\"1907\") is known from January 1907 and not the month before
+  - L759 an undated template (a House, and each of the
+  - L760 a template dated 1900 (the Scrap Yard) is known from the first month too
+  - L775 knownIn(y) is knownAt(PolicyDates.monthOf(y, 1)) for each of these, 1900 to 1960
+  - L776 ...and none of them, dated 1900 or later, is known in 1899, the year before the start (PolicyDates.monthOf clamps 1899 to month 1; Equipment.januaryOf does not)
+  - L777 a year since reads the same way at the boundary: the 1907 recipe is known in 1907 and not in 1906; the tractor in 1918 and not in 1917 (its June is after tha...
+- **L780 the verdict and the choice are made on history's month**
+  - L789 fixture: a gain a thousandth over both lines (the annuity's and the hurdle) earns back the cost and passes the gate
+  - L791 the tractor with figures that pay is NOT_KNOWN the month before PE14's, pricing nothing
+  - L792 ...and PAYS at PE14's month, with one building unfitted
+  - L793 ...while figures a thousandth short of paying are NOT_YET at that month: the rule runs once the piece is known
+  - L794 ...and with no building unfitted it is FITTED before it is known, as it always was
+  - L798 fixture: the Oxygen Steel Shop's recipe piece is the open hearth, which the basic-oxygen recipe does not need, and the open-hearth recipe does
+  - L800 the basic-oxygen recipe cannot be run by the part without the open hearth the month before E1's, and can at it
+  - L802 ...and the later oxygen process can supersede the old furnace from E1, while open hearth is available from the first month
+  - L805 the Grain Farm's tractor recipe is the fitted part's, from PE14's month and not before, and the horses' recipe is the unfitted part's throughout
+- **L833 10. buildings are candidates and orders only once known in a 1900 city**
+  - L851 fixture: the actual catalogue contains unknown buildings in January 1900
+  - L852 every sector's candidate list leaves out every unknown building
+  - L853 every category's candidate list leaves out every unknown building
+  - L854 every dated building joins its sector's candidates on its date, never the month before
+  - L859 the city's Build categories also contain only known candidates
+  - L881 fixture: with feed, staff, ground and money the spread planner really chooses the unknown cracker
+  - L884 the same paying cracker cannot be chosen from the 1900 city's candidates
+  - L888 on its date the spread planner chooses that paying cracker
+  - L891 a 1900 refinery's appraisals and their packages contain no future conversion unit
+  - L894 a local discovery does not make the cracker a candidate before the discovery's month
+  - L896 a local discovery makes the cracker a candidate before history's date
+  - L900 fixture: enough container trade pays back the actual Container Terminal
+  - L902 the berth planner never chooses that unknown terminal in 1900
+  - L905 on its date the berth planner chooses that paying terminal
+  - L915 a directly placed unknown order is refused before a site, cash or ground changes
+  - L917 the instant-build route refuses it too
+  - L918 a funded private order also refuses it before charging its payer
+  - L920 the run's preflight refuses an unknown order too
+  - L923 on its date the direct order succeeds and puts the building on site
+  - L925 on its date the private order also succeeds and charges its payer
+  - L938 fixture: the city has a power load and no generation to cover it
+  - L943 fixture: the city's power shortage actually selects a Wind Farm when known
+  - L946 the city's works never choose the same unknown Wind Farm in 1900
+  - L960 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
+  - L962 a default city's direct order for the December 1900 arc furnace succeeds in January
+- **L969 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
+  - L986 every entry is projected exactly when its world month is after HISTORY_ENDS (
+  - L987 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
+  - L988 no history entry has a window
+  - L989 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
+  - L993 a history entry's dateWords() is its world column and its mark is empty
+  - L994 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
+  - L995 FE4's date words as the screens print them:
+  - L1000 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
+  - L1003 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
+  - L1021 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
+  - L1023 every near-future code starts with F and every F code is near-future
+  - L1024 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
+  - L1027 ...and for a history row's code: E1, PE1, PL12 and L5
+  - L1029 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
+  - L1032 the Research screens' count of what a city founded the default way never knows is the near future's rows (
+- **L1039 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
+  - L1047 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
+  - L1052 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
+  - L1054 ...and knows the oxide Leach & SX-EW Plant, which it always did
+  - L1055 ...neither near-future building is a candidate of its sector there, and the oxide plant is
+  - L1057 ...and a direct order for the Hydrogen Steel Works is refused as not known
+  - L1067 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
+  - L1072 ...and the Hydrogen Steel Works from FE4's month (
+  - L1073 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
 
 ## ResearchPreviewCheck.java - 82 labelled assertions
 

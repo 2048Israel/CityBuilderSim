@@ -407,32 +407,186 @@ public class CausesOfDeath {
     /** ...and takes the knots' four years. */
     public static final double STREPTOMYCIN_YEARS = 4;
 
-    /** One row's step on one cause: the row's code, the cause, the factor it leaves, and history's ramp (its start, a decimal year, and its length in years). */
-    public record Step(String code, Cause cause, double factor, double from, double years) {}
+    /*
+     * MED3 (docs/studies/health.md 4 and 10.2): the rows on today's causes, by
+     * the same rule. History's knots hold each step on its date, so a city that
+     * finds nothing dies on history's path, and one that found a row N months
+     * ahead takes its step N months early. Two things differ from R2f's steps.
+     * A step here acts on its cause's NAMED SHARE OF TODAY'S BASE (todayLevel(),
+     * namedShares()), not on an excess of 1900, which has run to nothing by
+     * 1980. And it acts ONLY IN THE BANDS WHOSE HISTORY HOLDS IT (MedicineCheck
+     * section 8 holds each band's H to falling at least by the step over its
+     * ramp): a step where history is flat would take a city that found the row
+     * ahead below the level history later reaches, and back up when history
+     * caught up. So the heart rows leave the elders alone (their heart disease
+     * holds no history here, ELDER_EXCESS being 0 (MED2), and Ontario's
+     * decomposition was of ages 25-84 [HD-24]); the cancer rows leave babies
+     * and children alone (the swing is their history); PM2 takes the teens and
+     * the adults, the old having not improved [DK-9]; and M11 takes the babies,
+     * whose pneumonia history now holds it (PNEUMONIA_BABY_H). The rows with
+     * nothing by 2024, M14, M15, M16, M18, M21 and M22 (health.md 4, call 5),
+     * are dated entries with no step.
+     */
 
-    /** Every step, in the catalogue's order. */
+    /** The share of heart deaths that were ischaemic heart disease in 2000, c: .77 (HD-1, 2011 standard; health.md 4). */
+    public static final double ISCHAEMIC_SHARE_2000 = .77;
+
+    /** The share of heart deaths that were heart attacks in 2004, a: .36 in 2000 falling to .21 in 2023 (HD-1), about .33 in 2004 (health.md 4). */
+    public static final double ATTACK_SHARE_2004 = .33;
+
+    /** Ontario's coronary deaths at 25-84 fell 35%, 191 to 125 per 100,000, from 1994 to 2005; the treatments and risk factors below are shares of that fall [HD-24]. */
+    public static final double ONTARIO_CORONARY_FALL = .35;
+
+    /**
+     * Insulin (PM2) leaves the teens' diabetes at this factor: the US
+     * registration states' rate at 15-24, the ages the teens' H reads, fell
+     * from 5.0 in 1922 to 2.9 in 1925, -42% [DK-9]. Not the study's table's .54
+     * (5-14's and 25-34's -46%): the step is what the teens' history holds.
+     */
+    public static final double INSULIN_TEEN = 2.9 / 5.0;
+
+    /** ...and the adults' at this factor (est.): the under-35s, about .15 of the band's diabetes deaths in 1921, fell 46% [DK-9]; the old did not improve (health.md 4). */
+    public static final double INSULIN_ADULT = 1 - .15 * .46;
+
+    /** Insulin's step starts in history in January 1922, Leonard Thompson's first injection [DK-15]... */
+    public static final double INSULIN_FROM = 1922;
+
+    /** ...and takes the three years over which the registration states' rates fell, 1922 to 1925 [DK-9]. */
+    public static final double INSULIN_YEARS = 3;
+
+    /** Angioplasty (M7) leaves heart disease at this factor (est.): the first treatment of a heart attack was 8% of Ontario's fall [HD-24], on the ischaemic share. */
+    public static final double ANGIOPLASTY_HEART = 1 - .08 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000;
+
+    /** Angioplasty's step starts in history in 1978, the year after Gruentzig's first, September 1977 [HD-41]... */
+    public static final double ANGIOPLASTY_FROM = 1978;
+
+    /** ...and takes until 2000 (health.md 4). */
+    public static final double ANGIOPLASTY_YEARS = 22;
+
+    /** Statins (M10) leave heart disease at this factor (est.): cholesterol was 23% of Ontario's fall [HD-24], all of it given to statins though part was diet, on the ischaemic share. */
+    public static final double STATIN_HEART = 1 - .23 * ONTARIO_CORONARY_FALL * ISCHAEMIC_SHARE_2000;
+
+    /** The statins' step starts in history in 1988, the year after the first (Sep 1987)... */
+    public static final double STATIN_FROM = 1988;
+
+    /** ...and takes until 2005 (health.md 4). */
+    public static final double STATIN_YEARS = 17;
+
+    /** The workplace smoking ban (L6) leaves heart disease at this factor (est.): heart-attack admissions at a rate ratio of 0.83 a year after a law, pooled [HD-36], taken for deaths, on the heart-attack share. */
+    public static final double SMOKING_BAN_HEART = 1 - (1 - .83) * ATTACK_SHARE_2004;
+
+    /**
+     * The ban's step starts in history in October 2004, Manitoba's law and the row's own month (research.json L6; the provinces' laws ran 2003
+     * to 2006) [HD-40], never before the row: a city that finds it early then takes the ramp from nought at its find (REV-MED3: from January
+     * 2004 it took 37.5% of the step at once)...
+     */
+    public static final double SMOKING_BAN_FROM = 2004 + 9 / 12.0;
+
+    /** ...and takes two years. */
+    public static final double SMOKING_BAN_YEARS = 2;
+
+    /** Imatinib (M13) leaves cancer at this factor: chronic myeloid leukaemia was 203 of 2000's 62,672 cancer deaths [CA-1] and about halved, 123 in 2024 (est., against an ageing population) [CA-20]. */
+    public static final double IMATINIB_CANCER = 1 - 203.0 / 62_672 * .5;
+
+    /** Imatinib's step starts in history in May 2001, its approval and the row's own month (research.json M13) [CA-23], so a find ahead takes it from nought... */
+    public static final double IMATINIB_FROM = 2001 + 4 / 12.0;
+
+    /** ...and takes five years (health.md 4). */
+    public static final double IMATINIB_YEARS = 5;
+
+    /** Checkpoint immunotherapy (M17) leaves cancer at this factor (est.): melanoma, 1.53% of cancer deaths, death hazard 0.68 [CA-22]; the other sites' trials were not gathered. */
+    public static final double CHECKPOINT_CANCER = 1 - .0153 * (1 - .68);
+
+    /** Its step starts in history in March 2011, ipilimumab's approval and the row's own month (research.json M17) [CA-23], so a find ahead takes it from nought... */
+    public static final double CHECKPOINT_FROM = 2011 + 2 / 12.0;
+
+    /** ...and takes five years (health.md 4). */
+    public static final double CHECKPOINT_YEARS = 5;
+
+    /** The infants' pneumococcal vaccine (M11) leaves the babies' pneumonia at this factor: admissions under 2 -39% (22-52), US 2004 against 1997-99 [G-M9; health.md 4 has it as G-M8], taken for deaths. */
+    public static final double PCV7_PNEUMONIA = 1 - .39;
+
+    /** Its step starts in history in 2002, Canada's first programmes (Alberta, northern Quebec; NACI's statement of January 2002) [PO-25]... */
+    public static final double PCV7_FROM = 2002;
+
+    /** ...and takes until 2006, the last large provinces' programmes (Ontario's 2005) being in (est.). */
+    public static final double PCV7_YEARS = 4;
+
+    /** Every band. */
+    private static final java.util.Set<AgeBand> ALL_BANDS = java.util.Collections.unmodifiableSet(java.util.EnumSet.allOf(AgeBand.class));
+
+    /** The bands that are not swung, where today's causes hold a history: teenagers, adults, seniors, elders. */
+    private static final java.util.Set<AgeBand> UNSWUNG = java.util.Collections.unmodifiableSet(
+            java.util.EnumSet.of(AgeBand.TEEN, AgeBand.ADULT, AgeBand.SENIOR, AgeBand.ELDER));
+
+    /** Ontario's ages, 25-84, the heart rows' bands: adults and seniors. */
+    private static final java.util.Set<AgeBand> HEART_BANDS = java.util.Collections.unmodifiableSet(
+            java.util.EnumSet.of(AgeBand.ADULT, AgeBand.SENIOR));
+
+    private static java.util.Set<AgeBand> only(AgeBand band) {
+        return java.util.Collections.unmodifiableSet(java.util.EnumSet.of(band));
+    }
+
+    /**
+     * One row's step on one cause: the row's code, the cause, the factor it
+     * leaves, history's ramp (its start, a decimal year, and its length in
+     * years), the bands it acts in, and whether it acts on the cause's named
+     * share of today's base (MED3) or on its excess of 1900 (R2f).
+     */
+    public record Step(String code, Cause cause, double factor, double from, double years,
+                       java.util.Set<AgeBand> bands, boolean named) {
+        /** R2f's: every band, on the excess of 1900. */
+        public Step(String code, Cause cause, double factor, double from, double years) {
+            this(code, cause, factor, from, years, ALL_BANDS, false);
+        }
+
+        /** Whether the step acts in a band. */
+        public boolean in(AgeBand band) {
+            return band != null && bands.contains(band);
+        }
+    }
+
+    /** Every step, in the catalogue's order: R2f's on the excess of 1900, then MED3's on today's base. */
     public static final List<Step> STEPS = List.of(
             new Step("PM1", Cause.TB, MILK_TB, MILK_FROM, MILK_YEARS),
             new Step("PM3", Cause.OUTBREAK, TOXOID_OUTBREAK, TOXOID_FROM, TOXOID_YEARS),
             new Step("PM4", Cause.PNEUMONIA, SULFA_PNEUMONIA, SULFA_FROM, SULFA_YEARS),
             new Step("PM4", Cause.CHILDBIRTH, SULFA_CHILDBIRTH, SULFA_FROM, SULFA_YEARS),
             new Step("PM5", Cause.CHILDBIRTH, PENICILLIN_CHILDBIRTH, PENICILLIN_FROM, PENICILLIN_YEARS),
-            new Step("PM6", Cause.TB, STREPTOMYCIN_TB, STREPTOMYCIN_FROM, STREPTOMYCIN_YEARS));
+            new Step("PM6", Cause.TB, STREPTOMYCIN_TB, STREPTOMYCIN_FROM, STREPTOMYCIN_YEARS),
+            new Step("PM2", Cause.DIABETES, INSULIN_TEEN, INSULIN_FROM, INSULIN_YEARS, only(AgeBand.TEEN), true),
+            new Step("PM2", Cause.DIABETES, INSULIN_ADULT, INSULIN_FROM, INSULIN_YEARS, only(AgeBand.ADULT), true),
+            new Step("M7", Cause.HEART, ANGIOPLASTY_HEART, ANGIOPLASTY_FROM, ANGIOPLASTY_YEARS, HEART_BANDS, true),
+            new Step("M10", Cause.HEART, STATIN_HEART, STATIN_FROM, STATIN_YEARS, HEART_BANDS, true),
+            new Step("M11", Cause.PNEUMONIA, PCV7_PNEUMONIA, PCV7_FROM, PCV7_YEARS, only(AgeBand.BABY), true),
+            new Step("M13", Cause.CANCER, IMATINIB_CANCER, IMATINIB_FROM, IMATINIB_YEARS, UNSWUNG, true),
+            new Step("M17", Cause.CANCER, CHECKPOINT_CANCER, CHECKPOINT_FROM, CHECKPOINT_YEARS, UNSWUNG, true),
+            new Step("L6", Cause.HEART, SMOKING_BAN_HEART, SMOKING_BAN_FROM, SMOKING_BAN_YEARS, HEART_BANDS, true));
 
     /**
-     * What a city's finds ahead of the world make of a cause's history in a
-     * game month: the product over the cause's steps of (1 - (1 - factor) x q)
-     * over (1 - (1 - factor) x p), p history's ramp and q the city's, which is
-     * history's moved earlier by the months the city found the row ahead. 1
-     * exactly where the city found none of them ahead (every city founded the
-     * default way, MedicalRows.TODAY, and a null).
+     * What a city's finds ahead of the world make of a cause's excess of 1900
+     * in a band and game month (R2f): the product over the cause's steps on the
+     * excess in the band of (1 - (1 - factor) x q) over (1 - (1 - factor) x p),
+     * p history's ramp and q the city's, which is history's moved earlier by
+     * the months the city found the row ahead. 1 exactly where the city found
+     * none of them ahead (every city founded the default way,
+     * MedicalRows.TODAY, and a null).
      */
-    public static double ahead(Cause cause, int month, MedicalRows rows) {
-        if (cause == null || rows == null || rows.isToday()) return 1;
+    public static double ahead(Cause cause, AgeBand band, int month, MedicalRows rows) {
+        return ahead(cause, band, month, rows, false);
+    }
+
+    /** The same for the cause's named share of today's base (MED3): the steps that act on it. */
+    public static double aheadNamed(Cause cause, AgeBand band, int month, MedicalRows rows) {
+        return ahead(cause, band, month, rows, true);
+    }
+
+    private static double ahead(Cause cause, AgeBand band, int month, MedicalRows rows, boolean named) {
+        if (cause == null || band == null || rows == null || rows.isToday()) return 1;
         double year = CityCalendar.yearOf(month) + (CityCalendar.monthOfYear(month) - 1) / 12.0;
         double f = 1;
         for (Step s : STEPS) {
-            if (s.cause() != cause) continue;
+            if (s.cause() != cause || s.named() != named || !s.in(band)) continue;
             int monthsAhead = rows.monthsAhead(s.code());
             if (monthsAhead <= 0) continue;
             double p = clamp01((year - s.from()) / s.years());
@@ -510,6 +664,27 @@ public class CausesOfDeath {
     public static double keptFactor(AgeBand band, double f) {
         if (!isSwung(band)) return f;
         return f - split(band) * Math.max(0, f - 1);
+    }
+
+    /**
+     * The same, with today's level of a swung band moved by its history and
+     * steps (todayLevel(), MED3: the babies' pneumonia): kept + (T - 1) where
+     * the band keeps today's level and more, kept x T where it keeps less, so
+     * only today's level moves and the swing's excess is the swing's. Exactly
+     * keptFactor(band, f) where T is 1, and for every band the swing does not
+     * set (whose T is baseFactor(), struck before the causes' rates).
+     */
+    public static double keptFactor(AgeBand band, double f, int month, MedicalRows rows) {
+        double kept = keptFactor(band, f);
+        if (!isSwung(band)) return kept;
+        double t = todayLevel(band, month, rows);
+        if (t == 1) return kept;
+        return kept >= 1 ? kept + (t - 1) : kept * t;
+    }
+
+    /** What a swung band kept before today's level moved it: the inverse of keptFactor(band, f, month, rows), at today's level t. */
+    private static double keptBefore(double struck, double t) {
+        return struck >= t ? struck - (t - 1) : struck / t;
     }
 
     /**
@@ -605,13 +780,16 @@ public class CausesOfDeath {
 
     /* Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024
        rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1], linear between (est.:
-       ICD-6 recoded diabetes in 1949). The teens take the 15-24 rates, with insulin's 1922-25 fall in them. */
+       ICD-6 recoded diabetes in 1949). The teens take the 15-24 rates, with insulin's 1922-25 fall in them.
+       MED3: 1922 and 1925 are DK-9's own rows, so that history holds insulin's step (PM2) over its ramp: the
+       teens' 15-24 at 5.0 and 2.9; the adults' 45-54 and 55-64 over Canada's 2024 (6.0 and 15.4), the two
+       averaged, as the 1900, 1921 and 1939 knots are to their rounding (est.). */
     static final double[][] DIABETES_TEEN_H = {
-        {1900, 4.2 / .185}, {1921, 4.8 / .185}, {1925, 2.9 / .185}, {1939, 2.3 / .185},
+        {1900, 4.2 / .185}, {1921, 4.8 / .185}, {1922, 5.0 / .185}, {1925, 2.9 / .185}, {1939, 2.3 / .185},
         {2000, 32.0 / 16.5}, {2002, 35.4 / 16.5}, {2010, 24.8 / 16.5}, {2020, 20.6 / 16.5}, {2024, 1}
     };
     static final double[][] DIABETES_ADULT_H = {
-        {1900, 2.7}, {1921, 4.2}, {1939, 4.9},
+        {1900, 2.7}, {1921, 4.2}, {1922, (26.2 / 6.0 + 73.7 / 15.4) / 2}, {1925, (23.1 / 6.0 + 69.8 / 15.4) / 2}, {1939, 4.9},
         {2000, 32.0 / 16.5}, {2002, 35.4 / 16.5}, {2010, 24.8 / 16.5}, {2020, 20.6 / 16.5}, {2024, 1}
     };
     static final double[][] DIABETES_SENIOR_H = {
@@ -626,6 +804,18 @@ public class CausesOfDeath {
     /** Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). */
     static final double[][] KIDNEY_H = {
         {2000, 15.5 / 9.9}, {2010, 14.0 / 9.9}, {2011, 11.6 / 9.9}, {2024, 1}
+    };
+
+    /**
+     * The babies' pneumonia's, named at today's level (MED3): today's over the
+     * infants' vaccine's factor before Canada's programmes, falling to today's
+     * by their end, so that history holds M11's step (health.md 4). WHY: the
+     * babies' pneumonia had no history past 1980 (H = 1, the swing their only
+     * history), so a city that found the vaccine early would have dropped below
+     * today's level and come back up when history's programmes caught it up.
+     */
+    static final double[][] PNEUMONIA_BABY_H = {
+        {PCV7_FROM, 1 / PCV7_PNEUMONIA}, {PCV7_FROM + PCV7_YEARS, 1}
     };
 
     /*
@@ -704,9 +894,12 @@ public class CausesOfDeath {
      * A cause's history factor in a band and game month, H: its rate then over
      * today's, 1 from 2024 on. 1 for pneumonia, TB and children's diarrhoea, whose
      * history is R0b's excess (R6-G-K call 2), and for the bands the swing sets,
-     * whose history is the swing's excess (health.md 3.1).
+     * whose history is the swing's excess (health.md 3.1); but the babies'
+     * pneumonia, whose infants' vaccine came after 1980, has its own
+     * (PNEUMONIA_BABY_H, MED3).
      */
     public static double todayHistory(Cause cause, AgeBand band, int month) {
+        if (cause == Cause.PNEUMONIA && band == AgeBand.BABY) return along(PNEUMONIA_BABY_H, decimalYear(month));
         if (cause == null || band == null || !cause.isToday() || isSwung(band)) return 1;
         double year = decimalYear(month);
         return switch (cause) {
@@ -729,17 +922,31 @@ public class CausesOfDeath {
     /**
      * The factor a band's base takes this month for today's causes' history,
      * health.md 3.1: 1 + the sum over today's five of share x (H x ahead() - 1).
-     * Exactly 1 where every H x ahead() is 1: the bands the swing sets, and every
-     * band from 2024 on, so a city past it dies as it did before MED2, to the bit.
+     * Exactly 1 where every H x ahead() is 1: the bands the swing sets (theirs
+     * is on what they keep, keptFactor(band, f, month, rows)), and every band
+     * from 2024 on, so a city past it dies as it did before MED2, to the bit.
      */
     public static double baseFactor(AgeBand band, int month, MedicalRows rows) {
         if (band == null || isSwung(band)) return 1;
+        return todayLevel(band, month, rows);
+    }
+
+    /**
+     * The factor today's level of a band's base takes this month: 1 + the sum
+     * over the causes it names of share x (H x aheadNamed() - 1). For a band the
+     * swing does not set it is baseFactor(); for a swung band it is the babies'
+     * pneumonia's history and M11's step alone (MED3), and 1 for the children.
+     * Exactly 1 from 2024 on, and in every month where no named cause has a
+     * history or a step found ahead.
+     */
+    public static double todayLevel(AgeBand band, int month, MedicalRows rows) {
+        if (band == null) return 1;
         double t = 1;
-        for (Cause c : TODAYS) {
+        for (Cause c : CAUSES) {
             double s = todayShare(c, band);
             if (!(s > 0)) continue;
             double h = todayHistory(c, band, month);
-            double found = ahead(c, month, rows);
+            double found = aheadNamed(c, band, month, rows);
             if (found != 1) h *= found;
             if (h != 1) t += s * (h - 1);
         }
@@ -752,7 +959,10 @@ public class CausesOfDeath {
      * baseFactor() (the base is struck at it). A swung band: share x the part
      * of its factor at today's level, min(1, 1/f), as the swing's excess above
      * today is 1900's, which R0b's causes split and the rest of which stays
-     * unnamed. The 1900 causes with no level today name nothing.
+     * unnamed. The 1900 causes with no level today name nothing. A swung band
+     * whose today's level moves (todayLevel() T not 1: the babies' pneumonia,
+     * MED3): share x H x aheadNamed() x min(1, kept) over the struck factor,
+     * kept being what the band kept before T moved it (keptBefore()).
      *
      * @param factor the factor the cohorts struck each band's base at (after baseFactor() and keptFactor())
      */
@@ -762,23 +972,36 @@ public class CausesOfDeath {
             int bi = b.ordinal();
             if (isSwung(b)) {
                 double f = factor != null && bi < factor.length && Double.isFinite(factor[bi]) ? factor[bi] : 1;
-                double today = f > 1 ? 1 / f : 1;
-                for (Cause c : CAUSES) out[c.ordinal()][bi] = todayShare(c, b) * today;
+                double t = todayLevel(b, month, rows);
+                if (t == 1) {
+                    double today = f > 1 ? 1 / f : 1;
+                    for (Cause c : CAUSES) out[c.ordinal()][bi] = todayShare(c, b) * today;
+                } else {
+                    double today = Math.min(1, keptBefore(f, t)) / f;
+                    for (Cause c : CAUSES) {
+                        double s = todayShare(c, b);
+                        if (!(s > 0)) continue;
+                        out[c.ordinal()][bi] = s * namedHistory(c, b, month, rows) * today;
+                    }
+                }
             } else {
                 double t = baseFactor(b, month, rows);
                 for (Cause c : CAUSES) {
                     double s = todayShare(c, b);
                     if (!(s > 0)) continue;
-                    double h = todayHistory(c, b, month);
-                    if (c.isToday()) {
-                        double found = ahead(c, month, rows);
-                        if (found != 1) h *= found;
-                    }
-                    out[c.ordinal()][bi] = s * h / t;
+                    out[c.ordinal()][bi] = s * namedHistory(c, b, month, rows) / t;
                 }
             }
         }
         return out;
+    }
+
+    /** A named cause's H times its named steps found ahead, in a band and month: what todayLevel() sums. */
+    private static double namedHistory(Cause c, AgeBand b, int month, MedicalRows rows) {
+        double h = todayHistory(c, b, month);
+        double found = aheadNamed(c, b, month, rows);
+        if (found != 1) h *= found;
+        return h;
     }
 
     /**
@@ -794,7 +1017,14 @@ public class CausesOfDeath {
             for (Cause c : CAUSES) sum += todayShare(c, b);
             if (isSwung(b)) {
                 double f = factor != null && bi < factor.length && Double.isFinite(factor[bi]) ? factor[bi] : 1;
-                out[bi] = 1 - sum * (f > 1 ? 1 / f : 1);
+                double t = todayLevel(b, month, rows);
+                if (t == 1) {
+                    out[bi] = 1 - sum * (f > 1 ? 1 / f : 1);
+                } else {
+                    /* today's level is T of the base, (1 - the shares) of it unnamed, the rest of the struck factor the swing's */
+                    double kept = keptBefore(f, t);
+                    out[bi] = kept >= 1 ? (f - t + (1 - sum)) / f : (1 - sum) / t;
+                }
             } else {
                 out[bi] = (1 - sum) / baseFactor(b, month, rows);
             }
@@ -929,14 +1159,16 @@ public class CausesOfDeath {
         for (Cause c : CAUSES) {
             if (c.isToday()) continue;   // today's five have no 1900 excess: they are named in the base (namedShares())
             int ci = c.ordinal();
-            double history = history(c, month);
-            double found = ahead(c, month, rows);
-            if (found != 1) history *= found;
-            if (c == Cause.TYPHOID || c == Cause.DIARRHOEA) history = piped * history + (1 - piped);
+            double path = history(c, month);
             double season = season(c, month);
             double ratio = c == Cause.OUTBREAK ? severity / OUTBREAK_MEAN_SEVERITY : 1;
             for (AgeBand b : BANDS) {
                 int bi = b.ordinal();
+                /* the band's steps found ahead (R2f's act in every band), then the water's share back to 1900 */
+                double history = path;
+                double found = ahead(c, b, month, rows);
+                if (found != 1) history *= found;
+                if (c == Cause.TYPHOID || c == Cause.DIARRHOEA) history = piped * history + (1 - piped);
                 double v;
                 if (c == Cause.CHILDBIRTH) {
                     v = b == AgeBand.ADULT && adults > 0 && Double.isFinite(adults)

@@ -16999,10 +16999,11 @@ public class Game {
                 health.getOutbreakSeverity(), cohorts.getLastBirths(), medicalRows);
         double[] causeTotals = CausesOfDeath.bandTotals(causeRates);
         // ...held off for a harness fixture (R0b call 7): no cause, and the swing whole.
+        // MED3: a swung band's today's level takes its history and steps on what it keeps (the babies' pneumonia).
         for (AgeBand b : AgeBand.values()) {
             if (causesOfDeath.isHeldOff()) break;
             mortalityFactors[b.ordinal()] =
-                    CausesOfDeath.keptFactor(b, mortalityFactors[b.ordinal()]);
+                    CausesOfDeath.keptFactor(b, mortalityFactors[b.ordinal()], month, medicalRows);
         }
         cohorts.advanceMonth(mortalityFactors, illness, violence, causeTotals,
                 Healthcare.birthFactor(childcareCoverage));

@@ -1,24 +1,24 @@
-# ResearchCheck.java - 1,106 lines · 26 methods · 15 constants · harnesses
+# ResearchCheck.java - 1,116 lines · 26 methods · 15 constants · harnesses
 
 `ham/citybuildersim/ResearchCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses
 > what is not a discovery (R2, slice A: ResearchCatalog and research.json; docs/studies/research-design.md 4, research-1900.md 8).
 > 
-> WHY. research.json is 96 entries, 91 typed from two studies' tables, the near future's three (R6b) and the speculative tier's two (R6d), and a wrong figure in it is no error anywhere: a discovery a year late is an
+> WHY. research.json is 113 entries, 108 typed from the studies' tables (the first two studies' 91, the 1996-2024 study's 17 of which MED3's ten), the near future's three (R6b) and the speculative tier's two (R6d), and a wrong figure in it is no error anywhere: a discovery a year late is an
 > oxygen converter that arrives in 1953, and nobody sees it until the ensemble moves. So the dates, the needs, the work and the fees are held to
 > the studies' tables here, with spot values typed out below as the specification and not read back from the class under test; the law rows are
 > held to PolicyDates, whose dates the Policy gate already reads, so the catalogue and the gate cannot disagree about when a lever opens.
 > 
 > What it has to prove:
 > 
->   1. THE FILE READS. The packaged file gives 103 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
+>   1. THE FILE READS. The packaged file gives 113 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
 >      unique and in the studies' order, the near future's FE1, FE2 and FE4 and the speculative tier's FE8 and FE10 after them; the counts by prefix and by field are the studies'; the
 >      field follows the code (the second letter of an F code); every entry has a name, a world, a touches and an effect; the kinds, the kind
 >      notes and the names of a few are the tables'.
->   2. NEEDS. Every need is a code in the catalogue, no entry needs itself, history dates each need no later than its entry; the tables' 30
->      needs of 26 entries and the near future's 3 of 2 are there; M1 needs PM6 (research-1900 8.6), E18 needs E13 and E9, PE17 needs PE14, E22 needs E6, M12 needs M9, B10 needs B1 and B2.
->   3. HISTORY'S DATES. Every entry's world month is PolicyDates.monthOf() of its year and month; every original non-F row is 1900 to 1995 but E21, E22, M12, L8, L9 (HO4), B10 and E25 (PW3), which are 1996 to 2024, every F row
+>   2. NEEDS. Every need is a code in the catalogue, no entry needs itself, history dates each need no later than its entry; the tables' 31
+>      needs of 27 entries and the near future's 3 of 2 are there; M1 needs PM6 (research-1900 8.6), E18 needs E13 and E9, PE17 needs PE14, E22 needs E6, M12 needs M9, M14 needs M7 (MED3), B10 needs B1 and B2.
+>   3. HISTORY'S DATES. Every entry's world month is PolicyDates.monthOf() of its year and month; every original non-F row is 1900 to 1995 but E21, E22, M11-M18, M21, M22 (MED3), L6 (MED3), L8, L9 (HO4), B10 and E25 (PW3), which are 1996 to 2024, every F row
 >      NEAR_FUTURE's year to 2060, and every row from NEAR_FUTURE on is coded F; values typed from the tables (a dated month, and
 >      the study's model's month where the table names none); every PolicyDates lever with an entry key is a LAW entry on the lever's own year,
 >      month and monthKnown; PL1 and PL11, which have no lever, are in their year's January; nothing is known at the founding.
@@ -60,40 +60,40 @@
 | line | section |
 |---:|---|
 | 92 | · the specification, typed from the studies' tables |
-| 186 | · fixtures for the reader |
-| 245 | · 1. the file reads |
-| 309 | · 2. needs |
-| 343 | · 3. history's dates |
-| 392 | · 4. the work |
-| 435 | · 5. known from |
-| 479 | · 6. the reader's refusals, and the fees |
-| 581 | 7. buildings.json's codes (R2, slice B) |
-| 712 | 8. known from history's month, 9. the verdict and the choice on it (R2, slice B) |
-| 800 | 10. the building candidates and orders (R2b) |
-| 956 | 11. the mark against HISTORY_ENDS (R6b) |
-| 998 | 12. the near future (R6b, call 1) |
-| 1026 | 13. a near-future building, by the way the city was founded (R6b, call 1) |
-| 1066 | · helpers |
+| 196 | · fixtures for the reader |
+| 255 | · 1. the file reads |
+| 319 | · 2. needs |
+| 353 | · 3. history's dates |
+| 402 | · 4. the work |
+| 445 | · 5. known from |
+| 489 | · 6. the reader's refusals, and the fees |
+| 591 | 7. buildings.json's codes (R2, slice B) |
+| 722 | 8. known from history's month, 9. the verdict and the choice on it (R2, slice B) |
+| 810 | 10. the building candidates and orders (R2b) |
+| 966 | 11. the mark against HISTORY_ENDS (R6b) |
+| 1008 | 12. the near future (R6b, call 1) |
+| 1036 | 13. a near-future building, by the way the city was founded (R6b, call 1) |
+| 1076 | · helpers |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 98 | `ResearchCheck.DATES` | `List.of(new Spot("E1", 1952, 11, true), new Spot("E5", 1956, 4, true), new Sp...` | research-design.md 4 and research-1900.md 8: the World column's month where it names one, the prototype's where it does not. |
-| 150 | `ResearchCheck.MONTH_KNOWN` | `37` | The entries whose World column names a month: the tables' 33, E25 (PW3), L9 (HO4) and the near future's FE1 and FE2 (FE4 is a projection, a year's window). |
-| 153 | `ResearchCheck.PREFIXES` | `{ "E", "M", "B", "L", "PE", "PM", "PB", "PL" }` | The prefixes in the studies' order, and how many entries each has; the counts add to the studies' 98 rows (HISTORY_ROWS; E25 PW3's, L9 HO4's). |
-| 154 | `ResearchCheck.PREFIX_COUNTS` | `{ 23, 11, 9, 7, 27, 6, 3, 12 }` |  |
-| 155 | `ResearchCheck.HISTORY_ROWS` | `98` |  |
-| 158 | `ResearchCheck.STUDY_TAIL` | `List.of("L5", "E19", "E20", "E21", "E22", "M12", "B10", "L8", "L9", "E25")` | The studies' rows that come after the PL rows, in the file's order: L5, E19-E22, then M12, B10 and L8 (R6f), L9 (HO4, beside L8), then E25 (PW3). |
-| 161 | `ResearchCheck.LATE_HISTORY` | `Set.of("E21", "E22", "M12", "L8", "L9", "B10", "E25")` | The studies' rows dated after 1995, and the years they may be dated in: E21 (1996), E22 (1997), M12 (2000), E25 (2007, PW3), L8 (2013), L9 (2016, HO4) and B10 (2020); every other non-F row is 1900 to 1995. |
-| 162 | `ResearchCheck.LATE_FROM` | `1996` |  |
-| 163 | `ResearchCheck.LATE_TO` | `2024` |  |
-| 166 | `ResearchCheck.NEAR_PREFIXES` | `{ "FE", "FM", "FB", "FL" }` | The near future's prefixes (the first letter F, the second the field, research-near-future's call 7), and how many rows each has: FE1, FE2, FE4, FE8 and FE10 (the near future's study has no FE3; FE8 and FE10 are the s... |
-| 167 | `ResearchCheck.NEAR_COUNTS` | `{ 5, 0, 0, 0 }` |  |
-| 170 | `ResearchCheck.NEAR_CODES` | `List.of("FE1", "FE2", "FE4", "FE8", "FE10")` | The near future's rows, in the file's order, after the studies' 98. |
-| 173 | `ResearchCheck.WORK` | `{ { "E1", 444 }, { "E5", 545 }, { "E12", 1013 }, { "E18", 2998 }, { "E21", 21...` | Work typed from the tables (researcher-years at the date); PL1 and PL12 are the 8.4 text's, L5 the 8.6 rule's. |
-| 584 | `ResearchCheck.CODED` | `new TreeMap<>(Map.ofEntries(Map.entry(11, "PE1"), Map.entry(119, "PE4"), Map....` | research-1900.md 1.2 and the R2 brief: the templates dated by a code, id to the entry that opens each; typed here as the specification. |
-| 596 | `ResearchCheck.POWER_YEARS` | `new TreeMap<>(Map.of(168, "1910", 169, "1949", 170, "1970", 171, "1982"))` | The power plants dated by a year after 1900 (PW2, spec-electricity 2.3: each from the year its kind first ran, Jerus's Q2), by id. |
+| 160 | `ResearchCheck.MONTH_KNOWN` | `47` | The entries whose World column names a month: the tables' 33, E25 (PW3), L9 (HO4), MED3's ten (M11, M13-M18, M21, M22 and L6, each with its month) and the near future's FE1 and FE2 (FE4 is a projection, a year's window). |
+| 163 | `ResearchCheck.PREFIXES` | `{ "E", "M", "B", "L", "PE", "PM", "PB", "PL" }` | The prefixes in the studies' order, and how many entries each has; the counts add to the studies' 108 rows (HISTORY_ROWS; E25 PW3's, L9 HO4's, M11 and M13-M22 and L6 MED3's ten: M is 11 and 9 more, L 7 and 1 more). |
+| 164 | `ResearchCheck.PREFIX_COUNTS` | `{ 23, 20, 9, 8, 27, 6, 3, 12 }` |  |
+| 165 | `ResearchCheck.HISTORY_ROWS` | `108` |  |
+| 168 | `ResearchCheck.STUDY_TAIL` | `List.of("L5", "E19", "E20", "E21", "E22", "M11", "M12", "M13", "M14", "M15", ...` | The studies' rows that come after the PL rows, in the file's order: L5, E19-E22, then M11 to M18, M21 and M22 (MED3's, M12 R6f's, M11 before it, M13 on after it), B10 (R6f), L6 (MED3's) before L8 (R6f), L9 (HO4, besid... |
+| 171 | `ResearchCheck.LATE_HISTORY` | `Set.of("E21", "E22", "M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", ...` | The studies' rows dated after 1995, and the years they may be dated in: E21 (1996), E22 (1997), M11 (2000), M12 (2000), M13 (2001), M14 (2003), L6 (2004), M15 and M16 (2006), E25 (2007, PW3), M17 (2011), L8 (2013), L9... |
+| 172 | `ResearchCheck.LATE_FROM` | `1996` |  |
+| 173 | `ResearchCheck.LATE_TO` | `2024` |  |
+| 176 | `ResearchCheck.NEAR_PREFIXES` | `{ "FE", "FM", "FB", "FL" }` | The near future's prefixes (the first letter F, the second the field, research-near-future's call 7), and how many rows each has: FE1, FE2, FE4, FE8 and FE10 (the near future's study has no FE3; FE8 and FE10 are the s... |
+| 177 | `ResearchCheck.NEAR_COUNTS` | `{ 5, 0, 0, 0 }` |  |
+| 180 | `ResearchCheck.NEAR_CODES` | `List.of("FE1", "FE2", "FE4", "FE8", "FE10")` | The near future's rows, in the file's order, after the studies' 108. |
+| 183 | `ResearchCheck.WORK` | `{ { "E1", 444 }, { "E5", 545 }, { "E12", 1013 }, { "E18", 2998 }, { "E21", 21...` | Work typed from the tables (researcher-years at the date); PL1 and PL12 are the 8.4 text's, L5 the 8.6 rule's. |
+| 594 | `ResearchCheck.CODED` | `new TreeMap<>(Map.ofEntries(Map.entry(11, "PE1"), Map.entry(119, "PE4"), Map....` | research-1900.md 1.2 and the R2 brief: the templates dated by a code, id to the entry that opens each; typed here as the specification. |
+| 606 | `ResearchCheck.POWER_YEARS` | `new TreeMap<>(Map.of(168, "1910", 169, "1949", 170, "1970", 171, "1982"))` | The power plants dated by a year after 1900 (PW2, spec-electricity 2.3: each from the year its kind first ran, Jerus's Q2), by id. |
 
 ## Fields (state)
 
@@ -106,78 +106,78 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1031 | **type** `public class ResearchCheck` | The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses what is not a discovery (R2, slice A: ResearchCatalog and research.json; d... |
+| 76 | 1041 | **type** `public class ResearchCheck` | The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses what is not a discovery (R2, slice A: ResearchCatalog and research.json; d... |
 | 81 | 4 | `static void check(String label, boolean ok)` |  |
 | 87 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 
-### the specification, typed from the studies' tables (lines 92-185)
+### the specification, typed from the studies' tables (lines 92-195)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 95 | 1 | **type** `record Spot(String code, int year, int month, boolean monthKnown)` | One date typed from a table: the year, the month and whether the table's World column names the month (else the study's model's month). |
-| 178 | 3 | `static int monthOf(int year, int monthOfYear)` | The game month of a real calendar month, worked out here and not by PolicyDates. |
-| 182 | 3 | `static String prefixOf(String code)` |  |
+| 188 | 3 | `static int monthOf(int year, int monthOfYear)` | The game month of a real calendar month, worked out here and not by PolicyDates. |
+| 192 | 3 | `static String prefixOf(String code)` |  |
 
-### fixtures for the reader (lines 186-580)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 188 | 5 | `private static String quoted(String...items)` |  |
-| 195 | 4 | `static String entryJson(String code, String field, String size, String kind, int year, int month, int work, String...needs)` | One entry's JSON, with the fields the reader refuses on; the rest it reads as absent. |
-| 200 | 3 | `static String file(String...entries)` |  |
-| 205 | 3 | `static String good(String code, String...needs)` | A good entry: an engineering building in 1960. |
-| 210 | 1 | **type** `record Read(ResearchCatalog catalogue, String log)` | What a reading wrote and what it made. |
-| 213 | 12 | `static Read read(String json)` | Reads a text through the class's parse() with System.out captured, so that what it reports can be asserted. |
-| 226 | 5 | `static String text(String resource) throws Exception` |  |
-| 232 | 3 | `static Entry of(String code)` |  |
-| 236 | 3 | `static boolean has(Entry e, List<String> kinds)` |  |
-| 240 | 340 | `public static void main(String[] args) throws Exception` |  |
-
-### 7. buildings.json's codes (R2, slice B) (lines 581-711)
+### fixtures for the reader (lines 196-590)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 598 | 4 | `static BuildingsTemplate byId(List<BuildingsTemplate> templates, int id)` |  |
-| 603 | 108 | `static void sectionSeven()` |  |
+| 198 | 5 | `private static String quoted(String...items)` |  |
+| 205 | 4 | `static String entryJson(String code, String field, String size, String kind, int year, int month, int work, String...needs)` | One entry's JSON, with the fields the reader refuses on; the rest it reads as absent. |
+| 210 | 3 | `static String file(String...entries)` |  |
+| 215 | 3 | `static String good(String code, String...needs)` | A good entry: an engineering building in 1960. |
+| 220 | 1 | **type** `record Read(ResearchCatalog catalogue, String log)` | What a reading wrote and what it made. |
+| 223 | 12 | `static Read read(String json)` | Reads a text through the class's parse() with System.out captured, so that what it reports can be asserted. |
+| 236 | 5 | `static String text(String resource) throws Exception` |  |
+| 242 | 3 | `static Entry of(String code)` |  |
+| 246 | 3 | `static boolean has(Entry e, List<String> kinds)` |  |
+| 250 | 340 | `public static void main(String[] args) throws Exception` |  |
 
-### 8. known from history's month, 9. the verdict and the choice on it (R2, slice B) (lines 712-799)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 714 | 85 | `static void sectionEightAndNine()` |  |
-
-### 10. the building candidates and orders (R2b) (lines 800-955)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 803 | 11 | `static Game datedCity(String label, boolean historical)` | A scratch city with ample land and cash; the date alone must refuse its orders. |
-| 816 | 5 | `static void atMonth(Game g, int month) throws Exception` | Set the clock at an exact boundary without playing decades of unrelated economics. |
-| 822 | 133 | `static void buildingsOnDates() throws Exception` |  |
-
-### 11. the mark against HISTORY_ENDS (R6b) (lines 956-997)
+### 7. buildings.json's codes (R2, slice B) (lines 591-721)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 958 | 39 | `static void theMark()` |  |
+| 608 | 4 | `static BuildingsTemplate byId(List<BuildingsTemplate> templates, int id)` |  |
+| 613 | 108 | `static void sectionSeven()` |  |
 
-### 12. the near future (R6b, call 1) (lines 998-1025)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1000 | 25 | `static void theNearFuture()` |  |
-
-### 13. a near-future building, by the way the city was founded (R6b, call 1) (lines 1026-1065)
+### 8. known from history's month, 9. the verdict and the choice on it (R2, slice B) (lines 722-809)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1028 | 37 | `static void nearFutureBuildings() throws Exception` |  |
+| 724 | 85 | `static void sectionEightAndNine()` |  |
 
-### helpers (lines 1066-1106)
+### 10. the building candidates and orders (R2b) (lines 810-965)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1068 | 5 | `static List<String> codes(ResearchCatalog c)` |  |
-| 1075 | 12 | `static List<String> orderOf()` | The studies' order: E, M, B, L1-L4, PE, PM, PB, PL, then L5, E19-E22, M12, B10, L8, L9, E25 (STUDY_TAIL), then the near future's rows. |
-| 1089 | 9 | `static boolean allLaw(ResearchCatalog c, String prefix, String note)` | Whether every entry whose code starts with a prefix and a digit is a recipe with that kind note. |
-| 1099 | 7 | `static boolean drugs(ResearchCatalog c)` |  |
+| 813 | 11 | `static Game datedCity(String label, boolean historical)` | A scratch city with ample land and cash; the date alone must refuse its orders. |
+| 826 | 5 | `static void atMonth(Game g, int month) throws Exception` | Set the clock at an exact boundary without playing decades of unrelated economics. |
+| 832 | 133 | `static void buildingsOnDates() throws Exception` |  |
+
+### 11. the mark against HISTORY_ENDS (R6b) (lines 966-1007)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 968 | 39 | `static void theMark()` |  |
+
+### 12. the near future (R6b, call 1) (lines 1008-1035)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1010 | 25 | `static void theNearFuture()` |  |
+
+### 13. a near-future building, by the way the city was founded (R6b, call 1) (lines 1036-1075)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1038 | 37 | `static void nearFutureBuildings() throws Exception` |  |
+
+### helpers (lines 1076-1116)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1078 | 5 | `static List<String> codes(ResearchCatalog c)` |  |
+| 1085 | 12 | `static List<String> orderOf()` | The studies' order: E, M, B, L1-L4, PE, PM, PB, PL, then L5, E19-E22, M11-M18, M21, M22, B10, L6, L8, L9, E25 (STUDY_TAIL), then the near future's rows. |
+| 1099 | 9 | `static boolean allLaw(ResearchCatalog c, String prefix, String note)` | Whether every entry whose code starts with a prefix and a digit is a recipe with that kind note. |
+| 1109 | 7 | `static boolean drugs(ResearchCatalog c)` |  |
 

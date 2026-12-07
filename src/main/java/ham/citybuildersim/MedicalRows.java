@@ -25,10 +25,11 @@ public final class MedicalRows {
     /** A city founded the default way: every row known from its first month, none found ahead of the world. */
     public static final MedicalRows TODAY = new MedicalRows(null);
 
-    /** The medical rows in the catalogue's order, as research.json has them; MedicineCheck holds the file to this list. */
+    /** The medical rows in the catalogue's order, as research.json has them, then L6 last (a law row with a step on a cause of death: the smoking ban on heart disease); MedicineCheck holds the file to this list. */
     public static final List<String> CODES = List.of(
             "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10",
-            "PM1", "PM2", "PM3", "PM4", "PM5", "PM6", "M12");
+            "PM1", "PM2", "PM3", "PM4", "PM5", "PM6",
+            "M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M21", "M22", "L6");
 
     /** The city's research, or null for TODAY. */
     private final Research research;
