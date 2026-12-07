@@ -97,7 +97,7 @@ on main (RIM1's). No ensemble owed.
   JunctionCheck LandmassCheck LongPlaytest MainLineCheck MapCheck MiningCheck PlanCheck RailDrawCheck RunWorksCheck
   SlopeCheck TimingCheck TruckRouteCheck, plus KeptCheck named. Review line: "needed - threading: +volatile in
   DistrictPlan.java". That line is the harness switch `floorOnJoins`, declared exactly as its neighbour `floorOnBought`
-  (plans are made on the map's workers); nothing else touches threads, saves or money. On the laptop (before the 0.9.296
+  (plans are made on the map's workers); nothing else touches threads, saves or money. The orchestrator read it (2026-12-07): a harness switch, not threading, so no stranger's review is owed. On the laptop (before the 0.9.296
   merge) all were green or main's known reds but KeptCheck, which had three NEW lines: "the kept page and the new page
   are the same picture at 3 months" in sections 83 (Household money), 108 (Sectors, The chain's picture) and 109
   (Retail's month page). None of those pages reads the street plan. On the box, CL7's gate (main 0.9.294) has all three
