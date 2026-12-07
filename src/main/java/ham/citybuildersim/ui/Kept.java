@@ -81,11 +81,13 @@ import java.util.function.Consumer;
  * handlers, its action, its cursor, visibility, opacity, disabling and tooltip - where the code
  * set them (a value an inline style set is the style's, and left alone); so a row clickable last
  * month and not this one does not keep last month's click.</li>
- * <li>A node's sizes (min, preferred and max, wide and high) are the draw's that set them, not the
- * node's (KMW1): a node handed back to other code than set them - a page whose rows before it came
- * or went, so the third label of a scope is another call's label - loses at the draw's end the sizes
- * its last draw's code set and this draw's did not. A size the node was born with, or one a
- * listener set between draws, is the node's own and stays; see {@link #loosen}.</li>
+ * <li>A stock node's sizes (min, preferred and max, wide and high, of a JavaFX class's node, as
+ * label() and region() hand out) are the draw's that set them, not the node's (KMW1): a node handed
+ * back to other code than set them - a page whose rows before it came or went, so the third label
+ * of a scope is another call's label - loses at the draw's end the sizes its last draw's code set
+ * and this draw's did not. A size the node was born with, or one a listener set between draws, is
+ * the node's own and stays; and a node of the game's own class keeps all its sizes, which its class
+ * sets by its own rule (HousingPane its height only when its picture changes); see {@link #loosen}.</li>
  * <li>A picture of the game's own (Mirror, SegmentBar...) is kept with its children and told its
  * new figures through a method of its own; its constructor makes its children with new, never
  * through here, since it runs once in the picture's life.</li>
@@ -269,8 +271,8 @@ public final class Kept {
             try {
                 for (Scope s : d.begun) s.end();
                 for (Node n : d.handedBack) resetOmitted(d, n);
-                for (Node n : d.handedBack) if (n instanceof Region r) settleSizes(d, r);
-                for (Node n : d.made) if (n instanceof Region r) own(r, userSizes(r) & ~d.born.getOrDefault(r, 0));
+                for (Node n : d.handedBack) if (stock(n)) settleSizes(d, (Region) n);
+                for (Node n : d.made) if (stock(n)) own((Region) n, userSizes((Region) n) & ~d.born.getOrDefault(n, 0));
                 for (Staging s : d.staged) s.commit();
                 for (Map.Entry<Node, Scene> e : d.detached.entrySet()) {
                     if (e.getKey().getScene() != e.getValue()) letGo(e.getKey());
@@ -381,9 +383,9 @@ public final class Kept {
         } else {
             n = fresh.get();
             d.made.add(n);
-            if (n instanceof Region r) {
-                int born = userSizes(r);
-                if (born != 0) d.born.put(r, born);
+            if (stock(n)) {
+                int born = userSizes((Region) n);
+                if (born != 0) d.born.put((Region) n, born);
             }
         }
         s.making.computeIfAbsent(type, k -> new ArrayList<>()).add(n);
@@ -411,7 +413,7 @@ public final class Kept {
     /** A node handed back: optional state is settled after the drawing code has had its turn. */
     private static void handBack(Draw d, Node n) {
         d.handedBack.add(n);
-        if (n instanceof Region r) loosen(d, r);
+        if (stock(n)) loosen(d, (Region) n);
     }
 
     /** An explicit optional value, including an unchanged one, belongs to this draw. */
@@ -463,6 +465,24 @@ public final class Kept {
     static final int SIZES = 6;
     /** The key a node keeps, in its properties, the sizes its last draw's code set (a bit each, SIZES' order); absent for none. */
     private static final String OWNED = "kept.owned";
+
+    /**
+     * Whether Kept owns this node's sizes by its draw: a stock region, of a JavaFX class or of Kept's own (label(), region() and the
+     * boxes hand them out), which any call of its scope may be handed. A node of the game's own class (a picture, a bar) keeps its sizes
+     * as before: its class sets them by its own rule, and HousingPane sets its height only when its picture changes, so a redraw with
+     * the picture unchanged sets none of it and a draw's ownership took its max height away (KeptCheck 50, the homes picture, on KMW1's
+     * first build). Such a node is handed back only to calls of its own class, which is what the class's rule is written for.
+     */
+    static boolean stock(Node n) {
+        return STOCK.get(n.getClass());
+    }
+
+    /** stock()'s answer for each class, worked out once. */
+    private static final ClassValue<Boolean> STOCK = new ClassValue<>() {
+        @Override protected Boolean computeValue(Class<?> c) {
+            return Region.class.isAssignableFrom(c) && (c.getName().startsWith("javafx.") || c.getDeclaringClass() == Kept.class);
+        }
+    };
 
     private static double size(Region r, int i) {
         return switch (i) {

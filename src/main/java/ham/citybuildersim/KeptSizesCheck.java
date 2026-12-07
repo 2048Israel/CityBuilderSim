@@ -27,9 +27,10 @@ import ham.citybuildersim.ui.KeptSizesBench;
  *   2. KEPT WHERE IT IS SET: the same page redrawn unchanged keeps the line's size on the same node, owned by its draw, and changes no size
  *      of the page (the hot path: a size reset and set back would be two changes and a layout); the line said again after a month without
  *      it equals a page built new; and a size set through Pieces.prefSize(), which skips an unchanged setPrefSize, stays.
- *   3. THE NODE'S OWN: a size a node of the game's own was born with, one a listener set after the draw, a bound one and one an inline
- *      style sets all stay through a draw that sets none of them; and one its first draw set under a condition the second does not meet
- *      goes (Kept's rule on both sides of a condition, now kept by Kept).
+ *   3. THE NODE'S OWN: a size a node of the game's own was born with, and one it set itself when its picture changed (HousingPane's
+ *      height, KeptCheck 50 red on KMW1's first build), stay; so do a size a listener gave a stock region after the draw, a bound one and
+ *      one an inline style sets, through a draw that sets none of them; and one a stock region's first draw set under a condition the
+ *      second does not meet goes (Kept's rule on both sides of a condition, now kept by Kept).
  *
  * It needs the JavaFX toolkit but no window; where the toolkit cannot start it says so in one line and exits 0.
  */
@@ -105,10 +106,13 @@ public final class KeptSizesCheck {
         out.println("--- 3. what a node owns itself stays through a draw that sets none of it; what its last draw set under a condition goes ---");
         KeptSizesBench.Owns o = KeptSizesBench.owns();
         check("a node of the game's own keeps the preferred width it was born with (" + KeptSizesBench.BORN_WIDTH + ")", o.born() == KeptSizesBench.BORN_WIDTH, o);
-        check("...and the preferred height a listener gave it after its draw (" + KeptSizesBench.LISTENED_HEIGHT + ")", o.listened() == KeptSizesBench.LISTENED_HEIGHT, o);
+        check("...and the max height it set itself when its picture changed, the picture the same at the redraw (" + KeptSizesBench.PICTURE_HEIGHT
+                + ", HousingPane's rule)", o.picture() == KeptSizesBench.PICTURE_HEIGHT, o);
+        check("a stock region keeps the preferred height a listener gave it after its draw (" + KeptSizesBench.LISTENED_HEIGHT + ")",
+                o.listened() == KeptSizesBench.LISTENED_HEIGHT, o);
         check("a bound max width stays bound, at its binding's value", o.bound(), o);
         check("a min width an inline style sets stays the style's (50)", o.styled() == 50, o);
-        check("a min height its first draw set under a condition the second does not meet goes: USE_COMPUTED_SIZE, as a new node's",
+        check("a min height a stock region's first draw set under a condition the second does not meet goes: USE_COMPUTED_SIZE, as a new node's",
                 o.drawn() == Region.USE_COMPUTED_SIZE, o);
     }
 }

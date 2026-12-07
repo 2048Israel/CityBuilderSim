@@ -32,6 +32,8 @@ public final class KeptSizesBench {
     public static final double BORN_WIDTH = 64;
     /** The preferred height a listener gives a node after its draw, as a scroller fitted to its table is (FinancesScreen.acrossWhenNarrow()). */
     public static final double LISTENED_HEIGHT = 77;
+    /** The max height a node of the game's own sets itself when its picture changes, and only then (SectorScreen.HousingPane's rule). */
+    public static final double PICTURE_HEIGHT = 40;
 
     /** What a draw of the land office made: the short buy's line (null when not said) and the heading. */
     private static Label said, head;
@@ -193,20 +195,32 @@ public final class KeptSizesBench {
         });
     }
 
-    /** A node of the game's own that is born with a size: its constructor's, its own for life (as a picture's). */
+    /**
+     * A node of the game's own that is born with a size, its constructor's, and sets its max height itself when its picture changes and
+     * only then, as SectorScreen.HousingPane does: both its own for life.
+     */
     static final class Born extends Region {
+        private double shown = -1;
+
         Born() {
             setPrefWidth(BORN_WIDTH);
+        }
+
+        void picture(double height) {
+            if (height == shown) return;
+            shown = height;
+            setMaxHeight(height);
         }
     }
 
     /**
-     * What a node owns itself, against what its draw set, after a second draw that sets none of it: born, the preferred width it was born
-     * with; listened, the preferred height a listener gave it after its first draw; bound, a max width still bound and at its binding's
-     * value; styled, a min width its inline style sets; drawn, the min height its first draw set under a condition the second does not
-     * meet (the rule's own case: a new node's USE_COMPUTED_SIZE again).
+     * What a node owns itself, against what its draw set, after a second draw that sets none of it: born, the preferred width a node of
+     * the game's own was born with; picture, the max height it set itself in its first draw, its picture unchanged in the second;
+     * listened, the preferred height a listener gave a stock region after its first draw; bound, a stock region's max width still bound
+     * and at its binding's value; styled, a min width its inline style sets; drawn, the min height a stock region's first draw set under
+     * a condition the second does not meet (the rule's own case: a new node's USE_COMPUTED_SIZE again).
      */
-    public record Owns(double born, double listened, boolean bound, double styled, double drawn) { }
+    public record Owns(double born, double picture, double listened, boolean bound, double styled, double drawn) { }
 
     public static Owns owns() throws Exception {
         return FollowBench.fx(() -> {
@@ -216,23 +230,25 @@ public final class KeptSizesBench {
             Shelf shelf = new Shelf();
             VBox[] page = new VBox[1];
             Born[] born = new Born[1];
-            Region[] other = new Region[1];
+            Region[] other = new Region[1], fitted = new Region[1];
             for (boolean first : new boolean[] { true, false }) {
                 Kept.draw(pool, () -> {
                     page[0] = Kept.column(4);
                     born[0] = Kept.of(Born.class, Born::new);
+                    born[0].picture(PICTURE_HEIGHT);
                     other[0] = Kept.region();
                     other[0].setStyle("-fx-min-width: 50;");
                     if (Kept.isNew(other[0])) other[0].maxWidthProperty().bind(holder.maxWidthProperty());
-                    if (first) born[0].setMinHeight(30);
-                    page[0].getChildren().setAll(born[0], other[0]);
+                    if (first) other[0].setMinHeight(30);
+                    fitted[0] = Kept.region();
+                    page[0].getChildren().setAll(born[0], other[0], fitted[0]);
                 });
                 shelf.show(page[0]);
                 // ...a listener's size, set after the draw, as a scroller is fitted to its table
-                if (first) born[0].setPrefHeight(LISTENED_HEIGHT);
+                if (first) fitted[0].setPrefHeight(LISTENED_HEIGHT);
             }
-            return new Owns(born[0].getPrefWidth(), born[0].getPrefHeight(), other[0].maxWidthProperty().isBound() && other[0].getMaxWidth() == 222,
-                    other[0].getMinWidth(), born[0].getMinHeight());
+            return new Owns(born[0].getPrefWidth(), born[0].getMaxHeight(), fitted[0].getPrefHeight(),
+                    other[0].maxWidthProperty().isBound() && other[0].getMaxWidth() == 222, other[0].getMinWidth(), other[0].getMinHeight());
         });
     }
 }
