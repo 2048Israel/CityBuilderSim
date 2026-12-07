@@ -20,7 +20,8 @@ import java.util.Arrays;
  *   1. the incidence and the dialysis deaths are USRDS's: each band lies within its groups' rates, the bands written out where one group
  *      or two make them, and the bands at the US's 2023 people give A.2's all-ages 378.3 a million
  *   2. the adults' history: the knots are the three adult series' ratios to 2023, held before 1980 and 1 from 2023, the other bands
- *      today's in every month, and a city before dialysis dies of kidney failure between the US's 1955 and 1950 records
+ *      today's in every month; a city before dialysis dies of kidney failure within the US's record before dialysis, 1950 to 1960, and
+ *      its elders within a third of the US's 85 and over in the 1950s
  *   3. M4's ramp: nought to research.json M4's month, 1 from DIALYSIS_FROM + DIALYSIS_YEARS, the least squares through nought of the
  *      measured served shares and within .1 of each, a default city's on history's, and a find ahead moves it earlier by its months
  *   4. a city with no M4 loses its whole incidence: nobody served, nobody pooled, the year's unserved the bands' people times
@@ -33,9 +34,13 @@ import java.util.Arrays;
  *   7. the pool ages and leaves with the cohorts at the month's end: what ages leaves one band for the next and nothing is lost, and the leavers' share,
  *      the discharged families' too, leaves each band
  *   8. the causes of death book the unserved as kidney failure: rates() places the row (and the call without it does not), book()
- *      gives kidney failure's excess the unserved, a served city has none, and ratePer100k1900() counts the pool's incidence
+ *      gives kidney failure's excess the unserved, a served city has none, and ratePer100k1900() counts the pool's incidence and
+ *      the named rate less its dialysed
  *   9. the save: the state round-trips to the bit, a null or a wrong length is refused and changes nothing, and an empty pool (a save
  *      from before MED5) fills
+ *  10. today's named kidney dead hold the dialysed's: each band's dialysed share is its treated incidence over its coded rate, at most
+ *      the whole; before M4 the base loses it (undialysed()), less as the ramp serves and none from its end; a city that found M4 ahead
+ *      names its dialysed earlier; and the elders, whose kidney dead are mostly never dialysed, die no more in 2000 than in 1981
  *
  * The 1901 city is CausesOfDeathCheck's: Canada's 1901 pyramid at 100,000 people.
  */
@@ -143,6 +148,7 @@ public class DialysisCheck {
         sectionSeven();
         sectionEight();
         sectionNine();
+        sectionTen();
         out.println();
         out.println(fails == 0 ? "DialysisCheck: all passed" : "DialysisCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -241,16 +247,38 @@ public class DialysisCheck {
         }
         check("every other band's incidence is today's in every month (their 1980 figures were rationing; 1950-60's nephritis brackets today's)", others);
 
-        /* check reality: the US's crude deaths of nephritis and nephrosis a year, before dialysis (NCHS): 1950 18.7, 1955 11.1, 1960 7.6 */
+        /* check reality: the US's crude deaths of nephritis and nephrosis a year, before dialysis (NCHS, DK-43): 1950 18.7, 1955 11.1, 1960 7.6 */
         double before = CausesOfDeath.ratePer100k1900(Cause.KIDNEY);
         double pool = 0;
         double[] people = city1901();
         for (AgeBand b : BANDS) pool += people[b.ordinal()] * KidneyPool.incidence(b, month(1950, 1));
         out.printf("       a 1901 city's kidney deaths a year before dialysis: %.2f per 100,000 (the pool's %.2f); the US's record 18.7 (1950), 11.1 (1955), 7.6 (1960)%n",
                 before, pool);
-        check("a 1901 city's kidney deaths before dialysis lie between the US's 1955 record, 11.1 per 100,000, and 1950's, 18.7", before >= 11.1 && before <= 18.7,
+        check("a 1901 city's kidney deaths before dialysis lie within the US's record before dialysis, 7.6 per 100,000 (1960) to 18.7 (1950)", before >= 7.6 && before <= 18.7,
                 String.valueOf(before));
+
+        /* check reality by age: a band's kidney failure in a year before dialysis, today's coded rate at its history less its dialysed,
+           and its whole incidence unserved, against the US's 1950s by age (a crude rate weighs a city's ages, a band's does not) */
+        int fifties = month(1955, 1);
+        double[] band = new double[BANDS.length];
+        for (AgeBand b : BANDS) {
+            band[b.ordinal()] = CausesOfDeath.RATE_2024[KIDNEY][b.ordinal()]
+                    * (CausesOfDeath.todayHistory(Cause.KIDNEY, b, fifties) - CausesOfDeath.undialysed(Cause.KIDNEY, b, fifties, null))
+                    + KidneyPool.incidence(b, fifties) * 100_000;
+        }
+        double elders = 0;
+        for (double r : US_85_1950S) elders += r / US_85_1950S.length;
+        out.printf("       before dialysis, a 100,000 a year: adults %.1f, seniors %.1f, elders %.1f; the US's 1950s means (HIST290F): 65-74 %.1f, 75-84 %.1f, 85+ %.1f%n",
+                band[AgeBand.ADULT.ordinal()], band[AgeBand.SENIOR.ordinal()], band[AgeBand.ELDER.ordinal()], US_65_74_1950S_MEAN, US_75_84_1950S_MEAN, elders);
+        check("the elders' kidney failure before dialysis lies within a third of the US's 85 and over in the 1950s, before any dialysis (NCHS HIST290F, DK-43)",
+                Math.abs(band[AgeBand.ELDER.ordinal()] / elders - 1) <= 1 / 3.0, String.format("%.1f against %.1f", band[AgeBand.ELDER.ordinal()], elders));
     }
+
+    /** The US's deaths of nephritis and nephrosis (ICD-6 590-594) a 100,000 people of 85 and over, 1950 to 1959 (NCHS HIST290F) [DK-43]. */
+    static final double[] US_85_1950S = {442.2, 383.4, 309.0, 279.9, 235.9, 217.2, 215.1, 198.7, 186.2, 151.9};
+
+    /** ...and the means of 1950-59 at 65-74 and 75-84, which the seniors' 70-85 straddle, printed beside them [DK-43]. */
+    static final double US_65_74_1950S_MEAN = 47.4, US_75_84_1950S_MEAN = 115.0;
 
     /* ==================== 3. M4's ramp ==================== */
 
@@ -553,10 +581,12 @@ public class DialysisCheck {
         for (AgeBand b : BANDS) pool += KidneyPool.incidence(b, 1) * 100_000 * CausesOfDeath.PEOPLE_1901[b.ordinal()];
         double named = 0;
         for (AgeBand b : BANDS) {
-            named += CausesOfDeath.RATE_2024[KIDNEY][b.ordinal()] * CausesOfDeath.todayHistory(Cause.KIDNEY, b, 1) * CausesOfDeath.PEOPLE_1901[b.ordinal()];
+            double coded = CausesOfDeath.RATE_2024[KIDNEY][b.ordinal()];
+            double dialysed = Math.min(coded, KidneyPool.INCIDENCE[b.ordinal()] * 100_000);
+            named += (coded * CausesOfDeath.todayHistory(Cause.KIDNEY, b, 1) - dialysed) * CausesOfDeath.PEOPLE_1901[b.ordinal()];
         }
-        near("ratePer100k1900() of kidney failure is today's named share at 1900's history with the pool's whole incidence on top",
-                CausesOfDeath.ratePer100k1900(Cause.KIDNEY), named + pool, 1e-12);
+        near("ratePer100k1900() of kidney failure is today's coded rate at 1900's history less its dialysed (the rate up to the band's treated"
+                + " incidence: nobody yet dialysed), with the pool's whole incidence on top", CausesOfDeath.ratePer100k1900(Cause.KIDNEY), named + pool, 1e-12);
         check("...the pool's part more than nothing", pool > 0);
     }
 
@@ -599,5 +629,93 @@ public class DialysisCheck {
         for (int m = month(2030, 1); m < month(2040, 1); m++) empty.month(m, people, 1, null);
         out.printf("       an empty pool after ten years served: %.0f of the steady %.0f%n", empty.getPool(), steady);
         check("an empty pool, a save from before MED5, fills: past half its steady size in ten years", empty.getPool() > steady / 2 && empty.getPool() < steady);
+    }
+
+    /* ==================== 10. today's named kidney dead hold the dialysed's ==================== */
+
+    static void sectionTen() {
+        out.println("\n--- 10. today's named kidney dead hold the dialysed's, whom nobody dialyses before M4 ---");
+        int elder = AgeBand.ELDER.ordinal();
+        double elders = CausesOfDeath.dialysedShare(AgeBand.ELDER);
+        near("the elders' dialysed share is their treated incidence over their coded rate, USRDS's 95.3 a 100,000 of Canada's 213.8",
+                elders, KidneyPool.INCIDENCE[elder] * 100_000 / CausesOfDeath.RATE_2024[KIDNEY][elder], 1e-15);
+        check("...under half: most of the elders' kidney dead are never dialysed, and died of it before M4 as after", elders > .4 && elders < .5, String.valueOf(elders));
+        boolean whole = true, none = true;
+        for (AgeBand b : new AgeBand[] {AgeBand.ADULT, AgeBand.SENIOR}) {
+            whole &= CausesOfDeath.RATE_2024[KIDNEY][b.ordinal()] < KidneyPool.INCIDENCE[b.ordinal()] * 100_000 && CausesOfDeath.dialysedShare(b) == 1.0;
+        }
+        check("the adults' and seniors' are the whole: each is coded below its treated incidence (2.0 and 36.7 a 100,000 against 35.2 and 123.3)", whole);
+        for (AgeBand b : BANDS) if (CausesOfDeath.RATE_2024[KIDNEY][b.ordinal()] == 0) none &= CausesOfDeath.dialysedShare(b) == 0.0;
+        check("...and a band that names no kidney rate today has none", none);
+
+        boolean form = true, swung = true, others = true;
+        String first = null;
+        for (int m = 1; m <= month(2100, 12); m++) {
+            for (AgeBand b : BANDS) {
+                double u = CausesOfDeath.undialysed(Cause.KIDNEY, b, m, null), d = CausesOfDeath.dialysedShare(b);
+                if (CausesOfDeath.isSwung(b)) swung &= u == 0.0;
+                if (u != (d > 0 ? d * (1 - KidneyPool.ramp(m, null)) : 0)) {
+                    form = false;
+                    if (first == null) first = b + " in month " + m + ": " + u;
+                }
+                for (Cause c : Cause.values()) if (c != Cause.KIDNEY) others &= CausesOfDeath.undialysed(c, b, m, null) == 0.0;
+            }
+        }
+        check("undialysed() of kidney failure is the band's dialysed share times one less M4's ramp, every band and month 1900-2100, with ==", form, first);
+        check("...so nought for the babies and children, who name no kidney rate today: their level stays the swing's (health.md 3.1)", swung);
+        check("...and nought for every other cause, band and month", others);
+        int world = ResearchCatalog.get().worldMonth(KidneyPool.ROW);
+        check("...so the elders lose their whole dialysed share in M4's month, nobody yet dialysed",
+                CausesOfDeath.undialysed(Cause.KIDNEY, AgeBand.ELDER, world, null) == elders);
+        int done = monthAtOrAfter(KidneyPool.DIALYSIS_FROM + KidneyPool.DIALYSIS_YEARS);
+        check("...and nothing from the ramp's end, today's named share whole", CausesOfDeath.undialysed(Cause.KIDNEY, AgeBand.ELDER, done, null) == 0.0);
+
+        /* the base in 1950, before M4: kidney failure's term is its share times (H - the dialysed share - 1) */
+        int m = month(1950, 1);
+        int bands = 0;
+        double[][] named = CausesOfDeath.namedShares(m, null, null);
+        for (AgeBand b : BANDS) {
+            double share = CausesOfDeath.todayShare(Cause.KIDNEY, b);
+            if (CausesOfDeath.isSwung(b) || !(share > 0)) continue;
+            bands++;
+            double want = 1;
+            for (Cause c : Cause.values()) {
+                double s = CausesOfDeath.todayShare(c, b);
+                if (!(s > 0)) continue;
+                double h = CausesOfDeath.todayHistory(c, b, m) * CausesOfDeath.aheadNamed(c, b, m, null);
+                if (c == Cause.KIDNEY) h -= CausesOfDeath.dialysedShare(b);
+                want += s * (h - 1);
+            }
+            near(b + "'s base in 1950 is 1 + its named causes' share x (H - 1), kidney failure's H less its dialysed share", CausesOfDeath.todayLevel(b, m, null), want, 1e-12);
+            near("...and its named kidney share of the base is the share x (H less the dialysed share) over the base's factor", named[KIDNEY][b.ordinal()],
+                    share * (CausesOfDeath.todayHistory(Cause.KIDNEY, b, m) - CausesOfDeath.dialysedShare(b)) / CausesOfDeath.baseFactor(b, m, null), 1e-15);
+        }
+        check("fixture: kidney failure names a share of today's base in three bands the swing does not set or more", bands >= 3, String.valueOf(bands));
+        check("in 1950 the elders still name kidney dead, their never-dialysed", named[KIDNEY][elder] > 0);
+
+        /* today's base whole: 2030 names today's share */
+        int later = month(2030, 1);
+        double share = CausesOfDeath.todayShare(Cause.KIDNEY, AgeBand.ELDER);
+        near("in 2030 the elders' named kidney share is today's, the dialysed dying in today's base (health.md 6)",
+                CausesOfDeath.namedShares(later, null, null)[KIDNEY][elder], share / CausesOfDeath.baseFactor(AgeBand.ELDER, later, null), 1e-15);
+
+        /* a find ahead: a city that found M4 in 1940 names its dialysed by 1955, history's ramp at nought then */
+        MedicalRows rows = m4Ahead(20 * 12);
+        int fifties = month(1955, 1);
+        double ahead = KidneyPool.ramp(fifties, rows);
+        check("fixture: the 1940 find's ramp is above nought in 1955, and history's nought", ahead > 0 && KidneyPool.ramp(fifties, null) == 0.0, String.valueOf(ahead));
+        double found = CausesOfDeath.namedShares(fifties, null, rows)[KIDNEY][elder];
+        near("...and the elders' named kidney share in 1955 is the share x (H less the dialysed share not yet served) over the base's factor", found,
+                share * (CausesOfDeath.todayHistory(Cause.KIDNEY, AgeBand.ELDER, fifties) - elders * (1 - ahead)) / CausesOfDeath.baseFactor(AgeBand.ELDER, fifties, rows), 1e-15);
+        check("...which is more than history's: the city's dialysed die in its base", found > CausesOfDeath.namedShares(fifties, null, null)[KIDNEY][elder]);
+
+        /* check reality: Canada's 85+ died less in 2000 than in 1981; the elders' base and their unserved, at full coverage */
+        double q = AgeBand.ELDER.getAnnualMortality();
+        int y1981 = month(1981, 7), y2000 = month(2000, 7);
+        double then = CausesOfDeath.baseFactor(AgeBand.ELDER, y1981, null) + KidneyPool.incidence(AgeBand.ELDER, y1981) * (1 - KidneyPool.servedShare(y1981, 1, null)) / q;
+        double now = CausesOfDeath.baseFactor(AgeBand.ELDER, y2000, null) + KidneyPool.incidence(AgeBand.ELDER, y2000) * (1 - KidneyPool.servedShare(y2000, 1, null)) / q;
+        out.printf("       the elders' base and unserved over today's base: 1981 %.6f, 2000 %.6f%n", then, now);
+        check("the elders' base and their unserved kidney failure are no higher in 2000 than in 1981, as Canada's 85+ died less", now <= then,
+                String.format("1981 %.6f, 2000 %.6f", then, now));
     }
 }

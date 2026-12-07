@@ -1124,7 +1124,7 @@ public class CausesOfDeath {
 
     /**
      * The factor today's level of a band's base takes this month: 1 + the sum
-     * over the causes it names of share x (H x aheadNamed() - 1). For a band the
+     * over the causes it names of share x (H x aheadNamed() - undialysed() - 1). For a band the
      * swing does not set it is baseFactor(); for a swung band it is the babies'
      * pneumonia's history and M11's step alone (MED3), and 1 for the children.
      * Exactly 1 from 2024 on, and in every month where no named cause has a
@@ -1136,9 +1136,7 @@ public class CausesOfDeath {
         for (Cause c : CAUSES) {
             double s = todayShare(c, band);
             if (!(s > 0)) continue;
-            double h = todayHistory(c, band, month);
-            double found = aheadNamed(c, band, month, rows);
-            if (found != 1) h *= found;
+            double h = namedHistory(c, band, month, rows);
             if (h != 1) t += s * (h - 1);
         }
         return t;
@@ -1187,12 +1185,50 @@ public class CausesOfDeath {
         return out;
     }
 
-    /** A named cause's H times its named steps found ahead, in a band and month: what todayLevel() sums. */
+    /** A named cause's H times its named steps found ahead, less kidney failure's dialysed not yet dialysed (undialysed()), in a band and month: what todayLevel() sums. */
     private static double namedHistory(Cause c, AgeBand b, int month, MedicalRows rows) {
         double h = todayHistory(c, b, month);
         double found = aheadNamed(c, b, month, rows);
         if (found != 1) h *= found;
+        double u = undialysed(c, b, month, rows);
+        if (u != 0) h -= u;
         return h;
+    }
+
+    /**
+     * The part of a band's named kidney dead today, as a share of today's coded
+     * rate, that are the dialysed's: the band's treated incidence today
+     * (KidneyPool.INCIDENCE; in today's steady pool each treated patient dies
+     * once) over its coded rate, at most the whole, and nought where the band
+     * names none. Adults and seniors are coded below their incidence (2.0 and
+     * 36.7 a 100,000 against 35.2 and 123.3), so all of theirs; the elders'
+     * 213.8 is mostly people never dialysed, who died of it before M4 as after
+     * (USRDS counts the treated alone, DK-40), so 95.3 of it.
+     */
+    public static double dialysedShare(AgeBand b) {
+        if (b == null) return 0;
+        double coded = RATE_2024[Cause.KIDNEY.ordinal()][b.ordinal()] / 100_000;
+        return coded > 0 ? Math.min(1, KidneyPool.INCIDENCE[b.ordinal()] / coded) : 0;
+    }
+
+    /**
+     * What a band's named history of a cause loses in a month because dialysis
+     * has not yet come: for kidney failure, dialysedShare() times one less M4's
+     * ramp (KidneyPool.ramp(), the city's rows), the dialysed whom nobody yet
+     * dialyses; nought for every other cause. The babies and children name no
+     * kidney rate today, so theirs is nought too and their level stays the
+     * swing's (health.md 3.1). WHY (MED5): the dialysed's dying is "already in today's base"
+     * (health.md 6), and before M4 the pool books every new patient's death as
+     * unserved, so a base that kept today's named share whole at 2000's history
+     * counted them twice: 35 a 100,000 in the played city's 1950s against the
+     * US's 18.7 in 1950 (NCHS, DK-43; CausesOfDeathCheck 15). Taking out the
+     * whole named share instead took the elders' never-dialysed too, and their
+     * base then rose from 1981 to 2000, as Canada's 85+ did not.
+     */
+    public static double undialysed(Cause c, AgeBand b, int month, MedicalRows rows) {
+        if (c != Cause.KIDNEY || b == null) return 0;
+        double share = dialysedShare(b);
+        return share > 0 ? share * (1 - KidneyPool.ramp(month, rows)) : 0;
     }
 
     /**
@@ -1242,7 +1278,8 @@ public class CausesOfDeath {
      * A cause's death rate in 1900, per 100,000 people a year, all ages: RATE_1900
      * for the causes of 1900, and for today's five the model's own, each band's
      * share of today's base times its H in January 1900, over 1901's people;
-     * kidney failure's with the pool's whole incidence on top (MED5: nobody is
+     * kidney failure's less its dialysed (undialysed(): nobody is dialysed
+     * before M4) and with the pool's whole incidence instead (MED5: nobody is
      * served before M4, so every new patient dies of it).
      */
     public static double ratePer100k1900(Cause cause) {
@@ -1250,7 +1287,7 @@ public class CausesOfDeath {
         if (!cause.isToday()) return RATE_1900[cause.ordinal()];
         double r = 0;
         for (AgeBand b : BANDS) {
-            r += RATE_2024[cause.ordinal()][b.ordinal()] * todayHistory(cause, b, 1) * PEOPLE_1901[b.ordinal()];
+            r += RATE_2024[cause.ordinal()][b.ordinal()] * (todayHistory(cause, b, 1) - undialysed(cause, b, 1, null)) * PEOPLE_1901[b.ordinal()];
             if (cause == Cause.KIDNEY) r += KidneyPool.incidence(b, 1) * 100_000 * PEOPLE_1901[b.ordinal()];
         }
         return r;
