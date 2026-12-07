@@ -487,8 +487,10 @@ both mailed at 04:16 and mended after the 05:00 restart on the orchestrator's go
   - **The reading: both latent in the kept drawing, not RES5's code.** Each line compares two drawings of one model state, so
     no model change can part them; RES5's diff touches no file in `ui/` (`git diff --stat origin/main...HEAD -- ui` is empty).
     RES5 moves the two played cities (the asks from the founding, the tick), and their pages reach a state where a reused node
-    keeps the layout of its last use, as MED3's path did for KMW1 (a reused node's min width, the same land office). Both
-    harnesses were green on d801fa34f's dry run (RES5 before the tick) and on MED3's gate: the path, not the drawing, moved.
+    keeps the layout of its last use, as MED3's path did for KMW1 (a reused node's min width, the same land office). On
+    d801fa34f's dry run (RES5 before the tick, cbs-gate-RES5-TzfBbUMG) KeptCheck 31's "a plot bought" line was OK (KeptCheck's 14
+    failures there were main's known reds) and SectorPictureCheck passed every check, and main's known reds after MED3's gate hold
+    neither line: the path, not the drawing, moved.
     Filed by contract rule 3 as **KLB1** (ship file, `## queued`: a caused fixture for each, red on main; the laws as they
     are) with four known-reds rows: the two assertions, and SectorPictureCheck's per-section tallies, the failing section's
     and those with no failure (`section %-40s %3d OK %3d FAIL`, which `KnownReds.count()` does not read as counts, so they
