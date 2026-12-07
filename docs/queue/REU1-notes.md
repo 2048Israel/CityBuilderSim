@@ -64,7 +64,30 @@ HousingViewCheck, ten sections. Each fixture causes its condition before the vie
 Sections 1, 2, 6, 7 and 8 are the brief's five fixtures (empty, mixed, parking-short, unsold, fully
 household-owned). Section 9 reconciles them to the city as saved and loaded.
 
-RESULTS
+Results (batch-check, the named set, with compile, maps, Stale 0 firm and tree 0 changed each time):
+
+- **On the gate box at 1eb9353e9** (merged with main 0.9.295), `batch-check.sh KeptCheck
+  HousingViewCheck`: exit 3, known reds only.
+  - HousingViewCheck: 314 checks, 0 failed.
+  - KeptCheck: 17 FAIL lines, all main's (KBM1's bond and Search lines, KLB1's land office after
+    a plot bought). The landlords' pages kept:
+    - every Real Estate page (Operations, The month, The books and Investors, each as a
+      statement too) gives "the redraw and the next equal a page built new" OK;
+    - section 50's homes picture is on the page; each month's redraw hands back 6 of 6
+      pictures and 510 of 510 parts; a month whose view moved repaints it; a redraw in the same
+      month paints nothing; the page equals a page built new at every month (0 differ).
+  - The page tripped neither KMW1 nor KLB1.
+- **On this laptop at a09d66fc1** (merged with main 0.9.293; the box had CL7's dry run):
+  HousingViewCheck 314/0, RES5Check 140/0, SectorPictureCheck all passed (514 s), HomeMarketCheck
+  and PanelPagesCheck green. KeptCheck had three NEW lines, "the kept page and the new page are the
+  same picture at 3 months, to SHADE_LEVELS", in sections 83 (Household money), 108 (Sectors, The
+  chain, picture) and 109 (Retail's The month, wide). None of them is Real Estate's page. Section
+  83 was already red in the laptop's run at c224d43ff, before either merge, and all three are
+  green on the box. They are the laptop's played city: KeptCheck's pixel fixtures are tuned to
+  the box. KeptTimingCheck soft-skipped its timing on the laptop. Its hard verdict on section 52's
+  new page is the ALL dry run's: the game was open on the laptop, so a laptop `--timing` run was
+  stopped as noise.
+- **HousingViewCheck at 387076a42**, run directly on the laptop: 314 checks, 0 failed, 12 s.
 
 ## 4. Calls (★ = a design choice of mine)
 
@@ -109,8 +132,8 @@ RESULTS
   - quoted assumptions: none are shown.
 - **Shared pieces:** none added to or changed in ui/Pieces or ui/Frame. housingStrip is new
   beside cellStrip and reuses stripTop and industryCell unchanged.
-- **KMW1 and KLB1** (queued, not built on): the page did not trip either; see section 3's
-  KeptCheck 50. I mended in my own nodes, not by taking either row's fix. Every property set on a
+- **KMW1 and KLB1** (queued, not built on): the page did not trip either (section 3's
+  KeptCheck on the box). I mended in my own nodes, not by taking either row's fix. Every property set on a
   kept node of mine (tableCell's min width, max width and alignment, the labels' min width, the
   pane's heights) is set on every use, on both sides of any condition, so a reused node carries
   nothing from its last use.
