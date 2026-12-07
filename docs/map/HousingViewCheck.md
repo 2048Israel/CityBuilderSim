@@ -1,4 +1,4 @@
-# HousingViewCheck.java - 1,147 lines · 42 methods · 2 constants · harnesses
+# HousingViewCheck.java - 1,148 lines · 42 methods · 2 constants · harnesses
 
 `ham/citybuildersim/HousingViewCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
@@ -49,9 +49,9 @@
 | 653 | 5 |
 | 680 | 6 |
 | 771 | 7 |
-| 949 | 8 |
-| 1018 | 9 |
-| 1086 | 10 |
+| 950 | 8 |
+| 1019 | 9 |
+| 1087 | 10 |
 
 ## Constants
 
@@ -71,7 +71,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 1091 | **type** `public class HousingViewCheck` | The Real Estate page's homes as figures and as a picture (REU1): HousingView's every figure against the getter it reads, and HousingPicture's boxes to scale and its words against those figures, each on a city built to... |
+| 57 | 1092 | **type** `public class HousingViewCheck` | The Real Estate page's homes as figures and as a picture (REU1): HousingView's every figure against the getter it reads, and HousingPicture's boxes to scale and its words against those figures, each on a city built to... |
 | 68 | 5 | `static void check(String label, boolean ok)` |  |
 | 75 | 3 | `static void expect(String label, String firstBad)` | Fails with the first offender's words, or passes when there is none. |
 | 79 | 3 | `static void same(String label, double got, double want)` |  |
@@ -144,34 +144,34 @@
 | 682 | 10 | `static void parking(Game mixed, Game played)` |  |
 | 694 | 76 | `static void pools(Game g, String which, boolean shortage)` | The parking's pools and the picture's bays and cell for them in one city, `short` when its cars are known to be left with no bay. |
 
-### 7 (lines 771-948)
+### 7 (lines 771-949)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 773 | 8 | `static String sellerWords(HomeMarket.Kind k)` |  |
-| 782 | 3 | `static String rowKey(String seller, int recipe, String dwelling, double ask, int age)` |  |
-| 786 | 48 | `static void listings(Game g)` |  |
-| 836 | 13 | `static void listedOnePage(View v, String which)` | The homes listed are one figure on the page: the legend's hatching and the For sale cell count the same homes. |
-| 850 | 1 | `static void listingRows(Game g, String which)` |  |
-| 853 | 95 | `static void listingRows(Game g, View v, String which)` | The listings of any city against the model's exits and cohorts, the picture's doors and the inventory's own listings. |
+| 773 | 9 | `static String sellerWords(HomeMarket.Kind k)` |  |
+| 783 | 3 | `static String rowKey(String seller, int recipe, String dwelling, double ask, int age)` |  |
+| 787 | 48 | `static void listings(Game g)` |  |
+| 837 | 13 | `static void listedOnePage(View v, String which)` | The homes listed are one figure on the page: the legend's hatching and the For sale cell count the same homes. |
+| 851 | 1 | `static void listingRows(Game g, String which)` |  |
+| 854 | 95 | `static void listingRows(Game g, View v, String which)` | The listings of any city against the model's exits and cohorts, the picture's doors and the inventory's own listings. |
 
-### 8 (lines 949-1017)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 951 | 66 | `static void owned()` |  |
-
-### 9 (lines 1018-1085)
+### 8 (lines 950-1018)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1021 | 31 | `static void diff(String path, Object a, Object b, List<String> out)` | Every place two figure trees differ by more than a rounding, as a path and the two figures. |
-| 1054 | 3 | `static boolean live(String path)` | What a loaded city may read differently: its bills (the month's, live), the common accounts' due as struck now, and the landlords' months of work on site. |
-| 1058 | 27 | `static void reload(String which, Game g)` |  |
+| 952 | 66 | `static void owned()` |  |
 
-### 10 (lines 1086-1147)
+### 9 (lines 1019-1086)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1088 | 59 | `static void words(Game g)` |  |
+| 1022 | 31 | `static void diff(String path, Object a, Object b, List<String> out)` | Every place two figure trees differ by more than a rounding, as a path and the two figures. |
+| 1055 | 3 | `static boolean live(String path)` | What a loaded city may read differently: its bills (the month's, live), the common accounts' due as struck now, and the landlords' months of work on site. |
+| 1059 | 27 | `static void reload(String which, Game g)` |  |
+
+### 10 (lines 1087-1148)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1089 | 59 | `static void words(Game g)` |  |
 
