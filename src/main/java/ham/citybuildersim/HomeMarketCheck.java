@@ -673,10 +673,428 @@ public class HomeMarketCheck {
         oneHomeAHousehold();
         flatshares();
         theCitysLendingRules();
+        ownersThroughLife();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
         System.exit(fails > 0 ? 1 : 0);
+    }
+
+    /* ======= 45: owners through life (HO2) ======= */
+
+    /** The share of the established who retire, and of the young who turn 35, in the months section 45 moves a stage: half, so the homes that move are plain to count. */
+    static final double STAGE_SHARE = .5;
+    /** The factor section 45 lifts a door's quote by to put it past what anyone can pay. */
+    static final double LIFT = 1e3;
+    /** The share of the least owed on a home of a class that section 45 sets the class's quote to, so every owner of the class is under water. */
+    static final double UNDER = .5;
+
+    static String f5(double v) { return String.format("%.5f", v); }
+
+    /**
+     * What a month of stage movers showed the market, captured as it ran by hooks on two lists the model clears as it takes them (the balance's
+     * stage moves, the market's trader searches: private to the model, so set by reflection, and the model's own code runs untouched).
+     */
+    static final class LifeLog {
+        /** The homes the movers brought, by the cell and the class (HouseholdBalance.takeStageMoves()), of the cells the market weighs (a take-home and a door to choose). */
+        final Map<String, java.util.TreeMap<HomeKey, Double>> moved = new java.util.LinkedHashMap<>();
+        /** The door each of those cells would choose as the market read it. */
+        final Map<String, Key> door = new java.util.LinkedHashMap<>();
+        /** The trader searches the market built from them. */
+        final List<HomeMarket.Search> searches = new ArrayList<>();
+        /** The homes brought in all; of them in classes of more bedrooms than their cell's door, of fewer, in the door's own class, and under water (the class's quote not over what is owed on a home). */
+        double brought, above, below, inDoor, under;
+
+        void take(Game g, Map<String, java.util.TreeMap<HomeKey, Double>> in) {
+            HomeMarket hm = marketOf(g);
+            HouseholdBalance b = g.getHouseholdBalance();
+            Map<Key, HomeMarket.Info> infos = hm.infos(g);
+            Map<Key, Double> quote = new java.util.HashMap<>();
+            for (HomeMarket.ClassRow r : hm.snapshot().classes) quote.put(new Key(r.recipe, r.dwelling), r.quote);
+            for (Map.Entry<String, java.util.TreeMap<HomeKey, Double>> e : in.entrySet()) {
+                Household c = b.cellByKey(e.getKey());
+                if (c == null || c.isEmpty() || !(c.disposable() > 0)) continue;
+                HomeMarket.Info best = hm.chosen(g, infos, c);
+                if (best == null) continue;
+                moved.put(e.getKey(), new java.util.TreeMap<>(e.getValue()));
+                door.put(e.getKey(), best.key);
+                int wants = best.stock.dwelling().bedrooms();
+                for (Map.Entry<HomeKey, Double> k : e.getValue().entrySet()) {
+                    double homes = k.getValue();
+                    brought += homes;
+                    HomeMarket.Info own = infos.get(new Key(k.getKey().recipe(), k.getKey().dwelling()));
+                    if (own == null) continue;
+                    int has = own.stock.dwelling().bedrooms();
+                    if (own.key.equals(best.key)) inDoor += homes;
+                    if (has > wants) above += homes;
+                    else if (has < wants) below += homes;
+                    HomePosition p = c.homes.get(k.getKey());
+                    Double q = quote.get(own.key);
+                    if (p != null && p.homes > 0 && q != null && !(q > p.owed() / p.homes)) under += homes;
+                }
+            }
+        }
+
+        /** The homes a cell's traders sought: the seekers of its trader searches. */
+        double sought(String cell) {
+            double t = 0;
+            for (HomeMarket.Search s : searches) if (s.cell().equals(cell)) for (HomeMarket.Group gr : s.groups()) t += gr.seekers();
+            return t;
+        }
+
+        double inClass(String cell, Key key) {
+            double t = 0;
+            java.util.TreeMap<HomeKey, Double> m = moved.get(cell);
+            if (m != null) for (Map.Entry<HomeKey, Double> e : m.entrySet()) if (e.getKey().recipe() == key.recipe() && e.getKey().dwelling().equals(key.dwelling())) t += e.getValue();
+            return t;
+        }
+    }
+
+    static void hookField(Object o, String name, Object value) {
+        try {
+            java.lang.reflect.Field f = o.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            f.set(o, value);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    static LifeLog watch(Game g) {
+        LifeLog log = new LifeLog();
+        hookField(g.getHouseholdBalance(), "stageMoved", new java.util.LinkedHashMap<String, java.util.TreeMap<HomeKey, Double>>() {
+            @Override public void clear() { if (!isEmpty()) log.take(g, this); super.clear(); }
+        });
+        hookField(marketOf(g), "traderSearches", new ArrayList<HomeMarket.Search>() {
+            @Override public void clear() { log.searches.addAll(this); super.clear(); }
+        });
+        return log;
+    }
+
+    /** One month played and its money audited: every month section 45 plays is held to the audit. */
+    static void lifeMonth(Game g, String why) {
+        ParkingCheck.play(g, 0);
+        audited(g, why);
+    }
+
+    /** One month of the stage flows asked, set right before it (the month's own demographics strike the next month's after the market). */
+    static LifeLog stageMonth(Game g, double retire, double ageUp, String why) {
+        LifeLog log = watch(g);
+        g.getHouseholdBalance().setFlows(0, 0, 0, 0, 0, 0, 0, retire, ageUp);
+        lifeMonth(g, why);
+        return log;
+    }
+
+    /**
+     * The live village at the start of section 45: buying on, a pension paid (the founding opens it at zero, OP1, so its retired would have no
+     * take-home, and a cell without one neither buys nor trades as the market reads it), its working cells given the cash to buy what the village
+     * has vacant, and months played until its owners are in the cells' positions.
+     */
+    static Game lifeVillage(String label) {
+        Game g = ownerVillage(label, VACANT_BLOCKS);
+        HomeMarket hm = marketOf(g);
+        hm.setHouseholdBuying(true);
+        g.getEconomyManager().getTaxPolicy().setPensionReplacement(SocialSecurity.DEFAULT_PENSION_REPLACEMENT);
+        for (int m = 0; m < 3; m++) lifeMonth(g, "the village, month " + (m + 1));
+        HouseholdBalance b = g.getHouseholdBalance();
+        for (Household c : b.cells()) if (c instanceof WorkingHousehold && c.households() > 3) b.receiveCash(c.key(), c.households() * 6 * cheapestQuote);
+        bankRoom(g, 20e3 * cheapestQuote);
+        for (int m = 3; m < 7; m++) lifeMonth(g, "the village, month " + (m + 1));
+        return g;
+    }
+
+    static int bedroomsOf(Map<Key, HomeMarket.Info> infos, HomeKey k) {
+        HomeMarket.Info i = infos.get(new Key(k.recipe(), k.dwelling()));
+        return i == null ? -1 : i.stock.dwelling().bedrooms();
+    }
+
+    /** A cell holding homes, the cell its movers go to, one class held (its bedrooms and homes) and the bedrooms the new cell's door has. */
+    record Premise(Household from, Household to, HomeKey held, int has, int wants, double homes) { }
+
+    /**
+     * The village's own premise of a stage move, found and not made: of the established cells (down: they retire to the retired cells of their
+     * tier, every one of which must choose fewer bedrooms than the class) or of the young (up: they move to the established cell of their
+     * shape and tier, which chooses more), the class held in the most homes whose bedrooms the door of the cell it moves to differs from the right way.
+     */
+    static Premise premiseOf(Game g, boolean up) {
+        HomeMarket hm = marketOf(g);
+        Map<Key, HomeMarket.Info> infos = hm.infos(g);
+        HouseholdBalance b = g.getHouseholdBalance();
+        Premise best = null;
+        for (Household from : b.cells()) {
+            if (!(from instanceof WorkingHousehold w) || !(from.households() > 0) || (w.stage() == AdultStage.YOUNG) != up) continue;
+            Household to = null;
+            int wants = Integer.MIN_VALUE;
+            for (Household t : b.cells()) {
+                boolean counterpart = up ? t instanceof WorkingHousehold e && e.stage() == AdultStage.ESTABLISHED && e.shape() == w.shape() && e.tier() == w.tier()
+                        : t instanceof RetiredHousehold r && r.formerTier() == w.tier();
+                if (!counterpart || !(t.households() > 0)) continue;
+                HomeMarket.Info door = hm.chosen(g, infos, t);
+                if (door == null) continue;
+                int br = door.stock.dwelling().bedrooms();
+                if (to == null || br > wants) { to = t; wants = br; }
+            }
+            if (to == null) continue;
+            for (Map.Entry<HomeKey, HomePosition> e : from.homes.entrySet()) {
+                if (e.getKey().lost() || !(e.getValue().homes > 0)) continue;
+                int has = bedroomsOf(infos, e.getKey());
+                double homes = e.getValue().homes * from.households();
+                if (has < 0 || (up ? !(wants > has) : !(wants < has))) continue;
+                if (best == null || homes > best.homes) best = new Premise(from, to, e.getKey(), has, wants, homes);
+            }
+        }
+        return best;
+    }
+
+    /** What the traders' searches of a month would buy of the market as it stands after it: how many asks, their homes, and how many are outside the bedrooms the search was built to look at, and how many searches stand on a class their cell brought. */
+    record Asked(int searches, int asks, double homes, int outside, int tied, int downAsks, int upAsks) { }
+
+    static Asked tradersAsk(Game g, LifeLog log) {
+        HomeMarket hm = marketOf(g);
+        HomeMarket.MonthContext mc = new HomeMarket.MonthContext(g, hm.infos(g));
+        List<HomeMarket.Listing> ls = hm.list(mc);
+        int asks = 0, outside = 0, tied = 0, downAsks = 0, upAsks = 0;
+        double homes = 0;
+        for (HomeMarket.Search s : log.searches) {
+            for (HomeMarket.Purchase p : hm.search(mc, ls, List.of(s))) {
+                int br = mc.infos.get(ls.get(p.listing()).key).stock.dwelling().bedrooms();
+                asks++; homes += p.quantity();
+                if (s.most() < Integer.MAX_VALUE) downAsks++; else upAsks++;
+                if (br < s.fewest() || br > s.most()) outside++;
+            }
+            boolean any = s.fewest() == 0 && s.most() == Integer.MAX_VALUE;     // a home that does not suit looks at every door
+            int own = s.most() == Integer.MAX_VALUE ? s.fewest() - 1 : s.most() + 1;
+            boolean on = any;
+            java.util.TreeMap<HomeKey, Double> m = log.moved.get(s.cell());
+            if (m != null) for (HomeKey k : m.keySet()) on |= bedroomsOf(mc.infos, k) == own;
+            if (on) tied++;
+        }
+        return new Asked(log.searches.size(), asks, homes, outside, tied, downAsks, upAsks);
+    }
+
+    /** Homes of the TRADE kind still for sale, of every cell and class. */
+    static double tradeLeft(HomeMarket hm) {
+        double t = 0;
+        for (HomeMarket.Cohort c : hm.cohorts()) if (c.kind == HomeMarket.Kind.TRADE) t += c.homes;
+        return t;
+    }
+
+    static void ownersThroughLife() {
+        section("45. owners through life (HO2): the home a stage's movers bring is weighed against the door the new stage would choose");
+        Game base = lifeVillage("ho2-life");
+        check("fixture: the village has owners in its cells' positions after the buying months (" + f5(base.getHouseholdBalance().ownerHouseholds()) + " households)",
+                base.getHouseholdBalance().ownerHouseholds() > 0);
+        tradingDown(base);
+        tradingUp(base);
+        staying(base);
+        theSale(base);
+        theSave(base);
+    }
+
+    /**
+     * What a month of stage movers left, held to the model's own account of it: its counts against what the movers brought into the cells that
+     * buy, each cell's traders against the homes it brought that were not at its door, the sellers' homes sold or still listed, and the
+     * traders' searches against the market as it stands (every ask inside the bedrooms its search was built for).
+     */
+    static Asked tradeMonth(Game g, LifeLog l, String what) {
+        HomeMarket hm = marketOf(g);
+        double stage = hm.flow(HomeMarket.STAGE_HOMES), up = hm.flow(HomeMarket.TRADED_UP), down = hm.flow(HomeMarket.TRADED_DOWN), seek = hm.flow(HomeMarket.TRADERS_SEEKING);
+        double closed = hm.closedHomes(5), left = tradeLeft(hm);
+        check(what + ": the cells that buy took in " + f5(stage) + " homes, and the market counted each as they saw it (" + f5(l.brought) + " of " + l.moved.size() + " cells)",
+                stage > 0 && near(stage, l.brought));
+        check("...traded up " + f5(up) + " and down " + f5(down) + ", and the traders it sought for are the two together (" + f5(seek) + "), no more than the movers brought",
+                near(seek, up + down) && seek <= stage * (1 + TOL));
+        check("...and no more down than the homes it brought of more bedrooms than the door its cell would choose (" + f5(l.above) + ")", down <= l.above * (1 + TOL));
+        double sought = 0;
+        boolean cells = true;
+        for (String cell : l.moved.keySet()) {
+            double traded = l.sought(cell), brought = 0;
+            for (double v : l.moved.get(cell).values()) brought += v;
+            cells &= traded <= (brought - l.inClass(cell, l.door.get(cell))) * (1 + TOL) + TOL;
+            sought += traded;
+        }
+        check("...no cell put up homes of the class its stage would choose: each cell's traders are within its movers' homes at other doors (" + f5(l.inDoor) + " stayed at the door, "
+                + f5(stage - seek) + " kept in all)", cells && l.inDoor > 0 && stage > seek && near(sought, seek));
+        boolean ofMovers = true;
+        for (HomeMarket.Cohort c : hm.cohorts()) if (c.kind == HomeMarket.Kind.TRADE) ofMovers &= l.inClass(c.cell, c.key()) > 0;
+        check("...their sales: " + f5(closed) + " homes closed by the traders' sellers and " + f5(left) + " still listed, together the homes put up, a listed one of a cell and class the movers brought",
+                near(closed + left, seek) && closed + left > 0 && ofMovers);
+        check("...the traders' money: " + f5(hm.flow(HomeMarket.NET_TRADE)) + " came back to the cells for the homes traded, the loans paid first", hm.flow(HomeMarket.NET_TRADE) > 0 || closed == 0);
+        Asked a = tradersAsk(g, l);
+        check("...its " + a.searches + " trader searches ask " + f5(a.homes) + " homes in " + a.asks + " asks, each at a door inside the bedrooms its search was built for ("
+                + a.downAsks + " down, " + a.upAsks + " up), every search standing on a class its cell brought", a.asks > 0 && a.outside == 0 && a.tied == a.searches
+                && a.searches > 0);
+        return a;
+    }
+
+    static void tradingDown(Game base) {
+        Game g = reloaded(base, "the established retiring");
+        HomeMarket hm = marketOf(g);
+        Premise p = premiseOf(g, false);
+        check("fixture: an established cell owns homes with more bedrooms than the door its retired cells would choose" + (p == null ? "" : " (" + p.from.key() + ": "
+                + f5(p.homes) + " homes of " + p.has + " bedrooms, the door " + p.wants + ")"), p != null);
+        LifeLog l = stageMonth(g, STAGE_SHARE, 0, "the month the established retire");
+        Asked a = tradeMonth(g, l, "retiring");
+        double down = hm.flow(HomeMarket.TRADED_DOWN);
+        check("retiring: homes were put up to trade down (" + f5(down) + "), and what those sellers seek is fewer bedrooms than the home they sold (" + a.downAsks + " asks, none outside)",
+                down > 0 && a.downAsks > 0 && a.outside == 0);
+        double upBack = hm.flow(HomeMarket.TRADED_UP);
+        check("...and " + f5(upBack) + " were put up to trade up, only because the village's movers hold a mix of classes: the retirees also brought " + f5(l.below) + " homes of fewer bedrooms than the door", upBack <= 0 || l.below > 0);
+    }
+
+    static double tradedUpWhenMoving;
+
+    static void tradingUp(Game base) {
+        Game g = reloaded(base, "the young moving up");
+        HomeMarket hm = marketOf(g);
+        Premise p = premiseOf(g, true);
+        check("fixture: a young cell owns homes with fewer bedrooms than the door its established cell would choose" + (p == null ? "" : " (" + p.from.key() + ": "
+                + f5(p.homes) + " homes of " + p.has + " bedrooms, the door " + p.wants + ")"), p != null);
+        LifeLog l = stageMonth(g, 0, STAGE_SHARE, "the month the young move up");
+        Asked a = tradeMonth(g, l, "moving up");
+        double up = hm.flow(HomeMarket.TRADED_UP);
+        tradedUpWhenMoving = up;
+        check("moving up: homes were put up to trade up (" + f5(up) + "), and what those sellers seek is more bedrooms than the home they sold (" + a.upAsks + " asks, none outside)",
+                up > 0 && a.upAsks > 0 && a.outside == 0);
+    }
+
+    /** The class rows of a market's snapshot, a class's quote set by `to` of its present one. */
+    static HomeMarket.Snapshot requoted(HomeMarket hm, java.util.function.ToDoubleFunction<HomeMarket.ClassRow> to) {
+        HomeMarket.Snapshot s = hm.snapshot();
+        for (HomeMarket.ClassRow r : s.classes) r.quote = to.applyAsDouble(r);
+        return s;
+    }
+
+    static void staying(Game base) {
+        // ---- the door past what anyone can pay: the doors the established would choose, lifted, in the month the young move up
+        Game g = reloaded(base, "doors lifted");
+        HomeMarket hm = marketOf(g);
+        HouseholdBalance b = g.getHouseholdBalance();
+        Map<Key, HomeMarket.Info> infos = hm.infos(g);
+        java.util.Set<Key> doors = new HashSet<>();
+        for (Household c : b.cells()) if (c instanceof WorkingHousehold w && w.stage() == AdultStage.ESTABLISHED && c.households() > 0) {
+            HomeMarket.Info d = hm.chosen(g, infos, c);
+            if (d != null) doors.add(d.key);
+        }
+        double[] was = {0};
+        hm.snapshot().classes.forEach(r -> { if (doors.contains(new Key(r.recipe, r.dwelling))) was[0] += r.quote; });
+        hm.restore(requoted(hm, r -> doors.contains(new Key(r.recipe, r.dwelling)) ? r.quote * LIFT : r.quote));
+        double lifted = 0;
+        for (HomeMarket.ClassRow r : hm.snapshot().classes) if (doors.contains(new Key(r.recipe, r.dwelling))) lifted += r.quote;
+        check("fixture: the " + doors.size() + " doors the established would choose are lifted " + LIFT + " times (their quotes " + f5(was[0]) + " to " + f5(lifted)
+                + "), where unlifted the same young trade up (" + f5(tradedUpWhenMoving) + ")", doors.size() > 0 && lifted > LIFT * was[0] * (1 - TOL) && tradedUpWhenMoving > 0);
+        LifeLog l = stageMonth(g, 0, STAGE_SHARE, "the month the young move up to doors past what anyone can pay");
+        double stage = hm.flow(HomeMarket.STAGE_HOMES), up = hm.flow(HomeMarket.TRADED_UP), seek = hm.flow(HomeMarket.TRADERS_SEEKING);
+        check("a door past what anyone can pay: the movers' " + f5(stage) + " homes come in and none is put up to trade (" + String.format("%.1e", seek) + " homes against " + f5(tradedUpWhenMoving)
+                + " up unlifted): the share of them that can buy a lifted door is nothing, and the homes are kept (" + f5(hm.closedHomes(5)) + " sold, " + f5(tradeLeft(hm)) + " listed)",
+                stage > 0 && near(stage, l.brought) && up <= TOL * tradedUpWhenMoving && seek <= TOL * stage && hm.closedHomes(5) <= TOL * stage && tradeLeft(hm) <= TOL * stage);
+
+        // ---- a home worth less than is owed on it: no owner sells to move
+        Game w = reloaded(base, "homes under water");
+        HomeMarket wm = marketOf(w);
+        Map<Key, Double> leastOwed = new java.util.HashMap<>();
+        for (Household c : w.getHouseholdBalance().cells())
+            for (Map.Entry<HomeKey, HomePosition> e : c.homes.entrySet())
+                if (!e.getKey().lost() && e.getValue().homes > 0) leastOwed.merge(new Key(e.getKey().recipe(), e.getKey().dwelling()), e.getValue().owed() / e.getValue().homes, Math::min);
+        wm.restore(requoted(wm, r -> leastOwed.containsKey(new Key(r.recipe, r.dwelling)) ? UNDER * leastOwed.get(new Key(r.recipe, r.dwelling)) : r.quote));
+        LifeLog u = stageMonth(w, STAGE_SHARE, STAGE_SHARE, "the month the established retire and the young move up, every home worth less than is owed on it");
+        check("an owned class's quote under what is owed on it (" + f5(u.under) + " of the " + f5(u.brought) + " homes brought are under water): no home is put up to trade, "
+                + f5(wm.flow(HomeMarket.STAGE_HOMES)) + " are kept", u.brought > 0 && near(u.under, u.brought) && near(wm.flow(HomeMarket.STAGE_HOMES), u.brought)
+                && wm.flow(HomeMarket.TRADERS_SEEKING) == 0 && wm.flow(HomeMarket.TRADED_UP) == 0 && wm.flow(HomeMarket.TRADED_DOWN) == 0 && wm.closedHomes(5) == 0 && tradeLeft(wm) == 0
+                && u.searches.isEmpty());
+    }
+
+    static void theSale(Game base) {
+        Game g = reloaded(base, "a trade for sale");
+        HomeMarket hm = marketOf(g);
+        Bank bank = g.getBank();
+        HouseholdBalance b = g.getHouseholdBalance();
+        Household buyer = b.cellByKey(richCell);
+        Household source = null;
+        for (Household c : b.cells()) if (source == null && c instanceof WorkingHousehold && c.households() > 1 && c != buyer) source = c;
+        HousingInventory.Stock s = pickClass(g, true, 6, -1);
+        check("fixture: a seller's cell, a rich buyer and a class with vacant homes to put a trade up on", source != null && buyer != null && s != null);
+        if (source == null || buyer == null || s == null) return;
+        Key key = s.key();
+        HomeKey home = new HomeKey(key.recipe(), key.dwelling(), false);
+        double price = classCapital(g, key), rate = hm.rate(g, true);
+        HomeMarket.Snapshot start = hm.snapshot();
+        for (int w = 0; w < 3; w++) {
+            String how = w == 0 ? "sold for what clears it" : w == 1 ? "sold for less than it owes, the sellers' savings cover it" : "sold for less than it owes, their savings pay half of it";
+            final double cut = w == 0 ? 1 : .2;
+            hm.restore(requoted(hm, r -> r.recipe == key.recipe() && r.dwelling.equals(key.dwelling()) ? cut * r.quote : r.quote));
+            giveTitles(g, key, 1);
+            hm.takeIn(g, List.of(new HomeFlow(source.key(), home, totalPosition(1, price, .5 * price, rate, .05 * price, .01 * price, .02 * price, .005 * price))), HomeMarket.Kind.TRADE);
+            HomeMarket.Cohort c = cohortOf(hm, HomeMarket.Kind.TRADE, source.key(), key);
+            HomeMarket.Listing l = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.TRADE, key);
+            if (c == null || l == null) { check("fixture: a TRADE cohort of the seller's cell is put up and listed (" + how + ")", false); continue; }
+            double q = c.homes, gross = l.price * q, owed = c.balance + c.owedLoan + c.owedTax + c.owedFee + c.owedCost, missing = owed - gross;
+            double tax = c.owedTax, interest = c.owedLoan, principal = c.balance, fees = c.owedFee, costs = c.owedCost;
+            check("fixture: a trade put up and listed at the class's quote, " + how + " (price " + f5(gross) + " against " + f5(owed) + " owed)", w == 0 ? gross > owed : missing > 0);
+            source.savings = w == 0 ? source.savings() : w == 1 ? missing / q * 3 : missing / q / 2;
+            double saved = source.savings() * source.households(), own = w == 0 ? 0 : w == 1 ? missing : missing / 2;
+            AshbourneMendsCheck.refreshBank(g);
+            double repaid = bank.getHomeRepaid(), book = bank.getHomeMortgageBook(), written = bank.getHomeWrittenOff(), claimed = bank.getInsuranceClaims();
+            double net = hm.flow(HomeMarket.NET_TRADE), spare = hm.flow(HomeMarket.NET_SPARE), other = hm.flow(HomeMarket.LOSS_OTHER), sold = hm.closedHomes(5);
+            double cTax = hm.flow(HomeMarket.CLAIM_TAX), cInterest = hm.flow(HomeMarket.CLAIM_INTEREST), cPrincipal = hm.flow(HomeMarket.CLAIM_PRINCIPAL),
+                    cFees = hm.flow(HomeMarket.CLAIM_FEES), cCosts = hm.flow(HomeMarket.CLAIM_COSTS), fromSavings = hm.flow(HomeMarket.SPARE_FROM_SAVINGS), still = hm.flow(HomeMarket.OWED_ON_SPARE);
+            HomeMarket.Closed cl = hm.close(g, l, q, buyer.key(), 0);
+            check("...closed whole by the buyer (" + f5(cl.homes()) + " of " + f5(q) + ")", near(cl.homes(), q));
+            // the waterfall of the price and what the sellers' savings add to it: tax, interest, principal, fees, costs, each paid in full before the next is touched
+            double[] claim = {tax, interest, principal, fees, costs}, paidNow = new double[5];
+            double avail = gross + own;
+            for (int k = 0; k < 5; k++) { paidNow[k] = Math.min(claim[k], avail); avail -= paidNow[k]; }
+            check("...the claims paid in their order, tax then interest then principal then fees then costs (" + f5(paidNow[0]) + ", " + f5(paidNow[1]) + ", " + f5(paidNow[2]) + ", " + f5(paidNow[3]) + ", "
+                    + f5(paidNow[4]) + ")", near(hm.flow(HomeMarket.CLAIM_TAX) - cTax, paidNow[0]) && near(hm.flow(HomeMarket.CLAIM_INTEREST) - cInterest, paidNow[1])
+                    && near(hm.flow(HomeMarket.CLAIM_PRINCIPAL) - cPrincipal, paidNow[2]) && near(hm.flow(HomeMarket.CLAIM_FEES) - cFees, paidNow[3])
+                    && near(hm.flow(HomeMarket.CLAIM_COSTS) - cCosts, paidNow[4]));
+            if (w == 0) {
+                close("the loan is paid first: the bank's repaid rises by its balance", bank.getHomeRepaid() - repaid, principal, 1e-9);
+                AshbourneMendsCheck.refreshBank(g);
+                close("...and the bank's household mortgage book falls by it, the buyer's new loan (" + f5(cl.loan()) + ") added", book - bank.getHomeMortgageBook() + cl.loan(), principal, 1e-9);
+                close("the net for a home traded is the price less every claim (" + f5(gross - owed) + ")", hm.flow(HomeMarket.NET_TRADE) - net, gross - owed, 1e-9);
+                close("...and the seller's cell has it in its savings", source.savings() * source.households() - saved, gross - owed, 1e-9);
+                check("...on its own line, no spare home's, and the homes counted under trade (" + f5(hm.closedHomes(5) - sold) + ")", hm.flow(HomeMarket.NET_SPARE) == spare
+                        && near(hm.closedHomes(5) - sold, q) && cohortOf(hm, HomeMarket.Kind.TRADE, source.key(), key) == null);
+            } else {
+                close("a sale short of what is owed: the sellers' savings pay " + f5(own) + " of the " + f5(missing) + " missing", hm.flow(HomeMarket.SPARE_FROM_SAVINGS) - fromSavings, own, 1e-9);
+                close("...taken from the cell's savings", saved - source.savings() * source.households(), own, 1e-9);
+                close("...the rest (" + f5(missing - own) + ") is owed still, by as many as sold", hm.flow(HomeMarket.OWED_ON_SPARE) - still, missing - own, 1e-9);
+                check("...nothing written off, no claim on the treasury, no net, no loss of anyone's", bank.getHomeWrittenOff() == written && bank.getInsuranceClaims() == claimed
+                        && hm.flow(HomeMarket.NET_TRADE) == net && hm.flow(HomeMarket.LOSS_OTHER) == other && cohortOf(hm, HomeMarket.Kind.TRADE, source.key(), key) == null);
+            }
+        }
+        hm.restore(start);
+    }
+
+    static void theSave(Game base) {
+        Game g = reloaded(base, "a trade to save");
+        HomeMarket hm = marketOf(g);
+        HouseholdBalance b = g.getHouseholdBalance();
+        Household source = null;
+        for (Household c : b.cells()) if (source == null && c instanceof WorkingHousehold && c.households() > 1 && !c.key().equals(richCell)) source = c;
+        HousingInventory.Stock s = pickClass(g, true, 3, -1);
+        check("fixture: a seller's cell and a class with vacant homes to put a trade up on", source != null && s != null);
+        if (source == null || s == null) return;
+        Key key = s.key();
+        double price = classCapital(g, key);
+        giveTitles(g, key, 1);
+        hm.takeIn(g, List.of(new HomeFlow(source.key(), new HomeKey(key.recipe(), key.dwelling(), false), totalPosition(1, price, .5 * price, hm.rate(g, true), .05 * price, .01 * price, .02 * price, .005 * price))),
+                HomeMarket.Kind.TRADE);
+        hm.list(g, hm.infos(g));
+        HomeMarket.Cohort c = cohortOf(hm, HomeMarket.Kind.TRADE, source.key(), key);
+        check("fixture: the city holds a trade for sale, listed at its ask (" + (c == null ? "none" : f5(c.homes) + " homes at " + f5(c.ask)) + ")", c != null && c.ask > 0);
+        if (c == null) return;
+        Game back = reloaded(g, "a trade for sale");
+        HomeMarket bm = marketOf(back);
+        HomeMarket.Cohort r = cohortOf(bm, HomeMarket.Kind.TRADE, source.key(), key);
+        check("the trade is kept by the save: its kind, its homes and its ask the same to the bit", r != null && r.kind == HomeMarket.Kind.TRADE && sameBits(r.homes, c.homes) && sameBits(r.ask, c.ask)
+                && jsonOf(hm.snapshot()).equals(jsonOf(bm.snapshot())));
+        lifeMonth(g, "the city that saved a trade, next month");
+        lifeMonth(back, "the city that loaded it, next month");
+        check("the next month plays as the original does: the trade sold or listed the same (" + f5(hm.closedHomes(5)) + " closed, " + f5(tradeLeft(hm)) + " listed; net " + f5(hm.flow(HomeMarket.NET_TRADE)) + ")",
+                sameBits(hm.closedHomes(5), bm.closedHomes(5)) && sameBits(tradeLeft(hm), tradeLeft(bm)) && sameBits(hm.flow(HomeMarket.NET_TRADE), bm.flow(HomeMarket.NET_TRADE))
+                && hm.closedHomes(5) + tradeLeft(hm) > 0);
+        check("...and its market, its positions and its titles stand the same in every figure", identical(hm.snapshot(), bm.snapshot())
+                && identical(g.getHouseholdBalance().homePositionsForSave(), back.getHouseholdBalance().homePositionsForSave()) && identical(invOf(g).forSave(), invOf(back).forSave()));
     }
 
     /* ======= 39: what each loan pays (REV-HO1 1, and its second look) ======= */
