@@ -33,7 +33,23 @@ public final class R1gHProbe {
         for (String s : System.getProperty("r1gh.tests", "").split(",")) if (!s.isBlank()) testAt.add(Integer.parseInt(s.trim()));
         PrintWriter t = testAt.isEmpty() ? null
                 : new PrintWriter(new FileWriter(System.getProperty("r1gh.testsOut", "target/r1gh-tests.txt")), true);
+        // -Dr1gh.rules=minDown,amortizationMonths,stressAdd,gds,tds: the city's credit rules (HO4's levers, the player's) set before
+        // its first month, a counterfactual of the terms; the playtest's player never moves them.
+        String rules = System.getProperty("r1gh.rules");
+        boolean[] set = {rules == null};
         LongPlaytest.passiveObserver = (g, before) -> {
+            if (!set[0]) {
+                String[] v = rules.split(",");
+                CreditRules r = g.getBank().credit();
+                r.set(CreditRules.Dial.MIN_DOWN, Double.parseDouble(v[0]));
+                r.set(CreditRules.Dial.AMORTIZATION, Double.parseDouble(v[1]));
+                r.set(CreditRules.Dial.STRESS_ADD, Double.parseDouble(v[2]));
+                r.set(CreditRules.Dial.GDS, Double.parseDouble(v[3]));
+                r.set(CreditRules.Dial.TDS, Double.parseDouble(v[4]));
+                set[0] = true;
+                System.err.printf("r1gh: rules set at m%d: down %.2f, %d months, stress %.4f, GDS %.2f, TDS %.2f%n", g.getMonth(),
+                        r.minDown(), r.amortizationMonths(), r.stressAdd(), r.gds(), r.tds());
+            }
             if (before) return;
             month(g);
             if (g.getMonth() % every == 0) row(w, g);
@@ -126,6 +142,22 @@ public final class R1gHProbe {
                 HomeLoan.Buyer b = new HomeLoan.Buyer(gr, takeHome, essentials, otherDebt, c.savings(), CellSpread.SAVINGS_SIGMA, HomeLoan.INCOME_SIGMA);
                 cash[k] += h * CellSpread.above(HomeLoan.tiers(b, cheapest, rate, rules)[0].cashIncome(), 1, HomeLoan.INCOME_SIGMA);
             }
+        }
+        // By class, as the working households' mean take-home sees it: the homes standing, the rent asked, the quote (a price over a
+        // year's take-home), the owner's carry (tax, fee, upkeep, heat) and the 5%-down contract payment at the city's rules and rate.
+        double workT = (T[0] + T[1]) / Math.max(1e-12, H[0] + H[1]);
+        HousingInventory inv = g.getBuildingManager().getHousingInventory();
+        for (HousingInventory.Stock st : inv.stock()) {
+            HousingInventory.Key key = st.key();
+            HomeMarket.Charge ch = hm.charge(key);
+            double quote = 0;
+            for (HomeMarket.ClassRow r : hm.snapshot().classes) if (r.recipe == key.recipe() && key.dwelling().equals(r.dwelling)) quote = r.quote;
+            double loanBase = quote * (1 - rules.minDown());
+            double contract = HomeLoan.payment(loanBase * (1 + HomeLoan.premiumRate(rules.minDown(), rules.amortizationMonths())), rate, rules.amortizationMonths());
+            t.printf("m%d class %s %s: homes %.0f (households own %.0f) | over the workers' take-home %.6g: rent asked %.3f, owner carry %.3f (tax %.3f fee %.3f upkeep %.3f heat %.3f), contract %.3f | quote %.2f years' take-home%n",
+                    g.getMonth(), st.recipe().form(), key.dwelling(), st.homes(), inv.owned(key, HousingInventory.Owner.HOUSEHOLD), workT,
+                    market.price(key) / workT, (ch.tax() + ch.fee() + ch.ownerCost() + ch.heat()) / workT, ch.tax() / workT, ch.fee() / workT,
+                    ch.ownerCost() / workT, ch.heat() / workT, contract / workT, quote / (12 * workT));
         }
         for (int k = 0; k < 4; k++) if (H[k] > 0)
             t.printf("m%d %-11s households %.0f take-home/hh %.6g | of take-home: food %.3f essentials %.3f rent %.3f | savings/hh %.6g | food over take-home %.3f of households | cash test passes %.3f%n",

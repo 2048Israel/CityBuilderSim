@@ -103,3 +103,77 @@ to ten in the 1900 city's first half-century.** Every owner carries a loan (1.00
 to 46% (cities over 30,000) of owners mortgaged; the model has no way to own outright (a 30-year loan, and an owner who dies
 or leaves sells). The 1900 town's Real Estate puts most of its stock up for sale from m121 (its RES5 exits: 565-749 homes
 listed a month in a town of 776-1,508 households) and sells 3-5 a year of them.
+
+## 3. What stops a buyer: the tests, as HomeMarket.searches() strikes them
+
+`-Dr1gh.tests=<months>` adds, at those months, the tests each cell that seeks (its wanted share over its owners, BUY_PACE a
+year) would face, with the cell's Buyer struck as `searches()` strikes it (take-home, gross by the row's own ratio,
+essentials = food + the fixed bills before rent, the leases' rent, other debt) and `HomeLoan.tiers()` / `regions()` at the
+city's own rules and rate; the shares are seekers-weighted, each test alone and all of them (`target/r1gh-1900-tests.txt`).
+
+| 1900 city | m12 | m36 | m60 | m120 | m240 | m372 | m600 | m900 | m1200 | m1800 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cheapest class, years of gross | 2.4 | 7.8 | 4.4 | 4.4 | 0.04 | 0 | 0 | 3.0 | 1.4 | 2.6 |
+| pass the savings (5% down + closing tax) | .23 | .35 | .44 | .36 | .51 | 1.00 | 1.00 | .31 | .20 | .17 |
+| pass GDS | .63 | .15 | .24 | .21 | .86 | .82 | .40 | .35 | .52 | .37 |
+| pass TDS | .69 | .18 | .29 | .24 | .80 | .85 | .41 | .39 | .44 | .32 |
+| **pass the cash test** | .54 | .18 | .18 | **.05** | **.09** | **.06** | **.06** | .25 | .28 | .30 |
+| able to buy any class at any tier | .17 | .06 | .10 | .04 | .08 | .06 | .11 | .09 | .10 | .10 |
+
+The cash test (`HomeLoan.cash`: essentials + the contract payment + tax + fee + upkeep within take-home) is what holds
+the 1900 town's buyers from m60, and it holds them **at any price**: from m240 to m600 every class's quote has fallen to
+nothing (the contract payment is 0) and still 91-95% fail it. By stage, every cell, a ratio of sums
+(`target/r1gh-1900d-tests.txt`):
+
+| 1900 city, working households | m12 | m36 | m60 | m120 | m240 | m600 | m900 |
+|---|---|---|---|---|---|---|---|
+| take-home per household (thousands, a month) | .057 | .040 | .050 | .034 | .028-.032 | .054-.064 | .29-.30 |
+| food over take-home | .31-.34 | .49-.52 | .54-.57 | .81-.89 | .71-.95 | .66-.88 | .45-.55 |
+| essentials (food + fixed bills before rent) | .33-.36 | .58-.60 | .62-.63 | 1.22-1.36 | 1.12-1.52 | .95-1.28 | .68-.83 |
+| households whose food is over their take-home | 0 | .09-.15 | .12-.18 | .54-.59 | .33-.63 | .28-.59 | 0-.06 |
+| pass the cash test at the cheapest class | .66-.69 | .29 | .29-.30 | .09-.10 | .11-.22 | .11-.15 | .28-.33 |
+
+Today's city's working households keep food at .08-.29 of take-home over the same months and pass the cash test at
+.42-.99 (`target/r1gh-todayd-tests.txt`); there GDS (.04-.29) and the savings (.18-.41) are what bind. The record for 1901:
+food was 42.5% of a U.S. household's spending (BLS Report 991, *100 Years of U.S. Consumer Spending*, 2006; The Economics
+Daily, bls.gov/opub/ted/2006/may/wk4/art05.htm, READ). **The 1900 town's working households run past their take-home from
+about 1905 to about 1960**: their take-home falls by 40-50% from m12 to m120 while the food basket's cost per household
+rises by about 60%, the fixed bills before rent (the cards' interest and minimum among them) grow to .3-.5 of take-home, and
+the retired (no public pension before 1927) take home a fifth of a worker's.
+
+## 4. The 1900 home by class: owning a free House costs more than renting it
+
+The same months, by class, over the working households' mean take-home: the rent Real Estate asks, the owner's carry as
+`HomeMarket.charge()` strikes it, and the 5%-down contract payment at the quote (`target/r1gh-1900e-tests.txt`). The
+House (C02, H120: the village's 60 founding homes, 165 by m120):
+
+| the House | m12 | m36 | m60 | m120 | m240 | m372 |
+|---|---|---|---|---|---|---|
+| quote, years of take-home | 3.85 | 7.28 | 7.38 | 7.58 | 0.05 | 0.00 |
+| rent asked | .284 | .608 | .632 | .580 | .223 | .309 |
+| owner's carry: tax + upkeep (+ heat, GDS only) | .207 (+0) | .271 (+0) | .601 (+.379) | .646 (+.334) | .518 (+.264) | .549 (+.270) |
+| contract payment, 5% down | .261 | .484 | .538 | .545 | .003 | .000 |
+| own (carry + payment) over rent | 1.65 | 1.24 | 1.80 | 2.05 | 2.34 | 1.78 |
+
+The cottages (C01 H55), the duplexes (C04 D90), the terraces (C05 T100) and the walk-ups (C07) stand alike: from m240 to
+m372 a home that costs nothing to buy costs its owner 1.1 to 4.5 times its rent in tax, fees and upkeep. The House's upkeep
+to its owner is 2.4% of its price a year at m12 and 6.4% at m60 (the tax 3.0% and 1.7%), against the record's 1-2% for
+repairs and 1-2% in tax; its heat, .33-.38 of take-home from m60, is several times the record's fuel and light (about 6% of
+1901's spending, the same report). A Real Estate whose costs per home stand over its rents puts its homes up: from m121 its
+RES5 exits list 565-749 homes a month in a town of 776-1,508 households, and every class's quote falls to nothing by m240.
+
+## 5. The terms do not move it: two counterfactuals
+
+`-Dr1gh.rules=minDown,months,stress,gds,tds` sets the city's credit rules (HO4's levers; the playtest's player never moves
+them) before its first month. One run each, 1,200 months; the 1900 playtest is a chaotic path (the record-terms town grew
+to 10,038 households by m600 against the baseline's 1,508), so read the owner share, not the growth.
+
+| the 1900 city's owners | m60 | m120 | m240 | m360 | m480 | m600 | m720 | m840 |
+|---|---|---|---|---|---|---|---|---|
+| the rules as they are (5% down, 30 years, +2 points, GDS .39, TDS .44) | .011 | .025 | .056 | .069 | .075 | .065 | .134 | .141 |
+| the record's, as near as the dials go (20% down, 15 years, no stress test, GDS .50, TDS .60) | .007 | .012 | .024 | .023 | .018 | .009 | .007 | .006 |
+| the loosest the dials allow (5% down, 40 years, no stress test, GDS .50, TDS .60) | .013 | .032 | .065 | .085 | .084 | .074 | .136 | .140 |
+
+The record's terms were harder still than the dials go (about 50% down, a 5-year interest-only loan, `MIN_DOWN` at most
+.20 here and every loan amortized): they halve the share, the savings test binding harder. The loosest terms add a fifth.
+Neither comes near .30-.49.
