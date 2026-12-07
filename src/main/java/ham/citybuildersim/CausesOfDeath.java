@@ -1199,18 +1199,21 @@ public class CausesOfDeath {
 
     /**
      * The part of a band's named kidney dead today, as a share of today's coded
-     * rate, that are the dialysed's: the band's treated incidence today
-     * (KidneyPool.INCIDENCE; in today's steady pool each treated patient dies
-     * once) over its coded rate, at most the whole, and nought where the band
-     * names none. Adults and seniors are coded below their incidence (2.0 and
-     * 36.7 a 100,000 against 35.2 and 123.3), so all of theirs; the elders'
-     * 213.8 is mostly people never dialysed, who died of it before M4 as after
-     * (USRDS counts the treated alone, DK-40), so 95.3 of it.
+     * rate, that are the dialysed's: the band's treated incidence today, as
+     * Canada's (KidneyPool.INCIDENCE, the US's, at CANADA_OVER_US_INCIDENCE:
+     * the coded rate is Canada's; in today's steady pool each treated patient
+     * dies once) over its coded rate, at most the whole, and nought where the
+     * band names none. Adults and seniors are coded below it (2.0 and 36.7 a
+     * 100,000 against 17.6 and 61.8), so all of theirs; the elders' 213.8 is
+     * mostly people never dialysed, who died of it before M4 as after (USRDS
+     * counts the treated alone, DK-40), so 47.8 of it. WHY CANADA'S (REV-MED5):
+     * at the US's 95.3 the elders lost about 47 a 100,000 of never-dialysed
+     * from their base before M4, the very people this share keeps.
      */
     public static double dialysedShare(AgeBand b) {
         if (b == null) return 0;
         double coded = RATE_2024[Cause.KIDNEY.ordinal()][b.ordinal()] / 100_000;
-        return coded > 0 ? Math.min(1, KidneyPool.INCIDENCE[b.ordinal()] / coded) : 0;
+        return coded > 0 ? Math.min(1, CANADA_OVER_US_INCIDENCE * KidneyPool.INCIDENCE[b.ordinal()] / coded) : 0;
     }
 
     /**
@@ -1266,7 +1269,8 @@ public class CausesOfDeath {
     public static double restUndialysed(AgeBand b, int month, MedicalRows rows) {
         if (b == null || isSwung(b)) return 0;
         double coded = RATE_2024[Cause.KIDNEY.ordinal()][b.ordinal()] / 100_000;
-        double dying = CANADA_OVER_US_INCIDENCE * KidneyPool.INCIDENCE[b.ordinal()] - dialysedShare(b) * coded;
+        double treated = CANADA_OVER_US_INCIDENCE * KidneyPool.INCIDENCE[b.ordinal()];
+        double dying = treated - Math.min(coded, treated);
         if (!(dying > 0)) return 0;
         double ramp = KidneyPool.ramp(month, rows);
         return ramp < 1 ? DIALYSED_REST_SHARE * dying / b.getAnnualMortality() * (1 - ramp) : 0;
