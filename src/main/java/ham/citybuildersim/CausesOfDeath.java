@@ -1241,7 +1241,9 @@ public class CausesOfDeath {
     /**
      * A cause's death rate in 1900, per 100,000 people a year, all ages: RATE_1900
      * for the causes of 1900, and for today's five the model's own, each band's
-     * share of today's base times its H in January 1900, over 1901's people.
+     * share of today's base times its H in January 1900, over 1901's people;
+     * kidney failure's with the pool's whole incidence on top (MED5: nobody is
+     * served before M4, so every new patient dies of it).
      */
     public static double ratePer100k1900(Cause cause) {
         if (cause == null) return 0;
@@ -1249,6 +1251,7 @@ public class CausesOfDeath {
         double r = 0;
         for (AgeBand b : BANDS) {
             r += RATE_2024[cause.ordinal()][b.ordinal()] * todayHistory(cause, b, 1) * PEOPLE_1901[b.ordinal()];
+            if (cause == Cause.KIDNEY) r += KidneyPool.incidence(b, 1) * 100_000 * PEOPLE_1901[b.ordinal()];
         }
         return r;
     }
