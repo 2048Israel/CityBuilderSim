@@ -18,6 +18,9 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.295 — R1g-H, the 1900 home once mortgages exist: bought or rented (a study) — 2026-12-07, ready, see docs/queue/R1g-H-notes.md
+A measure, no model change. The playtest's 1900 city owns .004-.131 of its homes by window (.056 over 1910-1930), against the census's .30 (1901) to .46-.49 (1921-1931) for a Canadian city, mostly owned outright on loans of half the price for five years; today's city .20-.23 past its 100th year against 66%. What holds the 1900 buyers is not the mortgage: from about 1905 to 1960 the town's working households spend .5-.95 of their take-home on food (42.5% of a 1901 budget, BLS) and the cards take more, so the cash test fails 91-95% at any price, and a home costs 1.05-3.0 times its rent to keep. The loosest credit terms the dials allow add a fifth to the share; the record's halve it. The 1900 home stays rented for now; the cause is queued as VB1, the 1900 terms after it. The probe that measures it, on the playtest itself, is `docs/studies/r1g-h/`.
+
 ### 0.9.294 — CL7, the industry ring counts every box the map draws — 2026-12-07, ready, see docs/queue/CL7-notes.md
 LongPlaytest's ring watch (CL3) now counts every box the map draws: each
 district plan's, and the band's packing at the city's edge, which lives in the
