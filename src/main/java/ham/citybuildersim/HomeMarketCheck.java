@@ -3610,8 +3610,10 @@ public class HomeMarketCheck {
         HomeMarket.Cohort listed = cohortOf(hm, HomeMarket.Kind.ESTATE, source.key(), key);
         System.out.printf("   the estate's row asks %.9f (%.9f before its listing), the quote %.9f, its lot %.9f for %.3f homes%n",
                 listed.ask, e1.ask, hm.quote(key), lst == null ? 0 : lst.price, lst == null ? 0 : lst.left);
-        check("the estate lists everything it holds at its own ask, the quote it came in at, nothing offered yet to mark down", lst != null
-                && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - listed.ask) < 1e-9 * price && Math.abs(listed.ask - hm.quote(key)) < 1e-9 * price);
+        // (RES5's second delta look: the quote read down to the ask grid, HomeMarket.gridFloor(), a step under it at the most)
+        check("the estate lists everything it holds at its own ask, the quote it came in at read down to the ask grid, nothing offered yet to mark down",
+                lst != null && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - listed.ask) < 1e-9 * price
+                && Math.abs(listed.ask - hm.gridFloor(hm.quote(key))) < 1e-9 * price);
         if (lst == null) return;
         double q = .6 * lst.left, f = q / e1.homes, gross = lst.price * q, down = HomeLoan.DOWN_TIERS[0];
         double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, AM) * base, loan = base + premium, tax = HomeLoan.CLOSING_TAX * gross;

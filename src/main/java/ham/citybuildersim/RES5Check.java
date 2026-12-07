@@ -29,18 +29,24 @@ import java.util.Map;
  * 10. a partial sale leaves the row and its ask; the last sale ends the row;
  * 11. a city saved mid-marketing and loaded asks and closes the next month as the city that saved;
  * 12. a redenomination scales the asks and the tick together;
- * 13. rows meet where their asks agree: months of exits never hold two rows of a class and intent at one ask nor more than ROWS_APART,
- *     every row reaching the tick is one row there, and a thousand times the homes make no more rows.
+ * 13. rows meet where their asks agree, on the ask grid: months of exits never hold two rows of a class and intent at one ask, every ask
+ *     is a grid point, a class and intent holds no more rows than the months it put homes up in nor than the grid's points from the tick
+ *     to its dearest ask, every row reaching the tick is one row there, and a thousand times the homes make no more rows.
  * The stranger review's (REV-RES5, on 786f08f2c), each through the search or the month as a player's city reaches it:
  * 14. an exit's let homes of a class at several asks are several offers to its tenants: a fresh, dearer ask hides no older, cheaper one;
  * 15. what tenants ask of their exit homes and do not get when the homes run out is not the class's demand: its quote stays its twin's;
  * 16. a fresh inflow a month or two after a markdown lifts no continuing row's ask: fresh homes are a row and a lot of their own;
  * 17. a quote under the tick strikes no ask under it, and nothing closes under it.
  * Its delta look (on 1553f908f, where rows listed about as long met at the lower ask):
- * 18. no row's ask falls faster than its own schedule: homes taken in at 100 and then 120 ask 98.01 and 118.80 a month on, and homes
- *     entering beside an ancient row at the tick keep their own markdown, month after month past the old cap;
- * 19. a seller past ROWS_APART asks of a class: the two nearest meet at the lower, so no ask rises, the oldest first in a steady market,
- *     the rest on their own schedules.
+ * 18. no row's ask falls faster than its own schedule: homes taken in at a quote and a month later at 20% over it ask their own grid
+ *     points less a step a month on, and homes entering beside an ancient row at the tick keep their own markdown, month after month.
+ * Its second (on 80cfab01a, where a seller past twelve asks met its two nearest at the lower, again and again, and the reform keyed the
+ * rows with that cap before it scaled the flows):
+ * 19. each home's ask, put up beside a seller's rows month after month for ten years at a quote steady, rising, falling and wandering,
+ *     stays under its own schedule by less than JOIN_STEPS + 1 markdowns and never rises; at a steady quote a seller adds a row at most
+ *     every JOIN_STEPS + 1 months, and never more rows than the grid's points;
+ * 20. a redenomination with a thirteenth exit row put up since the month's keying changes no row: every ask, the tick and every flow
+ *     scaled once, no markdown, and what the rows ask foots before and after.
  */
 public class RES5Check {
 
@@ -91,7 +97,7 @@ public class RES5Check {
         unbuilt();
         section("12. a redenomination scales the asks and the tick together");
         redenomination();
-        section("13. rows meet where their asks agree: at one ask, at the tick, and never more rows for more homes");
+        section("13. rows meet where their asks agree, on the ask grid: at one ask, at the tick, and never more rows for more homes");
         bounded();
         section("14. an exit's let homes at several asks are several offers to their tenants: a dearer ask hides no cheaper one");
         tenantBands();
@@ -103,8 +109,11 @@ public class RES5Check {
         subTick();
         section("18. no row's ask falls faster than its own schedule: not beside a cheaper row, not beside one at the tick");
         ownSchedule();
-        section("19. a seller past ROWS_APART asks of a class: the two nearest meet at the lower, and no ask rises");
-        rowsApart();
+        section("19. each home's ask against its own schedule, for years of homes put up beside a seller's rows: never over it, nor JOIN_STEPS + 1 steps under");
+        eachHome();
+        joinedMonths();
+        section("20. a currency reform changes no market: a thirteenth row put up since the month's keying, then a redenomination");
+        reform();
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
@@ -268,7 +277,8 @@ public class RES5Check {
         double quote = hm.quote(key);
         hm.exit(g, templateOf(g, key), 2, HomeMarket.Intent.ORDINARY);
         HomeMarket.Exit e0 = exitOf(hm, key, HomeMarket.Intent.ORDINARY, 0);
-        check("fixture: the exit's row is struck at the class's quote (" + quote + ")", e0 != null && quote > 0 && Math.abs(e0.ask - quote) <= 1e-12 * quote);
+        check("fixture: the exit's row is struck at the class's quote (" + quote + ") read down to the ask grid", e0 != null && quote > 0 && Math.abs(e0.ask - hm.gridFloor(quote)) <= 1e-12 * quote
+                && e0.ask <= quote && e0.ask > quote * (1 - HomeMarket.MARKDOWN));
         if (e0 == null) return;
         double homes = e0.homes, ask = e0.ask, owned0 = HomeMarketCheck.invOf(g).owned(key, Owner.REAL_ESTATE);
         boolean exact = true, flows = true, noTrade = true, held = true;
@@ -321,8 +331,8 @@ public class RES5Check {
         hm.takeIn(g, List.of(new HouseholdBalance.HomeFlow(cell.key(), new Household.HomeKey(key.recipe(), key.dwelling(), false),
                 HomeMarketCheck.totalPosition(3, quote, 0, .05, 0, 0, 0, 0))), HomeMarket.Kind.ESTATE);
         HomeMarket.Cohort c0 = estateOf(hm, key);
-        check("fixture: an estate's three homes taken in, asking the class's quote (" + quote + ")", c0 != null && Math.abs(c0.ask - quote) <= 1e-12 * quote);
-        close("...what came in is its own flow: three homes at the quote", hm.flow(HomeMarket.COHORT_VALUE_IN), 3 * quote, 1e-12);
+        check("fixture: an estate's three homes taken in, asking the class's quote (" + quote + ") read down to the ask grid", c0 != null && Math.abs(c0.ask - hm.gridFloor(quote)) <= 1e-12 * quote);
+        close("...what came in is its own flow: three homes at that ask", hm.flow(HomeMarket.COHORT_VALUE_IN), 3 * hm.gridFloor(quote), 1e-12);
         if (c0 == null) return;
         double ask = c0.ask, value0 = hm.cohortValue();
         boolean exact = true, flows = true, identity = true;
@@ -377,7 +387,7 @@ public class RES5Check {
         double mean1 = hm.exitValue() / hm.exitHomes();
         System.out.printf("   the old row %,.4f -> %,.4f; the new homes ask %,.4f; the class's mean ask %,.4f -> %,.4f%n",
                 old0.ask, old1 == null ? Double.NaN : old1.ask, fresh == null ? Double.NaN : fresh.ask, mean0, mean1);
-        check("the new homes are a row of their own, at the quote", fresh != null && in > 0 && Math.abs(fresh.ask - hm.quote(key)) <= 1e-12 * fresh.ask);
+        check("the new homes are a row of their own, at the quote read down to the ask grid", fresh != null && in > 0 && Math.abs(fresh.ask - hm.gridFloor(hm.quote(key))) <= 1e-12 * fresh.ask);
         check("...the old row fell its markdown all the same, its homes apart", old1 != null && Math.abs(old1.ask - old0.ask * (1 - HomeMarket.MARKDOWN)) <= 1e-12 * old0.ask
                 && old1.homes == old0.homes);
         check("...the class's mean ask rose, by composition", mean1 > mean0);
@@ -774,14 +784,20 @@ public class RES5Check {
             java.util.Set<String> asks = new java.util.HashSet<>();
             for (HomeMarket.Exit e : hm.exits()) apart &= asks.add(e.key() + "/" + e.intent + "/" + Double.doubleToLongBits(e.ask));
         }
-        int bound = classes * HomeMarket.Intent.values().length * HomeMarket.ROWS_APART, fullest = 0;
+        int fullest = 0, points = 0;
+        boolean onGrid = true;
         Map<String, Integer> perSeller = new java.util.HashMap<>();
-        for (HomeMarket.Exit e : hm.exits()) fullest = Math.max(fullest, perSeller.merge(e.key() + "/" + e.intent, 1, Integer::sum));
-        System.out.printf("   %d months of exits of every form, of both intents: at most %d rows, the bound %d (%d classes x 2 intents x ROWS_APART %d); a class and intent's most %d%n",
-                months, most, bound, classes, HomeMarket.ROWS_APART, fullest);
+        for (HomeMarket.Exit e : hm.exits()) {
+            fullest = Math.max(fullest, perSeller.merge(e.key() + "/" + e.intent, 1, Integer::sum));
+            onGrid &= e.ask == hm.askAt(hm.stepOf(e.ask));
+            points = Math.max(points, hm.stepOf(e.ask) + 1);
+        }
+        System.out.printf("   %d months of exits of every form, of both intents: at most %d rows (%d classes); a class and intent's most %d, in %d months"
+                + " of putting homes up, of %d grid points from the tick to the dearest ask%n", months, most, classes, fullest, months / 2, points);
         check("no two rows of a class and intent ever ask the same: rows at one ask are one", apart);
-        check("...and a class and intent holds ROWS_APART rows at most, though it put homes up in " + months / 2 + " months", most > 0 && most <= bound
-                && fullest == HomeMarket.ROWS_APART);
+        check("...every ask a point of the grid, and a class and intent no more rows than the months it put homes up in, nor than the grid's points"
+                + " from the tick to its dearest ask (a quote falling faster than the markdown strikes each month's homes under every row before)",
+                most > 0 && onGrid && fullest <= months / 2 && fullest <= points);
         // every row within a markdown of the tick, each at an ask of its own: a month on, a class and intent is one row there
         HomeMarket.Snapshot near = hm.snapshot();
         java.util.Set<String> pairs = new java.util.HashSet<>();
@@ -935,6 +951,7 @@ public class RES5Check {
         return homes;
     }
 
+    static double soldHomes(HomeMarket hm) { return hm.closedHomes(1) + hm.closedHomes(2) + hm.closedHomes(3) + hm.closedHomes(4); }
     static double soldValue(HomeMarket hm) { return hm.closedValue(1) + hm.closedValue(2) + hm.closedValue(3) + hm.closedValue(4); }
 
     /**
@@ -992,7 +1009,7 @@ public class RES5Check {
             came &= f[0]; own &= f[1] && f[2];
         }
         check("fixture: a month and two months after the first homes were listed and marked down, fresh ones taken in by the month's intake", came);
-        check("...are listed as a lot of their own at the quote they came in at, never a marked-down row's ask, a leaver's and an exit's alike", own);
+        check("...are listed as a lot of their own at the quote they came in at (read down to the ask grid), never a marked-down row's ask, a leaver's and an exit's alike", own);
     }
 
     /**
@@ -1021,7 +1038,7 @@ public class RES5Check {
         double leavers0 = cohortHomes(hm, HomeMarket.Kind.OUTBOUND, key);
         hm.intakeFlows(g, g.getHouseholdBalance());
         boolean came = cohortHomes(hm, HomeMarket.Kind.OUTBOUND, key) > leavers0 + 2.5;
-        double freshC = Math.max(hm.tick(), hm.quote(key)), freshE = Math.max(hm.tick(), hm.quote(key2));
+        double freshC = hm.gridFloor(hm.quote(key)), freshE = hm.gridFloor(hm.quote(key2));
         boolean cohortLot = false, exitLot = false;
         StringBuilder lots = new StringBuilder();
         for (HomeMarket.Listing l : hm.list(new HomeMarket.MonthContext(g, hm.infos(g)))) {
@@ -1118,9 +1135,10 @@ public class RES5Check {
     /**
      * No row's ask falls faster than its own schedule, the quote it came in at less MARKDOWN for each month listed (REV-RES5's delta look on
      * 1553f908f: rows listed about as long met at the lower ask, so homes taken in at 100 and a month later at 120 both asked 98.01 a month on,
-     * the younger cut after one month listed; and past the cap every entering row met an ancient one at the tick and asked the tick). Through
-     * the month: a leaver's homes, taken in by the month's intake, and an exit's, in one class (Real Estate bids for no leaver's homes in a
-     * class it is selling out of), nobody buying.
+     * the younger cut after one month listed; and past the cap every entering row met an ancient one at the tick and asked the tick). Asks
+     * are points of the grid (HomeMarket.askAt()), so a fresh ask is the quote's point, under it by less than a step, and a month's markdown
+     * is a step. Through the month: a leaver's homes, taken in by the month's intake, and an exit's, in one class (Real Estate bids for no
+     * leaver's homes in a class it is selling out of), nobody buying.
      */
     static void ownSchedule() {
         double cut = 1 - HomeMarket.MARKDOWN;
@@ -1137,11 +1155,14 @@ public class RES5Check {
         hm.month(g);
         putUp(g, hm, t, hk, key, 1.2 * q);                                // ...a month later, 120
         hm.month(g);
-        boolean[] older = onSchedule(hm, key, 2, q * cut * cut), younger = onSchedule(hm, key, 1, 1.2 * q * cut);
+        double older = hm.askAt(hm.stepOf(hm.gridFloor(q)) - 2), younger = hm.askAt(hm.stepOf(hm.gridFloor(1.2 * q)) - 1);
+        boolean[] o = onSchedule(hm, key, 2, older), y = onSchedule(hm, key, 1, younger);
         System.out.printf("   homes taken in at 100, then 120 a month later; a month on, as many months listed:%s%n", asksOf(hm, key, q));
-        check("fixture: the homes taken in at 100 ask 98.01 after two months listed, a leaver's and an exit's", older[0] && older[1]);
-        check("homes taken in at 120 ask 118.80 after their first month listed, beside them: a leaver's", younger[0]);
-        check("...and an exit's", younger[1]);
+        check("fixture: the homes taken in at 100 ask their point two steps down, a leaver's and an exit's (98.01 less under a step)", o[0] && o[1]
+                && older <= q * cut * cut * (1 + 1e-12) && older > q * cut * cut * cut);
+        check("homes taken in at 120 ask their own point a step down after their first month listed (118.80 less under a step): a leaver's",
+                y[0] && younger <= 1.2 * q * cut * (1 + 1e-12) && younger > 1.2 * q * cut * cut);
+        check("...and an exit's", y[1]);
 
         // ---- an ancient row at the tick, and homes entering beside it
         Game g2 = city("res5-ancient");
@@ -1158,13 +1179,14 @@ public class RES5Check {
         for (HomeMarket.Exit e : snap.exits) if (e.key().equals(key2)) { e.ask = hm2.tick(); e.age = 100; }
         for (HomeMarket.Cohort c : snap.cohorts) if (c.kind == HomeMarket.Kind.OUTBOUND && c.key().equals(key2)) { c.ask = hm2.tick(); c.age = 100; }
         hm2.restore(snap);
-        double fresh = Math.max(hm2.tick(), hm2.quote(key2)), want = fresh;
+        double fresh = hm2.gridFloor(hm2.quote(key2));
+        int step = hm2.stepOf(fresh);
         putUp(g2, hm2, t2, hk2, key2, hm2.quote(key2));
         int months = 30, keptC = 0, keptE = 0;
         boolean ancient = true;
         for (int n = 1; n <= months; n++) {
             hm2.month(g2);
-            want = Math.max(hm2.tick(), want * cut);
+            double want = hm2.askAt(step - n);
             boolean[] a = onSchedule(hm2, key2, 100 + n, hm2.tick()), f = onSchedule(hm2, key2, n, want);
             ancient &= a[0] && a[1];
             if (f[0] && keptC == n - 1) keptC = n;
@@ -1173,92 +1195,240 @@ public class RES5Check {
         System.out.printf("   an ancient row at the tick; homes entering beside it at %.4f keep their own schedule %d months (a leaver's), %d (an exit's) of %d:%s%n",
                 fresh, keptC, keptE, months, asksOf(hm2, key2, fresh));
         check("fixture: the ancient rows ask the tick still, a leaver's and an exit's, listed " + (100 + months) + " months", ancient);
-        check("homes entering beside an ancient row at the tick ask their own quote less MARKDOWN a month, every month of " + months
+        check("homes entering beside an ancient row at the tick ask their own point less a step a month, every month of " + months
                 + " (past the old cap's 21): a leaver's", keptC == months);
         check("...and an exit's", keptE == months);
     }
 
-    /** {the leavers' rows of a class, its exit rows}, each a row's {months listed, ask, homes}. */
-    static List<List<double[]>> rowsOf(HomeMarket hm, Key key) {
-        List<double[]> c = new ArrayList<>(), e = new ArrayList<>();
-        for (HomeMarket.Cohort r : hm.cohorts()) if (r.kind == HomeMarket.Kind.OUTBOUND && r.key().equals(key) && !r.insured) c.add(new double[] {r.age, r.ask, r.homes});
-        for (HomeMarket.Exit r : hm.exits()) if (r.key().equals(key) && r.intent == HomeMarket.Intent.ORDINARY) e.add(new double[] {r.age, r.ask, r.homes});
-        return List.of(c, e);
+    /* ================ 19 and 20: its delta look's (REV-RES5 on 80cfab01a) ================ */
+
+    /** A seller's rows of a class, the leavers' (uninsured) or the exit's (ordinary), as their points of the grid and the homes at each; null if a row asks off the grid. */
+    static Map<Integer, Double> points(HomeMarket hm, Key key, boolean leavers) {
+        Map<Integer, Double> out = new java.util.TreeMap<>();
+        if (leavers) {
+            for (HomeMarket.Cohort r : hm.cohorts()) if (r.kind == HomeMarket.Kind.OUTBOUND && r.key().equals(key) && !r.insured) {
+                int p = hm.stepOf(r.ask);
+                if (r.ask != hm.askAt(p) || out.containsKey(p)) return null;
+                out.put(p, r.homes);
+            }
+        } else {
+            for (HomeMarket.Exit r : hm.exits()) if (r.key().equals(key) && r.intent == HomeMarket.Intent.ORDINARY) {
+                int p = hm.stepOf(r.ask);
+                if (r.ask != hm.askAt(p) || out.containsKey(p)) return null;
+                out.put(p, r.homes);
+            }
+        }
+        return out;
     }
 
-    /** Every row asks its oldest homes' schedule, the quote q less MARKDOWN for each month listed, to a rounding. */
-    static boolean onSchedule(List<double[]> rows, double q) {
-        boolean ok = !rows.isEmpty();
-        for (double[] r : rows) ok &= Math.abs(r[1] - q * Math.pow(1 - HomeMarket.MARKDOWN, r[0])) <= 1e-12 * q;
-        return ok;
+    /** What a seller's homes put up so far ask after month `now`, by the model: each intake {month, quote, entry point, homes} its entry less a point a month listed. */
+    static Map<Integer, Double> model(List<double[]> intakes, int now) {
+        Map<Integer, Double> out = new java.util.TreeMap<>();
+        for (double[] in : intakes) out.merge(Math.max(0, (int) in[2] - (now - (int) in[0] + 1)), in[3], Double::sum);
+        return out;
+    }
+
+    /** The one point at which `after` holds `homes` more than `before`, the rest the same; -1 if not so. */
+    static int added(Map<Integer, Double> before, Map<Integer, Double> after, double homes) {
+        if (after == null) return -1;
+        int at = -1;
+        java.util.Set<Integer> all = new java.util.TreeSet<>(after.keySet());
+        all.addAll(before.keySet());
+        for (int p : all) {
+            double d = after.getOrDefault(p, 0.0) - before.getOrDefault(p, 0.0);
+            if (Math.abs(d - homes) <= 1e-9) { if (at >= 0) return -1; at = p; }
+            else if (Math.abs(d) > 1e-9) return -1;
+        }
+        return at;
     }
 
     /**
-     * A seller's homes of a class put up every month at one quote, a leaver's (the month's intake) and an exit's, ROWS_APART + 1 months:
-     * the seller's ROWS_APART + 1 asks are ROWS_APART after the month, the two oldest met at the older's ask, every other row on its own
-     * schedule, no ask above its own, the cut booked as markdown; then homes put up 0.1% over its youngest row's ask meet that row, the
-     * nearest, and the oldest keep their schedule. WHY: rows meet only at one ask (section 18), so without a cap a seller's rows were as
-     * many as its months of homes unsold (SaveFileCheck's city: 55,353 rows, past its heap); capRows() bends the second law, bounded.
+     * Each home's ask against its own schedule, for years: a seller's homes of a class put up every month, a leaver's (the month's intake) and
+     * an exit's while Real Estate has titles to put up, at a quote held two years, then rising 5% a month for one, falling 4% a month for one,
+     * then a walk of steps up to 6% either way, the asks far over what anyone can pay, nobody buying. Each month every intake's homes are
+     * found where the rule puts them (the point it entered at, joining a row of the seller's at most JOIN_STEPS under its own, less a point a
+     * month listed), the seller's rows are those points and no others, and each intake's ask is its own schedule, the quote it came in at less
+     * MARKDOWN a month listed, less under JOIN_STEPS + 1 steps and never over it, every month. WHY (REV-RES5's delta look on 80cfab01a): the
+     * cap that met a seller's two nearest asks at the lower bounded its rows but not a home's cut: a met row could be the dearer again, and
+     * thirteen asks far apart cut far more than 1%; section 19's old check stopped at the first meeting.
      */
-    static void rowsApart() {
-        int cap = HomeMarket.ROWS_APART;
+    static void eachHome() {
         double cut = 1 - HomeMarket.MARKDOWN;
-        Game g = city("res5-apart");
+        int join = HomeMarket.JOIN_STEPS, months = 120, steady = 24;
+        Game g = city("res5-each-home");
         HomeMarket hm = HomeMarketCheck.marketOf(g);
         HousingInventory.Stock s = freehold(g);
         if (s == null) { check("fixture: a freehold class", false); return; }
         Key key = s.key();
         BuildingsTemplate t = templateOf(g, key);
         Household.HomeKey hk = new Household.HomeKey(key.recipe(), key.dwelling(), false);
-        HomeMarketCheck.giveTitles(g, key, cap + 3);
-        double q = hm.quote(key);
-        boolean below = true, scheduled = true, identity = true;
-        for (int month = 1; month <= cap + 1; month++) {
-            putUp(g, hm, t, hk, key, q, 1);
-            double before = hm.cohortValue() + hm.exitValue(), sold0 = soldValue(hm);
-            hm.month(g);
-            List<List<double[]>> rows = rowsOf(hm, key);
-            for (List<double[]> side : rows) for (double[] r : side) below &= r[1] <= q * Math.pow(cut, r[0]) * (1 + 1e-12);
-            if (month <= cap) scheduled &= onSchedule(rows.get(0), q) && onSchedule(rows.get(1), q) && rows.get(0).size() == month && rows.get(1).size() == month;
-            double in = hm.flow(HomeMarket.COHORT_VALUE_IN) + hm.flow(HomeMarket.EXIT_VALUE_IN), md = hm.flow(HomeMarket.MARKDOWN_COHORTS) + hm.flow(HomeMarket.MARKDOWN_EXITS);
-            double sold = soldValue(hm) - sold0 + hm.flow(HomeMarket.EXIT_VALUE_SOLD);
-            identity &= Math.abs(hm.cohortValue() + hm.exitValue() - (before + in - sold - md)) <= 1e-9 * Math.max(1, before);
-        }
-        List<List<double[]>> rows = rowsOf(hm, key);
-        StringBuilder ages = new StringBuilder();
-        for (double[] r : rows.get(1)) ages.append(String.format(" %d:%.2f(%.0f)", (int) r[0], 100 * r[1] / q, r[2]));
-        System.out.printf("   %d months of homes at one quote; the exit's rows, months listed:ask per 100 (homes):%s%n", cap + 1, ages);
-        check("fixture: " + cap + " months of homes at one quote, a leaver's and an exit's each month, each a row of its own on its schedule", scheduled);
-        boolean held = rows.get(0).size() == cap && rows.get(1).size() == cap;
-        boolean oldest = true;
-        for (int side = 0; side < 2; side++) {
-            double most = 0, homes = 0;
-            for (double[] r : rows.get(side)) if (r[0] > most) { most = r[0]; homes = r[2]; }
-            double each = 0;
-            for (double[] r : rows.get(side)) if (r[0] == 1) each = r[2];
-            oldest &= most == cap + 1 && Math.abs(homes - 2 * each) <= 1e-9 * homes;
-        }
-        check("a seller's " + (cap + 1) + " asks of a class are " + cap + " after the month, a leaver's and an exit's", held);
-        check("...the two oldest met at the older's ask: its row holds both months' homes", oldest);
-        check("...every row asks its oldest homes' schedule, the rest their own (" + cap + " months listed, the quote less MARKDOWN a month)",
-                onSchedule(rows.get(0), q) && onSchedule(rows.get(1), q));
-        check("...no ask ever above its own schedule: a meeting lifts none", below);
-        check("...what the rows ask is what they asked, plus what came in, less sales and markdown: the cut is markdown", identity);
-        // homes put up 0.1% over the seller's youngest row: that pair is the nearest, not the oldest
-        double young = q * cut;
-        putUp(g, hm, t, hk, key, young * 1.001, 1);
-        hm.month(g);
-        rows = rowsOf(hm, key);
-        boolean nearest = true;
-        for (int side = 0; side < 2; side++) {
-            boolean old = false, fresh = false;
-            for (double[] r : rows.get(side)) {
-                old |= r[0] == cap + 2 && Math.abs(r[1] - q * Math.pow(cut, cap + 2)) <= 1e-12 * q;
-                fresh |= r[0] == 2 && Math.abs(r[1] - q * cut * cut) <= 1e-12 * q;
-                nearest &= !(r[0] == 1);
+        double each = .1;
+        HomeMarketCheck.giveTitles(g, key, each * months + 1);
+        double q = 50 * hm.quote(key);
+        java.util.Random walk = new java.util.Random(19);
+        List<double[]> leavers = new ArrayList<>(), exits = new ArrayList<>();
+        boolean found = true, onlyThese = true, within = true, never = true, nobody = true;
+        double worst = 1, best = 0;
+        int mostL = 0, mostE = 0, steadyL = 0, steadyE = 0, exitMonths = 0;
+        Map<Integer, Double> lastL = new java.util.TreeMap<>(), lastE = new java.util.TreeMap<>();
+        for (int month = 1; month <= months; month++) {
+            if (month > steady && month <= steady + 12) q *= 1.05;
+            else if (month > steady + 12 && month <= steady + 24) q *= .96;
+            else if (month > steady + 24) q *= 1 + .06 * (2 * walk.nextDouble() - 1);
+            HomeMarket.Snapshot sn = hm.snapshot();
+            for (HomeMarket.ClassRow r : sn.classes) if (r.key().equals(key)) r.quote = q;
+            hm.restore(sn);
+            g.getHouseholdBalance().captureOutboundHomes(hk, HomeMarketCheck.totalPosition(each, q, 0, 0, 0, 0, 0, 0), 1);
+            Map<Integer, Double> e0 = points(hm, key, false);
+            double put = hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);
+            if (put > 0) {
+                int at = e0 == null ? -1 : added(e0, points(hm, key, false), put);
+                found &= at >= 0;
+                exits.add(new double[] {month, q, at, put});
+                exitMonths++;
             }
-            nearest &= old && fresh && rows.get(side).size() == cap;
+            hm.month(g);
+            nobody &= !(hm.flow(HomeMarket.EXIT_HOMES_SOLD) > 0) && !(soldHomes(hm) > 0);
+            Map<Integer, Double> pl = points(hm, key, true), pe = points(hm, key, false);
+            int at = pl == null ? -1 : added(model(leavers, month), pl, each);
+            found &= at >= 0;
+            leavers.add(new double[] {month, q, at + 1, each});
+            onlyThese &= pl != null && pe != null && close(model(leavers, month), pl) && close(model(exits, month), pe);
+            // no row's ask rose: every point the seller holds a month on is at most its dearest a month before, less a point
+            int freshAt = hm.stepOf(hm.gridFloor(q));
+            never &= noRise(lastL, pl, freshAt) && noRise(lastE, pe, freshAt);
+            if (pl != null) lastL = pl;
+            if (pe != null) lastE = pe;
+            for (List<double[]> side : List.of(leavers, exits)) for (double[] in : side) {
+                int p = Math.max(0, (int) in[2] - (month - (int) in[0] + 1));
+                double ask = hm.askAt(p), own = in[1] * Math.pow(cut, month - in[0] + 1);
+                if (p == 0) continue;                                     // held at the tick: above its schedule, never under
+                within &= ask <= own * (1 + 1e-12) && ask > own * Math.pow(cut, join + 1) * (1 - 1e-12);
+                worst = Math.min(worst, ask / own);
+                best = Math.max(best, ask / own);
+            }
+            mostL = Math.max(mostL, pl == null ? 0 : pl.size());
+            mostE = Math.max(mostE, pe == null ? 0 : pe.size());
+            if (month == steady) { steadyL = pl == null ? -1 : pl.size(); steadyE = pe == null ? -1 : pe.size(); }
         }
-        check("homes put up 0.1% over the youngest row meet it at its ask, the nearest pair; the oldest keep their schedule (a leaver's and an exit's)", nearest);
+        int dearest = 0;
+        for (List<double[]> side : List.of(leavers, exits)) for (double[] in : side) dearest = Math.max(dearest, (int) in[2]);
+        System.out.printf("   %d months of a leaver's homes and %d of an exit's at a quote that held %d months, rose, fell and walked; each intake's ask over its own schedule %.4f to %.4f (the bound %.4f); a seller's rows at most %d (leavers), %d (exits), %d and %d after the steady %d months; the dearest entry point %d%n",
+                months, exitMonths, steady, worst, best, Math.pow(cut, join + 1), mostL, mostE, steadyL, steadyE, steady, dearest);
+        check("fixture: nobody bought, and the exit put homes up " + exitMonths + " months", nobody && exitMonths >= steady);
+        check("each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own", found);
+        check("...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, and no other",
+                onlyThese);
+        check("...no ask ever over its own schedule, nor JOIN_STEPS + 1 steps under it (" + months + " months, every intake every month)", within);
+        check("...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask", never);
+        int bound = (steady + join) / (join + 1);
+        check("at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most " + bound + " in " + steady
+                + " (" + steadyL + " a leaver's, " + steadyE + " an exit's)", steadyL > 0 && steadyL <= bound && steadyE > 0 && steadyE <= bound);
+        check("...and never more rows than points of the grid from the tick to its dearest entry (" + mostL + ", " + mostE + ", the grid " + (dearest + 1) + ")",
+                mostL <= dearest + 1 && mostE <= dearest + 1);
+    }
+
+    /**
+     * Homes joining a row bring their months in: a leaver's tenth of a home listed a month, then three tenths more at the same quote, which
+     * join its row a step under their own point, are one row whose months listed are its homes' mean (a month and a quarter a month on, one
+     * as the month counts them), not the older homes' (two). WHY (the delta look on 80cfab01a): rows met only at one ask before; a join
+     * meets fresh homes with a row listed a month or two, and the months a sale reports (COHORT_MONTHS_SOLD) are its homes', not its oldest's.
+     */
+    static void joinedMonths() {
+        Game g = city("res5-joined-months");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        Household.HomeKey hk = new Household.HomeKey(key.recipe(), key.dwelling(), false);
+        HomeMarketCheck.giveTitles(g, key, 2);
+        double q = 50 * hm.quote(key);
+        int[] ages = new int[2];
+        double[] homes = new double[2];
+        for (int month = 0; month < 2; month++) {
+            HomeMarket.Snapshot sn = hm.snapshot();
+            for (HomeMarket.ClassRow r : sn.classes) if (r.key().equals(key)) r.quote = q;
+            hm.restore(sn);
+            g.getHouseholdBalance().captureOutboundHomes(hk, HomeMarketCheck.totalPosition(month == 0 ? .1 : .3, q, 0, 0, 0, 0, 0, 0), 1);
+            hm.month(g);
+        }
+        int rows = 0;
+        for (HomeMarket.Cohort c : hm.cohorts())
+            if (c.kind == HomeMarket.Kind.OUTBOUND && c.key().equals(key)) { rows++; ages[0] = c.age; homes[0] = c.homes; }
+        System.out.printf("   a tenth of a home listed a month, then three tenths: %d row(s), %.2f homes, %d months listed%n", rows, homes[0], ages[0]);
+        check("homes joining a row bring their months in: one row of four tenths, listed its homes' mean months (1.25, counted 1), not its oldest's (2)",
+                rows == 1 && Math.abs(homes[0] - .4) <= 1e-9 && ages[0] == 1);
+    }
+
+    /** A seller's dearest point a month on is under its dearest before, or at most the month's fresh ask's point: no row's ask rose. */
+    static boolean noRise(Map<Integer, Double> before, Map<Integer, Double> after, int fresh) {
+        if (after == null || after.isEmpty() || before.isEmpty()) return true;
+        int now = java.util.Collections.max(after.keySet()), was = java.util.Collections.max(before.keySet());
+        return now <= Math.max(was - 1, fresh);
+    }
+
+    /** Two maps of points to homes alike, to a rounding. */
+    static boolean close(Map<Integer, Double> a, Map<Integer, Double> b) {
+        if (!a.keySet().equals(b.keySet())) return false;
+        for (Map.Entry<Integer, Double> e : a.entrySet()) if (Math.abs(e.getValue() - b.get(e.getKey())) > 1e-9) return false;
+        return true;
+    }
+
+    /**
+     * A currency reform changes no market: a seller's twelve exit rows of a class, keyed by the month, and a thirteenth put up since, then
+     * a redenomination: the rows and their homes are what they were, every ask and the tick scaled once and each ask on the new tick's grid,
+     * every flow scaled once and no markdown booked, and what the rows ask foots, before the reform and after. WHY (REV-RES5's delta look on
+     * 80cfab01a): the reform keyed the rows again with the cap after scaling the asks and before the flows, so a thirteenth row put up
+     * since the month's keying was cut at the reform, in the new money, and its cut scaled again with the flows.
+     */
+    static void reform() {
+        Game g = city("res5-reform");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory.Stock s = freehold(g);
+        if (s == null) { check("fixture: a freehold class", false); return; }
+        Key key = s.key();
+        BuildingsTemplate t = templateOf(g, key);
+        double q = hm.quote(key);
+        for (int i = 0; i < 12; i++) {                                     // twelve asks 10% apart
+            HomeMarket.Snapshot sn = hm.snapshot();
+            for (HomeMarket.ClassRow r : sn.classes) if (r.key().equals(key)) r.quote = q * Math.pow(1.1, i);
+            hm.restore(sn);
+            hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);
+        }
+        hm.month(g);
+        HomeMarket.Snapshot sn = hm.snapshot();
+        for (HomeMarket.ClassRow r : sn.classes) if (r.key().equals(key)) r.quote = q * Math.pow(1.1, 12.5);
+        hm.restore(sn);
+        double v0 = hm.exitValue(), in0 = hm.flow(HomeMarket.EXIT_VALUE_IN), md0 = hm.flow(HomeMarket.MARKDOWN_EXITS);
+        hm.exit(g, t, 1, HomeMarket.Intent.ORDINARY);                      // ...and a thirteenth, put up after the month's keying
+        List<HomeMarket.Exit> rows0 = hm.exits();
+        double v1 = hm.exitValue(), in1 = hm.flow(HomeMarket.EXIT_VALUE_IN), md1 = hm.flow(HomeMarket.MARKDOWN_EXITS), tick = hm.tick();
+        Map<String, Double> flows0 = new java.util.TreeMap<>();
+        for (String f : new String[] {HomeMarket.EXIT_VALUE_IN, HomeMarket.MARKDOWN_EXITS, HomeMarket.COHORT_VALUE_IN, HomeMarket.MARKDOWN_COHORTS})
+            flows0.put(f, hm.flow(f));
+        int mine = 0;
+        for (HomeMarket.Exit e : rows0) if (e.key().equals(key) && e.intent == HomeMarket.Intent.ORDINARY) mine++;
+        check("fixture: a seller's thirteen exit rows of a class at thirteen asks, the thirteenth put up since the month (" + mine + ")", mine == 13);
+        check("fixture: what the rows ask foots before the reform: the month's last, plus what came in since, less no markdown",
+                Math.abs(v1 - (v0 + (in1 - in0) - (md1 - md0))) <= 1e-9 * v1 && md1 == md0);
+        double scale = 1e-3;
+        hm.redenominate(scale);
+        List<HomeMarket.Exit> rows1 = hm.exits();
+        boolean same = rows1.size() == rows0.size(), scaled = same, onGrid = true;
+        for (int i = 0; same && i < rows0.size(); i++) {
+            HomeMarket.Exit a = rows0.get(i), b = rows1.get(i);
+            same &= a.recipe == b.recipe && a.dwelling.equals(b.dwelling) && a.intent == b.intent && a.homes == b.homes && a.age == b.age;
+            scaled &= Math.abs(b.ask - a.ask * scale) <= 1e-12 * a.ask * scale;
+            onGrid &= b.ask == hm.askAt(hm.stepOf(b.ask));
+        }
+        boolean flowsOnce = true;
+        for (Map.Entry<String, Double> f : flows0.entrySet()) flowsOnce &= Math.abs(hm.flow(f.getKey()) - f.getValue() * scale) <= 1e-12 * Math.max(1, Math.abs(f.getValue()));
+        System.out.printf("   %d rows before the reform, %d after; asked %.6g, then %.6g (x %.0e)%n", rows0.size(), rows1.size(), v1, hm.exitValue(), scale);
+        check("a redenomination keeps every row and its homes: no two meet, none is cut", same);
+        check("...every ask scaled once, on the grid of the tick scaled with it", scaled && onGrid && Math.abs(hm.tick() - tick * scale) <= 1e-15 * tick);
+        check("...every flow scaled once, and no markdown booked at the reform", flowsOnce);
+        check("...what the rows ask foots after the reform: the same sum in the new money",
+                Math.abs(hm.exitValue() - v1 * scale) <= 1e-12 * v1 * scale
+                && Math.abs(hm.exitValue() - (v0 + (in1 - in0) - (md1 - md0)) * scale) <= 1e-9 * v1 * scale);
     }
 }
