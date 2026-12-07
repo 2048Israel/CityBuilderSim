@@ -2,10 +2,12 @@
 
 Latest gate: reviewed b8c573094 over bbbefc617 stopped on NEW BooksPanelCheck
 premises after the approved Picture/Wide default and headline replacement.
-The failed ALL run is retained below. The check-only mend now passes fast19
-and full box BooksPanelCheck (406 assertions); a fresh ALL run awaits the
-stranger's delta review and go. The provisional marker remains, and the failed
-run is not reusable green evidence.
+The failed ALL run is retained below. The latest reviewer P1 mend covers the
+unchanged breaks on the untouched default Picture as well as By stage. Fast21
+passes; removing only Picture's attachment gives four explicit failures, and
+the restored full box BooksPanelCheck passes all 431 assertions. A fresh ALL
+run awaits the stranger's delta review and go. The provisional marker remains,
+and the failed run is not reusable green evidence.
 Current integration baseline: bbbefc617 (0.9.289), with UX23, MA2 and AP13;
 Picture checkpoint d3ea6dfe9 (production UI 522e376ce). Both reviewer P2s
 are mended with default-false chain opt-ins and the real red/green guard. Fast17
@@ -1306,3 +1308,91 @@ added for our failure. The new check restatement requires the stranger's delta
 review. The failed ALL run is not a reusable green run, so no gate-run comment
 is added and the provisional marker stays. A fresh ALL dry run waits for the
 review and orchestrator's admission; no ensemble is owed.
+
+### Reviewer P1: the unchanged breaks on the first Picture
+
+At 22:42 local on 6 December the orchestrator relayed REV-UX26's P1 on
+3929d4475: the preceding mend checked the tiles on the untouched Picture, but
+its old shared break laws ran only after selecting By stage. Removing the
+Picture attachment could therefore escape that check. The reviewer explicitly
+approved Picture/Wide and the three replacement tiles; this finding concerns
+the brief's unchanged breaks, not another headline or economic restatement.
+The relay requires the shared laws on both views, a Picture-only omission
+mutation, and a restored full named BooksPanelCheck on the box before review.
+
+★ Extract the existing break order, money/share, gate/reason and maker
+assertions into `chainBreaks`, and call it immediately after the first-open
+Picture tiles, before selecting another view. Call that same helper at the
+original By stage point in all four existing paths. Add the shared heading
+assertion. Keep the model-break premise, exact order, formatted model figures,
+all/part counters, reasons and maker labels unchanged. The maker-door assertion
+now executes even when the attachment is missing: first test the actual ID,
+click only if present, then require the maker's books. A missing door produces
+an explicit failed law rather than a null-node exception or a skipped law.
+After the door, return through the real tab and view chips and assert the same
+view and width. Every original By stage row, bare icon, Freight row door,
+four-stage, empty-book and panel/Wide law remains. No BooksBench or production
+method changes in this delta; BooksPanelCheck is 39 additions/28 removals over
+3929, plus four regenerated indexes.
+
+The implementation helper supplied the extraction, control inventory and
+one-line mutation plan; the parent reviewed the diff and kept the decisions.
+The parent's first ID-presence edit incorrectly used `b.all(...).contains(id)`:
+those rows also contain text. The helper caught this before any named runtime
+check. Use the existing `idsOf` reader to test the actual ID. Fast20 had compiled
+the interim source successfully (86 seconds, Stale zero firm/251 soft), but is
+not runtime evidence for that presence test. Final fast21 then passed, exit 0:
+compile 89 seconds, maps regenerated, Stale zero firm/251 soft. The final guard
+SHA256 is `2E66267B5345BB726F021ECEF96B23CE1CAA37AFABED47F34EF3F46420907F75`.
+All eight local JVM admissions were 54.36–58.99% committed, measured immediately
+by the wrapper, and all eight child waits exited 0. Fast20's short version
+probe exited before its Windows PID could be resolved; its receipt retains
+MSYS launch ID 601705 instead. The other seven native identities are recorded.
+No process was stopped. Local Bash drivers 35280 and 25148 ended.
+
+The authorized helper then froze the final guard and ran two full named box
+checks under one UX26 reservation. Its subject was HEAD
+3929d4475b162a9307193ef9d5168d8e689157ff plus the pinned uncommitted guard;
+main was bbbefc61722bee403aa4b0f016088209a03038b7. It deleted exactly the
+Picture branch's `Kept.scope("breaks", () -> breaksOf(chain))` attachment at
+SectorScreen:512 and left By stage's attachment intact. Production SHA256
+changed from `E281E49A2906C5A771A075E1EB533BF3D328EB1764D525B1D3805265BE6A19CF`
+to `61B8EC5019F80D2E776C1EBC0081D13889A92D95BF2FAAE29725FBCBB3A3D1A9`.
+
+The negative subject `/home/jerus/cbs/runs/check-UX26.1DE0VF` compiled in
+13 seconds and finished in 226 seconds (harness 206.7 seconds), fresh Bash exit
+4: 427 OK, four FAIL, all 11 sections. Exactly four `Picture default` laws
+failed: the heading; the exact 12 model IDs in order versus no IDs; the original
+good/money/share, gate/reason and maker text; and the Materials maker door.
+The original at-least-three model-break premise passed. All four By stage paths
+passed each shared heading, order, text and maker-door law. There was no crash,
+skip or fixture change. This reproduces the precise omission the P1 required
+the guard to catch.
+
+The helper restored the raw original production bytes before the positive run.
+The restored subject `/home/jerus/cbs/runs/check-UX26.bjLfND` compiled in
+11 seconds and finished in 224 seconds (harness 206.1 seconds), fresh Bash exit
+0: all 431 assertions and all 11 sections passed. The two runs execute the same
+431 assertions. Production SHA256 again equals E281E49A…E6A19CF and its diff
+is empty; the guard stays 2E66267B…907F75. Before/after source-diff SHA256 is
+`DB8B10426E85593FBF9C359F5CF2CE87C978E75B279AA870543D68A4DFD5A7FB`.
+The named display harness started in both runs; neither could skip for lack
+of a toolkit. No local JVM ran alongside the box proof.
+
+[P1 evidence](UX26/picture-breaks-mend/) contains the full negative/restored
+BooksPanelCheck logs, exact one-line mutation, assertion-control inventory,
+commands, raw source pins, compile/suite/timing records, fresh Bash receipts,
+fast20/21 logs and local admission records. Its 79 raw gzip archives were each
+decompressed and checked against the source SHA256; plain report/control
+copies are labelled LF reading copies. Cached other-harness logs copied by
+check-box are excluded and are not claimed as new runs. The reservation release
+exited 0 and acknowledged that UX26's reservation was gone. PowerShell 5696
+and all five captured Bash PID/start identities ended; the helper reported no
+owned job or JVM and ended before this record was committed.
+
+No simulation/save class, economic fixture, tolerance, budget or production UI
+changed in this mend. The trace cannot move through this check-only delta;
+the earlier byte-identical trace proof keeps its own pins and no 80 is owed.
+The failed ALL run remains failed evidence. Keep the provisional ship marker,
+send this check delta for the same stranger's review, and wait for the fresh
+ALL dry-run go. No new dry run, ensemble or `--pick` run was started here.

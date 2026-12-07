@@ -1,0 +1,20 @@
+negative remote_run=check-UX26.1DE0VF
+negative fixture_positive_model_breaks=1
+negative By_stage_OK=4 law=WHERE THE CHAIN BREAKS is said
+negative Picture_OK=0 Picture_FAIL=1 law=WHERE THE CHAIN BREAKS is said
+negative By_stage_OK=4 law=a line a break, in ChainView
+negative Picture_OK=0 Picture_FAIL=1 law=a line a break, in ChainView
+negative By_stage_OK=4 law=a break says its good, what is paid abroad and its share, the gate the maker meets and the maker
+negative Picture_OK=0 Picture_FAIL=1 law=a break says its good, what is paid abroad and its share, the gate the maker meets and the maker
+negative By_stage_OK=4 law=a break opens its maker's books:
+negative Picture_OK=0 Picture_FAIL=1 law=a break opens its maker's books:
+restored remote_run=check-UX26.bjLfND
+restored fixture_positive_model_breaks=1
+restored By_stage_OK=4 law=WHERE THE CHAIN BREAKS is said
+restored Picture_OK=1 Picture_FAIL=0 law=WHERE THE CHAIN BREAKS is said
+restored By_stage_OK=4 law=a line a break, in ChainView
+restored Picture_OK=1 Picture_FAIL=0 law=a line a break, in ChainView
+restored By_stage_OK=4 law=a break says its good, what is paid abroad and its share, the gate the maker meets and the maker
+restored Picture_OK=1 Picture_FAIL=0 law=a break says its good, what is paid abroad and its share, the gate the maker meets and the maker
+restored By_stage_OK=4 law=a break opens its maker's books:
+restored Picture_OK=1 Picture_FAIL=0 law=a break opens its maker's books:

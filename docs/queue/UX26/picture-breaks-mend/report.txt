@@ -1,0 +1,14 @@
+UX26 full named BOX mutation proof complete; no local JVM or source filters.
+Box subjects: /home/jerus/cbs/runs/check-UX26.1DE0VF (negative); /home/jerus/cbs/runs/check-UX26.bjLfND (restored).
+Original/restored SectorScreen SHA256=E281E49A2906C5A771A075E1EB533BF3D328EB1764D525B1D3805265BE6A19CF.
+Mutated SectorScreen SHA256=61B8EC5019F80D2E776C1EBC0081D13889A92D95BF2FAAE29725FBCBB3A3D1A9.
+Final guard SHA256=2E66267B5345BB726F021ECEF96B23CE1CAA37AFABED47F34EF3F46420907F75.
+Negative: fresh Bash exit4; 427 OK/4 FAIL; all11 sections; harness206.7s/BOX226s/compile13s.
+Four Picture failures: heading; exact12-row order; original money/share/gate/reason/maker text; Materials maker-door.
+Controls: original >=3 model-break premise green; all4 By-stage paths passed every shared law; no crash/skip.
+Restored: fresh Bash exit0; 431 OK/0 FAIL; all11 sections; harness206.1s/BOX224s/compile11s; same431 assertions.
+Exactly Picture attachment512 deleted; stage520 retained; restored production diff empty; before/after source diff SHA256=DB8B10426E85593FBF9C359F5CF2CE87C978E75B279AA870543D68A4DFD5A7FB.
+UX26 reservation released: release.stdout.txt acknowledgement and fresh release Bash exit0.
+All5 native Bash drivers + PowerShell5696 ended by captured PID/start identity; all-owned-pids-ended.txt.
+Canonical logs: negative-checks/BooksPanelCheck.log and restored-checks/BooksPanelCheck.log; separate stdout/receipts/summaries.
+No commits/push/bus/ALL/dry/ensemble; only BooksPanelCheck remains changed in source.

@@ -2,7 +2,7 @@
 
 Generated 2026-12-06 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**311 harness files, 38,589 labelled assertions.** AllChecks runs 311 of them.
+**311 harness files, 38,590 labelled assertions.** AllChecks runs 311 of them.
 
 ## Which harnesses read which class
 
@@ -3388,7 +3388,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L291 ...nor expensed again the month after
   - L294 ...and the reloaded one expenses the same next month
 
-## BooksPanelCheck.java - 136 labelled assertions
+## BooksPanelCheck.java - 137 labelled assertions
 
 > Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every
 > headline is the sum of the rows under it, and nothing runs out, is cut or is written over.
@@ -3418,139 +3418,140 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L409 ...and The list is back under its tab
   - L410 The economy opens its page, the three tabs over it, and The list is back under its tab
   - L421 The chain's first tab press opens Picture in Wide
-  - L457 back to the chain: By stage opens by its chip
-  - L619 empty books: By stage opens by its chip
-  - L620 empty books: the books are empty
-  - L621 empty books: the chain says \"Nothing recorded yet\" and draws no row, no stage and no break
-  - L628 the books are back, and the chain's rows with them
-- **L676 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the economy**
-  - L677 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
-  - L689 the balance is what came in less what was paid out and the gains the books carry
-  - L691 ...a gain on a line of its own under the bars
-  - L692 ...and the one on its own paper come to it
-  - L694 the strip's verdict is the balance's, figure and word
-  - L695 ...and the block's
-  - L698 what the two bars leave is their difference
-  - L701 the walk passes
-  - L705 EARNED and its steps come to the balance
-  - L707 the balance and its steps come to BANKED
-  - L711 ...the gain on its own paper a step of it, in the bridge's fold
-  - L716 ...and a line of the treasury's month
-  - L718 EARNED is the header's figure, BANKED the cash's
-  - L724 Spending's gains stand under its total, the exchange's and its own paper's
-  - L735 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
-  - L739 ...which is AGAINST THE ECONOMY's Paid out
-  - L745 TAX TAKE is the last twelve months' take over the year's output
-  - L747 ...which is AGAINST THE ECONOMY's Taken in
-  - L749 OWED is every piece of paper's principal
-  - L753 ...and Revenue's line for the year says it
-  - L758 THE DEBT on Spending is OWED
-  - L779 the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them
-  - L784 the flow card's head is the same two figures
-  - L789 fixture: a month that kept money, with gains the balance carries and no cash paid
-  - L791 the flow closes on the balance:
-  - L792 ...the gains join it, each by its name and figure
-  - L797 the walk's EARNED is the header's income
-  - L798 ...its budget tile is the balance
-  - L799 ...and BANKED is what the treasury grew by, from what it opened with to what it closed with
-  - L830 fixture: taxes with a rate to read and lines that are not taxes, both with something in them (
-  - L831 every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one
-  - L832 the taxes stand first and what is not a tax apart, after them
-  - L834 the taxes and what is not a tax are what was taken in
-  - L836 the taxes' head says what the taxes took in
-  - L838 ...and what is not a tax has a head of its own with its figure
-  - L847 Spending's lines are BudgetLines' (its names and its figures, in its order)
-  - L855 every line of BudgetLines with something in it is a row with its figure (
-  - L857 ...and those with nothing in them are one line that names them (
-  - L859 Infrastructure's cost is a line, EconomyManager's own figure
-  - L867 THE DEBT says what is owed, the face of all of it
-  - L868 ...its cost's first line is the coupons paid in cash
-  - L871 ...the discount or premium wearing off is a line only when it is something, with its figure
-  - L873 ...and its last line is the budget's interest on the city's paper
-  - L874 ...which the cash coupons and the wearing off come to
-  - L914 The economy's
-  - L916 the four parts are GDP
-  - L917 ...and each tile's own parts are the accounts': the shops and rent, construction and stock, exports and imports
-  - L922 the page's figure is GDP: this month's, in the year's line and the figures
-  - L924 ...and the year it makes is a year of output
-  - L933 the bar's key has the four parts
-  - L949 who buys abroad: the builders' materials, everyone else's and the shops' food are the accounts' three imports
-  - L950 ...the biggest first
-  - L951 ...and the head says what the three come to
-  - L1001 fixture: months with each of the four ways the two alarms can stand (neither, trade, building, both)
-  - L1002 the alarms stand by their conditions: construction at half the month's output or more, and net exports below nothing, each with its words, and neither is one...
-- **L1067 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
-  - L1081 of
-  - L1095 fixture: the city runs a deficit
-  - L1098 DEFICIT is drawn, and not in green
-  - L1099 ...and the strip over the pages says DEFICIT
-  - L1100 ...and Overview with it still fits
-- **L1107 4. the top strip's GDP opens Sectors' The economy, and so do Government's and Finances' doors to it**
-  - L1110 a click on the top strip's GDP opens Sectors' The economy
-  - L1111 ...beside the map
-  - L1113 ...which says the month's GDP
-  - L1118 ...and from Government's own Overview
-  - L1121 ...and Government's AGAINST THE ECONOMY has its door to it
-  - L1125 ...and so has Finances' debt against a year of output, wide
-- **L1137 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's**
-  - L1139 a business has three pages: The month, The books and Investors
-  - L1140 ...and The books has the three old names for doors to their statement
-  - L1178 each tab opens its page (
-  - L1179 today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (
-  - L1181 the investors' status line is drawn once, on Investors, and on no other page (
-  - L1182 the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door
-  - L1183 the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them
-  - L1184 The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order
-  - L1185 The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card
-  - L1199 ...and on the statements, in the panel and wide (
-  - L1204 Retail's bank branches are said on both of Investors' views, or on neither
-  - L1219 a business with nothing recorded says so on every page, its investors' banner on Investors alone, in the panel and wide
-  - L1220 Investors is reached by its tab, and by no second door
-  - L1221 no pill holds a dash and nothing else
-  - L1222 what a business owns, line by line, is its total assets
-  - L1223 fixture: a business with a plant and a building to draw the month on (
-  - L1233 a figure is a door: KEPT opens The books at Income
-  - L1235 ...CASH at Cash & debt
-  - L1237 fixture: a plant whose other five gates are all open enough to let the road be the least (
-  - L1248 fixture: with the road let down below every other gate the roads bind, and their tile alone is lit
-  - L1249 ...and the line under the tiles says it and its door
-  - L1258 ...the month's flow, then what holds the plant, then its buildings
-  - L1259 ...and the Roads door opens Infrastructure's Roads
-  - L1265 a row of ITS BUILDINGS opens Build
-- **L1278 5. Investors: the word at its head, the buildings with their gates in both forms, the four figures the record's, the ladder's marks the g...**
-  - L1428 fixture: businesses with a month on their books (
-  - L1429 fixture: a share whose book has a bid, an ask and a trade at once draws all five marks (
-  - L1431 the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (
-  - L1432 the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (
-  - L1433 a row for each building the investors weigh (
-  - L1434 the four figures are the record's, in the words the screen says them in; a share not counted draws none (
-  - L1435 the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (
-  - L1436 who holds it is one key of three parts that comes to the whole
-  - L1437 the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open
-  - L1438 its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares
-  - L1454 Order book opens the strip of figures, the order book and the history in place, and closes again (
-  - L1456 the Construction door opens Build's construction page
-  - L1617 fixture: businesses with a plant and a month on their books, in two forms, and rows on their statements (
-  - L1712 fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (
-- **L1724 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
-  - L1725 the pages walked are the tab's own three (Output left for Sectors' The economy)
-  - L1728 Government's
-  - L1730 Government's
-  - L1733 Sectors' The economy
-  - L1735 Sectors' The economy with its
-  - L1738 Sectors' The economy fits wide: no words over others, none cut, none past a card
-  - L1741 the list
-  - L1744 the list, sorted
-  - L1748 chain fit: By stage opens by its chip
-  - L1750 the chain, By stage
-  - L1773 Freight's
-- **L1797 10. wide: Investors with a piece to fit, and The books' Picture, have no words over others**
-  - L1824 fixture: pages with a piece to fit and its pill drawn (
-  - L1825 no words over others, none cut and none past a card, on either page of any business, wide
-  - L1832 ...nor in the panel with the pieces to fit
-- **L1845 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
-  - L1851 ...and the fold says
-  - L1852 ...and fits
+  - L460 back to the chain:
+  - L462 back to the chain:
+  - L630 empty books: By stage opens by its chip
+  - L631 empty books: the books are empty
+  - L632 empty books: the chain says \"Nothing recorded yet\" and draws no row, no stage and no break
+  - L639 the books are back, and the chain's rows with them
+- **L687 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the economy**
+  - L688 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
+  - L700 the balance is what came in less what was paid out and the gains the books carry
+  - L702 ...a gain on a line of its own under the bars
+  - L703 ...and the one on its own paper come to it
+  - L705 the strip's verdict is the balance's, figure and word
+  - L706 ...and the block's
+  - L709 what the two bars leave is their difference
+  - L712 the walk passes
+  - L716 EARNED and its steps come to the balance
+  - L718 the balance and its steps come to BANKED
+  - L722 ...the gain on its own paper a step of it, in the bridge's fold
+  - L727 ...and a line of the treasury's month
+  - L729 EARNED is the header's figure, BANKED the cash's
+  - L735 Spending's gains stand under its total, the exchange's and its own paper's
+  - L746 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
+  - L750 ...which is AGAINST THE ECONOMY's Paid out
+  - L756 TAX TAKE is the last twelve months' take over the year's output
+  - L758 ...which is AGAINST THE ECONOMY's Taken in
+  - L760 OWED is every piece of paper's principal
+  - L764 ...and Revenue's line for the year says it
+  - L769 THE DEBT on Spending is OWED
+  - L790 the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them
+  - L795 the flow card's head is the same two figures
+  - L800 fixture: a month that kept money, with gains the balance carries and no cash paid
+  - L802 the flow closes on the balance:
+  - L803 ...the gains join it, each by its name and figure
+  - L808 the walk's EARNED is the header's income
+  - L809 ...its budget tile is the balance
+  - L810 ...and BANKED is what the treasury grew by, from what it opened with to what it closed with
+  - L841 fixture: taxes with a rate to read and lines that are not taxes, both with something in them (
+  - L842 every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one
+  - L843 the taxes stand first and what is not a tax apart, after them
+  - L845 the taxes and what is not a tax are what was taken in
+  - L847 the taxes' head says what the taxes took in
+  - L849 ...and what is not a tax has a head of its own with its figure
+  - L858 Spending's lines are BudgetLines' (its names and its figures, in its order)
+  - L866 every line of BudgetLines with something in it is a row with its figure (
+  - L868 ...and those with nothing in them are one line that names them (
+  - L870 Infrastructure's cost is a line, EconomyManager's own figure
+  - L878 THE DEBT says what is owed, the face of all of it
+  - L879 ...its cost's first line is the coupons paid in cash
+  - L882 ...the discount or premium wearing off is a line only when it is something, with its figure
+  - L884 ...and its last line is the budget's interest on the city's paper
+  - L885 ...which the cash coupons and the wearing off come to
+  - L925 The economy's
+  - L927 the four parts are GDP
+  - L928 ...and each tile's own parts are the accounts': the shops and rent, construction and stock, exports and imports
+  - L933 the page's figure is GDP: this month's, in the year's line and the figures
+  - L935 ...and the year it makes is a year of output
+  - L944 the bar's key has the four parts
+  - L960 who buys abroad: the builders' materials, everyone else's and the shops' food are the accounts' three imports
+  - L961 ...the biggest first
+  - L962 ...and the head says what the three come to
+  - L1012 fixture: months with each of the four ways the two alarms can stand (neither, trade, building, both)
+  - L1013 the alarms stand by their conditions: construction at half the month's output or more, and net exports below nothing, each with its words, and neither is one...
+- **L1078 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
+  - L1092 of
+  - L1106 fixture: the city runs a deficit
+  - L1109 DEFICIT is drawn, and not in green
+  - L1110 ...and the strip over the pages says DEFICIT
+  - L1111 ...and Overview with it still fits
+- **L1118 4. the top strip's GDP opens Sectors' The economy, and so do Government's and Finances' doors to it**
+  - L1121 a click on the top strip's GDP opens Sectors' The economy
+  - L1122 ...beside the map
+  - L1124 ...which says the month's GDP
+  - L1129 ...and from Government's own Overview
+  - L1132 ...and Government's AGAINST THE ECONOMY has its door to it
+  - L1136 ...and so has Finances' debt against a year of output, wide
+- **L1148 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's**
+  - L1150 a business has three pages: The month, The books and Investors
+  - L1151 ...and The books has the three old names for doors to their statement
+  - L1189 each tab opens its page (
+  - L1190 today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (
+  - L1192 the investors' status line is drawn once, on Investors, and on no other page (
+  - L1193 the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door
+  - L1194 the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them
+  - L1195 The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order
+  - L1196 The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card
+  - L1210 ...and on the statements, in the panel and wide (
+  - L1215 Retail's bank branches are said on both of Investors' views, or on neither
+  - L1230 a business with nothing recorded says so on every page, its investors' banner on Investors alone, in the panel and wide
+  - L1231 Investors is reached by its tab, and by no second door
+  - L1232 no pill holds a dash and nothing else
+  - L1233 what a business owns, line by line, is its total assets
+  - L1234 fixture: a business with a plant and a building to draw the month on (
+  - L1244 a figure is a door: KEPT opens The books at Income
+  - L1246 ...CASH at Cash & debt
+  - L1248 fixture: a plant whose other five gates are all open enough to let the road be the least (
+  - L1259 fixture: with the road let down below every other gate the roads bind, and their tile alone is lit
+  - L1260 ...and the line under the tiles says it and its door
+  - L1269 ...the month's flow, then what holds the plant, then its buildings
+  - L1270 ...and the Roads door opens Infrastructure's Roads
+  - L1276 a row of ITS BUILDINGS opens Build
+- **L1289 5. Investors: the word at its head, the buildings with their gates in both forms, the four figures the record's, the ladder's marks the g...**
+  - L1439 fixture: businesses with a month on their books (
+  - L1440 fixture: a share whose book has a bid, an ask and a trade at once draws all five marks (
+  - L1442 the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (
+  - L1443 the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (
+  - L1444 a row for each building the investors weigh (
+  - L1445 the four figures are the record's, in the words the screen says them in; a share not counted draws none (
+  - L1446 the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (
+  - L1447 who holds it is one key of three parts that comes to the whole
+  - L1448 the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open
+  - L1449 its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares
+  - L1465 Order book opens the strip of figures, the order book and the history in place, and closes again (
+  - L1467 the Construction door opens Build's construction page
+  - L1628 fixture: businesses with a plant and a month on their books, in two forms, and rows on their statements (
+  - L1723 fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (
+- **L1735 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
+  - L1736 the pages walked are the tab's own three (Output left for Sectors' The economy)
+  - L1739 Government's
+  - L1741 Government's
+  - L1744 Sectors' The economy
+  - L1746 Sectors' The economy with its
+  - L1749 Sectors' The economy fits wide: no words over others, none cut, none past a card
+  - L1752 the list
+  - L1755 the list, sorted
+  - L1759 chain fit: By stage opens by its chip
+  - L1761 the chain, By stage
+  - L1784 Freight's
+- **L1808 10. wide: Investors with a piece to fit, and The books' Picture, have no words over others**
+  - L1835 fixture: pages with a piece to fit and its pill drawn (
+  - L1836 no words over others, none cut and none past a card, on either page of any business, wide
+  - L1843 ...nor in the panel with the pieces to fit
+- **L1856 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
+  - L1862 ...and the fold says
+  - L1863 ...and fits
 
 ## BorrowCheck.java - 71 labelled assertions
 
