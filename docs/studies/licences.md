@@ -152,6 +152,7 @@ Each band's incidence of kidney failure and its deaths on dialysis at the US's 2
 | USRDS Annual Data Reports 2025, 2018 and 2013 (reference tables M.1, A.2, B.2, D.6, H.4; Table 1.1) | US public domain, a US government work (DK-36) | https://www.niddk.nih.gov/about-niddk/strategic-plans-reports/usrds/about-usrds | yes | USRDS's data statement, in tools/world/ATTRIBUTION.txt |
 | NCHS HIST290 worktables, nephritis and nephrosis 1950-1978 (the harness's check of reality, not shipped) | US public domain, a US government work | https://www.usa.gov/government-works | yes | none required |
 | Office of Health Economics (UK), End Stage Renal Failure, 1980 (the harness's check of reality, not shipped) | facts only | https://www.ohe.org/wp-content/uploads/2014/07/108-End_Stage_Renal_1980.pdf | facts only | none: no figure of it ships |
+
 ### Not data, but shipped
 
 | what | licence | commercial | what it asks |
