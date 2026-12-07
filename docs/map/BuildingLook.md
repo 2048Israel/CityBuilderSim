@@ -31,7 +31,7 @@
 
 **Uses:** [Icons](Icons.md) (222), [Palette](Palette.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [BuildAdvice](BuildAdvice.md) (4), [BuildCard](BuildCard.md) (2)
 
-**Used by (12):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [BuildingDataCheck](BuildingDataCheck.md), [ConstructionScreen](ConstructionScreen.md), [KeptBench](KeptBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [ServicesScreen](ServicesScreen.md)
+**Used by (13):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [BuildingDataCheck](BuildingDataCheck.md), [ConstructionScreen](ConstructionScreen.md), [KeptBench](KeptBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md)
 
 ## Sections
 
