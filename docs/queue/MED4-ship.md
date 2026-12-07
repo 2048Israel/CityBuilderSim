@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MED4-Sk65M83w -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — MED4, Health: polio — 2026-12-07, ready, see docs/queue/MED4-notes.md
 Polio is a cause of death (health.md §5, §10.3, ★6 (a), deaths only). `CausesOfDeath.Cause.POLIO` is a cause of 1900's kind on Canada's own years: the ordinary 0.5 per 100,000 before 1927, then a figure a year 1927-1965 from PHAC's cases and the Year Book's deaths (1953: 481 dead, 3.25 per 100,000; a year with none found takes the Year Book's 1953 pair of what PHAC counts, all cases to 1948, paralytic after), none after. Its dead fall July to November (93.8%, Serfling and Sherman 1953, PO-32) and move from small children to adults between 1926 and 1953 (PO-3, Texas 1952 for the under-fifteens, PO-33). M3, the Salk vaccine, is its step: x.003 over ten years from April 1955, the row's month, so a city that finds it in 1940 has no 1953. A twelve-cause save is read as it was, nobody dead of polio. CausesOfDeathCheck section 16, each guard red by mutation; MedicineCheck's M3 a step.
