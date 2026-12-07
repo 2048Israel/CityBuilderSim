@@ -1301,12 +1301,6 @@ public final class DistrictPlan {
     /** Whether a + the streets laid on ground bought make against the plan's rules is stopped a plot short (Builder.floorBought(), FB5): true in play; a harness sets it false to show the case its fixture causes. */
     static volatile boolean floorOnBought = true;
 
-    /** Whether an arrival of the homes band that finds no homes cell, with none left to open, takes the leftover ground of the estates' cells (Builder.placeOne(), HOMES ON AN ESTATE'S LEFTOVER, CL7): true in play; a harness sets it false to show the case its fixture causes. */
-    static volatile boolean homesOnEstates = true;
-
-    /** Whether the buildings left out for want of room are placed again, oldest first, when the city buys ground in the district (Builder.placeLeftOut(), CL7's try (b)): each one placed leaves the carry it went on in. */
-    static volatile boolean leftOutOnBought = false;
-
     /** Whether each limited pass of the ground is followed by the whole ground worked out, every array it writes compared with what the pass left, the plots that differ counted in groundDiffers: false in play (a harness's check, PlanCheck 15c). */
     static volatile boolean verifyGround;
 
@@ -2345,12 +2339,6 @@ public final class DistrictPlan {
          * `overMonth`. An arrival's is its own month, a building moved off a run's (BUILDINGS MOVE OFF A RUN) the month of the run's record.
          */
         void placeInst(int id, int overMonth) {
-            // No place: it goes on to the next district, the pair added at the end of the log.
-            if (!placeBand(id)) iOver[id] = appendOverflow(overMonth, iType[id]);
-        }
-
-        /** Instance id placed at the first place it fits in its band's cells (placeInst()'s look): whether it was; with none, it is on the list of those without a place. */
-        boolean placeBand(int id) {
             int t = iType[id], g = iG[id], i = iI[id];
             int n1 = 0;
             if (g == 2 && bShare) {
@@ -2375,33 +2363,13 @@ public final class DistrictPlan {
             } else {
                 nB[g] = bNMine;
             }
-            if (bPlaced == before) return false;
-            iAt[id] = before;
-            if (in.types[t].site() != null) mineAt[cellOfPlot(placedX[before], placedY[before])] = true;
-            return true;
-        }
-
-        /** The land growGround() added in its last call, in plots. */
-        int landGrown;
-
-        /**
-         * CL7's try (b): every building without a place looked for one again, oldest first, on the ground just bought; each
-         * one placed leaves the carry it went on in at `month` (its departure pair, as leave()'s), so the district that took
-         * it frees its box.
-         */
-        void placeLeftOut(int month) {
-            if (bUnplaced.isEmpty()) return;
-            List<int[]> was = new ArrayList<>(bUnplaced);
-            bUnplaced.clear();
-            int prefer = movePrefer;
-            movePrefer = -1;
-            for (int[] e : was) {
-                int id = bandInst[e[0]][e[1]];
-                if (!placeBand(id) || iOver == null || iOver[id] < 0) continue;
-                appendOverflow(month, ~iOver[id]);
-                iOver[id] = -1;
+            if (bPlaced > before) {
+                iAt[id] = before;
+                if (in.types[t].site() != null) mineAt[cellOfPlot(placedX[before], placedY[before])] = true;
+            } else {
+                // No place: it goes on to the next district, the pair added at the end of the log.
+                iOver[id] = appendOverflow(overMonth, t);
             }
-            movePrefer = prefer;
         }
 
         /** The placed arrays (and the gone flags, while the events are placed) given room for more boxes. */
@@ -2494,7 +2462,6 @@ public final class DistrictPlan {
                     if ((r & 3) == SITE_MINED) markRun(r >>> 4);
                 }
                 growGround(m);
-                if (leftOutOnBought && landGrown > 0) placeLeftOut(m);
                 if (changed) markMines();
                 moveOff(m);
                 while (e < nEv && evMonth[e] <= m) {
@@ -2516,7 +2483,6 @@ public final class DistrictPlan {
                     endLand = true;
                     growGround(m);
                     endLand = false;
-                    if (leftOutOnBought && landGrown > 0) placeLeftOut(m);
                     changed = true;
                 }
                 wallMonthEnd(m, changed);
@@ -2625,7 +2591,6 @@ public final class DistrictPlan {
             boolean runs = fxNext < fxN && in.fixedLogMonth[fxNext] <= month;
             boolean ways = endWays && wNext < wN && wMonth[wNext] <= month;
             boolean sites = siteNext < siteN && in.siteLogMonth[siteNext] <= month;
-            landGrown = 0;
             if (!land && !runs && !ways && !sites) return;
             if (grown == null) grown = new int[AREA];
             int n = 0;
@@ -2642,7 +2607,6 @@ public final class DistrictPlan {
                     }
                 }
                 dueMonth = due;
-                landGrown = n;
             }
             // The records due laid on the runs' ground, the room as it was kept to find what they changed by.
             int laid = 0;
@@ -3759,20 +3723,6 @@ public final class DistrictPlan {
                 best = tryPlace(c, w, h, false);
                 if (best < 0 && whole && closeSpine(out, c)) best = tryPlace(c, w, h, false);
                 if (best >= 0) cellAt = c;
-            }
-            // HOMES ON AN ESTATE'S LEFTOVER (CL7): no cell left to open, an arrival of the homes band takes the leftover ground of
-            // the estates' cells - industry's, then the outer kinds' own, each in the order opened - those beside no mine first.
-            if (best < 0 && ev && g == 0 && homesOnEstates) {
-                for (int pass = 0; pass < 2 && best < 0; pass++) {
-                    for (int b = 1; b <= 2 && best < 0; b++) {
-                        for (int m = 0; m < nB[b] && best < 0; m++) {
-                            int c = mineB[b][m];
-                            if (nearMine(c) != (pass == 1)) continue;
-                            best = tryPlace(c, w, h, false);
-                            if (best >= 0) cellAt = c;
-                        }
-                    }
-                }
             }
             // FIELDS (spec 2.6): a resource's sites are built on last - by a building nothing else holds, at its turn; in
             // the band's own cells first, then those it shares. Not by one a mine moved (moveOff(), A MINE'S GROUND LEFT ONCE).

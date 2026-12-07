@@ -3599,8 +3599,8 @@ public final class CityMap {
         return true;
     }
 
-    /** District d's band's packing of what the band cannot hold, by tile, when current; null for none. */
-    private int[][] packedIn(District d) {
+    /** District d's band's packing of what the band cannot hold, by tile, when current; null for none. The playtest's ring reads it (LongPlaytest.layoutRingOf(), CL7). */
+    int[][] packedIn(District d) {
         if (d == null) return null;
         int b = band(d.chainIndex);
         sizeBands();

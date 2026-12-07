@@ -3,12 +3,12 @@ package ham.citybuildersim;
 import java.nio.file.Path;
 
 /**
- * Scratch, not in the build (batch CL7): seed 1's industry ring measured on a kept playtest city (-Dplaytest.keep),
- * every district planned through the map's own chain as the playtest's watch plans it (LongPlaytest.layoutSnapshot),
- * then: the watch's ring (LongPlaytest.layoutRingOf, the packed boxes left out); the same with the packed boxes
- * counted; the packed boxes by band; and each district's cells, boxes and those left out by band. The variants are
- * DistrictPlan's switches: -Dcl7.a=false turns HOMES ON AN ESTATE'S LEFTOVER off (main's plan), -Dcl7.b=true places the left-out again on ground bought. It reads the copy and
- * never writes it.
+ * Scratch, not in the build (batch CL7): the playtest's ring measured on a kept playtest city (-Dplaytest.keep), every
+ * district planned through the map's own chain as the playtest's watch plans it (LongPlaytest.layoutSnapshot), then:
+ * the watch's ring (LongPlaytest.layoutRingOf, every box drawn since CL7); the plans' boxes alone and the band's
+ * packing at the city's edge (CityMap.packedIn) apart, by band; and each district's cells, boxes and those its plan
+ * left out, by band. CL7's two tries were measured with it on caf04a45d and 781f17172, where DistrictPlan's switches
+ * homesOnEstates (a) and leftOutOnBought (b) stood (docs/queue/CL7-notes.md). It reads the copy and never writes it.
  *
  *   java -cp "<scratch>;<classes>;<jars>" ham.citybuildersim.CL7Probe <keep root> [slot]
  */
@@ -16,8 +16,6 @@ public class CL7Probe {
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]);
         int slot = args.length > 1 ? Integer.parseInt(args[1]) : 10;
-        DistrictPlan.homesOnEstates = Boolean.parseBoolean(System.getProperty("cl7.a", "true"));
-        DistrictPlan.leftOutOnBought = Boolean.parseBoolean(System.getProperty("cl7.b", "false"));
         java.io.PrintStream real = System.out;
         System.setOut(new java.io.PrintStream(java.io.OutputStream.nullOutputStream()));
         Game g;
@@ -32,9 +30,9 @@ public class CL7Probe {
         long t0 = System.nanoTime();
         LongPlaytest.layoutSnapshot(m);
         double ms = (System.nanoTime() - t0) / 1e6;
-        double[] r = LongPlaytest.layoutRingOf(m);
-        System.out.printf("month %d, %d districts, homesOnEstates %s, leftOutOnBought %s, planned in %.0f ms%n", g.getMonth(), m.districts().size(), DistrictPlan.homesOnEstates, DistrictPlan.leftOutOnBought, ms);
-        System.out.printf("the watch's ring: homes %.2f km (%.0f), industry %.2f km (%.0f), outer %.2f km (%.0f) -> %s%n",
+        double[] r = LongPlaytest.layoutRingOf(m, null);
+        System.out.printf("month %d, %d districts, planned in %.0f ms%n", g.getMonth(), m.districts().size(), ms);
+        System.out.printf("the watch's ring (every box drawn since CL7): homes %.2f km (%.0f), industry %.2f km (%.0f), outer %.2f km (%.0f) -> %s%n",
                 r[0], r[1], r[2], r[3], r[4], r[5], r[3] > 0 && r[1] > 0 && r[2] > r[0] ? "RED" : "green");
         BuildingVisual.Type[] types = m.types();
         double[][] dist = new double[2][3];
@@ -46,8 +44,10 @@ public class CL7Probe {
             DistrictPlan.Input in = m.planInputHere(d);
             long[][] dn = new long[2][3];
             double[] dd = new double[3];
-            for (int k = 0; k < CityMap.TILES; k++) {
-                int[] bx = dr.boxes[k];
+            int[][] pk = m.packedIn(d);
+            for (int q = 0; q < 2 * CityMap.TILES; q++) {
+                int k = q % CityMap.TILES;
+                int[] bx = q < CityMap.TILES ? dr.boxes[k] : pk == null ? null : pk[k];
                 if (bx == null) continue;
                 long tx = (long) (k % CityMap.TILES_A_SIDE) * World.TILE, ty = (long) (k / CityMap.TILES_A_SIDE) * World.TILE;
                 for (int b : bx) {

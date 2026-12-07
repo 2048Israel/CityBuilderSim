@@ -5373,7 +5373,9 @@ public class LongPlaytest {
      *  - THE RING. At the last window's last month, each use's mean distance from the
      *    founding site in km, flagged when industry's is farther than the homes'
      *    (Jerus, 2026-10-20: "residential in middle then industrial in the outer
-     *    rim, always").
+     *    rim, always"). Every box the map draws counts: each plan's, and since CL7
+     *    its band's packing at the city's edge, which the watch had never read
+     *    (seed 0's m4005: 104,580 houses at the rim, 30% of the drawn city).
      *  - THE OLDEST WORKS. The industry boxes of the first window's first month that
      *    has any (the playtest's city has none at m1001), and how many stand where
      *    they stood at the last window's last month; flagged "an old works moved"
@@ -5441,8 +5443,12 @@ public class LongPlaytest {
     static final Map<Long, int[]> layoutOldCounts = new java.util.HashMap<>();
     /** ...and each district's model count of every type (District.count()) then and the lowest it has been in any month since: a finding's detail (an old works that left in a dip of its type's count did not move), not the test. */
     static final Map<Long, int[][]> layoutOldModel = new java.util.HashMap<>();
-    /** The ring at the last window's last month and its month: {homes km, homes boxes, industry km, industry boxes, outer km, outer boxes}; null until then. */
+    /** The ring at the last window's last month and its month: {homes km, homes boxes, industry km, industry boxes, outer km, outer boxes}, every box the map draws (its plans' and, since CL7, its packing at the city's edge); null until then. */
     static double[] layoutRing;
+    /** The same of the plans' boxes alone, the packing at the city's edge left out: the watch's count until CL7, for the report. */
+    static double[] layoutRingPlans;
+    /** The boxes the map's packing drew at the ring's month (CityMap.packedCounts(), less those with no ground): what the ring's packed boxes are held against in the report. */
+    static long layoutPackedDrawn;
     static int layoutRingMonth;
     /** The old works at the last window's last month: how many there were, how many stand where they stood, and the same for the types whose count held. */
     static long layoutOldN, layoutOldStand, layoutOldHeldN, layoutOldHeldStand;
@@ -5847,32 +5853,52 @@ public class LongPlaytest {
         return false;
     }
 
-    /** The mean distance from the founding site of the boxes of each use (CL3Probe's measure: a box's middle from the founding site, in the district's frame, in km). */
-    static double[] layoutRingOf(CityMap m) {
+    /**
+     * The mean distance from the founding site of the boxes of each use (CL3Probe's measure: a box's middle from the founding site, in the
+     * district's frame, in km), every box the map draws: each district's plan's and its band's packing at the city's edge (CL7). Into
+     * `plans`, when given, the same of the plans' boxes alone, the packing left out: the watch's count until CL7.
+     * WHY (CL7, 2026-12-07): the packing is the band's (CityMap.packedIn()), and no plan's box carries PACKED_BIT, so the watch read the
+     * plans' boxes alone and never saw a packed one. On seed 0's month 4,005 (main 3f84a1bb5, the laptop) 105,680 boxes stood packed at the
+     * rim, 104,580 of them homes at 107.6 km: 30% of the drawn city, and the ring the watch flagged was the plans' (homes 58.66 km against
+     * industry's 63.22), where the map drew homes at 73.41 against 65.79.
+     */
+    static double[] layoutRingOf(CityMap m, double[] plans) {
         BuildingVisual.Type[] types = m.types();
-        double[] dist = new double[3];
-        long[] n = new long[3];
+        // 0-2 every box drawn, 3-5 the plans' alone.
+        double[] dist = new double[6];
+        long[] n = new long[6];
         for (CityMap.District d : m.districts()) {
             CityMap.Drawn dr = m.drawnOf(d);
             if (dr == null) continue;
             DistrictPlan.Input in = m.planInputHere(d);
-            for (int k = 0; k < CityMap.TILES; k++) {
-                int[] bx = dr.boxes[k];
+            int[][] packed = m.packedIn(d);
+            for (int q = 0; q < 2 * CityMap.TILES; q++) {
+                int k = q % CityMap.TILES;
+                int[] bx = q < CityMap.TILES ? dr.boxes[k] : packed == null ? null : packed[k];
                 if (bx == null) continue;
                 long tx = (long) (k % CityMap.TILES_A_SIDE) * World.TILE, ty = (long) (k / CityMap.TILES_A_SIDE) * World.TILE;
                 for (int b : bx) {
-                    if ((b & CityMap.PACKED_BIT) != 0) continue;
                     int type = b >>> CityMap.BOX_TYPE_SHIFT;
                     BuildingVisual.Type t = type < types.length ? types[type] : null;
                     if (t == null) continue;
                     int bw = ((b >> 10) & 31) + 1, bh = ((b >> 15) & 31) + 1;
                     int band = layoutBand(t);
-                    dist[band] += Math.hypot(tx + (b & 31) + bw / 2.0 - in.hubX, ty + ((b >> 5) & 31) + bh / 2.0 - in.hubY) * World.PLOT_M / 1000;
+                    double km = Math.hypot(tx + (b & 31) + bw / 2.0 - in.hubX, ty + ((b >> 5) & 31) + bh / 2.0 - in.hubY) * World.PLOT_M / 1000;
+                    dist[band] += km;
                     n[band]++;
+                    if (q >= CityMap.TILES) continue;
+                    dist[3 + band] += km;
+                    n[3 + band]++;
                 }
             }
         }
-        return new double[] { n[0] > 0 ? dist[0] / n[0] : 0, n[0], n[1] > 0 ? dist[1] / n[1] : 0, n[1], n[2] > 0 ? dist[2] / n[2] : 0, n[2] };
+        double[] ring = new double[12];
+        for (int j = 0; j < 6; j++) {
+            ring[2 * j] = n[j] > 0 ? dist[j] / n[j] : 0;
+            ring[2 * j + 1] = n[j];
+        }
+        if (plans != null) System.arraycopy(ring, 6, plans, 0, 6);
+        return java.util.Arrays.copyOf(ring, 6);
     }
 
     /** A use's band: 2 the outer kinds, 1 industry (not outer), 0 the homes band (the rest). */
@@ -5956,7 +5982,10 @@ public class LongPlaytest {
     /** The last window's last month: the ring, and the oldest works found again where they stood. */
     static void layoutFinish(Game g, CityMap m, int month, Map<Long, LayoutSnap> now) {
         layoutRingMonth = month;
-        layoutRing = layoutRingOf(m);
+        layoutRingPlans = new double[6];
+        layoutRing = layoutRingOf(m, layoutRingPlans);
+        int[] pk = m.packedCounts();
+        layoutPackedDrawn = pk[0] - pk[2];
         if (layoutRing[3] > 0 && layoutRing[1] > 0 && layoutRing[2] > layoutRing[0]) {
             flag(month, "industry stands farther out than the homes", String.format("m%d: industry %.2f km from the founding site (%.0f boxes),"
                     + " the homes' band %.2f km (%.0f), the outer kinds %.2f km (%.0f)", month, layoutRing[2], layoutRing[3],
@@ -6059,6 +6088,18 @@ public class LongPlaytest {
                 + " of the oldest its own count kept, %,d of %,d stand in the districts a spill reached, counted apart; %,d its plan had sent on, not its to stand)",
                 layoutOldStand, layoutOldN, layoutOldMonth, layoutRingMonth, layoutOldHeldStand, layoutOldHeldN, layoutOldSpillStand, layoutOldSpillN, layoutOldSentOn);
         out.add("  ...the ring at " + ring + "; the oldest works: " + old);
+        if (layoutRing != null) {
+            // CL7: the packing's boxes, by band, and the plans' alone (the watch's count until CL7).
+            double[] p = layoutRingPlans, r = layoutRing, kmOf = new double[3];
+            long[] nOf = new long[3];
+            for (int b = 0; b < 3; b++) {
+                nOf[b] = Math.round(r[2 * b + 1] - p[2 * b + 1]);
+                kmOf[b] = nOf[b] > 0 ? (r[2 * b] * r[2 * b + 1] - p[2 * b] * p[2 * b + 1]) / nOf[b] : 0;
+            }
+            out.add(String.format("  ...of it packed at the city's edge: %,d box(es) of the %,d the map's packing drew - the homes' band %,d at %.2f km, industry %,d at %.2f,"
+                    + " the outer kinds %,d at %.2f; the plans' boxes alone (the watch's count until CL7): the homes' band %.2f (%,.0f), industry %.2f (%,.0f), the outer kinds %.2f (%,.0f)",
+                    nOf[0] + nOf[1] + nOf[2], layoutPackedDrawn, nOf[0], kmOf[0], nOf[1], kmOf[1], nOf[2], kmOf[2], p[0], p[1], p[2], p[3], p[4], p[5]));
+        }
         return out;
     }
 
