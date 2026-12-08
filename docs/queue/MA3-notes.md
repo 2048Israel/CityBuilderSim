@@ -461,8 +461,8 @@ The changed verdicts are information (EI1); only M1 and F1 stop a ship.
 All inside the README's 1.5x, so no control. The young city starts behind
 (0.82 at m480, t -2.37; the first 80's was 0.85) and is ahead from m720.
 
-**ZERO_HOT, the small town (402 months): behind on both MA3 80s, not
-called.** Its final people read 4,002 against 0.9.300's 6,310: 0.63, past
+**ZERO_HOT, the small town (402 months): behind on both MA3 80s, level
+with main in the control (below), not called.** Its final people read 4,002 against 0.9.300's 6,310: 0.63, past
 the README's 1.5x (1.58x) and under its 2x.
 - **The history (README, read first):** main's own baselines since
   0.9.275 read 5,424 to 6,601, nine of them. MA3's two 80s read 4,978
@@ -477,18 +477,47 @@ the README's 1.5x (1.58x) and under its 2x.
 
   The sd of the logs is .22-.28 on both trees.
 
-So MA3's small towns of a few thousand run about a fifth to a third behind
-main's in their first 400 months, and AUTO2's young city does too at
-m480. The README asks for the control before any mechanism is hunted: the
-same seed block on both trees, 32 seeds. It is not run. The go said
-"start no second ensemble", and the control would be one, on main's tree
-too. Its shape:
-- `POLICIES=ZERO_HOT SEEDS=0..31` with `-Densemble.months=402` for the
-  AUTO2 twins;
-- on e84b510d5 and on main 1d854c312;
-- about 128 runs of 402 months.
+So on seeds 0-15, MA3's small towns of a few thousand run about a fifth
+to a third behind main's in their first 400 months, and AUTO2's young
+city does too at m480.
 
-It waits for the orchestrator's go.
+**The control (12-08, at the orchestrator's go): level like for like.**
+The README's control is the same seed block on both trees, 32 seeds,
+read as two samples: Welch's t on the logs and the sd, seeds not paired.
+- **The runs:** `POLICIES=ZERO_HOT`, seeds 0 to 31, `-Densemble.months=402`,
+  on the gate box, one ensemble at a time.
+  - MA3zh2: 3fa93ade1, the same code as e84b510d5, 4.3 minutes.
+  - MAINzh: main 1d854c312.
+- **Scoring:** the scorer exits 2 on both, since there is no AUTO2 twin. The
+  CSVs are read directly (`target/proto/zhctl.py`, not committed).
+
+| seeds | month | MA3 median | main median | ratio | Welch t (logs) | sd of logs, MA3 and main |
+|---|---|---|---|---|---|---|
+| 0-31 | m120 | 2,697 | 2,614 | 1.03 | +0.06 | .19, .22 |
+| 0-31 | m240 | 4,138 | 5,003 | 0.83 | -1.66 | .29, .29 |
+| 0-31 | m360 | 3,992 | 4,630 | 0.86 | -1.47 | .30, .27 |
+| 0-31 | m402 | 4,480 | 5,239 | 0.86 | -1.43 | .30, .27 |
+| 0-15 | m240 | 3,899 | 5,489 | 0.71 | -3.29 | .22, .30 |
+| 0-15 | m402 | 4,002 | 5,380 | 0.74 | -3.06 | .28, .24 |
+| 16-31 | m240 | 5,332 | 4,730 | 1.13 | +0.71 | .28, .27 |
+| 16-31 | m402 | 5,284 | 4,824 | 1.10 | +0.79 | .27, .29 |
+
+- **Over 32 seeds the trees are level.** The ratio is 0.83 to 0.86 from
+  m240 on, inside the README's 1.4x, and t is -1.4 to -1.7, not
+  significant.
+- **The 80s' gap is seed block 0-15's.** That block reads 0.74 at m402
+  (t -3.1). Seeds 16-31 go the other way, 1.10 (t +0.8).
+- **Main's own block 0-15 is low too.** At m402 it reads 5,380 against
+  0.9.300's 6,310 (0.85), on the same code family.
+- **The founding is level.**
+  - The people at month 1 read 0 on both trees. initial.tsv has no
+    houses column.
+  - The first months are identical by seed: 24 people at m2 and 45 at m3
+    for seeds 0 and 16, on both trees.
+  - m120 reads 1.03 (t +0.06).
+
+So ZERO_HOT is not called and no mechanism is hunted. The ALL dry run
+started on this go.
 
 **Star 5, the cities under 60,000 people at m2400, by seed (AUTO2): MA3f
 1 (seed 1), 0.9.300 1 (seed 1), the first 80 2 (seeds 0 and 15), MED5's
@@ -636,9 +665,10 @@ MA3 writes every step as designed. What decides the failures is main's:
   60,000 people at m2400 (seed 1) against 0.9.300's one (seed 1); the first
   80's two against one owed it.
 - **ZERO_HOT's small towns (6):** about a fifth to a third behind main's in
-  their first 400 months on both MA3 80s (t -3.4 to -4.1 on the fresh one).
-  Not called, and not traced. The README's control, the same seed block on
-  both trees, waits for the orchestrator's go.
+  their first 400 months on both MA3 80s (t -3.4 to -4.1 on the fresh one),
+  on seeds 0-15. The README's control (12-08: 32 seeds, both trees) reads
+  level: 0.86 at m402, t -1.4; block 0-15 0.74 (t -3.1), block 16-31 1.10
+  (t +0.8). Not called.
 - **YB1, the young banks (queued; 6, the banks):** main's weak spots, which
   MA3's bigger villages walk into more often.
   - A new works is shed six loss months after opening, with no ramp-up
