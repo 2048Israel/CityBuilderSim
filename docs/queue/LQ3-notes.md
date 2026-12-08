@@ -61,3 +61,39 @@ sensitivity. BEA excludes direct government-owned-facility provision;
 moving every public health/school/transit bill to C would not make a
 valid BEA PCE measure. The private prototype names both C and G changes
 at unchanged GDP, and never adds household fees to gross cost twice.
+
+## Accounting review and final measurement launch
+
+The bounded helper review accepts the counterparty/GDP equations and
+the separation of debit matching from long-run wealth. It asks for
+three clarifications, all made: the meals result is limited to the
+observed .5→1.1 quote/price/state; the generous nominal-seat turnover
+bound may admit an old unserved queue and is not all caused by the dial;
+and its GDP arm also assumes no extra imported food or pantry depletion.
+The prototype now processes zero/negative-GDP monthly observations too,
+asserts finite/complete input coverage and limits no drain verdict to
+selected profitable months. Native GDP accounting is checked separately.
+
+The 3GB complete-instrumentation pilot, PID 27596, is stopped by that
+owned PID only at m2010. Around 6.8m people, its progress had slowed to
+roughly three months a minute, with about 3.55GB working set; heap
+pressure is an inference, not a measured GC diagnosis. Its intact data
+is `target/fortune-spending/seed0-pilot3g.csv`. All 1273 overlapping months
+and 44,555 original fields agree exactly with the earlier pilot.
+
+★ Allow an 8GB heap for the final serial laptop measurements, retaining
+the under-80% start guard and all economic inputs. Javac PID 26684 starts
+at 37.58% committed. One launch (PID 21312) exits 1 before game execution:
+the GCLocker retry option requires UnlockDiagnosticVMOptions first.
+The helper diagnoses that startup log; the options are corrected to the
+repository convention, with no model or check change. Final seed 0
+starts as PID 11056 at 37.88%, followed serially by seed 1 and Rotterdam
+in the same foreground-owned controller. The first 200 overlapping
+months and all columns match the 3GB pilot exactly.
+
+The final wrapper writes model-constants.json from actual model fields:
+MoneyAudit.CENT=.0002588346384297842 at this founding price level,
+WEALTH_SPENT_A_MONTH=.0033, the existing meal wealth share .5,
+surplus shares .5/.25 and the one-third meal appetite limit. The report
+uses that native CENT and unchanged 1e-7 relative tolerance, rather than
+assuming one nominal cent has the same units in every founding.

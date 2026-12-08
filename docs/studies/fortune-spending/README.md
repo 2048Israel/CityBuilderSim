@@ -36,7 +36,11 @@ round trips use slot 10 alone. `FortuneRun` exits after the requested
 audited primary month, so this is a measurement receipt, **not a full
 LongPlaytest harness verdict**. No game executable or real saves folder
 is opened. PIDs and the immediately preceding committed-memory readings
-are recorded; JVMs run serially on the laptop below 80% committed.
+are recorded; JVMs start serially on the laptop below 80% committed.
+The final runs allow an 8GB heap, with the repository's diagnostic
+GCLocker options. A 3GB pilot was retained after progress slowed sharply
+around m2000; it supplies an independent byte-comparison control for
+the observation/quote hooks, not a completed old-city result.
 
 The plan callback retains the actual `F × .0033 × W` and the household
 weight at that instant. `W` is the **positive part in each cell** of
@@ -191,14 +195,20 @@ appetite cap and one citywide floor decide the extra units wanted.
 These are quotes in the original played cities, not new cities with
 more restaurants or a changed price.
 
-The reported additional spend is a generous **upper bound**: extra
-quoted demand, limited by nominal spare seats at today's price and by
-the released debit. Staffing and food supply can only reduce it. Existing
-unserved native demand is excluded from the incremental demand. If this
-arm leaves cash unspent even under that bound, raising this dial alone
-does not replace the present drain. If new kitchens could absorb it,
-they still need a played supply/price experiment and a food-services
-scale check; the old study's 1.9-times statement is not sufficient.
+The reported additional spend is a generous **fixed-price turnover
+upper bound**: the alternative quote limited by nominal seats, less
+native served meals, valued at the observed price and capped by the
+released debit. It even admits the native queue that had gone unserved;
+those transactions cannot all be attributed to the new dial. Staffing
+and food supply can only reduce this bound. A miss means the .5→1.1
+quote plus released cash cannot replace the drain in that observed state
+at that price, even after relaxing supply to nominal seats. It is not a
+general impossibility result: different prices or a changed path may
+change revenue and gates. New kitchens still need a played supply/price
+experiment and a food-services scale check; the old study's 1.9-times
+statement is not sufficient. The meals arm's GDP calculation also assumes
+no new imported food or pantry depletion, an optimistic upper domestic-
+output scenario; actual imports/inventory must be booked in a real run.
 
 ### Travel abroad
 
@@ -274,6 +284,103 @@ The proposed rows and their acceptance laws follow the final calls.
 They are publisher input in `docs/queue/LQ3-ship.md`, never direct
 edits to QUEUE.md. The drain is built and proved before the counter's
 share is cut. No row is implemented by this study.
+
+### PCB1 — Consumption on one boundary, a study
+
+**Size:** one builder, medium study, docs/prototypes only; independent of
+building the drain. First reconcile a year's native C/I/G/NX with the
+BEA functions: already paid car purchases, bank/service fees, emergency
+repairs, the public/private health/education boundary, owner-equivalent
+rent and household income financing. Measure present payments before
+proposing a new budget. Price an imputed owner service at the same
+property/quality's rental equivalent, with its matching output/income
+entry and no cash transfer. Measure gross rather than net foreign travel.
+End in bounded accounting/budget implementation rows, not a plug that
+forces every export city to the US consumption share.
+
+**Checks:** reproduce every existing payment from retained flows, reconcile
+the entire annual GDP identity, show each category once, and distinguish
+an account correction, an imputation, a transfer and new production.
+Private prototypes must name counterparties and financing. This study
+owes no model ensemble or save migration. Its result constrains any
+income-budget calibration used with the wealth split.
+
+### LQ4 — Household services the city makes
+
+**Size:** one builder, large model batch in three parts: the producer and
+budget interface; saved flows and accounting; caused checks and generic
+sector presentation. After the ★ service choice, add a household-services
+producer with separately costed recreation, accommodation and personal/
+household-care lines, using the 71/721/81 marks. Append sector/building ids;
+never repurpose BusinessServices or renumber the registry. Account for
+household receipts, each line's inputs, utilities, compensation, profits,
+capacity, staffing and prices. Deduct only funded, delivered services;
+record the household debit and seller credit in the same phase. Existing
+care/repairs cannot be sold a second time. Preserve the real-rate factor,
+credit/shortage gates and savings cushion. Add the destination facility
+before activating a lower counter share; no cash is destroyed for an
+unfilled service order. Leave a measured interface for the common budget
+that LQ6 activates, rather than a second independent claim on its cash.
+
+**Checks:** caused empty/part-filled/full service markets; rich and poor,
+partly/fully shut-out and going-short cells; price/capacity/staff/input
+limits; household debit = seller receipt; all native MoneyAudit and GDP
+identities; default and moved-denomination twins. SaveFileCheck,
+ReadPathCheck and ReloadCheck retain the actual paid flows/lines and
+next-month continuation. Apply the old-saves rule to the chosen encoding,
+without conversion code. Name a HouseholdServicesCheck plus the existing
+household, GDP and save harnesses. Expect ALL and a money/save review;
+run the 80 if its default trace moves. Do not infer a safe wealth path
+from the accounting prototype.
+
+### LQ5 — A household's travel abroad
+
+**Size:** one builder, medium money/save batch, after LQ4's budget interface.
+Add a separately retained household service-import payment, expressed in
+home currency at the actual exchange rate. Its flow debits the household,
+names the foreign recipient, records C **and** imports, and participates
+in the exchange settlement and both money audits. It is not domestic
+tourism output and not a purchase of foreign financial assets. Expose
+desired, funded and paid travel separately. Build the destination before
+the share cut; its activation and common envelope are LQ6's. Save actual
+last-month payments and any persistent allocation state, including their
+history and redenomination. Do not touch LP1's package/servicing machinery.
+
+**Checks:** a caused outward payment at a moved rate; C and imports rise
+equally with no invented domestic value added; empty/poor/locked/short
+households pay nothing; funded payments respect the existing cushion;
+all household/pool/cross-border books close; save/load and next-month
+continuation, denomination and real-rate response. A TravelCheck owns the
+mechanic; GDP, household, foreign, exchange and save harnesses cover its
+seams. Expect ALL and a money/save review; ensemble only on a moved trace.
+
+### LQ6 — Split the wealth term, with the drain beside it
+
+**Size:** one builder, medium integration/calibration batch after LQ4 and
+LQ5, and the ★ portfolio decision. One per-cell envelope allocates the
+wealth term once: about .4 to the counter and the chosen remainder to
+services/travel, **retaining the existing .5 meal term unless separately
+decided**. Keep the .0033 stock coefficient and real-rate response. Keep
+income-financed surplus separate; the dead-surplus/grocery duplication
+must not be silently changed with a wealth-allocation dial. During a
+capacity ramp, return unfilled destination allowance to the established
+counter where it can actually be spent, or retain the old share until
+replacement is funded. Display the effective paid allocation; a .4 wish
+with unpaid services is not a successful .4 paid portfolio. Price any
+income-budget correction only after PCB1 reconciles the categories.
+
+**Checks:** the same caused households at both sides of every gate and
+capacity threshold; no double claim on cash; desired shares conserve
+the envelope; paid transfers have named recipients and actual service
+delivery; rate response, denomination, save/load and continuation remain
+green. A WealthBudgetCheck demonstrates a cut-only negative control and
+the funded replacement. Re-run LQ3's three paths and old-city window,
+then the final model's 80: both money audits and F1 stay hard stops;
+retain the existing wealth-bound/turn-back law and compare the measured
+spending-base path with current main before calling the pile controlled.
+If local income/import feedback raises it, mend the allocation or keep
+the old share; do not weaken a bound or waive a conservation/save check.
+Expect ALL, a money/save review and the authorized box gate/dry-run flow.
 
 ## Reproduce
 

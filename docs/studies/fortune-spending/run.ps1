@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory=$true)][string]$Name,
     [int]$Months=2400,
     [int]$Seed=0,
+    [string]$Heap='8g',
     [string]$Earth='',
     [ValidateSet('today','1900')][string]$Founded='today',
     [string]$Out='target/fortune-spending',
@@ -43,7 +44,7 @@ if ($Compile) {
 }
 if (!(Test-Path "$Out/classes/ham/citybuildersim/FortuneRun.class")) { throw 'Use -Compile once after batch-check.sh --fast.' }
 if (Test-Path "$Out/$Name.csv") { throw "Use a fresh name; $Name already exists." }
-$arguments=@('-Xms64m','-Xmx3g','-Dfortune.observe=true',"-Dfortune.out=$Out/$Name.csv",
+$arguments=@('-Xms64m',"-Xmx$Heap",'-XX:+UnlockDiagnosticVMOptions','-XX:GCLockerRetryAllocationCount=100','-Dfortune.observe=true',"-Dfortune.out=$Out/$Name.csv",
     "-Dfortune.months=$Months","-Dplaytest.months=$Months","-Dplaytest.seed=$Seed",
     "-Dplaytest.founded=$Founded",'-cp',"$Out/classes;target/classes;$deps",'ham.citybuildersim.FortuneRun')
 if ($Earth) { $arguments+=@('--earth',$Earth) }

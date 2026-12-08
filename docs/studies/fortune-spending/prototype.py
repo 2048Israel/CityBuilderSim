@@ -7,6 +7,7 @@ check both sides of every transfer and the national-accounts identity.
 """
 import argparse
 import csv
+import math
 from pathlib import Path
 import statistics
 
@@ -31,9 +32,8 @@ def experiment(row, arm):
     elif arm == 'meals':
         # Generous upper bound: all spare seats can buy another meal at the
         # current price. Food-appetite and cell-level gates can only lower it.
-        extra_requested = max(0., row['altMealUnits'] - row['nativeMealUnits'])
-        spare_seats = max(0., row['mealCoverage'] - row['mealsServed'])
-        local = min(diversion, min(extra_requested, spare_seats) * row['quotePrice'])
+        possible_units = min(row['mealCoverage'], row['altMealUnits'])
+        local = min(diversion, max(0., possible_units - row['mealsServed']) * row['quotePrice'])
     elif arm == 'mixed':
         local, abroad = .75 * diversion, .25 * diversion
     elif arm == 'baseline':
@@ -48,7 +48,8 @@ def experiment(row, arm):
     foreign = abroad - old_imports
     assert abs(hh_cash_retained + shops + sellers + foreign) <= 1e-8 * max(1., diversion)
     c_new = consumption - diversion + new_spend
-    # Gross local service sales here have no imported inputs: an upper GDP arm.
+    # Gross local service sales (including meals here) have no new imported
+    # inputs or pantry depletion: an optimistic GDP accounting scenario.
     # Travel is fully imported, so it contributes C and M equally.
     g_new = gdp - old_margin + local
     nx_delta = old_imports - abroad
@@ -89,19 +90,25 @@ def main():
     parser.add_argument('csv', nargs='+', type=Path)
     parser.add_argument('--arm', choices=ARMS, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--require-drain', action='store_true', help='return red if any post-m240 replacement retains released household cash')
     args = parser.parse_args()
     output = []
     for path in args.csv:
         rows = load(path)
+        months = [int(r['month']) for r in rows]
+        assert months == list(range(months[0],months[-1]+1)), (path,'incomplete monthly coverage')
         for row in rows:
-            if row['gdp'] <= 0:
-                continue
+            assert all(math.isfinite(v) for v in row.values()), (path,row['month'],'nonfinite input')
             output.append(dict(city=path.stem, month=row['month'], **experiment(row,args.arm)))
     with args.out.open('w', encoding='utf-8', newline='') as out:
         writer = csv.DictWriter(out, fieldnames=output[0], lineterminator='\n')
         writer.writeheader()
         writer.writerows(output)
     print(args.arm, len(output), 'monthly counterparty and GDP identities passed')
+    misses = [r for r in output if r['month'] >= 240 and r['cashRetained'] > 1e-9*max(1.,r['diversion'])]
+    if args.require_drain:
+        print(len(misses), 'months retain cash released by the cut')
+        raise SystemExit(1 if misses else 0)
 
 
 if __name__ == '__main__':

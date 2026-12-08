@@ -8,6 +8,7 @@ m2400..3996. A ratio of sums is used inside each year, never mean ratios.
 import csv
 import hashlib
 import json
+import math
 import pathlib
 import statistics
 import sys
@@ -26,9 +27,12 @@ for name in ('seed0', 'seed1', 'rotterdam'):
     assert months == list(range(2, months[-1]+1)), (name, 'missing/duplicate month')
     assert months[-1] >= (4000 if name == 'seed0' else 2400), (name, 'unfinished run')
     for r in rows:
+        assert all(math.isfinite(v) for v in r.values()), (name,r['month'],'nonfinite observation')
+        assert abs(r['gdp']-r['consumption']-r['government']-r['investment']-r['netExports']) <= 1e-9*max(1.,abs(r['gdp'])), (name,r['month'],'native GDP identity')
         for prefix in ('pool', 'household'):
             assert not (abs(r[prefix+'Residual']) > constants['moneyCent'] and r[prefix+'Relative'] > 1e-7), (name, r['month'], prefix)
         assert abs(r['paidObserved']-r['luxSpend']) <= 1e-9*max(1., r['luxSpend']), (name, r['month'], 'purchase hook mismatch')
+        assert 0 <= r['paidWealth'] <= r['paidObserved'] + 1e-9*max(1.,r['paidObserved']), (name,r['month'],'invalid paid attribution')
         assert abs(r['quotePrice']-r['mealPrice']) <= 1e-12*max(1.,r['mealPrice']), (name,r['month'],'last quote is not paid price')
     years = annual(rows)
     with (out/(name+'-annual.csv')).open('w', encoding='utf-8', newline='') as f:
@@ -49,9 +53,13 @@ for name in ('seed0', 'seed1', 'rotterdam'):
         metrics['domesticAdditionPctGdp'] = metrics['fixedGapPctGdp']/(1-TARGET)
         metrics['feeBridgePctGdp'] = statistics.median(100*(x['consumption']+x['healthFees']+x['educationFees']+x['transitFares'])/x['gdp'] for x in native)
         metrics['grossSocialBridgePctGdp'] = statistics.median(100*(x['consumption']+x['healthCost']+x['educationCost']+x['transitCost'])/x['gdp'] for x in native)
+        for endpoint in (2400, 3996):
+            year = next((y for y in native if y['month'] == endpoint), None)
+            if year:
+                metrics['cutOnlyCashAddedYearsGdpAt'+str(endpoint)] = sum(experiment(r,'cut-only')['cashRetained'] for r in rows if r['month']<=endpoint)/year['gdp']
         arm_summary = {}
         for arm in ARMS:
-            experiments = {int(r['month']):experiment(r,arm) for r in rows if r['gdp']>0}
+            experiments = {int(r['month']):experiment(r,arm) for r in rows}
             ratios = []
             for y in native:
                 cells = [experiments[m] for m in range(int(y['month'])-11,int(y['month'])+1)]
@@ -63,4 +71,36 @@ for name in ('seed0', 'seed1', 'rotterdam'):
     summary[name] = case
     print(name, 'months', len(rows), 'annual', len(years), 'money laws and observation receipts passed')
 (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n', encoding='utf-8',newline='\n')
+(out/'model-constants.json').write_text(json.dumps(constants,indent=2)+'\n', encoding='utf-8',newline='\n')
+labels = [('seed0','m240-2400','seed 0'),('seed1','m240-2400','seed 1'),
+          ('rotterdam','m240-2400','Rotterdam'),('seed0','m2400-3996','seed 0, old')]
+lines = ['# Current-main measurements', '',
+         'Median annual ratios; flows summed before division, stocks averaged. Source: the adjacent annual CSVs and summary.json. Percentages below are percentages of native GDP unless a column says otherwise.', '',
+         '| city/window | C | counter paid | meals paid | desired wealth term | spending base, years GDP |',
+         '|---|---:|---:|---:|---:|---:|']
+for name,window,label in labels:
+    m=summary[name]['windows'][window]['native']
+    keys=('consumptionPctGdp','luxSpendPctGdp','mealSpendPctGdp','wealthPlanPctGdp','spendingBaseYearsGdp')
+    lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
+lines += ['', '| city/window | DPI | fixed-Y gap to 67.6% | net new fully domestic C needed | C after fees-only bridge | C after gross social-service bridge (not BEA PCE) |',
+          '|---|---:|---:|---:|---:|---:|']
+for name,window,label in labels:
+    m=summary[name]['windows'][window]['native']
+    keys=('dpiPctGdp','fixedGapPctGdp','domesticAdditionPctGdp','feeBridgePctGdp','grossSocialBridgePctGdp')
+    lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
+lines += ['', '| city/window | matched paid debit released | .6 of desired wealth term | additional meals, generous upper bound | cash retained with meals | all-local C/new GDP | all-travel C/new GDP | mixed C/new GDP |',
+          '|---|---:|---:|---:|---:|---:|---:|---:|']
+for name,window,label in labels:
+    a=summary[name]['windows'][window]['arms']
+    values=(a['local']['diversion'],a['local']['wishes'],a['meals']['local'],a['meals']['cashRetained'],
+            a['local']['consumptionPctGdp'],a['travel']['consumptionPctGdp'],a['mixed']['consumptionPctGdp'])
+    lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
+lines += ['', 'The local/travel/mixed arms retain zero released household cash at the matched transaction. The cut-only arm retains the whole released-debit column. These are fixed-path accounts, not played replacement economies.', '',
+          '| seed 0, year ending | C/GDP | counter/GDP | meals/GDP | desired wealth/GDP | spending base/annual GDP |',
+          '|---|---:|---:|---:|---:|---:|']
+for y in annual(load(source/'seed0.csv')):
+    if y['month'] in (240,600,1200,2400,3996):
+        values=tuple(100*y[k]/y['gdp'] for k in ('consumption','luxSpend','mealSpend','wealthPlan'))+(y['spendingBaseClose']/y['gdp'],)
+        lines.append('| '+str(int(y['month']))+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
+(out/'tables.md').write_text('\n'.join(lines)+'\n', encoding='utf-8',newline='\n')
 print('all monthly counterparty and GDP scenario identities passed')
