@@ -3513,9 +3513,12 @@ final class BankScreen {
         // Kept (KP5): each card is a scope of its own.
         page.getChildren().add(Kept.scope("book", () -> bookCard(bank)));
         page.getChildren().add(Kept.scope("borrowers", () -> borrowersSection(bank)));
-        // HO5: the families' two books, side by side wide and one under the other in the panel, while they owe or the owners own homes.
+        // HO5: the families' two books, side by side wide and one under the other in the panel: while the families' card shows (they owe or
+        // something is set aside), while the owners own homes, and in a month that discharged, wrote off or claimed what was left of a book.
         HousingView.Homes housing = HousingView.homes(ui.game);
-        if (bank.getHouseholdBook() > 0 || housing.owning().homesOwned() > 0) {
+        HousingView.Credit credit = housing.credit();
+        if (bank.getHouseholdBook() > 0 || bank.getHouseholdAllowance() > 0 || housing.owning().homesOwned() > 0
+                || credit.chargedOff() > 0 || credit.writtenOff() > 0 || credit.claimed() > 0) {
             Node books = Kept.<Node>scope("household books", () -> {
                 VBox cards = Kept.scope("card book", () -> cardBookCard(housing));
                 VBox mortgages = Kept.scope("mortgage book", () -> mortgageBookCard(housing));

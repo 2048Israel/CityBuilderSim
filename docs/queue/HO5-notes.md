@@ -33,6 +33,13 @@ the laptop is back, and its verdict comes through the orchestrator. After it, an
 once KLB1's dry run and gate are done. Then the marker and "ready". Main is still df3cb0b41 at 05:07; merge origin/main
 when KLB1 or MA3 ships.
 
+REV-HO5 (05:21): SHIP, four P3s, taken on the orchestrator's call while KLB1 holds the box: P3-1, "In arrears" counts
+the lost homes' arrears too (as "Owed by the owners" counts their balance); P3-3, the two books show on the families'
+card's condition, plus chargedOff, writtenOff and claimed, plus homes owned; P3-4, MoneyPagesCheck pins the books' other
+words, and HousingViewCheck sums the arrears itself and asserts the slivers and a default sale; P3-2, the three figures
+shown twice stay (HO1's split, which MoneyPagesCheck asserts), and ★6 is restated. Then `--fast`, the named checks, and
+"mends at"; the ALL dry run follows KLB1's gate, on the orchestrator's go.
+
 ## 1. What changed
 
 - **`HousingView.homes(game)`** (the study's HomeMarketView, a new banner section at the foot of REU1's view): one
@@ -63,6 +70,15 @@ when KLB1 or MA3 ships.
 - **Harnesses**: HousingViewCheck 11-13 (new), MoneyPagesCheck 17 (new), KeptCheck 115 (new); KeptBench gains the
   hands section 115 reads (`homeFigures`, `homeStageWords`, `homeSentences`, `shownWords`, `shownNode`).
 
+- **REV-HO5's P3s, taken (05:30)**: the owners' arrears count what is owed on homes lost to a disaster, which HomeMarket
+  carries to the lost key and the balance bills (P3-1; "In arrears" now sums what "Owed by the owners" sums the balance
+  of, and the owners' sentence on Household money says "and the owners owe $A in arrears"). Lending's two books show
+  on the families' card's condition, while owners own homes, and in a month that discharged, wrote off or claimed (P3-3).
+  MoneyPagesCheck 17 pins the books' other words (discharged, loan to value and the worth under it, homes behind, in
+  arrears, the new loan's two rates, homes sold in default, lost, claimed) and causes a write-off; HousingViewCheck sums
+  the arrears by `HomePosition.owed()` less the balance, causes a lost home's arrears, asserts the trading city's month
+  causes every flow of the books above nothing, and asserts that a defaulted home sells (P3-4). P3-2 stays: ★6.
+
 ## 2. The calls (★, each with its recommendation taken)
 
 - ★1 **HousingView extended, no second view.** The brief's rule: REU1's view already holds the classes, the listings
@@ -76,9 +92,13 @@ when KLB1 or MA3 ships.
   "no sale this month" when none sold.
 - ★5 **Stages are `DebtStatistics.stage`'s**, senior and elder folded into Retired, as the debt survey above them
   reads; each bar's tick is the share that would own (`HomeMarket.WANT_*`).
-- ★6 **Each figure said once on Lending**: the families' card keeps the total and its split; the month's lines moved
-  to the two books' cards. The two cards are drawn while the bank lends to families (a household book, or owned
-  homes), as the cards beside them are.
+- ★6 **The month's lines said once on Lending**: the families' card keeps the total and HO1's split (on credit lines,
+  on homes, insured), and the month's lines moved to the two books' cards, which say each once. Three figures stand
+  twice on the page (REV-HO5 P3-2): the card book and the mortgage book, in the families' split and as the books'
+  big figures, and the insured part, in both. Kept: the split is HO1's, MoneyPagesCheck's section on it asserts it, and
+  the families' card stays a whole answer to "what do the families owe" beside the books' detail. The two cards are
+  drawn while the families' card is (a household book, or something set aside), while the owners own homes, and in a
+  month that discharged, wrote off or claimed what was left of a book (REV-HO5 P3-3).
 - ★7 **`HousingView.homes()` read once a draw** on each page: sums over the cells and their positions.
 - ★8 **HousingViewCheck 13 reports the month's natural defaults sold, and `defaultSold()` causes one**: the trading
   city's 1.3e-6 of a home in default is the model's chance, and another batch's move could make it zero.

@@ -1341,6 +1341,8 @@ public final class MoneyBench {
     public static String rate(double v) { return Money.ratePct(v); }
     public static String money(double thousands) { return BankScreen.m(thousands); }
     public static String full(double thousands) { return BankScreen.mFull(thousands); }
+    /** A count of homes as Household money and Lending write it (PeopleScreen.homeCount). */
+    public static String homeCount(double n) { return PeopleScreen.homeCount(n); }
     public static double quiet() { return UserInterface.STRIP_INFLATION_QUIET; }
     public static double over() { return UserInterface.STRIP_INFLATION_OVER_TARGET; }
     public static double falling() { return UserInterface.STRIP_DEFLATION_ALARM; }

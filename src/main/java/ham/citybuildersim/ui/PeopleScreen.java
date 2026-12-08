@@ -4959,7 +4959,7 @@ final class PeopleScreen {
         HousingView.Owning o = h.owning();
         if (!(o.owners() > 0)) return "Nobody in the city owns a home yet.";
         String behind = o.homesBehind() > 0
-                ? homeCount(o.homesBehind()) + " of the " + homeCount(o.homesOwned()) + " homes owned (" + homeShare(o.behindShare()) + ") are behind, owing "
+                ? homeCount(o.homesBehind()) + " of the " + homeCount(o.homesOwned()) + " homes owned (" + homeShare(o.behindShare()) + ") are behind, and the owners owe "
                         + homeMoney(o.arrears()) + " in arrears"
                 : "no home owned is behind";
         return "The owners owe " + homeMoney(o.owed()) + " on their homes, " + homeMoney(o.insured()) + " of it insured by the city, at a mean rate of " + ratePerYear(o.bookRate())

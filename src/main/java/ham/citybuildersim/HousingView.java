@@ -357,7 +357,8 @@ public final class HousingView {
      * @param rateWeight the positions' rate x balance, every loan: over the balance, the book's mean rate a year
      * @param payment    the loans' level payments a month
      * @param homesOwned the homes the owners hold (a count), and `homesBehind` of them in arrears
-     * @param arrears    what the homes behind owe: the loan's interest, the common fees, the property tax and the upkeep
+     * @param arrears    what the owners are behind on: the loan's interest, the common fees, the property tax and the upkeep, on the
+     *                   homes standing and on those lost to a disaster that they still owe for
      * @param homeValue  what the homes owned are worth at their class's quote (HomeMarket.quote())
      */
     public record Owning(double households, double owners, double young, double youngOwners, double established, double establishedOwners,
@@ -463,10 +464,12 @@ public final class HousingView {
                 Household.HomePosition p = e.getValue();
                 rate += p.rateWeight * n;
                 payment += p.payment * n;
+                // A home lost to a disaster keeps what its owner was behind on (HomeMarket carries it to the lost key, the balance bills its
+                // cure), as owed() keeps its loan: its arrears count; it is no home to count, to be behind on or to price.
+                arrears += (p.owedLoan + p.owedFee + p.owedTax + p.owedCost) * n;
                 if (k.lost()) continue;
                 homes += p.homes * n;
                 behind += p.behind * n;
-                arrears += (p.owedLoan + p.owedFee + p.owedTax + p.owedCost) * n;
                 value += p.homes * n * market.quote(new Key(k.recipe(), k.dwelling()));
             }
         }

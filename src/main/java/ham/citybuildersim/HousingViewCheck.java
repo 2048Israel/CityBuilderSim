@@ -157,6 +157,7 @@ public class HousingViewCheck {
         if (t != null) run(() -> pureHomes(t, "the played city"));
         if (t != null) run(() -> owning(t, "the played city"));
         if (tr != null) run(() -> owning(tr, "the trading city"));
+        if (t != null) run(() -> lostArrears(t, "the played city"));
 
         section("12: the home market as the people meet it (HO5)");
         if (t != null) run(() -> meeting(t, "the played city", false));
@@ -164,8 +165,8 @@ public class HousingViewCheck {
         run(HousingViewCheck::noSale);
 
         section("13: the bank's card and mortgage books (HO5)");
-        if (t != null) run(() -> lending(t, "the played city"));
-        if (tr != null) run(() -> lending(tr, "the trading city"));
+        if (t != null) run(() -> lending(t, "the played city", false));
+        if (tr != null) run(() -> lending(tr, "the trading city", true));
         if (t != null) run(() -> defaultSold(t, "the played city"));
 
         System.out.printf("%n%d checks, %d failed, %.0f s%n", checks, fails, (System.currentTimeMillis() - t0) / 1000.0);
@@ -1252,7 +1253,7 @@ public class HousingViewCheck {
         double owed = bal.homeMortgageBalance(true) + bal.homeMortgageBalance(false);
         check("fixture: " + which + " has owners (" + bal.ownerHouseholds() + " households) and a mortgage owed (" + owed + ")", bal.ownerHouseholds() > 0 && owed > 0);
 
-        double hh = 0, rateWeight = 0, payment = 0;
+        double hh = 0, rateWeight = 0, payment = 0, arrears = 0, lostArrears = 0;
         double[] n = new double[4], own = new double[4];
         for (Household c : bal.cells()) {
             double k = c.households();
@@ -1261,7 +1262,14 @@ public class HousingViewCheck {
             hh += k;
             n[s] += k;
             own[s] += c.owners() * k;
-            for (Household.HomePosition p : c.homePositions().values()) { rateWeight += p.rateWeight * k; payment += p.payment * k; }
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet()) {
+                Household.HomePosition p = e.getValue();
+                rateWeight += p.rateWeight * k;
+                payment += p.payment * k;
+                // The arrears by the position's own sum, everything owed less the balance, on the homes standing and the lost (REV-HO5 P3-1, P3-4).
+                arrears += (p.owed() - p.balance) * k;
+                if (e.getKey().lost()) lostArrears += (p.owed() - p.balance) * k;
+            }
         }
         same(which + ": households are the cells' with households", o.households(), hh);
         same("...owners are HouseholdBalance.ownerHouseholds()", o.owners(), bal.ownerHouseholds());
@@ -1296,6 +1304,8 @@ public class HousingViewCheck {
         check(String.format("...what they are worth is those homes at the market's quotes (%.9g, the inventory's at HomeMarket.quote() %.9g)", o.homeValue(), value), near(o.homeValue(), value));
         check("...the households' homes are a share of the homes standing, behind a share of those (" + o.homesBehind() + " of " + o.homesOwned() + ")",
                 o.homesOwned() > 0 && o.homesBehind() >= 0 && o.homesBehind() <= o.homesOwned() * (1 + 1e-9));
+        close(String.format("...the arrears are what every position owes beyond its balance, HomePosition.owed() less the balance, the lost homes' too (%.9g of it lost)",
+                lostArrears), o.arrears(), arrears, 1e-9);
         if (o.homesBehind() > 0)
             check(which + ": some homes are behind (" + o.homesBehind() + ") and their arrears are a debt (" + o.arrears() + "), together", o.arrears() > 0);
         else
@@ -1392,6 +1402,43 @@ public class HousingViewCheck {
 
     /* ================ 13 ================ */
 
+    /**
+     * What an owner was behind on when a disaster took the home stays owed: HomeMarket carries it to the lost key and the balance bills its
+     * cure, so the owners' arrears count it (REV-HO5 P3-1), as their loans count the lost home's balance. Caused: one cell given a lost home
+     * with arrears and no balance, read, and taken away again before anything else reads the city.
+     */
+    static void lostArrears(Game g, String which) {
+        Household cell = null;
+        Household.HomeKey key = null;
+        for (Household c : g.getHouseholdBalance().cells()) {
+            if (!(c.households() > 0)) continue;
+            for (Household.HomeKey k : c.homePositions().keySet())
+                if (!k.lost() && !c.homePositions().containsKey(k.destroyed())) { key = k.destroyed(); break; }
+            if (key != null) { cell = c; break; }
+        }
+        check("fixture: " + which + " has a cell with a home standing and none of its kind lost", cell != null);
+        if (cell == null) return;
+        HousingView.Owning before = HousingView.owning(g);
+        Household.HomePosition p = new Household.HomePosition();
+        p.lost = 1;
+        p.owedLoan = 1.5;
+        p.owedFee = .25;
+        p.owedTax = .125;
+        p.owedCost = .0625;
+        cell.homes.put(key, p);
+        try {
+            HousingView.Owning after = HousingView.owning(g);
+            close(which + ": a lost home's arrears are in the owners' arrears, its four parts times the cell's households", after.arrears() - before.arrears(),
+                    (p.owedLoan + p.owedFee + p.owedTax + p.owedCost) * cell.households(), 1e-9);
+            same("...and it is no home owned", after.homesOwned(), before.homesOwned());
+            same("...nor a home behind", after.homesBehind(), before.homesBehind());
+            same("...nor a home worth anything", after.homeValue(), before.homeValue());
+        } finally {
+            cell.homes.remove(key);
+        }
+        same("...and taken away, the arrears are as they were", HousingView.owning(g).arrears(), before.arrears());
+    }
+
     /** Every figure of the bank's books, against the getter it reads. */
     static void creditFigures(Game g, String which) {
         Bank bank = g.getBank();
@@ -1419,16 +1466,28 @@ public class HousingViewCheck {
         same("...the late share of the card is the late debt over the book", c.lateShare(), bank.getCardBook() > 0 ? bank.getHouseholdWatchedDebt() / bank.getCardBook() : 0);
     }
 
-    /** The bank's books, the figures against the getters and the mortgage book against what is owed on the homes (the owners' and the cohorts'). */
-    static void lending(Game g, String which) {
+    /**
+     * The bank's books, the figures against the getters and the mortgage book against what is owed on the homes (the owners' and the cohorts').
+     * `causes`: the city's month causes every flow of the two books and arrears, if only as a sliver, so each is asserted above nothing (REV-HO5 P3-4);
+     * on the played city they are the path's, and reported.
+     */
+    static void lending(Game g, String which, boolean causes) {
         Bank bank = g.getBank();
         HousingView.Credit c = HousingView.credit(g);
         check(String.format("fixture: %s's bank holds home mortgages (%.2f) and a card book (%.2f)", which, bank.getHomeMortgageBook(), bank.getCardBook()),
                 bank.getHomeMortgageBook() > 0 && bank.getCardBook() >= 0);
         creditFigures(g, which);
-        // The month's own defaults sold are a sliver the city's path decides (reported, not asserted): defaultSold() causes one at a size.
+        // The month's own defaults sold are a sliver: defaultSold() causes one at a size.
         double defaulted = HomeMarketCheck.marketOf(g).closedHomes(1 + HomeMarket.Kind.DEFAULT.ordinal());
         System.out.printf("   %s: the month sold %.9g defaulted homes (the view %.9g)%n", which, defaulted, c.defaultsSold());
+        double arrears = HousingView.owning(g).arrears();
+        String flows = String.format("drawn %.3g, repaid %.3g, discharged %.3g on the cards; written off %.3g, claimed %.3g, defaulted homes sold %.3g; arrears %.3g",
+                c.cardDrawn(), c.cardRepaid(), c.chargedOff(), c.writtenOff(), c.claimed(), c.defaultsSold(), arrears);
+        if (causes)
+            check(which + ": its month causes every flow of the two books, and arrears, each above nothing (" + flows + ")",
+                    c.cardDrawn() > 0 && c.cardRepaid() > 0 && c.chargedOff() > 0 && c.writtenOff() > 0 && c.claimed() > 0 && c.defaultsSold() > 0 && arrears > 0);
+        else
+            System.out.printf("   %s: the month's flows, the path's: %s%n", which, flows);
 
         // The book Game strikes in refreshBank() is the owners' loans and the cohorts': as the month left it, and as the bank strikes it now.
         HousingView.Owning o = HousingView.owning(g);
@@ -1449,7 +1508,7 @@ public class HousingViewCheck {
 
     /**
      * A defaulted home sold, at a size: the months of the fixtures sell a sliver of one (lending() asserts it), so one of the defaults' lots is
-     * sold through the market's own close to the richest cell that can pay, and the bank's books are read again. Nothing sold is reported, not asserted.
+     * sold through the market's own close to the richest cell that can pay, and the bank's books are read again; that one sells is asserted (REV-HO5 P3-4).
      */
     static void defaultSold(Game g, String which) {
         HomeMarket hm = HomeMarketCheck.marketOf(g);
@@ -1468,11 +1527,9 @@ public class HousingViewCheck {
             }
         }
         double closed = hm.closedHomes(seller);
-        if (!(sold > 0)) {
-            System.out.printf("   %s: no defaulted home could be sold (%d cohorts of the kind, %d buyers): defaultsSold is %.4f and not asserted%n", which,
-                    hm.cohorts().stream().filter(c -> c.kind == HomeMarket.Kind.DEFAULT).count(), buyers.size(), closed);
-            return;
-        }
+        check(String.format("fixture: %s sells a defaulted home (%d cohorts of the kind, %d buyers; defaultsSold %.4f)", which,
+                hm.cohorts().stream().filter(c -> c.kind == HomeMarket.Kind.DEFAULT).count(), buyers.size(), closed), sold > 0);
+        if (!(sold > 0)) return;
         check(String.format("fixture: a defaulted home sold through the market's close (%.6f homes, the month's defaults sold %.6f, %.6f before)", sold, closed, before), closed > before);
         check(String.format("the view counts the homes sold because their owners defaulted (%.6f)", HousingView.credit(g).defaultsSold()), HousingView.credit(g).defaultsSold() > 0);
         creditFigures(g, which + " with a defaulted home sold");
