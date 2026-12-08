@@ -364,6 +364,56 @@ control):
 
 No tolerance was widened; `MARGIN_SPREAD` is new.
 
+**Three fixtures the second ALL dry run found moved** (zDWr1V2E, 12-08,
+on 73dd534e9). Each was traced on both trees: scratch probes of the
+harness's own city, not committed, on the box, matched to the gate's
+digits. Main's control is 1d854c312, whose HO5 gate (x4Rl4UHF) has
+CreditCrunchCheck and HousingViewCheck green. All three pass by rule 3, as
+known-reds rows in the ship file, so the gate reuses the run. No source
+moved.
+
+- **CreditCrunchCheck 4, two lines** ("the lender's test passes more than
+  the till buys outright"; "the door trimmed the order for the bank's
+  capital"): **MA3's path, not its money (CCF1, queued).**
+  - **The towns at the crunch's end (m270):** MA3's seed-13 town has more
+    homes than households, 667 for 660.2. Main's is short, 625 for 707.7.
+    The paths part by m30 (199 households and 187 homes against 123 and
+    97).
+  - **The lender:** on the twin it passes the till's one block at m270
+    (main 4). It passes 1 again in each of the 24 take-home months the
+    fixture then gives (`TENANT_MONTHS`), with a block's rent at -0.066 a
+    month at the floor.
+  - **The -2.4% inflation at m294 does not decide it.** The twin passed 1
+    at m270 on +6.5% too. The fall is the autopilot answering the
+    inflation those take-home months made: 7.9% at m276, with the policy
+    rate raised from 5.4% to 10.9%. A central bank does that, but the
+    fixture's premise had failed before it.
+  - This fixture's premise has moved on a path before: HO1 on 1e-9 of a
+    home, MED2 on 1900's dead.
+- **HousingViewCheck 13, one line** ("the trading city: its month causes
+  every flow ... each above nothing"): **HO5's sliver (HVF1, queued), as
+  REV-HO5 foresaw.**
+  - Main's month writes off 3.97e-07 of homes not insured, on a mortgage
+    book of 34. MA3's path writes off 0.00.
+  - The other flows are alike: drawn 0.0190 against 0.0174, insurance
+    claimed 5.29e-05 against 5.56e-05, defaulted homes sold 3.75e-06
+    against 1.33e-06.
+  - HO5's fixture is not restated here.
+- **CausesOfDeathCheck, "1921: children die within 50%"** (+53.9%, main
+  +34.8%): **the default city's path (LTC1).**
+  - **The figures:** 3.734 a 1,000 against main's 3.270. Illness is 3.120
+    against 2.809, and 1900's causes .480 against .351.
+  - **The probe (each January to 1921, then every month of 1921):** MA3's
+    city is the larger from 1904, 2,167 people in January 1921 against
+    1,849. It took its care earlier: general care .71 against .32 in 1916.
+  - **The step in 1921 is main's.** In June 1921 main's city adds its care
+    and houses its unhoused: general care .36 to .86, the unhoused share
+    .027 to 0, the sick rate .21 to .08. MA3's has no such step (general
+    care .46 to .61, the unhoused .02, sick .15 to .21).
+  - **So 1921's sick rate averages .173 against .137.**
+  - The 1921 adults line (+69.7%) is LTC1's known red already. Main's
+    three 1951 lines are not red on MA3's path.
+
 ## 5. Checks
 
 - 12-07, laptop: ManufacturingCheck, CarCheck, BuildingDataCheck,
@@ -418,6 +468,11 @@ No tolerance was widened; `MARGIN_SPREAD` is new.
   YoungBankCheck and ZoningCheck pass on the box, and Village1900Check reads
   known red only (FS11). KeptCheck's control is main's run on df3cb0b41, the
   box.
+- **The second ALL dry run, cbs-gate-MA3-zDWr1V2E on 73dd534e9 (12-08, the
+  box, suite 3,813 s): red, 9 unnamed lines in three harnesses**:
+  CreditCrunchCheck (2), HousingViewCheck (1) and CausesOfDeathCheck (1),
+  with their tallies. All three are fixtures MA3's path moved (traces in
+  4), entered as known reds (CCF1, HVF1, LTC1). The rejudge reuses the run.
 
 ## 6. The ensemble
 
@@ -661,6 +716,10 @@ MA3 writes every step as designed. What decides the failures is main's:
 
 ## 8. What is left
 
+- **CCF1 and HVF1 (queued), from the second ALL dry run (4):**
+  CreditCrunchCheck 4's order caused on any path, not on the town's homes
+  balance; HousingViewCheck 13's write-off caused by a model route, not by a
+  sliver.
 - MA4 is no longer owed on the count (6): the fresh 80 has one city under
   60,000 people at m2400 (seed 1) against 0.9.300's one (seed 1); the first
   80's two against one owed it.
