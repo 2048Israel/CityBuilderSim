@@ -20,6 +20,14 @@ source, out = map(pathlib.Path, sys.argv[1:])
 out.mkdir(parents=True, exist_ok=True)
 summary = {}
 constants = json.loads((source/'model-constants.json').read_text(encoding='utf-8'))
+# Same-vintage GDP/other goods: LQ1's retained NIPA 1.1.5/2.4.5U,
+# documented in sources.md. Food services comes from the adjacent 2.5.5.
+real_rows = {int(r['line']):r for r in csv.DictReader((pathlib.Path(__file__).parent/'real-functions.csv').open(encoding='utf-8'))}
+real = {'gdpBillions':30861.292, 'otherGoodsBillions':2940.6,
+        'foodServicesBillions':float(real_rows[101]['2025_billions_usd']),
+        'grossForeignTravelBillions':float(real_rows[129]['2025_billions_usd'])}
+other_goods = real['otherGoodsBillions']/real['gdpBillions']
+food_services = real['foodServicesBillions']/real['gdpBillions']
 for name in ('seed0', 'seed1', 'rotterdam'):
     path = source / (name+'.csv')
     rows = load(path)
@@ -49,6 +57,11 @@ for name in ('seed0', 'seed1', 'rotterdam'):
         metrics['spendingBaseYearsGdp'] = statistics.median(x['spendingBaseClose']/x['gdp'] for x in native)
         metrics['paidWealthPctLuxury'] = statistics.median(100*x['paidWealth']/max(1e-300,x['luxSpend']) for x in native)
         metrics['wealthPctDesiredLuxury'] = statistics.median(100*x['wealthPlan']/max(1e-300,x['luxWant']) for x in native)
+        metrics['point4CounterPctGdp'] = statistics.median(100*(x['luxSpend']-.6*x['paidWealth'])/x['gdp'] for x in native)
+        # Unconstrained diagnostic: >1 means even the existing counter is
+        # below the product mark; it is not a proposed spending share.
+        metrics['counterShareAtOtherGoodsMark'] = statistics.median(1-(x['luxSpend']-other_goods*x['gdp'])/max(1e-300,x['paidWealth']) for x in native)
+        metrics['mealsToBeaFoodServices'] = metrics['mealSpendPctGdp']/(100*food_services)
         metrics['fixedGapPctGdp'] = statistics.median(100*(TARGET-x['consumption']/x['gdp']) for x in native)
         metrics['domesticAdditionPctGdp'] = metrics['fixedGapPctGdp']/(1-TARGET)
         metrics['feeBridgePctGdp'] = statistics.median(100*(x['consumption']+x['healthFees']+x['educationFees']+x['transitFares'])/x['gdp'] for x in native)
@@ -72,6 +85,14 @@ for name in ('seed0', 'seed1', 'rotterdam'):
     print(name, 'months', len(rows), 'annual', len(years), 'money laws and observation receipts passed')
 (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n', encoding='utf-8',newline='\n')
 (out/'model-constants.json').write_text(json.dumps(constants,indent=2)+'\n', encoding='utf-8',newline='\n')
+(out/'real-benchmarks.json').write_text(json.dumps(real,indent=2)+'\n', encoding='utf-8',newline='\n')
+receipt = {'mainCommit':(source/'main.txt').read_text().strip(),
+           'observationCompileCommit':(source/'source.txt').read_text().strip(),
+           'dataHashesReceipt':(source/'data-hashes.txt').read_text(encoding='utf-16').strip(),
+           'observerFiles':{name:hashlib.sha256((pathlib.Path(__file__).parent/name).read_bytes()).hexdigest()
+                            for name in ('FortuneProbe.java','FortuneRun.java','prepare.py')},
+           'rawCsvSha256':{name:case['sha256'] for name,case in summary.items()}}
+(out/'provenance.json').write_text(json.dumps(receipt,indent=2)+'\n', encoding='utf-8',newline='\n')
 labels = [('seed0','m240-2400','seed 0'),('seed1','m240-2400','seed 1'),
           ('rotterdam','m240-2400','Rotterdam'),('seed0','m2400-3996','seed 0, old')]
 lines = ['# Current-main measurements', '',
@@ -82,11 +103,23 @@ for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('consumptionPctGdp','luxSpendPctGdp','mealSpendPctGdp','wealthPlanPctGdp','spendingBaseYearsGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
+lines += ['', '| city/window | paid wealth / counter bills | counter at .4, / native GDP | unconstrained counter wealth share matching other goods | meals / BEA food services |',
+          '|---|---:|---:|---:|---:|']
+for name,window,label in labels:
+    m=summary[name]['windows'][window]['native']
+    keys=('paidWealthPctLuxury','point4CounterPctGdp','counterShareAtOtherGoodsMark','mealsToBeaFoodServices')
+    lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
 lines += ['', '| city/window | DPI | fixed-Y gap to 67.6% | net new fully domestic C needed | C after fees-only bridge | C after gross social-service bridge (not BEA PCE) |',
           '|---|---:|---:|---:|---:|---:|']
 for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('dpiPctGdp','fixedGapPctGdp','domesticAdditionPctGdp','feeBridgePctGdp','grossSocialBridgePctGdp')
+    lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
+lines += ['', '| city/window | investment / GDP | government / GDP | net exports / GDP |',
+          '|---|---:|---:|---:|']
+for name,window,label in labels:
+    m=summary[name]['windows'][window]['native']
+    keys=('investmentPctGdp','governmentPctGdp','netExportsPctGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
 lines += ['', '| city/window | matched paid debit released | .6 of desired wealth term | additional meals, generous upper bound | cash retained with meals | all-local C/new GDP | all-travel C/new GDP | mixed C/new GDP |',
           '|---|---:|---:|---:|---:|---:|---:|---:|']

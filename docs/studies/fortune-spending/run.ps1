@@ -40,6 +40,7 @@ if ($Compile) {
         'docs/studies/fortune-spending/FortuneProbe.java',
         'docs/studies/fortune-spending/FortuneRun.java') "$Out/compile.txt"
     git rev-parse HEAD | Set-Content "$Out/source.txt"
+    git rev-parse origin/main | Set-Content "$Out/main.txt"
     Get-FileHash "$dataRoot/earth-2.bin","$dataRoot/world-1.bin" | Format-List | Out-File "$Out/data-hashes.txt"
 }
 if (!(Test-Path "$Out/classes/ham/citybuildersim/FortuneRun.class")) { throw 'Use -Compile once after batch-check.sh --fast.' }

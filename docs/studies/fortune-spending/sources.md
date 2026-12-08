@@ -50,6 +50,8 @@ dwelling purchases, household-to-household used-goods transfers, and
 finance charges. Owner rent is imputed consumption and output, not a
 cash bill or a wealth drain. The gross public-health/school/transit
 bridge in this study is a sensitivity scenario; it is **not BEA PCE**.
+Market household purchases from government enterprises can be PCE;
+public ownership alone does not exclude a paid fare or fee.
 Fees cannot be added to the gross output they finance a second time.
 Foreign travel belongs in C and imports together; gross outward travel
 is not net foreign travel after visitors' spending is subtracted.

@@ -259,6 +259,10 @@ fixed-Y sensitivities: move only household fees from G to C, or move
 gross health/education/transit output from G to C. In both, C+G and GDP
 stay unchanged; fees are never added on top of gross costs. Neither
 scenario is silently adopted as the correct national-account boundary.
+Market purchases from government enterprises can be PCE; public
+ownership alone does not exclude a household's paid fare or fee. That
+makes the retained fees worth reconciling, without moving the whole
+tax-financed service to C.
 
 Other real candidates found in the crosswalk are owner-occupied housing
 services, communications, household repairs, private health/education
@@ -368,6 +372,11 @@ counter where it can actually be spent, or retain the old share until
 replacement is funded. Display the effective paid allocation; a .4 wish
 with unpaid services is not a successful .4 paid portfolio. Price any
 income-budget correction only after PCB1 reconciles the categories.
+The .4 is a switched treatment, not an unconditional acceptance target:
+first remeasure the counter against the matched other-goods boundary on
+merged main. Activate only the supported split. If today's uncut counter
+already lies below that product mark, retain its share while testing the
+destinations; do not cut it further merely to reproduce LQ1's old ratio.
 
 **Checks:** the same caused households at both sides of every gate and
 capacity threshold; no double claim on cash; desired shares conserve
