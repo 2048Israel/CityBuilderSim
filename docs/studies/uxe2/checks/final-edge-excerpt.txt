@@ -1,0 +1,10 @@
+--- 6. words at a single screen's edge ---
+cut rules: skins read=6, empty=2, ellipses=2, whole=2                                                                    OK
+--- 7. the unlinked island's words at the map's top and bottom ---
+island at 1920.0 x 1080.0, y=540.0: all glyph ink retained (564/564)                                                     OK
+island at 1920.0 x 1080.0, y=2.0: all glyph ink retained (564/564)                                                       OK
+island at 1920.0 x 1080.0, y=1078.0: all glyph ink retained (564/564)                                                    OK
+island at 1536.0 x 864.0, y=432.0: all glyph ink retained (564/564)                                                      OK
+island at 1536.0 x 864.0, y=2.0: all glyph ink retained (564/564)                                                        OK
+island at 1536.0 x 864.0, y=862.0: all glyph ink retained (564/564)                                                      OK
+DrawnEdgeCheck: all OK

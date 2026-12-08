@@ -1,0 +1,39 @@
+UXE2 caused pictures PID 31432
+PAGES fixture big=false month=73 people=1700.0190472120096 research=E1 world-month=635 path=61..73 face=1000000.0
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+Icon: 9 of 9 sizes
+VISIBLE Timeline bounds=BoundingBox [minX:108.80000305175781, minY:595.9999389648438, minZ:0.0, width:486.3999481201172, height:130.4000244140625, depth:0.0, maxX:595.199951171875, maxY:726.3999633789062, maxZ:0.0]
+VISIBLE PathChart bounds=BoundingBox [minX:663.2000122070312, minY:351.19989013671875, minZ:0.0, width:361.60003662109375, height:212.0001220703125, depth:0.0, maxX:1024.800048828125, maxY:563.2000122070312, maxZ:0.0]
+VISIBLE Timeline bounds=BoundingBox [minX:108.80000305175781, minY:811.9999389648438, minZ:0.0, width:486.3999481201172, height:130.4000244140625, depth:0.0, maxX:595.199951171875, maxY:942.3999633789062, maxZ:0.0]
+VISIBLE PathChart bounds=BoundingBox [minX:663.2000122070312, minY:567.1998901367188, minZ:0.0, width:361.60003662109375, height:212.00018310546875, depth:0.0, maxX:1024.800048828125, maxY:779.2000732421875, maxZ:0.0]
+
+--- the fixture cities: Rotterdam with the island square (A) and without it (B), the squares found by search ---
+fixture: an island square with dry ground of 648 and salt beside it (the island's north-west tip), pure          OK  at (375712, 377024): 2497 dry plots of 648, 46 shore plots, 1036 salt
+fixture: an island square of 648 with no salt in it (Overflakkee's fresh Haringvliet side), pure                 OK  at (376160, 377408): 4096 dry plots of 648, 0 salt
+fixture: a home square with salt beside its dry ground, pure                                                     OK  at (376320, 376832): 2993 dry plots of home, 71 shore plots
+the founded Rotterdam city, a single landmass: its free ground, share used, coast and overFull are the old expressions written out inline OK  6 coast templates asked
+ISLAND fixture big=false people=1999.9999999999998 unlinked-owned648
+Icon: 9 of 9 sizes
+ISLAND_POSE canvas=1460.0x812.0 actual-chip=1095.0,1.9999999995343387
+ISLAND_POSE canvas=1460.0x812.0 actual-chip=1095.0,810.0
+ISLAND_POSE canvas=1844.0x1028.0 actual-chip=1383.0,2.0
+ISLAND_POSE canvas=1844.0x1028.0 actual-chip=1383.0,1026.0
+PAGES fixture big=true month=73 people=1.7000190472120095E7 research=E1 world-month=635 path=61..73 face=1.0E10
+Icon: 9 of 9 sizes
+VISIBLE Timeline bounds=BoundingBox [minX:108.80000305175781, minY:596.0, minZ:0.0, width:486.3999481201172, height:130.4000244140625, depth:0.0, maxX:595.199951171875, maxY:726.4000244140625, maxZ:0.0]
+VISIBLE PathChart bounds=BoundingBox [minX:663.2000122070312, minY:351.19989013671875, minZ:0.0, width:361.60003662109375, height:212.0001220703125, depth:0.0, maxX:1024.800048828125, maxY:563.2000122070312, maxZ:0.0]
+VISIBLE Timeline bounds=BoundingBox [minX:108.80000305175781, minY:812.0, minZ:0.0, width:486.3999481201172, height:130.4000244140625, depth:0.0, maxX:595.199951171875, maxY:942.4000244140625, maxZ:0.0]
+VISIBLE PathChart bounds=BoundingBox [minX:663.2000122070312, minY:567.1998901367188, minZ:0.0, width:361.60003662109375, height:212.00018310546875, depth:0.0, maxX:1024.800048828125, maxY:779.2000732421875, maxZ:0.0]
+
+--- the fixture cities: Rotterdam with the island square (A) and without it (B), the squares found by search ---
+fixture: an island square with dry ground of 648 and salt beside it (the island's north-west tip), pure          OK  at (375712, 377024): 2497 dry plots of 648, 46 shore plots, 1036 salt
+fixture: an island square of 648 with no salt in it (Overflakkee's fresh Haringvliet side), pure                 OK  at (376160, 377408): 4096 dry plots of 648, 0 salt
+fixture: a home square with salt beside its dry ground, pure                                                     OK  at (376320, 376832): 2993 dry plots of home, 71 shore plots
+the founded Rotterdam city, a single landmass: its free ground, share used, coast and overFull are the old expressions written out inline OK  6 coast templates asked
+ISLAND fixture big=true people=1.9999999999999996E7 unlinked-owned648
+Icon: 9 of 9 sizes
+ISLAND_POSE canvas=1460.0x812.0 actual-chip=1095.0,1.9999999995343387
+ISLAND_POSE canvas=1460.0x812.0 actual-chip=1095.0,810.0
+ISLAND_POSE canvas=1844.0x1028.0 actual-chip=1383.0,2.0
+ISLAND_POSE canvas=1844.0x1028.0 actual-chip=1383.0,1026.0
+PICTURES DONE C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-UXE2\docs\studies\uxe2\after

@@ -75,6 +75,8 @@ public final class DrawnEdgeCheck {
         try {
             placement();
             byHand();
+            singleScreens();
+            islandScreens();
             for (String city : List.of("the young town", "a city of millions")) window(city);
             out.println("--- 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's ---");
             check("the fund's chart showed its edge flag's words turned whole at least once (" + turnedFund + ")", turnedFund > 0);
@@ -90,6 +92,51 @@ public final class DrawnEdgeCheck {
     }
 
     /* ===== 1. the placement, pure ===== */
+
+    /** UXE2: the three single-screen painters, their endpoint words caused at resized widths. */
+    static void singleScreens() throws Exception {
+        out.println("--- 6. words at a single screen's edge ---");
+        for (double width : new double[] {760, 420, 300}) {
+            java.util.List<ham.citybuildersim.ui.SingleEdgesBench.Word> words = new java.util.ArrayList<>();
+            var research = ham.citybuildersim.ui.SingleEdgesBench.research(width);
+            int lastRank = WorldMeasures.load().places().size() + 1 + GameFiles.SLOT_COUNT;
+            var ranks = ham.citybuildersim.ui.SingleEdgesBench.ranks(width, lastRank - 1);
+            var dates = ham.citybuildersim.ui.SingleEdgesBench.dates(width, 121);
+            words.addAll(research);
+            words.addAll(ranks);
+            words.addAll(dates);
+            words.addAll(ham.citybuildersim.ui.SingleEdgesBench.dates(width, 13));
+            check(width + ": fixture: two research lead times, two endpoint ranks and date ticks drawn", research.size() == 2 && ranks.size() == 2 && dates.size() >= 2);
+            check(width + ": fixture: the research dot stands at the plot's right edge", Math.abs(research.get(0).dot() - research.get(0).right()) < PX);
+            check(width + ": the edge lead time turns to its dot's left", research.get(0).x() + research.get(0).width() < research.get(0).dot());
+            check(width + ": a lead time with room stays to its dot's right", research.get(1).x() > research.get(1).dot());
+            check(width + ": fixture: both endpoint years drawn", dates.stream().anyMatch(w -> w.text().equals("2000")) && dates.stream().anyMatch(w -> w.text().equals("2010")));
+            for (var w : words) {
+                String at = width + " " + w.what() + " '" + w.text() + "' [" + w.x() + ", " + (w.x() + w.width()) + "] inside [" + w.left() + ", " + w.right() + "]";
+                check(at, !w.text().isEmpty() && w.x() >= w.left() - PX && w.x() + w.width() <= w.right() + PX && w.y() >= -PX && w.y() + w.height() <= w.floor() + PX);
+            }
+        }
+        for (String line : ham.citybuildersim.ui.SingleEdgesBench.cuts()) check("cut rules: " + line, !line.startsWith("FAIL"));
+    }
+
+    /** UXE2's uncertain sweep: an actual owned, unlinked island panned against both canvas edges. */
+    static void islandScreens() throws Exception {
+        out.println("--- 7. the unlinked island's words at the map's top and bottom ---");
+        byte[] bytes = EarthCheck.resource(EarthCheck.FIXTURE);
+        String earth = EarthTerrain.use(EarthData.of(bytes));
+        World.Key key = World.Key.earth(LandmassCheck.SEED, LandmassCheck.RLAT, LandmassCheck.RLON, earth);
+        LandmassCheck.Fixtures[] made = {null};
+        quiet(() -> made[0] = LandmassCheck.fixtures(key));
+        check("fixture: Rotterdam owns an unlinked island", made[0].ok);
+        if (!made[0].ok) return;
+        for (double[] size : WINDOWS) {
+            var reads = ham.citybuildersim.ui.SingleEdgesBench.islandInk(made[0].a.g, size[0], size[1]);
+            check("fixture: centre, top and bottom pans at " + size[0], reads.size() == 3 && reads.get(0).completeInk() > 0
+                    && Math.abs(reads.get(1).anchorY() - 2) < PX && Math.abs(reads.get(2).anchorY() - (size[1] - 2)) < PX);
+            for (var read : reads) check("island at " + size[0] + " x " + size[1] + ", y=" + read.anchorY() + ": all glyph ink retained ("
+                    + read.visibleInk() + "/" + read.completeInk() + ")", read.whole());
+        }
+    }
 
     static void placement() {
         out.println("--- 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them ---");
@@ -226,6 +273,28 @@ public final class DrawnEdgeCheck {
             String at = city + " at " + String.format(Locale.ROOT, "%.0f x %.0f", w[0], w[1]);
             charts(at);
             toast(at);
+            for (String page : List.of("policy-research-research", "rankings", "finances-line")) {
+                boolean price = page.equals("finances-line");
+                LongTermBond line = price ? pricePath() : null;
+                try {
+                    List<String> dates = line == null ? List.of() : List.of(CityCalendar.formatShort(line.getPathFirstMonth()),
+                            CityCalendar.formatShort(line.getPathFirstMonth() + line.getPricePath().length - 1));
+                    if (price) ham.citybuildersim.ui.SingleEdgesBench.openPricePath(b.frame, line);
+                    else b.open(page);
+                    var words = ham.citybuildersim.ui.SingleEdgesBench.onPage(b.frame);
+                    if (price) {
+                        var endpoints = words.stream().filter(word -> word.what().equals("Finances") && dates.contains(word.text())).toList();
+                        check(at + " " + page + ": fixture: both endpoint dates read (" + endpoints.size() + "/2, " + dates + ")",
+                                endpoints.size() == 2 && dates.stream().allMatch(date -> endpoints.stream().filter(word -> word.text().equals(date)).count() == 1), endpoints.toString());
+                    }
+                    for (var word : words) {
+                        check(at + " " + page + ": '" + word.text() + "' whole inside its edge", word.x() >= word.left() - PX && word.x() + word.width() <= word.right() + PX
+                                && word.y() >= -PX && word.y() + word.height() <= word.floor() + PX, word.toString());
+                    }
+                } finally {
+                    if (line != null) ham.citybuildersim.ui.SingleEdgesBench.closePricePath(b.frame, line);
+                }
+            }
         }
         threeLast = 0;
         for (double[] w : WING_WINDOWS) {
@@ -234,6 +303,20 @@ public final class DrawnEdgeCheck {
         }
         out.println("--- 5. the case caused: YOUR LAST's three whole beside the advice: " + city + " ---");
         check(city + ": fixture: YOUR LAST's three stood whole in some window (" + threeLast + " of " + 8 * WING_WINDOWS.length + "; a narrow wing holds fewer)", threeLast > 0);
+    }
+
+    /** A live line's thirteen historical January-to-January prices, with no month between the seed and reading. */
+    static LongTermBond pricePath() throws Exception {
+        return FollowBench.fx(() -> {
+            int last = g.getMonth() - CityCalendar.monthOfYear(g.getMonth()) + 1;
+            int first = last - 12;
+            LongTermBond made = (LongTermBond) g.getDebtManager().addLongTermBond(1000, 120, first, .05);
+            for (int i = 0; i < 13; i++) made.recordPath(first + i, 96 + i * .5, 100);
+            if (first < 1 || made.getPathFirstMonth() != first || made.getPricePath().length != 13
+                    || made.getPathFirstMonth() + made.getPricePath().length - 1 != last)
+                throw new IllegalStateException("fixture: the ticket needs thirteen January-to-January prices ending by now");
+            return made;
+        });
     }
 
     /** How many of section 5's cases in the city's windows showed YOUR LAST's three whole: where the room holds them, the case caused. */

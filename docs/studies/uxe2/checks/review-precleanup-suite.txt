@@ -1,0 +1,50 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE2.lvhXgv/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1
+DrawnEdgeCheck           FAILED - exit 1  (322.7s)  NEW red: 36 of 36 red lines
+    --- 6. words at a single screen's edge ---
+    [NEW]   760.0 Finances '2000' [29.0, 51.904296875] inside [40.0, 744.0]                                                          FAIL
+    [NEW]   760.0 Finances '2010' [733.0, 755.904296875] inside [40.0, 744.0]                                                        FAIL
+    [NEW]   760.0 Finances 'Jan 2000' [20.0, 59.638671875] inside [40.0, 744.0]                                                      FAIL
+    [NEW]   760.0 Finances 'Jan 2001' [724.0, 763.638671875] inside [40.0, 744.0]                                                    FAIL
+    [NEW]   420.0 Finances '2000' [29.0, 51.904296875] inside [40.0, 404.0]                                                          FAIL
+    [NEW]   420.0 Finances '2010' [393.0, 415.904296875] inside [40.0, 404.0]                                                        FAIL
+    [NEW]   420.0 Finances 'Jan 2000' [20.0, 59.638671875] inside [40.0, 404.0]                                                      FAIL
+    [NEW]   420.0 Finances 'Jan 2001' [384.0, 423.638671875] inside [40.0, 404.0]                                                    FAIL
+    [NEW]   300.0 Finances '2000' [29.0, 51.904296875] inside [40.0, 284.0]                                                          FAIL
+    [NEW]   300.0 Finances '2010' [273.0, 295.904296875] inside [40.0, 284.0]                                                        FAIL
+    [NEW]   300.0 Finances 'Jan 2000' [20.0, 59.638671875] inside [40.0, 284.0]                                                      FAIL
+    [NEW]   300.0 Finances 'Jan 2001' [264.0, 303.638671875] inside [40.0, 284.0]                                                    FAIL
+    --- 3. the toast clear of the console: the young town at 1920 x 1080 ---
+    [NEW]   the young town at 1920 x 1080 finances-line: 'Jan 1901' whole inside its edge                                            FAIL  Word[what=Finances, text=Jan 1901, dot=NaN, x=21.0, y=192.0, width=38.23199462890625, height=13.0, left=40.0, right=346.0, floor=212.0]
+    [NEW]   the young town at 1920 x 1080 finances-line: 'Jan 1902' whole inside its edge                                            FAIL  Word[what=Finances, text=Jan 1902, dot=NaN, x=327.0, y=192.0, width=38.23193359375, height=13.0, left=40.0, right=346.0, floor=212.0]
+    --- 3. the toast clear of the console: the young town at 1536 x 864 ---
+    [NEW]   the young town at 1536 x 864 finances-line: 'Jan 1902' whole inside its edge                                             FAIL  Word[what=Finances, text=Jan 1902, dot=NaN, x=21.0, y=192.0, width=38.23199462890625, height=13.0, left=40.0, right=346.0, floor=212.0]
+    [NEW]   the young town at 1536 x 864 finances-line: 'Jan 1903' whole inside its edge                                             FAIL  Word[what=Finances, text=Jan 1903, dot=NaN, x=327.0, y=192.0, width=38.23193359375, height=13.0, left=40.0, right=346.0, floor=212.0]
+    --- 5. the console's wings: every word, icon and control inside its own wing, none cut, none over words not its own: the young town at 1536 x 864 ---
+    [NEW]   the young town at 1536 x 864, on the map, quick build right, as the city has it (2 advised, 1 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    [NEW]   the young town at 1536 x 864, on the map, quick build right, the advice empty, YOUR LAST given 0 (0 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    [NEW]   the young town at 1536 x 864, on the map, quick build right, the advice empty, YOUR LAST given 3 (0 advised, 2 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    [NEW]   the young town at 1536 x 864, on the map, quick build right, the advice empty, YOUR LAST given 9 (0 advised, 2 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    [NEW]   the young town at 1536 x 864, on the map, quick build right, the advice three, YOUR LAST given 0 (3 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    [NEW]   the young town at 1536 x 864, on the map, quick build right, the advice three, YOUR LAST given 3 (3 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    [NEW]   the young town at 1536 x 864, on the map, quick build right, the advice three, YOUR LAST given 9 (3 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    --- 5. the console's wings: every word, icon and control inside its own wing, none cut, none over words not its own: the young town at 1536 x 960 ---
+    [NEW]   the young town at 1536 x 960, on the map, quick build right, as the city has it (2 advised, 1 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    [NEW]   the young town at 1536 x 960, on the map, quick build right, the advice empty, YOUR LAST given 0 (0 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    [NEW]   the young town at 1536 x 960, on the map, quick build right, the advice empty, YOUR LAST given 3 (0 advised, 2 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    [NEW]   the young town at 1536 x 960, on the map, quick build right, the advice empty, YOUR LAST given 9 (0 advised, 2 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    [NEW]   the young town at 1536 x 960, on the map, quick build right, the advice three, YOUR LAST given 0 (3 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    [NEW]   the young town at 1536 x 960, on the map, quick build right, the advice three, YOUR LAST given 3 (3 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    [NEW]   the young town at 1536 x 960, on the map, quick build right, the advice three, YOUR LAST given 9 (3 advised, 0 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    --- 3. the toast clear of the console: a city of millions at 1920 x 1080 ---
+    [NEW]   a city of millions at 1920 x 1080 finances-line: 'Jan 1901' whole inside its edge                                        FAIL  Word[what=Finances, text=Jan 1901, dot=NaN, x=21.0, y=192.0, width=38.23199462890625, height=13.0, left=40.0, right=346.0, floor=212.0]
+    [NEW]   a city of millions at 1920 x 1080 finances-line: 'Jan 1902' whole inside its edge                                        FAIL  Word[what=Finances, text=Jan 1902, dot=NaN, x=327.0, y=192.0, width=38.23193359375, height=13.0, left=40.0, right=346.0, floor=212.0]
+    --- 3. the toast clear of the console: a city of millions at 1536 x 864 ---
+    [NEW]   a city of millions at 1536 x 864 finances-line: 'Jan 1902' whole inside its edge                                         FAIL  Word[what=Finances, text=Jan 1902, dot=NaN, x=21.0, y=192.0, width=38.23199462890625, height=13.0, left=40.0, right=346.0, floor=212.0]
+    [NEW]   a city of millions at 1536 x 864 finances-line: 'Jan 1903' whole inside its edge                                         FAIL  Word[what=Finances, text=Jan 1903, dot=NaN, x=327.0, y=192.0, width=38.23193359375, height=13.0, left=40.0, right=346.0, floor=212.0]
+    --- 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's ---
+    [NEW]   DrawnEdgeCheck: 34 FAILED
+
+1 harness run in 323s: 0 passed, 1 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): DrawnEdgeCheck
+Against target/checks/known-reds.txt: NEW red - DrawnEdgeCheck
+Whole output of each: target/checks/NAME.log

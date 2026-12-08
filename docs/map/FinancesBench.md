@@ -12,7 +12,7 @@
 
 **Uses:** [FrameBench](FrameBench.md) (54), [PagePictures](PagePictures.md) (49), [FinancesScreen](FinancesScreen.md) (48), [SheetTable](SheetTable.md) (32), [FundScreen](FundScreen.md) (23), [Palette](Palette.md) (11), [Pieces](Pieces.md) (8), [FinanceFigures](FinanceFigures.md) (7), [PageDock](PageDock.md) (7), [Debt](Debt.md) (6), [Game](Game.md) (4), [Settings](Settings.md) (4), [CityNeeds](CityNeeds.md) (3), [SummaryScreen](SummaryScreen.md) (3), [FundView](FundView.md) (3), [TimeChart](TimeChart.md) (2), [BottomConsole](BottomConsole.md) (2), [MoneyBench](MoneyBench.md) (1), [CorporateBond](CorporateBond.md) (1), [Kept](Kept.md) (1), [PanelPieces](PanelPieces.md) (1)
 
-**Used by (4):** [FinancesPanelCheck](FinancesPanelCheck.md), [FrameCheck](FrameCheck.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md)
+**Used by (5):** [FinancesPanelCheck](FinancesPanelCheck.md), [FrameCheck](FrameCheck.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SingleEdgesBench](SingleEdgesBench.md)
 
 ## Sections
 
@@ -193,7 +193,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 762 | 5 | `private static void laidOut(PageDock dock)` | The scene laid out before the dock is read: the scroller's height is worked out by the layout pass, as the page's scroll is (laidOut()). |
-| 769 | 4 | `private static boolean cut(Labeled l, Text drawn)` | Whether a control draws less than its words: its own ellipsis ("..." where none is set, not "…"), or nothing at all where not even that fits. |
+| 769 | 4 | `static boolean cut(Labeled l, Text drawn)` | Whether a control draws less than its words: its own ellipsis ("..." where none is set, not "…"), or nothing at all where not even that fits. |
 | 778 | 18 | `private static void dockInto(PageDock dock, List<String> out)` | What is wrong with the cards docked beside the panel, added to `out`: words cut, words over words, and ink past the dock's side (its scroller's). |
 | 798 | 6 | `private static String chain(Node n)` | Where a node stands: its width and the classes and widths of the nodes it is in, nearest first (a fault's address in the dock). |
 | 806 | 7 | `public List<String> dockFaults() throws Exception` | What is wrong with the cards docked beside the panel now: words cut, words over words, ink past the dock's side. |
