@@ -6686,6 +6686,51 @@ public final class KeptBench {
     }
 
     /* =====================================================================
+       THEIR HOMES (HO5): what Household money's section and Lending's two cards of the families say of the city now, read as words
+       ===================================================================== */
+
+    /** THEIR HOMES' four figures as the screen says them of the city now (PeopleScreen.homeFigures over HousingView.homes()): each one's label, value and note. */
+    public List<String[]> homeFigures() {
+        List<String[]> out = new ArrayList<>();
+        for (PeopleScreen.PutBy p : ui.peopleScreen.homeFigures(ham.citybuildersim.HousingView.homes(ui.game))) out.add(new String[]{p.label(), p.value(), p.note()});
+        return out;
+    }
+
+    /** THEIR HOMES' stage rows as the screen says them of the city now: each row's name and what it says at its right (PeopleScreen.stageWords). */
+    public List<String[]> homeStageWords() {
+        PeopleScreen s = ui.peopleScreen;
+        ham.citybuildersim.HousingView.Homes h = ham.citybuildersim.HousingView.homes(ui.game);
+        List<String[]> out = new ArrayList<>();
+        for (PeopleScreen.HomeStage st : s.homeStages(h)) out.add(new String[]{st.name(), s.stageWords(st)});
+        return out;
+    }
+
+    /** THEIR HOMES' two sentences as the screen says them of the city now: the owners' book (PeopleScreen.ownersBook), then the month's movers (movingOn). */
+    public List<String> homeSentences() {
+        ham.citybuildersim.HousingView.Homes h = ham.citybuildersim.HousingView.homes(ui.game);
+        return List.of(ui.peopleScreen.ownersBook(h), ui.peopleScreen.movingOn(h));
+    }
+
+    /** Every word on the page on show, in the page's order (a Labeled's text, a Text's), as a reader of the page would meet them. */
+    public List<String> shownWords() {
+        List<String> out = new ArrayList<>();
+        each(column, n -> {
+            String w = n instanceof Labeled l ? l.getText() : n instanceof Text t ? t.getText() : null;
+            if (w != null && !w.isBlank()) out.add(w);
+        });
+        return out;
+    }
+
+    /** The first node on the page on show that says exactly these words, or null. */
+    public Node shownNode(String words) {
+        Node[] found = {null};
+        each(column, n -> {
+            if (found[0] == null && (n instanceof Labeled l && words.equals(l.getText()) || n instanceof Text t && words.equals(t.getText()))) found[0] = n;
+        });
+        return found[0];
+    }
+
+    /* =====================================================================
        UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR A TIER
 
        What the redone pages hand back across a month, read as nodes: the head card, each alarm row and the six groups; the matrix's
