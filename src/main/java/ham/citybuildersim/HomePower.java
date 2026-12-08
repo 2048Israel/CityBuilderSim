@@ -13,12 +13,14 @@ import java.util.function.ToDoubleFunction;
  *
  * WHY: since RES3 the landlord paid every home's power out of a gross yield struck utilities-excluded, and the owners of a home paid it
  * on to Real Estate, so the households had no power line, and a home lit by lamp oil paid for the grid through its rent. Now each cell
- * pays its homes' draw at the struck price, the electrified share only (spec-electricity Q4, Jerus: "yes, its own batch").
+ * pays its homes' draw, the electrified share only (spec-electricity Q4, Jerus: "yes, its own batch"), at the residential tariff a
+ * yearly rate case sets on the dearest standing plant's offer and the wires (RateCase; the orchestrator's call (C), 2026-12-08), never
+ * the month's struck price.
  *
  * The month goes in three steps: measure() reads the draw off the leases and the homes held (the economy asks it when it strikes the
  * sectors' draw, which leaves these homes' draw out of Real Estate's), strike() prices it at the month's end, and settle() makes the
  * struck bill the one the next settlement charges. Nothing here is a rate typed in: the draw is the building's own (Sector.powerBought()),
- * shared by the dwellings' cost weights, and the price is the utility's (Sector.lowVoltageBill()).
+ * shared by the dwellings' cost weights, and the price is the rate case's (rateCase()).
  */
 public final class HomePower {
 
@@ -29,6 +31,13 @@ public final class HomePower {
     /** The last measure: the kW the homes of each cell draw, whatever their electrified share. */
     private Map<String, Double> measured = new TreeMap<>();
     private double measuredKw;
+    /** The share of the measured homes the grid lights, as the last measure read it: what the households are billed for (REV-PW8 P1-1). */
+    private double electrified = 1;
+    /** The residential tariff the bills are struck at (PW8): kept here so it crosses a save with them. */
+    private final RateCase rate = new RateCase();
+
+    /** The residential tariff: what a kWh delivered costs a home, and the test year the next case is heard on. */
+    public RateCase rateCase() { return rate; }
 
     /**
      * The kW one home of a dwelling draws: its building's draw, shared by the dwellings' cost weights (the doors of one building add to
@@ -53,9 +62,11 @@ public final class HomePower {
      * name up to the first '#': a "#sharing" suffix belongs to the base cell. Kept as the last measure; strike() prices it.
      *
      * @param kwPerHome the kW one home of a class draws (drawPerHome() at the building's draw)
+     * @param share the share of the homes the grid lights (1 less the lamp's): kept for the strike; outside 0 to 1 the nearest end, not a number none
      */
     public Map<String, Double> measure(List<HousingChoice.Lease> leases, List<HouseholdBalance.HeldHome> held,
-                                       ToDoubleFunction<HousingInventory.Key> kwPerHome) {
+                                       ToDoubleFunction<HousingInventory.Key> kwPerHome, double share) {
+        electrified = Double.isFinite(share) ? Math.max(0, Math.min(1, share)) : 0;
         Map<HousingInventory.Key, Double> perHome = new java.util.HashMap<>();
         Map<String, Double> out = new TreeMap<>();
         double total = 0;
@@ -82,18 +93,26 @@ public final class HomePower {
     /** The kW the homes of each cell drew at the last measure. */
     public Map<String, Double> measured() { return Collections.unmodifiableMap(measured); }
 
-    /** The whole of the last measure, kW: what the economy leaves out of Real Estate's draw. */
+    /** The whole of the last measure, kW, whatever the homes' lamp. */
     public double measuredKw() { return measuredKw; }
 
+    /** The share of the homes the grid lit at the last measure. */
+    public double electrifiedShare() { return electrified; }
+
     /**
-     * Strikes the month's bills off the last measure: each cell's kW, at the share of the homes the grid lights, priced by the utility's
-     * rule. A share outside 0 to 1 reads as the nearest end, one that is not a number as none; a bill of nothing is no bill.
+     * The kW the households are billed for: the measure at the share the grid lights. What the economy leaves out of Real Estate's draw
+     * (REV-PW8 P1-1): the lamp-lit share stays Real Estate's, billed to it as on main, so no kW the grid serves is billed to nobody.
      */
-    public void strike(double electrified, DoubleUnaryOperator billOfKw) {
-        double share = Double.isFinite(electrified) ? Math.max(0, Math.min(1, electrified)) : 0;
+    public double electrifiedKw() { return measuredKw * electrified; }
+
+    /**
+     * Strikes the month's bills off the last measure: each cell's kW, at the share of the homes the grid lit when it was measured (the
+     * share Real Estate was relieved of), priced by the rule handed in. A bill of nothing is no bill.
+     */
+    public void strike(DoubleUnaryOperator billOfKw) {
         pending.clear();
         for (Map.Entry<String, Double> e : measured.entrySet()) {
-            double bill = billOfKw.applyAsDouble(e.getValue() * share);
+            double bill = billOfKw.applyAsDouble(e.getValue() * electrified);
             if (Double.isFinite(bill) && bill > 0) pending.put(e.getKey(), bill);
         }
     }
@@ -134,8 +153,11 @@ public final class HomePower {
     public static final class State {
         String[] pendingCells, settledCells;
         double[] pendingBills, settledBills;
+        /** The rate case; absent in a save from before the tariff. */
+        RateCase.State rate;
         public State copy() {
             State c = new State();
+            c.rate = rate == null ? null : rate.copy();
             c.pendingCells = pendingCells == null ? null : pendingCells.clone();
             c.settledCells = settledCells == null ? null : settledCells.clone();
             c.pendingBills = pendingBills == null ? null : pendingBills.clone();
@@ -150,6 +172,7 @@ public final class HomePower {
         s.pendingBills = values(pending);
         s.settledCells = settled.keySet().toArray(new String[0]);
         s.settledBills = values(settled);
+        s.rate = rate.forSave();
         return s;
     }
 
@@ -164,6 +187,7 @@ public final class HomePower {
     public void restore(State saved) {
         pending.clear();
         settled.clear();
+        rate.restore(saved == null ? null : saved.rate);
         if (saved == null) return;
         fill(pending, saved.pendingCells, saved.pendingBills);
         fill(settled, saved.settledCells, saved.settledBills);
@@ -175,9 +199,10 @@ public final class HomePower {
             if (cells[i] != null && Double.isFinite(bills[i]) && bills[i] > 0) into.put(cells[i], bills[i]);
     }
 
-    /** A currency reform: the bills are money, the kW are not. */
+    /** A currency reform: the bills and the tariff are money, the kW are not. */
     public void redenominate(double scale) {
         pending.replaceAll((cell, bill) -> bill * scale);
         settled.replaceAll((cell, bill) -> bill * scale);
+        rate.redenominate(scale);
     }
 }
