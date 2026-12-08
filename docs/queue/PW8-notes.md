@@ -5,7 +5,8 @@ the batches' table, "Who pays", "The homes are drawn light", the history table),
 A model batch on money: Opus, Sonnet slices for the code. The brief says it moves the playtest from month 1; the probe (3)
 finds the 1900 playtest the same (its spending and households to the cent, five years sampled) until its grid
 outgrows the free 10,000 kW (1959); a city priced from its first month (HomePowerCheck's town) moves from it. The
-reality check (3) finds the bill ten times a real household's share, on a struck price main already strikes: PWP1.
+reality check (3) found the bill ten times a real household's share at the struck price main already strikes (PWP1); the
+mends (7) bill a residential tariff instead, the orchestrator's call (C), and fix REV-PW8's three P1s.
 
 ## 0. The brief's account against the source
 
@@ -36,10 +37,11 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
   (`costWeight / recipe.costWeight()`, as `HomeMarket` splits a building). Pure: the month's end and a load measure
   the same.
 - **Real Estate pays the rest** (`EconomyManager.setElectricityConsumption`): its kW less the households' homes'
-  (never under 0): the vacant doors, the estates' and the leavers' homes, and its other buildings.
+  lit share (never under 0): the vacant doors, the estates' and the leavers' homes, its other buildings and (since
+  P1-1, 7) the lamp-lit homes.
 - **Struck beside the statements** (the month's end, after `finalEconUpdate`, when the kW and the struck book are the
-  ones the next statements strike at): each cell's bill = its kW x the electrified share (1 - lampShare) through
-  `Sector.lowVoltageBill(kw)`, the one formula `getElectricityCost()` uses (kW x ratio x season x the commerce
+  ones the next statements strike at): each cell's bill = its kW x the electrified share (1 - lampShare) x ratio x season x the month's
+  hours x the residential tariff (`RateCase`, 7; until the mends `Sector.lowVoltageBill(kw)`, the struck commerce
   price), held to the next settlement and saved.
 - **Paid at the settlement**, a fixed bill beside the parking (`HouseholdBalance`: per household the cell's bill over
   its count, in its fees; `getLastPowerBilled()`), its own line in the rows (`HouseholdAccounts.getRowPower`,
@@ -55,9 +57,12 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
 
 ## 2. The calls (★), each taken as recommended
 
+- **The price a kWh is the orchestrator's call (C)**, not a ★ of this batch's: the residential tariff, heard once a year on
+  the test year at the offer of the dearest plant that ran and the wires (Boiteux, EDF's Tarif Vert of 1956), never VOLL
+  (13:56: the plant that ran, not the dearest standing); 7.
 - ★ **Which wires a home pays: the commerce class, energy plus both wires.** A home is on the distribution grid, so it
-  pays what commerce pays: the energy, transmission (1.885¢) and distribution (4.053¢), AEO2026 table 8, through
-  `Sector.lowVoltageBill()`, the one formula `getElectricityCost()` uses. The real residential figure is higher: 17.30¢
+  pays what commerce pays for the wires: transmission (1.885¢) and distribution (4.053¢), AEO2026 table 8, a kWh on top
+  of the energy in the tariff's rule (7; until the mends, the energy too was commerce's, the struck price). The real residential figure is higher: 17.30¢
   a kWh in 2025 against 13.63¢ for all classes (the study's history table, EIA), about 27% over, most of it the
   distribution grid's cost per meter on a home's smaller draw; table 8 does not split the residential class's own
   wires. No third class: the game's home pays the commercial price, about a fifth under the real residential one.
@@ -65,8 +70,8 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
   (consumption.json's lamp row: the urban homes lit by kerosene, 0.96 in 1900 falling to 0 by 1961, in a city founded
   the 1900 way; 0 in a default-founded city) is the homes not on the grid. The bill is struck on the electrified share,
   `1 - lampShare`, so a home buys either lamp oil (HomeFuel) or power, never both. The draw is not touched: a lamp-lit
-  home's draw is still served (the merit order) and, Real Estate no longer paying it, billed to nobody, which the
-  queued HDY1 ends. The game's shares against the history table: 0.948 lamp-lit in 1900 (month 12 of the default
+  home's draw is still served (the merit order) and billed to Real Estate as on main (REV-PW8 P1-1, 7); whether it
+  should draw at all is the queued HDY1's. The game's shares against the history table: 0.948 lamp-lit in 1900 (month 12 of the default
   playtest), 0.825 in 1909, 0.436 in 1919, 0.049 in 1939 (urban homes, the table's 8% in 1907 and 68% in 1930 being
   all US homes, farms with them).
 - ★ **The homes' draw is billed as it is, and queued (HDY1).** It is unreal both ways. Today it is light per flat: a
@@ -75,9 +80,9 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
   from 1900 to 1939 (the probe below), where a US residential customer used about 22 kWh a month in 1912 and 46 in
   1930 (264 and 547 kWh a year, Historical Statistics of the US, the residential customers' use). The draw moves the
   merit order, so it is not changed here: HDY1, the homes' draw by the year and the electrified share.
-- ★ **The vacant doors stay the landlord's.** Real Estate is billed its homes' draw less the households' (floored at
-  0): the vacant doors, the estates' and leavers' homes, and its other buildings, as a landlord pays a vacant unit's
-  power.
+- ★ **The vacant doors stay the landlord's.** Real Estate is billed its homes' draw less the households' lit share
+  (floored at 0): the vacant doors, the estates' and leavers' homes, its other buildings and, since P1-1, the lamp-lit
+  homes' draw, as a landlord pays a vacant unit's power.
 - ★ **The rent's carry, the owner's costs and the parking's common cost drop the power; the lender's heat keeps it.**
   The tenant pays its own power now, so it is no part of what a home costs its landlord to hold (`CarryParts.total()`:
   the rent's floor, the build hurdle, the lender's operating income), nor of an owner's cost or a common home's fee
@@ -89,15 +94,16 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
   power a common home's heat is its power as a house's is (it was 0, "inside its fee"; CMHC's GDS counts heating beside half
   the condo fee, `HomeLoan.FEE_IN_GDS`). The cash test adds nothing: a buyer's own power bill is in its fixed bills already
   (`afterFixed`, the essentials), the present home's standing for the next, as HomeMarketCheck has said of the heat.
-- ★ **The money's path is the households' other bills'.** Struck at the month's end on the draw and the struck book the
-  next statements strike at, paid at the next settlement as a fixed bill beside the parking, booked by the utility in
+- ★ **The money's path is the households' other bills'.** Struck at the month's end on the draw at the tariff (7), the ratio and season of the
+  struck book the next statements strike at, paid at the next settlement as a fixed bill beside the parking, booked by the utility in
   full that same month (`setBilledRevenue`, the treasury's servicesNet, one audit window), `MoneyAudit` `+ utilities
   HomePower`; what a household cannot fund is its Unfunded line, as every bill a seller books in full (HL1, mended by
   HL2). A cell struck a bill and emptied before the settlement is billed nothing and booked nothing.
 - ★ **consumption.json carries no power line**, so the bill replaces nothing: its only home rows are lampShare and
   coalShare, HomeFuel's lamp oil and coal, and the lamp share is the bill's complement.
 - ★ **No format bump.** A save from before has no bills: the first month after its load bills the homes nothing, and
-  Real Estate is not billed for them either. Incomplete, not wrong.
+  Real Estate is not billed for them either. Incomplete, not wrong. Since the mends it has no rate case either (an interim
+  test year begins at the load) and no power in its month's C (read as none, as it had none).
 - ★ **The screen line** (HO5 shipped first, 0.9.302, merged): "Power for the home" on a household's statement and
   "Power for the homes" on a tier's, after the parking, through `HouseholdAccounts.feePartsFor().power()` and
   `getRowPower()`; the eighth fee part of the household flow (`HouseholdFlow.POWER`, the power-pole icon).
@@ -156,26 +162,32 @@ draw that is now billed to nobody.
 **New.** `HomePowerCheck` (the end of `AllChecks.HARNESSES`), the brief's PowerCheck-like section:
 0. the fixtures: `PowerPriceCheck.town()` served whole and short at VOLL (six half-blocks,
    ratio 0.2519, the price 4.94 times), households in leased homes;
-1. the bill is the homes' draw times the struck price, `Sector.lowVoltageBill()`, on the cheap month and the dear one;
+1. the bill is the homes' electrified draw at the rate case's tariff (7), on the cheap month and the dear one, the
+   tariff's rule the coal plant's offer and the wires, under VOLL and the dear town's struck price;
 2. the measure is the homes the households live in (the leases, a "#sharing" one its base cell's, and the homes held), and a
    cell that moves from a House to a flat is measured and billed at the flat's draw;
-3. Real Estate pays the rest (the vacant doors), and the utility's income rises by exactly the homes' bills;
-4. a home on the lamp pays nothing;
+3. Real Estate pays the rest (the vacant doors and the lamp-lit homes), and the utility's income rises by exactly the
+   homes' bills;
+4. a home on the lamp pays nothing, and the served draw is the billed draw to the unit (REV-PW8 P1-1);
 5. the households pay it from their balance, `MoneyAudit` closes to the cent and HL1's identity holds;
-6. the carry and the owners' costs carry no power.
-`SaveFileCheck`'s `homePowerCrossesASave()`: the struck and settled bills and the households' billed power cross a save.
+6. the carry and the owners' costs carry no power (the lender's carry reads the draw at the tariff);
+7. the rate case (a case alone; the live towns' cases and rule, every month; the fallback on a founded city);
+8. the saving takes the month's own bill (REV-PW8 P1-2);
+9. the national accounts' C carries the bill, and GDP with it (REV-PW8 P1-3).
+`SaveFileCheck`'s `homePowerCrossesASave()`: the struck and settled bills and the households' billed power cross a save,
+and since the mends the rate case, C's power and the running saving (7).
 
 **Restated, line by line, each where reality restates it (the household pays its own home's power):**
 - `HouseholdCheck` "the row's left over is its saving less those five: the fuel, fares, home fuel, bays and power":
   `getRowLeftOver()` takes the power, a charge on the row's statement as the bays are.
 - `SankeyCheck`, three sums, and `PanelPagesCheck`'s fee lines: the power is the eighth fee part ("Power for the home").
 - `PowerDrawCheck` 8 "every sector's draw is its buildings'...", "...the draw a unit is costed at is the planned run's":
-  Real Estate's is its buildings' less the homes' measured kW, floored at none; "the draw the utility invoices is the
+  Real Estate's is its buildings' less the homes' electrified kW (since P1-1), floored at none; "the draw the utility invoices is the
   sectors' draws and the households' homes' (PW8)". The loaded save's nameplates likewise, to the bit, with a fixture
   line (the homes draw) and "...which is the sectors' draws and the households' homes'".
 - `PowerPriceCheck` 5 "the revenue is what the sectors' statements charged for electricity and the households' bills
   for their homes'", to 1e-12 as before, with its fixture line; 8 "the utility's revenue is every billed class's kWh
-  served at its price": the homes are a class, their lit share at the commerce price, and "the households' homes drew
+  served at its price": the homes are a class, their lit share at the tariff their bill was struck at (7), and "the households' homes drew
   power and were billed what was struck".
 - `HomeMarketCheck`: `housingCarry()`'s old expression and its parts (408-409), the fees and owner costs (484), the
   parking's budget (721-736), the facility's carry (1328-1341) and the bills it pays back (1378) without the power;
@@ -184,10 +196,14 @@ draw that is now billed to nobody.
 - `HousingMarketCheck`'s section on a tariff that parts the gross and net winners: the power no longer reaches a
   landlord's carry, so it is the water tariff now, the landlord's own; the House and the compact swap roles (the House
   uses more water a project dollar); a new line, "a power tariff moves neither form's landlord carry".
-- `PlantFreightCheck`'s `PLANTS_LARGEST_ASK` 0.5 to 0.45 (its javadoc): at 0.5 the town's households, now paying their
-  homes' power, were priced out of the clinics by the grid's short months (general care paid 0.04-0.45 against 0.83),
-  the sick crews made the mine's coal dearer than it exports at, and the section's premise (the mine has legs) failed.
-  No assertion, label or tolerance changed.
+- `PlantFreightCheck` 6 "...every other sector keeps a literal 1, and the mine... takes the whole shortfall" (since the
+  mends): "...every other sector that stood keeps a literal 1, one asking for the first time is dealt the newest share
+  (FR8: the room the standing leave)". On PW8's path a restaurant opens and asks for the first time at the cut haul,
+  and `Haulage.deal()` deals a newcomer the room the standing demands leave, none there; the mine is dealt the room the
+  others leave to the digit, as before. `PLANTS_LARGEST_ASK` is main's 0.5 again: the 0.45 PW8 first set (at 0.5 the
+  struck price's short months priced the households out of care, the sick crews made the coal dear and the mine had no
+  legs) has no cause at the tariff. Main's own PlantFreightCheck is green at 0.5 on the laptop, the control; the
+  branch's too, restated. No tolerance changed.
 - `LongPlaytest`'s monthly audit, "the utility's electricity revenue is not what the sectors and the households' homes
   were charged" (to a ten-thousandth as before): the households' bills are revenue beside the statements', so the
   charged side adds `getLastPowerBilled()`; red in 2,356 of 2,405 months before it.
@@ -204,13 +220,20 @@ ALL pick) on the laptop, 2,400 months, every month's audit passed, exit 0. `--fa
   life's growth for five months of it and the 100 MW Substation, opening past the life, wins on its capital alone
   (`WorksValue.java:258`). The fixture's "the crews are ample" was false on both trees (quotes of 100-340 months on
   main): `GROWTH_CREWS` 10,000 and `FIRST_WORKS` 3, its quotes a few years, green on both trees; nothing it asserts moved.
-- `CausesOfDeathCheck` "1981: seniors die within 50% of the life table's 52.83 per 1,000 (+51.9%)": **PW8's bill at
-  main's struck price**, a known-reds row naming PWP1. A probe on both trees (the harness's city, matched to its row):
-  the homes' bill a household is $494 (22.8% of its spending) in 1965, $528 (31.9%) in 1975 and $425 of $1,305 (32.6%)
-  in 1981; general care, whose beds never bind, is paid by .637 of the households against main's .837; the seniors'
-  illness deaths are 10.84 a 1,000 against 4.18, 80.25 in all against main's 73.61 (+39.3%, inside the bound). Not
-  LTC1's unburied dead (none on either tree from 1959). In reality a home's power is 2.3% of its spending, so the bill
-  would not crowd out care: the cause is the price, PWP1's.
+- `CausesOfDeathCheck` "1981: seniors die within 50% of the life table's 52.83 per 1,000 (+51.9%)": PW8's bill at
+  main's struck price, at 89999fec8. A probe on both trees (the harness's city, matched to its row): the homes' bill a
+  household was $494 (22.8% of its spending) in 1965, $528 (31.9%) in 1975 and $425 of $1,305 (32.6%) in 1981; general
+  care, whose beds never bind, paid by .637 of the households against main's .837; the seniors' illness deaths 10.84 a
+  1,000 against 4.18. **Green at the tariff** (call (C), rule 4), no known-reds row: +33.9% at the dearest standing
+  offer (the box and the laptop), +29.1% at (a) (the laptop).
+- `CausesOfDeathCheck` "1951: elders die within 25% under and 40% over of the life table's 222.81 per 1,000 (-25.5%)"
+  (new at the tariff): **the default city's path, its senior care**, a known-reds row naming LTC1. Both trees on the
+  laptop (main at 1d854c312 the control): PW8's city covers 54% of its seniors with senior care in 1951 against main's
+  12%, so its elders die at the half-served base, 137.69 a 1,000 against 234.51 (165.99 in all against 287.96, +29.2%
+  on main): the cause HF1's note on `ELDERS_1951_ABOVE` names. The same path turns main's three 1951 young-band reds
+  green (babies +26.6% against +201.2%; their illness 5.889 a 1,000 against 16.446). 1921 and 1951 are the same to
+  the digit at (a) as at the dearest standing offer: the two rules price alike to 1951. 1981's babies, main's known red
+  (LTC1's row), are +780.2% at (a), inside their 800% (+856.0% at the standing offer; main +699.8% on the laptop).
 - `KeptCheck` "Government in the panel, Spending, every fold and line open: ...the scroll is where it was put after
   every month (3 of 4, scrolled to the middle; month 7117: 42.0 to 93.0 px)": GSS1's class (the Spending page,
   scrolled to the middle, moves when a month turns; main's row is the same page without every fold open), on PW8's
@@ -219,19 +242,20 @@ ALL pick) on the laptop, 2,400 months, every month's audit passed, exit 0. `--fa
 ## 5. For the manual
 
 Not this batch's (the edition is a milestone's). For the page when it comes: the households pay their homes'
-electricity to the utility, at the month's commerce price (the energy and both wires), on the share of the homes the
-grid lights (a lamp-lit home pays none); it is "Power for the home" on a household's statement and "Power for the
+electricity to the utility at the residential tariff, set once a year on the past year's kWh at the dearest working
+plant's offer and the wires (never a short month's scarcity price), on the share of the homes the grid lights (a
+lamp-lit home pays none); it is "Power for the home" on a household's statement and "Power for the
 homes" on a tier's, the eighth part of the household money's flow. The rent and a condo's fee no longer carry it; a
-lender counts it as the heat in GDS, a house's and an apartment's. Real Estate pays the vacant homes' power.
+lender counts it as the heat in GDS, a house's and an apartment's. Real Estate pays the vacant and the lamp-lit homes'
+power.
 
 ## 6. Left
 
 - **HDY1, the homes' draw by the year and the electrified share** (queued): 7 to 16 times a real home's before the war,
-  a fifth of today's; the lamp-lit homes' draw is served and billed to nobody, and the utilities' "invoiced" draw
-  (`ServicesManager`, `getBilledElectricityDraw()`) still counts it.
-- **PWP1, the struck price in a played city** (queued): main's own city strikes about 100 times a home's real price
-  from 1969 (3); its parts, and whether a home's tariff should pass a short month's price (real residential tariffs are
-  regulated and averaged over a year; PlantFreightCheck's town shows two short months pricing households out of care).
+  a fifth of today's. (Its clause on the lamp-lit draw billed to nobody is struck: P1-1 bills it to Real Estate, 7.)
+- **PWP1, the short grid in a played city** (queued): main's own city strikes about 100 times a home's real price from
+  1969 (3): its wires carry the founding 10 MW against an 11.4-11.8 MW draw and its Diesel Station never runs. Whether a
+  home's tariff should pass a short month's price is answered (call (C), 7): it never does.
 - The housing choice does not see a class's power bill: a household compares rents, which no longer carry the power,
   so a House's dearer power does not weigh against it. Not queued: HDY1 first, as the draw is the figure.
 - Not PW8's: `SankeyCheck` "kept and fresh pixels are identical after each transition" is red on the laptop on main
@@ -239,3 +263,75 @@ lender counts it as the heat in GDS, a house's and an apartment's. Real Estate p
 - Not PW8's, seen on its way: a plan whose lead runs past the advice's life is valued at its capital alone
   (`WorksValue.java:258`, `operatingMonths = max(0, horizon - lead)`), so a unit quoted just inside the life loses to a
   100 MW Substation quoted past it (TownGridCheck, 4). Not queued: Jerus's or the orchestrator's to weigh.
+
+## 7. The mends after the orchestrator's calls of 12:27, 12:37, 12:50 and 13:56 (REV-PW8 at 92a4d09a7)
+
+- **The tariff, call (C)** (12:50; 12:27: "PW8's own error"): a home pays a regulated residential tariff, never the
+  struck price. The rule, `UtilitiesHandler.getTariffPricePerKwh()`: the energy at the offer of the dearest plant that
+  ran in the month (kWh made), past the founding grid and the works (under VOLL: an offer at VOLL or above never clears), over
+  the lines' losses, plus the long and the street wires a kWh as commerce pays them; never a short half-block's VOLL. A
+  marginal-cost tariff: Boiteux's, on which EDF set its Tarif Vert from 1956, the cost of the marginal plant and not the
+  accounts (cited above the getter and in `RateCase`'s WHY). With no such offer, the cost of service as kept, the power
+  bought of the works left out (`getCostOfServiceBeforeScarcity()`: the payroll, the plants' fuel and its freight, the
+  wires' capital and repairs), over the kWh delivered; `isTariffAtOffer()` and the getter's javadoc say which applies.
+  `RateCase` (held by `HomePower`, saved in its State) records each month's kWh delivered at the rule into a twelve-month
+  test year and hears the case at the twelfth (Rhode Island PUC rules 810-RICR-00-00-5, the historical test year): the
+  tariff is the year's kWh-weighted price, held to the next case; before the first, an interim rate on the months kept.
+  The utility's income still rises by exactly the homes' bills (HomePowerCheck 3); the gap to the kept cost is its
+  surplus, and MoneyAudit closes every month of every fixture (5). The lender's carry reads the draw at the tariff (6).
+  - Why not the cost of service as first planned (the 12:27 plan): measured on the branch it was 7-12% of spending in
+    the modern years, the power bought of the works at the clearing price, VOLL's blocks with it (PWP1's short grid);
+    and the plants and the founding grid carry no capital, so 75% of the playtest's kWh were priced at nothing.
+  - Two edges the harness found. The dear town's month 3 has a delivered rule of 9.43e-5 a kWh, against VOLL's
+    energy-only 7.77e-5, and it is the wires: the coal plant's offer is 7.18e-7, 7.56e-7 over the losses, and the
+    wires' carry over that founding month's few kWh is 9.35e-5. VOLL is an energy price, so 7(i) asserts the offer
+    under VOLL every month and prints the delivered rule against it, 1 month of 74. An offer at VOLL or above is no
+    offer (`getDearestOffer()`: it never clears) and the month falls back; no fixture month had one (0 of the 5 off an
+    offer). A city on its founding grid alone, no Substation and no plant, keeps no cost, so its
+    tariff is nothing until wires or a plant stand; its interim year averages those months in (HomePowerCheck 7(k)
+    founds a city with a Substation: the wires' annuity is its tariff).
+- **P1-1, the lamp-lit share**: the smallest mend taken. The lamp-lit share stays billed to Real Estate as on main
+  (`EconomyManager.setElectricityConsumption()` takes only `HomePower.electrifiedKw()` off Real Estate's draw). The
+  alternative, lamp-lit homes drawing no grid power, belongs with HDY1's draw by the year. Every kW served has a payer
+  and the invoiced draw is true: HomePowerCheck 4, "the served draw equals the billed draw to the unit, on a town with
+  lamp-lit homes", at lamp shares 0, .5 and 1, and the lamp twin's Real Estate pays the lamp-lit kW at its rate (3);
+  PowerDrawCheck reads the electrified kW.
+- **P1-2, the saving one bill behind**: `HouseholdAccounts.update()` accrues the month without the power, and
+  `accruePower()` takes the bill right after the settlement replaces it (`Game`, after `advanceMonth`). HomePowerCheck 8:
+  the first billed month's saving, and every month of every fixture, moves by the disposable income and the food
+  assistance less the spending, that month's bill in it. SaveFileCheck: the reloaded city's running saving is the live
+  one's, at the load and a month on.
+- **P1-3, GDP**: the settled bill is booked into the same month's C (`NationalAccounts.bookHomesPower()`, BEA NIPA table
+  2.4.5 "Electricity") after the settlement, and GDP and its history's last month are struck again. Saved in the
+  accounts' array, one slot past the valuables (no format bump: an older save reads none). HomePowerCheck 9: every month
+  C's power is the month's bill and GDP carries it. SaveFileCheck: it crosses the save.
+- **Restated on the way**: PowerPriceCheck 7 prices the homes at the tariff their bill was struck at; its shock line
+  reads the shocked city's upkeep at its own exchange rate (the two cities' rates part by 2.6e-6 since the mends, and
+  the row is struck at its own city's). `Sector.lowVoltageBill()` removed: nothing bills at the struck price now.
+- **Measured at the dearest standing offer** (LongPlaytest on the box, its make-up line): 3.15-7.38% of the households' spending
+  in 1999-2024. 16 of the 26 years are over the 4% ceiling (2001-2004, and every year from 2013) and none is under 2%,
+  so the band is red, and the orchestrator was mailed before any restating (rule 3; 13:55). Why: every kWh is priced
+  at the dearest standing plant, an idle reserve (a Diesel Station in 1999-2010, the 1900 Small Steam Station in
+  2011-2024), 1.9-6.0 times the kept cost a kWh. Against income the tariff is 4 to 10 times a real home's: a home's
+  spending buys 4,055-9,480 kWh at it, a US household's $6,440 a month 40,250 at 16 cents. The draw holds the share
+  down: 277-312 kWh a home a month, a third of a US home's 899 (EIA, 2022; HDY1's). The rule's alternatives, measured
+  on the same run with each share scaled by the rule: at the dearest plant that ran, 1.37-3.25%, 11 years under 2%;
+  at the kWh-weighted offer of the plants that ran, 0.97-2.22%; at the kept cost, 0.91-1.90%. The wires are 14-35%
+  of the rule.
+- **The call of 13:56** on that measurement: the rule is (a), the dearest plant that ran ("an idle reserve's offer
+  never clears. My 'standing' was wrong"). The band until HDY1 lands, the orchestrator's call: at most 4% of the
+  households' spending in a modern year (the real ceiling, the side that prices people out of care), at least 1%, not
+  2% (the floor lowered for the draw alone, the sentence above `HOMES_POWER_SHARE_LOW`); the share a real home's draw
+  would pay at the tariff printed beside each year (`REAL_HOME_KWH_MONTH`, 899), asserted nowhere. HDY1's row gains the
+  floor's return to 2% and the price level against income; PWP1's the alternatives' figures.
+- **Measured at (a)** (LongPlaytest on the box, exit 0): 1.81-2.70% of the households' spending in 1999-2024, all 26
+  years inside 1-4% and 15 at 2% or over. Every month is at an offer; the plant most often priced at is a Coal Power
+  Plant, 4 to 12 months of each year. The tariff is 1.07-2.06 times the kept cost a kWh, and a home's spending buys
+  9,755-15,684 kWh at it. The
+  homes draw 257-284 kWh a month (the path moved from the first form's 277-312), and a real home's 899 would pay
+  5.73-9.22% at the tariff (printed, asserted nowhere; HDY1's row). HomePowerCheck green: 7(i) 69 months at the coal
+  plant's offer, 5 not (in none of them did it stand idle), and the dear town's month 3 is still the one delivered
+  rule past VOLL's energy-only figure (the wires).
+- **The ship file**: the CausesOfDeathCheck 1981 seniors row dropped, and its 1951 elders row added under LTC1 (4); PWP1's tariff clause struck and its figures added;
+  HDY1's clause "the lamp-lit homes' draw is served and billed to nobody" struck, P1-1 having mended it (the rest of the
+  row as it was).
