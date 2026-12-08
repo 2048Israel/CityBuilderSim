@@ -138,7 +138,25 @@ Neither mend moves a pixel (section 3's pixel lines), so I expect it neither clo
 
 ## 5. The checks
 
-(see below, filled as they run)
+**Named, on the merged tree (HO2's main df3cb0b41), laptop.** The box had MA3's ensemble, so `batch-check.sh` ran on the laptop
+one harness at a time: KeptCheck, KeptSizesCheck, KeptTextCheck, SectorPictureCheck, ConstructionPageCheck, PanelPagesCheck and
+PolicyPagesCheck. All are green except KeptCheck, which has four lines red (exit 4):
+- two lines "the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (1)", sections 83 (Household money)
+  and 108 (Sectors, The chain);
+- "Government in the panel, Overview: ...its 3 fold toggles are the same nodes after every month (3 of 4)";
+- "Government wide, Overview, every fold and line open: ...its 2 fold toggles ... (3 of 4)".
+
+★ **None of the four is this batch's.** As a control, main df3cb0b41 was run in a clean worktree on the same laptop
+(`batch-check.sh --here KeptCheck`). It is red on the same four lines and nothing else, with 7,875 OK lines on each tree. The two
+picture lines are the laptop's shape-cache artifact that KMW1's notes record (red on main's laptop runs, green on the box).
+The fold-toggle lines depend on which node `Kept.of` hands for a toggle, and KLB1 changes no handing: `Kept.newLabel()` is a
+`new Label()` with a listener, and `Kept.text()` hands Texts through the same `Kept.of(Text.class, ...)` call SectorScreen made
+before. The ALL dry run judges all four on the box.
+
+On the laptop, KeptCheck 31 (a plot bought) and every section 41 line are green on both trees. The laptop's city never reaches
+the box's month 1044 or 1316 (the laptop and the box run KeptCheck's city to different months), so the laptop does not show
+the land office's case either way. KeptTextCheck is the caused proof (section 3), and the dry run is the box's word. KeptCheck
+31's row (known-reds 83) and KCP1's two rows (105 and 106) stay as they are until then.
 
 ## 6. Timing
 
