@@ -212,6 +212,7 @@ builders. Kept month, ms (built new in brackets):
 The two trees overlap on every page: each branch figure lies within main's own spread or within 0.8 ms of it (Government 14.4
 against 13.1-13.6). The added work per handed-back Region is six origin reads, and a write only where a size really goes. The laptop
 gives no hard verdict; that is the box's, at the dry run and nightly.
+**The box, hard (2026-12-07, a1b124aab, KeptTimingCheck alone in a scratch clone):** green, 34 of 34 within their dials; the nearest Real Estate's Operations 10.7 of KEPT_SECTOR_MS 15, Household money 4.1 of 8, Retail's Operations 7.1 of 15.
 
 
 ## 7. Pictures

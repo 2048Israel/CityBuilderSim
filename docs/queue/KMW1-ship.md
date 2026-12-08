@@ -10,3 +10,4 @@ node of the game's own class keeps its sizes (HousingPane sets its height only w
 and Settings.square set an unchanged size through its property rather than skip it, so their draw claims it and no layout is asked.
 KeptSizesCheck (new) causes the case for each size, red on main (7 of 44), and counts the layouts an unchanged redraw asks. KLB1, the
 same law on another property, needs its own mend at the call and stays queued.
+KeptTimingCheck hard on the box: 34 of 34 within their dials, the nearest Real Estate's Operations 10.7 of 15 ms.
