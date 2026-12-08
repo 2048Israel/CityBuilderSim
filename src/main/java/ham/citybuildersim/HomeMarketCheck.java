@@ -2848,8 +2848,8 @@ public class HomeMarketCheck {
     static final double BANK_SAVINGS = 100_000_000;
     /** The month's loan, the owners' payment on principal and in interest, a loss, and the families' allowance the cards' loss draws on. */
     static final double HOME_LEND = 250_000, HOME_PRINCIPAL = 120_000, HOME_INTEREST = 7_000, HOME_LOSS = 40_000, CARD_ALLOWANCE = 100_000;
-    /** The bank's month lines appended after HO1's four: BWP1's window past-due increment. */
-    static final int LINES_AFTER_HOME = 1;
+    /** The bank's month lines appended after HO1's four: BWP1's window past-due increment, then LP1's four on the loans it sold. */
+    static final int LINES_AFTER_HOME = 5;
 
     /** Game.refreshBank()'s strike on a bank: its books, the families' weighed as it weighs them, and the home mortgages inside them. */
     static void strike(Bank bank, double sector, double cards, double insured, double uninsured, double savings) {
@@ -3103,11 +3103,14 @@ public class HomeMarketCheck {
         month.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
         month.writeOffHomeMortgages(HOME_LOSS);
         double[] lines = month.monthLinesToSave();
-        // The vector is append-only: HO1's four were its end until BWP1 appended the window's past-due increment after them.
+        // The vector is append-only: HO1's four were its end until BWP1 appended the window's past-due increment after them, and LP1 its
+        // four on the loans it sold (the gain on a sale, the servicing, the interest passed on, the losses the buyers bore) after that.
         int n = lines.length - LINES_AFTER_HOME;
-        check("the month's lines carry the four after the earlier lines, in the order lent, repaid, interest, written off, with only BWP1's increment after them",
+        check("the month's lines carry the four after the earlier lines, in the order lent, repaid, interest, written off, with BWP1's increment and LP1's four after them",
                 lines[n - 4] == HOME_LEND && lines[n - 3] == HOME_PRINCIPAL && lines[n - 2] == HOME_INTEREST && lines[n - 1] == HOME_LOSS
-                        && lines[n] == month.getWindowPastDueCost());
+                        && lines[n] == month.getWindowPastDueCost()
+                        && lines[n + 1] == month.getPackageGains() && lines[n + 2] == month.getServicingFees()
+                        && lines[n + 3] == month.getPassedInterest() && lines[n + 4] == month.getPassedLosses());
         Bank reloaded = new Bank();
         reloaded.restoreMonthLines(lines);
         check("...and a reloaded bank reads them back", reloaded.getHomeLent() == HOME_LEND && reloaded.getHomeRepaid() == HOME_PRINCIPAL
@@ -8167,6 +8170,7 @@ public class HomeMarketCheck {
         rules.set(Dial.TDS, Dial.TDS.initial - 4 * Dial.TDS.step);
         rules.set(Dial.MIN_DOWN, minDown);
         rules.set(Dial.AMORTIZATION, HomeLoan.SURCHARGE_PAST_MONTHS);
+        rules.set(Dial.RETENTION, Dial.RETENTION.initial + Dial.RETENTION.step);      // LP1's: a bank that sells keeps a tenth of each loan
     }
 
     /**

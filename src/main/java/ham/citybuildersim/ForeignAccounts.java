@@ -2877,7 +2877,46 @@ public class ForeignAccounts {
     public void startMonth() {
         boughtThisMonth = 0;
         soldThisMonth = 0;
+        startPackageMonth();
     }
+
+    /* ---- the bank's loan packages held abroad (LP1) ---- */
+
+    /** The month's purchases of the bank's loan packages by buyers abroad, the interest net of servicing and the principal they were paid, and the losses they bore. */
+    private double packagesBought, packageInterest, packagePrincipal, packageLosses;
+    /** What buyers abroad hold of the bank's loan packages: bought, less the principal repaid and the losses borne (not saved yet: the save slice adds it). */
+    private double packagesHeld;
+
+    /** Clears the month's tallies of the packages; their stock stays. */
+    public void startPackageMonth() {
+        packagesBought = packageInterest = packagePrincipal = packageLosses = 0;
+    }
+
+    /** A buyer abroad pays this much for a package of the bank's loans: money into the city, a financial inflow. */
+    public void buyPackages(double cost) {
+        if (!(cost > 0)) return;
+        packagesBought += cost;
+        packagesHeld += cost;
+    }
+
+    /** What the packages held abroad paid and cost this month: the interest net of servicing and the principal, which leave the city, and the losses their holders bore, no cash. */
+    public void receivePackages(double interest, double principal, double losses) {
+        packageInterest += interest;
+        packagePrincipal += principal;
+        if (losses > 0) packageLosses += losses;
+        packagesHeld = Math.max(0, packagesHeld - principal - Math.max(0, losses));
+    }
+
+    /** The month's purchases of the bank's packages by buyers abroad. */
+    public double getPackagesBought()   { return packagesBought; }
+    /** ...the interest paid them, net of the bank's servicing. */
+    public double getPackageInterest()  { return packageInterest; }
+    /** ...the principal repaid them. */
+    public double getPackagePrincipal() { return packagePrincipal; }
+    /** ...and the losses they bore. */
+    public double getPackageLosses()    { return packageLosses; }
+    /** What they hold of the bank's packages, at what they paid less what was repaid and lost. */
+    public double getPackagesHeld()     { return packagesHeld; }
 
     /**
      * Forgets what has been dealt since the last reprice: the founders'
@@ -3954,6 +3993,7 @@ public class ForeignAccounts {
         parityBase *= scale;
         parity   *= scale;
         lastVaultRate *= scale;
+        packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packagesHeld *= scale;
 
         cumulativeBalance *= scale;
         forgiven          *= scale;

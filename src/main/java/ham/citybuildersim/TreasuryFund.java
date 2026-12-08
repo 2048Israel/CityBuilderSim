@@ -393,6 +393,11 @@ public final class TreasuryFund {
     // ...and the part of what was paid that was struck on the idle cash (RB1, idlePartAt(); RB1-R: paid, not due).
     private double transferFromIdle;
     private double monthDividends, monthCoupons, monthPrincipal, monthBought, monthSold, monthLendingFees;
+    // LP1: the loan packages it bought, and what they paid it, over its life and in the month (not saved yet: the save slice adds them).
+    private double packagesBought, packageInterest, packagePrincipal, packageLosses;
+    private double monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses;
+    /** The player's order for packages, in money, waiting for the month's packages (orderPackages()). */
+    private double packageOrder;
     // Over the default withdrawal (C1): what the month's cash could not cover,
     // sold from the market book at the step and paid at the next month's top -
     // carried, so not cleared with the month - and what that payment was.
@@ -767,6 +772,37 @@ public final class TreasuryFund {
     /** Face a default took off its bonds: a loss, no cash. */
     void noteBondLoss(double face)        { if (face > 0) bondFaceLost += face; }
 
+    /* ---- loan packages (LP1) ---- */
+
+    /** The fund bought a package of the bank's loans: the cost out of its cash, in the month's and the life's tally. */
+    void buyPackages(double cost) {
+        if (!(cost > 0)) return;
+        cash -= cost;
+        monthPackagesBought += cost;
+        packagesBought += cost;
+    }
+
+    /** What its packages paid it this month: the interest net of the bank's servicing and the principal repaid in cash, and the losses they bore, which are no cash. */
+    void receivePackages(double interest, double principal, double losses) {
+        cash += interest + principal;
+        packageInterest += interest; monthPackageInterest += interest;
+        packagePrincipal += principal; monthPackagePrincipal += principal;
+        if (losses > 0) { packageLosses += losses; monthPackageLosses += losses; }
+    }
+
+    /** The player's order for packages, in money: held back from the rule's cash, spent on the next month's packages of any kind, and dropped with that month. */
+    void orderPackages(double money) { if (money > 0) packageOrder += money; }
+
+    /** The hand takes up to this much of its order for a package, never more than the cash it has: what it may spend, the order less it. */
+    double takePackageOrder(double money) {
+        double taken = Math.max(0, Math.min(money, Math.min(packageOrder, cash)));
+        packageOrder -= taken;
+        return taken;
+    }
+
+    /** The month's end for an order: what the packages did not take is dropped, and the cash it held is the rule's again. */
+    void dropPackageOrder() { packageOrder = 0; }
+
     /** A preferred dividend the bank paid it. */
     void receivePreferredDividend(double amount) {
         if (amount > 0) { cash += amount; preferredDividends += amount; monthDividends += amount; }
@@ -811,6 +847,7 @@ public final class TreasuryFund {
         // ...and under What it earns (UX22) the closed month's income is what this month's transfer owes.
         earnedDue = paysWhatItEarns() ? monthDividends + monthCoupons : 0;
         monthDividends = monthCoupons = monthPrincipal = monthBought = monthSold = monthLendingFees = 0;
+        monthPackagesBought = monthPackageInterest = monthPackagePrincipal = monthPackageLosses = 0;
     }
 
     /* ============================== the rescue ============================== */
@@ -892,7 +929,7 @@ public final class TreasuryFund {
         double t = 0;
         for (HandOrder o : hand) t += o.reserved();
         for (HandOrder o : posted) t += o.reserved();
-        return t;
+        return t + packageOrder;                                  // LP1: and the order for packages
     }
 
     /** The fund's cash the rule may spend: its cash less the hand's reserve, never under nothing. */
@@ -1021,6 +1058,24 @@ public final class TreasuryFund {
     public double getMonthPrincipal()         { return monthPrincipal; }
     public double getMonthBought()            { return monthBought; }
     public double getMonthSold()              { return monthSold; }
+    /** What it has paid for loan packages, over its life. */
+    public double getPackagesBought()         { return packagesBought; }
+    /** The interest, net of the bank's servicing, its packages have paid it, over its life. */
+    public double getPackageInterest()        { return packageInterest; }
+    /** The principal its packages have repaid it, over its life. */
+    public double getPackagePrincipal()       { return packagePrincipal; }
+    /** The losses its packages' loans have cost it, over its life. */
+    public double getPackageLosses()          { return packageLosses; }
+    /** What it paid for loan packages this month. */
+    public double getMonthPackagesBought()    { return monthPackagesBought; }
+    /** The interest, net of servicing, its packages paid it this month. */
+    public double getMonthPackageInterest()   { return monthPackageInterest; }
+    /** The principal its packages repaid it this month. */
+    public double getMonthPackagePrincipal()  { return monthPackagePrincipal; }
+    /** The losses its packages' loans cost it this month. */
+    public double getMonthPackageLosses()     { return monthPackageLosses; }
+    /** The money of the player's order for packages that is still to be spent. */
+    public double getPackageOrder()           { return packageOrder; }
 
     /** What every resolution paid for the rescue book, over the fund's life (0.7.39). */
     public double getRescuesPaid() {
@@ -1296,6 +1351,8 @@ public final class TreasuryFund {
     /** Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. */
     public void redenominate(double scale) {
         cash *= scale;
+        packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packageOrder *= scale;   // LP1
+        monthPackagesBought *= scale; monthPackageInterest *= scale; monthPackagePrincipal *= scale; monthPackageLosses *= scale;
         rescueCost *= scale;
         for (Resolution r : resolutions) {
             r.paid *= scale; r.fromCash *= scale; r.advanced *= scale; r.shortfall *= scale; r.exitCapital *= scale;
@@ -1323,5 +1380,7 @@ public final class TreasuryFund {
         transferDue *= scale; transferPaid *= scale; toRaise *= scale; transferPaidLate *= scale; transferFromIdle *= scale;
         monthDividends *= scale; monthCoupons *= scale; monthPrincipal *= scale; monthBought *= scale; monthSold *= scale; monthLendingFees *= scale;
         lendingFees *= scale;
+        packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packageOrder *= scale;
+        monthPackagesBought *= scale; monthPackageInterest *= scale; monthPackagePrincipal *= scale; monthPackageLosses *= scale;
     }
 }

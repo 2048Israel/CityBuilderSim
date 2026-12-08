@@ -45,3 +45,19 @@ study's packages.py is the only model of a sale. HO4's notes leave the retention
   or loss on sale as income, and refreshBank deducts every live package's balance and market claim after. The bank's
   dividend rule already holds its capital at its target over its weighted book, so a bank that sells holds little:
   the study's CAPITAL_ROOM needs no rule here (★).
+
+## What was built, by slice (each reviewed as a stranger's diff)
+- **A (Sonnet):** `LoanPackage`'s dials, kinds and pure price, mirroring packages.py; PackageCheck 1 (all 25 of part 1's
+  and 1b's prices within half a cent, first run) and 5's rule. Review: nothing changed.
+- **B1 (Sonnet; stopped at its turn limit as its checks began, the checks run by me):** `LoanPackage.Book` (the
+  pass-through read off `HomeContracts`, the home market's pool, the sale, the buyers' memory, lambda by kind and by
+  contract), `HouseholdBalance.lentByContract`, `HomeMarket`'s month tallies by kind (intake, defaults, interest
+  collected, written off), `Bank.sellPackage`/`passToHolders` and four income lines appended (PACKAGE_GAINS,
+  SERVICING, PASSED_INTEREST, PASSED_LOSSES, saved at the end of the month lines), `refreshBank` less what is sold,
+  the fund's `buyPackages`/`receivePackages`/hand order and `Game.fundBuyPackages`, `ForeignAccounts`' month tallies
+  and the stock held abroad, `MoneyAudit`'s four abroad lines on the bond market's pattern, `CreditRules.RETENTION`.
+  Review changed: ★ an insured package's holders bear no loss at all (the NHA MBS timely-payment guarantee): a
+  shortfall the insurer does not pay (a destroyed home, a loan with no title) is the bank's as issuer, not the
+  holders' (the slice passed it on); the fund's hand buys only where the bank sells at all (par or better, or the
+  capital rule binding), not at any price; the book, the fund's package sums and abroad's are redenominated with the
+  bank's (the slice left the book out of `Bank.redenominate`).

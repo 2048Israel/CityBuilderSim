@@ -5379,6 +5379,9 @@ public class Game {
         // ...and the loans on homes an estate, a leaver or a lender has for sale (HO1): owed until the home sells, so the bank's still.
         double homeInsured = householdBalance.homeMortgageBalance(true) + getSectors().realEstate().homeMarket().cohortLoans(true);
         double homeUninsured = householdBalance.homeMortgageBalance(false) + getSectors().realEstate().homeMarket().cohortLoans(false);
+        // ...less what it sold as packages (LP1): the live packages' loans and their claims on the market's pool, the buyers' and no longer its own.
+        homeInsured = Math.max(0, homeInsured - bank.packages().soldBalance(LoanPackage.Kind.INSURED));
+        homeUninsured = Math.max(0, homeUninsured - bank.packages().soldBalance(LoanPackage.Kind.UNINSURED));
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
@@ -5925,7 +5928,8 @@ public class Game {
     public double fundRescueValue()       { return fundRescueSharesValue() + fundPreferredValue() + fundWarrantsValue(); }
     /** Everything it holds, both books, and its cash: gross value, before a withdrawal reserves last month's toRaise (RB2). */
     public double fundValue() {
-        return fund.getCash() + fundSharesValue() + fundBondsValue() + fundPreferredValue() + fundWarrantsValue();
+        return fund.getCash() + fundSharesValue() + fundBondsValue() + fundPreferredValue() + fundWarrantsValue()
+                + bank.packages().heldBy(LoanPackage.Buyer.FUND);      // LP1: the bank's loans it holds in packages, at par
     }
     /** Its market book's equity share, 0-1, of its market book and cash: what its rebalancing band reads. */
     public double fundEquityShare() {
@@ -6232,6 +6236,14 @@ public class Game {
         fund.queue(new TreasuryFund.HandOrder(true, -1, bondId, true, spend, month, limit));
         if (spend > 0) decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of bond #" + bondId
                 + atLimit(limit, true));
+    }
+
+    /** Orders this much of the fund's cash spent on the bank's loan packages (LP1), of any kind, at the next month's sale at their price; what is not spent that month is dropped. */
+    public void fundBuyPackages(double money) {
+        double spend = Math.min(money, fundCashFree());
+        if (!(spend > 0)) return;
+        fund.orderPackages(spend);
+        decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of the bank's loan packages");
     }
 
     /** Sells this much face of a bond the fund holds, at its value, at the next step. */
@@ -16140,6 +16152,13 @@ public class Game {
          * before the luxuries the buyers' savings would otherwise be spent on. See HomeMarket.month().
          */
         getSectors().realEstate().homeMarket().month(this);
+
+        /*
+         * ...AND THE BANK PASSES ON WHAT ITS BUYERS ARE OWED, AND SELLS THE MONTH'S NEW LOANS (LP1): the packages' interest, principal and
+         * losses, and the loans' shares of the market's pool, read off the loans themselves, so after the market has taken in whoever left
+         * and closed what it closed. See LoanPackage.Book.month().
+         */
+        bank.packages().month(this);
 
         /*
          * ...AND THEY SPEND THE REST OF IT ON SOMETHING THEY DO NOT NEED.

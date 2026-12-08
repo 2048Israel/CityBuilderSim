@@ -721,6 +721,57 @@ public class Bank {
     public double getUnderwritingFees() { return underwritingFees; }
     public double getInterestFromBonds() { return interestFromBonds; }
 
+    /* ---------------------------------------------------------------- loans sold (LP1) */
+
+    /** The loans it has sold as packages, and what the buyers and the market's pool still owe on them (LoanPackage.Book). */
+    private final LoanPackage.Book packages = new LoanPackage.Book();
+    /** The month's gain on loans sold over their balance, the interest it passed to the buyers of its packages, the servicing it kept of it, and the losses the buyers bore. */
+    private double packageGains, passedInterest, servicingFees, passedLosses;
+
+    /** The sold packages' book: live packages, the buyers' memory and the month's tallies. */
+    public LoanPackage.Book packages() { return packages; }
+
+    /**
+     * It sells a package of one kind of home mortgage: the balance leaves its household book at once, with its weight (insured loans weigh
+     * RISK_INSURED_MORTGAGE, uninsured RISK_UNINSURED_MORTGAGE, as Game.refreshBank() weighs them), the buyer's money comes in, and the
+     * difference is a gain or a loss this month. Equity moves by that alone.
+     */
+    public void sellPackage(LoanPackage.Kind kind, double balance, double proceeds) {
+        if (!(balance > 0)) return;
+        double weight = switch (kind) {
+            case INSURED -> RISK_INSURED_MORTGAGE;
+            case UNINSURED -> RISK_UNINSURED_MORTGAGE;
+            case CARDS -> RISK_HOUSEHOLD;                  // cards: slice B2
+        };
+        cash += Math.max(0, proceeds);
+        if (kind == LoanPackage.Kind.INSURED) insuredHomeMortgageBook = Math.max(0, insuredHomeMortgageBook - balance);
+        if (kind != LoanPackage.Kind.CARDS) homeMortgageBook = Math.max(0, homeMortgageBook - balance);
+        householdWeighted = Math.max(0, householdWeighted - balance * weight);
+        householdBook = Math.max(0, householdBook - balance);   // the book is struck again at the next refresh: the gain is the whole price less the whole balance, whatever it stood at
+        packageGains += Math.max(0, proceeds) - balance;
+    }
+
+    /**
+     * The month's pass-through to the holders of its packages: the loans' interest less its servicing fee, and the principal they were
+     * repaid, go out of its cash; the interest is an expense and the servicing an income, and the losses the holders bore lower its provision
+     * (the whole write-off was booked, and part of it was theirs).
+     */
+    public void passToHolders(double interest, double servicing, double principal, double losses) {
+        cash -= interest - servicing + principal;
+        passedInterest += interest;
+        servicingFees += servicing;
+        passedLosses += losses;
+    }
+
+    /** The month's gain on packages sold over the balance they took off its book. */
+    public double getPackageGains()   { return packageGains; }
+    /** The loans' interest passed on to the buyers of its packages this month, before its servicing fee. */
+    public double getPassedInterest() { return passedInterest; }
+    /** The servicing fee it kept of that interest this month. */
+    public double getServicingFees()  { return servicingFees; }
+    /** The losses the buyers of its packages bore this month, which lower its provision. */
+    public double getPassedLosses()   { return passedLosses; }
+
     /* ---------------------------------------------------------------- carry */
 
     /**
@@ -1605,6 +1656,8 @@ public class Bank {
         charterExempt = false;
         // ...and its bonds' month (0.7.12).
         bondGains = underwritingFees = interestFromBonds = 0;
+        packageGains = servicingFees = passedInterest = passedLosses = 0;   // LP1: its loans sold, the month's
+        packages.startMonth();
         hotMoneyIn = 0;
         carryLent = carryRepaid = carryInterest = 0;
         hotMoneyOut = 0;
@@ -4344,11 +4397,11 @@ public class Bank {
 
     /** ...less what it paid savers and what it paid the window. */
     public double netInterestIncome() {
-        return interestEarned - depositInterest() - fundingCost;
+        return interestEarned - depositInterest() - fundingCost - passedInterest;
     }
 
     /** ...plus its fees, since 0.7.7: the accounts, and the loans written. See FEES. */
-    public double feeIncome() { return accountFees + loanFeesPaid + loanFeesOwed + underwritingFees; }
+    public double feeIncome() { return accountFees + loanFeesPaid + loanFeesOwed + underwritingFees + servicingFees; }
 
     /**
      * ...less the provision for the loans that will not come back (0.7.8):
@@ -4364,7 +4417,7 @@ public class Bank {
     public double operatingExpenses() { return payroll + upkeep; }
 
     /** ...plus what the desk made or lost. */
-    public double afterTrading()    { return afterLosses() + tradingIncome + paperGains + bondGains; }
+    public double afterTrading()    { return afterLosses() + tradingIncome + paperGains + bondGains + packageGains; }
 
     /** What it made before the city took its share. */
     public double profitBeforeTax() { return afterTrading() - operatingExpenses(); }
@@ -4994,7 +5047,7 @@ public class Bank {
      * which is the allowance's move plus every write-off. Negative when a
      * borrower recovered and its allowance is released.
      */
-    public double provisions() { return getAllowance() - openingAllowance + writeOffs; }
+    public double provisions() { return getAllowance() - openingAllowance + writeOffs - passedLosses; }
 
     /** The month's write-offs that the allowance had already set aside. */
     public double getAllowanceUsed() { return allowanceUsed; }
@@ -5914,13 +5967,16 @@ public class Bank {
                 // HO1's: the home mortgages' month.
                 homeLent, homeRepaid, homeInterest, homeWrittenOff,
                 // BWP1's: the past-due increment on the window's principal.
-                windowPastDueCost };
+                windowPastDueCost,
+                // LP1's: the loans it sold, the month's.
+                packageGains, servicingFees, passedInterest, passedLosses };
     }
 
     /** ...and back. Nothing on an older save, whose Profit page reads zero for a month as it always did. */
     public void restoreMonthLines(double[] v) {
         windowOwedCost = windowPastDueCost = 0;
         homeLent = homeRepaid = homeInterest = homeWrittenOff = 0;
+        packageGains = servicingFees = passedInterest = passedLosses = 0;
         if (v == null || v.length < 44) return;
         int i = 0;
         interestEarned = v[i++]; internalInterest = v[i++]; writeOffs = v[i++]; payroll = v[i++]; upkeep = v[i++];
@@ -5964,7 +6020,12 @@ public class Bank {
         homeInterest = v.length > i ? v[i++] : 0;
         homeWrittenOff = v.length > i ? v[i++] : 0;
         // ...and BWP1's; an older save's window charged no increment on its principal.
-        windowPastDueCost = v.length > i ? v[i] : 0;
+        windowPastDueCost = v.length > i ? v[i++] : 0;
+        // ...and LP1's; an older save's bank had sold no loans.
+        packageGains = v.length > i ? v[i++] : 0;
+        servicingFees = v.length > i ? v[i++] : 0;
+        passedInterest = v.length > i ? v[i++] : 0;
+        passedLosses = v.length > i ? v[i] : 0;
     }
 
     /* ------------------------------- reading ------------------------------- */
@@ -6439,6 +6500,8 @@ public class Bank {
         mortgageWeighted = 0;
         homeMortgageBook = insuredHomeMortgageBook = 0;
         homeLentInsured = homeLentUninsured = 0;
+        packages.reset();
+        packageGains = servicingFees = passedInterest = passedLosses = 0;
         insuranceClaims = 0;
         bondBook = bondWeighted = bondFace = 0;
         carryBook = 0;   // HBS1: the last city's carry lending stood in the new one's opening capital, till its first month re-read the book
@@ -6540,6 +6603,7 @@ public class Bank {
      * branches is a COUNT and does not move. Nor do the rates.
      */
     public void redenominate(double scale) {
+        packages.redenominate(scale);                    // LP1: the loans it sold, and the buyers' sums on them
         paidInPerBranch      *= scale;
         domesticCapitalScale *= scale;
 
@@ -6568,6 +6632,10 @@ public class Bank {
         bondFace          *= scale;
         bondGains         *= scale;
         underwritingFees  *= scale;
+        packageGains      *= scale;
+        servicingFees     *= scale;
+        passedInterest    *= scale;
+        passedLosses      *= scale;
         // ...and its equity's two parts (0.7.13, round 2), carried not derived.
         paidInOpening     *= scale;
         retainedOpening   *= scale;
@@ -6860,11 +6928,13 @@ public class Bank {
         BOOK, EQUITY,
         // 0.7.12's: the coupons on its bonds, its underwriting fees and its gains on bonds.
         FROM_BONDS, UNDERWRITING, BOND_GAINS,
-        WHOLESALE_ABROAD
+        WHOLESALE_ABROAD,
+        // LP1's: the gain on loans sold, the servicing it keeps of them, the interest it passes on and the losses their buyers bore.
+        PACKAGE_GAINS, SERVICING, PASSED_INTEREST, PASSED_LOSSES
     }
 
     /** What it earned before provisions and costs: net interest, fees, the desk and the city's paper - what its costs are read against. */
-    public double revenue() { return netInterestIncome() + feeIncome() + tradingIncome + paperGains + bondGains; }
+    public double revenue() { return netInterestIncome() + feeIncome() + tradingIncome + paperGains + bondGains + packageGains; }
 
     /**
      * What it kept of the month's profit once its owners were paid: net
@@ -6915,6 +6985,10 @@ public class Bank {
             case FROM_BONDS      -> interestFromBonds;
             case UNDERWRITING    -> underwritingFees;
             case BOND_GAINS      -> bondGains;
+            case PACKAGE_GAINS   -> packageGains;
+            case SERVICING       -> servicingFees;
+            case PASSED_INTEREST -> passedInterest;
+            case PASSED_LOSSES   -> passedLosses;
         };
     }
 

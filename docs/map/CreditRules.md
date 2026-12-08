@@ -1,4 +1,4 @@
-# CreditRules.java - 121 lines · 19 methods · 0 constants · model
+# CreditRules.java - 125 lines · 20 methods · 0 constants · model
 
 `ham/citybuildersim/CreditRules.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -28,7 +28,7 @@
 
 | line | section |
 |---:|---|
-| 93 | · the rules by name, as their mechanics read them |
+| 95 | · the rules by name, as their mechanics read them |
 
 ## Enum constants
 
@@ -41,44 +41,46 @@
 | 34 | `CreditRules.Dial.TDS` |  |
 | 36 | `CreditRules.Dial.MIN_DOWN` |  |
 | 38 | `CreditRules.Dial.AMORTIZATION` |  |
+| 40 | `CreditRules.Dial.RETENTION` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 41 | `public final String label, explanation` |  |
-| 42 | `public final double initial, min, max, step` |  |
-| 49 | `private final double[] values` |  |
-| 50 | `private transient DecisionLog decisions` |  |
+| 43 | `public final String label, explanation` |  |
+| 44 | `public final double initial, min, max, step` |  |
+| 51 | `private final double[] values` |  |
+| 52 | `private transient DecisionLog decisions` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 100 | **type** `public final class CreditRules` | The city's saved rules for lending to households (HO4): the card's rate cap and its minimum payment, and the home loan's stress test, GDS and TDS, minimum down payment and amortization. |
-| 25 | 23 | **type** `public enum Dial` | Saved order: append new rules, never reorder existing ones. |
-| 43 | 4 | `Dial(String label, double initial, double min, double max, double step, String explanation)` _(in CreditRules.Dial)_ |  |
-| 53 | 1 | `public CreditRules()` | Every rule at its default: the constant its mechanic was built on. |
-| 56 | 5 | `public CreditRules copy()` | The same rules, for a preview to move one of: the copy writes nothing to the decision log. |
-| 62 | 1 | `public void recordTo(DecisionLog log)` |  |
-| 63 | 1 | `public double get(Dial dial)` |  |
-| 64 | 6 | `public void set(Dial dial, double value)` |  |
-| 72 | 8 | `public static String reading(Dial dial, double value)` | A rule's value in words: the amortization in years, the stress test in points, the rest as percentages. |
-| 81 | 3 | `private static double bounded(Dial dial, double value)` |  |
-| 84 | 1 | `public void reset()` |  |
-| 85 | 1 | `public double[] toSave()` |  |
-| 87 | 5 | `public void restore(double[] saved)` | The saved rules; a save from before a rule (or before HO4: null) reads its default. |
+| 22 | 104 | **type** `public final class CreditRules` | The city's saved rules for lending to households (HO4): the card's rate cap and its minimum payment, and the home loan's stress test, GDS and TDS, minimum down payment and amortization. |
+| 25 | 25 | **type** `public enum Dial` | Saved order: append new rules, never reorder existing ones. |
+| 45 | 4 | `Dial(String label, double initial, double min, double max, double step, String explanation)` _(in CreditRules.Dial)_ |  |
+| 55 | 1 | `public CreditRules()` | Every rule at its default: the constant its mechanic was built on. |
+| 58 | 5 | `public CreditRules copy()` | The same rules, for a preview to move one of: the copy writes nothing to the decision log. |
+| 64 | 1 | `public void recordTo(DecisionLog log)` |  |
+| 65 | 1 | `public double get(Dial dial)` |  |
+| 66 | 6 | `public void set(Dial dial, double value)` |  |
+| 74 | 8 | `public static String reading(Dial dial, double value)` | A rule's value in words: the amortization in years, the stress test in points, the rest as percentages. |
+| 83 | 3 | `private static double bounded(Dial dial, double value)` |  |
+| 86 | 1 | `public void reset()` |  |
+| 87 | 1 | `public double[] toSave()` |  |
+| 89 | 5 | `public void restore(double[] saved)` | The saved rules; a save from before a rule (or before HO4: null) reads its default. |
 
-### the rules by name, as their mechanics read them (lines 93-121)
+### the rules by name, as their mechanics read them (lines 95-125)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 96 | 1 | `public double cardRateCap()` | The card's rate cap, a year (Bank.CARD_RATE_CAP by default). |
-| 98 | 1 | `public double cardMinimum()` | The card's minimum payment as a share of the balance (Bank.CARD_MINIMUM by default). |
-| 100 | 1 | `public double stressAdd()` | The points the stress test adds to the contract rate (HomeLoan.STRESS_ADD by default). |
-| 102 | 1 | `public double gds()` | The GDS share of gross income (HomeLoan.GDS by default). |
-| 104 | 1 | `public double tds()` | The TDS share of gross income (HomeLoan.TDS by default). |
-| 106 | 1 | `public double minDown()` | The minimum down payment as a share of the price (HomeLoan.MIN_DOWN by default). |
-| 108 | 1 | `public int amortizationMonths()` | The months a new home loan is amortized over (HomeLoan.AMORTIZATION_MONTHS by default). |
-| 115 | 6 | `public int firstTier()` | The first HomeLoan.DOWN_TIERS step a buyer may put down: the first at or over the minimum (within HomeLoan.TOLERANCE). |
+| 98 | 1 | `public double cardRateCap()` | The card's rate cap, a year (Bank.CARD_RATE_CAP by default). |
+| 100 | 1 | `public double cardMinimum()` | The card's minimum payment as a share of the balance (Bank.CARD_MINIMUM by default). |
+| 102 | 1 | `public double stressAdd()` | The points the stress test adds to the contract rate (HomeLoan.STRESS_ADD by default). |
+| 104 | 1 | `public double gds()` | The GDS share of gross income (HomeLoan.GDS by default). |
+| 106 | 1 | `public double tds()` | The TDS share of gross income (HomeLoan.TDS by default). |
+| 108 | 1 | `public double minDown()` | The minimum down payment as a share of the price (HomeLoan.MIN_DOWN by default). |
+| 110 | 1 | `public int amortizationMonths()` | The months a new home loan is amortized over (HomeLoan.AMORTIZATION_MONTHS by default). |
+| 112 | 1 | `public double retention()` | The share of each loan sold that the bank must keep (0.05 by default, the US Regulation RR). |
+| 119 | 6 | `public int firstTier()` | The first HomeLoan.DOWN_TIERS step a buyer may put down: the first at or over the minimum (within HomeLoan.TOLERANCE). |
 

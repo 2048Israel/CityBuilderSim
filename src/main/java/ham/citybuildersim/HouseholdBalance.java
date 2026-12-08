@@ -5948,6 +5948,31 @@ public class HouseholdBalance {
     }
 
     /**
+     * The city's dollars first lent on each live contract of one kind (LP1), indexed from homeContracts().first(insured): every cell's
+     * positions of the kind (the HomeKey's insured flag, the contract's own kind) times the cell's households, as homeMortgageBalance()
+     * counts them. The sum of each times what a dollar first lent owes (homeContracts().owes), plus the principal that fell due unpaid
+     * (HomePosition.latePrincipal), is homeMortgageBalance(insured), less the debt on homes that are lost, which it counts as uninsured.
+     */
+    public double[] lentByContract(boolean insured) {
+        int first = homeContracts.first(insured), n = homeContracts.of(insured).size();
+        double[] out = new double[n];
+        for (Household c : cells) {
+            double households = c.households();
+            if (!(households > 0)) continue;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet()) {
+                if (e.getKey().insured() != insured) continue;
+                Household.HomePosition p = e.getValue();
+                if (p.lent == null) continue;
+                for (int j = 0; j < p.lent.length; j++) {
+                    int at = p.from + j - first;
+                    if (p.lent[j] != 0 && at >= 0 && at < n) out[at] += p.lent[j] * p.unit * households;
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
      * The census alone (HS1): the month's flows used up, the pool, the fold -
      * no month settled and nobody arriving with a buffer, so a harness reads
      * what the people carried to the cent (HouseholdFlowCheck). The records
