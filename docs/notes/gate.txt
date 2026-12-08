@@ -1,14 +1,11 @@
-# gate of Merge batch/KMW1: uI: a kept node resets the min width it does not own. KeptCheck 33 on MED3's path: the land office's kept "THE LAND IS NOT BOUGHT" label keeps -fx-min-width USE_PREF_SIZE from a reused node, which a fresh page lacks (316 nodes there against main's 300). The fix comes with a caused fixture, red on main: a page whose node count shifts so a reused node carries another's min width, 0.9.299
+# gate of Merge batch/HO2: owners through life (after HS1 and HS2): an owner moving stage trades up or down a door at the month's price; an estate sells the home, the mortgage first, the cash to the heirs; leavers sell and take the net. Folded in at the queue's triage (Jerus, 2026-11-09: "we really need to empty the queue"): **HO3**: The card and the home on the screens (after HO2): tenure and the home market on Household money; the Bank tab's card and mortgage books, 0.9.300
 # date: 2026-12-08
 # earth-2.bin: named
 # nightly: 2026-12-07 03:03 0.9.290 3f84a1bb5 4,000 months: RED, exit 1 in 429 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-07-3f84a1bb5-d2AowBeD
-# suite: 302 harnesses run in 3585s: 292 passed, 10 failed
+# suite: 300 harnesses run in 3313s: 289 passed, 11 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
-HousingDoorCheck | exit 1
-HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
-HousingDoorCheck | HousingDoorCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -22,21 +19,33 @@ MonetaryCheck | (c) contrary town 21 names its cause: a grocery shortage in the 
 MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
 MonetaryCheck | 3 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  2.8610788635 != 2.8610788588  (1.64e-09 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0038086008 != 0.0038086007  (1.68e-08 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  205.6841769229 != 205.6841775603  (3.10e-09 apart)
-DenominationCheck | 3 FAILED
+DenominationCheck | a decade on, output is the same                                FAIL  3.0191153706 != 3.0138736220  (0.00174 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  38.3104059945 != 38.2978132810  (0.000329 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000559296 != 0.0000558907  (0.000697 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.7436160577 != 0.7437193660  (0.000139 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0040490666 != 0.0040511064  (0.000504 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  300.7386498069 != 300.7932758140  (0.000182 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  212.0091568475 != 212.0000695098  (4.29e-05 apart)
+DenominationCheck | 7 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
+SectorStatementCheck | exit 1
+SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
+SectorStatementCheck | 1 FAILED
+CausesOfDeathCheck | exit 1
+CausesOfDeathCheck | 1951: babies die within 150% of the life table's 7.99 per 1,000 (+201.2%)      FAIL
+CausesOfDeathCheck | 1951: children die within 150% of the life table's 0.75 per 1,000 (+230.4%)    FAIL
+CausesOfDeathCheck | 1951: teens die within 150% of the life table's 0.92 per 1,000 (+206.0%)       FAIL
+CausesOfDeathCheck | 3 FAILED
 ChainPictureCheck | exit 1
 ChainPictureCheck | 5. the played m2406 city's retired Automotive has no works, stock or trade edges FAIL
 ChainPictureCheck | ChainPictureCheck: 1 FAILED
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 38 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 55 month(s) FAIL
 GroundSkipCheck | 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []

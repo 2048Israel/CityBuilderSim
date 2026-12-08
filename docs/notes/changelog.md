@@ -18,6 +18,17 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.300 — HO2, Owners through life — 2026-12-07, ready, see docs/queue/HO2-notes.md
+An owner whose stage of life changes now trades its home. When the young turn 35 or a couple retires, the homes they
+bring into the new stage are weighed against the door that stage would choose. Where it has more bedrooms the owners trade
+up, where fewer, down. Those who can buy that door at its quote, their home's equity put down beside their savings under the
+city's lending rules, seek a home of that size, and those who buy one put the old home up for sale, as a mover lists once
+it has its next door, under a new kind of seller, a trade (HomeMarket.Kind.TRADE). It is listed from the next month and
+closed when a buyer funds it: the loan is paid first and the rest goes to the cell's savings (MoneyAudit's
+HomeSaleProceeds). An owner who cannot buy, who finds no door that month, or whose home is worth less than it owes, keeps
+it. Estates and leavers already sold through the market (HO1). HomeMarketCheck section 45 proves the trades on a live
+village, every month audited and each guard red by its own mutation; it is red without them. No saved field, no format bump.
+
 ### 0.9.299 — KMW1, a kept node resets the sizes it does not own — 2026-12-07, ready, see docs/queue/KMW1-notes.md
 A kept page hands its nodes back by class and by order, so where a row before a node came or went the node was another call's, and it
 kept the min width (or any size) that call had set: MED3's land office kept "THE LAND IS NOT BOUGHT" at -fx-min-width USE_PREF_SIZE,
