@@ -335,3 +335,14 @@ pass; the diff contains only this study, its index/write-up and batch
 records. QUEUE, VERSION, changelog, gate records and model files are not
 edited. Origin/main remains the measured 415946a50 on the final fetch.
 The provisional marker is retained for the orchestrator's handoff.
+
+The final bounded numeric/source helper finds no material error in the
+tables, component formulas, quoted costs or five recommendations. It
+confirms that the generated body matches tables.md, the phase-aligned
+and live-payment diagnostics remain distinct, and the domestic-gap
+formula is correct. Its compact-log review reports fast compile OK
+(4 seconds), pick compile OK (3 seconds), NONE of 316 over 23 working-tree
+files, maps regenerated without a diff, and Stale 0 firm / 257 soft.
+Both stderr files are empty. The helper starts no JVM, changes no file
+and ends its final turn. All measurement/check controllers and helpers
+have exited before the provisional handoff.
