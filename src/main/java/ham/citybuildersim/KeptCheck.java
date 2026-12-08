@@ -5924,6 +5924,14 @@ public class KeptCheck {
      * moved both). The preferred's price is given on a cash of no less than nothing (UX22's dry run on 0.9.275: an overdrawn
      * treasury given only cash + size was refused), the cash put back after, and both printed.
      *
+     * <p>MA3 (2026-12-08): and where the world will not buy what the room still lacks, the fixture puts it in itself
+     * (Bank.injectCapital(amount), the form for a fixture's bank) on a line of its own, as a state recapitalises a bank the
+     * market will not (the United Kingdom's RBS and Lloyds, 2008). On MA3's path the bank entered the panel at month 5626 on
+     * 0.81% of its weighted book (1.53e17 on 1.88e19; main on df3cb0b41, the box, 17.9% at 5625): its preferred lifted it to
+     * 3.8%, under the floor, and the share offer raised 2.0e15 of the 3.5e16 it lacked, so the room stayed nothing and six of
+     * the eight sales were refused. The question here is the panel, not the bank's capital at one month of a 5,600-month city:
+     * the two paths stand level at sections 60 and 71, and MA3's bank is back to 6.1% 143 months later.
+     *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
      */
@@ -5977,8 +5985,23 @@ public class KeptCheck {
                 System.out.println("  " + at + ": " + sold + " of new shares sold (Equity.offer: the households first, the world for the rest): equity "
                         + bank.equity() + ", the room " + after);
             }
+            // MA3: what the world would not buy, the fixture puts in, read again after each as the offers are.
+            double put = 0;
+            for (int i = 0; i < 3 && after < need && !bank.isInsolvent(); i++) {
+                double lacks = after > 0
+                        ? bank.capitalMinimum() * Bank.RISK_CITY * (need - after)
+                        : bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need) - bank.equity();
+                double more = Math.max(0, lacks) * 1.01 + 1;
+                bank.injectCapital(more);
+                put += more;
+                after = g.auctionBidders().bankRoomFace();
+            }
+            if (put > 0) {
+                System.out.println("  " + at + ": " + put + " of capital put in by the fixture, the world having bought " + sold
+                        + " of the offer: equity " + bank.equity() + ", the room " + after);
+            }
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
-                    + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
+                    + sales + " sales " + at + preferred + (put > 0 ? ", the rest put in" : ""), rules.get(dial) == dial.min && after >= need);
             return was;
         });
     }

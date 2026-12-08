@@ -270,8 +270,13 @@ control):
     and the rest is bought abroad.
 
   The question is the builders' posts a paid order calls for. So the scratch
-  copy, never the played sample, is given `ROAD_CASH_TIMES` (2) the invoice
-  where it holds less. On the box: known red only, its FS11 line.
+  copy, never the played sample, is given the invoice where it holds less.
+  The price alone pays it: the funding gate keeps no reserve
+  (`Game.buildStack`: the order's cost against the cash and any bond
+  proceeds under way). The review's nit: the first form gave twice the
+  invoice, with no reason for two. Known red only, its FS11 line: at twice
+  on the box, and at the invoice on the laptop, whose probe matched the
+  box's figures to the digit.
 - **KeptCheck, the Finances panel's two paper fixtures** (the bank's room
   for the 8 sales; "0 of 6" sold): **MA3's path, not HO2's.** On the control
   (main, df3cb0b41, the box) the bank enters the panel at month 5625 with
@@ -283,9 +288,16 @@ control):
   (months 2295-2297: .107 and .119; months 2853-2855: .097 and .103).
   Main's KeptCheck on the box has a red of its own, "Government in the
   panel, Overview: ...its 2 fold toggles are the same nodes after every
-  month (3 of 4)", which MA3's run does not have. The bank's dip at this one
-  month of a 5,600-month city is read against the 80's bank failures
-  below (6).
+  month (3 of 4)", which MA3's run does not have. **Restated:** the panel is
+  the question, not the bank's capital at one month of a 5,600-month city.
+  That capital has moved on other paths before: under the floor on MED2's
+  (2.4%) and UX22's (1.3%), whence the fixture's preferred and its share
+  offer. Where the world will not buy what the room still lacks, the
+  fixture now puts the rest in itself, on a line of its own
+  (`Bank.injectCapital(amount)`, the form for a fixture's bank), as a state
+  recapitalises a bank the market will not (the UK's RBS and Lloyds, 2008).
+  The 80's bank failures, traced to no wrong line of MA3's (6), are the other
+  half of this reading.
 
 No tolerance was widened; `MARGIN_SPREAD` is new.
 
@@ -412,6 +424,44 @@ stalled cities hold a few works (Manufacturing 7-8, Automotive 0-4) where a
 city that takes off holds 830-1,234 and 347-787; why a city on real books
 stalls short of taking off is MA4's question, now with two seeds to read.
 
+**The banks (information; traced 12-08, no wrong line of MA3's).** The 80
+has 180 bank failures against 0.9.300's 152, and 78 runs of 80 with one
+against 61. In AUTO2 a young town's bank fails at months 80-84 (about 2,200
+people) in seeds 0, 1, 2, 11, 12, 14 and 15. In each, a Wood Products Pulp
+Mill retires that month, against seed 0 alone on 0.9.300. A probe of AUTO2
+as `Ensemble.java` builds it matches the 80's CSV to the digit in all 79
+columns to month 90 (seed 12). The trees part at month 11, in the decimals.
+Bisected on main's tree with one piece of MA3's at a time (seed 13), only
+the Fabrication Shop's cost cut (row 49, 22,260 to 9,059) reproduces the
+bigger towns. The consumables, the estimates, the Machine Works' crew and
+the car plants change nothing.
+
+- **The chain:** the shop still cannot be staffed in a village, but at its
+  new cost it clears its interest. So its staffing hold becomes a wage bid
+  for the posts it cannot fill (`Game.noteStaffingHold`, LD1). Wages rise,
+  more people come (mean population at month 45: 921 against 822), and the
+  bigger town passes the Pulp Mill's staffing gate at month 45, as the
+  mill's estimate reaches its hurdle.
+- **The mill:** it borrows 3,864k from a bank with 866k of equity, 4.5 times
+  it (the ratio falls from 1.61 to .20), and opens at month 75. Its revenue
+  then halves in three months, from 184k to 87k (not traced). At month 80
+  the spare-capacity rule sheds it, its whole loan is written off, and the
+  bank's equity goes under zero.
+- **On main:** the same mill reaches its hurdle at months 43-44 and is held
+  by the staffing gate (62-66% against 80%); seed 0 goes through the
+  identical story there.
+- **On the right parent,** df3cb0b41 (0.9.300 as merged; HO2b's tree
+  fcebd225b lacks main's other late changes), the young bank fails by month
+  90 in 5 seeds of 16, one of them on Wood Products. MA3 as the 80 ran it
+  does in 7, six on Wood Products. After the pieces mend it does in 9, seven
+  on Wood Products.
+
+MA3 writes every step as designed. What decides the failures is main's:
+- the large-exposure limit (LE1) lets a bank of 0.85M equity lend one
+  industry 4.5 times it, by its firms;
+- a mill can be shed as spare capacity five months after it opens, with
+  its whole loan written off.
+
 ## 7. For the manual
 
 - Manufacturing's and Automotive's works buy what their industry buys besides
@@ -424,6 +474,11 @@ stalls short of taking off is MA4's question, now with two seeds to read.
 ## 8. What is left
 
 - MA4 is owed (6): two cities under 60,000 people at m2400 against one.
+- The young banks (6, the banks), main's two weak spots that MA3's bigger
+  villages walk into more often. One is a bank lending one industry 4.5
+  times its equity through LE1's firms. The other is a mill shed as spare
+  capacity five months after opening, its loan written off whole. Not
+  queued; the orchestrator's call.
 - The wire works (row 128) keeps its build and ground (★9); bringing its
   build to its industry's assets would be a batch of its own, not decided.
 - **CPM1, the car plants' margin (queued; the review's nit c).** At the
