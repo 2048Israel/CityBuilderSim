@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-KMW1-HpnKZxDp -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — KMW1, a kept node resets the sizes it does not own — 2026-12-07, ready, see docs/queue/KMW1-notes.md
 A kept page hands its nodes back by class and by order, so where a row before a node came or went the node was another call's, and it
