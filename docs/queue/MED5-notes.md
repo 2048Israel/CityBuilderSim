@@ -397,7 +397,16 @@ The brief, and what the source and the fixture showed:
     after 1950 is in part coding: the ICD revisions of 1958 and 1968, and
     the dialysed's deaths coded to heart disease. Main stood there too,
     with 21.3 in 1981 on the trace.
-- **The ALL dry run** comes on the orchestrator's go (section 7).
+- **The ALL dry run is green** on the box, on c336dad1b after the 80:
+  `/home/jerus/cbs/runs/cbs-gate-MED5-9mVb37e2`, gate exit 0. The suite ran
+  4,039 s and exited 3, its reds all main's known ones (ChainPictureCheck,
+  DenominationCheck, GroundSkipCheck, HousingDoorCheck, MonetaryCheck,
+  OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck);
+  `unnamed.txt` is empty and the run is kept (`checks.complete`).
+  - The laptop's link to the box dropped at 00:13 UTC with KeptCheck still
+    running, so the laptop's log ends without the exit and the logs did not
+    come home. The box's sshd had not noticed the drop, so the run went on
+    and finished at 00:23. Its verdict is read from the box's `ship.log`.
 
 ## 6. Deaths and life expectancy, before and after
 
