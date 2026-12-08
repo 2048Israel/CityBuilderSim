@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**316 harness files, 39,331 labelled assertions.** AllChecks runs 316 of them.
+**317 harness files, 39,352 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -281,6 +281,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LargeExposures](map/LargeExposures.md) | LargeExposureCheck |
 | [Levers](map/Levers.md) | **none** |
 | [LicenceFees](map/LicenceFees.md) | DriverlessTruckCheck, ElectrolyserCheck, FB13Check, FieldOperatorsCheck, FittingCheck, HeldQuotesCheck, HistoricalLicenceCheck, HydrogenSteelCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, PostwarRecipeCheck, PublicLicenceCheck |
+| [LoanPackage](map/LoanPackage.md) | PackageCheck |
 | [LongTermBond](map/LongTermBond.md) | AshbourneCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankCostCheck, CreditCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FinancesPanelCheck, FloatLinkCheck, FundCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, TreasuryCheck |
 | [LuxuryCounter](map/LuxuryCounter.md) | **none** |
 | [LuxuryRetail](map/LuxuryRetail.md) | LuxuryRetailCheck |
@@ -34766,6 +34767,46 @@ _(no printed sections or labelled assertions found)_
   - L997 ...one family a company in the census
   - L1001 ...the cell holds them, and a waiting listing lists to them
   - L1002 ...the founders' shares all the owner cell's
+
+## PackageCheck.java - 21 labelled assertions
+
+> Banks selling loans: a package's price, its buyers' appetite and the money it moves (LP1).
+> WHY: until LP1 a loan stayed on the bank's book from its advance to its last payment; a package sells a month's
+> loans to a buyer for a price (spec-credit-housing.md 2.5), and the price, the appetite and every dollar that
+> moves with a sale must be the study's and must close.
+> What this has to prove:
+> 1. part 1's prices to the cent (packages.py, out/packages.txt);
+> 2. a pass-through's cash sums to its loans';
+> 3. insured losses land on the treasury;
+> 4. laxity raises defaults by LAX_PD x lambda;
+> 5. buyers stop past half over their reference;
+> 6. the money: a sale, the servicing, the buyers' cash and the losses each on one line, the audit closed, the
+>    bank's book and capital the same across a sale but for what it books;
+> ...
+
+- **L42 1. part 1's prices to the cent**
+  - L53 mortgages at a yield of
+  - L60 prepayment at CPR
+  - L67 cards at CDR
+  - L68 cards at CDR
+  - L72 an insured package prices higher than the same uninsured one at CDR 1% (
+  - L73 the city's guarantee recovers a default at par and a card default almost nothing
+  - L79 the 4.05% CDR 0.3% package's average life is between 30 and 60 months (
+  - L82 a package's principal falls by the whole of its balance
+  - L83 a package of no principal has no average life
+  - L84 a non-finite or negative input is refused
+- **L96 5. buyers stop past half over their reference (the rule)**
+  - L98 appetite is 1 at the reference
+  - L99 appetite is 1 below the reference
+  - L100 appetite is 1 at PAY_LESS x the reference
+  - L101 appetite is half halfway from PAY_LESS to STAY_AWAY
+  - L102 appetite is 0 at STAY_AWAY x the reference
+  - L103 appetite is 0 past STAY_AWAY x the reference
+  - L105 a reference of 0 reads as REFERENCE_FLOOR
+  - L106 a reference of 0 reads as REFERENCE_FLOOR, half at its middle
+  - L107 a city that has seen no defaults and expects none is sold to in full
+  - L114 appetite never rises as the expected defaults do, and stays within 0 and 1
+  - L115 a non-finite or negative appetite input is refused
 
 ## PackagingCheck.java - 67 labelled assertions
 

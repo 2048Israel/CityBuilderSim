@@ -2,9 +2,9 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,960 constants in 813 files.**
+**8,980 constants in 815 files.**
 
-## model (3548 constants)
+## model (3568 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -2998,6 +2998,31 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 35 | `LicenceFees.IP_CHARGES` | `"IP charges"` | The imported service's name on the firm's saved statement and the audit. |
 | 76 | `LicenceFees.pricing` | `ThreadLocal.withInitial(() -> false)` | A new building's gain is its sector's estimate, including special outputs (refinery streams, retail service). |
 | 579 | `LicenceFees.Rent.NONE` | `new Rent(0, List.of())` |  |
+
+### LoanPackage.java ([map](map/LoanPackage.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 23 | `LoanPackage.SERVICING_MORTGAGE` | `0.0025` | The bank's servicing fee on a mortgage package, a yearly share of its balance (est.). |
+| 25 | `LoanPackage.SERVICING_CARDS` | `0.02` | The bank's servicing fee on a package of card balances, a yearly share of its balance (est.). |
+| 27 | `LoanPackage.RECOVERY` | `0.75` | The share of an uninsured mortgage's balance recovered when it defaults (est., packages.py part 1). |
+| 29 | `LoanPackage.CARD_RECOVERY` | `0.05` | The share of a defaulted card balance recovered (est., packages.py part 1b). |
+| 31 | `LoanPackage.PREPAY_CPR` | `0.08` | The yearly share of a mortgage package's balance prepaid, as the price assumes (est., packages.py part 1). |
+| 33 | `LoanPackage.CARD_CPR` | `0.9` | The yearly share of a card pool's balance paid down, as the price assumes (packages.py 1b: near a fifth of it a month). |
+| 35 | `LoanPackage.CARD_AMORTIZATION` | `6` | The months a card pool's balance is amortized over once its revolving period ends (packages.py 1b's card pool). |
+| 37 | `LoanPackage.CARD_LIFE` | `24` | The months a card package lasts before the bank buys it back at par (packages.py 1b's card pool). |
+| 39 | `LoanPackage.SPREAD_INSURED` | `0.0020` | The yield a buyer asks over the benchmark on an insured package (CMB purchase spreads 12-29 bp, Bank of Canada 2026, S23). |
+| 41 | `LoanPackage.SPREAD_UNINSURED` | `0.0100` | The yield a buyer asks over the benchmark on an uninsured mortgage package (est.). |
+| 43 | `LoanPackage.SPREAD_CARDS` | `0.0150` | The yield a buyer asks over the benchmark on a package of card balances (est.). |
+| 45 | `LoanPackage.LAX_PD` | `0.25` | The rise in defaults on a loan whose risk the bank passes on whole, per unit of laxity (Keys et al. |
+| 47 | `LoanPackage.LAX_VOLUME` | `0.30` | The rise in a bank's approvals per unit of laxity (est.). |
+| 49 | `LoanPackage.LEARN` | `24` | The months of defaults a buyer prices a package on (packages.py part 2, est.). |
+| 51 | `LoanPackage.REFERENCE` | `120` | The months of defaults a buyer reads as its reference for what is usual (packages.py part 2, est.). |
+| 53 | `LoanPackage.PAY_LESS` | `1.25` | The multiple of its reference that recent defaults reach before buyers begin to buy less (packages.py part 2, est.). |
+| 55 | `LoanPackage.STAY_AWAY` | `1.5` | The multiple of its reference that recent defaults reach before buyers buy none (packages.py part 2, est.). |
+| 57 | `LoanPackage.REFERENCE_FLOOR` | `0.001` | The least yearly default rate a reference is read as, so a city that has seen none does not divide by zero. |
+| 59 | `LoanPackage.OFFER_SHARE` | `0.5` | The share of a month's new loans of a kind the bank offers for sale (est., the study's "sells half" row). |
+| 61 | `LoanPackage.FUND_SHARE` | `0.10` | The share of its value the fund holds in insured packages by its rule (est.). |
 
 ### LongTermBond.java ([map](map/LongTermBond.md))
 
