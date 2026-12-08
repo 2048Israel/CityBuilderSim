@@ -15,8 +15,8 @@ import javafx.stage.Stage;
 public final class UXE3Pictures {
     static final int[][] SIZES={{1536,864},{1536,960}};
     static void cells(FrameBench b) throws Exception {
+        System.out.println("WINGS "+EdgeBench.wings(b).stream().map(java.util.Arrays::toString).toList());
         b.read(() -> {
-            System.out.println("WINGS "+EdgeBench.wings(b).stream().map(java.util.Arrays::toString).toList());
             FrameBench.walk(b.ui.frame.console.wings,n -> {
                 if(!(n instanceof BottomConsole.Lines block)||!PagePictures.shown(n))return;
                 VBox cell=(VBox)n.getParent();
