@@ -30,10 +30,11 @@ import ham.citybuildersim.sectors.Retail;
  * back on a load. The held sale is (heldSale(), restoreSale(); DataSave.homeFuelSale, R0e), since it is struck at
  * 6d and charged to the households the month after, and a save between the two must carry it.
  *
- * WHY NO POWER BILL: "electrified homes buy power instead", and today's homes pay nothing for power
- * (EconomyManager.setElectricityConsumption(): a household utility bill "is on the list"), so the grid's draw
- * for the homes is not touched here and no power bill is added: a home that leaves the lamp for the grid
- * costs the grid what it did, and costs the household nothing more, until the utility bill exists.
+ * THE POWER BILL (PW8): "electrified homes buy power instead". A home lit by the grid pays its draw to the
+ * utility (HomePower: the kW the homes draw, struck at the electrified share, 1 less the lamp share, at the
+ * commerce price), and the lamp share pays nothing for power. The grid's draw for the homes is still not
+ * touched here: a lamp-lit home still draws, billed to nobody, until the homes' draw follows the electrified
+ * share.
  */
 public final class HomeFuel {
 

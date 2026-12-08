@@ -466,7 +466,10 @@ public class HouseholdAccounts {
     public double getSpending() {
         double spending = rent + shopping + healthcare + tuition + fares + fuel + interest + accountFees;
         // ...and the homes' lamp oil and coal (R0c), added only when there is one: with none this is the old sum to the bit.
-        return homeFuel > 0 ? spending + homeFuel : spending;
+        if (homeFuel > 0) spending += homeFuel;
+        // ...and the power of the homes the households live in (PW8, HomePower), the same way: none adds nothing.
+        double power = getPower();
+        return power > 0 ? spending + power : spending;
     }
 
     /** Income less tax less everything paid out, and the food assistance in (0.7.43). Negative means living beyond it. */
@@ -576,6 +579,17 @@ public class HouseholdAccounts {
     public void setTypedParking(java.util.function.IntToDoubleFunction parking) { typedParking=parking; }
     /** ...and what the row's households paid for their bays this month (UX20: a tier's flow), nothing where none is leased or it is not a number. */
     public double getRowParking(int row) { double p = typedParking.applyAsDouble(row); return p > 0 ? p : 0; }
+    /** PW8: the row's total power bill in a live city (the homes its households live in); a bare accounts fixture pays none. */
+    private java.util.function.IntToDoubleFunction typedPower = r -> 0;
+    public void setTypedPower(java.util.function.IntToDoubleFunction power) { typedPower=power; }
+    /** ...and what the row's households paid the utility for their homes' power this month, nothing where none is billed or it is not a number. */
+    public double getRowPower(int row) { double p = typedPower.applyAsDouble(row); return p > 0 ? p : 0; }
+    /** ...and the rows' sum. */
+    public double getPower() {
+        double total = 0;
+        for (int r = 0; r < Household.ROWS; r++) total += getRowPower(r);
+        return total;
+    }
     private final double[] rowShopping  = new double[ROWS];
     private final double[] rowPeople    = new double[ROWS];
     private final double[] rowHouseholds = new double[ROWS];
@@ -1505,12 +1519,12 @@ public class HouseholdAccounts {
 
     /**
      * What a tier row has left after every charge a household's statement makes (statementFor()'s fees, UX20):
-     * getRowSaving() less the fuel to work, the fares, the homes' fuel and the parking bays, which getRowSpending()
+     * getRowSaving() less the fuel to work, the fares, the homes' fuel, the parking bays and the homes' power (PW8), which getRowSpending()
      * was written before. Household money's "every household" row and the tier's flow (HouseholdFlow.ofTier) read
      * it; the month does not (Game.burialShare() reads getRowSaving()). Reads; changes nothing.
      */
     public double getRowLeftOver(int row) {
-        return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row);
+        return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row) - getRowPower(row);
     }
 
     /** One household's share of getRowLeftOver(): the row's left over over its households, 0 for a row with none (UX20: the "every household" row's cell). Reads; changes nothing. */

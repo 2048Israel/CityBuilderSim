@@ -379,6 +379,9 @@ public class Game {
         // ...and the homes Real Estate no longer owns (HO1): the share of each residential template that households, estates and leavers hold,
         // read live off the housing inventory every time it is asked (nothing is kept, so a new city, a load and a rebuilt world all read the inventory they hold).
         economyManager.setHomesHeldElsewhere(t -> getSectors().realEstate().homeMarket().heldElsewhere(this, t));
+        // ...and the kW the households' homes draw (PW8), which they pay for and Real Estate does not: measured live every time the sectors' draw is
+        // struck, so finalEconUpdate() and a load's refreshEconPrices() read the leases and the homes held as they stand.
+        economyManager.setHouseholdsHomesKw(this::measureHomePower);
         // ...and told when a template's structures change, for the titles' share of what is common to them.
         buildingManager.getHousingInventory().onPhysicalChange(recipe -> getSectors().realEstate().homeMarket().physicalChanged(this, recipe));
         dataSave = new DataSave();
@@ -4382,6 +4385,8 @@ public class Game {
                 total += getSectors().realEstate().parking().billFor(c.key(), 1);
             return total;
         });
+        // PW8: ...and the row's power for its homes, what the settlement billed its cells (HouseholdBalance.getLastPowerByRow()).
+        households.setTypedPower(row -> householdBalance.getLastPowerByRow(row));
     }
 
     /**
@@ -4746,6 +4751,8 @@ public class Game {
             var homeCharges = getSectors().realEstate().homeMarket();
             householdBalance.setHomeTerms(k -> homeCharges.charge(new HousingInventory.Key(k.recipe(), k.dwelling())),
                     insured -> bank.homeMortgageRate(debtManager.getPolicyRate(), insured));
+            // PW8: the power struck at the last month's end is what this settlement bills (and what a load's plan restrike reads).
+            homePower.settle();
             householdBalance.advanceMonth(families, disposable,
                     households.rentPerHousehold(), fees, actualShopping,
                     // The bank's household rate, which each household's own
@@ -4944,6 +4951,22 @@ public class Game {
 
     /** The homes' lamp oil and coal, for the harnesses that set its shares and the screens that will read its sale. */
     public HomeFuel getHomeFuel() { return homeFuel; }
+
+    /** The power the households' homes draw and pay the utility for (PW8): measured when the sectors' draw is struck, struck at the month's end, billed at the next settlement. See HomePower. */
+    private HomePower homePower = new HomePower();
+
+    /** The households' homes' power, for the harnesses and the screens that read its bills. */
+    public HomePower getHomePower() { return homePower; }
+
+    /** Reads the kW the households' homes draw off the leases and the homes held, each at its building's own draw (Sector.powerBought()): what Real Estate is not billed for since PW8. */
+    private double measureHomePower() {
+        var realEstate = getSectors().realEstate();
+        homePower.measure(realEstate.housingMarket().leases(), householdBalance.homesLivedIn(), key -> {
+            BuildingsTemplate t = buildingManager.getTemplate(key.recipe());
+            return t == null ? 0 : HomePower.drawPerHome(t, key.dwelling(), realEstate.powerBought(t));
+        });
+        return homePower.measuredKw();
+    }
 
     /** The homes the lamp oil and the coal are asked of: the doors the households pay rent on, the sum of the rows' doors the books split the rent and the home fuel bill by (HouseholdAccounts.rowDoors). */
     private double homeFuelHomes() {
@@ -16539,7 +16562,7 @@ public class Game {
         // UtilitiesHandler.setBilledRevenue() - and since 0.7.112 what the
         // works sold it of their own power, which it pays them.
         servicesManager.getUtilitiesHandler().setBilledRevenue(
-                economyManager.getSectorElectricityCharges(),
+                economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
                 economyManager.getSectorWaterCharges(),
                 economyManager.getSectorPowerSold());
         economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -16550,6 +16573,9 @@ public class Game {
         // ...the strategic reserve told the room its tanks have, which its fill is cut to (0.7.85).
         reserve.setRoom(StrategicReserve.room(buildingManager));
         economyManager.finalEconUpdate(this);
+        // PW8: the households' homes' power, struck on the draw finalEconUpdate() just measured, at the share of the homes the grid lights;
+        // billed at the next settlement. The live month only: a load restores what was struck and never strikes.
+        homePower.strike(1 - homeFuel.getLampShare(), getSectors().realEstate()::lowVoltageBill);
         /*
          * ...AND THE FOOD VOUCHERS THE SALE TOOK ARE PAID (0.7.43): what the
          * households spent at the till in vouchers, which went into their
@@ -17702,6 +17728,8 @@ public class Game {
         // RES4: the bays a cell's households lease, billed beside the rent on the same count.
         householdBalance.setParkingBills(c -> getSectors().realEstate().housingMarket().active()
                 ? getSectors().realEstate().parking().billFor(c.key(),housingCellCount(c)) : 0);
+        // PW8: the power of the homes a cell's households live in, billed beside the parking on the same count: the bill the last settlement took of HomePower's struck one.
+        householdBalance.setPowerBills(c -> homePower.billFor(c.key(), housingCellCount(c)));
         // ...and the whole struck bill of a cell with no household left, which no count divides (REV-RES4): unsettled with the rent.
         householdBalance.setParkingTotals(c -> getSectors().realEstate().housingMarket().active()
                 ? getSectors().realEstate().parking().billFor(c.key(),1) : 0);
@@ -19142,6 +19170,12 @@ public class Game {
         dataSave.setHouseholdFlows(householdBalance.flowsToSave());
         // ...and the month's parking bill the settled cells paid, a figure of the month no census rebuilds (RES4, REV-RES4).
         dataSave.setHouseholdParkingBilled(householdBalance.getLastParkingBilled());
+        // ...and the homes' power: the bills struck for the next settlement and the ones the last settled, and what the cells were billed of it, in all and by the row (PW8).
+        dataSave.setHomePower(homePower.forSave());
+        dataSave.setHouseholdPowerBilled(householdBalance.getLastPowerBilled());
+        double[] powerByRow = new double[Household.ROWS];
+        for (int r = 0; r < powerByRow.length; r++) powerByRow[r] = householdBalance.getLastPowerByRow(r);
+        dataSave.setHouseholdPowerByRow(powerByRow);
         dataSave.setEstateCustody(estateCustody.toState());
         dataSave.setUnbackedCustodyPaper(debtManager.unbackedCustodyPaper());
         dataSave.setHouseholdInvestmentTaxes(householdBalance.investmentTaxesToSave());
@@ -22814,7 +22848,7 @@ public class Game {
 
     // Utilities read $0 on the finances screen after every load.
     servicesManager.getUtilitiesHandler().setBilledRevenue(
-            economyManager.getSectorElectricityCharges(),
+            economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
             economyManager.getSectorWaterCharges(),
             economyManager.getSectorPowerSold());
     economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -23189,6 +23223,11 @@ public class Game {
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(loaded.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(loaded.getSecuredHouseholdTaxes());
+            // PW8: the homes' power the households were struck for and billed, here and not with the month's flows below: the rebuild's utility
+            // revenue and its plan restrike (refreshHouseholdAccounts()) read them; a save from before has none, and bills none this month.
+            homePower.restore(loaded.getHomePower());
+            householdBalance.restorePowerBilled(loaded.getHouseholdPowerBilled());
+            householdBalance.restorePowerByRow(loaded.getHouseholdPowerByRow());
             bank.setCash(loaded.getBankCash());
             bank.setBranchesCapitalised(loaded.getBankBranchesCapitalised());
             bank.setProfitLastMonth(loaded.getBankProfitLastMonth());
@@ -24409,7 +24448,7 @@ public class Game {
             // by LongPlaytest as "utility income differs across a save" in
             // five months of four thousand - the months a ratio moved.
             servicesManager.getUtilitiesHandler().setBilledRevenue(
-                    economyManager.getSectorElectricityCharges(),
+                    economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
                     economyManager.getSectorWaterCharges(),
                     economyManager.getSectorPowerSold());
             economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -25010,6 +25049,8 @@ public class Game {
         motoring.redenominateCpi(scale);
         // ...and the homes' held lamp oil and coal sale (R0c), a figure in money too; nothing to divide with both shares at 0.
         homeFuel.redenominate(scale);
+        // ...and the homes' power the households are struck and billed (PW8), in money too (the households' own bill figures go with HouseholdBalance).
+        homePower.redenominate(scale);
 
         decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
                 "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));

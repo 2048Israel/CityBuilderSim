@@ -225,7 +225,10 @@ public class BuildingsTemplate {
     /**
      * Whether a building's power and water are invoiced to anybody: the
      * buildings a sector owns, including rental homes billed to Real Estate.
-     * Tenants pay no separate household utility invoice. City buildings and
+     * Since PW8 the households pay the power of the homes they live in
+     * themselves (HomePower), so Real Estate is billed it less that: the
+     * vacant doors, the estates' and leavers' homes and its other buildings
+     * stay its own, and the homes' water with them. City buildings and
      * the bank remain outside this billed category. See
      * EconomyManager.setElectricityConsumption().
      */

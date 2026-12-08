@@ -207,8 +207,11 @@ public class ServicesManager {
                 BuildingsTemplate::getWaterConsumption);
 
         // Sector-owned buildings are invoiced, including rental homes through
-        // Real Estate. Residents' per-person draw, city buildings and the bank
-        // remain unbilled.
+        // Real Estate, less the power of the homes the households live in,
+        // which they are billed themselves since PW8 (HomePower): the vacant
+        // doors, the estates' and leavers' homes and Real Estate's other
+        // buildings stay Real Estate's, and the homes' water. Residents'
+        // per-person draw, city buildings and the bank remain unbilled.
         //
         // The sector template replaced a hand-kept list of four categories:
         // every sector's statement charges its own buildings. RES3 includes

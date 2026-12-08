@@ -1,4 +1,4 @@
-# ServicesManager.java - 503 lines · 42 methods · 0 constants · model
+# ServicesManager.java - 506 lines · 42 methods · 0 constants · model
 
 `ham/citybuildersim/ServicesManager.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -29,7 +29,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11 | 493 | **type** `public class ServicesManager` |  |
+| 11 | 496 | **type** `public class ServicesManager` |  |
 | 27 | 5 | `public ServicesManager(BuildingManager buildingManager)` |  |
 | 43 | 3 | `public void setFreshCapSource(DoubleSupplier source)` |  |
 | 54 | 3 | `public void setSteamShareSource(java.util.function.ToDoubleFunction<String> source)` |  |
@@ -45,31 +45,31 @@
 | 124 | 3 | `private double lessElectrolysers(double draw)` | A draw the grid is asked for, less the electrolysers' saving, kept at 0 or more; the draw itself, to the bit, while none is saved. |
 | 129 | 3 | `private double plannedLessElectrolysers(double draw)` | ...and the load a forecast plans for, less what they save of it (PL1). |
 | 137 | 7 | `public void updateServices()` | =============================== MAIN UPDATE =============================== |
-| 149 | 91 | `private void updateProduction()` | =============================== UPDATE PHASES =============================== |
-| 269 | 54 | `public void updateInfrastructure()` | Recomputes the road network from what is standing right now. |
-| 325 | 3 | `public void updateTransitFare(double fare)` | The fare the player set, which decides how many of them ride. |
-| 329 | 5 | `private void updateLabor()` |  |
-| 335 | 3 | `private void updateHandlers()` |  |
-| 348 | 17 | `public void updateServiceWages(double[] wages)` | NOTE: this used to be named updateIndustrialWages() - a copy-paste of EconomyManager's method name that had nothing to do with what this does. |
-| 366 | 3 | `public void updateJobFillRate(double[] fillRate)` |  |
-| 374 | 3 | `public UtilitiesHandler getUtilitiesHandler()` | =============================== GETTERS =============================== |
-| 378 | 3 | `public InfrastructureManager getInfrastructureManager()` |  |
-| 382 | 3 | `public double getEnergyRatio()` |  |
-| 386 | 3 | `public double getWaterRatio()` |  |
-| 397 | 3 | `public double getRoadRatio()` | What congestion lets the city actually get done, 0.35 to 1. |
-| 410 | 3 | `public double getServiceNetIncome()` | What the CITY earns from the services it owns - now utilities only. |
-| 414 | 3 | `public double getPricePerWatt()` |  |
-| 419 | 3 | `public void setFuelPrice(ToDoubleFunction<Good> cityPrice)` | The city's price of a fuel the plants burn (PW1); null: the world's. |
-| 424 | 3 | `public void setExchangeRate(DoubleSupplier rate)` | City money per world thousand, for the plants' upkeep (PW1); null: 1, at par. |
-| 429 | 3 | `public void setCalendarMonth(IntSupplier month)` | The calendar month, 1 to 12, for the season of the month's load (PW1); null: none. |
-| 433 | 3 | `public double getPricePerWaterUnit()` |  |
-| 438 | 3 | `public double getMeanPricePerWaterUnit()` | The water's price a planner reads, the year's mean (UtilitiesHandler.getMeanPricePerWaterUnit(), PW1-R). |
-| 443 | 3 | `public void setPopulation(long population)` | The people's water draw. |
-| 452 | 3 | `public void printUtilityInfo()` | =============================== PRINTERS =============================== |
-| 460 | 9 | `public void updateByCategoryHandlerDouble(BuildingType category, DoubleConsumer setter, ToDoubleFunction<BuildingsTemplate> get...` | =============================== GENERIC BUILDING AGGREGATION =============================== |
-| 470 | 8 | `public void updateHandlerDouble(DoubleConsumer setter, ToDoubleFunction<BuildingsTemplate> getter)` |  |
-| 483 | 3 | `public void updateFromGame(DoubleConsumer setter, double value)` | =============================== GAME → HANDLER HELPERS =============================== |
-| 487 | 3 | `public void updateFromGameInt(IntConsumer setter, int value)` |  |
-| 495 | 3 | `private void copyArray(double[] source, double[] target)` | =============================== ARRAY HELPERS =============================== |
-| 499 | 3 | `private void copyArray(long[] source, long[] target)` |  |
+| 149 | 94 | `private void updateProduction()` | =============================== UPDATE PHASES =============================== |
+| 272 | 54 | `public void updateInfrastructure()` | Recomputes the road network from what is standing right now. |
+| 328 | 3 | `public void updateTransitFare(double fare)` | The fare the player set, which decides how many of them ride. |
+| 332 | 5 | `private void updateLabor()` |  |
+| 338 | 3 | `private void updateHandlers()` |  |
+| 351 | 17 | `public void updateServiceWages(double[] wages)` | NOTE: this used to be named updateIndustrialWages() - a copy-paste of EconomyManager's method name that had nothing to do with what this does. |
+| 369 | 3 | `public void updateJobFillRate(double[] fillRate)` |  |
+| 377 | 3 | `public UtilitiesHandler getUtilitiesHandler()` | =============================== GETTERS =============================== |
+| 381 | 3 | `public InfrastructureManager getInfrastructureManager()` |  |
+| 385 | 3 | `public double getEnergyRatio()` |  |
+| 389 | 3 | `public double getWaterRatio()` |  |
+| 400 | 3 | `public double getRoadRatio()` | What congestion lets the city actually get done, 0.35 to 1. |
+| 413 | 3 | `public double getServiceNetIncome()` | What the CITY earns from the services it owns - now utilities only. |
+| 417 | 3 | `public double getPricePerWatt()` |  |
+| 422 | 3 | `public void setFuelPrice(ToDoubleFunction<Good> cityPrice)` | The city's price of a fuel the plants burn (PW1); null: the world's. |
+| 427 | 3 | `public void setExchangeRate(DoubleSupplier rate)` | City money per world thousand, for the plants' upkeep (PW1); null: 1, at par. |
+| 432 | 3 | `public void setCalendarMonth(IntSupplier month)` | The calendar month, 1 to 12, for the season of the month's load (PW1); null: none. |
+| 436 | 3 | `public double getPricePerWaterUnit()` |  |
+| 441 | 3 | `public double getMeanPricePerWaterUnit()` | The water's price a planner reads, the year's mean (UtilitiesHandler.getMeanPricePerWaterUnit(), PW1-R). |
+| 446 | 3 | `public void setPopulation(long population)` | The people's water draw. |
+| 455 | 3 | `public void printUtilityInfo()` | =============================== PRINTERS =============================== |
+| 463 | 9 | `public void updateByCategoryHandlerDouble(BuildingType category, DoubleConsumer setter, ToDoubleFunction<BuildingsTemplate> get...` | =============================== GENERIC BUILDING AGGREGATION =============================== |
+| 473 | 8 | `public void updateHandlerDouble(DoubleConsumer setter, ToDoubleFunction<BuildingsTemplate> getter)` |  |
+| 486 | 3 | `public void updateFromGame(DoubleConsumer setter, double value)` | =============================== GAME → HANDLER HELPERS =============================== |
+| 490 | 3 | `public void updateFromGameInt(IntConsumer setter, int value)` |  |
+| 498 | 3 | `private void copyArray(double[] source, double[] target)` | =============================== ARRAY HELPERS =============================== |
+| 502 | 3 | `private void copyArray(long[] source, long[] target)` |  |
 

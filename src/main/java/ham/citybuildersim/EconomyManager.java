@@ -233,25 +233,42 @@ public class EconomyManager {
     /** What the sectors are currently running at, for the harnesses. */
     public double getHealthRatio() { return sectors.retail().getHealthRatio(); }
 
+    /** The kW the households' homes draw (HomePower.measure()), which they pay for and Real Estate does not; 0 until the game wires it (PW8). */
+    private java.util.function.DoubleSupplier householdsHomesKw = () -> 0;
+
+    public void setHouseholdsHomesKw(java.util.function.DoubleSupplier kw) { householdsHomesKw = kw == null ? () -> 0 : kw; }
+
     /**
      * Every sector's draw, off its own buildings. Billed to the sectors that
      * draw it, water exactly as power is.
      *
-     * Rental homes are billed to Real Estate once, like its other operating
-     * costs. Tenants pay their actual lease bill and no separate utility
-     * invoice. Buildings owned by the city or the bank remain unbilled here.
+     * Rental homes are billed to Real Estate like its other operating costs,
+     * less the power of the homes the households live in: since PW8 their
+     * households pay that to the utility themselves (HomePower), so it leaves
+     * Real Estate's draw by the kW the households' homes were measured at.
+     * The vacant doors, the estates' and leavers' homes and Real Estate's
+     * other buildings stay Real Estate's, and so does the homes' water.
+     * Buildings owned by the city or the bank remain unbilled here.
      */
     public void setElectricityConsumption() {
+        // Read once: the measure walks the leases and the homes held (PW8).
+        double homesKw = Math.max(0, householdsHomesKw.getAsDouble());
         for (Sector s : sectors.all()) {
             // ...each building's draw past the power it makes itself, and beside it what it makes past its
             // draw, sold to the grid (0.7.112, batch I2; Sector, THE POWER ITS WORKS MAKE THEMSELVES), at the activity the month settled (PL1).
             double kw = buildingManager.totalBySector(s.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? s.powerBought(t) : 0);
+            double atRun = buildingManager.totalBySector(s.key(),
+                    t -> BuildingsTemplate.isBilledForUtilities(t) ? s.plannedPowerBought(t) : 0);
+            // PW8: the households' homes pay their own power, so it is not Real Estate's (the other sectors have no such home).
+            if (sectors.realEstate().key().equals(s.key())) {
+                kw = Math.max(0, kw - homesKw);
+                atRun = Math.max(0, atRun - homesKw);
+            }
             s.setElectricityConsumption(kw);
             s.setPowerSurplus(buildingManager.totalBySector(s.key(),
                     t -> BuildingsTemplate.isBilledForUtilities(t) ? s.powerSold(t) : 0));
             // ...the draw of the run its line is costed at, no order cutting it (PL1; Sector.getElectricityCostAtRun()).
-            s.setElectricityAtRun(buildingManager.totalBySector(s.key(),
-                    t -> BuildingsTemplate.isBilledForUtilities(t) ? s.plannedPowerBought(t) : 0));
+            s.setElectricityAtRun(atRun);
             // ...and the share of that draw its Heavy Industry and Mining buildings take at high voltage (PW1; Sector.getElectricityCost()).
             double hvKw = buildingManager.totalBySector(s.key(),
                     t -> BuildingsTemplate.isBilledForUtilities(t) && BuildingsTemplate.isHighVoltage(t) ? s.powerBought(t) : 0);
@@ -612,10 +629,11 @@ public class EconomyManager {
     /**
      * housingCarry()'s five parts (HO1), so that what an owner reimburses Real Estate at cost - the repairs, the staff, the power and the
      * water - and what it pays the treasury itself, the property tax, can be told apart. total() adds them in the order housingCarry() always
-     * did, so the sum is the same to the bit.
+     * did, less the power: the tenant pays its own power since PW8 (HomePower), so it is no part of what a home costs to hold, and power()
+     * stays for the readers of the draw (the heat the lender counts).
      */
     public record CarryParts(double repairs, double tax, double payroll, double power, double water) {
-        public double total() { return repairs + tax + payroll + power + water; }
+        public double total() { return repairs + tax + payroll + water; }
     }
 
     /** housingCarry()'s parts for one template: all nothing for a null one, a bare economy, or a template with no value. */

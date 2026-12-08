@@ -1163,20 +1163,23 @@ public abstract class Sector implements Shipper {
 
     /** Charged for what was DELIVERED, not asked for - the utility books the same slice - and on the kWh the season served it, not the year's mean (PW1-R). */
     public double getElectricityCost() {
-        return electricityCostOf(electricity);
+        return electricityCostOf(electricity, highVoltageShare);
     }
 
     /** What a month's power costs at the run a unit is costed at (PL1; setElectricityAtRun()): getElectricityCost(), to the bit, where the month ran all it could. */
     public double getElectricityCostAtRun() {
-        return electricityCostOf(electricityAtRun);
+        return electricityCostOf(electricityAtRun, highVoltageShare);
     }
 
-    /** A draw's bill at the month's ratio, season and prices. */
-    private double electricityCostOf(double kw) {
+    /** A draw billed at the commerce price, the month's ratio and season: the homes' power (PW8). */
+    public double lowVoltageBill(double kw) { return electricityCostOf(kw, 0); }
+
+    /** A draw's bill at the month's ratio, season and prices, a share of it at the industry price. */
+    private double electricityCostOf(double kw, double hvShare) {
         double served = kw * energyRatio * powerSeason;
-        if (highVoltageShare <= 0) return served * pricePerWatt;
-        if (highVoltageShare >= 1) return served * pricePerWattIndustry;
-        return served * (pricePerWatt * (1 - highVoltageShare) + pricePerWattIndustry * highVoltageShare);
+        if (hvShare <= 0) return served * pricePerWatt;
+        if (hvShare >= 1) return served * pricePerWattIndustry;
+        return served * (pricePerWatt * (1 - hvShare) + pricePerWattIndustry * hvShare);
     }
     public double getWaterCost()       { return water * waterRatio * pricePerWaterUnit; }
 

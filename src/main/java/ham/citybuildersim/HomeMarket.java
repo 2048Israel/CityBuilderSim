@@ -672,9 +672,10 @@ public final class HomeMarket {
 
     /* ===================== the unit charges ===================== */
 
-    /** The base of a home's common fee, a month: its weight's share of the building's budget, the roof's share of the repairs, the manager's staff as billed, and the power and water. */
+    /** The base of a home's common fee, a month: its weight's share of the building's budget, the roof's share of the repairs, the manager's staff as billed, and the water. */
     private static double baseFee(Info i) {
-        return (1 - i.phi) * i.w * (COMMON_REPAIR * i.p.repairs() + i.service + i.p.power() + i.p.water());
+        // PW8: no power in it: the owner pays its home's power to the utility; heat is what the lender counts.
+        return (1 - i.phi) * i.w * (COMMON_REPAIR * i.p.repairs() + i.service + i.p.water());
     }
 
     /** ...the manager's own work in it. */
@@ -794,7 +795,8 @@ public final class HomeMarket {
         for (Info i : infos.values()) {
             double tax = i.share * i.p.tax();
             if (!i.common) {
-                double cost = (1 - i.phi) * i.w * (i.p.repairs() + i.service + i.p.power() + i.p.water());
+                // PW8: its power is the owner's own bill to the utility (HomePower), not a cost paid to Real Estate; its heat stays what the lender counts.
+                double cost = (1 - i.phi) * i.w * (i.p.repairs() + i.service + i.p.water());
                 out.put(i.key, new Charge(tax, 0, cost, (1 - i.phi) * i.w * i.p.power()));
                 continue;
             }
@@ -805,7 +807,7 @@ public final class HomeMarket {
 
     /** The manager's own work in a class's private cost, of it: a freehold home's staff, if its building has any; a common home's is all in the fee. */
     private static double serviceShare(Info i) {
-        double all = i.p.repairs() + i.service + i.p.power() + i.p.water();
+        double all = i.p.repairs() + i.service + i.p.water();   // PW8: the cost paid has no power in it
         return i.common || !(all > 0) ? 0 : i.service / all;
     }
 
