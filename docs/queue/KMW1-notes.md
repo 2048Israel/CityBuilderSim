@@ -150,6 +150,9 @@ KCP1 is not on main, so there is nothing to take.
     (Household money), 108 (Sectors, The chain) and 109 (Retail's The month). Their signatures are equal at every month. They are
     the laptop's D3D shape cache (UX25's trace: gone under `-Dprism.order=sw` or `-Dprism.cacheshapes=false`), red on main's laptop
     runs (UXM1's and NRD1's controls; UX21, UX23 and REU1's notes) and green on the box.
+- On the review's fix (7c573e5fe), the same three by name on the laptop (MED5 held the box): the same verdict, exit 4, NEW red only
+  in sections 83, 108 and 109's pixel lines. KeptSizesCheck all OK (44). SectorPictureCheck "All checks passed". KeptCheck 33 OK.
+  Twenty "the page equals a page built new at every month" picture lines OK.
 - The first build owned every Region's sizes. On it, KeptCheck on the laptop had new reds in sections 50 (the homes picture, 6
   months) and 71 (DeskCurve, DeskBars, PathChart and BuybackLadder on a line's page and Close it now). All of these are game
   classes. That run was stopped at section 72 when the stock scoping replaced it; on the final build every one of those lines is OK.
