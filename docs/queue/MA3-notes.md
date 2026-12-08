@@ -32,7 +32,17 @@ change:
   revenue, so it read the wire works' insulation, and now would read every
   works' purchases, as steel. Built to the cause: `steelShare()` is the
   inputs less the consumables, a new `consumablesShare()` the consumables,
-  `costShare()` the three, equal to the old figure to the bit (asserted).
+  `costShare()` the three, the books' own inputs and wages over what was
+  sold within 1e-12 (asserted, `ManufacturingCheck`'s "the three together
+  are the books' own"), so the same figure as before.
+- **"...and above nothing at the exporter's corner" (7.4's harness) cannot
+  hold for row 50 under ★1 (a) with ★2 (a).** The study's own table
+  (`manufacturing-margin.md:266`) has the Machine Works with its industry's
+  purchases at -27.5% of its sales at the corner at 173 posts; at 117 posts
+  it is still under nothing there (-0.73% of its cost a month, about -5% of
+  its sales, the harness's figure), because machinery's band runs 25% under
+  its mid-band and its industry keeps 17%. The line is restated to that (4);
+  the shop and the works keep it. The review (REV-MA3) made the same point.
 - **Red on main.** Every new assertion below is red on main's rows by
   construction (no consumables; build 1.9-4.3 times the census's; 173
   posts); the first run of the old harnesses on the new rows (laptop, 12-07)
@@ -118,7 +128,7 @@ shop, ★2; BEA, ★1):
 | (new) X: its consumables are its industry's purchases less its recipe's goods | - | 145.7, 822.2, 364.1 k$, to 0.05 | ★1: BEA bought outside less booked elsewhere less the recipe at mid-band (proto.py's rule) |
 | (new) X: at mid-band it keeps its industry's cash margin | - | 17.5%, 17.0%, 22.8% against 20.4%, 17.0%, 20.4% (within 5 points) | ★8 above |
 | the table | revenue, steel, wages; returns 3.81-7.84%/mo | an "others" column, the consumables paid: the shop 2.68/3.56/4.44%, the Machine Works -0.73/-0.49/-0.26%, the works 3.44/4.32/5.20% a month of its cost | ★1 |
-| X: it pays even when the steel is the world's | true for all three | true for the shop and the works; **the Machine Works restated**: "exporting at the floor on the world's steel it does not pay - machinery's band reaches further under its mid-band than its industry's margin - and at the mid-band it does": -0.73% of its cost a month at the corner; the floor 25% under the mid; its industry keeps 17% | reality: a maker keeping 17% of its sales at the going price loses selling a quarter under it, its purchases and wages fixed by what it makes; the study's 5 showed it (-27.5% of its sales at the corner at 173 posts with the purchases; -5.2% at 117). It pays at mid-band and above: built for a city that buys machinery (★2's "cap: 10-51 standing at m2400") |
+| X: it pays even when the steel is the world's | true for all three | true for the shop and the works; **the Machine Works restated**: "exporting at the floor on the world's steel it does not pay - machinery's band reaches further under its mid-band than its industry's margin - and at the mid-band it does": -0.73% of its cost a month at the corner; the floor 25% under the mid; its industry keeps 17% | reality: a maker keeping 17% of its sales at the going price loses selling a quarter under it, its purchases and wages fixed by what it makes; the study's 5 showed it at 173 posts with the purchases: -27.5% of its sales at the corner, +5.2% at mid-band (`manufacturing-margin.md:266`). At 117 posts the corner is the harness's own figure, -0.73% of its cost a month, about -5% of its sales. It pays at mid-band and above: built for a city that buys machinery (1, the brief's corner clause) |
 | X: ...and is a good business either way, which is the design (`ret[0] > .01 && ret[2] < .04`) | 3 lines | gone: its premise was the old shed (priced "where the index read best", 1-4% of its cost a month); now the shed is the census's and the margin the census's (the two lines above), so it clears its industry's return on its plant at cost (4.4-5.2% a month at the floor's steel for the fabricators) | ★3 |
 | ...and the machine works on the wage bill | `machPay > 2 * machSteel` | the same law at 117 posts: wages 37% of its sales at the floor, steel 12% | ★2 |
 | (new) the machine works runs a machine shop's crew | - | 117 posts against 117.6 | ★2 |
@@ -186,6 +196,30 @@ No tolerance was widened; `MARGIN_SPREAD` is new.
 - After the merge of 0.9.299 (KMW1), on the laptop: FinancesPanelCheck,
   PolicyPagesCheck, ManufacturingCheck, CarCheck and BuildingDataCheck
   green (suite OK, 5 harnesses), the two restated lines OK.
+- The control, at the orchestrator's ask (laptop, 12-07): MA3's harnesses
+  on main's figures, main's `buildings.json` and `BuildingManager` put ahead
+  of this tree's classes (and for the two display checks main's
+  `Manufacturing` and `Automotive` too; probes and logs in `target/ctl/`).
+  - ManufacturingCheck, 16 red, each for the reason in 4: no consumables
+    (0 against 3.8, 21.3 and 9.4 D$k a month, and "its works' other
+    purchases are on its books": D$0.0k), the shed a year of sales (1.00,
+    0.63, 1.00 against .41, .33, .41), the all-in costs, 173 posts against
+    117.6 and the undone posts uncut, the Machine Works keeping 46.3% at
+    mid-band and the works 30.6% (the census's 17.0 and 20.4), and the
+    Machine Works paying at the corner (+2.53% of its cost a month). Green
+    on main's rows: the shop's margin line (25.3%, just inside 20.4% and
+    five points: the consumables line is what tells the shop's books
+    apart), "neither is a business" (73% and 49%, under one either way)
+    and "not its brake" (the same 1.6k of D$37.7k: the steel's delta does
+    not read the consumables).
+  - CarCheck, 17 red: each plant's consumables (0.0% of its sales), its
+    build (0.23-0.29 of the old, not the old) and its margin (52-63% of its
+    sales against 13-19%), and Automotive's estimate (its consumables
+    D$0.0k).
+  - FinancesPanelCheck and PolicyPagesCheck green on main's figures, the
+    two restated lines OK: their laws hold on both trees (on main the
+    biggest holding is quoted, and hungry has no dearer row as alarmed
+    above it); the old lines were red only on MA3's moved fixtures (4).
 
 ## 6. The ensemble
 
@@ -207,3 +241,15 @@ main's by seed (★5), and whether MA4 is owed.
 - MA4 is decided by section 6.
 - The wire works (row 128) keeps its build and ground (★9); bringing its
   build to its industry's assets would be a batch of its own, not decided.
+- **CPM1, the car plants' margin (queued; the review's nit c).** At the
+  literals' mid-band the five plants keep 18.2-20.4% of their sales, their
+  wages 12.9-15.2% (CarCheck, laptop, 12-07): inside BEA's 13-19% surplus
+  of 3361MV with the census's five points (8-24%, `CarCheck`'s plant
+  books), but above the census's cash margin of motor vehicles, 3361:
+  13.4% (`manufacturing-margin.md:243`). The gap is the wage bill: BEA's
+  compensation of 3361MV is 17-21% of its output (study line 136), the
+  plants pay 13-15%. Their crews and pay are not MA3's (the brief's rows
+  are the consumables and the build); which of the crew, the pay or the
+  industry the purchases are drawn from (3361MV, parts with the
+  assemblers, against 3361 alone) brings them to 13.4%, and CarCheck's
+  band narrowed to it, is CPM1's.

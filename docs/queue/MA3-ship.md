@@ -10,3 +10,5 @@ sector page shows them apart from the steel. At the literals' mid-band each keep
 fabricators 17.5% and 22.8% against the census's 20.4%, the Machine Works 17.0% against 17.0%, the car plants 18-21%
 against BEA's 13-19%. A Machine Works exporting at the floor no longer pays: machinery's band runs further under its
 price than its industry keeps.
+## queued
+| CPM1 | Automotive: the car plants' margin (after MA3). At the literals' mid-band the five plants keep 18-20% of their sales against the census's 13.4% cash margin of motor vehicles (3361), because they pay 13-15% of it in wages against BEA's 17-21% compensation of 3361MV; which of the crew, the pay or the purchases' industry (3361MV against 3361) brings them to it, and CarCheck's plant books (8-24%) narrowed to the industry's band | docs/queue/MA3-notes.md §8 (CPM1) |
