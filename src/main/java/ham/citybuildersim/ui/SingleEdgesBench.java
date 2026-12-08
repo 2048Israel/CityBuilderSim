@@ -126,6 +126,14 @@ public final class SingleEdgesBench {
         });
     }
 
+    /** Retire only the test-owned line after all its reads, before another fixture advances a month. */
+    public static void closePricePath(FrameBench frame, Debt line) throws Exception {
+        frame.act(() -> {
+            frame.ui.financesScreen.closeTicket();
+            if (!frame.ui.game.getDebtManager().retire(line)) throw new IllegalStateException("fixture: test-owned price line was not on the books");
+        });
+    }
+
     /** The same words on actual pages and docked tickets, after the real window has resized. */
     public static List<Word> onPage(FrameBench frame) throws Exception {
         return frame.read(() -> {

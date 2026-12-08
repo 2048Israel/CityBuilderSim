@@ -275,17 +275,24 @@ public final class DrawnEdgeCheck {
             toast(at);
             for (String page : List.of("policy-research-research", "rankings", "finances-line")) {
                 boolean price = page.equals("finances-line");
-                List<String> dates = price ? pricePath() : List.of();
-                if (!price) b.open(page);
-                var words = ham.citybuildersim.ui.SingleEdgesBench.onPage(b.frame);
-                if (price) {
-                    var endpoints = words.stream().filter(word -> word.what().equals("Finances") && dates.contains(word.text())).toList();
-                    check(at + " " + page + ": fixture: both endpoint dates read (" + endpoints.size() + "/2, " + dates + ")",
-                            endpoints.size() == 2 && dates.stream().allMatch(date -> endpoints.stream().filter(word -> word.text().equals(date)).count() == 1), endpoints.toString());
-                }
-                for (var word : words) {
-                    check(at + " " + page + ": '" + word.text() + "' whole inside its edge", word.x() >= word.left() - PX && word.x() + word.width() <= word.right() + PX
-                            && word.y() >= -PX && word.y() + word.height() <= word.floor() + PX, word.toString());
+                LongTermBond line = price ? pricePath() : null;
+                try {
+                    List<String> dates = line == null ? List.of() : List.of(CityCalendar.formatShort(line.getPathFirstMonth()),
+                            CityCalendar.formatShort(line.getPathFirstMonth() + line.getPricePath().length - 1));
+                    if (price) ham.citybuildersim.ui.SingleEdgesBench.openPricePath(b.frame, line);
+                    else b.open(page);
+                    var words = ham.citybuildersim.ui.SingleEdgesBench.onPage(b.frame);
+                    if (price) {
+                        var endpoints = words.stream().filter(word -> word.what().equals("Finances") && dates.contains(word.text())).toList();
+                        check(at + " " + page + ": fixture: both endpoint dates read (" + endpoints.size() + "/2, " + dates + ")",
+                                endpoints.size() == 2 && dates.stream().allMatch(date -> endpoints.stream().filter(word -> word.text().equals(date)).count() == 1), endpoints.toString());
+                    }
+                    for (var word : words) {
+                        check(at + " " + page + ": '" + word.text() + "' whole inside its edge", word.x() >= word.left() - PX && word.x() + word.width() <= word.right() + PX
+                                && word.y() >= -PX && word.y() + word.height() <= word.floor() + PX, word.toString());
+                    }
+                } finally {
+                    if (line != null) ham.citybuildersim.ui.SingleEdgesBench.closePricePath(b.frame, line);
                 }
             }
         }
@@ -299,8 +306,8 @@ public final class DrawnEdgeCheck {
     }
 
     /** A live line's thirteen historical January-to-January prices, with no month between the seed and reading. */
-    static List<String> pricePath() throws Exception {
-        LongTermBond line = FollowBench.fx(() -> {
+    static LongTermBond pricePath() throws Exception {
+        return FollowBench.fx(() -> {
             int last = g.getMonth() - CityCalendar.monthOfYear(g.getMonth()) + 1;
             int first = last - 12;
             LongTermBond made = (LongTermBond) g.getDebtManager().addLongTermBond(1000, 120, first, .05);
@@ -310,9 +317,6 @@ public final class DrawnEdgeCheck {
                 throw new IllegalStateException("fixture: the ticket needs thirteen January-to-January prices ending by now");
             return made;
         });
-        ham.citybuildersim.ui.SingleEdgesBench.openPricePath(b.frame, line);
-        int first = line.getPathFirstMonth();
-        return List.of(CityCalendar.formatShort(first), CityCalendar.formatShort(first + line.getPricePath().length - 1));
     }
 
     /** How many of section 5's cases in the city's windows showed YOUR LAST's three whole: where the room holds them, the case caused. */
