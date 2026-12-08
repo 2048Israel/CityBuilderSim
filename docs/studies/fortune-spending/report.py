@@ -41,8 +41,10 @@ for name in ('seed0', 'seed1', 'rotterdam'):
             assert not (abs(r[prefix+'Residual']) > constants['moneyCent'] and r[prefix+'Relative'] > 1e-7), (name, r['month'], prefix)
         assert abs(r['paidObserved']-r['luxSpend']) <= 1e-9*max(1., r['luxSpend']), (name, r['month'], 'purchase hook mismatch')
         assert 0 <= r['paidWealth'] <= r['paidObserved'] + 1e-9*max(1.,r['paidObserved']), (name,r['month'],'invalid paid attribution')
+        assert r['paidWealth'] <= r['wealthPlan'] + 1e-9*max(1.,r['wealthPlan']), (name,r['month'],'paid wealth exceeds its plan')
         assert r['luxPrice'] > 0 and r['luxLanded'] >= 0, (name,r['month'],'invalid procurement price')
         assert abs(r['quotePrice']-r['mealPrice']) <= 1e-12*max(1.,r['mealPrice']), (name,r['month'],'last quote is not paid price')
+        assert r['altMealUnits'] >= r['nativeMealUnits'], (name,r['month'],'additional wants/cash lower the meal quote')
     years = annual(rows)
     with (out/(name+'-annual.csv')).open('w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=years[0], lineterminator='\n')
@@ -72,6 +74,7 @@ for name in ('seed0', 'seed1', 'rotterdam'):
         metrics['mealsToBeaFoodServices'] = metrics['mealSpendPctGdp']/(100*food_services)
         metrics['fixedGapPctGdp'] = statistics.median(100*(TARGET-x['consumption']/x['gdp']) for x in native)
         metrics['domesticAdditionPctGdp'] = metrics['fixedGapPctGdp']/(1-TARGET)
+        metrics['netExportsAfterFixedYShiftPctGdp'] = statistics.median(100*(x['netExports']-(TARGET*x['gdp']-x['consumption']))/x['gdp'] for x in native)
         metrics['feeBridgePctGdp'] = statistics.median(100*(x['consumption']+x['healthFees']+x['educationFees']+x['transitFares'])/x['gdp'] for x in native)
         metrics['grossSocialBridgePctGdp'] = statistics.median(100*(x['consumption']+x['healthCost']+x['educationCost']+x['transitCost'])/x['gdp'] for x in native)
         for endpoint in (2400, 3996):
@@ -125,11 +128,11 @@ for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('dpiPctGdp','fixedGapPctGdp','domesticAdditionPctGdp','feeBridgePctGdp','grossSocialBridgePctGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
-lines += ['', '| city/window | investment / GDP | government / GDP | net exports / GDP |',
-          '|---|---:|---:|---:|']
+lines += ['', '| city/window | investment / GDP | government / GDP | net exports / GDP | NX after fixed-Y C/NX shift (unfunded accounting option) |',
+          '|---|---:|---:|---:|---:|']
 for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
-    keys=('investmentPctGdp','governmentPctGdp','netExportsPctGdp')
+    keys=('investmentPctGdp','governmentPctGdp','netExportsPctGdp','netExportsAfterFixedYShiftPctGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
 lines += ['', '| city/window | matched paid debit released | .6 of desired wealth term | additional meals, generous upper bound | cash retained with meals | all-local C/new GDP | all-travel C/new GDP | mixed C/new GDP |',
           '|---|---:|---:|---:|---:|---:|---:|---:|']

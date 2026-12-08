@@ -285,6 +285,18 @@ all other spending fixed, it raises Y too: the amount is
 the denominator is **1−t(1−m)**. These are accounting scenarios, not
 predictions with an estimated multiplier or financing supply.
 
+Output need not grow if other final demand falls. At fixed Y, an equal
+value can instead move from I, G or NX to C. The table's C/NX sensitivity
+leaves NX = NX−(tY−C); it is an accounting residual, **not a funded
+prototype**. Redirecting exports forgoes foreign receipts, cutting
+investment forgoes future capacity, and reducing public provision costs
+its services. Households still need income/financing and output they
+can consume: the city's industrial exports cannot simply be renamed
+household services. PCB1 must price that reallocation as well as new
+output/imports. The fully domestic amount above holds I, G and NX fixed;
+it is not a claim that GDP must double under every way of meeting the
+target.
+
 Replacing an already paid counter bill changes no total C. Local
 replacement raises Y and **lowers C/Y**; travel replacement removes the
 old receipt less foreign procurement and raises C/Y slightly. Neither fills a
@@ -380,8 +392,9 @@ choice, not as the remainder of the wealth split. Recommended.** The
 fixed-Y/imported and fully domestic amounts are reported separately.
 New domestic spending raises its own GDP denominator; adding merely
 the fixed-Y gap as domestic services misses the target. The cost of
-forcing 67.6% is financing and delivering that much **net new** output
-or imports, with employment, trade and income consequences beyond LQ3.
+forcing 67.6% is financing and delivering that much additional household
+consumption through new output/imports or a shift from other final
+demand, with employment, trade and income consequences beyond LQ3.
 Keeping a more export-oriented city's lower share costs giving up a
 US national calibration target, not a conservation law. PCB1 must price
 those alternatives before a later budget calibration is queued.
@@ -406,6 +419,8 @@ property/quality's rental equivalent, with its matching output/income
 entry and no cash transfer. Measure gross rather than net foreign travel.
 End in bounded accounting/budget implementation rows, not a plug that
 forces every export city to the US consumption share.
+Price output reallocation and its lost exports/investment/public service
+alongside the fixed-other-demand domestic and imported additions.
 
 **Checks:** reproduce every existing payment from retained flows, reconcile
 the entire annual GDP identity, show each category once, and distinguish

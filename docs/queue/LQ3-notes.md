@@ -149,3 +149,11 @@ The D−foreign-cost residue is renamed and described before domestic
 costs/payroll/taxes; it is not net profit or a measured same-month customs
 flow. Domestic logistics, their induced imports/taxes and later prices
 remain fixed/unmodelled. No numerical domestic haircut is invented.
+
+★ Show the output-reallocation option as well as net-new domestic/imported
+consumption. At fixed GDP, moving the target gap from NX (or I/G) to C
+changes its composition, not its size. The report's NX residual is labelled
+an unfunded accounting sensitivity; household financing, usable output
+and forgone foreign receipts/capacity/public services are PCB1's costs to
+measure. The large fully domestic addition holds other final demand
+fixed; it must not be misread as an unconditional need to double GDP.
