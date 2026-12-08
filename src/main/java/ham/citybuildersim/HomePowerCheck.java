@@ -662,14 +662,17 @@ public class HomePowerCheck {
                 heatOk &= (heat == 0 || x.heat() > 0) && rel(y.heat() - x.heat(), (1 - i.phi) * i.w * (i.p.power() * 999 + 1)) <= 1e-6;
             } else {
                 common++;
-                commonOk &= x.heat() == 0 && y.heat() == 0;
+                // ...its heat its power as a house's: the fee holds none, so the lender counts it beside the fee (CMHC's GDS: heating and half the fee).
+                double heat = (1 - i.phi) * i.w * i.p.power();
+                commonOk &= rel(x.heat(), heat) <= TOL && (heat == 0 || x.heat() > 0)
+                        && rel(y.heat() - x.heat(), (1 - i.phi) * i.w * (i.p.power() * 999 + 1)) <= 1e-6;
             }
         }
         check("(b) premise: the market has freehold homes and common ones, and a power to raise", freehold >= 1 && common >= 1, freehold + " freehold, " + common + " common");
         check("(b) raising every class's power moves no home's tax, a common home's fee or any owner's cost", unmoved, "");
         check("(b) a freehold home's heat is (1 - phi) x w x power, and its cost to the owner is (1 - phi) x w x (repairs + staff + water): none of the power",
                 heatOk && worstHeat <= TOL && worstCost <= TOL, "worst heat " + worstHeat + ", worst cost " + worstCost);
-        check("(b) a common home's fee and cost carry no power and its heat is 0", commonOk, "");
+        check("(b) a common home's fee and cost carry no power, and its heat is (1 - phi) x w x power as a freehold's: the lender counts it beside the fee", commonOk, "");
         sectionEnd();
     }
 
