@@ -321,8 +321,9 @@ control):
   print kept in KeptCheck is the live book by borrower.
 
   On both trees the bank lives the same way.
-  - **Its largest borrower, Real Estate, is written off at three to four
-    times the weighted book every 250 months from about m1800.**
+  - **Its largest borrower, Real Estate, is written off at about 15% of
+    the weighted book a year in each 250-month window** (5% to 24% by
+    window, from about m2350 on main's path and m1350 on MA3's).
     - main, m5354-5603: 3.86e19 against a book of 6.0e18-1.0e19;
     - MA3, m5356-5605: 4.55e19 against 1.0e19-1.6e19.
 
@@ -544,9 +545,21 @@ MA3 writes every step as designed. What decides the failures is main's:
     sold.
   - LE1's "a sector is many firms" fails where the sector is one mill at
     4.5 times the bank's equity. LE1's default stays Jerus's dial.
+  - Red on main: AUTO2 seed 0 on df3cb0b41.
 - **KPB1, KeptCheck's panel paper (queued; 4, KeptCheck):** a panel fixture
   that does not hang on the bank's capital at one month. KeptCheck's two
-  lines pass under rule 3 on it.
+  lines pass under rule 3 on it. Main's panel is calm, so its builder
+  causes the under-floor bank by a model route, a Real Estate write-off
+  month before the panel.
+- **BRE1, Real Estate's write-offs (queued; 4, KeptCheck):** the cause the
+  trace found, main's. On both trees Real Estate is written off at about
+  15% of the weighted book a year, while the bank prices a PD of 0.022 and
+  lives on recapitalisations. No cheaper city than KeptCheck's is known:
+  the 80's cities dip under 1% at most twice a run past m1800, and
+  LongPlaytest's is the next to read.
+- **HSC1, the history's money cap (queued; 4, KeptCheck):** HistorySave's
+  `round2` rounds through a long. Past 9.223e16, every money column reads
+  the cap.
 - The wire works (row 128) keeps its build and ground (★9); bringing its
   build to its industry's assets would be a batch of its own, not decided.
 - **CPM1, the car plants' margin (queued; the review's nit c).** At the
