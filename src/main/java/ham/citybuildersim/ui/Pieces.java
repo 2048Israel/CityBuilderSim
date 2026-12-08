@@ -1676,7 +1676,8 @@ public final class Pieces {
                     Region r = new Region();
                     Region stripe = new Region();
                     Kept.give(stripe.mouseTransparentProperty(), true);
-                    Label label = new Label();
+                    // Kept.newLabel(): its text goes with its words, so a label emptied after it had words is one never told any (KLB1).
+                    Label label = Kept.newLabel();
                     Kept.give(label.mouseTransparentProperty(), true);
                     label.setStyle(Palette.figure(caption, Palette.TEXT_HEAD));
                     drawn.add(r);
@@ -1689,7 +1690,7 @@ public final class Pieces {
                 }
                 for (int i = 0; i < newTicks.size(); i++) {
                     Region m = new Region();
-                    Label name = new Label();
+                    Label name = Kept.newLabel();
                     name.setStyle(Palette.words(caption, Palette.TEXT_MUTED));
                     marks.add(m);
                     names.add(name);
@@ -3173,7 +3174,7 @@ public final class Pieces {
         private boolean told;
         private final List<Region> bars = new java.util.ArrayList<>();
         private final javafx.scene.shape.Line divider = new javafx.scene.shape.Line();
-        private final Label dividerName = new Label(), near = new Label(), far = new Label();
+        private final Label dividerName = Kept.newLabel(), near = new Label(), far = new Label();
         /** Room under the bars for the near and far names. */
         private static final double AXIS = 15;
 
@@ -6031,7 +6032,7 @@ public final class Pieces {
         }
 
         private Label figure(List<javafx.scene.Node> into) {
-            Label l = new Label();
+            Label l = Kept.newLabel();
             l.setMinWidth(Region.USE_PREF_SIZE);
             into.add(l);
             return l;

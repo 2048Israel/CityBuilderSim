@@ -13,7 +13,7 @@
 
 **Uses:** [Kept](Kept.md) (41), [FollowBench](FollowBench.md) (6), [Pieces](Pieces.md) (3), [KeptBench](KeptBench.md) (1)
 
-**Used by (1):** [KeptSizesCheck](KeptSizesCheck.md)
+**Used by (2):** [KeptSizesCheck](KeptSizesCheck.md), [KeptTextBench](KeptTextBench.md)
 
 ## Constants
 
