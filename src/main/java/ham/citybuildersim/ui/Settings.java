@@ -103,10 +103,13 @@ final class Settings {
     }
 
     private static void square(Region r, double side) {
-        if (r.getPrefWidth() == side) return;
-        r.setMinSize(side, side);
-        r.setPrefSize(side, side);
-        r.setMaxSize(side, side);
+        // Set when unchanged too, through the properties, which then changes nothing, so that a kept node's draw still owns its sizes
+        // (Kept.loosen(), KMW1); a setter asks a layout at every call until its property is made (REV-KMW1).
+        r.minWidthProperty().set(side);
+        r.minHeightProperty().set(side);
+        Pieces.prefSize(r, side, side);
+        r.maxWidthProperty().set(side);
+        r.maxHeightProperty().set(side);
     }
 
     /** A short choice as one switch: its options side by side on one ground, the chosen one raised on it. */

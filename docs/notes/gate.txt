@@ -1,8 +1,8 @@
-# gate of Merge batch/MED5: health: dialysis (after MED4). A saved pool of kidney failure by band, its incidence from USRDS by age, served at general care's coverage once M4 is known (★2), the unserved booked as kidney failure. An ensemble, 0.9.298
+# gate of Merge batch/KMW1: uI: a kept node resets the min width it does not own. KeptCheck 33 on MED3's path: the land office's kept "THE LAND IS NOT BOUGHT" label keeps -fx-min-width USE_PREF_SIZE from a reused node, which a fresh page lacks (316 nodes there against main's 300). The fix comes with a caused fixture, red on main: a page whose node count shifts so a reused node carries another's min width, 0.9.299
 # date: 2026-12-08
 # earth-2.bin: named
 # nightly: 2026-12-07 03:03 0.9.290 3f84a1bb5 4,000 months: RED, exit 1 in 429 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-07-3f84a1bb5-d2AowBeD
-# suite: 301 harnesses run in 4014s: 291 passed, 10 failed
+# suite: 302 harnesses run in 3585s: 292 passed, 10 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
