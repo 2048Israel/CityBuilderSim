@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**316 harness files, 39,339 labelled assertions.** AllChecks runs 316 of them.
+**316 harness files, 39,342 labelled assertions.** AllChecks runs 316 of them.
 
 ## Which harnesses read which class
 
@@ -133,11 +133,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Dials](map/Dials.md) | ResearchPreviewCheck |
 | [DistrictPicture](map/DistrictPicture.md) | MapCheck, MapHooksCheck |
 | [DistrictPlan](map/DistrictPlan.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, JunctionCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, PlanCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
-| [EarthData](map/EarthData.md) | BridgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, HydroCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, NewGameCheck, PartnerCallsCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck, WorldDataCheck |
+| [EarthData](map/EarthData.md) | BridgeCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, HydroCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, NewGameCheck, PartnerCallsCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck, WorldDataCheck |
 | [EarthMemory](map/EarthMemory.md) | MapWaitCheck |
 | [EarthProj](map/EarthProj.md) | EarthCheck, EarthDepositsCheck, EarthTerrainCheck, GlobeCheck, LandNationsCheck, LandmassCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
-| [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
+| [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, DrawnEdgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
 | [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [EconomyPage](map/EconomyPage.md) | **none** |
 | [EdgeBench](map/EdgeBench.md) | BorrowScreenCheck, DrawnEdgeCheck |
@@ -495,7 +495,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
 | [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, MoneyWordsCheck, OutsideCheck, SaveFileCheck |
 | [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
-| [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
+| [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
@@ -11683,7 +11683,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L586 a sector living on its own cash is not lent: nothing is sold at any count from the dial to the dial plus BLEED_MONTHS
   - L587 ...and the same sector, its streaks and cash as they were, sells a centre once the desk lends it
 
-## DrawnEdgeCheck.java - 16 labelled assertions
+## DrawnEdgeCheck.java - 19 labelled assertions
 
 > No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole
 > inside the plot, and a toast never covers the bottom console.
@@ -11699,26 +11699,30 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L80 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
-  - L81 the fund's chart showed its edge flag's words turned whole at least once (
-  - L82 the bank's chart showed its edge flag's words turned whole at least once (
-- **L97 6. words at a single screen's edge**
-  - L115 cut rules:
-- **L119 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
-  - L124 a flag mid-plot: its words to its right, WORDS_OFF from its stem
-  - L128 words that end EDGE_PAD inside the right edge stay to its right
-  - L130 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
-  - L132 a flag at the plot's right edge: its words turned to its left, whole
-  - L134 the latest turned left takes its room from the flag before, whose words turn too, clear of them
-  - L138 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
-  - L140 ...and the flag before keeps its words whole, turned to its left
-  - L142 a plot too narrow either side: the flag bare, never cut
-  - L172 over
-  - L173 ...no drawn word passes the plot's edges by EDGE_PAD
-  - L174 ...none lies over another
-  - L175 ...none lies over a flag's stem
-- **L191 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
-  - L315 fixture: the city has millions of people (
+- **L81 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
+  - L82 the fund's chart showed its edge flag's words turned whole at least once (
+  - L83 the bank's chart showed its edge flag's words turned whole at least once (
+- **L98 6. words at a single screen's edge**
+  - L119 cut rules:
+- **L124 7. the unlinked island's words at the map's top and bottom**
+  - L130 fixture: Rotterdam owns an unlinked island
+  - L134 fixture: centre, top and bottom pans at
+  - L136 island at
+- **L142 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
+  - L147 a flag mid-plot: its words to its right, WORDS_OFF from its stem
+  - L151 words that end EDGE_PAD inside the right edge stay to its right
+  - L153 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
+  - L155 a flag at the plot's right edge: its words turned to its left, whole
+  - L157 the latest turned left takes its room from the flag before, whose words turn too, clear of them
+  - L161 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
+  - L163 ...and the flag before keeps its words whole, turned to its left
+  - L165 a plot too narrow either side: the flag bare, never cut
+  - L195 over
+  - L196 ...no drawn word passes the plot's edges by EDGE_PAD
+  - L197 ...none lies over another
+  - L198 ...none lies over a flag's stem
+- **L214 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
+  - L338 fixture: the city has millions of people (
 
 ## DriverlessTruckCheck.java - 66 labelled assertions
 

@@ -12,7 +12,7 @@
 
 **Uses:** [Palette](Palette.md) (2)
 
-**Used by (2):** [ChipRender](ChipRender.md), [MapView](MapView.md)
+**Used by (3):** [ChipRender](ChipRender.md), [MapView](MapView.md), [SingleEdgesBench](SingleEdgesBench.md)
 
 ## Constants
 

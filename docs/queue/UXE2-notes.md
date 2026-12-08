@@ -21,10 +21,23 @@ Main reproduced on the gate box (`target/uxe2/red-main.log`, preserved suite in 
 
 The first mends are green on the box: `target/uxe2/green-edge.log`, suite preserved in `target/uxe2/green-evidence/`. `DrawnEdgeCheck` all OK, including actual Research, Rankings and Finances pages after each real-window resize. The rank fixture now uses the shipped real-board ceiling (`places + active city + SLOT_COUNT`), #268 and #269. This run preceded the island addition and the extra fixture-count assertions.
 
+The island's original main painter is **red in DrawnEdgeCheck on the box**, with exactly four failures: top and bottom at each window (`target/uxe2/red-island.log`, preserved in `target/uxe2/red-island-evidence/`). Monocle's fully visible control has 564 amber glyph pixels; the top retains 419, the bottom 145. The native Windows audit's counts differ with the rasterizer (44, 34, 10), so the check compares each painter with its own centred control and never pins either platform's pixel count. No other line failed. The mend clamps the existing rounded plate's top to [0, canvas height−plate height], without changing its words, font or horizontal geometry.
+
 ## The uncertain sweep
 
-The seven sites are being read in caused cities by the foreground `UXE2-audit` helper, in its own main worktree.
-Its interim readings clear NeedsBar, Pieces' effect scales, SankeyPane's heads and MapCards' legend in the young city and the 3.09-million-person inflated fixture, at both windows. Four actual MapView trade-arrow names clear with at least 48 px of canvas room in the inflated city's 1536-wide view. LandMap's generated trade connections still need a fixture that contains them; zero lines is not a clearance.
+The foreground `UXE2-audit` helper read all seven on unchanged main, in its own worktree, at 1536×864 and 1920×1080. Its report was reviewed before taking the island mend. No other uncertain site needs a mend. The retained actual bounds are [reads.tsv](../studies/uxe2/audit/reads.tsv) and [world-reads.tsv](../studies/uxe2/audit/world-reads.tsv).
+
+| Site | Caused reading that cleared it |
+|---|---|
+| NeedsBar.row | 88 word and figure reads in the young town and inflated 3.09-million city; minimum clearance 0.80 px. |
+| MapCards.legendKids / kindRow | 1,612 reads with 21 young and 59 inflated real lit sets; minimum clearance 8.80 px, no changed skin text. |
+| Pieces.EffectScale.layoutChildren | 96 actual health-effect labels, minimum 0 px inside their scales. |
+| SankeyPane.head | 48 actual Bank and Trade heads, minimum 0 px inside the head strips; no ellipses. |
+| MapView.tradeArrows | Eight actual inflated-city names (Canada, Cuba, Bahamas, Haiti), minimum 48.05 px. The young playtest has no arrow names and was not used to claim clearance. |
+| LandMap.worldLabels | 86 actual label reads from GatewayCheck's city with 100 highways and 10 track, two world lines, 27 pans and scales per window; minimum 6 px. The first two cities had no world lines, so a caused city was added. |
+| IslandChip.draw | A real cut. LandmassCheck's owned unlinked Rotterdam island 648; centre, y=2 and y=height−2 pans. The original painter retains 44/44 amber glyph pixels in the centre, 34/44 at the top, 10/44 at the bottom, at both window sizes. Its exact painter, not copied placement arithmetic, supplies the regression's pixels. |
+
+IslandChip is decorative canvas paint with no chip-specific node, stored hit box or click handler. Clamping its plate needs no hit-target change. No MapView, Pieces, Kept, PeopleScreen or BankScreen method changes.
 
 Stale's one firm finding after adding a bench was its file count: CLAUDE said 115 UI files, now 116. Update that count, with no rule change.
 

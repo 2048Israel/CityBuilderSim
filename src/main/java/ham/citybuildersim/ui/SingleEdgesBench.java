@@ -4,12 +4,24 @@ import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.Rankings;
 import ham.citybuildersim.ResearchCatalog;
 import ham.citybuildersim.ResearchView;
+import ham.citybuildersim.BuildAdvice;
+import ham.citybuildersim.Game;
+import ham.citybuildersim.LandMap;
+import ham.citybuildersim.Landmasses;
+import ham.citybuildersim.LandmassView;
+import ham.citybuildersim.MapFrame;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.text.Text;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
+import javafx.geometry.VPos;
 
 /**
  * The single-screen edge words as their actual painters drew them (UXE2).
@@ -133,6 +145,52 @@ public final class SingleEdgesBench {
             }
             out.add("skins read=" + seen + ", empty=" + empty + ", ellipses=" + shortened + ", whole=" + whole);
             if (seen != 6 || empty != 2 || shortened != 2 || whole != 2) out.add("FAIL fixture did not cause all six skin states");
+            return out;
+        });
+    }
+
+    /** The island's actual glyph ink, against a fully visible control at the same pixel phase. */
+    public record ChipRead(String[] words, double anchorY, double canvasHeight, int completeInk, int visibleInk) {
+        public boolean whole() { return visibleInk == completeInk; }
+    }
+
+    /** A caused unlinked island panned to the centre and each vertical edge; the painter supplies all pixels. */
+    public static List<ChipRead> islandInk(Game game, double width, double height) throws Exception {
+        return FollowBench.fx(() -> {
+            Landmasses masses = game.getLandManager().getLandmasses();
+            LandMap.Chip chip = LandMap.unlinkedChips(masses, game.getWorld(), game.getLandManager().getCityLand())
+                    .stream().findFirst().orElseThrow(() -> new IllegalStateException("fixture: no owned unlinked island"));
+            String[] words = LandmassView.chipLines(masses, chip, BuildAdvice.islandLink(game, chip.id()));
+            Font font = Palette.Fonts.monoFont(Palette.SIZE_CAPTION);
+            List<ChipRead> out = new ArrayList<>();
+            int complete = -1;
+            for (double requestedY : new double[] {height / 2, 2, height - 2}) {
+                MapFrame frame = new MapFrame(width, height);
+                frame.set(chip.x(), chip.y() + (height / 2 - requestedY) / 8, 8);
+                Canvas canvas = new Canvas(width, height);
+                var gc = canvas.getGraphicsContext2D();
+                gc.setFont(font);
+                gc.setTextAlign(TextAlignment.CENTER);
+                gc.setTextBaseline(VPos.CENTER);
+                IslandChip.draw(gc, font, words, frame.screenX(chip.x()), frame.screenY(chip.y()), width, word -> {
+                    Text measured = new Text(word);
+                    measured.setFont(font);
+                    return measured.getLayoutBounds().getWidth();
+                });
+                SnapshotParameters snapshot = new SnapshotParameters();
+                snapshot.setFill(Color.TRANSPARENT);
+                var pixels = canvas.snapshot(snapshot, null).getPixelReader();
+                Color amber = Color.web(Palette.WARN), plate = Color.web(Palette.STAGE);
+                // Above the halfway colour excludes the plate's 45% amber hairline and counts glyph ink.
+                double red = (amber.getRed() + plate.getRed()) / 2, green = (amber.getGreen() + plate.getGreen()) / 2;
+                int ink = 0;
+                for (int y = 0; y < (int) height; y++) for (int x = 0; x < (int) width; x++) {
+                    Color pixel = pixels.getColor(x, y);
+                    if (pixel.getRed() > red && pixel.getGreen() > green && pixel.getBlue() < amber.getBlue() + .01) ink++;
+                }
+                if (complete < 0) complete = ink;
+                out.add(new ChipRead(words, frame.screenY(chip.y()), height, complete, ink));
+            }
             return out;
         });
     }

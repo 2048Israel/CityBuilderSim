@@ -76,6 +76,7 @@ public final class DrawnEdgeCheck {
             placement();
             byHand();
             singleScreens();
+            islandScreens();
             for (String city : List.of("the young town", "a city of millions")) window(city);
             out.println("--- 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's ---");
             check("the fund's chart showed its edge flag's words turned whole at least once (" + turnedFund + ")", turnedFund > 0);
@@ -116,6 +117,25 @@ public final class DrawnEdgeCheck {
             }
         }
         for (String line : ham.citybuildersim.ui.SingleEdgesBench.cuts()) check("cut rules: " + line, !line.startsWith("FAIL"));
+    }
+
+    /** UXE2's uncertain sweep: an actual owned, unlinked island panned against both canvas edges. */
+    static void islandScreens() throws Exception {
+        out.println("--- 7. the unlinked island's words at the map's top and bottom ---");
+        byte[] bytes = EarthCheck.resource(EarthCheck.FIXTURE);
+        String earth = EarthTerrain.use(EarthData.of(bytes));
+        World.Key key = World.Key.earth(LandmassCheck.SEED, LandmassCheck.RLAT, LandmassCheck.RLON, earth);
+        LandmassCheck.Fixtures[] made = {null};
+        quiet(() -> made[0] = LandmassCheck.fixtures(key));
+        check("fixture: Rotterdam owns an unlinked island", made[0].ok);
+        if (!made[0].ok) return;
+        for (double[] size : WINDOWS) {
+            var reads = ham.citybuildersim.ui.SingleEdgesBench.islandInk(made[0].a.g, size[0], size[1]);
+            check("fixture: centre, top and bottom pans at " + size[0], reads.size() == 3 && reads.get(0).completeInk() > 0
+                    && Math.abs(reads.get(1).anchorY() - 2) < PX && Math.abs(reads.get(2).anchorY() - (size[1] - 2)) < PX);
+            for (var read : reads) check("island at " + size[0] + " x " + size[1] + ", y=" + read.anchorY() + ": all glyph ink retained ("
+                    + read.visibleInk() + "/" + read.completeInk() + ")", read.whole());
+        }
     }
 
     static void placement() {

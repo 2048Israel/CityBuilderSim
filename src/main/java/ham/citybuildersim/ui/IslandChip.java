@@ -26,7 +26,7 @@ public final class IslandChip {
     static final Color PLATE = Color.rgb(11, 17, 24, 0.9), EDGE = Color.web(Palette.WARN, 0.45);
 
     /**
-     * One chip's plate and lines centred on (x, y), kept inside a view `viewWidth` wide; `width` measures a line in `font`.
+     * One chip's plate and lines centred on (x, y), kept inside a view `viewWidth` wide and the canvas's height; `width` measures a line in `font`.
      * The caller sets the font, the centred text align and the centred baseline (gc state it restores itself).
      */
     public static void draw(GraphicsContext gc, Font font, String[] lines, double x, double y, double viewWidth, ToDoubleFunction<String> width) {
@@ -37,6 +37,7 @@ public final class IslandChip {
         x = Math.rint(x);
         double tall = lines.length * LINE_H + PAD_Y * 2;
         double top = Math.rint(y - tall / 2);
+        top = Math.max(0, Math.min(gc.getCanvas().getHeight() - tall, top));
         gc.setFill(PLATE);
         gc.fillRoundRect(x - half, top, half * 2, tall, ARC, ARC);
         gc.setLineWidth(1);
