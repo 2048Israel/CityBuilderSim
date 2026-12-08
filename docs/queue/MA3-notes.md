@@ -112,6 +112,32 @@ change:
   reads the shop's cost then, written down (`SHOP_COST_AT_I8`). The wire
   works (row 128) is not one of the eight: its build is not brought to an
   industry's assets here.
+- ★10 **The 25% pieces follow the build (found at the dry run, 12-08).**
+  R1c call 10 sized a piece built into a plant as a quarter of its
+  catalogue cash in MACHINERY at the table's import price (13.4) and its
+  work a tenth of its points (`Fitout`'s header, "THE SPLIT, SOURCED").
+  ★3 cut the eight rows' cash and points and left their pieces at the old
+  cash, so a piece came to 0.25/k of the new price: the Vehicle Works'
+  carbide tools and welding robot 108% each, its pieces 215% of what the
+  plant costs, the shell below nothing (FitoutCheck 1, 4 lines, and
+  ChainPictureCheck 7 red at the ALL dry run cbs-gate-MA3-h7sFaeuJ; the
+  first whole-suite run was stopped before either). The pieces are now
+  re-sized by the same rule on the new rows: high-speed tools, carbide
+  tools and the welding robot at 0.25 x cash / 13.4 (the Fabrication Shop
+  169.011, the Machine Works 142.015, the Fabrication Works 422.537, the
+  Vehicle Works 285.896, the Assembly Plant 1,191.213, the Commercial
+  Vehicle Plant 652.575 MACHINERY) and work a tenth of the points (100,
+  60, 249, 169, 702, 384). The electric drive is sized by its motor's
+  tonnes (`Equipment.DRIVE_WORK_PER_TONNE`: work = 10 a tonne + 1), which
+  MA3 does not move, so it is kept. The pieces live in `buildings.json`
+  alone (the built-in templates carry none). The sweep (a probe over the
+  catalogue, `target/probe/PieceSweep`): no row's built-in pieces pass its
+  price on MA3's rows or main's; the one piece over a quarter is the Coal
+  Power Plant's steam turbine and pulverised-coal firing, 34.5% each, the
+  same on main, not MA3's. A piece's goods are its cost in
+  `EquipmentFit`'s verdict whether fitting it pays (against its gain over
+  its life's annuity), so the mend moves what is fitted and the
+  playtest: a fresh 80 on the final commit (6).
 
 ## 4. The harnesses, line by line
 
@@ -175,6 +201,92 @@ both laws standing on both trees):
 | FinancesPanelCheck 4: a security's PRICE is its holding's | the head's price equals the biggest share holding's row | "a security's PRICE is its quote" (the head against `Exchange.price`) and "...and its holding's price the city's mark" (the row against `Exchange.cityMark`, saying which) | the head is the quote, the row the city's mark, one unless the quote is a last trade a year old and the holding is marked at fair value (EM2; FundScreen's notes say so on both). On MA3 at month 95 the fund holds most in Real Estate (111.8; on main Construction, 628, quoted), its last trade month 80: quote 0.019938, fair 0.024252, the red's two figures. A stale, thin position marked at fair is what a real fund does |
 | PolicyPagesCheck: hungry with no food help ... and it is the first row | hungry is row 0 | "...and above it stands only a row as alarmed that costs the city as much or more, as the page draws it" | the rows stand by alarm, then by cost (`PolicyScreen.whom()`). Under the twenty-fold food price MA3's town is priced out of care too: senior care at 0.330 of its want, past its 0.40 red line, so the sick row is at level 2 costing D$13.3k against hungry's nothing (main: 0.573, level 1). Priced out of food and care at once is real (senior places 84 to 1.7 on main, to 0.29 on MA3); on main hungry led only by insertion order among level-2 rows that cost nothing |
 
+**Four fixtures the ALL dry run found moved** (h7sFaeuJ, 12-08; each traced
+on both trees, by probes matched to the box's figures to the digit, and run
+again on the box after; main's KeptCheck run on df3cb0b41 on the box as its
+control):
+
+- **YoungBankCheck 1, "a loss past the cushion and within equity puts the
+  ratio under Bank.CAPITAL_RATIO"** (.094 against .08): **restated on its
+  law; not MA3's books.** The town's book differs by one loan. The probe matched
+  both trees ($842k equity, $1,647k owed, $2,194k weighted, .0940 on MA3;
+  $840k, $1,641k, $2,783k, .0692 on main). The whole gap is the
+  Manufacturing loan for the one Fabrication Works on site: principal
+  D$530.7k against D$1,376.2k, since MA3 builds the works for 22,648 rather
+  than 55,690 (★3). With its concentration add-on, that loan is $717k of the
+  control's $681k smaller book. The same plant is ordered on both trees, its
+  loan issued about month 7, and it borrows only its smaller shortfall.
+  Swapping halves pins it: main's rows and `BuildingManager` under MA3's
+  `Manufacturing` and `Automotive` give main's book exactly, and MA3's rows
+  under main's model give MA3's. The consumables deduction (★1) moves
+  nothing here, and nothing borrows on a profit it never earns. Loss (b) was
+  sized halfway between the control's cushion and equity, 4% of the
+  control's book past the cushion: $35k on MA3, $62k on main. (b)'s own
+  month takes back about $45k on either tree: its equity $23k over the
+  control's month, its till $14k past the sizing, and the carry lending
+  repaid as the headroom goes, $108k off the book. So (b) is now sized on
+  the bank it is taken from. That is (c)'s close with its write-off put
+  back: (c) loses the whole lone loan as (b) does, so it closes on (b)'s
+  book ($766k and $1,458k) with (b)'s month, and the till adds what (c)'s
+  paid past its sizing. The ratio lands at .0401 on MA3 and .0400 on main,
+  half of `CAPITAL_RATIO` on any book. The margin line reads against the
+  cushion and equity left: $30.6k and $58.3k either side, against the
+  control's month of $19.7k and $20.8k. On the box: all passed.
+- **ZoningCheck 8, two lines** (the fields order a farm in their zone; a zone
+  too small refuses it): **restated (the hands).** MA3's path gives a
+  different city at month 25: 3,838 people and 3.95 km² built against 3,439
+  and 3.57. Its unskilled posts are short by 811 against main's 154. The
+  fixture handed that shortfall and `FARM_HANDS` more, 911, and the farm
+  read 33% staffed: its one diploma post, its two unskilled posts short.
+  Handed hands are unskilled, but the labour market's fill
+  (`PopulationManager.fillByBand`: markets joined by wage, a market not
+  hiring held to what its wage draws) does not turn them into the gate's
+  spare one for one. 924 hands raised it from -824 to -25 (posts withheld
+  for laid-off crews: 21). On main, `FARM_HANDS` covered what the fill kept.
+  The city is now handed rounds (`HAND_ROUNDS`, 4) of what the gate's own
+  spare (`Sector.Staffing.spare()`) is short, `FARM_HANDS` more, until a
+  farm passes. A new fixture line says it passes. On the box: 1,051 hands in
+  two rounds, staffing 1.00, and the fields order a Grain Farm, as on main.
+  The zone line was red only after the first: the planner reads the staff
+  before the zone.
+- **Village1900Check, the four "fixture today:" lines** (the road
+  affordable, the gates, cash pays, the site work): **restated; the path
+  moved, and no new line reaches the treasury.** Today's twin held 332.7 at
+  month 60 against a road of 380.0 (main 546.3 against 388.1). The 1900 arm
+  held 346.2 against 327.5 (main 589.6 against 259.3). A probe matched all
+  four figures on the laptop. Both trees book the same set of revenue,
+  spending and journal lines: no consumables, fitout or loan line is new.
+  - **Today's twin:** the Fabrication Shop, ordered at month 19 on both, is
+    built at 995 points and finishes at 21 (main 2,445 points, finished at
+    24). Main collects 34 more business tax while its builders stay busy.
+    Land sold, capital gains, property and dividend taxes then come in 136
+    under main's by month 57, and both cities buy foundries at 58.
+  - **The 1900 arm:** the Fabrication Works' staffing ask (WantedPosts, its
+    pay factor read off its cost) drops out at month 26 rather than 25. The
+    cities then build different homes, and main's builders pay 83-103 a
+    month in dividends and buybacks against about 10.
+  - **The 1900 invoice** rose because MA3's village is still building at
+    month 60: its yard holds 185 of the road's 450 materials against 297,
+    and the rest is bought abroad.
+
+  The question is the builders' posts a paid order calls for. So the scratch
+  copy, never the played sample, is given `ROAD_CASH_TIMES` (2) the invoice
+  where it holds less. On the box: known red only, its FS11 line.
+- **KeptCheck, the Finances panel's two paper fixtures** (the bank's room
+  for the 8 sales; "0 of 6" sold): **MA3's path, not HO2's.** On the control
+  (main, df3cb0b41, the box) the bank enters the panel at month 5625 with
+  equity 1.30e18 on a weighted book of 7.25e18 (17.9%), and the paper sells
+  6 of 6. On MA3 at 5626 it holds 1.53e17 on 1.88e19 (0.81%), under even the
+  4% floor. The preferred lifts it to 3.8%, and the share offer raises
+  2.0e15 of the 3.5e16 it lacks. 143 months later, before the line choices,
+  it stands at 6.1%. The two paths stand level at sections 60 and 71
+  (months 2295-2297: .107 and .119; months 2853-2855: .097 and .103).
+  Main's KeptCheck on the box has a red of its own, "Government in the
+  panel, Overview: ...its 2 fold toggles are the same nodes after every
+  month (3 of 4)", which MA3's run does not have. The bank's dip at this one
+  month of a 5,600-month city is read against the 80's bank failures
+  below (6).
+
 No tolerance was widened; `MARGIN_SPREAD` is new.
 
 ## 5. Checks
@@ -220,6 +332,17 @@ No tolerance was widened; `MARGIN_SPREAD` is new.
     two restated lines OK: their laws hold on both trees (on main the
     biggest holding is quoted, and hungry has no dearer row as alarmed
     above it); the old lines were red only on MA3's moved fixtures (4).
+- **The ALL dry run, cbs-gate-MA3-h7sFaeuJ on 938d42866 (12-08, the box):
+  red, 26 unnamed lines in seven harnesses, all NEW.** FitoutCheck (4) and
+  ChainPictureCheck 7 ("kept redraw equals a page built new") were MA3's
+  own, the pieces (★10), and are mended: after the mend FitoutCheck,
+  ChainPictureCheck's line 7, FittingCheck and HistoricalLicenceCheck are
+  green on the box (ChainPictureCheck's CPR1 line stays main's). ZoningCheck
+  (2), KeptCheck (2), Village1900Check (4) and YoungBankCheck (1) were
+  fixtures MA3's path moved (traces in 4). After the restatements,
+  YoungBankCheck and ZoningCheck pass on the box, and Village1900Check reads
+  known red only (FS11). KeptCheck's control is main's run on df3cb0b41, the
+  box.
 
 ## 6. The ensemble
 

@@ -80,6 +80,9 @@ public class Village1900Check {
     /** The months the two cities are played: five years, the stall's start (R1d: 472 people at month 60, nobody arriving from month 55). */
     static final int MONTHS = 60;
 
+    /** The road's price the scratch copy's treasury is given, in times its invoice, where month 60 left it less (MA3): the order is paid from cash with room to spare. */
+    static final double ROAD_CASH_TIMES = 2;
+
     /** The month the exporters' first plant is weighed: the end of the playtest's first skip, its first look after the founding's months by hand. */
     static final int GATE_MONTH = 30;
 
@@ -290,6 +293,15 @@ public class Village1900Check {
             double[] before = skillState(g);
             BuildingsTemplate road = LongPlaytest.template(g, "Paved Road");
             Game.BuildQuote invoice = g.quoteBuild(road, 1);
+            /*
+             * MA3 (2026-12-08): the question is the builders' posts a paid order calls for, not whether month 60 left the
+             * treasury the road's price, so the scratch copy is given ROAD_CASH_TIMES the invoice where it holds less (the
+             * played sample keeps its own cash, checked below). On MA3's path today's twin held 332.7 against a road of
+             * 380.0 (main 546.3 against 388.1): the path moved, no new line in the treasury. A Fabrication Shop built at
+             * 995 points finished at month 21 rather than 24, and the business, dividend, capital-gains, property and
+             * land taxes that followed came in 136 under main's by month 57, before both cities bought foundries.
+             */
+            if (g.getCash() < ROAD_CASH_TIMES * invoice.total) g.setCashForTest(ROAD_CASH_TIMES * invoice.total);
             double cash = g.getCash(), debt = g.getCityDebt(), owed = g.getBuildingManager().getRemainingConstructionPoints();
             long roads = g.getBuildingManager().getQuantity(road.getId()), exporters = standing(g, EXPORTER);
             long sites = g.getBuildingManager().getStack(road) == null ? 0 : g.getBuildingManager().getStack(road).getUnderConstruction();
