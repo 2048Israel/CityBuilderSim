@@ -193,7 +193,28 @@ draw that is now billed to nobody.
   charged side adds `getLastPowerBilled()`; red in 2,356 of 2,405 months before it.
 No tolerance was widened.
 
-**Runs.** RUNS
+**Runs.** The whole pick (ALL, 317) on the gate box at 89999fec8, exit 4: main's known reds and four new ones, each taken
+below; `HomePowerCheck` and `TownGridCheck` then green by name (exit 0, af1e77dd8). `LongPlaytest` (nightly, not in an
+ALL pick) on the laptop, 2,400 months, every month's audit passed, exit 0. `--fast` exit 0, 0 firm Stale findings.
+- `HomePowerCheck` (b) "a common home's fee and cost carry no power, and its heat is (1 - phi) x w x power as a
+  freehold's" (was "...and its heat is 0"): the batch's own condo heat (2), restated with it.
+- `TownGridCheck` "every grid order is Distribution Substations...": PW8's path starts 250 more homes in month 14 (the
+  first figure to part; the grid's planned draw agrees to 4 kW), the card's growth cap rises 6%, and the next unit's
+  quote, 235 months, falls just inside the advice's 240-month life (`BuildAdvice.LIFE_MONTHS`), so its plan buys the
+  life's growth for five months of it and the 100 MW Substation, opening past the life, wins on its capital alone
+  (`WorksValue.java:258`). The fixture's "the crews are ample" was false on both trees (quotes of 100-340 months on
+  main): `GROWTH_CREWS` 10,000 and `FIRST_WORKS` 3, its quotes a few years, green on both trees; nothing it asserts moved.
+- `CausesOfDeathCheck` "1981: seniors die within 50% of the life table's 52.83 per 1,000 (+51.9%)": **PW8's bill at
+  main's struck price**, a known-reds row naming PWP1. A probe on both trees (the harness's city, matched to its row):
+  the homes' bill a household is $494 (22.8% of its spending) in 1965, $528 (31.9%) in 1975 and $425 of $1,305 (32.6%)
+  in 1981; general care, whose beds never bind, is paid by .637 of the households against main's .837; the seniors'
+  illness deaths are 10.84 a 1,000 against 4.18, 80.25 in all against main's 73.61 (+39.3%, inside the bound). Not
+  LTC1's unburied dead (none on either tree from 1959). In reality a home's power is 2.3% of its spending, so the bill
+  would not crowd out care: the cause is the price, PWP1's.
+- `KeptCheck` "Government in the panel, Spending, every fold and line open: ...the scroll is where it was put after
+  every month (3 of 4, scrolled to the middle; month 7117: 42.0 to 93.0 px)": GSS1's class (the Spending page,
+  scrolled to the middle, moves when a month turns; main's row is the same page without every fold open), on PW8's
+  today city; PW8 draws nothing on that page (its one screen edit is `PeopleScreen`'s). A known-reds row naming GSS1.
 
 ## 5. For the manual
 
@@ -214,4 +235,7 @@ lender counts it as the heat in GDS, a house's and an apartment's. Real Estate p
 - The housing choice does not see a class's power bill: a household compares rents, which no longer carry the power,
   so a House's dearer power does not weigh against it. Not queued: HDY1 first, as the draw is the figure.
 - Not PW8's: `SankeyCheck` "kept and fresh pixels are identical after each transition" is red on the laptop on main
-  too (a scratch build of 1d854c312, the same line).
+  too (a scratch build of 1d854c312, the same line) and green on the box (the pick).
+- Not PW8's, seen on its way: a plan whose lead runs past the advice's life is valued at its capital alone
+  (`WorksValue.java:258`, `operatingMonths = max(0, horizon - lead)`), so a unit quoted just inside the life loses to a
+  100 MW Substation quoted past it (TownGridCheck, 4). Not queued: Jerus's or the orchestrator's to weigh.

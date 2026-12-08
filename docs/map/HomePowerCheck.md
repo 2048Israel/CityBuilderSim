@@ -1,4 +1,4 @@
-# HomePowerCheck.java - 714 lines · 29 methods · 5 constants · harnesses
+# HomePowerCheck.java - 717 lines · 29 methods · 5 constants · harnesses
 
 `ham/citybuildersim/HomePowerCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 668 | **type** `public class HomePowerCheck` | The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the month's end strikes a bill on it at the struck commerce price and the electrified sha... |
+| 47 | 671 | **type** `public class HomePowerCheck` | The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the month's end strikes a bill on it at the struck commerce price and the electrified sha... |
 | 63 | 5 | `static void check(String label, boolean ok, String figures)` |  |
 | 69 | 1 | `static void check(String label, boolean ok)` |  |
 | 71 | 4 | `static void section(String title)` |  |
@@ -109,7 +109,7 @@
 | 265 | 10 | `static Map<String, Map<String, Double>> mixOf(Game g)` | A cell's leases as a figure the mix can be told apart by: each home class and the homes of it, by class. |
 | 276 | 6 | `static boolean sameMix(Map<String, Double> a, Map<String, Double> b)` |  |
 
-### THE SECTIONS (lines 283-714)
+### THE SECTIONS (lines 283-717)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -121,6 +121,6 @@
 | 517 | 30 | `static void sec3(Struck plain, Struck a, Struck b)` |  |
 | 548 | 22 | `static void sec4(Struck a, Struck b, Struck c)` |  |
 | 571 | 36 | `static void sec5()` |  |
-| 608 | 67 | `static void sec6(Town plain)` |  |
-| 676 | 38 | `public static void main(String[] args) throws Exception` |  |
+| 608 | 70 | `static void sec6(Town plain)` |  |
+| 679 | 38 | `public static void main(String[] args) throws Exception` |  |
 
