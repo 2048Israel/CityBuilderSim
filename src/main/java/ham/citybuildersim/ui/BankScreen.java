@@ -257,7 +257,7 @@ final class BankScreen {
     /** The scroll targets a door can land on: Lending's cards and its pricing, Funding's carry card, the details folds. */
     static final String SET_ASIDE = "#setAside", PRICING = "#pricing", LANDLORDS = "#landlords",
             FAMILIES = "#families", CARRY = "#carry", CAN_CARRY = "#canCarry", DETAILS = "#details",
-            RESCUES = "#rescues";
+            RESCUES = "#rescues", HOUSEHOLD_BOOKS = "#householdBooks";
 
     /* ------------------------ one way to write each number ------------------------ */
 
@@ -3513,6 +3513,17 @@ final class BankScreen {
         // Kept (KP5): each card is a scope of its own.
         page.getChildren().add(Kept.scope("book", () -> bookCard(bank)));
         page.getChildren().add(Kept.scope("borrowers", () -> borrowersSection(bank)));
+        // HO5: the families' two books, side by side wide and one under the other in the panel, while they owe or the owners own homes.
+        HousingView.Homes housing = HousingView.homes(ui.game);
+        if (bank.getHouseholdBook() > 0 || housing.owning().homesOwned() > 0) {
+            Node books = Kept.<Node>scope("household books", () -> {
+                VBox cards = Kept.scope("card book", () -> cardBookCard(housing));
+                VBox mortgages = Kept.scope("mortgage book", () -> mortgageBookCard(housing));
+                return narrow ? Kept.column(Palette.GAP, cards, mortgages) : row(cards, mortgages);
+            });
+            targets.put(HOUSEHOLD_BOOKS, books);
+            page.getChildren().add(books);
+        }
         VBox setAside = Kept.scope("set aside", () -> setAsideCard(bank));
         targets.put(SET_ASIDE, setAside);
         VBox writtenOff = Kept.scope("written off", () -> writtenOffCard(bank));
@@ -4116,10 +4127,12 @@ final class BankScreen {
         else c.getChildren().add(cardLine(label, mFull(amount), tone));
     }
 
-    /** THE FAMILIES: their credit lines (Lending 1347-1369) and, since HO1, their homes' mortgages, shown while they owe or something is set aside. */
+    /**
+     * THE FAMILIES: what they owe in all (Lending 1347-1369) and, since HO1, what of it is on their homes and insured, shown while they owe or
+     * something is set aside. HO5: its other lines - what is late, set aside, drawn, repaid, lent on homes, lost, discharged - are the lines of
+     * the two books under it, cardBookCard() and mortgageBookCard(), and are said there once.
+     */
     VBox familiesCard(Bank bank) {
-        HouseholdBalance homes = ui.game.getHouseholdBalance();
-        boolean narrow = ui.narrowNow();
         VBox c = card(cardHead(Icons.HOMES, Palette.PEOPLE, "THE FAMILIES",
                         "A family's credit line is revolving: it draws on it when it cannot meet its bills, and one that "
                         + "never catches up is discharged - the bank loses all of it. A mortgage is on the home it bought, and paid down each month.", null),
@@ -4128,20 +4141,85 @@ final class BankScreen {
         if (bank.getHomeMortgageBook() > 0) deskLine(c, "...on their credit lines", bank.getCardBook(), mFull(bank.getCardBook()), null);
         deskLine(c, "...on their homes", bank.getHomeMortgageBook(), mFull(bank.getHomeMortgageBook()), null);
         deskLine(c, "...insured by the city", bank.getInsuredHomeMortgageBook(), mFull(bank.getInsuredHomeMortgageBook()), null);
-        moneyLine(narrow, c, "...by families late on their card minimums", bank.getHouseholdWatchedDebt(),
-                bank.getHouseholdWatchedDebt() > 0 ? Palette.WARN : null);
         c.getChildren().add(cardLine("Stage", bank.getHouseholdStage() == 2 ? "2 - some are in trouble" : "1 - every family sound",
                 bank.getHouseholdStage() == 2 ? Palette.WARN : null));
-        moneyLine(narrow, c, "Set aside against it", bank.getHouseholdAllowance(), null);
-        moneyLine(narrow, c, "Drawn this month", bank.getLentToHouseholds(), null);
-        moneyLine(narrow, c, "Repaid this month", bank.getRepaidByHouseholds(), null);
-        deskLine(c, "Lent on homes this month", bank.getHomeLent(), mFull(bank.getHomeLent()), null);
-        deskLine(c, "Repaid on homes this month", bank.getHomeRepaid(), mFull(bank.getHomeRepaid()), null);
-        deskLine(c, "Lost on homes not insured", bank.getHomeWrittenOff(), mFull(bank.getHomeWrittenOff()), Palette.BAD);
-        if (homes != null && homes.getWrittenOff() > 0) {
-            c.getChildren().add(Kept.scope("discharged", () ->
-                    cardLine("Discharged in bankruptcy this month", mFull(homes.getWrittenOff()), Palette.BAD)));
+        return c;
+    }
+
+    /* ===== THE CARD AND THE MORTGAGE BOOKS (HO5; docs/studies/spec-credit-housing.md 7, HO3's row) =====
+       The bank's two books on the families, a card each under the one that says what they owe in all (familiesCard()): what the card has
+       lent, what is late on it and what is set aside; what the mortgages are, who owes them, what the homes behind them are worth. Every
+       figure is HousingView.homes()'s (its Credit and Owning), written as the page writes money; in the panel a line of nothing is left out (UX12). */
+
+    /** The (i) of the card's book: what the card is, and what its rate is made of. */
+    static final String CARD_BOOK_INFO = "The families' credit lines, as one book. A family draws on its card when it cannot meet its bills and pays "
+            + "at least its minimum each month; one that never catches up is discharged in bankruptcy and the bank loses what it owed. The card's "
+            + "rate is the policy rate and a spread, and a family's own risk on top of that, under the cap the city has set.";
+
+    /** The (i) of the mortgage book: whose it is, and who bears a loss. */
+    static final String MORTGAGE_BOOK_INFO = "What the families owe the bank on the homes they bought, paid down each month: the owners' loans, and what "
+            + "is still owed on the homes the estates, the leavers and the defaulters hold until they are sold. A loan the city insures costs "
+            + "the bank nothing when it fails - the city pays what is lost; one not insured is the bank's own loss.";
+
+    /** A card's line of words: on the wide page always, in the panel only when `shown` (UX12). */
+    private static void wordsLine(boolean narrow, VBox c, String label, boolean shown, String value, String tone) {
+        if (narrow) {
+            if (shown) c.getChildren().add(Kept.scope(label, () -> cardLine(label, value, tone)));
+        } else {
+            c.getChildren().add(cardLine(label, value, tone));
         }
+    }
+
+    /** THE FAMILIES' CARDS: what they owe on the card, its rate under the cap, what is late, set aside, drawn and repaid, and what was discharged. */
+    VBox cardBookCard(HousingView.Homes h) {
+        HousingView.Credit k = h.credit();
+        boolean narrow = ui.narrowNow();
+        VBox c = card(cardHead(Icons.BANKNOTE, Palette.PEOPLE, "THE FAMILIES' CARDS", CARD_BOOK_INFO, null),
+                big(m(k.cardBook()), Palette.TEXT_HEAD),
+                line("owed on the families' cards"));
+        c.getChildren().add(cardLine("Its rate today", ratePerYear(k.cardRate()) + " · the cap " + ratePct(k.cardCap()), null));
+        wordsLine(narrow, c, "Late on their minimums", k.cardLate() > 0, mFull(k.cardLate()) + " · " + share1(k.lateShare()) + " of the book",
+                k.cardLate() > 0 ? Palette.WARN : null);
+        moneyLine(narrow, c, "Set aside against it", k.cardAllowance(), null);
+        moneyLine(narrow, c, "Drawn this month", k.cardDrawn(), null);
+        moneyLine(narrow, c, "Repaid this month", k.cardRepaid(), null);
+        if (k.chargedOff() > 0) {
+            c.getChildren().add(Kept.scope("discharged", () -> cardLine("Discharged in bankruptcy this month", mFull(k.chargedOff()), Palette.BAD)));
+        }
+        return c;
+    }
+
+    /**
+     * THE FAMILIES' MORTGAGES: what they owe on their homes, insured and not, who owes it, its rate and a new loan's, the loan to value, the homes
+     * behind, the month's lending and what the defaults cost.
+     */
+    VBox mortgageBookCard(HousingView.Homes h) {
+        HousingView.Credit k = h.credit();
+        HousingView.Owning o = h.owning();
+        HousingView.Market market = h.market();
+        boolean narrow = ui.narrowNow();
+        VBox c = card(cardHead(Icons.HOMES, Palette.PEOPLE, "THE FAMILIES' MORTGAGES", MORTGAGE_BOOK_INFO, null),
+                big(m(k.mortgageBook()), Palette.TEXT_HEAD),
+                line("owed on the families' homes"));
+        moneyLine(narrow, c, "Insured by the city", k.insuredBook(), null);
+        moneyLine(narrow, c, "Not insured", k.uninsuredBook(), null);
+        moneyLine(narrow, c, "Owed by the owners", o.owed(), null);
+        moneyLine(narrow, c, "Owed on homes for sale", k.cohortsOwe(), null);
+        c.getChildren().add(cardLine("Its rate", ratePerYear(o.bookRate()), null));
+        c.getChildren().add(line("· a new loan today: " + ratePerYear(market.rateInsured()) + " insured, " + ratePerYear(market.rateUninsured()) + " not"));
+        if (o.homeValue() > 0) {
+            c.getChildren().add(Kept.scope("loan to value", () -> Kept.column(2, cardLine("Loan to value", share1(o.loanToValue()), null),
+                    line("of " + m(o.homeValue()) + " the homes are worth"))));
+        }
+        wordsLine(narrow, c, "Homes behind", o.homesBehind() > 0, PeopleScreen.homeCount(o.homesBehind()) + " · " + share1(o.behindShare()),
+                o.homesBehind() > 0 ? Palette.WARN : null);
+        moneyLine(narrow, c, "In arrears", o.arrears(), o.arrears() > 0 ? Palette.WARN : null);
+        deskLine(c, "Lent on homes this month", k.lent(), mFull(k.lent()), null);
+        deskLine(c, "Repaid on homes this month", k.repaid(), mFull(k.repaid()), null);
+        deskLine(c, "Interest on homes this month", k.interest(), mFull(k.interest()), null);
+        deskLine(c, "Homes sold in default this month", k.defaultsSold(), PeopleScreen.homeCount(k.defaultsSold()), null);
+        deskLine(c, "Lost on homes not insured", k.writtenOff(), mFull(k.writtenOff()), Palette.BAD);
+        deskLine(c, "Claimed from the city's insurance", k.claimed(), mFull(k.claimed()), null);
         return c;
     }
 
