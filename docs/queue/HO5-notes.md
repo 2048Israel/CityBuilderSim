@@ -24,8 +24,10 @@ HistoryCheck MapCheck RankingsCheck SaveFileCheck ShortSellingCheck StepsCheck (
 - **KeptCheck, Services wide:** "some figure moved over the months (0)", in ux20ServicesKept, which runs straight after
   HO5's section 115, so it may be HO5's path: 115 plays months first.
 
-After the boot: (1) `--fast`, then PanelPagesCheck by name; (2) main df3cb0b41's KeptCheck on the box (a scratch clone,
-`--here`, detached) as the control, diffed against `target/ho5-box-pick/checks/KeptCheck.log`; (3) a red that is HO5's
+At 04:20 (box 08:19) two scratch clones started on the box, detached (`~/cbs/scratch/HO5-box-run.sh`): main df3cb0b41's
+KeptCheck as the control (logs to `~/cbs/scratch/HO5-ctl-out/`), and d03eed1a9's KeptCheck, PanelPagesCheck and
+MoneyPagesCheck (`~/cbs/scratch/HO5-mend-out/`); both end by about 04:40. After the boot: (1) read both, and diff
+the two KeptCheck logs; (2) `--fast` on the laptop; (3) a red that is HO5's
 is mended (for example, 115 leaves the city at the month it found), and one that is main's passes by name with its
 cause and a queued fix; (4) "HO5 mends at".
 
