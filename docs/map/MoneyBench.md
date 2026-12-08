@@ -1,4 +1,4 @@
-# MoneyBench.java - 1,466 lines · 173 methods · 25 constants · interface
+# MoneyBench.java - 1,470 lines · 174 methods · 26 constants · interface
 
 `ham/citybuildersim/ui/MoneyBench.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > <p>WHY. A control can say a value the model does not hold - a reading rounded past its step, a chip left lit, a staged set half
 > dropped - and a page in 560 px fails by being cut: neither throws, and KeptBench, which compares a page with itself, sees neither.
 
-**Uses:** [FollowBench](FollowBench.md) (67), [BankScreen](BankScreen.md) (40), [TradeScreen](TradeScreen.md) (38), [CentralDials](CentralDials.md) (22), [CentralBankScreen](CentralBankScreen.md) (19), [Money](Money.md) (12), [SectorStatements](SectorStatements.md) (11), [StatementView](StatementView.md) (10), [Sankey](Sankey.md) (10), [TradeRiver](TradeRiver.md) (9), [PartnersView](PartnersView.md) (7), [SankeyPane](SankeyPane.md) (7), [Alerts](Alerts.md) (6), [PolicyScreen](PolicyScreen.md) (5), [Palette](Palette.md) (4), [FrameBench](FrameBench.md) (4), [PagePictures](PagePictures.md) (4), [Pieces](Pieces.md) (3), [Bank](Bank.md) (3), [CentralBankStatements](CentralBankStatements.md) (3), [CorporateBond](CorporateBond.md) (3), [FinancesBench](FinancesBench.md) (3), [UserInterface](UserInterface.md) (3), [Game](Game.md) (2), [KeptBench](KeptBench.md) (2), [Formats](Formats.md) (2), [FinancesScreen](FinancesScreen.md) (2), [FinanceSheets](FinanceSheets.md) (2), [MapBuildings](MapBuildings.md) (2), [PanelPieces](PanelPieces.md) (2)... and 11 more
+**Uses:** [FollowBench](FollowBench.md) (67), [BankScreen](BankScreen.md) (41), [TradeScreen](TradeScreen.md) (38), [CentralDials](CentralDials.md) (22), [CentralBankScreen](CentralBankScreen.md) (19), [Money](Money.md) (12), [SectorStatements](SectorStatements.md) (11), [StatementView](StatementView.md) (10), [Sankey](Sankey.md) (10), [TradeRiver](TradeRiver.md) (9), [PartnersView](PartnersView.md) (7), [SankeyPane](SankeyPane.md) (7), [Alerts](Alerts.md) (6), [PolicyScreen](PolicyScreen.md) (5), [Palette](Palette.md) (4), [FrameBench](FrameBench.md) (4), [PagePictures](PagePictures.md) (4), [Pieces](Pieces.md) (3), [Bank](Bank.md) (3), [CentralBankStatements](CentralBankStatements.md) (3), [CorporateBond](CorporateBond.md) (3), [FinancesBench](FinancesBench.md) (3), [UserInterface](UserInterface.md) (3), [Game](Game.md) (2), [KeptBench](KeptBench.md) (2), [Formats](Formats.md) (2), [FinancesScreen](FinancesScreen.md) (2), [FinanceSheets](FinanceSheets.md) (2), [MapBuildings](MapBuildings.md) (2), [PanelPieces](PanelPieces.md) (2)... and 12 more
 
 **Used by (7):** [AlertsBench](AlertsBench.md), [ConstructionBench](ConstructionBench.md), [FinancesBench](FinancesBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsBench](RankingsBench.md)
 
@@ -23,8 +23,8 @@
 | 748 | · the Bank's switch and the bond market (UX22) |
 | 814 | · the commercial bank's Overview and Lending (UX22) |
 | 1179 | · What we trade, by partner (UX22, mockup 19) |
-| 1354 | · the central bank's Overview and its dials (UX22) |
-| 1386 | · the nodes |
+| 1358 | · the central bank's Overview and its dials (UX22) |
+| 1390 | · the nodes |
 
 ## Constants
 
@@ -53,8 +53,9 @@
 | 825 | `MoneyBench.OVERVIEW_DOCK` | `BankScreen.OVERVIEW_DOCK, LENDING_DOCK = BankScreen.LENDING_DOCK, CREDIT_TITL...` |  |
 | 1129 | `MoneyBench.RATE_CARD` | `TradeScreen.RATE_CARD, FLOOR_DOCK = TradeScreen.FLOOR_DOCK, TRADE_DOCK = Trad...` | Trade's cards and docks, as the vault page and the Overview key them. |
 | 1140 | `MoneyBench.RIVER_IN` | `List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's ...` | The bands the river can have, and what is wrong with it drawn in the panel with every one of them, all but the first two px tall. |
-| 1348 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEA...` |  |
-| 1357 | `MoneyBench.INFLATION_CARD` | `CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_D...` | The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. |
+| 1345 | `MoneyBench.SOME_HOMES` | `BankScreen.SOME_HOMES` | Lending's least count of homes a line says (BankScreen.SOME_HOMES). |
+| 1352 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEA...` |  |
+| 1361 | `MoneyBench.INFLATION_CARD` | `CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_D...` | The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. |
 
 ## Fields (state)
 
@@ -68,7 +69,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 1434 | **type** `public final class MoneyBench` | The Bank, the central bank and Trade in the game's own window, for MoneyPagesCheck: each page opened by its screen's own door, in the panel or wide, what does not fit on it, and each dial's slider, steps and chips wor... |
+| 33 | 1438 | **type** `public final class MoneyBench` | The Bank, the central bank and Trade in the game's own window, for MoneyPagesCheck: each page opened by its screen's own door, in the panel or wide, what does not fit on it, and each dial's slider, steps and chips wor... |
 | 68 | 4 | `public MoneyBench(Game g) throws Exception` |  |
 | 74 | 10 | `public List<String> pages()` | Every page of the two tabs: the Bank's bond market, the commercial bank's (Its books both ways, Picture and Statement), the central bank's, Trade's, and the first partner's. |
 | 86 | 14 | `public List<String> states()` | ...and what a page of Trade is with a choice made on it: the river, by business, every line of a table, the year, an ask, a sale, a nation nothing was traded with. |
@@ -222,7 +223,7 @@
 | 1144 | 6 | `public List<List<String>> riverBands() throws Exception` | The bands of the river as it stands: {the in side's, the out side's}, read off TradeRiver's Sankey (UX24). |
 | 1152 | 25 | `public List<String> riverFaults() throws Exception` | What is wrong with the river drawn in the panel with all eight of its bands, all but the first two a hair tall (UX24: on the drawer). |
 
-### What we trade, by partner (UX22, mockup 19) (lines 1179-1353)
+### What we trade, by partner (UX22, mockup 19) (lines 1179-1357)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -251,41 +252,42 @@
 | 1341 | 1 | `public static String rate(double v)` |  |
 | 1342 | 1 | `public static String money(double thousands)` |  |
 | 1343 | 1 | `public static String full(double thousands)` |  |
-| 1344 | 1 | `public static double quiet()` |  |
-| 1345 | 1 | `public static double over()` |  |
-| 1346 | 1 | `public static double falling()` |  |
-| 1347 | 1 | `public static String hand(boolean rules)` |  |
-| 1351 | 1 | `public static String you()` |  |
-| 1352 | 1 | `public static String rule()` |  |
+| 1347 | 1 | `public static String homeCount(double n)` | A count of homes as Household money and Lending write it (PeopleScreen.homeCount). |
+| 1348 | 1 | `public static double quiet()` |  |
+| 1349 | 1 | `public static double over()` |  |
+| 1350 | 1 | `public static double falling()` |  |
+| 1351 | 1 | `public static String hand(boolean rules)` |  |
+| 1355 | 1 | `public static String you()` |  |
+| 1356 | 1 | `public static String rule()` |  |
 
-### the central bank's Overview and its dials (UX22) (lines 1354-1385)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1361 | 6 | `public String[] verdict() throws Exception` | The Overview's verdict as the screen words it: its headline, its tone, its tag and its sentence. |
-| 1369 | 6 | `public String[] dialsVerdict() throws Exception` | The dials' verdict, the gap between the dial and its rule: headline, tone, tag and sentence. |
-| 1377 | 1 | `public static String factor(double f)` | A reform factor's chip, and the formatters the cells and the previews are written with. |
-| 1378 | 1 | `public static String trust(double credibility)` |  |
-| 1379 | 1 | `public static String share1(double share)` |  |
-| 1380 | 1 | `public static String points(double spread)` |  |
-| 1381 | 1 | `public static String moved(double thousands)` |  |
-| 1382 | 1 | `public static String unitPrice(double thousands)` |  |
-| 1383 | 1 | `public static String fxRate(double rate)` |  |
-| 1384 | 1 | `public static String expectWords(ham.citybuildersim.DebtManager l, double credibility)` |  |
-
-### the nodes (lines 1386-1466)
+### the central bank's Overview and its dials (UX22) (lines 1358-1389)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1388 | 5 | `private Slider slider(String card, String under)` |  |
-| 1395 | 12 | `private Node part(String card, String under)` | A card, or of a card of many the part headed by these words: the nearest node over the heading that holds a control. |
-| 1408 | 5 | `private List<Label> chipsOf(String card, String under)` |  |
-| 1415 | 3 | `private static boolean isChip(Label l)` | A step chip: a pressable label inside a flow of them. |
-| 1420 | 1 | `private static boolean lit(Label l)` | The chip in force: the one underlined in the accent (Pieces.stepChip()). |
-| 1422 | 17 | `private void act(Runnable r) throws Exception` |  |
-| 1441 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
-| 1449 | 4 | `static boolean pastSide(Node n, Bounds b, double left, double right)` | A node's ink, at `b` in the scene, past a side (left, right): words nearer it than INSET, other ink past it by more than EDGE. |
-| 1455 | 7 | `private static boolean clipped(Node n)` | Whether something under the page's scroller clips a node (a chart's window). |
-| 1463 | 1 | `private static String flat(String s)` |  |
-| 1465 | 1 | `private static String name(Node n)` |  |
+| 1365 | 6 | `public String[] verdict() throws Exception` | The Overview's verdict as the screen words it: its headline, its tone, its tag and its sentence. |
+| 1373 | 6 | `public String[] dialsVerdict() throws Exception` | The dials' verdict, the gap between the dial and its rule: headline, tone, tag and sentence. |
+| 1381 | 1 | `public static String factor(double f)` | A reform factor's chip, and the formatters the cells and the previews are written with. |
+| 1382 | 1 | `public static String trust(double credibility)` |  |
+| 1383 | 1 | `public static String share1(double share)` |  |
+| 1384 | 1 | `public static String points(double spread)` |  |
+| 1385 | 1 | `public static String moved(double thousands)` |  |
+| 1386 | 1 | `public static String unitPrice(double thousands)` |  |
+| 1387 | 1 | `public static String fxRate(double rate)` |  |
+| 1388 | 1 | `public static String expectWords(ham.citybuildersim.DebtManager l, double credibility)` |  |
+
+### the nodes (lines 1390-1470)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1392 | 5 | `private Slider slider(String card, String under)` |  |
+| 1399 | 12 | `private Node part(String card, String under)` | A card, or of a card of many the part headed by these words: the nearest node over the heading that holds a control. |
+| 1412 | 5 | `private List<Label> chipsOf(String card, String under)` |  |
+| 1419 | 3 | `private static boolean isChip(Label l)` | A step chip: a pressable label inside a flow of them. |
+| 1424 | 1 | `private static boolean lit(Label l)` | The chip in force: the one underlined in the accent (Pieces.stepChip()). |
+| 1426 | 17 | `private void act(Runnable r) throws Exception` |  |
+| 1445 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
+| 1453 | 4 | `static boolean pastSide(Node n, Bounds b, double left, double right)` | A node's ink, at `b` in the scene, past a side (left, right): words nearer it than INSET, other ink past it by more than EDGE. |
+| 1459 | 7 | `private static boolean clipped(Node n)` | Whether something under the page's scroller clips a node (a chart's window). |
+| 1467 | 1 | `private static String flat(String s)` |  |
+| 1469 | 1 | `private static String name(Node n)` |  |
 

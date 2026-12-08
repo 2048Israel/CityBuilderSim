@@ -99,7 +99,7 @@ adds its line here, not in `CLAUDE.md`.
                                    dollar first lent on each owes and pays; held by every position that carries it, saved
         HomeMarketCheck.java       HO1: sections 1-42, from the annuity to sixty-six months of a trading city's books
         RES5Check.java             RES5: sections 1-13, exits listed standing, the declining ask, the funded close, the rows bounded
-        HousingViewCheck.java      REU1: sections 1-10, five fixtures reconciled to the inventory, the market and the books, to scale
+        HousingViewCheck.java      REU1: sections 1-10, five fixtures reconciled to the inventory, the market and the books, to scale; HO5: 11-13, who owns, the market as the people meet it, the bank's card and mortgage books
         HousingChoiceCheck.java, HousingMarketCheck.java
                                    caused choice, rent, budget, construction and native continuation proofs;
                                    actual historical/present-day catalogue report and integrated profiles
@@ -374,7 +374,9 @@ adds its line here, not in `CLAUDE.md`.
                                    quotes, last trades and their staleness, the listings by seller and age,
                                    who the month left out, Real Estate's books, the owners' bills, the common
                                    accounts and the parking pool's S = I + L + V - pure, every figure a model
-                                   getter's, HousingViewCheck holds it
+                                   getter's, HousingViewCheck holds it; since HO5 also homes(), the study's
+                                   HomeMarketView: who owns, the market the households buy in, the bank's
+                                   card and mortgage books, for Household money and the Bank's Lending
         HousingPicture.java        HousingView laid out to one scale (REU1): a bar a form in its owners' parts,
                                    the listed hatched, the on-site dashed, one mark a form; the parking block,
                                    the legend, the strip of eight cells, the listings and the table of classes
