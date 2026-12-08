@@ -346,3 +346,10 @@ files, maps regenerated without a diff, and Stale 0 firm / 257 soft.
 Both stderr files are empty. The helper starts no JVM, changes no file
 and ends its final turn. All measurement/check controllers and helpers
 have exited before the provisional handoff.
+
+The orchestrator's GO READY (2026-12-08, mail
+20261208-141733-611-orchestrator-db9a) confirms that no review, 80 or dry
+run is owed. The fresh fetch still has main at 415946a50, already an
+ancestor of this branch, so no merge is needed. LQ3-K stays pending for
+Jerus to review and move; PCB1, LQ4, LQ5 and LQ6 remain the queued rows
+as written. The readiness marker is dropped last in its own commit.
