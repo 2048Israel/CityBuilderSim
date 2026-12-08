@@ -991,13 +991,15 @@ public class UtilitiesHandler {
 
     /**
      * What a kWh delivered costs on the homes' tariff's rule, city money, the figure the yearly rate case is heard on (PW8, RateCase;
-     * the orchestrator's call (C), 2026-12-08): the energy at the offer of the dearest plant standing past the founding grid and the works,
-     * never a short half-block's VOLL, over the lines' losses, plus the long and the street wires a kWh as commerce pays them. A
-     * marginal-cost tariff, Boiteux's, on which EDF set its Tarif Vert from 1956: the cost of the marginal plant, not the accounts. WHY
+     * the orchestrator's call (C), 2026-12-08): the energy at the offer of the dearest plant that ran in the month, past the founding grid
+     * and the works, never a short half-block's VOLL, over the lines' losses, plus the long and the street wires a kWh as commerce pays
+     * them. A marginal-cost tariff, Boiteux's, on which EDF set its Tarif Vert from 1956: the cost of the marginal plant, the one that
+     * clears the last kWh, not the accounts. WHY not the dearest standing (the call's first form): an idle reserve's offer never clears,
+     * and priced at it a modern year's homes paid 4.0-7.4% of their spending against the CEX's 2.3% (PW8 notes, 7). WHY
      * not the accounts: the game's plants and founding grid carry no capital, so a cost of service as kept prices most kWh at nothing
      * where a real one recovers the plants' depreciation and return; and the power bought of the works is bought at the clearing price,
-     * VOLL's blocks with it. With no plant past the founding grid standing with an offer the rule falls back on the cost of service as
-     * kept, the scarcity left out (getCostOfServiceBeforeScarcity()), over the kWh delivered; nothing if none was. isTariffAtOffer() says which.
+     * VOLL's blocks with it. With no plant past the founding grid run at an offer the rule falls back on the cost of service as kept,
+     * the scarcity left out (getCostOfServiceBeforeScarcity()), over the kWh delivered; nothing if none was. isTariffAtOffer() says which.
      */
     public double getTariffPricePerKwh() {
         double offer = getDearestOffer();
@@ -1010,8 +1012,8 @@ public class UtilitiesHandler {
     public boolean isTariffAtOffer() { return getDearestOffer() > 0; }
 
     /**
-     * The offer of the dearest plant standing in the month last dispatched, past the founding grid and the works: city money a kWh made, 0
-     * with none. An offer at VOLL or above is no offer: it never clears, the half-block left short at VOLL instead, so the tariff's
+     * The offer of the dearest plant that ran in the month last dispatched (kWh made), past the founding grid and the works: city money a
+     * kWh made, 0 with none. An offer at VOLL or above is no offer: it never clears, the half-block left short at VOLL instead, so the tariff's
      * energy is never VOLL through a plant (HomePowerCheck 7(i)). The delivered price, losses and wires on it, can pass VOLL's
      * energy-only figure: the wires' carry over a founding month's few kWh does in HomePowerCheck's dear town.
      */
@@ -1029,7 +1031,7 @@ public class UtilitiesHandler {
     private PowerDispatch.Row dearestRow() {
         PowerDispatch.Row dearest = null;
         if (latestRows != null) for (PowerDispatch.Row r : latestRows)
-            if (r.kw > 0 && !GRID_ROW.equals(r.name) && !WORKS_ROW.equals(r.name) && r.marginal > 0 && r.marginal < voll
+            if (r.kwh > 0 && !GRID_ROW.equals(r.name) && !WORKS_ROW.equals(r.name) && r.marginal > 0 && r.marginal < voll
                     && (dearest == null || r.marginal > dearest.marginal)) dearest = r;
         return dearest;
     }
@@ -1037,8 +1039,8 @@ public class UtilitiesHandler {
     /**
      * The month's cost of service as kept, the power bought of the works left out, city money: the payroll (the grid units' posts in it),
      * the plants' fuel and upkeep and the fuel's freight, and the wires' capital and repairs the treasury carries (Substations.Costs).
-     * The tariff falls back on it only while no plant past the founding grid stands with an offer: every offer is then nothing, so every
-     * kWh the works sold cleared at nothing or at a short half-block's VOLL, the purchased power scarcity all of it.
+     * The tariff falls back on it only while no plant past the founding grid ran at an offer: every kWh then cleared at nothing or at a
+     * short half-block's VOLL, the purchased power scarcity all of it.
      */
     public double getCostOfServiceBeforeScarcity() {
         Substations.Costs wires = struck.gridCosts;

@@ -2,8 +2,8 @@ package ham.citybuildersim;
 
 /**
  * The homes' power tariff (PW8): what a household pays a kWh its home is delivered, set once a year by a rate case on the test year
- * past, each month's kWh delivered at the tariff's rule (UtilitiesHandler.getTariffPricePerKwh(): the dearest standing plant's offer
- * and the wires, never a short half-block's VOLL; with no plant past the founding grid, the cost of service as kept, the scarcity out).
+ * past, each month's kWh delivered at the tariff's rule (UtilitiesHandler.getTariffPricePerKwh(): the offer of the dearest plant that ran
+ * and the wires, never a short half-block's VOLL; with no plant past the founding grid run, the cost of service as kept, the scarcity out).
  *
  * WHY: PW8 first billed the homes at the struck commerce price, the month's energy clearing price and both wires. A month the grid runs
  * short clears its short half-blocks at VOLL, and main's grid runs short from 1964 (the wires carry the founding 10 MW against an

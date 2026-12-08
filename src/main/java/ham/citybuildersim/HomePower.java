@@ -14,7 +14,7 @@ import java.util.function.ToDoubleFunction;
  * WHY: since RES3 the landlord paid every home's power out of a gross yield struck utilities-excluded, and the owners of a home paid it
  * on to Real Estate, so the households had no power line, and a home lit by lamp oil paid for the grid through its rent. Now each cell
  * pays its homes' draw, the electrified share only (spec-electricity Q4, Jerus: "yes, its own batch"), at the residential tariff a
- * yearly rate case sets on the dearest standing plant's offer and the wires (RateCase; the orchestrator's call (C), 2026-12-08), never
+ * yearly rate case sets on the offer of the dearest plant that ran and the wires (RateCase; the orchestrator's call (C), 2026-12-08), never
  * the month's struck price.
  *
  * The month goes in three steps: measure() reads the draw off the leases and the homes held (the economy asks it when it strikes the
