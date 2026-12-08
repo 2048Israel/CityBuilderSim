@@ -14634,10 +14634,11 @@ public class KeptCheck {
         ux21Pages(g, bench);
         dockedKept();
         ux20GovernmentKept(g, bench);
-        // HO5: it plays UX20_MONTHS on the city; only ux20ServicesKept, which plays the most and reads nothing of the path, comes after it.
-        homesKept(g, bench);
         // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
         ux20ServicesKept(g, bench);
+        // HO5, after it: Services wide wants some tab's figure to move over its months, which the city's month decides, so it meets main's city;
+        // 115 needs only owners and the two books, and plays its months last.
+        homesKept(g, bench);
         heldFundOwnershipFixture();
 
         System.out.println("\nKRT1, held still: " + heldReadings + " differences only of place or size did not repeat with the model and the clock held still (each printed above, none failed)");
