@@ -19075,6 +19075,8 @@ public class Game {
         dataSave.setHomeMarket(getSectors().realEstate().homeMarket().snapshot());
         dataSave.setHomePositions(householdBalance.homePositionsForSave());
         dataSave.setHomeContracts(householdBalance.homeContracts().forSave());
+        // LP1: the loans the bank has sold as packages, whole (rings, pool, laxities and the month's tallies); a save from before has none.
+        dataSave.setLoanPackages(bank.packages().forSave());
         dataSave.setUsedCarTrade(motoring.usedTradeForSave());
         dataSave.setNewCarTrade(motoring.newTradeForSave());
         dataSave.setPetrolPrices(motoring.petrolPricesForSave());
@@ -23214,6 +23216,8 @@ public class Game {
             // HO1: the homes the households own, per household of each cell (their titles come back with the housing inventory below); a save
             // from before has none. Nothing trades on a load: the positions and the market stand as the save left them.
             householdBalance.restoreHomePositions(loaded.getHomePositions(), loaded.getHomeContracts());
+            // LP1: the bank's sold packages, as saved (the bank is there, and nothing has priced off its book yet); an old save has none and the book is empty, no bump.
+            bank.packages().restore(loaded.getLoanPackages());
             householdBalance.restoreHungerMeasured(loaded.getHungerMeasured());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());

@@ -1,4 +1,4 @@
-# TreasuryFund.java - 1,386 lines · 184 methods · 15 constants · model
+# TreasuryFund.java - 1,402 lines · 185 methods · 15 constants · model
 
 `ham/citybuildersim/TreasuryFund.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -171,7 +171,7 @@
 | 392 | `private double transferDue, transferPaid` | This month's working, cleared at the top of the month: the transfer (a budget line too - NationalAccounts carries it) and what came in and went out, which the Fund page reads after the month has closed - and so saved ... |
 | 394 | `private double transferFromIdle` | ...and the part of what was paid that was struck on the idle cash (RB1, idlePartAt(); RB1-R: paid, not due). |
 | 395 | `private double monthDividends, monthCoupons, monthPrincipal, monthBought, monthSold, monthLendingFees` |  |
-| 397 | `private double packagesBought, packageInterest, packagePrincipal, packageLosses` | LP1: the loan packages it bought, and what they paid it, over its life and in the month (not saved yet: the save slice adds them). |
+| 397 | `private double packagesBought, packageInterest, packagePrincipal, packageLosses` | LP1: the loan packages it bought, and what they paid it, over its life and in the month (saved: the life's and the order at the end of State.life, the month's at the end of State.month; an older save reads 0). |
 | 398 | `private double monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses` |  |
 | 400 | `private double packageOrder` | The player's order for packages, in money, waiting for the month's packages (orderPackages()). |
 | 404 | `private double toRaise, transferPaidLate` | Over the default withdrawal (C1): what the month's cash could not cover, sold from the market book at the step and paid at the next month's top - carried, so not cleared with the month - and what that payment was. |
@@ -195,7 +195,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 126 | 1261 | **type** `public final class TreasuryFund` | The city's fund: the government's holding of its own city's companies and their bonds, bought on the order book by a rule and by the player's hand, and the bank it took over in a rescue (0.7.14). |
+| 126 | 1277 | **type** `public final class TreasuryFund` | The city's fund: the government's holding of its own city's companies and their bonds, bought on the order book by a rule and by the player's hand, and the bank it took over in a rescue (0.7.14). |
 
 ### the dials (lines 128-174)
 
@@ -471,14 +471,15 @@
 | 1137 | 9 | `public static double normalCdf(double x)` | The standard normal distribution function: Zelen and Severo's approximation, Abramowitz and Stegun (1964) 26.2.17, to within 7.5e-8. |
 | 1153 | 17 | `public static double annualVolatility(double[] prices)` | A share's volatility, a year, from its monthly prices: the standard deviation of the last VOLATILITY_MONTHS monthly log returns, times the square root of twelve. |
 
-### save and load (lines 1171-1386)
+### save and load (lines 1171-1402)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1174 | 43 | **type** `public static final class State implements Cloneable` | Everything the fund carries from one month to the next, by name. |
 | 1202 | 14 | `State copy()` _(in TreasuryFund.State)_ | A copy that shares nothing with this state (UP1, 2026-10-22): toState() lists the fund's own resolutions and orders and holds a copy of its ledger. |
-| 1218 | 34 | `public State toState()` |  |
-| 1258 | 62 | `public void restore(State s)` | Puts a saved fund back. |
-| 1322 | 28 | `public void reset()` | A fund that has not begun: nothing held, the dial at 0, the withdrawal at Norway's rule, the rescue on the button. |
-| 1352 | 34 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. |
+| 1218 | 36 | `public State toState()` |  |
+| 1260 | 72 | `public void restore(State s)` | Puts a saved fund back. |
+| 1334 | 1 | `private static double savedSum(double v)` | A saved sum of money: itself, or 0 if it is not a number or is below zero. |
+| 1337 | 29 | `public void reset()` | A fund that has not begun: nothing held, the dial at 0, the withdrawal at Norway's rule, the rescue on the button. |
+| 1368 | 34 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. |
 

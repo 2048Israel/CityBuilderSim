@@ -393,7 +393,7 @@ public final class TreasuryFund {
     // ...and the part of what was paid that was struck on the idle cash (RB1, idlePartAt(); RB1-R: paid, not due).
     private double transferFromIdle;
     private double monthDividends, monthCoupons, monthPrincipal, monthBought, monthSold, monthLendingFees;
-    // LP1: the loan packages it bought, and what they paid it, over its life and in the month (not saved yet: the save slice adds them).
+    // LP1: the loan packages it bought, and what they paid it, over its life and in the month (saved: the life's and the order at the end of State.life, the month's at the end of State.month; an older save reads 0).
     private double packagesBought, packageInterest, packagePrincipal, packageLosses;
     private double monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses;
     /** The player's order for packages, in money, waiting for the month's packages (orderPackages()). */
@@ -1244,9 +1244,11 @@ public final class TreasuryFund {
         s.life = new double[] { paidInFromSurplus, paidInFromCash, handPaidIn, handDrawnOut,
                 transfersPaid, transfersShort, dividendsMarket, dividendsRescue, coupons, principal, bondFaceLost,
                 preferredBought, preferredDividends, preferredRedeemed, warrantsBoughtBack, warrantSharesTaken,
-                sharesBought, sharesSold, bondsBought, bondsSold, rescueSold, lendingFees, transfersFromIdle };
+                sharesBought, sharesSold, bondsBought, bondsSold, rescueSold, lendingFees, transfersFromIdle,
+                packagesBought, packageInterest, packagePrincipal, packageLosses, packageOrder };   // LP1: the packages' four sums, then the order
         s.month = new double[] { transferDue, transferPaid, monthDividends, monthCoupons, monthPrincipal,
-                monthBought, monthSold, toRaise, transferPaidLate, monthLendingFees, transferFromIdle };
+                monthBought, monthSold, toRaise, transferPaidLate, monthLendingFees, transferFromIdle,
+                monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses };   // LP1
         return s;
     }
 
@@ -1302,6 +1304,11 @@ public final class TreasuryFund {
             if (l.length >= 22) lendingFees = l[i];
             // ...the transfers due on the idle cash (RB1): one more at the end, and an older save reads none.
             if (l.length >= 23 && Double.isFinite(l[22])) transfersFromIdle = l[22];
+            // ...the loan packages' sums over its life, and the player's order for them (LP1): five more at the end, and an older save reads none.
+            if (l.length >= 27) {
+                packagesBought = savedSum(l[23]); packageInterest = savedSum(l[24]); packagePrincipal = savedSum(l[25]); packageLosses = savedSum(l[26]);
+            }
+            if (l.length >= 28) packageOrder = savedSum(l[27]);
         }
         double[] m = s.month;
         if (m != null && m.length >= 7) {
@@ -1315,8 +1322,16 @@ public final class TreasuryFund {
             if (m.length >= 10 && Double.isFinite(m[9])) monthLendingFees = m[9];
             // ...and the part of the month's due struck on the idle cash (RB1): slot 10, 0 in an older save.
             if (m.length >= 11 && Double.isFinite(m[10])) transferFromIdle = m[10];
+            // ...and what its packages bought and paid in the month (LP1): slots 11 to 14, 0 in an older save.
+            if (m.length >= 15) {
+                monthPackagesBought = savedSum(m[11]); monthPackageInterest = savedSum(m[12]);
+                monthPackagePrincipal = savedSum(m[13]); monthPackageLosses = savedSum(m[14]);
+            }
         }
     }
+
+    /** A saved sum of money: itself, or 0 if it is not a number or is below zero. */
+    private static double savedSum(double v) { return Double.isFinite(v) && v >= 0 ? v : 0; }
 
     /** A fund that has not begun: nothing held, the dial at 0, the withdrawal at Norway's rule, the rescue on the button. Game.newGame() then sets the rescue automatic. */
     public void reset() {
@@ -1345,6 +1360,7 @@ public final class TreasuryFund {
         dividendsMarket = dividendsRescue = coupons = principal = bondFaceLost = 0;
         preferredBought = preferredDividends = preferredRedeemed = warrantsBoughtBack = warrantSharesTaken = 0;
         sharesBought = sharesSold = bondsBought = bondsSold = rescueSold = lendingFees = 0;
+        packagesBought = packageInterest = packagePrincipal = packageLosses = packageOrder = 0;   // LP1
         startMonth();
     }
 

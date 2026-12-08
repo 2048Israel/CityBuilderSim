@@ -183,6 +183,7 @@ public class SaveFileCheck {
         hungerMeasuredChecks();
         parkingCrossesASave();
         homesCrossASave();
+        packagesCrossASave();
         cityWeightCrossesASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
         assertTrue("HO4 lending rules survive the save; a save from before them, or one dial short, reads the defaults", creditRulesSave());
@@ -5755,6 +5756,188 @@ public class SaveFileCheck {
                         && Math.abs(old.getLastMoneyAudit().residual) <= MoneyAudit.tolerance(Math.abs(old.getLastMoneyAudit().before) + Math.abs(old.getLastMoneyAudit().after)
                         + old.getLastMoneyAudit().inflows + old.getLastMoneyAudit().outflows));
 
+    }
+
+    /* ==================== LP1: the bank's sold packages cross a save ==================== */
+
+    /** Which kinds of package a bank has live, by LoanPackage.Kind.ordinal(). */
+    static boolean[] packageKinds(Game g) {
+        boolean[] on = new boolean[LoanPackage.Kind.values().length];
+        for (LoanPackage.Sold p : g.getBank().packages().live) on[p.kind.ordinal()] = true;
+        return on;
+    }
+
+    /** Two sums of money the same to the cent (the books are in thousands of dollars: a cent is 1e-5). */
+    static boolean cents(double a, double b) { return Math.abs(a - b) <= 0.5e-5; }
+
+    static double sumOf(double[][] a) {
+        double s = 0;
+        for (double[] r : a) for (double v : r) s += v;
+        return s;
+    }
+
+    static boolean packageRefused(LoanPackage.Book into, LoanPackage.Book saved) {
+        String before = HomeMarketCheck.jsonOf(into.forSave());
+        try { into.restore(saved); return false; } catch (IllegalArgumentException e) { return HomeMarketCheck.jsonOf(into.forSave()).equals(before); }
+    }
+
+    static void packagesCrossASave() throws Exception {
+        System.out.println("--- LP1: the bank's sold packages ---");
+        com.google.gson.Gson gson = new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create();
+        Game live = quietlyGet(() -> HomeMarketCheck.ownerVillage("savefile-packages"));
+        GameFiles files = live.getGameFiles();
+        Bank bank = live.getBank();
+        HomeMarketCheck.marketOf(live).setHouseholdBuying(true);
+        // the households buy homes for three months; then the bank is short of capital (its cash cut to the middle of its band, so it sells below par to lend on),
+        // and for five months the fund is paid into and orders packages: the bank sells insured and uninsured loans and cards, to the fund and abroad
+        quietly(() -> { for (int m = 0; m < 3; m++) ParkingCheck.play(live, 0); });
+        double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
+        bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));
+        quietly(() -> { for (int m = 0; m < 5; m++) { live.fundPayIn(1e12); live.fundBuyPackages(live.getFund().getCash()); ParkingCheck.play(live, 0); } });
+        quietly(() -> { live.fundPayIn(1e12); live.fundBuyPackages(1e12); });   // ...and an order stands, for the month after the save
+        boolean[] kinds = packageKinds(live);
+        LoanPackage.Book now = bank.packages();
+        TreasuryFund lf = live.getFund();
+        ForeignAccounts la = live.getForeignAccounts();
+        assertTrue("(a) fixture: the bank has sold packages of all three kinds (insured " + kinds[0] + ", uninsured " + kinds[1] + ", cards " + kinds[2] + "; " + now.live.size() + " live), to the fund ("
+                        + lf.getPackagesBought() + " bought) and abroad (" + la.getPackagesHeld() + " held)",
+                kinds[0] && kinds[1] && kinds[2] && lf.getPackagesBought() > 0 && lf.getPackageInterest() > 0 && la.getPackagesHeld() > 0);
+        assertTrue("(a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, and the last month's sales tallied",
+                sumOf(now.lentRing) > 0 && sumOf(now.soldRing) > 0 && now.cdrCount[0] + now.cdrCount[1] + now.cdrCount[2] > 0 && !now.laxity.isEmpty() && now.cardBefore > 0
+                        && now.monthProceeds[0] + now.monthProceeds[1] + now.monthProceeds[2] > 0 && now.monthInterest[0] + now.monthInterest[1] > 0);
+        assertTrue("(e) fixture: the player's order for packages stands (" + lf.getPackageOrder() + ")", lf.getPackageOrder() > 0);
+        int monthSaved = live.getMonth();
+        assertTrue("(a) the city that sold them saves", quietlyGet(() -> live.saveGame(10, "sold packages")).ok);
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(10));
+        ParkingCheck.hold(back);   // the fixture's premise (business investment and the auto-builder held) is not in a save: the twin that loads is held as the city that saved is
+        HomeMarketCheck.marketOf(back).setHouseholdBuying(true);
+        assertTrue("(a) ...and loads at its month", back.getLoadFailure() == null && back.getMonth() == monthSaved);
+
+        LoanPackage.Book sb = bank.packages().forSave(), lb = back.getBank().packages().forSave();
+        sameJson("(a) every live package, every field (" + sb.live.size() + " of them), exactly", sb.live, lb.live);
+        sameJson("(a) the next package's number, and the rings of the month's new loans and of its sales with where they stand",
+                new Object[] {sb.nextId, sb.lentRing, sb.soldRing, sb.ringAt}, new Object[] {lb.nextId, lb.lentRing, lb.soldRing, lb.ringAt});
+        sameJson("(a) the yearly default rates seen, how many, and where the ring stands", new Object[] {sb.cdrRing, sb.cdrCount, sb.cdrAt}, new Object[] {lb.cdrRing, lb.cdrCount, lb.cdrAt});
+        sameJson("(a) the home market's pool as the last step left it (" + java.util.Arrays.toString(sb.marketBefore) + ")", sb.marketBefore, lb.marketBefore);
+        sameJson("(a) the laxity of each uninsured contract (" + sb.laxity.size() + "), the book's laxity, the card book before and its laxity",
+                new Object[] {sb.laxity, sb.bookLax, sb.cardBefore, sb.cardLax}, new Object[] {lb.laxity, lb.bookLax, lb.cardBefore, lb.cardLax});
+        sameJson("(a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore",
+                new Object[] {sb.monthLent, sb.monthOffered, sb.monthProceeds, sb.monthGains, sb.monthSoldTo, sb.monthPrice, sb.monthInterest, sb.monthServicing, sb.monthPrincipal, sb.monthLosses, sb.monthBought},
+                new Object[] {lb.monthLent, lb.monthOffered, lb.monthProceeds, lb.monthGains, lb.monthSoldTo, lb.monthPrice, lb.monthInterest, lb.monthServicing, lb.monthPrincipal, lb.monthLosses, lb.monthBought});
+        sameJson("(a) the book whole", sb, lb);
+        // ...a pool and a claim on it (the village's pool stands empty), through the JSON a save is, and a book that does not fit today's rings or is not a number
+        LoanPackage.Book pooled = bank.packages().forSave();
+        pooled.marketBefore = new double[] {3.5, 4.25};
+        pooled.live.get(0).inMarket = 1.25;
+        LoanPackage.Book pooledBack = new LoanPackage.Book();
+        pooledBack.restore(gson.fromJson(gson.toJson(pooled), LoanPackage.Book.class));
+        sameJson("(a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly", pooled, pooledBack.forSave());
+        LoanPackage.Book odd = bank.packages().forSave();
+        odd.lentRing = new double[][] {{1, 2, 3}, new double[LoanPackage.Book.YEAR + 4]};
+        odd.lentRing[1][0] = 7;
+        odd.lentRing[1][LoanPackage.Book.YEAR + 3] = 9;
+        LoanPackage.Book fits = new LoanPackage.Book();
+        fits.restore(odd);
+        boolean fitted = fits.lentRing.length == 3 && fits.lentRing[0].length == LoanPackage.Book.YEAR && fits.lentRing[1].length == LoanPackage.Book.YEAR && fits.lentRing[2].length == LoanPackage.Book.YEAR
+                && fits.lentRing[0][2] == 3 && fits.lentRing[0][3] == 0 && fits.lentRing[1][0] == 7 && sumOf(new double[][] {fits.lentRing[1]}) == 7 && sumOf(new double[][] {fits.lentRing[2]}) == 0;
+        assertTrue("(a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero", fitted);
+        LoanPackage.Book negative = bank.packages().forSave(), notANumber = bank.packages().forSave(), noKind = bank.packages().forSave(), twice = bank.packages().forSave(), offRing = bank.packages().forSave();
+        negative.live.get(0).balance = -1;
+        notANumber.cardLax = Double.NaN;
+        noKind.live.get(0).kind = null;
+        twice.live.add(twice.live.get(0).copy());
+        offRing.ringAt = LoanPackage.Book.YEAR;
+        LoanPackage.Book held = new LoanPackage.Book();
+        held.restore(bank.packages().forSave());
+        assertTrue("(a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothing changing",
+                packageRefused(held, negative) && packageRefused(held, notANumber) && packageRefused(held, noKind) && packageRefused(held, twice) && packageRefused(held, offRing));
+        LoanPackage.Book loss = bank.packages().forSave();
+        loss.monthGains[1] = -2.5;
+        LoanPackage.Book lossBack = new LoanPackage.Book();
+        lossBack.restore(loss);
+        assertTrue("(a) ...but a month's loss on a sale (its gain below zero) is kept", lossBack.monthGains[1] == -2.5);
+
+        // (b) the bank's books
+        Bank lbk = bank, bbk = back.getBank();
+        assertTrue("(b) the bank's book, weighted book and equity read the same after the load as before it (" + lbk.getBook() + ", " + lbk.getWeightedBook() + ", " + lbk.equity() + "; loaded " + bbk.getBook()
+                        + ", " + bbk.getWeightedBook() + ", " + bbk.equity() + ")",
+                Double.compare(lbk.getBook(), bbk.getBook()) == 0 && Double.compare(lbk.getWeightedBook(), bbk.getWeightedBook()) == 0 && Double.compare(lbk.equity(), bbk.equity()) == 0);
+        boolean sold = true;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) sold &= Double.compare(lbk.packages().soldBalance(k), bbk.packages().soldBalance(k)) == 0 && lbk.packages().soldBalance(k) > 0;
+        for (LoanPackage.Buyer b : LoanPackage.Buyer.values()) sold &= Double.compare(lbk.packages().heldBy(b), bbk.packages().heldBy(b)) == 0;
+        assertTrue("(b) ...and what is sold of each kind, and what each buyer holds", sold);
+
+        // (e) the fund's and abroad's sums
+        TreasuryFund bf = back.getFund();
+        ForeignAccounts ba = back.getForeignAccounts();
+        assertTrue("(e) the fund's package sums (bought " + lf.getPackagesBought() + ", interest " + lf.getPackageInterest() + ", principal " + lf.getPackagePrincipal() + ", losses " + lf.getPackageLosses()
+                        + ") and its order (" + lf.getPackageOrder() + ") survive the load, and the month's four with them",
+                Double.compare(lf.getPackagesBought(), bf.getPackagesBought()) == 0 && Double.compare(lf.getPackageInterest(), bf.getPackageInterest()) == 0
+                        && Double.compare(lf.getPackagePrincipal(), bf.getPackagePrincipal()) == 0 && Double.compare(lf.getPackageLosses(), bf.getPackageLosses()) == 0
+                        && Double.compare(lf.getPackageOrder(), bf.getPackageOrder()) == 0 && Double.compare(lf.getMonthPackagesBought(), bf.getMonthPackagesBought()) == 0
+                        && Double.compare(lf.getMonthPackageInterest(), bf.getMonthPackageInterest()) == 0 && Double.compare(lf.getMonthPackagePrincipal(), bf.getMonthPackagePrincipal()) == 0
+                        && Double.compare(lf.getMonthPackageLosses(), bf.getMonthPackageLosses()) == 0);
+        assertTrue("(e) what is held abroad (" + la.getPackagesHeld() + ") survives the load", Double.compare(la.getPackagesHeld(), ba.getPackagesHeld()) == 0 && ba.getPackagesHeld() > 0);
+        TreasuryFund.State olderFund = lf.toState();
+        olderFund.life = java.util.Arrays.copyOf(olderFund.life, 23);
+        olderFund.month = java.util.Arrays.copyOf(olderFund.month, 11);
+        TreasuryFund readOlder = new TreasuryFund();
+        readOlder.restore(olderFund);
+        double[] slots = la.toSaveArray();
+        ForeignAccounts abroadOlder = new ForeignAccounts();
+        abroadOlder.restore(java.util.Arrays.copyOf(slots, ForeignAccounts.PACKAGES_HELD_SLOT));
+        assertTrue("(e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's array is " + slots.length + " slots)",
+                readOlder.getPackagesBought() == 0 && readOlder.getPackageInterest() == 0 && readOlder.getPackagePrincipal() == 0 && readOlder.getPackageLosses() == 0 && readOlder.getPackageOrder() == 0
+                        && readOlder.getMonthPackagesBought() == 0 && readOlder.getMonthPackageInterest() == 0 && abroadOlder.getPackagesHeld() == 0
+                        && slots.length == ForeignAccounts.SAVE_SLOTS && slots[ForeignAccounts.PACKAGES_HELD_SLOT] == la.getPackagesHeld());
+
+        // (d) a save from before: the same file without the book's key
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(10))).getAsJsonObject();
+        assertTrue("(d) the save names the book (loanPackages)", json.has("loanPackages"));
+        int format = json.get("saveFormat").getAsInt();
+        json.remove("loanPackages");
+        Files.writeString(files.saveFile(11), gson.toJson(json));
+        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Game old = new Game(files);
+        quietly(() -> old.loadGameSave(11));
+        ParkingCheck.hold(old);
+        assertTrue("(d) a save without the key loads (no failure, the month it was saved in)", old.getLoadFailure() == null && old.getMonth() == monthSaved);
+        boolean empty = old.getBank().packages().live.isEmpty();
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) empty &= old.getBank().packages().soldBalance(k) == 0;
+        sameJson("(d) ...with no packages and an empty book, as a bank that has sold nothing", new LoanPackage.Book().forSave(), old.getBank().packages().forSave());
+        assertTrue("(d) ...none live, nothing sold of any kind (the saved city's bank had " + sb.live.size() + " live)", empty);
+        assertTrue("(d) no bump: the save is at GameVersion.SAVE_FORMAT (" + GameVersion.SAVE_FORMAT + "), the format the build writes, which is still read (oldest " + GameVersion.OLDEST_LOADABLE_FORMAT + ")",
+                format == GameVersion.SAVE_FORMAT && !GameVersion.isNoLongerReadable(format));
+
+        // (c) the next month: the city that saved and the city that loaded sell and pass through the same
+        quietly(() -> { ParkingCheck.play(live, 0); ParkingCheck.play(back, 0); });
+        LoanPackage.Book sa = bank.packages(), ba2 = back.getBank().packages();
+        boolean sale = true, passed = true;
+        double proceeds = 0, interest = 0;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) {
+            sale &= cents(sa.lentMonth(k), ba2.lentMonth(k)) && cents(sa.offered(k), ba2.offered(k)) && cents(sa.proceeds(k), ba2.proceeds(k)) && cents(sa.gains(k), ba2.gains(k));
+            proceeds += sa.proceeds(k);
+            for (LoanPackage.Buyer b : LoanPackage.Buyer.values()) sale &= cents(sa.soldTo(k, b), ba2.soldTo(k, b)) && cents(sa.lastPrice(k, b), ba2.lastPrice(k, b));
+        }
+        for (LoanPackage.Buyer b : LoanPackage.Buyer.values()) {
+            passed &= cents(sa.interestPaid(b), ba2.interestPaid(b)) && cents(sa.servicingKept(b), ba2.servicingKept(b)) && cents(sa.principalPaid(b), ba2.principalPaid(b))
+                    && cents(sa.lossesBorne(b), ba2.lossesBorne(b)) && cents(sa.boughtBy(b), ba2.boughtBy(b));
+            interest += sa.interestPaid(b);
+        }
+        assertTrue("(c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in " + proceeds + ")", sale && proceeds > 0);
+        assertTrue("(c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest " + interest + ")", passed && interest > 0);
+        assertTrue("(c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed",
+                cents(bank.getPackageGains(), back.getBank().getPackageGains()) && cents(bank.getPassedInterest(), back.getBank().getPassedInterest())
+                        && cents(bank.getServicingFees(), back.getBank().getServicingFees()) && cents(bank.getPassedLosses(), back.getBank().getPassedLosses()));
+        assertTrue("(c) ...the fund's sums and abroad's stock after it, and the order spent",
+                cents(lf.getPackagesBought(), bf.getPackagesBought()) && cents(lf.getPackageInterest(), bf.getPackageInterest()) && cents(lf.getPackagePrincipal(), bf.getPackagePrincipal())
+                        && cents(lf.getPackageLosses(), bf.getPackageLosses()) && cents(la.getPackagesHeld(), ba.getPackagesHeld()) && lf.getPackageOrder() == 0 && bf.getPackageOrder() == 0);
+        sameJson("(c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it", sa.forSave(), ba2.forSave());
+        assertTrue("(c) ...and the bank's book, weighted book and equity after it", Double.compare(bank.getBook(), back.getBank().getBook()) == 0
+                && Double.compare(bank.getWeightedBook(), back.getBank().getWeightedBook()) == 0 && Double.compare(bank.equity(), back.getBank().equity()) == 0);
+        quietly(() -> ParkingCheck.play(old, 0));
+        assertTrue("(d) ...and the city with no packages plays its next month", old.getMonth() == monthSaved + 1);
     }
 
     /** Asserts two saved forms are the same to the bit and, if not, prints where they first differ (what the load did not carry). */

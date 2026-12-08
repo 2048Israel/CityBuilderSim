@@ -245,8 +245,8 @@ public final class LoanPackage {
     public static final class Book {
         /** The months of new loans and of sales that a kind's laxity is read over. */
         public static final int YEAR = 12;
-        /** What is left of a package that is paid at par and dropped: under a cent of it, of balance and of claim on the market's pool. */
-        static final double CENT = 0.01;
+        /** What is left of a package that is paid at par and dropped: under a cent of it (the audit's cent: the books are in thousands), of balance and of claim on the market's pool. */
+        static final double CENT = MoneyAudit.CENT;
         /** The least a balance is read as, so a book with no loans does not divide by zero. */
         static final double TINY = 1e-9;
 
@@ -311,6 +311,104 @@ public final class LoanPackage {
             monthSoldTo = new double[3][2]; monthPrice = new double[3][2];
             monthInterest = new double[2]; monthServicing = new double[2]; monthPrincipal = new double[2];
             monthLosses = new double[2]; monthBought = new double[2];
+        }
+
+        /**
+         * A deep copy of all of it, for the save (LP1; spec-credit-housing.md 2.9): the live packages, the rings and where they stand, the counts, the
+         * market's pool as the last step left it, the laxities, the card book before and its laxity, the next id, and the month's tallies, which a
+         * screen reads a month on and which a flow cannot be rebuilt from. A caller that changes the copy changes nothing here.
+         */
+        public Book forSave() {
+            Book c = new Book();
+            for (Sold p : live) c.live.add(p.copy());
+            c.nextId = nextId;
+            c.lentRing = copy2(lentRing); c.soldRing = copy2(soldRing); c.ringAt = ringAt;
+            c.cdrRing = copy2(cdrRing); c.cdrCount = cdrCount.clone(); c.cdrAt = cdrAt;
+            c.marketBefore = marketBefore.clone();
+            for (Lax l : laxity) c.laxity.add(new Lax(l.id, l.month, l.lambda));
+            c.bookLax = bookLax.clone(); c.cardBefore = cardBefore; c.cardLax = cardLax;
+            c.monthLent = monthLent.clone(); c.monthOffered = monthOffered.clone(); c.monthProceeds = monthProceeds.clone(); c.monthGains = monthGains.clone();
+            c.monthSoldTo = copy2(monthSoldTo); c.monthPrice = copy2(monthPrice);
+            c.monthInterest = monthInterest.clone(); c.monthServicing = monthServicing.clone(); c.monthPrincipal = monthPrincipal.clone();
+            c.monthLosses = monthLosses.clone(); c.monthBought = monthBought.clone();
+            return c;
+        }
+
+        /**
+         * Puts a saved book back, replacing this one: null (a save from before LP1) is reset(), an empty book. Checked whole first, and nothing
+         * changes if any of it is refused: a figure that is not a number or is negative (a month's gain on a sale is the one that may be below
+         * zero), a package with no kind or buyer, an id used twice or not below the next one, a ring's position off its ring. An array shorter or
+         * longer than today's is read as far as it fits and the rest is zero, so a save made when a ring was another length still loads.
+         */
+        public void restore(Book saved) {
+            if (saved == null) { reset(); return; }
+            List<Sold> on = new ArrayList<>();
+            java.util.Set<Integer> ids = new java.util.HashSet<>();
+            for (Sold p : saved.live == null ? List.<Sold>of() : saved.live) {
+                if (p == null) throw new IllegalArgumentException("A sold package is missing");
+                if (p.kind == null || p.buyer == null) throw new IllegalArgumentException("Sold package " + p.id + " has no " + (p.kind == null ? "kind" : "buyer"));
+                if (p.id < 0 || p.id >= saved.nextId || !ids.add(p.id)) throw new IllegalArgumentException("Sold package " + p.id + " is out of its order (next " + saved.nextId + ")");
+                if (p.contract < -1 || p.month < 0) throw new IllegalArgumentException("Sold package " + p.id + " has contract " + p.contract + " and month " + p.month);   // termLeft runs below zero while the market still owes a claim
+                double[] figures = {p.share, p.price, p.rate, p.lax, p.cityLent, p.lent, p.owes, p.balance, p.inMarket, p.interest, p.principal, p.losses, p.servicing, p.paid};
+                for (double v : figures) if (!Double.isFinite(v) || v < 0) throw new IllegalArgumentException("Sold package " + p.id + " has " + v);
+                on.add(p.copy());
+            }
+            if (saved.nextId < 0) throw new IllegalArgumentException("The next package number is " + saved.nextId);
+            if (saved.ringAt < 0 || saved.ringAt >= YEAR) throw new IllegalArgumentException("The month ring stands at " + saved.ringAt);
+            if (saved.cdrAt < 0 || saved.cdrAt >= REFERENCE) throw new IllegalArgumentException("The default-rate ring stands at " + saved.cdrAt);
+            double[][] lent = fit2("lent ring", saved.lentRing, 3, YEAR, false), sold = fit2("sold ring", saved.soldRing, 3, YEAR, false);
+            double[][] cdr = fit2("default-rate ring", saved.cdrRing, 3, REFERENCE, false);
+            int[] seen = new int[3];
+            for (int k = 0; k < 3; k++) {
+                seen[k] = saved.cdrCount != null && k < saved.cdrCount.length ? saved.cdrCount[k] : 0;
+                if (seen[k] < 0 || seen[k] > REFERENCE) throw new IllegalArgumentException("The default rate has been seen " + seen[k] + " months");
+            }
+            double[] before = fit("market before", saved.marketBefore, 2, false), bookLaxes = fit("book laxity", saved.bookLax, 3, false);
+            if (!Double.isFinite(saved.cardBefore) || saved.cardBefore < 0 || !Double.isFinite(saved.cardLax) || saved.cardLax < 0)
+                throw new IllegalArgumentException("The card book is " + saved.cardBefore + " at laxity " + saved.cardLax);
+            List<Lax> lax = new ArrayList<>();
+            for (Lax l : saved.laxity == null ? List.<Lax>of() : saved.laxity) {
+                if (l == null) throw new IllegalArgumentException("A contract's laxity is missing");
+                if (l.id < 0 || l.month < 0 || !Double.isFinite(l.lambda) || l.lambda < 0) throw new IllegalArgumentException("Contract " + l.id + " has laxity " + l.lambda + " from month " + l.month);
+                lax.add(new Lax(l.id, l.month, l.lambda));
+            }
+            double[] mLent = fit("month's new loans", saved.monthLent, 3, false), mOffered = fit("month's offer", saved.monthOffered, 3, false);
+            double[] mProceeds = fit("month's proceeds", saved.monthProceeds, 3, false), mGains = fit("month's gains", saved.monthGains, 3, true);
+            double[][] mSoldTo = fit2("month's sales", saved.monthSoldTo, 3, 2, false), mPrice = fit2("month's prices", saved.monthPrice, 3, 2, false);
+            double[] mInterest = fit("month's interest", saved.monthInterest, 2, false), mServicing = fit("month's servicing", saved.monthServicing, 2, false);
+            double[] mPrincipal = fit("month's principal", saved.monthPrincipal, 2, false), mLosses = fit("month's losses", saved.monthLosses, 2, false);
+            double[] mBought = fit("month's purchases", saved.monthBought, 2, false);
+            live = on; nextId = saved.nextId;
+            lentRing = lent; soldRing = sold; ringAt = saved.ringAt;
+            cdrRing = cdr; cdrCount = seen; cdrAt = saved.cdrAt;
+            marketBefore = before; laxity = lax; bookLax = bookLaxes;
+            cardBefore = saved.cardBefore; cardLax = saved.cardLax;
+            monthLent = mLent; monthOffered = mOffered; monthProceeds = mProceeds; monthGains = mGains;
+            monthSoldTo = mSoldTo; monthPrice = mPrice;
+            monthInterest = mInterest; monthServicing = mServicing; monthPrincipal = mPrincipal; monthLosses = mLosses; monthBought = mBought;
+        }
+
+        private static double[][] copy2(double[][] a) {
+            double[][] c = new double[a.length][];
+            for (int i = 0; i < a.length; i++) c[i] = a[i].clone();
+            return c;
+        }
+
+        /** A new array of n figures: what a saved one holds as far as it fits (none: zeros), each of it a number, and not below zero unless it may be. */
+        private static double[] fit(String what, double[] saved, int n, boolean mayBeNegative) {
+            double[] out = new double[n];
+            if (saved == null) return out;
+            for (int i = 0; i < n && i < saved.length; i++) {
+                if (!Double.isFinite(saved[i]) || !mayBeNegative && saved[i] < 0) throw new IllegalArgumentException("The " + what + " has " + saved[i]);
+                out[i] = saved[i];
+            }
+            return out;
+        }
+
+        private static double[][] fit2(String what, double[][] saved, int rows, int cols, boolean mayBeNegative) {
+            double[][] out = new double[rows][];
+            for (int i = 0; i < rows; i++) out[i] = fit(what, saved != null && i < saved.length ? saved[i] : null, cols, mayBeNegative);
+            return out;
         }
 
         /* ----- what it reads ----- */
