@@ -26,6 +26,9 @@ its monthly average divided by that same year's GDP. The headline is
 the median annual ratio from m240 to m2400, not the ratio of medians.
 The seed-0 old-city window is m2400–3996. All annual observations are
 retained beside this note; the monthly files and logs stay in scratch.
+Annual audit diagnostic columns retain the maximum absolute monthly
+error, rather than summing relative errors. Both money laws are checked
+against each original monthly observation.
 
 `run.ps1` compiles private observation copies of three files into
 `target/fortune-spending/classes`; `prepare.py` refuses moved source
@@ -50,6 +53,16 @@ mortgages. This is the wealth base that the spending rule reads; it is
 not total household net worth. `bookNetWorth` in the raw column names
 is the model's unfortunately named `totalNetWorth()`: savings minus
 revolving debt only. Neither is compared with the Fed's full net worth.
+
+The source is `Household.plan`: K=.0033W and
+F=clamp(1−real deposit rate, .5, 1.5). The counter wants F×K plus
+.5 of the remaining surplus; meals already want .5×F×K plus .25 of
+that surplus. The proposed .4 is a fraction of the counter's **one**
+wealth term, not of all household consumption or of the combined 1.5
+wealth terms. Native credit, shortage and savings-cushion gates then
+limit what can actually be paid. The grocery/income path is retained;
+this study does not remove an existing duplicated desire while claiming
+only to change the destination of a payment.
 
 The purchase callback records each actual cell bill. Attributing a bill
 between wealth and surplus pro rata to that cell's two planned terms is

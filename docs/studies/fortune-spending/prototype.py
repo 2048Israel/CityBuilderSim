@@ -63,17 +63,19 @@ def experiment(row, arm):
 
 
 def annual(rows):
-    """Twelve monthly flows are summed; stocks are averaged separately."""
+    """Sum flows, average stocks, retain maximum absolute audit errors."""
     result = []
     by_month = {int(x['month']): x for x in rows}
     stock = {'bookNetWorth', 'spendingBaseClose', 'people', 'luxWorkers', 'luxPosts',
              'luxLanded', 'luxPrice', 'mealPrice', 'mealCoverage', 'mealWorkers',
              'mealPosts', 'planCells', 'households', 'quotePrice'}
+    audit = {'poolResidual','poolRelative','householdResidual','householdRelative'}
     for end in range(12, max(by_month)+1, 12):
         window = [by_month.get(m) for m in range(end-11, end+1)]
         if any(x is None for x in window):
             continue
-        a = {key: sum(x[key] for x in window) / (12 if key in stock else 1)
+        a = {key: (max(abs(x[key]) for x in window) if key in audit else
+                   sum(x[key] for x in window) / (12 if key in stock else 1))
              for key in rows[0] if key != 'month'}
         a['month'] = end
         result.append(a)
