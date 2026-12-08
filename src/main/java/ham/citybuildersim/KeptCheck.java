@@ -97,6 +97,8 @@ import java.util.concurrent.TimeUnit;
  * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
  * 114. UX23's docked pages (slice 18): Who pays, a promise's page, Pull down's picker with its find box and its staging card, each docked beside the panel, drawn, a month played and drawn
  *      again: the same nodes (none new) and the dock's scroll at its pixel (PageDock).
+ * 115. HO5's households' homes: THEIR HOMES on Household money (four figures, stage rows, two sentences) and the families' two books on Lending (THE FAMILIES' CARDS, THE FAMILIES'
+ *      MORTGAGES), wide and in the panel, on a city with owners and both books: the page says the view's words, a month played and redrawn keeps the nodes and the scroll and equals a page built new.
  * 108-112. UX21's redrawn pages (S8a): Sectors' three tabs and the list's orders, a sector's The month and Investors (the share's ladder and its Order book fold) wide and in the panel,
  *      Infrastructure's four modes, the land office's Buy ground with a row's funding unfolded, and its Zoning tab with the picker open.
  *
@@ -13665,6 +13667,188 @@ public class KeptCheck {
     }
 
     /* =====================================================================
+       Section 115 (HO5): the households' homes, kept - THEIR HOMES on Household money (its four figures, its stage rows and its two sentences)
+       and the families' two books on Lending (THE FAMILIES' CARDS and THE FAMILIES' MORTGAGES), wide and in the panel, each held across a month
+       ===================================================================== */
+
+    /** Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). */
+    static final String FAMILIES_CARDS = "THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES";
+
+    /** Whether a page says a figure as the screen words it (PeopleScreen.homeFigures): its label, and close after the label its value and its note. */
+    static boolean saysFigure(List<String> words, String[] figure) {
+        int at = words.indexOf(figure[0]);
+        if (at < 0) return false;
+        List<String> near = words.subList(at, Math.min(words.size(), at + 6));
+        return near.contains(figure[1]) && near.contains(figure[2]);
+    }
+
+    /** What a month's redraw did to a page's scroll: null when its scroller, the content and the place are as they were put, else what was lost. */
+    static String scrollLost(javafx.scene.control.ScrollPane before, javafx.scene.Node content, double v, javafx.scene.control.ScrollPane now) {
+        return before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
+                : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
+                ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
+    }
+
+    /**
+     * A page held across UX20_MONTHS months, scrolled to its foot first (where the homes stand): after each month's redraw `fault` finds the page's words
+     * not what the view of that month gives (null when they are), the nodes that say `kept` are the nodes they were, the scroll is where it was put, and the
+     * page equals one built new. `view` reads the model's figures the page is of, to say whether it moved.
+     */
+    static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPane> scroller, String what, List<String> kept,
+                            java.util.function.Supplier<String> view,
+                            java.util.function.Function<List<String>, String> fault, int[] scrolls) throws Exception {
+        arrive(bench, page);
+        String first = fx(() -> againstNewHeld(bench, page, false));
+        check(what + ": the page as first drawn equals a page built new", first == null, String.valueOf(first));
+        boolean tall = fx(() -> {
+            javafx.scene.control.ScrollPane sc = scroller.get();
+            boolean t = sc != null && sc.getContent() != null && sc.getContent().getBoundsInLocal().getHeight() > sc.getViewportBounds().getHeight() + 20;
+            if (sc != null) {
+                sc.setVvalue(t ? 1 : 0);
+                bench.passes();
+            }
+            return t;
+        });
+        boolean none = fx(() -> scroller.get() == null || scroller.get().getContent() == null);
+        int said = 0, moved = 0, same = 0, held = 0;
+        List<String> wrong = new ArrayList<>(), differ = new ArrayList<>(), lost = new ArrayList<>(), remade = new ArrayList<>();
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            Object[] r = fx(() -> {
+                javafx.scene.control.ScrollPane before = scroller.get();
+                javafx.scene.Node content = before == null ? null : before.getContent();
+                double v = offset(before);
+                List<javafx.scene.Node> nodes = new ArrayList<>();
+                for (String k : kept) nodes.add(bench.shownNode(k));
+                String viewWas = view.get();
+                month(g);
+                bench.drawKept(page);
+                bench.passes();
+                String viewNow = view.get();
+                List<String> shown = bench.shownWords();
+                List<String> made = new ArrayList<>();
+                for (int i = 0; i < kept.size(); i++) if (nodes.get(i) == null || nodes.get(i) != bench.shownNode(kept.get(i))) made.add(kept.get(i));
+                return new Object[]{fault.apply(shown), !viewWas.equals(viewNow), made, none ? null : scrollLost(before, content, v, scroller.get()), againstNewHeld(bench, page, false)};
+            });
+            if (r[0] == null) said++;
+            else if (wrong.size() < 3) wrong.add("month " + g.getMonth() + ": " + r[0]);
+            if ((boolean) r[1]) moved++;
+            @SuppressWarnings("unchecked") List<String> made = (List<String>) r[2];
+            if (made.isEmpty()) same++;
+            else if (remade.size() < 3) remade.add("month " + g.getMonth() + ": " + made);
+            if (r[3] == null) held++;
+            else if (lost.size() < 3) lost.add("month " + g.getMonth() + ": " + r[3]);
+            if (r[4] != null) differ.add("month " + g.getMonth() + ": " + r[4]);
+        }
+        System.out.printf("  %s over %d months: the view moved in %d, the page said the view's words in %d, the nodes %s the same in %d, the scroll held in %d%s%n",
+                what, UX20_MONTHS, moved, said, kept, same, held, none ? " (the bench lays this page out with no scroller)" : tall ? " (scrolled to the foot)" : " (the page fits the window)");
+        check(what + ": after each month's redraw the page says the view's words (" + said + " of " + UX20_MONTHS + "; the view " + (moved > 0 ? "moved in " + moved + " of them, and the page moved with it"
+                : "did not move in any of them, so the words stayed") + ")", said == UX20_MONTHS, String.join(" | ", wrong));
+        check(what + ": ...the nodes that say " + kept + " are the same nodes after every month (" + same + " of " + UX20_MONTHS + ")", same == UX20_MONTHS, String.join(" | ", remade));
+        if (!none) check(what + ": ...the scroll is where it was put after every month (" + held + " of " + UX20_MONTHS + (tall ? ", at the foot" : ", the page fits the window") + ")", held == UX20_MONTHS, String.join(" | ", lost));
+        if (tall && held == UX20_MONTHS) scrolls[0]++;
+        check(what + ": ...and the redraw and the next equal a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
+    }
+
+    /** THEIR HOMES on Household money in one form: what the page carries of the view, then held across a month. */
+    static void homesOnMoney(Game g, KeptBench bench, String form, boolean panel, int[] scrolls) throws Exception {
+        System.out.println("\n--- 115: THEIR HOMES on Household money " + form + " ---");
+        KeptBench.Page money = fx(() -> bench.householdMoney("Household money, THEIR HOMES " + form));
+        arrive(bench, money);
+        List<String> words = fx(bench::shownWords);
+        List<String[]> figures = fx(bench::homeFigures), stages = fx(bench::homeStageWords);
+        List<String> sentences = fx(bench::homeSentences);
+        System.out.println("  " + figures.stream().map(f -> f[0] + " " + f[1] + " (" + f[2] + ")").toList() + " " + stages.stream().map(s -> s[0] + " " + s[1]).toList());
+        check("Household money " + form + ": the page carries THEIR HOMES and its four figures' labels (" + figures.stream().map(f -> f[0]).toList() + ")",
+                words.contains("THEIR HOMES") && figures.size() == 4 && figures.stream().allMatch(f -> words.contains(f[0])));
+        List<String> unsaid = figures.stream().filter(f -> !saysFigure(words, f)).map(f -> String.join(" | ", f)).toList();
+        check("Household money " + form + ": ...each said with the value and the note PeopleScreen.homeFigures gives the view now", unsaid.isEmpty(), unsaid.toString());
+        check("Household money " + form + ": ...its three stage rows say who owns by stage as stageWords has it (" + stages.stream().map(s -> s[1]).toList() + ")",
+                stages.size() == 3 && stages.stream().allMatch(s -> words.contains(s[0]) && words.contains(s[1])));
+        check("Household money " + form + ": ...and its two sentences are the owners' book and the month's movers as the screen words them",
+                sentences.size() == 2 && sentences.stream().allMatch(words::contains), sentences.stream().filter(s -> !words.contains(s)).toList().toString());
+        homesMonths(g, bench, money, bench::shownScroller, "Household money " + form + ", THEIR HOMES",
+                figures.stream().map(f -> f[0]).collect(java.util.stream.Collectors.toCollection(() -> new ArrayList<>(List.of("THEIR HOMES")))),
+                () -> bench.homeFigures().stream().map(java.util.Arrays::toString).collect(java.util.stream.Collectors.joining(" ")) + bench.homeStageWords().stream()
+                        .map(java.util.Arrays::toString).collect(java.util.stream.Collectors.joining(" ")) + bench.homeSentences(),
+                shown -> {
+                    List<String> missing = new ArrayList<>();
+                    if (!shown.contains("THEIR HOMES")) missing.add("THEIR HOMES");
+                    for (String[] f : bench.homeFigures()) if (!saysFigure(shown, f)) missing.add(String.join(" | ", f));
+                    for (String[] s : bench.homeStageWords()) if (!shown.contains(s[0]) || !shown.contains(s[1])) missing.add(String.join(" | ", s));
+                    for (String s : bench.homeSentences()) if (!shown.contains(s)) missing.add(s);
+                    return missing.isEmpty() ? null : "the page lacks " + missing;
+                }, scrolls);
+    }
+
+    /** The families' two books on Lending in one form: the two titles and their figures, then held across a month. */
+    static void homesOnLending(Game g, KeptBench bench, String form, int[] scrolls) throws Exception {
+        System.out.println("\n--- 115: the families' two books on Lending " + form + " ---");
+        KeptBench.Page lending = fx(() -> bench.bank("the Bank's Lending page, the families' books " + form, "pages", "Lending", false));
+        arrive(bench, lending);
+        List<String> words = fx(bench::shownWords);
+        check("Lending " + form + ": the page carries both of the families' cards, the cards' before the mortgages'", words.contains(FAMILIES_CARDS) && words.contains(FAMILIES_MORTGAGES)
+                && words.indexOf(FAMILIES_CARDS) < words.indexOf(FAMILIES_MORTGAGES), words.contains(FAMILIES_CARDS) + " " + words.contains(FAMILIES_MORTGAGES));
+        java.util.function.Function<List<String>, String> says = shown -> {
+            HousingView.Homes h = HousingView.homes(g);
+            HousingView.Credit k = h.credit();
+            List<String> want = List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, Money.money(k.cardBook()), Money.money(k.mortgageBook()),
+                    Money.ratePerYear(k.cardRate()) + " · the cap " + Money.ratePct(k.cardCap()), Money.ratePerYear(h.owning().bookRate()));
+            List<String> missing = want.stream().filter(w -> !shown.contains(w)).toList();
+            return missing.isEmpty() && shown.indexOf(FAMILIES_CARDS) < shown.indexOf(FAMILIES_MORTGAGES) ? null : "the page lacks " + missing;
+        };
+        check("Lending " + form + ": ...the books' big figures and rates are the view's now (the card book, the mortgage book, the card's rate under its cap, the book's rate)",
+                says.apply(words) == null, String.valueOf(says.apply(words)));
+        homesMonths(g, bench, lending, bench::shownScroller, "Lending " + form + ", the families' two books",
+                List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, "owed on the families' cards", "owed on the families' homes", "Its rate today"), () -> HousingView.credit(g) + " " + HousingView.owning(g).bookRate(),
+                says, scrolls);
+    }
+
+    /**
+     * Section 115 (HO5): the households' homes are kept. On the city KeptCheck plays, with owners who owe on their homes and a card book and a mortgage book
+     * (asserted first; with none the section says so and stops), THEIR HOMES on Household money - its four figures with the value and the note
+     * PeopleScreen.homeFigures gives the view, its stage rows, its two sentences - and Lending's THE FAMILIES' CARDS and THE FAMILIES' MORTGAGES, in the panel and
+     * wide: a month played and the page redrawn says the new month's figures, its nodes are the nodes they were, the scroll is where it was put and the page equals
+     * a page built new (KeptBench's own comparison, againstNewHeld). Wide, the bench lays Household money's page out with no scroller, so there is no scroll to hold there (printed, not asserted).
+     */
+    static void homesKept(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n--- 115: the households' homes are kept (HO5): THEIR HOMES on Household money and the families' two books on Lending, wide and in the panel, across a month ---");
+        HousingView.Homes city = fx(() -> HousingView.homes(g));
+        HousingView.Owning o = city.owning();
+        HousingView.Credit k = city.credit();
+        System.out.printf("  the city at month %d: %,.0f owners of %,.0f households, who owe %s on their homes; the mortgage book %s, the card book %s; %,.1f homes sold this month, %,.1f listed%n",
+                g.getMonth(), o.owners(), o.households(), Money.money(o.owed()), Money.money(k.mortgageBook()), Money.money(k.cardBook()), city.market().soldHomes(), city.market().listed());
+        check("fixture: the city has owners who owe on their homes", o.owners() > 0 && o.owed() > 0, o.owners() + " owners owe " + o.owed());
+        check("fixture: ...and a mortgage book and a card book at the bank", k.mortgageBook() > 0 && k.cardBook() > 0, k.mortgageBook() + " and " + k.cardBook());
+        if (!(o.owners() > 0 && o.owed() > 0 && k.mortgageBook() > 0 && k.cardBook() > 0)) {
+            System.out.println("  section 115 stops here: this city has no owners or no book to keep");
+            return;
+        }
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            return null;
+        });
+        int[] scrolls = {0};
+        for (boolean panel : new boolean[]{true, false}) {
+            String form = panel ? "in the panel" : "wide";
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            try {
+                homesOnMoney(g, bench, form, panel, scrolls);
+                homesOnLending(g, bench, form, scrolls);
+            } finally {
+                fx(() -> {
+                    bench.narrow(false);
+                    return null;
+                });
+            }
+        }
+        System.out.println("  the pages long enough to scroll whose scroll was held: " + scrolls[0]);
+    }
+
+    /* =====================================================================
        UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Investors (wide and in the
        panel), Infrastructure's four modes and the land office's two tabs - each drawn month after month against a page built new, then reshaped
        ===================================================================== */
@@ -14450,6 +14634,8 @@ public class KeptCheck {
         ux21Pages(g, bench);
         dockedKept();
         ux20GovernmentKept(g, bench);
+        // HO5: it plays UX20_MONTHS on the city; only ux20ServicesKept, which plays the most and reads nothing of the path, comes after it.
+        homesKept(g, bench);
         // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
         ux20ServicesKept(g, bench);
         heldFundOwnershipFixture();
