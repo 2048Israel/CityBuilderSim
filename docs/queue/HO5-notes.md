@@ -44,7 +44,8 @@ merge it and drop HO5's duplicate KGF1 row (ship file) and known-reds row, keepi
 Done at 06:50: origin/main 71ac6f5a5 (KLB1, 0.9.301) merged, KLB1's known-reds row and QUEUE row kept, HO5's KGF1 row
 dropped from the ship file.
 REV-HO5 delta 1 taken at 10cd26e1b; its checks and KeptCheck on the box at the merged tree are green but KGF1 (section 5).
-Next: the review's last look, then the ALL dry run on the orchestrator's go, then the marker and "ready".
+The review's last look said SHIP; its three P3s are HO7. The ALL dry run at 264af01d7 (run
+cbs-gate-HO5-uboZVNdA, 07:06-08:10) is green: the suite known red only (12 harnesses, all main's), unnamed empty.
 The P3s are taken at a988693a5 and their checks are green on the laptop (section 5); KeptCheck on the box at the tree
 merged with KLB1 before ready, as the ALL dry run does not run the nightly set.
 
@@ -249,6 +250,8 @@ and THE FAMILIES, so the after shows THEIR HOMES and the families' two books whe
 scratch driver on PagePictures' own methods (`openPlaytest`, `pages`, `shoot`) did the scroll
 (`target/ho5-pics/src`, not in the repository). On the page: card $1.15M + mortgages $6.79M = the families' $7.94M;
 owners $6.07M + homes for sale $723k = $6.79M; insured $1.95M + not $4.84M = $6.79M.
+The after set was retaken at 07:17 on the final tree (e0c070cd5's code, unchanged since), after the review's mends
+changed the owners' sentence and the books' card lines; the before set is kept.
 
 ## For the manual
 
