@@ -1,8 +1,8 @@
-# gate of Merge batch/PX2: the + floor on LX1's played city (0.9.138): PlanCheck 6 at month 121 has 2 of 8 districts breaking it, district (0, 0) with two + junctions 7 plots apart against LATTICE 8 (9 cells, 1,022 street plots, 21 avenue plots bridging water, 38 streets along a cut drawn as curves); the same before and after FB5's floor on ground bought (PX1), which made main's played city green: find the pair and why `floorBought()` leaves it (laid on ground the city held, or a + it keeps when nothing can go), and mend it in `DistrictPlan`. FS6 (2026-11-25) found the same + floor in district (0, 0) of MapCheck 1's played city (R1g's 1900 default, 0.9.207-0.9.208): MapCheck 1's JUNCTION_APART line and PlanCheck 17, both known-reds under PX2. Done: PlanCheck 6, PlanCheck 17 and MapCheck 1's JUNCTION_APART line green on LX1's path and on main's; not beside FB8, FB9 (`DistrictPlan`, `CityMap`, `MapCheck`), 0.9.297
-# date: 2026-12-07
+# gate of Merge batch/MED5: health: dialysis (after MED4). A saved pool of kidney failure by band, its incidence from USRDS by age, served at general care's coverage once M4 is known (★2), the unserved booked as kidney failure. An ensemble, 0.9.298
+# date: 2026-12-08
 # earth-2.bin: named
 # nightly: 2026-12-07 03:03 0.9.290 3f84a1bb5 4,000 months: RED, exit 1 in 429 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-07-3f84a1bb5-d2AowBeD
-# suite: 302 harnesses run in 3164s: 292 passed, 10 failed
+# suite: 301 harnesses run in 4014s: 291 passed, 10 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -22,15 +22,10 @@ MonetaryCheck | (c) contrary town 21 names its cause: a grocery shortage in the 
 MonetaryCheck | a month's delay leaves the multi-town inflation estimate inside the timing bound FAIL
 MonetaryCheck | 3 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, as many people live there, to the person          FAIL
-DenominationCheck | a decade on, output is the same                                FAIL  2.8791710696 != 2.8793535738  (6.34e-05 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  36.4546580191 != 36.4552016282  (1.49e-05 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000439607 != 0.0000439694  (0.000198 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  0.6585374626 != 0.6586039516  (0.000101 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0040543748 != 0.0040542968  (1.93e-05 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  299.0265414117 != 299.0268912977  (1.17e-06 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  206.7303790648 != 206.7386738280  (4.01e-05 apart)
-DenominationCheck | 8 FAILED
+DenominationCheck | a decade on, output is the same                                FAIL  2.8610788635 != 2.8610788588  (1.64e-09 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0038086008 != 0.0038086007  (1.68e-08 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  205.6841769229 != 205.6841775603  (3.10e-09 apart)
+DenominationCheck | 3 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -43,24 +38,6 @@ ChainPictureCheck | ChainPictureCheck: 1 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 38 month(s) FAIL
 GroundSkipCheck | 1 FAILED
-KeptCheck | exit 16
-KeptCheck | a plot bought (its receipt, the plots that came onto the shelf): the redraw and the next equal a page built new FAIL
-KeptCheck | every bond a row, by due date adds to the page (75 lines, then 75)       FAIL
-KeptCheck | fixture: the fund holds a bond, null, that runs 0 months, past the 2 months its pages are watched FAIL
-KeptCheck | fixture: the market lists more than two Search pages (31 securities against 2 x SEARCH_ROWS = 80) FAIL
-KeptCheck | the market still lists more than two Search pages                        FAIL
-KeptCheck | Search Show more reaches page 2: the redraw and the next equal a page built new FAIL
-KeptCheck | Search Show more reaches page 3: the redraw and the next equal a page built new FAIL
-KeptCheck | Search expanded before a chip is pressed: the redraw and the next equal a page built new FAIL
-KeptCheck | the same row positions now show different securities                     FAIL
-KeptCheck | replacing shares with bonds keeps every common row node                  FAIL
-KeptCheck | the rule let go a month, every row that folds opened on Portfolio: its buys settle holdings: the redraw and the next equal a page built new FAIL
-KeptCheck | ...the rule held again, Portfolio with the holdings its month settled, every row that folds opened: the redraw and the next equal a page built new FAIL
-KeptCheck | the page of a holding the let-go month settled, from Portfolio: the redraw and the next equal a page built new FAIL
-KeptCheck | fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (0 settled) FAIL
-KeptCheck | fixture: the settled lot watched, null, runs 0 months, past the 3 months its page is watched FAIL
-KeptCheck | fixture: there are bonds to open in the panel (0)                        FAIL
-KeptCheck | 16 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
 CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 2.6 minutes; its output: /tmp/citybuildersim-tmp/353250/copperrefiningcheck-rodmills14883099280310455841/seed1.log

@@ -1849,6 +1849,14 @@ public class SaveFileCheck {
                         && shortEx.lentByCells(shortCo) > 0 && shortEx.lentByFund(shortCo) > 0 && shortEx.lendingFeeToCells(shortCo) > 0
                         && full.getFund().getLendingFees() == .75 && shortEx.getLifeMarginCalls() == 3);
 
+        // MED5: KIDNEY FAILURE'S POOL holds nobody before dialysis (1960), and this city is in the 1900s: so its people are played through
+        // half of 1985 at 70% coverage, which leaves a pool, new patients, unserved and dead on dialysis, and a share served.
+        double[] kidneyPeople = new double[AgeBand.values().length];
+        for (AgeBand b : AgeBand.values()) kidneyPeople[b.ordinal()] = full.getCohorts().get(b);
+        for (int m = PolicyDates.monthOf(1985, 1); m <= PolicyDates.monthOf(1985, 6); m++) {
+            full.getKidneyPool().month(m, kidneyPeople, .7, null);
+        }
+
         assertTrue("saved a city with one of everything in it",
                 full.saveGame(1, "everything").ok);
 
@@ -2494,6 +2502,35 @@ public class SaveFileCheck {
         assertTrue("fixture: the causes' book holds the month's dead", bookKept.getLastDeaths() > 0);
         assertTrue("fixture: ...and named some of the base's (MED2)", bookKept.getLastNamed(CausesOfDeath.Cause.HEART, AgeBand.ADULT) > 0);
         same("...the people sick of TB", bookBack.getTbSick(), bookKept.getTbSick());
+        // MED5: kidney failure's pool by band, and its last month's flows; a save from before it loads an empty pool, which fills.
+        KidneyPool poolKept = full.getKidneyPool(), poolBack = back.getKidneyPool();
+        assertTrue("fixture: the city holds kidney failure's pool, and last month some went unserved and some died on dialysis",
+                poolKept.getPool() > 0 && poolKept.getLastUnserved() > 0 && poolKept.getLastServedDead() > 0 && poolKept.getLastServed() > 0);
+        for (AgeBand b : AgeBand.values()) {
+            String band = b.getLabel().toLowerCase();
+            same("the " + band + " in kidney failure's pool (MED5)", poolBack.getPool(b), poolKept.getPool(b));
+            same("...the " + band + " who entered it last month", poolBack.getLastEntered(b), poolKept.getLastEntered(b));
+            same("...the " + band + " it did not serve", poolBack.getLastUnserved(b), poolKept.getLastUnserved(b));
+            same("...and the " + band + " who died on dialysis", poolBack.getLastServedDead(b), poolKept.getLastServedDead(b));
+        }
+        same("...and the share dialysis served", poolBack.getLastServed(), poolKept.getLastServed());
+        assertTrue("...the pool's whole state to the bit", java.util.Arrays.equals(poolBack.getState(), poolKept.getState()));
+        com.google.gson.JsonObject kidneyless = com.google.gson.JsonParser
+                .parseString(Files.readString(full.getGameFiles().saveFile(1))).getAsJsonObject();
+        assertTrue("fixture: the save carries the pool by name", kidneyless.remove("kidneyPool") != null);
+        GameFiles beforePool = new GameFiles(root.resolve("before-the-pool"), root.resolve("no-legacy"));
+        Files.createDirectories(beforePool.saveFile(1).getParent());
+        Files.writeString(beforePool.saveFile(1), new com.google.gson.Gson().toJson(kidneyless));
+        if (Files.isRegularFile(full.getGameFiles().historyFile(1))) {
+            Files.copy(full.getGameFiles().historyFile(1), beforePool.historyFile(1));
+        }
+        Game poolless = new Game(beforePool);
+        poolless.getKidneyPool().restore(poolKept.getState());
+        assertTrue("fixture: the city a save from before MED5 loads over holds a pool", poolless.getKidneyPool().getPool() > 0);
+        poolless.loadGameSave(1);
+        assertTrue("...and the save from before MED5 loads an empty pool (it fills from its people's incidence, KidneyPool.month)",
+                java.util.Arrays.stream(poolless.getKidneyPool().getState()).allMatch(v -> v == 0)
+                        && poolless.getMonth() == full.getMonth());
         same("the people off sick with the influenza", back.getHealth().getInfluenzaRate(), full.getHealth().getInfluenzaRate());
         double causes = died.getLastDeathsOfAge() + died.getLastKilled() + died.getLastAgedOut()
                 + died.getLastCauseDeaths() + full.getSickness().getLastDeaths();

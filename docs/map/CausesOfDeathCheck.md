@@ -1,6 +1,6 @@
-# CausesOfDeathCheck.java - 1,802 lines · 45 methods · 15 constants · harnesses
+# CausesOfDeathCheck.java - 1,839 lines · 45 methods · 15 constants · harnesses
 
-`ham/citybuildersim/CausesOfDeathCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CausesOfDeathCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
 > Proves the causes of death of 1900 (R0b, slice 1): the model on its own,
 > before the month hands its rates to the cohorts. Every claim below sets its
@@ -33,9 +33,9 @@
 > piped water, nobody hungry, and the mean outbreak running. Sections 9 and 10
 > play one real city, founded in 1900, a month at a time.
 
-**Uses:** [CausesOfDeath](CausesOfDeath.md) (307), [AgeBand](AgeBand.md) (122), [Game](Game.md) (29), [MedicalRows](MedicalRows.md) (19), [MedicineCheck](MedicineCheck.md) (10), [Sickness](Sickness.md) (7), [CityCalendar](CityCalendar.md) (6), [Health](Health.md) (6), [LongPlaytest](LongPlaytest.md) (5), [PopulationCohorts](PopulationCohorts.md) (5), [MoneyAudit](MoneyAudit.md) (5), [Healthcare](Healthcare.md) (4), [CareType](CareType.md) (4), [GameFiles](GameFiles.md) (3), [DeterminismCheck](DeterminismCheck.md) (2), [BuildingManager](BuildingManager.md) (1), [Founding](Founding.md) (1), [ResearchCatalog](ResearchCatalog.md) (1), [Notice](Notice.md) (1)
+**Uses:** [CausesOfDeath](CausesOfDeath.md) (307), [AgeBand](AgeBand.md) (122), [Game](Game.md) (29), [MedicalRows](MedicalRows.md) (19), [MedicineCheck](MedicineCheck.md) (10), [CityCalendar](CityCalendar.md) (8), [Sickness](Sickness.md) (7), [Health](Health.md) (6), [LongPlaytest](LongPlaytest.md) (5), [PopulationCohorts](PopulationCohorts.md) (5), [CareType](CareType.md) (5), [MoneyAudit](MoneyAudit.md) (5), [Healthcare](Healthcare.md) (4), [GameFiles](GameFiles.md) (3), [ResearchCatalog](ResearchCatalog.md) (2), [KidneyPool](KidneyPool.md) (2), [DeterminismCheck](DeterminismCheck.md) (2), [BuildingManager](BuildingManager.md) (1), [Founding](Founding.md) (1), [Notice](Notice.md) (1)
 
-**Used by (2):** [LongPlaytest](LongPlaytest.md), [MedicineCheck](MedicineCheck.md)
+**Used by (3):** [DialysisCheck](DialysisCheck.md), [LongPlaytest](LongPlaytest.md), [MedicineCheck](MedicineCheck.md)
 
 ## Sections
 
@@ -56,8 +56,8 @@
 | 998 | · 14. naming is not dying; the save |
 | 1115 | 16. POLIO (MED4): Canada's own years, July to November, its move up in age, and M3 |
 | 1283 | · 15. against the life tables |
-| 1404 | 9. A REAL CITY'S MONTH BOOKS THE CAUSES |
-| 1461 | 10. THE 1918 INFLUENZA IN A REAL CITY |
+| 1441 | 9. A REAL CITY'S MONTH BOOKS THE CAUSES |
+| 1498 | 10. THE 1918 INFLUENZA IN A REAL CITY |
 
 ## Constants
 
@@ -89,7 +89,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 1763 | **type** `public class CausesOfDeathCheck` | Proves the causes of death of 1900 (R0b, slice 1): the model on its own, before the month hands its rates to the cohorts. |
+| 40 | 1800 | **type** `public class CausesOfDeathCheck` | Proves the causes of death of 1900 (R0b, slice 1): the model on its own, before the month hands its rates to the cohorts. |
 | 44 | 6 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 52 | 3 | `static void checkRel(String label, double actual, double expected, double rel)` | Within a relative tolerance of the expected value. |
 | 56 | 4 | `static void assertTrue(String label, boolean ok)` |  |
@@ -155,29 +155,29 @@
 | 1135 | 130 | `static void polio(CausesOfDeath model)` |  |
 | 1267 | 15 | `static double[] withoutTheLastCause(double[] state, int n, int nb)` | getState()'s layout for n causes cut to the first n - 1: a save from before the last cause was added at the end. |
 
-### 15. against the life tables (lines 1283-1403)
+### 15. against the life tables (lines 1283-1440)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1312 | 91 | `static void againstTheLifeTables()` |  |
+| 1312 | 128 | `static void againstTheLifeTables()` |  |
 
-### 9. A REAL CITY'S MONTH BOOKS THE CAUSES (lines 1404-1460)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1408 | 52 | `static void realCityBooksTheCauses(Game g)` |  |
-
-### 10. THE 1918 INFLUENZA IN A REAL CITY (lines 1461-1802)
+### 9. A REAL CITY'S MONTH BOOKS THE CAUSES (lines 1441-1497)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1465 | 87 | `static void theInfluenzaInARealCity(Game g)` |  |
-| 1558 | 43 | `static String firstDifference(Game a, Game b)` | The first field in which two cities differ, with both values, or null when they are the same to the bit: the fingerprint DeterminismCheck takes, every pool the money audit reads, the cohorts' people in each band and t... |
-| 1603 | 7 | `static void reloadedMidInfluenzaAndPlayedOn()` | (a) Keep the original complete bulk stock, and the playtest founding, beside their reloads (SR1). |
-| 1612 | 34 | `static void stockedReloadsPlayedOn()` | R0g's earliest three failing saves, played on without changing founded()'s premise. |
-| 1648 | 55 | `static void reloadedMidInfluenzaAndPlayedOn(Game city, String fixture)` | Both founding fixtures play to December 1918, reload, then match through March 1919, to the bit. |
-| 1705 | 46 | `static void theInfluenzaCountedOnce(Game saved)` | R0g's September 1918 twins: only Health's influenza sick are held off, with causes on in both. |
-| 1753 | 6 | `static double ringDeaths(Sickness ring, PopulationCohorts people)` | Ring deaths on opening cohorts; the fixture checks that competing-risk caps do not reduce them. |
-| 1761 | 5 | `static void advanceChronic(Sickness ring, Game city)` | Replay only each twin's observed chronic inputs, retaining its own economic and care drift. |
-| 1772 | 30 | `static void theHoldKeptAcrossALoad(Game g, double unheldFluRate)` | (b) A fixture's order: hold, then load. |
+| 1445 | 52 | `static void realCityBooksTheCauses(Game g)` |  |
+
+### 10. THE 1918 INFLUENZA IN A REAL CITY (lines 1498-1839)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1502 | 87 | `static void theInfluenzaInARealCity(Game g)` |  |
+| 1595 | 43 | `static String firstDifference(Game a, Game b)` | The first field in which two cities differ, with both values, or null when they are the same to the bit: the fingerprint DeterminismCheck takes, every pool the money audit reads, the cohorts' people in each band and t... |
+| 1640 | 7 | `static void reloadedMidInfluenzaAndPlayedOn()` | (a) Keep the original complete bulk stock, and the playtest founding, beside their reloads (SR1). |
+| 1649 | 34 | `static void stockedReloadsPlayedOn()` | R0g's earliest three failing saves, played on without changing founded()'s premise. |
+| 1685 | 55 | `static void reloadedMidInfluenzaAndPlayedOn(Game city, String fixture)` | Both founding fixtures play to December 1918, reload, then match through March 1919, to the bit. |
+| 1742 | 46 | `static void theInfluenzaCountedOnce(Game saved)` | R0g's September 1918 twins: only Health's influenza sick are held off, with causes on in both. |
+| 1790 | 6 | `static double ringDeaths(Sickness ring, PopulationCohorts people)` | Ring deaths on opening cohorts; the fixture checks that competing-risk caps do not reduce them. |
+| 1798 | 5 | `static void advanceChronic(Sickness ring, Game city)` | Replay only each twin's observed chronic inputs, retaining its own economic and care drift. |
+| 1809 | 30 | `static void theHoldKeptAcrossALoad(Game g, double unheldFluRate)` | (b) A fixture's order: hold, then load. |
 

@@ -1607,6 +1607,13 @@ public class ReadPathCheck {
         causeBook.getLastExcessDeaths(); causeBook.getLastRest();
         for (AgeBand b : AgeBand.values()) { causeBook.getLastRest(b); causeBook.getLastBase(b); CausesOfDeath.baseFactor(b, g.getMonth(), null); }
         CausesOfDeath.baseDeaths(pyramid);
+        // MED5: kidney failure's pool, M4's ramp and the share served
+        KidneyPool kidneys = g.getKidneyPool();
+        kidneys.getPool(); kidneys.getLastEntered(); kidneys.getLastUnserved(); kidneys.getLastServedDead(); kidneys.getLastServed(); kidneys.getState();
+        for (AgeBand b : AgeBand.values()) {
+            kidneys.getPool(b); kidneys.getLastEntered(b); kidneys.getLastUnserved(b); kidneys.getLastServedDead(b); KidneyPool.incidence(b, g.getMonth());
+        }
+        KidneyPool.ramp(g.getMonth(), null); KidneyPool.servedShare(g.getMonth(), 1, null);
         g.getHealth().getInfluenzaRate();
         g.getHealth().getSickRateWithoutInfluenza();
         g.getSickness().getAcuteShares();
