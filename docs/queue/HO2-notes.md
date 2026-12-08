@@ -446,6 +446,12 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
      on the played town's path.
   3. SectorStatementCheck: still 0 sector-months; its row stands.
   4. ChainPictureCheck: 7 red, 5 known; its row stands.
+- **The ALL dry run on 0.9.299** (the gate box, `cbs-gate-HO2-Sc6yAIsy` on 74f6286a5, main ac7a8b415, KMW1 merged): exit
+  0, the suite 3,335 s, known red only. Under the ship file's rows: CausesOfDeathCheck's babies, children and teens
+  (+201.2%, +230.4%, +206.0%, the laptop's figures to the digit) and SectorStatementCheck (0 sector-months); the rest main's
+  (`docs/notes/gate.txt`, ChainPictureCheck 5 among them). PromisesFlowCheck green. ChainPictureCheck 7 green on the box
+  with KMW1 merged, so its known-reds row is dropped (a row is one red); on the laptop, KMW1's files left it red (item 4
+  above), so CPK1 stays queued as a laptop red for the orchestrator to keep or drop.
 - **REV-HO2's delta** (call 11, on 2b04ed4d4 merged with main 0.9.297), on the laptop: section 45 112 checks, 0 failed
   (the refused group's case its five), red 1 under the order before (section 4). Named, `./batch-check.sh --here`: HomeMarketCheck
   1,715 checks, 0 failed; HousingViewCheck 314, 0 failed; RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck,
