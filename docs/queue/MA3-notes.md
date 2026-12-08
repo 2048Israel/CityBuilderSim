@@ -223,9 +223,71 @@ No tolerance was widened; `MARGIN_SPREAD` is new.
 
 ## 6. The ensemble
 
-PENDING: on the orchestrator's go after the review, against
-`docs/ensemble/0.9.298.md`; the cities under 60,000 people at m2400 against
-main's by seed (★5), and whether MA4 is owed.
+**PASS, hard criteria 10 of 10** (M1 and F1 clean in every policy), 23 of 26
+criteria: `docs/ensemble/MA3.md`, label MA3w, the 80 on the gate box on
+0bdf0f60d (MA3 merged with 0.9.300), 2026-12-08, at the orchestrator's go
+after REV-MA3's SHIP. A first launch (label MA3) was stopped by its own
+process ids at 15 minutes and relaunched with two getter columns,
+`mfg_works` and `auto_works` (`Sector.buildingsStanding()` of Manufacturing
+and Automotive, `-Densemble.extra`), so the works standing could be
+published; no run of it was scored.
+
+**The baseline: `docs/ensemble/0.9.300.md` (HO2's, label HO2b).** It is the
+newest on main and has HO2's owner trades, which moved people (its SHOCK T2
+fell); MA3's tree has them. It lacks MED5's dialysis (its snapshot
+fcebd225b predates 0.9.298), which MA3's tree also has; MED5's own 80 found
+its people level with its baseline's, so dialysis moves the count little.
+The by-seed count is read against both, from their CSVs on the box.
+
+| policy | criterion | MA3 | 0.9.300 | verdict (was) |
+|---|---|---|---|---|
+| ALL | T1 seeds reaching 40,000 | 14/16 (m838) | 15/16 (m773) | PASS (PASS) |
+| AUTO2 | T2 final population | 4,664,710 [13,418 to 6,953,991] | 4,522,988 [30,891 to 5,794,602] | PASS (PASS) |
+| AUTO2 | A1 inflation | 2.47% (13/16 in band) | 2.61% (15/16) | PASS (PASS) |
+| AUTO2 | A3 deflation spell; final/peak | 0 [0 to 12]; 99.95% | 0 [0 to 10]; 100% | **FAIL** (PASS), info: one seed's spell is 12 months against "under 12" |
+| HIGH | R2 unemployment over the twin | 0.39 points | 1.80 | **FAIL** (PASS), info: the median under +0.5 points |
+| ZERO_HOT | H2 | -1.74% (13/16 below) | -0.49% | PASS (VACUOUS) |
+| SHOCK | T2 final population | 44,191 | 41,585 | PASS (FAIL) |
+| ZERO_SLACK, ZERO_HOT, HIGH | T2 | 2,778,391; 4,978; 23,119 | 2,239,528; 6,310; 22,032 | PASS (PASS) |
+
+The changed verdicts are information (EI1); only M1 and F1 stop a ship.
+
+**No lag.** AUTO2's median people against 0.9.300's: 0.85 at m480 (6,119
+against 7,183), 0.94 at m720, 1.00 at m1200 (156,007 against 156,230), 1.15
+at m1800 and 1.03 at m2400: inside the README's 1.5x, so no control.
+
+**★5, the cities under 60,000 people at m2400, by seed (AUTO2): MA3 2
+(seeds 0 and 15), 0.9.300 1 (seed 1), MED5's 80 0.** Seeds do not pair
+(HO1): 0.9.300's seed 1 stalls at 30,891 and MA3's reaches 540,953; seed 0
+was slow on 0.9.300 too (28,977 at m1200); seed 15 is MA3's own, 6,350 at
+m1200 against 404,412. The works standing are at m2400 (the most any month
+in brackets; they never fell):
+
+| seed | MA3 people at m2400 | HO2b (0.9.300) | over HO2b | MED5 (0.9.298) | Manufacturing works (most) | Automotive works (most) |
+|---|---|---|---|---|---|---|
+| 0 | **13,418** | 662,768 | 0.02 | 3,898,023 | 8 (8) | 4 (4) |
+| 1 | 540,953 | **30,891** | 17.51 | 143,151 | 375 (375) | 55 (55) |
+| 2 | 5,092,108 | 4,603,944 | 1.11 | 4,053,574 | 1039 (1039) | 589 (589) |
+| 3 | 4,833,372 | 5,794,602 | 0.83 | 4,747,426 | 1026 (1026) | 527 (527) |
+| 4 | 4,507,141 | 3,400,740 | 1.33 | 4,440,275 | 964 (964) | 649 (649) |
+| 5 | 5,009,031 | 5,213,660 | 0.96 | 6,832,594 | 1114 (1114) | 550 (550) |
+| 6 | 3,048,164 | 4,677,658 | 0.65 | 5,121,632 | 834 (834) | 347 (347) |
+| 7 | 4,846,372 | 5,269,179 | 0.92 | 3,614,710 | 830 (830) | 535 (535) |
+| 8 | 4,822,278 | 1,732,047 | 2.78 | 5,745,895 | 972 (972) | 591 (591) |
+| 9 | 4,233,115 | 5,004,074 | 0.85 | 5,841,552 | 1094 (1094) | 588 (588) |
+| 10 | 6,953,991 | 4,247,713 | 1.64 | 2,749,874 | 1232 (1232) | 787 (787) |
+| 11 | 6,054,988 | 3,383,562 | 1.79 | 4,356,367 | 1177 (1177) | 740 (740) |
+| 12 | 3,970,837 | 4,442,032 | 0.89 | 6,321,298 | 893 (893) | 392 (392) |
+| 13 | 3,970,007 | 5,724,387 | 0.69 | 6,008,459 | 840 (840) | 448 (448) |
+| 14 | 5,353,621 | 4,034,834 | 1.33 | 6,239,377 | 1234 (1234) | 646 (646) |
+| 15 | **14,482** | 5,002,919 | 0.00 | 3,663,815 | 7 (7) | 0 (0) |
+
+**MA4 is owed** by its row's rule (built if MA3's ensemble has more cities
+under 60,000 people at m2400 than main's): 2 against 1. The margin is one
+city in sixteen, inside what seeds that do not pair can move, and the two
+stalled cities hold a few works (Manufacturing 7-8, Automotive 0-4) where a
+city that takes off holds 830-1,234 and 347-787; why a city on real books
+stalls short of taking off is MA4's question, now with two seeds to read.
 
 ## 7. For the manual
 
@@ -238,7 +300,7 @@ main's by seed (★5), and whether MA4 is owed.
 
 ## 8. What is left
 
-- MA4 is decided by section 6.
+- MA4 is owed (6): two cities under 60,000 people at m2400 against one.
 - The wire works (row 128) keeps its build and ground (★9); bringing its
   build to its industry's assets would be a batch of its own, not decided.
 - **CPM1, the car plants' margin (queued; the review's nit c).** At the
