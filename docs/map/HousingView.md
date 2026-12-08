@@ -1,4 +1,4 @@
-# HousingView.java - 507 lines · 47 methods · 4 constants · model
+# HousingView.java - 510 lines · 47 methods · 4 constants · model
 
 `ham/citybuildersim/HousingView.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -47,7 +47,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 474 | **type** `public final class HousingView` | The city's homes as the Real Estate page draws them (REU1; docs/queue/REU1.md, docs/studies/spec-real-estate.md sections 8, 10 and 14): every residential form standing or on site with its dwelling classes, each class'... |
+| 34 | 477 | **type** `public final class HousingView` | The city's homes as the Real Estate page draws them (REU1; docs/queue/REU1.md, docs/studies/spec-real-estate.md sections 8, 10 and 14): every residential form standing or on site with its dwelling classes, each class'... |
 | 36 | 1 | `private HousingView()` |  |
 | 42 | 12 | **type** `public record Tenure(double owned, double occupied, double listedVacant, double listedOccupied)` | Who holds a share of one class's homes, and how much of it is lived in and listed for sale (HousingInventory's own figures). |
 | 46 | 1 | `public double vacant()` _(in HousingView.Tenure)_ | What of it stands empty (HousingInventory.vacant()). |
@@ -88,31 +88,31 @@
 | 321 | 10 | `static Books books(ham.citybuildersim.sectors.RealEstate re)` |  |
 | 332 | 10 | `static Parked parked(Parking p)` |  |
 
-### THE HOUSEHOLDS' HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, the market they buy in, the (lines 343-507)
+### THE HOUSEHOLDS' HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, the market they buy in, the (lines 343-510)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 363 | 21 | **type** `public record Owning(double households, double owners, double young, double youngOwners, double established...` | Who owns the home they live in (HO5), from the cells (HouseholdBalance.cells()): households and owners (Household.owners()) by the stage the market's buyers want to own by (DebtStatistics.stage(): the young, the estab... |
-| 367 | 1 | `public double renters()` _(in HousingView.Owning)_ |  |
-| 369 | 1 | `public double share()` _(in HousingView.Owning)_ | The share of the households that own their home. |
-| 370 | 1 | `public double youngShare()` _(in HousingView.Owning)_ |  |
-| 371 | 1 | `public double establishedShare()` _(in HousingView.Owning)_ |  |
-| 372 | 1 | `public double retiredShare()` _(in HousingView.Owning)_ |  |
-| 374 | 1 | `public double owed()` _(in HousingView.Owning)_ | Everything the owners owe on their homes, the gone ones' too. |
-| 376 | 1 | `public double owedOnStanding()` _(in HousingView.Owning)_ | ...on the homes they still hold. |
-| 378 | 1 | `public double bookRate()` _(in HousingView.Owning)_ | The book's mean rate a year, balance-weighted; 0 with nothing owed. |
-| 380 | 1 | `public double behindShare()` _(in HousingView.Owning)_ | The share of the homes owned that are behind on their bills. |
-| 382 | 1 | `public double loanToValue()` _(in HousingView.Owning)_ | What the owners owe on the homes they hold over what those homes are worth: the book's loan to value. |
-| 401 | 10 | **type** `public record Market(double price, double priced, double soldHomes, double soldValue, double listed, double...` | The home market as the people meet it (HO5): what a home costs, against what a household earns, what the month sold and what stands listed, and the owners whose stage moved them on (HO2's trades). |
-| 405 | 1 | `public double soldAt()` _(in HousingView.Market)_ | What a home sold for this month, on the mean; 0 with none sold. |
-| 407 | 1 | `public double priceOverIncome()` _(in HousingView.Market)_ | The mean home's price over a household's gross pay a year: the years of pay a home costs; 0 with no price or no pay. |
-| 409 | 1 | `public double monthsForSale()` _(in HousingView.Market)_ | The months the homes listed would take to sell at this month's sales (months' supply); infinite with none sold. |
-| 425 | 8 | **type** `public record Credit(double cardBook, double cardRate, double cardCap, double cardLate, double cardAllowanc...` | The bank's two books on the households (HO5): the card (Bank's household book less its home mortgages) and the home mortgages (Bank.getHomeMortgageBook(): the owners' loans and those still owed on the homes the seller... |
-| 429 | 1 | `public double uninsuredBook()` _(in HousingView.Credit)_ |  |
-| 431 | 1 | `public double lateShare()` _(in HousingView.Credit)_ | The share of the card book that is late. |
-| 435 | 1 | **type** `public record Homes(View view, Owning owning, Market market, Credit credit)` | The households' homes at once: the city's homes (the View), who owns, the market and the bank's books. |
-| 438 | 5 | `public static Homes homes(Game game)` | The households' homes this month (pure): what Household money and the Bank's Lending draw. |
-| 445 | 31 | `public static Owning owning(Game game)` | Who owns, from the cells (pure). |
-| 478 | 16 | `public static Market market(Game game, View v, Owning o)` | The market as the people meet it (pure): the view's classes, listings and sales, the households' pay, HO2's flows. |
-| 496 | 11 | `public static Credit credit(Game game)` | The bank's books on the households (pure). |
+| 364 | 21 | **type** `public record Owning(double households, double owners, double young, double youngOwners, double established...` | Who owns the home they live in (HO5), from the cells (HouseholdBalance.cells()): households and owners (Household.owners()) by the stage the market's buyers want to own by (DebtStatistics.stage(): the young, the estab... |
+| 368 | 1 | `public double renters()` _(in HousingView.Owning)_ |  |
+| 370 | 1 | `public double share()` _(in HousingView.Owning)_ | The share of the households that own their home. |
+| 371 | 1 | `public double youngShare()` _(in HousingView.Owning)_ |  |
+| 372 | 1 | `public double establishedShare()` _(in HousingView.Owning)_ |  |
+| 373 | 1 | `public double retiredShare()` _(in HousingView.Owning)_ |  |
+| 375 | 1 | `public double owed()` _(in HousingView.Owning)_ | Everything the owners owe on their homes, the gone ones' too. |
+| 377 | 1 | `public double owedOnStanding()` _(in HousingView.Owning)_ | ...on the homes they still hold. |
+| 379 | 1 | `public double bookRate()` _(in HousingView.Owning)_ | The book's mean rate a year, balance-weighted; 0 with nothing owed. |
+| 381 | 1 | `public double behindShare()` _(in HousingView.Owning)_ | The share of the homes owned that are behind on their bills. |
+| 383 | 1 | `public double loanToValue()` _(in HousingView.Owning)_ | What the owners owe on the homes they hold over what those homes are worth: the book's loan to value. |
+| 402 | 10 | **type** `public record Market(double price, double priced, double soldHomes, double soldValue, double listed, double...` | The home market as the people meet it (HO5): what a home costs, against what a household earns, what the month sold and what stands listed, and the owners whose stage moved them on (HO2's trades). |
+| 406 | 1 | `public double soldAt()` _(in HousingView.Market)_ | What a home sold for this month, on the mean; 0 with none sold. |
+| 408 | 1 | `public double priceOverIncome()` _(in HousingView.Market)_ | The mean home's price over a household's gross pay a year: the years of pay a home costs; 0 with no price or no pay. |
+| 410 | 1 | `public double monthsForSale()` _(in HousingView.Market)_ | The months the homes listed would take to sell at this month's sales (months' supply); infinite with none sold. |
+| 426 | 8 | **type** `public record Credit(double cardBook, double cardRate, double cardCap, double cardLate, double cardAllowanc...` | The bank's two books on the households (HO5): the card (Bank's household book less its home mortgages) and the home mortgages (Bank.getHomeMortgageBook(): the owners' loans and those still owed on the homes the seller... |
+| 430 | 1 | `public double uninsuredBook()` _(in HousingView.Credit)_ |  |
+| 432 | 1 | `public double lateShare()` _(in HousingView.Credit)_ | The share of the card book that is late. |
+| 436 | 1 | **type** `public record Homes(View view, Owning owning, Market market, Credit credit)` | The households' homes at once: the city's homes (the View), who owns, the market and the bank's books. |
+| 439 | 5 | `public static Homes homes(Game game)` | The households' homes this month (pure): what Household money and the Bank's Lending draw. |
+| 446 | 33 | `public static Owning owning(Game game)` | Who owns, from the cells (pure). |
+| 481 | 16 | `public static Market market(Game game, View v, Owning o)` | The market as the people meet it (pure): the view's classes, listings and sales, the households' pay, HO2's flows. |
+| 499 | 11 | `public static Credit credit(Game game)` | The bank's books on the households (pure). |
 

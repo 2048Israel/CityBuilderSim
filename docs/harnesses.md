@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**315 harness files, 39,303 labelled assertions.** AllChecks runs 315 of them.
+**315 harness files, 39,311 labelled assertions.** AllChecks runs 315 of them.
 
 ## Which harnesses read which class
 
@@ -23832,7 +23832,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2097 next clearing keeps the three actual households
 - **L2111 small scratch-city integrated profile**
 
-## HousingViewCheck.java - 252 labelled assertions
+## HousingViewCheck.java - 257 labelled assertions
 
 > The Real Estate page's homes as figures and as a picture (REU1): HousingView's every figure against the getter it reads, and
 > HousingPicture's boxes to scale and its words against those figures, each on a city built to cause the condition.
@@ -23863,243 +23863,248 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L147 10: the words carry the view's figures
   - L154 the trading city
   - L156 11: who owns their home is the cells' (HO5)
-  - L161 12: the home market as the people meet it (HO5)
-  - L166 13: the bank's card and mortgage books (HO5)
-  - L176 this section
-  - L318 fixture: 4 C08 stand and no other housing does
-  - L335 the city saves (
-  - L363 fixture: no home stands (
-  - L365 a city with no home is not drawn:
-  - L366 ...it counts no home standing (
-  - L370 its picture has no box, mark, word or place (
-  - L373 ...no scale (
-  - L374 ...and the words under its heading say no home stands: \"
-  - L376 ...and the card's reason says so: \"
-  - L385 every count in the strip's
-  - L386 ...and there are counts to read, so the check is not vacuous (
-  - L389 ...and no cell draws a bar for nothing
-  - L409 ...and the view of it again is the view, and its picture the picture (value by value)
-  - L420 fixture: the mixed city draws
-  - L423 fixture: the city holds
-  - L445 each of
-  - L446 the forms' homes add to the view's homes
-  - L447 ...which are the inventory's homes
-  - L448 ...the view's own count of the inventory's homes is the inventory's (
-  - L449 ...and the building manager's total homes
-  - L450 the forms' homes on site add to the view's
-  - L451 ...which are the inventory's pipeline homes
-  - L452 ...and the view's own count of them is the inventory's (
-  - L453 the forms' buildings add to the view's (
-  - L478 every class's four owners' titles, lived-in homes and listings are the inventory's own
-  - L479 ...no owner's occupied or listed homes pass what it holds, and a listing stays inside the vacant or the lived-in homes
-  - L480 ...the four owners' titles of a class add to the stock's homes (
-  - L481 ...and a class's homes on site are the stock's pipeline
-  - L515 every class's rent, ask, doors let and months stale are HousingMarket's class state
-  - L516 ...its quote, last sale, homes sold, their value and months stale are HomeMarket's class row
-  - L517 ...and its owner's charge is HomeMarket.charge()
-  - L518 fixture: some class has a quote and a rent ask, so the figures are not all nothing (
-  - L522 who the month left out is HousingMarket's result: kept
-  - L526 ...and its hosted
-  - L530 ...the month it was struck is the market's (
-  - L535 the owners' bills are the households' own: billed
-  - L542 the month's sales are HomeMarket's closes by seller:
-  - L545 ...there are as many seller words as sellers (
-  - L553 fixture:
-  - L562 the books are the landlords' statement: revenue
-  - L567 ...its other revenue by name, in its order (
-  - L569 ...the rents, the buildings' and land's book value and the months on site are the sector's (
-  - L582 the picture is drawn: a scale of
-  - L588 the widest form's bar, homes and on site, fills the room right of the names (
-  - L625 every part with homes has one box of its homes times the scale, and none without homes has any
-  - L626 ...the parts of a form follow each other from the names' edge in the legend's order, with no gap
-  - L627 ...no part lists more homes than it holds
-  - L628 ...what is listed is a box of its homes times the scale, none where nothing is listed
-  - L629 ...and it lies inside the box of its part
-  - L630 ...the parts of a form add to its homes times the scale
-  - L631 ...what is on site is a dashed box of its homes times the scale, right after the parts
-  - L632 ...and no bar passes the room kept for it
-  - L640 the legend's
-  - L645 ...its listed line is the parts' listed, which is every owner's listed homes in the inventory
-  - L646 ...the inventory's listed homes, summed from the stock
-  - L647 ...and its last line is what is on site
-  - L649 ...the legend's
-  - L655 one mark a key: no pictogram is drawn twice
-  - L657 a form is ONE mark:
-  - L661 ...each form's mark is under its own key
-  - L664 never a box for each home:
-  - L670 every form writes its count of homes beside its bar, and its homes on site after it
-  - L673 ...and its name
-  - L676 no box passes the picture's width (
-  - L682 fixture: the base mixed city stands
-  - L686 fixture: the larger city holds more homes of the same forms (
-  - L693 fixture: both draw the same parts, listings and parking (
-  - L694 the larger city draws the same marks (
-  - L695 ...the same boxes (
-  - L696 ...the same places and words (
-  - L698 ...at a smaller scale (
-  - L702 ...in proportion to its widest bar: the two scales' product with their widest forms is the one room
-  - L703 ...and a box for fewer than every hundred homes of it (
-  - L713 fixture: a pool has bays (
-  - L734 the view's S is the pools' sum
-  - L735 ...its I
-  - L736 ...its L
-  - L737 ...its V
-  - L738 ...so the view's S = I + L + V too (gap
-  - L739 the cars with no bay are the pools' unserved
-  - L740 ...and the pools counted are the parking's (
-  - L741 ...with the parking's own counts: demand
-  - L749 each form carries the parking's pool of its own recipe
-  - L762 the parking is drawn with a scale of its own (
-  - L774 every bay part's box is its bays times the one parking scale (I, L, V, the cars with none, the private bays)
-  - L776 the I, L and V boxes add to S times that scale
-  - L777 the widest parking row, S and the cars with none or the private bays, fills the room
-  - L782 ...and they follow each other from the names' edge: I, L, V, then the cars with no bay
-  - L783 a mark of its own for the parking, and one mark a form (
-  - L787 the parking cell reads S
-  - L788 ...I
-  - L789 ...L
-  - L790 ...V
-  - L791 ...and the cars with no bay
-  - L792 the heading's words say the shared bays as the pools' sums: \"
-  - L819 fixture: homes are put up:
-  - L826 fixture: Real Estate and every kind of seller that must sell are listed (
-  - L829 fixture: the rows are of several ages (
-  - L834 fixture: more rows are listed than the page writes (
-  - L835 the page writes
-  - L839 ...the last says
-  - L848 ...and each of the first lines says its row's seller, form, homes and months
-  - L851 a view of three rows has three lines and none summing the rest (
-  - L856 the strip says the rows'
-  - L890 the listings' homes past Real Estate's ordinary lots are the exits' and the cohorts' (
-  - L893 ...and its ordinary lots are Real Estate's listings in the inventory of the classes no exit is listed in (
-  - L911 every listing's seller, class, ask and age are a model row's, with the homes of the rows that share them
-  - L912 ...and every model row is listed, none twice (
-  - L916 ...each ask is struck, as the month's listing strikes it at the quote
-  - L926 listings add no door: every form's parts still add to its homes (
-  - L931 ...and the bars add to the city's homes times the scale (
-  - L951 a class with an exit lists its exit's homes in the inventory and no ordinary lot beside it (list()'s own rule)
-  - L952 ...and the estates' and the leavers' cohorts' homes are listed vacant to their owners, as far as they hold them
-  - L970 the inventory's listings past the households' own (
-  - L972 ...and the households' own listings are the For sale cell's \"listed by owners\" (
-  - L974 ...and no owner lists more of a class than it holds
-  - L991 fixture: a common form stands with no tenant of Real Estate's (recipe
-  - L998 fixture: Real Estate holds the whole form and its households none (
-  - L1000 before the gift the owners' due is nothing and Real Estate's unsold homes carry the budget (
-  - L1001 ...the view says the same of the form (
-  - L1010 after the gift Real Estate's unsold homes carry nothing and the owners carry the budget (
-  - L1011 ...the month's budget is conserved between them:
-  - L1012 ...and all of it is the owners' now: what Real Estate carried was
-  - L1016 the common account is settled: it exists and Real Estate was paid
-  - L1019 right after the settlement the owners' due is the account's due
-  - L1023 Real Estate holds none of
-  - L1024 ...its households hold all
-  - L1025 its common account is in the view
-  - L1028 ...its share is the whole
-  - L1029 ...Real Estate's due is nothing (
-  - L1030 ...and as struck now it is the due the account settled at
-  - L1031 ...the account's saved figures are the account's own (cash
-  - L1037 the picture draws its bar as its owners' homes alone: no box for Real Estate's let or empty homes
-  - L1041 ...the owners' boxes fill the form's whole bar (
-  - L1044 the strip's common accounts name the form with its owners' whole share: \"
-  - L1108 fixture:
-  - L1110 the loaded city draws the same forms, counts, tenures, class markets, parking pools and common accounts' saved figures as the city that saved:
-  - L1113 ...the same listings, sales and left-out households:
-  - L1115 ...the same books, accounts' cash and arrears:
-  - L1117 ...nothing differs but the live ones: the owners' bills, the common accounts' ownersDue and realEstateDue, and the books' monthsOnSite (
-  - L1132 fixture:
-  - L1134 the loaded city reads the same owners (HousingView.owning()):
-  - L1136 ...the same market (HousingView.market()):
-  - L1138 ...the same bank's books (HousingView.credit()):
-  - L1140 ...nothing of the households' homes differs but the live ones (
-  - L1153 a count keeps a tenth below ten: 0.4 reads \"
-  - L1156 ...a part under a tenth reads \"
-  - L1158 ...the strip's
-  - L1160 the strip says S
-  - L1161 ...homes on site
-  - L1162 ...buildings on site
-  - L1164 ...Real Estate's homes let
-  - L1167 ...homes sold \"
-  - L1168 ...rent billed
-  - L1169 ...the owners' bills: billed
-  - L1172 ...net income
-  - L1175 ...the accounts' cash
-  - L1178 ...those left out: kept
-  - L1185 the table has one line a form and one a class:
-  - L1202 each form's line, then each of its classes', says its homes, homes on site, let, empty and listed as the view counts them
-  - L1216 fixture: an established cell owns homes with more bedrooms than the door its retired cells would choose
-  - L1241 ...and changes no home market, parking, housing market, title, position, contract, cash or bank figure of the ledger
-  - L1242 ...the parts alone read the same as the parts of the whole
-  - L1253 fixture:
-  - L1267 ...owners are HouseholdBalance.ownerHouseholds()
-  - L1268 ...the young
-  - L1269 ...the young who own
-  - L1270 ...the established
-  - L1271 ...the established who own
-  - L1272 ...the retired (senior and elder)
-  - L1273 ...the retired who own
-  - L1274 ...the rest, who neither buy nor sell
-  - L1275 ...the rest who own
-  - L1276 ...the four stages add to the households
-  - L1277 ...and their owners to the owners
-  - L1278 ...no stage has more owners than households (young
-  - L1282 ...the insured loans owed are HouseholdBalance.homeMortgageBalance(true)
-  - L1283 ...the uninsured loans owed are homeMortgageBalance(false)
-  - L1284 ...of which on homes that are gone, lostHomeBalance()
-  - L1285 ...what is owed on homes that are gone is part of the uninsured loans (
-  - L1286 ...the positions' rate x balance, every loan
-  - L1287 ...the loans' level payments a month
-  - L1297 ...the households' homes are a share of the homes standing, behind a share of those (
-  - L1305 the owned share is the owners over the households
-  - L1306 ...renters are the households that own no home
-  - L1307 ...the young's share
-  - L1308 ...the established's share
-  - L1309 ...the retired's share
-  - L1310 ...owed is the insured and the uninsured loans
-  - L1311 ...owed on the homes they still hold is what is owed less what a gone home leaves
-  - L1312 ...the book's rate is the rate x balance over what is owed
-  - L1313 ...and it is a rate a year (
-  - L1314 ...the behind share is the homes behind over the homes owned
-  - L1315 ...loan to value is what is owed on the homes held over what they are worth
-  - L1347 ...and what they fetched is every seller's closed value
-  - L1348 ...what a home sold for is the value over the homes
-  - L1349 ...the homes listed are the view's listed homes
-  - L1350 ...a household's pay a year is the month's wages and pensions x 12 over the households
-  - L1351 ...the price over the pay is the years of pay a home costs
-  - L1354 ...a new mortgage's rate, insured, is HomeMarket.rate()
-  - L1355 ...and uninsured
-  - L1357 the homes the movers carried into the cells that buy are HomeMarket.STAGE_HOMES
-  - L1358 ...the homes the traders sought, TRADERS_SEEKING
-  - L1359 ...bought, TRADERS_BOUGHT
-  - L1360 ...traders who kept their homes, TRADERS_KEPT
-  - L1361 ...homes put up to trade up, TRADED_UP
-  - L1362 ...to trade down, TRADED_DOWN
-  - L1363 ...and what their sales left the sellers, NET_TRADE
-  - L1381 fixture: the empty city sold no home this month (
-  - L1384 an empty city's homes are read without a figure for what no home is: priced
-  - L1386 ...no home sold: months' supply is infinite (
-  - L1387 ...no price over the pay either (
-  - L1388 ...no stage trader (
-  - L1389 ...and no home owned (
-  - L1401 ...the card's rate a year is Bank.cardRate() at the policy rate
-  - L1402 ...under the city's cap, CreditRules' cardRateCap()
-  - L1403 ...the card debt of the families late, getHouseholdWatchedDebt()
-  - L1404 ...set aside against it, getHouseholdAllowance()
-  - L1405 ...drawn this month, getLentToHouseholds()
-  - L1406 ...repaid, getRepaidByHouseholds()
-  - L1407 ...discharged in bankruptcy, HouseholdBalance.getWrittenOff()
-  - L1408 ...the households' stage, getHouseholdStage() (
-  - L1409 the home mortgage book is Bank.getHomeMortgageBook()
-  - L1410 ...of it insured, getInsuredHomeMortgageBook()
-  - L1411 ...what the cohorts still owe is cohortLoans(true) and (false)
-  - L1412 ...lent on homes this month, getHomeLent()
-  - L1413 ...repaid, getHomeRepaid()
-  - L1414 ...interest paid, getHomeInterest()
-  - L1415 ...the bank's loss on homes not insured, getHomeWrittenOff()
-  - L1416 ...what the treasury paid for insured losses, HomeMarket.insuranceClaimed()
-  - L1417 ...the homes sold because their owners defaulted, closedHomes() of the default seller
-  - L1418 ...the book not insured is the book less the insured
-  - L1419 ...the late share of the card is the late debt over the book
-  - L1479 ...and the sale is in the month's sales as the market has it (sold
+  - L162 12: the home market as the people meet it (HO5)
+  - L167 13: the bank's card and mortgage books (HO5)
+  - L177 this section
+  - L319 fixture: 4 C08 stand and no other housing does
+  - L336 the city saves (
+  - L364 fixture: no home stands (
+  - L366 a city with no home is not drawn:
+  - L367 ...it counts no home standing (
+  - L371 its picture has no box, mark, word or place (
+  - L374 ...no scale (
+  - L375 ...and the words under its heading say no home stands: \"
+  - L377 ...and the card's reason says so: \"
+  - L386 every count in the strip's
+  - L387 ...and there are counts to read, so the check is not vacuous (
+  - L390 ...and no cell draws a bar for nothing
+  - L410 ...and the view of it again is the view, and its picture the picture (value by value)
+  - L421 fixture: the mixed city draws
+  - L424 fixture: the city holds
+  - L446 each of
+  - L447 the forms' homes add to the view's homes
+  - L448 ...which are the inventory's homes
+  - L449 ...the view's own count of the inventory's homes is the inventory's (
+  - L450 ...and the building manager's total homes
+  - L451 the forms' homes on site add to the view's
+  - L452 ...which are the inventory's pipeline homes
+  - L453 ...and the view's own count of them is the inventory's (
+  - L454 the forms' buildings add to the view's (
+  - L479 every class's four owners' titles, lived-in homes and listings are the inventory's own
+  - L480 ...no owner's occupied or listed homes pass what it holds, and a listing stays inside the vacant or the lived-in homes
+  - L481 ...the four owners' titles of a class add to the stock's homes (
+  - L482 ...and a class's homes on site are the stock's pipeline
+  - L516 every class's rent, ask, doors let and months stale are HousingMarket's class state
+  - L517 ...its quote, last sale, homes sold, their value and months stale are HomeMarket's class row
+  - L518 ...and its owner's charge is HomeMarket.charge()
+  - L519 fixture: some class has a quote and a rent ask, so the figures are not all nothing (
+  - L523 who the month left out is HousingMarket's result: kept
+  - L527 ...and its hosted
+  - L531 ...the month it was struck is the market's (
+  - L536 the owners' bills are the households' own: billed
+  - L543 the month's sales are HomeMarket's closes by seller:
+  - L546 ...there are as many seller words as sellers (
+  - L554 fixture:
+  - L563 the books are the landlords' statement: revenue
+  - L568 ...its other revenue by name, in its order (
+  - L570 ...the rents, the buildings' and land's book value and the months on site are the sector's (
+  - L583 the picture is drawn: a scale of
+  - L589 the widest form's bar, homes and on site, fills the room right of the names (
+  - L626 every part with homes has one box of its homes times the scale, and none without homes has any
+  - L627 ...the parts of a form follow each other from the names' edge in the legend's order, with no gap
+  - L628 ...no part lists more homes than it holds
+  - L629 ...what is listed is a box of its homes times the scale, none where nothing is listed
+  - L630 ...and it lies inside the box of its part
+  - L631 ...the parts of a form add to its homes times the scale
+  - L632 ...what is on site is a dashed box of its homes times the scale, right after the parts
+  - L633 ...and no bar passes the room kept for it
+  - L641 the legend's
+  - L646 ...its listed line is the parts' listed, which is every owner's listed homes in the inventory
+  - L647 ...the inventory's listed homes, summed from the stock
+  - L648 ...and its last line is what is on site
+  - L650 ...the legend's
+  - L656 one mark a key: no pictogram is drawn twice
+  - L658 a form is ONE mark:
+  - L662 ...each form's mark is under its own key
+  - L665 never a box for each home:
+  - L671 every form writes its count of homes beside its bar, and its homes on site after it
+  - L674 ...and its name
+  - L677 no box passes the picture's width (
+  - L683 fixture: the base mixed city stands
+  - L687 fixture: the larger city holds more homes of the same forms (
+  - L694 fixture: both draw the same parts, listings and parking (
+  - L695 the larger city draws the same marks (
+  - L696 ...the same boxes (
+  - L697 ...the same places and words (
+  - L699 ...at a smaller scale (
+  - L703 ...in proportion to its widest bar: the two scales' product with their widest forms is the one room
+  - L704 ...and a box for fewer than every hundred homes of it (
+  - L714 fixture: a pool has bays (
+  - L735 the view's S is the pools' sum
+  - L736 ...its I
+  - L737 ...its L
+  - L738 ...its V
+  - L739 ...so the view's S = I + L + V too (gap
+  - L740 the cars with no bay are the pools' unserved
+  - L741 ...and the pools counted are the parking's (
+  - L742 ...with the parking's own counts: demand
+  - L750 each form carries the parking's pool of its own recipe
+  - L763 the parking is drawn with a scale of its own (
+  - L775 every bay part's box is its bays times the one parking scale (I, L, V, the cars with none, the private bays)
+  - L777 the I, L and V boxes add to S times that scale
+  - L778 the widest parking row, S and the cars with none or the private bays, fills the room
+  - L783 ...and they follow each other from the names' edge: I, L, V, then the cars with no bay
+  - L784 a mark of its own for the parking, and one mark a form (
+  - L788 the parking cell reads S
+  - L789 ...I
+  - L790 ...L
+  - L791 ...V
+  - L792 ...and the cars with no bay
+  - L793 the heading's words say the shared bays as the pools' sums: \"
+  - L820 fixture: homes are put up:
+  - L827 fixture: Real Estate and every kind of seller that must sell are listed (
+  - L830 fixture: the rows are of several ages (
+  - L835 fixture: more rows are listed than the page writes (
+  - L836 the page writes
+  - L840 ...the last says
+  - L849 ...and each of the first lines says its row's seller, form, homes and months
+  - L852 a view of three rows has three lines and none summing the rest (
+  - L857 the strip says the rows'
+  - L891 the listings' homes past Real Estate's ordinary lots are the exits' and the cohorts' (
+  - L894 ...and its ordinary lots are Real Estate's listings in the inventory of the classes no exit is listed in (
+  - L912 every listing's seller, class, ask and age are a model row's, with the homes of the rows that share them
+  - L913 ...and every model row is listed, none twice (
+  - L917 ...each ask is struck, as the month's listing strikes it at the quote
+  - L927 listings add no door: every form's parts still add to its homes (
+  - L932 ...and the bars add to the city's homes times the scale (
+  - L952 a class with an exit lists its exit's homes in the inventory and no ordinary lot beside it (list()'s own rule)
+  - L953 ...and the estates' and the leavers' cohorts' homes are listed vacant to their owners, as far as they hold them
+  - L971 the inventory's listings past the households' own (
+  - L973 ...and the households' own listings are the For sale cell's \"listed by owners\" (
+  - L975 ...and no owner lists more of a class than it holds
+  - L992 fixture: a common form stands with no tenant of Real Estate's (recipe
+  - L999 fixture: Real Estate holds the whole form and its households none (
+  - L1001 before the gift the owners' due is nothing and Real Estate's unsold homes carry the budget (
+  - L1002 ...the view says the same of the form (
+  - L1011 after the gift Real Estate's unsold homes carry nothing and the owners carry the budget (
+  - L1012 ...the month's budget is conserved between them:
+  - L1013 ...and all of it is the owners' now: what Real Estate carried was
+  - L1017 the common account is settled: it exists and Real Estate was paid
+  - L1020 right after the settlement the owners' due is the account's due
+  - L1024 Real Estate holds none of
+  - L1025 ...its households hold all
+  - L1026 its common account is in the view
+  - L1029 ...its share is the whole
+  - L1030 ...Real Estate's due is nothing (
+  - L1031 ...and as struck now it is the due the account settled at
+  - L1032 ...the account's saved figures are the account's own (cash
+  - L1038 the picture draws its bar as its owners' homes alone: no box for Real Estate's let or empty homes
+  - L1042 ...the owners' boxes fill the form's whole bar (
+  - L1045 the strip's common accounts name the form with its owners' whole share: \"
+  - L1109 fixture:
+  - L1111 the loaded city draws the same forms, counts, tenures, class markets, parking pools and common accounts' saved figures as the city that saved:
+  - L1114 ...the same listings, sales and left-out households:
+  - L1116 ...the same books, accounts' cash and arrears:
+  - L1118 ...nothing differs but the live ones: the owners' bills, the common accounts' ownersDue and realEstateDue, and the books' monthsOnSite (
+  - L1133 fixture:
+  - L1135 the loaded city reads the same owners (HousingView.owning()):
+  - L1137 ...the same market (HousingView.market()):
+  - L1139 ...the same bank's books (HousingView.credit()):
+  - L1141 ...nothing of the households' homes differs but the live ones (
+  - L1154 a count keeps a tenth below ten: 0.4 reads \"
+  - L1157 ...a part under a tenth reads \"
+  - L1159 ...the strip's
+  - L1161 the strip says S
+  - L1162 ...homes on site
+  - L1163 ...buildings on site
+  - L1165 ...Real Estate's homes let
+  - L1168 ...homes sold \"
+  - L1169 ...rent billed
+  - L1170 ...the owners' bills: billed
+  - L1173 ...net income
+  - L1176 ...the accounts' cash
+  - L1179 ...those left out: kept
+  - L1186 the table has one line a form and one a class:
+  - L1203 each form's line, then each of its classes', says its homes, homes on site, let, empty and listed as the view counts them
+  - L1217 fixture: an established cell owns homes with more bedrooms than the door its retired cells would choose
+  - L1242 ...and changes no home market, parking, housing market, title, position, contract, cash or bank figure of the ledger
+  - L1243 ...the parts alone read the same as the parts of the whole
+  - L1254 fixture:
+  - L1275 ...owners are HouseholdBalance.ownerHouseholds()
+  - L1276 ...the young
+  - L1277 ...the young who own
+  - L1278 ...the established
+  - L1279 ...the established who own
+  - L1280 ...the retired (senior and elder)
+  - L1281 ...the retired who own
+  - L1282 ...the rest, who neither buy nor sell
+  - L1283 ...the rest who own
+  - L1284 ...the four stages add to the households
+  - L1285 ...and their owners to the owners
+  - L1286 ...no stage has more owners than households (young
+  - L1290 ...the insured loans owed are HouseholdBalance.homeMortgageBalance(true)
+  - L1291 ...the uninsured loans owed are homeMortgageBalance(false)
+  - L1292 ...of which on homes that are gone, lostHomeBalance()
+  - L1293 ...what is owed on homes that are gone is part of the uninsured loans (
+  - L1294 ...the positions' rate x balance, every loan
+  - L1295 ...the loans' level payments a month
+  - L1305 ...the households' homes are a share of the homes standing, behind a share of those (
+  - L1315 the owned share is the owners over the households
+  - L1316 ...renters are the households that own no home
+  - L1317 ...the young's share
+  - L1318 ...the established's share
+  - L1319 ...the retired's share
+  - L1320 ...owed is the insured and the uninsured loans
+  - L1321 ...owed on the homes they still hold is what is owed less what a gone home leaves
+  - L1322 ...the book's rate is the rate x balance over what is owed
+  - L1323 ...and it is a rate a year (
+  - L1324 ...the behind share is the homes behind over the homes owned
+  - L1325 ...loan to value is what is owed on the homes held over what they are worth
+  - L1357 ...and what they fetched is every seller's closed value
+  - L1358 ...what a home sold for is the value over the homes
+  - L1359 ...the homes listed are the view's listed homes
+  - L1360 ...a household's pay a year is the month's wages and pensions x 12 over the households
+  - L1361 ...the price over the pay is the years of pay a home costs
+  - L1364 ...a new mortgage's rate, insured, is HomeMarket.rate()
+  - L1365 ...and uninsured
+  - L1367 the homes the movers carried into the cells that buy are HomeMarket.STAGE_HOMES
+  - L1368 ...the homes the traders sought, TRADERS_SEEKING
+  - L1369 ...bought, TRADERS_BOUGHT
+  - L1370 ...traders who kept their homes, TRADERS_KEPT
+  - L1371 ...homes put up to trade up, TRADED_UP
+  - L1372 ...to trade down, TRADED_DOWN
+  - L1373 ...and what their sales left the sellers, NET_TRADE
+  - L1391 fixture: the empty city sold no home this month (
+  - L1394 an empty city's homes are read without a figure for what no home is: priced
+  - L1396 ...no home sold: months' supply is infinite (
+  - L1397 ...no price over the pay either (
+  - L1398 ...no stage trader (
+  - L1399 ...and no home owned (
+  - L1419 fixture:
+  - L1433 ...and it is no home owned
+  - L1434 ...nor a home behind
+  - L1435 ...nor a home worth anything
+  - L1439 ...and taken away, the arrears are as they were
+  - L1448 ...the card's rate a year is Bank.cardRate() at the policy rate
+  - L1449 ...under the city's cap, CreditRules' cardRateCap()
+  - L1450 ...the card debt of the families late, getHouseholdWatchedDebt()
+  - L1451 ...set aside against it, getHouseholdAllowance()
+  - L1452 ...drawn this month, getLentToHouseholds()
+  - L1453 ...repaid, getRepaidByHouseholds()
+  - L1454 ...discharged in bankruptcy, HouseholdBalance.getWrittenOff()
+  - L1455 ...the households' stage, getHouseholdStage() (
+  - L1456 the home mortgage book is Bank.getHomeMortgageBook()
+  - L1457 ...of it insured, getInsuredHomeMortgageBook()
+  - L1458 ...what the cohorts still owe is cohortLoans(true) and (false)
+  - L1459 ...lent on homes this month, getHomeLent()
+  - L1460 ...repaid, getHomeRepaid()
+  - L1461 ...interest paid, getHomeInterest()
+  - L1462 ...the bank's loss on homes not insured, getHomeWrittenOff()
+  - L1463 ...what the treasury paid for insured losses, HomeMarket.insuranceClaimed()
+  - L1464 ...the homes sold because their owners defaulted, closedHomes() of the default seller
+  - L1465 ...the book not insured is the book less the insured
+  - L1466 ...the late share of the card is the late debt over the book
+  - L1536 ...and the sale is in the month's sales as the market has it (sold
 
 ## HungerCheck.java - 101 labelled assertions
 
@@ -32340,7 +32345,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L260 reading Money never mutates its saved rule or inherited rate
   - L261 every played month conserves money to MoneyAudit's tolerance, across both gold and floating months
 
-## MoneyPagesCheck.java - 415 labelled assertions
+## MoneyPagesCheck.java - 418 labelled assertions
 
 > The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other,
 > and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDials, ui/Danger, ui/TradePanel).
@@ -32717,92 +32722,95 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2271 with no home loan it is of credit lines alone, and has no line of them
   - L2286 the panel's statement names the families' line as its key does
   - L2297 the wide sheet's line of the families opens on
-  - L2383 ...and the page says \"
-  - L2395 Lending carries both titles, the cards' and the mortgages'
-  - L2397 the families' cards
-  - L2398 the families' mortgages
-- **L2405 17. the families' two books on Lending carry the view's figures (HO5)**
-  - L2412 fixture: the families owe the bank something
-  - L2413 fixture: the city has owners who owe on their homes, and a card book
-  - L2434 fixture: half of the families' book is insured mortgages, a fifth not, and the card has the rest
-  - L2436 fixture: the month has lent and been repaid on the cards and on homes, and has interest on homes
-  - L2444 fixture: with no home loan the families' book is the card's alone
-  - L2477 fixture: the month is counted, with something sold and bought
-  - L2487 ...pressed, it opens
-  - L2495 the chip \"
-  - L2504 ...and \"
-  - L2510 \"All the partners\" opens the table
-  - L2514 fixture: the vault would last less than
-  - L2524 fixture: the exchange is on selling
-  - L2525 \"Buy reserves\" lands on the exchange, on buying
-  - L2533 the
-- **L2538 8. every \"Open wide\" opens the table it names**
-  - L2555 ...it opens the page wide
-  - L2561 the lines there are to open:
-- **L2565 8. the map's door**
-  - L2568 the map's card of a nation: \"Its trade with us\" opens the nation's page
-- **L2570 8. a nation's figures**
-  - L2593 \"
-  - L2596 a nation the file has no figures for has none
-  - L2598 ...and one with no growth and a price has the price alone
-- **L2600 8. whose the vault is, and what is owed in a money it has none of**
-  - L2608 fixture: the vault holds something and money is parked against it
-  - L2609 the parked money has its line
-  - L2612 ...and none when there is none
-  - L2613 ...and the lines that stay are the nodes they were
-  - L2618 fixture: the city owes francs (
-  - L2620 the vault's card in the panel says what is owed in a money it has none of
-  - L2622 fixture: the vault is empty
-  - L2624 ...and has the door to the wide table with the vault empty
-  - L2626 fixture: the city owes dollars too (it said \"
-  - L2629 ...and the dollars owed are said once, with no bracket of themselves
-  - L2652 fixture: the town imports, its vault would last under
-  - L2660 the cover gauge is red under
-  - L2665 the backing gauge is
-  - L2668 the parity gauge is red past
-  - L2673 the verdict's card is red when two of the three are (
-  - L2674 ...and its tag counts them
-  - L2675 ...and each gauge opens its card on the vault page
-  - L2684 the Overview's door \"
-  - L2694 the partners are docked in the panel, the first of them (
-  - L2697 ...and none of the dock's words is cut or over another
-  - L2699 wide the partners are a card of the page's column and nothing is docked
-  - L2706 on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER
-  - L2709 ...with the exchange's own steps to each:
-  - L2712 the rate's lines stand at PARITY_WATCH and PARITY_FAR
-  - L2714 the vault page's four figures are the model's
-  - L2715 the ten years and whose it is are on the page
-  - L2716 \"how it is set: The dials\" opens the central bank's dials on the currency's row
-  - L2723 the cover's chip says the order is off
-  - L2724 ...pressed, it opens the floor
-  - L2726 with the order off the floor says off and would buy nothing: the getter says
-  - L2729 set from the card to
-  - L2733 fixture: the order would buy something (
-  - L2734 the card's \"this month it would buy\" is the getter's, as the screen writes money (
-  - L2742 after a month the card's \"bought this month\" is the getter's (
-  - L2743 ...and \"since the city began\" is getBoughtLife (
-  - L2744 the dock's words are none of them cut or over another
-  - L2789 fixture: the town has traded with nations this year and in the month last counted, and the two are not the same drawing
-  - L2795 What we trade draws two Sankeys, the goods by partner and the month's river beside it
-  - L2796 the goods by partner is TradeFlow.byPartner of the partners' snapshot: every node in its place with its figure, and every band
-  - L2798 ...the river beside it is the one the month draws, TradeRiver.of the month's accounts
-  - L2799 ...both are painted
-  - L2800 ...no name wraps to a second line, which would cut the figure under it
-  - L2803 the chip is Month \| This year, with This year on, and the year's foot says what it counts
-  - L2805 today's figures stay on the page: the month's goods as bars, the ten years and the record since founding
-  - L2809 the chip's Month is pressed
-  - L2811 Month draws TradeFlow.byPartnerMonth, and the river beside it is as it was
-  - L2812 ...a line under it says the partners' month is held to its own sums and does not foot to the balance of payments yet
-  - L2814 ...and the goods to the edge, off the businesses' own books, are still the bars on the page
-  - L2815 ...no name wraps in the month's drawing
-  - L2818 a month's redraw keeps the chip on Month, and draws the month it has struck
-  - L2819 This year is pressed, and the year's drawing comes back
-  - L2825 a nation's node pressed opens Partners
-- **L2831 16: Partners' panel table is as wide as its widest figure (UX22)**
-  - L2842 fixture: the table is the panel's, with nations in it
-  - L2843 no figure column of the table is narrower than its widest figure: none runs over its neighbour or ends away from its column's edge
-  - L2846 what the fit is worth: with a figure of
-  - L2849 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
+  - L2369 the families' mortgages say a new loan's two rates as the view has them
+  - L2372 ...and under the loan to value, what the homes are worth
+  - L2374 ...and with no home worth anything, no loan to value and no worth under it
+  - L2402 ...and the page says \"
+  - L2414 Lending carries both titles, the cards' and the mortgages'
+  - L2416 the families' cards
+  - L2418 the families' mortgages
+- **L2426 17. the families' two books on Lending carry the view's figures (HO5)**
+  - L2433 fixture: the families owe the bank something
+  - L2434 fixture: the city has owners who owe on their homes, and a card book
+  - L2456 fixture: half of the families' book is insured mortgages, a fifth not, and the card has the rest
+  - L2458 fixture: the month has lent and been repaid on the cards and on homes, and has interest on homes
+  - L2466 fixture: with no home loan the families' book is the card's alone
+  - L2499 fixture: the month is counted, with something sold and bought
+  - L2509 ...pressed, it opens
+  - L2517 the chip \"
+  - L2526 ...and \"
+  - L2532 \"All the partners\" opens the table
+  - L2536 fixture: the vault would last less than
+  - L2546 fixture: the exchange is on selling
+  - L2547 \"Buy reserves\" lands on the exchange, on buying
+  - L2555 the
+- **L2560 8. every \"Open wide\" opens the table it names**
+  - L2577 ...it opens the page wide
+  - L2583 the lines there are to open:
+- **L2587 8. the map's door**
+  - L2590 the map's card of a nation: \"Its trade with us\" opens the nation's page
+- **L2592 8. a nation's figures**
+  - L2615 \"
+  - L2618 a nation the file has no figures for has none
+  - L2620 ...and one with no growth and a price has the price alone
+- **L2622 8. whose the vault is, and what is owed in a money it has none of**
+  - L2630 fixture: the vault holds something and money is parked against it
+  - L2631 the parked money has its line
+  - L2634 ...and none when there is none
+  - L2635 ...and the lines that stay are the nodes they were
+  - L2640 fixture: the city owes francs (
+  - L2642 the vault's card in the panel says what is owed in a money it has none of
+  - L2644 fixture: the vault is empty
+  - L2646 ...and has the door to the wide table with the vault empty
+  - L2648 fixture: the city owes dollars too (it said \"
+  - L2651 ...and the dollars owed are said once, with no bracket of themselves
+  - L2674 fixture: the town imports, its vault would last under
+  - L2682 the cover gauge is red under
+  - L2687 the backing gauge is
+  - L2690 the parity gauge is red past
+  - L2695 the verdict's card is red when two of the three are (
+  - L2696 ...and its tag counts them
+  - L2697 ...and each gauge opens its card on the vault page
+  - L2706 the Overview's door \"
+  - L2716 the partners are docked in the panel, the first of them (
+  - L2719 ...and none of the dock's words is cut or over another
+  - L2721 wide the partners are a card of the page's column and nothing is docked
+  - L2728 on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER
+  - L2731 ...with the exchange's own steps to each:
+  - L2734 the rate's lines stand at PARITY_WATCH and PARITY_FAR
+  - L2736 the vault page's four figures are the model's
+  - L2737 the ten years and whose it is are on the page
+  - L2738 \"how it is set: The dials\" opens the central bank's dials on the currency's row
+  - L2745 the cover's chip says the order is off
+  - L2746 ...pressed, it opens the floor
+  - L2748 with the order off the floor says off and would buy nothing: the getter says
+  - L2751 set from the card to
+  - L2755 fixture: the order would buy something (
+  - L2756 the card's \"this month it would buy\" is the getter's, as the screen writes money (
+  - L2764 after a month the card's \"bought this month\" is the getter's (
+  - L2765 ...and \"since the city began\" is getBoughtLife (
+  - L2766 the dock's words are none of them cut or over another
+  - L2811 fixture: the town has traded with nations this year and in the month last counted, and the two are not the same drawing
+  - L2817 What we trade draws two Sankeys, the goods by partner and the month's river beside it
+  - L2818 the goods by partner is TradeFlow.byPartner of the partners' snapshot: every node in its place with its figure, and every band
+  - L2820 ...the river beside it is the one the month draws, TradeRiver.of the month's accounts
+  - L2821 ...both are painted
+  - L2822 ...no name wraps to a second line, which would cut the figure under it
+  - L2825 the chip is Month \| This year, with This year on, and the year's foot says what it counts
+  - L2827 today's figures stay on the page: the month's goods as bars, the ten years and the record since founding
+  - L2831 the chip's Month is pressed
+  - L2833 Month draws TradeFlow.byPartnerMonth, and the river beside it is as it was
+  - L2834 ...a line under it says the partners' month is held to its own sums and does not foot to the balance of payments yet
+  - L2836 ...and the goods to the edge, off the businesses' own books, are still the bars on the page
+  - L2837 ...no name wraps in the month's drawing
+  - L2840 a month's redraw keeps the chip on Month, and draws the month it has struck
+  - L2841 This year is pressed, and the year's drawing comes back
+  - L2847 a nation's node pressed opens Partners
+- **L2853 16: Partners' panel table is as wide as its widest figure (UX22)**
+  - L2864 fixture: the table is the panel's, with nations in it
+  - L2865 no figure column of the table is narrower than its widest figure: none runs over its neighbour or ends away from its column's edge
+  - L2868 what the fit is worth: with a figure of
+  - L2871 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
 
 ## MoneySignCheck.java - 70 labelled assertions
 

@@ -39,6 +39,10 @@ card's condition, plus chargedOff, writtenOff and claimed, plus homes owned; P3-
 words, and HousingViewCheck sums the arrears itself and asserts the slivers and a default sale; P3-2, the three figures
 shown twice stay (HO1's split, which MoneyPagesCheck asserts), and ★6 is restated. Then `--fast`, the named checks, and
 "mends at"; the ALL dry run follows KLB1's gate, on the orchestrator's go.
+The orchestrator, 06:24: KLB1 ships first and carries KGF1 and the Government folds' known-reds row; when KLB1 is on main,
+merge it and drop HO5's duplicate KGF1 row (ship file) and known-reds row, keeping KLB1's.
+The P3s are taken at a988693a5 and their checks are green on the laptop (section 5); KeptCheck on the box at the tree
+merged with KLB1 before ready, as the ALL dry run does not run the nightly set.
 
 ## 1. What changed
 
@@ -202,6 +206,15 @@ Sources: [Demographia International Housing Affordability 2025](https://blogs.ch
   Household money costs 0.3-0.8 ms more and Lending in the panel 1.0 ms more, each well inside its budget. Lending
   wide (641 nodes, main's 581) is not section 68's heaviest wide page, so the box did not time it; at the panel's
   laptop-to-box ratio (about 4.5) its laptop 19-20 ms is about 4.5 ms here, inside KEPT_BANK_MS.
+
+- **REV-HO5's P3s, on the laptop (05:28-06:35, at a988693a5)**: HousingViewCheck 559 checks, 0 failed (the lost home's
+  arrears add 25.418 to the digit; the trading city's month: drawn 0.0174, repaid 0.129, discharged 0.000172, written
+  off 3.97e-07, claimed 5.56e-05, defaulted homes sold 1.33e-06, arrears 3.74e-06; the played city sells 0.62 of a
+  defaulted home). MoneyPagesCheck all OK (section 17 237 OK, every new pin drawn or left out as its rule says).
+  PanelPagesCheck all OK. KeptCheck 5 red, none HO5's: section 115 and after 48 OK, Services wide "1 moved"; the
+  Construction Operations signature (month 1521, 276.4 against 277.2 px) and Household money's picture (section 83,
+  362 and 460 px) are main df3cb0b41's on this laptop to the digit (MA3's control run beside it), the chain picture
+  (108) and the two Government folds as at 93b977ce5, before any P3 change; the folds are main's on the box too.
 
 ## 6. Pictures
 
