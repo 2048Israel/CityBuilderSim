@@ -4,7 +4,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 814 files, 878,820 lines, 40,615 methods, 8,979 constants. `GameVersion.VERSION` is "0.9.305", `SAVE_FORMAT` 68.
+**The tree:** 814 files, 878,824 lines, 40,615 methods, 8,979 constants. `GameVersion.VERSION` is "0.9.305", `SAVE_FORMAT` 68.
 
 ## model (328 files)
 
@@ -389,7 +389,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [BorrowBench.java](BorrowBench.md) | 440 | 71 | The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map, read as the play... | 3 |
 | [BorrowScreen.java](BorrowScreen.md) | 1,509 | 113 | The borrow screen (UX15): an amount, a term, a kind and one button, with the quote and what it does to the city beside them. | 6 |
 | [BorrowTicket.java](BorrowTicket.md) | 328 | 22 | The borrow ticket (UX15): one strip over the map - the amount and its presets, the kind as icons, at home or abroad, the term, the quote and the bu... | 1 |
-| [BottomConsole.java](BottomConsole.md) | 1,311 | 78 | The map's crowned bottom console (UX14): two independent wings and one fold handle. | 6 |
+| [BottomConsole.java](BottomConsole.md) | 1,315 | 78 | The map's crowned bottom console (UX14): two independent wings and one fold handle. | 6 |
 | [Branding.java](Branding.md) | 124 | 4 | The game's identity on screen: its icon on the window (every size of resources/icons/ handed to the stage, so Windows takes the one it needs for th... | 3 |
 | [BuildCatalogue.java](BuildCatalogue.md) | 279 | 12 | What Wide opens on a Build category: every kind at once in a table, by family and group, in the same columns, and sorted by any of them (UX7; UX1's... | 1 |
 | [BuildPanel.java](BuildPanel.md) | 817 | 44 | A Build category's page: its head - the fourteen categories as icons in two labelled sets, the filters and the sort - its tiles, a building each, u... | 4 |

@@ -10,7 +10,11 @@ The brief's evidence is fourteen identical 2 px wing overruns with two extra 1,0
 
 The initial fast check passed: compile 73 s, maps regenerated, Stale 0 firm / 257 soft. Captured launcher PID 5096; committed memory 42.25%. A scratch picture driver's first attempt stalled because it nested a settling FrameBench read inside another read; only its captured process tree (launcher 32452, JVM 20064) was ended. The corrected driver reads wing boxes before entering its cell-measurement read.
 
-The read-only `UXE3-diag` helper owns the mechanism diagnosis, as contract section 4 requires. Its report and the final diff review will be recorded here.
+The read-only `UXE3-diag` helper reported the cause in 13 lines after inspecting JavaFX 21 VBox, Region and HBox sizing. Raw block widths `[60.5340004,45,42.1704979,45,49.0500031]` plus padding `[8,18,18,18,18]` total **321.7545014**, below the raw **322** room. VBox snaps each child preferred width up to a device pixel and rounds each inset separately. With minimum set to USE_PREF_SIZE, its cells at 1x are `[69,63,61,63,68]`, totaling **324**; HBox cannot shrink them. The last **YOUR RATE / 3.00% / rated AAA** Column therefore starts at x=688 and ends at 756. At 125%, the later left inset is 9 padding + 1 border = 10, rounded to 10.4; a 45 px content width ceils to 45.6. This accounts for the measured 4 px native excess. The earlier retained logs do not state their city month or figure words; the new caused fixture supplies both.
+
+★ Budget snapped content plus separately snapped left/right insets, using the shell's device scale (the figure row has the same scale). Snap the rating chip's own 6+6 insets before comparing its width, and subtract the heading's snapped inset from room. Preserve the first-figure exception, selected order, overflow break, type sizes and all bounds tolerances. No shared Pieces or Kept method changes. The shared BottomConsole pack changes, so a stranger's review is owed.
+
+The new DrawnEdgeCheck was red on the unchanged main console on the gate box: **two failed assertions**, exactly `[688,798,68x34]` past `[402,784,352x72]` and the 1536x960 equivalent. All other assertions passed; the suite took 349 s, transfer/build wrapper 441 s. The first wrapper also found the copied native log had CRLF; that evidence file was converted to LF immediately. Reservation UXE3 was released after this run. [Red suite](../studies/uxe3/checks/red-main-suite.txt), [full harness](../studies/uxe3/checks/red-main-drawn.txt).
 
 ## Checks and evidence
 

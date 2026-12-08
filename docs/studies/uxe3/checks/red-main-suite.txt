@@ -1,0 +1,12 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.dK47vl/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+DrawnEdgeCheck           FAILED - exit 1  (349.3s)  NEW red: 4 of 4 red lines
+    --- 6. the debt-bearing console: the young town, month 41, two extra 1000-face term lines ---
+    [NEW]   the young town debt-bearing at 1536x864, quick build right (2 advised, 1 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
+    [NEW]   the young town debt-bearing at 1536x960, quick build right (2 advised, 1 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 894, 68 x 34] past the wing [402, 880, 352 x 72]]
+    --- 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's ---
+    [NEW]   DrawnEdgeCheck: 2 FAILED
+
+1 harness run in 349s: 0 passed, 1 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): DrawnEdgeCheck
+Against target/checks/known-reds.txt: NEW red - DrawnEdgeCheck
+Whole output of each: target/checks/NAME.log

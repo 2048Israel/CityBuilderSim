@@ -374,7 +374,7 @@ final class BottomConsole {
         // (Quick build eases only its first caption: its tiles' squares already stand in from their cells.)
         boolean eased = left && kind != ConsoleWing.QUICK_BUILD;
         column.setPadding(eased ? new javafx.geometry.Insets(0, 0, 0, HEAD_EASE) : javafx.geometry.Insets.EMPTY);
-        double room = available - (eased ? HEAD_EASE : 0);
+        double room = available - (eased ? shell.snapSpaceX(HEAD_EASE) : 0);
         if (kind == ConsoleWing.QUICK_BUILD) {
             column.getChildren().add(Kept.scope("build", () -> quick(true, left)));
             return column;
@@ -854,7 +854,10 @@ final class BottomConsole {
         List<ConsoleFigure> chosen = new ArrayList<>();
         double used = 0;
         for (ConsoleFigure key : ui.prefs.getConsoleFigures(left)) {
-            double w = cellWidth(reading(ui.game, key, ui.financesScreen.soonest()), key == ConsoleFigure.RATING, gauges) + (chosen.isEmpty() ? FIRST_PAD : CELL_PAD);
+            // VBox snaps the block's preferred width up, and each inset separately. With USE_PREF_SIZE minima the row
+            // cannot recover even two pixels that a raw text-width sum admitted (UXE3).
+            double w = cellWidth(reading(ui.game, key, ui.financesScreen.soonest()), key == ConsoleFigure.RATING, gauges)
+                    + shell.snapSpaceX(chosen.isEmpty() ? 0 : CELL_PAD - FIRST_PAD) + shell.snapSpaceX(FIRST_PAD);
             if (used + w > room && !chosen.isEmpty()) break;
             chosen.add(key);
             used += w;
@@ -888,13 +891,14 @@ final class BottomConsole {
     }
 
     /**
-     * A figure cell's width before its padding, as its words measure: the widest of its caption (9 px semibold), its figure (15 px
-     * mono semibold, or the rating's 12 px chip) and its note (9.5 px), and a gauge's 64.
+     * A figure cell's snapped minimum before its outer padding: the widest of its caption (9 px semibold), its figure (15 px
+     * mono semibold, or the rating's 12 px chip with separately snapped insets) and its note (9.5 px), and a gauge's 64.
      */
-    static double cellWidth(Reading r, boolean rating, boolean gauges) {
+    private double cellWidth(Reading r, boolean rating, boolean gauges) {
         double w = Math.max(TimeChart.textWidth(r.label(), Palette.Fonts.sansStrongFont(9)), TimeChart.textWidth(r.note(), Palette.Fonts.sansFont(9.5)));
-        w = Math.max(w, rating ? TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(12)) + 12 : TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(15)));
-        return gauges ? Math.max(w, 64) : w;
+        w = Math.max(w, rating ? TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(12)) + 2 * shell.snapSpaceX(6)
+                : TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(15)));
+        return shell.snapSizeX(gauges ? Math.max(w, 64) : w);
     }
 
     /** The rating as the strip's chip says it, in its colour. */
