@@ -4958,12 +4958,14 @@ final class PeopleScreen {
     String ownersBook(HousingView.Homes h) {
         HousingView.Owning o = h.owning();
         if (!(o.owners() > 0)) return "Nobody in the city owns a home yet.";
-        String behind = o.homesBehind() > 0
-                ? homeCount(o.homesBehind()) + " of the " + homeCount(o.homesOwned()) + " homes owned (" + homeShare(o.behindShare()) + ") are behind, and the owners owe "
-                        + homeMoney(o.arrears()) + " in arrears"
-                : "no home owned is behind";
+        // The arrears whenever there are any: a home a disaster took leaves what its owner was behind on (HousingView.owning()).
+        String behind = (o.homesBehind() > 0
+                ? homeCount(o.homesBehind()) + " of the " + homeCount(o.homesOwned()) + " homes owned (" + homeShare(o.behindShare()) + ") are behind"
+                : "no home owned is behind")
+                + (o.arrears() > 0 ? ", and the owners owe " + homeMoney(o.arrears()) + " in arrears" : "");
+        // The loan to value is what is owed on the homes still standing over what they are worth (owedOnStanding), said as such.
         return "The owners owe " + homeMoney(o.owed()) + " on their homes, " + homeMoney(o.insured()) + " of it insured by the city, at a mean rate of " + ratePerYear(o.bookRate())
-                + "; " + behind + ". The homes owned are worth " + homeMoney(o.homeValue()) + ", a loan to value of "
+                + "; " + behind + ". The homes owned are worth " + homeMoney(o.homeValue()) + " against " + homeMoney(o.owedOnStanding()) + " owed on them, a loan to value of "
                 + homeShare(o.loanToValue()) + ".";
     }
 

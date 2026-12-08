@@ -83,6 +83,20 @@ merged with KLB1 before ready, as the ALL dry run does not run the nightly set.
   the arrears by `HomePosition.owed()` less the balance, causes a lost home's arrears, asserts the trading city's month
   causes every flow of the books above nothing, and asserts that a defaulted home sells (P3-4). P3-2 stays: ★6.
 
+- **REV-HO5 delta 1, taken (06:45)**: the owners' sentence says the arrears whenever there are any (a lost home's
+  too, "no home owned is behind, and the owners owe $A in arrears"), and its loan to value names what it divides,
+  "worth $V against $S owed on them" (the debt on the homes standing); the mortgage card's line under Loan to value
+  says the same ("$S owed on homes worth $V"). Each book's card has its own condition, the month's flows in it
+  (`BankScreen.cardBookShows`, `mortgageBookShows`): a card book cleared to 0 that drew or repaid, or a default sale
+  with the loan covered, draws its card, and a card of nothing draws none (owners who owe nothing on their homes draw
+  no mortgage card). "Homes sold in default this month" is shown on a count's threshold, `SOME_HOMES` (a twentieth
+  of a home, under which `homeCount` prints 0.0), not `deskLine`'s half dollar. MoneyPagesCheck 17's month of lending
+  raises HomeMarket's month flows by `HOMES_DEFAULTED` homes sold in default and `HOME_CLAIMED` claimed, as
+  `HOME_LOST` raises the loss, and pins the line on its count rule.
+- **Delta 1's point 3, noted, nothing changed**: HousingViewCheck asserts the trading city's seven flows above
+  nothing, and two are path-thin (written off 3.97e-07, defaulted homes sold 1.33e-06): a later model batch that moves
+  the trading city's month can red them as a fixture, not as a fault of the view. The label names which flow.
+
 ## 2. The calls (★, each with its recommendation taken)
 
 - ★1 **HousingView extended, no second view.** The brief's rule: REU1's view already holds the classes, the listings

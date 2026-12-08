@@ -3513,16 +3513,16 @@ final class BankScreen {
         // Kept (KP5): each card is a scope of its own.
         page.getChildren().add(Kept.scope("book", () -> bookCard(bank)));
         page.getChildren().add(Kept.scope("borrowers", () -> borrowersSection(bank)));
-        // HO5: the families' two books, side by side wide and one under the other in the panel: while the families' card shows (they owe or
-        // something is set aside), while the owners own homes, and in a month that discharged, wrote off or claimed what was left of a book.
+        // HO5: the families' two books, side by side wide (each in its own half) and one under the other in the panel, each while it has
+        // something to say, the month's flows too (cardBookShows(), mortgageBookShows()).
         HousingView.Homes housing = HousingView.homes(ui.game);
-        HousingView.Credit credit = housing.credit();
-        if (bank.getHouseholdBook() > 0 || bank.getHouseholdAllowance() > 0 || housing.owning().homesOwned() > 0
-                || credit.chargedOff() > 0 || credit.writtenOff() > 0 || credit.claimed() > 0) {
+        boolean cardsShow = cardBookShows(housing.credit()), mortgagesShow = mortgageBookShows(housing.credit(), housing.owning());
+        if (cardsShow || mortgagesShow) {
             Node books = Kept.<Node>scope("household books", () -> {
-                VBox cards = Kept.scope("card book", () -> cardBookCard(housing));
-                VBox mortgages = Kept.scope("mortgage book", () -> mortgageBookCard(housing));
-                return narrow ? Kept.column(Palette.GAP, cards, mortgages) : row(cards, mortgages);
+                VBox cards = cardsShow ? Kept.scope("card book", () -> cardBookCard(housing)) : null;
+                VBox mortgages = mortgagesShow ? Kept.scope("mortgage book", () -> mortgageBookCard(housing)) : null;
+                if (!narrow) return row(cards, mortgages);
+                return cards == null ? Kept.column(Palette.GAP, mortgages) : mortgages == null ? Kept.column(Palette.GAP, cards) : Kept.column(Palette.GAP, cards, mortgages);
             });
             targets.put(HOUSEHOLD_BOOKS, books);
             page.getChildren().add(books);
@@ -4164,6 +4164,24 @@ final class BankScreen {
             + "is still owed on the homes the estates, the leavers and the defaulters hold until they are sold. A loan the city insures costs "
             + "the bank nothing when it fails - the city pays what is lost; one not insured is the bank's own loss.";
 
+    /** The least count of homes a line of homes says: under it PeopleScreen.homeCount() would print 0.0, its least step a tenth. */
+    static final double SOME_HOMES = .05;
+
+    /** The families' cards draw while the book, what is late or set aside, or the month's drawing, repaying or discharge is something (REV-HO5). */
+    static boolean cardBookShows(HousingView.Credit k) {
+        return k.cardBook() >= NOTHING || k.cardLate() >= NOTHING || k.cardAllowance() >= NOTHING || k.cardDrawn() >= NOTHING || k.cardRepaid() >= NOTHING
+                || k.chargedOff() >= NOTHING;
+    }
+
+    /**
+     * ...and the families' mortgages while the book, what the owners or the cohorts owe, the arrears, or the month's lending, repaying,
+     * interest, loss, claim or default sales are something; owners who owe nothing on their homes draw no card of nothing (REV-HO5).
+     */
+    static boolean mortgageBookShows(HousingView.Credit k, HousingView.Owning o) {
+        return k.mortgageBook() >= NOTHING || o.owed() >= NOTHING || k.cohortsOwe() >= NOTHING || o.arrears() >= NOTHING || k.lent() >= NOTHING
+                || k.repaid() >= NOTHING || k.interest() >= NOTHING || k.writtenOff() >= NOTHING || k.claimed() >= NOTHING || k.defaultsSold() >= SOME_HOMES;
+    }
+
     /** A card's line of words: on the wide page always, in the panel only when `shown` (UX12). */
     private static void wordsLine(boolean narrow, VBox c, String label, boolean shown, String value, String tone) {
         if (narrow) {
@@ -4212,7 +4230,7 @@ final class BankScreen {
         c.getChildren().add(line("· a new loan today: " + ratePerYear(market.rateInsured()) + " insured, " + ratePerYear(market.rateUninsured()) + " not"));
         if (o.homeValue() > 0) {
             c.getChildren().add(Kept.scope("loan to value", () -> Kept.column(2, cardLine("Loan to value", share1(o.loanToValue()), null),
-                    line("of " + m(o.homeValue()) + " the homes are worth"))));
+                    line(m(o.owedOnStanding()) + " owed on homes worth " + m(o.homeValue())))));
         }
         wordsLine(narrow, c, "Homes behind", o.homesBehind() > 0, PeopleScreen.homeCount(o.homesBehind()) + " · " + share1(o.behindShare()),
                 o.homesBehind() > 0 ? Palette.WARN : null);
@@ -4220,7 +4238,9 @@ final class BankScreen {
         deskLine(c, "Lent on homes this month", k.lent(), mFull(k.lent()), null);
         deskLine(c, "Repaid on homes this month", k.repaid(), mFull(k.repaid()), null);
         deskLine(c, "Interest on homes this month", k.interest(), mFull(k.interest()), null);
-        deskLine(c, "Homes sold in default this month", k.defaultsSold(), PeopleScreen.homeCount(k.defaultsSold()), null);
+        // A count of homes, on a count's threshold (SOME_HOMES), not deskLine()'s half dollar.
+        if (k.defaultsSold() >= SOME_HOMES)
+            c.getChildren().add(Kept.scope("Homes sold in default this month", () -> cardLine("Homes sold in default this month", PeopleScreen.homeCount(k.defaultsSold()), null)));
         deskLine(c, "Lost on homes not insured", k.writtenOff(), mFull(k.writtenOff()), Palette.BAD);
         deskLine(c, "Claimed from the city's insurance", k.claimed(), mFull(k.claimed()), null);
         return c;

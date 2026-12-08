@@ -1341,6 +1341,8 @@ public final class MoneyBench {
     public static String rate(double v) { return Money.ratePct(v); }
     public static String money(double thousands) { return BankScreen.m(thousands); }
     public static String full(double thousands) { return BankScreen.mFull(thousands); }
+    /** Lending's least count of homes a line says (BankScreen.SOME_HOMES). */
+    public static final double SOME_HOMES = BankScreen.SOME_HOMES;
     /** A count of homes as Household money and Lending write it (PeopleScreen.homeCount). */
     public static String homeCount(double n) { return PeopleScreen.homeCount(n); }
     public static double quiet() { return UserInterface.STRIP_INFLATION_QUIET; }
