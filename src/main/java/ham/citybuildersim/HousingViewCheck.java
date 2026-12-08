@@ -52,7 +52,13 @@ import java.util.TreeMap;
  *  8. a form its households own whole: Real Estate holds none of it, its common account is whole and its due is the owners', the
  *     month's budget is conserved between the owners' part and Real Estate's, and the account's due is what commonDue() says;
  *  9. a city saved and loaded reads as the city that saved, but for the three things that are live;
- * 10. the words: the strip's rows and the table's lines carry the view's figures as HousingPicture writes them.
+ * 10. the words: the strip's rows and the table's lines carry the view's figures as HousingPicture writes them;
+ * 11. (HO5) who owns their home is the cells': HousingView.owning() against HouseholdBalance's cells and the inventory's titles, on the
+ *     played village and on the trading one (HomeMarketCheck's village of section 45 in a month its established retire);
+ * 12. (HO5) the home market as the people meet it: the mean price, the month's sales, what stands listed, pay and mortgage rates, and
+ *     the stage traders' flows with HO2's laws (bought + kept = seeking; the homes put up to trade = the homes bought);
+ * 13. (HO5) the bank's card and mortgage books against the Bank's own getters, the mortgage book reconciled to what the owners and the
+ *     cohorts owe, and a defaulted home sold. Reading the homes changes nothing, and a saved and loaded city reads the same.
  */
 public class HousingViewCheck {
 
@@ -136,11 +142,31 @@ public class HousingViewCheck {
         section("9: a city saved and loaded reads as the city that saved");
         if (m != null) run(() -> reload("the mixed city", m));
         if (u != null) run(() -> reload("the unsold city", u));
-        if (t != null) run(() -> reload("the played city", t));
+        if (t != null) run(() -> reload("the played city", t, true));
 
         section("10: the words carry the view's figures");
         if (m != null) run(() -> words(m));
         if (t != null) run(() -> words(t));
+
+        // HO5: the households' homes, on the played village and on the village of HomeMarketCheck section 45 in a month its established retire
+        // (stage movers, traders seeking another door).
+        Game trading = null;
+        try { trading = trading("housing-view-trading"); } catch (RuntimeException e) { thrown("the trading city", e); }
+        final Game tr = trading;
+        section("11: who owns their home is the cells' (HO5)");
+        if (t != null) run(() -> pureHomes(t, "the played city"));
+        if (t != null) run(() -> owning(t, "the played city"));
+        if (tr != null) run(() -> owning(tr, "the trading city"));
+
+        section("12: the home market as the people meet it (HO5)");
+        if (t != null) run(() -> meeting(t, "the played city", false));
+        if (tr != null) run(() -> meeting(tr, "the trading city", true));
+        run(HousingViewCheck::noSale);
+
+        section("13: the bank's card and mortgage books (HO5)");
+        if (t != null) run(() -> lending(t, "the played city"));
+        if (tr != null) run(() -> lending(tr, "the trading city"));
+        if (t != null) run(() -> defaultSold(t, "the played city"));
 
         System.out.printf("%n%d checks, %d failed, %.0f s%n", checks, fails, (System.currentTimeMillis() - t0) / 1000.0);
         System.exit(fails > 0 ? 1 : 0);
@@ -1055,13 +1081,19 @@ public class HousingViewCheck {
 
     /** What a loaded city may read differently: its bills (the month's, live), the common accounts' due as struck now, and the landlords' months of work on site. */
     static boolean live(String path) {
-        return path.startsWith("bills.") || path.endsWith(".common.ownersDue") || path.endsWith(".common.realEstateDue") || path.equals("books.monthsOnSite");
+        return path.startsWith("bills.") || path.endsWith(".common.ownersDue") || path.endsWith(".common.realEstateDue") || path.equals("books.monthsOnSite")
+                // HO5: what the month's bankruptcies discharged is HouseholdBalance.lastWrittenOff, a month's flow no save keeps: a loaded city reads none until its next month
+                || path.equals("ho5.credit.chargedOff");
     }
 
-    static void reload(String which, Game g) {
+    static void reload(String which, Game g) { reload(which, g, false); }
+
+    static void reload(String which, Game g, boolean homes) {
         View before = HousingView.of(g);
+        HousingView.Homes homesBefore = homes ? HousingView.homes(g) : null;
         Game back = twin(g, "housing view of " + which);
         if (back == null || back.getLoadFailure() != null) return;
+        if (homesBefore != null) reloadHomes(which, homesBefore, HousingView.homes(back));
         View after = HousingView.of(back);
         List<String> all = new ArrayList<>();
         diff("", before, after, all);
@@ -1084,6 +1116,28 @@ public class HousingViewCheck {
                 unexpected.stream().noneMatch(d -> d.startsWith(".books") || d.startsWith(".account") || d.startsWith(".cleared")));
         check("...nothing differs but the live ones: the owners' bills, the common accounts' ownersDue and realEstateDue, and the books' monthsOnSite ("
                 + allowed.size() + " of them, " + unexpected.size() + " other)", unexpected.isEmpty());
+    }
+
+    /** HO5: who owns, the market and the bank's books of the city that saved and of the city that loaded it (the view they sit beside is compared above). */
+    static void reloadHomes(String which, HousingView.Homes before, HousingView.Homes after) {
+        List<String> all = new ArrayList<>();
+        diff("ho5.owning", before.owning(), after.owning(), all);
+        diff("ho5.market", before.market(), after.market(), all);
+        diff("ho5.credit", before.credit(), after.credit(), all);
+        List<String> unexpected = new ArrayList<>(), allowed = new ArrayList<>();
+        for (String d : all) (live(d.split(" ")[0]) ? allowed : unexpected).add(d);
+        System.out.printf("   %s: who owns, the market and the bank's books: %d differences, %d of them live%n", which, all.size(), allowed.size());
+        for (String d : allowed) System.out.println("   live: " + d);
+        for (String d : unexpected) System.out.println("   DIFFERS: " + d);
+        check("fixture: " + which + " reads owners (" + before.owning().owners() + "), a home market (" + before.market().priced() + " homes priced) and a mortgage book ("
+                + before.credit().mortgageBook() + ")", before.owning().owners() > 0 && before.market().priced() > 0 && before.credit().mortgageBook() > 0);
+        check("the loaded city reads the same owners (HousingView.owning()): " + unexpected.stream().filter(d -> d.startsWith("ho5.owning")).count() + " differ",
+                unexpected.stream().noneMatch(d -> d.startsWith("ho5.owning")));
+        check("...the same market (HousingView.market()): " + unexpected.stream().filter(d -> d.startsWith("ho5.market")).count() + " differ",
+                unexpected.stream().noneMatch(d -> d.startsWith("ho5.market")));
+        check("...the same bank's books (HousingView.credit()): " + unexpected.stream().filter(d -> d.startsWith("ho5.credit")).count() + " differ",
+                unexpected.stream().noneMatch(d -> d.startsWith("ho5.credit")));
+        check("...nothing of the households' homes differs but the live ones (" + allowed.size() + " of them, " + unexpected.size() + " other)", unexpected.isEmpty());
     }
 
     /* ================ 10 ================ */
@@ -1146,5 +1200,282 @@ public class HousingViewCheck {
             }
         }
         expect("each form's line, then each of its classes', says its homes, homes on site, let, empty and listed as the view counts them", bad);
+    }
+
+    /* ================ the trading city (HO5) ================ */
+
+    /**
+     * HomeMarketCheck section 45's village (lifeVillage: buying on, owners in the cells' positions, none of its own trades for sale), loaded
+     * as tradingDown loads it, and the month its established retire played (setFlows, then one lifeMonth): stage movers carry their homes
+     * into the cells that buy, and the traders seek another door.
+     */
+    static Game trading(String label) {
+        Game base = HomeMarketCheck.lifeVillage(label);
+        Game g = HomeMarketCheck.reloaded(base, "the established retiring");
+        HomeMarketCheck.Premise p = HomeMarketCheck.premiseOf(g, false);
+        check("fixture: an established cell owns homes with more bedrooms than the door its retired cells would choose" + (p == null ? "" : " (" + p.from().key() + ": "
+                + p.homes() + " homes of " + p.has() + " bedrooms, the door " + p.wants() + ")"), p != null);
+        g.getHouseholdBalance().setFlows(0, 0, 0, 0, 0, 0, 0, HomeMarketCheck.STAGE_SHARE, 0);
+        HomeMarketCheck.lifeMonth(g, "the month the established retire");
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        System.out.printf("   %s: the month moved %.2f homes of stage, %.2f sought another door, %.2f bought one; %.2f homes sold%n", label,
+                hm.flow(HomeMarket.STAGE_HOMES), hm.flow(HomeMarket.TRADERS_SEEKING), hm.flow(HomeMarket.TRADERS_BOUGHT), soldHomes(hm));
+        return g;
+    }
+
+    /** The homes the month's closings sold, by every seller (HomeMarket.closedHomes()). */
+    static double soldHomes(HomeMarket hm) {
+        double s = 0;
+        for (int i = 0; i < HousingView.SELLERS; i++) s += hm.closedHomes(i);
+        return s;
+    }
+
+    /* ================ 11 ================ */
+
+    /** Reading the households' homes changes nothing and reads the same twice (HousingView.homes() is pure). */
+    static void pureHomes(Game g, String which) {
+        String before = stateOf(g) + HomeMarketCheck.ledger(g);
+        HousingView.Homes a = HousingView.homes(g);
+        HousingView.Homes b = HousingView.homes(g);
+        check(which + ": reading the households' homes twice reads equal records (view, owners, market, bank's books)", a.equals(b));
+        check("...and changes no home market, parking, housing market, title, position, contract, cash or bank figure of the ledger", before.equals(stateOf(g) + HomeMarketCheck.ledger(g)));
+        check("...the parts alone read the same as the parts of the whole", a.owning().equals(HousingView.owning(g)) && a.credit().equals(HousingView.credit(g))
+                && a.market().equals(HousingView.market(g, a.view(), a.owning())));
+    }
+
+    /** Who owns, against the cells, the debt statistics' stages, the loans' balances and the inventory's titles. */
+    static void owning(Game g, String which) {
+        HouseholdBalance bal = g.getHouseholdBalance();
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingInventory inv = inv(g);
+        HousingView.Owning o = HousingView.owning(g);
+        double owed = bal.homeMortgageBalance(true) + bal.homeMortgageBalance(false);
+        check("fixture: " + which + " has owners (" + bal.ownerHouseholds() + " households) and a mortgage owed (" + owed + ")", bal.ownerHouseholds() > 0 && owed > 0);
+
+        double hh = 0, rateWeight = 0, payment = 0;
+        double[] n = new double[4], own = new double[4];
+        for (Household c : bal.cells()) {
+            double k = c.households();
+            if (!(k > 0)) continue;
+            int s = switch (DebtStatistics.stage(c)) { case YOUNG -> 0; case ESTABLISHED -> 1; case SENIOR, ELDER -> 2; case OTHER -> 3; };
+            hh += k;
+            n[s] += k;
+            own[s] += c.owners() * k;
+            for (Household.HomePosition p : c.homePositions().values()) { rateWeight += p.rateWeight * k; payment += p.payment * k; }
+        }
+        same(which + ": households are the cells' with households", o.households(), hh);
+        same("...owners are HouseholdBalance.ownerHouseholds()", o.owners(), bal.ownerHouseholds());
+        same("...the young", o.young(), n[0]);
+        same("...the young who own", o.youngOwners(), own[0]);
+        same("...the established", o.established(), n[1]);
+        same("...the established who own", o.establishedOwners(), own[1]);
+        same("...the retired (senior and elder)", o.retired(), n[2]);
+        same("...the retired who own", o.retiredOwners(), own[2]);
+        same("...the rest, who neither buy nor sell", o.others(), n[3]);
+        same("...the rest who own", o.othersOwners(), own[3]);
+        close("...the four stages add to the households", o.young() + o.established() + o.retired() + o.others(), o.households(), 1e-12);
+        close("...and their owners to the owners", o.youngOwners() + o.establishedOwners() + o.retiredOwners() + o.othersOwners(), o.owners(), 1e-12);
+        check("...no stage has more owners than households (young " + o.youngOwners() + " of " + o.young() + ", established " + o.establishedOwners() + " of "
+                + o.established() + ", retired " + o.retiredOwners() + " of " + o.retired() + ", the rest " + o.othersOwners() + " of " + o.others() + ")",
+                o.youngOwners() <= o.young() * (1 + 1e-9) && o.establishedOwners() <= o.established() * (1 + 1e-9)
+                        && o.retiredOwners() <= o.retired() * (1 + 1e-9) && o.othersOwners() <= o.others() * (1 + 1e-9));
+        same("...the insured loans owed are HouseholdBalance.homeMortgageBalance(true)", o.insured(), bal.homeMortgageBalance(true));
+        same("...the uninsured loans owed are homeMortgageBalance(false)", o.uninsured(), bal.homeMortgageBalance(false));
+        same("...of which on homes that are gone, lostHomeBalance()", o.lostOwed(), bal.lostHomeBalance());
+        check("...what is owed on homes that are gone is part of the uninsured loans (" + o.lostOwed() + " of " + o.uninsured() + ")", o.lostOwed() <= o.uninsured() * (1 + 1e-9));
+        close("...the positions' rate x balance, every loan", o.rateWeight(), rateWeight, 1e-9);
+        close("...the loans' level payments a month", o.payment(), payment, 1e-9);
+
+        double standing = 0, value = 0;
+        for (HousingInventory.Stock s : inv.stock()) {
+            double held = inv.owned(s.key(), Owner.HOUSEHOLD);
+            standing += held;
+            value += held * hm.quote(s.key());
+        }
+        check(String.format("...the homes owned are the inventory's household-owned homes (%.9g, the inventory's %.9g)", o.homesOwned(), standing), near(o.homesOwned(), standing));
+        check(String.format("...what they are worth is those homes at the market's quotes (%.9g, the inventory's at HomeMarket.quote() %.9g)", o.homeValue(), value), near(o.homeValue(), value));
+        check("...the households' homes are a share of the homes standing, behind a share of those (" + o.homesBehind() + " of " + o.homesOwned() + ")",
+                o.homesOwned() > 0 && o.homesBehind() >= 0 && o.homesBehind() <= o.homesOwned() * (1 + 1e-9));
+        if (o.homesBehind() > 0)
+            check(which + ": some homes are behind (" + o.homesBehind() + ") and their arrears are a debt (" + o.arrears() + "), together", o.arrears() > 0);
+        else
+            System.out.printf("   %s: no home is behind on its bills (%.3f of %.2f), so no arrears are asserted: no fixture here causes any (arrears %.2f)%n", which, o.homesBehind(), o.homesOwned(), o.arrears());
+
+        // the accessors are the division of the figures they name, by the model's own getters
+        same("the owned share is the owners over the households", o.share(), bal.ownerHouseholds() / hh);
+        same("...renters are the households that own no home", o.renters(), Math.max(0, hh - bal.ownerHouseholds()));
+        same("...the young's share", o.youngShare(), n[0] > HousingView.DUST ? own[0] / n[0] : 0);
+        same("...the established's share", o.establishedShare(), n[1] > HousingView.DUST ? own[1] / n[1] : 0);
+        same("...the retired's share", o.retiredShare(), n[2] > HousingView.DUST ? own[2] / n[2] : 0);
+        same("...owed is the insured and the uninsured loans", o.owed(), owed);
+        same("...owed on the homes they still hold is what is owed less what a gone home leaves", o.owedOnStanding(), Math.max(0, owed - bal.lostHomeBalance()));
+        same("...the book's rate is the rate x balance over what is owed", o.bookRate(), owed > 0 ? o.rateWeight() / owed : 0);
+        check("...and it is a rate a year (" + o.bookRate() + ")", o.bookRate() > 0 && o.bookRate() < 1);
+        same("...the behind share is the homes behind over the homes owned", o.behindShare(), o.homesOwned() > HousingView.DUST ? o.homesBehind() / o.homesOwned() : 0);
+        same("...loan to value is what is owed on the homes held over what they are worth", o.loanToValue(), o.homeValue() > 0 ? o.owedOnStanding() / o.homeValue() : 0);
+        System.out.printf("   %s: %.1f households, %.1f own (%.1f%%), owing %.0f at %.2f%% on %.1f homes worth %.0f (loan to value %.0f%%), %.2f behind, arrears %.0f%n", which,
+                o.households(), o.owners(), 100 * o.share(), o.owed(), 100 * o.bookRate(), o.homesOwned(), o.homeValue(), 100 * o.loanToValue(), o.homesBehind(), o.arrears());
+    }
+
+    /* ================ 12 ================ */
+
+    /** The market as the people meet it, against HomeMarket's quotes, closings, flows and rates, and the households' pay. With `trades`, the month's stage traders and HO2's laws. */
+    static void meeting(Game g, String which, boolean trades) {
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HouseholdAccounts accounts = g.getHouseholds();
+        View v = HousingView.of(g);
+        HousingView.Owning o = HousingView.owning(g);
+        HousingView.Market m = HousingView.market(g, v, o);
+
+        double priced = 0, worth = 0;
+        for (HousingInventory.Stock s : inv(g).stock()) {
+            double q = hm.quote(s.key());
+            if (!(q > 0) || !(s.homes() > 0)) continue;
+            priced += s.homes();
+            worth += s.homes() * q;
+        }
+        double price = priced > 0 ? worth / priced : 0;
+        double sold = soldHomes(hm), soldValue = 0;
+        for (int i = 0; i < HousingView.SELLERS; i++) soldValue += hm.closedValue(i);
+        double income = (accounts.getWages() + accounts.getPensions()) * 12 / o.households();
+        check(String.format("fixture: %s sold homes this month (%.4f homes for %.0f), prices its homes (%.0f homes at a mean %.0f) and pays wages and pensions (%.0f a household a year)",
+                which, sold, soldValue, priced, price, income), sold > 0 && price > 0 && income > 0);
+
+        close(which + ": the price is the homes-weighted mean quote of the classes priced", m.price(), price, 1e-9);
+        check(String.format("...over the homes in those classes (%.9g, the inventory's %.9g)", m.priced(), priced), near(m.priced(), priced));
+        check(String.format("...homes sold are every seller's closed homes (%.9g, the market's %.9g)", m.soldHomes(), sold), near(m.soldHomes(), sold));
+        close("...and what they fetched is every seller's closed value", m.soldValue(), soldValue, 1e-9);
+        close("...what a home sold for is the value over the homes", m.soldAt(), soldValue / sold, 1e-9);
+        close("...the homes listed are the view's listed homes", m.listed(), v.listedHomes(), 1e-12);
+        close("...a household's pay a year is the month's wages and pensions x 12 over the households", m.income(), income, 1e-9);
+        close("...the price over the pay is the years of pay a home costs", m.priceOverIncome(), price / income, 1e-9);
+        check(String.format("...months' supply is the homes listed over the homes sold (%.4f listed, %.4f months)", m.listed(), m.monthsForSale()),
+                near(m.monthsForSale(), m.listed() / sold) && !Double.isInfinite(m.monthsForSale()));
+        same("...a new mortgage's rate, insured, is HomeMarket.rate()", m.rateInsured(), hm.rate(g, true));
+        same("...and uninsured", m.rateUninsured(), hm.rate(g, false));
+
+        same("the homes the movers carried into the cells that buy are HomeMarket.STAGE_HOMES", m.stageHomes(), hm.flow(HomeMarket.STAGE_HOMES));
+        same("...the homes the traders sought, TRADERS_SEEKING", m.seeking(), hm.flow(HomeMarket.TRADERS_SEEKING));
+        same("...bought, TRADERS_BOUGHT", m.bought(), hm.flow(HomeMarket.TRADERS_BOUGHT));
+        same("...traders who kept their homes, TRADERS_KEPT", m.kept(), hm.flow(HomeMarket.TRADERS_KEPT));
+        same("...homes put up to trade up, TRADED_UP", m.tradedUp(), hm.flow(HomeMarket.TRADED_UP));
+        same("...to trade down, TRADED_DOWN", m.tradedDown(), hm.flow(HomeMarket.TRADED_DOWN));
+        same("...and what their sales left the sellers, NET_TRADE", m.netTrade(), hm.flow(HomeMarket.NET_TRADE));
+        System.out.printf("   %s: a home costs %.0f (%.2f years of pay of %.0f), %.2f listed against %.2f sold: %.2f months; mortgage %.2f%% insured, %.2f%% not%n", which, m.price(),
+                m.priceOverIncome(), m.income(), m.listed(), m.soldHomes(), m.monthsForSale(), 100 * m.rateInsured(), 100 * m.rateUninsured());
+        if (!trades) return;
+
+        double seeking = hm.flow(HomeMarket.TRADERS_SEEKING), bought = hm.flow(HomeMarket.TRADERS_BOUGHT);
+        check(String.format("fixture: the month had stage traders (%.4f homes of stage movers, %.4f sought another door, %.4f bought one)", hm.flow(HomeMarket.STAGE_HOMES), seeking, bought),
+                seeking > 0 && bought > 0);
+        check(String.format("HO2's law as the view reads it: the homes bought and the homes kept are the homes sought (%.9g + %.9g, %.9g)", m.bought(), m.kept(), m.seeking()),
+                near(m.bought() + m.kept(), m.seeking()));
+        check(String.format("...and the homes put up to trade up and down are the homes bought (%.9g + %.9g, %.9g)", m.tradedUp(), m.tradedDown(), m.bought()),
+                near(m.tradedUp() + m.tradedDown(), m.bought()));
+    }
+
+    /** A city that sold no home: months' supply is infinite, the mean sale price and the price over pay are none, with nothing priced. */
+    static void noSale() {
+        Game g = emptyCity();
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        check("fixture: the empty city sold no home this month (" + soldHomes(hm) + ") and stands none (" + inv(g).homes() + ")", soldHomes(hm) == 0 && inv(g).homes() == 0);
+        HousingView.Homes h = HousingView.homes(g);
+        HousingView.Market m = h.market();
+        check("an empty city's homes are read without a figure for what no home is: priced " + m.priced() + ", price " + m.price() + ", sold " + m.soldHomes(),
+                m.priced() == 0 && m.price() == 0 && m.soldHomes() == 0 && m.soldValue() == 0 && m.soldAt() == 0);
+        check("...no home sold: months' supply is infinite (" + m.monthsForSale() + ") with " + m.listed() + " listed", m.monthsForSale() == Double.POSITIVE_INFINITY);
+        check("...no price over the pay either (" + m.priceOverIncome() + ")", m.priceOverIncome() == 0);
+        check("...no stage trader (" + m.stageHomes() + " moved, " + m.seeking() + " seeking)", m.stageHomes() == 0 && m.seeking() == 0 && m.bought() == 0 && m.kept() == 0);
+        check("...and no home owned (" + h.owning().homesOwned() + ", worth " + h.owning().homeValue() + "), so no loan to value (" + h.owning().loanToValue() + ")",
+                h.owning().homesOwned() == 0 && h.owning().homeValue() == 0 && h.owning().loanToValue() == 0);
+    }
+
+    /* ================ 13 ================ */
+
+    /** Every figure of the bank's books, against the getter it reads. */
+    static void creditFigures(Game g, String which) {
+        Bank bank = g.getBank();
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HousingView.Credit c = HousingView.credit(g);
+        same(which + ": the card book is Bank.getCardBook()", c.cardBook(), bank.getCardBook());
+        same("...the card's rate a year is Bank.cardRate() at the policy rate", c.cardRate(), bank.cardRate(g.getDebtManager().getPolicyRate()));
+        same("...under the city's cap, CreditRules' cardRateCap()", c.cardCap(), bank.credit().cardRateCap());
+        same("...the card debt of the families late, getHouseholdWatchedDebt()", c.cardLate(), bank.getHouseholdWatchedDebt());
+        same("...set aside against it, getHouseholdAllowance()", c.cardAllowance(), bank.getHouseholdAllowance());
+        same("...drawn this month, getLentToHouseholds()", c.cardDrawn(), bank.getLentToHouseholds());
+        same("...repaid, getRepaidByHouseholds()", c.cardRepaid(), bank.getRepaidByHouseholds());
+        same("...discharged in bankruptcy, HouseholdBalance.getWrittenOff()", c.chargedOff(), g.getHouseholdBalance().getWrittenOff());
+        check("...the households' stage, getHouseholdStage() (" + c.stage() + ")", c.stage() == bank.getHouseholdStage());
+        same("the home mortgage book is Bank.getHomeMortgageBook()", c.mortgageBook(), bank.getHomeMortgageBook());
+        same("...of it insured, getInsuredHomeMortgageBook()", c.insuredBook(), bank.getInsuredHomeMortgageBook());
+        same("...what the cohorts still owe is cohortLoans(true) and (false)", c.cohortsOwe(), hm.cohortLoans(true) + hm.cohortLoans(false));
+        same("...lent on homes this month, getHomeLent()", c.lent(), bank.getHomeLent());
+        same("...repaid, getHomeRepaid()", c.repaid(), bank.getHomeRepaid());
+        same("...interest paid, getHomeInterest()", c.interest(), bank.getHomeInterest());
+        same("...the bank's loss on homes not insured, getHomeWrittenOff()", c.writtenOff(), bank.getHomeWrittenOff());
+        same("...what the treasury paid for insured losses, HomeMarket.insuranceClaimed()", c.claimed(), hm.insuranceClaimed());
+        same("...the homes sold because their owners defaulted, closedHomes() of the default seller", c.defaultsSold(), hm.closedHomes(1 + HomeMarket.Kind.DEFAULT.ordinal()));
+        same("...the book not insured is the book less the insured", c.uninsuredBook(), Math.max(0, bank.getHomeMortgageBook() - bank.getInsuredHomeMortgageBook()));
+        same("...the late share of the card is the late debt over the book", c.lateShare(), bank.getCardBook() > 0 ? bank.getHouseholdWatchedDebt() / bank.getCardBook() : 0);
+    }
+
+    /** The bank's books, the figures against the getters and the mortgage book against what is owed on the homes (the owners' and the cohorts'). */
+    static void lending(Game g, String which) {
+        Bank bank = g.getBank();
+        HousingView.Credit c = HousingView.credit(g);
+        check(String.format("fixture: %s's bank holds home mortgages (%.2f) and a card book (%.2f)", which, bank.getHomeMortgageBook(), bank.getCardBook()),
+                bank.getHomeMortgageBook() > 0 && bank.getCardBook() >= 0);
+        creditFigures(g, which);
+        // The month's own defaults sold are a sliver the city's path decides (reported, not asserted): defaultSold() causes one at a size.
+        double defaulted = HomeMarketCheck.marketOf(g).closedHomes(1 + HomeMarket.Kind.DEFAULT.ordinal());
+        System.out.printf("   %s: the month sold %.9g defaulted homes (the view %.9g)%n", which, defaulted, c.defaultsSold());
+
+        // The book Game strikes in refreshBank() is the owners' loans and the cohorts': as the month left it, and as the bank strikes it now.
+        HousingView.Owning o = HousingView.owning(g);
+        double off = c.mortgageBook() - (o.owed() + c.cohortsOwe());
+        System.out.printf("   %s: the mortgage book as the month left it %.4f, the owners owe %.4f and the cohorts %.4f: off by %.6f%n", which, c.mortgageBook(), o.owed(), c.cohortsOwe(), off);
+        AshbourneMendsCheck.refreshBank(g);
+        HousingView.Credit s = HousingView.credit(g);
+        o = HousingView.owning(g);
+        check(String.format("%s: after the bank's strike, the mortgage book is what the owners owe and the cohorts (%.6f = %.6f + %.6f)", which, s.mortgageBook(), o.owed(), s.cohortsOwe()),
+                Math.abs(s.mortgageBook() - (o.owed() + s.cohortsOwe())) <= 1e-9 * Math.max(1, s.mortgageBook()));
+        check(String.format("...and its insured part is the owners' insured loans and the cohorts' (%.6f = %.6f + %.6f)", s.insuredBook(), o.insured(),
+                g.getSectors().realEstate().homeMarket().cohortLoans(true)),
+                Math.abs(s.insuredBook() - (o.insured() + g.getSectors().realEstate().homeMarket().cohortLoans(true))) <= 1e-9 * Math.max(1, s.insuredBook()));
+        creditFigures(g, which + " after the strike");
+        System.out.printf("   %s: card book %.0f at %.2f%% (cap %.2f%%), %.0f late, %.0f drawn and %.0f repaid; home mortgages %.0f (%.0f insured), %.0f lent, %.0f repaid, %.0f interest, %.0f written off%n",
+                which, s.cardBook(), 100 * s.cardRate(), 100 * s.cardCap(), s.cardLate(), s.cardDrawn(), s.cardRepaid(), s.mortgageBook(), s.insuredBook(), s.lent(), s.repaid(), s.interest(), s.writtenOff());
+    }
+
+    /**
+     * A defaulted home sold, at a size: the months of the fixtures sell a sliver of one (lending() asserts it), so one of the defaults' lots is
+     * sold through the market's own close to the richest cell that can pay, and the bank's books are read again. Nothing sold is reported, not asserted.
+     */
+    static void defaultSold(Game g, String which) {
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        HouseholdBalance bal = g.getHouseholdBalance();
+        int seller = 1 + HomeMarket.Kind.DEFAULT.ordinal();
+        double before = hm.closedHomes(seller);
+        List<Household> buyers = new ArrayList<>();
+        for (Household c : bal.cells()) if ((c instanceof WorkingHousehold || c instanceof RetiredHousehold) && c.households() > 0) buyers.add(c);
+        buyers.sort((a, b) -> Double.compare(b.savings() * b.households(), a.savings() * a.households()));
+        double sold = 0;
+        for (HomeMarket.Listing l : hm.list(g, hm.infos(g))) {
+            if (sold > 0 || l.cohort == null || l.cohort.kind != HomeMarket.Kind.DEFAULT || !(l.left > 0)) continue;
+            for (Household b : buyers) {
+                for (double q = l.left; q > 1e-3 && sold == 0; q /= 4) sold = hm.close(g, l, q, b.key(), 0).homes();
+                if (sold > 0) break;
+            }
+        }
+        double closed = hm.closedHomes(seller);
+        if (!(sold > 0)) {
+            System.out.printf("   %s: no defaulted home could be sold (%d cohorts of the kind, %d buyers): defaultsSold is %.4f and not asserted%n", which,
+                    hm.cohorts().stream().filter(c -> c.kind == HomeMarket.Kind.DEFAULT).count(), buyers.size(), closed);
+            return;
+        }
+        check(String.format("fixture: a defaulted home sold through the market's close (%.6f homes, the month's defaults sold %.6f, %.6f before)", sold, closed, before), closed > before);
+        check(String.format("the view counts the homes sold because their owners defaulted (%.6f)", HousingView.credit(g).defaultsSold()), HousingView.credit(g).defaultsSold() > 0);
+        creditFigures(g, which + " with a defaulted home sold");
+        check("...and the sale is in the month's sales as the market has it (sold " + HousingView.of(g).sales().soldHomes() + ")", HousingView.of(g).sales().soldHomes() >= sold - 1e-9);
     }
 }
