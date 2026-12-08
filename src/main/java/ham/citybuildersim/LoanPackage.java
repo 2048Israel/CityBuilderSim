@@ -726,7 +726,6 @@ public final class LoanPackage {
             cardBefore = book;
         }
 
-        /** Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. */
         /**
          * What a buyer pays per 100 at its yield: the price, a negative curve read as no negative yield; nothing (no bid) where its curve is not
          * a figure, as the city's is in a month whose treasury's cash was not one (CapitalFlowCheck), so the month sells to the other buyer or not at all.
@@ -735,6 +734,7 @@ public final class LoanPackage {
             return Double.isFinite(yearly) ? price(cash, Math.max(0, yearly)) : 0;
         }
 
+        /** Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. */
         private double place(Game g, Kind kind, Buyer buyer, HomeContracts.Contract c, double cityLent, double piece, double price, double lax) {
             if (!(piece > 0) || !(c.owes > 0)) return 0;
             Sold s = new Sold();
