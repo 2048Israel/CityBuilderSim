@@ -52,7 +52,49 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
 
 ## 2. The calls (★), each taken as recommended
 
-(filled as built)
+- ★ **Which wires a home pays: the commerce class, energy plus both wires.** A home is on the distribution grid, so it
+  pays what commerce pays: the energy, transmission (1.885¢) and distribution (4.053¢), AEO2026 table 8, through
+  `Sector.lowVoltageBill()`, the one formula `getElectricityCost()` uses. The real residential figure is higher: 17.30¢
+  a kWh in 2025 against 13.63¢ for all classes (the study's history table, EIA), about 27% over, most of it the
+  distribution grid's cost per meter on a home's smaller draw; table 8 does not split the residential class's own
+  wires. No third class: the game's home pays the commercial price, about a fifth under the real residential one.
+- ★ **Electrification over time: the game has the share, so a home on the lamp pays nothing.** `HomeFuel`'s lampShare
+  (consumption.json's lamp row: the urban homes lit by kerosene, 0.96 in 1900 falling to 0 by 1961, in a city founded
+  the 1900 way; 0 in a default-founded city) is the homes not on the grid. The bill is struck on the electrified share,
+  `1 - lampShare`, so a home buys either lamp oil (HomeFuel) or power, never both. The draw is not touched: a lamp-lit
+  home's draw is still served (the merit order) and, Real Estate no longer paying it, billed to nobody, which the
+  queued HDY1 ends. The game's shares against the history table: 0.948 lamp-lit in 1900 (month 12 of the default
+  playtest), 0.825 in 1909, 0.436 in 1919, 0.049 in 1939 (urban homes, the table's 8% in 1907 and 68% in 1930 being
+  all US homes, farms with them).
+- ★ **The homes' draw is billed as it is, and queued (HDY1).** It is unreal both ways. Today it is light per flat: a
+  House draws 720 kWh a month (US mean about 860, EIA), a studio 72 and a low-rise flat 286 a dwelling (US apartments
+  about 500-600). Before 1950 it is far too heavy: the default playtest's homes draw 360-520 kWh a household a month
+  from 1900 to 1939 (the probe below), where a US residential customer used about 22 kWh a month in 1912 and 46 in
+  1930 (264 and 547 kWh a year, Historical Statistics of the US, the residential customers' use). The draw moves the
+  merit order, so it is not changed here: HDY1, the homes' draw by the year and the electrified share.
+- ★ **The vacant doors stay the landlord's.** Real Estate is billed its homes' draw less the households' (floored at
+  0): the vacant doors, the estates' and leavers' homes, and its other buildings, as a landlord pays a vacant unit's
+  power.
+- ★ **The rent's carry, the owner's costs and the parking's common cost drop the power; the lender's heat keeps it.**
+  The tenant pays its own power now, so it is no part of what a home costs its landlord to hold (`CarryParts.total()`:
+  the rent's floor, the build hurdle, the lender's operating income), nor of an owner's cost or a common home's fee
+  paid to Real Estate, nor of the parking pool's share of the building (the households pay the building's whole draw
+  by the dwellings' cost weights, the garage's with it). The landlord's yield, .058, is a market gross yield (Global
+  Property Guide, Canada), struck on rents that mostly leave the tenant its own power: about three quarters of US
+  renters pay some or all of their utilities themselves (Harvard JCHS on the 2011 AHS). The lender's GDS keeps the
+  heat (`HomeMarket`'s `heat`): a lender counts the heating cost whoever is billed it.
+- ★ **The money's path is the households' other bills'.** Struck at the month's end on the draw and the struck book the
+  next statements strike at, paid at the next settlement as a fixed bill beside the parking, booked by the utility in
+  full that same month (`setBilledRevenue`, the treasury's servicesNet, one audit window), `MoneyAudit` `+ utilities
+  HomePower`; what a household cannot fund is its Unfunded line, as every bill a seller books in full (HL1, mended by
+  HL2). A cell struck a bill and emptied before the settlement is billed nothing and booked nothing.
+- ★ **consumption.json carries no power line**, so the bill replaces nothing: its only home rows are lampShare and
+  coalShare, HomeFuel's lamp oil and coal, and the lamp share is the bill's complement.
+- ★ **No format bump.** A save from before has no bills: the first month after its load bills the homes nothing, and
+  Real Estate is not billed for them either. Incomplete, not wrong.
+- ★ **The screen line** (HO5 shipped first, 0.9.302, merged): "Power for the home" on a household's statement and
+  "Power for the homes" on a tier's, after the parking, through `HouseholdAccounts.feePartsFor().power()` and
+  `getRowPower()`; the eighth fee part of the household flow (`HouseholdFlow.POWER`, the power-pole icon).
 
 ## 3. Measured
 

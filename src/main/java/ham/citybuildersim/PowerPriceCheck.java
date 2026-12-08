@@ -118,6 +118,8 @@ public class PowerPriceCheck {
         double coalHeld;
         /** After: the fuel paid, the margin's terms, the treasury's line. */
         double fuelLocal, fuelImported, upkeep, revenue, payroll, bought, income, waterIncome, net, treasury, charges, waterPower;
+        /** Before: the kW the households' homes were measured at and the share the grid lights, their bills struck at it; after: what their settlement billed (PW8). */
+        double homesKw, homesLit, homesStruck, homesBilled;
         /** After: the coal drawn for the city this month: units from Coal Mining, units from the world, what each cost. */
         double localUnits, importedUnits, localCost, importedCost;
         /** After: the exchange rate, Coal Mining's statement's coal sold at home, the coal row of the dispatch the month ended on. */
@@ -219,6 +221,9 @@ public class PowerPriceCheck {
         }
         Sector coal = g.getSectors().byKey(Sectors.COAL_MINING);
         st.coalHeld = coal.getStock(Good.THERMAL_COAL);
+        st.homesKw = g.getHomePower().measuredKw();
+        st.homesLit = 1 - g.getHomeFuel().getLampShare();
+        st.homesStruck = g.getHomePower().pendingTotal();
         quietly(() -> g.simulateMonths(1));
         for (Sector s : g.getSectors().all()) st.bills.put(s.key(), s.statement().electricity);
         st.struckAfter = u.getStruckBook();
@@ -234,6 +239,7 @@ public class PowerPriceCheck {
         st.net = g.getServicesManager().getServiceNetIncome();
         st.treasury = g.getEconomyManager().getUtilityIncome();
         st.charges = g.getEconomyManager().getSectorElectricityCharges();
+        st.homesBilled = g.getHouseholdBalance().getLastPowerBilled();
         double[] d = cityDraw(g, Good.THERMAL_COAL);
         st.localUnits = d[0]; st.importedUnits = d[1]; st.localCost = d[2]; st.importedCost = d[3];
         st.exchange = g.getMarkets().getExchangeRate();
@@ -618,7 +624,10 @@ public class PowerPriceCheck {
         check("fixture: the coal the plants burned was hauled, and the utility paid the freight of it (PFR1)", freight > 0 && freight < fuelBill, f(freight) + " against a fuel bill of " + f(fuelBill));
         check("the electricity income is revenue less payroll less the power bought less the fuel bill less its freight, and the water works' power sold to the water's books, to 1e-9",
                 near(st.income, want, 1e-9) || Math.abs(st.income - want) <= 1e-9 * st.revenue, f(st.income) + " against " + f(want));
-        check("the revenue is what the sectors' statements charged for electricity", near(st.revenue, st.charges, 1e-12), f(st.revenue) + " against " + f(st.charges));
+        // PW8: the households pay their homes' power to the utility beside the sectors' statements (HomePower).
+        check("fixture: the town's households were billed for their homes' power (PW8)", st.homesBilled > 0, f(st.homesBilled));
+        check("the revenue is what the sectors' statements charged for electricity and the households' bills for their homes' (PW8)",
+                near(st.revenue, st.charges + st.homesBilled, 1e-12), f(st.revenue) + " against " + f(st.charges) + " and " + f(st.homesBilled));
         check("the services' net the treasury takes is the electricity income and the water income, to 1e-9",
                 Math.abs(st.net - (st.income + st.waterIncome)) <= 1e-9 * Math.max(Math.abs(st.net), st.revenue), f(st.net));
         UtilitiesHandler u = c.u;
@@ -722,6 +731,11 @@ public class PowerPriceCheck {
             // The revenue: every billed class's kWh served at its price a kWh, the high-voltage share at the energy and the long wires.
             double served = 0;
             for (double[] h : st.held.values()) served += h[0] * h[1] * season * hours * (commerceKwh * (1 - h[2]) + industryKwh * h[2]);
+            // ...and since PW8 the households' homes, the share the grid lights at the commerce class's price, Real Estate's ratio (the strike's).
+            double[] estate = st.held.get(Sectors.REAL_ESTATE);
+            served += st.homesKw * st.homesLit * estate[1] * season * hours * commerceKwh;
+            check("fixture: in " + name + " the households' homes drew power and were billed what was struck (PW8)",
+                    st.homesKw > 0 && st.homesBilled > 0 && near(st.homesBilled, st.homesStruck, 1e-9), f(st.homesBilled) + " against " + f(st.homesStruck));
             check(name + ": the utility's revenue is every billed class's kWh served at its price, so its margin no longer takes the season's kWh, to 1e-9",
                     near(st.revenue, served, 1e-9) || Math.abs(st.revenue - served) <= 1e-9 * st.revenue, f(st.revenue) + " against " + f(served));
             System.out.printf("   %s: season %.4f, Retail %s kWh billed %s (the mean-kWh bill %s), the revenue %s%n",
