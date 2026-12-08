@@ -98,7 +98,31 @@ Sources: [Demographia International Housing Affordability 2025](https://blogs.ch
 
 ## 5. Checks
 
-(filled in as they run)
+- **HousingViewCheck** (alone): 551 checks, 0 failed, 16 s. Sections 11-13 pin each figure of `homes()` to its getter
+  on the played city, the trading city (a stage trade made in the month) and the empty city, and on the city reloaded
+  (only the month's charged-off card differs: `lastWrittenOff` is not saved, a live figure). The played city's book is
+  off by its cohorts' loans before `AshbourneMendsCheck.refreshBank` strikes it (the fixture takes the cohorts in after
+  its month) and exact after.
+- **MoneyPagesCheck 17** (the books' words are the view's, both forms, three states): alone 172 OK; the whole
+  harness 1,949 OK.
+- **KeptCheck 115** (alone, through a scratch driver on KeptCheck's own played city, month 605: 431 owners of 2,860
+  households, owing $24.6M; the card book $32.3k): 34 OK. THEIR HOMES and the families' two books keep their nodes and
+  say the view's words across four months, wide and in the panel, the scroll held at the foot.
+- **Timing, the laptop's A/B** (`KeptTimingCheck.pageCost` through a scratch driver, `target/ho5-ab/`, not in the
+  repository, on KeptCheck's played city at month 605; main df3cb0b41 from a spare worktree and HO5 alternating, the
+  pick's harnesses running one at a time beside them). The kept month, median of 9, ms:
+
+  | page | main | HO5 | main | HO5 | budget (on the box) |
+  |---|---|---|---|---|---|
+  | Household money, wide | 28.9 | 28.5 | 28.7 | 33.2 | KEPT_HOUSEHOLD_MS 8 |
+  | Lending, wide | 13.2 | 19.3 | 17.3 | 20.0 | KEPT_BANK_MS 12 |
+  | Household money, panel | 21.5 | 20.9 | 25.5 | 28.5 | KEPT_HOUSEHOLD_MS 8 |
+  | Lending, panel | 14.5 | 14.9 | 13.2 | 16.1 | KEPT_BANK_MS 12 |
+
+  Household money is within main's spread; Lending costs 2-5 ms more wide and up to 3 in the panel on the laptop, the
+  two cards' own text, CSS and layout: `HousingView.homes()` itself costs 0.26-0.31 ms a call warm (`of` 0.08-0.10,
+  `owning` 0.13, `credit` 0.005). The laptop runs 3-4 times the box's milliseconds; the box's hard run below is the
+  verdict. No bound was loosened.
 
 ## For the manual
 
