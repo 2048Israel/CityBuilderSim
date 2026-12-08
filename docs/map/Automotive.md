@@ -1,6 +1,6 @@
-# Automotive.java - 315 lines · 8 methods · 3 constants · sectors
+# Automotive.java - 337 lines · 9 methods · 3 constants · sectors
 
-`ham/citybuildersim/sectors/Automotive.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Automotive.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The automobile industry. THE THIRTEENTH SECTOR (2026-09-16, Jerus's call).
 > 
@@ -63,7 +63,7 @@
 > short of vans cannot move what it makes, and a railway with track and no
 > locomotives carries nothing. See claude/the-railway.md for where that goes.
 
-**Uses:** [Good](Good.md) (22), [BusinessInvestment](BusinessInvestment.md) (8), [Game](Game.md) (5), [Formats](Formats.md) (4), [Sector](Sector.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [BuildingType](BuildingType.md) (1), [NewUnit](NewUnit.md) (1)
+**Uses:** [Good](Good.md) (22), [BusinessInvestment](BusinessInvestment.md) (9), [Game](Game.md) (5), [Formats](Formats.md) (4), [Sector](Sector.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [NewUnit](NewUnit.md) (2), [BuildingType](BuildingType.md) (1), [SpreadPlanner](SpreadPlanner.md) (1)
 
 **Used by (4):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CarCheck](CarCheck.md), [Sectors](Sectors.md)
 
@@ -72,7 +72,7 @@
 | line | section |
 |---:|---|
 | 150 | PLANNING - can the city supply it, and then is it worth it |
-| 268 | · the screen |
+| 290 | · the screen |
 
 ## Constants
 
@@ -86,10 +86,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 77 | 239 | **type** `public final class Automotive extends Sector` | The automobile industry. |
+| 77 | 261 | **type** `public final class Automotive extends Sector` | The automobile industry. |
 | 134 | 15 | `public Automotive()` |  |
 
-### PLANNING - can the city supply it, and then is it worth it (lines 150-267)
+### PLANNING - can the city supply it, and then is it worth it (lines 150-289)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -98,11 +98,12 @@
 | 173 | 74 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Manufacturing's shape - the best template by profit over cost, floored on staffing - with a supply gate in front of it, the mills' shape to 0.7.119. |
 | 262 | 1 | `public double[] retirementDemandAndCapacity(Game game)` | A price taker with nobody at home to sell to - YET. |
 | 266 | 1 | `public boolean bleedsWhileLent()` | With no demand reading it shrinks on its losses alone, so it sells plant while still lent (AQ1: GW1's seed 2 lent it 92 months of them). |
+| 283 | 6 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more of its plants would clear a month: the maker's estimate and its bulk legs (Sector's), less what it buys abroad that is not a good, its consumables at the exchange factor (SpreadPlanner.ownCosts(), as Man... |
 
-### the screen (lines 268-315)
+### the screen (lines 290-337)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 271 | 1 | `public boolean hasPlantBlock()` |  |
-| 274 | 41 | `public List<Sector.Line> ownLines(Game game)` |  |
+| 293 | 1 | `public boolean hasPlantBlock()` |  |
+| 296 | 41 | `public List<Sector.Line> ownLines(Game game)` |  |
 

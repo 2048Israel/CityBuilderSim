@@ -1,6 +1,6 @@
 # WholesaleFundingCheck.java - 759 lines · 22 methods · 26 constants · harnesses
 
-`ham/citybuildersim/WholesaleFundingCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WholesaleFundingCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The bank's own wholesale spread, a twelve-month ladder and a market closed to an insolvent bank (BFW1), and the
 > increment on the window's overdue principal (BWP1).

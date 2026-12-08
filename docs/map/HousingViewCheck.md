@@ -1,6 +1,6 @@
 # HousingViewCheck.java - 1,147 lines · 42 methods · 2 constants · harnesses
 
-`ham/citybuildersim/HousingViewCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingViewCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The Real Estate page's homes as figures and as a picture (REU1): HousingView's every figure against the getter it reads, and
 > HousingPicture's boxes to scale and its words against those figures, each on a city built to cause the condition.

@@ -1,6 +1,6 @@
 # SankeyPane.java - 860 lines · 54 methods · 14 constants · interface
 
-`ham/citybuildersim/ui/SankeyPane.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SankeyPane.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms
 > and pans. Trade's river and a sector's Operations are drawn on it, and every flow a later screen adds (the Bank's sheet,

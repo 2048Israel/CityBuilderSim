@@ -1,6 +1,6 @@
 # BorrowBench.java - 434 lines · 70 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/BorrowBench.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BorrowBench.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
 
 > The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map,
 > read as the player reads them - the words on show - and pressed as the player presses them.
