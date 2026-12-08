@@ -1,4 +1,4 @@
-# IslandChip.java - 48 lines · 2 methods · 2 constants · interface
+# IslandChip.java - 49 lines · 2 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/IslandChip.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 31 | **type** `public final class IslandChip` | The chip the map draws on a landmass no port links: its lines of amber mono caption on a dark rounded plate the width of the longer line (MT1, BK1-L). |
+| 18 | 32 | **type** `public final class IslandChip` | The chip the map draws on a landmass no port links: its lines of amber mono caption on a dark rounded plate the width of the longer line (MT1, BK1-L). |
 | 20 | 1 | `private IslandChip()` |  |
-| 32 | 16 | `public static void draw(GraphicsContext gc, Font font, String[] lines, double x, double y, double viewWidth, ToDoubleFunction<S...` | One chip's plate and lines centred on (x, y), kept inside a view `viewWidth` wide; `width` measures a line in `font`. |
+| 32 | 17 | `public static void draw(GraphicsContext gc, Font font, String[] lines, double x, double y, double viewWidth, ToDoubleFunction<S...` | One chip's plate and lines centred on (x, y), kept inside a view `viewWidth` wide and the canvas's height; `width` measures a line in `font`. |
 
