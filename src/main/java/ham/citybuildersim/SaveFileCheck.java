@@ -182,6 +182,7 @@ public class SaveFileCheck {
         rentWeightsCrossASave();
         hungerMeasuredChecks();
         parkingCrossesASave();
+        homePowerCrossesASave();
         homesCrossASave();
         cityWeightCrossesASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
@@ -5521,6 +5522,80 @@ public class SaveFileCheck {
         quietly(() -> old.loadGameSave(11));
         assertTrue("(c) a save without the key loads, and its month's parking bill is none",
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
+    }
+
+    /**
+     * PW8: the homes' power crosses a save. HomePowerCheck's own city (PowerPriceCheck.town: 400 homes drawing HOME_KW, so the coal plant is the
+     * margin), played to a month in which the households were billed their homes' power and a bill stands struck for the next settlement. The
+     * saved struck and settled bills (HomePower.State), the settlement's figures (HouseholdBalance's lastPowerBilled and its rows') and the
+     * utility's revenue they became must read back as the live city's, and ONE more month on each must bill and book alike: the loaded
+     * city's struck bills are the ones the next settlement pays out, so a bill lost in the save is a month that bills nothing.
+     */
+    static void homePowerCrossesASave() throws Exception {
+        System.out.println("--- the homes' power crosses a save (PW8) ---");
+        Game live = quietlyGet(() -> PowerPriceCheck.town("savefile-homepower", false, 0)).g;
+        for (int i = 0; i < PowerPriceCheck.WARM; i++) quietly(() -> live.simulateMonths(1));
+        // The bills settle a month after they are struck: a month or two more if the first settlement billed none yet.
+        for (int i = 0; i < 4 && !(live.getHouseholdBalance().getLastPowerBilled() > 0 && live.getHomePower().pendingTotal() > 0); i++)
+            quietly(() -> live.simulateMonths(1));
+        HomePower lp = live.getHomePower();
+        UtilitiesHandler lu = live.getServicesManager().getUtilitiesHandler();
+        double billed = live.getHouseholdBalance().getLastPowerBilled(), revenue = lu.getElectricityRevenue();
+        assertTrue("fixture: the households were billed power (" + billed + "), a bill stands struck (" + lp.pendingTotal() + ") and the last settlement's stands (" + lp.settledTotal()
+                + "), and the utility sold electricity (" + revenue + ")",
+                billed > 0 && lp.pendingTotal() > 0 && lp.settledTotal() > 0 && revenue > 0);
+        assertTrue("the city with its power billed saves", quietlyGet(() -> live.saveGame(10, "homepower")).ok);
+
+        Game back = new Game(live.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        assertTrue("...and loads", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
+        // PowerPriceCheck.town() set the House's draw on the live city's template, which a save does not carry (the templates are the build's): the
+        // loaded city has to be given the same draw, and its economy to read the templates again (the sectors' draws and the homes' measure it took at the
+        // load were the template's own), or its homes draw a few hundred kW where the live city's draw eleven thousand and every month after the load is another city's.
+        int draw = live.getBuildingManager().getTemplateByName("House").getElectricityConsumption();
+        back.getBuildingManager().getTemplateByName("House").setElectricityConsumption(draw);
+        quietly(() -> back.getEconomyManager().setElectricityConsumption());
+        assertTrue("fixture: the loaded city's House draws what the live city's does (" + draw + " kW)",
+                draw == (int) Math.ceil(PowerPriceCheck.HOME_KW) && back.getBuildingManager().getTemplateByName("House").getElectricityConsumption() == draw);
+        homePowerReadsAlike("(a) the loaded city", live, back);
+
+        // One more month on each: the struck bills the load restored are settled and billed, and the next are struck, as the live city's.
+        quietly(() -> live.simulateMonths(1));
+        quietly(() -> back.simulateMonths(1));
+        assertTrue("fixture: the month after plays on both and bills power (" + live.getHouseholdBalance().getLastPowerBilled() + ")",
+                back.getMonth() == live.getMonth() && live.getHouseholdBalance().getLastPowerBilled() > 0);
+        homePowerReadsAlike("(b) one month on, the loaded city", live, back);
+    }
+
+    /** The most one figure of the loaded city's power may differ from the live city's: a cent (MoneyAudit's), the unit the money is kept to. */
+    static final double HOME_POWER_GAP = MoneyAudit.CENT;
+
+    /** The homes' power as the two cities hold it: the struck and the settled bills by cell, the settlement's total and rows, and the utility's electricity revenue. */
+    static void homePowerReadsAlike(String who, Game live, Game back) {
+        HomePower lp = live.getHomePower(), bp = back.getHomePower();
+        assertTrue(who + "'s struck bills are the live city's cells (" + lp.pending().size() + ")", lp.pending().keySet().equals(bp.pending().keySet()));
+        assertTrue(who + "'s struck bills are the live city's, to the cent (" + lp.pendingTotal() + " against " + bp.pendingTotal() + ")",
+                mapGap(lp.pending(), bp.pending()) <= HOME_POWER_GAP && Math.abs(lp.pendingTotal() - bp.pendingTotal()) <= HOME_POWER_GAP);
+        assertTrue(who + "'s settled bills are the live city's cells (" + lp.settled().size() + ")", lp.settled().keySet().equals(bp.settled().keySet()));
+        assertTrue(who + "'s settled bills are the live city's, to the cent (" + lp.settledTotal() + " against " + bp.settledTotal() + ")",
+                mapGap(lp.settled(), bp.settled()) <= HOME_POWER_GAP && Math.abs(lp.settledTotal() - bp.settledTotal()) <= HOME_POWER_GAP);
+        HouseholdBalance lhb = live.getHouseholdBalance(), bhb = back.getHouseholdBalance();
+        assertTrue(who + "'s settlement billed the households what the live city's did (" + lhb.getLastPowerBilled() + " against " + bhb.getLastPowerBilled() + ")",
+                Math.abs(lhb.getLastPowerBilled() - bhb.getLastPowerBilled()) <= HOME_POWER_GAP);
+        double rowGap = 0;
+        for (int r = 0; r < Household.ROWS; r++) rowGap = Math.max(rowGap, Math.abs(lhb.getLastPowerByRow(r) - bhb.getLastPowerByRow(r)));
+        assertTrue(who + "'s every row's power bill is the live city's, to the cent (worst row " + rowGap + ")", rowGap <= HOME_POWER_GAP);
+        double lr = live.getServicesManager().getUtilitiesHandler().getElectricityRevenue(), br = back.getServicesManager().getUtilitiesHandler().getElectricityRevenue();
+        assertTrue(who + "'s utility booked the live city's electricity revenue, to the cent (" + lr + " against " + br + ")", Math.abs(lr - br) <= HOME_POWER_GAP);
+    }
+
+    /** The worst gap between two maps' figures over the cells of both (a cell one lacks reads as nothing). */
+    static double mapGap(java.util.Map<String, Double> a, java.util.Map<String, Double> b) {
+        double worst = 0;
+        java.util.Set<String> cells = new java.util.TreeSet<>(a.keySet());
+        cells.addAll(b.keySet());
+        for (String c : cells) worst = Math.max(worst, Math.abs(a.getOrDefault(c, 0.0) - b.getOrDefault(c, 0.0)));
+        return worst;
     }
 
     /** The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). */

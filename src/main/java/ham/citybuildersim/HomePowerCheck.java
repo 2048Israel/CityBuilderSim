@@ -184,12 +184,9 @@ public class HomePowerCheck {
         Struck(Town town) { this.town = town; }
     }
 
-    /** The cells' pending bills, off the state a save would carry (HomePower keeps the map to itself). */
+    /** The cells' pending bills, a copy of HomePower.pending() (PW8). */
     static Map<String, Double> pendingOf(HomePower hp) {
-        HomePower.State s = hp.forSave();
-        Map<String, Double> out = new TreeMap<>();
-        for (int i = 0; i < s.pendingCells.length; i++) out.put(s.pendingCells[i], s.pendingBills[i]);
-        return out;
+        return new TreeMap<>(hp.pending());
     }
 
     /** Runs the month that strikes the bills and reads what stood at its end. */

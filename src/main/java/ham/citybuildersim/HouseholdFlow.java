@@ -6,7 +6,7 @@ import java.util.List;
  * A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out
  * of work at its table (HF1) and a pension
  * where the household has one, into the tax and the take-home; the take-home into the rent, the shopping basket,
- * the fuel, fares and fees, and the month's left over, a closing band; the fees into their seven parts
+ * the fuel, fares and fees, and the month's left over, a closing band; the fees into their eight parts
  * (HouseholdAccounts.feePartsFor()), so no band is a remainder. And a tier's month, every household of it, from the
  * accounts' rows.
  *
@@ -28,9 +28,9 @@ public final class HouseholdFlow {
     public static final String WAGES = "wages", PENSION = "pension", BENEFITS = "benefits", TAX = "tax",
             TAKE_HOME = "take-home", RENT = "rent", SHOP = "shop", FEES = "fees", LEFT = "left", SHORT = "short",
             CARE = "care", FARES = "fares", FUEL = "fuel", INTEREST = "interest", BANK = "bank", HOME_FUEL = "home fuel",
-            PARKING = "parking", FOOD_AID = "food aid";
+            PARKING = "parking", POWER = "power", FOOD_AID = "food aid";
     /** The fee parts' keys, in the order the flow stacks them and the statement prints them. */
-    public static final List<String> FEE_PARTS = List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING);
+    public static final List<String> FEE_PARTS = List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING, POWER);
     /** The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). */
     public static final String TAX_DOOR = "Taxes", HOMES_DOOR = "Homes";
     /** The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). */
@@ -59,14 +59,14 @@ public final class HouseholdFlow {
         b.close(TAKE_HOME,
                 new Sankey.Node(SHORT, SHORT_WORDS, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
                 new Sankey.Node(LEFT, "Left over", 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month leaves to put by"));
-        parts(b, f.fuel(), f.fares(), f.careAndSchool(), f.bankFees(), f.interest(), f.homeFuel(), f.parking());
+        parts(b, f.fuel(), f.fares(), f.careAndSchool(), f.bankFees(), f.interest(), f.homeFuel(), f.parking(), f.power());
         return b.build();
     }
 
     /**
      * A tier's month, every household of it, from the accounts' rows (getRowWages() and the rest): the wages, the
      * pensions and the benefits in; the tax and the levies on pay; the rent, the basket, the food vouchers' part of
-     * it, and the fees by the same seven parts, the row's own; and what is left, the closing band.
+     * it, and the fees by the same eight parts, the row's own; and what is left, the closing band.
      */
     public static Sankey ofTier(HouseholdAccounts hh, int row) {
         Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
@@ -85,13 +85,13 @@ public final class HouseholdFlow {
         b.flow(FOOD_AID, TAKE_HOME, hh.getRowFoodAssistance(row));
         double care = hh.getRowHealthcare(row) + hh.getRowTuition(row);
         double fees = hh.getRowFuel(row) + hh.getRowFares(row) + care + hh.getRowAccountFees(row) + hh.getRowInterest(row)
-                + hh.getRowHomeFuel(row) + hh.getRowParking(row);
+                + hh.getRowHomeFuel(row) + hh.getRowParking(row) + hh.getRowPower(row);
         spend(b, hh.getRowRent(row), hh.getRowShopping(row), fees);
         b.close(TAKE_HOME,
                 new Sankey.Node(SHORT, SHORT_WORDS, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
                 new Sankey.Node(LEFT, "Left over", 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month leaves to put by"));
         parts(b, hh.getRowFuel(row), hh.getRowFares(row), care, hh.getRowAccountFees(row), hh.getRowInterest(row),
-                hh.getRowHomeFuel(row), hh.getRowParking(row));
+                hh.getRowHomeFuel(row), hh.getRowParking(row), hh.getRowPower(row));
         return b.build();
     }
 
@@ -105,14 +105,15 @@ public final class HouseholdFlow {
         b.flow(TAKE_HOME, FEES, fees);
     }
 
-    /** The fees' seven parts, in FEE_PARTS' order. */
+    /** The fees' eight parts, in FEE_PARTS' order. */
     private static void parts(Sankey.Builder b, double fuel, double fares, double care, double bank, double interest,
-                              double homeFuel, double parking) {
-        String[] labels = {"Fuel to work", "Fares", "Care and school fees", "Bank fees", "Interest", "Home fuel", "Parking"};
+                              double homeFuel, double parking, double power) {
+        String[] labels = {"Fuel to work", "Fares", "Care and school fees", "Bank fees", "Interest", "Home fuel", "Parking", "Power"};
         String[] notes = {"the drivers' petrol", "transit's tickets", "the clinic's and the schools' fees", "the bank's account fee",
-                "on what the household owes", "the homes' lamp oil and coal", "the bays the household leases"};
-        double[] amounts = {fuel, fares, care, bank, interest, homeFuel, parking};
-        String[] tones = {"BUSINESS", "BUSINESS_LIGHT", "BUSINESS_DARK", "MONEY_DARK", "MONEY", "BUSINESS_LIGHT", "BUSINESS_DARK"};
+                "on what the household owes", "the homes' lamp oil and coal", "the bays the household leases",
+                "the homes' electricity, to the utility"};
+        double[] amounts = {fuel, fares, care, bank, interest, homeFuel, parking, power};
+        String[] tones = {"BUSINESS", "BUSINESS_LIGHT", "BUSINESS_DARK", "MONEY_DARK", "MONEY", "BUSINESS_LIGHT", "BUSINESS_DARK", "MONEY_LIGHT"};
         for (int i = 0; i < amounts.length; i++) {
             b.node(FEE_PARTS.get(i), labels[i], 3, tones[i], Sankey.Icon.COIN, null, false, notes[i]);
             b.flow(FEES, FEE_PARTS.get(i), amounts[i]);

@@ -112,6 +112,12 @@ public final class HomePower {
         return bill == null ? 0 : bill / count;
     }
 
+    /** The bills struck for the next settlement, by cell (an unmodifiable view). */
+    public Map<String, Double> pending() { return Collections.unmodifiableMap(pending); }
+
+    /** The bills the last settlement billed, by cell (an unmodifiable view). */
+    public Map<String, Double> settled() { return Collections.unmodifiableMap(settled); }
+
     /** The whole of what the last settlement billed. */
     public double settledTotal() { return sum(settled); }
 
