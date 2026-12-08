@@ -1,0 +1,6 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (97s)
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      6 changed (5 of them the generated docs)
+    ?? docs/studies/uxe2/trace/review-production-classes.csv

@@ -33,6 +33,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 import javafx.scene.text.TextAlignment;
+import javafx.scene.text.Text;
 
 /**
  * The Rankings tab: the active city on a board of the real world's nations and city regions (or of the
@@ -1572,7 +1573,11 @@ final class RankingsScreen {
     }
 
     /** The rank over the years drawn on one canvas: no nodes to the point, and it draws again when its width moves. */
-    private static final class RankLine extends Pane {
+    static final class RankLine extends Pane {
+
+        /** An endpoint rank as the canvas drew it, read by the edge harness. */
+        record Word(String text, double dot, double x, double width) { }
+        final List<Word> drawnWords = new ArrayList<>();
 
         static final double H = 76, SIDE = 36, TOP = 12, BOTTOM = 18, YEAR_GAP = 40;
 
@@ -1604,6 +1609,7 @@ final class RankingsScreen {
 
         private void draw(double w) {
             if (!(w > 0) || points.size() < 2) return;
+            drawnWords.clear();
             canvas.setWidth(w);
             GraphicsContext gc = canvas.getGraphicsContext2D();
             gc.clearRect(0, 0, w, H);
@@ -1646,8 +1652,10 @@ final class RankingsScreen {
             gc.setTextBaseline(VPos.CENTER);
             gc.setTextAlign(TextAlignment.RIGHT);
             gc.fillText("#" + points.get(0).rank(), xs[0] - 6, ys[0]);
+            drawnWords.add(rankWord(points.get(0).rank(), xs[0], xs[0] - 6, true));
             gc.setTextAlign(TextAlignment.LEFT);
             gc.fillText("#" + points.get(n - 1).rank(), xs[n - 1] + 6, ys[n - 1]);
+            drawnWords.add(rankWord(points.get(n - 1).rank(), xs[n - 1], xs[n - 1] + 6, false));
 
             // The years along the bottom: every few points so that two labels are never closer than YEAR_GAP, and always the last.
             gc.setFont(years);
@@ -1660,6 +1668,13 @@ final class RankingsScreen {
                 gc.fillText(String.valueOf(CityCalendar.yearOf(points.get(i).month())), xs[i], bottom + 7);
             }
             gc.fillText(String.valueOf(CityCalendar.yearOf(points.get(n - 1).month())), xs[n - 1], bottom + 7);
+        }
+
+        private Word rankWord(int rank, double dot, double at, boolean right) {
+            Text measure = new Text("#" + rank);
+            measure.setFont(ranks);
+            double width = measure.getLayoutBounds().getWidth();
+            return new Word(measure.getText(), dot, right ? at - width : at, width);
         }
     }
 

@@ -135,7 +135,7 @@ public final class BorrowBench {
         return fx(() -> { Button b = button(on); return b == null ? null : FrameBench.box(b); });
     }
 
-    /** The words a surface and its quote cannot show whole: cut short with an ellipsis. */
+    /** The words a surface and its quote cannot show whole: cut short with either ellipsis, or emptied. */
     public List<String> cut(On on) throws Exception {
         return fx(() -> {
             List<String> out = new ArrayList<>();
@@ -143,12 +143,18 @@ public final class BorrowBench {
                 FrameBench.walk(at, k -> {
                     if (!(k instanceof Labeled l) || l.getText() == null || l.getText().isEmpty() || !PagePictures.shown(k)) return;
                     for (Node c : l.getChildrenUnmodifiable()) {
-                        if (c instanceof javafx.scene.text.Text t && !t.getText().equals(l.getText()) && t.getText().endsWith("...")) out.add(l.getText());
+                        if (c instanceof javafx.scene.text.Text t && cut(l, t)) out.add(l.getText());
                     }
                 });
             }
             return out;
         });
+    }
+
+    /** Whether the skin draws less than the control's words. */
+    static boolean cut(Labeled l, javafx.scene.text.Text drawn) {
+        String text = drawn.getText();
+        return !text.equals(l.getText()) && (text.isEmpty() || text.endsWith(l.getEllipsisString()) || text.endsWith("…"));
     }
 
     /** Whether the ticket is out over the map. */

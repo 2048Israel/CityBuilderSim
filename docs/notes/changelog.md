@@ -18,6 +18,15 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.305 — UXE2, Words at an edge on single screens — 2026-12-08, ready, see docs/queue/UXE2-notes.md
+Research's lead times turn to the other side of a dot near the plot's edge;
+Finances keeps both endpoint dates inside its price path; the map's unlinked
+island chips stay whole at the top and bottom of the view. Type sizes stay
+the same. BorrowBench now sees either ellipsis and an emptied word. Rankings'
+endpoint ranks already fit, and FinancesBench already detects both ellipses
+and empty text; caused guards retain those cases.
+The seven uncertain sites were read in caused cities. Interface only.
+
 ### 0.9.304 — LQ3, the fortune's other spending, a study — 2026-12-08, ready, see docs/queue/LQ3-notes.md
 The fortune's other spending: on main 0.9.303, three played cities put consumption at 28.6-34.7% of
 GDP and the counter below BEA's other-goods mark. Switched external prototypes price local services,

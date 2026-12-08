@@ -1,0 +1,17 @@
+{
+    "ClosedAt":  "2026-12-08T15:47:23.8206076-04:00",
+    "MainBatchExit":  0,
+    "BranchBatchExit":  0,
+    "MainHarnessSeconds":  1395,
+    "BranchHarnessSeconds":  1351,
+    "MainCompileSeconds":  92,
+    "BranchCompileSeconds":  91,
+    "StaleFirmMain":  0,
+    "StaleFirmBranch":  0,
+    "OriginalTrackedTreeClean":  true,
+    "KnownOwnedProcessIdsStillPresent":  [
+
+                                         ],
+    "NoRunningHelperJobs":  true,
+    "SourceUntouched":  true
+}

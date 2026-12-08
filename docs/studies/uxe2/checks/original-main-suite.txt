@@ -1,0 +1,28 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE2.Ok3VVI/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+DrawnEdgeCheck           FAILED - exit 1  (309.7s)  NEW red: 20 of 20 red lines
+    --- 6. words at a single screen's edge ---
+    [NEW]   760.0 Research '+1.5y' [752.0, 779.18017578125] inside [150.0, 744.0]                                                    FAIL
+    [NEW]   760.0 Finances '2000' [29.0, 51.904296875] inside [40.0, 744.0]                                                          FAIL
+    [NEW]   760.0 Finances '2010' [733.0, 755.904296875] inside [40.0, 744.0]                                                        FAIL
+    [NEW]   760.0 Finances 'Jan 2000' [20.0, 59.638671875] inside [40.0, 744.0]                                                      FAIL
+    [NEW]   760.0 Finances 'Jan 2001' [724.0, 763.638671875] inside [40.0, 744.0]                                                    FAIL
+    [NEW]   420.0 Research '+1.5y' [412.0, 439.18017578125] inside [150.0, 404.0]                                                    FAIL
+    [NEW]   420.0 Finances '2000' [29.0, 51.904296875] inside [40.0, 404.0]                                                          FAIL
+    [NEW]   420.0 Finances '2010' [393.0, 415.904296875] inside [40.0, 404.0]                                                        FAIL
+    [NEW]   420.0 Finances 'Jan 2000' [20.0, 59.638671875] inside [40.0, 404.0]                                                      FAIL
+    [NEW]   420.0 Finances 'Jan 2001' [384.0, 423.638671875] inside [40.0, 404.0]                                                    FAIL
+    [NEW]   300.0 Research '+1.5y' [292.0, 319.18017578125] inside [150.0, 284.0]                                                    FAIL
+    [NEW]   300.0 Finances '2000' [29.0, 51.904296875] inside [40.0, 284.0]                                                          FAIL
+    [NEW]   300.0 Finances '2010' [273.0, 295.904296875] inside [40.0, 284.0]                                                        FAIL
+    [NEW]   300.0 Finances 'Jan 2000' [20.0, 59.638671875] inside [40.0, 284.0]                                                      FAIL
+    [NEW]   300.0 Finances 'Jan 2001' [264.0, 303.638671875] inside [40.0, 284.0]                                                    FAIL
+    [NEW]   cut rules: FAIL Borrow ... at 1.0                                                                                        FAIL
+    [NEW]   cut rules: FAIL Borrow … at 1.0                                                                                          FAIL
+    [NEW]   cut rules: FAIL Borrow … at 40.0                                                                                         FAIL
+    --- 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's ---
+    [NEW]   DrawnEdgeCheck: 18 FAILED
+
+1 harness run in 310s: 0 passed, 1 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): DrawnEdgeCheck
+Against target/checks/known-reds.txt: NEW red - DrawnEdgeCheck
+Whole output of each: target/checks/NAME.log

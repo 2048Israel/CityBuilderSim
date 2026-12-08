@@ -5313,8 +5313,11 @@ final class FinancesScreen {
                 int month = firstMonth + i;
                 if (!ticked(month, every)) continue;
                 stroke(x.applyAsDouble(i), plotB, x.applyAsDouble(i), plotB + 4, Palette.TEXT_SPENT, 1);
+                double tick = x.applyAsDouble(i);
+                double at = Math.max(plotL, Math.min(tick - 28, plotR - 56));
+                Pos align = tick - 28 < plotL ? Pos.CENTER_LEFT : tick + 28 > plotR ? Pos.CENTER_RIGHT : Pos.CENTER;
                 put(every >= 12 ? String.valueOf(CityCalendar.yearOf(month)) : CityCalendar.formatShort(month),
-                        x.applyAsDouble(i) - 28, plotB + 6, 56, Pos.CENTER, wordsIn(Palette.TEXT_MUTED));
+                        at, plotB + 6, 56, align, wordsIn(Palette.TEXT_MUTED));
             }
             // Par.
             stroke(plotL, y.applyAsDouble(100), plotR, y.applyAsDouble(100), Palette.TEXT_SPENT, 1, 5, 4);

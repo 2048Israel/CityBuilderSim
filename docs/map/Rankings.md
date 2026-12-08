@@ -26,7 +26,7 @@
 
 **Uses:** [WorldMeasures](WorldMeasures.md) (53), [Settings](Settings.md) (32), [Nations](Nations.md) (21), [CityMeasures](CityMeasures.md) (18), [RealDollar](RealDollar.md) (10), [World](World.md) (7), [CityCalendar](CityCalendar.md) (5), [Money](Money.md) (4), [AgeBand](AgeBand.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [HistorySave](HistorySave.md) (2), [Game](Game.md) (1), [LandManager](LandManager.md) (1)
 
-**Used by (7):** [KeptBench](KeptBench.md), [PriceLevelCheck](PriceLevelCheck.md), [RankingsBench](RankingsBench.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [RealDollar](RealDollar.md), [SavedCities](SavedCities.md)
+**Used by (8):** [KeptBench](KeptBench.md), [PriceLevelCheck](PriceLevelCheck.md), [RankingsBench](RankingsBench.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [RealDollar](RealDollar.md), [SavedCities](SavedCities.md), [SingleEdgesBench](SingleEdgesBench.md)
 
 ## Sections
 
