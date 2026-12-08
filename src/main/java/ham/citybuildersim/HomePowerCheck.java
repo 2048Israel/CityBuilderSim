@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.sectors.RealEstate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -11,35 +12,51 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the
- * month's end strikes a bill on it at the struck commerce price and the electrified share; the next settlement charges it to the
- * households; the utility books it; Real Estate is billed the rest. The model's own constants and getters are what every section reads
- * the figures against; PowerPriceCheck's town (400 homes, the coal plant the margin) and its short twin (VOLL) are the fixtures.
+ * month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the offer of the dearest plant that ran and
+ * the wires, heard once a year on the test year; never a short half-block's VOLL); the next settlement charges it to the households; the
+ * utility books it; Real Estate is billed the rest, the lamp-lit homes' draw with it. The model's own constants and getters are what
+ * every section reads the figures against; PowerPriceCheck's town (400 homes, the coal plant the margin) and its short twin (VOLL) are
+ * the fixtures.
  *
  * THE TIMING, which every section reads by (PowerPriceCheck's, one month on). The bill is struck at the END of month N from the draw
  * measured then and the book Real Estate holds then (the book struck in N's updateEconomy, which is also the one the statements of
  * N+1 are struck at, so the figures read off Real Estate after N are both); it is charged at N+1's settlement and booked in N+1.
- * So a section reads the pending bill after N, runs N+1, and reads the settled one.
+ * So a section reads the pending bill after N, runs N+1, and reads the settled one. The month N goes into the rate case's test year
+ * before its bill is struck, so the tariff read after N is the one N's bill was struck at.
  *
  * What this has to prove:
  *   0. THE FIXTURES CAUSE THEIR CONDITION: the plain town burned coal and is served whole, the dear town burned coal and has a half-block
  *      short at VOLL, both have households in leased homes, and the lamp share is 0 until a section sets it.
- *   1. THE BILL IS THE HOMES' DRAW AT THE STRUCK PRICE, A CHEAP MONTH AND A DEAR ONE: each cell's pending bill is its measured kW x the
- *      electrified share x the ratio x the season x the struck commerce price; the next month settles exactly it, and the households'
- *      bill is the settled bill over the cell's households, times them. The dear town's bill a kW is above the cheap one's by the
- *      ratio of its struck price a kW.
+ *   1. THE BILL IS THE HOMES' ELECTRIFIED DRAW AT THE TARIFF, A CHEAP MONTH AND A DEAR ONE: each cell's pending bill is its measured kW x
+ *      the electrified share x the ratio x the season x the month's hours x the rate case's tariff; the next month settles exactly it,
+ *      and the households' bill is the settled bill over the cell's households, times them. The tariff's rule is the coal plant's offer
+ *      over the lines' losses and the wires, and the dear town's is under VOLL and under its struck price a kWh.
  *   2. THE MEASURE IS THE HOMES THEY LIVE IN, AND A HOME THAT MOVES: a building's doors' draws add to its draw; a cell's kW is its
  *      leases' and its held homes' (a lost one nobody lives in draws nothing), recomputed here from the leases and the homes held; a
  *      cell that moves from a House to a flat is measured at the flat's draw and billed at it; and over 24 live months the measure
  *      follows every month a cell's leases changed.
  *   3. REAL ESTATE PAYS THE REST, AND THE UTILITY'S INCOME RISES BY EXACTLY THE HOMES' BILLS: Real Estate's kW is its buildings' less the
- *      measure, its statement and the households' bill make the whole draw at the rate, the utility's revenue is the sectors' charges and
- *      the households' bill, and two copies of one town, one on the grid and one on the lamp, differ by the grid one's bill.
- *   4. A HOME ON THE LAMP PAYS NOTHING: half the lamp, half the bill; all of it, none; Real Estate's kW the same whatever the share.
+ *      electrified kW, billed at its rate, the households' at the tariff; the utility's revenue is the sectors' charges and the households'
+ *      bill; and two copies of one town, one on the grid and one on the lamp, differ by the grid one's bill less what the lamp one's Real
+ *      Estate pays for the lamp-lit homes.
+ *   4. A HOME ON THE LAMP PAYS NOTHING, AND NO POWER IS SERVED WITHOUT A PAYER (REV-PW8 P1-1): half the lamp, half the bill; all of it,
+ *      none; Real Estate's kW rises by the lamp-lit share, so on every town, a lamp-lit one too, Real Estate's kW and the kW the homes
+ *      are billed make the draw served, to the unit.
  *   5. THE HOUSEHOLDS PAY IT AND THE BOOKS CLOSE: every month of every fixture the pools' audit and the households' identity close, the
  *      audit's utilities HomePower credit is the month's bill, the rows' power add to the households', and a row's left over is its
  *      saving less its fuel, fares, home fuel, bays and power (and the tier's flow ends in it).
  *   6. THE CARRY AND THE OWNERS' COSTS CARRY NO POWER: housingCarryParts().total() is the repairs, the tax, the payroll and the water;
  *      a freehold home's cost to its owner and a common home's fee do not move with the power, a freehold home's heat is its share of it.
+ *   7. THE RATE CASE: nothing recorded bills nothing; before the first case the tariff is the months kept; the twelfth month hears the
+ *      case at the test year's kWh-weighted price and the tariff holds until the next; a year that delivered nothing, or a figure that
+ *      is not a number, moves nothing; it crosses a save and a currency reform; a live town's case is the months' rule prices, changed
+ *      only when heard; with no plant past the founding grid the rule is the cost of service as kept, the power bought left out; the
+ *      energy is priced at an offer under VOLL, never VOLL (the delivered rule, losses and wires on it, is printed against VOLL).
+ *   8. THE SAVING TAKES THE MONTH'S OWN BILL (REV-PW8 P1-2): every month of every fixture, the first billed one too, the running saving
+ *      moves by the disposable income and the food assistance less the spending, this month's power in it (the save's half is
+ *      SaveFileCheck's: the reloaded city's saving is the live one's).
+ *   9. THE NATIONAL ACCOUNTS' CONSUMPTION CARRIES THE BILL (REV-PW8 P1-3): every month the accounts' power is the month's settled bill,
+ *      C is the goods, the housing and it, and GDP and its history's last month carry it.
  *
  * Every expected figure is the model's own constant or getter; the fixtures cause their conditions (the coal row burned, a half-block
  * short, a cell's mix moved, a home held and one lost) and each section asserts its premise before it reads a figure.
@@ -112,6 +129,14 @@ public class HomePowerCheck {
         MoneyAudit.Households households;
         double billed, creditInAudit, rowsPower, accountsPower, leftOverGap, flowGap, flowGapAllowed, flowRowPower;
         boolean powerOnARow;
+        /** The rate case after the month (section 7): its tariff, the rule's price a kWh and the kWh delivered it recorded, its months kept. */
+        double tariff, rule, delivered, offer, coalOffer, coalKw, coalKwh, cos, wires, voll;
+        int monthsKept;
+        boolean heard, atOffer;
+        /** The households' running saving before and after the month, and the month's figures it moved by (section 8). */
+        double savingBefore, savingAfter, disposable, food, spending, power;
+        /** The national accounts after the month (section 9). */
+        double consumption, goods, housing, consumptionPower, investment, government, netExports, gdp, historyLast;
     }
 
     static final List<Snap> snaps = new ArrayList<>();
@@ -134,12 +159,45 @@ public class HomePowerCheck {
 
     /** Runs a month of a town and keeps what section 5 reads of it. */
     static Snap step(Town t) {
+        double savingBefore = t.g.getHouseholds().getCumulativeSaving();
         PowerPriceCheck.quietly(() -> t.g.simulateMonths(1));
         Game g = t.g;
         HouseholdAccounts books = g.getHouseholds();
         Snap s = new Snap();
         s.town = t.label;
         s.month = g.getMonth();
+        UtilitiesHandler u = t.city.u;
+        RateCase rc = g.getHomePower().rateCase();
+        s.tariff = rc.tariff();
+        s.monthsKept = rc.monthsKept();
+        s.heard = rc.heard();
+        s.rule = u.getTariffPricePerKwh();
+        s.delivered = u.getDeliveredKwh();
+        s.offer = u.getDearestOffer();
+        s.atOffer = u.isTariffAtOffer();
+        PowerDispatch.Row coal = PowerPriceCheck.coalRow(u);
+        s.coalOffer = coal == null ? 0 : coal.marginal;
+        s.coalKw = coal == null ? 0 : coal.kw;
+        s.coalKwh = coal == null ? 0 : coal.kwh;
+        s.cos = u.getCostOfServiceBeforeScarcity();
+        s.wires = u.getStruckBook().transmissionPrice + u.getStruckBook().distributionPrice;
+        s.voll = PowerDispatch.VOLL_A_KWH / PowerPriceCheck.unitOf(g);
+        s.savingBefore = savingBefore;
+        s.savingAfter = books.getCumulativeSaving();
+        s.disposable = books.getDisposableIncome();
+        s.food = books.getFoodAssistance();
+        s.spending = books.getSpending();
+        s.power = books.getPower();
+        NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+        s.consumption = na.getConsumption();
+        s.goods = na.getConsumptionGoods();
+        s.housing = na.getConsumptionHousing();
+        s.consumptionPower = na.getConsumptionPower();
+        s.investment = na.getInvestment();
+        s.government = na.getGovernment();
+        s.netExports = na.getNetExports();
+        s.gdp = na.getGdp();
+        s.historyLast = na.getHistory().isEmpty() ? Double.NaN : na.getHistory().get(na.getHistory().size() - 1);
         s.money = g.getLastMoneyAudit();
         s.households = g.getLastHouseholdsAudit();
         s.billed = g.getHouseholdBalance().getLastPowerBilled();
@@ -177,7 +235,10 @@ public class HomePowerCheck {
         /** The town: dropped (null) once the sections that read it are done, so the sections after run in the heap's room. */
         Town town;
         UtilitiesHandler.Book book;
-        double ratio, season, price, utilityPrice, lamp, lampAfter, measuredKw, pendingTotal, lowVoltage, reDraw, whole;
+        double ratio, season, price, utilityPrice, lamp, lampAfter, measuredKw, electrifiedKw, pendingTotal, reDraw, whole;
+        /** The rate case's tariff the bill was struck at, and the rule's price a kWh that month, the dearest offer, the coal row's, the wires a kWh, VOLL a kWh. */
+        double tariff, rule, offer, coalOffer, wires, voll;
+        boolean atOffer;
         Map<String, Double> measured, pending;
         Map<String, Double> settled;
         double settledTotal, billed, billedWant, reStatement, revenue, charges;
@@ -206,8 +267,15 @@ public class HomePowerCheck {
         s.measuredKw = hp.measuredKw();
         s.pending = pendingOf(hp);
         s.pendingTotal = hp.pendingTotal();
-        // ...the sector's own rule priced at the figures it holds now, before the next month moves them.
-        s.lowVoltage = re.lowVoltageBill(s.measuredKw * (1 - s.lamp));
+        s.electrifiedKw = hp.electrifiedKw();
+        Snap last = snaps.get(snaps.size() - 1);
+        s.tariff = last.tariff;
+        s.rule = last.rule;
+        s.offer = last.offer;
+        s.coalOffer = last.coalOffer;
+        s.wires = last.wires;
+        s.voll = last.voll;
+        s.atOffer = last.atOffer;
         s.reDraw = re.electricity;
         s.whole = g.getBuildingManager().totalBySector(re.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? re.powerBought(x) : 0);
         return s;
@@ -311,37 +379,43 @@ public class HomePowerCheck {
     }
 
     static void sec1(Struck cheap, Struck dear) {
-        section("1. the bill is the homes' draw at the struck price, a cheap month and a dear one");
-        double perKwCheap = 0, perKwDear = 0;
+        section("1. the bill is the homes' electrified draw at the rate case's tariff, a cheap month and a dear one");
         for (Struck s : new Struck[] { cheap, dear }) {
             String who = "the " + s.town.label + " town";
-            check(who + ": premise: bills are struck (cells pending, a price and a ratio above 0)",
-                    !s.pending.isEmpty() && s.price > 0 && s.ratio > 0, s.pending.size() + " cells, price " + f(s.price) + ", ratio " + f(s.ratio));
+            check(who + ": premise: bills are struck (cells pending, a tariff and a ratio above 0)",
+                    !s.pending.isEmpty() && s.tariff > 0 && s.ratio > 0, s.pending.size() + " cells, tariff " + f(s.tariff) + ", ratio " + f(s.ratio));
             check(who + ": the figures Real Estate holds are the struck book's (ratio, season, commerce price)",
                     s.ratio == s.book.ratio && s.season == s.book.season && s.price == s.book.commercePrice && s.price == s.utilityPrice,
                     "ratio " + f(s.ratio) + "/" + f(s.book.ratio) + " season " + f(s.season) + "/" + f(s.book.season) + " price " + f(s.price) + "/" + f(s.book.commercePrice));
+            check(who + ": the electrified kW is the measure x the electrified share (1 less the lamp share)",
+                    rel(s.electrifiedKw, s.measuredKw * (1 - s.lamp)) <= TOL, f(s.electrifiedKw) + " against " + f(s.measuredKw * (1 - s.lamp)));
+            double perKwWant = s.ratio * s.season * PowerDispatch.MONTH_HOURS * s.tariff;
             Map<String, Double> want = new TreeMap<>();
-            for (Map.Entry<String, Double> e : s.measured.entrySet()) want.put(e.getKey(), e.getValue() * (1 - s.lamp) * s.ratio * s.season * s.price);
+            for (Map.Entry<String, Double> e : s.measured.entrySet()) want.put(e.getKey(), e.getValue() * (1 - s.lamp) * perKwWant);
             double w = worst(want, s.pending);
-            check(who + ": every cell's pending bill is its measured kW x the electrified share x ratio x season x the struck commerce price",
+            check(who + ": every cell's pending bill is its measured kW x the electrified share x ratio x season x the month's hours x the tariff",
                     w <= TOL && want.size() == s.pending.size(), want.size() + " cells, worst " + w);
             check(who + ": ...and the whole struck is the sum of the cells'", rel(s.pendingTotal, sum(want)) <= TOL, f(s.pendingTotal) + " against " + f(sum(want)));
-            check(who + ": ...and the whole is the sector's lowVoltageBill() of the homes' kW", rel(s.pendingTotal, s.lowVoltage) <= TOL, f(s.pendingTotal) + " against " + f(s.lowVoltage));
             double sw = worst(s.pending, s.settled);
             check(who + ": the next month settles exactly the struck bills, cell by cell", sw <= TOL && s.pending.size() == s.settled.size(),
                     s.settled.size() + " cells, worst " + sw);
             check(who + ": ...the settled total is the struck total", rel(s.settledTotal, s.pendingTotal) <= TOL, f(s.settledTotal) + " against " + f(s.pendingTotal));
             check(who + ": the households' bill is the settled bill over each cell's households, times them: getLastPowerBilled() is billFor() x households over the cells",
                     s.billed > 0 && rel(s.billed, s.billedWant) <= TOL, f(s.billed) + " against " + f(s.billedWant) + " (settled " + f(s.settledTotal) + ")");
-            double perKw = s.pendingTotal / (s.measuredKw * (1 - s.lamp));
-            check(who + ": the bill a kW is ratio x season x price", rel(perKw, s.ratio * s.season * s.price) <= TOL, f(perKw) + " against " + f(s.ratio * s.season * s.price));
-            if (s == cheap) perKwCheap = perKw; else perKwDear = perKw;
+            double perKw = s.pendingTotal / s.electrifiedKw;
+            check(who + ": the bill a kW is ratio x season x the month's hours x the tariff", rel(perKw, perKwWant) <= TOL, f(perKw) + " against " + f(perKwWant));
+            // the orchestrator's call (C): the energy at the offer of the dearest plant that ran, over the losses, and the wires; the coal plant is the only one
+            double ruleWant = s.coalOffer / (1 - PowerDispatch.GRID_LOSSES) + s.wires;
+            check(who + ": the tariff's rule that month is the offer of the dearest plant that ran (the coal row's, burned) over the lines' losses, and the wires a kWh",
+                    s.atOffer && s.offer > 0 && s.offer == s.coalOffer && rel(s.rule, ruleWant) <= TOL,
+                    f(s.rule) + " against " + f(ruleWant) + " (offer " + f(s.offer) + ", coal row " + f(s.coalOffer) + ", wires " + f(s.wires) + ")");
         }
-        double priceRatio = (dear.ratio * dear.season * dear.price) / (cheap.ratio * cheap.season * cheap.price);
-        check("premise: the dear book's commerce price is above the cheap book's, and a short half-block there carries VOLL",
-                dear.price > cheap.price && dear.book.ratio < 1, f(dear.price) + " against " + f(cheap.price));
-        check("the dear town's bill a kW is above the cheap town's by the ratio of its struck price a kW (ratio x season x commerce price)",
-                perKwDear > perKwCheap && rel(perKwDear / perKwCheap, priceRatio) <= TOL, "x" + f(perKwDear / perKwCheap) + " against x" + f(priceRatio));
+        check("premise: the dear town is short: a half-block carries VOLL and its struck commerce price is above the plain town's",
+                dear.book.ratio < 1 && dear.price > cheap.price, f(dear.price) + " against " + f(cheap.price) + ", ratio " + f(dear.book.ratio));
+        double dearKwh = dear.price / PowerDispatch.MONTH_HOURS;
+        check("the dear town's tariff, and its rule's price in the short month, are under VOLL a kWh and under its struck price a kWh: a home never pays the scarcity",
+                dear.tariff < dear.voll && dear.rule < dear.voll && dear.tariff < dearKwh && dear.rule < dearKwh,
+                "tariff " + f(dear.tariff) + ", rule " + f(dear.rule) + ", struck " + f(dearKwh) + ", VOLL " + f(dear.voll));
         sectionEnd();
     }
 
@@ -411,20 +485,20 @@ public class HomePowerCheck {
             check("(c) premise: the House's home and the flat's draw different kW", houseKw > 0 && flatKw > 0 && houseKw != flatKw, "House " + f(houseKw) + ", flat " + f(flatKw));
             HomePower hp = new HomePower();
             String x = "X:cell";
-            hp.measure(List.of(new HousingChoice.Lease(x, houseKey, 1, 1)), List.of(), kwPerHome);
+            hp.measure(List.of(new HousingChoice.Lease(x, houseKey, 1, 1)), List.of(), kwPerHome, 1);
             double atHouse = hp.measured().getOrDefault(x, 0.0);
-            hp.strike(1, kw -> kw * FIXED_RATE);
+            hp.strike(kw -> kw * FIXED_RATE);
             double billHouse = hp.pendingTotal();
-            hp.measure(List.of(new HousingChoice.Lease(x, flatKey, 1, 1)), List.of(), kwPerHome);
+            hp.measure(List.of(new HousingChoice.Lease(x, flatKey, 1, 1)), List.of(), kwPerHome, 1);
             double atFlat = hp.measured().getOrDefault(x, 0.0);
-            hp.strike(1, kw -> kw * FIXED_RATE);
+            hp.strike(kw -> kw * FIXED_RATE);
             double billFlat = hp.pendingTotal();
             check("(c) a cell that leases one House is measured at the House's drawPerHome, and at the flat's once it leases one of those",
                     atHouse == houseKw && atFlat == flatKw && hp.measured().size() == 1, "House " + f(atHouse) + ", flat " + f(atFlat));
             check("(c) ...and the bill struck at a fixed rate follows it", rel(billHouse, houseKw * FIXED_RATE) <= TOL && rel(billFlat, flatKw * FIXED_RATE) <= TOL,
                     f(billHouse) + " then " + f(billFlat));
             hp.measure(List.of(new HousingChoice.Lease(x + "#sharing", flatKey, 2, 1), new HousingChoice.Lease(x, houseKey, 1, 1)),
-                    List.of(new HouseholdBalance.HeldHome(x, houseKey, 3)), kwPerHome);
+                    List.of(new HouseholdBalance.HeldHome(x, houseKey, 3)), kwPerHome, 1);
             check("(c) a '#sharing' lease belongs to its base cell, and a home held adds to the cell's leases",
                     hp.measured().size() == 1 && rel(hp.measured().get(x), 2 * flatKw + houseKw + 3 * houseKw) <= TOL, f(hp.measured().get(x)) + " against " + f(2 * flatKw + 4 * houseKw));
         }
@@ -495,8 +569,8 @@ public class HomePowerCheck {
                 check("(e) ...it adds its draw to the cell's measure, and the home lost adds none", extra > 0 && rel(grew, extra) <= 1e-6,
                         cell.key() + ": +" + f(grew) + " kW against +" + f(extra));
                 double whole = bm.totalBySector(re.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? re.powerBought(x) : 0);
-                check("(e) ...and it leaves Real Estate's draw by as much", rel(re.electricity, Math.max(0, whole - g.getHomePower().measuredKw())) <= TOL,
-                        f(re.electricity) + " against " + f(whole - g.getHomePower().measuredKw()));
+                check("(e) ...and it leaves Real Estate's draw by as much: its buildings' whole less the electrified kW", rel(re.electricity, Math.max(0, whole - g.getHomePower().electrifiedKw())) <= TOL,
+                        f(re.electricity) + " against " + f(whole - g.getHomePower().electrifiedKw()));
             } finally {
                 cell.homes.remove(livedIn);
                 cell.homes.remove(lost);
@@ -518,14 +592,16 @@ public class HomePowerCheck {
         section("3. Real Estate pays the rest, and the utility's income rises by exactly the homes' bills");
         check("premise: the homes' draw is measured and is less than Real Estate's buildings' whole, a lamp share of 0",
                 plain.measuredKw > 0 && plain.measuredKw < plain.whole && plain.lamp == 0, f(plain.measuredKw) + " of " + f(plain.whole) + " kW");
-        double wantDraw = Math.max(0, plain.whole - plain.measuredKw);
-        check("Real Estate's held kW is its buildings' summed powerBought() less the measure, floored at 0", rel(plain.reDraw, wantDraw) <= TOL,
-                f(plain.reDraw) + " against " + f(wantDraw) + " (whole " + f(plain.whole) + ", measured " + f(plain.measuredKw) + ")");
+        double wantDraw = Math.max(0, plain.whole - plain.electrifiedKw);
+        check("Real Estate's held kW is its buildings' summed powerBought() less the electrified kW, floored at 0", rel(plain.reDraw, wantDraw) <= TOL,
+                f(plain.reDraw) + " against " + f(wantDraw) + " (whole " + f(plain.whole) + ", electrified " + f(plain.electrifiedKw) + ")");
         double rate = plain.ratio * plain.season * plain.price;
-        check("Real Estate's statement electricity is its held kW x the rate Real Estate is billed at",
+        check("Real Estate's statement electricity is its held kW x the rate Real Estate is billed at (the struck commerce price)",
                 rel(plain.reStatement, plain.reDraw * rate) <= TOL, f(plain.reStatement) + " against " + f(plain.reDraw * rate));
-        check("its statement electricity and the households' struck bill (lamp share 0) make its whole draw x the rate",
-                rel(plain.reStatement + plain.pendingTotal, plain.whole * rate) <= TOL, f(plain.reStatement + plain.pendingTotal) + " against " + f(plain.whole * rate));
+        double homes = plain.electrifiedKw * plain.ratio * plain.season * PowerDispatch.MONTH_HOURS * plain.tariff;
+        check("its statement and the households' struck bill are the whole draw served: Real Estate's kW at its rate, the homes' at the tariff",
+                rel(plain.reDraw + plain.electrifiedKw, plain.whole) <= TOL && rel(plain.reStatement + plain.pendingTotal, plain.reDraw * rate + homes) <= TOL,
+                f(plain.reStatement + plain.pendingTotal) + " against " + f(plain.reDraw * rate + homes));
         check("the utility's electricity revenue is the sectors' charges and the households' power bill, in the month booked",
                 plain.billed > 0 && rel(plain.revenue, plain.charges + plain.billed) <= TOL, f(plain.revenue) + " against " + f(plain.charges) + " + " + f(plain.billed));
 
@@ -535,23 +611,32 @@ public class HomePowerCheck {
                 a.measured.size() + " cells, " + f(a.measuredKw) + " and " + f(b.measuredKw) + " kW");
         check("premise: a default-founded town leaves a harness's lamp share alone through the months (basketHearsTheYear)",
                 a.lampAfter == 0 && b.lampAfter == ON_THE_LAMP, a.lampAfter + " and " + b.lampAfter);
-        check("premise: the twins' sectors were billed alike in the month the homes' bill was booked", rel(a.charges, b.charges) <= TOL, f(a.charges) + " and " + f(b.charges));
+        check("premise: the twins' sectors but Real Estate were billed alike in the month the homes' bill was booked",
+                rel(a.charges - a.reStatement, b.charges - b.reStatement) <= TOL, f(a.charges - a.reStatement) + " and " + f(b.charges - b.reStatement));
         check("the grid twin's homes were billed and the lamp twin's were not", a.billed > 0 && b.billed == 0, f(a.billed) + " and " + f(b.billed));
+        double reMore = b.reStatement - a.reStatement;
+        check("the lamp twin's Real Estate pays for the lamp-lit homes: it holds their kW more than the grid twin's, billed at its rate (REV-PW8 P1-1)",
+                reMore > 0 && rel(b.reDraw - a.reDraw, a.electrifiedKw) <= TOL
+                        && rel(reMore, b.reDraw * b.ratio * b.season * b.price - a.reDraw * a.ratio * a.season * a.price) <= TOL,
+                f(b.reDraw - a.reDraw) + " kW against " + f(a.electrifiedKw) + ", " + f(reMore) + " more");
         double diff = a.revenue - b.revenue;
-        check("the utility's revenue on the grid differs from the lamp's by exactly the grid twin's homes' bill",
-                Math.abs(diff - a.billed) <= TOL * Math.max(Math.abs(a.revenue), Math.abs(b.revenue)) && diff > 0, f(diff) + " against " + f(a.billed));
+        check("the utility's revenue on the grid differs from the lamp's by exactly the grid twin's homes' bill less what the lamp twin's Real Estate pays more",
+                Math.abs(diff - (a.billed - reMore)) <= TOL * Math.max(Math.abs(a.revenue), Math.abs(b.revenue)),
+                f(diff) + " against " + f(a.billed) + " - " + f(reMore));
         check("...whatever the sectors' charges were (revenue less charges is each twin's own bill)",
                 rel(a.revenue - a.charges, a.billed) <= TOL && Math.abs(b.revenue - b.charges) <= TOL * b.revenue, f(a.revenue - a.charges) + " and " + f(b.revenue - b.charges));
         sectionEnd();
     }
 
     static void sec4(Struck a, Struck b, Struck c) {
-        section("4. a home on the lamp pays nothing");
+        section("4. a home on the lamp pays nothing, and no power is served without a payer");
         check("premise: the three towns were struck on the same measure, and their lamp shares stood at 0, " + HALF_ON_THE_LAMP + " and " + ON_THE_LAMP
                         + " when struck and when settled",
                 worst(a.measured, c.measured) <= TOL && worst(a.measured, b.measured) <= TOL && a.lamp == 0 && c.lamp == HALF_ON_THE_LAMP && b.lamp == ON_THE_LAMP
                         && a.lampAfter == a.lamp && b.lampAfter == b.lamp && c.lampAfter == c.lamp,
                 a.lamp + ", " + c.lamp + ", " + b.lamp);
+        check("premise: the three towns' rate cases stood alike: the same tariff", rel(a.tariff, b.tariff) <= TOL && rel(a.tariff, c.tariff) <= TOL,
+                f(a.tariff) + ", " + f(c.tariff) + ", " + f(b.tariff));
         Map<String, Double> half = new TreeMap<>();
         for (Map.Entry<String, Double> e : a.pending.entrySet()) half.put(e.getKey(), e.getValue() * (1 - HALF_ON_THE_LAMP));
         check("a half-lamp share halves every cell's struck bill against share 0 on the same measure", worst(half, c.pending) <= TOL && half.size() == c.pending.size(),
@@ -560,10 +645,25 @@ public class HomePowerCheck {
                 f(c.billed) + " against " + f(a.billed * (1 - HALF_ON_THE_LAMP)));
         check("at a lamp share of 1 nothing is struck, settled or billed", b.pending.isEmpty() && b.pendingTotal == 0 && b.settled.isEmpty() && b.settledTotal == 0 && b.billed == 0,
                 b.pending.size() + " pending, " + f(b.settledTotal) + " settled, " + f(b.billed) + " billed");
-        check("Real Estate's kW is the same whatever the lamp share: held draw, its summed buildings and the measure alike",
-                rel(a.reDraw, b.reDraw) <= TOL && rel(a.reDraw, c.reDraw) <= TOL && rel(a.whole, b.whole) <= TOL && rel(a.measuredKw, b.measuredKw) <= TOL && rel(a.measuredKw, c.measuredKw) <= TOL,
-                f(a.reDraw) + ", " + f(c.reDraw) + ", " + f(b.reDraw));
-        check("...and so is what Real Estate was billed for it in the settled month", rel(a.reStatement, b.reStatement) <= TOL && rel(a.reStatement, c.reStatement) <= TOL,
+        boolean electrifiedOk = true, reOk = true, servedOk = true, statementOk = true;
+        StringBuilder served = new StringBuilder();
+        for (Struck x : new Struck[] { a, c, b }) {
+            electrifiedOk &= rel(x.electrifiedKw, x.measuredKw * (1 - x.lamp)) <= TOL;
+            reOk &= rel(x.reDraw, Math.max(0, x.whole - x.electrifiedKw)) <= TOL;
+            // the kW the homes' bill was struck on, read back off the bill at the tariff
+            double homesKw = x.pendingTotal == 0 ? 0 : x.pendingTotal / (x.ratio * x.season * PowerDispatch.MONTH_HOURS * x.tariff);
+            servedOk &= rel(x.reDraw + homesKw, x.whole) <= TOL;
+            statementOk &= rel(x.reStatement, x.reDraw * x.ratio * x.season * x.price) <= TOL;
+            served.append("lamp ").append(x.lamp).append(": ").append(f(x.reDraw)).append(" + ").append(f(homesKw)).append(" of ").append(f(x.whole)).append(" kW; ");
+        }
+        check("the measure is the same whatever the lamp share, and the electrified kW is it x (1 - the lamp share)",
+                electrifiedOk && rel(a.measuredKw, b.measuredKw) <= TOL && rel(a.measuredKw, c.measuredKw) <= TOL,
+                f(a.electrifiedKw) + ", " + f(c.electrifiedKw) + ", " + f(b.electrifiedKw) + " of " + f(a.measuredKw));
+        check("Real Estate's kW rises by the lamp-lit share: its buildings' whole less the electrified kW at every lamp share (REV-PW8 P1-1)",
+                reOk && a.reDraw < c.reDraw && c.reDraw < b.reDraw, f(a.reDraw) + ", " + f(c.reDraw) + ", " + f(b.reDraw));
+        check("the served draw equals the billed draw to the unit, on a town with lamp-lit homes: Real Estate's kW and the kW the homes' bill was struck on"
+                + " make its buildings' whole at every lamp share", servedOk, served.toString());
+        check("...and Real Estate is billed its kW at its rate in the settled month, at every lamp share", statementOk,
                 f(a.reStatement) + ", " + f(c.reStatement) + ", " + f(b.reStatement));
         sectionEnd();
     }
@@ -609,6 +709,8 @@ public class HomePowerCheck {
         section("6. the carry and the owners' costs carry no power");
         Game g = plain.g;
         EconomyManager em = g.getEconomyManager();
+        // a home's power in its carry is its draw at the homes' tariff a kW-month (the rate case's, PW8), the price its household pays
+        double homesKwMonth = g.getHomePower().rateCase().tariff() * PowerDispatch.MONTH_HOURS;
         int checked = 0, withPower = 0;
         double worstTotal = 0, worstPower = 0;
         boolean sumOk = true;
@@ -620,16 +722,16 @@ public class HomePowerCheck {
             double sumNoPower = p.repairs() + p.tax() + p.payroll() + p.water();
             worstTotal = Math.max(worstTotal, rel(p.total(), sumNoPower));
             sumOk &= em.housingCarry(t) == p.total();
-            if (t.getElectricityConsumption() > 0 && em.getPowerPriceFor(t) > 0) {
+            if (t.getElectricityConsumption() > 0 && homesKwMonth > 0) {
                 withPower++;
-                worstPower = Math.max(worstPower, rel(p.power(), t.getElectricityConsumption() * em.getPowerPriceFor(t)));
+                worstPower = Math.max(worstPower, rel(p.power(), t.getElectricityConsumption() * homesKwMonth));
                 sumOk &= p.power() > 0;
             }
         }
-        check("(a) premise: the home templates carry costs at a priced month, and draw power at a price", checked >= 2 && withPower >= 2 && em.getPowerPriceFor(g.getBuildingManager().getTemplateByName("House")) > 0,
+        check("(a) premise: the home templates carry costs at a priced month, and draw power at a tariff above nothing", checked >= 2 && withPower >= 2 && homesKwMonth > 0,
                 checked + " templates, " + withPower + " with power");
         check("(a) housingCarryParts().total() is the repairs + the tax + the payroll + the water, and housingCarry() is it", worstTotal <= TOL && sumOk, "worst " + worstTotal);
-        check("(a) power() is kept as a part, above 0 for a home that draws, and is the draw at the price", worstPower <= TOL && sumOk, "worst " + worstPower);
+        check("(a) power() is kept as a part, above 0 for a home that draws, and is the draw at the homes' tariff a kW-month, the price its household pays", worstPower <= TOL && sumOk, "worst " + worstPower);
 
         // (b) the owners' unit charges: the town stands on freehold homes alone, so a building of more than one home stands first, for a common class
         BuildingsTemplate flat = flatTemplate(g, g.getBuildingManager().getTemplateByName("House"));
@@ -676,6 +778,237 @@ public class HomePowerCheck {
         sectionEnd();
     }
 
+    /** The months the bare city (no plant past the founding grid) is played in section 7(k): enough to deliver power, short of a case. */
+    static final int BARE_MONTHS = 3;
+
+    static void sec7() {
+        section("7. the rate case: heard once a year on the test year, its rule the offer of the dearest plant that ran and the wires");
+        RateCase rc = new RateCase();
+        check("(a) a case never heard, with nothing recorded, bills nothing", rc.tariff() == 0 && !rc.heard() && rc.monthsKept() == 0 && rc.bill(1000) == 0);
+        int n = 2 * RateCase.TEST_YEAR_MONTHS;
+        double[] kwh = new double[n], price = new double[n];
+        for (int i = 0; i < n; i++) { kwh[i] = 1000 + 37 * i; price[i] = 0.1 + 0.01 * i; }
+        double cost = 0, kept = 0;
+        for (int i = 0; i < 3; i++) { rc.record(price[i] * kwh[i], kwh[i]); cost += price[i] * kwh[i]; kept += kwh[i]; }
+        check("(b) before the first case the tariff is the months kept so far, kWh-weighted (an interim rate)",
+                !rc.heard() && rc.monthsKept() == 3 && rel(rc.tariff(), cost / kept) <= TOL, f(rc.tariff()) + " against " + f(cost / kept));
+        for (int i = 3; i < RateCase.TEST_YEAR_MONTHS; i++) { rc.record(price[i] * kwh[i], kwh[i]); cost += price[i] * kwh[i]; kept += kwh[i]; }
+        double heard1 = rc.tariff();
+        check("(c) the test year's twelfth month hears the case: the tariff is the year's cost over its kWh, and a new test year begins",
+                rc.heard() && rc.monthsKept() == 0 && rel(heard1, cost / kept) <= TOL && rel(rc.bill(500), 500 * heard1) <= TOL, f(heard1) + " against " + f(cost / kept));
+        boolean held = true;
+        cost = 0;
+        kept = 0;
+        for (int i = RateCase.TEST_YEAR_MONTHS; i < n - 1; i++) {
+            rc.record(10 * price[i] * kwh[i], kwh[i]);
+            cost += 10 * price[i] * kwh[i];
+            kept += kwh[i];
+            held &= rc.tariff() == heard1;
+        }
+        check("(d) the tariff holds through the next eleven months, though they cost ten times as much", held && rc.monthsKept() == RateCase.TEST_YEAR_MONTHS - 1,
+                f(rc.tariff()) + ", " + rc.monthsKept() + " months kept");
+        rc.record(10 * price[n - 1] * kwh[n - 1], kwh[n - 1]);
+        cost += 10 * price[n - 1] * kwh[n - 1];
+        kept += kwh[n - 1];
+        double heard2 = rc.tariff();
+        check("(d) ...and the next twelfth month hears the dearer year", rc.monthsKept() == 0 && heard2 > heard1 && rel(heard2, cost / kept) <= TOL,
+                f(heard2) + " against " + f(cost / kept));
+        for (int i = 0; i < RateCase.TEST_YEAR_MONTHS; i++) rc.record(0, 0);
+        check("(e) a test year that delivered nothing leaves the tariff where it was", rc.tariff() == heard2 && rc.heard() && rc.monthsKept() == 0, f(rc.tariff()));
+        RateCase odd = new RateCase();
+        odd.record(Double.NaN, 100);
+        odd.record(-3, Double.POSITIVE_INFINITY);
+        odd.record(50, -7);
+        odd.record(25, 100);
+        check("(f) a figure that is not a number, infinite or below nothing is recorded as nothing", rel(odd.tariff(), (50.0 + 25) / 200) <= TOL && odd.monthsKept() == 4,
+                f(odd.tariff()) + " against " + f(75.0 / 200));
+
+        // (g) a save mid-year: a case heard and five months of the next test year kept
+        RateCase live = new RateCase(), back = new RateCase();
+        for (int i = 0; i < RateCase.TEST_YEAR_MONTHS + 5; i++) live.record(price[i] * kwh[i], kwh[i]);
+        back.restore(live.forSave().copy());
+        boolean same = back.tariff() == live.tariff() && back.heard() && back.monthsKept() == live.monthsKept() && live.monthsKept() == 5;
+        for (int i = RateCase.TEST_YEAR_MONTHS + 5; i < n; i++) {
+            live.record(price[i] * kwh[i], kwh[i]);
+            back.record(price[i] * kwh[i], kwh[i]);
+            same &= back.tariff() == live.tariff() && back.monthsKept() == live.monthsKept();
+        }
+        check("(g) a case saved mid-year and restored reads and runs on as the live one: the same tariff every month, the next case heard alike",
+                same && live.monthsKept() == 0 && back.tariff() == live.tariff(), f(back.tariff()) + " and " + f(live.tariff()));
+        RateCase none = new RateCase(), over = new RateCase();
+        none.restore(null);
+        RateCase.State far = live.forSave();
+        far.months = 40;
+        over.restore(far);
+        check("(g) a save that carries no case starts an interim year with nothing kept, and a save's months past a year are held under one",
+                none.tariff() == 0 && !none.heard() && none.monthsKept() == 0 && over.monthsKept() == RateCase.TEST_YEAR_MONTHS - 1, over.monthsKept() + " months");
+
+        // (h) a currency reform mid-year
+        RateCase old = new RateCase(), reformed = new RateCase();
+        double scale = 1e-3;
+        for (int i = 0; i < RateCase.TEST_YEAR_MONTHS + 6; i++) {
+            old.record(price[i] * kwh[i], kwh[i]);
+            reformed.record(price[i] * kwh[i], kwh[i]);
+        }
+        reformed.redenominate(scale);
+        boolean scaled = rel(reformed.tariff(), old.tariff() * scale) <= TOL;
+        for (int i = RateCase.TEST_YEAR_MONTHS + 6; i < n; i++) {
+            old.record(price[i] * kwh[i], kwh[i]);
+            reformed.record(price[i] * kwh[i] * scale, kwh[i]);
+        }
+        check("(h) a currency reform scales the tariff and the test year's cost, not its kWh: the next case is the old money's in the new",
+                scaled && reformed.monthsKept() == 0 && rel(reformed.tariff(), old.tariff() * scale) <= TOL, f(reformed.tariff()) + " against " + f(old.tariff() * scale));
+
+        // (i) the live towns' rule, every month: the coal plant's offer in a month it ran at an offer under VOLL, the cost of service as kept else
+        int months = 0, ruleOff = 0, offerAtVoll = 0, deliveredOverVoll = 0, atOffer = 0, fellBack = 0, stoodIdle = 0;
+        String firstRule = "", firstVoll = "", firstOver = "";
+        for (Snap s : snaps) {
+            months++;
+            boolean ok;
+            String want;
+            if (s.coalKwh > 0 && s.coalOffer > 0 && s.coalOffer < s.voll) {
+                atOffer++;
+                double w = s.coalOffer / (1 - PowerDispatch.GRID_LOSSES) + s.wires;
+                ok = s.atOffer && s.offer > 0 && s.offer == s.coalOffer && rel(s.rule, w) <= TOL;
+                want = f(w) + " (offer " + f(s.offer) + ", coal row " + f(s.coalOffer) + ", " + f(s.coalKwh) + " kWh made of " + f(s.coalKw) + " kW)";
+            } else {
+                fellBack++;
+                if (s.coalKw > 0) stoodIdle++;
+                double w = s.delivered > 0 ? s.cos / s.delivered : 0;
+                ok = !s.atOffer && s.offer == 0 && rel(s.rule, w) <= TOL;
+                want = f(w) + " (the cost of service as kept " + f(s.cos) + " over " + f(s.delivered) + " kWh, the coal row offering " + f(s.coalKw) + " kW at " + f(s.coalOffer) + ", " + f(s.coalKwh) + " kWh made)";
+            }
+            if (!ok && ruleOff++ == 0) firstRule = s.town + " m" + s.month + ": " + f(s.rule) + " against " + want;
+            if (!(s.offer < s.voll) && offerAtVoll++ == 0) firstVoll = s.town + " m" + s.month + ": offer " + f(s.offer) + ", VOLL " + f(s.voll);
+            if (!(s.rule < s.voll && s.tariff < s.voll) && deliveredOverVoll++ == 0)
+                firstOver = s.town + " m" + s.month + ": rule " + f(s.rule) + ", tariff " + f(s.tariff) + ", VOLL " + f(s.voll) + "; " + want
+                        + (s.coalKwh > 0 && s.coalOffer > 0 && s.coalOffer < s.voll ? ", over the losses " + f(s.coalOffer / (1 - PowerDispatch.GRID_LOSSES)) + " and the wires " + f(s.wires) : "");
+        }
+        check("(i) premise: the towns' months saw the coal plant run at an offer under VOLL, and months it did not (before it stood, or standing idle)", atOffer >= LIVE_MONTHS && fellBack >= 1,
+                atOffer + " at the offer, " + fellBack + " not (" + stoodIdle + " of them it stood with kW)");
+        check("(i) every month of every town the rule's price is the coal plant's offer, the dearest that ran, over the lines' losses and the wires a kWh;"
+                + " in a month it made no kWh (an idle reserve's offer, or one at VOLL, never clears), the cost of service as kept over the kWh delivered", ruleOff == 0, ruleOff + " of " + months + " off; first " + firstRule);
+        // VOLL is an energy price, the value of a kWh not served at the plants' side; the rule is a delivered one, the energy over the
+        // lines' losses and the wires on it, as commerce's struck price carries them over VOLL in a short half-block. So the energy is
+        // asserted under VOLL, and the delivered rule only printed: the dear town's coal plant offers just under VOLL in its founding
+        // months, and its delivered price passes VOLL's energy-only figure by the losses and the wires.
+        check("(i) ...and the energy the rule prices is never VOLL: every month the offer it takes is under VOLL a kWh, the dear town's short months too",
+                offerAtVoll == 0, offerAtVoll + " of " + months + (offerAtVoll > 0 ? "; first " + firstVoll : ""));
+        System.out.println("   (i) the months whose delivered rule or tariff stands at VOLL's energy-only figure or past it: " + deliveredOverVoll + " of " + months
+                + (deliveredOverVoll > 0 ? "; first " + firstOver : ""));
+
+        // (j) the live towns' cases: a shadow case begun at a heard case, fed each month's rule price and kWh delivered
+        Map<String, List<Snap>> byTown = new java.util.LinkedHashMap<>();
+        for (Snap s : snaps) byTown.computeIfAbsent(s.town, k -> new ArrayList<>()).add(s);
+        int compared = 0, caseOff = 0, changedUnheard = 0, heldMonths = 0, cases = 0;
+        String firstCase = "";
+        for (Map.Entry<String, List<Snap>> e : byTown.entrySet()) {
+            RateCase shadow = null;
+            Snap prev = null;
+            for (Snap s : e.getValue()) {
+                if (shadow != null) {
+                    shadow.record(s.rule * s.delivered, s.delivered);
+                    if (shadow.heard()) {
+                        compared++;
+                        if (rel(shadow.tariff(), s.tariff) > TOL && caseOff++ == 0) firstCase = e.getKey() + " m" + s.month + ": " + f(s.tariff) + " against " + f(shadow.tariff());
+                    }
+                } else if (s.heard && s.monthsKept == 0) shadow = new RateCase();
+                if (s.heard && s.monthsKept == 0) cases++;
+                if (prev != null && prev.heard && s.monthsKept != 0) {
+                    if (s.tariff != prev.tariff) changedUnheard++;
+                    else heldMonths++;
+                }
+                prev = s;
+            }
+        }
+        check("(j) premise: a live town heard a case, and another a test year on", compared >= 1 && cases >= 2, cases + " cases heard, " + compared + " months compared");
+        check("(j) a live town's case is its test year's rule prices weighted by the kWh delivered, every month after it is heard", caseOff == 0,
+                caseOff + " of " + compared + " off; first " + firstCase);
+        check("(j) ...and its tariff moves only in a month a case is heard: held through the test year whatever the month's rule price", changedUnheard == 0 && heldMonths >= RateCase.TEST_YEAR_MONTHS - 1,
+                changedUnheard + " moved unheard, " + heldMonths + " held");
+
+        // (k) the fallback: a founded city with no plant past the founding grid, and a Substation, so the wires carry a capital to recover
+        Game bare = new Game(GameFiles.scratch("homepower-bare"));
+        PowerPriceCheck.quietly(bare::newGame);
+        BuildingsTemplate substation = bare.getBuildingManager().getTemplateByName("Substation");
+        bare.setCashForTest(bare.getCash() + bare.quoteBuild(substation, 1).total);
+        boolean wired = bare.buildStack(substation, 1, true) == Game.BuildResult.SUCCESS;
+        UtilitiesHandler u = bare.getServicesManager().getUtilitiesHandler();
+        RateCase interim = new RateCase();
+        boolean noOffer = true;
+        for (int i = 0; i < BARE_MONTHS; i++) {
+            PowerPriceCheck.quietly(() -> bare.simulateMonths(1));
+            interim.record(u.getTariffPricePerKwh() * u.getDeliveredKwh(), u.getDeliveredKwh());
+            noOffer &= !u.isTariffAtOffer() && u.getDearestOffer() == 0;
+        }
+        double delivered = u.getDeliveredKwh(), cos = u.getCostOfServiceBeforeScarcity();
+        Substations.Costs wires = u.getStruckBook().gridCosts;
+        double cosWant = u.getElectricityPayroll() + u.getFuelBill() + u.getFuelFreight() + (wires == null ? 0 : wires.capital() + wires.repairs());
+        check("(k) premise: a founded city with no plant past the founding grid and a Substation stands no offer in any month, the grid delivered power,"
+                        + " and the cost of service as kept is above nothing",
+                wired && noOffer && delivered > 0 && cos > 0, f(delivered) + " kWh, cost " + f(cos));
+        check("(k) the rule falls back on the cost of service as kept over the kWh delivered", rel(u.getTariffPricePerKwh(), cos / delivered) <= TOL,
+                f(u.getTariffPricePerKwh()) + " against " + f(cos / delivered));
+        check("(k) ...the payroll, the plants' fuel and its freight, and the wires' capital and repairs: the power bought of the works left out",
+                rel(cos, cosWant) <= TOL, f(cos) + " against " + f(cosWant) + " (bought " + f(u.getPowerBought()) + ")");
+        check("(k) the founded city's interim tariff is its months' fallback prices weighted by the kWh delivered", !bare.getHomePower().rateCase().heard()
+                && rel(bare.getHomePower().rateCase().tariff(), interim.tariff()) <= TOL, f(bare.getHomePower().rateCase().tariff()) + " against " + f(interim.tariff()));
+        sectionEnd();
+    }
+
+    static void sec8() {
+        section("8. the saving takes the month's own bill (REV-PW8 P1-2)");
+        Map<String, Snap> prevByTown = new HashMap<>();
+        int months = 0, off = 0, firstBilled = 0, firstOff = 0;
+        double worstGap = 0;
+        String first = "";
+        for (Snap s : snaps) {
+            Snap prev = prevByTown.put(s.town, s);
+            months++;
+            double moved = s.savingAfter - s.savingBefore, want = s.disposable + s.food - s.spending;
+            double gap = Math.abs(moved - want) / Math.max(1, Math.max(Math.abs(s.disposable), Math.abs(s.spending)));
+            worstGap = Math.max(worstGap, gap);
+            if (gap > TOL && off++ == 0) first = s.town + " m" + s.month + ": moved " + f(moved) + " against " + f(want) + " (power " + f(s.power) + ")";
+            if (s.power > 0 && (prev == null || !(prev.power > 0))) {
+                firstBilled++;
+                if (gap > TOL) firstOff++;
+            }
+        }
+        check("premise: the fixtures' first billed months were audited: a month with a power bill after one without", firstBilled >= 1, firstBilled + " towns");
+        check("the first billed month's saving moves by the disposable income and the food assistance less the spending, that month's power bill in it",
+                firstOff == 0, firstOff + " of " + firstBilled + " off");
+        check("every month of every fixture the running saving moves by the disposable income and the food assistance less the spending, the month's power in it",
+                off == 0, off + " of " + months + " off, worst " + worstGap + "; first " + first);
+        sectionEnd();
+    }
+
+    static void sec9() {
+        section("9. the national accounts' consumption carries the homes' bill (REV-PW8 P1-3)");
+        int months = 0, billedMonths = 0, unbilled = 0, powerOff = 0, cOff = 0, gdpOff = 0, historyOff = 0;
+        String first = "";
+        for (Snap s : snaps) {
+            months++;
+            if (s.billed > 0) billedMonths++; else unbilled++;
+            boolean bad = false;
+            if (rel(s.consumptionPower, s.billed) > TOL) { powerOff++; bad = true; }
+            if (rel(s.consumption, s.goods + s.housing + s.billed) > TOL) { cOff++; bad = true; }
+            double gdpWant = s.goods + s.housing + s.billed + s.investment + s.government + s.netExports;
+            double magnitude = Math.abs(s.consumption) + Math.abs(s.investment) + Math.abs(s.government) + Math.abs(s.netExports);
+            if (Math.abs(s.gdp - gdpWant) > TOL * magnitude) { gdpOff++; bad = true; }
+            if (!(s.historyLast == s.gdp)) { historyOff++; bad = true; }
+            if (bad && first.isEmpty())
+                first = s.town + " m" + s.month + ": power " + f(s.consumptionPower) + " billed " + f(s.billed) + ", GDP " + f(s.gdp) + " against " + f(gdpWant) + ", history " + f(s.historyLast);
+        }
+        check("premise: months that billed the homes' power and months that billed none (a founding month, the lamp twin's)", billedMonths >= LIVE_MONTHS && unbilled >= 1,
+                billedMonths + " billed, " + unbilled + " not");
+        check("every month the accounts' household power is the month's settled bill (getLastPowerBilled()), nothing in a month that billed none", powerOff == 0,
+                powerOff + " of " + months + " off; first " + first);
+        check("...and C is the goods, the housing and that bill: GDP's consumption rises by exactly the homes' bill", cOff == 0, cOff + " of " + months + " off");
+        check("...and GDP is C + I + G + NX with it, and the history's last month is that GDP", gdpOff == 0 && historyOff == 0,
+                gdpOff + " GDP and " + historyOff + " history off of " + months);
+        sectionEnd();
+    }
+
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.CANADA);
         System.out.println("=== HomePowerCheck: the homes pay for their power (PW8) ===");
@@ -710,6 +1043,9 @@ public class HomePowerCheck {
         sec4(a, b, c);
         sec5();
         sec6(plain);
+        sec7();
+        sec8();
+        sec9();
         fails += PowerPriceCheck.fails;
         System.out.println(fails == 0 ? "HomePowerCheck: all ok (" + checks + " checks)" : "HomePowerCheck: " + fails + " FAILED of " + checks);
         System.exit(fails);
