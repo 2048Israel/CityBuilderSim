@@ -245,7 +245,10 @@ public final class LoanPackage {
     public static final class Book {
         /** The months of new loans and of sales that a kind's laxity is read over. */
         public static final int YEAR = 12;
-        /** What is left of a package that is paid at par and dropped: under a cent of it (the audit's cent: the books are in thousands), of balance and of claim on the market's pool. */
+        /**
+         * What is left of a package that is paid at par and dropped: under a cent of it (the audit's cent: the books are in thousands), of balance and of
+         * claim on the market's pool, in founding money: settleUp divides it by the currency's unit, so a reform drops the same packages (DenominationCheck).
+         */
         static final double CENT = MoneyAudit.CENT;
         /** The least a balance is read as, so a book with no loans does not divide by zero. */
         static final double TINY = 1e-9;
@@ -616,14 +619,15 @@ public final class LoanPackage {
          * dropped; then the pass-through is booked, by the bank and by each buyer.
          */
         private void settleUp(Game g, double[][] paid) {
+            double cent = CENT / g.getDenomination().getUnit();
             HomeContracts contracts = g.getHouseholdBalance().homeContracts();
             for (java.util.Iterator<Sold> it = live.iterator(); it.hasNext(); ) {
                 Sold p = it.next();
                 if (p.kind == Kind.CARDS) {                                               // a card package ends with its balance or its term
-                    if (p.balance < CENT || p.termLeft <= 0) { owed(p, 0, 0, p.balance, 0, paid); it.remove(); }
+                    if (p.balance < cent || p.termLeft <= 0) { owed(p, 0, 0, p.balance, 0, paid); it.remove(); }
                     continue;
                 }
-                if (p.balance >= CENT || p.inMarket >= CENT) continue;
+                if (p.balance >= cent || p.inMarket >= cent) continue;
                 if (p.termLeft <= 0 || gone(contracts, p)) {
                     owed(p, 0, 0, p.balance + p.inMarket, 0, paid);
                     it.remove();
@@ -667,8 +671,7 @@ public final class LoanPackage {
                     Flows flows = cashFlows(c.rate, servicing(kind), c.term, PREPAY_CPR, expect, recovery(kind), 100, c.left);
                     if (flows.cash().length == 0) continue;
                     int wal = (int) Math.round(averageLifeMonths(flows.principal()));
-                    double priceFund = price(flows.cash(), Math.max(0, city.zero(wal) + spread(kind)));          // a negative curve is no negative yield
-                    double priceAbroad = price(flows.cash(), Math.max(0, world.zero(wal) + spread(kind)));
+                    double priceFund = bid(flows.cash(), city.zero(wal) + spread(kind)), priceAbroad = bid(flows.cash(), world.zero(wal) + spread(kind));
                     double left = offer;
                     if (priceFund > 0 && left > 0 && (priceFund >= 100 || binds)) {       // the fund's hand: the player's order, where the bank sells at all
                         double spend = fund.takePackageOrder(left * priceFund / 100);
@@ -708,8 +711,7 @@ public final class LoanPackage {
                 Flows flows = cashFlows(rate, SERVICING_CARDS, CARD_LIFE, CARD_CPR, expect(Kind.CARDS), CARD_RECOVERY, 100, CARD_AMORTIZATION);
                 if (flows.cash().length > 0) {
                     int wal = (int) Math.round(averageLifeMonths(flows.principal()));
-                    double priceFund = price(flows.cash(), Math.max(0, city.zero(wal) + SPREAD_CARDS));
-                    double priceAbroad = price(flows.cash(), Math.max(0, world.zero(wal) + SPREAD_CARDS));
+                    double priceFund = bid(flows.cash(), city.zero(wal) + SPREAD_CARDS), priceAbroad = bid(flows.cash(), world.zero(wal) + SPREAD_CARDS);
                     double left = offer;
                     if (priceFund > 0 && (priceFund >= 100 || binds)) {                   // the fund's hand only: the player's order
                         double spend = fund.takePackageOrder(left * priceFund / 100);
@@ -725,6 +727,14 @@ public final class LoanPackage {
         }
 
         /** Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. */
+        /**
+         * What a buyer pays per 100 at its yield: the price, a negative curve read as no negative yield; nothing (no bid) where its curve is not
+         * a figure, as the city's is in a month whose treasury's cash was not one (CapitalFlowCheck), so the month sells to the other buyer or not at all.
+         */
+        private static double bid(double[] cash, double yearly) {
+            return Double.isFinite(yearly) ? price(cash, Math.max(0, yearly)) : 0;
+        }
+
         private double place(Game g, Kind kind, Buyer buyer, HomeContracts.Contract c, double cityLent, double piece, double price, double lax) {
             if (!(piece > 0) || !(c.owes > 0)) return 0;
             Sold s = new Sold();
