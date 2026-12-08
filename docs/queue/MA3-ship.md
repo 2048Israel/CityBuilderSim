@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MA3-zDWr1V2E -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — MA3, Manufacturing and Automotive: the books in line — 2026-12-07, ready, see docs/queue/MA3-notes.md
 The eight works of Manufacturing and Automotive buy what their industry buys besides their recipe: BEA's purchases of
