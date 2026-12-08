@@ -18,6 +18,26 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.304 — LQ3, the fortune's other spending, a study — 2026-12-08, ready, see docs/queue/LQ3-notes.md
+The fortune's other spending: on main 0.9.303, three played cities put consumption at 28.6-34.7% of
+GDP and the counter below BEA's other-goods mark. Switched external prototypes price local services,
+meals and travel; replacing an existing bill does not add consumption or prove the later wealth
+path. Five calls recommend building service destinations, keeping the meal term, deferring an
+automatic .4 share and reconciling the consumption boundary. PCB1 and LQ4-LQ6 are proposed in that
+order. No model, save, resource or screen change.
+
+### 0.9.303 — MA3, Manufacturing and Automotive: the books in line — 2026-12-07, ready, see docs/queue/MA3-notes.md
+The eight works of Manufacturing and Automotive buy what their industry buys besides their recipe: BEA's purchases of
+fabricated metal, machinery and motor vehicles less the game's own lines and the recipe's goods, from D$146k a month
+for the Fabrication Shop to D$6.3m for the Assembly Plant. They are built at their industry's census assets a sale,
+0.29 to 0.41 of a year's sales where they stood at 0.63 to 1.23, and the Machine Works runs a machine shop's crew, 117
+posts where it ran 173. Both sectors' planners weigh the purchases as the Wire & Cable Works' insulation, and the
+sector page shows them apart from the steel. At the literals' mid-band each keeps its industry's margin: the
+fabricators 17.5% and 22.8% against the census's 20.4%, the Machine Works 17.0% against 17.0%, the car plants 18-21%
+against BEA's 13-19%. A Machine Works exporting at the floor no longer pays: machinery's band runs further under its
+price than its industry keeps. Its 80 against 0.9.300 passes, hard criteria 10 of 10, its people level with the
+baseline's; two of its sixteen cities stay under 60,000 people at m2400 against one, so MA4 follows (docs/ensemble/MA3.md).
+
 ### 0.9.302 — HO5, The home market and the household's books on the screens — 2026-12-08, ready, see docs/queue/HO5-notes.md
 Household money gains THEIR HOMES under the families' debt: how many own and rent, what a home costs at the month's price,
 how many years of a household's gross pay that is, the month's sales and how many months the homes for sale would take to

@@ -231,6 +231,13 @@ public class CopperRefiningCheck {
     static final int[] ROWS = { CopperRefining.SMELTER, CopperRefining.ELECTROLYTIC_REFINERY, CopperRefining.SCRAP_REFINERY,
             CopperRefining.ROD_MILL, Manufacturing.WIRE_CABLE_WORKS };
 
+    /**
+     * The Fabrication Shop's all-in cost when the wire works' ground was struck from the shop's ground per D$ of it (0.7.133, I8):
+     * D$31,800k at 2025's prices (22,260 cash and 530 of material at 18). MA3 cut the shop's build to its industry's assets a sale
+     * (docs/studies/manufacturing-margin.md 7.4, ★3) and left its ground, and the wire works', as they stood.
+     */
+    static final double SHOP_COST_AT_I8 = PriceLevelCheck.atFounding(31_800)[0];
+
     /** The study's 4.3: each one's cost, D$ thousands all in. */
     static final double[] STUDY_COSTS = PriceLevelCheck.atFounding(500_000, 180_000, 280_000, 45_000, 110_000); // today's figures, priced at the founding's level (EP1)
 
@@ -273,7 +280,7 @@ public class CopperRefiningCheck {
         BuildingsTemplate foundry = b.getTemplate(ham.citybuildersim.sectors.HeavyIndustry.ARC_FURNACE),
                 shop = b.getTemplateByName("Fabrication Shop");
         double foundryCost = foundry.getCashCost() + BuildingManager.MATERIALS_WORLD_PRICE * foundry.getConstructionMaterials();
-        double shopCost = shop.getCashCost() + BuildingManager.MATERIALS_WORLD_PRICE * shop.getConstructionMaterials();
+        double shopCost = SHOP_COST_AT_I8;
         String[] cases = { "A", "B", "C", "D" };
         double[][] pct = new double[ROWS.length][4];
         for (int r = 0; r < ROWS.length; r++) {
@@ -625,7 +632,7 @@ public class CopperRefiningCheck {
     /* ============================ 7. the wire works' estimate ============================ */
 
     static void wireWorksEstimate() {
-        out.println("\n--- 7. the Wire & Cable Works weighed with its insulation and its freight; Manufacturing's older rows with their legs, as every maker ---");
+        out.println("\n--- 7. the Wire & Cable Works weighed with its insulation and its freight; Manufacturing's older rows with their legs, as every maker, and their consumables (MA3) ---");
         Game g = CopperMiningCheck.copperTown("copperrefiningcheck-wire", 0);
         Manufacturing man = g.getSectors().manufacturing();
         BuildingManager b = g.getBuildingManager();
@@ -642,12 +649,15 @@ public class CopperRefiningCheck {
                         + " bit - what the plan and Game.consider() read",
                 got == expect && SpreadPlanner.ownCosts(wire, rate, factor, tariff) > 0,
                 String.format("D$%,.1fk a month; the maker's alone D$%,.1fk", got, plans.estimatedMakerProfit(man, wire)));
-        // ...weighed with its city legs as every maker is since FR2's gate round (Sector.estimatedMonthlyProfit()).
+        // ...weighed with its city legs as every maker is since FR2's gate round (Sector.estimatedMonthlyProfit()), and since MA3 with its
+        // other purchases, its industry's less its recipe's goods (docs/studies/manufacturing-margin.md 7.4), as the wire works' insulation.
         double legs = ProcessingSector.cityLegs(shop, rate, man.legPrice());
-        report("...and a Fabrication Shop's, which buys no consumables, the maker's estimate less its city legs, to the bit",
-                shop.getConsumables() == 0 && legs > 0
-                        && man.estimatedMonthlyProfit(shop, plans) == plans.estimatedMakerProfit(man, shop) - legs,
-                String.format("D$%,.1fk a month; its legs D$%,.1fk", man.estimatedMonthlyProfit(shop, plans), legs));
+        double others = SpreadPlanner.ownCosts(shop, rate, factor, tariff);
+        report("...and a Fabrication Shop's, which buys its industry's other purchases since MA3, the maker's estimate less its consumables at"
+                        + " the exchange factor and its city legs, to the bit",
+                shop.getConsumables() > 0 && others > 0 && legs > 0
+                        && man.estimatedMonthlyProfit(shop, plans) == plans.estimatedMakerProfit(man, shop) - others - legs,
+                String.format("D$%,.1fk a month; its consumables D$%,.1fk, its legs D$%,.1fk", man.estimatedMonthlyProfit(shop, plans), others, legs));
     }
 
     /* ============================ 8. a works buys inputs only for what it makes ============================ */

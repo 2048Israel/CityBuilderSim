@@ -952,6 +952,8 @@ public class CarCheck {
            8. THE BUYER WEIGHS THE FARE (0.7.49)
            ================================================================ */
 
+        plantBooks(works);
+
         System.out.println("\n--- and the buyer weighs the fare ---");
 
         /*
@@ -1216,6 +1218,74 @@ public class CarCheck {
             System.out.println(fails + " FAILED");
         }
         System.exit(fails);
+    }
+
+    /* ===== THE CAR PLANTS' BOOKS IN LINE (MA3, 2026-12-07; docs/studies/manufacturing-margin.md 7.4) ======================
+       Each plant buys what its industry buys besides its recipe (★1), is built at its industry's assets a sale (★3), and
+       Automotive's planner weighs the purchases (its own estimatedMonthlyProfit()). Source: U.S. Bureau of Economic Analysis,
+       input-output use tables before redefinitions, summary (motor vehicles, bodies and trailers, and parts, 3361MV), and U.S.
+       Census Bureau, 2022 Economic Census (motor vehicles, 3361): both US public domain. ========================================== */
+
+    /** Motor vehicles', bodies' and parts' (BEA's 3361MV) purchases outside over their output net of their own, the mean of BEA's 2017, 2022 and 2023 use tables (proto.py's BEA). */
+    static final double VEHICLES_BOUGHT = .6663;
+
+    /** ...and of that, what the game books on a line of its own (power, water, freight, repairs, rent, finance), which no plant's consumables count. */
+    static final double VEHICLES_ELSEWHERE = .0663;
+
+    /** Motor vehicles' (3361) gross depreciable assets at the year's end, at cost, over a year's shipments (the census's ASTEND over RCPTOT): a plant's build cost is this many years of its sales at the literals' mid-band. */
+    static final double VEHICLES_ASSETS_A_SALE = .2852;
+
+    /** BEA's operating surplus of 3361MV over its output net of its own purchases, its lowest and highest year of 1997-2023 (the study's 5): the industry whose purchases the plants buy. */
+    static final double VEHICLES_SURPLUS_LOW = .13, VEHICLES_SURPLUS_HIGH = .19;
+
+    /** The five plants' build on 0.9.298, before MA3 - cash (thousands at 2025's prices), construction points, materials - cut as one to the census's. */
+    static final java.util.Map<String, double[]> PLANT_BUILD_WAS = java.util.Map.of(
+            "Vehicle Works", new double[] { 66000, 7260, 1580 }, "Assembly Plant", new double[] { 221000, 24300, 5300 },
+            "Commercial Vehicle Plant", new double[] { 132000, 14500, 3170 }, "Locomotive Works", new double[] { 130000, 14300, 3120 },
+            "Heavy Truck Plant", new double[] { 16600, 1830, 400 });
+
+    /** Every car plant's books against its industry's, and Automotive's planner weighing its consumables in `works`, a city with markets and a Vehicle Works standing. */
+    static void plantBooks(Game works) {
+        System.out.println("\n--- and a car plant buys what its industry buys, costs what its industry's plant costs, and its planner weighs it (MA3) ---");
+        BuildingManager catalogue = works.getBuildingManager();
+        for (java.util.Map.Entry<String, double[]> e : new java.util.TreeMap<>(PLANT_BUILD_WAS).entrySet()) {
+            BuildingsTemplate t = catalogue.getTemplateByName(e.getKey());
+            if (t == null) { report(e.getKey() + " exists", false, ""); continue; }
+            Good vehicle = t.goodsMade().keySet().iterator().next();
+            double sales = t.makes(vehicle) * ManufacturingCheck.midBand(vehicle), goods = ManufacturingCheck.goodsAtMid(t);
+            double want = (VEHICLES_BOUGHT - VEHICLES_ELSEWHERE) * sales - goods;
+            report(e.getKey() + ": its consumables are its industry's purchases less its recipe's goods, at the literals' mid-band (BEA 3361MV)",
+                    Math.abs(t.getConsumables() - want) <= .05 * PriceLevel.FACTOR + 1e-9,
+                    String.format("%.1f%% of its sales, its goods %.1f%%", t.getConsumables() / sales * 100, goods / sales * 100));
+            double[] was = e.getValue();
+            double k = VEHICLES_ASSETS_A_SALE * 12 * sales / PriceLevel.FACTOR / was[0];
+            report(e.getKey() + ": its build is its industry's assets a sale, " + String.format("%.2f", VEHICLES_ASSETS_A_SALE)
+                            + " of a year's sales at the mid-band (the 2022 Economic Census), its points and materials cut with its cash",
+                    Math.abs(t.getCashCost() / PriceLevel.FACTOR - k * was[0]) <= .5 && Math.abs(t.getConstructionPoints() - k * was[1]) <= .5
+                            && Math.abs(t.getConstructionMaterials() - k * was[2]) <= .5 && k < 1,
+                    String.format("%.2f of the old: D$%,.0fk, %d points, %d materials", k, t.getCashCost(), t.getConstructionPoints(),
+                            t.getConstructionMaterials()));
+            // ...so what it keeps at the mid-band, its wages at the ladder and its own lines at its industry's share, is its industry's:
+            // BEA's surplus of 3361MV ran 13-19% of output, within the spread ManufacturingCheck allows the census's margin.
+            double keeps = (sales - goods - t.getConsumables() - ManufacturingCheck.payrollOf(t)) / sales - VEHICLES_ELSEWHERE;
+            report(e.getKey() + ": at the literals' mid-band it keeps its industry's surplus, within the census's spread of it",
+                    keeps >= VEHICLES_SURPLUS_LOW - ManufacturingCheck.MARGIN_SPREAD && keeps <= VEHICLES_SURPLUS_HIGH + ManufacturingCheck.MARGIN_SPREAD,
+                    String.format("%.1f%% of its sales; its wages %.1f%%", keeps * 100, ManufacturingCheck.payrollOf(t) / sales * 100));
+        }
+        // Automotive's planner (its own estimatedMonthlyProfit(), MA3) weighs a plant's consumables as Manufacturing weighs its works'.
+        ham.citybuildersim.sectors.Automotive plants = works.getSectors().automotive();
+        BusinessInvestment plans = works.getBusinessInvestment();
+        BuildingsTemplate t = catalogue.getTemplateByName("Vehicle Works");
+        NewUnit u = plans.newUnit(t);
+        double rate = plants.plannedRate(u);
+        double others = ham.citybuildersim.sectors.SpreadPlanner.ownCosts(u, rate, works.getMarkets().getExchangeRate(), plants.powerPriceFor(t),
+                plants.worksTariff());
+        double legs = ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, rate, plants.legPrice());
+        double got = plants.estimatedMonthlyProfit(u, plans);
+        report("a Vehicle Works' estimate is the maker's less its consumables at the exchange factor and its city legs, to the bit - what"
+                        + " Automotive's plan and Game.consider() read",
+                others > 0 && got == plans.estimatedMakerProfit(plants, u) - legs - others,
+                String.format("D$%,.1fk a month; its consumables D$%,.1fk, its legs D$%,.1fk", got, others, legs));
     }
 
     /* ===== A CAR DRAWN IS A CAR PAID FOR (OE1, 2026-11-20) ============================================================== */
