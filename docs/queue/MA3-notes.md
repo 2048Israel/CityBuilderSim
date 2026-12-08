@@ -331,6 +331,34 @@ control):
   print is still owed. `../cl-MA3-ctl` holds main at df3cb0b41 with the print
   uncommitted. It goes on the box as a named check once the box is mine;
   the box ran others' harnesses at 04:01 and HO5 had not mailed done.
+  MA3's half came at 04:47, and I ended the run by its PID at 04:47
+  (`target/kept-trace-ma3-log.txt`, uncommitted). What it shows:
+  - **At m2855 the bank is sound on MA3's path, as on main's:** 10.3% of
+    its weighted book (equity 1.27e12 against 1.23e13); main's is 9.7%
+    (1.68e16 against 1.73e17). But the whole city is about 10^4 smaller in
+    money terms.
+  - **From m2855 to the panel's entry (m5626), the book grows 1.5e6-fold on
+    MA3's path (1.43e13 to 2.12e19), against about 42-fold on main's.**
+  - **The book at the entry has no Manufacturing or Automotive line:**
+    - Real Estate 2.02e19 (95%, PD 0.0219, LGD 0.25)
+    - Retail 1.0e18
+    - Wood Products 1.04e15 (PD 0.545)
+    - Freight 1.4e13
+    - Food Processing and Agriculture near nothing
+  - **The bank lost money in every 250-month line from m1251 on** (its
+    write-offs above its income), and was kept up by recapitalisations. Its
+    ratio stood at 11-13% in most lines to m5605, then fell to 0.97% in
+    m5606-5626 (write-offs 8.6e17 in those 21 months).
+  - **Past about m3856, the history's money columns read 9.223e16**
+    (Long.MAX_VALUE in cents). They saturate there, so those lines' equity
+    and lending read the cap, not the bank. The ratio column does not
+    saturate.
+
+  Not yet established:
+  - main's lines, from the same print, to compare;
+  - which borrower's write-offs took the m5606-5626 fall;
+  - whether the 10^6 nominal growth is the price level on the moved path.
+
   From the two logs, this entry is to:
   - name what took the bank from main's 17.9% to 0.81%: the borrowers, the
     lines and their losses;
