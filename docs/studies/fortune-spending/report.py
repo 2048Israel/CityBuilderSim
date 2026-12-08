@@ -60,7 +60,11 @@ for name in ('seed0', 'seed1', 'rotterdam'):
         metrics['point4CounterPctGdp'] = statistics.median(100*(x['luxSpend']-.6*x['paidWealth'])/x['gdp'] for x in native)
         # Unconstrained diagnostic: >1 means even the existing counter is
         # below the product mark; it is not a proposed spending share.
-        metrics['counterShareAtOtherGoodsMark'] = statistics.median(1-(x['luxSpend']-other_goods*x['gdp'])/max(1e-300,x['paidWealth']) for x in native)
+        adjustable = [x for x in native if x['paidWealth'] > 0]
+        metrics['counterShareDiagnosticDefinedYears'] = len(adjustable)
+        metrics['counterShareDiagnosticUndefinedYears'] = len(native)-len(adjustable)
+        metrics['counterShareAtOtherGoodsMark'] = (statistics.median(1-(x['luxSpend']-other_goods*x['gdp'])/x['paidWealth'] for x in adjustable)
+                                                  if adjustable else None)
         metrics['mealsToBeaFoodServices'] = metrics['mealSpendPctGdp']/(100*food_services)
         metrics['fixedGapPctGdp'] = statistics.median(100*(TARGET-x['consumption']/x['gdp']) for x in native)
         metrics['domesticAdditionPctGdp'] = metrics['fixedGapPctGdp']/(1-TARGET)
@@ -91,6 +95,8 @@ receipt = {'mainCommit':(source/'main.txt').read_text().strip(),
            'dataHashesReceipt':(source/'data-hashes.txt').read_text(encoding='utf-16').strip(),
            'observerFiles':{name:hashlib.sha256((pathlib.Path(__file__).parent/name).read_bytes()).hexdigest()
                             for name in ('FortuneProbe.java','FortuneRun.java','prepare.py')},
+           'privateSources':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((source/'src').glob('*.java'))},
+           'privateClasses':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((source/'classes/ham/citybuildersim').glob('*.class'))},
            'rawCsvSha256':{name:case['sha256'] for name,case in summary.items()}}
 (out/'provenance.json').write_text(json.dumps(receipt,indent=2)+'\n', encoding='utf-8',newline='\n')
 labels = [('seed0','m240-2400','seed 0'),('seed1','m240-2400','seed 1'),
@@ -103,12 +109,12 @@ for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('consumptionPctGdp','luxSpendPctGdp','mealSpendPctGdp','wealthPlanPctGdp','spendingBaseYearsGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
-lines += ['', '| city/window | paid wealth / counter bills | counter at .4, / native GDP | unconstrained counter wealth share matching other goods | meals / BEA food services |',
+lines += ['', '| city/window | paid wealth / counter bills | matched paid-diversion counter / native GDP | unconstrained frozen counter coefficient matching other goods | meals / BEA food services |',
           '|---|---:|---:|---:|---:|']
 for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('paidWealthPctLuxury','point4CounterPctGdp','counterShareAtOtherGoodsMark','mealsToBeaFoodServices')
-    lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
+    lines.append('| '+label+' | '+' | '.join('undefined' if m[k] is None else f'{m[k]:.3f}' for k in keys)+' |')
 lines += ['', '| city/window | DPI | fixed-Y gap to 67.6% | net new fully domestic C needed | C after fees-only bridge | C after gross social-service bridge (not BEA PCE) |',
           '|---|---:|---:|---:|---:|---:|']
 for name,window,label in labels:

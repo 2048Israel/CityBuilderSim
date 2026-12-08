@@ -282,6 +282,67 @@ coherent. 67.6% is the requested US comparator, not a universal city law.
 The final recommendations use the measured tables; each choice below
 states the cost and remains his call. No question is waiting on him.
 
+**★1 — Build a real local-service destination and an outward-travel
+destination before changing the split. Recommended.** Recreation,
+accommodation and personal/household care need distinct cost books; the
+gross 71/721/81 mark is 6.852% GDP across all buyers, not a licence to
+assign all of that to residents. Travel needs its own foreign settlement,
+with .832% GDP as the gross-resident comparison. The cost is LQ4's large
+producer/save batch and LQ5's medium money/save batch. An all-local
+replacement preserves the first debit but returns wages/profits locally;
+all travel exports the whole payment and can exceed that real travel
+scale. The 75/25 arm prices one mixed alternative; it is not an estimated
+preference or the recommended fixed split. Choose the paid portfolio on
+the resulting capacity, input imports and wealth path.
+
+**★2 — Keep MEAL_SHARE_OF_WEALTH at .5 while building those destinations.
+Recommended.** Raising it to 1.1 is the explicit tested alternative. Its
+generous turnover bound is in the table, including any old unserved queue;
+assigning the whole release to meals requires both the missing paid
+turnover and a played restaurant/input/price expansion. The cost of
+keeping .5 is that meals cannot be claimed as the new drain. The cost of
+the higher share is more restaurant output, food and labour, with no
+guarantee that funded demand or a realistic food-service share supports
+it. It must not silently enlarge the total 1.5-term desired wealth budget.
+
+**★3 — Recalibrate the activation share on merged main; do not promise
+an unconditional .4 today. Recommended.** The table gives both the
+matched paid-diversion counter and the unconstrained frozen coefficient
+that would match other goods at today's GDP. These invert a fixed paid
+attribution; they do not predict what changing a desired share will do
+to capacity-limited sales. A diagnostic above 1 means the
+uncut counter is already below that product mark. Local replacement
+also changes the denominator, so even a share inside 0–1 needs the new
+played economy. The cost is delaying the full split until LQ6 can show
+funded destinations, product shares and the existing wealth bound.
+Choosing .4 regardless buys diversification at the cost of a smaller
+other-goods counter; choosing a cut without replacement retains the
+released cash shown in the negative control. Neither is a proven way
+to stop the pile growing. Retain the old effective share during an
+unfunded capacity ramp.
+
+**★4 — Reconcile the consumption boundary before funding a 67.6% target.
+Recommended.** PCB1 is a medium study, independent of constructing the
+destinations. The fee-only and gross-public-service sensitivities quantify
+what relabelling could do; only a valid sale/account correction belongs
+in BEA PCE. Owner-equivalent rent is a real additional accounting
+candidate, but no cash drain. Already paid cars and financial services
+need a once-only flow reconciliation. The cost is another bounded study
+and its resulting accounting work; accepting the present boundary costs
+continued noncomparability with US PCE. Moving all public costs to C is
+the cheaper calculation and the wrong BEA definition.
+
+**★5 — Treat the residual consumption gap as a separate income/output
+choice, not as the remainder of the wealth split. Recommended.** The
+fixed-Y/imported and fully domestic amounts are reported separately.
+New domestic spending raises its own GDP denominator; adding merely
+the fixed-Y gap as domestic services misses the target. The cost of
+forcing 67.6% is financing and delivering that much **net new** output
+or imports, with employment, trade and income consequences beyond LQ3.
+Keeping a more export-oriented city's lower share costs giving up a
+US national calibration target, not a conservation law. PCB1 must price
+those alternatives before a later budget calibration is queued.
+
 ## 7. Proposed batches
 
 The proposed rows and their acceptance laws follow the final calls.
@@ -373,14 +434,18 @@ replacement is funded. Display the effective paid allocation; a .4 wish
 with unpaid services is not a successful .4 paid portfolio. Price any
 income-budget correction only after PCB1 reconciles the categories.
 The .4 is a switched treatment, not an unconditional acceptance target:
-first remeasure the counter against the matched other-goods boundary on
+complete PCB1's boundary reconciliation, then remeasure the counter
+against the matched other-goods boundary on
 merged main. Activate only the supported split. If today's uncut counter
 already lies below that product mark, retain its share while testing the
 destinations; do not cut it further merely to reproduce LQ1's old ratio.
 
 **Checks:** the same caused households at both sides of every gate and
 capacity threshold; no double claim on cash; desired shares conserve
-the envelope; paid transfers have named recipients and actual service
+the envelope exactly: counter + services + travel = F × .0033 × W,
+with meals = .5 × F × .0033 × W separately. Keep the .5/.25 surplus
+terms. The alternative 1.1 meal prototype must not be activated beside
+the same .6 services/travel remainder. Paid transfers have named recipients and actual service
 delivery; rate response, denomination, save/load and continuation remain
 green. A WealthBudgetCheck demonstrates a cut-only negative control and
 the funded replacement. Re-run LQ3's three paths and old-city window,
@@ -389,6 +454,11 @@ retain the existing wealth-bound/turn-back law and compare the measured
 spending-base path with current main before calling the pile controlled.
 If local income/import feedback raises it, mend the allocation or keep
 the old share; do not weaken a bound or waive a conservation/save check.
+Before activation, declare the counter-product crosswalk and externally
+justified scale tolerance/window rule. Show paid counter/GDP on current
+main and the candidate across all three paths and the old-city window,
+using the candidate's GDP. Reject or defer a split that materially worsens
+an already-on-mark counter; preserved cash alone cannot pass this law.
 Expect ALL, a money/save review and the authorized box gate/dry-run flow.
 
 ## Reproduce

@@ -97,3 +97,18 @@ WEALTH_SPENT_A_MONTH=.0033, the existing meal wealth share .5,
 surplus shares .5/.25 and the one-third meal appetite limit. The report
 uses that native CENT and unchanged 1e-7 relative tolerance, rather than
 assuming one nominal cent has the same units in every founding.
+
+## The calibration call
+
+The second bounded helper review recommends deferring unconditional .4
+activation, preserving the existing meal term and adding a sector-scale
+acceptance law. Those changes are made. The .4 fixed-books calculation
+releases .6 of paid wealth-attributed counter bills; it is not a forecast
+of sales after changing a capacity-constrained desired share. Its inverse
+is only a year-specific diagnostic at native GDP. Years without a paid
+wealth term are explicitly undefined, not divided by a tiny invented
+denominator. LQ6 owes PCB1's product boundary, externally justified scale
+tolerances/windows and candidate-GDP comparisons as well as its original
+money/save/wealth obligations. Its destination envelope and the separate
+.5 meal term are stated as executable conservation equations. The helper
+ran no JVM and changed no file; the builder reviewed and made each edit.
