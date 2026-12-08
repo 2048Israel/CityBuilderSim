@@ -776,6 +776,7 @@ public class HousingViewCheck {
             case OUTBOUND -> "a leaver";
             case DEFAULT -> "a default";
             case SPARE -> "a spare home";
+            case TRADE -> "an owner moving";
         };
     }
 
@@ -866,8 +867,10 @@ public class HousingViewCheck {
         close("...and its ordinary lots are Real Estate's listings in the inventory of the classes no exit is listed in (" + HousingPicture.count(lotHomes) + ")", lotHomes, classLots, HousingView.DUST);
 
         Map<String, Double> model = new TreeMap<>(), seen = new TreeMap<>();
-        for (HomeMarket.Exit e : hm.exits()) model.merge(rowKey(HousingView.REAL_ESTATE, e.recipe, e.dwelling, e.ask, e.age), e.homes, Double::sum);
-        for (HomeMarket.Cohort c : hm.cohorts()) model.merge(rowKey(sellerWords(c.kind), c.recipe, c.dwelling, c.ask, c.age), c.homes, Double::sum);
+        // HO2: an exit or a cohort of no more than the page's DUST is no row of the page (HousingView.listings, its own rule); on HO2's village, its
+        // stage movers keeping their homes, the estates, leavers and defaults of the smallest cells are a few billionths of a home each
+        for (HomeMarket.Exit e : hm.exits()) if (e.homes > HousingView.DUST) model.merge(rowKey(HousingView.REAL_ESTATE, e.recipe, e.dwelling, e.ask, e.age), e.homes, Double::sum);
+        for (HomeMarket.Cohort c : hm.cohorts()) if (c.homes > HousingView.DUST) model.merge(rowKey(sellerWords(c.kind), c.recipe, c.dwelling, c.ask, c.age), c.homes, Double::sum);
         for (HousingInventory.Stock s : inv.stock()) {
             HomeMarket.ClassRow r = hm.classRow(s.key());
             double lot = hm.exitHomes(s.key()) > HousingView.DUST ? 0 : inv.listed(s.key(), Owner.REAL_ESTATE, false) + inv.listed(s.key(), Owner.REAL_ESTATE, true);

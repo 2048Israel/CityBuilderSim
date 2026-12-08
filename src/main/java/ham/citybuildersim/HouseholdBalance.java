@@ -3560,6 +3560,7 @@ public class HouseholdBalance {
      */
     private void moveHomes(Plan plan, HomeCarry carried, double[] fresh, double[] before, boolean quote) {
         int n = cells.length, rows = Household.STOCK_GROUPS;
+        if (!quote) stageMoved.clear();                                     // a month the market did not read is not carried into the next
         HomeTable homes = new HomeTable();
         if (homes.kinds.length == 0) return;
         // the single adults of a stage and a tier, those alone and those five to a flat, are counted as one where there are any of the flats
@@ -3617,6 +3618,9 @@ public class HouseholdBalance {
                 if (p == null) continue;
                 if (!brought[m.to]) { in[m.to].clear(); brought[m.to] = true; }
                 in[m.to].addScaled(p, m.out);
+                // HO2: the homes a stage's movers brought, for the market to see whether the stage they came into would live in them
+                if (!quote && isStageMove(m.kind) && !homes.kinds[k].lost() && p.homes * m.out > 0)
+                    stageMoved.computeIfAbsent(cells[m.to].key(), x -> new java.util.TreeMap<>()).merge(homes.kinds[k], p.homes * m.out, Double::sum);
             }
             for (int i = 0; i < n; i++) {
                 Household.HomePosition had = homes.of[i][k];
@@ -7270,6 +7274,8 @@ public class HouseholdBalance {
     private final java.util.TreeMap<Household.HomeKey, Household.HomePosition> homesOutbound = new java.util.TreeMap<>();
     /** ...and the homes a cell had over one a household once its people had moved, by the cell's key and the kind. */
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesSpare = new java.util.LinkedHashMap<>();
+    /** ...and the homes the month's stage movers carried into a cell, by its key and the kind, a count (HO2: takeStageMoves()). */
+    private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> stageMoved = new java.util.LinkedHashMap<>();
 
     /** How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. */
     private static final double HOME_DUST = 1e-9;
@@ -7315,6 +7321,36 @@ public class HouseholdBalance {
             return shares;
         }
         return java.util.Map.of();
+    }
+
+    /**
+     * HO2: the homes the month's stage movers carried into each cell (MOVING_UP, RETIRING, AGEING_ON: isStageMove()), by the cell's key and the
+     * kind, a count; the moves cleared. The market reads them in the same month (HomeMarket.trades()) and asks whether the stage they came into
+     * would live in them: nothing is saved, because a month that strikes them takes them before it ends.
+     */
+    public java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> takeStageMoves() {
+        java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> out = new java.util.LinkedHashMap<>(stageMoved);
+        stageMoved.clear();
+        return out;
+    }
+
+    /** Whether a flow is a household moving into another stage of its life (HO2): the young turning 35, the established retiring, the seniors turning elders. */
+    static boolean isStageMove(int kind) { return kind == MOVING_UP || kind == RETIRING || kind == AGEING_ON; }
+
+    /**
+     * HO2: `homes` of a cell's homes of one kind put up to trade, as a share of the kind (its loans, its arrears and its cost with them, the
+     * cell's average, as every capture is), in totals; the share stays the cell's no more. Null when the cell has none of the kind. The loans
+     * are repaid at the sale, as a spare home's are: the bank keeps them on its book until then.
+     */
+    public HomeFlow tradeHomes(String cell, Household.HomeKey key, double homes) {
+        Household c = cellByKey(cell);
+        Household.HomePosition p = c == null || key.lost() ? null : c.homes.get(key);
+        if (p == null || !(p.homes > 0) || !(c.households > 0) || !(homes > 0)) return null;
+        double held = p.homes * c.households, f = homes >= held * (1 - HOME_DUST) ? 1 : homes / held;
+        Household.HomePosition total = new Household.HomePosition().addSums(p, f * c.households);
+        if (f == 1) c.homes.remove(key);
+        else p.blend(1 - f, null, 0);
+        return new HomeFlow(cell, key, total);
     }
 
     /** The homes a cell's households had over one each, in totals with their cell, and the capture cleared: the home market sells them for it. */
@@ -7370,7 +7406,13 @@ public class HouseholdBalance {
      * figure that is negative or not finite, a balance or a payment that is not its loans' on their contracts
      * (HomePosition.lend()), more cash than the cell has saved, or more homes than the cell has households to own them.
      */
-    public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings) {
+    public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings) { addHomes(cell, key, total, cashFromSavings, 0); }
+
+    /**
+     * ...and as a stage's traders buy (HO2, REV-HO2's delta): `leaving` of the cell's homes (totals), its traders' old ones, which the market
+     * sells once this purchase is booked (HomeMarket.closeBatch()), count as gone from the room its households have to own homes.
+     */
+    public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings, double leaving) {
         Household c = homeCell(cell);
         if (key == null || total == null) throw new IllegalArgumentException("No home to add");
         checkHomeAmounts(total, "A home purchase's");
@@ -7383,7 +7425,8 @@ public class HouseholdBalance {
         if (!(h > 0)) throw new IllegalArgumentException("Cell " + cell + " has no households to own a home");
         double have = c.savings * h;
         if (cashFromSavings > have * (1 + HOME_DUST)) throw new IllegalArgumentException("Cell " + cell + " has saved " + have + ", not " + cashFromSavings);
-        if (c.owners() + total.homes / h > 1 + HOME_DUST) throw new IllegalArgumentException("Cell " + cell + " has no households left to own " + total.homes + " more homes");
+        if (c.owners() + (total.homes - Math.max(0, leaving)) / h > 1 + HOME_DUST)
+            throw new IllegalArgumentException("Cell " + cell + " has no households left to own " + total.homes + " more homes");
         Household.HomePosition add = total.scaled(1 / h);
         if (!add.isEmpty()) {
             c.homes.computeIfAbsent(key, k -> new Household.HomePosition()).addScaled(add, 1);      // its sums are its loans' (asked above), so the two together are

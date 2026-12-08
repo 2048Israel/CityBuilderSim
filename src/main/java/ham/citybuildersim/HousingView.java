@@ -113,7 +113,7 @@ public final class HousingView {
      * A row of homes listed for sale at one ask (HomeMarket's Exit for the landlords, Cohort for those who must sell), summed over
      * the cells that hold the same seller, class, ask and age.
      *
-     * @param seller "Real Estate", or a cohort's kind in words ("an estate", "a leaver", "a default", "a spare home")
+     * @param seller "Real Estate", or a cohort's kind in words ("an estate", "a leaver", "a default", "a spare home", "an owner moving")
      * @param ask    per home, model money; 0 is not struck yet (its first listing strikes it at the quote)
      * @param age    months listed
      * @param ordinary Real Estate's ordinary lot (Home.lotVacant() and lotOccupied(), at the class's quote, struck afresh each month:
@@ -178,6 +178,7 @@ public final class HousingView {
             case OUTBOUND -> "a leaver";
             case DEFAULT -> "a default";
             case SPARE -> "a spare home";
+            case TRADE -> "an owner moving";
         };
     }
 
@@ -288,8 +289,8 @@ public final class HousingView {
         return List.copyOf(out);
     }
 
-    /** The sellers HomeMarket counts its closes by (its SELLERS), in its order. */
-    public static final int SELLERS = 5;
+    /** The sellers HomeMarket counts its closes by (its SELLERS), in its order: Real Estate, then a cohort of each kind (HO2 added the traders). */
+    public static final int SELLERS = 1 + HomeMarket.Kind.values().length;
 
     static Sales sales(HomeMarket homes) {
         List<Double> n = new ArrayList<>(), v = new ArrayList<>();
