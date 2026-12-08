@@ -1,4 +1,4 @@
-# ResearchScreen.java - 876 lines · 54 methods · 19 constants · interface
+# ResearchScreen.java - 889 lines · 54 methods · 19 constants · interface
 
 `ham/citybuildersim/ui/ResearchScreen.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 
 **Uses:** [Kept](Kept.md) (52), [ResearchView](ResearchView.md) (46), [Palette](Palette.md) (44), [PolicyScreen](PolicyScreen.md) (36), [Icons](Icons.md) (11), [CityCalendar](CityCalendar.md) (6), [Research](Research.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [Ladder](Ladder.md) (2), [EquipmentFit](EquipmentFit.md) (2), [DecisionLog](DecisionLog.md) (2), [Pieces](Pieces.md) (2), [BuildAdvice](BuildAdvice.md) (1)
 
-**Used by (5):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md)
+**Used by (6):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md), [SingleEdgesBench](SingleEdgesBench.md)
 
 ## Sections
 
@@ -75,18 +75,19 @@
 | 65 | `private final PolicyScreen policy` |  |
 | 66 | `private final UserInterface ui` |  |
 | 117 | `private Node prizeLine` | "the prize's line of the first field that has one": where the alarm's "Post a prize" scrolls to (set at every draw). |
-| 701 | `private ObservableList<Node> stage` |  |
-| 702 | `private final Canvas canvas` |  |
-| 703 | `private int first` |  |
-| 757 | `double x0, x1, rowsEnd, total` |  |
-| 758 | `double[] top, height` |  |
-| 759 | `final Map<String, Integer> level` |  |
+| 703 | `final List<Word> drawnWords` |  |
+| 705 | `private ObservableList<Node> stage` |  |
+| 706 | `private final Canvas canvas` |  |
+| 707 | `private int first` |  |
+| 761 | `double x0, x1, rowsEnd, total` |  |
+| 762 | `double[] top, height` |  |
+| 763 | `final Map<String, Integer> level` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 814 | **type** `final class ResearchScreen` | Policy > Research (R5; redrawn for the panel by UX23, mockup 7): the fifth Policy area, ONE page where there were three (Overview, Funding and Found). |
+| 63 | 827 | **type** `final class ResearchScreen` | Policy > Research (R5; redrawn for the panel by UX23, mockup 7): the fifth Policy area, ONE page where there were three (Overview, Funding and Found). |
 | 68 | 4 | `ResearchScreen(PolicyScreen policy, UserInterface ui)` |  |
 
 ### THE PAGES (lines 73-381)
@@ -138,7 +139,7 @@
 | 542 | 3 | `static String aheadWords(Discovery d)` | "+1.5y": how many years ahead of the world a find was, one decimal. |
 | 547 | 8 | `static String verdictWords(EquipmentFit.Kind kind)` | The sector's verdict on a piece, in words. |
 
-### THE TIMELINE (lines 556-876)
+### THE TIMELINE (lines 556-889)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -151,20 +152,21 @@
 | 645 | 14 | `VBox timelineCard(List<Discovery> timeline)` | The card with the timeline in it. |
 | 661 | 12 | `VBox rowLabel(Field f, int lane)` | A field's name in its colour, and its school's words under it. |
 | 675 | 16 | `Region dot(Discovery d, int row, int now)` | A discovery as a dot: hollow from abroad, filled found here; its words the tooltip. |
-| 699 | 177 | **type** `static final class Timeline extends Pane implements Kept.Staging` | The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to the world's date. |
-| 705 | 5 | `Timeline()` _(in ResearchScreen.Timeline)_ |  |
-| 712 | 8 | `List<Node> dots()` _(in ResearchScreen.Timeline)_ | The dots among its children, in the order they were drawn (the harness measures where layout put them). |
-| 722 | 8 | `List<String> lanes()` _(in ResearchScreen.Timeline)_ | The lanes' names, top to bottom: the fields the timeline has a row for (the harness reads that they are the fields with finds). |
-| 732 | 5 | `void set(int first, int last, int rows)` _(in ResearchScreen.Timeline)_ | The months the axis runs between and how many rows it has (set by every draw). |
-| 738 | 3 | `public ObservableList<Node> getChildren()` _(in ResearchScreen.Timeline)_ |  |
-| 742 | 4 | `public void stage()` _(in ResearchScreen.Timeline)_ |  |
-| 747 | 7 | `public void commit()` _(in ResearchScreen.Timeline)_ |  |
-| 756 | 5 | **type** `private static final class Geometry` _(in ResearchScreen.Timeline)_ | Where everything stands at a width: the rows' tops and heights, each dot's level, and the plot's left and right. |
-| 762 | 32 | `private Geometry geometry(double width)` _(in ResearchScreen.Timeline)_ |  |
-| 796 | 3 | `private static double centreY(Geometry g, Place p)` _(in ResearchScreen.Timeline)_ | The height of a dot's centre: its level up from the foot of its row. |
-| 800 | 3 | `public Orientation getContentBias()` _(in ResearchScreen.Timeline)_ |  |
-| 804 | 3 | `protected double computePrefWidth(double height)` _(in ResearchScreen.Timeline)_ |  |
-| 808 | 4 | `protected double computePrefHeight(double width)` _(in ResearchScreen.Timeline)_ |  |
-| 813 | 22 | `protected void layoutChildren()` _(in ResearchScreen.Timeline)_ |  |
-| 837 | 38 | `private void paint(Geometry g, double width)` _(in ResearchScreen.Timeline)_ | The canvas: a rule under each row, the year ticks and their names, and the found-here dots' lines, their figures and the ends of those that run past now. |
+| 699 | 190 | **type** `static final class Timeline extends Pane implements Kept.Staging` | The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to the world's date. |
+| 702 | 1 | **type** `record Word(String text, double dot, double x, double y, double width, double height)` _(in ResearchScreen.Timeline)_ | A lead-time word as the canvas drew it, read by the edge harness. |
+| 709 | 5 | `Timeline()` _(in ResearchScreen.Timeline)_ |  |
+| 716 | 8 | `List<Node> dots()` _(in ResearchScreen.Timeline)_ | The dots among its children, in the order they were drawn (the harness measures where layout put them). |
+| 726 | 8 | `List<String> lanes()` _(in ResearchScreen.Timeline)_ | The lanes' names, top to bottom: the fields the timeline has a row for (the harness reads that they are the fields with finds). |
+| 736 | 5 | `void set(int first, int last, int rows)` _(in ResearchScreen.Timeline)_ | The months the axis runs between and how many rows it has (set by every draw). |
+| 742 | 3 | `public ObservableList<Node> getChildren()` _(in ResearchScreen.Timeline)_ |  |
+| 746 | 4 | `public void stage()` _(in ResearchScreen.Timeline)_ |  |
+| 751 | 7 | `public void commit()` _(in ResearchScreen.Timeline)_ |  |
+| 760 | 5 | **type** `private static final class Geometry` _(in ResearchScreen.Timeline)_ | Where everything stands at a width: the rows' tops and heights, each dot's level, and the plot's left and right. |
+| 766 | 32 | `private Geometry geometry(double width)` _(in ResearchScreen.Timeline)_ |  |
+| 800 | 3 | `private static double centreY(Geometry g, Place p)` _(in ResearchScreen.Timeline)_ | The height of a dot's centre: its level up from the foot of its row. |
+| 804 | 3 | `public Orientation getContentBias()` _(in ResearchScreen.Timeline)_ |  |
+| 808 | 3 | `protected double computePrefWidth(double height)` _(in ResearchScreen.Timeline)_ |  |
+| 812 | 4 | `protected double computePrefHeight(double width)` _(in ResearchScreen.Timeline)_ |  |
+| 817 | 22 | `protected void layoutChildren()` _(in ResearchScreen.Timeline)_ |  |
+| 841 | 47 | `private void paint(Geometry g, double width)` _(in ResearchScreen.Timeline)_ | The canvas: a rule under each row, the year ticks and their names, and the found-here dots' lines, their figures and the ends of those that run past now. |
 

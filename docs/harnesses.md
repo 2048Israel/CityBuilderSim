@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**316 harness files, 39,338 labelled assertions.** AllChecks runs 316 of them.
+**316 harness files, 39,339 labelled assertions.** AllChecks runs 316 of them.
 
 ## Which harnesses read which class
 
@@ -437,6 +437,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Sickness](map/Sickness.md) | CausesOfDeathCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, PanelPagesCheck, PopulationCheck, ReadPathCheck, ScaleCheck, SicknessCheck |
 | [SignFont](map/SignFont.md) | MoneySignCheck |
 | [SimulationEngine](map/SimulationEngine.md) | **none** |
+| [SingleEdgesBench](map/SingleEdgesBench.md) | DrawnEdgeCheck |
 | [SitePreparation](map/SitePreparation.md) | LandClassCheck, PriceLevelCheck, RunWorksCheck, SlopeCheck |
 | [SlopeRenders](map/SlopeRenders.md) | **none** |
 | [SocialSecurity](map/SocialSecurity.md) | HomeMarketCheck, HouseholdCheck, PolicyPreviewCheck, PromisesFlowCheck, SaveFileCheck |
@@ -499,7 +500,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
 | [WorldMarket](map/WorldMarket.md) | CopperRefiningCheck, DenominationCheck, ForeignCheck, GlobeCheck, InterestAbroadCheck, MonetaryCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, WorldMarketCheck, WorldMoneysCheck |
-| [WorldMeasures](map/WorldMeasures.md) | LabourCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
+| [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, LabourCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
 | [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
@@ -11682,7 +11683,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L586 a sector living on its own cash is not lent: nothing is sold at any count from the dial to the dial plus BLEED_MONTHS
   - L587 ...and the same sector, its streaks and cash as they were, sells a centre once the desk lends it
 
-## DrawnEdgeCheck.java - 15 labelled assertions
+## DrawnEdgeCheck.java - 16 labelled assertions
 
 > No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole
 > inside the plot, and a toast never covers the bottom console.
@@ -11698,24 +11699,26 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L79 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
-  - L80 the fund's chart showed its edge flag's words turned whole at least once (
-  - L81 the bank's chart showed its edge flag's words turned whole at least once (
-- **L95 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
-  - L100 a flag mid-plot: its words to its right, WORDS_OFF from its stem
-  - L104 words that end EDGE_PAD inside the right edge stay to its right
-  - L106 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
-  - L108 a flag at the plot's right edge: its words turned to its left, whole
-  - L110 the latest turned left takes its room from the flag before, whose words turn too, clear of them
-  - L114 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
-  - L116 ...and the flag before keeps its words whole, turned to its left
-  - L118 a plot too narrow either side: the flag bare, never cut
-  - L148 over
-  - L149 ...no drawn word passes the plot's edges by EDGE_PAD
-  - L150 ...none lies over another
-  - L151 ...none lies over a flag's stem
-- **L167 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
-  - L284 fixture: the city has millions of people (
+- **L80 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
+  - L81 the fund's chart showed its edge flag's words turned whole at least once (
+  - L82 the bank's chart showed its edge flag's words turned whole at least once (
+- **L97 6. words at a single screen's edge**
+  - L115 cut rules:
+- **L119 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
+  - L124 a flag mid-plot: its words to its right, WORDS_OFF from its stem
+  - L128 words that end EDGE_PAD inside the right edge stay to its right
+  - L130 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
+  - L132 a flag at the plot's right edge: its words turned to its left, whole
+  - L134 the latest turned left takes its room from the flag before, whose words turn too, clear of them
+  - L138 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
+  - L140 ...and the flag before keeps its words whole, turned to its left
+  - L142 a plot too narrow either side: the flag bare, never cut
+  - L172 over
+  - L173 ...no drawn word passes the plot's edges by EDGE_PAD
+  - L174 ...none lies over another
+  - L175 ...none lies over a flag's stem
+- **L191 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
+  - L315 fixture: the city has millions of people (
 
 ## DriverlessTruckCheck.java - 66 labelled assertions
 

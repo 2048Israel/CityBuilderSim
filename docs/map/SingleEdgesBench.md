@@ -1,0 +1,26 @@
+# SingleEdgesBench.java - 139 lines · 7 methods · 0 constants · interface
+
+`ham/citybuildersim/ui/SingleEdgesBench.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+
+> The single-screen edge words as their actual painters drew them (UXE2).
+> WHY. A canvas can clip words without producing an ellipsis or a node outside its parent;
+> the endpoint fixtures read the painters' draw commands, and the date ticks' actual skin text.
+
+**Uses:** [ResearchScreen](ResearchScreen.md) (11), [RankingsScreen](RankingsScreen.md) (9), [FinancesScreen](FinancesScreen.md) (9), [ResearchView](ResearchView.md) (7), [FollowBench](FollowBench.md) (4), [ResearchCatalog](ResearchCatalog.md) (2), [CityCalendar](CityCalendar.md) (2), [Rankings](Rankings.md) (2), [FrameBench](FrameBench.md) (2), [PagePictures](PagePictures.md) (1), [FinancesBench](FinancesBench.md) (1), [BorrowBench](BorrowBench.md) (1)
+
+**Used by (1):** [DrawnEdgeCheck](DrawnEdgeCheck.md)
+
+## Methods, in file order
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 19 | 121 | **type** `public final class SingleEdgesBench` | The single-screen edge words as their actual painters drew them (UXE2). |
+| 20 | 1 | `private SingleEdgesBench()` |  |
+| 23 | 2 | **type** `public record Word(String what, String text, double dot, double x, double y, double width, double height, d...` | One whole word and its edge: the plot for Research and dates, the canvas for ranks. |
+| 27 | 20 | `public static List<Word> research(double width) throws Exception` | A real catalogue discovery found eighteen months early, at both ends of the timeline. |
+| 49 | 13 | `public static List<Word> ranks(double width, int rank) throws Exception` | Both ranks at the real board's largest possible end, including every saved city. |
+| 64 | 13 | `public static List<Word> dates(double width, int months) throws Exception` | January at the first and last price-path tick, at monthly and yearly scales. |
+| 78 | 12 | `private static List<Word> dateWords(FinancesScreen.PathChart chart)` |  |
+| 92 | 15 | `public static List<Word> onPage(FrameBench frame) throws Exception` | The same words on actual pages, after the real window has resized. |
+| 109 | 30 | `public static List<String> cuts() throws Exception` | Each rule on caused JavaFX skins: its default ellipsis, a single glyph, and no room for even that. |
+

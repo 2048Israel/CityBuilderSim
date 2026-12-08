@@ -107,6 +107,9 @@ public final class DrawnEdgeCheck {
             words.addAll(ham.citybuildersim.ui.SingleEdgesBench.dates(width, 13));
             check(width + ": fixture: two research lead times, two endpoint ranks and date ticks drawn", research.size() == 2 && ranks.size() == 2 && dates.size() >= 2);
             check(width + ": fixture: the research dot stands at the plot's right edge", Math.abs(research.get(0).dot() - research.get(0).right()) < PX);
+            check(width + ": the edge lead time turns to its dot's left", research.get(0).x() + research.get(0).width() < research.get(0).dot());
+            check(width + ": a lead time with room stays to its dot's right", research.get(1).x() > research.get(1).dot());
+            check(width + ": fixture: both endpoint years drawn", dates.stream().anyMatch(w -> w.text().equals("2000")) && dates.stream().anyMatch(w -> w.text().equals("2010")));
             for (var w : words) {
                 String at = width + " " + w.what() + " '" + w.text() + "' [" + w.x() + ", " + (w.x() + w.width()) + "] inside [" + w.left() + ", " + w.right() + "]";
                 check(at, !w.text().isEmpty() && w.x() >= w.left() - PX && w.x() + w.width() <= w.right() + PX && w.y() >= -PX && w.y() + w.height() <= w.floor() + PX);

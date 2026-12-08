@@ -76,16 +76,16 @@ public final class SingleEdgesBench {
     }
 
     private static List<Word> dateWords(FinancesScreen.PathChart chart) {
-            double left = FinancesScreen.PathChart.LEFT, right = chart.getWidth() - FinancesScreen.PathChart.RIGHT;
-            List<Word> out = new ArrayList<>();
-            for (javafx.scene.Node n : chart.getChildren()) {
-                if (!(n instanceof Label l) || l.getLayoutY() < FinancesScreen.PathChart.H - FinancesScreen.PathChart.FOOT + 5) continue;
-                for (javafx.scene.Node k : l.getChildrenUnmodifiable()) if (k instanceof Text t) {
-                    javafx.geometry.Bounds b = chart.sceneToLocal(t.localToScene(t.getLayoutBounds()));
-                    out.add(new Word("Finances", t.getText(), Double.NaN, b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight(), left, right, chart.getHeight()));
-                }
+        double left = FinancesScreen.PathChart.LEFT, right = chart.getWidth() - FinancesScreen.PathChart.RIGHT;
+        List<Word> out = new ArrayList<>();
+        for (javafx.scene.Node n : chart.getChildren()) {
+            if (!(n instanceof Label l) || l.getLayoutY() < FinancesScreen.PathChart.H - FinancesScreen.PathChart.FOOT + 5) continue;
+            for (javafx.scene.Node k : l.getChildrenUnmodifiable()) if (k instanceof Text t) {
+                javafx.geometry.Bounds b = chart.sceneToLocal(t.localToScene(t.getLayoutBounds()));
+                out.add(new Word("Finances", t.getText(), Double.NaN, b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight(), left, right, chart.getHeight()));
             }
-            return out;
+        }
+        return out;
     }
 
     /** The same words on actual pages, after the real window has resized. */
@@ -109,6 +109,7 @@ public final class SingleEdgesBench {
     public static List<String> cuts() throws Exception {
         return FollowBench.fx(() -> {
             List<String> out = new ArrayList<>();
+            int seen = 0, empty = 0, shortened = 0, whole = 0;
             for (String ellipsis : List.of("...", "…")) for (double width : new double[] {1, 40, 400}) {
                 Label l = new Label("A long edge word");
                 l.setEllipsisString(ellipsis);
@@ -119,6 +120,10 @@ public final class SingleEdgesBench {
                 l.applyCss();
                 l.layout();
                 for (javafx.scene.Node k : l.getChildrenUnmodifiable()) if (k instanceof Text t) {
+                    seen++;
+                    if (t.getText().isEmpty()) empty++;
+                    else if (t.getText().equals(l.getText())) whole++;
+                    else shortened++;
                     boolean expected = width < 400;
                     out.add("fixture " + ellipsis + " at " + width + ": drawn '" + t.getText() + "' expected-cut=" + expected);
                     if (expected == t.getText().equals(l.getText())) out.add("FAIL fixture did not cause the cut/full word");
@@ -126,6 +131,8 @@ public final class SingleEdgesBench {
                     if (BorrowBench.cut(l, t) != expected) out.add("FAIL Borrow " + ellipsis + " at " + width);
                 }
             }
+            out.add("skins read=" + seen + ", empty=" + empty + ", ellipses=" + shortened + ", whole=" + whole);
+            if (seen != 6 || empty != 2 || shortened != 2 || whole != 2) out.add("FAIL fixture did not cause all six skin states");
             return out;
         });
     }

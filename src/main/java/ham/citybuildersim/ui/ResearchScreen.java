@@ -877,6 +877,9 @@ final class ResearchScreen {
                 word.setFont(gc.getFont());
                 double at = xa + DOT / 2 + 2, baseline = cy - DOT / 2 - 2;
                 javafx.geometry.Bounds ink = word.getLayoutBounds();
+                // Keep the lead time whole inside the plot: near its end, name the dot on its other side.
+                if (at + ink.getWidth() > g.x1) at = xa - DOT / 2 - 2 - ink.getWidth();
+                at = Math.max(g.x0, at);
                 gc.fillText(p.ahead(), at, baseline);
                 drawnWords.add(new Word(p.ahead(), xa, at + ink.getMinX(), baseline + ink.getMinY(), ink.getWidth(), ink.getHeight()));
                 gc.setFont(Palette.Fonts.sansFont(10));
