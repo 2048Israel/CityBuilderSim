@@ -70,6 +70,11 @@ df3cb0b41 (HO2, 0.9.300). UI only: no model figure moves, the playtest's trace i
 - **Few own on the played cities**: 15% of KeptCheck's city at month 605 (431 of 2,860 households), the model's state
   (HO1, HO2: the young want 36%, the established 68%, the retired 80%). HO5 shows it; the stage bars set the share
   beside the wanted share, so the gap reads on the page.
+- **PagePictures misses what lies below the fold on the Bank page and on the panel's pages**: `pageScroller` takes the
+  largest scroller on show, there an outer one whose content fits its window (984 px), so no `-whole` is written, or a
+  clipped white one (Lending wide's before, 1790 x 1057). The scroller that moves the page is nested inside it.
+  Recommended: take the scroller with the most room (content over viewport), as this batch's driver did; not queued
+  (tooling, the orchestrator's call).
 
 ## 4. Reality: price over income and months for sale
 
@@ -135,6 +140,16 @@ Sources: [Demographia International Housing Affordability 2025](https://blogs.ch
   two cards' own text, CSS and layout: `HousingView.homes()` itself costs 0.26-0.31 ms a call warm (`of` 0.08-0.10,
   `owning` 0.13, `credit` 0.005). The laptop runs 3-4 times the box's milliseconds; the box's hard run below is the
   verdict. No bound was loosened.
+
+## 6. Pictures
+
+`Documents\Civic Ledger\trailer-pictures\HO5`: before (main df3cb0b41, a spare worktree) and after (HO5), the same
+city, PagePictures' playtest city at month 1202, 1920x1080 native: `household-money` (in the panel), `-wide` and
+`-wide-whole`, `lending` (in the panel) and `-wide`. Each is scrolled to the same anchor on both trees, HOUSEHOLD DEBT
+and THE FAMILIES, so the after shows THEIR HOMES and the families' two books where the before shows what followed. A
+scratch driver on PagePictures' own methods (`openPlaytest`, `pages`, `shoot`) did the scroll
+(`target/ho5-pics/src`, not in the repository). On the page: card $1.15M + mortgages $6.79M = the families' $7.94M;
+owners $6.07M + homes for sale $723k = $6.79M; insured $1.95M + not $4.84M = $6.79M.
 
 ## For the manual
 
