@@ -120,6 +120,8 @@ public class PowerPriceCheck {
         double fuelLocal, fuelImported, upkeep, revenue, payroll, bought, income, waterIncome, net, treasury, charges, waterPower;
         /** Before: the kW the households' homes were measured at and the share the grid lights, their bills struck at it; after: what their settlement billed (PW8). */
         double homesKw, homesLit, homesStruck, homesBilled;
+        /** The homes' tariff their struck bill was struck at, city money a kWh (the rate case's, PW8). */
+        double homesTariff;
         /** After: the coal drawn for the city this month: units from Coal Mining, units from the world, what each cost. */
         double localUnits, importedUnits, localCost, importedCost;
         /** After: the exchange rate, Coal Mining's statement's coal sold at home, the coal row of the dispatch the month ended on. */
@@ -224,6 +226,7 @@ public class PowerPriceCheck {
         st.homesKw = g.getHomePower().measuredKw();
         st.homesLit = 1 - g.getHomeFuel().getLampShare();
         st.homesStruck = g.getHomePower().pendingTotal();
+        st.homesTariff = g.getHomePower().rateCase().tariff();
         quietly(() -> g.simulateMonths(1));
         for (Sector s : g.getSectors().all()) st.bills.put(s.key(), s.statement().electricity);
         st.struckAfter = u.getStruckBook();
@@ -594,17 +597,21 @@ public class PowerPriceCheck {
                 coalRow(base.u) != null && near(coalRow(base.u).upkeepPerKwh, plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR, 1e-12),
                 (coalRow(base.u) == null ? "no row" : f(coalRow(base.u).upkeepPerKwh)) + " against " + f(plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR));
         double upkeep = plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR * base.g.getMarkets().getExchangeRate();
+        // ...each city's row at its own exchange rate, as the code strikes it: since PW8's tariff mends the two cities' rates part a little (the
+        // shocked row was 2.6e-6 off read at the base city's).
+        double upkeepShock = plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR * shock.g.getMarkets().getExchangeRate();
         // PFR1: the fuel is priced delivered, the price it was told (at the mine) and the haul of a unit, each city's own: the leg price of a received tonne
         // at Haulage's steady quote, as the works are weighed (UtilitiesHandler.setFuelFreight()).
         double haulBase = haulOf(base, Good.THERMAL_COAL), haulShock = haulOf(shock, Good.THERMAL_COAL);
-        double wantBase = (p0 + haulBase) * plant.fuelPerKwh() + upkeep, wantShock = (SHOCK * p0 + haulShock) * plant.fuelPerKwh() + upkeep;
+        double wantBase = (p0 + haulBase) * plant.fuelPerKwh() + upkeep, wantShock = (SHOCK * p0 + haulShock) * plant.fuelPerKwh() + upkeepShock;
         check("the coal's haul a unit is positive in both cities (PFR1): the fuel is priced delivered", haulBase > 0 && haulShock > 0,
                 f(haulBase) + " and " + f(haulShock));
         PowerDispatch.Row again = coalRow(base.u), againShock = coalRow(shock.u);
         check("dispatched again, the coal row's marginal is the price it was told plus the haul of a unit, x the fuel a kWh, plus the upkeep at the exchange rate, to 1e-12",
                 again != null && near(again.marginal, wantBase, 1e-12), (again == null ? "no row" : f(again.marginal)) + " against " + f(wantBase));
-        check("...and the shocked city's has SHOCK times the coal's price at the mine, to 1e-12: the shock reaches the fuel and not its haul or the upkeep",
-                againShock != null && near(againShock.marginal, wantShock, 1e-12), (againShock == null ? "no row" : f(againShock.marginal)) + " against " + f(wantShock));
+        check("...and the shocked city's has SHOCK times the coal's price at the mine, to 1e-12: the shock reaches the fuel and not its haul or the upkeep (at its own exchange rate)",
+                againShock != null && near(againShock.marginal, wantShock, 1e-12), (againShock == null ? "no row" : f(againShock.marginal)) + " against " + f(wantShock)
+                        + " (exchange rates " + base.g.getMarkets().getExchangeRate() + " and " + shock.g.getMarkets().getExchangeRate() + ")");
         sectionEnd();
     }
 
@@ -731,9 +738,9 @@ public class PowerPriceCheck {
             // The revenue: every billed class's kWh served at its price a kWh, the high-voltage share at the energy and the long wires.
             double served = 0;
             for (double[] h : st.held.values()) served += h[0] * h[1] * season * hours * (commerceKwh * (1 - h[2]) + industryKwh * h[2]);
-            // ...and since PW8 the households' homes, the share the grid lights at the commerce class's price, Real Estate's ratio (the strike's).
+            // ...and since PW8 the households' homes, the share the grid lights at the homes' tariff the bill was struck at (RateCase), Real Estate's ratio (the strike's).
             double[] estate = st.held.get(Sectors.REAL_ESTATE);
-            served += st.homesKw * st.homesLit * estate[1] * season * hours * commerceKwh;
+            served += st.homesKw * st.homesLit * estate[1] * season * hours * st.homesTariff;
             check("fixture: in " + name + " the households' homes drew power and were billed what was struck (PW8)",
                     st.homesKw > 0 && st.homesBilled > 0 && near(st.homesBilled, st.homesStruck, 1e-9), f(st.homesBilled) + " against " + f(st.homesStruck));
             check(name + ": the utility's revenue is every billed class's kWh served at its price, so its margin no longer takes the season's kWh, to 1e-9",

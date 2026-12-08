@@ -5527,8 +5527,9 @@ public class SaveFileCheck {
     /**
      * PW8: the homes' power crosses a save. HomePowerCheck's own city (PowerPriceCheck.town: 400 homes drawing HOME_KW, so the coal plant is the
      * margin), played to a month in which the households were billed their homes' power and a bill stands struck for the next settlement. The
-     * saved struck and settled bills (HomePower.State), the settlement's figures (HouseholdBalance's lastPowerBilled and its rows') and the
-     * utility's revenue they became must read back as the live city's, and ONE more month on each must bill and book alike: the loaded
+     * saved struck and settled bills (HomePower.State), the settlement's figures (HouseholdBalance's lastPowerBilled and its rows'), the
+     * utility's revenue they became, the rate case (the tariff and its test year so far), the month's homes' power in the accounts' C and the
+     * households' running saving that took it (REV-PW8 P1-2 and P1-3) must read back as the live city's, and ONE more month on each must bill and book alike: the loaded
      * city's struck bills are the ones the next settlement pays out, so a bill lost in the save is a month that bills nothing.
      */
     static void homePowerCrossesASave() throws Exception {
@@ -5587,6 +5588,19 @@ public class SaveFileCheck {
         assertTrue(who + "'s every row's power bill is the live city's, to the cent (worst row " + rowGap + ")", rowGap <= HOME_POWER_GAP);
         double lr = live.getServicesManager().getUtilitiesHandler().getElectricityRevenue(), br = back.getServicesManager().getUtilitiesHandler().getElectricityRevenue();
         assertTrue(who + "'s utility booked the live city's electricity revenue, to the cent (" + lr + " against " + br + ")", Math.abs(lr - br) <= HOME_POWER_GAP);
+        // The homes' tariff: the rate case's tariff and its test year so far (PW8, the orchestrator's call (C)).
+        RateCase lc = lp.rateCase(), bc = bp.rateCase();
+        assertTrue(who + "'s rate case is the live city's: the tariff to a part in a billion, heard alike, the same months kept (" + lc.tariff() + " against " + bc.tariff()
+                + ", " + lc.monthsKept() + " and " + bc.monthsKept() + " months)",
+                lc.tariff() > 0 && Math.abs(lc.tariff() - bc.tariff()) <= 1e-9 * lc.tariff() && lc.heard() == bc.heard() && lc.monthsKept() == bc.monthsKept());
+        // The month's homes' power in C (REV-PW8 P1-3), and the running saving that took it (REV-PW8 P1-2).
+        NationalAccounts lna = live.getEconomyManager().getNationalAccounts(), bna = back.getEconomyManager().getNationalAccounts();
+        assertTrue(who + "'s national accounts carry the live city's homes' power in C, to the cent (" + lna.getConsumptionPower() + " against " + bna.getConsumptionPower()
+                + "), the month's bill (" + lhb.getLastPowerBilled() + ")",
+                Math.abs(lna.getConsumptionPower() - bna.getConsumptionPower()) <= HOME_POWER_GAP && Math.abs(lna.getConsumptionPower() - lhb.getLastPowerBilled()) <= HOME_POWER_GAP);
+        assertTrue(who + "'s GDP is the live city's, to the cent (" + lna.getGdp() + " against " + bna.getGdp() + ")", Math.abs(lna.getGdp() - bna.getGdp()) <= HOME_POWER_GAP);
+        double ls = live.getHouseholds().getCumulativeSaving(), bs = back.getHouseholds().getCumulativeSaving();
+        assertTrue(who + "'s households' running saving is the live city's, to the cent (" + ls + " against " + bs + ")", Math.abs(ls - bs) <= HOME_POWER_GAP);
     }
 
     /** The worst gap between two maps' figures over the cells of both (a cell one lacks reads as nothing). */

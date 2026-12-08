@@ -432,15 +432,8 @@ public class PlantFreightCheck {
 
     /* ---------- 6 ---------- */
 
-    /**
-     * The houses' draw in section 6's and 7's towns, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the
-     * largest standing demand on the trucks, the mine still exporting the rest (40,524 t against the mine's 19,087 t when written, REV-PFR1 item 2).
-     * 0.45 since PW8, from 0.5: the households pay their homes' power now (HomePower), and at 0.5 the grid's short months priced them out of the
-     * clinics for good (general care paid 0.04 to 0.45 from month 3, against 0.83 when Real Estate paid it), the sick crews made the mine's coal
-     * dearer than it exports at, and it had no legs at the last haul. At 0.45 the care is paid again from month 6 and the plants' 38,839 t stand
-     * against the mine's 22,880 t; at 0.4 the mine's exports pass the plants' coal.
-     */
-    static final double PLANTS_LARGEST_ASK = 0.45;
+    /** The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,524 t against the mine's 19,087 t when written, REV-PFR1 item 2). */
+    static final double PLANTS_LARGEST_ASK = 0.5;
 
     /** The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. */
     static final double SHORT_OF_MINE = 0.5;
@@ -464,12 +457,15 @@ public class PlantFreightCheck {
         Sector mine = g.getSectors().byKey(Sectors.COAL_MINING);
 
         // The standing demands the last haul left, the fleet sufficing: every key with legs dealt its whole need.
+        // ...and the sectors that stood with legs, the ones the cut deals first (a sector asking for the first time is dealt the newest share, FR8).
+        java.util.Set<String> stood = new java.util.HashSet<>();
         double plantsStanding = h.getStanding(Trade.CITY), mineStanding = h.getStanding(mine.key()), sectorsStanding = 0, largest = 0;
         int withLegs = 0;
         for (Sector s : g.getSectors().all()) {
             double st = h.getStanding(s.key());
             if (!(st > 0)) continue;
             withLegs++;
+            stood.add(s.key());
             sectorsStanding += st;
             largest = Math.max(largest, st);
         }
@@ -486,14 +482,16 @@ public class PlantFreightCheck {
         Month dealtMonth = month(c);
 
         double fleet = h.getCapacityInForce(), plantsNow = h.plantsNeed(), room = fleet - plantsNow, others = 0;
-        boolean othersWhole = true;
+        boolean othersWhole = true, newcomersNewest = true;
+        int newcomers = 0;
         StringBuilder shares = new StringBuilder();
         for (Sector s : g.getSectors().all()) {
             if (!(h.getStanding(s.key()) > 0) && !(h.nameplateNeed(s) > 0)) continue;
             shares.append(String.format("%s %.6f; ", s.key(), h.shareOf(s.key())));
             if (s == mine) continue;
             others += h.getStanding(s.key());
-            othersWhole &= h.shareOf(s.key()) == 1;
+            if (stood.contains(s.key())) othersWhole &= h.shareOf(s.key()) == 1;
+            else { newcomers++; newcomersNewest &= h.shareOf(s.key()) == h.openingShare(); }
         }
         shares.append(String.format("%s %s", Trade.CITY, h.shareOf(Trade.CITY)));
         System.out.printf("   the haul dealt on %.3f t of trucks: the plants %.3f t, the room left %.3f t; %s%n", fleet, plantsNow, room, shares);
@@ -501,9 +499,10 @@ public class PlantFreightCheck {
                 h.getShare() < 1 && room > 0 && fleet < plantsNow + sectorsStanding && h.getStanding(mine.key()) > 0, f(fleet) + " t");
         check("the plants' fuel is served first and whole: a literal 1, dealt its whole need",
                 h.shareOf(Trade.CITY) == 1 && h.getStanding(Trade.CITY) == plantsNow && plantsNow > 0, h.shareOf(Trade.CITY) + ", " + f(h.getStanding(Trade.CITY)) + " t of " + f(plantsNow));
-        check("...every other sector keeps a literal 1, and the mine, the largest sector, takes the whole shortfall: it is dealt the room the plants and the others leave, to 1e-9",
-                othersWhole && h.shareOf(mine.key()) < 1 && near(h.getStanding(mine.key()), room - others, 1e-9),
-                f(h.getStanding(mine.key())) + " t against " + f(room - others) + " t; " + shares);
+        check("...every other sector that stood keeps a literal 1, one asking for the first time is dealt the newest share (FR8: the room the standing leave), and the mine, the largest sector,"
+                        + " takes the whole shortfall: it is dealt the room the plants and the others leave, to 1e-9",
+                othersWhole && newcomersNewest && h.shareOf(mine.key()) < 1 && near(h.getStanding(mine.key()), room - others, 1e-9),
+                f(h.getStanding(mine.key())) + " t against " + f(room - others) + " t; " + newcomers + " asking for the first time, the newest share " + h.openingShare() + "; " + shares);
         check("...so the standing share is the sectors' alone: under 1, and no less than the room left over what they were carried (each asks no more than that)",
                 h.getStandingShare() < 1 && h.getStandingShare() >= room / sectorsStanding * (1 - 1e-9),
                 f(h.getStandingShare()) + " against " + f(room / sectorsStanding));
