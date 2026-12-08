@@ -1811,9 +1811,9 @@
      "name": "High speed tools",
      "since": "PE2",
      "buys": {
-      "MACHINERY": 415.299
+      "MACHINERY": 169.011
      },
-     "work": 244,
+     "work": 100,
      "lifeMonths": 300
     },
     {
@@ -1821,9 +1821,9 @@
      "name": "Carbide tools",
      "since": "PE22",
      "buys": {
-      "MACHINERY": 415.299
+      "MACHINERY": 169.011
      },
-     "work": 244,
+     "work": 100,
      "lifeMonths": 300
     }
    ],
@@ -1893,9 +1893,9 @@
      "name": "High speed tools",
      "since": "PE2",
      "buys": {
-      "MACHINERY": 272.015
+      "MACHINERY": 142.015
      },
-     "work": 114,
+     "work": 60,
      "lifeMonths": 300
     },
     {
@@ -1903,9 +1903,9 @@
      "name": "Carbide tools",
      "since": "PE22",
      "buys": {
-      "MACHINERY": 272.015
+      "MACHINERY": 142.015
      },
-     "work": 114,
+     "work": 60,
      "lifeMonths": 300
     }
    ],
@@ -1984,9 +1984,9 @@
      "name": "High speed tools",
      "since": "PE2",
      "buys": {
-      "MACHINERY": 1038.993
+      "MACHINERY": 422.537
      },
-     "work": 612,
+     "work": 249,
      "lifeMonths": 300
     },
     {
@@ -1994,9 +1994,9 @@
      "name": "Carbide tools",
      "since": "PE22",
      "buys": {
-      "MACHINERY": 1038.993
+      "MACHINERY": 422.537
      },
-     "work": 612,
+     "work": 249,
      "lifeMonths": 300
     }
    ],
@@ -2718,9 +2718,9 @@
      "name": "Carbide tools",
      "since": "PE22",
      "buys": {
-      "MACHINERY": 1231.343
+      "MACHINERY": 285.896
      },
-     "work": 726,
+     "work": 169,
      "lifeMonths": 300
     },
     {
@@ -2728,9 +2728,9 @@
      "name": "Welding robot",
      "since": "E8",
      "buys": {
-      "MACHINERY": 1231.343
+      "MACHINERY": 285.896
      },
-     "work": 726,
+     "work": 169,
      "lifeMonths": 300
     }
    ],
@@ -2823,9 +2823,9 @@
      "name": "Welding robot",
      "since": "E8",
      "buys": {
-      "MACHINERY": 4123.134
+      "MACHINERY": 1191.213
      },
-     "work": 2430,
+     "work": 702,
      "lifeMonths": 300
     }
    ],
@@ -2907,9 +2907,9 @@
      "name": "Welding robot",
      "since": "E8",
      "buys": {
-      "MACHINERY": 2462.687
+      "MACHINERY": 652.575
      },
-     "work": 1450,
+     "work": 384,
      "lifeMonths": 300
     }
    ],
