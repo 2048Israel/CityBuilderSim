@@ -1,4 +1,4 @@
-# PlantFreightCheck.java - 576 lines · 24 methods · 5 constants · harnesses
+# PlantFreightCheck.java - 583 lines · 24 methods · 5 constants · harnesses
 
 `ham/citybuildersim/PlantFreightCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -51,7 +51,7 @@
 | 382 | · 4 |
 | 411 | · 5 |
 | 433 | · 6 |
-| 525 | · 7 |
+| 532 | · 7 |
 
 ## Constants
 
@@ -59,9 +59,9 @@
 |---:|---|---|---|
 | 51 | `PlantFreightCheck.MONTHS_TO_COAL` | `24` | The most months a town is played past its warm-up while it waits for the plants to buy coal at home, before the fixture is called wrong. |
 | 54 | `PlantFreightCheck.TO_THE_CENT` | `1e-9` | How near two money figures that are one sum two ways must be, of the larger. |
-| 436 | `PlantFreightCheck.PLANTS_LARGEST_ASK` | `0.5` | The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,524 t agai... |
-| 439 | `PlantFreightCheck.SHORT_OF_MINE` | `0.5` | The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. |
-| 528 | `PlantFreightCheck.FLEET_OF_PLANTS` | `0.5` | The part of the plants' standing demand section 7's fleet holds: half, so the plants' fuel alone passes what the trucks could carry (REV-PFR1 P2). |
+| 443 | `PlantFreightCheck.PLANTS_LARGEST_ASK` | `0.45` | The houses' draw in section 6's and 7's towns, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,5... |
+| 446 | `PlantFreightCheck.SHORT_OF_MINE` | `0.5` | The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. |
+| 535 | `PlantFreightCheck.FLEET_OF_PLANTS` | `0.5` | The part of the plants' standing demand section 7's fleet holds: half, so the plants' fuel alone passes what the trucks could carry (REV-PFR1 P2). |
 
 ## Fields (state)
 
@@ -84,7 +84,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 531 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
+| 46 | 538 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
 | 56 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 62 | 1 | `static void check(String label, boolean ok)` |  |
 | 65 | 3 | `static boolean near(double a, double b, double tol)` | Whether two figures agree to tol of the larger. |
@@ -149,16 +149,16 @@
 |---:|---:|---|---|
 | 413 | 19 | `static void both(PowerPriceCheck.City c)` |  |
 
-### 6 (lines 433-524)
+### 6 (lines 433-531)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 442 | 6 | `static double legsOf(Game g, Shipper s)` | A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. |
-| 449 | 75 | `static void firstAndWhole()` |  |
+| 449 | 6 | `static double legsOf(Game g, Shipper s)` | A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. |
+| 456 | 75 | `static void firstAndWhole()` |  |
 
-### 7 (lines 525-576)
+### 7 (lines 532-583)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 530 | 46 | `static void pastTheTrucks()` |  |
+| 537 | 46 | `static void pastTheTrucks()` |  |
 
