@@ -158,6 +158,11 @@ the box's month 1044 or 1316 (the laptop and the box run KeptCheck's city to dif
 the land office's case either way. KeptTextCheck is the caused proof (section 3), and the dry run is the box's word. KeptCheck
 31's row (known-reds 83) and KCP1's two rows (105 and 106) stay as they are until then.
 
+**REV-KLB1 (a stranger's review on Claude, at 217a64c5e): SHIP**, with no finding that blocks the gate. It read JavaFX 21-ga's
+sources and confirms both causes and both mends at the cause. ★ I took its one optional nit. ShareLadder (SectorScreen's share
+ladder) made its labels with the same listener as `Kept.newLabel()`, written out inline; it now calls `Kept.newLabel()`. The
+code that runs is the same, so nothing moves. BooksPanelCheck (the ladder's harness) and KeptTextCheck are green on the laptop.
+
 ## 6. Timing
 
 **The mend against main (KeptTimingCheck.pageCost, laptop).** The driver is target/ab's Klb1Ab, a scratch class outside the tracked
