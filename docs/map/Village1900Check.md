@@ -1,4 +1,4 @@
-# Village1900Check.java - 770 lines · 23 methods · 12 constants · harnesses
+# Village1900Check.java - 780 lines · 23 methods · 12 constants · harnesses
 
 `ham/citybuildersim/Village1900Check.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -70,12 +70,12 @@
 |---:|---|
 | 161 | · 2 |
 | 231 | · 3 |
-| 343 | · 4 |
-| 377 | · 5 |
-| 421 | · 6 |
-| 465 | · 7 |
-| 484 | · 8 |
-| 542 | · the fixture |
+| 353 | · 4 |
+| 387 | · 5 |
+| 431 | · 6 |
+| 475 | · 7 |
+| 494 | · 8 |
+| 552 | · the fixture |
 
 ## Constants
 
@@ -112,7 +112,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 704 | **type** `public class Village1900Check` | Why the 1900 city stalls (R1g's finding), and what R1g's two switches change: the playtest's village founded the 1900 way, played the playtest's way for five years beside its twin founded today's way. |
+| 67 | 714 | **type** `public class Village1900Check` | Why the 1900 city stalls (R1g's finding), and what R1g's two switches change: the playtest's village founded the 1900 way, played the playtest's way for five years beside its twin founded today's way. |
 | 73 | 1 | `static void check(String label, boolean ok)` |  |
 | 75 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 114 | 12 | **type** `static final class Seen` | What one city shows at the gate month and at the end. |
@@ -126,55 +126,55 @@
 | 163 | 60 | `static void rent(Seen y1900, Seen today, Seen schoolless)` |  |
 | 225 | 5 | `static double[] halfShares(HousingMarket market)` | The households in paid half shares and all the households the market's leases hold. |
 
-### 3 (lines 231-342)
+### 3 (lines 231-352)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 233 | 30 | `static void skills(Seen y1900, Seen today)` |  |
-| 265 | 64 | `static Game[] aggregateDemand(Game...played)` | One native public-works order calls for the standing crews, without changing either played sample or its calendar. |
-| 331 | 11 | `static double[] skillState(Game g)` | Stocks and kept school/apprentice flows observed before and after the fixture's order and native jobs phase. |
+| 265 | 74 | `static Game[] aggregateDemand(Game...played)` | One native public-works order calls for the standing crews, without changing either played sample or its calendar. |
+| 341 | 11 | `static double[] skillState(Game g)` | Stocks and kept school/apprentice flows observed before and after the fixture's order and native jobs phase. |
 
-### 4 (lines 343-376)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 345 | 31 | `static void stall(Seen y1900, Seen today)` |  |
-
-### 5 (lines 377-420)
+### 4 (lines 353-386)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 379 | 41 | `static void home(Seen home, Seen stalled, Seen today)` |  |
+| 355 | 31 | `static void stall(Seen y1900, Seen today)` |  |
 
-### 6 (lines 421-464)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 423 | 41 | `static void apprentices(Seen taught, Seen stalled)` |  |
-
-### 7 (lines 465-483)
+### 5 (lines 387-430)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 467 | 15 | `static void todayUnmoved(Seen on, Seen off)` |  |
+| 389 | 41 | `static void home(Seen home, Seen stalled, Seen today)` |  |
 
-### 8 (lines 484-541)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 486 | 43 | `static void walk(Seen home)` |  |
-| 531 | 11 | `static void quietly(Runnable step)` | Runs a step with the console quiet, the model's chatter left out of the report. |
-
-### the fixture (lines 542-770)
+### 6 (lines 431-474)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 552 | 3 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices)` | A city founded on the playtest's founding, the 1900 way or today's, founded and played as LongPlaytest.main() founds and plays it: the same switches, the automatic works on before the village is laid, the founding's m... |
-| 557 | 66 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools)` | ...and with the founding schools given, or its founding's own where none is (EDU2). |
-| 625 | 18 | `static void months(Seen seen, int n)` | Up to n of the player's months (LongPlaytest.runPlayer()), never past MONTHS: the gate weighed at the end of GATE_MONTH, the last arrivals summed. |
-| 645 | 11 | `static void weigh(Seen seen)` | The staffing gate on the exporters' first plant, and the diploma posts it wants. |
-| 658 | 6 | `static double[] postsByBand(Game g)` | The city's posts by wage band, as the playtest's labour trace adds them. |
-| 666 | 25 | `static void lastHorse(Game g)` | R1g: the last horse leaves no feed behind on a reused output row (the played city's reload fault). |
-| 693 | 67 | `static void schoolPlusDegrees()` | REV-R1gc2-1: gross school leavers cover the quota even when degrees make the diploma band's net flow smaller. |
-| 762 | 8 | `static long standing(Game g, String sector)` | How many buildings of a sector stand. |
+| 433 | 41 | `static void apprentices(Seen taught, Seen stalled)` |  |
+
+### 7 (lines 475-493)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 477 | 15 | `static void todayUnmoved(Seen on, Seen off)` |  |
+
+### 8 (lines 494-551)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 496 | 43 | `static void walk(Seen home)` |  |
+| 541 | 11 | `static void quietly(Runnable step)` | Runs a step with the console quiet, the model's chatter left out of the report. |
+
+### the fixture (lines 552-780)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 562 | 3 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices)` | A city founded on the playtest's founding, the 1900 way or today's, founded and played as LongPlaytest.main() founds and plays it: the same switches, the automatic works on before the village is laid, the founding's m... |
+| 567 | 66 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools)` | ...and with the founding schools given, or its founding's own where none is (EDU2). |
+| 635 | 18 | `static void months(Seen seen, int n)` | Up to n of the player's months (LongPlaytest.runPlayer()), never past MONTHS: the gate weighed at the end of GATE_MONTH, the last arrivals summed. |
+| 655 | 11 | `static void weigh(Seen seen)` | The staffing gate on the exporters' first plant, and the diploma posts it wants. |
+| 668 | 6 | `static double[] postsByBand(Game g)` | The city's posts by wage band, as the playtest's labour trace adds them. |
+| 676 | 25 | `static void lastHorse(Game g)` | R1g: the last horse leaves no feed behind on a reused output row (the played city's reload fault). |
+| 703 | 67 | `static void schoolPlusDegrees()` | REV-R1gc2-1: gross school leavers cover the quota even when degrees make the diploma band's net flow smaller. |
+| 772 | 8 | `static long standing(Game g, String sector)` | How many buildings of a sector stand. |
 

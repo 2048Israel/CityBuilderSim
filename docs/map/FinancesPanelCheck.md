@@ -1,4 +1,4 @@
-# FinancesPanelCheck.java - 1,422 lines · 52 methods · 13 constants · harnesses
+# FinancesPanelCheck.java - 1,427 lines · 52 methods · 13 constants · harnesses
 
 `ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      stands in the page's own column.
 > ... (7 more lines in the source)
 
-**Uses:** [FinancesBench](FinancesBench.md) (95), [Money](Money.md) (51), [FundView](FundView.md) (33), [FollowBench](FollowBench.md) (17), [TreasuryFund](TreasuryFund.md) (14), [BookDesk](BookDesk.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [Rollover](Rollover.md) (4), [FrameBench](FrameBench.md) (3), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)
+**Uses:** [FinancesBench](FinancesBench.md) (95), [Money](Money.md) (51), [FundView](FundView.md) (33), [FollowBench](FollowBench.md) (17), [TreasuryFund](TreasuryFund.md) (14), [BookDesk](BookDesk.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [Rollover](Rollover.md) (4), [FrameBench](FrameBench.md) (3), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [Exchange](Exchange.md) (1), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)
 
 ## Sections
 
@@ -75,18 +75,18 @@
 | 297 | 2: EACH HEADLINE IS ITS GETTER |
 | 393 | 3: EACH TABLE ADDS UP |
 | 451 | 4: A HEADLINE EQUALS ITS ROW |
-| 490 | 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS |
-| 526 | 6: DEBT SERVICE, ONE MEASURE |
-| 581 | 7: TWO RATES, TWO NAMES |
-| 642 | 8: SETTINGS AND DOORS |
-| 675 | 9: FOUND |
-| 690 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
-| 704 | 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED |
-| 807 | 12: BY THE KEYBOARD |
-| 844 | 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) |
-| 1016 | 14: THE POSITION IS ONE PAGE (UX22) |
-| 1084 | 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) |
-| 1227 | 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) |
+| 495 | 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS |
+| 531 | 6: DEBT SERVICE, ONE MEASURE |
+| 586 | 7: TWO RATES, TWO NAMES |
+| 647 | 8: SETTINGS AND DOORS |
+| 680 | 9: FOUND |
+| 695 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
+| 709 | 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED |
+| 812 | 12: BY THE KEYBOARD |
+| 849 | 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) |
+| 1021 | 14: THE POSITION IS ONE PAGE (UX22) |
+| 1089 | 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) |
+| 1232 | 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) |
 
 ## Constants
 
@@ -96,15 +96,15 @@
 | 105 | `FinancesPanelCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
 | 108 | `FinancesPanelCheck.PLAYED` | `72` | The month the town is played to before its fixtures. |
 | 111 | `FinancesPanelCheck.AFTER` | `15` | How many months it plays with them, so the fund has months of its own. |
-| 586 | `FinancesPanelCheck.AFTER_EMPTIED` | `14, SHOWN = 12` | How long after the fund is emptied its chart is read, and over how many months: the window starts after the emptying. |
-| 647 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
-| 709 | `FinancesPanelCheck.YEARLY` | `{ 42, 54, 66, 78, 90, 102, 114 }` | The terms in months of the lines section 11 adds, a year apart: more than the six nearest, inside the ladder's twelve years. |
-| 805 | `FinancesPanelCheck.AROUND` | `30` | The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. |
-| 1021 | `FinancesPanelCheck.ON_POSITION` | `FinancesBench.POSITION + " › " + FinancesBench.POSITION_PAGE` | Where the bench says the position's one page is, and the key of its first card, the debt service. |
-| 1022 | `FinancesPanelCheck.DEBT_SERVICE_CARD` | `FinancesBench.POSITION_CARDS.get(0)` |  |
-| 1025 | `FinancesPanelCheck.MARKET_PATH` | `"WHAT THE MARKET EXPECTS THE DIAL TO DO"` | The title the page used to say on its Your rate tab for the market's path: it is the central bank's page now. |
-| 1232 | `FinancesPanelCheck.ONE_FUND` | `"finances-the-city-s-fund-portfolio"` | The fund's one page, as the walk names it. |
-| 1235 | `FinancesPanelCheck.TILE_PX` | `1.0` | How far a block's area may stand from its worth's share of the pane (px along its two sides: a pixel each way). |
+| 591 | `FinancesPanelCheck.AFTER_EMPTIED` | `14, SHOWN = 12` | How long after the fund is emptied its chart is read, and over how many months: the window starts after the emptying. |
+| 652 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
+| 714 | `FinancesPanelCheck.YEARLY` | `{ 42, 54, 66, 78, 90, 102, 114 }` | The terms in months of the lines section 11 adds, a year apart: more than the six nearest, inside the ladder's twelve years. |
+| 810 | `FinancesPanelCheck.AROUND` | `30` | The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. |
+| 1026 | `FinancesPanelCheck.ON_POSITION` | `FinancesBench.POSITION + " › " + FinancesBench.POSITION_PAGE` | Where the bench says the position's one page is, and the key of its first card, the debt service. |
+| 1027 | `FinancesPanelCheck.DEBT_SERVICE_CARD` | `FinancesBench.POSITION_CARDS.get(0)` |  |
+| 1030 | `FinancesPanelCheck.MARKET_PATH` | `"WHAT THE MARKET EXPECTS THE DIAL TO DO"` | The title the page used to say on its Your rate tab for the market's path: it is the central bank's page now. |
+| 1237 | `FinancesPanelCheck.ONE_FUND` | `"finances-the-city-s-fund-portfolio"` | The fund's one page, as the walk names it. |
+| 1240 | `FinancesPanelCheck.TILE_PX` | `1.0` | How far a block's area may stand from its worth's share of the pane (px along its two sides: a pixel each way). |
 
 ## Fields (state)
 
@@ -119,7 +119,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 85 | 1338 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
+| 85 | 1343 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
 | 90 | 1 | `static void check(String label, boolean ok)` |  |
 | 92 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 100 | 1 | `static boolean same(double a, double b)` |  |
@@ -170,91 +170,91 @@
 | 416 | 6 | `static void adds(String what, Table t, String column, double model)` | A column's rows sum to its totals row, and the totals row is the model's. |
 | 423 | 27 | `static void tables() throws Exception` |  |
 
-### 4: A HEADLINE EQUALS ITS ROW (lines 451-489)
+### 4: A HEADLINE EQUALS ITS ROW (lines 451-494)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 455 | 34 | `static void rows() throws Exception` |  |
+| 455 | 39 | `static void rows() throws Exception` |  |
 
-### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 490-525)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 494 | 31 | `static void made() throws Exception` |  |
-
-### 6: DEBT SERVICE, ONE MEASURE (lines 526-580)
+### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 495-530)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 530 | 50 | `static void service() throws Exception` |  |
+| 499 | 31 | `static void made() throws Exception` |  |
 
-### 7: TWO RATES, TWO NAMES (lines 581-641)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 589 | 30 | `static void emptied() throws Exception` | Section 5's last part, on the town of section 6 that never had a fund: one put in and taken out again, before the chart's window. |
-| 620 | 21 | `static void rates() throws Exception` |  |
-
-### 8: SETTINGS AND DOORS (lines 642-674)
+### 6: DEBT SERVICE, ONE MEASURE (lines 531-585)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 649 | 25 | `static void settings() throws Exception` |  |
+| 535 | 50 | `static void service() throws Exception` |  |
 
-### 9: FOUND (lines 675-689)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 679 | 10 | `static void found() throws Exception` |  |
-
-### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 690-703)
+### 7: TWO RATES, TWO NAMES (lines 586-646)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 694 | 9 | `static void strange() throws Exception` |  |
+| 594 | 30 | `static void emptied() throws Exception` | Section 5's last part, on the town of section 6 that never had a fund: one put in and taken out again, before the chart's window. |
+| 625 | 21 | `static void rates() throws Exception` |  |
 
-### 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED (lines 704-806)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 711 | 92 | `static void doors() throws Exception` |  |
-
-### 12: BY THE KEYBOARD (lines 807-843)
+### 8: SETTINGS AND DOORS (lines 647-679)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 811 | 32 | `static void keyboard() throws Exception` |  |
+| 654 | 25 | `static void settings() throws Exception` |  |
 
-### 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) (lines 844-1015)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 848 | 4 | `static FinancesBench.Block block(List<FinancesBench.Block> blocks, String key)` |  |
-| 854 | 4 | `static void says(String form, List<FinancesBench.Block> blocks, String key, String figure)` | A block of the window says this figure, written as the screen writes it. |
-| 859 | 20 | `static void sheet() throws Exception` |  |
-| 881 | 74 | `static void balance(String state) throws Exception` | Every block of the balance sheet, the band and what each opens, for the city as it stands, in the panel and laid wide. |
-| 957 | 58 | `static void doorsAndOrders() throws Exception` | The four doors open the pages they name; each standing order's chip opens its card beside the panel, or under the chips laid wide, and closes it. |
-
-### 14: THE POSITION IS ONE PAGE (UX22) (lines 1016-1083)
+### 9: FOUND (lines 680-694)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1028 | 4 | `static boolean inView(String card) throws Exception` | Whether a card's top stands in the page's own window: under its top and over its foot. |
-| 1033 | 50 | `static void onePage() throws Exception` |  |
+| 684 | 10 | `static void found() throws Exception` |  |
 
-### 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) (lines 1084-1226)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1089 | 12 | `static Debt takable()` | The line the auction takes the most of, which the ticket's figures and its action are tried on: null when no line has anything on offer. |
-| 1102 | 1 | `static void cash(double amount) throws Exception` |  |
-| 1104 | 122 | `static void book() throws Exception` |  |
-
-### 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) (lines 1227-1422)
+### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 695-708)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1237 | 1 | `static TreasuryFund.WithdrawalRule rule() throws Exception` |  |
-| 1239 | 1 | `static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception` |  |
-| 1241 | 181 | `static void oneFund() throws Exception` |  |
+| 699 | 9 | `static void strange() throws Exception` |  |
+
+### 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED (lines 709-811)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 716 | 92 | `static void doors() throws Exception` |  |
+
+### 12: BY THE KEYBOARD (lines 812-848)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 816 | 32 | `static void keyboard() throws Exception` |  |
+
+### 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) (lines 849-1020)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 853 | 4 | `static FinancesBench.Block block(List<FinancesBench.Block> blocks, String key)` |  |
+| 859 | 4 | `static void says(String form, List<FinancesBench.Block> blocks, String key, String figure)` | A block of the window says this figure, written as the screen writes it. |
+| 864 | 20 | `static void sheet() throws Exception` |  |
+| 886 | 74 | `static void balance(String state) throws Exception` | Every block of the balance sheet, the band and what each opens, for the city as it stands, in the panel and laid wide. |
+| 962 | 58 | `static void doorsAndOrders() throws Exception` | The four doors open the pages they name; each standing order's chip opens its card beside the panel, or under the chips laid wide, and closes it. |
+
+### 14: THE POSITION IS ONE PAGE (UX22) (lines 1021-1088)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1033 | 4 | `static boolean inView(String card) throws Exception` | Whether a card's top stands in the page's own window: under its top and over its foot. |
+| 1038 | 50 | `static void onePage() throws Exception` |  |
+
+### 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) (lines 1089-1231)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1094 | 12 | `static Debt takable()` | The line the auction takes the most of, which the ticket's figures and its action are tried on: null when no line has anything on offer. |
+| 1107 | 1 | `static void cash(double amount) throws Exception` |  |
+| 1109 | 122 | `static void book() throws Exception` |  |
+
+### 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) (lines 1232-1427)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1242 | 1 | `static TreasuryFund.WithdrawalRule rule() throws Exception` |  |
+| 1244 | 1 | `static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception` |  |
+| 1246 | 181 | `static void oneFund() throws Exception` |  |
 

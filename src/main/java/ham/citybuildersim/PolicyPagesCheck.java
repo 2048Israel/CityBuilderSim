@@ -1772,8 +1772,16 @@ public class PolicyPagesCheck {
         check("fixture: food help is " + policy.getFoodAssistance() + " and the town goes hungry (" + Pieces.smallShare(g.getHouseholdBalance().getHungerRate()) + "): CityNeeds.food at level " + hub,
                 policy.getFoodAssistance() == 0 && hub >= 2, String.valueOf(hub));
         PolicyBench.WhomView row = hungry.stream().filter(w -> w.key().equals(PromisesFlow.HUNGRY)).findFirst().get();
-        check("hungry with no food help: the hungry row's level is the alarm's (" + hub + ", before " + levelBefore + ") and it is the first row", row.level() == hub
-                && hungry.get(0).key().equals(PromisesFlow.HUNGRY) && b.whomDrawn().get(0).equals(PromisesFlow.HUNGRY), hungry.stream().map(PolicyBench.WhomView::key).toList() + " " + b.whomDrawn());
+        // MA3: the rows stand by their alarm, then by what they cost the city (PolicyScreen's whom()). Priced out of food, a town is
+        // priced out of care too (MA3's played town's senior care falls to 0.33 of its want, past its red line, the sick row at level 2
+        // costing D$13.3k against hungry's nothing), so hungry stands first only of the rows its alarm's level that cost no more than it.
+        int at = hungry.indexOf(row);
+        boolean onlyDearerAbove = true;
+        for (int i = 0; i < at; i++) onlyDearerAbove &= hungry.get(i).level() == row.level() && hungry.get(i).cost() >= row.cost();
+        check("hungry with no food help: the hungry row's level is the alarm's (" + hub + ", before " + levelBefore + "), and above it stands only a row as"
+                        + " alarmed that costs the city as much or more, as the page draws it", row.level() == hub && onlyDearerAbove
+                        && b.whomDrawn().equals(hungry.stream().map(PolicyBench.WhomView::key).toList()),
+                hungry.stream().map(w -> w.key() + " " + w.level() + " " + Money.money(w.cost())).toList() + " " + b.whomDrawn());
         check("...and its figure is the hunger the hub's row names (" + row.figure() + ")", row.figure().equals(Pieces.smallShare(Pieces.hunger(g).rate())), row.figure());
         List<String> hungryOrder = hungry.stream().map(PolicyBench.WhomView::key).toList();
         change(() -> {

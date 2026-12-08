@@ -84,6 +84,9 @@ public class ZoningCheck {
     /** Spare unskilled hands section 8 hands the city past what its posts are short of, so the fields' planner gets past the staff to the zone (0.7.113): more than any farm's posts. */
     static final int FARM_HANDS = 100;
 
+    /** The rounds section 8 hands the city hands in, each what the staffing gate still finds short (MA3): the labour market's fill keeps some of each round. */
+    static final int HAND_ROUNDS = 4;
+
     /** The fixture's orders: homes, shops, a diner, builders, a bakery buying crops, power, water and roads. */
     static final String[][] ORDERS = {
             { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Construction Depot", "6" },
@@ -510,18 +513,41 @@ public class ZoningCheck {
          * here is the zone, so the city is handed the hands its unskilled
          * posts are short of and FARM_HANDS more for the asks, its workforce
          * put back after.
+         *
+         * MA3 (2026-12-08): handed until a farm passes the gate, each round
+         * what the gate's own unskilled spare (Sector.Staffing.spare()) is
+         * short of a farm's unskilled posts, FARM_HANDS more. Handed hands
+         * are unskilled (PopulationManager.workforceByBand(): the workforce
+         * less the skilled heads), but the labour market's fill
+         * (PopulationManager.fillByBand(): markets joined by wage, a market
+         * not hiring held to what its wage draws) does not turn them into the
+         * gate's spare one for one. On MA3's path (its works built for less,
+         * the city at month 25 400 people larger) the unskilled posts were
+         * short by 811 against main's 154; one round of 924 hands raised the
+         * gate's spare from -824 to -25, short of the farm's two unskilled
+         * posts, where on main FARM_HANDS covered what the fill kept. Any
+         * farm reads the same spare, so the Mixed Farm the refusal named asks.
          */
         PopulationManager people = g.getPopulationManager();
         long workforce = people.getWorkforceForSave();
         double[] posts = people.staffablePostsByBand(), supply = people.supplyByBand(posts);
         int unskilled = WageBand.NONE.ordinal();
-        long hands = (long) Math.ceil(Math.max(0, posts[unskilled] - supply[unskilled])) + FARM_HANDS;
-        people.restoreWorkforce(workforce + hands);
+        BuildingsTemplate farm = LongPlaytest.template(g, "Mixed Farm");
+        Sector.Staffing staffed = fields.staffing(farm);
+        double gateSpare = staffed.spare()[unskilled];
+        long hands = 0;
+        for (int round = 0; round < HAND_ROUNDS && !staffed.passes(); round++) {
+            hands += (long) Math.ceil(Math.max(0, staffed.wanted()[unskilled] - staffed.spare()[unskilled])) + FARM_HANDS;
+            people.restoreWorkforce(workforce + hands);
+            staffed = fields.staffing(farm);
+        }
         quietly(() -> g.setZone(Sectors.AGRICULTURE, Zoning.Size.KM2, 2, 0));
         BusinessInvestment.Decision zoned = fields.plan(plans, g);
-        assertTrue("fixture: handed the unskilled hands its posts are short of and FARM_HANDS more, the fields order a farm"
-                + " in their zone", zoned.build);
-        out.printf("      %,d hands handed%n", hands);
+        out.printf("      the gate's unskilled spare %,.0f (the staffed posts' alone %,.0f, posts withheld for laid-off crews %,d): %,d hands handed, the spare then %,.0f, a %s's staffing %.2f%n",
+                gateSpare, supply[unskilled] - posts[unskilled], g.getBuildingManager().getPostsWithheld(), hands, staffed.spare()[unskilled], farm.getName(), staffed.share);
+        assertTrue("fixture: handed, round by round, the unskilled hands the staffing gate finds short (Sector.Staffing.spare()) and"
+                + " FARM_HANDS more, a farm passes the gate", staffed.passes());
+        assertTrue("fixture: so handed, the fields order a farm in their zone", zoned.build);
         double held = g.getLandManager().heldBy(Sectors.AGRICULTURE);
         assertTrue("fixture: the fields' zone holds 2 km² at no price", same(held, LandManager.sqFt(2)));
         assertTrue("zoned, they do not: the homes rule stops nothing, and any order fits in the zone",

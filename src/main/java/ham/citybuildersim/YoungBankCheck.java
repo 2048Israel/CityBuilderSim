@@ -64,7 +64,16 @@ import java.io.PrintStream;
  *    Bank.CAPITAL_RATIO of its weighted book, not the start's, which still
  *    carries the lone loan's weight;
  *  - (a) a loss of LOSS_UNDER_CUSHION of that cushion;
- *  - (b) a loss halfway between that cushion and the bank's equity;
+ *  - (b) a loss halfway between the cushion and the equity of the bank it is
+ *    taken from: (c)'s close with its write-off put back, since (c) loses the
+ *    whole lone loan as (b) does and so closes on (b)'s book (the carry lending
+ *    repaid as the headroom goes) with (b)'s own month, which the control's
+ *    close does not. MA3 (2026-12-08): sized on the control's close, (b) sat
+ *    past the control's cushion by 4% of its book, and (b)'s own month (its
+ *    equity, its till, the carry repaid) took that back once the town's
+ *    Fabrication Works was built for D$586k rather than D$1,441k and borrowed
+ *    less: the ratio it left read .094. On its own bank it is half
+ *    Bank.CAPITAL_RATIO on any book;
  *  - (c) a loss of LOSS_PAST_EQUITY times the bank's equity.
  * The treasury stays on the button setting a scratch town opens with, so a bank
  * the loss fails waits for the city and isInResolution() reads it at the
@@ -317,11 +326,16 @@ public final class YoungBankCheck {
         double cushion = control.equity - Bank.CAPITAL_RATIO * control.weighted;
         double income = Math.abs(control.equity - control.equity0);
         double lossA = LOSS_UNDER_CUSHION * cushion;
-        double lossB = (cushion + equityC) / 2;
         double lossC = LOSS_PAST_EQUITY * equityC;
         Lone a = lone("youngbank-a", l -> l.principal0 + l.interest0 - lossA);
-        Lone b = lone("youngbank-b", l -> l.principal0 + l.interest0 - lossB);
         Lone c = lone("youngbank-c", l -> l.principal0 + l.interest0 - lossC);
+        // (b)'s bank: (c)'s close with its write-off put back, the book and the month a loss of the whole lone loan leaves.
+        double equityLeft = c.equity + c.loss();
+        double cushionLeft = equityLeft - Bank.CAPITAL_RATIO * c.weighted;
+        double lossB = (cushionLeft + equityLeft) / 2;
+        // ...and what (c)'s till paid past its sizing (the claim's month as it closed), so (b)'s loss lands on lossB.
+        double paidPast = lossC - c.loss();
+        Lone b = lone("youngbank-b", l -> l.principal0 + l.interest0 - lossB - paidPast);
         Lone[] twins = { a, b, c };
 
         out.println("--- 1. the fixture: a lone plant's loan above the young bank's whole equity, its loss taken from both sides of the bank's cushion ---");
@@ -330,6 +344,8 @@ public final class YoungBankCheck {
                 Bank.CAPITAL_RATIO, k(control.cushion0));
         out.printf(java.util.Locale.ROOT, "   control (the till pays the claim in full): nothing written off (%s), equity %s -> %s, its own month %+.1fk; weighted book %s, ratio %.4f; the cushion over the minimum on the book a loss leaves %s%n",
                 k(control.writtenOff), k(control.equity0), k(control.equity), control.equity - control.equity0, k(control.weighted), control.ratio, k(cushion));
+        out.printf(java.util.Locale.ROOT, "   (b)'s bank, (c)'s close with its write-off put back: equity %s, weighted book %s, the cushion over the minimum %s; (b) sized at %s, (c)'s till paid %s past its sizing%n",
+                k(equityLeft), k(c.weighted), k(cushionLeft), k(lossB), k(paidPast));
         String[] sides = { "(a) a loss under the cushion", "(b) a loss past the cushion, within equity", "(c) a loss past equity" };
         for (int i = 0; i < twins.length; i++) {
             Lone t = twins[i];
@@ -350,7 +366,7 @@ public final class YoungBankCheck {
                 && control.ratio0 >= Bank.CAPITAL_RATIO && control.ratio >= Bank.CAPITAL_RATIO && cushion > 0);
         check("fixture: the control writes nothing off, and each loss lands where it was sized with a margin the control's own month cannot cross",
                 near(control.writtenOff, 0) && cushion - a.loss() > income
-                && b.loss() - cushion > income && equityC - b.loss() > income
+                && b.loss() - cushionLeft > income && equityLeft - b.loss() > income
                 && c.loss() - equityC > income && a.loss() < cushion);
         check("fixture: the write-off month begins in every listing's first year on record (Equity.RECORD_MONTHS), in each twin: the desk's shares are priced on prospects, so the control's own month is the bank's income and no re-mark of the desk's holding",
                 !control.onRecord0 && !a.onRecord0 && !b.onRecord0 && !c.onRecord0);

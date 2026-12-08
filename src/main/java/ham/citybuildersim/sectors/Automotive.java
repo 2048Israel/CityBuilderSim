@@ -265,6 +265,28 @@ public final class Automotive extends Sector {
     @Override
     public boolean bleedsWhileLent() { return true; }
 
+    /**
+     * What one more of its plants would clear a month: the maker's estimate
+     * and its bulk legs (Sector's), less what it buys abroad that is not a
+     * good, its consumables at the exchange factor (SpreadPlanner.ownCosts(),
+     * as Manufacturing weighs its works'). The figure plan() and
+     * Game.consider() read.
+     *
+     * MA3 (docs/studies/manufacturing-margin.md 7.4, ★1): each plant buys its
+     * industry's purchases less what its recipe buys (BEA's motor vehicles,
+     * bodies and trailers, and parts, 3361MV: 34-43% of its sales at the
+     * literals' mid-band). WHY: weighed without them, a plant that keeps an
+     * eighth to a fifth of its sales on its books read to the plan as one
+     * keeping more than half (the study's 5: 55-67% before upkeep and tax).
+     */
+    @Override
+    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+        double sector = super.estimatedMonthlyProfit(u, plans);
+        BuildingsTemplate t = u == null ? null : u.template();
+        if (t == null || markets == null) return sector;
+        return sector - SpreadPlanner.ownCosts(u, plannedRate(u), markets.getExchangeRate(), powerPriceFor(t), worksTariff());
+    }
+
     /* ------------------------------------------------------------ the screen */
 
     @Override

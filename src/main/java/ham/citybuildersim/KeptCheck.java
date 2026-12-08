@@ -5892,6 +5892,32 @@ public class KeptCheck {
     }
 
     /**
+     * The bank's book by borrower where the panel's paper is sold (MA3, 2026-12-08, the trace REV-MA3's P1 asked for: the
+     * bank entered the panel on 0.81% of its weighted book on MA3's path, 17.9% on main's): what is lent to each sector, its
+     * PD and LGD (Bank.getExposure()), the largest first, read live. It asserts nothing. WHY no history: the trace's first
+     * print summed the bank's lines out of HistorySave, whose money columns read 9.223e16, Long.MAX_VALUE in cents, once a
+     * long city passes it (HSC1, queued), so past about month 3856 they read the cap; the trace's months came from a
+     * scratch probe reading the bank after every month (docs/queue/MA3-notes.md 4, KeptCheck).
+     */
+    static void printBankPath(Game g, String at) {
+        Bank bank = g.getBank();
+        List<Map.Entry<String, Bank.Exposure>> book = new ArrayList<>();
+        double lent = 0;
+        for (String k : Sectors.KEYS) {
+            Bank.Exposure x = bank.getExposure(k);
+            if (x != null && x.amount() > 0) { book.add(Map.entry(k, x)); lent += x.amount(); }
+        }
+        book.sort((a, b) -> Double.compare(b.getValue().amount(), a.getValue().amount()));
+        StringBuilder line = new StringBuilder("  " + at + ": the bank's book by borrower, " + lent + " lent to the sectors of a weighted book "
+                + bank.getWeightedBook() + ":");
+        for (int i = 0; i < Math.min(8, book.size()); i++) {
+            Bank.Exposure x = book.get(i).getValue();
+            line.append(String.format(java.util.Locale.ROOT, " %s %.4g (PD %.4f, LGD %.3f);", book.get(i).getKey(), x.amount(), x.pd(), x.lgd()));
+        }
+        System.out.println(line);
+    }
+
+    /**
      * HT1-H2: the room the panel's paper is sold into, caused. The panel is the last section and sells PAPER twice, at its
      * entry and again before its line choices some 150 months on, into a city five centuries old. On the gate box its bank
      * stood there at its capital minimum: the auction's bank room (Game.auctionBidders(): equity over the capital minimum
@@ -5941,6 +5967,7 @@ public class KeptCheck {
             System.out.println("  " + at + ", month " + g.getMonth() + ": the bank's room for the city's paper " + before
                     + " at a capital minimum of " + was + ", " + after + " at " + rules.get(dial) + "; equity " + bank.equity()
                     + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
+            printBankPath(g, at);
             String preferred = "";
             if (after < need) {
                 boolean pending = g.isPreferredOfferPending();

@@ -290,6 +290,16 @@ public class Village1900Check {
             double[] before = skillState(g);
             BuildingsTemplate road = LongPlaytest.template(g, "Paved Road");
             Game.BuildQuote invoice = g.quoteBuild(road, 1);
+            /*
+             * MA3 (2026-12-08): the question is the builders' posts a paid order calls for, not whether month 60 left the
+             * treasury the road's price, so the scratch copy is given the invoice where it holds less (the played sample
+             * keeps its own cash, checked below). The price alone pays it: the funding gate keeps no reserve
+             * (Game.buildStack(): the order's cost against the cash and any bond proceeds under way). On MA3's path today's twin held 332.7 against a road of
+             * 380.0 (main 546.3 against 388.1): the path moved, no new line in the treasury. A Fabrication Shop built at
+             * 995 points finished at month 21 rather than 24, and the business, dividend, capital-gains, property and
+             * land taxes that followed came in 136 under main's by month 57, before both cities bought foundries.
+             */
+            if (g.getCash() < invoice.total) g.setCashForTest(invoice.total);
             double cash = g.getCash(), debt = g.getCityDebt(), owed = g.getBuildingManager().getRemainingConstructionPoints();
             long roads = g.getBuildingManager().getQuantity(road.getId()), exporters = standing(g, EXPORTER);
             long sites = g.getBuildingManager().getStack(road) == null ? 0 : g.getBuildingManager().getStack(road).getUnderConstruction();
