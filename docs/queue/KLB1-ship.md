@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-KLB1-yRtSLhAk -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — KLB1, UI: a kept node keeps the layout of its last use — 2026-12-07, ready, see docs/queue/KLB1-notes.md
 UI: two states of JavaFX 21's own that no draw sets, mended in Kept's factories (RES5's dry run, KeptCheck 31 and SectorPictureCheck 8).
