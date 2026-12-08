@@ -41,6 +41,8 @@ shown twice stay (HO1's split, which MoneyPagesCheck asserts), and ★6 is resta
 "mends at"; the ALL dry run follows KLB1's gate, on the orchestrator's go.
 The orchestrator, 06:24: KLB1 ships first and carries KGF1 and the Government folds' known-reds row; when KLB1 is on main,
 merge it and drop HO5's duplicate KGF1 row (ship file) and known-reds row, keeping KLB1's.
+Done at 06:50: origin/main 71ac6f5a5 (KLB1, 0.9.301) merged, KLB1's known-reds row and QUEUE row kept, HO5's KGF1 row
+dropped from the ship file.
 The P3s are taken at a988693a5 and their checks are green on the laptop (section 5); KeptCheck on the box at the tree
 merged with KLB1 before ready, as the ALL dry run does not run the nightly set.
 

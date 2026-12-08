@@ -1287,6 +1287,11 @@ adds its line here, not in `CLAUDE.md`.
                                    other code than set its min, preferred or max size comes out as a node built
                                    new would, and what the code sets again, the node was born with or a listener
                                    gave it stays; its pages are ui/KeptSizesBench.java's
+        KeptTextCheck.java         a kept label emptied after it had words, and a kept Text laid out after a
+                                   label of its words, are what a node built new is (KLB1, 2026-12-07): a
+                                   SegmentBar's segment label through Pieces.segmentBar() and a picture's run
+                                   through SectorScreen.text(), against JavaFX 21's wrap size and its string
+                                   cache; its pages are ui/KeptTextBench.java's
         Observation.java           played-path readings, dependent-law skips and locked nightly last-held records (PO1)
         ObservationCheck.java      a held-off premise, its skipped law, hard independent failures and child-JVM forwarding
         DeterminismCheck.java      the month reads nothing of the machine (batch DT1, 2026-11-05): three child

@@ -432,7 +432,7 @@ public final class FoundingScreen {
         bar.setAlignment(Pos.CENTER_LEFT);
         VBox.setMargin(bar, new javafx.geometry.Insets(4, 0, 0, 0));
 
-        whyNot = new Label("");
+        whyNot = Kept.newLabel();
         whyNot.setWrapText(true);
         whyNot.setMaxWidth((two ? EARTH_PANEL : PANEL) - 2 * PANEL_PAD);
         whyNot.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.BAD_SOFT));

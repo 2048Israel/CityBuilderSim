@@ -88,6 +88,10 @@ import java.util.function.Consumer;
  * and this draw's did not. A size the node was born with, or one a listener set between draws, is
  * the node's own and stays; and a node of the game's own class keeps all its sizes, which its class
  * sets by its own rule (HousingPane its height only when its picture changes); see {@link #loosen}.</li>
+ * <li>Two of JavaFX's own states no draw sets (KLB1): a Label emptied after it had words keeps its skin's wrap size, so it comes
+ * from {@link #newLabel}, here and in a picture that keeps labels of its own, whose text goes with its words; and a Text's height
+ * depends on what labels the JVM laid out with its words before, so a Text on its own comes from {@link #text}, a centred line's
+ * height always.</li>
  * <li>A picture of the game's own (Mirror, SegmentBar...) is kept with its children and told its
  * new figures through a method of its own; its constructor makes its children with new, never
  * through here, since it runs once in the picture's life.</li>
@@ -929,8 +933,18 @@ public final class Kept {
         }
     }
 
-    /** A native Label whose skin text disappears with empty words, including raw CountUp updates. */
-    private static Label newLabel() {
+    /**
+     * A native Label whose skin text disappears with empty words, including raw CountUp updates: what label() makes, and what a picture
+     * or a screen that keeps a Label of its own across its draws makes it with, in place of new Label() (KLB1).
+     *
+     * <p>WHY. JavaFX 21's label skin keeps the wrap size of its last words (LabeledSkinBase's wrapWidth and wrapHeight, set only while
+     * there are words), and it clips its text to that size only where the text's line is taller. A Label emptied after it had words keeps
+     * its empty text line unclipped, one line high (15 px at 10 px under modena's centred bounds), where a Label that never had words has
+     * it clipped to nothing; a hidden child adds nothing to its parent's bounds, so the text hidden with the words makes the two one.
+     * KeptCheck 31 on RES5's path found it in SegmentBar's own segment label, made with new: a hidden empty label 0 x 15 kept against
+     * 0 x 0 built new. A label made here is the same whatever words it had.
+     */
+    static Label newLabel() {
         Label label = new Label();
         label.getChildrenUnmodifiable().addListener((javafx.collections.ListChangeListener<Node>) change -> {
             while (change.next()) for (Node child : change.getAddedSubList()) {
@@ -957,6 +971,27 @@ public final class Kept {
         l.setText(text);
         l.setGraphic(graphic);
         return l;
+    }
+
+    /**
+     * A Text on its own (not a run of a TextFlow), kept like any node, whose bounds are its line's centred bounds (LOGICAL_VERTICAL_CENTER,
+     * as a label's text has under modena): the same height whatever the JVM laid out before it (KLB1). Its words still stand on their
+     * baseline at its x and y, and as wide; only its box is the centred line's, a pixel or two taller.
+     *
+     * <p>WHY. JavaFX 21 keeps one cache of laid-out strings for the whole JVM, keyed by the words and the font (PrismTextLayout's
+     * stringCache), and only centred layouts write to it: a label's. A Text in the default LOGICAL bounds that finds an entry takes its
+     * runs with the centred line's metrics, and is 15 px high in Plex Mono 10 where one that finds none is 13; which it finds depends on
+     * what labels with those words were laid out since the cache was last emptied (it empties at prism.cacheLayoutSize characters).
+     * SectorPictureCheck 8 on RES5's path found it: Manufacturing's "132k t" 36 x 15 kept against 36 x 13 built new, nothing on either
+     * node different. No state on the node carries it, so nothing a draw resets can mend it; a Text whose bounds are the centred line's
+     * reads and writes the cache alike, and is one height always. Turning the cache off (-Dprism.cacheLayoutSize=0) also mends it, but
+     * costs every kept page its text measuring: Services' kept month 11 to 19 ms and the Policy hub's 7.5 to 15.5 on this laptop (KLB1's
+     * notes). A TextFlow's runs are laid out by their flow, as spans, which the cache never holds.
+     */
+    static javafx.scene.text.Text text() {
+        javafx.scene.text.Text t = of(javafx.scene.text.Text.class, javafx.scene.text.Text::new);
+        t.setBoundsType(javafx.scene.text.TextBoundsType.LOGICAL_VERTICAL_CENTER);
+        return t;
     }
 
     /** A Group's children set where they differ, kept or not (Group's own list cannot be staged). */
