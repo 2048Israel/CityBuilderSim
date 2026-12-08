@@ -8,7 +8,7 @@
 > adds a column up and asks that it is the totals row, the page's headline and the model's getter, and that a row it
 > was not written for (an instrument the city never sold) is a row like the rest.
 
-**Uses:** [Formats](Formats.md) (45), [FundScreen](FundScreen.md) (21), [Palette](Palette.md) (14), [CorporateBond](CorporateBond.md) (13), [FundView](FundView.md) (13), [CityCalendar](CityCalendar.md) (11), [Money](Money.md) (9), [BookDesk](BookDesk.md) (8), [Debt](Debt.md) (8), [StatementView](StatementView.md) (5), [FinancesScreen](FinancesScreen.md) (4), [Kept](Kept.md) (4), [Game](Game.md) (4), [BondMarket](BondMarket.md) (4), [FloatingRateNote](FloatingRateNote.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (1), [LongTermBond](LongTermBond.md) (1)
+**Uses:** [Formats](Formats.md) (45), [FundScreen](FundScreen.md) (22), [Palette](Palette.md) (14), [CorporateBond](CorporateBond.md) (13), [FundView](FundView.md) (13), [CityCalendar](CityCalendar.md) (11), [Money](Money.md) (9), [BookDesk](BookDesk.md) (8), [Debt](Debt.md) (8), [StatementView](StatementView.md) (5), [FinancesScreen](FinancesScreen.md) (4), [Kept](Kept.md) (4), [Game](Game.md) (4), [BondMarket](BondMarket.md) (4), [FloatingRateNote](FloatingRateNote.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (1), [LongTermBond](LongTermBond.md) (1)
 
 **Used by (6):** [BottomConsole](BottomConsole.md), [ConsoleBench](ConsoleBench.md), [FinanceFigures](FinanceFigures.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [MoneyBench](MoneyBench.md)
 

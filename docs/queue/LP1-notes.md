@@ -150,6 +150,30 @@ city a version on turned it).
   follow it.
 - **FinancesPanelCheck:** the fund's worth counted its packages and its rows did not (slice F above).
 
+## The mends' pick's reds (at 5ab7e3e45, box and laptop alike): two played cities LP1 moves
+Main is green on both (HomeMarketCheck run on origin/main d36f035c6 on the laptop; SectorPictureCheck by its gates).
+Both were red on b9fe401e1 too, so the mends did not cause them; the ALL pick there had shown them green.
+- **HomeMarketCheck** "every figure of the two ways agrees" (three fixtures, one city): `ledger.titles has 25 rows
+  against 24`. LP1's bank sells card loans in the village too (λ 0.475), which moves it: 133 cohorts against 132.
+  In that city one lot is asked a single ulp over what it holds, so `ration()` scales the asks. The aggregate then
+  moves the title's sum in one transfer and the one-by-one way moves each ask in turn. One twin ends the title row at
+  1.7e-21 homes and the other at exactly 0, which `HousingInventory` drops. The model is right; the comparison now
+  reads a title row whose every figure is within `differs()`'s own 1e-12 as no row. Traced by a helper's probe on
+  both trees, matched to the digit (target/lp1-hm-probe).
+- **SectorPictureCheck**, the big city (2,400 months): (a) "Freight has no 'Haulage billed' row" and the same for
+  port handling. On LP1's path Freight never builds in 2,411 months, crews the city's berths with 98 workers and
+  bills the shippers 36.08M; a view is drawn only with a building of its own standing (`SectorView.View.drawn()`),
+  so its billed rows were skipped. The shippers' rows equal Freight's to the cent. Freight's rows are now read from
+  its view drawn or not, still to the cent. That a sector with crews and revenue gets no picture is main's gap,
+  queued (FRP1). (b) "the store-gap fixture has a drawn goods feed with named home sellers": on LP1's path the home
+  chain closed (Agriculture m1646, Food Processing m1803, Materials m1807, Automotive m1845, Industry m2244) and
+  Manufacturing imports all six inputs. The fixture now runs where a city has the condition, notes the city
+  without it, and asserts it ran on one (the young town does). Traced by a helper's probe on both trees, matched to
+  the digit (target/lp1-sp-probe).
+- **For the 80 to judge:** the big city's home chain closes on both platforms on LP1's path (two samples; main's
+  path closes Materials and Automotive late too). The ensemble against the baseline is the measure of whether LP1
+  thins industry. The laptop's LP1 city ends bigger than main's (118,579 people against 53,765), the box's smaller.
+
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
   and "every rule moved" moves RETENTION too.
@@ -162,7 +186,9 @@ city a version on turned it).
 - `./batch-check.sh PackageCheck BankCheck SaveFileCheck HomeMarketCheck CardCheck` (on the box, with CentralBankCheck
   and YoungBankCheck by name) is green: 8 harnesses. MoneyPagesCheck is green.
 - The whole pick (ALL, KeptCheck among its nightly ones) ran at b9fe401e1: six reds, above, mended. The mends'
-  own pick (`tools/pick.sh b9fe401e1 HEAD`, 28 harnesses, and the six) follows.
+  own pick (`tools/pick.sh b9fe401e1 HEAD`, 28 harnesses, and the six) found the two played cities above.
+  KeptCheck and SankeyCheck are green on the box; BankCheck, CentralBankCheck, YoungBankCheck and LongPlaytest
+  green on the laptop at 5ab7e3e45.
 
 ## What is left for Jerus
 Nothing is his to decide now. ★ LAX_PD 25%, LAX_VOLUME 30% and the spreads are the study's estimates. The 80 and

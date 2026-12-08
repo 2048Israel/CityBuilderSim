@@ -25,7 +25,7 @@
 
 **Uses:** [CreditRules](CreditRules.md) (9), [CellSpread](CellSpread.md) (4)
 
-**Used by (9):** [Bank](Bank.md), [CreditRules](CreditRules.md), [GovernmentScreen](GovernmentScreen.md), [HomeContracts](HomeContracts.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [RES5Check](RES5Check.md)
+**Used by (10):** [Bank](Bank.md), [CreditRules](CreditRules.md), [GovernmentScreen](GovernmentScreen.md), [HomeContracts](HomeContracts.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [PackageCheck](PackageCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [RES5Check](RES5Check.md)
 
 ## Sections
 

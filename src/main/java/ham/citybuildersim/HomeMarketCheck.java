@@ -6093,7 +6093,19 @@ public class HomeMarketCheck {
         com.google.gson.JsonElement tree = com.google.gson.JsonParser.parseString(GSON.toJson(m));
         for (com.google.gson.JsonElement row : tree.getAsJsonObject().getAsJsonArray("positions"))   // a row's loans are saved as one string: read as the figures they are
             row.getAsJsonObject().add("lent", GSON.toJsonTree(GSON.fromJson(row, HomeRow.class).lent));
+        // ...a title row holding only dust is no row (LP1): the aggregate moves a title key's asks in one transfer and the one-by-one way each ask
+        // in turn, so one way can end a row at 1.7e-21 homes and the other at exactly 0, which the inventory drops; under differs()' own 1e-12 either is none
+        tree.getAsJsonObject().getAsJsonArray("titles").asList().removeIf(HomeMarketCheck::dust);
         return tree;
+    }
+
+    /** A saved title row (HousingInventory.Holding) whose every quantity is within differs()' 1e-12 of nothing; its recipe is a key, not a quantity. */
+    static boolean dust(com.google.gson.JsonElement row) {
+        for (String q : new String[] { "owned", "occupied", "listedVacant", "listedOccupied" }) {
+            com.google.gson.JsonElement v = row.getAsJsonObject().get(q);
+            if (v != null && Math.abs(v.getAsDouble()) > 1e-12) return false;
+        }
+        return true;
     }
 
     /** The first place two figure trees differ by more than a rounding (a billionth of the figure, a cent's worth at ten million), or null. */
