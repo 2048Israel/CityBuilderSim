@@ -1365,9 +1365,10 @@ public class LongPlaytest {
     static final double HOMES_POWER_SHARE_HIGH = 0.04;
     /**
      * The hard ceiling no single modern year may pass: the highest national average electricity share of households' consumption Eurostat
-     * records, Bulgaria's 87.14 per mille in 2004 (HICP item weights, prc_hicp_inw, COICOP CP0451 electricity, 44 countries 1996-2025;
-     * the price crisis's highest Sweden's 70.50 in 2023, Norway's 58.25 in 2022; the euro area's 31.36 in 2023). The guard against what
-     * PW8 was built to stop: the shortage price passed through to the homes, 25-33% of their spending (HomePowerCheck 10).
+     * records, Bulgaria's 87.14 per mille in 2004 (HICP item weights, prc_hicp_inw, CP0451 electricity, 37 countries and 7 EU, euro area
+     * and EEA aggregates, 1996-2025; the price crisis's highest Sweden's 70.50 in 2023, Norway's 58.25 in 2022; the euro area's 31.36 in
+     * 2023). The guard against what PW8 was built to stop: the shortage price passed through to the homes, 25-33% of their spending
+     * (HomePowerCheck 10).
      */
     static final double HOMES_POWER_SHARE_CEILING = 0.08714;
     /** The modern years the band is asserted in, the first and the last (the span the orchestrator named, 1999-2024). */

@@ -398,7 +398,7 @@ power.
   (a) the MEDIAN whole modern year (1999-2024) at 1-4% of the households' spending (`HOMES_POWER_SHARE_LOW`,
   `HOMES_POWER_SHARE_HIGH`), the typical home, and (b) no single modern year past `HOMES_POWER_SHARE_CEILING`, 8.714%:
   the highest national average Eurostat records, Bulgaria's 87.14 per mille in 2004 (HICP item weights, `prc_hicp_inw`,
-  CP0451 electricity, 44 countries 1996-2025, read 2026-12-08; the price crisis's highest Sweden's 70.50 in 2023,
+  CP0451 electricity, 37 countries and 7 EU, euro area and EEA aggregates, 1996-2025, read 2026-12-08; the price crisis's highest Sweden's 70.50 in 2023,
   Norway's 58.25 in 2022, the euro area's 31.36 in 2023). Every year's share is printed as before, the median and the
   count over the ceiling on its line. `HomePowerCheck` 10 judges by the playtest's own `homesPowerFindings()`: the
   control's 26 years (9 past 4%) pass, median 3.735%, the dearest 5.47% against 8.714%; the mends' pass, median 2.57%;
