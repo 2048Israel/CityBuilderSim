@@ -1,4 +1,4 @@
-# KeptCheck.java - 14,650 lines · 390 methods · 49 constants · harnesses
+# KeptCheck.java - 14,651 lines · 390 methods · 49 constants · harnesses
 
 `ham/citybuildersim/KeptCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -201,7 +201,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 108 | 14543 | **type** `public class KeptCheck` | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exactly where a page built new would, and costs a fraction of it. |
+| 108 | 14544 | **type** `public class KeptCheck` | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exactly where a page built new would, and costs a fraction of it. |
 | 112 | 5 | `static void check(String label, boolean ok)` |  |
 | 119 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure (R3b, sections 99 to 101). |
 | 133 | 5 | `static<T> T fx(Callable<T> c) throws Exception` |  |
@@ -732,7 +732,7 @@
 | 13784 | 21 | `static void homesOnLending(Game g, KeptBench bench, String form, int[] scrolls) throws Exception` | The families' two books on Lending in one form: the two titles and their figures, then held across a month. |
 | 13813 | 37 | `static void homesKept(Game g, KeptBench bench) throws Exception` | Section 115 (HO5): the households' homes are kept. |
 
-### UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Inves... (lines 13851-14650)
+### UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Inves... (lines 13851-14651)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -754,5 +754,5 @@
 | 14326 | 33 | `static void booksPicks(Game g, KeptBench bench, String key, String name, String form, boolean panel) throws Exception` | Section 113, the switch's pick and what stays open behind it: the Picture and the Statement view picked in turn, the cash flows unfolded and folded, a note and every note opened and closed, an open statement carried t... |
 | 14361 | 28 | `static void infrastructureModes(Game g, KeptBench bench) throws Exception` | Section 110: Infrastructure's four modes (Roads, Transit, Freight, Ports), each kept and as the page built new, wide and in the panel, and the strip between them. |
 | 14391 | 64 | `static void landTabs(Game g, KeptBench bench) throws Exception` | Sections 111 and 112: the land office's two tabs - Buy ground with a row's funding unfolded, and Zoning's ground with its picker open - kept, wide and in the panel. |
-| 14457 | 193 | `static void mainSections(Game g, KeptBench bench) throws Exception` | Every section, in order, on the played city. |
+| 14457 | 194 | `static void mainSections(Game g, KeptBench bench) throws Exception` | Every section, in order, on the played city. |
 
