@@ -233,10 +233,15 @@ public class EconomyManager {
     /** What the sectors are currently running at, for the harnesses. */
     public double getHealthRatio() { return sectors.retail().getHealthRatio(); }
 
-    /** The kW the households' homes draw (HomePower.measure()), which they pay for and Real Estate does not; 0 until the game wires it (PW8). */
+    /** The kW of the households' homes the grid lights (HomePower.electrifiedKw()), which they pay for and Real Estate does not; 0 until the game wires it (PW8). */
     private java.util.function.DoubleSupplier householdsHomesKw = () -> 0;
 
     public void setHouseholdsHomesKw(java.util.function.DoubleSupplier kw) { householdsHomesKw = kw == null ? () -> 0 : kw; }
+
+    /** The homes' tariff, city money a kWh delivered (HomePower.rateCase(), PW8): what a home's power is valued at in its carry; 0 until the game wires it. */
+    private java.util.function.DoubleSupplier homesTariff = () -> 0;
+
+    public void setHomesTariff(java.util.function.DoubleSupplier perKwh) { homesTariff = perKwh == null ? () -> 0 : perKwh; }
 
     /**
      * Every sector's draw, off its own buildings. Billed to the sectors that
@@ -259,7 +264,8 @@ public class EconomyManager {
             double kw = buildingManager.totalBySector(s.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? s.powerBought(t) : 0);
             double atRun = buildingManager.totalBySector(s.key(),
                     t -> BuildingsTemplate.isBilledForUtilities(t) ? s.plannedPowerBought(t) : 0);
-            // PW8: the households' homes pay their own power, so it is not Real Estate's (the other sectors have no such home).
+            // PW8: the households' homes pay their own power, the share the grid lights, so it is not Real Estate's (the other sectors have no
+            // such home); the lamp-lit share stays Real Estate's, billed to it as on main, so no kW served goes unbilled (REV-PW8 P1-1).
             if (sectors.realEstate().key().equals(s.key())) {
                 kw = Math.max(0, kw - homesKw);
                 atRun = Math.max(0, atRun - homesKw);
@@ -630,7 +636,7 @@ public class EconomyManager {
      * housingCarry()'s five parts (HO1), so that what an owner reimburses Real Estate at cost - the repairs, the staff, the power and the
      * water - and what it pays the treasury itself, the property tax, can be told apart. total() adds them in the order housingCarry() always
      * did, less the power: the tenant pays its own power since PW8 (HomePower), so it is no part of what a home costs to hold, and power()
-     * stays for the readers of the draw (the heat the lender counts).
+     * stays for the readers of the draw (the heat the lender counts), at the homes' tariff (RateCase), what the home is billed at.
      */
     public record CarryParts(double repairs, double tax, double payroll, double power, double water) {
         public double total() { return repairs + tax + payroll + water; }
@@ -656,7 +662,8 @@ public class EconomyManager {
         for(JobType job:JobType.values())if(job.ordinal()<wageRates.length)payroll+=t.getJobs(job)*wageRates[job.ordinal()];
         return new CarryParts(repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12,
                 full * monthlyPropertyRate, payroll,
-                t.getElectricityConsumption()*getPowerPriceFor(t),
+                // ...the power at the homes' tariff a kW of the year's mean (PW8): what the home pays the utility, the heat its lender counts.
+                t.getElectricityConsumption() * homesTariff.getAsDouble() * PowerDispatch.MONTH_HOURS,
                 t.getWaterConsumption()*getPricePerWaterUnit());
     }
 
@@ -2739,7 +2746,12 @@ public class EconomyManager {
                 ? java.util.Arrays.copyOfRange(a, heldAt, heldAt + held) : null);
         int valuablesAt = heldAt + NationalAccounts.HELD.length;
         nationalAccounts.restoreValuables(a.length > valuablesAt ? a[valuablesAt] : 0);
+        // ...and the slot after it, the homes' power in C (PW8): a file without it read none, and had none.
+        nationalAccounts.restoreHomesPower(a.length > valuablesAt + 1 ? a[valuablesAt + 1] : 0);
     }
+
+    /** The homes' power the month's settlement billed, into the month's C (PW8, REV-PW8 P1-3; NationalAccounts.bookHomesPower()). */
+    public void bookHomesPower(double billed) { nationalAccounts.bookHomesPower(billed); }
 
     public double[] getNationalAccountsState() {
         double[] base = new double[] {
@@ -2761,9 +2773,10 @@ public class EconomyManager {
         };
         // ...and slots 15 on, the other goods held (0.7.58), in HELD's order.
         double[] held = nationalAccounts.getLastHeldUnits();
-        double[] out = java.util.Arrays.copyOf(base, base.length + held.length + 1);
+        double[] out = java.util.Arrays.copyOf(base, base.length + held.length + 2);
         System.arraycopy(held, 0, out, base.length, held.length);
         out[base.length + held.length] = nationalAccounts.getInvestmentValuables();
+        out[base.length + held.length + 1] = nationalAccounts.getConsumptionPower();   // PW8
         return out;
     }
 

@@ -372,7 +372,19 @@ public class HouseholdAccounts {
 
         assign(wages, wageTax, rent, shopping, contributions, pensions, healthcare,
                 tuition, interest, population, workforce, jobsFilled);
-        cumulativeSaving += getNetSaving();
+        // ...all of the month but the homes' power, which the settlement bills after this (PW8, REV-PW8 P1-2): accruePower() takes it there.
+        cumulativeSaving += getDisposableIncome() + foodAssistance - spendingBeforePower();
+    }
+
+    /**
+     * The month's homes' power, taken off the running saving once the settlement has billed it (PW8, REV-PW8 P1-2). update() runs
+     * before the settlement replaces last month's bill, so the saving took the bill a month late: the first one never, and a save
+     * carried a running total one bill behind the statements. The live month only, right after the settlement; nothing billed takes
+     * nothing, so a city with no power line accrues to the bit what it did.
+     */
+    public void accruePower() {
+        double power = getPower();
+        if (power > 0) cumulativeSaving -= power;
     }
 
     /**
@@ -464,12 +476,18 @@ public class HouseholdAccounts {
      * were paying school fees out of savings they did not have.
      */
     public double getSpending() {
-        double spending = rent + shopping + healthcare + tuition + fares + fuel + interest + accountFees;
-        // ...and the homes' lamp oil and coal (R0c), added only when there is one: with none this is the old sum to the bit.
-        if (homeFuel > 0) spending += homeFuel;
+        double spending = spendingBeforePower();
         // ...and the power of the homes the households live in (PW8, HomePower), the same way: none adds nothing.
         double power = getPower();
         return power > 0 ? spending + power : spending;
+    }
+
+    /** Everything that leaves a household in a month but its homes' power, which the settlement bills (accruePower()). */
+    private double spendingBeforePower() {
+        double spending = rent + shopping + healthcare + tuition + fares + fuel + interest + accountFees;
+        // ...and the homes' lamp oil and coal (R0c), added only when there is one: with none this is the old sum to the bit.
+        if (homeFuel > 0) spending += homeFuel;
+        return spending;
     }
 
     /** Income less tax less everything paid out, and the food assistance in (0.7.43). Negative means living beyond it. */

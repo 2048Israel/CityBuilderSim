@@ -1171,9 +1171,6 @@ public abstract class Sector implements Shipper {
         return electricityCostOf(electricityAtRun, highVoltageShare);
     }
 
-    /** A draw billed at the commerce price, the month's ratio and season: the homes' power (PW8). */
-    public double lowVoltageBill(double kw) { return electricityCostOf(kw, 0); }
-
     /** A draw's bill at the month's ratio, season and prices, a share of it at the industry price. */
     private double electricityCostOf(double kw, double hvShare) {
         double served = kw * energyRatio * powerSeason;

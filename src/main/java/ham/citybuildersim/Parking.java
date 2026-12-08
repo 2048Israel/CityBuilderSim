@@ -964,7 +964,7 @@ public final class Parking {
             if (templates.get(id) == null) return null;
             EconomyManager.CarryParts p = em.housingCarryParts(templates.get(id));
             double service = em.managementBill(p.payroll());
-            // PW8: no power in it: the households pay their homes' whole draw to the utility (HomePower), the garage's with it.
+            // PW8: no power in it: the households pay their homes' draw to the utility (HomePower), the garage's with it, and Real Estate the lamp-lit share.
             return new CommonCost(p.repairs() + p.water() + service, service);
         };
         Map<String, Double> budgets = new HashMap<>();

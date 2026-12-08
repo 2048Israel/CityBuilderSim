@@ -86,6 +86,13 @@ public class NationalAccounts {
 
     private double consumptionGoods;
     private double consumptionHousing;
+    /**
+     * What the households paid the utility for their homes' power this month (PW8, REV-PW8 P1-3): final consumption, as PCE counts
+     * household electricity (BEA, NIPA table 2.4.5, "Electricity"), booked after the settlement that billed it (bookHomesPower()). Before PW8
+     * Real Estate paid it, an input to the rent; billed to the households, it fell out of C until this line, while the utility's imported
+     * fuel stayed in M.
+     */
+    private double consumptionPower;
     private double investmentConstruction;
     private double investmentInventories;
     /** Newly mined fine gold acquired by the mint as valuables, before monetization (GD4). */
@@ -513,6 +520,8 @@ public class NationalAccounts {
 
         consumptionGoods = retailSales;
         consumptionHousing = rentPaid;
+        // ...and the homes' power at nothing until the month's settlement bills it (bookHomesPower(), PW8): none and C is the old sum to the bit.
+        consumptionPower = 0;
 
         investmentConstruction = constructionWorkDone;
         investmentValuables = valuables;
@@ -708,15 +717,31 @@ public class NationalAccounts {
          * the size of the terms being added is far below anything real and far
          * above the cancellation being guarded against.
          */
-        double raw = getConsumption() + getInvestment() + government + getNetExports();
-        double magnitude = Math.abs(getConsumption()) + Math.abs(getInvestment())
-                + Math.abs(government) + Math.abs(getNetExports());
-        gdp = Math.abs(raw) <= magnitude * 1e-12 ? 0 : raw;
+        gdp = guardedGdp();
 
         history.add(gdp);
         while (history.size() > HISTORY_MONTHS) {
             history.remove(0);
         }
+    }
+
+    /** C + I + G + NX under the relative rounding guard above. */
+    private double guardedGdp() {
+        double raw = getConsumption() + getInvestment() + government + getNetExports();
+        double magnitude = Math.abs(getConsumption()) + Math.abs(getInvestment())
+                + Math.abs(government) + Math.abs(getNetExports());
+        return Math.abs(raw) <= magnitude * 1e-12 ? 0 : raw;
+    }
+
+    /**
+     * The homes' power the month's settlement billed, booked into the month's C (PW8, REV-PW8 P1-3). The accounts are struck before
+     * the households settle, so the bill joins the month it was paid in here: GDP struck again and its history's last month with it.
+     * Nothing reads GDP between the two (Game.simulateMonth); the live month only, once, right after the settlement.
+     */
+    public void bookHomesPower(double billed) {
+        setHomesPower(billed);
+        gdp = guardedGdp();
+        if (!history.isEmpty()) history.set(history.size() - 1, gdp);
     }
 
     /** One good's figure from an array in HELD's order: 0 past its end, for null, or for anything not a finite number. */
@@ -1382,7 +1407,7 @@ public class NationalAccounts {
 
     /* ------------------------------- GDP ------------------------------------ */
 
-    public double getConsumption()  { return consumptionGoods + consumptionHousing; }
+    public double getConsumption()  { return consumptionGoods + consumptionHousing + consumptionPower; }
     public double getInvestment()   { return investmentConstruction + investmentInventories + investmentValuables; }
     public double getNetExports() {
         return exports - (importsFood + importsMaterials + importsRawMaterial);
@@ -1390,12 +1415,18 @@ public class NationalAccounts {
 
     public double getConsumptionGoods()       { return consumptionGoods; }
     public double getConsumptionHousing()     { return consumptionHousing; }
+    /** The households' homes' power, the third part of C (PW8). */
+    public double getConsumptionPower()       { return consumptionPower; }
+    /** The homes' power in C: nothing that is not a number or below nothing (PW8). */
+    private void setHomesPower(double billed) { consumptionPower = Double.isFinite(billed) && billed > 0 ? billed : 0; }
     public double getInvestmentConstruction() { return investmentConstruction; }
     public double getInvestmentInventories()  { return investmentInventories; }
     public double getInvestmentValuables() { return investmentValuables; }
 
     /** The saved month's valuables acquisition, alongside its other restored GDP components. */
     void restoreValuables(double value) { investmentValuables = value; }
+    /** A save's homes' power in C (PW8); a file without it reads nothing. */
+    void restoreHomesPower(double value) { setHomesPower(value); }
     public double getGovernment()             { return government; }
     public double getImportsFood()            { return importsFood; }
     public double getImportsMaterials()       { return importsMaterials; }
@@ -1616,6 +1647,7 @@ public class NationalAccounts {
         heldBaselineKnown = true;
         gdp = 0;
         investmentValuables = 0;
+        consumptionPower = 0;
     }
 
     /**
@@ -1639,7 +1671,7 @@ public class NationalAccounts {
      * a volume.
      */
     public void redenominate(double scale) {
-        consumptionGoods *= scale;  consumptionHousing *= scale;
+        consumptionGoods *= scale;  consumptionHousing *= scale;  consumptionPower *= scale;
         investmentConstruction *= scale;  investmentInventories *= scale;
         investmentValuables *= scale;
         government *= scale;
