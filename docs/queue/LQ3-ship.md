@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — LQ3, the fortune's other spending, a study — 2026-12-08, ready, see docs/queue/LQ3-notes.md
 The fortune's other spending: on main 0.9.303, three played cities put consumption at 28.6-34.7% of
