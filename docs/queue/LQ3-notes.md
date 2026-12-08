@@ -32,7 +32,7 @@ The eventual implementation must prove both on its own played cities.
 
 ## For the manual
 
-This batch changes no game behavior or screen. The study will describe
+This batch changes no game behavior or screen. The study describes
 what later drain/share batches would change; the manual is not LQ3's.
 
 ## Measurement refinement
@@ -313,3 +313,25 @@ of the study. PCB1, LQ4, LQ5 and LQ6 are proposed in that order, with
 parts, size and caused acceptance checks. No queued implementation is
 built, no call waits on Jerus, and PW8's future household power bill is
 explicitly named as a reason for the implementation to rebaseline.
+
+## Final repository checks
+
+`./batch-check.sh --fast` exits 0, owned root PID 29208, started at
+37.9853765568662% committed. `./batch-check.sh --pick` follows only after
+that process exits and also exits 0, root PID 17784, started at
+43.3919284826591%. Both use the required C:/ earth/world data paths.
+Logs: target/LQ3-fast-final.txt and .stderr; target/LQ3-pick-check-final.txt
+and .stderr. The committed-range pick is NONE of 316; its review line is
+"not needed - no money, saves or threading in the diff". There is no
+production source/resource change, so no default game trace change,
+ensemble, 80, stranger's review or ALL dry run is owed. These observations
+do not claim a complete LongPlaytest harness verdict.
+
+The ship sections pass tools/known-reds.sh, with no known-reds row. Each
+proposed ID passes tools/batch-id.sh and is absent from main's queue.
+The publication preview places PCB1, LQ4, LQ5 and LQ6 in that order at
+the end of the queued rows before ### UI. UTF-8/LF and git diff --check
+pass; the diff contains only this study, its index/write-up and batch
+records. QUEUE, VERSION, changelog, gate records and model files are not
+edited. Origin/main remains the measured 415946a50 on the final fetch.
+The provisional marker is retained for the orchestrator's handoff.
