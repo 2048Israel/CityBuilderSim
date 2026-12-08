@@ -207,6 +207,16 @@ beside it. A permanent split of the full desired term must arrange
 capacity/liquidity for that larger number too; a matched paid-payment
 experiment alone does not establish it.
 
+The side books assume simultaneous recognition of that live payment and
+its marginal procurement at the observed current quotes. They apply the
+shocks to native C/GDP as a reference baseline; native counter statements
+book the bill one month later. Annual scenario ratios are **illustrative
+sensitivities**, not booking-aligned replacements of the transactions in
+those reported annual accounts. The paid .4/inverse-share diagnostics
+and the total-meal bound likewise measure live-payment scale against
+native GDP, rather than exact booked-C components. The separately
+reconstructed other-booked-C table retains its actual statement phase.
+
 ### Services the city makes
 
 The `local` arm replaces the matched debit with local service receipts.
@@ -547,7 +557,8 @@ with meals = .5 × F × .0033 × W separately. Keep the .5/.25 surplus
 terms. The alternative 1.1 meal prototype must not be activated beside
 the same .6 services/travel remainder. Paid transfers have named recipients and actual service
 delivery; rate response, denomination, save/load and continuation remain
-green. A WealthBudgetCheck demonstrates a cut-only negative control and
+green. A WealthBudgetCheck causes ample capacity and funded counter
+spending before demonstrating a cut-only negative control and
 the funded replacement. Re-run LQ3's three paths and old-city window,
 then the final model's 80: both money audits and F1 stay hard stops;
 retain the existing wealth-bound/turn-back law and compare the measured

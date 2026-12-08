@@ -108,6 +108,7 @@ for name in selected:
             for y in native:
                 cells = [experiments[m] for m in range(int(y['month'])-11,int(y['month'])+1)]
                 totals = {key:sum(c[key] for c in cells) for key in cells[0]}
+                assert totals['gdp'] > 0, (name,label,arm,y['month'],'scenario ratio has no positive annual GDP denominator')
                 ratios.append({key:100*totals[key]/y['gdp'] for key in ('diversion','wishes','local','abroad','cashRetained','oldRetailCashChange','worldCashChange','fixedGap')}
                               | {'consumptionPctGdp':100*totals['consumption']/totals['gdp']})
                 if arm == 'meals':
@@ -173,7 +174,7 @@ for name,window,label in labels:
     values=(a['local']['diversion'],a['local']['wishes'],a['meals']['local'],a['meals']['cashRetained'],
             a['local']['consumptionPctGdp'],a['travel']['consumptionPctGdp'],a['mixed']['consumptionPctGdp'])
     lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
-lines += ['', 'The local/travel/mixed arms retain zero released household cash at the matched transaction. The cut-only arm retains the whole released-debit column. These are fixed-path accounts, not played replacement economies.', '',
+lines += ['', 'The local/travel/mixed arms retain zero released household cash at the matched transaction. The cut-only arm retains the whole released-debit column. These side books recognize live payments and marginal procurement simultaneously at current quotes, using native C/GDP as a reference baseline. Native counter statements lag those payments by one month: the scenario ratios are illustrative sensitivities, not booking-aligned annual replacements or played economies.', '',
           '| city/window | neutral local receipts | neutral travel | neutral travel / BEA gross outward travel, times | 75/25 world cash change (negative means retained in city) |',
           '|---|---:|---:|---:|---:|']
 for name,window,label in labels:

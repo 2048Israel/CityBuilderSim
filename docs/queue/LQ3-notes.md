@@ -209,7 +209,7 @@ months and 332 full years. The single-case report validates all native
 money/GDP laws and observation receipts. Its three windows reproduce the
 design-target miss: C/GDP 34.622223%, 37.523907% and 35.909732%; the
 finding's expected exit is 1. On the common window, other booked C is
-25.6888% of GDP against 59.8216% required with an unchanged booked
+25.689% of GDP against 59.822% required with an unchanged booked
 counter and fixed GDP. The report retains the exact figures rather than
 subtracting separately computed medians.
 
@@ -222,3 +222,15 @@ Receipts: target/LQ3-seed0-report, target/LQ3-seed0-prototypes.txt. These
 early receipts are not presented as the final three-city result.
 Seed 1 starts next as owned PID 10516 at 37.4088409443872% committed;
 the controller waits for its exit before starting Rotterdam.
+
+The next bounded helper review confirms the reconstruction and all side-
+book signs. It identifies a timing definition to make explicit: current
+paid shocks/quotes are recognized simultaneously in these one-period
+sensitivities, while native counter C books the previous payment. Both
+the note and generated table caption now say that scenario annual ratios
+are illustrative, not booking-aligned replacements or a native replay.
+The other-booked-C reconstruction remains phase-exact and separate.
+The paid .4/inverse and total-meal columns are live-paid scale diagnostics.
+The report also refuses a nonpositive scenario annual GDP denominator
+rather than publishing an invalid ratio. The helper runs no JVM, changes
+no files and ends; the builder makes and reviews the edits.
