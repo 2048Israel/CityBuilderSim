@@ -242,6 +242,11 @@ shows the same page-for-page overlap. The scratch clones were removed after.
 None. Neither mend changes a pixel. The label mend hides an empty text line, which draws nothing. The Text mend changes a box,
 not where the words stand: KeptTextCheck's pixel lines show the words the same pixels drawn either way.
 
+## 8. Where it stands
+
+2026-12-08 03:18: REV-KLB1 says SHIP, its nit taken (1c9b43021), and the hard timing is green on the box (section 6). The ALL dry run
+at 1c9b43021's tree waits for the orchestrator's go after the laptop's 05:00 restart. Nothing runs, on the laptop or the box.
+
 ## For the manual
 
 Nothing the player reads changes. A bar's emptied figure and a picture's words no longer carry a box from an earlier month.
