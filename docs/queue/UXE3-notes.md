@@ -25,3 +25,10 @@ Native Windows before/after pictures use the retained drivers under `docs/studie
 ## For the manual
 
 No new control or gameplay rule. The console continues to show as many selected figures as fit in order, preserving the first figure and existing overflow behavior.
+## Pictures
+
+The native after run uses the same main model `5cd5e72ee` and frozen production source `a13d9a4b0`. Its four FAULTS reads are empty, and both CITY records match before byte for byte. At the young-town width the existing ordered break now admits four figures rather than five and HBox gives them the remaining room; the millions city already admitted four. [Before](../studies/uxe3/pictures/before-young-1536x864.png) / [after](../studies/uxe3/pictures/after-young-1536x864.png) show the same type scale. All eight originals have the named 1536x864/960 dimensions. [Manifest](../studies/uxe3/picture-manifest.csv) records source and trailer SHA-256; all four after copies under `C:/Users/Jerus/Documents/Civic Ledger/trailer-pictures/UXE3` match. The after measurements are [retained](../studies/uxe3/checks/after-pictures.txt).
+
+The after driver's first launch overlapped Maven deleting/rebuilding the changed console classes and failed before starting JavaFX. It was rerun only after local compile finished (launcher 29080, JVM 13560, 46.85% committed); that full run completed. No source change resulted.
+
+A stale queued follow-up resumed the finished diagnosis helper while the separate trace helper was preparing in that worktree. The duplicate was stopped through its own MemWatch supervisor at 19:21:29; its launcher 22864 had already ended during preparation, and neither helper completed a trace. The trace helper stopped its own launcher 33228 during classpath preparation when the UI check fell back to the laptop. One trace helper now owns that clean worktree and waits for the local UI checks to finish, so no two of this batch's heavy local harnesses run together.
