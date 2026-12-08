@@ -20,9 +20,7 @@ def experiment(row, arm):
     gdp, consumption = row['gdp'], row['consumption']
     # Matched paid diversion. It does not claim unfulfilled wishes are cash.
     # All of paid luxury is the ceiling; surplus stays at its current share.
-    wealth_share = row['wealthPlan'] / max(row['luxWant'], 1e-300)
-    wealth_share = min(1., max(0., wealth_share))
-    diversion = .6 * row['luxSpend'] * wealth_share
+    diversion = .6 * row['paidWealth']
     old_imports = diversion * min(1., row['luxLanded'] / max(row['luxPrice'], 1e-300))
     old_margin = diversion - old_imports
     local = abroad = 0.
@@ -33,7 +31,9 @@ def experiment(row, arm):
     elif arm == 'meals':
         # Generous upper bound: all spare seats can buy another meal at the
         # current price. Food-appetite and cell-level gates can only lower it.
-        local = min(diversion, max(0., row['mealCoverage'] - row['mealsServed']) * row['mealPrice'])
+        extra_requested = max(0., row['altMealUnits'] - row['nativeMealUnits'])
+        spare_seats = max(0., row['mealCoverage'] - row['mealsServed'])
+        local = min(diversion, min(extra_requested, spare_seats) * row['quotePrice'])
     elif arm == 'mixed':
         local, abroad = .75 * diversion, .25 * diversion
     elif arm == 'baseline':
@@ -67,7 +67,7 @@ def annual(rows):
     by_month = {int(x['month']): x for x in rows}
     stock = {'bookNetWorth', 'spendingBaseClose', 'people', 'luxWorkers', 'luxPosts',
              'luxLanded', 'luxPrice', 'mealPrice', 'mealCoverage', 'mealWorkers',
-             'mealPosts', 'planCells', 'households'}
+             'mealPosts', 'planCells', 'households', 'quotePrice'}
     for end in range(12, max(by_month)+1, 12):
         window = [by_month.get(m) for m in range(end-11, end+1)]
         if any(x is None for x in window):

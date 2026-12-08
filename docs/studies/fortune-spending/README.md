@@ -1,0 +1,295 @@
+# The fortune's other spending (LQ3)
+
+A study after LQ2, on main 0.9.303 (`415946a50`), 2026-12-08. It changes
+no model, resource, save format or screen. The requirement is
+[LQ1 §9.2](../luxury-budget.md#92-lq3). Its two questions need different
+answers: replacing a household's existing debit can preserve its first
+cash drain, but replacing imported goods with local services does not
+increase total consumption and can lower consumption's share of GDP.
+
+The measurements and calls below distinguish an actual payment from a
+wish, a spending base from net worth, and a calculation on a fixed city
+from a changed city played through time. No fixed-path prototype proves
+that the resulting wages, profits, imports and exchange rate leave the
+long-run pile unchanged. The proposed implementation batches owe that
+proof; LQ3 does not grant it by relabelling money.
+
+## 1. What was measured
+
+The original `LongPlaytest.main` player, seed 0 through m4000, seed 1
+and Rotterdam through m2400, founded with `playtest.founded=today` as
+LQ1/LQ2 measured them. This means fitted equipment and known technology
+at founding, while the game's calendar still starts in 1900. These are
+modern-economy scale comparisons, not estimates of 1900 consumption.
+Flows are summed over complete twelve-month blocks; a year's stock is
+its monthly average divided by that same year's GDP. The headline is
+the median annual ratio from m240 to m2400, not the ratio of medians.
+The seed-0 old-city window is m2400–3996. All annual observations are
+retained beside this note; the monthly files and logs stay in scratch.
+
+`run.ps1` compiles private observation copies of three files into
+`target/fortune-spending/classes`; `prepare.py` refuses moved source
+anchors. The copies add callbacks to `Household.plan`, the actual
+`HouseholdBalance.takeLuxuries` debit, and the pure `mealsWanted` quote.
+The native player, audits, laws and thresholds are retained. Scratch
+round trips use slot 10 alone. `FortuneRun` exits after the requested
+audited primary month, so this is a measurement receipt, **not a full
+LongPlaytest harness verdict**. No game executable or real saves folder
+is opened. PIDs and the immediately preceding committed-memory readings
+are recorded; JVMs run serially on the laptop below 80% committed.
+
+The plan callback retains the actual `F × .0033 × W` and the household
+weight at that instant. `W` is the **positive part in each cell** of
+savings + converted foreign holdings + marked government paper + marked
+bonds − revolving debt. It omits shares, homes, cars, student debt and
+mortgages. This is the wealth base that the spending rule reads; it is
+not total household net worth. `bookNetWorth` in the raw column names
+is the model's unfortunately named `totalNetWorth()`: savings minus
+revolving debt only. Neither is compared with the Fed's full net worth.
+
+The purchase callback records each actual cell bill. Attributing a bill
+between wealth and surplus pro rata to that cell's two planned terms is
+an explicit convention for fungible money. It is not an observation of
+which asset paid for a particular piece. The sum must match the native
+counter's paid total. It avoids LQ1's stricter-than-native lockout gate:
+the model refuses a completely shut-out cell, while the old probe also
+excluded a partially shut-out one. Planned money and gated money do not
+become a payment merely because a gate passed them.
+
+The native accounts include booked Retail, BusinessServices, Luxury
+Retail, Restaurants, Refining household sales and RealEstate rents/
+parking in C. The live counter and meal payments are already represented
+there; adding them again would double count. They are observed beside C,
+with their statement/booking phase retained. New flow claims must use
+retained transactions, not closing holdings. The prototype's replacement
+import calculation is a marginal, inventory-neutral procurement scenario
+at the observed landed price, not a claim that that month's customs
+imports equal that month's pieces sold.
+
+### What moved since LQ2
+
+The helper's source comparison finds `Household.plan`, `NationalAccounts`,
+`EconomyManager`, `LuxuryCounter`, `Restaurants` and `LuxuryRetail`
+unchanged since shipped 0.9.266 (`cde1165fc`). The background did move:
+HF1's families keep jobless adults/children and their incomes; HCT1,
+RES5 and HO2 change housing allocation, exits and stage-home trades;
+EDU3/TG2 change attendance/wages; SW3/PFR1 change works and fuel freight;
+MA2/MA3 change world-price chains and plant books; CBAC1 changes the
+central bank's paper; DK1 changes exchange dust; MED2–5 change mortality
+and treatment. LQ2's matched treatment figures were on its earlier
+0.9.247 background, not a measurement of shipped .266. Its old wealth
+labels were corrected in its notes. None of those old figures is silently
+carried forward as today's result.
+
+PW8 and LP1 were in flight when this snapshot was taken. These runs use
+main, never either branch. **PW8's household power bill will move fixed
+spending, liquidity and these budgets when it ships.** LP1 can also move
+credit and the cities' paths. A later implementation must rebaseline
+against its merged main instead of adopting LQ3's cities as pins.
+
+## 2. The native cities and the original premise
+
+The complete generated results are in `out/summary.json`, the annual
+observations in `out/*-annual.csv`. The final tables give current C/GDP,
+the counter, meals, the wealth term, the spending base and the target gap.
+The reproducible `finding.py` comparison is deliberately red on native
+main when the median C/GDP falls below 67.6%; it is a design target,
+not a new conservation or save law.
+
+## 3. Reality: what the missing consumption contains
+
+The retained [BEA function extract](real-functions.csv) and
+[sources, licences and definitions](sources.md) make the comparison
+reproducible. The major functions, as shares of 2025 GDP, are:
+
+| function, NIPA 2.5.5 | GDP share |
+|---|---:|
+| food and beverages at home | 4.94% |
+| clothing and related services | 1.89% |
+| housing, utilities and fuels | 12.45% |
+| furnishings, equipment and household maintenance | 2.65% |
+| health | 14.25% |
+| transport | 6.02% |
+| communication | 1.15% |
+| recreation, goods and services | 6.34% |
+| education | 1.21% |
+| food services and accommodation | 4.85% |
+| finance and insurance services | 5.34% |
+| other goods and services | 4.38% |
+| net foreign travel/expenditures abroad | 0.17% |
+| nonprofit final consumption | 1.98% |
+
+This is a disjoint function table. Do not add its recreation goods to
+the counter's other goods, or its accommodation to food services twice.
+The narrower product marks useful for the candidates are recreation
+**services** $804.681bn/2.607% GDP; accommodation $201.843bn/.654%;
+personal-care/clothing services $239.558bn/.776%; and gross outward
+foreign travel $256.689bn/.832%. Repairs to motor vehicles are another
+$283.802bn/.920% GDP, but the model's existing emergency repairs must
+be netted out before calling all of that new consumption. Clubs, sports,
+parks, admissions, museums and gambling alone are $520.496bn/1.687% GDP;
+that narrower recreation basket aligns more closely with NAICS 71 than
+all recreation services. Gambling is part of the statistical mark, not
+a recommendation to make the city's service a casino.
+
+BEA's 71/721/81 industries together produce gross output of **6.85% of
+GDP**, add **3.94%** of GDP and pay **61.42% of their value added** in
+compensation (2023–25). Their household-facing part is smaller than all
+their output. They can support a meaningful local service economy, but
+cannot justify arbitrarily assigning the entire missing C/GDP gap to
+those three industries. A sold service needs people, premises, inputs,
+a buyer and a payment; it is not an accounting plug.
+
+The wealth literature also sets a limit on the inference. The Fed's
+recent aggregate MPC is about 2.7 cents a dollar a year, with much higher
+responses for less affluent households and housing than for equities.
+The game's simple annual stock term is 3.96 cents before its rate
+factor. Its existing additional half term for meals makes 5.94 cents of
+desired spending across those two channels. Keeping the aggregate
+stock rule while changing destinations is a bounded design experiment.
+Dividing other-goods consumption by an estimated total wealth effect
+does **not** estimate a marginal propensity to buy those goods; .4 is a
+scenario to test, not a coefficient established by BEA or the papers.
+
+## 4. The three candidates and the prototypes
+
+Every arm is opt-in through `prototype.py --arm`; baseline changes no
+book. All arms use the same measured monthly cities, prices and people.
+The diversion is **.6 of actually paid wealth-attributed counter bills**,
+not .6 of an unfunded wish. The larger `.6 × wealthPlan` is retained
+beside it. A permanent split of the full desired term must arrange
+capacity/liquidity for that larger number too; a matched paid-payment
+experiment alone does not establish it.
+
+### Services the city makes
+
+The `local` arm replaces the matched debit with local service receipts.
+Household cash retained is zero at that transaction; the old shop loses
+its margin, the former imports are avoided, and local sellers receive
+the whole replacement payment. With no additional imported inputs in
+this upper domestic-output arm, GDP rises by the avoided imports while
+C is unchanged. Wages, profits and household receipts later return some
+of that money. Thus a matching immediate debit is necessary but is
+**not sufficient** to keep the long-run household pile bounded.
+
+Useful goods are ordinary recreation, short stays/accommodation and
+personal/household care and repair, with 71/721/81's distinct payroll and
+input books. A single undifferentiated luxury-service price must not
+give accommodation the personal-care industry's labour intensity. The
+existing BusinessServices sector sells emergency repair/replacement
+services; it is not an empty household-services account. Existing care,
+childcare and paid repairs must not be charged again.
+
+### The tables, through MEAL_SHARE_OF_WEALTH
+
+The `meals` arm asks the original model's **pure quote**, at the original
+struck meal price, after raising the wealth share from .5 to 1.1 and
+temporarily restoring the exact cash released by the counter cut.
+Every modified double is restored in `finally` before normal simulation
+continues. The native lockout/shortage/liquidity/cushion gates, citywide
+appetite cap and one citywide floor decide the extra units wanted.
+These are quotes in the original played cities, not new cities with
+more restaurants or a changed price.
+
+The reported additional spend is a generous **upper bound**: extra
+quoted demand, limited by nominal spare seats at today's price and by
+the released debit. Staffing and food supply can only reduce it. Existing
+unserved native demand is excluded from the incremental demand. If this
+arm leaves cash unspent even under that bound, raising this dial alone
+does not replace the present drain. If new kitchens could absorb it,
+they still need a played supply/price experiment and a food-services
+scale check; the old study's 1.9-times statement is not sufficient.
+
+### Travel abroad
+
+The `travel` arm sends the matched payment abroad. It books both C and
+imports, with no local production claim. Compared with the original
+imported goods purchase, the city's GDP loses the former retail margin;
+the household's immediate cash debit remains the same. Its foreign
+payment also removes money from the domestic pools, which local services
+do not. It is the cleanest external outlet when domestic capacity is
+short, but treating all the diverted wealth term as holidays can greatly
+exceed the real gross-travel mark. Net travel's .17% GDP is the wrong
+ceiling for residents' gross payments: visitors' spending is subtracted
+in that net line.
+
+`mixed` is a sensitivity arm, **75% local / 25% abroad** of the released
+paid debit; `cut-only` leaves all of it with households. These percentages
+are explicit scenarios, not measured preference parameters. The side
+ledger names households, old retailers, local sellers and the world;
+their cash changes sum to zero. Its C/I/G/NX changes must reproduce the
+new GDP exactly. Those identities test the prototype's accounting, not
+the native simulation under a newly built service economy.
+
+## 5. What consumption at 67.6% would require
+
+Let current annual GDP be Y, consumption C, and t=.676. The gap measured
+against today's output is **tY − C**. If net new household spending is
+fully imported, it raises C and imports together, so that is the amount
+needed at unchanged Y. If it is fully domestic with no new imports and
+all other spending fixed, it raises Y too: the amount is
+**(tY − C)/(1−t)**. For an imported share m of the extra consumption,
+the denominator is **1−t(1−m)**. These are accounting scenarios, not
+predictions with an estimated multiplier or financing supply.
+
+Replacing an already paid counter bill changes no total C. Local
+replacement raises Y and **lowers C/Y**; travel replacement removes the
+old domestic retail margin and raises C/Y slightly. Neither fills a
+large missing consumption gap. Funding net new C out of earnings,
+credit or additional wealth is a separate economic choice; it cannot
+be hidden inside a reallocation that claims to keep total spending fixed.
+
+The accounts boundary matters before choosing that new spending. In
+the game public health, schools and transit are inside G at provision
+cost. BEA includes third-party purchases on households' behalf, but
+**excludes direct provision at government-owned facilities**. Moving
+all the game's public costs into C would therefore give a different
+social-consumption measure, not BEA PCE. The tables report two explicit
+fixed-Y sensitivities: move only household fees from G to C, or move
+gross health/education/transit output from G to C. In both, C+G and GDP
+stay unchanged; fees are never added on top of gross costs. Neither
+scenario is silently adopted as the correct national-account boundary.
+
+Other real candidates found in the crosswalk are owner-occupied housing
+services, communications, household repairs, private health/education
+and financial/insurance services. Owner rent alone is **$2,521.870bn /
+8.172% GDP** in BEA; imputation raises C and GDP but drains no household
+cash. Car purchases are also absent from the game's C sum despite their
+cash payment. Home purchases and mortgage principal must stay outside
+C; interest must not become a fictitious service fee. Health premiums
+are financing transfers, not another copy of the care output. These
+items need measured, mutually exclusive account definitions before any
+promise of a 67.6% calibration. Public provision and the city's unusually
+large investment/export shares can also make a lower C/Y economically
+coherent. 67.6% is the requested US comparator, not a universal city law.
+
+## 6. The calls for Jerus
+
+The final recommendations use the measured tables; each choice below
+states the cost and remains his call. No question is waiting on him.
+
+## 7. Proposed batches
+
+The proposed rows and their acceptance laws follow the final calls.
+They are publisher input in `docs/queue/LQ3-ship.md`, never direct
+edits to QUEUE.md. The drain is built and proved before the counter's
+share is cut. No row is implemented by this study.
+
+## Reproduce
+
+First run the repository's guarded `./batch-check.sh --fast` through
+Git Bash with the main data paths in JDK_JAVA_OPTIONS. Then from the
+repository root, one call/JVM at a time, with fresh output names:
+
+```powershell
+powershell -NoProfile -File docs/studies/fortune-spending/run.ps1 -Compile -Name seed0 -Seed 0 -Months 4000
+powershell -NoProfile -File docs/studies/fortune-spending/run.ps1 -Name seed1 -Seed 1 -Months 2400
+powershell -NoProfile -File docs/studies/fortune-spending/run.ps1 -Name rotterdam -Seed 0 -Earth Rotterdam -Months 2400
+python -I docs/studies/fortune-spending/report.py target/fortune-spending docs/studies/fortune-spending/out
+python -I docs/studies/fortune-spending/finding.py docs/studies/fortune-spending/out/summary.json
+python -I docs/studies/fortune-spending/prototype.py target/fortune-spending/seed0.csv --arm mixed --out target/LQ3-mixed.csv
+```
+
+The finding command is expected to return 1 for a target miss. Its
+comparison does not amend any game check. The report/prototype commands
+return 0 only when their money, observation and accounting checks hold.

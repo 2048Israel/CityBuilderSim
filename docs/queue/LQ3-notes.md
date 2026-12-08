@@ -34,3 +34,30 @@ The eventual implementation must prove both on its own played cities.
 
 This batch changes no game behavior or screen. The study will describe
 what later drain/share batches would change; the manual is not LQ3's.
+
+## Measurement refinement
+
+The first observation-only seed-0 pilot was stopped at m1274, by its
+owned PID 10880 only, to add transaction-time paid attribution, the
+native meal-quote counterfactual and booked public-service components.
+Its retained file is `target/LQ3-seed0.csv`; it is not described as a
+completed check. The complete seed-0 measurement is PID 27596, after
+guarded javac PID 18740; starts were 33.52% and 33.47% committed.
+At m1230 all 1229 overlapping months and every original output column
+are byte-identical to the earlier observation-only pilot. The quote
+restores savings and mealWant exactly in finally; it changes no game
+state or native law. Each final row also retains both native money
+audit residuals and relative errors for the report to check against
+the model's CENT and the unchanged 1e-7 relative law.
+
+★ The literature's MPC is a response to a change in wealth, not a fixed
+share of the consumption level caused by wealth. The .4 split is a
+scenario, not an empirical allocation estimate. The study separately
+shows the existing additional .5 meal term; it never cuts the combined
+1.5 term by forgetting that channel.
+
+★ A gross public-service reclassification is reported only as a
+sensitivity. BEA excludes direct government-owned-facility provision;
+moving every public health/school/transit bill to C would not make a
+valid BEA PCE measure. The private prototype names both C and G changes
+at unchanged GDP, and never adds household fees to gross cost twice.

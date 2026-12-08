@@ -35,7 +35,7 @@ if ($Compile) {
     if ($LASTEXITCODE -ne 0) { throw 'preparation failed' }
     New-Item -ItemType Directory -Force "$Out/classes" | Out-Null
     Invoke-StudyJvm 'javac' @('-nowarn','-d',"$Out/classes",'-cp',"target/classes;$deps",
-        "$Out/src/Household.java","$Out/src/LongPlaytest.java",
+        "$Out/src/Household.java","$Out/src/HouseholdBalance.java","$Out/src/LongPlaytest.java",
         'docs/studies/fortune-spending/FortuneProbe.java',
         'docs/studies/fortune-spending/FortuneRun.java') "$Out/compile.txt"
     git rev-parse HEAD | Set-Content "$Out/source.txt"
