@@ -13,7 +13,7 @@ MoneyPagesCheck 17); notes, ship file (provisional), tree and maps committed and
 harnesses, on the laptop: the box had MA3's dry run) started 00:58. Green so far: AlertsCheck BankCheck
 BorrowScreenCheck CentralBankCheck CurrencyCheck FinancesPanelCheck FormatsCheck HistoryCheck MapCheck RankingsCheck
 SaveFileCheck ShortSellingCheck StepsCheck; KeptCheck running. After the boot: the pick's harnesses with no log, by name;
-`--fast`; then "HO5 mends at". Owed before ready: the box's `--timing KeptTimingCheck` in a scratch clone.
+`--fast`; then "HO5 mends at". The box's hard timing ran green at 03:31 (section 5).
 
 ## 1. What changed
 
@@ -149,6 +149,21 @@ Sources: [Demographia International Housing Affordability 2025](https://blogs.ch
   two cards' own text, CSS and layout: `HousingView.homes()` itself costs 0.26-0.31 ms a call warm (`of` 0.08-0.10,
   `owning` 0.13, `credit` 0.005). The laptop runs 3-4 times the box's milliseconds; the box's hard run below is the
   verdict. No bound was loosened.
+- **Timing, the box's hard verdict** (2026-12-08 03:23-03:31, the box quiet and held for it by the orchestrator):
+  `./batch-check.sh --timing KeptTimingCheck` in scratch clones, B A B, HO5 at ec7cc41c8 and main df3cb0b41, under
+  Monocle ("1 display harness started, none can skip here"), the clones removed after. **All three green, ALL OK, exit
+  0.** The logs are on the box in `~/cbs/scratch/HO5-timing-out/`. The pages HO5 changed, kept month, median of 9, ms:
+
+  | page (section) | HO5 | main | HO5 | budget |
+  |---|---|---|---|---|
+  | Household money (90) | 4.8 | 4.2 | 4.5 | KEPT_HOUSEHOLD_MS 8 |
+  | Household money, a cell open (90) | 4.7 | 4.1 | 4.9 | KEPT_HOUSEHOLD_MS 8 |
+  | the Bank in the panel, heaviest: Lending (68) | 3.4 | 2.4 | 3.4 | KEPT_BANK_MS 12 |
+  | the Bank wide, heaviest: Its books as a statement (68) | 1.6 | 2.2 | 1.8 | KEPT_BANK_MS 12 |
+
+  Household money costs 0.3-0.8 ms more and Lending in the panel 1.0 ms more, each well inside its budget. Lending
+  wide (641 nodes, main's 581) is not section 68's heaviest wide page, so the box did not time it; at the panel's
+  laptop-to-box ratio (about 4.5) its laptop 19-20 ms is about 4.5 ms here, inside KEPT_BANK_MS.
 
 ## 6. Pictures
 
