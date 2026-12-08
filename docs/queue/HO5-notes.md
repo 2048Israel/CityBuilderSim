@@ -24,7 +24,7 @@ in `~/cbs/scratch/HO5-*-out/`.
   115 runs after Services. On the box main has 4 and 1 moved, 835a64424 has 4 and 1, and 93b977ce5 had 1 and 0.
 - **KeptCheck, Government in the panel, Overview:** "its 2 fold toggles are the same nodes after every month (3 of 4)".
   This is main's: main df3cb0b41's KeptCheck on the box (the control) has it word for word, with the same tally
-  ("toggles (2) the same 3, folds as put 4"). It passes by name: a known-reds row and KGF1 queued in the ship file.
+  ("toggles (2) the same 3, folds as put 4"). It passes by name: a known-reds row and KGF1 queued, both KLB1's since the merge at 06:50.
 
 KeptCheck at 835a64424 on the box: 1 FAILED, main's red alone. `--fast` is green at 04:40 (compile OK, stale 0 firm, maps
 regenerated and committed). MoneyWordsCheck, KeptSizesCheck and HousingViewCheck are green on the laptop at 04:41.
