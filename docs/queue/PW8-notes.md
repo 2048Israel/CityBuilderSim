@@ -393,3 +393,17 @@ power.
   `PowerDrawCheck`, `SaveFileCheck`, `CausesOfDeathCheck`, `LongPlaytest`, `HomePowerCheck`, `PlantFreightCheck`),
   new-red only in `PlantFreightCheck` (above), `CausesOfDeathCheck`'s reds main's known. No ALL pick (the
   orchestrator's 15:56).
+- **The band restated (the orchestrator's call of 17:30; test-only).** A ceiling inside the path's own spread is no check:
+  the control's and the mends' years part by the homes' draw, HDY1's, not by the tariff. `LongPlaytest` now asserts
+  (a) the MEDIAN whole modern year (1999-2024) at 1-4% of the households' spending (`HOMES_POWER_SHARE_LOW`,
+  `HOMES_POWER_SHARE_HIGH`), the typical home, and (b) no single modern year past `HOMES_POWER_SHARE_CEILING`, 8.714%:
+  the highest national average Eurostat records, Bulgaria's 87.14 per mille in 2004 (HICP item weights, `prc_hicp_inw`,
+  CP0451 electricity, 44 countries 1996-2025, read 2026-12-08; the price crisis's highest Sweden's 70.50 in 2023,
+  Norway's 58.25 in 2022, the euro area's 31.36 in 2023). Every year's share is printed as before, the median and the
+  count over the ceiling on its line. `HomePowerCheck` 10 judges by the playtest's own `homesPowerFindings()`: the
+  control's 26 years (9 past 4%) pass, median 3.735%, the dearest 5.47% against 8.714%; the mends' pass, median 2.57%;
+  and a bare handler with every half-block short (the coal plant at the world's fuel, the draw twice what the grid
+  serves) strikes a commerce price 33.0 times its tariff a kWh (8.33e-5 against 2.52e-6), at which the control's
+  years would be red on both: the median 123%, all 26 past the ceiling. The 25-33% the first form measured in the
+  played city was a milder shortage, red on both as well. HDY1's row: the band returns to every year at 2-4% when
+  the draw is real.

@@ -63,6 +63,10 @@ import java.util.function.ToDoubleFunction;
  *      SaveFileCheck's: the reloaded city's saving is the live one's).
  *   9. THE NATIONAL ACCOUNTS' CONSUMPTION CARRIES THE BILL (REV-PW8 P1-3): every month the accounts' power is the month's settled bill,
  *      C is the goods, the housing and it, and GDP and its history's last month carry it.
+ *  10. THE PLAYTEST'S BAND JUDGES THE TYPICAL HOME, AND THE SHORTAGE PRICE IS RED (the orchestrator's call of 17:30): LongPlaytest's
+ *      band, the median modern year at 1-4% and no year past the highest national share, passes both paths PW8's playtest has drawn
+ *      (the control's, whose years passed 4% on the draw alone, and the mends'), and the same control's years at the shortage price
+ *      a bare handler strikes, every half-block short, fail both halves of it.
  *
  * Every expected figure is the model's own constant or getter; the fixtures cause their conditions (the coal row burned, a half-block
  * short, a cell's mix moved, a home held and one lost) and each section asserts its premise before it reads a figure.
@@ -1127,6 +1131,61 @@ public class HomePowerCheck {
         sectionEnd();
     }
 
+    /**
+     * The homes' power as a share of the households' spending, %, 1999-2024, LongPlaytest on the laptop: the merge of 0.9.304 before
+     * REV-PW8's delta's mends (2840be5a4), whose homes drew 321-365 kWh a month (the control), and at the mends (ca296006e), 212-273.
+     */
+    static final double[] CONTROL_SHARES = {4.13, 4.51, 5.11, 5.47, 5.06, 5.15, 4.20, 3.49, 3.73, 3.98, 3.56, 3.42, 3.29, 3.21, 3.74, 4.03,
+            3.78, 3.37, 3.19, 3.46, 3.27, 3.65, 3.65, 4.24, 3.91, 3.33},
+            MENDS_SHARES = {3.15, 3.23, 3.57, 3.73, 3.30, 3.60, 3.10, 2.53, 2.71, 2.81, 2.40, 2.19, 2.11, 2.07, 2.21, 2.20, 1.97, 1.87, 1.83,
+            2.04, 2.06, 2.61, 2.62, 3.21, 2.91, 2.53};
+
+    /** A path's modern years' shares, % by year from LongPlaytest.HOMES_POWER_FROM, each times a factor, as fractions by year. */
+    static java.util.SortedMap<Integer, Double> years(double[] percents, double factor) {
+        TreeMap<Integer, Double> m = new TreeMap<>();
+        for (int i = 0; i < percents.length; i++) m.put(LongPlaytest.HOMES_POWER_FROM + i, percents[i] / 100 * factor);
+        return m;
+    }
+
+    static void sec10() {
+        section("10. the playtest's band judges the typical home, and the shortage price is red (the orchestrator's call of 17:30)");
+        java.util.SortedMap<Integer, Double> control = years(CONTROL_SHARES, 1), mends = years(MENDS_SHARES, 1);
+        int pastHigh = 0;
+        for (double s : control.values()) if (s > LongPlaytest.HOMES_POWER_SHARE_HIGH) pastHigh++;
+        check("premise: the control's path has whole modern years past the band's 4%, the draw alone (a year-by-year band would be red)",
+                control.size() == LongPlaytest.HOMES_POWER_TO - LongPlaytest.HOMES_POWER_FROM + 1 && pastHigh >= 1, pastHigh + " of " + control.size());
+        check("the control's path passes the band: its median year inside 1-4%, no year past the highest national share",
+                LongPlaytest.homesPowerFindings(control).isEmpty(), "median " + f(LongPlaytest.homesPowerMedian(control.values()))
+                        + ", the dearest year " + f(java.util.Collections.max(control.values())) + " against " + f(LongPlaytest.HOMES_POWER_SHARE_CEILING));
+        check("the mends' path passes the band", LongPlaytest.homesPowerFindings(mends).isEmpty(),
+                "median " + f(LongPlaytest.homesPowerMedian(mends.values())));
+
+        // the shortage price on a bare handler: the coal plant at the world's fuel, the draw past everything the grid can serve, so every
+        // half-block is short and clears at VOLL; the shortage price passed through is the struck commerce price a kWh, the tariff the
+        // coal plant's offer and the wires
+        Game founded = new Game(GameFiles.scratch("homepower-band"));
+        PowerPriceCheck.quietly(founded::newGame);
+        BuildingsTemplate coalPlant = founded.getBuildingManager().getTemplateByName("Coal Power Plant");
+        UtilitiesHandler shortGrid = handler(Map.of(coalPlant, 1L), 2 * (new UtilitiesHandler().getFoundingGridKw() + coalPlant.getProduction1()), null);
+        shortGrid.strikePower();
+        double shortagePrice = shortGrid.getPricePerWatt() / PowerDispatch.MONTH_HOURS, tariff = shortGrid.getTariffPricePerKwh();
+        check("premise: every half-block of the bare handler's struck dispatch is short, and its tariff stands at the coal plant's offer",
+                shortGrid.getHalfBlocksShort() == PowerDispatch.HALVES && shortGrid.isTariffAtOffer() && coalPlant.getName().equals(shortGrid.getDearestPlant())
+                        && tariff > 0 && shortagePrice > tariff, shortGrid.getHalfBlocksShort() + " short, the shortage price " + f(shortagePrice)
+                        + " a kWh against the tariff " + f(tariff));
+        java.util.SortedMap<Integer, Double> passedThrough = years(CONTROL_SHARES, shortagePrice / tariff);
+        int over = 0;
+        boolean medianOut = false;
+        for (LongPlaytest.HomesPowerFinding found : LongPlaytest.homesPowerFindings(passedThrough)) {
+            if (found.what().equals(LongPlaytest.HOMES_POWER_OVER_CEILING)) over++;
+            medianOut |= found.what().equals(LongPlaytest.HOMES_POWER_MEDIAN_OUTSIDE);
+        }
+        check("the control's years at the shortage price fail the band's median, and some year passes the highest national share",
+                medianOut && over >= 1, "median " + f(LongPlaytest.homesPowerMedian(passedThrough.values())) + ", " + over + " of "
+                        + passedThrough.size() + " over " + f(LongPlaytest.HOMES_POWER_SHARE_CEILING) + " (the price " + f(shortagePrice / tariff) + " times the tariff)");
+        sectionEnd();
+    }
+
     static void sec9() {
         section("9. the national accounts' consumption carries the homes' bill (REV-PW8 P1-3)");
         int months = 0, billedMonths = 0, unbilled = 0, powerOff = 0, cOff = 0, gdpOff = 0, historyOff = 0;
@@ -1191,6 +1250,7 @@ public class HomePowerCheck {
         sec7();
         sec8();
         sec9();
+        sec10();
         fails += PowerPriceCheck.fails;
         System.out.println(fails == 0 ? "HomePowerCheck: all ok (" + checks + " checks)" : "HomePowerCheck: " + fails + " FAILED of " + checks);
         System.exit(fails);

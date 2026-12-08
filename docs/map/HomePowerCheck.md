@@ -1,4 +1,4 @@
-# HomePowerCheck.java - 1,198 lines · 34 methods · 6 constants · harnesses
+# HomePowerCheck.java - 1,258 lines · 36 methods · 7 constants · harnesses
 
 `ham/citybuildersim/HomePowerCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -54,109 +54,116 @@
 >      SaveFileCheck's: the reloaded city's saving is the live one's).
 >   9. THE NATIONAL ACCOUNTS' CONSUMPTION CARRIES THE BILL (REV-PW8 P1-3): every month the accounts' power is the month's settled bill,
 >      C is the goods, the housing and it, and GDP and its history's last month carry it.
+>  10. THE PLAYTEST'S BAND JUDGES THE TYPICAL HOME, AND THE SHORTAGE PRICE IS RED (the orchestrator's call of 17:30): LongPlaytest's
+>      band, the median modern year at 1-4% and no year past the highest national share, passes both paths PW8's playtest has drawn
+>      (the control's, whose years passed 4% on the draw alone, and the mends'), and the same control's years at the shortage price
+>      a bare handler strikes, every half-block short, fail both halves of it.
 > 
 > Every expected figure is the model's own constant or getter; the fixtures cause their conditions (the coal row burned, a half-block
 > short, a cell's mix moved, a home held and one lost) and each section asserts its premise before it reads a figure.
 
-**Uses:** [RateCase](RateCase.md) (30), [UtilitiesHandler](UtilitiesHandler.md) (29), [PowerDispatch](PowerDispatch.md) (26), [BuildingsTemplate](BuildingsTemplate.md) (16), [Game](Game.md) (15), [HomePower](HomePower.md) (13), [PowerPriceCheck](PowerPriceCheck.md) (12), [Household](Household.md) (10), [HousingInventory](HousingInventory.md) (10), [HousingRecipe](HousingRecipe.md) (7), [HomeMarket](HomeMarket.md) (7), [MoneyAudit](MoneyAudit.md) (6), [HousingChoice](HousingChoice.md) (6), [HouseholdBalance](HouseholdBalance.md) (5), [RealEstate](RealEstate.md) (4), [Good](Good.md) (3), [EconomyManager](EconomyManager.md) (3), [HouseholdFlow](HouseholdFlow.md) (2), [HouseholdAccounts](HouseholdAccounts.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BuildingManager](BuildingManager.md) (1), [GameFiles](GameFiles.md) (1), [Substations](Substations.md) (1)
+**Uses:** [UtilitiesHandler](UtilitiesHandler.md) (31), [RateCase](RateCase.md) (30), [PowerDispatch](PowerDispatch.md) (28), [Game](Game.md) (17), [BuildingsTemplate](BuildingsTemplate.md) (17), [LongPlaytest](LongPlaytest.md) (15), [PowerPriceCheck](PowerPriceCheck.md) (13), [HomePower](HomePower.md) (13), [Household](Household.md) (10), [HousingInventory](HousingInventory.md) (10), [HousingRecipe](HousingRecipe.md) (7), [HomeMarket](HomeMarket.md) (7), [MoneyAudit](MoneyAudit.md) (6), [HousingChoice](HousingChoice.md) (6), [HouseholdBalance](HouseholdBalance.md) (5), [RealEstate](RealEstate.md) (4), [Good](Good.md) (3), [EconomyManager](EconomyManager.md) (3), [HouseholdFlow](HouseholdFlow.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdAccounts](HouseholdAccounts.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BuildingManager](BuildingManager.md) (1), [Substations](Substations.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 126 | THE FIXTURES |
-| 374 | THE SECTIONS |
+| 130 | THE FIXTURES |
+| 378 | THE SECTIONS |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 75 | `HomePowerCheck.LIVE_MONTHS` | `24` | The months the live town is played in section 2, the cell's mix changing as the town fills: long enough for the leases to move. |
-| 78 | `HomePowerCheck.TOL` | `1e-9` | How near two figures that are one must be, of the larger: a bill a part in a billion, far under any real difference. |
-| 81 | `HomePowerCheck.ON_THE_LAMP` | `1, HALF_ON_THE_LAMP = 0.5` | The lamp share the grid-and-lamp twin is set to, and the half-way twin's. |
-| 84 | `HomePowerCheck.FIXED_RATE` | `7.5` | The rate a section strikes a bill at on a fresh HomePower, a kW a month: a fixture's, not the utility's. |
-| 152 | `HomePowerCheck.snaps` | `new ArrayList<>()` |  |
-| 807 | `HomePowerCheck.BARE_MONTHS` | `3` | The months the bare city (no plant past the founding grid) is played in section 7(k): enough to deliver power, short of a case. |
+| 79 | `HomePowerCheck.LIVE_MONTHS` | `24` | The months the live town is played in section 2, the cell's mix changing as the town fills: long enough for the leases to move. |
+| 82 | `HomePowerCheck.TOL` | `1e-9` | How near two figures that are one must be, of the larger: a bill a part in a billion, far under any real difference. |
+| 85 | `HomePowerCheck.ON_THE_LAMP` | `1, HALF_ON_THE_LAMP = 0.5` | The lamp share the grid-and-lamp twin is set to, and the half-way twin's. |
+| 88 | `HomePowerCheck.FIXED_RATE` | `7.5` | The rate a section strikes a bill at on a fresh HomePower, a kW a month: a fixture's, not the utility's. |
+| 156 | `HomePowerCheck.snaps` | `new ArrayList<>()` |  |
+| 811 | `HomePowerCheck.BARE_MONTHS` | `3` | The months the bare city (no plant past the founding grid) is played in section 7(k): enough to deliver power, short of a case. |
+| 1138 | `HomePowerCheck.CONTROL_SHARES` | `{ 4.13, 4.51, 5.11, 5.47, 5.06, 5.15, 4.20, 3.49, 3.73, 3.98, 3.56, 3.42, 3.2...` | The homes' power as a share of the households' spending, %, 1999-2024, LongPlaytest on the laptop: the merge of 0.9.304 before REV-PW8's delta's mends (2840be5a4), whose homes drew 321-365 kWh a month (the control), a... |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 72 | `static int fails` |  |
-| 132 | `String town` |  |
-| 133 | `int month` |  |
-| 134 | `MoneyAudit.Result money` |  |
-| 135 | `MoneyAudit.Households households` |  |
-| 136 | `double billed, creditInAudit, rowsPower, accountsPower, leftOverGap, flowGap, flowGapAllowed, flowRowPower` |  |
-| 137 | `boolean powerOnARow` |  |
-| 143 | `double tariff, rule, delivered, offer, coalOffer, coalKw, coalKwh, cos, wires, voll, ranOffer, bookDelivere...` | The rate case after the month (section 7): its tariff, the rule's price a kWh and the kWh delivered it recorded, its months kept; the coal row and the dearest plant that ran as the dispatch the book struck has them (R... |
-| 144 | `int monthsKept` |  |
-| 145 | `boolean heard, atOffer, ranPastGrid, latestCoalRan, shortMonth` |  |
-| 147 | `double savingBefore, savingAfter, disposable, food, spending, power` | The households' running saving before and after the month, and the month's figures it moved by (section 8). |
-| 149 | `double consumption, goods, housing, consumptionPower, investment, government, netExports, gdp, historyLast` | The national accounts after the month (section 9). |
-| 155 | `final String label` |  |
-| 156 | `final PowerPriceCheck.City city` |  |
-| 157 | `final Game g` |  |
-| 259 | `Town town` | The town: dropped (null) once the sections that read it are done, so the sections after run in the heap's room. |
-| 260 | `UtilitiesHandler.Book book` |  |
-| 261 | `double ratio, season, price, utilityPrice, lamp, lampAfter, measuredKw, electrifiedKw, pendingTotal, reDraw...` |  |
-| 263 | `double tariff, rule, offer, coalOffer, wires, voll` | The rate case's tariff the bill was struck at, and the rule's price a kWh that month, the dearest offer, the coal row's, the wires a kWh, VOLL a kWh. |
-| 264 | `boolean atOffer` |  |
-| 265 | `Map<String, Double> measured, pending` |  |
-| 266 | `Map<String, Double> settled` |  |
-| 267 | `double settledTotal, billed, billedWant, reStatement, revenue, charges` |  |
+| 76 | `static int fails` |  |
+| 136 | `String town` |  |
+| 137 | `int month` |  |
+| 138 | `MoneyAudit.Result money` |  |
+| 139 | `MoneyAudit.Households households` |  |
+| 140 | `double billed, creditInAudit, rowsPower, accountsPower, leftOverGap, flowGap, flowGapAllowed, flowRowPower` |  |
+| 141 | `boolean powerOnARow` |  |
+| 147 | `double tariff, rule, delivered, offer, coalOffer, coalKw, coalKwh, cos, wires, voll, ranOffer, bookDelivere...` | The rate case after the month (section 7): its tariff, the rule's price a kWh and the kWh delivered it recorded, its months kept; the coal row and the dearest plant that ran as the dispatch the book struck has them (R... |
+| 148 | `int monthsKept` |  |
+| 149 | `boolean heard, atOffer, ranPastGrid, latestCoalRan, shortMonth` |  |
+| 151 | `double savingBefore, savingAfter, disposable, food, spending, power` | The households' running saving before and after the month, and the month's figures it moved by (section 8). |
+| 153 | `double consumption, goods, housing, consumptionPower, investment, government, netExports, gdp, historyLast` | The national accounts after the month (section 9). |
+| 159 | `final String label` |  |
+| 160 | `final PowerPriceCheck.City city` |  |
+| 161 | `final Game g` |  |
+| 263 | `Town town` | The town: dropped (null) once the sections that read it are done, so the sections after run in the heap's room. |
+| 264 | `UtilitiesHandler.Book book` |  |
+| 265 | `double ratio, season, price, utilityPrice, lamp, lampAfter, measuredKw, electrifiedKw, pendingTotal, reDraw...` |  |
+| 267 | `double tariff, rule, offer, coalOffer, wires, voll` | The rate case's tariff the bill was struck at, and the rule's price a kWh that month, the dearest offer, the coal row's, the wires a kWh, VOLL a kWh. |
+| 268 | `boolean atOffer` |  |
+| 269 | `Map<String, Double> measured, pending` |  |
+| 270 | `Map<String, Double> settled` |  |
+| 271 | `double settledTotal, billed, billedWant, reStatement, revenue, charges` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 70 | 1129 | **type** `public class HomePowerCheck` | The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the month's end strikes a bill on the electrified share of it at the residential tariff (... |
-| 86 | 5 | `static void check(String label, boolean ok, String figures)` |  |
-| 92 | 1 | `static void check(String label, boolean ok)` |  |
-| 94 | 4 | `static void section(String title)` |  |
-| 99 | 3 | `static void sectionEnd()` |  |
-| 103 | 1 | `static String f(double v)` |  |
-| 106 | 4 | `static double rel(double a, double b)` | The disagreement of two figures as a share of the larger: 0 for equal ones. |
-| 112 | 7 | `static double worst(Map<String, Double> a, Map<String, Double> b)` | The worst disagreement over the cells of both maps (a cell in one only counts against 0): 0 for equal maps. |
-| 120 | 5 | `static double sum(Map<String, Double> m)` |  |
+| 74 | 1185 | **type** `public class HomePowerCheck` | The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the month's end strikes a bill on the electrified share of it at the residential tariff (... |
+| 90 | 5 | `static void check(String label, boolean ok, String figures)` |  |
+| 96 | 1 | `static void check(String label, boolean ok)` |  |
+| 98 | 4 | `static void section(String title)` |  |
+| 103 | 3 | `static void sectionEnd()` |  |
+| 107 | 1 | `static String f(double v)` |  |
+| 110 | 4 | `static double rel(double a, double b)` | The disagreement of two figures as a share of the larger: 0 for equal ones. |
+| 116 | 7 | `static double worst(Map<String, Double> a, Map<String, Double> b)` | The worst disagreement over the cells of both maps (a cell in one only counts against 0): 0 for equal maps. |
+| 124 | 5 | `static double sum(Map<String, Double> m)` |  |
 
-### THE FIXTURES (lines 126-373)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 131 | 20 | **type** `static final class Snap` | One audited month of one town, kept so section 5 reads every month of every fixture after the sections have moved on. |
-| 154 | 15 | **type** `static final class Town` |  |
-| 160 | 6 | `Town(String label, boolean shortOfPower)` _(in HomePowerCheck.Town)_ | A town of PowerPriceCheck's: the short one asks SHORT_ASK times the plant. |
-| 167 | 1 | `RealEstate re()` _(in HomePowerCheck.Town)_ |  |
-| 171 | 80 | `static Snap step(Town t)` | Runs a month of a town and keeps what section 5 reads of it. |
-| 257 | 13 | **type** `static final class Struck` | What one town struck at the end of a month and what the next month settled of it: the figures Real Estate held when the bill was struck (the book it was struck at), the measure, the pending bills, then the settled one... |
-| 268 | 1 | `Struck(Town town)` _(in HomePowerCheck.Struck)_ |  |
-| 272 | 3 | `static Map<String, Double> pendingOf(HomePower hp)` | The cells' pending bills, a copy of HomePower.pending() (PW8). |
-| 277 | 29 | `static Struck strike(Town t)` | Runs the month that strikes the bills and reads what stood at its end. |
-| 308 | 22 | `static void settle(Struck s)` | Runs the month that settles them and reads the settled bills, what the households were billed and what the utility booked. |
-| 332 | 8 | `static double drawOf(Game g, HousingInventory.Key key)` | What a cell's homes draw, recomputed from the recipe as the brief states it: the building's draw by the dwelling's share of the recipe's cost weight. |
-| 342 | 12 | `static Map<String, Double> recompute(Game g)` | The cells' kW as the leases and the homes held say, the way the measure should read them. |
-| 356 | 10 | `static Map<String, Map<String, Double>> mixOf(Game g)` | A cell's leases as a figure the mix can be told apart by: each home class and the homes of it, by class. |
-| 367 | 6 | `static boolean sameMix(Map<String, Double> a, Map<String, Double> b)` |  |
-
-### THE SECTIONS (lines 374-1198)
+### THE FIXTURES (lines 130-377)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 378 | 25 | `static void fixtures(Town plain, Town dear)` |  |
-| 404 | 42 | `static void sec1(Struck cheap, Struck dear)` |  |
-| 448 | 8 | `static BuildingsTemplate flatTemplate(Game g, BuildingsTemplate house)` | The fixture's templates: the House, and a flat of a template with more than one kind of dwelling that draws power. |
-| 457 | 151 | `static void sec2(Town plain)` |  |
-| 610 | 5 | `static double livedIn(Game g, String cell)` | The homes the households of a cell live in and hold, by homesLivedIn(). |
-| 616 | 39 | `static void sec3(Struck plain, Struck a, Struck b)` |  |
-| 656 | 39 | `static void sec4(Struck a, Struck b, Struck c)` |  |
-| 696 | 36 | `static void sec5()` |  |
-| 733 | 72 | `static void sec6(Town plain)` |  |
-| 809 | 267 | `static void sec7()` |  |
-| 1078 | 1 | **type** `record RowRecordPair(UtilitiesHandler.RowRecord plant, int othersRan)` | The plant's row in a struck book's dispatch, and how many other rows past the founding grid and the works made kWh. |
-| 1080 | 9 | `static RowRecordPair rows(UtilitiesHandler.Book b, BuildingsTemplate plant)` |  |
-| 1094 | 9 | `static UtilitiesHandler handler(Map<BuildingsTemplate, Long> plants, double draw, Double fuelPrice)` | A bare handler, PowerDispatchCheck's shape: the founding grid, the plants given, a draw, a fuel at a price a unit (null: the world's), no season, no wires built (the dials' wires); dispatched once. |
-| 1104 | 25 | `static void sec8()` |  |
-| 1130 | 26 | `static void sec9()` |  |
-| 1157 | 41 | `public static void main(String[] args) throws Exception` |  |
+| 135 | 20 | **type** `static final class Snap` | One audited month of one town, kept so section 5 reads every month of every fixture after the sections have moved on. |
+| 158 | 15 | **type** `static final class Town` |  |
+| 164 | 6 | `Town(String label, boolean shortOfPower)` _(in HomePowerCheck.Town)_ | A town of PowerPriceCheck's: the short one asks SHORT_ASK times the plant. |
+| 171 | 1 | `RealEstate re()` _(in HomePowerCheck.Town)_ |  |
+| 175 | 80 | `static Snap step(Town t)` | Runs a month of a town and keeps what section 5 reads of it. |
+| 261 | 13 | **type** `static final class Struck` | What one town struck at the end of a month and what the next month settled of it: the figures Real Estate held when the bill was struck (the book it was struck at), the measure, the pending bills, then the settled one... |
+| 272 | 1 | `Struck(Town town)` _(in HomePowerCheck.Struck)_ |  |
+| 276 | 3 | `static Map<String, Double> pendingOf(HomePower hp)` | The cells' pending bills, a copy of HomePower.pending() (PW8). |
+| 281 | 29 | `static Struck strike(Town t)` | Runs the month that strikes the bills and reads what stood at its end. |
+| 312 | 22 | `static void settle(Struck s)` | Runs the month that settles them and reads the settled bills, what the households were billed and what the utility booked. |
+| 336 | 8 | `static double drawOf(Game g, HousingInventory.Key key)` | What a cell's homes draw, recomputed from the recipe as the brief states it: the building's draw by the dwelling's share of the recipe's cost weight. |
+| 346 | 12 | `static Map<String, Double> recompute(Game g)` | The cells' kW as the leases and the homes held say, the way the measure should read them. |
+| 360 | 10 | `static Map<String, Map<String, Double>> mixOf(Game g)` | A cell's leases as a figure the mix can be told apart by: each home class and the homes of it, by class. |
+| 371 | 6 | `static boolean sameMix(Map<String, Double> a, Map<String, Double> b)` |  |
+
+### THE SECTIONS (lines 378-1258)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 382 | 25 | `static void fixtures(Town plain, Town dear)` |  |
+| 408 | 42 | `static void sec1(Struck cheap, Struck dear)` |  |
+| 452 | 8 | `static BuildingsTemplate flatTemplate(Game g, BuildingsTemplate house)` | The fixture's templates: the House, and a flat of a template with more than one kind of dwelling that draws power. |
+| 461 | 151 | `static void sec2(Town plain)` |  |
+| 614 | 5 | `static double livedIn(Game g, String cell)` | The homes the households of a cell live in and hold, by homesLivedIn(). |
+| 620 | 39 | `static void sec3(Struck plain, Struck a, Struck b)` |  |
+| 660 | 39 | `static void sec4(Struck a, Struck b, Struck c)` |  |
+| 700 | 36 | `static void sec5()` |  |
+| 737 | 72 | `static void sec6(Town plain)` |  |
+| 813 | 267 | `static void sec7()` |  |
+| 1082 | 1 | **type** `record RowRecordPair(UtilitiesHandler.RowRecord plant, int othersRan)` | The plant's row in a struck book's dispatch, and how many other rows past the founding grid and the works made kWh. |
+| 1084 | 9 | `static RowRecordPair rows(UtilitiesHandler.Book b, BuildingsTemplate plant)` |  |
+| 1098 | 9 | `static UtilitiesHandler handler(Map<BuildingsTemplate, Long> plants, double draw, Double fuelPrice)` | A bare handler, PowerDispatchCheck's shape: the founding grid, the plants given, a draw, a fuel at a price a unit (null: the world's), no season, no wires built (the dials' wires); dispatched once. |
+| 1108 | 25 | `static void sec8()` |  |
+| 1144 | 5 | `static java.util.SortedMap<Integer, Double> years(double[] percents, double factor)` | A path's modern years' shares, % by year from LongPlaytest.HOMES_POWER_FROM, each times a factor, as fractions by year. |
+| 1150 | 38 | `static void sec10()` |  |
+| 1189 | 26 | `static void sec9()` |  |
+| 1216 | 42 | `public static void main(String[] args) throws Exception` |  |
 

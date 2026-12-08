@@ -1348,18 +1348,28 @@ public class LongPlaytest {
     /** Months the utility had draw nobody is invoiced for - the premise of the electricity law. */
     static int unbilledMonths = 0;
     /**
-     * The floor of the band a modern year's homes' power must land in, as a share of the households' spending (PW8, the orchestrator's
-     * call (C), 2026-12-08 and 13:56). The floor is lowered for the draw alone: 257-284 kWh a home a month in 1999-2024 against a real
-     * home's 899 (EIA 2022), under a third. When HDY1 makes the draw real the floor returns to 2% (HDY1's row).
+     * The floor of the band the median modern year's homes' power must land in, as a share of the households' spending (PW8, the
+     * orchestrator's call (C), 2026-12-08, 13:56 and 17:30: the median year, the typical home, is what the band is about). The floor is
+     * lowered for the draw alone: 212-365 kWh a home a month in 1999-2024 on the paths measured (PW8 notes, 7 and 8) against a real home's
+     * 899 (EIA 2022), a quarter to two fifths of it. When HDY1
+     * makes the draw real the band returns to every year at 2-4% (HDY1's row).
      */
     static final double HOMES_POWER_SHARE_LOW = 0.01;
     /**
      * The ceiling of that band, the real one: the CEX puts electricity at 2.3% of a consumer unit's spending (BLS, Consumer
-     * Expenditures in 2023: $1,754 of $77,280), and the side that prices a household out of care. Asserted in the modern years alone:
-     * before 1970 the share may run higher, the homes drawing a modern home's kW from the founding (HDY1, queued: 311-373 kWh a
-     * household a month before 1950, 7 to 16 times a US home's).
+     * Expenditures in 2023: $1,754 of $77,280). Asserted on the median modern year, not on each: one path's homes drew 321-365 kWh a month
+     * where another's drew 212-273, and the years parted from 1.83-3.73% to 3.19-5.47% on the draw alone (PW8 notes, 8), a spread the
+     * ceiling sat inside. Before 1970 the share may run higher, the homes drawing a modern home's kW from the founding (HDY1, queued:
+     * 311-373 kWh a household a month before 1950, 7 to 16 times a US home's).
      */
     static final double HOMES_POWER_SHARE_HIGH = 0.04;
+    /**
+     * The hard ceiling no single modern year may pass: the highest national average electricity share of households' consumption Eurostat
+     * records, Bulgaria's 87.14 per mille in 2004 (HICP item weights, prc_hicp_inw, COICOP CP0451 electricity, 44 countries 1996-2025;
+     * the price crisis's highest Sweden's 70.50 in 2023, Norway's 58.25 in 2022; the euro area's 31.36 in 2023). The guard against what
+     * PW8 was built to stop: the shortage price passed through to the homes, 25-33% of their spending (HomePowerCheck 10).
+     */
+    static final double HOMES_POWER_SHARE_CEILING = 0.08714;
     /** The modern years the band is asserted in, the first and the last (the span the orchestrator named, 1999-2024). */
     static final int HOMES_POWER_FROM = 1999, HOMES_POWER_TO = 2024;
     /** A real home's draw, kWh a month: a US residential customer's 10,791 kWh in 2022, 899 a month (EIA). The share at it is printed, not asserted. */
@@ -1502,31 +1512,64 @@ public class LongPlaytest {
         }
     }
 
+    /** The finding when the median modern year's homes' power is outside HOMES_POWER_SHARE_LOW to HOMES_POWER_SHARE_HIGH. */
+    static final String HOMES_POWER_MEDIAN_OUTSIDE = "the median modern year's homes' power is outside its band of the households' spending (PW8)";
+    /** The finding for each modern year whose homes' power is over HOMES_POWER_SHARE_CEILING. */
+    static final String HOMES_POWER_OVER_CEILING = "a modern year's homes' power is over the highest national share of the households' spending (PW8)";
+
+    /** The median of the shares given (the mean of the middle two when they are even in number); NaN when none. */
+    static double homesPowerMedian(java.util.Collection<Double> shares) {
+        if (shares.isEmpty()) return Double.NaN;
+        double[] s = shares.stream().mapToDouble(Double::doubleValue).sorted().toArray();
+        int n = s.length;
+        return n % 2 == 1 ? s[n / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+    }
+
     /**
-     * The homes' power as a share of the households' spending, year by year (PW8, the orchestrator's call (C)): a finding for every whole
-     * modern year (HOMES_POWER_FROM to HOMES_POWER_TO) outside HOMES_POWER_SHARE_LOW to HOMES_POWER_SHARE_HIGH, and the line that prints
-     * each decade's year and every modern one. Called once, at the end, before the findings are printed and counted.
+     * What the band finds in the whole modern years' shares, each year's share by its year (PW8, the orchestrator's call of 17:30): the
+     * median year outside HOMES_POWER_SHARE_LOW to HOMES_POWER_SHARE_HIGH, one finding, and each year over HOMES_POWER_SHARE_CEILING,
+     * one each. None when there are no years. HomePowerCheck 10 judges the paths by it.
+     */
+    static List<HomesPowerFinding> homesPowerFindings(java.util.SortedMap<Integer, Double> modernShares) {
+        List<HomesPowerFinding> found = new ArrayList<>();
+        if (modernShares.isEmpty()) return found;
+        double median = homesPowerMedian(modernShares.values());
+        if (median < HOMES_POWER_SHARE_LOW || median > HOMES_POWER_SHARE_HIGH)
+            found.add(new HomesPowerFinding(HOMES_POWER_MEDIAN_OUTSIDE, String.format("the median of %d year(s) %.2f%%, the band %.0f-%.0f%%",
+                    modernShares.size(), median * 100, HOMES_POWER_SHARE_LOW * 100, HOMES_POWER_SHARE_HIGH * 100), median));
+        for (Map.Entry<Integer, Double> e : modernShares.entrySet())
+            if (e.getValue() > HOMES_POWER_SHARE_CEILING)
+                found.add(new HomesPowerFinding(HOMES_POWER_OVER_CEILING, String.format("%d: %.2f%%, the ceiling %.2f%%", e.getKey(),
+                        e.getValue() * 100, HOMES_POWER_SHARE_CEILING * 100), e.getValue()));
+        return found;
+    }
+
+    /** One finding of the homes' power band: its label, its detail, and the share it is about (the median's, or the year's). */
+    record HomesPowerFinding(String what, String detail, double share) {}
+
+    /**
+     * The homes' power as a share of the households' spending, year by year (PW8, the orchestrator's call (C), restated at 17:30): the
+     * whole modern years' (HOMES_POWER_FROM to HOMES_POWER_TO) findings by homesPowerFindings(), and the line that prints each decade's
+     * year and every modern one. Called once, at the end, before the findings are printed and counted.
      */
     static void homesPowerShare(PrintStream out, int endMonth) {
         StringBuilder years = new StringBuilder();
-        int modern = 0, outside = 0;
+        java.util.TreeMap<Integer, Double> modernShares = new java.util.TreeMap<>();
         for (Map.Entry<Integer, double[]> e : homesPowerByYear.entrySet()) {
             int year = e.getKey();
             double[] v = e.getValue();
             double share = v[1] > 0 ? v[0] / v[1] : 0;
             boolean inModern = year >= HOMES_POWER_FROM && year <= HOMES_POWER_TO;
             if (year % 10 == 0 || inModern) years.append(String.format(" %d %.2f%%", year, share * 100));
-            if (!inModern || v[2] < 12) continue;   // a whole calendar year only
-            modern++;
-            if (share < HOMES_POWER_SHARE_LOW || share > HOMES_POWER_SHARE_HIGH) {
-                outside++;
-                flag(endMonth, "a modern year's homes' power is outside its band of the households' spending (PW8)",
-                        String.format("%d: %.2f%% (%,.0f of %,.0f), the band %.0f-%.0f%%", year, share * 100, v[0], v[1],
-                                HOMES_POWER_SHARE_LOW * 100, HOMES_POWER_SHARE_HIGH * 100), share);
-            }
+            if (inModern && v[2] >= 12) modernShares.put(year, share);   // a whole calendar year only
         }
-        out.printf("  the homes' power as a share of the households' spending (PW8, call (C)): %,d whole modern year(s) %d-%d, %,d outside %.0f-%.0f%%; by year:%s%n",
-                modern, HOMES_POWER_FROM, HOMES_POWER_TO, outside, HOMES_POWER_SHARE_LOW * 100, HOMES_POWER_SHARE_HIGH * 100, years);
+        for (HomesPowerFinding f : homesPowerFindings(modernShares)) flag(endMonth, f.what(), f.detail(), f.share());
+        int over = 0;
+        for (double s : modernShares.values()) if (s > HOMES_POWER_SHARE_CEILING) over++;
+        out.printf("  the homes' power as a share of the households' spending (PW8, call (C)): %,d whole modern year(s) %d-%d, the median %.2f%% (its band %.0f-%.0f%%),"
+                        + " %,d over the highest national share %.2f%%; by year:%s%n", modernShares.size(), HOMES_POWER_FROM, HOMES_POWER_TO,
+                homesPowerMedian(modernShares.values()) * 100, HOMES_POWER_SHARE_LOW * 100, HOMES_POWER_SHARE_HIGH * 100, over,
+                HOMES_POWER_SHARE_CEILING * 100, years);
         // what a modern year's share is made of: the kWh a home, the kWh its whole spending buys at the tariff, the share a real home's
         // draw would pay at it (REAL_HOME_KWH_MONTH, printed for HDY1, asserted nowhere), the tariff over the cost of service as kept a
         // kWh, and the plant a home's kWh was priced at
