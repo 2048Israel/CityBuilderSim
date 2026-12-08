@@ -25,6 +25,9 @@ The island's original main painter is **red in DrawnEdgeCheck on the box**, with
 
 Final `DrawnEdgeCheck`, including the island fixture and all six skin states: **all OK** on the box, 340 s (`target/uxe2/final-DrawnEdgeCheck.log`). The original-main suites and final edge suite are retained in [the checks folder](../studies/uxe2/checks/). `BorrowScreenCheck`: **all OK**, 234 s on the box, with the stronger cut rule.
 `FinancesPanelCheck`: **all OK**, 414 s on the box.
+`FrameCheck`: **all OK**, 178 s on the box. Named checks run one at a time, under the UXE2 box reservation, through the versioned batch-check/check-box scripts; the scripts' box lines record the remote run and copied logs.
+`MoneyPagesCheck`: **all OK**, 456 s on the box. `TimingCheck`: **all OK**; the versioned script routed this under-five-second check to the laptop at **43% committed** (its box line records the choice), as the brief's automatic routing requires. No timing budget is changed.
+`UiSteadyCheck`: **all OK** on the box, no new red.
 
 ## The uncertain sweep
 
@@ -61,7 +64,9 @@ The first picture-driver attempt assumed probePlay(68) returned 73. It returned 
 
 All 32 PNG dimensions match their named windows; both runs' four fixture records match byte for byte. Representative young and inflated pictures were inspected at both windows: the edge lead time and both dates are whole; the island's two lines are visible at top and bottom. [The picture manifest](../studies/uxe2/picture-manifest.csv) records dimensions, sizes and SHA-256. The **16 after PNGs** were copied to `C:\Users\Jerus\Documents\Civic Ledger\trailer-pictures\UXE2`, and every copied hash equals its source. No source save slot or Jerus save folder was written.
 
-The paired default playtest trace comparison is in progress; no model or save source changes.
+The default playtest is **byte-identical before and after: eight of eight complete CSVs** (`bank`, `bonds`, `borrow`, `build`, `house`, `labour`, `month`, `pop`). Each byte comparison reports first difference **−1**, and all eight SHA-256 pairs agree: [comparison.csv](../studies/uxe2/trace/comparison.csv), [result.json](../studies/uxe2/trace/result.json), [source manifest](../studies/uxe2/trace/source.json). The main source was `d36f035c6`; the final Java source was `7ebb717c1` (later commits are evidence/notes only). Both named LongPlaytest runs requested the normal 2,400 months, both ended at actual month **2,405**, and both harnesses were green. The normal controller applies advice and trailing months after its capped skip, so the requested bound is not an exact final clock; neither run's semantics was changed to pin it.
+
+The helper ran main in its clean worktree and B in an isolated source copy, with all nine changed source/instruction paths checked against the frozen branch hashes. Both use `earth-2.bin`, `world-1.bin`, seed 0 and `-Dplaytest.months=2400`, through the named batch-check runner and its memory guard. LongPlaytest took **1,395 s before, 1,351 s after**; both batch exits are 0, both Stale runs have zero firm findings, and [the final receipt](../studies/uxe2/trace/receipt.json) records no helper jobs left running. The month CSV is **914,924 bytes**, SHA-256 `3f47b83051c4a93f330af5b3732758e745b10b636cbb7d15c683209a98c2cdaf`. All sixteen closed raw CSVs are retained, with checked copy hashes, at `target/uxe2/trace-pair/{main,branch}` in this worktree; originals are at `UXE2-audit/target/trace-pair`. The retained [byte comparator](../studies/uxe2/trace/compare-traces.ps1) was run again on the primary worktree's copies: eight of eight identical again. **No 80-run ensemble is owed.** No model or save source changed.
 
 ## For the manual
 

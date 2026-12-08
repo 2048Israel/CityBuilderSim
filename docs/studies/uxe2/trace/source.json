@@ -1,0 +1,18 @@
+{
+    "MainCommit":  "d36f035c6a8dca6b51a550fba48f627f842458ee",
+    "BranchCommit":  "7ebb717c1fa5fd26d5de4ba8dcd79e0ade3ed70f",
+    "MainSourceTree":  "e0e89064e9a27ad649d302e1830c8b9efbb4715c",
+    "BranchSourceTree":  "93e16dc231709a2953f954fd23c4e9570208c8c9",
+    "JavaOptions":  "earth-2.bin;world-1.bin;playtest.months=2400",
+    "ChangedFiles":  [
+                         "CLAUDE.md",
+                         "src/main/java/ham/citybuildersim/DrawnEdgeCheck.java",
+                         "src/main/java/ham/citybuildersim/ui/BorrowBench.java",
+                         "src/main/java/ham/citybuildersim/ui/FinancesBench.java",
+                         "src/main/java/ham/citybuildersim/ui/FinancesScreen.java",
+                         "src/main/java/ham/citybuildersim/ui/IslandChip.java",
+                         "src/main/java/ham/citybuildersim/ui/RankingsScreen.java",
+                         "src/main/java/ham/citybuildersim/ui/ResearchScreen.java",
+                         "src/main/java/ham/citybuildersim/ui/SingleEdgesBench.java"
+                     ]
+}
