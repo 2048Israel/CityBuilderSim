@@ -1,4 +1,4 @@
-# HousingView.java - 339 lines · 28 methods · 4 constants · model
+# HousingView.java - 340 lines · 28 methods · 4 constants · model
 
 `ham/citybuildersim/HousingView.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -22,7 +22,7 @@
 > 
 > Pure: it reads the city and changes nothing. A record compares by value, so a pane told the same view paints nothing.
 
-**Uses:** [HomeMarket](HomeMarket.md) (21), [HousingInventory](HousingInventory.md) (7), [HousingMarket](HousingMarket.md) (5), [Parking](Parking.md) (4), [HousingForms](HousingForms.md) (4), [RealEstate](RealEstate.md) (2), [Game](Game.md) (1), [BuildingManager](BuildingManager.md) (1), [HousingRecipe](HousingRecipe.md) (1), [HousingChoice](HousingChoice.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [Sector](Sector.md) (1), [Statement](Statement.md) (1)
+**Uses:** [HomeMarket](HomeMarket.md) (22), [HousingInventory](HousingInventory.md) (7), [HousingMarket](HousingMarket.md) (5), [Parking](Parking.md) (4), [HousingForms](HousingForms.md) (4), [RealEstate](RealEstate.md) (2), [Game](Game.md) (1), [BuildingManager](BuildingManager.md) (1), [HousingRecipe](HousingRecipe.md) (1), [HousingChoice](HousingChoice.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [Sector](Sector.md) (1), [Statement](Statement.md) (1)
 
 **Used by (3):** [HousingPicture](HousingPicture.md), [HousingViewCheck](HousingViewCheck.md), [SectorScreen](SectorScreen.md)
 
@@ -32,14 +32,14 @@
 |---:|---|---|---|
 | 37 | `HousingView.DUST` | `1e-6` | A difference in homes, bays or households below which two counts are the same count (the inventory's own tolerance is finer). |
 | 41 | `HousingView.Tenure.NONE` | `new Tenure(0, 0, 0, 0)` |  |
-| 185 | `HousingView.REAL_ESTATE` | `"Real Estate"` | The landlords' word for themselves as a seller. |
-| 292 | `HousingView.SELLERS` | `5` | The sellers HomeMarket counts its closes by (its SELLERS), in its order. |
+| 186 | `HousingView.REAL_ESTATE` | `"Real Estate"` | The landlords' word for themselves as a seller. |
+| 293 | `HousingView.SELLERS` | `1 + HomeMarket.Kind.values().length` | The sellers HomeMarket counts its closes by (its SELLERS), in its order: Real Estate, then a cohort of each kind (HO2 added the traders). |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 308 | **type** `public final class HousingView` | The city's homes as the Real Estate page draws them (REU1; docs/queue/REU1.md, docs/studies/spec-real-estate.md sections 8, 10 and 14): every residential form standing or on site with its dwelling classes, each class'... |
+| 32 | 309 | **type** `public final class HousingView` | The city's homes as the Real Estate page draws them (REU1; docs/queue/REU1.md, docs/studies/spec-real-estate.md sections 8, 10 and 14): every residential form standing or on site with its dwelling classes, each class'... |
 | 34 | 1 | `private HousingView()` |  |
 | 40 | 12 | **type** `public record Tenure(double owned, double occupied, double listedVacant, double listedOccupied)` | Who holds a share of one class's homes, and how much of it is lived in and listed for sale (HousingInventory's own figures). |
 | 44 | 1 | `public double vacant()` _(in HousingView.Tenure)_ | What of it stands empty (HousingInventory.vacant()). |
@@ -69,14 +69,14 @@
 | 163 | 1 | `public double listedHomes()` _(in HousingView.View)_ |  |
 | 167 | 6 | **type** `public record Parked(int pools, double supply, double included, double leased, double vacant, double privat...` | The parking pools summed: S = I + L + V over the shared bays, the private bays beside them, and the month's demand and bills. |
 | 171 | 1 | `public double gap()` _(in HousingView.Parked)_ | S - (I + L + V): 0 when the pools reconcile (Parking keeps V = max(0, S - I - L)). |
-| 175 | 8 | `static String sellerOf(HomeMarket.Kind k)` | The words for a cohort's kind, as a seller. |
-| 188 | 65 | `public static View of(Game game)` | The city's homes this month (pure). |
-| 254 | 3 | `static Tenure tenure(HousingInventory inv, Key k, Owner o)` |  |
-| 258 | 5 | `static double callOf(HomeMarket homes)` |  |
-| 265 | 25 | `static List<Listing> listings(HomeMarket homes, List<Form> forms)` | The homes listed for sale: the landlords' exits and the cohorts that must sell, each summed over its cells by seller, class, ask and age. |
-| 294 | 11 | `static Sales sales(HomeMarket homes)` |  |
-| 306 | 5 | `static Left left(HousingMarket m)` |  |
-| 312 | 5 | `static Bills bills(HouseholdBalance hb)` |  |
-| 318 | 10 | `static Books books(ham.citybuildersim.sectors.RealEstate re)` |  |
-| 329 | 10 | `static Parked parked(Parking p)` |  |
+| 175 | 9 | `static String sellerOf(HomeMarket.Kind k)` | The words for a cohort's kind, as a seller. |
+| 189 | 65 | `public static View of(Game game)` | The city's homes this month (pure). |
+| 255 | 3 | `static Tenure tenure(HousingInventory inv, Key k, Owner o)` |  |
+| 259 | 5 | `static double callOf(HomeMarket homes)` |  |
+| 266 | 25 | `static List<Listing> listings(HomeMarket homes, List<Form> forms)` | The homes listed for sale: the landlords' exits and the cohorts that must sell, each summed over its cells by seller, class, ask and age. |
+| 295 | 11 | `static Sales sales(HomeMarket homes)` |  |
+| 307 | 5 | `static Left left(HousingMarket m)` |  |
+| 313 | 5 | `static Bills bills(HouseholdBalance hb)` |  |
+| 319 | 10 | `static Books books(ham.citybuildersim.sectors.RealEstate re)` |  |
+| 330 | 10 | `static Parked parked(Parking p)` |  |
 

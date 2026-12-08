@@ -889,7 +889,7 @@ public final class MoneyAudit {
         in += credit.apply("+ treasury HomeClosingTax", g.getSectors().realEstate().homeMarket().flow(HomeMarket.CLOSING_TAX_PAID), Scope.DOMESTIC);
         // ...and what the estates paid on homes their people had lost (a personal debt, out of the savings before the heirs have them): to who was owed, pool by pool.
         in += credit.apply("+ estates HomeDebt", g.getSectors().realEstate().homeMarket().flow(HomeMarket.ESTATES_PAID_ON_LOST), Scope.DOMESTIC);
-        // ...and what the sellers of a spare home paid of what its price did not reach.
+        // ...and what the sellers of a spare home, or of one traded at a stage change (HO2), paid of what its price did not reach.
         in += credit.apply("+ households HomeSoldShort", g.getSectors().realEstate().homeMarket().flow(HomeMarket.SPARE_FROM_SAVINGS), Scope.DOMESTIC);
         in += credit.apply("+ e WageTax", e.getWageTax(), Scope.DOMESTIC);
         in += credit.apply("+ e Contributions", e.getContributions(), Scope.DOMESTIC);
@@ -1401,7 +1401,8 @@ public final class MoneyAudit {
          * out of the proceeds: taken back here, on both identities (the households' too: it is in neither's payment).
          */
         HomeMarket homeMarket = g.getSectors().realEstate().homeMarket();
-        out += debit.apply("- households HomeSaleProceeds", homeMarket.flow(HomeMarket.NET_HEIRS) + homeMarket.flow(HomeMarket.NET_DEFAULTED) + homeMarket.flow(HomeMarket.NET_SPARE), Scope.DOMESTIC);
+        out += debit.apply("- households HomeSaleProceeds", homeMarket.flow(HomeMarket.NET_HEIRS) + homeMarket.flow(HomeMarket.NET_DEFAULTED) + homeMarket.flow(HomeMarket.NET_SPARE)
+                + homeMarket.flow(HomeMarket.NET_TRADE), Scope.DOMESTIC);
         out += debit.apply("- households HomeProceedsLeft", homeMarket.leftTheCity(), Scope.FINANCIAL);
         out += debit.apply("- bank HomeSaleInterest (paid out of the proceeds)", homeMarket.flow(HomeMarket.CLAIM_INTEREST), Scope.DOMESTIC);
         /*

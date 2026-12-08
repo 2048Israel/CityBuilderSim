@@ -1,4 +1,4 @@
-# HousingViewCheck.java - 1,147 lines · 42 methods · 2 constants · harnesses
+# HousingViewCheck.java - 1,150 lines · 42 methods · 2 constants · harnesses
 
 `ham/citybuildersim/HousingViewCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -34,7 +34,7 @@
 >  9. a city saved and loaded reads as the city that saved, but for the three things that are live;
 > 10. the words: the strip's rows and the table's lines carry the view's figures as HousingPicture writes them.
 
-**Uses:** [HousingPicture](HousingPicture.md) (188), [HousingView](HousingView.md) (87), [Game](Game.md) (39), [HomeMarket](HomeMarket.md) (33), [HousingInventory](HousingInventory.md) (21), [IndustryPicture](IndustryPicture.md) (21), [ParkingCheck](ParkingCheck.md) (12), [HomeMarketCheck](HomeMarketCheck.md) (10), [Parking](Parking.md) (6), [HousingForms](HousingForms.md) (4), [HousingMarket](HousingMarket.md) (4), [HousingChoice](HousingChoice.md) (3), [BuildingManager](BuildingManager.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [Sector](Sector.md) (1), [Statement](Statement.md) (1), [RefineryView](RefineryView.md) (1)
+**Uses:** [HousingPicture](HousingPicture.md) (188), [HousingView](HousingView.md) (89), [Game](Game.md) (39), [HomeMarket](HomeMarket.md) (33), [HousingInventory](HousingInventory.md) (21), [IndustryPicture](IndustryPicture.md) (21), [ParkingCheck](ParkingCheck.md) (12), [HomeMarketCheck](HomeMarketCheck.md) (10), [Parking](Parking.md) (6), [HousingForms](HousingForms.md) (4), [HousingMarket](HousingMarket.md) (4), [HousingChoice](HousingChoice.md) (3), [BuildingManager](BuildingManager.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [GameFiles](GameFiles.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [Sector](Sector.md) (1), [Statement](Statement.md) (1), [RefineryView](RefineryView.md) (1)
 
 ## Sections
 
@@ -49,9 +49,9 @@
 | 653 | 5 |
 | 680 | 6 |
 | 771 | 7 |
-| 949 | 8 |
-| 1018 | 9 |
-| 1086 | 10 |
+| 952 | 8 |
+| 1021 | 9 |
+| 1089 | 10 |
 
 ## Constants
 
@@ -71,7 +71,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 1091 | **type** `public class HousingViewCheck` | The Real Estate page's homes as figures and as a picture (REU1): HousingView's every figure against the getter it reads, and HousingPicture's boxes to scale and its words against those figures, each on a city built to... |
+| 57 | 1094 | **type** `public class HousingViewCheck` | The Real Estate page's homes as figures and as a picture (REU1): HousingView's every figure against the getter it reads, and HousingPicture's boxes to scale and its words against those figures, each on a city built to... |
 | 68 | 5 | `static void check(String label, boolean ok)` |  |
 | 75 | 3 | `static void expect(String label, String firstBad)` | Fails with the first offender's words, or passes when there is none. |
 | 79 | 3 | `static void same(String label, double got, double want)` |  |
@@ -144,34 +144,34 @@
 | 682 | 10 | `static void parking(Game mixed, Game played)` |  |
 | 694 | 76 | `static void pools(Game g, String which, boolean shortage)` | The parking's pools and the picture's bays and cell for them in one city, `short` when its cars are known to be left with no bay. |
 
-### 7 (lines 771-948)
+### 7 (lines 771-951)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 773 | 8 | `static String sellerWords(HomeMarket.Kind k)` |  |
-| 782 | 3 | `static String rowKey(String seller, int recipe, String dwelling, double ask, int age)` |  |
-| 786 | 48 | `static void listings(Game g)` |  |
-| 836 | 13 | `static void listedOnePage(View v, String which)` | The homes listed are one figure on the page: the legend's hatching and the For sale cell count the same homes. |
-| 850 | 1 | `static void listingRows(Game g, String which)` |  |
-| 853 | 95 | `static void listingRows(Game g, View v, String which)` | The listings of any city against the model's exits and cohorts, the picture's doors and the inventory's own listings. |
+| 773 | 9 | `static String sellerWords(HomeMarket.Kind k)` |  |
+| 783 | 3 | `static String rowKey(String seller, int recipe, String dwelling, double ask, int age)` |  |
+| 787 | 48 | `static void listings(Game g)` |  |
+| 837 | 13 | `static void listedOnePage(View v, String which)` | The homes listed are one figure on the page: the legend's hatching and the For sale cell count the same homes. |
+| 851 | 1 | `static void listingRows(Game g, String which)` |  |
+| 854 | 97 | `static void listingRows(Game g, View v, String which)` | The listings of any city against the model's exits and cohorts, the picture's doors and the inventory's own listings. |
 
-### 8 (lines 949-1017)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 951 | 66 | `static void owned()` |  |
-
-### 9 (lines 1018-1085)
+### 8 (lines 952-1020)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1021 | 31 | `static void diff(String path, Object a, Object b, List<String> out)` | Every place two figure trees differ by more than a rounding, as a path and the two figures. |
-| 1054 | 3 | `static boolean live(String path)` | What a loaded city may read differently: its bills (the month's, live), the common accounts' due as struck now, and the landlords' months of work on site. |
-| 1058 | 27 | `static void reload(String which, Game g)` |  |
+| 954 | 66 | `static void owned()` |  |
 
-### 10 (lines 1086-1147)
+### 9 (lines 1021-1088)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1088 | 59 | `static void words(Game g)` |  |
+| 1024 | 31 | `static void diff(String path, Object a, Object b, List<String> out)` | Every place two figure trees differ by more than a rounding, as a path and the two figures. |
+| 1057 | 3 | `static boolean live(String path)` | What a loaded city may read differently: its bills (the month's, live), the common accounts' due as struck now, and the landlords' months of work on site. |
+| 1061 | 27 | `static void reload(String which, Game g)` |  |
+
+### 10 (lines 1089-1150)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1091 | 59 | `static void words(Game g)` |  |
 

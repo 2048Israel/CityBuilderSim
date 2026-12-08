@@ -373,7 +373,7 @@ public final class HousingPicture {
     }
 
     /** The sellers' words in HomeMarket's SELLERS order. */
-    public static final String[] SELLER_WORDS = {"from Real Estate", "from estates", "from leavers", "from defaults", "spare homes"};
+    public static final String[] SELLER_WORDS = {"from Real Estate", "from estates", "from leavers", "from defaults", "spare homes", "from owners moving"};
 
     static IndustryPicture.Cell marketCell(View v) {
         HousingView.Sales s = v.sales();
