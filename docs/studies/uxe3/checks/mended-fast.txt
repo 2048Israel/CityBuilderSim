@@ -1,0 +1,10 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (82s)
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      8 changed (3 of them the generated docs)
+     M docs/queue/UXE3-notes.md
+     M docs/studies/uxe3/checks/before-pictures.txt
+     M src/main/java/ham/citybuildersim/ui/BottomConsole.java
+    ?? docs/studies/uxe3/checks/red-main-check.txt
+    ?? docs/studies/uxe3/checks/red-main-suite.txt
