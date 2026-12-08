@@ -1347,6 +1347,31 @@ public class LongPlaytest {
     static double breadLow = Double.POSITIVE_INFINITY, breadHigh = Double.NEGATIVE_INFINITY;
     /** Months the utility had draw nobody is invoiced for - the premise of the electricity law. */
     static int unbilledMonths = 0;
+    /**
+     * The floor of the band a modern year's homes' power must land in, as a share of the households' spending (PW8, the orchestrator's
+     * call (C), 2026-12-08 and 13:56). The floor is lowered for the draw alone: 257-284 kWh a home a month in 1999-2024 against a real
+     * home's 899 (EIA 2022), under a third. When HDY1 makes the draw real the floor returns to 2% (HDY1's row).
+     */
+    static final double HOMES_POWER_SHARE_LOW = 0.01;
+    /**
+     * The ceiling of that band, the real one: the CEX puts electricity at 2.3% of a consumer unit's spending (BLS, Consumer
+     * Expenditures in 2023: $1,754 of $77,280), and the side that prices a household out of care. Asserted in the modern years alone:
+     * before 1970 the share may run higher, the homes drawing a modern home's kW from the founding (HDY1, queued: 311-373 kWh a
+     * household a month before 1950, 7 to 16 times a US home's).
+     */
+    static final double HOMES_POWER_SHARE_HIGH = 0.04;
+    /** The modern years the band is asserted in, the first and the last (the span the orchestrator named, 1999-2024). */
+    static final int HOMES_POWER_FROM = 1999, HOMES_POWER_TO = 2024;
+    /** A real home's draw, kWh a month: a US residential customer's 10,791 kWh in 2022, 899 a month (EIA). The share at it is printed, not asserted. */
+    static final double REAL_HOME_KWH_MONTH = 899;
+    /**
+     * PW8: by calendar year, the households' homes' power, their spending, the months played of the year, and what the share is made of
+     * (homesPowerShare()): the kWh billed, the households (a month's count, summed), the months the tariff's rule stood at a plant's offer,
+     * the cost of service as kept and the kWh delivered, the tariff (summed).
+     */
+    static final java.util.TreeMap<Integer, double[]> homesPowerByYear = new java.util.TreeMap<>();
+    /** PW8: by calendar year, the months each plant was the dearest that ran, the plant a home's kWh was priced at (homesPowerShare()). */
+    static final java.util.TreeMap<Integer, Map<String, Integer>> homesPricedAt = new java.util.TreeMap<>();
     /** PW1-W (REV-PW1-W 1): months the sea delivered water, the months it delivered under SEA_MARGIN_SHARE of its output (its power spread over
      *  the water served), the months it was under a tenth of the water served, and its smallest share of the water served. */
     static int seaMonths = 0, seaIdleMonths = 0, seaSmallMonths = 0;
@@ -1477,6 +1502,52 @@ public class LongPlaytest {
         }
     }
 
+    /**
+     * The homes' power as a share of the households' spending, year by year (PW8, the orchestrator's call (C)): a finding for every whole
+     * modern year (HOMES_POWER_FROM to HOMES_POWER_TO) outside HOMES_POWER_SHARE_LOW to HOMES_POWER_SHARE_HIGH, and the line that prints
+     * each decade's year and every modern one. Called once, at the end, before the findings are printed and counted.
+     */
+    static void homesPowerShare(PrintStream out, int endMonth) {
+        StringBuilder years = new StringBuilder();
+        int modern = 0, outside = 0;
+        for (Map.Entry<Integer, double[]> e : homesPowerByYear.entrySet()) {
+            int year = e.getKey();
+            double[] v = e.getValue();
+            double share = v[1] > 0 ? v[0] / v[1] : 0;
+            boolean inModern = year >= HOMES_POWER_FROM && year <= HOMES_POWER_TO;
+            if (year % 10 == 0 || inModern) years.append(String.format(" %d %.2f%%", year, share * 100));
+            if (!inModern || v[2] < 12) continue;   // a whole calendar year only
+            modern++;
+            if (share < HOMES_POWER_SHARE_LOW || share > HOMES_POWER_SHARE_HIGH) {
+                outside++;
+                flag(endMonth, "a modern year's homes' power is outside its band of the households' spending (PW8)",
+                        String.format("%d: %.2f%% (%,.0f of %,.0f), the band %.0f-%.0f%%", year, share * 100, v[0], v[1],
+                                HOMES_POWER_SHARE_LOW * 100, HOMES_POWER_SHARE_HIGH * 100), share);
+            }
+        }
+        out.printf("  the homes' power as a share of the households' spending (PW8, call (C)): %,d whole modern year(s) %d-%d, %,d outside %.0f-%.0f%%; by year:%s%n",
+                modern, HOMES_POWER_FROM, HOMES_POWER_TO, outside, HOMES_POWER_SHARE_LOW * 100, HOMES_POWER_SHARE_HIGH * 100, years);
+        // what a modern year's share is made of: the kWh a home, the kWh its whole spending buys at the tariff, the share a real home's
+        // draw would pay at it (REAL_HOME_KWH_MONTH, printed for HDY1, asserted nowhere), the tariff over the cost of service as kept a
+        // kWh, and the plant a home's kWh was priced at
+        StringBuilder makeUp = new StringBuilder();
+        for (Map.Entry<Integer, double[]> e : homesPowerByYear.entrySet()) {
+            int year = e.getKey();
+            double[] v = e.getValue();
+            if (year < HOMES_POWER_FROM || year > HOMES_POWER_TO || v[2] < 12 || v[4] <= 0) continue;
+            double tariff = v[8] / v[2], kept = v[7] > 0 ? v[6] / v[7] : 0;
+            Map.Entry<String, Integer> most = null;
+            for (Map.Entry<String, Integer> p : homesPricedAt.getOrDefault(year, Map.of()).entrySet())
+                if (most == null || p.getValue() > most.getValue()) most = p;
+            double spendingAHome = v[1] / v[4];
+            makeUp.append(String.format("%n     %d %.2f%%: %,.0f kWh a home a month of the %,.0f its spending buys at the tariff; a real home's draw %.2f%%;"
+                    + " the tariff %.2fx the kept cost a kWh; at an offer %.0f of %.0f months, priced at %s (%d)", year, v[1] > 0 ? v[0] / v[1] * 100 : 0, v[3] / v[4],
+                    tariff > 0 ? spendingAHome / tariff : 0, spendingAHome > 0 ? tariff * REAL_HOME_KWH_MONTH / spendingAHome * 100 : 0,
+                    kept > 0 ? tariff / kept : 0, v[5], v[2], most == null ? "nothing" : most.getKey(), most == null ? 0 : most.getValue()));
+        }
+        out.printf("  ...what a modern year's share is made of (a real home draws %,.0f kWh a month, EIA 2022):%s%n", REAL_HOME_KWH_MONTH, makeUp);
+    }
+
     static final String FOOD_BROKEN = "food was not conserved";
     static final String POWER_BROKEN = "the utility's electricity revenue is not what the sectors and the households' homes were charged";
     static final String WATER_BROKEN = "the water utility's revenue is not what the sectors were charged";
@@ -1541,6 +1612,21 @@ public class LongPlaytest {
                     uh.getWaterRevenue(), waterCharged), waterGap);
         }
         if (uh.getUnbilledElectricityDraw() > 0) unbilledMonths++;
+        // PW8 (call (C)): the homes' power and the households' spending, by calendar year, for the modern years' band (homesPowerShare()).
+        int homesYearNo = CityCalendar.yearOf(g.getMonth());
+        double[] homesYear = homesPowerByYear.computeIfAbsent(homesYearNo, k -> new double[9]);
+        double homesPower = Math.max(0, g.getHouseholds().getPower()), homesTariff = g.getHomePower().rateCase().tariff();
+        homesYear[0] += homesPower;
+        homesYear[1] += Math.max(0, g.getHouseholds().getSpending());
+        homesYear[2]++;
+        if (homesTariff > 0) homesYear[3] += homesPower / homesTariff;
+        homesYear[4] += g.getFamilies().totalHouseholds();
+        if (uh.isTariffAtOffer()) homesYear[5]++;
+        homesYear[6] += uh.getCostOfServiceBeforeScarcity();
+        homesYear[7] += uh.getDeliveredKwh();
+        homesYear[8] += homesTariff;
+        String pricedAt = uh.getDearestPlant();
+        homesPricedAt.computeIfAbsent(homesYearNo, k -> new java.util.TreeMap<>()).merge(pricedAt == null ? "the kept cost" : pricedAt, 1, Integer::sum);
         UtilitiesHandler.WaterDraw sea = uh.getLatestWaterDraw();
         if (sea != null && sea.seaDelivered() > 0) {
             double served = sea.landDelivered() + sea.seaDelivered();
@@ -9298,6 +9384,7 @@ public class LongPlaytest {
                         + " electricity and water revenue %s the sectors' bills, and the homes' (PW8), every month; unbilled draw in %,d month(s)%n",
                 breadMadeRun, breadSoldRun, foodMonths, foodMonths > 0 ? breadLow : 0, foodMonths > 0 ? breadHigh : 0,
                 findings.containsKey(POWER_BROKEN) || findings.containsKey(WATER_BROKEN) ? "did NOT match" : "matched", unbilledMonths);
+        homesPowerShare(out, endMonth);
         out.printf("  the sea's water (PW1-W): delivered in %,d month(s); under SEA_MARGIN_SHARE of its output, its power spread over the water served,"
                         + " in %,d; under a tenth of the water served in %,d; its smallest share of the water served %s%n",
                 seaMonths, seaIdleMonths, seaSmallMonths, seaMonths > 0 ? String.format("%.4f", seaShareLow) : "none");
