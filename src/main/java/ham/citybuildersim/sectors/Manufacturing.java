@@ -35,7 +35,7 @@ import java.util.Map;
  *
  *   Fabrication Shop      fabricated steel   135 posts, mostly labour and trades
  *   Fabrication Works     fabricated steel   276 posts, the same trade at scale
- *   Machine Works         machinery          173 posts, trades and technicians
+ *   Machine Works         machinery          117 posts, trades and technicians
  *
  * (and since 0.7.133, batch I8, a third of copper: the Wire & Cable Works
  * draws Copper Refining's rod into wire and cable, 400 posts - THE WIRE &
@@ -73,6 +73,15 @@ import java.util.Map;
  * WELL it does here, not whether it can be done here, and that is the
  * difference between a sector that absorbs labour and one designed around a
  * deposit.
+ *
+ * THE BOOKS IN LINE (MA3, 2026-12-07; docs/studies/manufacturing-margin.md
+ * 7.4). Each works buys what its industry buys besides its recipe, as
+ * consumables (BEA's use tables: 46% of a fabricator's sales at the
+ * literals' mid-band and 50% of a machine maker's, its goods among them),
+ * costs its industry's assets a sale to build (the 2022 Economic Census),
+ * and the Machine Works runs a machine shop's crew, 117 posts where it had
+ * 173. WHY: with none of it the works kept 25-48% of their sales where the
+ * real industries keep 17-20%, and cost one to two times a real plant.
  *
  * See claude/manufacturing.md.
  */

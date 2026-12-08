@@ -21,7 +21,10 @@ import java.nio.file.Path;
  *
  *   1. the two goods are export-only, flow not stock, and clear at the floor
  *   2. STEEL has a ceiling now, and it binds only when somebody here bids
- *   3. the templates are the arithmetic the design claims, at every steel price
+ *   3. the templates are the arithmetic the design claims, at every steel price,
+ *      and since MA3 their industry's books: its other purchases (BEA), its
+ *      plant at its assets a sale and its margin (the 2022 Economic Census),
+ *      the Machine Works at a machine shop's crew
  *   4. the traps: no gated post without a licence, and the staffing floor bites
  *   5. the two brakes are different - fabrication dies on the steel price,
  *      the machine works on the wage bill, and each is CAUSED here
@@ -82,6 +85,60 @@ public class ManufacturingCheck {
 
     /** Steel's fall a tonne at the import price on 0.7.120, the figure Q6b moved each good by: 1.284 to .650. */
     static final double STEEL_FALL = STEEL_WAS - .650 * PriceLevel.FACTOR;
+
+    /* ----- THE BOOKS IN LINE (MA3, 2026-12-07; docs/studies/manufacturing-margin.md 7.4, its prototype proto.py) -----
+       What the three plants are held to since MA3: the real industry's. Source: U.S. Census Bureau, 2022 Economic Census
+       (EC2231BASIC; docs/studies/manufacturing-margin/census-2022-basic.csv), and U.S. Bureau of Economic Analysis, input-output
+       use tables before redefinitions, summary (bea-use-summary.csv, report.py): both US public domain. */
+
+    /** Fabricated metal's (NAICS 332) gross depreciable assets at the year's end, at what they cost, over a year's shipments (the census's ASTEND over RCPTOT): a shop's or a works' build cost is this many years of its sales at the literals' mid-band (★3). */
+    static final double FABRICATED_ASSETS_A_SALE = .4072;
+
+    /** ...machinery's (333): the Machine Works'. */
+    static final double MACHINERY_ASSETS_A_SALE = .3278;
+
+    /** Fabricated metal's cash margin, 2022: shipments less materials, payroll, benefits, other operating expenses and rent, over shipments (the study's 5). */
+    static final double FABRICATED_CASH_MARGIN = .204;
+
+    /** ...machinery's (333). */
+    static final double MACHINERY_CASH_MARGIN = .170;
+
+    /** How far a works' margin may stand from its industry's and still be its industry's: the census's own six-digit industries stand 15.6-22.8% around fabricated metal's 20.4% and 11.9-17.0% around machinery's 17.0% (the study's 5). */
+    static final double MARGIN_SPREAD = .05;
+
+    /** What fabricated metal buys outside over its output net of what it buys from itself, the mean of BEA's 2017, 2022 and 2023 use tables (proto.py's BEA). */
+    static final double FABRICATED_BOUGHT = .5330;
+
+    /** ...and of that, what the game books on a line of its own (power, water, freight, repairs, rent, finance), which no works' consumables count. */
+    static final double FABRICATED_ELSEWHERE = .0727;
+
+    /** Machinery's (333) bought outside, as FABRICATED_BOUGHT. */
+    static final double MACHINERY_BOUGHT = .5510;
+
+    /** ...and booked on a line of the game's own, as FABRICATED_ELSEWHERE. */
+    static final double MACHINERY_ELSEWHERE = .0497;
+
+    /** A machine shop's shipments a worker a year, thousands of 2025 US$: the census's 332710, the Machine Works' crew since MA3 (★2). */
+    static final double MACHINE_SHOP_SALES_A_WORKER = 197.4;
+
+    /** The Machine Works' recipe changes' undone posts on 0.9.298, before its crew was cut (PE2, PE22 and B7: DIPLOMA, DIPLOMA, NO_DIPLOMA). */
+    static final double[] MACH_UNDONE_WAS = { 840, 315, 11.623036649214654 };
+
+    /** ...and its 173 posts then, which they were cut with. */
+    static final double MACH_POSTS_WAS = 173;
+
+    /** A good's mid-band literal, a unit: its two sides' mean, or its one side (fabricated steel is export-only), as WorldChain reads it. */
+    static double midBand(Good g) {
+        double in = g.worldImportPrice(), out = g.worldExportPrice();
+        return Double.isFinite(in) && Double.isFinite(out) ? (in + out) / 2 : Double.isFinite(in) ? in : out;
+    }
+
+    /** What a building's recipe buys a month at the literals' mid-band. */
+    static double goodsAtMid(BuildingsTemplate t) {
+        double v = 0;
+        for (java.util.Map.Entry<Good, Double> e : t.goodsUsed().entrySet()) v += e.getValue() * midBand(e.getKey());
+        return v;
+    }
 
     /* =====================================================================
        WHOSE COST IS IT - Sector.costShareOf(), guarded here because this is
@@ -219,12 +276,17 @@ public class ManufacturingCheck {
 
         String[] names = { SHOP, MACH, WORKS };
         Good[] makes = { Good.FABRICATED_STEEL, Good.MACHINERY, Good.FABRICATED_STEEL };
-        // output a month, steel in, jobs, all-in build cost in thousands
+        // output a month, steel in, jobs, all-in build cost in thousands, the ground; MA3: the build at the census's assets a sale (31,800,
+        // 19,440 and 79,558 before, a year of what each billed at the prices it was costed on) and the machine shop's crew (173 before)
         double[][] want = {
-            { 1200, 1260, 135, 31800,  480000 },
-            {  180,  261, 173, 19440,  150000 },
-            { 3000, 3150, 276, 79558, 1150000 },
+            { 1200, 1260, 135, 12947,  480000 },
+            {  180,  261, 117, 10150,  150000 },
+            { 3000, 3150, 276, 32350, 1150000 },
         };
+        double[] assetsASale = { FABRICATED_ASSETS_A_SALE, MACHINERY_ASSETS_A_SALE, FABRICATED_ASSETS_A_SALE };
+        double[] cashMargin = { FABRICATED_CASH_MARGIN, MACHINERY_CASH_MARGIN, FABRICATED_CASH_MARGIN };
+        double[] bought = { FABRICATED_BOUGHT, MACHINERY_BOUGHT, FABRICATED_BOUGHT };
+        double[] elsewhere = { FABRICATED_ELSEWHERE, MACHINERY_ELSEWHERE, FABRICATED_ELSEWHERE };
 
         for (int i = 0; i < names.length; i++) {
             BuildingsTemplate t = bm.getTemplateByName(names[i]);
@@ -237,15 +299,26 @@ public class ManufacturingCheck {
                     t.getCashCost() + BuildingManager.MATERIALS_WORLD_PRICE * t.getConstructionMaterials(),
                     want[i][3] * PriceLevel.FACTOR, 12 * PriceLevel.FACTOR);   // the design's figure and its twelve thousand dollars of tolerance, priced at the founding's level
             check(names[i] + ": the ground it stands on", t.getLandSqFt(), want[i][4], 1);
-            // The build cost is ONE YEAR of what the plant bills. That is the
-            // strong end of the game's own convention (the Steel Foundry is
-            // 2.5 years, the Contact Centre 1.4) and it is deliberate: the
-            // brake on this sector is the land, not the price of the shed.
-            // ...at the prices it was costed on (0.7.120): its goods fell with
-            // steel by the steel in them, its margin held, its shed did not move.
-            double was = makes[i] == Good.MACHINERY ? MACHINERY_WAS : FABRICATED_WAS;
-            check(names[i] + ": a year of its own billings at the prices it was costed on, which is the whole shed",
-                    want[i][3] * PriceLevel.FACTOR / (t.makes(makes[i]) * was * 12), 1.0, .01);
+            // The build cost was ONE YEAR of what the plant billed (2026-09-13 to MA3), the strong end of the game's own convention, so
+            // that the land and not the shed was the brake. MA3 (★3): a real plant at cost is its industry's depreciable assets a sale,
+            // 0.41 of a year's shipments for fabricated metal and 0.33 for machinery, and the plants stood at two to three times it.
+            // The cash cost is that, of a year's sales at the literals' mid-band, to its thousand; its points and materials were cut
+            // with it, so the all-in above is the old design's times the same. The land is still the brake: its ground did not move.
+            double sales = t.makes(makes[i]) * midBand(makes[i]);
+            check(names[i] + ": its cash cost is its industry's assets a sale, " + String.format("%.2f", assetsASale[i])
+                            + " of a year's sales at the literals' mid-band (the 2022 Economic Census)",
+                    t.getCashCost() / (12 * sales), assetsASale[i], .5 * PriceLevel.FACTOR / (12 * sales));
+            // ★1: its other purchases are what its industry buys outside, less what the game books on its own lines, less what its
+            // recipe buys at the literals' mid-band (proto.py's rule), to the tenth of a thousand the row is written in.
+            check(names[i] + ": its consumables are its industry's purchases less its recipe's goods, at the literals' mid-band (BEA)",
+                    t.getConsumables(), (bought[i] - elsewhere[i]) * sales - goodsAtMid(t), .05 * PriceLevel.FACTOR + 1e-9);
+            // ...so what it keeps at the mid-band, its wages at the ladder paid and its own lines at its industry's share, is its
+            // industry's margin: the wage bill a sale of its crew is its industry's.
+            double keeps = (sales - goodsAtMid(t) - t.getConsumables() - payrollOf(t)) / sales - elsewhere[i];
+            report(names[i] + ": at the literals' mid-band it keeps its industry's cash margin, within the census's own spread",
+                    Math.abs(keeps - cashMargin[i]) <= MARGIN_SPREAD,
+                    String.format("%.1f%% of its sales, the census's %.1f%%; its consumables %.1f%%, its wages %.1f%%", keeps * 100,
+                            cashMargin[i] * 100, t.getConsumables() / sales * 100, payrollOf(t) / sales * 100));
             /*
              * ITS MARGIN OVER ITS STEEL HELD (0.7.120; Jerus's Q6b: "move them
              * with steel", so Manufacturing's returns hold). Steel fell
@@ -257,6 +330,7 @@ public class ManufacturingCheck {
              * a tonne of machinery, under a third of a percent of its margin -
              * not the cent, which the rounded rows cannot give (★I3).
              */
+            double was = makes[i] == Good.MACHINERY ? MACHINERY_WAS : FABRICATED_WAS;
             double steelIn = t.uses(Good.STEEL) / t.makes(makes[i]);
             double marginNow = makes[i].worldExportPrice() - steelIn * Good.STEEL.worldImportPrice();
             double marginWas = was - steelIn * STEEL_WAS;
@@ -283,8 +357,8 @@ public class ManufacturingCheck {
                         / bm.getTemplateByName(MACH).makes(Good.MACHINERY), 1.45, 1e-9);
 
         /* ---- the table the design note claims, struck from the templates ---- */
-        out.println("\n   what a plant clears, per month, as a share of its build cost:");
-        out.println("                        revenue   steel   wages | on imported   mid band   at the floor");
+        out.println("\n   what a plant clears exporting, per month, as a share of its build cost (MA3: its consumables paid):");
+        out.println("                        revenue   steel  others   wages | on imported   mid band   at the floor");
         double[] steelAt = { Good.STEEL.worldImportPrice(),
                 (Good.STEEL.worldImportPrice() + Good.STEEL.worldExportPrice()) / 2,
                 Good.STEEL.worldExportPrice() };
@@ -296,38 +370,49 @@ public class ManufacturingCheck {
             double utilities = t.getElectricityConsumption() * plain.getEconomyManager().getPricePerWatt()
                     + t.getWaterConsumption() * plain.getEconomyManager().getPricePerWaterUnit();
             double cost = t.getCashCost() + BuildingManager.MATERIALS_WORLD_PRICE * t.getConstructionMaterials();
+            double others = t.getConsumables();
             double[] ret = new double[3];
             for (int k = 0; k < 3; k++) {
-                ret[k] = (revenue - t.uses(Good.STEEL) * steelAt[k] - payroll - utilities) / cost;
+                ret[k] = (revenue - t.uses(Good.STEEL) * steelAt[k] - others - payroll - utilities) / cost;
             }
-            out.printf("   %-20s $%,8.0fk  %5.1f%%  %5.1f%% |    %.2f%%/mo   %.2f%%/mo      %.2f%%/mo%n",
+            out.printf("   %-20s $%,8.0fk  %5.1f%%  %5.1f%%  %5.1f%% |    %.2f%%/mo   %.2f%%/mo      %.2f%%/mo%n",
                     names[i], revenue,
-                    t.uses(Good.STEEL) * steelAt[0] / revenue * 100, payroll / revenue * 100,
+                    t.uses(Good.STEEL) * steelAt[0] / revenue * 100, others / revenue * 100, payroll / revenue * 100,
                     ret[0] * 100, ret[1] * 100, ret[2] * 100);
 
-            assertTrue(names[i] + ": it pays even when the steel is the world's",
-                    ret[0] > 0);
+            /*
+             * A GOOD BUSINESS AT EVERY STEEL PRICE, the fabricators: on the world's steel at the exporter's corner it still pays, and
+             * better with a mill in the city. The old third line, "a good business either way" (1-4% of its cost a month, the shed
+             * priced where the index read best), was the old shed's: since MA3 the shed is its industry's assets a sale and what it
+             * keeps its industry's margin (both above), so it clears its industry's return on its plant at cost.
+             *
+             * THE MACHINE WORKS DOES NOT PAY AT THE CORNER, and no real machine maker would (MA3; the study's 5): machinery's band
+             * runs a quarter either side of its mid-band (8.1 to 13.4), and a maker that keeps 17% of its sales at the going price
+             * (the census's 333) loses selling a quarter under it, its purchases and wages fixed by what it makes. It pays at the
+             * mid-band and above: it is built for a city that buys machinery, its car plants' (cap: 10-51 standing at m2400, ★2).
+             */
+            if (makes[i] == Good.MACHINERY) {
+                double under = 1 - Good.MACHINERY.worldExportPrice() / midBand(Good.MACHINERY);
+                report(names[i] + ": exporting at the floor on the world's steel it does not pay - machinery's band reaches further under its"
+                                + " mid-band than its industry's margin - and at the mid-band it does",
+                        ret[0] < 0 && under > cashMargin[i]
+                                && t.makes(makes[i]) * midBand(makes[i]) - goodsAtMid(t) - others - payroll - utilities > 0,
+                        String.format("%.2f%% of its cost a month at the corner; the floor %.0f%% under its mid, its industry keeps %.0f%%",
+                                ret[0] * 100, under * 100, cashMargin[i] * 100));
+            } else {
+                assertTrue(names[i] + ": it pays even when the steel is the world's", ret[0] > 0);
+            }
             assertTrue(names[i] + ": ...and pays better with a mill in the city",
                     ret[2] > ret[0]);
-            /*
-             * A GOOD BUSINESS AT EVERY STEEL PRICE, ON PURPOSE. Four
-             * calibrations were measured over sixteen seeds and the price of
-             * the shed turned out to decide only how big the city gets, never
-             * whether it makes it - at three times this cost every one of
-             * sixteen cities still took off, inside a 23,000-person band. So
-             * the shed is priced where the price index and the currency read
-             * best, and the GROUND is the brake. See the note in
-             * BuildingManager and claude/manufacturing.md.
-             */
-            assertTrue(names[i] + ": ...and is a good business either way, which is the design",
-                    ret[0] > .01 && ret[2] < .04);
         }
 
         /*
          * THE TWO ARE BOUNDED BY DIFFERENT THINGS, which is the entire design
          * and the one assertion here that would fail if somebody "tidied" the
          * numbers into a single shape. Fabrication is steel and a fifth wages;
-         * the machine works is a fifth steel and half wages.
+         * the machine works is a fifth steel and half wages - and since MA3
+         * (★2) a machine shop's crew, 117 posts where it had 173: a third of
+         * what it sells at the floor in wages, still past twice its steel.
          */
         BuildingsTemplate shop = bm.getTemplateByName(SHOP), mach = bm.getTemplateByName(MACH);
         double shopRev = shop.makes(Good.FABRICATED_STEEL) * Good.FABRICATED_STEEL.worldExportPrice();
@@ -340,9 +425,33 @@ public class ManufacturingCheck {
         report("fabrication lives and dies on the steel price: its steel its biggest bill, past its wages",
                 shopSteel > shopPay && shopSteel > machSteel * 3,
                 String.format("steel %.0f%% of its sales, wages %.0f%%", shopSteel * 100, shopPay * 100));
-        assertTrue("...and the machine works on the wage bill", machPay > 2 * machSteel);
-        assertTrue("neither is a business at all if both bite",
-                shopSteel + shopPay < 1 && machSteel + machPay < 1);
+        report("...and the machine works on the wage bill", machPay > 2 * machSteel,
+                String.format("wages %.0f%% of its sales, steel %.0f%%", machPay * 100, machSteel * 100));
+        // ★2: the machine shop's crew, what a machine shop's worker sells (the census's 332710) of its sales at the mid-band, each
+        // trade rounded; and its recipe changes' undone posts cut with its posts, so a 1900 works is the old one's shape.
+        double machSales = mach.makes(Good.MACHINERY) * midBand(Good.MACHINERY);
+        double crew = 12 * machSales / PriceLevel.FACTOR / MACHINE_SHOP_SALES_A_WORKER;
+        report("the machine works runs a machine shop's crew: a post for each US$197.4 thousand it sells a year at the mid-band",
+                Math.abs(jobsOf(mach) - crew) < 1,
+                String.format("%.0f posts, %.1f at a machine shop's sales a worker", jobsOf(mach), crew));
+        java.util.List<Double> undone = new java.util.ArrayList<>();
+        for (RecipeChange c : mach.getRecipeChanges()) undone.addAll(c.jobs().values());
+        boolean scaled = undone.size() == MACH_UNDONE_WAS.length;
+        double k = crew / MACH_POSTS_WAS;
+        double[] wasCut = MACH_UNDONE_WAS.clone();
+        for (int i = 0; i < wasCut.length; i++) wasCut[i] *= k;
+        java.util.Arrays.sort(wasCut);
+        java.util.Collections.sort(undone);
+        for (int i = 0; scaled && i < undone.size(); i++) scaled = Math.abs(undone.get(i) - wasCut[i]) < 1e-9 * wasCut[i];
+        report("...and its recipe changes' undone posts cut with them", scaled, undone + " at " + String.format("%.5f", k));
+        // ...the three together, its steel, its other purchases (★1) and its wages, under one for each at the mid-band, and for
+        // fabrication at the floor too: the machine works' corner is above.
+        double shopOthers = shop.getConsumables() / shopRev, machMid = mach.uses(Good.STEEL) * midBand(Good.STEEL) / machSales
+                + mach.getConsumables() / machSales + payrollOf(mach) / machSales;
+        report("neither is a business at all if its bills all bite: its steel, its other purchases and its wages are under one",
+                shopSteel + shopOthers + shopPay < 1 && machMid < 1,
+                String.format("the shop %.0f%% at the exporter's corner, the machine works %.0f%% at the mid-band",
+                        (shopSteel + shopOthers + shopPay) * 100, machMid * 100));
 
         /* ---- and the ground is the brake, which is the other half of it ---- */
         BuildingsTemplate works = bm.getTemplateByName(WORKS);
@@ -451,9 +560,18 @@ public class ManufacturingCheck {
         check("everything it sold, it exported",
                 man.statement().exports, man.statement().revenue, 1e-6);
         assertTrue("it bought steel to do it", man.statement().inputs > 0);
-        out.printf("   steel is %.0f%% of what it billed and wages %.0f%%%n",
-                man.steelShare() * 100, man.payrollShare() * 100);
-        assertTrue("the two together are under one, or it would be shedding",
+        out.printf("   steel is %.0f%% of what it billed, its other purchases %.0f%% and wages %.0f%%%n",
+                man.steelShare() * 100, man.consumablesShare() * 100, man.payrollShare() * 100);
+        // MA3 (★1): the consumables its works bought are on its statement's input line apart from its steel, and the screen's cost share
+        // is the books' own, its inputs and its wage bill over what it sold.
+        Sector.Statement books = man.statement();
+        report("its works' other purchases are on its books, apart from its steel",
+                man.consumablesShare() > 0 && books.otherInputs.getOrDefault(Sector.CONSUMABLES, 0.0) > 0,
+                String.format("D$%,.1fk of consumables", books.otherInputs.getOrDefault(Sector.CONSUMABLES, 0.0)));
+        report("the three together are the books' own: its inputs and its wages over what it sold",
+                Math.abs(man.costShare() - (books.inputs + books.payroll) / books.revenue) < 1e-12,
+                String.format("%.4f against %.4f", man.costShare(), (books.inputs + books.payroll) / books.revenue));
+        assertTrue("the three together are under one, or it would be shedding",
                 man.costShare() > 0 && man.costShare() < 1);
 
         BusinessInvestment plans = city.getBusinessInvestment();
@@ -479,7 +597,13 @@ public class ManufacturingCheck {
         report("...far less: it is most of what a shop spends, and half again on it takes nine tenths of what a shop clears",
                 dearShop < .1 * baseShop,
                 String.format("%,.1fk from %,.1fk; the machine works %,.1fk from %,.1fk", dearShop, baseShop, dearMach, baseMach));
-        assertTrue("...while the machine works is still worth building", dearMach > 0);
+        // MA3: "...while the machine works is still worth building" read a works that paid exporting at the floor. With its industry's
+        // purchases it does not (the three plants, above: no machine maker would at a quarter under the going price), so here it is
+        // its purchases and its wages that hold it, not its steel: half again on steel takes under a tenth of what it sells.
+        double machAtFloor = mach.makes(Good.MACHINERY) * Good.MACHINERY.worldExportPrice();
+        report("...while half again on steel moves the machine works by under a tenth of what it sells - its steel is not its brake",
+                baseMach - dearMach > 0 && baseMach - dearMach < .1 * machAtFloor,
+                String.format("%,.1fk of D$%,.1fk a month", baseMach - dearMach, machAtFloor));
         assertTrue("...which is the whole point of having both",
                 (baseShop - dearShop) > 3 * (baseMach - dearMach));
         steel.setLocalPrice(wasSteel);
