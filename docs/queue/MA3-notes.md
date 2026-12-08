@@ -155,6 +155,16 @@ estimate less its consumables at the exchange factor and its city legs, to
 the bit" (the wire works' own line beside it unchanged). Its section 1's
 "its ground the Fabrication Shop's per D$ of cost": ★9.
 
+**Two display lines whose fixture MA3's city moved** (the whole suite, 12-07;
+traced on the laptop with probes replaying each fixture on MA3's classes and
+on main's three changed sources and rows, to the digit; both green on main,
+both laws standing on both trees):
+
+| line | was | now | why |
+|---|---|---|---|
+| FinancesPanelCheck 4: a security's PRICE is its holding's | the head's price equals the biggest share holding's row | "a security's PRICE is its quote" (the head against `Exchange.price`) and "...and its holding's price the city's mark" (the row against `Exchange.cityMark`, saying which) | the head is the quote, the row the city's mark, one unless the quote is a last trade a year old and the holding is marked at fair value (EM2; FundScreen's notes say so on both). On MA3 at month 95 the fund holds most in Real Estate (111.8; on main Construction, 628, quoted), its last trade month 80: quote 0.019938, fair 0.024252, the red's two figures. A stale, thin position marked at fair is what a real fund does |
+| PolicyPagesCheck: hungry with no food help ... and it is the first row | hungry is row 0 | "...and above it stands only a row as alarmed that costs the city as much or more, as the page draws it" | the rows stand by alarm, then by cost (`PolicyScreen.whom()`). Under the twenty-fold food price MA3's town is priced out of care too: senior care at 0.330 of its want, past its 0.40 red line, so the sick row is at level 2 costing D$13.3k against hungry's nothing (main: 0.573, level 1). Priced out of food and care at once is real (senior places 84 to 1.7 on main, to 0.29 on MA3); on main hungry led only by insertion order among level-2 rows that cost nothing |
+
 No tolerance was widened; `MARGIN_SPREAD` is new.
 
 ## 5. Checks
@@ -166,7 +176,16 @@ No tolerance was widened; `MARGIN_SPREAD` is new.
   `docs/notes/known-reds.txt`).
 - The pick is ALL (`buildings.json`: BuildingManager, 161 readers); review
   line "not needed", the brief orders one (money: a sector's books).
-- PENDING: the whole suite.
+- The whole suite on the box, 12-07, stopped at 40 minutes at the
+  orchestrator's word (the box reserved for KMW1 and HO2): 17 harnesses
+  finished, among them LongPlaytest, KeptCheck, CentralBankCheck,
+  PriceLevelCheck and SectorPictureCheck green; three red:
+  ChainPictureCheck's retired-Automotive line (main's, CPR1,
+  `known-reds.txt`) and the two display lines restated in 4. The rest is
+  the ALL dry run's.
+- After the merge of 0.9.299 (KMW1), on the laptop: FinancesPanelCheck,
+  PolicyPagesCheck, ManufacturingCheck, CarCheck and BuildingDataCheck
+  green (suite OK, 5 harnesses), the two restated lines OK.
 
 ## 6. The ensemble
 
