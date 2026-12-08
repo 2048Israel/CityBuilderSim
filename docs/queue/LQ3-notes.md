@@ -215,7 +215,7 @@ subtracting separately computed medians.
 
 All seven opt-in prototypes pass their counterparty/GDP laws on those
 3,999 months. The require-drain comparison returns the expected 1 for
-cut-only (3,761 post-m240 months retain cash) and meals (2,430); the
+cut-only (3,761 months from m240 onward retain cash) and meals (2,430); the
 baseline/local/travel/mixed/neutral controls return 0. The neutral arm
 also passes its distinct unchanged-household/world/C/GDP assertions.
 Receipts: target/LQ3-seed0-report, target/LQ3-seed0-prototypes.txt. These
@@ -260,3 +260,11 @@ against 60.370% required at fixed GDP and an unchanged booked counter.
 Its generous meal bound reaches 7.223% GDP, 1.722 times the real
 food-services mark. Rotterdam then starts serially as owned PID 20960
 at 37.8942740470856% committed. No JVM overlaps another study run.
+
+The report gives the question's other-consumption target both with the
+existing counter and after a matched .4 paid reclassification at fixed
+native C/Y. The latter uses previous-month paid wealth attribution for
+both component changes, preserving the statement phase and annual gap.
+It is labelled a component sensitivity, not an activated spending-share
+forecast or a service/travel production result. This avoids deriving a
+new target by arithmetic on separately displayed medians.

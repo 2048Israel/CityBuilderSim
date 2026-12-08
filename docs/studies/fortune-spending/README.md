@@ -226,6 +226,9 @@ those reported annual accounts. The paid .4/inverse-share diagnostics
 and the total-meal bound likewise measure live-payment scale against
 native GDP, rather than exact booked-C components. The separately
 reconstructed other-booked-C table retains its actual statement phase.
+The separate .4 **component reclassification** uses that same phase on
+both sides and holds native C and Y fixed; it is not the service/travel
+production scenario or a prediction from changing the desired share.
 
 ### Services the city makes
 
@@ -339,6 +342,8 @@ from the counter to another consumption category increases both other C
 and its required level by D; it does not close their difference. These
 component calculations use booked B, while the paid-diversion experiments
 use actual household bills and current procurement/meal quotes.
+The phase-aligned .4 table measures those new component levels directly,
+rather than adding or subtracting separately reported medians.
 
 Output need not grow if other final demand falls. At fixed Y, an equal
 value can instead move from I, G or NX to C. The table's C/NX sensitivity

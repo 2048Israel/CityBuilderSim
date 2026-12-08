@@ -104,7 +104,7 @@ def main():
     parser.add_argument('csv', nargs='+', type=Path)
     parser.add_argument('--arm', choices=ARMS, required=True)
     parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--require-drain', action='store_true', help='return red if any post-m240 replacement retains released household cash')
+    parser.add_argument('--require-drain', action='store_true', help='return red if any replacement from m240 onward retains released household cash')
     args = parser.parse_args()
     output = []
     for path in args.csv:

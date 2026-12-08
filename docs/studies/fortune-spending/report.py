@@ -63,6 +63,7 @@ for name in selected:
     for year in years:
         end = int(year['month'])
         year['bookedCounter'] = sum(by_month[m-1]['luxSpend'] for m in range(end-11,end+1))
+        year['bookedPaidWealth'] = sum(by_month[m-1]['paidWealth'] for m in range(end-11,end+1))
         year['otherBookedConsumption'] = year['consumption']-year['bookedCounter']
     with (out/(name+'-annual.csv')).open('w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=years[0], lineterminator='\n')
@@ -83,6 +84,9 @@ for name in selected:
         for key in ('consumption','bookedCounter','otherBookedConsumption','goods','housing','government','investment','netExports','dpi','luxSpend','mealSpend','wealthPlan','healthCost','educationCost','transitCost','healthFees','educationFees','transitFares'):
             metrics[key+'PctGdp'] = statistics.median(100*x[key]/x['gdp'] for x in native)
         metrics['otherConsumptionAtTargetPctGdp'] = statistics.median(100*(TARGET-x['bookedCounter']/x['gdp']) for x in native)
+        metrics['point4BookedCounterPctGdp'] = statistics.median(100*(x['bookedCounter']-.6*x['bookedPaidWealth'])/x['gdp'] for x in native)
+        metrics['otherAfterMatchedReclassificationPctGdp'] = statistics.median(100*(x['otherBookedConsumption']+.6*x['bookedPaidWealth'])/x['gdp'] for x in native)
+        metrics['otherAtMatchedPoint4TargetPctGdp'] = statistics.median(100*(TARGET-(x['bookedCounter']-.6*x['bookedPaidWealth'])/x['gdp']) for x in native)
         metrics['spendingBaseYearsGdp'] = statistics.median(x['spendingBaseClose']/x['gdp'] for x in native)
         metrics['paidWealthPctLuxury'] = statistics.median(100*x['paidWealth']/max(1e-300,x['luxSpend']) for x in native)
         metrics['wealthPctDesiredLuxury'] = statistics.median(100*x['wealthPlan']/max(1e-300,x['luxWant']) for x in native)
@@ -152,6 +156,13 @@ for name,window,label in labels:
     keys=('bookedCounterPctGdp','otherBookedConsumptionPctGdp','otherConsumptionAtTargetPctGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
 lines += ['', 'Booked counter C uses the prior monthly payment, under the pinned original player\'s no-currency-reform proof. It excludes scrap sales; live payments are shown separately above. Present and required other C are separate medians: subtracting those displayed columns need not equal the median annual target gap.', '',
+          '| city/window | matched .4 booked counter | other C after fully reclassifying the paid diversion, fixed Y | other C required at 67.6%, that counter and fixed Y |',
+          '|---|---:|---:|---:|']
+for name,window,label in labels:
+    m=summary[name]['windows'][window]['native']
+    keys=('point4BookedCounterPctGdp','otherAfterMatchedReclassificationPctGdp','otherAtMatchedPoint4TargetPctGdp')
+    lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
+lines += ['', 'This reclassification uses the previous month\'s paid wealth attribution for both sides, preserving native annual C and Y by construction. It is a phase-aligned component sensitivity, not a prediction of sales after changing desired shares or building services. The annual target gap is unchanged.', '',
           '| city/window | paid wealth / counter bills, % | matched paid-diversion counter / native GDP | unconstrained frozen counter coefficient, fraction | meals / BEA food services, times |',
           '|---|---:|---:|---:|---:|']
 for name,window,label in labels:
