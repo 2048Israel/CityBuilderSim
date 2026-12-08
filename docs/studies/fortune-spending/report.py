@@ -5,6 +5,7 @@ Only full January/December blocks enter the tables. The headline is the
 median of annual ratios from m240 through m2400; the old-city window is
 m2400..3996. A ratio of sums is used inside each year, never mean ratios.
 """
+import argparse
 import csv
 import hashlib
 import json
@@ -16,7 +17,16 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from prototype import ARMS, TARGET, annual, experiment, load
 
-source, out = map(pathlib.Path, sys.argv[1:])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('input', type=pathlib.Path)
+parser.add_argument('output', type=pathlib.Path)
+parser.add_argument('--city', action='append', choices=('seed0','seed1','rotterdam'),
+                    help='validate one completed case; default publishes all three')
+args = parser.parse_args()
+source, out = args.input, args.output
+selected = args.city or ('seed0','seed1','rotterdam')
+reference_main = '415946a50f5b53d1cb21d8c4a63a59db57f4157d'
+assert (source/'main.txt').read_text().strip() == reference_main, 'renew the booking/no-reform source proof for a different main'
 out.mkdir(parents=True, exist_ok=True)
 summary = {}
 constants = json.loads((source/'model-constants.json').read_text(encoding='utf-8'))
@@ -28,7 +38,7 @@ real = {'gdpBillions':30861.292, 'otherGoodsBillions':2940.6,
         'grossForeignTravelBillions':float(real_rows[129]['2025_billions_usd'])}
 other_goods = real['otherGoodsBillions']/real['gdpBillions']
 food_services = real['foodServicesBillions']/real['gdpBillions']
-for name in ('seed0', 'seed1', 'rotterdam'):
+for name in selected:
     path = source / (name+'.csv')
     rows = load(path)
     months = [int(r['month']) for r in rows]
@@ -46,6 +56,14 @@ for name in ('seed0', 'seed1', 'rotterdam'):
         assert abs(r['quotePrice']-r['mealPrice']) <= 1e-12*max(1.,r['mealPrice']), (name,r['month'],'last quote is not paid price')
         assert r['altMealUnits'] >= r['nativeMealUnits'], (name,r['month'],'additional wants/cash lower the meal quote')
     years = annual(rows)
+    # Source-pinned original player never reforms its fresh currency.
+    # The pending household bill enters the next statement's C; full
+    # annual blocks all have the needed preceding monthly observation.
+    by_month = {int(r['month']):r for r in rows}
+    for year in years:
+        end = int(year['month'])
+        year['bookedCounter'] = sum(by_month[m-1]['luxSpend'] for m in range(end-11,end+1))
+        year['otherBookedConsumption'] = year['consumption']-year['bookedCounter']
     with (out/(name+'-annual.csv')).open('w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=years[0], lineterminator='\n')
         w.writeheader(); w.writerows(years)
@@ -59,8 +77,9 @@ for name in ('seed0', 'seed1', 'rotterdam'):
             'procurementRatioCapMonths':sum(q>1 for q in quotes), 'windows':{}}
     for label, native in windows.items():
         metrics = {}
-        for key in ('consumption','goods','housing','government','investment','netExports','dpi','luxSpend','mealSpend','wealthPlan','healthCost','educationCost','transitCost','healthFees','educationFees','transitFares'):
+        for key in ('consumption','bookedCounter','otherBookedConsumption','goods','housing','government','investment','netExports','dpi','luxSpend','mealSpend','wealthPlan','healthCost','educationCost','transitCost','healthFees','educationFees','transitFares'):
             metrics[key+'PctGdp'] = statistics.median(100*x[key]/x['gdp'] for x in native)
+        metrics['otherConsumptionAtTargetPctGdp'] = statistics.median(100*(TARGET-x['bookedCounter']/x['gdp']) for x in native)
         metrics['spendingBaseYearsGdp'] = statistics.median(x['spendingBaseClose']/x['gdp'] for x in native)
         metrics['paidWealthPctLuxury'] = statistics.median(100*x['paidWealth']/max(1e-300,x['luxSpend']) for x in native)
         metrics['wealthPctDesiredLuxury'] = statistics.median(100*x['wealthPlan']/max(1e-300,x['luxWant']) for x in native)
@@ -91,6 +110,8 @@ for name in ('seed0', 'seed1', 'rotterdam'):
                 totals = {key:sum(c[key] for c in cells) for key in cells[0]}
                 ratios.append({key:100*totals[key]/y['gdp'] for key in ('diversion','wishes','local','abroad','cashRetained','oldRetailCashChange','worldCashChange','fixedGap')}
                               | {'consumptionPctGdp':100*totals['consumption']/totals['gdp']})
+                if arm == 'meals':
+                    ratios[-1]['totalMealsPctGdp'] = 100*(y['mealSpend']+totals['local'])/y['gdp']
             arm_summary[arm] = {key:statistics.median(r[key] for r in ratios) for key in ratios[0]}
         case['windows'][label] = {'native':metrics,'arms':arm_summary}
     summary[name] = case
@@ -100,6 +121,7 @@ for name in ('seed0', 'seed1', 'rotterdam'):
 (out/'real-benchmarks.json').write_text(json.dumps(real,indent=2)+'\n', encoding='utf-8',newline='\n')
 receipt = {'mainCommit':(source/'main.txt').read_text().strip(),
            'observationCompileCommit':(source/'source.txt').read_text().strip(),
+           'bookedCounterMethod':'prior monthly paid bill; no primary currency reform on this reference source/player',
            'dataHashesReceipt':(source/'data-hashes.txt').read_text(encoding='utf-16').strip(),
            'observerFiles':{name:hashlib.sha256((pathlib.Path(__file__).parent/name).read_bytes()).hexdigest()
                             for name in ('FortuneProbe.java','FortuneRun.java','prepare.py')},
@@ -110,6 +132,7 @@ receipt = {'mainCommit':(source/'main.txt').read_text().strip(),
 labels = [('seed0','m240-2400','seed 0'),('seed1','m240-2400','seed 1'),
           ('rotterdam','m240-2400','Rotterdam'),('seed0','m2400-3996','seed 0, old'),
           ('seed0','m240-3996','seed 0, LQ1 full-window convention')]
+labels = [row for row in labels if row[0] in selected]
 lines = ['# Current-main measurements', '',
          'Median annual ratios; flows summed before division, stocks averaged. Source: the adjacent annual CSVs and summary.json. Percentages below are percentages of native GDP unless a column says otherwise. Separate component medians need not sum to 100%; the underlying monthly GDP identities are checked.', '',
          '| city/window | C | counter paid | meals paid | desired wealth term | spending base, years GDP |',
@@ -118,7 +141,14 @@ for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('consumptionPctGdp','luxSpendPctGdp','mealSpendPctGdp','wealthPlanPctGdp','spendingBaseYearsGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
-lines += ['', '| city/window | paid wealth / counter bills, % | matched paid-diversion counter / native GDP | unconstrained frozen counter coefficient, fraction | meals / BEA food services, times |',
+lines += ['', '| city/window | booked counter C | other booked C | other C required at 67.6%, fixed Y and unchanged booked counter |',
+          '|---|---:|---:|---:|---:|']
+for name,window,label in labels:
+    m=summary[name]['windows'][window]['native']
+    keys=('bookedCounterPctGdp','otherBookedConsumptionPctGdp','otherConsumptionAtTargetPctGdp')
+    lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
+lines += ['', 'Booked counter C uses the prior monthly payment, under the pinned original player\'s no-currency-reform proof. It excludes scrap sales; live payments are shown separately above.', '',
+          '| city/window | paid wealth / counter bills, % | matched paid-diversion counter / native GDP | unconstrained frozen counter coefficient, fraction | meals / BEA food services, times |',
           '|---|---:|---:|---:|---:|']
 for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
@@ -151,12 +181,13 @@ for name,window,label in labels:
     values=(a['neutral']['local'],a['neutral']['abroad'],
             a['neutral']['abroad']/(100*real['grossForeignTravelBillions']/real['gdpBillions']),a['mixed']['worldCashChange'])
     lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
-lines += ['', 'Neutral preserves the former foreign payment and household debit under zero-new-import local services, so C and GDP are unchanged in its fixed books. It does not establish a household wealth bound.', '',
-          '| seed 0, year ending | C/GDP | counter/GDP | meals/GDP | desired wealth/GDP | spending base/annual GDP |',
-          '|---|---:|---:|---:|---:|---:|']
-for y in annual(load(source/'seed0.csv')):
-    if y['month'] in (240,600,1200,2400,3996):
-        values=tuple(100*y[k]/y['gdp'] for k in ('consumption','luxSpend','mealSpend','wealthPlan'))+(y['spendingBaseClose']/y['gdp'],)
-        lines.append('| '+str(int(y['month']))+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
+lines += ['', 'Neutral preserves the former foreign payment and household debit under zero-new-import local services, so C and GDP are unchanged in its fixed books. It does not establish a household wealth bound.', '']
+if 'seed0' in selected:
+    lines += ['| seed 0, year ending | C/GDP | counter/GDP | meals/GDP | desired wealth/GDP | spending base/annual GDP |',
+              '|---|---:|---:|---:|---:|---:|']
+    for y in annual(load(source/'seed0.csv')):
+        if y['month'] in (240,600,1200,2400,3996):
+            values=tuple(100*y[k]/y['gdp'] for k in ('consumption','luxSpend','mealSpend','wealthPlan'))+(y['spendingBaseClose']/y['gdp'],)
+            lines.append('| '+str(int(y['month']))+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
 (out/'tables.md').write_text('\n'.join(lines)+'\n', encoding='utf-8',newline='\n')
 print('all monthly counterparty and GDP scenario identities passed')

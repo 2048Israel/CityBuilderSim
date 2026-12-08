@@ -186,3 +186,39 @@ of transaction-perfect C-component alignment. The new plan-time wealth
 observation, paid pro-rata convention and corrected partial-lockout gate
 also differ from the old closing-stock/wanted-gated readings; they are
 not used to claim that the model's consumption formulas changed.
+
+## Booked consumption and the completed first case
+
+The bounded source helper certifies the no-reform condition, rather than
+inferring it from silence in the suppressed narration. Denomination's
+threshold only makes a player action eligible. The original fresh-game
+LongPlaytest player, SimulationEngine and GovernmentPlayer never call
+Game.reformCurrency or its test bypass; roundTrip retains the original
+primary game and does not advance it. On this pinned main/player all
+primary observations therefore retain the original currency unit.
+The live household counter bill enters the following month's household-
+sales statement. The report can reconstruct that booked C component from
+the preceding observed bill. It must not subtract SectorBooks.revenue(),
+which can include scrap receipts. Every full annual block has its needed
+preceding observation. The archive runner and report are pinned to
+415946a50; a later main/player needs renewed source proofs or direct
+statement observation, not an unexamined pin edit.
+
+Seed 0, PID 11056, completes naturally at m4000, exit 0: 3,999 observed
+months and 332 full years. The single-case report validates all native
+money/GDP laws and observation receipts. Its three windows reproduce the
+design-target miss: C/GDP 34.622223%, 37.523907% and 35.909732%; the
+finding's expected exit is 1. On the common window, other booked C is
+25.6888% of GDP against 59.8216% required with an unchanged booked
+counter and fixed GDP. The report retains the exact figures rather than
+subtracting separately computed medians.
+
+All seven opt-in prototypes pass their counterparty/GDP laws on those
+3,999 months. The require-drain comparison returns the expected 1 for
+cut-only (3,761 post-m240 months retain cash) and meals (2,430); the
+baseline/local/travel/mixed/neutral controls return 0. The neutral arm
+also passes its distinct unchanged-household/world/C/GDP assertions.
+Receipts: target/LQ3-seed0-report, target/LQ3-seed0-prototypes.txt. These
+early receipts are not presented as the final three-city result.
+Seed 1 starts next as owned PID 10516 at 37.4088409443872% committed;
+the controller waits for its exit before starting Rotterdam.

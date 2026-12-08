@@ -4,7 +4,6 @@ param(
     [int]$Seed=0,
     [string]$Heap='8g',
     [string]$Earth='',
-    [ValidateSet('today','1900')][string]$Founded='today',
     [string]$Out='target/fortune-spending',
     [switch]$Compile
 )
@@ -32,6 +31,11 @@ function Invoke-StudyJvm([string]$Exe, [string[]]$CommandArgs, [string]$Log) {
 }
 
 if ($Compile) {
+    $referenceMain='415946a50f5b53d1cb21d8c4a63a59db57f4157d'
+    $sourceBase=(git merge-base HEAD origin/main).Trim()
+    if ($sourceBase -ne $referenceMain) { throw 'Use the archived main 415946a50 with this study folder copied beside it; a later main needs renewed source proofs.' }
+    git diff --quiet $referenceMain -- src/main
+    if ($LASTEXITCODE -ne 0) { throw 'The archived model source differs; renew the source proofs before measuring it.' }
     python -I docs/studies/fortune-spending/prepare.py "$Out/src"
     if ($LASTEXITCODE -ne 0) { throw 'preparation failed' }
     New-Item -ItemType Directory -Force "$Out/classes" | Out-Null
@@ -40,13 +44,13 @@ if ($Compile) {
         'docs/studies/fortune-spending/FortuneProbe.java',
         'docs/studies/fortune-spending/FortuneRun.java') "$Out/compile.txt"
     git rev-parse HEAD | Set-Content "$Out/source.txt"
-    git rev-parse origin/main | Set-Content "$Out/main.txt"
+    $referenceMain | Set-Content "$Out/main.txt"
     Get-FileHash "$dataRoot/earth-2.bin","$dataRoot/world-1.bin" | Format-List | Out-File "$Out/data-hashes.txt"
 }
 if (!(Test-Path "$Out/classes/ham/citybuildersim/FortuneRun.class")) { throw 'Use -Compile once after batch-check.sh --fast.' }
 if (Test-Path "$Out/$Name.csv") { throw "Use a fresh name; $Name already exists." }
 $arguments=@('-Xms64m',"-Xmx$Heap",'-XX:+UnlockDiagnosticVMOptions','-XX:GCLockerRetryAllocationCount=100','-Dfortune.observe=true',"-Dfortune.out=$Out/$Name.csv",
     "-Dfortune.months=$Months","-Dplaytest.months=$Months","-Dplaytest.seed=$Seed",
-    "-Dplaytest.founded=$Founded",'-cp',"$Out/classes;target/classes;$deps",'ham.citybuildersim.FortuneRun')
+    '-Dplaytest.founded=today','-cp',"$Out/classes;target/classes;$deps",'ham.citybuildersim.FortuneRun')
 if ($Earth) { $arguments+=@('--earth',$Earth) }
 Invoke-StudyJvm 'java' $arguments "$Out/$Name.log"

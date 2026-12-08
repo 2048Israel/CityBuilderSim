@@ -89,7 +89,13 @@ The native accounts include booked Retail, BusinessServices, Luxury
 Retail, Restaurants, Refining household sales and RealEstate rents/
 parking in C. The live counter and meal payments are already represented
 there; adding them again would double count. They are observed beside C,
-with their statement/booking phase retained. New flow claims must use
+with their statement/booking phase retained. For the **other booked C**
+column, the counter component is the preceding month's actual counter
+payment, not `SectorBooks.revenue()` (which can include scrap receipts).
+The source call graph proves that this pinned fresh-game player never
+reforms its currency; that condition makes the one-month reconstruction
+valid in a common unit. A different player/main must renew that proof or
+observe the household-sales statement directly. New flow claims must use
 retained transactions, not closing holdings. The prototype's replacement
 import calculation is a marginal, inventory-neutral procurement scenario
 at the observed landed price, not a claim that that month's customs
@@ -305,6 +311,14 @@ all other spending fixed, it raises Y too: the amount is
 **(tY − C)/(1−t)**. For an imported share m of the extra consumption,
 the denominator is **1−t(1−m)**. These are accounting scenarios, not
 predictions with an estimated multiplier or financing supply.
+
+For the question about **other** consumption, let B be the booked counter
+component. Other C is C−B now and must be **.676Y−B** at fixed Y and an
+unchanged counter. The second table measures both amounts. Redirecting D
+from the counter to another consumption category increases both other C
+and its required level by D; it does not close their difference. These
+component calculations use booked B, while the paid-diversion experiments
+use actual household bills and current procurement/meal quotes.
 
 Output need not grow if other final demand falls. At fixed Y, an equal
 value can instead move from I, G or NX to C. The table's C/NX sensitivity
@@ -550,8 +564,13 @@ Expect ALL, a money/save review and the authorized box gate/dry-run flow.
 ## Reproduce
 
 First run the repository's guarded `./batch-check.sh --fast` through
-Git Bash with the main data paths in JDK_JAVA_OPTIONS. Then from the
-repository root, one call/JVM at a time, with fresh output names:
+Git Bash with the main data paths in JDK_JAVA_OPTIONS. Reproduce this
+archive in a scratch checkout of main `415946a50`, with this study folder
+copied beside that source; the runner refuses a different model base.
+Its booking/no-reform proof is specific to that source and original
+player. Measuring a later main requires renewing those source proofs,
+not merely changing the pin. Then from the repository root, one call/JVM
+at a time, with fresh output names:
 
 ```powershell
 powershell -NoProfile -File docs/studies/fortune-spending/run.ps1 -Compile -Name seed0 -Seed 0 -Months 4000
@@ -565,3 +584,5 @@ python -I docs/studies/fortune-spending/prototype.py target/fortune-spending/see
 The finding command is expected to return 1 for a target miss. Its
 comparison does not amend any game check. The report/prototype commands
 return 0 only when their money, observation and accounting checks hold.
+`report.py --city seed0` can validate a completed case while the other
+serial runs finish; the published report uses all three cases.
