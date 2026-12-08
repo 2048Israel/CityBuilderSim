@@ -18,6 +18,14 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.304 — LQ3, the fortune's other spending, a study — 2026-12-08, ready, see docs/queue/LQ3-notes.md
+The fortune's other spending: on main 0.9.303, three played cities put consumption at 28.6-34.7% of
+GDP and the counter below BEA's other-goods mark. Switched external prototypes price local services,
+meals and travel; replacing an existing bill does not add consumption or prove the later wealth
+path. Five calls recommend building service destinations, keeping the meal term, deferring an
+automatic .4 share and reconciling the consumption boundary. PCB1 and LQ4-LQ6 are proposed in that
+order. No model, save, resource or screen change.
+
 ### 0.9.303 — MA3, Manufacturing and Automotive: the books in line — 2026-12-07, ready, see docs/queue/MA3-notes.md
 The eight works of Manufacturing and Automotive buy what their industry buys besides their recipe: BEA's purchases of
 fabricated metal, machinery and motor vehicles less the game's own lines and the recipe's goods, from D$146k a month
