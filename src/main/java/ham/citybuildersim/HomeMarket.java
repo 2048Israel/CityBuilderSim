@@ -778,8 +778,9 @@ public final class HomeMarket {
      * no fee, all its other costs privately and its power as heat; a common home's fee is its weight of ONE figure per structure, the
      * common budget and the facility's carry over its receipts as last struck, with the account's and the pool's standing call or cash
      * shared by the owners' weights (carried()), and never less than nothing: what the owners are asked in all is the shared budget and
-     * the management less the parking's receipts. Its private costs are the units' own share of the repairs, its heat nothing (it is
-     * inside the fee). A recipe nobody has bought in quotes the same figure, so the first buyer underwrites the facility's deficit too.
+     * the management less the parking's receipts. Its private costs are the units' own share of the repairs, and its heat its power as a
+     * house's (PW8: the owner pays its home's power to the utility, so the fee no longer holds it and the lender counts it beside the
+     * fee). A recipe nobody has bought in quotes the same figure, so the first buyer underwrites the facility's deficit too.
      */
     public Map<Key, Charge> unitCharges(Game game) { return unitCharges(game, infos(game)); }
 
@@ -800,7 +801,8 @@ public final class HomeMarket {
                 out.put(i.key, new Charge(tax, 0, cost, (1 - i.phi) * i.w * i.p.power()));
                 continue;
             }
-            out.put(i.key, new Charge(tax, Math.max(0, baseFee(i) + i.w * call.get(i.key.recipe())), (1 - i.phi) * i.w * (1 - COMMON_REPAIR) * i.p.repairs(), 0));
+            out.put(i.key, new Charge(tax, Math.max(0, baseFee(i) + i.w * call.get(i.key.recipe())), (1 - i.phi) * i.w * (1 - COMMON_REPAIR) * i.p.repairs(),
+                    (1 - i.phi) * i.w * i.p.power()));
         }
         return out;
     }

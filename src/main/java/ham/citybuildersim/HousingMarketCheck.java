@@ -198,59 +198,68 @@ public final class HousingMarketCheck {
         check("both alternatives have a real positive invoice",compactCost>0&&houseCost>0);
         near("compact planner cost is the actual door invoice",compactCost,g.doorPriceOf(compact,1));
         near("House planner cost is the actual door invoice",houseCost,g.doorPriceOf(house,1));
-        // The carry is linear in the tariff: read at two tariffs (none, and an electricity bill equal to the compact
-        // form's gross capital return) it gives each form's carry at any tariff.
-        double openingPower=compactCost*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12/compact.getElectricityConsumption();
-        em.setPricePerWatt(0);double compactAt0=em.housingCarry(compact),houseAt0=em.housingCarry(house);
-        em.setPricePerWatt(openingPower);
-        double compactPer=(em.housingCarry(compact)-compactAt0)/openingPower,housePer=(em.housingCarry(house)-houseAt0)/openingPower;
+        // The carry is linear in the tariff: read at two tariffs (none, and a water bill equal to the House's gross
+        // capital return) it gives each form's carry at any tariff. PW8: the tariff is the water's, no longer the power's. The
+        // household pays its home's power to the utility itself (HomePower), as most renters pay some or all of their
+        // utilities, so the power is no part of what a home costs its landlord to hold and its tariff moves no carry; the
+        // water is still the landlord's. The House draws more water per project dollar than the compact (0.2 a door against
+        // 0.0917), where the two drew the same power (one each on invoices of about 13.6 and 7.3), so the parts the power
+        // tariff gave the two forms are swapped: the House is now the form whose carry the tariff lifts faster.
+        em.setPricePerWatt(1);
+        check("PW8: a power tariff moves neither form's landlord carry, the household paying its home's power itself",
+                em.housingCarry(compact)==compactBase&&em.housingCarry(house)==houseBase);
+        em.setPricePerWatt(0);
+        double openingWater=houseCost*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12/house.getWaterConsumption();
+        em.setPricePerWaterUnit(0);double compactAt0=em.housingCarry(compact),houseAt0=em.housingCarry(house);
+        em.setPricePerWaterUnit(openingWater);
+        double compactPer=(em.housingCarry(compact)-compactAt0)/openingWater,housePer=(em.housingCarry(house)-houseAt0)/openingWater;
+        check("fixture: the water tariff lifts the House's carry more per project dollar than the compact's",housePer/houseCost>compactPer/compactCost);
         // RES3's unbuilt quote: the cost and the build margin a landlord would build a class for, or its gross reference
         // (the ask's capital is the home's market value, the carry's own base, 4f690edfc), whichever is more. Open at a tariff
-        // where the compact's cost and margin bind and the House's stay under its gross reference, then lower that tariff
+        // where the House's cost and margin bind and the compact's stay under its gross reference, then lower that tariff
         // (below). Existing asks retain their opening quote; no rent, yield, template cost or preference is fitted to the ranking.
         double margin=1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN;
         double compactGross=(em.housingStructureValue(compact)+em.housingLandValue(compact))*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
         double houseGross=(em.housingStructureValue(house)+em.housingLandValue(house))*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
-        double compactBinds=(compactGross/margin-compactAt0)/compactPer,houseHolds=(houseGross/margin-houseAt0)/housePer;
-        out.printf(Locale.ROOT,"   the compact's cost and margin bind above %.6g of the probe tariff; the House's hold its gross reference to %.6g%n",
-                compactBinds/openingPower,houseHolds/openingPower);
-        check("fixture: a tariff binds the compact's cost and margin while the House keeps its gross reference",compactBinds<houseHolds);
-        double opened=(Math.max(0,compactBinds)+houseHolds)/2;
+        double houseBinds=(houseGross/margin-houseAt0)/housePer,compactHolds=(compactGross/margin-compactAt0)/compactPer;
+        out.printf(Locale.ROOT,"   the House's cost and margin bind above %.6g of the probe tariff; the compact's hold its gross reference to %.6g%n",
+                houseBinds/openingWater,compactHolds/openingWater);
+        check("fixture: a water tariff binds the House's cost and margin while the compact keeps its gross reference",houseBinds<compactHolds);
+        double opened=(Math.max(0,houseBinds)+compactHolds)/2;
         double households=compact.getDwellings()+house.getDwellings();
-        em.setPricePerWatt(opened);market.reset();
+        em.setPricePerWaterUnit(opened);market.reset();
         var demand=List.of(new HousingChoice.Demand("choice-retired-couples",households,2,0,true,0,false,houseCost));
         market.clear(g,demand);
         var compactKey=new HousingInventory.Key(compact.getId(),compact.getHousingRecipe().mix().getFirst().id());
         var houseKey=new HousingInventory.Key(house.getId(),house.getHousingRecipe().mix().getFirst().id());
-        // RES3's unbuilt quote: the compact's floor is its actual operating cost and the build margin.
-        near("compact opening quote is its actual operating floor and build margin",market.price(compactKey),em.housingCarry(compact)*margin);
+        // RES3's unbuilt quote: the House's floor is its actual operating cost and the build margin.
+        near("House opening quote is its actual operating floor and build margin",market.price(houseKey),em.housingCarry(house)*margin);
         // The ask's capital is the home's market value, the carry's own base (RES3c, 4f690edfc), not the door's invoice.
-        near("House opening quote keeps the unchanged gross reference",market.price(houseKey),houseGross);
-        // ...then move the tariff to where the gross and net winners part (RES3c). Since the ask's capital is the home's market
-        // value (4f690edfc), the House's gross per project dollar fell, and at half the tariff the compact form won both ways.
-        // The two tariff readings give the tariff where the two forms' net per project dollar are equal and where the first
-        // build hurdle would bind, and the fixture stands halfway between.
+        near("compact opening quote keeps the unchanged gross reference",market.price(compactKey),compactGross);
+        // ...then move the tariff to where the gross and net winners part (RES3c). The two tariff readings give the tariff
+        // where the two forms' net per project dollar are equal and where the first build hurdle would bind, and the fixture
+        // stands halfway between.
         var opening=market.forecast(g);
         double openIncomeC=opening.income(compact,1),openIncomeH=opening.income(house,1);
         double parity=((openIncomeH-houseAt0)/houseCost-(openIncomeC-compactAt0)/compactCost)/(housePer/houseCost-compactPer/compactCost);
         double hurdle=Math.min((openIncomeC/margin-compactAt0)/compactPer,(openIncomeH/margin-houseAt0)/housePer);
         out.printf(Locale.ROOT,"   the tariff parts the winners from %.6g of the probe tariff; the first hurdle binds at %.6g%n",
-                parity/openingPower,hurdle/openingPower);
-        check("fixture: a tariff parts the gross and net winners inside both build hurdles",parity>0&&parity<hurdle);
-        em.setPricePerWatt((parity+hurdle)/2);
+                parity/openingWater,hurdle/openingWater);
+        check("fixture: a water tariff parts the gross and net winners inside both build hurdles",parity>0&&parity<hurdle);
+        em.setPricePerWaterUnit((parity+hurdle)/2);
         var forecast=market.forecast(g);
         double compactIncome=forecast.income(compact,1),houseIncome=forecast.income(house,1);
         double compactCarry=em.housingCarry(compact),houseCarry=em.housingCarry(house);
         near("the actual match fills the compact alternative",compactIncome,market.price(compactKey)*compact.getDwellings());
         near("the actual match fills the House alternative",houseIncome,market.price(houseKey)*house.getDwellings());
         check("both alternatives clear the unchanged operating hurdle",compactIncome>em.housingBuildHurdle(compact)&&houseIncome>em.housingBuildHurdle(house));
-        check("the compact form wins on gross receipts per actual project dollar",compactIncome/compactCost>houseIncome/houseCost);
-        check("the gross winner has higher operating carry per project dollar",compactCarry/compactCost>houseCarry/houseCost);
+        check("the House form wins on gross receipts per actual project dollar",houseIncome/houseCost>compactIncome/compactCost);
+        check("the gross winner has higher operating carry per project dollar",houseCarry/houseCost>compactCarry/compactCost);
         out.printf(Locale.ROOT,"   per project dollar: gross House %.6g compact %.6g; net House %.6g compact %.6g%n",houseIncome/houseCost,
                 compactIncome/compactCost,(houseIncome-houseCarry)/houseCost,(compactIncome-compactCarry)/compactCost);
-        check("House dominates on actual net operating income per project dollar",(houseIncome-houseCarry)/houseCost>(compactIncome-compactCarry)/compactCost);
+        check("the compact dominates on actual net operating income per project dollar",(compactIncome-compactCarry)/compactCost>(houseIncome-houseCarry)/houseCost);
         var choice=re.plan(plans,g);
-        check("the actual planner chooses the net operating winner",choice.build&&choice.template==house);
+        check("the actual planner chooses the net operating winner",choice.build&&choice.template==compact);
 
         // A planner quote is an observation, including its full native saved state.
         check("choice fixture saves only in scratch slot10",g.saveGame(10,"RES3 net operating choice").ok);
@@ -277,18 +286,18 @@ public final class HousingMarketCheck {
                 +repeatedSave.substring(repeatedStamp.end(1)):repeatedSave;
         check("quotes and plans preserve complete native saved text with only root savedAt normalized",saved.equals(sameStamp));
 
-        em.setPricePerWatt(0);
-        check("with no power bill the gross winner is also the net winner",(compactIncome-em.housingCarry(compact))/compactCost>(houseIncome-em.housingCarry(house))/houseCost);
+        em.setPricePerWaterUnit(0);
+        check("with no water bill the gross winner is also the net winner",(houseIncome-em.housingCarry(house))/houseCost>(compactIncome-em.housingCarry(compact))/compactCost);
         var same=re.plan(plans,g);
-        check("the actual planner retains a gross winner that also wins on net",same.build&&same.template==compact);
-        double breakEvenPower=Math.max((compactIncome-compactBase)/compact.getElectricityConsumption(),(houseIncome-houseBase)/house.getElectricityConsumption());
-        em.setPricePerWatt(breakEvenPower);
+        check("the actual planner retains a gross winner that also wins on net",same.build&&same.template==house);
+        double breakEvenWater=Math.max((compactIncome-compactBase)/compact.getWaterConsumption(),(houseIncome-houseBase)/house.getWaterConsumption());
+        em.setPricePerWaterUnit(breakEvenWater);
         near("one actual alternative earns exactly zero net operating income",Math.max(compactIncome-em.housingCarry(compact),houseIncome-em.housingCarry(house)),0);
         check("the unchanged hurdle rejects zero net operating income",!re.plan(plans,g).build);
-        em.setPricePerWatt(breakEvenPower+openingPower);
-        check("actual utility bills cause negative net income for both",compactIncome<em.housingCarry(compact)&&houseIncome<em.housingCarry(house));
+        em.setPricePerWaterUnit(breakEvenWater+openingWater);
+        check("actual water bills, the landlord's own, cause negative net income for both",compactIncome<em.housingCarry(compact)&&houseIncome<em.housingCarry(house));
         check("the unchanged hurdle rejects negative net operating income",!re.plan(plans,g).build);
-        em.setPricePerWatt(0);plans.setLandAvailable(compact.getLandSqFt()/2,0);
+        em.setPricePerWaterUnit(0);plans.setLandAvailable(compact.getLandSqFt()/2,0);
         check("the unchanged land gate rejects every otherwise profitable project",!re.plan(plans,g).build);
         plans.setLandAvailable(house.getLandSqFt(),0);market.reset();
         market.clear(g,List.of(new HousingChoice.Demand("choice-unfunded",households,2,0,true,0,false,0)));

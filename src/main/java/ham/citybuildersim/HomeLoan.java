@@ -117,9 +117,10 @@ public final class HomeLoan {
 
     /**
      * One home's monthly costs: property tax, the common fee (0 for a house),
-     * the private owner cost, the heat counted in GDS (a house's; 0 for an
-     * apartment, whose heat is inside its fee and must not be counted twice)
-     * and the optional parking a buyer would add (the cash test only).
+     * the private owner cost, the heat counted in GDS (a home's power: since
+     * PW8 an apartment's too, whose fee no longer holds its power; a fee that
+     * held it would count it there and give 0 here, never twice) and the
+     * optional parking a buyer would add (the cash test only).
      */
     public record Carry(double tax, double fee, double ownerCost, double heat, double parking) { }
 
