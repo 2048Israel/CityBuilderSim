@@ -157,3 +157,12 @@ an unfunded accounting sensitivity; household financing, usable output
 and forgone foreign receipts/capacity/public services are PCB1's costs to
 measure. The large fully domestic addition holds other final demand
 fixed; it must not be misread as an unconditional need to double GDP.
+
+★ Add a same-external-payment control, not only a matched household debit.
+The opt-in neutral arm sends D×q abroad and D×(1−q) to zero-new-import
+local services; its household and world cash changes, C change and GDP
+change are all zero. The report prices that travel against BEA's gross
+resident travel and retains the 75/25 arm's world cash change. Matching
+the household's first debit alone can retain more money in the city;
+that is not a household wealth proof. Real service-input imports could
+reduce the travel required, but cannot be assumed before LQ4 costs them.

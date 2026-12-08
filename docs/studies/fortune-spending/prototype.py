@@ -12,7 +12,7 @@ from pathlib import Path
 import statistics
 
 TARGET = .676
-ARMS = ('baseline', 'cut-only', 'local', 'travel', 'meals', 'mixed')
+ARMS = ('baseline', 'cut-only', 'local', 'travel', 'meals', 'mixed', 'neutral')
 # Explicit design scenarios, not estimates of causal consumption elasticities.
 # Mixed uses 75% local household services, 25% imported services.
 
@@ -38,6 +38,10 @@ def experiment(row, arm):
         local = min(diversion, max(0., possible_units - row['mealsServed']) * row['quotePrice'])
     elif arm == 'mixed':
         local, abroad = .75 * diversion, .25 * diversion
+    elif arm == 'neutral':
+        # Match the old foreign procurement as well as the household debit.
+        # Local services here still assume no new imported inputs.
+        local, abroad = retail_residue, old_imports
     elif arm == 'baseline':
         diversion = old_imports = retail_residue = 0.
     elif arm != 'cut-only':
@@ -58,6 +62,7 @@ def experiment(row, arm):
     assert abs((c_new - consumption) + nx_delta - (g_new - gdp)) <= 1e-8 * max(1., gdp)
     return dict(diversion=diversion, wishes=.6 * row['wealthPlan'], local=local,
                 abroad=abroad, cashRetained=hh_cash_retained,
+                oldRetailCashChange=shops, worldCashChange=foreign,
                 consumption=c_new, gdp=g_new,
                 fixedGap=TARGET*g_new-c_new,
                 domesticGap=(TARGET*g_new-c_new)/(1-TARGET),

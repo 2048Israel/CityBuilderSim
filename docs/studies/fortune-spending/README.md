@@ -63,10 +63,13 @@ F=clamp(1−real deposit rate, .5, 1.5). The counter wants F×K plus
 .5 of the remaining surplus; meals already want .5×F×K plus .25 of
 that surplus. The proposed .4 is a fraction of the counter's **one**
 wealth term, not of all household consumption or of the combined 1.5
-wealth terms. Native credit, shortage and savings-cushion gates then
+counter-and-meal terms. Native credit, shortage and savings-cushion gates then
 limit what can actually be paid. The grocery/income path is retained;
 this study does not remove an existing duplicated desire while claiming
-only to change the destination of a payment.
+only to change the destination of a payment. The 1.5 total here is for
+the discretionary counter/meal channels: the existing grocery **desire**
+also contains K. It is not counted as another observed wealth payment;
+its income/quantity/price mechanism is a separate reconciliation in PCB1.
 
 The purchase callback records each actual cell bill. Attributing a bill
 between wealth and surplus pro rata to that cell's two planned terms is
@@ -260,6 +263,18 @@ their cash changes sum to zero. Its C/I/G/NX changes must reproduce the
 new GDP exactly. Those identities test the prototype's accounting, not
 the native simulation under a newly built service economy.
 
+`neutral` adds a stricter accounting control: send the former foreign
+procurement abroad and the remaining receipt to local services. With
+zero new service imports, both the household debit and the external
+payment match the original, and C and GDP are unchanged. This is not an
+estimated preference or a proof about household wealth. The table prices
+the travel it requires against the real gross-travel mark. Local services
+with imported inputs could require less travel, but their actual import
+content must be built and measured, not invented to make the split fit.
+The 75/25 arm can retain more money **in the city** than the original
+goods purchase even while household cash retained at the first payment
+is zero. These are different stocks and different conditions.
+
 For clarity, D is the matched released debit and q is the boundary
 procurement quote divided by the paid unit price, capped at 1. The
 report retains q's range and how often that cap is used. These are the
@@ -273,6 +288,7 @@ nonbaseline arm, before the unchanged domestic bills described above.
 | travel | 0 | 0 | (1−q)D | 0 | −(1−q)D |
 | meals, paid bound L | D−L | L | −qD | L−D | L−(1−q)D |
 | 75/25 mixed | 0 | .75D | (.25−q)D | 0 | (q−.25)D |
+| same external payment | 0 | (1−q)D | 0 | 0 | 0 |
 
 ## 5. What consumption at 67.6% would require
 
@@ -349,6 +365,11 @@ all travel exports the whole payment and can exceed that real travel
 scale. The 75/25 arm prices one mixed alternative; it is not an estimated
 preference or the recommended fixed split. Choose the paid portfolio on
 the resulting capacity, input imports and wealth path.
+Use the neutral arm as an external-payment control: its required travel
+can be much larger than .832% GDP. Matching only the household debit
+can reduce the city's old import drain; matching that drain with travel
+alone can oversize holidays. A local input book must price the trade-off
+before promising that a particular mix will control household wealth.
 
 **★2 — Keep MEAL_SHARE_OF_WEALTH at .5 while building those destinations.
 Recommended.** Raising it to 1.1 is the explicit tested alternative. Its
@@ -358,7 +379,8 @@ turnover and a played restaurant/input/price expansion. The cost of
 keeping .5 is that meals cannot be claimed as the new drain. The cost of
 the higher share is more restaurant output, food and labour, with no
 guarantee that funded demand or a realistic food-service share supports
-it. It must not silently enlarge the total 1.5-term desired wealth budget.
+it. It must not silently enlarge the discretionary 1.5-term desired
+wealth budget while also adding services/travel.
 
 **★3 — Recalibrate the activation share on merged main; do not promise
 an unconditional .4 today. Recommended.** The table gives both the

@@ -88,7 +88,7 @@ for name in ('seed0', 'seed1', 'rotterdam'):
             for y in native:
                 cells = [experiments[m] for m in range(int(y['month'])-11,int(y['month'])+1)]
                 totals = {key:sum(c[key] for c in cells) for key in cells[0]}
-                ratios.append({key:100*totals[key]/y['gdp'] for key in ('diversion','wishes','local','abroad','cashRetained','fixedGap')}
+                ratios.append({key:100*totals[key]/y['gdp'] for key in ('diversion','wishes','local','abroad','cashRetained','oldRetailCashChange','worldCashChange','fixedGap')}
                               | {'consumptionPctGdp':100*totals['consumption']/totals['gdp']})
             arm_summary[arm] = {key:statistics.median(r[key] for r in ratios) for key in ratios[0]}
         case['windows'][label] = {'native':metrics,'arms':arm_summary}
@@ -142,6 +142,14 @@ for name,window,label in labels:
             a['local']['consumptionPctGdp'],a['travel']['consumptionPctGdp'],a['mixed']['consumptionPctGdp'])
     lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
 lines += ['', 'The local/travel/mixed arms retain zero released household cash at the matched transaction. The cut-only arm retains the whole released-debit column. These are fixed-path accounts, not played replacement economies.', '',
+          '| city/window | neutral local receipts | neutral travel | neutral travel / BEA gross outward travel, times | 75/25 world cash change (negative means retained in city) |',
+          '|---|---:|---:|---:|---:|']
+for name,window,label in labels:
+    a=summary[name]['windows'][window]['arms']
+    values=(a['neutral']['local'],a['neutral']['abroad'],
+            a['neutral']['abroad']/(100*real['grossForeignTravelBillions']/real['gdpBillions']),a['mixed']['worldCashChange'])
+    lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
+lines += ['', 'Neutral preserves the former foreign payment and household debit under zero-new-import local services, so C and GDP are unchanged in its fixed books. It does not establish a household wealth bound.', '',
           '| seed 0, year ending | C/GDP | counter/GDP | meals/GDP | desired wealth/GDP | spending base/annual GDP |',
           '|---|---:|---:|---:|---:|---:|']
 for y in annual(load(source/'seed0.csv')):
