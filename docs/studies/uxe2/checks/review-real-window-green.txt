@@ -1,0 +1,25 @@
+the young town at 1920 x 1080 finances-line: fixture: both endpoint dates read (2/2, [Jan 1901, Jan 1902])               OK
+the young town at 1920 x 1080 finances-line: 'Jan 1901' whole inside its edge                                            OK
+the young town at 1920 x 1080 finances-line: 'Apr 1901' whole inside its edge                                            OK
+the young town at 1920 x 1080 finances-line: 'Jul 1901' whole inside its edge                                            OK
+the young town at 1920 x 1080 finances-line: 'Oct 1901' whole inside its edge                                            OK
+the young town at 1920 x 1080 finances-line: 'Jan 1902' whole inside its edge                                            OK
+the young town at 1536 x 864 finances-line: fixture: both endpoint dates read (2/2, [Jan 1902, Jan 1903])                OK
+the young town at 1536 x 864 finances-line: 'Jan 1902' whole inside its edge                                             OK
+the young town at 1536 x 864 finances-line: 'Apr 1902' whole inside its edge                                             OK
+the young town at 1536 x 864 finances-line: 'Jul 1902' whole inside its edge                                             OK
+the young town at 1536 x 864 finances-line: 'Oct 1902' whole inside its edge                                             OK
+the young town at 1536 x 864 finances-line: 'Jan 1903' whole inside its edge                                             OK
+a city of millions at 1920 x 1080 finances-line: fixture: both endpoint dates read (2/2, [Jan 1901, Jan 1902])           OK
+a city of millions at 1920 x 1080 finances-line: 'Jan 1901' whole inside its edge                                        OK
+a city of millions at 1920 x 1080 finances-line: 'Apr 1901' whole inside its edge                                        OK
+a city of millions at 1920 x 1080 finances-line: 'Jul 1901' whole inside its edge                                        OK
+a city of millions at 1920 x 1080 finances-line: 'Oct 1901' whole inside its edge                                        OK
+a city of millions at 1920 x 1080 finances-line: 'Jan 1902' whole inside its edge                                        OK
+a city of millions at 1536 x 864 finances-line: fixture: both endpoint dates read (2/2, [Jan 1902, Jan 1903])            OK
+a city of millions at 1536 x 864 finances-line: 'Jan 1902' whole inside its edge                                         OK
+a city of millions at 1536 x 864 finances-line: 'Apr 1902' whole inside its edge                                         OK
+a city of millions at 1536 x 864 finances-line: 'Jul 1902' whole inside its edge                                         OK
+a city of millions at 1536 x 864 finances-line: 'Oct 1902' whole inside its edge                                         OK
+a city of millions at 1536 x 864 finances-line: 'Jan 1903' whole inside its edge                                         OK
+DrawnEdgeCheck: all OK

@@ -766,7 +766,7 @@ public final class FinancesBench {
     }
 
     /** Whether a control draws less than its words: its own ellipsis ("..." where none is set, not "…"), or nothing at all where not even that fits. */
-    private static boolean cut(Labeled l, Text drawn) {
+    static boolean cut(Labeled l, Text drawn) {
         String t = drawn.getText();
         return !t.equals(l.getText()) && (t.isEmpty() || t.endsWith(l.getEllipsisString()) || t.endsWith("…"));
     }
