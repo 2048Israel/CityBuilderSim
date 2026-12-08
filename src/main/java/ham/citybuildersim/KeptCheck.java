@@ -14634,7 +14634,7 @@ public class KeptCheck {
         ux21Pages(g, bench);
         dockedKept();
         ux20GovernmentKept(g, bench);
-        // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
+        // It plays the most months of any section here; only HO5's 115, which reads nothing of the path, comes after it.
         ux20ServicesKept(g, bench);
         // HO5, after it: Services wide wants some tab's figure to move over its months, which the city's month decides, so it meets main's city;
         // 115 needs only owners and the two books, and plays its months last.
