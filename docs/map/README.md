@@ -4,7 +4,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 815 files, 879,041 lines, 40,684 methods, 8,983 constants. `GameVersion.VERSION` is "0.9.302", `SAVE_FORMAT` 68.
+**The tree:** 815 files, 879,210 lines, 40,693 methods, 8,983 constants. `GameVersion.VERSION` is "0.9.302", `SAVE_FORMAT` 68.
 
 ## model (329 files)
 
@@ -19,7 +19,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [AuctionTally.java](AuctionTally.md) | 145 | 11 | The city's auctions counted: how many sales the treasury has booked, what they sold and what they asked, how often the stop sat more than a point o... | 5 |
 | [AutoBuilder.java](AutoBuilder.md) | 3,698 | 229 | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and ... | 32 |
 | [BalanceSheet.java](BalanceSheet.md) | 201 | 30 | A simple balance sheet for one business in the city. | 6 |
-| [Bank.java](Bank.md) | 7,753 | 569 | The city's commercial bank: every loan in it, and every default. | 102 |
+| [Bank.java](Bank.md) | 7,762 | 570 | The city's commercial bank: every loan in it, and every default. | 102 |
 | [BankRules.java](BankRules.md) | 77 | 10 | The city's saved banking rules, shared by lenders and both policy pages. | 17 |
 | [BankSheetFlow.java](BankSheetFlow.md) | 197 | 13 | The commercial bank's statement of financial position as a Sankey (UX22, docs/queue/UX22.md 9; mockup 18): where its money comes from, the bank at ... | 3 |
 | [BoatSchedule.java](BoatSchedule.md) | 1,068 | 62 | The month's ships, as a pure function of time: which calls the city's sea trade makes, when each arrives, and where each boat is at any moment (0.7... | 21 |
@@ -125,7 +125,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FuelSplit.java](FuelSplit.md) | 229 | 8 | FUEL, split into the PETROL and DIESEL it became: a save written before 0.7.76 converted once, on its load, before anything is restored (batch O1; ... | 2 |
 | [FundLedger.java](FundLedger.md) | 808 | 97 | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in incom... | 16 |
 | [FundView.java](FundView.md) | 953 | 43 | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, it... | 12 |
-| [Game.java](Game.md) | 25,060 | 1148 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 440 |
+| [Game.java](Game.md) | 25,071 | 1149 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 440 |
 | [GameFiles.java](GameFiles.md) | 559 | 46 | Where the game keeps its files, and how it writes them. | 272 |
 | [GameLog.java](GameLog.md) | 348 | 20 | Everything the game prints, written somewhere a player can find it. | 13 |
 | [GamePrefs.java](GamePrefs.md) | 336 | 41 | How the player likes the window, kept between runs. | 28 |
@@ -150,11 +150,11 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HoldingsRules.java](HoldingsRules.md) | 97 | 14 | The central bank's saved rules for its holdings of the city's paper: how fast the book moves toward the holdings dial, how it shrinks, its share of... | 9 |
 | [HomeContracts.java](HomeContracts.md) | 181 | 19 | The city's home-loan contracts (HO1): one for the loans of a month, a kind (insured or not), a posted rate and an amortization, and what a dollar f... | 6 |
 | [HomeFuel.java](HomeFuel.md) | 162 | 19 | The homes' lamp oil and coal: what the households that light with a lamp and heat with a stove ask of the shops each month, as two shares of the ho... | 4 |
-| [HomeLoan.java](HomeLoan.md) | 685 | 57 | The underwriting of a household mortgage, as pure arithmetic: what a cell's households need in savings and in income to buy one home at one price, ... | 9 |
-| [HomeMarket.java](HomeMarket.md) | 2,986 | 208 | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, a... | 14 |
-| [Household.java](Household.md) | 1,951 | 171 | Every household of one shape at one pay tier, as one ledger. | 79 |
+| [HomeLoan.java](HomeLoan.md) | 703 | 59 | The underwriting of a household mortgage, as pure arithmetic: what a cell's households need in savings and in income to buy one home at one price, ... | 9 |
+| [HomeMarket.java](HomeMarket.md) | 2,993 | 208 | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, a... | 14 |
+| [Household.java](Household.md) | 1,959 | 171 | Every household of one shape at one pay tier, as one ledger. | 79 |
 | [HouseholdAccounts.java](HouseholdAccounts.md) | 1,619 | 124 | The city's residents, treated as one household. | 33 |
-| [HouseholdBalance.java](HouseholdBalance.md) | 7,939 | 510 | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. | 99 |
+| [HouseholdBalance.java](HouseholdBalance.md) | 7,956 | 511 | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. | 99 |
 | [HouseholdFlow.java](HouseholdFlow.md) | 128 | 6 | A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out of work at its table (HF1) a... | 6 |
 | [HousingChoice.java](HousingChoice.md) | 510 | 38 | A bounded household-cell to dwelling-class allocation, retaining valid leases first. | 17 |
 | [HousingForms.java](HousingForms.md) | 112 | 11 | The fourteen fixed forms, geometry and capital partitions of the RES1 catalogue. | 14 |
@@ -193,7 +193,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Landmasses.java](Landmasses.md) | 1,268 | 101 | The city's ground counted by landmass, and which landmasses the city's buildings may stand on: its books by landmass (each landmass's owned dry gro... | 39 |
 | [LargeExposures.java](LargeExposures.md) | 395 | 28 | The commercial bank's borrowers and connected groups, and the large-exposure limit held against them (LE1): who in an industry owes the bank what, ... | 4 |
 | [LicenceFees.java](LicenceFees.md) | 609 | 50 | The patent rent on discoveries imported by a city founded the 1900 way. | 28 |
-| [LoanPackage.java](LoanPackage.md) | 595 | 49 | A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the bank's servicing fee and their princip... | 3 |
+| [LoanPackage.java](LoanPackage.md) | 681 | 53 | A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the bank's servicing fee and their princip... | 6 |
 | [LongTermBond.java](LongTermBond.md) | 208 | 21 | A bond: a fixed coupon every month on the whole face, and the face at the end - at 2, 5, 10, 20, 30 or 50 years, sold in lines that reopen (CD2). | 34 |
 | [LuxuryCounter.java](LuxuryCounter.md) | 160 | 10 | The households' discretionary spending: the boutiques and the restaurants, each striking its price against the queue. | 1 |
 | [MagnitudeSteps.java](MagnitudeSteps.md) | 39 | 4 | The steps of a count, an area or an amount, following its leading digit. | 7 |
@@ -408,7 +408,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ConsoleBench.java](ConsoleBench.md) | 958 | 47 | The bottom console in the real window, read and pressed for UiSteadyCheck (UX14). | 1 |
 | [ConstructionBench.java](ConstructionBench.md) | 588 | 69 | The construction page in the game's own window, for ConstructionPageCheck: the page opened by the doors it has, the four figures, the queue's gauge... | 2 |
 | [ConstructionScreen.java](ConstructionScreen.md) | 1,671 | 77 | The construction page (0.7.22; one page in the panel since UX23): the builders in four figures, the queue on a gauge of its own, every site once in... | 8 |
-| [CreditRulesPane.java](CreditRulesPane.md) | 72 | 4 | The city's rules for lending to households on Policy's Bank rules page, beside the banking rules and the holdings': the card's rate cap and its min... | 1 |
+| [CreditRulesPane.java](CreditRulesPane.md) | 77 | 4 | The city's rules for lending to households on Policy's Bank rules page, beside the banking rules and the holdings': the card's rate cap and its min... | 1 |
 | [Danger.java](Danger.md) | 100 | 14 | What colour a figure of the two banks is drawn in when it is a danger (UX12): every line here asks the model where its own minimum, floor or target... | 5 |
 | [EconomyPage.java](EconomyPage.md) | 378 | 15 | Sectors' first chip, THE ECONOMY (UX20, mockup 12; it was Government's Output page, 0.7.31): what the city makes and who buys it, beside the list's... | 2 |
 | [EdgeBench.java](EdgeBench.md) | 360 | 33 | The drawn edges read in the real window, for DrawnEdgeCheck (UXE1): every chart on show, its words as its last frame drew them against its plot, an... | 3 |
@@ -465,7 +465,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [PeopleScreen.java](PeopleScreen.md) | 6,756 | 304 | The People tab and its second page, Household money. | 8 |
 | [Pieces.java](Pieces.md) | 6,959 | 318 | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals ba... | 72 |
 | [PolicyBench.java](PolicyBench.md) | 860 | 78 | Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a player's hand p... | 2 |
-| [PolicyScreen.java](PolicyScreen.md) | 7,437 | 413 | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it w... | 27 |
+| [PolicyScreen.java](PolicyScreen.md) | 7,441 | 413 | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it w... | 27 |
 | [RankingsBench.java](RankingsBench.md) | 241 | 34 | The Rankings tab in the game's own window, for RankingsCheck's panel section: the tab opened by the screen's own door, the card and the tiles as th... | 1 |
 | [RankingsScreen.java](RankingsScreen.md) | 2,176 | 104 | The Rankings tab: the active city on a board of the real world's nations and city regions (or of the nations of its own world), measure by measure,... | 3 |
 | [Reenactor.java](Reenactor.md) | 463 | 33 | Re-enacts one logged input event in the window (TR2, 2026-11-09): the mouse moved over the copy's real nodes, pressed, dragged, released and clicke... | 2 |
@@ -639,7 +639,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HistoricalRecipeCheck.java](HistoricalRecipeCheck.md) | 743 | 31 | Each sourced 1900 undo runs before its entry, knowledge alone does not fit equipment, independent pieces compose, and the default city stays modern. | 7 |
 | [HistoryCheck.java](HistoryCheck.md) | 1,654 | 41 | Verifies the graph history: recording, alignment, and the round trip. | 0 |
 | [HoldersCheck.java](HoldersCheck.md) | 3,176 | 70 | Proves who holds the city's own paper (0.7.1): that the households buy it at the settle, are paid on it, sell it back, and are paid when it is boug... | 3 |
-| [HomeMarketCheck.java](HomeMarketCheck.md) | 8,215 | 259 | Owning a home: the underwriting of a household mortgage, and the sharing of a market's homes among the households that can afford more than one (HO1). | 3 |
+| [HomeMarketCheck.java](HomeMarketCheck.md) | 8,219 | 259 | Owning a home: the underwriting of a household mortgage, and the sharing of a market's homes among the households that can afford more than one (HO1). | 3 |
 | [HomeRailCheck.java](HomeRailCheck.md) | 971 | 30 | The railway's carriage of the city's own bulk, and the port yard, held to FR6's brief: a bulk tonne bought at home rides a siding at the city leg's... | 2 |
 | [HouseholdCheck.java](HouseholdCheck.md) | 2,004 | 20 | Verifies the residents' books and the demolition log. | 0 |
 | [HouseholdFlowCheck.java](HouseholdFlowCheck.md) | 934 | 25 | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the sto... | 4 |

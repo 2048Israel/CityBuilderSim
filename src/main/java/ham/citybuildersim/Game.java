@@ -5382,6 +5382,8 @@ public class Game {
         // ...less what it sold as packages (LP1): the live packages' loans and their claims on the market's pool, the buyers' and no longer its own.
         homeInsured = Math.max(0, homeInsured - bank.packages().soldBalance(LoanPackage.Kind.INSURED));
         homeUninsured = Math.max(0, homeUninsured - bank.packages().soldBalance(LoanPackage.Kind.UNINSURED));
+        // ...and the cards it sold (LP1): a share of the card book, the buyers' and no longer its own.
+        double families = Math.max(0, householdBalance.bookOwed() - bank.packages().soldBalance(LoanPackage.Kind.CARDS));
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
@@ -5397,7 +5399,7 @@ public class Game {
                 // on nobody's book until the settle (DebtManager.bankBook()).
                 debtManager.bankBook(),
                 // ...the families' cards and the home mortgages, the owners' and those on homes waiting for a buyer (HO1), all owed it.
-                householdBalance.bookOwed() + homeInsured + homeUninsured);
+                families + homeInsured + homeUninsured);
         // ...less the discount on it the bank has not yet earned (0.7.1),
         // re-derived with the book from the paper's own remainders.
         bank.setUnearnedDiscount(debtManager.bankUnearnedDiscount());
@@ -5451,7 +5453,7 @@ public class Game {
         // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it), and their home mortgages at their own weights (HO1).
         double homeLost = householdBalance.lostHomeBalance();
         bank.setWeightedBook(businessWeighted, cityWeighted,
-                (householdBalance.bookOwed() + homeLost) * Bank.RISK_HOUSEHOLD
+                (families + homeLost) * Bank.RISK_HOUSEHOLD
                         + (homeUninsured - homeLost) * Bank.RISK_UNINSURED_MORTGAGE
                         + homeInsured * Bank.RISK_INSURED_MORTGAGE);
         bank.setMortgageBook(mortgageFace, mortgageWeighted);
@@ -5559,8 +5561,17 @@ public class Game {
         for (java.util.Map.Entry<String, double[]> e : sectorPositions().entrySet()) {
             credit.recordStatement(e.getKey(), e.getValue()[0], e.getValue()[1]);
         }
-        bank.provide(bankReadings(), householdBalance.lossAllowance(),
+        bank.provide(bankReadings(), keptLossAllowance(),
                 householdBalance.debtInTrouble());
+    }
+
+    /**
+     * What the bank sets aside against the families' cards (LP1): the whole allowance, times the share of the card book it still holds. The buyers of
+     * the cards it sold bear their share of the charge-offs (LoanPackage.Book), so they are not provided for. All of it where it has sold none.
+     */
+    private double keptLossAllowance() {
+        double sold = bank.packages().soldBalance(LoanPackage.Kind.CARDS), owed = householdBalance.bookOwed();
+        return householdBalance.lossAllowance() * (sold > 0 && owed > 0 ? Math.max(0, 1 - sold / owed) : 1);
     }
 
     /**
@@ -24626,7 +24637,7 @@ public class Game {
             // whole of what it owes. The next month re-strikes both at its top.
             economyManager.pushBalanceSheetInputs();
             economyManager.refreshCreditAssets();
-            bank.openAllowance(bankReadings(), householdBalance.lossAllowance(),
+            bank.openAllowance(bankReadings(), keptLossAllowance(),
                     householdBalance.debtInTrouble());
             bankAllowanceToOpen = false;
         }

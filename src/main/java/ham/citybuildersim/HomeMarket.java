@@ -399,6 +399,8 @@ public final class HomeMarket {
         private double move = Double.NaN;
         /** The city's lending rules as the month found them (HO4, CreditRules): one copy, so a search, its closings and their contracts are struck by the same rules. */
         final CreditRules rules;
+        /** What an uninsured loan's GDS and TDS are multiplied by this month: 1 + LAX_VOLUME for every unit of the share of such loans the bank has sold on (LP1); 1 where it sells none. */
+        final double widen;
         /**
          * What each buying cell may still put down in the one-by-one closings (closePurchases()): the savings it held as they began, less what it has put
          * down since, as closeBatch's CellLeft decides. WHY (RES5): close() read the cell's savings as each closing left them, so a cell that sold a
@@ -411,6 +413,7 @@ public final class HomeMarket {
         MonthContext(Game game, Map<Key, Info> infos, CreditRules rules) {
             this.game = game; this.infos = infos;
             this.rules = rules;
+            this.widen = 1 + LoanPackage.LAX_VOLUME * game.getBank().packages().lambda(LoanPackage.Kind.UNINSURED);
             resync();
         }
         /** Reads every class's titles from the inventory again, in one pass over its holdings. */
@@ -1097,7 +1100,11 @@ public final class HomeMarket {
      * same opening position and what it could not pay is in its arrears already, so a new default's claims are exactly the arrears it
      * brought, and its cohort's first accrual is the next month's (REV-HO1 3: before, the sale's claims charged the default month twice).
      */
-    void intakeDefaults(Game game, HouseholdBalance balance) { takeIn(game, balance.takeDefaults(DEFAULT_RATE), Kind.DEFAULT); }
+    void intakeDefaults(Game game, HouseholdBalance balance) {
+        // ...an uninsured loan defaults more where the bank passes its risk on: by LAX_PD for every unit of the laxity its book was made at (LP1)
+        double uninsured = Math.min(1, DEFAULT_RATE * (1 + LoanPackage.LAX_PD * game.getBank().packages().bookLaxity(LoanPackage.Kind.UNINSURED)));
+        takeIn(game, balance.takeDefaults(DEFAULT_RATE, uninsured), Kind.DEFAULT);
+    }
 
     /**
      * Makes the flows' homes a cohort of the kind (coalesced by kind, source cell, class and insurance: a row is never made for a
@@ -2103,7 +2110,7 @@ public final class HomeMarket {
         for (int oi = 0; oi < offs.length; oi++) {
             Offering o = offs[oi];
             o.door = doors.computeIfAbsent(o.key, k -> new Door(infos.get(k), chargeOf(k, live), doors.size()));
-            o.terms = new HomeLoan.Terms(o.price, rate, m.rules);
+            o.terms = new HomeLoan.Terms(o.price, rate, m.rules, m.widen);
             supply[oi] = o.supply;
             if (o.ownable) ownable.computeIfAbsent(o.key, k -> new ArrayList<>()).add(oi);
         }
@@ -2278,7 +2285,7 @@ public final class HomeMarket {
                 HomeLoan.Offer offer = new HomeLoan.Offer(classes.get(best.key).quote, new HomeLoan.Carry(ch.tax(), ch.fee(), ch.ownerCost(), ch.heat(),
                         parking.quote(best.key, best.stock.dwelling(), c.cars(), 1)));
                 double pass = 0;
-                for (HomeLoan.Region r : HomeLoan.regions(with, List.of(offer), rate, m.rules)) if ((r.mask() & 1L) != 0) pass += r.mass;
+                for (HomeLoan.Region r : HomeLoan.regions(with, List.of(offer), rate, m.rules, m.widen)) if ((r.mask() & 1L) != 0) pass += r.mass;
                 double traders = Math.min(k.getValue(), p.homes * c.households()) * pass * (1 - shut);
                 if (!(traders > 0)) continue;
                 add(TRADERS_SEEKING, traders);

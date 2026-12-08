@@ -185,10 +185,17 @@ public abstract class Household {
      */
     transient double cardRateCap = Bank.CARD_RATE_CAP, cardMinimum = Bank.CARD_MINIMUM;
 
+    /**
+     * What selling card loans does to the cards (LP1), stamped with the cap and the minimum: the share of the bank's new card credit it has sold over the
+     * year (its approvals widen by it, Bank.cardAccess()) and the laxity of the card book (the arrears hazard rises by it). Not a stock and not saved;
+     * nothing sold is none of either.
+     */
+    transient double cardSoldShare, cardLaxity;
+
     /** Available customers after the bank's income/access test, excluding children and prisoners. */
     double cardAccess(double income) {
         return cardLenderOpenForHarness && grownUps() > 0 && !debtFrozen()
-                ? Bank.cardAccess(income, tier(), shutOut) : 0;
+                ? Bank.cardAccess(income, tier(), shutOut, cardSoldShare) : 0;
     }
 
     /** The rate is on holders' own balances, capped at the criminal-rate default. */
@@ -218,8 +225,9 @@ public abstract class Household {
         if (!(currentShare > 0 && currentDebt > 0) || debtFrozen()) return;
         double line = Math.max(0, spare) / Bank.minimumShare(rate, cardMinimum);
         double mean = currentDebt / currentShare;
-        lateDebt += currentShare * CellSpread.aboveMean(line, mean, CellSpread.CARD_SIGMA) / 12;
-        lateShare += currentShare * CellSpread.above(line, mean, CellSpread.CARD_SIGMA) / 12;
+        double lax = 1 + LoanPackage.LAX_PD * cardLaxity;      // loans the bank passes on go bad more often (Keys et al. 2010)
+        lateDebt += currentShare * CellSpread.aboveMean(line, mean, CellSpread.CARD_SIGMA) / 12 * lax;
+        lateShare += currentShare * CellSpread.above(line, mean, CellSpread.CARD_SIGMA) / 12 * lax;
     }
 
     /** Reassert subset bounds after a census pools wallets from different shapes. */

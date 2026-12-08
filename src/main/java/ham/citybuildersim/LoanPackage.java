@@ -267,6 +267,10 @@ public final class LoanPackage {
         public List<Lax> laxity = new ArrayList<>();
         /** The balance-weighted laxity of the live uninsured contracts, as the last step struck it (by Kind.ordinal(); only UNINSURED is read). */
         public double[] bookLax = new double[3];
+        /** The card book the last step left (what the households owed the bank on their cards): this month's interest, repayments and charge-offs are shared out over it. */
+        public double cardBefore;
+        /** The laxity of the card book: its balance-weighted laxity, as the last step struck it. */
+        public double cardLax;
 
         /** The month's new loans of each kind, what was offered of them, its proceeds and its gain over their balance (cleared by startMonth()). */
         public double[] monthLent = new double[3], monthOffered = new double[3], monthProceeds = new double[3], monthGains = new double[3];
@@ -282,6 +286,7 @@ public final class LoanPackage {
             lentRing = new double[3][YEAR]; soldRing = new double[3][YEAR]; ringAt = 0;
             cdrRing = new double[3][REFERENCE]; cdrCount = new int[3]; cdrAt = 0;
             marketBefore = new double[2]; laxity = new ArrayList<>(); bookLax = new double[3];
+            cardBefore = 0; cardLax = 0;
             startMonth();
         }
 
@@ -294,6 +299,7 @@ public final class LoanPackage {
             for (double[] r : lentRing) for (int i = 0; i < r.length; i++) r[i] *= scale;
             for (double[] r : soldRing) for (int i = 0; i < r.length; i++) r[i] *= scale;
             for (int i = 0; i < marketBefore.length; i++) marketBefore[i] *= scale;
+            cardBefore *= scale;
             for (double[] m : new double[][] {monthLent, monthOffered, monthProceeds, monthGains, monthInterest, monthServicing, monthPrincipal, monthLosses, monthBought})
                 for (int i = 0; i < m.length; i++) m[i] *= scale;
             for (double[] m : monthSoldTo) for (int i = 0; i < m.length; i++) m[i] *= scale;
@@ -337,8 +343,10 @@ public final class LoanPackage {
             return lent > 0 ? sold / lent : 0;
         }
 
-        /** The balance-weighted laxity of the uninsured loans on the books (city dollars first lent times what each owes), as the last step struck it; 0 for the other kinds. */
-        public double bookLaxity(Kind kind) { return kind == Kind.UNINSURED ? bookLax[kind.ordinal()] : 0; }
+        /** The balance-weighted laxity of the uninsured loans on the books (city dollars first lent times what each owes) and of the card book, as the last step struck them; 0 for insured loans. */
+        public double bookLaxity(Kind kind) {
+            return kind == Kind.UNINSURED ? bookLax[kind.ordinal()] : kind == Kind.CARDS ? cardLax : 0;
+        }
 
         /** The yearly default rate the buyers expect of a kind: the mean of the last LEARN months seen (fewer while fewer are seen), 0 where none. */
         public double expect(Kind kind) { return mean(kind, Math.min(LEARN, cdrCount[kind.ordinal()])); }
@@ -399,12 +407,13 @@ public final class LoanPackage {
             double[][] cityLent = {hb.lentByContract(false), hb.lentByContract(true)};     // the home kinds' (uninsured 0, insured 1)
             double[][] paid = new double[2][4];                                            // by buyer: gross interest, servicing, principal, losses
             passThrough(contracts, cityLent, paid);                                        // a
+            cardPassThrough(hb, paid);                                                     // a, the card packages'
             pool(market, paid);                                                            // b
             settleUp(g, paid);                                                             // c
             observe(Kind.UNINSURED, 12 * market.defaults(false) / Math.max(hb.homeMortgageBalance(false) + market.defaults(false), TINY));      // d
             observe(Kind.INSURED, 12 * market.defaults(true) / Math.max(hb.homeMortgageBalance(true) + market.defaults(true), TINY));
+            observe(Kind.CARDS, 12 * hb.getWrittenOff() / Math.max(cardBefore, TINY));    // the cards': the year's charge-off rate at this month's
             cdrAt = (cdrAt + 1) % REFERENCE;
-            // cards: slice B2 (the card book's packages, its charge-offs and its defaults seen)
             sell(g, contracts, cityLent);                                                  // e
             ringAt = (ringAt + 1) % YEAR;
             for (int k = 0; k < 3; k++) { lentRing[k][ringAt] = 0; soldRing[k][ringAt] = 0; }
@@ -426,7 +435,7 @@ public final class LoanPackage {
         /** Step a: each package's month, read off its contract and the city's dollars still lent on it. */
         private void passThrough(HomeContracts contracts, double[][] cityLent, double[][] paid) {
             for (Sold p : live) {
-                if (p.kind == Kind.CARDS) continue;                                       // cards: slice B2
+                if (p.kind == Kind.CARDS) continue;                                       // cardPassThrough()'s
                 boolean insured = p.kind == Kind.INSURED;
                 HomeContracts.Contract c = contracts.get(insured, p.contract);
                 double open = p.lent * p.owes;
@@ -446,6 +455,28 @@ public final class LoanPackage {
                     if (p.termLeft <= 0) { principal += p.balance; p.lent = p.balance = 0; }   // the term's end: the bank buys the performing loans back at par
                 }
                 owed(p, interest, servicing, principal, 0, paid);
+            }
+        }
+
+        /**
+         * Step a for the card packages: a package is a share of the card book (its balance over the book the last step left), paid that share of the
+         * interest the households were charged and of what they repaid, and bearing that share of what was charged off. A card's interest is paid in
+         * cash beside the balance, never added to it, and a repayment is principal only (Household.settle()): so the book is what it was, plus the
+         * new credit and its fee, less what was repaid and what was written off; a package, holding none of the new credit, falls by the last two.
+         * At the end of its term the bank buys the rest back at par.
+         */
+        private void cardPassThrough(HouseholdBalance hb, double[][] paid) {
+            double charged = hb.totalInterest(), repaid = hb.totalRepaid(), written = hb.getWrittenOff();
+            for (Sold p : live) {
+                if (p.kind != Kind.CARDS) continue;
+                double f = cardBefore > 0 ? Math.min(1, p.balance / cardBefore) : 0;
+                double interest = f * charged, servicing = p.balance * SERVICING_CARDS / 12;
+                double losses = Math.min(p.balance, f * written);
+                double principal = Math.min(p.balance - losses, f * repaid);
+                p.balance = Math.max(0, p.balance - principal - losses);
+                p.termLeft--;
+                if (p.termLeft <= 0) { principal += p.balance; p.balance = 0; }          // the term's end: the bank buys the rest back at par
+                owed(p, interest, servicing, principal, losses, paid);
             }
         }
 
@@ -481,7 +512,11 @@ public final class LoanPackage {
             HomeContracts contracts = g.getHouseholdBalance().homeContracts();
             for (java.util.Iterator<Sold> it = live.iterator(); it.hasNext(); ) {
                 Sold p = it.next();
-                if (p.kind == Kind.CARDS || p.balance >= CENT || p.inMarket >= CENT) continue;
+                if (p.kind == Kind.CARDS) {                                               // a card package ends with its balance or its term
+                    if (p.balance < CENT || p.termLeft <= 0) { owed(p, 0, 0, p.balance, 0, paid); it.remove(); }
+                    continue;
+                }
+                if (p.balance >= CENT || p.inMarket >= CENT) continue;
                 if (p.termLeft <= 0 || gone(contracts, p)) {
                     owed(p, 0, 0, p.balance + p.inMarket, 0, paid);
                     it.remove();
@@ -541,9 +576,45 @@ public final class LoanPackage {
                         place(g, kind, Buyer.ABROAD, c, lent, left, priceAbroad, lax);
                 }
             }
+            sellCards(g, g.getHouseholdBalance(), city, world, binds);
             fund.dropPackageOrder();                                                       // an order is for the month it was made in
             pruneLax(contracts);
             bookLax[Kind.UNINSURED.ordinal()] = weighLax(contracts, cityLent[0]);
+        }
+
+        /**
+         * The month's new card credit, offered for sale: the same share, retention and buyers' appetite as the uninsured mortgages', at the price of
+         * the book's own yield (its interest over the book the last step left, or the card's posted rate before there is one), to the fund by its hand
+         * only (its rule buys insured packages alone) and abroad for the rest, at par or better or where the capital rule binds. Then the laxity of the
+         * book is struck: what was left of the old book at the laxity it had, and the new credit at the laxity it was made at.
+         */
+        private void sellCards(Game g, HouseholdBalance hb, YieldCurve city, YieldCurve world, boolean binds) {
+            Bank bank = g.getBank();
+            TreasuryFund fund = g.getFund();
+            int k = Kind.CARDS.ordinal();
+            double lax = lambda(Kind.CARDS), added = hb.totalBorrowed(), book = hb.bookOwed();
+            lentRing[k][ringAt] += added; monthLent[k] += added;
+            double offer = OFFER_SHARE * (1 - bank.credit().retention()) * appetite(Kind.CARDS) * added;
+            monthOffered[k] += offer;
+            if (offer > 0) {
+                double rate = cardBefore > 0 ? 12 * hb.totalInterest() / cardBefore : bank.cardRate(g.getDebtManager().getPolicyRate());
+                Flows flows = cashFlows(rate, SERVICING_CARDS, CARD_LIFE, CARD_CPR, expect(Kind.CARDS), CARD_RECOVERY, 100, CARD_AMORTIZATION);
+                if (flows.cash().length > 0) {
+                    int wal = (int) Math.round(averageLifeMonths(flows.principal()));
+                    double priceFund = price(flows.cash(), Math.max(0, city.zero(wal) + SPREAD_CARDS));
+                    double priceAbroad = price(flows.cash(), Math.max(0, world.zero(wal) + SPREAD_CARDS));
+                    double left = offer;
+                    if (priceFund > 0 && (priceFund >= 100 || binds)) {                   // the fund's hand only: the player's order
+                        double spend = fund.takePackageOrder(left * priceFund / 100);
+                        left -= placeCards(g, Buyer.FUND, Math.min(left, spend * 100 / priceFund), priceFund, rate, lax);
+                    }
+                    if (priceAbroad > 0 && left > 0 && (priceAbroad >= 100 || binds))     // ...and abroad takes the rest
+                        placeCards(g, Buyer.ABROAD, left, priceAbroad, rate, lax);
+                }
+            }
+            double kept = Math.max(0, cardBefore - hb.totalRepaid() - hb.getWrittenOff());   // what is left of the old book
+            cardLax = Math.max(0, Math.min(1, (cardLax * kept + lax * added) / Math.max(book, TINY)));
+            cardBefore = book;
         }
 
         /** Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. */
@@ -554,13 +625,28 @@ public final class LoanPackage {
             s.lent = piece / c.owes; s.cityLent = cityLent; s.share = s.lent / cityLent;
             s.owes = c.owes; s.balance = piece; s.rate = c.rate; s.termLeft = c.term; s.lax = lax;
             s.price = price; s.paid = piece * price / 100;
+            return enter(g, s);
+        }
+
+        /** Sells a piece of the card book (a balance) to a buyer at a price per 100: a package of no contract, no share and no loans of its own, which lasts CARD_LIFE months. */
+        private double placeCards(Game g, Buyer buyer, double piece, double price, double rate, double lax) {
+            if (!(piece > 0)) return 0;
+            Sold s = new Sold();
+            s.id = nextId++; s.kind = Kind.CARDS; s.buyer = buyer; s.contract = -1; s.month = g.getMonth();
+            s.balance = piece; s.rate = rate; s.termLeft = CARD_LIFE; s.lax = lax;
+            s.price = price; s.paid = piece * price / 100;
+            return enter(g, s);
+        }
+
+        /** Books a package just made up: it is live, the bank's book and the buyer's holdings take it, and the month's tallies note the sale; returns the balance sold. */
+        private double enter(Game g, Sold s) {
             live.add(s);
-            g.getBank().sellPackage(kind, piece, s.paid);
-            if (buyer == Buyer.FUND) g.getFund().buyPackages(s.paid); else g.getForeignAccounts().buyPackages(s.paid);
-            int k = kind.ordinal(), b = buyer.ordinal();
-            soldRing[k][ringAt] += piece; monthSoldTo[k][b] += piece;
-            monthProceeds[k] += s.paid; monthGains[k] += s.paid - piece; monthBought[b] += s.paid; monthPrice[k][b] = price;
-            return piece;
+            g.getBank().sellPackage(s.kind, s.balance, s.paid);
+            if (s.buyer == Buyer.FUND) g.getFund().buyPackages(s.paid); else g.getForeignAccounts().buyPackages(s.paid);
+            int k = s.kind.ordinal(), b = s.buyer.ordinal();
+            soldRing[k][ringAt] += s.balance; monthSoldTo[k][b] += s.balance;
+            monthProceeds[k] += s.paid; monthGains[k] += s.paid - s.balance; monthBought[b] += s.paid; monthPrice[k][b] = s.price;
+            return s.balance;
         }
 
         /** Notes the laxity an uninsured contract was made at, once. */

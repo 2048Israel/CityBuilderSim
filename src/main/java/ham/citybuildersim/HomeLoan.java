@@ -207,14 +207,24 @@ public final class HomeLoan {
     static final class Terms {
         private static final double[] PREMIUM = premiums(AMORTIZATION_MONTHS);
         final double[] savings = new double[DOWN_TIERS.length], contract = new double[DOWN_TIERS.length], stress = new double[DOWN_TIERS.length];
-        /** The GDS and TDS shares the Needs of these terms are judged by. */
+        /** The GDS and TDS shares the Needs of these terms are judged by, on an insured loan... */
         final double gds, tds;
+        /** ...and at each step (an uninsured loan's are widened when the bank sells such loans on: LP1). */
+        final double[] gdsAt = new double[DOWN_TIERS.length], tdsAt = new double[DOWN_TIERS.length];
 
         Terms(double price, double rate) {
             this(price, rate, DEFAULT_RULES);
         }
 
         Terms(double price, double rate, CreditRules r) {
+            this(price, rate, r, 1);
+        }
+
+        /**
+         * ...with the GDS and TDS shares of a loan with no insurer (a down payment past the insured line) multiplied by `widen`: 1 + LAX_VOLUME
+         * for every unit of the share of such loans the bank has sold on, for it takes less care of what it does not keep (LP1).
+         */
+        Terms(double price, double rate, CreditRules r, double widen) {
             int months = r.amortizationMonths(), first = r.firstTier();
             double[] premium = months == AMORTIZATION_MONTHS ? PREMIUM : premiums(months);
             double add = r.stressAdd();
@@ -224,6 +234,9 @@ public final class HomeLoan {
                 savings[j] = (DOWN_TIERS[t] + CLOSING_TAX) * price;
                 contract[j] = payment(loan, rate, months);
                 stress[j] = payment(loan, rate + add, months);
+                boolean covered = insured(DOWN_TIERS[t]);
+                gdsAt[j] = covered ? r.gds() : r.gds() * widen;
+                tdsAt[j] = covered ? r.tds() : r.tds() * widen;
             }
             gds = r.gds();
             tds = r.tds();
@@ -250,7 +263,7 @@ public final class HomeLoan {
             this.b = b;
             savings = t.savings;
             for (int j = 0; j < income.length; j++)
-                income[j] = Math.max(gds(b, c, t.stress[j], t.gds), Math.max(tds(b, c, t.stress[j], t.tds), cash(b, c, t.contract[j])));
+                income[j] = Math.max(gds(b, c, t.stress[j], t.gdsAt[j]), Math.max(tds(b, c, t.stress[j], t.tdsAt[j]), cash(b, c, t.contract[j])));
         }
 
         private double share(int which, int j) {
@@ -372,8 +385,13 @@ public final class HomeLoan {
 
     /** ...under the city's rules (HO4). */
     public static List<Region> regions(Buyer b, List<Offer> offers, double rate, CreditRules r) {
+        return regions(b, offers, rate, r, 1);
+    }
+
+    /** ...with an uninsured loan's GDS and TDS widened by `widen` (Terms). */
+    public static List<Region> regions(Buyer b, List<Offer> offers, double rate, CreditRules r, double widen) {
         Needs[] needs = new Needs[offers.size()];
-        for (int k = 0; k < needs.length; k++) needs[k] = new Needs(b, offers.get(k).carry(), new Terms(offers.get(k).price(), rate, r));
+        for (int k = 0; k < needs.length; k++) needs[k] = new Needs(b, offers.get(k).carry(), new Terms(offers.get(k).price(), rate, r, widen));
         Partition p = new Partition(b, needs);
         List<Region> out = new ArrayList<>();
         for (int i = 0; i < p.size(); i++) {

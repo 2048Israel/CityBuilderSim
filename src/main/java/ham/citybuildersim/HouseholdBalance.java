@@ -1004,10 +1004,17 @@ public class HouseholdBalance {
     /** The rules the card is read by. */
     public CreditRules creditRules() { return credit; }
 
-    /** Stamps the card's cap and minimum on a cell before it settles, restrikes or is quoted, as the student loan's rate is. */
+    /**
+     * Stamps the card's cap and minimum on a cell before it settles, restrikes or is quoted, as the student loan's rate is; and what the bank's sales of
+     * card loans do to them (LP1): the share it sold of the year's new card credit and the laxity of the card book, nothing where it has no book of sales.
+     */
     private void stampCredit(Household c) {
         c.cardRateCap = credit.cardRateCap();
         c.cardMinimum = credit.cardMinimum();
+        if (bank != null) {
+            c.cardSoldShare = bank.packages().lambda(LoanPackage.Kind.CARDS);
+            c.cardLaxity = bank.packages().bookLaxity(LoanPackage.Kind.CARDS);
+        }
     }
 
     /* ---------------------- the bank's account fee (0.7.7) ----------------------
@@ -7469,9 +7476,18 @@ public class HouseholdBalance {
      * source cell, for the home market to sell or to write off.
      */
     public java.util.List<HomeFlow> takeDefaults(double rate) {
-        if (!Double.isFinite(rate) || rate < 0 || rate > 1) throw new IllegalArgumentException("A default rate is " + rate);
+        return takeDefaults(rate, rate);
+    }
+
+    /**
+     * ...at one rate for the positions on an insured mortgage (their HomeKey's insured flag) and another for the rest: a bank that passes
+     * on the risk of loans with no insurer makes worse ones (LP1, LoanPackage.LAX_PD).
+     */
+    public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate) {
+        for (double r : new double[] {insuredRate, uninsuredRate})
+            if (!Double.isFinite(r) || r < 0 || r > 1) throw new IllegalArgumentException("A default rate is " + r);
         java.util.List<HomeFlow> out = new java.util.ArrayList<>();
-        if (rate == 0) return out;
+        if (insuredRate == 0 && uninsuredRate == 0) return out;
         for (Household c : cells) {
             if (!(c.households > 0)) continue;
             double defaulted = 0;
@@ -7481,6 +7497,7 @@ public class HouseholdBalance {
                 Household.HomePosition p = e.getValue();
                 double held = e.getKey().lost() ? p.lost : p.homes;
                 if (!(p.behind > 0) || !(held > 0)) continue;
+                double rate = e.getKey().insured() ? insuredRate : uninsuredRate;
                 double g = rate * p.behind, share = Math.min(1, g / held);
                 if (!(g * c.households > HOME_DUST)) continue;                    // a rounding of a home: it stays behind, and is cured or grows
                 Household.HomePosition gone = p.takeDefault(g, share, rate, e.getKey().lost());

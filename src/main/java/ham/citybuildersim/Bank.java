@@ -741,7 +741,7 @@ public class Bank {
         double weight = switch (kind) {
             case INSURED -> RISK_INSURED_MORTGAGE;
             case UNINSURED -> RISK_UNINSURED_MORTGAGE;
-            case CARDS -> RISK_HOUSEHOLD;                  // cards: slice B2
+            case CARDS -> RISK_HOUSEHOLD;                  // the card book weighs what the cards do
         };
         cash += Math.max(0, proceeds);
         if (kind == LoanPackage.Kind.INSURED) insuredHomeMortgageBook = Math.max(0, insuredHomeMortgageBook - balance);
@@ -1416,9 +1416,18 @@ public class Bank {
 
     /** No card without positive income; a charge-off excludes its share, not its neighbours. */
     public static double cardAccess(double income, PayTier tier, double shutOut) {
+        return cardAccess(income, tier, shutOut, 0);
+    }
+
+    /**
+     * ...with the bank's approvals widened by LAX_VOLUME for every unit of the card loans it sells on (LP1, LoanPackage.Book.lambda()), never past
+     * everyone: exactly the three-argument access where it sells none.
+     */
+    public static double cardAccess(double income, PayTier tier, double shutOut, double soldShare) {
         if (!(income > 0)) return 0;
         double accepted = tier == PayTier.UNSKILLED ? CARD_BOTTOM_ACCESS : CARD_OTHER_ACCESS;
-        return accepted * Math.max(0, 1 - Math.min(1, shutOut));
+        double access = accepted * Math.max(0, 1 - Math.min(1, shutOut));
+        return soldShare > 0 ? Math.min(1, access * (1 + LoanPackage.LAX_VOLUME * soldShare)) : access;
     }
 
     /** Performing balances' annual loss plus late balances' charge-off before cure. */
