@@ -188,6 +188,9 @@ draw that is now billed to nobody.
   homes' power, were priced out of the clinics by the grid's short months (general care paid 0.04-0.45 against 0.83),
   the sick crews made the mine's coal dearer than it exports at, and the section's premise (the mine has legs) failed.
   No assertion, label or tolerance changed.
+- `LongPlaytest`'s monthly audit, "the utility's electricity revenue is not what the sectors and the households' homes
+  were charged" (to a ten-thousandth as before): the households' bills are revenue beside the statements', so the
+  charged side adds `getLastPowerBilled()`; red in 2,356 of 2,405 months before it.
 No tolerance was widened.
 
 **Runs.** RUNS

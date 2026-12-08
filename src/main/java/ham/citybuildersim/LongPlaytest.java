@@ -1478,7 +1478,7 @@ public class LongPlaytest {
     }
 
     static final String FOOD_BROKEN = "food was not conserved";
-    static final String POWER_BROKEN = "the utility's electricity revenue is not what the sectors were charged";
+    static final String POWER_BROKEN = "the utility's electricity revenue is not what the sectors and the households' homes were charged";
     static final String WATER_BROKEN = "the water utility's revenue is not what the sectors were charged";
 
     static void conservation(Game g, int month) {
@@ -1519,6 +1519,8 @@ public class LongPlaytest {
          * roads, the water plant, the city's own yards) is real and deliberate;
          * what must never happen again is the utility BOOKING it as revenue,
          * which made 73% of a city's power bill money from nowhere.
+         * ...and since PW8 what the households were billed for their homes'
+         * power, which they pay the utility themselves (HomePower).
          */
         UtilitiesHandler uh = g.getServicesManager().getUtilitiesHandler();
         double powerCharged = 0, waterCharged = 0;
@@ -1527,6 +1529,7 @@ public class LongPlaytest {
             powerCharged += st.electricity;
             waterCharged += st.water;
         }
+        powerCharged += g.getHouseholdBalance().getLastPowerBilled();
         double powerGap = Math.abs(uh.getElectricityRevenue() - powerCharged);
         if (powerGap > .0001) {
             flag(month, POWER_BROKEN, String.format("revenue %,.6f, charged %,.6f",
