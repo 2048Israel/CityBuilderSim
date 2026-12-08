@@ -23,7 +23,9 @@ def experiment(row, arm):
     # All of paid luxury is the ceiling; surplus stays at its current share.
     diversion = .6 * row['paidWealth']
     old_imports = diversion * min(1., row['luxLanded'] / max(row['luxPrice'], 1e-300))
-    old_margin = diversion - old_imports
+    # Receipt less foreign procurement, before unchanged domestic logistics,
+    # taxes, payroll and other costs. This is not the shop's net profit.
+    retail_residue = diversion - old_imports
     local = abroad = 0.
     if arm == 'local':
         local = diversion
@@ -37,13 +39,13 @@ def experiment(row, arm):
     elif arm == 'mixed':
         local, abroad = .75 * diversion, .25 * diversion
     elif arm == 'baseline':
-        diversion = old_imports = old_margin = 0.
+        diversion = old_imports = retail_residue = 0.
     elif arm != 'cut-only':
         raise ValueError(arm)
     new_spend = local + abroad
     hh_cash_retained = diversion - new_spend
     # Named counterparties: households, old shops, service sellers, world.
-    shops = -old_margin
+    shops = -retail_residue
     sellers = local
     foreign = abroad - old_imports
     assert abs(hh_cash_retained + shops + sellers + foreign) <= 1e-8 * max(1., diversion)
@@ -51,7 +53,7 @@ def experiment(row, arm):
     # Gross local service sales (including meals here) have no new imported
     # inputs or pantry depletion: an optimistic GDP accounting scenario.
     # Travel is fully imported, so it contributes C and M equally.
-    g_new = gdp - old_margin + local
+    g_new = gdp - retail_residue + local
     nx_delta = old_imports - abroad
     assert abs((c_new - consumption) + nx_delta - (g_new - gdp)) <= 1e-8 * max(1., gdp)
     return dict(diversion=diversion, wishes=.6 * row['wealthPlan'], local=local,

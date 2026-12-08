@@ -86,6 +86,17 @@ retained transactions, not closing holdings. The prototype's replacement
 import calculation is a marginal, inventory-neutral procurement scenario
 at the observed landed price, not a claim that that month's customs
 imports equal that month's pieces sold.
+The landed quote excludes domestic rail, port handling/dues and import
+VAT, which are billed separately. The receipt left after the assumed
+foreign procurement is **before** those domestic costs, payroll and
+taxes, not net shop profit. These domestic payments and their subsequent
+fuel/import/tax responses are held fixed or unmodelled in the side books.
+On this main the source-origin condition holds: the counter uses
+importable `Good.LUXURIES`; shops produce the distinct `LUXURY_TRADE`.
+None of the 25 registered sectors, the default recipes or the reserve
+offers wholesale LUXURIES. Manufacturing makes steel fabrications,
+machinery and wire/cable, not that counter good. The landed quote thus
+selects the world import boundary, not a competing local supplier.
 
 ### What moved since LQ2
 
@@ -186,7 +197,7 @@ experiment alone does not establish it.
 
 The `local` arm replaces the matched debit with local service receipts.
 Household cash retained is zero at that transaction; the old shop loses
-its margin, the former imports are avoided, and local sellers receive
+the receipt less avoided foreign procurement, and local sellers receive
 the whole replacement payment. With no additional imported inputs in
 this upper domestic-output arm, GDP rises by the avoided imports while
 C is unchanged. Wages, profits and household receipts later return some
@@ -231,7 +242,8 @@ output scenario; actual imports/inventory must be booked in a real run.
 
 The `travel` arm sends the matched payment abroad. It books both C and
 imports, with no local production claim. Compared with the original
-imported goods purchase, the city's GDP loses the former retail margin;
+imported goods purchase, the city's GDP loses the receipt less foreign
+procurement under the stated fixed-domestic-payment scenario;
 the household's immediate cash debit remains the same. Its foreign
 payment also removes money from the domestic pools, which local services
 do not. It is the cleanest external outlet when domestic capacity is
@@ -248,6 +260,20 @@ their cash changes sum to zero. Its C/I/G/NX changes must reproduce the
 new GDP exactly. Those identities test the prototype's accounting, not
 the native simulation under a newly built service economy.
 
+For clarity, D is the matched released debit and q is the boundary
+procurement quote divided by the paid unit price, capped at 1. The
+report retains q's range and how often that cap is used. These are the
+side-book changes; old retailers' cash changes by −(1−q)D in every
+nonbaseline arm, before the unchanged domestic bills described above.
+
+| arm | household cash retained | local receipts | world cash change | change in C | change in GDP |
+|---|---:|---:|---:|---:|---:|
+| cut only | D | 0 | −qD | −D | −(1−q)D |
+| local | 0 | D | −qD | 0 | qD |
+| travel | 0 | 0 | (1−q)D | 0 | −(1−q)D |
+| meals, paid bound L | D−L | L | −qD | L−D | L−(1−q)D |
+| 75/25 mixed | 0 | .75D | (.25−q)D | 0 | (q−.25)D |
+
 ## 5. What consumption at 67.6% would require
 
 Let current annual GDP be Y, consumption C, and t=.676. The gap measured
@@ -261,7 +287,7 @@ predictions with an estimated multiplier or financing supply.
 
 Replacing an already paid counter bill changes no total C. Local
 replacement raises Y and **lowers C/Y**; travel replacement removes the
-old domestic retail margin and raises C/Y slightly. Neither fills a
+old receipt less foreign procurement and raises C/Y slightly. Neither fills a
 large missing consumption gap. Funding net new C out of earnings,
 credit or additional wealth is a separate economic choice; it cannot
 be hidden inside a reallocation that claims to keep total spending fixed.
@@ -373,7 +399,8 @@ share is cut. No row is implemented by this study.
 building the drain. First reconcile a year's native C/I/G/NX with the
 BEA functions: already paid car purchases, bank/service fees, emergency
 repairs, the public/private health/education boundary, owner-equivalent
-rent and household income financing. Measure present payments before
+rent, consumer-price sales/import taxes and household income financing.
+Measure present payments before
 proposing a new budget. Price an imputed owner service at the same
 property/quality's rental equivalent, with its matching output/income
 entry and no cash transfer. Measure gross rather than net foreign travel.

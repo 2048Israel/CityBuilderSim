@@ -41,6 +41,7 @@ for name in ('seed0', 'seed1', 'rotterdam'):
             assert not (abs(r[prefix+'Residual']) > constants['moneyCent'] and r[prefix+'Relative'] > 1e-7), (name, r['month'], prefix)
         assert abs(r['paidObserved']-r['luxSpend']) <= 1e-9*max(1., r['luxSpend']), (name, r['month'], 'purchase hook mismatch')
         assert 0 <= r['paidWealth'] <= r['paidObserved'] + 1e-9*max(1.,r['paidObserved']), (name,r['month'],'invalid paid attribution')
+        assert r['luxPrice'] > 0 and r['luxLanded'] >= 0, (name,r['month'],'invalid procurement price')
         assert abs(r['quotePrice']-r['mealPrice']) <= 1e-12*max(1.,r['mealPrice']), (name,r['month'],'last quote is not paid price')
     years = annual(rows)
     with (out/(name+'-annual.csv')).open('w', encoding='utf-8', newline='') as f:
@@ -49,7 +50,10 @@ for name in ('seed0', 'seed1', 'rotterdam'):
     windows = {'m240-2400':[x for x in years if 240 <= x['month'] <= 2400]}
     if name == 'seed0':
         windows['m2400-3996'] = [x for x in years if 2400 <= x['month'] <= 3996]
-    case = {'sha256':hashlib.sha256(path.read_bytes()).hexdigest(), 'months':len(rows), 'windows':{}}
+    quotes = [r['luxLanded']/r['luxPrice'] for r in rows]
+    case = {'sha256':hashlib.sha256(path.read_bytes()).hexdigest(), 'months':len(rows),
+            'procurementQuoteRatioRange':[min(quotes),max(quotes)],
+            'procurementRatioCapMonths':sum(q>1 for q in quotes), 'windows':{}}
     for label, native in windows.items():
         metrics = {}
         for key in ('consumption','goods','housing','government','investment','netExports','dpi','luxSpend','mealSpend','wealthPlan','healthCost','educationCost','transitCost','healthFees','educationFees','transitFares'):
@@ -102,14 +106,14 @@ receipt = {'mainCommit':(source/'main.txt').read_text().strip(),
 labels = [('seed0','m240-2400','seed 0'),('seed1','m240-2400','seed 1'),
           ('rotterdam','m240-2400','Rotterdam'),('seed0','m2400-3996','seed 0, old')]
 lines = ['# Current-main measurements', '',
-         'Median annual ratios; flows summed before division, stocks averaged. Source: the adjacent annual CSVs and summary.json. Percentages below are percentages of native GDP unless a column says otherwise.', '',
+         'Median annual ratios; flows summed before division, stocks averaged. Source: the adjacent annual CSVs and summary.json. Percentages below are percentages of native GDP unless a column says otherwise. Separate component medians need not sum to 100%; the underlying monthly GDP identities are checked.', '',
          '| city/window | C | counter paid | meals paid | desired wealth term | spending base, years GDP |',
          '|---|---:|---:|---:|---:|---:|']
 for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('consumptionPctGdp','luxSpendPctGdp','mealSpendPctGdp','wealthPlanPctGdp','spendingBaseYearsGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
-lines += ['', '| city/window | paid wealth / counter bills | matched paid-diversion counter / native GDP | unconstrained frozen counter coefficient matching other goods | meals / BEA food services |',
+lines += ['', '| city/window | paid wealth / counter bills, % | matched paid-diversion counter / native GDP | unconstrained frozen counter coefficient, fraction | meals / BEA food services, times |',
           '|---|---:|---:|---:|---:|']
 for name,window,label in labels:
     m=summary[name]['windows'][window]['native']

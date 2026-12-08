@@ -128,3 +128,24 @@ restarting was unnecessary to clear this work. The final run stays
 unchanged and retains every watch. The helper starts no JVM, changes no
 source and ends its bounded diagnosis. Later 2400-month runs retain their
 own target-dependent watch windows too.
+
+The final 8GB run and the intact 3GB pilot agree on all 2009 overlapping
+months and 100,450 fields. The comparison is exact text, not a relaxed
+numeric tolerance. The earlier observation-only pilot separately agrees
+on the original fields before the pure meal quote was added.
+
+## Procurement source check
+
+The final helper checks the imported-good boundary and all native output
+declarations. LuxuryRetail.getLanded is the GoodsMarket import quote:
+foreign goods and world-facing freight converted at the exchange rate.
+Domestic rail, port handling/dues and import VAT are separately billed.
+No native sector, default recipe or reserve offers wholesale LUXURIES;
+the counter's LUXURY_TRADE is a distinct service, and Manufacturing's
+MA3 books do not change its steel/machinery/wire outputs. The source
+therefore supports the frozen inventory-neutral procurement arm. The
+report retains its quote-ratio range and the number of clipped ratios.
+The D−foreign-cost residue is renamed and described before domestic
+costs/payroll/taxes; it is not net profit or a measured same-month customs
+flow. Domestic logistics, their induced imports/taxes and later prices
+remain fixed/unmodelled. No numerical domestic haircut is invented.
