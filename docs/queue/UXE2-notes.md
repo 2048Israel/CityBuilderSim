@@ -8,7 +8,7 @@ Base: `d36f035c6`, main 0.9.304. Interface only; no model, save, type-scale or t
 - Rankings is already clear after UX23: its endpoint type is now `SIZE_LABEL` (10 px), in 36 px gutters. Main's measured `#212`/`#213` words are whole at all three widths. The shipped file has 258 places; even adding the active city and all ten saved slots gives at most 269. Retain the actual-drawing check at that ceiling; no rank placement or type change.
 - Finances' price-path time ticks still use a centred 56 px box at the first and last month (`PathChart.draw`). UX22 did not mend this.
 - FinancesBench already takes the control's ellipsis, `…`, and empty skin text (UX22); its rule is retained. BorrowBench still only takes `...`.
-- ★ Keep the existing type sizes. Turn Research's lead time to the dot's other side near the plot edge; clamp Finances' time-label boxes inside the plot. These follow each picture's existing convention.
+- ★ Keep the existing type sizes. Turn Research's lead time to the dot's other side near the plot edge; clamp Finances' time-label boxes inside the plot, aligning the first left, the last right and interior ticks centred. These follow each picture's existing convention.
 - ★ Add single-screen readings beside the existing benches, with the original drawing coordinates recorded at their canvas calls. No shared Pieces or Kept method changes. A stranger's review is owed for BorrowBench's broader cut rule and the shared IslandChip painter; FinancesBench's predicate is unchanged, only made package-visible to the caused guard.
 - ★ IslandChip is a genuine extra finding: Rotterdam's owned unlinked landmass 648, with a valid map pan placing the chip's centre at y=2 or height−2, loses 9.85 px of its first or last line in both window sizes. Clamp the entire existing plate vertically to the canvas; retain its font, lines and horizontal placement.
 
@@ -27,7 +27,11 @@ Final `DrawnEdgeCheck`, including the island fixture and all six skin states: **
 `FinancesPanelCheck`: **all OK**, 414 s on the box.
 `FrameCheck`: **all OK**, 178 s on the box. Named checks run one at a time, under the UXE2 box reservation, through the versioned batch-check/check-box scripts; the scripts' box lines record the remote run and copied logs.
 `MoneyPagesCheck`: **all OK**, 456 s on the box. `TimingCheck`: **all OK**; the versioned script routed this under-five-second check to the laptop at **43% committed** (its box line records the choice), as the brief's automatic routing requires. No timing budget is changed.
-`UiSteadyCheck`: **all OK** on the box, no new red.
+`UiSteadyCheck`: **all OK**, 537 s on the box, no new red.
+
+`KeptCheck`: **known red only**, batch exit **3**, 691 s on the box: exactly **two assertion failures**, both **KPB1**, zero new. The room for the eight sales at panel entry is absent, and the paper book consequently holds 0 of 6 required kinds. At month 5,626 the bank has equity 1.52986154e17 against weighted book 1.88010060e19 (**0.81%**, below the **4%** floor); preferred and the share offer still leave no room, so six of eight sales are refused. Both exact matcher/cause rows already exist at fork `d36f035c6` in known-reds.txt. The panel's dependence on that month's capital is queued KPB1; the Real Estate write-off swing is separately BRE1. The longest native Term 50 / Linked 30 sales pass. KGF1 did not recur here. No Kept, BankScreen, model or fixture rule was changed to pass this. The helper matched the log to the existing rows; [the suite](../studies/uxe2/checks/kept-suite.txt) is retained, and the same two rows go in the ship file.
+
+`KeptTimingCheck`: batch exit **0**, **soft-skipped**, not a performance measurement. Its exact line is [“SKIPPED soft timing: KeptTimingCheck: every section is a clock's verdict”](../studies/uxe2/checks/kept-timing.txt). Main's versioned runner uses `cbs.timing=soft`, so Timing.skip returns before JavaFX, city or rounds. The short check was routed to the laptop at 43% committed. No Timing or KeptTimingCheck code or budget changed, and no skip was introduced by UXE2.
 
 ## The uncertain sweep
 
