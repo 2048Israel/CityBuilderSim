@@ -74,7 +74,10 @@ for name in selected:
     quotes = [r['luxLanded']/r['luxPrice'] for r in rows]
     case = {'sha256':hashlib.sha256(path.read_bytes()).hexdigest(), 'months':len(rows),
             'procurementQuoteRatioRange':[min(quotes),max(quotes)],
-            'procurementRatioCapMonths':sum(q>1 for q in quotes), 'windows':{}}
+            'procurementRatioCapMonths':sum(q>1 for q in quotes),
+            'nativeAuditMax':{key:max(abs(r[key]) for r in rows)
+                              for key in ('poolResidual','poolRelative','householdResidual','householdRelative')},
+            'windows':{}}
     for label, native in windows.items():
         metrics = {}
         for key in ('consumption','bookedCounter','otherBookedConsumption','goods','housing','government','investment','netExports','dpi','luxSpend','mealSpend','wealthPlan','healthCost','educationCost','transitCost','healthFees','educationFees','transitFares'):
@@ -114,7 +117,7 @@ for name in selected:
                 if arm == 'meals':
                     ratios[-1]['totalMealsPctGdp'] = 100*(y['mealSpend']+totals['local'])/y['gdp']
             arm_summary[arm] = {key:statistics.median(r[key] for r in ratios) for key in ratios[0]}
-        case['windows'][label] = {'native':metrics,'arms':arm_summary}
+        case['windows'][label] = {'annualObservations':len(native),'native':metrics,'arms':arm_summary}
     summary[name] = case
     print(name, 'months', len(rows), 'annual', len(years), 'money laws and observation receipts passed')
 (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n', encoding='utf-8',newline='\n')
@@ -175,6 +178,13 @@ for name,window,label in labels:
             a['local']['consumptionPctGdp'],a['travel']['consumptionPctGdp'],a['mixed']['consumptionPctGdp'])
     lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
 lines += ['', 'The local/travel/mixed arms retain zero released household cash at the matched transaction. The cut-only arm retains the whole released-debit column. These side books recognize live payments and marginal procurement simultaneously at current quotes, using native C/GDP as a reference baseline. Native counter statements lag those payments by one month: the scenario ratios are illustrative sensitivities, not booking-aligned annual replacements or played economies.', '',
+          '| city/window | total meals at generous bound / native GDP | bound meals / BEA food services, times |',
+          '|---|---:|---:|']
+for name,window,label in labels:
+    a=summary[name]['windows'][window]['arms']['meals']
+    values=(a['totalMealsPctGdp'],a['totalMealsPctGdp']/(100*food_services))
+    lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
+lines += ['',
           '| city/window | neutral local receipts | neutral travel | neutral travel / BEA gross outward travel, times | 75/25 world cash change (negative means retained in city) |',
           '|---|---:|---:|---:|---:|']
 for name,window,label in labels:

@@ -234,3 +234,12 @@ The paid .4/inverse and total-meal columns are live-paid scale diagnostics.
 The report also refuses a nonpositive scenario annual GDP denominator
 rather than publishing an invalid ratio. The helper runs no JVM, changes
 no files and ends; the builder makes and reviews the edits.
+
+The generated report now shows total meals at the generous bound, not
+only extra receipts and retained cash. Its annual scenario denominator
+guard passes on the complete seed-0 case. It also retains the annual
+observation counts and maximum native monthly audit diagnostics in
+summary.json. The same-window historical comparison is explicit:
+LQ1 seed 0 counter/meals/C = 18.4/7.8/42.8% GDP; current m240–3996 =
+8.145/4.143/35.910%. No one intervening batch is assigned that change
+without a causal experiment.

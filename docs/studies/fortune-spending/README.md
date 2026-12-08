@@ -142,6 +142,16 @@ The reproducible `finding.py` comparison is deliberately red on native
 main when the median C/GDP falls below 67.6%; it is a design target,
 not a new conservation or save law.
 
+The earlier seed-0 headline used m240–3996: counter payments 18.4%,
+meals 7.8% and C 42.8% of GDP. In that **same window** today they are
+8.145%, 4.143% and 35.910%. The counter is below BEA other goods'
+9.528%, and meals are .988 times food services rather than about 1.9.
+The low aggregate consumption premise remains, but an oversized counter
+or meal bill cannot be assumed. These are changed background-city
+outcomes, not an identified effect of any single intervening batch.
+The formula comparison and differences in wealth attribution are stated
+above; neither is concealed by changing the annual window.
+
 ## 3. Reality: what the missing consumption contains
 
 The retained [BEA function extract](real-functions.csv) and
