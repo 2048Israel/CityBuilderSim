@@ -117,13 +117,24 @@ equality line. Section 1's four are the label null, "", 0 wide and hidden first.
 branch all 25 are OK (2 s). It is registered in AllChecks.HARNESSES and DISPLAY, with its row in docs/tree.md. CLAUDE.md's "114
 files" for ui/ is now 115.
 
-## 4. KCP1 and CPK1 (HO2's, not on main)
+## 4. KCP1 and CPK1 (HO2's, on main since 0.9.300)
 
-Neither is built here. KCP1 is KeptCheck 41's construction page. If its parting line is a gauge label emptied and hidden
-(`nowSays` or `foreignSays`, the segment bar's shape), the construction gauge's labels now come from `Kept.newLabel()` and it
-closes; once HO2 ships, KCP1's builder should run KeptCheck 41 on this mend first. CPK1 is ChainPictureCheck 7, 691 pixels a level
-apart along a ribbon edge. That is a pixel difference, and neither mend moves a pixel (section 2's pixel lines), so I expect this
-batch does not close it.
+★ **KCP1 stays queued: it needs a second mend, which is not this batch's.** The orchestrator said to take it only if KLB1's mend
+closes it. KeptCheck 41's construction page, on HO2's path at month 1316, keeps two parts where a fresh page has them at 0 x 0:
+- a hidden Region (#e6edf3, Palette.TEXT_HEAD) at 3 x 20, at (1141, 13). That is ConstructionScreen.Gauge's `now` mark, at
+  `TOP - 5` and `BAR_BAND + 10`.
+- the hidden empty label after it, which is `nowSays`.
+
+The cause is in `Gauge.layoutChildren()`. It lays `now` and `nowSays` out only while the queue is a figure
+(`if (!Double.isNaN(queue))`), and `foreign` and `foreignSays` only while there are foreign crews. A stalled month hides them and
+skips their layout, so the kept gauge keeps them at last month's place and size; a gauge built new never laid them out. KLB1 makes
+`nowSays` and `foreignSays` with `Kept.newLabel()`, so their emptied text line no longer adds its 15 px. That is half of it: the
+mark and the label keep their own last size and place. Recommended for KCP1: lay a hidden part out as a fresh gauge has it
+(`resizeRelocate(0, 0, 0, 0)`, as SegmentBar does its emptied labels since KP5), with a fixture of a gauge drawn with a queue,
+then stalled. KeptCheck 41's two rows stay as they are on the merged tree (section 5).
+
+**CPK1** (ChainPictureCheck 7, 691 pixels a level apart along a ribbon edge) is the orchestrator's laptop red and not this batch's.
+Neither mend moves a pixel (section 3's pixel lines), so I expect it neither closes nor worsens it.
 
 ## 5. The checks
 
