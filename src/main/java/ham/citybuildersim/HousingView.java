@@ -21,6 +21,8 @@ import java.util.Map;
  * parking, HO1's owners and common costs, RES5's listings. This is that model's month as figures, read and never recomputed:
  * every figure is a public getter's (HousingInventory, HousingMarket, HomeMarket, Parking, the landlords' Sector statement,
  * HouseholdBalance's owner bills); what this adds is sums of them, never a formula of its own. HousingPicture lays it out.
+ * Since HO5 it is also the study's HomeMarketView (homes()): who owns, the market the households buy in, the owners moving on,
+ * and the bank's card and mortgage books, for Household money and the Bank's Lending.
  *
  * WHAT THE MODEL DOES NOT HOLD, and this therefore does not show (the notes, docs/queue/REU1-notes.md): months to completion
  * by form (only the landlords' months of work on site, RealEstate.monthsOfWorkOnSite()); the households left out for a layout
@@ -336,5 +338,173 @@ public final class HousingView {
             iu += q.includedUsed(); d += q.demand(); u += q.unserved(); r += q.receipts(); cash += q.commonCash(); call += q.callDue();
         }
         return new Parked(n, s, i, l, v, pb, pu, iu, d, u, r, cash, call, p.realEstateReceipts(), p.noSupply(), p.fullPool(), p.pricedOut());
+    }
+
+    /* ===== THE HOUSEHOLDS' HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, the market they buy in, the
+       owners who move on, and the bank's two books on them, for the Household money page and the Bank tab's Lending =====
+       The study named a pure HomeMarketView for the two screens; REU1's view already read the listings, the sales by seller and the
+       owners' bills, so HO5 extends it (docs/queue/HO2-notes.md 5): what these add is sums of public getters, never a price. */
+
+    /**
+     * Who owns the home they live in (HO5), from the cells (HouseholdBalance.cells()): households and owners (Household.owners())
+     * by the stage the market's buyers want to own by (DebtStatistics.stage(): the young, the established, the retired whether
+     * senior or elder, and the rest, who neither buy nor sell), and the owners' book from their positions (Household.homePositions(),
+     * per household of a cell, times its households).
+     *
+     * @param insured    what the owners owe on insured loans (HouseholdBalance.homeMortgageBalance(true))
+     * @param uninsured  ...on loans not insured, with what is still owed on homes that are gone (homeMortgageBalance(false))
+     * @param lostOwed   ...of which on homes that are gone (lostHomeBalance()): a debt no home secures
+     * @param rateWeight the positions' rate x balance, every loan: over the balance, the book's mean rate a year
+     * @param payment    the loans' level payments a month
+     * @param homesOwned the homes the owners hold (a count), and `homesBehind` of them in arrears
+     * @param arrears    what the owners are behind on: the loan's interest, the common fees, the property tax and the upkeep, on the
+     *                   homes standing and on those lost to a disaster that they still owe for
+     * @param homeValue  what the homes owned are worth at their class's quote (HomeMarket.quote())
+     */
+    public record Owning(double households, double owners, double young, double youngOwners, double established, double establishedOwners,
+                         double retired, double retiredOwners, double others, double othersOwners,
+                         double insured, double uninsured, double lostOwed, double rateWeight, double payment,
+                         double homesOwned, double homesBehind, double arrears, double homeValue) {
+        public double renters() { return Math.max(0, households - owners); }
+        /** The share of the households that own their home. */
+        public double share() { return households > DUST ? owners / households : 0; }
+        public double youngShare() { return young > DUST ? youngOwners / young : 0; }
+        public double establishedShare() { return established > DUST ? establishedOwners / established : 0; }
+        public double retiredShare() { return retired > DUST ? retiredOwners / retired : 0; }
+        /** Everything the owners owe on their homes, the gone ones' too. */
+        public double owed() { return insured + uninsured; }
+        /** ...on the homes they still hold. */
+        public double owedOnStanding() { return Math.max(0, insured + uninsured - lostOwed); }
+        /** The book's mean rate a year, balance-weighted; 0 with nothing owed. */
+        public double bookRate() { return owed() > 0 ? rateWeight / owed() : 0; }
+        /** The share of the homes owned that are behind on their bills. */
+        public double behindShare() { return homesOwned > DUST ? homesBehind / homesOwned : 0; }
+        /** What the owners owe on the homes they hold over what those homes are worth: the book's loan to value. */
+        public double loanToValue() { return homeValue > 0 ? owedOnStanding() / homeValue : 0; }
+    }
+
+    /**
+     * The home market as the people meet it (HO5): what a home costs, against what a household earns, what the month sold and what
+     * stands listed, and the owners whose stage moved them on (HO2's trades).
+     *
+     * @param price      the homes' mean quote, over the classes priced, weighted by the homes of each standing (Home.quote(), Home.homes())
+     * @param priced     the homes standing in the classes priced
+     * @param soldHomes  homes sold this month by every seller, and `soldValue` what they fetched (Sales, HomeMarket.closedHomes/Value)
+     * @param listed     the homes listed for sale (View.listedHomes(): the exits, the cohorts and Real Estate's ordinary lots)
+     * @param income     a household's gross pay a year: the month's wages and pensions (HouseholdAccounts.getWages(), getPensions())
+     *                   x 12 over the households (Owning.households())
+     * @param stageHomes the homes the month's stage movers carried into the cells that buy (HomeMarket.STAGE_HOMES), and of those the
+     *                   traders sought another door for (TRADERS_SEEKING), bought one (TRADERS_BOUGHT) or found none and kept theirs
+     *                   (TRADERS_KEPT); the homes put up to trade up and down (TRADED_UP, TRADED_DOWN); what their sales left the sellers
+     *                   once their loans were paid (NET_TRADE)
+     * @param rateInsured a new mortgage's rate a year today, insured (HomeMarket.rate()), and `rateUninsured` not
+     */
+    public record Market(double price, double priced, double soldHomes, double soldValue, double listed, double income,
+                         double stageHomes, double seeking, double bought, double kept, double tradedUp, double tradedDown, double netTrade,
+                         double rateInsured, double rateUninsured) {
+        /** What a home sold for this month, on the mean; 0 with none sold. */
+        public double soldAt() { return soldHomes > DUST ? soldValue / soldHomes : 0; }
+        /** The mean home's price over a household's gross pay a year: the years of pay a home costs; 0 with no price or no pay. */
+        public double priceOverIncome() { return price > 0 && income > 0 ? price / income : 0; }
+        /** The months the homes listed would take to sell at this month's sales (months' supply); infinite with none sold. */
+        public double monthsForSale() { return soldHomes > DUST ? listed / soldHomes : Double.POSITIVE_INFINITY; }
+    }
+
+    /**
+     * The bank's two books on the households (HO5): the card (Bank's household book less its home mortgages) and the home mortgages
+     * (Bank.getHomeMortgageBook(): the owners' loans and those still owed on the homes the sellers who must hold, HomeMarket.cohortLoans()).
+     *
+     * @param cardRate   the card's base rate a year today (Bank.cardRate() at the policy rate), under `cardCap`, the city's cap (CreditRules)
+     * @param cardLate   the card debt of the families late on their minimums (Bank.getHouseholdWatchedDebt()), `cardAllowance` set aside
+     * @param cardDrawn  drawn on the cards this month (Bank.getLentToHouseholds()), `cardRepaid` repaid, `chargedOff` discharged in
+     *                   bankruptcy (HouseholdBalance.getWrittenOff())
+     * @param cohortsOwe what is still owed on the homes the estates, leavers and defaulters hold until they are sold (cohortLoans(true + false))
+     * @param lent       lent on homes this month (Bank.getHomeLent()), `repaid` repaid, `interest` paid, `writtenOff` the bank's loss on
+     *                   homes not insured, `claimed` what the treasury paid the bank for insured losses (HomeMarket.insuranceClaimed())
+     * @param defaultsSold the homes sold this month because their owners defaulted (HomeMarket.closedHomes() of Kind.DEFAULT)
+     */
+    public record Credit(double cardBook, double cardRate, double cardCap, double cardLate, double cardAllowance, double cardDrawn,
+                         double cardRepaid, double chargedOff, int stage,
+                         double mortgageBook, double insuredBook, double cohortsOwe, double lent, double repaid, double interest,
+                         double writtenOff, double claimed, double defaultsSold) {
+        public double uninsuredBook() { return Math.max(0, mortgageBook - insuredBook); }
+        /** The share of the card book that is late. */
+        public double lateShare() { return cardBook > 0 ? cardLate / cardBook : 0; }
+    }
+
+    /** The households' homes at once: the city's homes (the View), who owns, the market and the bank's books. */
+    public record Homes(View view, Owning owning, Market market, Credit credit) { }
+
+    /** The households' homes this month (pure): what Household money and the Bank's Lending draw. */
+    public static Homes homes(Game game) {
+        View v = of(game);
+        Owning o = owning(game);
+        return new Homes(v, o, market(game, v, o), credit(game));
+    }
+
+    /** Who owns, from the cells (pure). */
+    public static Owning owning(Game game) {
+        HouseholdBalance bal = game.getHouseholdBalance();
+        HomeMarket market = game.getSectors().realEstate().homeMarket();
+        double[] h = new double[4], own = new double[4];
+        double rate = 0, payment = 0, homes = 0, behind = 0, arrears = 0, value = 0;
+        for (Household c : bal.cells()) {
+            double n = c.households();
+            if (!(n > 0)) continue;
+            int s = switch (DebtStatistics.stage(c)) {
+                case YOUNG -> 0;
+                case ESTABLISHED -> 1;
+                case SENIOR, ELDER -> 2;
+                case OTHER -> 3;
+            };
+            h[s] += n;
+            own[s] += c.owners() * n;
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet()) {
+                Household.HomeKey k = e.getKey();
+                Household.HomePosition p = e.getValue();
+                rate += p.rateWeight * n;
+                payment += p.payment * n;
+                // A home lost to a disaster keeps what its owner was behind on (HomeMarket carries it to the lost key, the balance bills its
+                // cure), as owed() keeps its loan: its arrears count; it is no home to count, to be behind on or to price.
+                arrears += (p.owedLoan + p.owedFee + p.owedTax + p.owedCost) * n;
+                if (k.lost()) continue;
+                homes += p.homes * n;
+                behind += p.behind * n;
+                value += p.homes * n * market.quote(new Key(k.recipe(), k.dwelling()));
+            }
+        }
+        return new Owning(h[0] + h[1] + h[2] + h[3], own[0] + own[1] + own[2] + own[3], h[0], own[0], h[1], own[1], h[2], own[2], h[3], own[3],
+                bal.homeMortgageBalance(true), bal.homeMortgageBalance(false), bal.lostHomeBalance(), rate, payment, homes, behind, arrears, value);
+    }
+
+    /** The market as the people meet it (pure): the view's classes, listings and sales, the households' pay, HO2's flows. */
+    public static Market market(Game game, View v, Owning o) {
+        HomeMarket homes = game.getSectors().realEstate().homeMarket();
+        HouseholdAccounts accounts = game.getHouseholds();
+        double priced = 0, worth = 0;
+        for (Form f : v.forms()) for (Home h : f.classes()) {
+            if (!(h.quote() > 0) || !(h.homes() > 0)) continue;
+            priced += h.homes();
+            worth += h.homes() * h.quote();
+        }
+        double pay = accounts == null ? 0 : (accounts.getWages() + accounts.getPensions()) * 12;
+        return new Market(priced > 0 ? worth / priced : 0, priced, v.sales().soldHomes(), v.sales().soldValue(), v.listedHomes(),
+                o.households() > DUST ? pay / o.households() : 0,
+                homes.flow(HomeMarket.STAGE_HOMES), homes.flow(HomeMarket.TRADERS_SEEKING), homes.flow(HomeMarket.TRADERS_BOUGHT),
+                homes.flow(HomeMarket.TRADERS_KEPT), homes.flow(HomeMarket.TRADED_UP), homes.flow(HomeMarket.TRADED_DOWN),
+                homes.flow(HomeMarket.NET_TRADE), homes.rate(game, true), homes.rate(game, false));
+    }
+
+    /** The bank's books on the households (pure). */
+    public static Credit credit(Game game) {
+        Bank bank = game.getBank();
+        HomeMarket homes = game.getSectors().realEstate().homeMarket();
+        HouseholdBalance bal = game.getHouseholdBalance();
+        return new Credit(bank.getCardBook(), bank.cardRate(game.getDebtManager().getPolicyRate()), bank.credit().cardRateCap(),
+                bank.getHouseholdWatchedDebt(), bank.getHouseholdAllowance(), bank.getLentToHouseholds(), bank.getRepaidByHouseholds(),
+                bal.getWrittenOff(), bank.getHouseholdStage(),
+                bank.getHomeMortgageBook(), bank.getInsuredHomeMortgageBook(), homes.cohortLoans(true) + homes.cohortLoans(false),
+                bank.getHomeLent(), bank.getHomeRepaid(), bank.getHomeInterest(), bank.getHomeWrittenOff(), homes.insuranceClaimed(),
+                homes.closedHomes(1 + HomeMarket.Kind.DEFAULT.ordinal()));
     }
 }

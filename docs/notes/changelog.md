@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.302 — HO5, The home market and the household's books on the screens — 2026-12-08, ready, see docs/queue/HO5-notes.md
+Household money gains THEIR HOMES under the families' debt: how many own and rent, what a home costs at the month's price,
+how many years of a household's gross pay that is, the month's sales and how many months the homes for sale would take to
+sell, who owns by stage of life against the share who would, what the owners owe against what their homes are worth, and
+the owners who traded up or down. The Bank's Lending gains the families' two books under the borrowers, THE FAMILIES'
+CARDS and THE FAMILIES' MORTGAGES: each book, its rate, what is late or behind, and the month's lending, repaying and
+losses. Every figure comes from HousingView.homes(), REU1's view extended to the owners, the market and the bank's books,
+and both pages keep their nodes and scroll across the month (KeptCheck 115). HousingViewCheck 11-13 pin each figure to
+its getter on a city that causes it; MoneyPagesCheck 17 the books' words. UI only: the trace does not move.
+
 ### 0.9.301 — KLB1, UI: a kept node keeps the layout of its last use — 2026-12-07, ready, see docs/queue/KLB1-notes.md
 UI: two states of JavaFX 21's own that no draw sets, mended in Kept's factories (RES5's dry run, KeptCheck 31 and SectorPictureCheck 8).
 A label emptied after it had words keeps its skin's wrap size, so its empty line went unclipped (a hidden segment label 0 x 15 kept,

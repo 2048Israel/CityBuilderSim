@@ -4159,6 +4159,15 @@ final class PeopleScreen {
                 Kept.scope("debt head", () -> sectionHead("HOUSEHOLD DEBT", hint("who carries a balance, and who struggles to pay"))),
                 Kept.scope("debt", this::debtCard));
 
+        // THEIR HOMES (HO5): the model's one reading of who owns and the market, taken once for the draw.
+        HousingView.Homes housing = HousingView.homes(ui.game);
+        page.getChildren().addAll(
+                Kept.scope("homes head", () -> sectionHead("THEIR HOMES", hint("who owns, what a home costs, and the owners moving on"))),
+                Kept.scope("homes", () -> homeCards(housing)),
+                Kept.scope("homes stages", () -> homeStagesCard(housing)),
+                Kept.scope("homes book", () -> sentence(ownersBook(housing), Palette.TEXT_MUTED)),
+                Kept.scope("homes moving", () -> sentence(movingOn(housing), Palette.TEXT_MUTED)));
+
         ui.setPage(page);
     }
 
@@ -4300,6 +4309,13 @@ final class PeopleScreen {
         column.getChildren().add(Kept.scope("debt head", () -> PanelPieces.heading("HOUSEHOLD DEBT", null, "who carries a balance, and who struggles to pay")));
         column.getChildren().add(Kept.scope("debt", this::panelDebt));
         column.getChildren().add(Kept.scope("debt table", () -> PanelPieces.openWide(ui, DEBT_WIDE, null)));
+        // THEIR HOMES (HO5): the model's one reading of who owns and the market, taken once for the draw.
+        HousingView.Homes housing = HousingView.homes(ui.game);
+        column.getChildren().add(Kept.scope("homes head", () -> PanelPieces.heading("THEIR HOMES", null, "who owns, what a home costs, and the owners moving on")));
+        column.getChildren().add(Kept.scope("homes", () -> homeFigureRow(housing)));
+        column.getChildren().add(Kept.scope("homes stages", () -> homeStageRows(housing)));
+        column.getChildren().add(Kept.scope("homes book", () -> PanelPieces.sentence(ownersBook(housing), Palette.TEXT_MUTED)));
+        column.getChildren().add(Kept.scope("homes moving", () -> PanelPieces.sentence(movingOn(housing), Palette.TEXT_MUTED)));
 
         javafx.scene.layout.FlowPane tabs = Kept.scope("pages", () -> PanelPieces.tabs(PANEL_PAGES, PANEL_PAGES[1], name -> {
             if (name.equals(PANEL_PAGES[0])) showPopulationInfoMenu();
@@ -4852,6 +4868,164 @@ final class PeopleScreen {
         List<PanelPieces.Figure> figures = new ArrayList<>();
         for (PutBy p : putBy(bal)) figures.add(PanelPieces.Figure.of(p.label(), p.value(), p.tone(), p.note()).to(p.info(), null));
         return PanelPieces.figures(figures);
+    }
+
+    /* ===== THEIR HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, what a home costs against what a household earns, the market, and the owners whose stage moved them on =====
+       Every figure is HousingView.homes()'s, through its records' getters; what is said here is the words. The methods that say them make no node
+       (a probe reads every word), and the drawing sets them out in both forms. */
+
+    /** The (i) of OWN THEIR HOME: who is counted, and the rest. */
+    static final String OWN_INFO = "The households that own the home they live in, over every household in the city; the rest rent. "
+            + "The stages below say how far each has come against how far the market's buyers would take it.";
+
+    /** The (i) of A HOME COSTS: how the price is struck. */
+    static final String HOME_COST_INFO = "The mean quote of the homes standing, each class's price weighted by the homes of that class. "
+            + "Under it is the mean price the month's sales fetched, which can sit above or below the quote.";
+
+    /** The (i) of PRICE OVER PAY: the years of a household's pay a home costs. */
+    static final String PRICE_OVER_PAY_INFO = "The years of a household's wages and pensions a home costs: the mean home's price over "
+            + "what the mean household earns in a year, gross. The higher it stands, the fewer can buy.";
+
+    /** The (i) of HOMES SOLD: what counts as a sale, and months' supply. */
+    static final String HOMES_SOLD_INFO = "Homes sold this month by every seller: owners moving on, estates, leavers, defaulters and Real Estate's own lots. "
+            + "Months' supply is the homes listed over the month's sales: how long the listings would take to clear at this pace.";
+
+    /** The (i) of the stage rows: the bar, and its mark. */
+    static final String HOME_STAGES_INFO = "The share of each stage's households that own their home, as the bar. The mark is the share the market's "
+            + "buyers would take that stage to; a stage under its mark has buyers still to come, one over it has sellers.";
+
+    /** A count of homes or households, which the model holds as numbers that need not be whole: under 10 with one decimal, else whole with grouping. */
+    static String homeCount(double n) {
+        return n < 10 ? String.format("%.1f", Math.max(0, n)) : formatter.format(Math.round(n));
+    }
+
+    /** A count in a figure's note, which has one line of a panel's width: from 100,000 short ("1.2M"), else as homeCount. */
+    private static String noteCount(double n) {
+        return n >= 100_000 ? Money.shortNumber(n) : homeCount(n);
+    }
+
+    /** A share as a percent: under 10 with one decimal, else whole. */
+    private static String homeShare(double share) {
+        double pct = share * 100;
+        return pct < 10 ? String.format("%.1f%%", pct) : String.format("%.0f%%", pct);
+    }
+
+    /** Model money as the page writes it. */
+    private static String homeMoney(double model) {
+        return tightMoney(toDollars(model));
+    }
+
+    /** The four figures of THEIR HOMES, from the model's own sums: who owns, what a home costs, the years of pay it takes, and the month's sales. */
+    List<PutBy> homeFigures(HousingView.Homes h) {
+        HousingView.Owning o = h.owning();
+        HousingView.Market m = h.market();
+        String months = Double.isFinite(m.monthsForSale()) ? homeCount(m.monthsForSale()) + " months' supply" : "none sold";
+        return List.of(
+                new PutBy("OWN THEIR HOME", homeShare(o.share()), Palette.TEXT_HEAD,
+                        noteCount(o.owners()) + " of " + noteCount(o.households()) + " households · " + noteCount(o.renters()) + " rent", OWN_INFO),
+                new PutBy("A HOME COSTS", m.price() > 0 ? homeMoney(m.price()) : "-", Palette.TEXT_HEAD,
+                        m.soldAt() > 0 ? "sold at " + homeMoney(m.soldAt()) + " this month" : "none sold this month", HOME_COST_INFO),
+                new PutBy("PRICE OVER PAY", m.priceOverIncome() > 0 ? String.format("%.1f years", m.priceOverIncome()) : "-", Palette.TEXT_HEAD,
+                        m.income() > 0 ? "of a household's gross pay, " + homeMoney(m.income()) + " a year" : "no household pay to set it against", PRICE_OVER_PAY_INFO),
+                new PutBy("HOMES SOLD", homeCount(m.soldHomes()), Palette.TEXT_HEAD,
+                        homeCount(m.listed()) + " listed · " + months, HOMES_SOLD_INFO));
+    }
+
+    /** One stage's row: its name, the households and owners in it, the share of them that own, and the share the market's buyers would take it to. */
+    record HomeStage(String name, double households, double owners, double share, double wanted) { }
+
+    /** The three stages the market's buyers go by - the young, the established, the retired - with who owns in each and the share wanted. */
+    List<HomeStage> homeStages(HousingView.Homes h) {
+        HousingView.Owning o = h.owning();
+        return List.of(
+                new HomeStage("Young", o.young(), o.youngOwners(), o.youngShare(), HomeMarket.WANT_YOUNG),
+                new HomeStage("Established", o.established(), o.establishedOwners(), o.establishedShare(), HomeMarket.WANT_ESTABLISHED),
+                new HomeStage("Retired", o.retired(), o.retiredOwners(), o.retiredShare(), HomeMarket.WANT_RETIRED));
+    }
+
+    /** What a stage row says at its right: the share that own, and the share that would. */
+    String stageWords(HomeStage s) {
+        return (s.households() > 0 ? homeShare(s.share()) + " own" : "no households") + " · " + homeShare(s.wanted()) + " would";
+    }
+
+    /** What the mark and the bar of a stage row say when the pointer rests on them. */
+    String stageTip(HomeStage s) {
+        return s.name() + ": " + homeCount(s.owners()) + " of " + homeCount(s.households()) + " households own their home; the market's buyers would take it to "
+                + homeShare(s.wanted());
+    }
+
+    /** What the owners owe on their homes: the book, its rate, the homes behind, what the homes are worth - one sentence; with no owner, nobody. */
+    String ownersBook(HousingView.Homes h) {
+        HousingView.Owning o = h.owning();
+        if (!(o.owners() > 0)) return "Nobody in the city owns a home yet.";
+        // The arrears whenever there are any: a home a disaster took leaves what its owner was behind on (HousingView.owning()).
+        String behind = (o.homesBehind() > 0
+                ? homeCount(o.homesBehind()) + " of the " + homeCount(o.homesOwned()) + " homes owned (" + homeShare(o.behindShare()) + ") are behind"
+                : "no home owned is behind")
+                + (o.arrears() > 0 ? ", and the owners owe " + homeMoney(o.arrears()) + " in arrears" : "");
+        // The loan to value is what is owed on the homes still standing over what they are worth (owedOnStanding), said as such.
+        return "The owners owe " + homeMoney(o.owed()) + " on their homes, " + homeMoney(o.insured()) + " of it insured by the city, at a mean rate of " + ratePerYear(o.bookRate())
+                + "; " + behind + ". The homes owned are worth " + homeMoney(o.homeValue()) + " against " + homeMoney(o.owedOnStanding()) + " owed on them, a loan to value of "
+                + homeShare(o.loanToValue()) + ".";
+    }
+
+    /** The month's stage traders: the owners whose stage moved them on, and what became of the homes they sought. */
+    String movingOn(HousingView.Homes h) {
+        HousingView.Market m = h.market();
+        if (!(m.stageHomes() > 0)) return "No owner's stage moved them on this month.";
+        return homeCount(m.stageHomes()) + " homes moved stage with their owners; " + homeCount(m.seeking()) + " sought another door: "
+                + homeCount(m.bought()) + " bought one (" + homeCount(m.tradedUp()) + " traded up, " + homeCount(m.tradedDown()) + " down) and "
+                + homeCount(m.kept()) + " kept theirs; their sales left the sellers " + homeMoney(m.netTrade()) + ".";
+    }
+
+    /** THEIR HOMES' figures: who owns, what a home costs, the years of pay, the month's sales. */
+    javafx.scene.layout.GridPane homeCards(HousingView.Homes h) {
+        javafx.scene.layout.GridPane row = equalColumns(4, TILE_GAP);
+        List<PutBy> figures = homeFigures(h);
+        for (int i = 0; i < figures.size(); i++) {
+            PutBy p = figures.get(i);
+            row.add(Kept.scope(p.label(), () -> statCard(p.label(), p.value(), p.tone(), p.note(), p.info())), i, 0);
+        }
+        return row;
+    }
+
+    /** ...as the panel's figures in one row, with each (i) as the tooltip. */
+    private javafx.scene.layout.GridPane homeFigureRow(HousingView.Homes h) {
+        List<PanelPieces.Figure> figures = new ArrayList<>();
+        for (PutBy p : homeFigures(h)) figures.add(PanelPieces.Figure.of(p.label(), p.value(), p.tone(), p.note()).to(p.info(), null));
+        return PanelPieces.figures(figures);
+    }
+
+    /** The three stage rows, each a scope: a name and what it says over a bar of the share that own, with a mark at the share that would. */
+    private VBox homeStageRows(HousingView.Homes h) {
+        VBox rows = Kept.column(2);
+        for (HomeStage s : homeStages(h)) rows.getChildren().add(Kept.scope("stage:" + s.name(), () -> homeStageRow(s)));
+        return rows;
+    }
+
+    private VBox homeStageRow(HomeStage s) {
+        Label name = words(s.name(), Palette.SIZE_BODY, Palette.TEXT_BODY);
+        name.setMinWidth(SHORT_NAME);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        HBox.setHgrow(name, Priority.ALWAYS);
+        name.setMaxWidth(Double.MAX_VALUE);
+        Label said = Kept.label(stageWords(s));
+        said.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        said.setMinWidth(Region.USE_PREF_SIZE);
+        said.setAlignment(Pos.CENTER_RIGHT);
+        HBox top = Kept.row(10, name, said);
+        top.setAlignment(Pos.CENTER_LEFT);
+        SegmentBar bar = segmentBar(List.of(Segment.of(s.share(), Palette.PEOPLE)), 1,
+                List.of(new Tick(s.wanted(), Palette.TEXT_HEAD, 2, null, stageTip(s))), 0, 10);
+        bar.setMinWidth(40);
+        return shortRow(top, bar);
+    }
+
+    /** THEIR HOMES' stage rows in Wide: a card of its own, with the bar's and the mark's (i). */
+    private VBox homeStagesCard(HousingView.Homes h) {
+        VBox c = card(6);
+        c.getChildren().addAll(cardHead("WHO OWNS, BY STAGE", HOME_STAGES_INFO), homeStageRows(h));
+        return c;
     }
 
     /**

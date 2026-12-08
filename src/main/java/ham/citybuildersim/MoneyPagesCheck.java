@@ -92,6 +92,10 @@ import javafx.scene.control.Labeled;
  *      opening Partners, the month's line saying the partners' month does not foot to the balance of payments yet, no name wrapping to cut its figure, today's figures still on the page; and
  *      Partners' panel table, on a city whose figures are written wide, with no figure column narrower than its widest figure (on the table and on a nation's goods).
  *
+ *  17. THE FAMILIES' TWO BOOKS ON LENDING (HO5): THE FAMILIES' CARDS and THE FAMILIES' MORTGAGES are on the page, in the panel and wide, and each line says what the card writes for
+ *      HousingView's figure (the card's book and rate under its cap, what is late, set aside, drawn and repaid; the mortgages insured and not, owed by the owners and on homes for sale,
+ *      their rate, and the month's lending on homes), a line of nothing is left out where the card leaves it out (the panel's, and a desk line's in both forms), and the page says each line once.
+ *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
 public class MoneyPagesCheck {
@@ -165,6 +169,7 @@ public class MoneyPagesCheck {
         if (runs(14)) centralBooks();
         if (runs(15)) tradeOverviewAndVault();
         if (runs(16)) tradeByPartner();
+        if (runs(17)) familiesBooks();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -2300,6 +2305,192 @@ public class MoneyPagesCheck {
         List<String> words = b.words();
         int at = words.indexOf(word);
         return at < 0 || at + 1 >= words.size() ? "" : words.get(at + 1);
+    }
+
+    /* ===== 17. the families' two books on Lending (HO5) ===== */
+
+    /** The two cards' titles on Lending, and the caption under the big figure of each (BankScreen.cardBookCard(), mortgageBookCard()). */
+    static final String CARDS = "THE FAMILIES' CARDS", CARDS_OWED = "owed on the families' cards", MORTGAGES = "THE FAMILIES' MORTGAGES", MORTGAGES_OWED = "owed on the families' homes";
+
+    /** A figure over this is something on any card; one under SAME is nothing; between, the card's own line of nothing decides and this check asserts only the words of the line if it is drawn. */
+    static final double SOMETHING = .01;
+
+    /** How a card draws a line: always; a line of money (wide always, in the panel only for something); a line of words (in the panel only for a figure over nothing); a desk line (only for something, in both forms). */
+    enum Shows { ALWAYS, MONEY, WORDS, DESK, ABOVE, COUNT }
+
+    /** One line of a card as the card writes it for the view's figure: its label, its value, how it is drawn, the figure it is drawn for, and whether it is a line no other card of Lending writes. */
+    record Say(String label, String value, Shows rule, double figure, boolean alone) {
+        /** Whether the card draws it in this form: null where the figure is too near nothing to say which. */
+        Boolean drawn(boolean wide) {
+            boolean something = Math.abs(figure) > SOMETHING, nothing = Math.abs(figure) < SAME;
+            return switch (rule) {
+                case ALWAYS -> Boolean.TRUE;
+                case MONEY -> wide ? Boolean.TRUE : something ? Boolean.TRUE : nothing ? Boolean.FALSE : null;
+                case WORDS -> wide ? Boolean.TRUE : figure > 0;
+                case DESK -> something ? Boolean.TRUE : nothing ? Boolean.FALSE : null;
+                case ABOVE -> figure > 0;
+                case COUNT -> figure >= MoneyBench.SOME_HOMES;
+            };
+        }
+    }
+
+    /** The card's lines as the view's figures give them. */
+    static List<Say> cardSays(HousingView.Credit k) {
+        return List.of(
+                new Say("Its rate today", Money.ratePerYear(k.cardRate()) + " · the cap " + Money.ratePct(k.cardCap()), Shows.ALWAYS, 1, true),
+                new Say("Late on their minimums", MoneyBench.full(k.cardLate()) + " · " + Money.share1(k.lateShare()) + " of the book", Shows.WORDS, k.cardLate(), true),
+                new Say("Set aside against it", MoneyBench.full(k.cardAllowance()), Shows.MONEY, k.cardAllowance(), true),
+                new Say("Drawn this month", MoneyBench.full(k.cardDrawn()), Shows.MONEY, k.cardDrawn(), true),
+                new Say("Repaid this month", MoneyBench.full(k.cardRepaid()), Shows.MONEY, k.cardRepaid(), true),
+                new Say("Discharged in bankruptcy this month", MoneyBench.full(k.chargedOff()), Shows.ABOVE, k.chargedOff(), true));
+    }
+
+    /** ...and the mortgage book's. */
+    static List<Say> mortgageSays(HousingView.Credit k, HousingView.Owning o) {
+        return List.of(
+                new Say("Insured by the city", MoneyBench.full(k.insuredBook()), Shows.MONEY, k.insuredBook(), false),
+                new Say("Not insured", MoneyBench.full(k.uninsuredBook()), Shows.MONEY, k.uninsuredBook(), true),
+                new Say("Owed by the owners", MoneyBench.full(o.owed()), Shows.MONEY, o.owed(), true),
+                new Say("Owed on homes for sale", MoneyBench.full(k.cohortsOwe()), Shows.MONEY, k.cohortsOwe(), true),
+                new Say("Its rate", Money.ratePerYear(o.bookRate()), Shows.ALWAYS, 1, true),
+                new Say("Loan to value", Money.share1(o.loanToValue()), Shows.ABOVE, o.homeValue(), true),
+                new Say("Homes behind", MoneyBench.homeCount(o.homesBehind()) + " · " + Money.share1(o.behindShare()), Shows.WORDS, o.homesBehind(), true),
+                new Say("In arrears", MoneyBench.full(o.arrears()), Shows.MONEY, o.arrears(), true),
+                new Say("Lent on homes this month", MoneyBench.full(k.lent()), Shows.DESK, k.lent(), true),
+                new Say("Repaid on homes this month", MoneyBench.full(k.repaid()), Shows.DESK, k.repaid(), true),
+                new Say("Interest on homes this month", MoneyBench.full(k.interest()), Shows.DESK, k.interest(), true),
+                new Say("Homes sold in default this month", MoneyBench.homeCount(k.defaultsSold()), Shows.COUNT, k.defaultsSold(), true),
+                new Say("Lost on homes not insured", MoneyBench.full(k.writtenOff()), Shows.DESK, k.writtenOff(), true),
+                new Say("Claimed from the city's insurance", MoneyBench.full(k.claimed()), Shows.DESK, k.claimed(), true));
+    }
+
+    /** The mortgage card's two lines of words with no label of their own: a new loan's two rates, and under the loan to value what it divides, the debt on the homes standing over what they are worth. */
+    static void mortgageLinesSaid(String state, String form, List<String> card, HousingView.Homes h) {
+        String rates = "· a new loan today: " + Money.ratePerYear(h.market().rateInsured()) + " insured, " + Money.ratePerYear(h.market().rateUninsured()) + " not";
+        check("the families' mortgages say a new loan's two rates as the view has them" + state + form, card.contains(rates), rates + " in " + card);
+        String worth = MoneyBench.money(h.owning().owedOnStanding()) + " owed on homes worth " + MoneyBench.money(h.owning().homeValue());
+        if (h.owning().homeValue() > 0)
+            check("...and under the loan to value, the debt on the homes standing and what they are worth" + state + form, card.contains(worth), worth + " in " + card);
+        else
+            check("...and with no home worth anything, no loan to value and no worth under it" + state + form, card.stream().noneMatch(w -> w.contains(" owed on homes worth ")), String.valueOf(card));
+    }
+
+    /** The words of a card: from its title to the next card's (or the page's end). */
+    static List<String> cardWords(List<String> page, String title, String... until) {
+        int from = page.indexOf(title), to = page.size();
+        if (from < 0) return List.of();
+        for (String u : until) {
+            int at = page.subList(from + 1, page.size()).indexOf(u);
+            if (at >= 0 && from + 1 + at < to) to = from + 1 + at;
+        }
+        return page.subList(from, to);
+    }
+
+    /** One card against the view: the big figure under its caption, then each line it draws as the view's figure is written, and each it leaves out. */
+    static void cardSaid(String what, String state, String form, boolean wide, List<String> page, List<String> card, String caption, String big, List<Say> says) {
+        int cap = card.indexOf(caption);
+        check(what + " say their big figure as the view has it" + state + form, cap > 0 && big.equals(card.get(cap - 1)), cap > 0 ? card.get(cap - 1) + " against " + big : "no caption " + caption + " in " + card);
+        for (Say s : says) {
+            int at = card.indexOf(s.label());
+            String says1 = at < 0 || at + 1 >= card.size() ? null : card.get(at + 1);
+            Boolean drawn = s.drawn(wide);
+            String words = what + " say \"" + s.label() + "\" as the view has it" + state + form;
+            if (drawn == null) {
+                out.println("  (\"" + s.label() + "\" is " + s.figure() + ", too near nothing to say whether the card draws it" + state + form + ": " + (says1 == null ? "it does not" : "it says " + says1) + ")");
+                if (says1 != null) check(words, s.value().equals(says1), says1 + " against " + s.value());
+            } else if (drawn) {
+                check(words, s.value().equals(says1), says1 + " against " + s.value());
+                if (s.alone()) check("...and the page says \"" + s.label() + "\" once" + state + form, count(page, s.label()) == 1, String.valueOf(count(page, s.label())));
+            } else {
+                check(what + " leave out \"" + s.label() + "\", a line of nothing" + state + form, at < 0 && (!s.alone() || count(page, s.label()) == 0), s.figure() + " " + says1);
+            }
+        }
+    }
+
+    /** What Lending's two cards of the families say now, against the view's figures at this moment. */
+    static void booksSaid(String state, String form, boolean wide) throws Exception {
+        HousingView.Homes h = FollowBench.fx(() -> HousingView.homes(g));
+        HousingView.Credit k = h.credit();
+        List<String> page = b.words();
+        check("Lending carries both titles, the cards' and the mortgages'" + state + form, page.contains(CARDS) && page.contains(MORTGAGES) && page.indexOf(CARDS) < page.indexOf(MORTGAGES),
+                page.contains(CARDS) + " " + page.contains(MORTGAGES));
+        cardSaid("the families' cards", state, form, wide, page, cardWords(page, CARDS, MORTGAGES), CARDS_OWED, MoneyBench.money(k.cardBook()), cardSays(k));
+        List<String> mortgages = cardWords(page, MORTGAGES, "SET ASIDE", "WRITTEN OFF");
+        cardSaid("the families' mortgages", state, form, wide, page, mortgages, MORTGAGES_OWED, MoneyBench.money(k.mortgageBook()), mortgageSays(k, h.owning()));
+        mortgageLinesSaid(state, form, mortgages, h);
+    }
+
+    /** What the month lent, took and charged, raised by these (thousands) for a state of the bank in which every line of the month has something to say. */
+    static final double CARD_LENT = 7, CARD_PRINCIPAL = 3, CARD_INTEREST = 1, HOME_LENT = 11, HOME_PRINCIPAL = 5, HOME_INTEREST = 2, HOME_LOST = 4;
+
+    /** ...and the month's homes sold in default (a count) and claims on the city's insurance (thousands), raised in HomeMarket's month flows (REV-HO5). */
+    static final double HOMES_DEFAULTED = 2.5, HOME_CLAIMED = 6;
+
+    /** HomeMarket's month flows, which the market adds to as it closes a sale and claims a loss: private, so reached here by reflection, for a state and back. */
+    @SuppressWarnings("unchecked")
+    static java.util.Map<String, Double> marketFlows() throws Exception {
+        java.lang.reflect.Field f = HomeMarket.class.getDeclaredField("flows");
+        f.setAccessible(true);
+        return (java.util.Map<String, Double>) f.get(g.getSectors().realEstate().homeMarket());
+    }
+
+    static void familiesBooks() throws Exception {
+        out.println("--- 17. the families' two books on Lending carry the view's figures (HO5) ---");
+        Bank bank = g.getBank();
+        double insured = bank.getInsuredHomeMortgageBook(), all = bank.getHomeMortgageBook(), book = bank.getHouseholdBook(), cash = bank.getCash();
+        double[] lines = bank.monthLinesToSave();
+        HousingView.Homes start = FollowBench.fx(() -> HousingView.homes(g));
+        HousingView.Credit c0 = start.credit();
+        HousingView.Owning o0 = start.owning();
+        check("fixture: the families owe the bank something", book > 0, String.valueOf(book));
+        check("fixture: the city has owners who owe on their homes, and a card book", o0.owners() > 0 && o0.owed() > 0 && c0.cardBook() > 0, o0.owners() + " " + o0.owed() + " " + c0.cardBook());
+        out.printf("  the city at month %d: %s owners of %s households owe %s of %s mortgage book; the card book %s, late %s, set aside %s, drawn %s, repaid %s; homes lent %s, repaid %s, interest %s%n",
+                g.getMonth(), Math.round(o0.owners()), Math.round(o0.households()), MoneyBench.full(o0.owed()), MoneyBench.full(c0.mortgageBook()), MoneyBench.full(c0.cardBook()), MoneyBench.full(c0.cardLate()),
+                MoneyBench.full(c0.cardAllowance()), MoneyBench.full(c0.cardDrawn()), MoneyBench.full(c0.cardRepaid()), MoneyBench.full(c0.lent()), MoneyBench.full(c0.repaid()), MoneyBench.full(c0.interest()));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            // The city as it is.
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            booksSaid(", as the city stands", form, wide);
+            // A mortgage book of half the families' book insured and a fifth not, and every line of the month with something in it.
+            java.util.Map<String, Double> flows = marketFlows(), flowsWere = new java.util.TreeMap<>(flows);
+            change(() -> {
+                bank.setHomeMortgageBook(book * .5, book * .2);
+                bank.lendToHouseholds(CARD_LENT);
+                bank.takeFromHouseholds(CARD_PRINCIPAL, CARD_INTEREST);
+                bank.lendHomeMortgage(HOME_LENT, true);
+                bank.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
+                bank.writeOffHomeMortgages(HOME_LOST);
+                flows.merge("homes default", HOMES_DEFAULTED, Double::sum);
+                flows.merge(HomeMarket.LOSS_INSURED, HOME_CLAIMED, Double::sum);
+            });
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            HousingView.Credit k = FollowBench.fx(() -> HousingView.credit(g));
+            check("fixture: half of the families' book is insured mortgages, a fifth not, and the card has the rest" + form, k.insuredBook() > 0 && k.uninsuredBook() > 0 && k.cardBook() > 0
+                    && Math.abs(k.cardBook() + k.mortgageBook() - book) < 1e-6 * book, k.insuredBook() + " " + k.uninsuredBook() + " " + k.cardBook());
+            check("fixture: the month has lent and been repaid on the cards and on homes, has interest on homes, a loss, homes sold in default and a claim" + form, k.cardDrawn() >= CARD_LENT && k.cardRepaid() >= CARD_PRINCIPAL
+                    && k.lent() >= HOME_LENT && k.repaid() >= HOME_PRINCIPAL && k.interest() >= HOME_INTEREST && k.writtenOff() >= HOME_LOST
+                    && k.defaultsSold() >= HOMES_DEFAULTED && k.claimed() >= HOME_CLAIMED, k.cardDrawn() + " " + k.cardRepaid() + " " + k.lent() + " " + k.repaid() + " " + k.interest());
+            booksSaid(", with a mortgage book and a month of lending", form, wide);
+            // No home loan: the mortgage card has the lines of nothing left out in the panel and says them wide.
+            change(() -> bank.setHomeMortgageBook(0, 0));
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            HousingView.Credit none = FollowBench.fx(() -> HousingView.credit(g));
+            check("fixture: with no home loan the families' book is the card's alone" + form, none.mortgageBook() == 0 && none.insuredBook() == 0 && Math.abs(none.cardBook() - book) < 1e-6 * book, none.mortgageBook() + " " + none.cardBook());
+            booksSaid(", with no home loan", form, wide);
+            if (wide) b.panel();
+            // The city as it was, for the other form and for the sections after this one.
+            change(() -> {
+                bank.restoreMonthLines(lines);
+                bank.setCash(cash);
+                bank.setHomeMortgageBook(insured, all - insured);
+                flows.clear();
+                flows.putAll(flowsWere);
+            });
+        }
     }
 
     /* ===== 8. Trade's figures and its doors ===== */
