@@ -1,4 +1,4 @@
-NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE2.jKjeQk/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE2.jKjeQk/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
 DrawnEdgeCheck           FAILED - exit 1  (319.6s)  NEW red: 6 of 6 red lines
     --- 7. the unlinked island's words at the map's top and bottom ---
     [NEW]   island at 1920.0 x 1080.0, y=2.0: all glyph ink retained (419/564)                                                       FAIL

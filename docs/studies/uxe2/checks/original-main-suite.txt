@@ -1,4 +1,4 @@
-NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE2.Ok3VVI/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE2.Ok3VVI/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
 DrawnEdgeCheck           FAILED - exit 1  (309.7s)  NEW red: 20 of 20 red lines
     --- 6. words at a single screen's edge ---
     [NEW]   760.0 Research '+1.5y' [752.0, 779.18017578125] inside [150.0, 744.0]                                                    FAIL
