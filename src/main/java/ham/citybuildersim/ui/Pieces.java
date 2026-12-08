@@ -1371,9 +1371,19 @@ public final class Pieces {
         if (!room.equals(node.getPadding())) node.setPadding(room);
     }
 
-    /** A preferred size set only when it changes: Region.setPrefSize requests layout even for equal dimensions. */
+    /**
+     * A preferred size set only when it changes: Region.setPrefSize requests layout even for equal dimensions. Unchanged, it is set again
+     * through its two properties, so that a kept node's draw still owns it (Kept.loosen(), KMW1): a property set to its own value marks it
+     * the code's and changes nothing. Not through the setters (REV-KMW1): until a size's property is made, Region keeps the size in a
+     * plain field and its setter asks the parent's layout at every call, equal or not, which a chart's own child sized at every draw
+     * (TimeChart.geometry()) would have asked every month.
+     */
     public static void prefSize(Region node, double width, double height) {
         if (node.getPrefWidth() != width || node.getPrefHeight() != height) node.setPrefSize(width, height);
+        else {
+            node.prefWidthProperty().set(width);
+            node.prefHeightProperty().set(height);
+        }
     }
 
     /** A section's heading, and whatever sits at its right. */

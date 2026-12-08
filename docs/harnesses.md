@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**314 harness files, 39,143 labelled assertions.** AllChecks runs 314 of them.
+**315 harness files, 39,157 labelled assertions.** AllChecks runs 315 of them.
 
 ## Which harnesses read which class
 
@@ -163,7 +163,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
 | [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, ER1Check, FloatLinkCheck, IssueCapCheck |
 | [FloorView](map/FloorView.md) | PolicyPagesCheck, PolicyPreviewCheck |
-| [FollowBench](map/FollowBench.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ChainPictureCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, HistoryCheck, KeptCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
+| [FollowBench](map/FollowBench.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ChainPictureCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, HistoryCheck, KeptCheck, KeptSizesCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
@@ -256,6 +256,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
 | [Kept](map/Kept.md) | **none** |
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FormatsCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
+| [KeptSizesBench](map/KeptSizesBench.md) | KeptSizesCheck |
 | [KidneyPool](map/KidneyPool.md) | CausesOfDeathCheck, DialysisCheck, MedicineCheck, ReadPathCheck, SaveFileCheck |
 | [KnownReds](map/KnownReds.md) | KnownRedsCheck |
 | [LabourMarket](map/LabourMarket.md) | ArrivalMixCheck, BuildAdviceCheck, DiscoveryCheck, EducationCheck, ExpectationsCheck, LabourCheck, LongPlaytest, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, WageLadderCheck, WantedPostsCheck |
@@ -26909,6 +26910,40 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L14376 ...and its picture
   - L14377 ...and the next kept draw sets it right again
 - **L14379 4: what reshapes the page**
+
+## KeptSizesCheck.java - 14 labelled assertions
+
+> A kept node's sizes are its draw's (KMW1): a node a kept draw hands to other code than set its min, preferred or max size, wide or
+> high, comes out of the draw as a node built new would, and what the code sets again, what the node was born with and what a listener
+> gave it stay.
+> 
+> WHY (KMW1, 2026-12-07). KeptCheck 33, on MED3's path: the land office with a short buy said drew 316 nodes where main's drew 300, and its
+> kept "THE LAND IS NOT BOUGHT" heading came back with -fx-min-width USE_PREF_SIZE, which a page built new lacks (MED3-notes 5a). ui.Kept
+> hands a scope's nodes back by class and by order, so where a row before a node comes or goes, the node is another call's, with what that
+> call set on it; the rule that a value set under a condition is set on both sides of it holds one call to itself, and no call can set
+> what every other call of its scope ever set. Kept now owns a node's sizes by its draw (Kept.loosen()): what its last draw's code set and
+> this draw's did not goes back to a new node's. Main's played city no longer reaches the case, so these pages cause it (ui.KeptSizesBench).
+> 
+> WHAT THIS HAS TO PROVE:
+> ...
+
+- **L75 1. a label handed on to other code than set its size: the land office without its short buy equals a page built new**
+  - L79 fixture: the month without the short buy hands its line's label,
+  - L81 ...the heading drawn kept equals the heading built new: no
+- **L88 2. what the draw sets again stays, the same node, and an unchanged redraw changes no size**
+  - L92 the land office redrawn unchanged: the short buy's line is the same node with its
+  - L94 ...no size on the page changed in the redraw (none reset and set back)
+  - L95 ...and it equals a page built new
+  - L97 the short buy said, not said, said again (
+  - L100 a region sized through Pieces.prefSize() at 60 x 20 both draws keeps 60 x 20, its size changed by neither
+  - L103 an unchanged redraw asks no layout of a game region sized the same through Pieces.prefSize(), nor of its own child sized so (REV-KMW1)
+- **L110 3. what a node owns itself stays through a draw that sets none of it; what its last draw set under a condition goes**
+  - L112 a node of the game's own keeps the preferred width it was born with (
+  - L113 ...and the max height it set itself when its picture changed, the picture the same at the redraw (
+  - L115 a stock region keeps the preferred height a listener gave it after its draw (
+  - L117 a bound max width stays bound, at its binding's value
+  - L118 a min width an inline style sets stays the style's (50)
+  - L119 a min height a stock region's first draw set under a condition the second does not meet goes: USE_COMPUTED_SIZE, as a new node's
 
 ## KeptTimingCheck.java - 5 labelled assertions
 
