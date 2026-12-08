@@ -41,7 +41,7 @@ The first observation-only seed-0 pilot was stopped at m1274, by its
 owned PID 10880 only, to add transaction-time paid attribution, the
 native meal-quote counterfactual and booked public-service components.
 Its retained file is `target/LQ3-seed0.csv`; it is not described as a
-completed check. The complete seed-0 measurement is PID 27596, after
+completed check. The then-current seed-0 measurement is PID 27596, after
 guarded javac PID 18740; starts were 33.52% and 33.47% committed.
 At m1230 all 1229 overlapping months and every original output column
 are byte-identical to the earlier observation-only pilot. The quote
@@ -112,3 +112,19 @@ tolerances/windows and candidate-GDP comparisons as well as its original
 money/save/wealth obligations. Its destination envelope and the separate
 .5 meal term are stated as executable conservation equations. The helper
 ran no JVM and changed no file; the builder reviewed and made each edit.
+
+## Runtime diagnosis, correcting the heap inference
+
+The 8GB run slows in the same m2001–2013 span. The helper traces
+LongPlaytest.layoutMonth/layoutWindowStarts: with the recorded
+playtest.months=4000, snapshots compare every district's layout through
+thirteen months at each quarter and the end. The exact watches here are
+m1001–1013, m2001–2013, m3001–3013 and m3988–4000. A save/roundTrip does
+not advance a side city or replace the primary reference. At 11:50 the
+CSV is m2009; by 11:51:37 it is m2041, and by 11:55:13 m2412. That recovery
+supports the finite layout-watch explanation, not indefinite native-path
+degradation. The earlier 3GB heap-pressure inference was unconfirmed;
+restarting was unnecessary to clear this work. The final run stays
+unchanged and retains every watch. The helper starts no JVM, changes no
+source and ends its bounded diagnosis. Later 2400-month runs retain their
+own target-dependent watch windows too.

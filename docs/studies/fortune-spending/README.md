@@ -44,6 +44,10 @@ The final runs allow an 8GB heap, with the repository's diagnostic
 GCLocker options. A 3GB pilot was retained after progress slowed sharply
 around m2000; it supplies an independent byte-comparison control for
 the observation/quote hooks, not a completed old-city result.
+The later source diagnosis identifies the native 13-month map-layout
+watch at m2001–2013; progress recovers after it. The slowdown was not
+evidence of heap pressure, and restarting for a larger heap was not
+necessary to clear that scheduled work. No watch is disabled.
 
 The plan callback retains the actual `F × .0033 × W` and the household
 weight at that instant. `W` is the **positive part in each cell** of
