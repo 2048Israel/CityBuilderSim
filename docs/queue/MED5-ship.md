@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MED5-9mVb37e2 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — MED5, Health: dialysis — 2026-12-07, ready, see docs/queue/MED5-notes.md
 Kidney failure has a saved pool (KidneyPool). People enter it by age at USRDS's 2023 incidence, the adults at their own
