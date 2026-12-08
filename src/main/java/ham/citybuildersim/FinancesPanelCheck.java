@@ -483,7 +483,12 @@ public class FinancesPanelCheck {
         check("a holding's row opens its page", p != null && b.pressRow(p.key()));
         Line h = row(held, p.key());
         close("a security's YOU HOLD is its holding's worth", b.head("sec.worth").raw(), h.raw().get("worth"));
-        close("a security's PRICE is its holding's", b.head("sec.price").raw(), h.raw().get("price"));
+        // MA3: the head's PRICE is the quote and the row's the city's mark, which are one unless the quote is a last trade a year old,
+        // when the city's holding is marked at fair value (FundScreen's notes say so on both). MA3's played fund holds most in a share so marked.
+        Exchange ex = g.getExchange();
+        close("a security's PRICE is its quote", b.head("sec.price").raw(), ex.price(p.company()));
+        close("...and its holding's price the city's mark" + (ex.markedAtFair(p.company()) ? ", at fair value, its quote a year old" : ", its quote"),
+                h.raw().get("price"), ex.cityMark(p.company()));
         close("a security's UNREALIZED is its holding's", b.head("sec.unrealized").raw(), h.raw().get("unrealized"));
     }
 

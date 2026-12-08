@@ -35,7 +35,7 @@ import java.util.Map;
  *
  *   Fabrication Shop      fabricated steel   135 posts, mostly labour and trades
  *   Fabrication Works     fabricated steel   276 posts, the same trade at scale
- *   Machine Works         machinery          173 posts, trades and technicians
+ *   Machine Works         machinery          117 posts, trades and technicians
  *
  * (and since 0.7.133, batch I8, a third of copper: the Wire & Cable Works
  * draws Copper Refining's rod into wire and cable, 400 posts - THE WIRE &
@@ -73,6 +73,15 @@ import java.util.Map;
  * WELL it does here, not whether it can be done here, and that is the
  * difference between a sector that absorbs labour and one designed around a
  * deposit.
+ *
+ * THE BOOKS IN LINE (MA3, 2026-12-07; docs/studies/manufacturing-margin.md
+ * 7.4). Each works buys what its industry buys besides its recipe, as
+ * consumables (BEA's use tables: 46% of a fabricator's sales at the
+ * literals' mid-band and 50% of a machine maker's, its goods among them),
+ * costs its industry's assets a sale to build (the 2022 Economic Census),
+ * and the Machine Works runs a machine shop's crew, 117 posts where it had
+ * 173. WHY: with none of it the works kept 25-48% of their sales where the
+ * real industries keep 17-20%, and cost one to two times a real plant.
  *
  * See claude/manufacturing.md.
  */
@@ -214,7 +223,9 @@ public final class Manufacturing extends Sector {
     }
 
     /**
-     * The steel bill as a share of what the sector sold.
+     * The steel bill as a share of what the sector sold: the goods it buys,
+     * its lubricants and the wire works' rod beside the steel, and not its
+     * consumables (consumablesShare(), MA3).
      *
      * The first of the two numbers that say whether this sector has a future
      * here. Against what it ACTUALLY billed rather than against nameplate, for
@@ -223,7 +234,27 @@ public final class Manufacturing extends Sector {
      */
     public double steelShare() {
         double revenue = statement().revenue;
-        return revenue > 0 ? statement().inputs / revenue : 0;
+        return revenue > 0 ? (statement().inputs - consumablesBilled()) / revenue : 0;
+    }
+
+    /**
+     * ...its other purchases, the same way: the consumables its works buy
+     * abroad, the wire works' insulation and since MA3 every works' share of
+     * what its industry buys that the game has no good for
+     * (docs/studies/manufacturing-margin.md 7.4, ★1). WHY: the statement's
+     * inputs carry them (Sector.buyConsumables()), so steelShare() read them as steel;
+     * apart, the screen says what the sector buys besides its steel, and
+     * costShare() is still the books' to the bit.
+     */
+    public double consumablesShare() {
+        double revenue = statement().revenue;
+        return revenue > 0 ? consumablesBilled() / revenue : 0;
+    }
+
+    /** What the month's statement booked as consumables (Sector.CONSUMABLES on its input line): nothing with none. */
+    private double consumablesBilled() {
+        Double bill = statement().otherInputs.get(CONSUMABLES);
+        return bill == null ? 0 : bill;
     }
 
     /** ...and the wage bill, the same way. The other one. */
@@ -232,8 +263,8 @@ public final class Manufacturing extends Sector {
         return revenue > 0 ? statement().payroll / revenue : 0;
     }
 
-    /** Both together, which is what has to stay under one. */
-    public double costShare() { return steelShare() + payrollShare(); }
+    /** The three together, its goods, its other purchases and its wages, which is what has to stay under one: the statement's inputs and payroll over its revenue. */
+    public double costShare() { return steelShare() + consumablesShare() + payrollShare(); }
 
     /* ------------------------------------------------------------------ plan */
 
@@ -331,15 +362,23 @@ public final class Manufacturing extends Sector {
 
     /**
      * What one more of its buildings would clear a month (0.7.133, batch I8):
-     * the maker's estimate (Sector's) - and for the Wire & Cable Works, the
-     * materials chains' row, less what it buys abroad that is not a good, its
-     * insulation at the exchange factor (SpreadPlanner.ownCosts()), and its
-     * freight - its vans' wear and diesel and its bulk's city legs at
+     * the maker's estimate (Sector's), less what it buys abroad that is not a
+     * good at the exchange factor (SpreadPlanner.ownCosts()) - the Wire &
+     * Cable Works' insulation, and since MA3 every works' other purchases -
+     * and its freight. The Wire & Cable Works' freight is the materials
+     * chains' row, its vans' wear and diesel and its bulk's city legs at
      * Haulage's quote (★, as every works and mine of the materials chains is
-     * weighed: ProcessingSector.freightRunning()). The figure the
-     * plan and Game.consider() read. The sector's older rows buy no
-     * consumables and were never weighed with their freight, so theirs is
-     * the maker's estimate to the bit.
+     * weighed: ProcessingSector.freightRunning()); the older rows' is their
+     * bulk legs, as Sector's estimate weighs them. The figure the plan and
+     * Game.consider() read.
+     *
+     * MA3 (docs/studies/manufacturing-margin.md 7.4, ★1): the Fabrication
+     * Shop, the Machine Works and the Fabrication Works buy their industry's
+     * purchases less what their recipe buys, as consumables, and the planner
+     * weighs them as it weighs the wire works' insulation. WHY: weighed
+     * without them, a works that keeps a fifth of its sales on its books read
+     * to the plan as one keeping a third to a half (the study's 3: 25-41%),
+     * and the planner ordered on the old margin.
      *
      * WHY. Without them the works' D$3.2M of insulation a month at parity was
      * invisible to the plan and to consider(), and on a weak currency and the
@@ -352,12 +391,14 @@ public final class Manufacturing extends Sector {
     @Override
     public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
         BuildingsTemplate t = u == null ? null : u.template();
-        // The wire works subtracts its own freight below; every other works of its is weighed with its legs (Sector's).
-        if (t == null || t.getId() != WIRE_CABLE_WORKS || markets == null) return super.estimatedMonthlyProfit(u, plans);
+        if (t == null || markets == null) return super.estimatedMonthlyProfit(u, plans);
         double maker = plans.estimatedMakerProfit(this, u);
         double rate = plannedRate(u);
-        return maker - SpreadPlanner.ownCosts(u, rate, markets.getExchangeRate(), powerPriceFor(t), worksTariff())
-                - ProcessingSector.freightRunning(u, SpreadPlanner.values(markets), rate, legPrice());
+        // The wire works its own freight (the materials chains'); every other works of its its bulk legs (Sector's).
+        double freight = t.getId() == WIRE_CABLE_WORKS
+                ? ProcessingSector.freightRunning(u, SpreadPlanner.values(markets), rate, legPrice())
+                : ProcessingSector.cityLegs(u, rate, legPrice());
+        return maker - SpreadPlanner.ownCosts(u, rate, markets.getExchangeRate(), powerPriceFor(t), worksTariff()) - freight;
     }
 
     /** The vans one of `t` must buy, at what a van costs here (ProcessingSector.fleetCapital()); none with no markets. */
@@ -416,24 +457,29 @@ public final class Manufacturing extends Sector {
                 + "better than they would trading with the world."));
 
         lines.add(Line.head("Whether it has a future here"));
-        double steel = steelShare(), pay = payrollShare(), both = costShare();
-        Line.Tone tone = both <= 0 ? Line.Tone.MUTED
-                : both < .85 ? Line.Tone.GOOD
-                : both < 1.0 ? Line.Tone.WARN
+        double steel = steelShare(), other = consumablesShare(), pay = payrollShare(), all = costShare();
+        Line.Tone tone = all <= 0 ? Line.Tone.MUTED
+                : all < .85 ? Line.Tone.GOOD
+                : all < 1.0 ? Line.Tone.WARN
                 : Line.Tone.BAD;
         lines.add(Line.of("Steel, as a share of what it sold", f.pct(steel)));
+        lines.add(Line.of("Its other purchases, the same way", f.pct(other)));
         lines.add(Line.of("Wages, as a share of what it sold", f.pct(pay)));
-        lines.add(Line.of("The two together", f.pct(both), tone));
-        if (both >= 1.0) {
-            lines.add(Line.note(steel > pay
+        lines.add(Line.of("The three together", f.pct(all), tone));
+        if (all >= 1.0) {
+            lines.add(Line.note(steel >= pay && steel >= other
                     ? "Steel costs more than the shaped steel fetches. Either the mills here "
                     + "have other buyers or there are no mills here."
+                    : other > pay
+                    ? "What it buys from abroad costs more than the work is worth. The currency "
+                    + "has fallen, or what it makes sells low."
                     : "The city costs more than the work is worth. Either wages here have risen "
                     + "or the currency has."));
-        } else if (both >= .85) {
-            lines.add(Line.note("Thin. A fabrication shop runs about eighty percent on the two "
-                    + "together and a machine works about seventy; past one hundred the plants "
-                    + "start closing."));
+        } else if (all >= .85) {
+            // MA3: the 2022 Economic Census's cash margins, fabricated metal (332) 20.4% and machinery (333) 17.0% of shipments.
+            lines.add(Line.note("Thin. A real fabricator keeps about a fifth of what it sells over "
+                    + "the three, and a machinery maker about a sixth; past one hundred the "
+                    + "plants start closing."));
         }
         return lines;
     }

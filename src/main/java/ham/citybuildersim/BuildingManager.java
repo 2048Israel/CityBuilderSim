@@ -1778,9 +1778,10 @@ public class BuildingManager {
                 .uses(Good.FABRICATED_STEEL, 420)       // 3.5 t a car
                 .uses(Good.MACHINERY, 48)               // 400 kg a car
                 .uses(Good.LUBRICANTS, 120 * ham.citybuildersim.sectors.Automotive.LUBRICANT_LITRES_A_VEHICLE)   // 0.7.83: 8 L a car
-                .setCashCost(66000)
-                .setConstructionPoints(7260)
-                .setConstructionMaterials(1580)
+                .setCashCost(15324)
+                .setConstructionPoints(1686)
+                .setConstructionMaterials(367)
+                .setConsumables(1520.7)   // MA3: its industry's purchases (BEA 3361MV) less its recipe's goods, proto.py
                 .setElectricityConsumption(600)
                 .setWaterConsumption(45)
                 .setLandSqFt(500000)
@@ -1995,9 +1996,10 @@ public class BuildingManager {
                 .uses(Good.FABRICATED_STEEL, 1750)
                 .uses(Good.MACHINERY, 200)
                 .uses(Good.LUBRICANTS, 500 * ham.citybuildersim.sectors.Automotive.LUBRICANT_LITRES_A_VEHICLE)   // 0.7.83: 8 L a car
-                .setCashCost(221000)
-                .setConstructionPoints(24300)
-                .setConstructionMaterials(5300)
+                .setCashCost(63849)
+                .setConstructionPoints(7021)
+                .setConstructionMaterials(1531)
+                .setConsumables(6336.4)   // MA3: its industry's purchases (BEA 3361MV) less its recipe's goods, proto.py
                 .setElectricityConsumption(2600)
                 .setWaterConsumption(190)
                 .setLandSqFt(1800000)
@@ -2021,9 +2023,10 @@ public class BuildingManager {
                 .uses(Good.FABRICATED_STEEL, 750)       // 5 t a van
                 .uses(Good.MACHINERY, 90)               // 600 kg a van
                 .uses(Good.LUBRICANTS, 150 * ham.citybuildersim.sectors.Automotive.LUBRICANT_LITRES_A_VEHICLE)   // 0.7.83: a car's 8 L a van (star O6)
-                .setCashCost(132000)
-                .setConstructionPoints(14500)
-                .setConstructionMaterials(3170)
+                .setCashCost(34978)
+                .setConstructionPoints(3842)
+                .setConstructionMaterials(840)
+                .setConsumables(4004.8)   // MA3: its industry's purchases (BEA 3361MV) less its recipe's goods, proto.py
                 .setElectricityConsumption(1200)
                 .setWaterConsumption(90)
                 .setLandSqFt(950000)
@@ -2047,9 +2050,10 @@ public class BuildingManager {
                 .makes(Good.ROLLING_STOCK, 4)
                 .uses(Good.FABRICATED_STEEL, 480)       // 120 t a set
                 .uses(Good.MACHINERY, 80)               // 20 t a set
-                .setCashCost(130000)
-                .setConstructionPoints(14300)
-                .setConstructionMaterials(3120)
+                .setCashCost(31516)
+                .setConstructionPoints(3467)
+                .setConstructionMaterials(756)
+                .setConsumables(3923.7)   // MA3: its industry's purchases (BEA 3361MV) less its recipe's goods, proto.py
                 .setElectricityConsumption(1100)
                 .setWaterConsumption(80)
                 .setLandSqFt(800000)
@@ -3736,9 +3740,10 @@ public class BuildingManager {
                 .uses(Good.FABRICATED_STEEL, 60)        // 10 t a truck
                 .uses(Good.MACHINERY, 12)               // 2 t a truck: engine, gearbox, axles
                 .uses(Good.LUBRICANTS, 6 * ham.citybuildersim.sectors.Automotive.LUBRICANT_LITRES_A_TRUCK)   // 40 L a truck
-                .setCashCost(16600)
-                .setConstructionPoints(1830)
-                .setConstructionMaterials(400)
+                .setCashCost(4415)
+                .setConstructionPoints(487)
+                .setConstructionMaterials(106)
+                .setConsumables(552.1)   // MA3: its industry's purchases (BEA 3361MV) less its recipe's goods, proto.py
                 .setElectricityConsumption(150)
                 .setWaterConsumption(11)
                 .setLandSqFt(120000)
@@ -4423,7 +4428,7 @@ public class BuildingManager {
            per post - 3,556 and 4,167 sq ft against a Steel Foundry's 2,368 and
            a Contact Centre's 250. The Machine Works is the opposite and is
            meant to be: machining happens indoors, so it is DENSER than the
-           foundry at 867, and pays for that in power instead at 4.7 kW a post.
+           foundry at 1,282 (867 before MA3's crew), and pays for that in power instead at 7.0 kW a post.
 
            MEASURED, and the gate is a price rather than a wall: land use ends
            at 88-91% either way, but the ground under the marginal plant costs
@@ -4439,6 +4444,14 @@ public class BuildingManager {
              Fabrication Shop      $31.8m     480,000       1.55%/mo     2.41%/mo
              Fabrication Works     $79.6m   1,150,000       1.86%/mo     2.72%/mo
              Machine Works         $19.4m     150,000       2.51%/mo     2.81%/mo
+
+           MA3 (2026-12-07, docs/studies/manufacturing-margin.md 7.4): the
+           table above is the old design's. Each is built since at its
+           industry's assets a sale (the 2022 Economic Census: fabricated metal
+           0.41 of a year's shipments, machinery 0.33), $12.9m, $32.4m and
+           $10.2m all-in, and buys what its industry buys besides its steel
+           (consumables, BEA's use tables); ManufacturingCheck's "the three
+           plants" holds the figures. The ground is still the brake.
 
            Fabrication is still the one that wants a mill next door - the gap
            from imported steel to local is most of a point, where the machine
@@ -4472,7 +4485,8 @@ public class BuildingManager {
            shelf next to the two mills that feed them.
            ===================================================================== */
         BuildingsTemplate fabricationShop = new BuildingsTemplate("Fabrication Shop", BuildingType.HEAVY_INDUSTRY)
-                .setCashCost(22260).setConstructionPoints(2445).setConstructionMaterials(530)
+                .setCashCost(9059).setConstructionPoints(995).setConstructionMaterials(216)
+                .setConsumables(145.7)   // MA3: its industry's purchases (BEA 332) less its recipe's goods, proto.py
                 .setSector("Manufacturing")
                 .makes(Good.FABRICATED_STEEL, 1200).uses(Good.STEEL, 1260)
                 .uses(Good.LUBRICANTS, 1200 * ham.citybuildersim.sectors.Manufacturing.LUBRICANT_LITRES_A_TONNE_FABRICATED)   // 0.7.83: 2 L a tonne
@@ -4487,19 +4501,21 @@ public class BuildingManager {
         /* ---------------------------------------------------------------------
            The machine plant, and the one that does NOT want a yard. Eight
            hundred and twenty kilowatts against the shop's hundred and ninety -
-           4.7 a post, where a contact centre draws 0.8 and a steel foundry
+           7.0 a post on MA3's crew (4.7 on the old), where a contact centre draws 0.8 and a steel foundry
            19.7 - because machine tools, heat treatment and compressed air run
            all shift, and a quarter of the shop's ground per POST, because all
            of it happens under a roof. It is the rung a city with no room left
            can still build.
 
-           Thirty NO_DIPLOMA against a hundred and five
-           DIPLOMA and thirty-four COLLEGE_ENGINEERING, which is the whole
+           Twenty NO_DIPLOMA against seventy-one DIPLOMA and twenty-three
+           COLLEGE_ENGINEERING since MA3, a machine shop's crew for what it
+           sells (the 2022 Economic Census's 332710, US$197.4 thousand a worker
+           a year; thirty, a hundred and five and thirty-four before), which is the whole
            difference from the shop next door: this one wants machinists and
            technicians, so it is the rung a city with a college can build and
            the fabrication shop is the one it can build first.
 
-           UNIV_SCIENCE and not UNIV_HIGHTECH_ENG for the four design posts,
+           UNIV_SCIENCE and not UNIV_HIGHTECH_ENG for the three design posts,
            because high-tech engineering is GATED on an Institute of Technology
            and gated posts in an ungated building is the trap the Shared
            Services Centre paid for: the seats can never be staffed, which drags
@@ -4510,16 +4526,17 @@ public class BuildingManager {
            engineer in a machine shop is not a P.Eng. signing drawings.
            --------------------------------------------------------------------- */
         BuildingsTemplate machineWorks = new BuildingsTemplate("Machine Works", BuildingType.HEAVY_INDUSTRY)
-                .setCashCost(14580).setConstructionPoints(1143).setConstructionMaterials(270)
+                .setCashCost(7612).setConstructionPoints(597).setConstructionMaterials(141)
+                .setConsumables(822.2)   // MA3: its industry's purchases (BEA 333) less its recipe's goods, proto.py
                 .setSector("Manufacturing")
                 .makes(Good.MACHINERY, 180).uses(Good.STEEL, 261)
                 .uses(Good.LUBRICANTS, 180 * ham.citybuildersim.sectors.Manufacturing.LUBRICANT_LITRES_A_TONNE_OF_MACHINERY)   // 0.7.83: 10 L a tonne
                 .setElectricityConsumption(820).setWaterConsumption(24)
                 .setLandSqFt(150000).setRoadLoad(190)
-                .setJobs(JobType.NO_DIPLOMA, 30)
-                .setJobs(JobType.DIPLOMA, 105)
-                .setJobs(JobType.COLLEGE_ENGINEERING, 34)
-                .setJobs(JobType.UNIV_SCIENCE, 4).setId(50);
+                .setJobs(JobType.NO_DIPLOMA, 20)
+                .setJobs(JobType.DIPLOMA, 71)
+                .setJobs(JobType.COLLEGE_ENGINEERING, 23)
+                .setJobs(JobType.UNIV_SCIENCE, 3).setId(50);
 
         templates.add(machineWorks);
 
@@ -4531,7 +4548,7 @@ public class BuildingManager {
 
            TWO HUNDRED AND SEVENTY-SIX POSTS on twenty-six acres, which makes
            this a late-game object by arithmetic rather than by a gate: the
-           building is $79.6m and the ground under it is whatever a city that
+           building is $32.4m since MA3 ($79.6m before) and the ground under it is whatever a city that
            has already grown charges for eleven and a half city blocks. The
            staffing floor still does more work here than anywhere in the game
            bar the Contact Centre - see Sector.MIN_STAFFABLE_TO_ORDER for what
@@ -4539,7 +4556,8 @@ public class BuildingManager {
            ordered into a village.
            --------------------------------------------------------------------- */
         BuildingsTemplate fabricationWorks = new BuildingsTemplate("Fabrication Works", BuildingType.HEAVY_INDUSTRY)
-                .setCashCost(55690).setConstructionPoints(6120).setConstructionMaterials(1326)
+                .setCashCost(22648).setConstructionPoints(2489).setConstructionMaterials(539)
+                .setConsumables(364.1)   // MA3: its industry's purchases (BEA 332) less its recipe's goods, proto.py
                 .setSector("Manufacturing")
                 .makes(Good.FABRICATED_STEEL, 3000).uses(Good.STEEL, 3150)
                 .uses(Good.LUBRICANTS, 3000 * ham.citybuildersim.sectors.Manufacturing.LUBRICANT_LITRES_A_TONNE_FABRICATED)   // 0.7.83: 2 L a tonne

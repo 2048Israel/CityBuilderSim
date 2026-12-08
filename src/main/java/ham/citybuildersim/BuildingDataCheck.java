@@ -766,7 +766,9 @@ public class BuildingDataCheck {
         iron.add(ham.citybuildersim.sectors.GoldMining.MINE_AND_MILL);
         iron.add(ham.citybuildersim.sectors.CopperMining.SULPHIDE_LEACH);
         iron.add(ham.citybuildersim.sectors.HeavyIndustry.HYDROGEN_WORKS);   // the Hydrogen Steel Works (R6b, FE4)
-        assertTrue("forty-four buy consumables, including GD4 gold and R6b's Sulphide Leach & SX-EW Plant (153) and Hydrogen Steel Works (154), the materials chains' rows: the Electric Arc Furnace (11), the Steel Mini-Mill (12) and"
+        // MA3: Manufacturing's and Automotive's eight works, their industry's other purchases (docs/studies/manufacturing-margin.md 7.4, ★1).
+        iron.addAll(List.of(49, 50, 51, 65, 66, 67, 68, 140));
+        assertTrue("fifty-two buy consumables, MA3's eight works (49-51, 65-68 and 140: their industry's other purchases) among them, and GD4 gold and R6b's Sulphide Leach & SX-EW Plant (153) and Hydrogen Steel Works (154), the materials chains' rows: the Electric Arc Furnace (11), the Steel Mini-Mill (12) and"
                 + " the Iron Mine (14) of batch I3, Iron & Steel's seven of batch I4 (101-107), Iron Mining's three of batch I5 (108-110),"
                 + " Coal Mining's four of batch I6 (111-114), stone's six of batch I7 (115-120), copper's eight of batch I8 (121-128,"
                 + " the wire works' insulation among them), Forestry's four of batch I9 (129-132: the crews' fuel and wear, the"
