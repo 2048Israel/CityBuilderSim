@@ -10,11 +10,13 @@ import ham.citybuildersim.LandMap;
 import ham.citybuildersim.Landmasses;
 import ham.citybuildersim.LandmassView;
 import ham.citybuildersim.MapFrame;
+import ham.citybuildersim.Debt;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.text.Text;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
@@ -100,11 +102,35 @@ public final class SingleEdgesBench {
         return out;
     }
 
-    /** The same words on actual pages, after the real window has resized. */
+    /** The caused line's price path, opened and scrolled into view in the real ticket at this window size. */
+    public static void openPricePath(FrameBench frame, Debt line) throws Exception {
+        frame.act(() -> {
+            frame.ui.frame.showGround();
+            frame.ui.financesScreen.open.add("ticket:price");
+            frame.ui.financesScreen.openLine(line);
+        });
+        frame.act(() -> {
+            FinancesScreen.PathChart[] found = {null};
+            FrameBench.walk(frame.ui.frame.sheet.getScene().getRoot(), n -> {
+                if (n instanceof FinancesScreen.PathChart chart && PagePictures.shown(chart)) found[0] = chart;
+            });
+            if (found[0] == null) throw new IllegalStateException("fixture: no shown price path in the scene or dock");
+            ScrollPane scroll = null;
+            for (javafx.scene.Node n = found[0]; n != null && scroll == null; n = n.getParent())
+                if (n instanceof ScrollPane s) scroll = s;
+            if (scroll == null || scroll.getContent() == null) throw new IllegalStateException("fixture: price path has no page scroller");
+            var content = scroll.getContent();
+            double top = content.sceneToLocal(found[0].localToScene(found[0].getBoundsInLocal())).getMinY();
+            double run = content.getLayoutBounds().getHeight() - scroll.getViewportBounds().getHeight();
+            if (run > 0) scroll.setVvalue(Math.max(0, Math.min(1, (top - 24) / run)));
+        });
+    }
+
+    /** The same words on actual pages and docked tickets, after the real window has resized. */
     public static List<Word> onPage(FrameBench frame) throws Exception {
         return frame.read(() -> {
             List<Word> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            FrameBench.walk(frame.ui.frame.sheet.getScene().getRoot(), n -> {
                 if (!PagePictures.shown(n)) return;
                 if (n instanceof ResearchScreen.Timeline line) {
                     for (ResearchScreen.Timeline.Word w : line.drawnWords) out.add(new Word("Research", w.text(), w.dot(), w.x(), w.y(), w.width(), w.height(),

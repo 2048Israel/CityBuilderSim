@@ -274,10 +274,18 @@ public final class DrawnEdgeCheck {
             charts(at);
             toast(at);
             for (String page : List.of("policy-research-research", "rankings", "finances-line")) {
-                b.open(page);
-                for (var word : ham.citybuildersim.ui.SingleEdgesBench.onPage(b.frame)) {
+                boolean price = page.equals("finances-line");
+                List<String> dates = price ? pricePath() : List.of();
+                if (!price) b.open(page);
+                var words = ham.citybuildersim.ui.SingleEdgesBench.onPage(b.frame);
+                if (price) {
+                    var endpoints = words.stream().filter(word -> word.what().equals("Finances") && dates.contains(word.text())).toList();
+                    check(at + " " + page + ": fixture: both endpoint dates read (" + endpoints.size() + "/2, " + dates + ")",
+                            endpoints.size() == 2 && dates.stream().allMatch(date -> endpoints.stream().filter(word -> word.text().equals(date)).count() == 1), endpoints.toString());
+                }
+                for (var word : words) {
                     check(at + " " + page + ": '" + word.text() + "' whole inside its edge", word.x() >= word.left() - PX && word.x() + word.width() <= word.right() + PX
-                            && word.y() >= -PX && word.y() + word.height() <= word.floor() + PX);
+                            && word.y() >= -PX && word.y() + word.height() <= word.floor() + PX, word.toString());
                 }
             }
         }
@@ -288,6 +296,23 @@ public final class DrawnEdgeCheck {
         }
         out.println("--- 5. the case caused: YOUR LAST's three whole beside the advice: " + city + " ---");
         check(city + ": fixture: YOUR LAST's three stood whole in some window (" + threeLast + " of " + 8 * WING_WINDOWS.length + "; a narrow wing holds fewer)", threeLast > 0);
+    }
+
+    /** A live line's thirteen historical January-to-January prices, with no month between the seed and reading. */
+    static List<String> pricePath() throws Exception {
+        LongTermBond line = FollowBench.fx(() -> {
+            int last = g.getMonth() - CityCalendar.monthOfYear(g.getMonth()) + 1;
+            int first = last - 12;
+            LongTermBond made = (LongTermBond) g.getDebtManager().addLongTermBond(1000, 120, first, .05);
+            for (int i = 0; i < 13; i++) made.recordPath(first + i, 96 + i * .5, 100);
+            if (first < 1 || made.getPathFirstMonth() != first || made.getPricePath().length != 13
+                    || made.getPathFirstMonth() + made.getPricePath().length - 1 != last)
+                throw new IllegalStateException("fixture: the ticket needs thirteen January-to-January prices ending by now");
+            return made;
+        });
+        ham.citybuildersim.ui.SingleEdgesBench.openPricePath(b.frame, line);
+        int first = line.getPathFirstMonth();
+        return List.of(CityCalendar.formatShort(first), CityCalendar.formatShort(first + line.getPricePath().length - 1));
     }
 
     /** How many of section 5's cases in the city's windows showed YOUR LAST's three whole: where the room holds them, the case caused. */
