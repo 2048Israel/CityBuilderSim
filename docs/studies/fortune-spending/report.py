@@ -193,6 +193,15 @@ for name,window,label in labels:
             a['neutral']['abroad']/(100*real['grossForeignTravelBillions']/real['gdpBillions']),a['mixed']['worldCashChange'])
     lines.append('| '+label+' | '+' | '.join(f'{v:.3f}' for v in values)+' |')
 lines += ['', 'Neutral preserves the former foreign payment and household debit under zero-new-import local services, so C and GDP are unchanged in its fixed books. It does not establish a household wealth bound.', '']
+lines += ['| city, endpoint | cut-only cash accumulated since m2 / native endpoint-year GDP |',
+          '|---|---:|']
+for name,end in [('seed0',2400),('seed1',2400),('rotterdam',2400),('seed0',3996)]:
+    if name not in selected:
+        continue
+    window = 'm240-2400' if end == 2400 else 'm2400-3996'
+    value=summary[name]['windows'][window]['native']['cutOnlyCashAddedYearsGdpAt'+str(end)]
+    lines.append(f'| {name}, m{end} | {value:.3f} |')
+lines += ['', 'This is accumulated released cash with the native path otherwise fixed. It is not a simulated wealth path, an annual median, or an addition normalized by the candidate economy\'s GDP.', '']
 if 'seed0' in selected:
     lines += ['| seed 0, year ending | C/GDP | counter/GDP | meals/GDP | desired wealth/GDP | spending base/annual GDP |',
               '|---|---:|---:|---:|---:|---:|']

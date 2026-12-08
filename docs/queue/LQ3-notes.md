@@ -243,3 +243,11 @@ summary.json. The same-window historical comparison is explicit:
 LQ1 seed 0 counter/meals/C = 18.4/7.8/42.8% GDP; current m240–3996 =
 8.145/4.143/35.910%. No one intervening batch is assigned that change
 without a causal experiment.
+
+The report also exposes the cut-only cumulative cash control at m2400
+for every city and at m3996 for seed 0. It divides the sum of released
+monthly cash since m2 by native endpoint-year GDP, not by a candidate's
+GDP and not by a median year. Seed 0 gives 1.824 and 1.111 years of that
+native output respectively. This fixed-path extra cash is not a played
+wealth trajectory; a falling stock/flow ratio does not reverse its
+positive accumulated cash.
