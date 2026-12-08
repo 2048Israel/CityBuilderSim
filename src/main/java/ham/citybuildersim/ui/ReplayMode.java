@@ -1316,7 +1316,7 @@ final class ReplayMode {
         readout.setStyle(Palette.figure(13, Palette.TEXT_HEAD));
         readout.setMinWidth(Region.USE_PREF_SIZE);
 
-        noteLabel = new Label();
+        noteLabel = Kept.newLabel();
         noteLabel.setStyle(Palette.words(Palette.SIZE_BODY, Palette.WARN));
         noteLabel.setMinWidth(0);
 
@@ -1390,7 +1390,7 @@ final class ReplayMode {
         Button in = camButton("Fly in", "Fly back in to where the fly out began  (I)", camera::flyIn);
         bGraphs = camButton("Graphs", "GDP and population lines behind the city, rising as the months play  (G)", this::toggleGraphs);
         Button stop = camButton("Stop", "Stop every glide, fly, drift and move  (X)", camera::stillAll);
-        driftLabel = new Label();
+        driftLabel = Kept.newLabel();
         driftLabel.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL));
         driftLabel.setMinWidth(0);
         shownA = shownB = null;

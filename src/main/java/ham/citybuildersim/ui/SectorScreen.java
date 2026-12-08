@@ -6219,7 +6219,7 @@ final class SectorScreen {
     /** One run of words: its text, in its face and colour (a scope of its own: the halo's stroke is on a halo alone). */
     private static javafx.scene.text.Text run(RefineryView.Words r) {
         return Kept.scope("run", () -> {
-            javafx.scene.text.Text t = Kept.of(javafx.scene.text.Text.class, javafx.scene.text.Text::new);
+            javafx.scene.text.Text t = Kept.text();
             t.setText(r.text());
             t.setFont(font(r.face(), r.size()));
             t.setFill(javafx.scene.paint.Color.web(r.colour()));
@@ -6230,7 +6230,7 @@ final class SectorScreen {
     /** A run's halo: the same words in the ground's colour, stroked round, under it. */
     private static javafx.scene.text.Text halo(javafx.scene.text.Text t, double x, double y) {
         return Kept.scope("halo", () -> {
-            javafx.scene.text.Text halo = Kept.of(javafx.scene.text.Text.class, javafx.scene.text.Text::new);
+            javafx.scene.text.Text halo = Kept.text();
             halo.setText(t.getText());
             halo.setFont(t.getFont());
             halo.setX(x);

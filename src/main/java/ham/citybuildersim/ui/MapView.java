@@ -5856,7 +5856,7 @@ final class MapView {
         headPay.setAlignment(Pos.CENTER_LEFT);
         headPay.setMinWidth(Region.USE_PREF_SIZE);
         // Shrinks before anything else in the head does (it ends in an ellipsis; its tooltip says the whole line).
-        headNote = new Label();
+        headNote = Kept.newLabel();
         headNote.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.WARN));
         headNote.setMinWidth(0);
         headNoteTip = new javafx.scene.control.Tooltip();

@@ -336,7 +336,7 @@ final class ConstructionScreen {
     private static final class Gauge extends Pane {
         private static final double TOP = 18, ROW = 14, GAP_BELOW = 6, APART = 6;
         private final Region zone = new Region(), track = new Region(), fill = new Region(), knee = new Region(), foreign = new Region(), now = new Region();
-        private final Label nowSays = new Label(), zero = new Label(), end = new Label(), kneeSays = new Label(), foreignSays = new Label();
+        private final Label nowSays = Kept.newLabel(), zero = new Label(), end = new Label(), kneeSays = new Label(), foreignSays = Kept.newLabel();
         private double queue = Double.NaN, span = 1, kneeAt = 0, foreignAt = Double.NaN;
 
         Gauge() {
