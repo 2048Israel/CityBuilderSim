@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-07 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**315 harness files, 39,209 labelled assertions.** AllChecks runs 315 of them.
+**315 harness files, 39,210 labelled assertions.** AllChecks runs 315 of them.
 
 ## Which harnesses read which class
 
@@ -46338,83 +46338,83 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      nothing, so the paid burden is not what a mover reads), and today's twin's ask under DEAR_RENT times the target, the line the
 > ...
 
-- **L135 1. the two cities: the playtest's founding, the 1900 way and today's, played the playtest's way**
-  - L136 the 1900 village is founded the 1900 way
-  - L137 today's twin is founded today's way
-  - L138 both are played to month
-- **L164 2. the rent: 1901's wages pay for today's homes**
-  - L186 the 1900 village's homes ask a household alone over
-  - L192 a twin of today's without the founding schools: its homes ask a household alone under
-  - L195 ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's
-  - L198 today's twin's homes ask under
-  - L200 so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's
-  - L203 ...and a mover there weighs a half share's ask, under what a household alone is asked
-  - L205 so the affordability pull cuts the 1900 village's draw, as Migration.affordabilityPull() strikes it
-  - L216 the rent is what binds: the pull strikes more off the city the 1900 village's jobs and homes would support than the room it leaves the village to grow
-  - L218 ...so the room it leaves the village to grow (the target over its people, less one) is under today's twin's
-  - L220 while today's twin's supports more than its people
-- **L234 3. the skills: posts drawn for today's diploma-holders, and 1901's workers**
-  - L244 the 1900 village's diploma posts outnumber its diploma workers over
-  - L246 today's twin's diploma workers cover its diploma posts
-  - L251 the 1900
-  - L254 the 1900 village could staff under MIN_STAFFABLE_TO_ORDER of a
-  - L258 today's twin's diploma workers at month
-  - L260 while the 1900 village's do not cover its own
-  - L283 fixture
-  - L299 fixture
-  - L304 fixture
-  - L305 fixture
-  - L307 fixture
-  - L314 fixture
+- **L138 1. the two cities: the playtest's founding, the 1900 way and today's, played the playtest's way**
+  - L139 the 1900 village is founded the 1900 way
+  - L140 today's twin is founded today's way
+  - L141 both are played to month
+- **L167 2. the rent: 1901's wages pay for today's homes**
+  - L189 the 1900 village's homes ask a household alone over
+  - L195 a twin of today's without the founding schools: its homes ask a household alone under
+  - L198 ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's
+  - L201 today's twin's homes ask under
+  - L203 so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's
+  - L206 ...and a mover there weighs a half share's ask, under what a household alone is asked
+  - L208 so the affordability pull cuts the 1900 village's draw, as Migration.affordabilityPull() strikes it
+  - L219 the rent is what binds: the pull strikes more off the city the 1900 village's jobs and homes would support than the room it leaves the village to grow
+  - L221 ...so the room it leaves the village to grow (the target over its people, less one) is under today's twin's
+  - L223 while today's twin's supports more than its people
+- **L237 3. the skills: posts drawn for today's diploma-holders, and 1901's workers**
+  - L247 the 1900 village's diploma posts outnumber its diploma workers over
+  - L249 today's twin's diploma workers cover its diploma posts
+  - L254 the 1900
+  - L257 the 1900 village could staff under MIN_STAFFABLE_TO_ORDER of a
+  - L261 today's twin's diploma workers at month
+  - L263 while the 1900 village's do not cover its own
+  - L286 fixture
+  - L311 fixture
+  - L316 fixture
   - L317 fixture
-  - L320 fixture
-  - L322 fixture
-- **L346 4. the draw: smaller than the rent pull, no exporter built, and the money not what holds it**
-  - L360 the 1900 village draws a smaller share of today's twin's arrivals over the last two of the five years than its affordability pull is of the twin's
-  - L362 while people still arrive in today's twin
-  - L363 no
-  - L364 and its
-  - L369 the 1900 village's treasury holds cash and owes nothing, so the dated money is not what holds it
-  - L373 and it holds more cash a head than today's twin, which grows on less
-- **L380 5. the 1900 home (Recipes.HOMES_1900): built to 1900's standard, and the rent a 1901 household pays**
-  - L386 the 1900 home is built at about three tenths of today's: Recipes.homeScale() between a fifth and two fifths
-  - L388 the village's
-  - L391 its materials and its points are today's times the scale, rounded
-  - L395 and its plot is today's
-  - L396 the city knows the home is dated
-  - L404 the 1900 home's homes ask at most
-  - L416 and it draws more arrivals over the five years than the stalled village
-- **L424 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
-  - L429 the young learn trades in the 1900 village
-  - L430 as many as came of age times the year's trade share, less those the high school gave the diploma (EDU3: 1900's has one)
-  - L454 fixture: the village's next month is played twice from one save, the apprentices on and off
-  - L459 so the village holds more diploma-holders than it would without them: that month's apprentices, every one
-  - L462 and the stalled village, the switch off, made none
-- **L468 7. today's city does not move: both switches on and both off, the same city to the bit**
-  - L470 the same people
-  - L472 the same cash and the same month's GDP
-  - L475 the same rent burden and the same workers by band
-  - L477 the same
-  - L480 and no apprentice
-- **L487 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
-  - L498 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
-  - L502 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
-  - L507 the
-  - L509 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
-  - L518 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
-  - L524 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
-- **L667 9. the last horse: fitting every farm clears the captive crop**
-  - L677 fixture: unfitted farms feed their horses from the crop
-  - L685 fixture: every farm now has its tractor, so no crop is captive
-  - L688 the next crop keeps none of the last horse's feed
-- **L694 10. school diplomas cover the apprentice quota before degree outflow**
-  - L729 fixture: both school towns are founded the 1900 way with the same skilled heads
-  - L731 fixture: college and university students are due to finish next month
-  - L744 fixture: gross school diplomas already cover a positive apprentice quota
-  - L745 fixture: college and university completions leave the diploma band and put net movement below the quota
-  - L748 fixture: both controls have the same gross diplomas and net school/degree flows
-  - L750 Game adds no extra trade qualification after the schools cover the quota
-  - L752 the actual Game month keeps the school-only control's skilled heads, including degree outflow
+  - L319 fixture
+  - L326 fixture
+  - L329 fixture
+  - L332 fixture
+  - L334 fixture
+- **L358 4. the draw: smaller than the rent pull, no exporter built, and the money not what holds it**
+  - L372 the 1900 village draws a smaller share of today's twin's arrivals over the last two of the five years than its affordability pull is of the twin's
+  - L374 while people still arrive in today's twin
+  - L375 no
+  - L376 and its
+  - L381 the 1900 village's treasury holds cash and owes nothing, so the dated money is not what holds it
+  - L385 and it holds more cash a head than today's twin, which grows on less
+- **L392 5. the 1900 home (Recipes.HOMES_1900): built to 1900's standard, and the rent a 1901 household pays**
+  - L398 the 1900 home is built at about three tenths of today's: Recipes.homeScale() between a fifth and two fifths
+  - L400 the village's
+  - L403 its materials and its points are today's times the scale, rounded
+  - L407 and its plot is today's
+  - L408 the city knows the home is dated
+  - L416 the 1900 home's homes ask at most
+  - L428 and it draws more arrivals over the five years than the stalled village
+- **L436 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
+  - L441 the young learn trades in the 1900 village
+  - L442 as many as came of age times the year's trade share, less those the high school gave the diploma (EDU3: 1900's has one)
+  - L466 fixture: the village's next month is played twice from one save, the apprentices on and off
+  - L471 so the village holds more diploma-holders than it would without them: that month's apprentices, every one
+  - L474 and the stalled village, the switch off, made none
+- **L480 7. today's city does not move: both switches on and both off, the same city to the bit**
+  - L482 the same people
+  - L484 the same cash and the same month's GDP
+  - L487 the same rent burden and the same workers by band
+  - L489 the same
+  - L492 and no apprentice
+- **L499 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
+  - L510 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
+  - L514 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
+  - L519 the
+  - L521 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
+  - L530 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
+  - L536 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
+- **L679 9. the last horse: fitting every farm clears the captive crop**
+  - L689 fixture: unfitted farms feed their horses from the crop
+  - L697 fixture: every farm now has its tractor, so no crop is captive
+  - L700 the next crop keeps none of the last horse's feed
+- **L706 10. school diplomas cover the apprentice quota before degree outflow**
+  - L741 fixture: both school towns are founded the 1900 way with the same skilled heads
+  - L743 fixture: college and university students are due to finish next month
+  - L756 fixture: gross school diplomas already cover a positive apprentice quota
+  - L757 fixture: college and university completions leave the diploma band and put net movement below the quota
+  - L760 fixture: both controls have the same gross diplomas and net school/degree flows
+  - L762 Game adds no extra trade qualification after the schools cover the quota
+  - L764 the actual Game month keeps the school-only control's skilled heads, including degree outflow
 
 ## WageLadderCheck.java - 63 labelled assertions
 
@@ -48225,23 +48225,23 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 0.7%, but never in resolution. DQ1 measured four ways of holding or pricing a
 > ...
 
-- **L327 1. the fixture: a lone plant's loan above the young bank's whole equity, its loss taken from both sides of the bank's cushion**
-  - L342 fixture: a sector of one plant owes the bank more than the bank's whole equity as its plant closes, in each twin
-  - L346 fixture: the twins of one founding stand alike as the write-off month begins (equity, weighted book, what the lone sector owes), the bank over its minimum wi...
-  - L351 fixture: the control writes nothing off, and each loss lands where it was sized with a margin the control's own month cannot cross
-  - L355 fixture: the write-off month begins in every listing's first year on record (Equity.RECORD_MONTHS), in each twin: the desk's shares are priced on prospects, ...
-  - L357 a loss under the bank's cushion over its minimum leaves the ratio at or over Bank.CAPITAL_RATIO, and no spell begins
-  - L359 a loss past the cushion and within equity puts the ratio under Bank.CAPITAL_RATIO, and a spell under Bank.CAPITAL_RATIO begins with the write-off of a sector...
-- **L362 2. the young town's bank is in resolution only when a loss passes its equity**
-  - L368 the bank is never in resolution
-  - L372 a loss past the bank's equity (equity() under zero, Bank.resolveIfFailed's threshold) puts it in resolution, with the treasury on its button setting
-- **L377 3. a first plant is weighed at the rate it runs at**
-  - L417 fixture: the sector runs nothing, and the town's labour cannot fill the plant's posts (a fill under 1 in a tier it has posts in), so it is weighed under its ...
-  - L419 the fixture places a first plant in a sector with nothing running, and it runs
-  - L421 no first plant is weighed further from the rate it ran at than its sector's own rate
-  - L422 in all the first plants are weighed nearer the rates they ran at than their sectors' own rates (the estimate before OE1)
+- **L341 1. the fixture: a lone plant's loan above the young bank's whole equity, its loss taken from both sides of the bank's cushion**
+  - L358 fixture: a sector of one plant owes the bank more than the bank's whole equity as its plant closes, in each twin
+  - L362 fixture: the twins of one founding stand alike as the write-off month begins (equity, weighted book, what the lone sector owes), the bank over its minimum wi...
+  - L367 fixture: the control writes nothing off, and each loss lands where it was sized with a margin the control's own month cannot cross
+  - L371 fixture: the write-off month begins in every listing's first year on record (Equity.RECORD_MONTHS), in each twin: the desk's shares are priced on prospects, ...
+  - L373 a loss under the bank's cushion over its minimum leaves the ratio at or over Bank.CAPITAL_RATIO, and no spell begins
+  - L375 a loss past the cushion and within equity puts the ratio under Bank.CAPITAL_RATIO, and a spell under Bank.CAPITAL_RATIO begins with the write-off of a sector...
+- **L378 2. the young town's bank is in resolution only when a loss passes its equity**
+  - L384 the bank is never in resolution
+  - L388 a loss past the bank's equity (equity() under zero, Bank.resolveIfFailed's threshold) puts it in resolution, with the treasury on its button setting
+- **L393 3. a first plant is weighed at the rate it runs at**
+  - L433 fixture: the sector runs nothing, and the town's labour cannot fill the plant's posts (a fill under 1 in a tier it has posts in), so it is weighed under its ...
+  - L435 the fixture places a first plant in a sector with nothing running, and it runs
+  - L437 no first plant is weighed further from the rate it ran at than its sector's own rate
+  - L438 in all the first plants are weighed nearer the rates they ran at than their sectors' own rates (the estimate before OE1)
 
-## ZoningCheck.java - 73 labelled assertions
+## ZoningCheck.java - 74 labelled assertions
 
 > Zoning and the forest law, the model (0.7.107, batch Z1): Zoning, and
 > LandManager's ZONES AND THE FOREST LAW, held to the ledger, the treasury,
@@ -48257,89 +48257,90 @@ _(this harness does not label its checks through a helper - it prints its findin
 > protected wood would each be a lever that says one thing and does another.
 > ...
 
-- **L163 1. nothing set, nothing moves: no zones and the law at 0 and 0 give the ground as it was**
-  - L166 fixture: the office's ground holds forest and bare ground, some of it built on
-  - L168 with nothing set the ground free for anyone is owned less allocated, to the bit
-  - L177 ...every sector's free ground, held ground and price the same as anyone's
-  - L178 ...the law keeps nothing: all the forest is open and the whole of it may be cut
-  - L181 ...and nothing to save: the zoning key is absent, as an older save's
-  - L191 fixture: the undone city's zoning was set and is empty again, its decisions logged
-  - L193 a year on, the two cities are the same month: cash, people, ground, its price, the businesses' cash
-  - L207 ...and with no zones the roll reads every sector's ground at the going price, a new plot too
-- **L214 2. a zone's ground is its sector's: held from the others, built on by it alone, first**
-  - L219 fixture: Restaurants' zone of 1 km² holds all of it, the free ground having room
-  - L221 what it holds leaves the ground free for anyone: free less held
-  - L223 ...Restaurants see both, every other sector the ground free for anyone
-  - L228 fixture: re-sized to all the dry ground, the zone holds every square foot free
-  - L235 a shop is refused: Retail has no ground the zone does not hold
-  - L236 ...the city's own works too (Build's refusal: no ground for anyone)
-  - L240 two diners stand on the zone's ground, and it records them as used
-  - L246 a month on, the investors saw it as the land office does: Restaurants' plots on the zone, none for a shop
-  - L249 ...and a shop's refusal says why: \"... is zoned for others\"
-  - L255 a diner's plot given back leaves the zone's used ground, and the zone holds it again
-- **L265 3. the city is paid the zone's price for its plot, and the roll assesses zoned ground at it**
-  - L272 fixture: Restaurants' zone sells at a quarter of the going price and holds a diner's plot
-  - L277 its plot's price is the zone's: a quarter of the going price
-  - L279 built, the treasury is paid exactly that, and the month's land sales book it
-  - L288 fixture: Restaurants stand on ground outside the zone and in it
-  - L289 the roll reads its zoned ground at the zone's price, the rest at the going price
-  - L293 ...the books keep the going price, as the fields' do under the relief
-  - L296 a new diner's standing cost reads its plot at the zone's price while the zone holds it
-  - L302 un-zoned, the roll reads the going price again: the tax rises by the zoned ground's relief
-  - L306 ...and the standing cost by its plot's
-  - L309 ...and what the zone held is free for anyone
-  - L311 re-zoned, its used ground starts again from none: what was sold stays with its owner at what it paid
-- **L318 4. one dial, two doors: a zone's tax row is the sector's own offset**
-  - L335 the zone's door and Policy > Taxes set the same offsets, clamped alike (property held at MAX_PROPERTY_TAX)
-  - L340 ...so every building of the sector moves with the zone: the effective rates the same
-  - L344 ...and the zone's rows read them
-- **L353 5. a zone bigger than the free ground holds what is free, and fills as land is bought**
-  - L358 fixture: a zone of all the dry ground wants more than is free
-  - L359 it holds what is free, and nobody else has any
-  - L362 two zones short of ground each hold the same share of what they want, together all of it
-  - L367 land bought, they fill: the share zone re-read on the bigger ground holds more
-  - L371 ...and a zone smaller than the free ground holds its size, its share of the dry ground now
-- **L378 6. the forest law: protected forest is never cut or built on, working forest never built on**
-  - L381 fixture: the ground holds forest, and its wood
-  - L383 40% protected, 20% working, 40% open, of the forest ground
-  - L386 the ground that may be built on is the dry ground less what the law keeps
-  - L390 so a plot past it is refused, and every square foot of it can be built
-  - L391 built to the last foot, the forest cleared is within the open forest, the kept forest standing
-  - L395 the protected wood is the protected share of the forest's full stock
-  - L397 a cut of ten forests' worth takes only what may be cut: the protected wood still stands
-  - L401 a month's regrowth on the cut ground may be cut again; the protected wood stays the protected share
-- **L408 7. building on open forest clears it: cut-over ground first, then standing forest; W holds**
-  - L413 fixture: the bare ground built on to the foot, no forest cleared
-  - L419 fixture: a square kilometre's wood cut (E), and W = unowned + remaining + taken out
-  - L422 half a square kilometre built past the bare ground clears it, on cut-over ground: its wood moves from E to C
-  - L427 two more: the last cut-over half first, then a square kilometre and a half of standing forest
-  - L431 ...its standing wood counted as taken out: the world's totals hold
-  - L433 ...and since 0.7.138 Forestry's salvage cut: the standing wood waiting to be sold, not the cut-over
-  - L438 a demolition leaves it cleared, and the month's regrowth grows none of it back
-  - L441 ...its salvage still waiting past the month's end for Forestry's next cut, none lost (0.7.138)
-  - L447 ground set by hand past the bare ground is cleared at the month's end, its wood taken out
-  - L455 with a zone holding the last bare square kilometre, a shop's plot clears forest, the zone's bare ground kept
-  - L458 ...and the fields build on the zone's bare ground without clearing any
-- **L465 8. zoned fields do not yield to homes: short of homes, the fields build in their zone alone**
-  - L476 fixture: nine in ten or more
-  - L485 fixture: nine homes in ten demolished across their forms, households want a home, boarding overcrowded
-  - L501 with no zone the fields yield, as they always have
-  - L522 fixture: handed the unskilled hands its posts are short of and FARM_HANDS more, the fields order a farm
-  - L526 fixture: the fields' zone holds 2 km² at no price
-  - L527 zoned, they do not: the homes rule stops nothing, and any order fits in the zone
-  - L534 a zone too small for any farm's plot refuses it, homes still short
-- **L544 9. saved and reloaded, the same city: zones, used ground, the law and the forest cleared**
-  - L552 fixture: two zones - one with ground used in it - and a law, set
-  - L566 every zone back: its sector, size and kind, price share and the ground used in it
-  - L567 ...the law's two shares, and the forest cleared, its ground and wood
-  - L571 ...and the ground as the live city reads it: free for anyone, each zone's held
-  - L575 a month on, the two are the same month: cash, ground, the zones' held ground, the businesses' cash
-- **L586 10. Forestry on the zones and the law (0.7.138): E on the cuttable forest; no Forestry zone, no plantation**
-  - L594 fixture: a town with more forest standing than a Logging Camp's 120 months
-  - L599 E reads the forest the law lets Forestry cut: with all but 10 km2 protected the plan holds, in E's words, on the
-  - L604 ...and with the law lifted the crew has its room again
-  - L611 a Harvesting Operation cutting past the regrowth plants nothing with no Forestry zone - a zone for the fields
-  - L620 with a Forestry zone of 12 km2 at 30% of the going price a plantation is planted on it: its 10 km2 the zone's used
+- **L166 1. nothing set, nothing moves: no zones and the law at 0 and 0 give the ground as it was**
+  - L169 fixture: the office's ground holds forest and bare ground, some of it built on
+  - L171 with nothing set the ground free for anyone is owned less allocated, to the bit
+  - L180 ...every sector's free ground, held ground and price the same as anyone's
+  - L181 ...the law keeps nothing: all the forest is open and the whole of it may be cut
+  - L184 ...and nothing to save: the zoning key is absent, as an older save's
+  - L194 fixture: the undone city's zoning was set and is empty again, its decisions logged
+  - L196 a year on, the two cities are the same month: cash, people, ground, its price, the businesses' cash
+  - L210 ...and with no zones the roll reads every sector's ground at the going price, a new plot too
+- **L217 2. a zone's ground is its sector's: held from the others, built on by it alone, first**
+  - L222 fixture: Restaurants' zone of 1 km² holds all of it, the free ground having room
+  - L224 what it holds leaves the ground free for anyone: free less held
+  - L226 ...Restaurants see both, every other sector the ground free for anyone
+  - L231 fixture: re-sized to all the dry ground, the zone holds every square foot free
+  - L238 a shop is refused: Retail has no ground the zone does not hold
+  - L239 ...the city's own works too (Build's refusal: no ground for anyone)
+  - L243 two diners stand on the zone's ground, and it records them as used
+  - L249 a month on, the investors saw it as the land office does: Restaurants' plots on the zone, none for a shop
+  - L252 ...and a shop's refusal says why: \"... is zoned for others\"
+  - L258 a diner's plot given back leaves the zone's used ground, and the zone holds it again
+- **L268 3. the city is paid the zone's price for its plot, and the roll assesses zoned ground at it**
+  - L275 fixture: Restaurants' zone sells at a quarter of the going price and holds a diner's plot
+  - L280 its plot's price is the zone's: a quarter of the going price
+  - L282 built, the treasury is paid exactly that, and the month's land sales book it
+  - L291 fixture: Restaurants stand on ground outside the zone and in it
+  - L292 the roll reads its zoned ground at the zone's price, the rest at the going price
+  - L296 ...the books keep the going price, as the fields' do under the relief
+  - L299 a new diner's standing cost reads its plot at the zone's price while the zone holds it
+  - L305 un-zoned, the roll reads the going price again: the tax rises by the zoned ground's relief
+  - L309 ...and the standing cost by its plot's
+  - L312 ...and what the zone held is free for anyone
+  - L314 re-zoned, its used ground starts again from none: what was sold stays with its owner at what it paid
+- **L321 4. one dial, two doors: a zone's tax row is the sector's own offset**
+  - L338 the zone's door and Policy > Taxes set the same offsets, clamped alike (property held at MAX_PROPERTY_TAX)
+  - L343 ...so every building of the sector moves with the zone: the effective rates the same
+  - L347 ...and the zone's rows read them
+- **L356 5. a zone bigger than the free ground holds what is free, and fills as land is bought**
+  - L361 fixture: a zone of all the dry ground wants more than is free
+  - L362 it holds what is free, and nobody else has any
+  - L365 two zones short of ground each hold the same share of what they want, together all of it
+  - L370 land bought, they fill: the share zone re-read on the bigger ground holds more
+  - L374 ...and a zone smaller than the free ground holds its size, its share of the dry ground now
+- **L381 6. the forest law: protected forest is never cut or built on, working forest never built on**
+  - L384 fixture: the ground holds forest, and its wood
+  - L386 40% protected, 20% working, 40% open, of the forest ground
+  - L389 the ground that may be built on is the dry ground less what the law keeps
+  - L393 so a plot past it is refused, and every square foot of it can be built
+  - L394 built to the last foot, the forest cleared is within the open forest, the kept forest standing
+  - L398 the protected wood is the protected share of the forest's full stock
+  - L400 a cut of ten forests' worth takes only what may be cut: the protected wood still stands
+  - L404 a month's regrowth on the cut ground may be cut again; the protected wood stays the protected share
+- **L411 7. building on open forest clears it: cut-over ground first, then standing forest; W holds**
+  - L416 fixture: the bare ground built on to the foot, no forest cleared
+  - L422 fixture: a square kilometre's wood cut (E), and W = unowned + remaining + taken out
+  - L425 half a square kilometre built past the bare ground clears it, on cut-over ground: its wood moves from E to C
+  - L430 two more: the last cut-over half first, then a square kilometre and a half of standing forest
+  - L434 ...its standing wood counted as taken out: the world's totals hold
+  - L436 ...and since 0.7.138 Forestry's salvage cut: the standing wood waiting to be sold, not the cut-over
+  - L441 a demolition leaves it cleared, and the month's regrowth grows none of it back
+  - L444 ...its salvage still waiting past the month's end for Forestry's next cut, none lost (0.7.138)
+  - L450 ground set by hand past the bare ground is cleared at the month's end, its wood taken out
+  - L458 with a zone holding the last bare square kilometre, a shop's plot clears forest, the zone's bare ground kept
+  - L461 ...and the fields build on the zone's bare ground without clearing any
+- **L468 8. zoned fields do not yield to homes: short of homes, the fields build in their zone alone**
+  - L479 fixture: nine in ten or more
+  - L488 fixture: nine homes in ten demolished across their forms, households want a home, boarding overcrowded
+  - L504 with no zone the fields yield, as they always have
+  - L548 fixture: handed, round by round, the unskilled hands the staffing gate finds short (Sector.Staffing.spare()) and
+  - L550 fixture: so handed, the fields order a farm in their zone
+  - L552 fixture: the fields' zone holds 2 km² at no price
+  - L553 zoned, they do not: the homes rule stops nothing, and any order fits in the zone
+  - L560 a zone too small for any farm's plot refuses it, homes still short
+- **L570 9. saved and reloaded, the same city: zones, used ground, the law and the forest cleared**
+  - L578 fixture: two zones - one with ground used in it - and a law, set
+  - L592 every zone back: its sector, size and kind, price share and the ground used in it
+  - L593 ...the law's two shares, and the forest cleared, its ground and wood
+  - L597 ...and the ground as the live city reads it: free for anyone, each zone's held
+  - L601 a month on, the two are the same month: cash, ground, the zones' held ground, the businesses' cash
+- **L612 10. Forestry on the zones and the law (0.7.138): E on the cuttable forest; no Forestry zone, no plantation**
+  - L620 fixture: a town with more forest standing than a Logging Camp's 120 months
+  - L625 E reads the forest the law lets Forestry cut: with all but 10 km2 protected the plan holds, in E's words, on the
+  - L630 ...and with the law lifted the crew has its room again
+  - L637 a Harvesting Operation cutting past the regrowth plants nothing with no Forestry zone - a zone for the fields
+  - L646 with a Forestry zone of 12 km2 at 30% of the going price a plantation is planted on it: its 10 km2 the zone's used
 
 ## ZoningViewCheck.java - 104 labelled assertions
 

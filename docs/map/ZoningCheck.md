@@ -1,6 +1,6 @@
-# ZoningCheck.java - 626 lines · 17 methods · 3 constants · harnesses
+# ZoningCheck.java - 652 lines · 17 methods · 4 constants · harnesses
 
-`ham/citybuildersim/ZoningCheck.java` - generated 2026-12-07 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ZoningCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
 > Zoning and the forest law, the model (0.7.107, batch Z1): Zoning, and
 > LandManager's ZONES AND THE FOREST LAW, held to the ledger, the treasury,
@@ -52,22 +52,22 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [Sectors](Sectors.md) (106), [LandManager](LandManager.md) (40), [Zoning](Zoning.md) (23), [Game](Game.md) (18), [Resource](Resource.md) (10), [Forestry](Forestry.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [LongPlaytest](LongPlaytest.md) (7), [BusinessInvestment](BusinessInvestment.md) (6), [GameFiles](GameFiles.md) (4), [ForestryCheck](ForestryCheck.md) (4), [World](World.md) (3), [EconomyManager](EconomyManager.md) (2), [Sector](Sector.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Agriculture](Agriculture.md) (2), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [TempDirs](TempDirs.md) (1), [Formats](Formats.md) (1), [Good](Good.md) (1), [PopulationManager](PopulationManager.md) (1), [WageBand](WageBand.md) (1), [BuildingManager](BuildingManager.md) (1), [MaterialsCheck](MaterialsCheck.md) (1)
+**Uses:** [Sectors](Sectors.md) (106), [LandManager](LandManager.md) (40), [Zoning](Zoning.md) (23), [Game](Game.md) (18), [Resource](Resource.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (8), [LongPlaytest](LongPlaytest.md) (8), [Forestry](Forestry.md) (8), [BusinessInvestment](BusinessInvestment.md) (6), [GameFiles](GameFiles.md) (4), [ForestryCheck](ForestryCheck.md) (4), [Sector](Sector.md) (3), [World](World.md) (3), [EconomyManager](EconomyManager.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Agriculture](Agriculture.md) (2), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [TempDirs](TempDirs.md) (1), [Formats](Formats.md) (1), [Good](Good.md) (1), [PopulationManager](PopulationManager.md) (1), [WageBand](WageBand.md) (1), [BuildingManager](BuildingManager.md) (1), [MaterialsCheck](MaterialsCheck.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 160 | 1. NOTHING SET, NOTHING MOVES |
-| 211 | 2. A ZONE'S GROUND IS ITS SECTOR'S |
-| 262 | 3. THE PRICE AND THE ROLL |
-| 315 | 4. ONE DIAL, TWO DOORS |
-| 350 | 5. BIGGER THAN THE FREE GROUND |
-| 375 | 6. THE FOREST LAW |
-| 405 | 7. CLEARING |
-| 462 | 8. ZONED FIELDS DO NOT YIELD |
-| 541 | 9. SAVED AND RELOADED |
-| 583 | 10. FORESTRY ON THE ZONES AND THE LAW |
+| 163 | 1. NOTHING SET, NOTHING MOVES |
+| 214 | 2. A ZONE'S GROUND IS ITS SECTOR'S |
+| 265 | 3. THE PRICE AND THE ROLL |
+| 318 | 4. ONE DIAL, TWO DOORS |
+| 353 | 5. BIGGER THAN THE FREE GROUND |
+| 378 | 6. THE FOREST LAW |
+| 408 | 7. CLEARING |
+| 465 | 8. ZONED FIELDS DO NOT YIELD |
+| 567 | 9. SAVED AND RELOADED |
+| 609 | 10. FORESTRY ON THE ZONES AND THE LAW |
 
 ## Constants
 
@@ -75,7 +75,8 @@
 |---:|---|---|---|
 | 71 | `ZoningCheck.CENT` | `1e-5` | Money is in thousands, so this is a cent. |
 | 85 | `ZoningCheck.FARM_HANDS` | `100` | Spare unskilled hands section 8 hands the city past what its posts are short of, so the fields' planner gets past the staff to the zone (0.7.113): more than any farm's posts. |
-| 88 | `ZoningCheck.ORDERS` | `{ { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Con...` | The fixture's orders: homes, shops, a diner, builders, a bakery buying crops, power, water and roads. |
+| 88 | `ZoningCheck.HAND_ROUNDS` | `4` | The rounds section 8 hands the city hands in, each what the staffing gate still finds short (MA3): the labour market's fill keeps some of each round. |
+| 91 | `ZoningCheck.ORDERS` | `{ { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Con...` | The fixture's orders: homes, shops, a diner, builders, a bakery buying crops, power, water and roads. |
 
 ## Fields (state)
 
@@ -89,72 +90,72 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 568 | **type** `public class ZoningCheck` | Zoning and the forest law, the model (0.7.107, batch Z1): Zoning, and LandManager's ZONES AND THE FOREST LAW, held to the ledger, the treasury, the roll and the world's totals. |
+| 59 | 594 | **type** `public class ZoningCheck` | Zoning and the forest law, the model (0.7.107, batch Z1): Zoning, and LandManager's ZONES AND THE FOREST LAW, held to the ledger, the treasury, the roll and the world's totals. |
 | 65 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 73 | 1 | `static boolean near(double a, double b)` |  |
 | 76 | 1 | `static boolean same(double a, double b)` | ...and two ground or wood figures the same to a part in a billion of the larger: one rounding, not a square foot. |
 | 78 | 5 | `static void quietly(Runnable r)` |  |
-| 99 | 26 | `static Game city(Path root, String name, int months, java.util.function.Consumer<Game> before)` | A played city: the orders put up finished out of a Wealthy treasury on 200 million square feet more ground, the fields held out of the investment engine (section 8 asks them itself), then `months` played - `before` ru... |
-| 127 | 5 | `static LandManager office(double km2)` | A land office on its own whose ground is drawn round the default world's founding site to this many square kilometres: forest and bare ground both. |
-| 133 | 26 | `public static void main(String[] args) throws Exception` |  |
+| 102 | 26 | `static Game city(Path root, String name, int months, java.util.function.Consumer<Game> before)` | A played city: the orders put up finished out of a Wealthy treasury on 200 million square feet more ground, the fields held out of the investment engine (section 8 asks them itself), then `months` played - `before` ru... |
+| 130 | 5 | `static LandManager office(double km2)` | A land office on its own whose ground is drawn round the default world's founding site to this many square kilometres: forest and bare ground both. |
+| 136 | 26 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. NOTHING SET, NOTHING MOVES (lines 160-210)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 162 | 48 | `static void nothingSet(Path root)` |  |
-
-### 2. A ZONE'S GROUND IS ITS SECTOR'S (lines 211-261)
+### 1. NOTHING SET, NOTHING MOVES (lines 163-213)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 213 | 48 | `static void theZonesGround(Game g)` |  |
+| 165 | 48 | `static void nothingSet(Path root)` |  |
 
-### 3. THE PRICE AND THE ROLL (lines 262-314)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 264 | 50 | `static void thePriceAndTheRoll(Game g)` |  |
-
-### 4. ONE DIAL, TWO DOORS (lines 315-349)
+### 2. A ZONE'S GROUND IS ITS SECTOR'S (lines 214-264)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 317 | 32 | `static void oneDialTwoDoors(Path root)` |  |
+| 216 | 48 | `static void theZonesGround(Game g)` |  |
 
-### 5. BIGGER THAN THE FREE GROUND (lines 350-374)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 352 | 22 | `static void biggerThanTheFreeGround()` |  |
-
-### 6. THE FOREST LAW (lines 375-404)
+### 3. THE PRICE AND THE ROLL (lines 265-317)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 377 | 27 | `static void theForestLaw()` |  |
+| 267 | 50 | `static void thePriceAndTheRoll(Game g)` |  |
 
-### 7. CLEARING (lines 405-461)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 407 | 54 | `static void clearing()` |  |
-
-### 8. ZONED FIELDS DO NOT YIELD (lines 462-540)
+### 4. ONE DIAL, TWO DOORS (lines 318-352)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 464 | 76 | `static void theFields(Game g)` |  |
+| 320 | 32 | `static void oneDialTwoDoors(Path root)` |  |
 
-### 9. SAVED AND RELOADED (lines 541-582)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 543 | 39 | `static void savedAndReloaded(Path root, Game g)` |  |
-
-### 10. FORESTRY ON THE ZONES AND THE LAW (lines 583-626)
+### 5. BIGGER THAN THE FREE GROUND (lines 353-377)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 585 | 41 | `static void forestry()` |  |
+| 355 | 22 | `static void biggerThanTheFreeGround()` |  |
+
+### 6. THE FOREST LAW (lines 378-407)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 380 | 27 | `static void theForestLaw()` |  |
+
+### 7. CLEARING (lines 408-464)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 410 | 54 | `static void clearing()` |  |
+
+### 8. ZONED FIELDS DO NOT YIELD (lines 465-566)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 467 | 99 | `static void theFields(Game g)` |  |
+
+### 9. SAVED AND RELOADED (lines 567-608)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 569 | 39 | `static void savedAndReloaded(Path root, Game g)` |  |
+
+### 10. FORESTRY ON THE ZONES AND THE LAW (lines 609-652)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 611 | 41 | `static void forestry()` |  |
 
