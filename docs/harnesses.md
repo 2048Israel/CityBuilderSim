@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**315 harness files, 39,203 labelled assertions.** AllChecks runs 315 of them.
+**316 harness files, 39,223 labelled assertions.** AllChecks runs 316 of them.
 
 ## Which harnesses read which class
 
@@ -163,7 +163,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
 | [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, ER1Check, FloatLinkCheck, IssueCapCheck |
 | [FloorView](map/FloorView.md) | PolicyPagesCheck, PolicyPreviewCheck |
-| [FollowBench](map/FollowBench.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ChainPictureCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, HistoryCheck, KeptCheck, KeptSizesCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
+| [FollowBench](map/FollowBench.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ChainPictureCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, HistoryCheck, KeptCheck, KeptSizesCheck, KeptTextCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
@@ -257,6 +257,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Kept](map/Kept.md) | **none** |
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FormatsCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
 | [KeptSizesBench](map/KeptSizesBench.md) | KeptSizesCheck |
+| [KeptTextBench](map/KeptTextBench.md) | KeptTextCheck |
 | [KidneyPool](map/KidneyPool.md) | CausesOfDeathCheck, DialysisCheck, MedicineCheck, ReadPathCheck, SaveFileCheck |
 | [KnownReds](map/KnownReds.md) | KnownRedsCheck |
 | [LabourMarket](map/LabourMarket.md) | ArrivalMixCheck, BuildAdviceCheck, DiscoveryCheck, EducationCheck, ExpectationsCheck, LabourCheck, LongPlaytest, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, WageLadderCheck, WantedPostsCheck |
@@ -376,7 +377,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Recording](map/Recording.md) | MapHooksCheck, MapWaitCheck, ReplayCheck, SaveFileCheck |
 | [Reenactor](map/Reenactor.md) | **none** |
 | [RefineryFlow](map/RefineryFlow.md) | BuildCardCheck, BuildingDataCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, OilCheck, OilViewCheck, PostwarRecipeCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck |
-| [RefineryView](map/RefineryView.md) | ChainPictureCheck, HistoricalRecipeCheck, HousingViewCheck, IndustryViewCheck, KeptCheck, OilViewCheck, RefineryCheck, RefineryViewCheck, SectorPictureCheck |
+| [RefineryView](map/RefineryView.md) | ChainPictureCheck, HistoricalRecipeCheck, HousingViewCheck, IndustryViewCheck, KeptCheck, KeptTextCheck, OilViewCheck, RefineryCheck, RefineryViewCheck, SectorPictureCheck |
 | [Refining](map/Refining.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, ChainPictureCheck, ChainViewCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, LongPlaytest, OilCheck, OilViewCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SectorPictureCheck |
 | [ReliefRenders](map/ReliefRenders.md) | **none** |
 | [RendererBench](map/RendererBench.md) | ConstructionPageCheck, MoneyPagesCheck, PolicyPagesCheck, RankingsCheck, UiSteadyCheck |
@@ -26990,6 +26991,45 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L117 a bound max width stays bound, at its binding's value
   - L118 a min width an inline style sets stays the style's (50)
   - L119 a min height a stock region's first draw set under a condition the second does not meet goes: USE_COMPUTED_SIZE, as a new node's
+
+## KeptTextCheck.java - 20 labelled assertions
+
+> A kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new is (KLB1): the
+> two states of JavaFX 21's own that no draw of the game sets, and that the kept pages' nodes carried from the draws before.
+> 
+> WHY (KLB1, 2026-12-07). KeptCheck 31, on RES5's path: a hidden segment label of a SegmentBar, emptied after it had words, was 0 x 15
+> kept against 0 x 0 built new, because the label's skin keeps the wrap size of its last words and so leaves its empty text line unclipped.
+> SectorPictureCheck 8, on RES5's path: Manufacturing's "132k t" was 36 x 15 kept against 36 x 13 built new, because PrismTextLayout's
+> one JVM-wide cache of laid-out strings (keyed by the words and the font, written by centred layouts only, a label's) hands its centred
+> line metrics to a plain Text of the same words and font that finds an entry; which Text finds one depends on which labels were laid out
+> before it, and no state of the node carries it. ui.Kept now makes a label that can be emptied with newLabel() (its skin text shown
+> only while it has words) and a picture's run with text() (a centred line's bounds, one height always). These pages go through
+> Pieces.segmentBar() and SectorScreen.text(), the code that makes the nodes, so a build without those two factories fails them
+> (ui.KeptTextBench).
+> ...
+
+  - L71 fixture (
+  - L73 ...the kept bar equals a bar built new (
+- **L77 1. a segment label emptied after it had words: the kept bar equals a bar built new**
+  - L79 fixture: a plain Label told words, laid out and emptied has a taller box in its parent (
+  - L82 fixture: a bar drawn with a segment labelled \"
+  - L84 ...the label had words in the first draw, and was shown
+  - L85 ...it is empty and hidden now
+  - L86 ...the kept bar equals a bar built new
+  - L87 the label \"\" and not null
+  - L88 the segment 0 wide in the second draw
+  - L89 the label hidden in the first draw, its segment too narrow for its words
+  - L92 control: a label never told words, the bar drawn twice, hands back the label and equals a bar built new
+- **L99 2. a picture's words laid out after a label of them: the kept words equal the words built new**
+  - L103 fixture: a plain Text of the stock words in Plex Mono 10 laid out after a Label of them is taller than after the cache was emptied
+  - L105 a Label laid out before the kept redraw, the cache emptied before the page built new
+  - L106 the cache emptied before the kept redraw, a Label laid out before the page built new
+  - L107 with a halo, a Label laid out before the kept redraw, the cache emptied before the page built new
+  - L108 with a halo, the cache emptied before the kept redraw, a Label laid out before the page built new
+  - L115 fixture (
+  - L116 ...the kept words equal the words built new (
+  - L122 fixture: \"
+  - L124 nothing drawn moves: \"
 
 ## KeptTimingCheck.java - 5 labelled assertions
 
