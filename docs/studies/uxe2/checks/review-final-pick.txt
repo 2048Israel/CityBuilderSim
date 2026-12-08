@@ -1,0 +1,16 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (3s)
+pick      6 of 316 harnesses for 113 files changed since d36f035c
+pick      read by no harness: FinancesScreen.java, IslandChip.java, RankingsScreen.java, ResearchScreen.java
+pick      not a harness's: 105 files
+review    not needed - no money, saves or threading in the diff
+box       UXE2's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE2.jurA9I/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1
+suite     OK - 7 harnesses
+display   monocle: 6 display harnesses started, none can skip here (red if the toolkit cannot start): BorrowScreenCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, KeptTimingCheck, MoneyPagesCheck
+box       back in 1551 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
