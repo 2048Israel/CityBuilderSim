@@ -9295,7 +9295,7 @@ public class LongPlaytest {
                     "the utility invoiced every watt in every month played");
         }
         out.printf("  conservation (GT1, from ConservationCheck): bread made %,.0f sold %,.0f over %,d month(s), stock ranged %,.0f to %,.0f;"
-                        + " electricity and water revenue %s the sectors' bills every month; unbilled draw in %,d month(s)%n",
+                        + " electricity and water revenue %s the sectors' bills, and the homes' (PW8), every month; unbilled draw in %,d month(s)%n",
                 breadMadeRun, breadSoldRun, foodMonths, foodMonths > 0 ? breadLow : 0, foodMonths > 0 ? breadHigh : 0,
                 findings.containsKey(POWER_BROKEN) || findings.containsKey(WATER_BROKEN) ? "did NOT match" : "matched", unbilledMonths);
         out.printf("  the sea's water (PW1-W): delivered in %,d month(s); under SEA_MARGIN_SHARE of its output, its power spread over the water served,"
