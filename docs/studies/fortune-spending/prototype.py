@@ -60,6 +60,11 @@ def experiment(row, arm):
     g_new = gdp - retail_residue + local
     nx_delta = old_imports - abroad
     assert abs((c_new - consumption) + nx_delta - (g_new - gdp)) <= 1e-8 * max(1., gdp)
+    if arm == 'neutral':
+        assert abs(hh_cash_retained) <= 1e-12*max(1.,diversion)
+        assert foreign == 0
+        assert abs(c_new-consumption) <= 1e-12*max(1.,abs(consumption))
+        assert abs(g_new-gdp) <= 1e-12*max(1.,abs(gdp))
     return dict(diversion=diversion, wishes=.6 * row['wealthPlan'], local=local,
                 abroad=abroad, cashRetained=hh_cash_retained,
                 oldRetailCashChange=shops, worldCashChange=foreign,

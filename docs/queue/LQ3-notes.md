@@ -166,3 +166,7 @@ resident travel and retains the 75/25 arm's world cash change. Matching
 the household's first debit alone can retain more money in the city;
 that is not a household wealth proof. Real service-input imports could
 reduce the travel required, but cannot be assumed before LQ4 costs them.
+Its executable laws separately require zero retained household cash,
+zero world cash change and unchanged C/GDP amounts. All four hold on
+the first 3988 complete seed-0 monthly observations; the final report
+will apply them to every retained city/month as well as the generic books.
