@@ -303,6 +303,32 @@ public final class DrawnEdgeCheck {
         }
         out.println("--- 5. the case caused: YOUR LAST's three whole beside the advice: " + city + " ---");
         check(city + ": fixture: YOUR LAST's three stood whole in some window (" + threeLast + " of " + 8 * WING_WINDOWS.length + "; a narrow wing holds fewer)", threeLast > 0);
+        debtWings(city);
+    }
+
+    /** UXE3: live term paper makes the debt wing's next-due date wider than its empty-book reading. */
+    static void debtWings(String city) throws Exception {
+        List<Debt> added = FollowBench.fx(() -> List.of(
+                g.getDebtManager().addLongTermBond(1000, 120, g.getMonth() - 12, .05),
+                g.getDebtManager().addLongTermBond(1000, 120, g.getMonth() - 12, .05)));
+        try {
+            out.println("--- 6. the debt-bearing console: " + city + ", month " + g.getMonth() + ", two extra 1000-face term lines ---");
+            check(city + ": fixture: both added term lines bear 1000 face", added.stream().allMatch(d -> d.getFaceValue() == 1000));
+            for (double[] w : WING_WINDOWS) {
+                b.frame.size(w[0], w[1]);
+                b.frame.open("ground", null, null);
+                if (EdgeBench.consoleFolded(b.frame)) EdgeBench.consoleFold(b.frame);
+                for (boolean left : List.of(false, true)) {
+                    EdgeBench.quickOn(b.frame, left);
+                    wingCase(city + " debt-bearing at " + String.format(Locale.ROOT, "%.0fx%.0f", w[0], w[1]) + ", quick build " + (left ? "left" : "right"));
+                }
+            }
+        } finally {
+            FollowBench.fx(() -> {
+                for (Debt line : added) if (!g.getDebtManager().retire(line)) throw new IllegalStateException("fixture: debt wing line missing");
+                return null;
+            });
+        }
     }
 
     /** A live line's thirteen historical January-to-January prices, with no month between the seed and reading. */
