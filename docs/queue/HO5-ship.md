@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HO5-uboZVNdA -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HO5, The home market and the household's books on the screens — 2026-12-08, ready, see docs/queue/HO5-notes.md
 Household money gains THEIR HOMES under the families' debt: how many own and rent, what a home costs at the month's price,
