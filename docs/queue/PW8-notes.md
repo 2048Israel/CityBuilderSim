@@ -3,8 +3,9 @@
 The brief is PW8's row in `QUEUE.md` and `docs/studies/spec-electricity.md` (Q4, Jerus: "yes, its own batch";
 the batches' table, "Who pays", "The homes are drawn light", the history table), with PW1's notes 0-1 and HL1's.
 A model batch on money: Opus, Sonnet slices for the code. The brief says it moves the playtest from month 1; the probe (3)
-finds the 1900 playtest the same (its spending and households to the cent, five years sampled) until its grid outgrows the free 10,000 kW (1959); a city priced from its
-first month (HomePowerCheck's town) moves from it.
+finds the 1900 playtest the same (its spending and households to the cent, five years sampled) until its grid
+outgrows the free 10,000 kW (1959); a city priced from its first month (HomePowerCheck's town) moves from it. The
+reality check (3) finds the bill ten times a real household's share, on a struck price main already strikes: PWP1.
 
 ## 0. The brief's account against the source
 
@@ -103,8 +104,111 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
 
 ## 3. Measured
 
+**The playtest's city by year** (`LongPlaytest.probeCity` + `probePlay`, the 1900 founding, the scratch probes
+`target/probe/`): the branch (left) and main (right) on the same seed. ¢/kWh is the struck book's commerce price
+(energy and both wires) in the game's money of the year; "bill" is what the households were billed for their homes a
+month, over all households; main's is what Real Estate's homes' power came to there (every home, the vacant with them),
+had the households paid it.
+
+| year | lamp-lit | branch ¢/kWh | served | kWh a household | bill, share of spending | main ¢/kWh | served | main's homes' power, share |
+|---|---|---|---|---|---|---|---|---|
+| 1900 | 0.948 | 0 (free grid) | 1.000 | 371 | 0 | 0 | 1.000 | 0 |
+| 1909 | 0.825 | 0 | 1.000 | 347 | 0 | 0 | 1.000 | 0 |
+| 1919 | 0.436 | 0 | 1.000 | 313 | 0 | 0 | 1.000 | 0 |
+| 1929 | 0.194 | 0 | 1.000 | 311 | 0 | 0 | 1.000 | 0 |
+| 1939 | 0.049 | 0 | 1.000 | 344 | 0 | 0 | 1.000 | 0 |
+| 1949 | 0.010 | 0 | 1.000 | 373 | 0 | 0 | 1.000 | 0 |
+| 1959 | 0.001 | 18.05 | 0.995 | 308 | $54.50, 5.0% | 18.08 | 0.995 | 5.4% |
+| 1969 | 0 | 207.0 | 0.846 | 243 | $508.8, 25.4% | 111.2 | 0.957 | 20.7% |
+| 1979 | 0 | 193.9 | 0.823 | 220 | $426.6, 29.0% | 120.7 | 0.986 | 32.6% |
+| 1989 | 0 | 212.6 | 0.817 | 179 | $382.1, 24.7% | 129.2 | 0.983 | 34.7% |
+| 1999 | 0 | 264.3 | 0.807 | 187 | $501.6, 27.1% | 183.2 | 0.984 | 35.7% |
+| 2009 | 0 | 385.9 | 0.785 | 169 | $655.4, 24.7% | 247.7 | 0.984 | 40.4% |
+| 2019 | 0 | 364.0 | 0.793 | 183 | $665.5, 27.7% | 272.8 | 0.981 | 36.2% |
+| 2024 | 0 | 487.1 | 0.786 | 165 | $805.3, 27.1% | 415.8 | 0.980 | 36.4% |
+
+Until 1959 the two cities are the same (spending and households to the cent at the five years sampled): the grid's
+first 10,000 kW are free (`BASE_GRID_KW`), so the bill is nothing and the rent's carry lost nothing. From 1959 the
+branch's city holds more households (4,274 against 3,186 in 2024; main's homes stand half empty, 51%), draws more
+(13,320 kW against 9,913) and is served less (0.79 against 0.98).
+
+**Check reality, the bill's share of spending.** Today the CEX has electricity at 2.3% of a household's spending
+($1,763 of $77,280, 2023); in 1918-19 the BLS's cost-of-living survey had fuel and light together at 5.3%, coal and
+gas the most of it. The branch's homes pay 5.0% in 1959 and 25-29% from 1969: ten times reality. **The ¢ a kWh:** the
+table's homes paid 16.2¢ (1902), 6.03¢ (1930), 2.47¢ (1960) and 17.30¢ (2025), nominal; the game's money runs at
+its own price level (`worldPL` 3.86 in 1959, 10.2 in 2024, against the 38.6 of 1900's to 2025's, EP1), so 2025's
+17.30¢ is about 4.6¢ of the game's 2024 money and 1960's 2.47¢ about 2.7¢ of its 1959: the struck price is about
+7 times the homes' real one in 1959 and about 100 times from 1969 (main's 56 to 91 times).
+
+**Not PW8's: the price is main's.** Main's own city strikes 111-416¢ a kWh from 1969 on the same book, Real Estate
+paying it for every home (its homes' power 20-40% of the households' spending, had they paid it). PW8 bills that
+price as the brief asks, "no second price path"; it does not make it. Main's book by its parts (a third probe): the wires read 0 at every year sampled and the price is the energy's alone, 18.1¢ in
+1959, 23.2¢ in 1964, 111.2¢ in 1969, 120.7¢ in 1979, 183.2¢ in 1999, the dispatch serving 0.957-0.995 of the load:
+its short half-blocks clear at VOLL, and the month's price is the average over the kWh served (ASH4's notes). Queued: PWP1.
+
+**The draw.** The homes' served kWh a household, 311-373 a month before 1950 and 165-308 after, against a US home's
+22 (1912) and 46 (1930) a month and about 860 today (EIA): seven to sixteen times heavy before the war, a fifth of
+today's after it (the share of the households in flats grows). HDY1 is queued for it, beside the lamp-lit homes'
+draw that is now billed to nobody.
+
 ## 4. The checks
+
+**New.** `HomePowerCheck` (the end of `AllChecks.HARNESSES`), the brief's PowerCheck-like section:
+0. the fixtures: `PowerPriceCheck.town()` served whole and short at VOLL (six half-blocks,
+   ratio 0.2519, the price 4.94 times), households in leased homes;
+1. the bill is the homes' draw times the struck price, `Sector.lowVoltageBill()`, on the cheap month and the dear one;
+2. the measure is the homes the households live in (the leases, a "#sharing" one its base cell's, and the homes held), and a
+   cell that moves from a House to a flat is measured and billed at the flat's draw;
+3. Real Estate pays the rest (the vacant doors), and the utility's income rises by exactly the homes' bills;
+4. a home on the lamp pays nothing;
+5. the households pay it from their balance, `MoneyAudit` closes to the cent and HL1's identity holds;
+6. the carry and the owners' costs carry no power.
+`SaveFileCheck`'s `homePowerCrossesASave()`: the struck and settled bills and the households' billed power cross a save.
+
+**Restated, line by line, each where reality restates it (the household pays its own home's power):**
+- `HouseholdCheck` "the row's left over is its saving less those five: the fuel, fares, home fuel, bays and power":
+  `getRowLeftOver()` takes the power, a charge on the row's statement as the bays are.
+- `SankeyCheck`, three sums, and `PanelPagesCheck`'s fee lines: the power is the eighth fee part ("Power for the home").
+- `PowerDrawCheck` 8 "every sector's draw is its buildings'...", "...the draw a unit is costed at is the planned run's":
+  Real Estate's is its buildings' less the homes' measured kW, floored at none; "the draw the utility invoices is the
+  sectors' draws and the households' homes' (PW8)". The loaded save's nameplates likewise, to the bit, with a fixture
+  line (the homes draw) and "...which is the sectors' draws and the households' homes'".
+- `PowerPriceCheck` 5 "the revenue is what the sectors' statements charged for electricity and the households' bills
+  for their homes'", to 1e-12 as before, with its fixture line; 8 "the utility's revenue is every billed class's kWh
+  served at its price": the homes are a class, their lit share at the commerce price, and "the households' homes drew
+  power and were billed what was struck".
+- `HomeMarketCheck`: `housingCarry()`'s old expression and its parts (408-409), the fees and owner costs (484), the
+  parking's budget (721-736), the facility's carry (1328-1341) and the bills it pays back (1378) without the power;
+  "every home's heat is its power, a house's and an apartment's" (was "an apartment's is nothing (it is inside its
+  fee)"); 593's fixture, its spare cash left at 5.76e-7 by the smaller carry, trimmed to none (the line unchanged).
+- `HousingMarketCheck`'s section on a tariff that parts the gross and net winners: the power no longer reaches a
+  landlord's carry, so it is the water tariff now, the landlord's own; the House and the compact swap roles (the House
+  uses more water a project dollar); a new line, "a power tariff moves neither form's landlord carry".
+- `PlantFreightCheck`'s `PLANTS_LARGEST_ASK` 0.5 to 0.45 (its javadoc): at 0.5 the town's households, now paying their
+  homes' power, were priced out of the clinics by the grid's short months (general care paid 0.04-0.45 against 0.83),
+  the sick crews made the mine's coal dearer than it exports at, and the section's premise (the mine has legs) failed.
+  No assertion, label or tolerance changed.
+No tolerance was widened.
+
+**Runs.** RUNS
 
 ## 5. For the manual
 
+Not this batch's (the edition is a milestone's). For the page when it comes: the households pay their homes'
+electricity to the utility, at the month's commerce price (the energy and both wires), on the share of the homes the
+grid lights (a lamp-lit home pays none); it is "Power for the home" on a household's statement and "Power for the
+homes" on a tier's, the eighth part of the household money's flow. The rent and a condo's fee no longer carry it; a
+lender counts it as the heat in GDS, a house's and an apartment's. Real Estate pays the vacant homes' power.
+
 ## 6. Left
+
+- **HDY1, the homes' draw by the year and the electrified share** (queued): 7 to 16 times a real home's before the war,
+  a fifth of today's; the lamp-lit homes' draw is served and billed to nobody, and the utilities' "invoiced" draw
+  (`ServicesManager`, `getBilledElectricityDraw()`) still counts it.
+- **PWP1, the struck price in a played city** (queued): main's own city strikes about 100 times a home's real price
+  from 1969 (3); its parts, and whether a home's tariff should pass a short month's price (real residential tariffs are
+  regulated and averaged over a year; PlantFreightCheck's town shows two short months pricing households out of care).
+- The housing choice does not see a class's power bill: a household compares rents, which no longer carry the power,
+  so a House's dearer power does not weigh against it. Not queued: HDY1 first, as the draw is the figure.
+- Not PW8's: `SankeyCheck` "kept and fresh pixels are identical after each transition" is red on the laptop on main
+  too (a scratch build of 1d854c312, the same line).
