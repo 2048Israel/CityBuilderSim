@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HO2-Sc6yAIsy -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HO2, Owners through life — 2026-12-07, ready, see docs/queue/HO2-notes.md
 An owner whose stage of life changes now trades its home. When the young turn 35 or a couple retires, the homes they
