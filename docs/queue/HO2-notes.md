@@ -433,6 +433,19 @@ HO2 does not touch; "pays one off" goes to Jerus as HO2-A. The row closes with H
      clip) reaches the camera's first frame and not the next. KMW1's Kept change (dd47ad2bc, a reused node's sizes its
      draw did not set; its five ui files applied to HO2's tree, never committed) leaves 7 red on the laptop, as plain
      HO2 does there, 5 known in both. Queued as CPK1; not CPR1, which causes 5's retirement.
+- **On main 0.9.298** (MED5, merged as 1569271e4; r1BFX3FC not reused, the orchestrator 2026-12-07): the four by name,
+  `./batch-check.sh --here`, exit 3, known red only by the ship file's rows as restated here.
+  1. CausesOfDeathCheck: babies +201.2%, children +230.4%, teens +206.0%; adults now within 40% (+36.2%), their row
+     dropped. The same unburied dead, the probe rerun on the merge and on a scratch worktree of main c47c92740: HO2's city
+     4,233 people in 1940 against main's 2,359, 5,088 in 1951 against 2,993; its cemetery and crematorium run out of
+     room in 1947 (unburied rate .119), at the cap (.15) from 1948 through 1951, main's 0 throughout; the sick rate .240
+     against .105; illness 16.446 a 1,000 babies against 7.629, children and teens 2.258 against 1.079; general care
+     .811 against .769, hunger .032 against .036, the unhoused share .002 against .018 (childcare thinner, .159 of
+     babies against .211). Under LTC1 as before.
+  2. PromisesFlowCheck: green, the EI premium drawn in 2 of 6 months; its row dropped. CFX1 stands: the draw still rests
+     on the played town's path.
+  3. SectorStatementCheck: still 0 sector-months; its row stands.
+  4. ChainPictureCheck: 7 red, 5 known; its row stands.
 - **REV-HO2's delta** (call 11, on 2b04ed4d4 merged with main 0.9.297), on the laptop: section 45 112 checks, 0 failed
   (the refused group's case its five), red 1 under the order before (section 4). Named, `./batch-check.sh --here`: HomeMarketCheck
   1,715 checks, 0 failed; HousingViewCheck 314, 0 failed; RES5Check 140, 0 failed; MortgageCheck, SaveFileCheck,
