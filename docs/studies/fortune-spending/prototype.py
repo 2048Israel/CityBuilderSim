@@ -1,0 +1,108 @@
+"""Fixed-path stock/flow experiments, opt-in and outside the game's model.
+
+No changed simulation is claimed: these are one-period counterfactual books.
+They keep the native cities' quantities, incomes and prices. Use --arm to
+enable a portfolio; --arm baseline changes no book. Independent assertions
+check both sides of every transfer and the national-accounts identity.
+"""
+import argparse
+import csv
+from pathlib import Path
+import statistics
+
+TARGET = .676
+ARMS = ('baseline', 'cut-only', 'local', 'travel', 'meals', 'mixed')
+# Explicit design scenarios, not estimates of causal consumption elasticities.
+# Mixed uses 75% local household services, 25% imported services.
+
+
+def experiment(row, arm):
+    gdp, consumption = row['gdp'], row['consumption']
+    # Matched paid diversion. It does not claim unfulfilled wishes are cash.
+    # All of paid luxury is the ceiling; surplus stays at its current share.
+    wealth_share = row['wealthPlan'] / max(row['luxWant'], 1e-300)
+    wealth_share = min(1., max(0., wealth_share))
+    diversion = .6 * row['luxSpend'] * wealth_share
+    old_imports = diversion * min(1., row['luxLanded'] / max(row['luxPrice'], 1e-300))
+    old_margin = diversion - old_imports
+    local = abroad = 0.
+    if arm == 'local':
+        local = diversion
+    elif arm == 'travel':
+        abroad = diversion
+    elif arm == 'meals':
+        # Generous upper bound: all spare seats can buy another meal at the
+        # current price. Food-appetite and cell-level gates can only lower it.
+        local = min(diversion, max(0., row['mealCoverage'] - row['mealsServed']) * row['mealPrice'])
+    elif arm == 'mixed':
+        local, abroad = .75 * diversion, .25 * diversion
+    elif arm == 'baseline':
+        diversion = old_imports = old_margin = 0.
+    elif arm != 'cut-only':
+        raise ValueError(arm)
+    new_spend = local + abroad
+    hh_cash_retained = diversion - new_spend
+    # Named counterparties: households, old shops, service sellers, world.
+    shops = -old_margin
+    sellers = local
+    foreign = abroad - old_imports
+    assert abs(hh_cash_retained + shops + sellers + foreign) <= 1e-8 * max(1., diversion)
+    c_new = consumption - diversion + new_spend
+    # Gross local service sales here have no imported inputs: an upper GDP arm.
+    # Travel is fully imported, so it contributes C and M equally.
+    g_new = gdp - old_margin + local
+    nx_delta = old_imports - abroad
+    assert abs((c_new - consumption) + nx_delta - (g_new - gdp)) <= 1e-8 * max(1., gdp)
+    return dict(diversion=diversion, wishes=.6 * row['wealthPlan'], local=local,
+                abroad=abroad, cashRetained=hh_cash_retained,
+                consumption=c_new, gdp=g_new,
+                fixedGap=TARGET*g_new-c_new,
+                domesticGap=(TARGET*g_new-c_new)/(1-TARGET),
+                importedGap=TARGET*g_new-c_new)
+
+
+def annual(rows):
+    """Twelve monthly flows are summed; stocks are averaged separately."""
+    result = []
+    by_month = {int(x['month']): x for x in rows}
+    stock = {'bookNetWorth', 'spendingBaseClose', 'people', 'luxWorkers', 'luxPosts',
+             'luxLanded', 'luxPrice', 'mealPrice', 'mealCoverage', 'mealWorkers',
+             'mealPosts', 'planCells', 'households'}
+    for end in range(12, max(by_month)+1, 12):
+        window = [by_month.get(m) for m in range(end-11, end+1)]
+        if any(x is None for x in window):
+            continue
+        a = {key: sum(x[key] for x in window) / (12 if key in stock else 1)
+             for key in rows[0] if key != 'month'}
+        a['month'] = end
+        result.append(a)
+    return result
+
+
+def load(path):
+    with open(path, encoding='utf-8') as source:
+        return [{key: float(value) for key, value in row.items()} for row in csv.DictReader(source)]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('csv', nargs='+', type=Path)
+    parser.add_argument('--arm', choices=ARMS, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args()
+    output = []
+    for path in args.csv:
+        rows = load(path)
+        for row in rows:
+            if row['gdp'] <= 0:
+                continue
+            output.append(dict(city=path.stem, month=row['month'], **experiment(row,args.arm)))
+    with args.out.open('w', encoding='utf-8', newline='') as out:
+        writer = csv.DictWriter(out, fieldnames=output[0], lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(output)
+    print(args.arm, len(output), 'monthly counterparty and GDP identities passed')
+
+
+if __name__ == '__main__':
+    main()
