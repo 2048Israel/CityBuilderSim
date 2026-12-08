@@ -407,3 +407,57 @@ power.
   years would be red on both: the median 123%, all 26 past the ceiling. The 25-33% the first form measured in the
   played city was a milder shortage, red on both as well. HDY1's row: the band returns to every year at 2-4% when
   the draw is real.
+  `LongPlaytest` at the band (701801621, the laptop, exit 0): the median 2.57%, none of the 26 years over 8.71%, the
+  same city as the mends' (the model unchanged). REV-PW8 on the band: no P1; its P2, the source's count, mended
+  (37 countries and 7 aggregates, 31d868b7f).
+
+## 9. The 80 (the orchestrator's go of 17:30)
+
+**The run.** Label PW8, ca296006e (the model since; the band and the wording after it are test and comment only), on
+the gate box (Java 21.0.13), 80 of 80 runs, yielding to UXE2's gate halfway; scored against `docs/ensemble/0.9.303.md`
+(MA3f, e84b510d5), the newest on main. The record is `docs/ensemble/PW8.md`.
+**Verdict: PASS, hard criteria 10 of 10** (M1 and F1 in every policy: no month's money audit failed, no run with a
+LongPlaytest finding); 21 of 25 criteria (1 vacuous, 1 retired, not counted).
+
+| policy | criterion | PW8 | 0.9.303 |
+|---|---|---|---|
+| AUTO2 | A1 inflation m240-end | 2.68% [2.18-3.24], 15/16 in band, PASS | 2.54%, PASS |
+| AUTO2 | A2 longest spell of yoy > 10% | 18 [12-31], FAIL | 23 [13-39], FAIL |
+| AUTO2 | A3 deflation spell; final/peak | 0 [0-10]; 100% [87.66-100], PASS | 0 [0-16], FAIL |
+| ZERO_SLACK | S1 | 2.90% [1.52-5.55], 16/16 within, PASS | 2.71%, PASS |
+| SHOCK | K1; K2 | 20.49%; 1.62% and 0.04%, PASS | 20.89%; 1.51% and -0.21%, PASS |
+| HIGH | R1; R2; R3 | -3.59%; +0.58 pt; -3.24%, 0 above +1, PASS | -3.33%; +0.56; -3.80%, PASS |
+| ALL | T1 AUTO2 seeds to 40,000 | 16/16 at m977 [656-2,163], PASS | 15/16 at m734 [684-1,145] |
+| AUTO2 | T2 final people | 4,137,795 (0.80), PASS | 5,140,877 |
+| ZERO_SLACK | T2 | 2,207,606 (0.72), FAIL | 3,085,387 |
+| ZERO_HOT | T2 | 5,399 (1.35), PASS | 4,002, FAIL |
+| SHOCK | T2 (at m840) | 26,336 (0.39), FAIL | 68,319 |
+| HIGH | T2 (at m720) | 18,910 (0.71), FAIL | 26,790 |
+| ALL | pairing before the switch | 64/64 | 64/64 |
+
+AUTO2's bank failures 44 against 96 (16/16 runs each). SHOCK's people over their AUTO2 twins' at the same month are
+111% [55-167%], HIGH's 94%: their T2s are the shared AUTO2 path's at m840 and m720, not the policies'.
+
+**The lag, by the README** ("Reading a lag"). The history first: SHOCK's 26,336 is under every main's median since
+0.9.267 (41,585 to 108,063), AUTO2's m2400 under 0.9.300's 4,522,988, the lowest. AUTO2's medians against the
+baseline, seeds 0-15: m480 1.12, m600 0.78, m720 0.56, m840 0.47, m960 0.51, m1200 0.52, m1800 0.63, m2400 0.80
+(Welch t on the logs -1.2 to -1.7). Past 2x at m840, so **the control, the same seed block both trees, 32 seeds**:
+AUTO2 seeds 16-31 to m1200 on PW8 (ca296006e, label PW8c) and main (d36f035c6, PW8m), the box; main's seed 0 rerun
+with them is MA3f's to the person through m1200, so 0.9.303's seeds 0-15 are main's today.
+
+| AUTO2 people | m120 | m240 | m480 | m600 | m720 | m840 | m960 | m1200 |
+|---|---|---|---|---|---|---|---|---|
+| seeds 0-15, PW8 / main | 1.16 | 1.06 | 1.12 | 0.78 | 0.56 | 0.47 | 0.51 | 0.52 |
+| seeds 16-31 | 1.03 | 1.03 | 0.97 | 0.77 | 0.72 | 0.67 | 0.51 | 0.59 |
+| all 32 | 1.09 | 1.03 | 1.01 | 0.71 | 0.67 | 0.54 | 0.53 | 0.58 |
+| t (logs), all 32 | +1.48 | +0.98 | +0.39 | -0.57 | -1.39 | -1.97 | -2.11 | -1.71 |
+
+The founding is level (m240 1.03, block 0-15's m120 1.16 the one founding gap, PW8 ahead); both blocks fall behind
+from m600 and sit near half at m960 (0.51 each); log sd .83-.98, so thirty-two against thirty-two sees about 1.4 and
+this is 1.9 (t -2.1 at m960). **A real lag of the young city, m600-m1200 (1950-2000), closing to 0.80 by m2400.**
+Not hunted (the README: the control first; the call is the orchestrator's). What the trace already shows beside it:
+LongPlaytest's homes pay 7.32% of the households' spending in 1920, 8.01% in 1930, 10.31% in 1940, 8.28% in 1950,
+11.75% in 1960 and 7.04% in 1970, against 2.07-3.73% in 1999-2024: HDY1's draw, a modern home's kW from the
+founding (311-373 kWh a household a month before 1950, 7 to 16 times a US home's), billed at the tariff in the very
+decades the young city grows. **The homes' power share across the 80's cities**: the CSVs do not carry it (no
+column; `-Densemble.extra` would add one on a run, and none was started for it).
