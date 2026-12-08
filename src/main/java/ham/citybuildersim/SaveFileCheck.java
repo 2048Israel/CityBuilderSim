@@ -5781,19 +5781,28 @@ public class SaveFileCheck {
         try { into.restore(saved); return false; } catch (IllegalArgumentException e) { return HomeMarketCheck.jsonOf(into.forSave()).equals(before); }
     }
 
-    static void packagesCrossASave() throws Exception {
-        System.out.println("--- LP1: the bank's sold packages ---");
-        com.google.gson.Gson gson = new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create();
-        Game live = quietlyGet(() -> HomeMarketCheck.ownerVillage("savefile-packages"));
-        GameFiles files = live.getGameFiles();
+    /**
+     * A played city whose bank has sold packages of all three kinds to the fund and abroad (LP1; PackageCheck plays on from it): the owners' village with
+     * its households buying homes for three months; then the bank is short of capital (its cash cut to the middle of its band, so it sells below par to
+     * lend on), and for five months the fund is paid into and orders packages.
+     */
+    static Game sellingCity(String label) {
+        Game live = quietlyGet(() -> HomeMarketCheck.ownerVillage(label));
         Bank bank = live.getBank();
         HomeMarketCheck.marketOf(live).setHouseholdBuying(true);
-        // the households buy homes for three months; then the bank is short of capital (its cash cut to the middle of its band, so it sells below par to lend on),
-        // and for five months the fund is paid into and orders packages: the bank sells insured and uninsured loans and cards, to the fund and abroad
         quietly(() -> { for (int m = 0; m < 3; m++) ParkingCheck.play(live, 0); });
         double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
         bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));
         quietly(() -> { for (int m = 0; m < 5; m++) { live.fundPayIn(1e12); live.fundBuyPackages(live.getFund().getCash()); ParkingCheck.play(live, 0); } });
+        return live;
+    }
+
+    static void packagesCrossASave() throws Exception {
+        System.out.println("--- LP1: the bank's sold packages ---");
+        com.google.gson.Gson gson = new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create();
+        Game live = sellingCity("savefile-packages");
+        GameFiles files = live.getGameFiles();
+        Bank bank = live.getBank();
         quietly(() -> { live.fundPayIn(1e12); live.fundBuyPackages(1e12); });   // ...and an order stands, for the month after the save
         boolean[] kinds = packageKinds(live);
         LoanPackage.Book now = bank.packages();
