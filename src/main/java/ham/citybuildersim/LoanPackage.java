@@ -420,6 +420,13 @@ public final class LoanPackage {
             return s;
         }
 
+        /** What the buyers are still owed in all: the live packages' balances and their claims on the market's pool, of every kind. */
+        public double soldBalanceAll() {
+            double s = 0;
+            for (Sold p : live) s += p.balance + p.inMarket;
+            return s;
+        }
+
         /** What a buyer holds, at par: its packages' balances and their claims on the market's pool. */
         public double heldBy(Buyer buyer) {
             double s = 0;
@@ -464,6 +471,8 @@ public final class LoanPackage {
         public double offered(Kind kind) { return monthOffered[kind.ordinal()]; }
         /** What the month's sales of a kind brought in. */
         public double proceeds(Kind kind) { return monthProceeds[kind.ordinal()]; }
+        /** What the month's sales of every kind brought in. */
+        public double proceedsAll() { return monthProceeds[0] + monthProceeds[1] + monthProceeds[2]; }
         /** What the month's sales of a kind brought in over (or under) the balance they took off the bank's book. */
         public double gains(Kind kind) { return monthGains[kind.ordinal()]; }
         /** The balance sold of a kind to a buyer this month. */
