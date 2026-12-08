@@ -1,4 +1,4 @@
-# HouseholdCheck.java - 2,004 lines · 20 methods · 11 constants · harnesses
+# HouseholdCheck.java - 2,005 lines · 20 methods · 11 constants · harnesses
 
 `ham/citybuildersim/HouseholdCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 | 1399 | · A HOME IS A SIZE, AND A HOUSEHOLD HAS TO FIT |
 | 1518 | AND WHAT IT SPENDS ANSWERS THE REAL RATE (0.7.3) |
 | 1808 | THE FEES BY PART (UX20, docs/queue/UX20.md 7) |
-| 1943 | MONTHS OF COVER (UX20, docs/queue/UX20.md 7) |
+| 1944 | MONTHS OF COVER (UX20, docs/queue/UX20.md 7) |
 
 ## Constants
 
@@ -67,7 +67,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 1987 | **type** `public class HouseholdCheck` | Verifies the residents' books and the demolition log. |
+| 18 | 1988 | **type** `public class HouseholdCheck` | Verifies the residents' books and the demolition log. |
 | 22 | 6 | `static void check(String label, double actual, double expected)` |  |
 | 29 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 35 | 5 | `static double across(HouseholdBalance b, java.util.function.ToDoubleFunction<Household> perHousehold)` | One stock across every cell: per household times households. |
@@ -87,20 +87,20 @@
 | 1550 | 186 | `static void whatItSpendsAnswersTheRealRate()` |  |
 | 1760 | 47 | `static void theCommuteByRow()` | THE COMMUTE, BY ROW (0.7.49). |
 
-### THE FEES BY PART (UX20, docs/queue/UX20.md 7) (lines 1808-1942)
+### THE FEES BY PART (UX20, docs/queue/UX20.md 7) (lines 1808-1943)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1820 | 35 | `static HouseholdAccounts feeBooks(FamilyModel town)` | The flatshare town's books with every fee part charged to its unskilled row. |
-| 1856 | 76 | `static void theFeesByPart()` |  |
-| 1933 | 1 | `static double[] rowOf(int row, double v)` |  |
-| 1934 | 1 | `static double poorPeople(FamilyModel t)` |  |
-| 1935 | 1 | `static double poorHomes(FamilyModel t)` |  |
-| 1937 | 5 | `static void close(String label, double actual, double expected, double within)` |  |
+| 1856 | 77 | `static void theFeesByPart()` |  |
+| 1934 | 1 | `static double[] rowOf(int row, double v)` |  |
+| 1935 | 1 | `static double poorPeople(FamilyModel t)` |  |
+| 1936 | 1 | `static double poorHomes(FamilyModel t)` |  |
+| 1938 | 5 | `static void close(String label, double actual, double expected, double within)` |  |
 
-### MONTHS OF COVER (UX20, docs/queue/UX20.md 7) (lines 1943-2004)
+### MONTHS OF COVER (UX20, docs/queue/UX20.md 7) (lines 1944-2005)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1946 | 57 | `static void monthsOfCover()` |  |
+| 1947 | 57 | `static void monthsOfCover()` |  |
 

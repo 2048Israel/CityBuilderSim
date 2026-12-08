@@ -6470,6 +6470,10 @@ final class PeopleScreen {
         if (fee.parking() > .005) {
             panel.getChildren().add(statementLine("Parking bays they lease", costMoney(toDollars(fee.parking()))));
         }
+        // PW8: ...and the power of the home, the household's own bill to the utility.
+        if (fee.power() > .005) {
+            panel.getChildren().add(statementLine("Power for the home", costMoney(toDollars(fee.power()))));
+        }
         panel.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
                 tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
 
@@ -6551,6 +6555,7 @@ final class PeopleScreen {
             case HouseholdFlow.INTEREST -> Icons.BOND;
             case HouseholdFlow.HOME_FUEL -> Icons.FLAME;
             case HouseholdFlow.PARKING -> Icons.VEHICLES;
+            case HouseholdFlow.POWER -> Icons.POWER_POLE;
             case HouseholdFlow.LEFT -> Icons.SAFE;
             default -> null;
         };
@@ -6631,6 +6636,7 @@ final class PeopleScreen {
         tierLine(panel, "Interest on what they owe", hh.getRowInterest(row), true, Palette.WARN);
         tierLine(panel, "Lamp oil and coal for the homes", hh.getRowHomeFuel(row), true, null);
         tierLine(panel, "Parking bays they lease", hh.getRowParking(row), true, null);
+        tierLine(panel, "Power for the homes", hh.getRowPower(row), true, null);   // PW8
         double left = toDollars(HouseholdFlow.left(flow));
         panel.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
                 tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));

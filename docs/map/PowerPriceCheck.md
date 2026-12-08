@@ -42,7 +42,7 @@
 
 **Uses:** [PowerDispatch](PowerDispatch.md) (32), [UtilitiesHandler](UtilitiesHandler.md) (22), [Game](Game.md) (20), [Sectors](Sectors.md) (20), [Good](Good.md) (13), [MoneyAudit](MoneyAudit.md) (7), [Sector](Sector.md) (6), [GameFiles](GameFiles.md) (4), [Resource](Resource.md) (4), [Substations](Substations.md) (4), [PriceLevel](PriceLevel.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Founding](Founding.md) (2), [LandManager](LandManager.md) (2), [BuildingManager](BuildingManager.md) (2), [Trade](Trade.md) (2), [CityCalendar](CityCalendar.md) (2), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (1)
 
-**Used by (7):** [HistoryCheck](HistoryCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerViewCheck](PowerViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [SubstationCheck](SubstationCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
+**Used by (8):** [HistoryCheck](HistoryCheck.md), [HomePowerCheck](HomePowerCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerViewCheck](PowerViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [SubstationCheck](SubstationCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
 
 ## Sections
 
