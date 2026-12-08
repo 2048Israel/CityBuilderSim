@@ -332,6 +332,7 @@ final class FundScreen {
         if (key == null) return "";
         if (key.equals(FundLedger.PREFERRED_KEY)) return "The bank's preferred";
         if (key.equals(FundLedger.WARRANTS_KEY)) return "Warrants on the bank";
+        if (key.equals(FundLedger.PACKAGES_KEY)) return "Loans from the bank";
         int c = FundView.companyOf(key);
         if (c >= 0) return Equity.COMPANIES[c];
         int id = FundView.bondIdOf(key);
@@ -429,7 +430,7 @@ final class FundScreen {
                    Pnl unrealized, double share, double worth, String paidNow) { }
 
     /** The holdings' groups, in the page's order. */
-    static final String SHARES = "COMPANY SHARES", RESCUE = "THE RESCUE BOOK", BONDS = "BONDS";
+    static final String SHARES = "COMPANY SHARES", RESCUE = "THE RESCUE BOOK", BONDS = "BONDS", LOANS = "LOANS FROM THE BANK";
 
     /**
      * What the fund's income is made of, in words (LF1c): a share lot's income holds the lending fees the world pays for the shares the
@@ -448,6 +449,7 @@ final class FundScreen {
     /** The label of a lot's income on its page, by its kind: coupons for a bond; dividends and the lending fees for the market book's shares, which the fee is credited to; dividends for the rescue book's, the preferred's and the rest. */
     static String incomeLabel(String kind) {
         if (FundView.BOND.equals(kind)) return "Coupons";
+        if (FundView.PACKAGES.equals(kind)) return "Interest, net of servicing";
         return FundView.SHARE.equals(kind) ? "Dividends and lending fees" : "Dividends";
     }
 
@@ -472,6 +474,7 @@ final class FundScreen {
             String group = switch (p.kind()) {
                 case FundView.SHARE -> SHARES;
                 case FundView.BOND -> BONDS;
+                case FundView.PACKAGES -> LOANS;
                 default -> RESCUE;
             };
             FundLedger.Lot lot = g.getFund().getLedger().lot(p.key());
@@ -485,21 +488,24 @@ final class FundScreen {
                         : String.format("%.2f%% · %s · %s", p.coupon() * 100, month(p.maturity()),
                                 CityCalendar.until(now, p.maturity()));
                 case FundView.PREFERRED -> String.format("%.0f%% a year, at par", Bank.PREFERRED_RATE * 100);
+                case FundView.PACKAGES -> "shares of the bank's mortgages and card balances, at what the borrowers owe";
                 default -> "bought back or exercised; they cost nothing";
             };
             String priceNote = p.stale(now) ? (p.company() >= 0 && g.getExchange().markedAtFair(p.company())
                     ? "marked at fair value: the quote is its last trade, " : "the quote is its last trade, ") + month(p.priceMonth())
                     : p.isShare() && p.priceMonth() < 0 ? "never traded: the quote is fair value" : null;
             String avg = FundView.WARRANTS.equals(p.kind()) ? "nothing"
-                    : FundView.PREFERRED.equals(p.kind()) ? "at par" : price(g, bond, p.average());
+                    : FundView.PREFERRED.equals(p.kind()) ? "at par"
+                    : FundView.PACKAGES.equals(p.kind()) ? "—" : price(g, bond, p.average());
             String tag = p.seeded() ? "cost from " + month(p.since()) : null;
             String bargain = bargain(lot);
             if (bargain != null) tag = tag == null ? bargain : tag + " · " + bargain;
             String paidNow = lot != null && lot.lastIncomeMonth() == now && !Money.isZero(tidyMoney(money(lot.lastIncome())))
                     ? "paid +" + d(g, lot.lastIncome()) + " this month" : null;
             String unitsWords = FundView.PREFERRED.equals(p.kind()) ? d(g, p.units()) + " at par"
+                    : FundView.PACKAGES.equals(p.kind()) ? d(g, p.units()) + " owed"
                     : FundView.WARRANTS.equals(p.kind()) ? shares(p.units()) + " shares' worth" : units(g, bond, p.units());
-            String priceWords = FundView.PREFERRED.equals(p.kind()) ? "par" : price(g, bond, p.price());
+            String priceWords = FundView.PREFERRED.equals(p.kind()) ? "par" : FundView.PACKAGES.equals(p.kind()) ? "at balance" : price(g, bond, p.price());
             out.add(new Holding(group, p.key(), p.name(), sub, p.company(), p.bondId(), p.issuer(), unitsWords, priceWords,
                     priceNote, Formats.cell(p.value(), unit), avg, tag, pnl(sym(g), p.unrealized(), p.unrealizedPct()),
                     total > 0 ? p.value() / total : 0, p.value(), paidNow));
@@ -544,6 +550,7 @@ final class FundScreen {
             String note = null;
             if ("Company bonds".equals(k.name()) && f.getBondFaceLost() > 0) note = d(g, f.getBondFaceLost()) + " of face lost to defaults";
             if ("Preferred & warrants".equals(k.name()) && k.note() != null) note = "some cancelled by a rescue: the hole took it";
+            if ("Loans from the bank".equals(k.name()) && f.getPackageLosses() > 0) note = d(g, f.getPackageLosses()) + " lost to the borrowers' defaults, borne by the fund";
             out.add(new KindLine(k.name(), Formats.cell(k.putIn(), unit), Formats.cell(k.gotBack(), unit), Formats.cell(k.worth(), unit), Formats.cell(k.income(), unit),
                     pnl(sym(g), k.gain(), k.putIn() > 0 ? k.gain() / k.putIn() : Double.NaN), note));
         }
@@ -600,6 +607,7 @@ final class FundScreen {
                 }
                 case FundView.PREFERRED -> { sub = "held, not traded"; tag = "PREFERRED"; mv = pct2(h.yield()) + " a year"; }
                 case FundView.WARRANTS -> { sub = "held, not traded"; tag = "WARRANTS"; mv = ""; }
+                case FundView.PACKAGES -> { sub = "held, not traded"; tag = "LOANS"; mv = ""; }
                 default -> {
                     sub = h.priceMonth() >= 0 ? "the quote · last traded " + month(h.priceMonth()) : "the quote · never traded";
                     tag = h.company() == Equity.BANK ? "BANK" : "SHARES";
@@ -610,7 +618,7 @@ final class FundScreen {
                 }
             }
             String priceWords = FundView.PREFERRED.equals(h.kind()) ? "par" : FundView.CLOSED.equals(h.kind()) ? ""
-                    : price(g, bond, h.price());
+                    : FundView.PACKAGES.equals(h.kind()) ? "at balance" : price(g, bond, h.price());
             out.add(new Found(h.section(), h.key(), h.name(), sub, tag, priceWords, mv,
                     h.held() > 0 ? "held " + d(g, h.held()) : "", h.spark(), h.company(), h.issuer()));
         }
@@ -682,11 +690,12 @@ final class FundScreen {
                     : "none written off"});
             return new Security(FundView.bondName(b), "BOND", per100(v) + " per 100", v, note, facts);
         }
-        if (key.equals(FundLedger.PREFERRED_KEY) || key.equals(FundLedger.WARRANTS_KEY)) {
+        if (key.equals(FundLedger.PREFERRED_KEY) || key.equals(FundLedger.WARRANTS_KEY) || key.equals(FundLedger.PACKAGES_KEY)) {
             FundView.Position p = FundView.position(g, key);
             String v = p == null ? d(g, 0) : d(g, p.value());
-            boolean pref = key.equals(FundLedger.PREFERRED_KEY);
-            return new Security(securityName(g, key), pref ? "PREFERRED" : "WARRANTS", v, p == null ? 0 : p.value(), pref
+            boolean pref = key.equals(FundLedger.PREFERRED_KEY), loans = key.equals(FundLedger.PACKAGES_KEY);
+            return new Security(securityName(g, key), loans ? "LOANS" : pref ? "PREFERRED" : "WARRANTS", v, p == null ? 0 : p.value(), loans
+                    ? "held, not traded: what the borrowers owe, paid down and written off as they pay and default" : pref
                     ? "held, not traded: the bank redeems it at par" : "held, not traded: the bank buys them back, or they are exercised", facts);
         }
         return new Security(securityName(g, key), "GONE", "—", Double.NaN, "no longer on any book", facts);
@@ -723,9 +732,10 @@ final class FundScreen {
             boolean bond = p.isBond();
             String head = two ? (FundView.RESCUE.equals(p.kind()) ? "THE RESCUE BOOK" : "THE MARKET BOOK") : null;
             if (head != null) out.add(new PositionLine(head, "", null, null));
-            out.add(new PositionLine(bond ? "Face" : FundView.PREFERRED.equals(p.kind()) ? "At par" : "Shares",
-                    bond ? d(g, p.units()) : FundView.PREFERRED.equals(p.kind()) ? d(g, p.units()) : shares(p.units()), null, null));
-            if (!FundView.WARRANTS.equals(p.kind()) && !FundView.PREFERRED.equals(p.kind())) {
+            boolean loans = FundView.PACKAGES.equals(p.kind());
+            out.add(new PositionLine(bond ? "Face" : FundView.PREFERRED.equals(p.kind()) ? "At par" : loans ? "At balance" : "Shares",
+                    bond || loans ? d(g, p.units()) : FundView.PREFERRED.equals(p.kind()) ? d(g, p.units()) : shares(p.units()), null, null));
+            if (!FundView.WARRANTS.equals(p.kind()) && !FundView.PREFERRED.equals(p.kind()) && !loans) {
                 out.add(new PositionLine("Average cost", price(g, bond, p.average()), null,
                         p.seeded() ? "counted at its market value in " + month(p.since()) + ", when cost tracking began" : null));
                 FundLedger.Lot lot = g.getFund().getLedger().lot(p.key());
@@ -735,15 +745,17 @@ final class FundScreen {
                                     + (bond ? "value" : "fair value") + ", " + d(g, lot.boughtValue())));
                 }
             }
-            out.add(new PositionLine("Adjusted cost base", d(g, p.acb()), null, FundView.WARRANTS.equals(p.kind())
-                    ? "they came with the preferred, for nothing" : null));
+            out.add(new PositionLine("Adjusted cost base", loans ? "—" : d(g, p.acb()), null, FundView.WARRANTS.equals(p.kind())
+                    ? "they came with the preferred, for nothing" : loans ? "no cost is kept of them: they are carried at what the borrowers owe" : null));
             out.add(new PositionLine("Market value", d(g, p.value()), null, !p.stale(g.getMonth()) ? null
                     : p.company() >= 0 && g.getExchange().markedAtFair(p.company())
                     ? "at fair value: last traded " + month(p.priceMonth()) : "at its last trade, " + month(p.priceMonth())));
-            Pnl un = pnl(sym(g), p.unrealized(), p.unrealizedPct());
-            out.add(new PositionLine("Unrealized", un.text(), un.tone(), null));
+            if (!loans) {
+                Pnl un = pnl(sym(g), p.unrealized(), p.unrealizedPct());
+                out.add(new PositionLine("Unrealized", un.text(), un.tone(), null));
+            }
             Pnl re = pnl(sym(g), p.realized(), Double.NaN);
-            out.add(new PositionLine("Realized", re.text(), re.tone(), null));
+            out.add(new PositionLine("Realized", re.text(), re.tone(), loans ? "what the borrowers' defaults took off the balance" : null));
             String since = p.since() >= 0 ? "since " + month(p.since()) : null;
             out.add(new PositionLine(incomeLabel(p.kind()), d(g, p.income()), null,
                     p.incomeBefore() > 0 ? "before " + month(p.since()) + ": " + d(g, p.incomeBefore()) : since));
@@ -1356,7 +1368,7 @@ final class FundScreen {
             if (!(h.worth() > 0)) continue;
             String key = h.key();
             boolean bond = key != null && key.startsWith("B:");
-            String fill = FundView.companyOf(key) == Equity.BANK || RESCUE.equals(h.group()) ? FILL_BANK
+            String fill = FundView.companyOf(key) == Equity.BANK || RESCUE.equals(h.group()) || LOANS.equals(h.group()) ? FILL_BANK
                     : bond ? FILL_BOND : h.worth() / total >= BIG_BLOCK ? FILL_BIG : FILL_SHARE;
             out.add(new Cell(key, h.name(), null, h.worth(), fill, h.paidNow()));
         }

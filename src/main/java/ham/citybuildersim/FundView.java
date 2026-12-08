@@ -45,7 +45,7 @@ public final class FundView {
     public static final int MOVE_MONTHS = 12;
 
     /** What a holding is. */
-    public static final String SHARE = "share", RESCUE = "rescue", BOND = "bond", PREFERRED = "preferred", WARRANTS = "warrants";
+    public static final String SHARE = "share", RESCUE = "rescue", BOND = "bond", PREFERRED = "preferred", WARRANTS = "warrants", PACKAGES = "packages";
 
     /** A search hit that is a lot the fund closed on a bond no longer on any book: found only when named (the spec's D1). */
     public static final String CLOSED = "closed";
@@ -79,7 +79,7 @@ public final class FundView {
         public boolean stale(int month) { return isShare() && priceMonth >= 0 && month - priceMonth > STALE_MONTHS; }
     }
 
-    /** Every holding the fund has now, each lot its own row: the market books, the rescue book, each bond, the preferred and the warrants while held - in register order, then bonds by id. */
+    /** Every holding the fund has now, each lot its own row: the market books, the rescue book, each bond, the preferred, the warrants and the packages of the bank's loans while held - in register order, then bonds by id. */
     public static List<Position> positions(Game g) {
         List<Position> out = new ArrayList<>();
         Equity reg = g.getEquity();
@@ -96,6 +96,8 @@ public final class FundView {
         Position pref = preferredPosition(g), warr = warrantsPosition(g);
         if (pref != null) out.add(pref);
         if (warr != null) out.add(warr);
+        Position loans = packagesPosition(g);
+        if (loans != null) out.add(loans);
         return out;
     }
 
@@ -173,6 +175,20 @@ public final class FundView {
                 g.getFund().getWarrantsBoughtBack(), 0, 0, -1, false, 0, 0, null, 0, -1);
     }
 
+    /**
+     * The packages of the bank's loans the fund holds while any are (LP1): shares of its mortgages and card balances, carried at the balance the
+     * borrowers owe, as Game.fundValue() counts them. No cost is kept of them (the fund's package sums are lifetime flows, not a lot's), so the
+     * cost and what it has gained are NaN; realized is what the buyers bore of the borrowers' defaults, and the income the interest paid net of servicing.
+     */
+    public static Position packagesPosition(Game g) {
+        double held = g.getBank().packages().heldBy(LoanPackage.Buyer.FUND);
+        if (!(held > FundLedger.DUST)) return null;
+        TreasuryFund f = g.getFund();
+        return new Position(FundLedger.PACKAGES_KEY, "Loans from the bank", PACKAGES, Equity.BANK, -1, held, 1, g.getMonth(), 1, held,
+                Double.NaN, Double.NaN, Double.NaN, Double.NaN, -f.getPackageLosses(), f.getPackageInterest(), 0, -1, false,
+                0, 0, "The city's bank", 0, -1);
+    }
+
     /** The par a failure cancelled, every resolution together. */
     static double preferredCancelled(TreasuryFund f) {
         double t = 0;
@@ -191,6 +207,7 @@ public final class FundView {
         if (key == null) return null;
         if (key.equals(FundLedger.PREFERRED_KEY)) return preferredPosition(g);
         if (key.equals(FundLedger.WARRANTS_KEY)) return warrantsPosition(g);
+        if (key.equals(FundLedger.PACKAGES_KEY)) return packagesPosition(g);
         if (key.startsWith("B:")) {
             int id = bondIdOf(key);
             return bondPosition(g, g.getBondMarket().bond(id));
@@ -272,6 +289,14 @@ public final class FundView {
         kinds.add(new Kind("Preferred & warrants", f.getPreferredBought(), backPw, pw, f.getPreferredDividends(),
                 pw + backPw + f.getPreferredDividends() - f.getPreferredBought(),
                 preferredCancelled(f) > 0 ? "cancelled by a rescue" : null));
+        // The bank's loans it holds in packages (LP1): the cost out of its cash, the principal and the interest back in it, the losses the buyers bore out of what is held; a fund that never held any has no row.
+        double loans = g.getBank().packages().heldBy(LoanPackage.Buyer.FUND);
+        if (loans > 0 || f.getPackagesBought() > 0) {
+            double backLoans = f.getPackagePrincipal();
+            kinds.add(new Kind("Loans from the bank", f.getPackagesBought(), backLoans, loans, f.getPackageInterest(),
+                    loans + backLoans + f.getPackageInterest() - f.getPackagesBought(),
+                    f.getPackageLosses() > 0 ? "losses the borrowers' defaults left with it" : null));
+        }
         // What the treasury had of it last month: the month's own and, over the default withdrawal, the month before's sale (0.7.48).
         return new Portfolio(value, f.getCash(), f.getMonthDividends() + f.getMonthCoupons() + f.getMonthLendingFees(), f.getTransferPaid() + f.getTransferPaidLate(),
                 f.getTransferShort(), putIn, takenOut, gain, putIn > 0 ? (value + takenOut) / putIn : Double.NaN,
@@ -446,7 +471,7 @@ public final class FundView {
 
     /**
      * The market, searched (the spec's D1): every listed company, every bond
-     * outstanding, and the preferred and warrants while the fund holds them.
+     * outstanding, and the preferred, warrants and packages of the bank's loans while the fund holds them.
      * A query matches a company's or an issuer's name (any case), "#id", a
      * coupon ("2.8"), a maturity year, or a kind word ("bond", "share",
      * "bank", "preferred"). Ranked: the name starts with the query, then
@@ -546,6 +571,7 @@ public final class FundView {
         }
         if (SHARE.equals(h.kind()) && ("share".startsWith(q) || "shares".startsWith(q))) return true;
         if ((PREFERRED.equals(h.kind()) || WARRANTS.equals(h.kind())) && (h.kind().startsWith(q) || "bank".startsWith(q))) return true;
+        if (PACKAGES.equals(h.kind()) && (h.kind().startsWith(q) || "loans".startsWith(q) || "bank".startsWith(q))) return true;
         if (h.company() == Equity.BANK && "bank".startsWith(q)) return true;
         return false;
     }
@@ -578,6 +604,9 @@ public final class FundView {
                 Bank.PREFERRED_RATE, -1, null, pref.value(), pref.value(), null, null, 0, -1));
         if (warr != null) out.add(new Hit(warr.key(), warr.name(), WARRANTS, Equity.BANK, -1, warr.price(), month, Double.NaN,
                 Double.NaN, -1, null, warr.value(), warr.value(), null, null, 0, -1));
+        Position loans = packagesPosition(g);
+        if (loans != null) out.add(new Hit(loans.key(), loans.name(), PACKAGES, Equity.BANK, -1, 1, month, Double.NaN,
+                Double.NaN, -1, null, loans.value(), loans.value(), null, null, 0, -1));
         return out;
     }
 
