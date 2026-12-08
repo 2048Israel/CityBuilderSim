@@ -1,7 +1,7 @@
 # LQ3 — The fortune's other spending, a study
 
 Builder: Codex (GPT-6.1-Sol), `batch/LQ3`. Initial measured main:
-`415946a50`, 0.9.303, 2026-12-08. Work in progress; no model change.
+`415946a50`, 0.9.303, 2026-12-08. Completed study; no model change.
 
 Read the contract, CLAUDE, LQ1's measurement/brief and LQ2's corrections.
 The source comparison was delegated to `LQ3-source`, read-only, no JVMs.
@@ -268,3 +268,48 @@ both component changes, preserving the statement phase and annual gap.
 It is labelled a component sensitivity, not an activated spending-share
 forecast or a service/travel production result. This avoids deriving a
 new target by arithmetic on separately displayed medians.
+
+## Final measurement and finding
+
+All three serial measurements complete naturally, exit 0. Rotterdam's
+PID 20960 reaches m2400; the controller ends with no owned JVM running.
+The final report retains 8,797 monthly observations and 730 complete
+annual observations (332/199/199), with 181 common-window annual ratios
+per city, 134 old-city ratios and the earlier 314-year full window.
+The native monthly money laws, GDP identity, finite/contiguous coverage,
+paid receipt attribution, actual-price meal quote and all seven arms'
+counterparty/GDP laws pass. Worst native relative errors are
+1.48624e-13 (pool) and 2.67059e-13 (household), using the original CENT
+and 1e-7 law unchanged. Procurement quote ratios span .405054–.8,
+.422188–.8 and .447381–.8; no observation needs the ratio cap.
+
+The fixture is the pinned original player: seed 0 to m4000 and seed 1/
+Rotterdam to m2400, founded=today, with the exact data/class/source hashes
+in docs/studies/fortune-spending/out/provenance.json. Annual data and the
+complete summary/tables are versioned there. Monthly CSVs and native logs
+remain target/fortune-spending; final receipts are target/LQ3-report-final.txt,
+target/LQ3-finding-final.txt and target/LQ3-prototypes-final.txt.
+
+The finding is deliberately red (expected exit 1): common C/GDP is
+34.622223%, 34.669925% and 28.582741%, with gaps 32.977777, 32.930075 and
+39.017259 percentage points to 67.6%. Its other premise is refuted on
+every window: counter/GDP is below BEA's 9.528441%, and common meals
+are .958257/.867930/.695373 times food services, not the old 1.9.
+It prints those comparisons explicitly. This is a design finding,
+not a new failed game law or a known-reds waiver.
+
+The require-drain controls return the expected exit 1 for cut-only
+(8,083 months from m240 onward retain cash) and meals (5,484). Baseline,
+local, travel, mixed and neutral return 0. Each checks all 8,797 monthly
+counterparty/GDP books, including months without positive GDP; report
+ratios require positive annual GDP. Neutral also preserves household
+cash, world cash, C and GDP separately. The component .4 reclassification
+is phase-aligned; producer/travel scenarios retain their explicit
+simultaneous current-quote convention. None is a native changed-city
+playthrough or a proof that its later wealth path is bounded.
+
+The five ★ recommendations and quantified alternatives are in section 6
+of the study. PCB1, LQ4, LQ5 and LQ6 are proposed in that order, with
+parts, size and caused acceptance checks. No queued implementation is
+built, no call waits on Jerus, and PW8's future household power bill is
+explicitly named as a reason for the implementation to rebaseline.
