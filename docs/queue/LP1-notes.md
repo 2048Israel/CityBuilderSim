@@ -118,3 +118,42 @@ seller's lending collapses first (9.7% of before against 52%). So 7 asserts the 
   The game's 29% insured and 28% uninsured sit between the two countries and well under the US private-label peak.
   The card book's 42% is near what US card pools held before FAS 166/167 put them back on banks' books in 2010; I
   did not find that share on a primary page, so it is not a target.
+- **E (Sonnet): LOANS THE BANK SOLD** on Lending, straight after HO5's two books, kept (`Kept.scope("sold loans")`), drawn
+  while anything is owed to the buyers or the month sold, earned, passed on or bore anything. It shows what is still
+  owed to the buyers, by kind and by holder (the fund, abroad), and the month's sales, gain, servicing, interest passed
+  on and losses borne. A line of words appears while the buyers of uninsured mortgages or of cards stay away or take
+  less. Every figure comes through a getter (`Book.soldBalanceAll`, `proceedsAll` added). MoneyPagesCheck 18 covers
+  five states, wide and in the panel. 17's mortgage card now ends at the new card (a layout premise, restated). Review:
+  nothing changed.
+
+## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
+- **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
+  and "every rule moved" moves RETENTION too.
+- **BankCheck** "by the same rule on the same borrowers, as the load reads them": the families' cards are provided for
+  on the share of the card book the bank keeps. Red at 14.3346 against 14.3748 until restated.
+- **MoneyPagesCheck 17:** the mortgage card's words end at the new card.
+
+## The checks
+`./batch-check.sh PackageCheck BankCheck SaveFileCheck HomeMarketCheck CardCheck` (on the box, with CentralBankCheck and
+YoungBankCheck by name) is green: 8 harnesses. MoneyPagesCheck is green. The pick and the hard timing are below, as
+they run.
+
+## What is left for Jerus
+Nothing is his to decide now. ★ LAX_PD 25%, LAX_VOLUME 30% and the spreads are the study's estimates. The 80 and
+play will say whether buyers staying away for years without a shock reads well. The study's rule says they should
+(above), and RETENTION is his lever.
+
+## For the manual
+(Not this batch's; for the next edition.) The bank now sells shares of its new loans: half of each month's insured
+mortgages when they fetch par, and half of its uninsured mortgages and card balances, less the share Policy makes it
+keep (5%). The buyers are the city's fund (by its rule, and by the player's order) and investors abroad. The bank keeps
+servicing the loans for a fee and passes on what the borrowers pay. The city's insurance still covers insured loans,
+and buyers of uninsured loans and cards bear their share of what goes unpaid. Selling frees capital to lend on, and a
+bank that sells most of what it lends grows careless: its approvals widen and its loans default more. When defaults
+run past half again what the buyers are used to, they stop buying, and the bank must hold its loans again (Lending's
+LOANS THE BANK SOLD card says so). Policy's "Retention on loans sold" sets how much of each sold loan the bank keeps.
+
+## Size
+LoanPackage 788 lines, the rest of the model and screen 477 (Bank 92, TreasuryFund 78, ForeignAccounts 52,
+BankScreen 52, HouseholdBalance 45, HomeMarket 40, Game 39 ...), about 1,265 against the study's 1,200; the checks
+1,292 (PackageCheck 921, SaveFileCheck 192, MoneyPagesCheck 175).
