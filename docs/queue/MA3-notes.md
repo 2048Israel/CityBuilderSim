@@ -421,8 +421,104 @@ No tolerance was widened; `MARGIN_SPREAD` is new.
 
 ## 6. The ensemble
 
-**PASS, hard criteria 10 of 10** (M1 and F1 clean in every policy), 23 of 26
-criteria: `docs/ensemble/MA3.md`, label MA3w, the 80 on the gate box on
+**The fresh 80 (MA3f): PASS, hard criteria 10 of 10** (M1 and F1 clean in
+every policy), 22 of 25 criteria. It ran on the gate box on e84b510d5
+(MA3 merged with 0.9.302) on 2026-12-08, at the orchestrator's go after
+the fitout mend, which moved sim code since the first 80. It took 32.9
+minutes. Its record is `docs/ensemble/MA3.md`, which replaces the first
+80's.
+
+**The baseline: `docs/ensemble/0.9.300.md` (HO2's, label HO2b),** the
+newest on main. 0.9.301 (KLB1) and 0.9.302 (HO5) changed screens only, so
+no newer model has an 80. The scorer chose it itself ("Scored against
+docs/ensemble/0.9.300.md"). The by-seed figures are read from its CSVs on
+the box and from the first 80's (MA3w), never a rerun of main.
+
+| policy | criterion | MA3f | 0.9.300 | MA3w (first 80) | verdict (was) |
+|---|---|---|---|---|---|
+| ALL | T1 seeds reaching 40,000 | 15/16 (m734) | 15/16 (m773) | 14/16 (m838) | PASS (PASS) |
+| AUTO2 | T2 final population | 5,140,877 [17,570 to 7,098,691] | 4,522,988 [30,891 to 5,794,602] | 4,664,710 | PASS (PASS) |
+| AUTO2 | A1 inflation | 2.54% (16/16 in band) | 2.61% | 2.47% | PASS (PASS) |
+| AUTO2 | A3 deflation spell | 0 [0 to 16] | 0 [0 to 10] | 0 [0 to 12] | **FAIL** (PASS), info: its longest spell is 16 months against "under 12" |
+| HIGH | R2 unemployment over the twin | 0.56 points | 1.80 | 0.39 | PASS (PASS) |
+| ZERO_HOT | T2 final population | 4,002 [2,797 to 7,966] | 6,310 [3,556 to 7,746] | 4,978 | **FAIL** (PASS), info: 63% of the baseline against 75% (below) |
+| SHOCK | T2 final population | 68,319 | 41,585 | 44,191 | PASS (FAIL) |
+| ZERO_SLACK, HIGH | T2 | 3,085,387; 26,790 | 2,239,528; 22,032 | 2,778,391; 23,119 | PASS (PASS) |
+
+The changed verdicts are information (EI1); only M1 and F1 stop a ship.
+
+**AUTO2: no lag.** Its median people against 0.9.300's and the first 80's
+(Welch's t on the logs against 0.9.300):
+
+| month | MA3f median | HO2b (0.9.300) | ratio | Welch t (logs) | MA3w (first 80) | ratio |
+|---|---|---|---|---|---|---|
+| 480 | 5,894 | 7,184 | 0.82 | -2.37 (sd 0.26, 0.39) | 6,120 | 0.96 |
+| 720 | 37,862 | 28,353 | 1.34 | +0.51 (sd 0.64, 0.76) | 26,684 | 1.42 |
+| 1200 | 188,258 | 156,230 | 1.21 | +0.54 (sd 1.17, 1.10) | 156,008 | 1.21 |
+| 1800 | 1,747,666 | 1,212,277 | 1.44 | +0.58 (sd 1.40, 1.42) | 1,394,940 | 1.25 |
+| 2400 | 5,140,877 | 4,522,988 | 1.14 | +0.47 (sd 1.43, 1.32) | 4,664,710 | 1.10 |
+
+All inside the README's 1.5x, so no control. The young city starts behind
+(0.82 at m480, t -2.37; the first 80's was 0.85) and is ahead from m720.
+
+**ZERO_HOT, the small town (402 months): behind on both MA3 80s, not
+called.** Its final people read 4,002 against 0.9.300's 6,310: 0.63, past
+the README's 1.5x (1.58x) and under its 2x.
+- **The history (README, read first):** main's own baselines since
+  0.9.275 read 5,424 to 6,601, nine of them. MA3's two 80s read 4,978
+  and 4,002, both under all nine.
+- **By month, against 0.9.300's 16 seeds:**
+
+  | month | MA3f | MA3w |
+  |---|---|---|
+  | m240 | 0.78 (t -3.42) | 0.78 (t -2.73) |
+  | m360 | 0.72 (t -4.12) | 0.77 (t -2.71) |
+  | m402 | 0.63 (t -3.71) | 0.79 (t -2.05) |
+
+  The sd of the logs is .22-.28 on both trees.
+
+So MA3's small towns of a few thousand run about a fifth to a third behind
+main's in their first 400 months, and AUTO2's young city does too at
+m480. The README asks for the control before any mechanism is hunted: the
+same seed block on both trees, 32 seeds. It is not run. The go said
+"start no second ensemble", and the control would be one, on main's tree
+too. Its shape:
+- `POLICIES=ZERO_HOT SEEDS=0..31` with `-Densemble.months=402` for the
+  AUTO2 twins;
+- on e84b510d5 and on main 1d854c312;
+- about 128 runs of 402 months.
+
+It waits for the orchestrator's go.
+
+**Star 5, the cities under 60,000 people at m2400, by seed (AUTO2): MA3f
+1 (seed 1), 0.9.300 1 (seed 1), the first 80 2 (seeds 0 and 15), MED5's
+80 0.** MA4 was owed on the first 80's two against one. On the fresh 80
+the count is level, so MA4 is not owed on it. Seeds do not pair (HO1):
+seed 0 reaches 3.6M and seed 15 3.8M here, where the first 80 left them
+under 15,000.
+
+| seed | MA3f at m2400 | HO2b | MA3w | MED5 |
+|---|---|---|---|---|
+| 0 | 3,649,723 | 662,768 | **13,418** | 3,898,023 |
+| 1 | **17,570** | **30,891** | 540,953 | 143,151 |
+| 2 | 6,714,999 | 4,603,944 | 5,092,108 | 4,053,574 |
+| 3 | 7,098,691 | 5,794,602 | 4,833,372 | 4,747,426 |
+| 4 | 5,138,606 | 3,400,740 | 4,507,141 | 4,440,275 |
+| 5 | 5,143,148 | 5,213,660 | 5,009,031 | 6,832,594 |
+| 6 | 5,478,024 | 4,677,658 | 3,048,164 | 5,121,632 |
+| 7 | 3,405,518 | 5,269,179 | 4,846,372 | 3,614,710 |
+| 8 | 5,741,083 | 1,732,047 | 4,822,278 | 5,745,895 |
+| 9 | 5,676,941 | 5,004,074 | 4,233,115 | 5,841,552 |
+| 10 | 5,135,952 | 4,247,713 | 6,953,991 | 2,749,874 |
+| 11 | 3,891,757 | 3,383,562 | 6,054,988 | 4,356,367 |
+| 12 | 4,129,018 | 4,442,032 | 3,970,837 | 6,321,298 |
+| 13 | 6,007,001 | 5,724,387 | 3,970,007 | 6,008,459 |
+| 14 | 6,664,969 | 4,034,834 | 5,353,621 | 6,239,377 |
+| 15 | 3,752,072 | 5,002,919 | **14,482** | 3,663,815 |
+
+**The first 80 (MA3w, on 0bdf0f60d, before the fitout mend), kept as it
+was:** **PASS, hard criteria 10 of 10** (M1 and F1 clean in every policy), 23 of 26
+criteria: label MA3w (its record was `docs/ensemble/MA3.md` at 938d42866), the 80 on the gate box on
 0bdf0f60d (MA3 merged with 0.9.300), 2026-12-08, at the orchestrator's go
 after REV-MA3's SHIP. A first launch (label MA3) was stopped by its own
 process ids at 15 minutes and relaunched with two getter columns,
@@ -536,7 +632,13 @@ MA3 writes every step as designed. What decides the failures is main's:
 
 ## 8. What is left
 
-- MA4 is owed (6): two cities under 60,000 people at m2400 against one.
+- MA4 is no longer owed on the count (6): the fresh 80 has one city under
+  60,000 people at m2400 (seed 1) against 0.9.300's one (seed 1); the first
+  80's two against one owed it.
+- **ZERO_HOT's small towns (6):** about a fifth to a third behind main's in
+  their first 400 months on both MA3 80s (t -3.4 to -4.1 on the fresh one).
+  Not called, and not traced. The README's control, the same seed block on
+  both trees, waits for the orchestrator's go.
 - **YB1, the young banks (queued; 6, the banks):** main's weak spots, which
   MA3's bigger villages walk into more often.
   - A new works is shed six loss months after opening, with no ramp-up
