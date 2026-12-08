@@ -322,7 +322,12 @@ control):
   the laptop from 04:00 (one JVM). Before it, the laptop played the box's
   city to the digit (m5626: equity 1.529E17, book 1.880E19). Its log is
   `target/kept-trace-ma3.txt` and `target/checks/KeptCheck.log`, both
-  uncommitted; the panel's entry is due about 04:30. Main's run with the same
+  uncommitted. It ran slower than the run before: at 04:19 it had reached
+  section 62, line 2,300 of main's 11,000. The first print (m2853, line
+  4,661 in main's) may come before 04:48; the panel's entry (line 8,830)
+  will not. I end it by its PID by 04:48. After the restart, the trace is
+  to be run whole on the box, both trees, as named checks (about 12 minutes
+  each). Main's run with the same
   print is still owed. `../cl-MA3-ctl` holds main at df3cb0b41 with the print
   uncommitted. It goes on the box as a named check once the box is mine;
   the box ran others' harnesses at 04:01 and HO5 had not mailed done.
