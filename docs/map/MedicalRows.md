@@ -21,7 +21,7 @@
 
 **Uses:** [Research](Research.md) (3), [ResearchCatalog](ResearchCatalog.md) (1)
 
-**Used by (6):** [CausesOfDeath](CausesOfDeath.md), [CausesOfDeathCheck](CausesOfDeathCheck.md), [Game](Game.md), [MedicineCheck](MedicineCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [Sickness](Sickness.md)
+**Used by (8):** [CausesOfDeath](CausesOfDeath.md), [CausesOfDeathCheck](CausesOfDeathCheck.md), [DialysisCheck](DialysisCheck.md), [Game](Game.md), [KidneyPool](KidneyPool.md), [MedicineCheck](MedicineCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [Sickness](Sickness.md)
 
 ## Constants
 

@@ -17009,10 +17009,18 @@ public class Game {
          * Unemployment.attributeDeaths() reads below, stays the unsplit array
          * (blendMortality returns a copy, so splitting the blend leaves it
          * alone). Jerus took the study's calls, 2026-10-18; R0b call 2.
+         *
+         * ...AND KIDNEY FAILURE'S UNSERVED (MED5). The month's new patients
+         * enter the pool at USRDS's incidence by age; dialysis serves general
+         * care's share of them once M4 is known, on history's ramp, and the
+         * rest die in the month: their chance rides the same fourth risk, and
+         * the causes book it as kidney failure. Held off, nobody enters it.
          */
+        double[] kidneyUnserved = causesOfDeath.isHeldOff() ? null
+                : kidneyPool.month(month, inBand, generalCoverage, medicalRows);
         double[][] causeRates = causesOfDeath.rates(month, inBand, mortalityFactors,
                 getWaterRatio(), householdBalance.getHungerRate(), generalCoverage,
-                health.getOutbreakSeverity(), cohorts.getLastBirths(), medicalRows);
+                health.getOutbreakSeverity(), cohorts.getLastBirths(), medicalRows, kidneyUnserved);
         double[] causeTotals = CausesOfDeath.bandTotals(causeRates);
         // ...held off for a harness fixture (R0b call 7): no cause, and the swing whole.
         // MED3: a swung band's today's level takes its history and steps on what it keeps (the babies' pneumonia).
@@ -17123,6 +17131,8 @@ public class Game {
                 populationManager);
         discharged = householdBalance.limitBankruptcyDepartures(discharged, migration.getLastBankruptcyDepartures());
         cohorts.migrate(netMigration, discharged);
+        // MED5: kidney failure's pool ages and leaves with the cohorts once their month is whole, so a save keeps it moved
+        kidneyPool.follow(cohorts, discharged.ages());
 
         population = populationManager.applyPopulation(
                 Math.round(cohorts.total()), adultsAlreadyHere);
@@ -17650,6 +17660,10 @@ public class Game {
     /** What people die of: the causes of 1900 and how history takes them away (R0b). See CausesOfDeath. */
     private CausesOfDeath causesOfDeath = new CausesOfDeath();
     public CausesOfDeath getCausesOfDeath() { return causesOfDeath; }
+
+    /** The people living with kidney failure, whom dialysis serves (MED5). See KidneyPool. */
+    private KidneyPool kidneyPool = new KidneyPool();
+    public KidneyPool getKidneyPool() { return kidneyPool; }
 
     /**
      * Today's deaths, as before R0b: no cause of 1900 kills, the swing stays
@@ -19310,6 +19324,7 @@ public class Game {
         dataSave.setCrime(crime.getState());
         dataSave.setHealth(health.getState());
         dataSave.setCausesOfDeath(causesOfDeath.getState());
+        dataSave.setKidneyPool(kidneyPool.getState());
         dataSave.setHealthcare(healthcare.getState());
         dataSave.setHealthcareAccess(healthcare.getAccessState());
         dataSave.setLabour(labourMarket.state());
@@ -24135,6 +24150,9 @@ public class Game {
             // ...and the causes of death of 1900 (R0b): a save from before has
             // none, which starts them with nobody dead of them.
             if (!causesOfDeath.restore(restoredFlows.getCausesOfDeath())) causesOfDeath.reset();
+            // ...and kidney failure's pool (MED5): a save from before has none, so it starts empty and fills
+            // with the next months' served new patients; nobody it holds dies unbooked.
+            if (!kidneyPool.restore(restoredFlows.getKidneyPool())) kidneyPool.reset();
             healthcare.restore(restoredFlows.getHealthcare());
             healthcare.restoreAccessState(restoredFlows.getHealthcareAccess());
             // ...and the medicine the city knows (R2f; R6f review, REV-R6f P2), derived from the finds, the month and the coverage the month
