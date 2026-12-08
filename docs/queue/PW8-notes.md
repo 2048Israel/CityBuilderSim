@@ -2,7 +2,9 @@
 
 The brief is PW8's row in `QUEUE.md` and `docs/studies/spec-electricity.md` (Q4, Jerus: "yes, its own batch";
 the batches' table, "Who pays", "The homes are drawn light", the history table), with PW1's notes 0-1 and HL1's.
-A model batch on money: Opus, Sonnet slices for the code. It moves the playtest from month 1.
+A model batch on money: Opus, Sonnet slices for the code. The brief says it moves the playtest from month 1; the probe (3)
+finds the 1900 playtest the same (its spending and households to the cent, five years sampled) until its grid outgrows the free 10,000 kW (1959); a city priced from its
+first month (HomePowerCheck's town) moves from it.
 
 ## 0. The brief's account against the source
 
@@ -82,7 +84,10 @@ rent beside its lamp oil. **Built to that cause** (below), not to "homes are not
   by the dwellings' cost weights, the garage's with it). The landlord's yield, .058, is a market gross yield (Global
   Property Guide, Canada), struck on rents that mostly leave the tenant its own power: about three quarters of US
   renters pay some or all of their utilities themselves (Harvard JCHS on the 2011 AHS). The lender's GDS keeps the
-  heat (`HomeMarket`'s `heat`): a lender counts the heating cost whoever is billed it.
+  heat (`HomeMarket`'s `heat`): a lender counts the heating cost whoever is billed it, and since the fee no longer holds the
+  power a common home's heat is its power as a house's is (it was 0, "inside its fee"; CMHC's GDS counts heating beside half
+  the condo fee, `HomeLoan.FEE_IN_GDS`). The cash test adds nothing: a buyer's own power bill is in its fixed bills already
+  (`afterFixed`, the essentials), the present home's standing for the next, as HomeMarketCheck has said of the heat.
 - ★ **The money's path is the households' other bills'.** Struck at the month's end on the draw and the struck book the
   next statements strike at, paid at the next settlement as a fixed bill beside the parking, booked by the utility in
   full that same month (`setBilledRevenue`, the treasury's servicesNet, one audit window), `MoneyAudit` `+ utilities

@@ -432,8 +432,15 @@ public class PlantFreightCheck {
 
     /* ---------- 6 ---------- */
 
-    /** The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,524 t against the mine's 19,087 t when written, REV-PFR1 item 2). */
-    static final double PLANTS_LARGEST_ASK = 0.5;
+    /**
+     * The houses' draw in section 6's and 7's towns, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the
+     * largest standing demand on the trucks, the mine still exporting the rest (40,524 t against the mine's 19,087 t when written, REV-PFR1 item 2).
+     * 0.45 since PW8, from 0.5: the households pay their homes' power now (HomePower), and at 0.5 the grid's short months priced them out of the
+     * clinics for good (general care paid 0.04 to 0.45 from month 3, against 0.83 when Real Estate paid it), the sick crews made the mine's coal
+     * dearer than it exports at, and it had no legs at the last haul. At 0.45 the care is paid again from month 6 and the plants' 38,839 t stand
+     * against the mine's 22,880 t; at 0.4 the mine's exports pass the plants' coal.
+     */
+    static final double PLANTS_LARGEST_ASK = 0.45;
 
     /** The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. */
     static final double SHORT_OF_MINE = 0.5;
