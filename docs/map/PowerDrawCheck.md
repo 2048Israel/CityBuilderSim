@@ -1,4 +1,4 @@
-# PowerDrawCheck.java - 1,368 lines · 51 methods · 7 constants · harnesses
+# PowerDrawCheck.java - 1,369 lines · 51 methods · 7 constants · harnesses
 
 `ham/citybuildersim/PowerDrawCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -61,7 +61,7 @@
 | 948 | 6. the forecast |
 | 978 | 7. the electrolysers |
 | 1028 | 8. played months |
-| 1120 | 9. the save |
+| 1121 | 9. the save |
 
 ## Constants
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 1314 | **type** `public class PowerDrawCheck` | A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()). |
+| 55 | 1315 | **type** `public class PowerDrawCheck` | A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()). |
 | 72 | 5 | `static void check(String label, boolean ok, String shown)` |  |
 | 78 | 1 | `static void check(String label, boolean ok)` |  |
 | 80 | 3 | `static boolean near(double a, double b)` |  |
@@ -185,24 +185,24 @@
 |---:|---:|---|---|
 | 980 | 47 | `static void electrolysers()` |  |
 
-### 8. played months (lines 1028-1119)
+### 8. played months (lines 1028-1120)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1031 | 53 | `static void held(Game g, String when)` | Every held figure that reads the load, against the bare reading of the standing buildings at the activity the month settled. |
-| 1085 | 10 | `static Game playedTown(String label)` |  |
-| 1096 | 23 | `static void played() throws Exception` |  |
+| 1031 | 54 | `static void held(Game g, String when)` | Every held figure that reads the load, against the bare reading of the standing buildings at the activity the month settled. |
+| 1086 | 10 | `static Game playedTown(String label)` |  |
+| 1097 | 23 | `static void played() throws Exception` |  |
 
-### 9. the save (lines 1120-1368)
+### 9. the save (lines 1121-1369)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1122 | 84 | `static void saved() throws Exception` |  |
-| 1208 | 19 | `static void asLoaded(Game g, Game back, String when)` | A city's activities, and what its sectors draw, sell and are billed, against its loaded twin's, to the bit. |
-| 1229 | 7 | `static void loadAsLoaded(Game g, Game back, String when)` | ...and the grid's figures. |
-| 1238 | 14 | `static void nextMonth(Game g, Game back, String when)` | ...and the next month's bills and load. |
-| 1254 | 31 | `static void founding() throws Exception` | A city saved in the month it was founded in, a works standing in it and one ordered, and the first month it is billed. |
-| 1287 | 56 | `static void midMonth() throws Exception` | Cities saved in mid-month with a works ordered and one being fitted, and in the second one the city has bought out to pull down. |
-| 1345 | 12 | `static void reload(Game g, String when)` | A city saved as it stands and loaded: its draw, its load and its next two months' bills are the unsaved one's, to the bit. |
-| 1359 | 9 | `static void strip(com.google.gson.JsonElement e, int[] taken)` | Every powerActivity, powerPlanned and powerRun taken out of a save. |
+| 1123 | 84 | `static void saved() throws Exception` |  |
+| 1209 | 19 | `static void asLoaded(Game g, Game back, String when)` | A city's activities, and what its sectors draw, sell and are billed, against its loaded twin's, to the bit. |
+| 1230 | 7 | `static void loadAsLoaded(Game g, Game back, String when)` | ...and the grid's figures. |
+| 1239 | 14 | `static void nextMonth(Game g, Game back, String when)` | ...and the next month's bills and load. |
+| 1255 | 31 | `static void founding() throws Exception` | A city saved in the month it was founded in, a works standing in it and one ordered, and the first month it is billed. |
+| 1288 | 56 | `static void midMonth() throws Exception` | Cities saved in mid-month with a works ordered and one being fitted, and in the second one the city has bought out to pull down. |
+| 1346 | 12 | `static void reload(Game g, String when)` | A city saved as it stands and loaded: its draw, its load and its next two months' bills are the unsaved one's, to the bit. |
+| 1360 | 9 | `static void strip(com.google.gson.JsonElement e, int[] taken)` | Every powerActivity, powerPlanned and powerRun taken out of a save. |
 
