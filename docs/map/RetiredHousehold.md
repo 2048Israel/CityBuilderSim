@@ -36,7 +36,7 @@
 
 **Uses:** [PayTier](PayTier.md) (5), [FamilyStructure](FamilyStructure.md) (2), [AgeBand](AgeBand.md) (2), [Household](Household.md) (1)
 
-**Used by (8):** [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (9):** [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HousingViewCheck](HousingViewCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Fields (state)
 

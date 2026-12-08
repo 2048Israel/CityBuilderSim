@@ -9,7 +9,7 @@
 
 **Uses:** [Household](Household.md) (6), [CellSpread](CellSpread.md) (6), [HouseholdBalance](HouseholdBalance.md) (4), [PayTier](PayTier.md) (4), [FamilyStructure](FamilyStructure.md) (2), [Bank](Bank.md) (2), [WorkingHousehold](WorkingHousehold.md) (1), [AdultStage](AdultStage.md) (1)
 
-**Used by (8):** [CardCheck](CardCheck.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HistorySave](HistorySave.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [MoneyWordsCheck](MoneyWordsCheck.md), [PanelBench](PanelBench.md), [ReadPathCheck](ReadPathCheck.md)
+**Used by (10):** [CardCheck](CardCheck.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [HistorySave](HistorySave.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [PanelBench](PanelBench.md), [ReadPathCheck](ReadPathCheck.md)
 
 ## Enum constants
 
