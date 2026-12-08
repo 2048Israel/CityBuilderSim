@@ -356,13 +356,18 @@ public class PlantFreightCheck {
                 f(site.owedPoints()) + " points owed");
         Month m = month(c);
         long opened = b.countByName(store.getName()) - before;
+        int waited = 1;
+        for (; opened == 0 && site.owedPoints() > 0 && waited < OPENING_MONTHS; waited++) {
+            m = month(c);
+            opened = b.countByName(store.getName()) - before;
+        }
         Haulage h = g.getSectors().freight().haulage();
         double closingNeed = 0;
         for (Sector s : g.getSectors().all()) closingNeed += h.nameplateNeed(s);
         double added = opened * store.uses(Good.GRAINS) * Good.GRAINS.tonnesPerUnit();
         double retailChange = h.nameplateNeed(g.getSectors().retail()) - m.sectorsNeedBy.get(Sectors.RETAIL);
-        System.out.printf("   opened %d store(s): Retail gained %.9f t, the stores' grains %.9f t; held sectors %.9f t, closing sectors %.9f t, saved need %.9f t%n",
-                opened, retailChange, added, m.sectorsNeed, closingNeed, m.need);
+        System.out.printf("   opened %d store(s) in the %d month(s) run: Retail gained %.9f t, the stores' grains %.9f t; held sectors %.9f t, closing sectors %.9f t, saved need %.9f t%n",
+                opened, waited, retailChange, added, m.sectorsNeed, closingNeed, m.need);
         check("fixture: the month really opened the store after the haul, adding its own grain legs at nameplate",
                 opened > 0 && b.getPointsBuilt() >= 1 && added > 0 && near(retailChange, added, TO_THE_CENT),
                 f(retailChange) + " against " + f(added) + "; actual work " + f(b.getPointsBuilt()));
@@ -438,6 +443,13 @@ public class PlantFreightCheck {
     /** The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. */
     static final double SHORT_OF_MINE = 0.5;
 
+    /**
+     * The months 3b waits at most for its store to open after the haul: a month that orders the builders' own depot can hand it all the
+     * crews' work first (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST), the store's last point with it (PW8's path on the merge with
+     * MA3: a Construction Depot ordered and finished in month 10 took the whole 400 points), and the next month opens it.
+     */
+    static final int OPENING_MONTHS = 3;
+
     /** A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. */
     static double legsOf(Game g, Shipper s) {
         Freight fr = g.getSectors().freight();
@@ -475,8 +487,16 @@ public class PlantFreightCheck {
                 !(h.getShare() < 1) && plantsStanding > largest && mineStanding == largest && withLegs >= 2 && c.last().localUnits > 0,
                 f(plantsStanding) + " t against the largest sector's " + f(largest));
 
-        // THE FLEET CUT: short of the standing by half the mine's, before the month whose top hauls and deals on it.
-        double cover = plantsStanding + sectorsStanding - SHORT_OF_MINE * mineStanding, trucks = cover / h.tonnesATruck();
+        // THE FLEET CUT: short of the standing by half the mine's, before the month whose top hauls and deals on it. The plants' part is
+        // the coming haul's: the fuel the struck book burned, at the leg a received tonne weighs now (section 3's rule), since the plants
+        // are dealt first and whole; at the last haul's standing, a month whose burn fell by more than half the mine's dealt no cut (PW8's
+        // path: 40,530 t coming against 43,388 t standing).
+        double plantsComing = 0, quote = h.getSteadyQuote();
+        for (Map.Entry<String, Double> e : g.getServicesManager().getUtilitiesHandler().getStruckBook().fuel.entrySet()) {
+            Good good = Good.byName(e.getKey());
+            if (good != null && good.traffic() == Traffic.BULK && e.getValue() > 0 && quote > 0) plantsComing += e.getValue() * good.tonnesPerUnit() * h.legPrice().in(good) / quote;
+        }
+        double cover = plantsComing + sectorsStanding - SHORT_OF_MINE * mineStanding, trucks = cover / h.tonnesATruck();
         while (trucks * h.tonnesATruck() < cover) trucks = Math.nextUp(trucks);
         fr.setPantry(Good.TRUCKS, trucks);
         Month dealtMonth = month(c);
