@@ -3267,9 +3267,13 @@ public class HomeMarketCheck {
         }
         if (!(em.getPricePerWatt() > 0)) em.setPricePerWatt(.02);
         if (!(em.getPricePerWaterUnit() > 0)) em.setPricePerWaterUnit(.5);
+        // ...and a tariff for the homes' power, which no rate case has heard before a month is recorded (PW8): a month at a watt's price a kWh.
+        RateCase homesCase = g.getHomePower().rateCase();
+        if (!(homesCase.tariff() > 0)) homesCase.record(.02 / PowerDispatch.MONTH_HOURS * 1000, 1000);
         check("fixture: its ground has a price and a tax rate, and no zone or slope prices it otherwise",
                 em.getLandPricePerSqFt() > 0 && em.getTaxPolicy().effectiveMonthlyPropertyRate(re) > 0 && !em.valuesByRelief()
                         && sameBits(em.assessedLandValueOf(re), em.landValueOf(re)));
+        check("fixture: the homes' rate case holds a tariff above nothing (" + homesCase.tariff() + ")", homesCase.tariff() > 0);
 
         /* ---- the carry, in parts ---- */
         int withRepairs = 0, withTax = 0, withPayroll = 0, withPower = 0, withWater = 0;
@@ -3279,7 +3283,7 @@ public class HomeMarketCheck {
             double was = carryAsItWas(g, t);
             sameCarry &= sameBits(em.housingCarry(t), was);
             sameSum &= sameBits(p.total(), was);
-            powerKept &= sameBits(p.power(), t.getElectricityConsumption() * em.getPowerPriceFor(t));
+            powerKept &= sameBits(p.power(), t.getElectricityConsumption() * homesCase.tariff() * PowerDispatch.MONTH_HOURS);
             if (p.repairs() > 0) withRepairs++;
             if (p.tax() > 0) withTax++;
             if (p.payroll() > 0) withPayroll++;
@@ -3291,7 +3295,7 @@ public class HomeMarketCheck {
                 withRepairs > 0 && withTax > 0 && withPayroll > 0 && withPower > 0 && withWater > 0);
         check("housingCarry() is the old expression less the home's power, to the bit, on every residential template (PW8: the household pays its home's power itself)", sameCarry);
         check("...and its parts but the power add to it to the bit, in its order", sameSum);
-        check("...while its power part is still the home's draw at its price, to the bit, kept for the heat the lender counts", powerKept);
+        check("...while its power part is the home's draw at the homes' tariff, the rate case's, over the month's hours, to the bit, kept for the heat the lender counts", powerKept);
         EconomyManager.CarryParts one = em.housingCarryParts(A);
         close("the tax part is the property rate on the structure and its plot", one.tax(),
                 (em.housingStructureValue(A) + em.housingLandValue(A)) * em.getTaxPolicy().effectiveMonthlyPropertyRate(re), 1e-12);
