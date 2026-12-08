@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-KMW1-HpnKZxDp -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — KMW1, a kept node resets the sizes it does not own — 2026-12-07, ready, see docs/queue/KMW1-notes.md

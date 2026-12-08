@@ -157,6 +157,10 @@ KCP1 is not on main, so there is nothing to take.
   months) and 71 (DeskCurve, DeskBars, PathChart and BuybackLadder on a line's page and Close it now). All of these are game
   classes. That run was stopped at section 72 when the stock scoping replaced it; on the final build every one of those lines is OK.
 - The pick (`sh tools/pick.sh origin/main HEAD`): ALL. Kept has more than 50 readers.
+- **The ALL dry run** on the box, at a1b124aab (merged with main 0.9.298, MED5), run cbs-gate-KMW1-HpnKZxDp: gate exit 0, suite
+  exit 3, known red only. KeptCheck **ALL OK** (7,891 lines): the laptop's pixel lines in 83, 108 and 109 are green there, and so is
+  section 31's KLB1 line. KeptSizesCheck all OK. SectorPictureCheck "All checks passed". KeptTimingCheck soft-skipped, as a dry
+  run's timing is (GR1); its hard verdict is the nightly's.
 - No model file is touched, so no model figure moves and no 80 is owed.
 
 ## 6. Timing (laptop A/B, KeptTimingCheck.pageCost)
