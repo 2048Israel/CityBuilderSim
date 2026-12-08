@@ -7,7 +7,8 @@ only when its capital rule binds. The city's fund (by a rule and by the player's
 part 1 of the study's prices to the cent. The bank keeps servicing for a fee, passes on what the borrowers pay, and
 the buyers of uninsured loans and cards bear their share of losses (the treasury still pays insured ones). Laxity
 widens approvals and raises defaults; buyers stop when defaults run half over what they are used to. A new card,
-LOANS THE BANK SOLD, sits on Lending. Saved whole, no format bump. New PackageCheck; SaveFileCheck, MoneyPagesCheck 18.
+LOANS THE BANK SOLD, sits on Lending; the fund's Portfolio holds LOANS FROM THE BANK; the bank's statement shows the
+sales' gains, the servicing and the interest passed on. Saved whole, no format bump. New PackageCheck; MoneyPagesCheck 18.
 Measured: 44% of insured and about 30% of uninsured loans and cards sold over 30 years, against 64% in US agency pools.
 ## queued
 | LP2 | Households buy the bank's packages through BondMarket (the study's call C5: "households later"); LP1 built the fund and abroad | [spec-credit-housing §2.5, §5 C5](docs/studies/spec-credit-housing.md#5-the-calls), [LP1 notes](docs/queue/LP1-notes.md) |

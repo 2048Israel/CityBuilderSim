@@ -83,22 +83,39 @@ study's packages.py is the only model of a sale. HO4's notes leave the retention
   equity by its gain alone, the four lines are the book's tallies, the audit closes all 13 months (worst 5e-11).
   Review changed: 7's "losses per loan made no lower" is read, not asserted (below).
 
+- **E (Sonnet): LOANS THE BANK SOLD** on Lending, straight after HO5's two books, kept (`Kept.scope("sold loans")`), drawn
+  while anything is owed to the buyers or the month sold, earned, passed on or bore anything. It shows what is still
+  owed to the buyers, by kind and by holder (the fund, abroad), and the month's sales, gain, servicing, interest passed
+  on and losses borne. A line of words appears while the buyers of uninsured mortgages or of cards stay away or take
+  less. Every figure comes through a getter (`Book.soldBalanceAll`, `proceedsAll` added). MoneyPagesCheck 18 covers
+  five states, wide and in the panel. 17's mortgage card now ends at the new card (a layout premise, restated). Review:
+  nothing changed.
+- **F (Sonnet): the fund's packages as a holding.** `FundView`'s PACKAGES position ("L:Bank", carried at what the
+  borrowers owe, as `Game.fundValue` counts it; no cost kept, so no unrealized gain; income the interest, realized the
+  losses borne), its kind row "Loans from the bank" and its search hit. On the Portfolio it is LOANS FROM THE BANK,
+  "at balance". FinancesPanelCheck's rows sum to the fund's worth again. Review: nothing changed.
+
 ## Measured first (the study's 6, item 4) and checked against reality
 **The crunch, against 2.5's table** (PackageCheck 7: twin village cities, the selling bank's capital rule binding,
 then quotes to 0.9 and a tenth of every household's homes behind for one month, 12 months on):
 
 | bank | credit losses / loans made | bank's share | months buyers stayed away | its lending at its least |
 |---|---|---|---|---|
-| keeps everything (RETENTION 1) | 0.552% | 100% | 0 | 54.7% of before |
-| sells, keeps 5% | 0.573% | 79.5% | 12, all after the fall | 42.5% of before |
+| keeps everything (RETENTION 1), main 0.9.302 | 0.552% | 100% | 0 | 54.7% of before |
+| sells, keeps 5%, main 0.9.302 | 0.573% | 79.5% | 12, all after the fall | 42.5% of before |
+| keeps everything, main 0.9.303 | 0.626% | 100% | 0 | 53.5% of before |
+| sells, keeps 5%, main 0.9.303 | 0.605% | 87.0% | 12, all after the fall | 55.3% of before |
 | the study's "sells half, keeps 5%" | 2.80 against 1.84 | 57% | 30 | 88% against 100% |
 
-The directions are the table's: the seller bears less of its losses, its buyers leave after the fall, and its lending falls
-further. The size is not: its losses are 3.8% over the keeper's, not 52%. The only lift here is LAX_PD x the book's
-laxity (0.16 at this city), because ★ the study's x(1 + 4 lambda) on a price fall is not built: the game's defaults come
-from owners' cash, with no price-fall term to multiply. A harder fall (every home behind) turns even that, because the
-seller's lending collapses first (9.7% of before against 52%). So 7 asserts the directions and prints the losses.
-★ FALL_SHARE 0.1 (a tenth behind for one month) is the check's fall: it is the study's shock size (prices down a tenth).
+Two of the table's directions hold on both cities: the seller bears less of its losses, and its buyers leave after the
+fall. The other two turn with the city's path. The seller's losses ran 3.8% over the keeper's on 0.9.302 and 3.3% under
+on 0.9.303; its lending fell further on 0.9.302 and less on 0.9.303. The only lift on a seller's losses here is
+LAX_PD x its book's laxity (0.16 at this city). ★ The study's x(1 + 4 lambda) on a price fall is not built: the game's
+defaults come from owners' cash, with no price-fall term to multiply (queued as LP3). A harder fall (every home
+behind) turns the losses too, because the seller's lending collapses first (9.7% of before against 52%). So
+PackageCheck 7 asserts the two that hold and prints the other two (review: the second was an assertion until main's
+city a version on turned it).
+★ FALL_SHARE 0.1 (a tenth of homes behind for one month) is the check's fall: the study's shock size, prices down a tenth.
 
 **Ordinary play** (a probe on LongPlaytest's Medellín city, 360 months, nothing forced):
 - Share of new loans sold: insured 44.0% (50.0% a year once the price is at par, years 6-30); uninsured 29.3% and cards
@@ -118,13 +135,20 @@ seller's lending collapses first (9.7% of before against 52%). So 7 asserts the 
   The game's 29% insured and 28% uninsured sit between the two countries and well under the US private-label peak.
   The card book's 42% is near what US card pools held before FAS 166/167 put them back on banks' books in 2010; I
   did not find that share on a primary page, so it is not a target.
-- **E (Sonnet): LOANS THE BANK SOLD** on Lending, straight after HO5's two books, kept (`Kept.scope("sold loans")`), drawn
-  while anything is owed to the buyers or the month sold, earned, passed on or bore anything. It shows what is still
-  owed to the buyers, by kind and by holder (the fund, abroad), and the month's sales, gain, servicing, interest passed
-  on and losses borne. A line of words appears while the buyers of uninsured mortgages or of cards stay away or take
-  less. Every figure comes through a getter (`Book.soldBalanceAll`, `proceedsAll` added). MoneyPagesCheck 18 covers
-  five states, wide and in the panel. 17's mortgage card now ends at the new card (a layout premise, restated). Review:
-  nothing changed.
+
+## The pick's reds (the whole suite, at b9fe401e1 on 0.9.303): six, all LP1's, all mended
+- **CapitalFlowCheck:** in a month whose treasury cash is NaN, the city's curve is NaN, `LoanPackage.price` refused
+  the yield and threw, and the month stopped at statement 43, leaving the rate NaN the month after. Now a buyer whose
+  curve is not a figure makes no bid (`Book.bid`). Traced by a probe on both trees: main's month recovers.
+- **DenominationCheck:** `settleUp`'s cent was in founding money, which a reform does not divide, so six card packages
+  were dropped early (traced by a helper's probe). It is now `CENT / unit`. The probe's deposits agree to 2e-15
+  over 30 months.
+- **SlopeCheck, RunWorksCheck** ("every sector's statements held"): `SectorStatements.bankIncome` lacked the interest
+  passed on, the servicing and the gains on sales. They are now three lines on the bank's statement. SectorStatementCheck
+  is green too.
+- **WholesaleFundingCheck:** a layout premise. BWP1's increment is no longer the vector's last number; LP1's four
+  follow it.
+- **FinancesPanelCheck:** the fund's worth counted its packages and its rows did not (slice F above).
 
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
@@ -132,11 +156,13 @@ seller's lending collapses first (9.7% of before against 52%). So 7 asserts the 
 - **BankCheck** "by the same rule on the same borrowers, as the load reads them": the families' cards are provided for
   on the share of the card book the bank keeps. Red at 14.3346 against 14.3748 until restated.
 - **MoneyPagesCheck 17:** the mortgage card's words end at the new card.
+- **WholesaleFundingCheck:** the window's past-due increment is the last number before LP1's four.
 
 ## The checks
-`./batch-check.sh PackageCheck BankCheck SaveFileCheck HomeMarketCheck CardCheck` (on the box, with CentralBankCheck and
-YoungBankCheck by name) is green: 8 harnesses. MoneyPagesCheck is green. The pick and the hard timing are below, as
-they run.
+- `./batch-check.sh PackageCheck BankCheck SaveFileCheck HomeMarketCheck CardCheck` (on the box, with CentralBankCheck
+  and YoungBankCheck by name) is green: 8 harnesses. MoneyPagesCheck is green.
+- The whole pick (ALL, KeptCheck among its nightly ones) ran at b9fe401e1: six reds, above, mended. The mends'
+  own pick (`tools/pick.sh b9fe401e1 HEAD`, 28 harnesses, and the six) follows.
 
 ## What is left for Jerus
 Nothing is his to decide now. ★ LAX_PD 25%, LAX_VOLUME 30% and the spreads are the study's estimates. The 80 and
