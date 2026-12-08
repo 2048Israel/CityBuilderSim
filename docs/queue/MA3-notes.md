@@ -288,16 +288,50 @@ control):
   (months 2295-2297: .107 and .119; months 2853-2855: .097 and .103).
   Main's KeptCheck on the box has a red of its own, "Government in the
   panel, Overview: ...its 2 fold toggles are the same nodes after every
-  month (3 of 4)", which MA3's run does not have. **Restated:** the panel is
-  the question, not the bank's capital at one month of a 5,600-month city.
-  That capital has moved on other paths before: under the floor on MED2's
-  (2.4%) and UX22's (1.3%), whence the fixture's preferred and its share
-  offer. Where the world will not buy what the room still lacks, the
-  fixture now puts the rest in itself, on a line of its own
-  (`Bank.injectCapital(amount)`, the form for a fixture's bank), as a state
-  recapitalises a bank the market will not (the UK's RBS and Lloyds, 2008).
-  The 80's bank failures, traced to no wrong line of MA3's (6), are the other
-  half of this reading.
+  month (3 of 4)", which MA3's run does not have.
+
+  **Under rule 3, on KPB1 (queued), once the trace below is done.**
+  80fca5800 restated it: where the world would not buy what the room
+  lacked, the fixture put the rest in itself (`Bank.injectCapital`).
+  REV-MA3's delta 2 found that a P1: a fixture that hides a red.
+  - It overrides the signal UX22's comment says the fixture gives ("the
+    world would not fund this bank, and the check says so").
+  - It books as the world's capital a sum no route would, with no share
+    issued; that is not the state recapitalisation it cited.
+  - It runs at every caller, on any path, so a later defect leaving a solvent
+    bank unfundable would pass green.
+
+  The orchestrator took the review's option (a), binding: the injection is
+  dropped, the two lines stay red, and they pass by name under rule 3 only
+  once their cause is traced here. The known-reds rows name KPB1, the class:
+  the panel's bank under its floor on a moved path (UX22 1.3%, MED2 2.4%,
+  MA3 0.81%). They name YB1 as well if the trace lands on the young-bank
+  mechanisms.
+
+  **The trace, where it stands (12-08, before the laptop's 05:00 restart).**
+  KeptCheck now prints the bank's path at every caller of
+  `roomForThePanelsPaper`. The print asserts nothing:
+  - the book by borrower (`Bank.getExposure`: each sector's lending, its PD
+    and LGD, the largest first);
+  - since the last caller, from the city's history, 250-month lines of
+    write-offs, provisions, net income and dividends, with the equity and
+    ratio at each end;
+  - the five largest write-offs and the equity before each.
+
+  Where I stopped (04:20, 12-08): MA3's KeptCheck with the print runs on
+  the laptop from 04:00 (one JVM). Before it, the laptop played the box's
+  city to the digit (m5626: equity 1.529E17, book 1.880E19). Its log is
+  `target/kept-trace-ma3.txt` and `target/checks/KeptCheck.log`, both
+  uncommitted; the panel's entry is due about 04:30. Main's run with the same
+  print is still owed. `../cl-MA3-ctl` holds main at df3cb0b41 with the print
+  uncommitted. It goes on the box as a named check once the box is mine;
+  the box ran others' harnesses at 04:01 and HO5 had not mailed done.
+  From the two logs, this entry is to:
+  - name what took the bank from main's 17.9% to 0.81%: the borrowers, the
+    lines and their losses;
+  - check that no MA3 line is written wrongly.
+
+  If it lands on an MA3 line, MA3 mends that line.
 
 No tolerance was widened; `MARGIN_SPREAD` is new.
 
@@ -474,11 +508,17 @@ MA3 writes every step as designed. What decides the failures is main's:
 ## 8. What is left
 
 - MA4 is owed (6): two cities under 60,000 people at m2400 against one.
-- The young banks (6, the banks), main's two weak spots that MA3's bigger
-  villages walk into more often. One is a bank lending one industry 4.5
-  times its equity through LE1's firms. The other is a mill shed as spare
-  capacity five months after opening, its loan written off whole. Not
-  queued; the orchestrator's call.
+- **YB1, the young banks (queued; 6, the banks):** main's weak spots, which
+  MA3's bigger villages walk into more often.
+  - A new works is shed six loss months after opening, with no ramp-up
+    grace.
+  - A defaulted loan is written off whole while the plot and material are
+    sold.
+  - LE1's "a sector is many firms" fails where the sector is one mill at
+    4.5 times the bank's equity. LE1's default stays Jerus's dial.
+- **KPB1, KeptCheck's panel paper (queued; 4, KeptCheck):** a panel fixture
+  that does not hang on the bank's capital at one month. KeptCheck's two
+  lines pass under rule 3 on it.
 - The wire works (row 128) keeps its build and ground (★9); bringing its
   build to its industry's assets would be a batch of its own, not decided.
 - **CPM1, the car plants' margin (queued; the review's nit c).** At the

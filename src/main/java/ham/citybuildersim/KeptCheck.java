@@ -5889,6 +5889,73 @@ public class KeptCheck {
         });
     }
 
+    /** The months of the bank's history printBankPath() sums into one line. */
+    static final int BANK_PATH_BUCKET = 250;
+
+    /** How many of the bank's largest write-offs since the last caller printBankPath() names. */
+    static final int BANK_PATH_LARGEST = 5;
+
+    /** The month the last printBankPath() read the history to: the next reads from there. */
+    static int bankPathSince;
+
+    /**
+     * The bank's path to the room it has (MA3, 2026-12-08, the trace REV-MA3's P1 asked for: the bank entered the panel on
+     * 0.81% of its weighted book on MA3's path, 17.9% on main's). The book by borrower now (Bank.getExposure(): what is lent,
+     * its PD and LGD, the largest first), and, since the last caller, the capital's lines out of the city's history
+     * (HistorySave: write-offs, provisions, net income, dividends, the equity and ratio at each end) in BANK_PATH_BUCKET
+     * months, with the BANK_PATH_LARGEST largest write-offs and the equity before each. It asserts nothing.
+     */
+    static void printBankPath(Game g, String at) {
+        Bank bank = g.getBank();
+        List<Map.Entry<String, Bank.Exposure>> book = new ArrayList<>();
+        double lent = 0;
+        for (String k : Sectors.KEYS) {
+            Bank.Exposure x = bank.getExposure(k);
+            if (x != null && x.amount() > 0) { book.add(Map.entry(k, x)); lent += x.amount(); }
+        }
+        book.sort((a, b) -> Double.compare(b.getValue().amount(), a.getValue().amount()));
+        StringBuilder line = new StringBuilder("  " + at + ": the bank's book by borrower, " + lent + " lent to the sectors of a weighted book "
+                + bank.getWeightedBook() + ":");
+        for (int i = 0; i < Math.min(8, book.size()); i++) {
+            Bank.Exposure x = book.get(i).getValue();
+            line.append(String.format(java.util.Locale.ROOT, " %s %.4g (PD %.4f, LGD %.3f);", book.get(i).getKey(), x.amount(), x.pd(), x.lgd()));
+        }
+        System.out.println(line);
+        HistorySave h = g.getHistorySave();
+        List<Integer> months = h.getMonth();
+        double[] eq = h.aligned("bankEquity"), ratio = h.aligned("bankCapitalRatio"), wo = h.aligned("bankWriteOffs"),
+                prov = h.aligned("bankProvisions"), inc = h.aligned("bankProfit"), div = h.aligned("bankDividends"), owed = h.aligned("bankLent");
+        int since = bankPathSince, end = since + BANK_PATH_BUCKET;
+        double eq0 = Double.NaN, sWo = 0, sProv = 0, sInc = 0, sDiv = 0;
+        int from = since;
+        List<double[]> largest = new ArrayList<>();
+        for (int i = 0; i < months.size(); i++) {
+            int m = months.get(i);
+            if (m <= since) { eq0 = eq[i]; continue; }
+            double n = h.monthsIn(i);
+            if (!Double.isNaN(wo[i])) { sWo += wo[i] * n; largest.add(new double[] { m, wo[i] * n, i > 0 ? eq[i - 1] : Double.NaN, n }); }
+            if (!Double.isNaN(prov[i])) sProv += prov[i] * n;
+            if (!Double.isNaN(inc[i])) sInc += inc[i] * n;
+            if (!Double.isNaN(div[i])) sDiv += div[i] * n;
+            if (m >= end || i == months.size() - 1) {
+                System.out.println(String.format(java.util.Locale.ROOT, "    bank, months %d-%d: equity %.4g -> %.4g, ratio %.4f, lent %.4g; write-offs %.4g, provisions %.4g, net income %.4g, dividends %.4g",
+                        from + 1, m, eq0, eq[i], ratio[i], owed[i], sWo, sProv, sInc, sDiv));
+                eq0 = eq[i];
+                sWo = sProv = sInc = sDiv = 0;
+                from = m;
+                end = m + BANK_PATH_BUCKET;
+            }
+        }
+        largest.sort((a, b) -> Double.compare(b[1], a[1]));
+        StringBuilder big = new StringBuilder("    bank, the largest write-offs since month " + since + ":");
+        for (int i = 0; i < Math.min(BANK_PATH_LARGEST, largest.size()); i++) {
+            double[] w = largest.get(i);
+            big.append(String.format(java.util.Locale.ROOT, " month %.0f%s %.4g on equity %.4g;", w[0], w[3] > 1 ? " (its year)" : "", w[1], w[2]));
+        }
+        System.out.println(big);
+        bankPathSince = g.getMonth();
+    }
+
     /**
      * HT1-H2: the room the panel's paper is sold into, caused. The panel is the last section and sells PAPER twice, at its
      * entry and again before its line choices some 150 months on, into a city five centuries old. On the gate box its bank
@@ -5924,14 +5991,6 @@ public class KeptCheck {
      * moved both). The preferred's price is given on a cash of no less than nothing (UX22's dry run on 0.9.275: an overdrawn
      * treasury given only cash + size was refused), the cash put back after, and both printed.
      *
-     * <p>MA3 (2026-12-08): and where the world will not buy what the room still lacks, the fixture puts it in itself
-     * (Bank.injectCapital(amount), the form for a fixture's bank) on a line of its own, as a state recapitalises a bank the
-     * market will not (the United Kingdom's RBS and Lloyds, 2008). On MA3's path the bank entered the panel at month 5626 on
-     * 0.81% of its weighted book (1.53e17 on 1.88e19; main on df3cb0b41, the box, 17.9% at 5625): its preferred lifted it to
-     * 3.8%, under the floor, and the share offer raised 2.0e15 of the 3.5e16 it lacked, so the room stayed nothing and six of
-     * the eight sales were refused. The question here is the panel, not the bank's capital at one month of a 5,600-month city:
-     * the two paths stand level at sections 60 and 71, and MA3's bank is back to 6.1% 143 months later.
-     *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
      */
@@ -5947,6 +6006,7 @@ public class KeptCheck {
             System.out.println("  " + at + ", month " + g.getMonth() + ": the bank's room for the city's paper " + before
                     + " at a capital minimum of " + was + ", " + after + " at " + rules.get(dial) + "; equity " + bank.equity()
                     + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
+            printBankPath(g, at);
             String preferred = "";
             if (after < need) {
                 boolean pending = g.isPreferredOfferPending();
@@ -5985,23 +6045,8 @@ public class KeptCheck {
                 System.out.println("  " + at + ": " + sold + " of new shares sold (Equity.offer: the households first, the world for the rest): equity "
                         + bank.equity() + ", the room " + after);
             }
-            // MA3: what the world would not buy, the fixture puts in, read again after each as the offers are.
-            double put = 0;
-            for (int i = 0; i < 3 && after < need && !bank.isInsolvent(); i++) {
-                double lacks = after > 0
-                        ? bank.capitalMinimum() * Bank.RISK_CITY * (need - after)
-                        : bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need) - bank.equity();
-                double more = Math.max(0, lacks) * 1.01 + 1;
-                bank.injectCapital(more);
-                put += more;
-                after = g.auctionBidders().bankRoomFace();
-            }
-            if (put > 0) {
-                System.out.println("  " + at + ": " + put + " of capital put in by the fixture, the world having bought " + sold
-                        + " of the offer: equity " + bank.equity() + ", the room " + after);
-            }
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
-                    + sales + " sales " + at + preferred + (put > 0 ? ", the rest put in" : ""), rules.get(dial) == dial.min && after >= need);
+                    + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
             return was;
         });
     }
