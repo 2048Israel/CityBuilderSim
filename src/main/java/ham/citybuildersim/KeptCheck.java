@@ -5889,21 +5889,13 @@ public class KeptCheck {
         });
     }
 
-    /** The months of the bank's history printBankPath() sums into one line. */
-    static final int BANK_PATH_BUCKET = 250;
-
-    /** How many of the bank's largest write-offs since the last caller printBankPath() names. */
-    static final int BANK_PATH_LARGEST = 5;
-
-    /** The month the last printBankPath() read the history to: the next reads from there. */
-    static int bankPathSince;
-
     /**
-     * The bank's path to the room it has (MA3, 2026-12-08, the trace REV-MA3's P1 asked for: the bank entered the panel on
-     * 0.81% of its weighted book on MA3's path, 17.9% on main's). The book by borrower now (Bank.getExposure(): what is lent,
-     * its PD and LGD, the largest first), and, since the last caller, the capital's lines out of the city's history
-     * (HistorySave: write-offs, provisions, net income, dividends, the equity and ratio at each end) in BANK_PATH_BUCKET
-     * months, with the BANK_PATH_LARGEST largest write-offs and the equity before each. It asserts nothing.
+     * The bank's book by borrower where the panel's paper is sold (MA3, 2026-12-08, the trace REV-MA3's P1 asked for: the
+     * bank entered the panel on 0.81% of its weighted book on MA3's path, 17.9% on main's): what is lent to each sector, its
+     * PD and LGD (Bank.getExposure()), the largest first, read live. It asserts nothing. WHY no history: the trace's first
+     * print summed the bank's lines out of HistorySave, whose money columns read 9.223e16, Long.MAX_VALUE in cents, once a
+     * long city passes it (HSC1, queued), so past about month 3856 they read the cap; the trace's months came from a
+     * scratch probe reading the bank after every month (docs/queue/MA3-notes.md 4, KeptCheck).
      */
     static void printBankPath(Game g, String at) {
         Bank bank = g.getBank();
@@ -5921,39 +5913,6 @@ public class KeptCheck {
             line.append(String.format(java.util.Locale.ROOT, " %s %.4g (PD %.4f, LGD %.3f);", book.get(i).getKey(), x.amount(), x.pd(), x.lgd()));
         }
         System.out.println(line);
-        HistorySave h = g.getHistorySave();
-        List<Integer> months = h.getMonth();
-        double[] eq = h.aligned("bankEquity"), ratio = h.aligned("bankCapitalRatio"), wo = h.aligned("bankWriteOffs"),
-                prov = h.aligned("bankProvisions"), inc = h.aligned("bankProfit"), div = h.aligned("bankDividends"), owed = h.aligned("bankLent");
-        int since = bankPathSince, end = since + BANK_PATH_BUCKET;
-        double eq0 = Double.NaN, sWo = 0, sProv = 0, sInc = 0, sDiv = 0;
-        int from = since;
-        List<double[]> largest = new ArrayList<>();
-        for (int i = 0; i < months.size(); i++) {
-            int m = months.get(i);
-            if (m <= since) { eq0 = eq[i]; continue; }
-            double n = h.monthsIn(i);
-            if (!Double.isNaN(wo[i])) { sWo += wo[i] * n; largest.add(new double[] { m, wo[i] * n, i > 0 ? eq[i - 1] : Double.NaN, n }); }
-            if (!Double.isNaN(prov[i])) sProv += prov[i] * n;
-            if (!Double.isNaN(inc[i])) sInc += inc[i] * n;
-            if (!Double.isNaN(div[i])) sDiv += div[i] * n;
-            if (m >= end || i == months.size() - 1) {
-                System.out.println(String.format(java.util.Locale.ROOT, "    bank, months %d-%d: equity %.4g -> %.4g, ratio %.4f, lent %.4g; write-offs %.4g, provisions %.4g, net income %.4g, dividends %.4g",
-                        from + 1, m, eq0, eq[i], ratio[i], owed[i], sWo, sProv, sInc, sDiv));
-                eq0 = eq[i];
-                sWo = sProv = sInc = sDiv = 0;
-                from = m;
-                end = m + BANK_PATH_BUCKET;
-            }
-        }
-        largest.sort((a, b) -> Double.compare(b[1], a[1]));
-        StringBuilder big = new StringBuilder("    bank, the largest write-offs since month " + since + ":");
-        for (int i = 0; i < Math.min(BANK_PATH_LARGEST, largest.size()); i++) {
-            double[] w = largest.get(i);
-            big.append(String.format(java.util.Locale.ROOT, " month %.0f%s %.4g on equity %.4g;", w[0], w[3] > 1 ? " (its year)" : "", w[1], w[2]));
-        }
-        System.out.println(big);
-        bankPathSince = g.getMonth();
     }
 
     /**

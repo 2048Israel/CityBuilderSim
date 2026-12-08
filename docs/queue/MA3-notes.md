@@ -290,7 +290,7 @@ control):
   panel, Overview: ...its 2 fold toggles are the same nodes after every
   month (3 of 4)", which MA3's run does not have.
 
-  **Under rule 3, on KPB1 (queued), once the trace below is done.**
+  **Under rule 3, on KPB1 (queued), the cause traced below (BRE1).**
   80fca5800 restated it: where the world would not buy what the room
   lacked, the fixture put the rest in itself (`Bank.injectCapital`).
   REV-MA3's delta 2 found that a P1: a fixture that hides a red.
@@ -305,66 +305,61 @@ control):
   dropped, the two lines stay red, and they pass by name under rule 3 only
   once their cause is traced here. The known-reds rows name KPB1, the class:
   the panel's bank under its floor on a moved path (UX22 1.3%, MED2 2.4%,
-  MA3 0.81%). They name YB1 as well if the trace lands on the young-bank
-  mechanisms.
+  MA3 0.81%). They would name YB1 as well had the trace landed on the
+  young-bank mechanisms; it did not.
 
-  **The trace, where it stands (12-08, before the laptop's 05:00 restart).**
-  KeptCheck now prints the bank's path at every caller of
-  `roomForThePanelsPaper`. The print asserts nothing:
-  - the book by borrower (`Bank.getExposure`: each sector's lending, its PD
-    and LGD, the largest first);
-  - since the last caller, from the city's history, 250-month lines of
-    write-offs, provisions, net income and dividends, with the equity and
-    ratio at each end;
-  - the five largest write-offs and the equity before each.
+  **The trace (12-08): main's mechanism, reached on MA3's path; no MA3
+  line.** Both trees ran KeptCheck on the laptop, which plays the box's
+  city to the digit (m5626: equity 1.529E17, book 1.880E19). Main's tree
+  was df3cb0b41, MA3's base, in a spare worktree. A scratch probe, not
+  committed (a hook after `Game.toggleNextMonth()`, logs in
+  `target/kept-trace-*-log.txt`), read the bank live after every month
+  from m606: equity, weighted book, ratio, and the month's write-offs by
+  borrower (`Bank.getWrittenOff`). The first print's history lines are
+  dropped: HistorySave rounds money through a long (`round2`), so past
+  about m3856 its money columns read 9.223e16, the cap (HSC1, queued). The
+  print kept in KeptCheck is the live book by borrower.
 
-  Where I stopped (04:20, 12-08): MA3's KeptCheck with the print runs on
-  the laptop from 04:00 (one JVM). Before it, the laptop played the box's
-  city to the digit (m5626: equity 1.529E17, book 1.880E19). Its log is
-  `target/kept-trace-ma3.txt` and `target/checks/KeptCheck.log`, both
-  uncommitted. It ran slower than the run before: at 04:19 it had reached
-  section 62, line 2,300 of main's 11,000. The first print (m2853, line
-  4,661 in main's) may come before 04:48; the panel's entry (line 8,830)
-  will not. I end it by its PID by 04:48. After the restart, the trace is
-  to be run whole on the box, both trees, as named checks (about 12 minutes
-  each). Main's run with the same
-  print is still owed. `../cl-MA3-ctl` holds main at df3cb0b41 with the print
-  uncommitted. It goes on the box as a named check once the box is mine;
-  the box ran others' harnesses at 04:01 and HO5 had not mailed done.
-  MA3's half came at 04:47, and I ended the run by its PID at 04:47
-  (`target/kept-trace-ma3-log.txt`, uncommitted). What it shows:
-  - **At m2855 the bank is sound on MA3's path, as on main's:** 10.3% of
-    its weighted book (equity 1.27e12 against 1.23e13); main's is 9.7%
-    (1.68e16 against 1.73e17). But the whole city is about 10^4 smaller in
-    money terms.
-  - **From m2855 to the panel's entry (m5626), the book grows 1.5e6-fold on
-    MA3's path (1.43e13 to 2.12e19), against about 42-fold on main's.**
-  - **The book at the entry has no Manufacturing or Automotive line:**
-    - Real Estate 2.02e19 (95%, PD 0.0219, LGD 0.25)
-    - Retail 1.0e18
-    - Wood Products 1.04e15 (PD 0.545)
-    - Freight 1.4e13
-    - Food Processing and Agriculture near nothing
-  - **The bank lost money in every 250-month line from m1251 on** (its
-    write-offs above its income), and was kept up by recapitalisations. Its
-    ratio stood at 11-13% in most lines to m5605, then fell to 0.97% in
-    m5606-5626 (write-offs 8.6e17 in those 21 months).
-  - **Past about m3856, the history's money columns read 9.223e16**
-    (Long.MAX_VALUE in cents). They saturate there, so those lines' equity
-    and lending read the cap, not the bank. The ratio column does not
-    saturate.
+  On both trees the bank lives the same way.
+  - **Its largest borrower, Real Estate, is written off at three to four
+    times the weighted book every 250 months from about m1800.**
+    - main, m5354-5603: 3.86e19 against a book of 6.0e18-1.0e19;
+    - MA3, m5356-5605: 4.55e19 against 1.0e19-1.6e19.
 
-  Not yet established:
-  - main's lines, from the same print, to compare;
-  - which borrower's write-offs took the m5606-5626 fall;
-  - whether the 10^6 nominal growth is the price level on the moved path.
+    Retail comes second at about a twentieth of that.
+  - **Single months reach many times the bank's equity** (main m5138:
+    1.52e18 on 5.71e16).
+  - **The bank stands on recapitalisations.** Its ratio swings between the
+    12% they restore and under 0.1%:
+    - main: 0.01% at m1802, 0.13% at m3196, 0.07% at m5121;
+    - MA3: 0.04% at m1848, 0.01% at m3623, 0.02% at m5624.
 
-  From the two logs, this entry is to:
-  - name what took the bank from main's 17.9% to 0.81%: the borrowers, the
-    lines and their losses;
-  - check that no MA3 line is written wrongly.
+  Which month the panel enters on decides what it reads.
+  - **Main, m5604-5625:** calm. Real Estate writes off about 1e15 a month,
+    and the ratio rises from 13.0% to 20.5%.
+  - **MA3, m5606-5626:** written down five times and recapitalised to
+    12.0% twice (m5616, m5625). The write-downs:
+    - m5609: a Real Estate month of 5.68e17, to 8.7%;
+    - m5612: a Real Estate month of 1.11e18, to 1.7%;
+    - m5618: a Real Estate month of 1.82e18, to 1.8%;
+    - m5620-5624: Retail months, down to 0.02%;
+    - m5626: a Real Estate month of 1.99e18, the month after the
+      recapitalisation at m5625, to 0.97%.
 
-  If it lands on an MA3 line, MA3 mends that line.
+    The panel enters at m5626.
+
+  No Manufacturing or Automotive line shows anywhere:
+  - in the book: none at m2855 or m5626;
+  - in the write-offs: 89.6 of Manufacturing in m606-855, nothing after.
+
+  MA3's change moves the path (the city is about 10^4 smaller in money at
+  m2855, 10.3% against main's 9.7%). The bank's fall at m5626 is main's
+  Real Estate cycle met on a different month. Under the orchestrator's
+  word that makes it caused outside the batch. The known-reds row names
+  KPB1, the fixture class, and gives the cause, BRE1 (queued: why Real
+  Estate's loans default at that rate while the bank prices a PD of 0.022
+  and goes on lending). It is not YB1's: this bank is old and its losses
+  are Real Estate's, not a new works'. `known-reds.sh MA3` exits 0.
 
 No tolerance was widened; `MARGIN_SPREAD` is new.
 
