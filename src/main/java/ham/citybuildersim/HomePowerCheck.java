@@ -1063,6 +1063,14 @@ public class HomePowerCheck {
         check("(n) ...and the rule is still the struck dispatch's: the coal plant's offer over the losses and its wires, at its kWh, not the redispatch's fallback",
                 c.plant != null && turn.isTariffAtOffer() && turn.getDearestOffer() == c.plant.marginal() && turn.getDeliveredKwh() == ranKwh && rel(turn.getTariffPricePerKwh(), stopWant) <= TOL,
                 f(turn.getTariffPricePerKwh()) + " against " + f(stopWant) + ", " + f(turn.getDeliveredKwh()) + " kWh against " + f(ranKwh));
+        // ...and the struck plant crosses a save: the power state through Gson, as DataSave writes it, restored on a fresh handler
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        UtilitiesHandler reloaded = new UtilitiesHandler();
+        reloaded.restorePowerState(gson.fromJson(gson.toJson(turn.toPowerState()), UtilitiesHandler.PowerState.class));
+        check("(n) the struck plant crosses a save: a fresh handler restored from the power state through Gson reads the same rule, offer and plant",
+                reloaded.isTariffAtOffer() && reloaded.getDearestOffer() == turn.getDearestOffer() && coalPlant.getName().equals(reloaded.getDearestPlant())
+                        && reloaded.getTariffPricePerKwh() == turn.getTariffPricePerKwh(),
+                f(reloaded.getTariffPricePerKwh()) + " against " + f(turn.getTariffPricePerKwh()) + " (" + reloaded.getDearestPlant() + ")");
         sectionEnd();
     }
 
