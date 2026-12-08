@@ -4899,6 +4899,11 @@ final class PeopleScreen {
         return n < 10 ? String.format("%.1f", Math.max(0, n)) : formatter.format(Math.round(n));
     }
 
+    /** A count in a figure's note, which has one line of a panel's width: from 100,000 short ("1.2M"), else as homeCount. */
+    private static String noteCount(double n) {
+        return n >= 100_000 ? Money.shortNumber(n) : homeCount(n);
+    }
+
     /** A share as a percent: under 10 with one decimal, else whole. */
     private static String homeShare(double share) {
         double pct = share * 100;
@@ -4917,7 +4922,7 @@ final class PeopleScreen {
         String months = Double.isFinite(m.monthsForSale()) ? homeCount(m.monthsForSale()) + " months' supply" : "none sold";
         return List.of(
                 new PutBy("OWN THEIR HOME", homeShare(o.share()), Palette.TEXT_HEAD,
-                        homeCount(o.owners()) + " of " + homeCount(o.households()) + " households · " + homeCount(o.renters()) + " rent", OWN_INFO),
+                        noteCount(o.owners()) + " of " + noteCount(o.households()) + " households · " + noteCount(o.renters()) + " rent", OWN_INFO),
                 new PutBy("A HOME COSTS", m.price() > 0 ? homeMoney(m.price()) : "-", Palette.TEXT_HEAD,
                         m.soldAt() > 0 ? "sold at " + homeMoney(m.soldAt()) + " this month" : "none sold this month", HOME_COST_INFO),
                 new PutBy("PRICE OVER PAY", m.priceOverIncome() > 0 ? String.format("%.1f years", m.priceOverIncome()) : "-", Palette.TEXT_HEAD,

@@ -6,21 +6,28 @@ REU1's HousingView extended where a figure is missing (the study's HomeMarketVie
 `docs/studies/spec-credit-housing.md` §2.4 and §7 (the HO3 row) and `docs/queue/HO2-notes.md` §5. Cut from main
 df3cb0b41 (HO2, 0.9.300). UI only: no model figure moves, the playtest's trace is main's.
 
-## 0. Where it stands (04:00, before the laptop's 05:00 restart)
+## 0. Where it stands (04:20, before the laptop's 05:00 restart)
 
-The code is final (ad05d419b view, 7a81bb10c HousingViewCheck, 595072dbd screens, 627cb9325 KeptCheck 115 and
-MoneyPagesCheck 17); notes, ship file (provisional), tree and maps committed and pushed. `--fast` green at 03:50 (compile OK,
-stale 0 firm, tree 0 changed). The box's hard timing is green
-(section 5). The pick (`--pick`, 37 harnesses; BankCheck's name adds CentralBankCheck and YoungBankCheck) ran on the
-laptop from 00:58, the box then holding MA3's dry run: green AlertsCheck BankCheck BorrowScreenCheck CentralBankCheck
-CurrencyCheck FinancesPanelCheck FormatsCheck HistoryCheck MapCheck RankingsCheck SaveFileCheck ShortSellingCheck
-StepsCheck. Its KeptCheck ended 5 red, none in section 115 (log kept in `target/HO5-laptop-KeptCheck.log`): two
-SHADE_LEVELS pictures and two Government folds, all before 115 (the laptop's known class, the box-tuned fixtures), and
-Services wide "some figure moved over the months (0)" in ux20ServicesKept, just after 115. I ended the laptop run then
-(03:47, its own ids) and started the other 26 by name on the box, detached, in a scratch clone at 93b977ce5
-(`~/cbs/scratch/HO5-pick.sh`, logs to `~/cbs/scratch/HO5-pick-out/`, the clone removed after): it outlives the restart.
-After the boot: read the box's logs. If its KeptCheck has the Services wide red, run main's KeptCheck on the box as the
-control and diff, then mend or pass it by name; then "HO5 mends at".
+The code was final at 627cb9325 (view, HousingViewCheck, screens, KeptCheck 115, MoneyPagesCheck 17); notes, ship file
+(provisional), tree and maps are committed and pushed. The box's hard timing is green (section 5). The pick's laptop half
+was green: AlertsCheck BankCheck BorrowScreenCheck CentralBankCheck CurrencyCheck FinancesPanelCheck FormatsCheck
+HistoryCheck MapCheck RankingsCheck SaveFileCheck ShortSellingCheck StepsCheck (KeptCheck's laptop log is in
+`target/HO5-laptop-KeptCheck.log`). The other 26 ran on the box at 93b977ce5 and ended exit 4, with three NEW reds
+(logs in `~/cbs/scratch/HO5-pick-out/`, copied to `target/ho5-box-pick/`):
+
+- **PanelPagesCheck, a city of millions, people-household:** "10 px paragraph of 4 lines: 2,124 of 1,225,259
+  households · 1,223,135 rent". This is HO5's own: the OWN THEIR HOME note wraps in the panel. Mended at 04:20:
+  `PeopleScreen.noteCount` prints the note's counts from 100,000 short ("2,124 of 1.2M households · 1.2M rent"). This
+  is uncommitted-tested: rerun PanelPagesCheck, MoneyPagesCheck and KeptCheck after the boot.
+- **KeptCheck, Government in the panel, Overview:** "its 2 fold toggles are the same nodes after every month (3 of 4)".
+  This runs before section 115, so it is likely main's, the laptop's same red.
+- **KeptCheck, Services wide:** "some figure moved over the months (0)", in ux20ServicesKept, which runs straight after
+  HO5's section 115, so it may be HO5's path: 115 plays months first.
+
+After the boot: (1) `--fast`, then PanelPagesCheck by name; (2) main df3cb0b41's KeptCheck on the box (a scratch clone,
+`--here`, detached) as the control, diffed against `target/ho5-box-pick/checks/KeptCheck.log`; (3) a red that is HO5's
+is mended (for example, 115 leaves the city at the month it found), and one that is main's passes by name with its
+cause and a queued fix; (4) "HO5 mends at".
 
 ## 1. What changed
 
