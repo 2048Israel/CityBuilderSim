@@ -1774,11 +1774,12 @@
    "name": "Fabrication Shop",
    "category": "HEAVY_INDUSTRY",
    "sector": "Manufacturing",
-   "cashCost": 22260,
-   "constructionPoints": 2445,
-   "constructionMaterials": 530,
+   "cashCost": 9059,
+   "constructionPoints": 995,
+   "constructionMaterials": 216,
    "electricity": 190,
    "water": 18,
+   "consumables": 145.7,
    "jobs": {
     "NO_DIPLOMA": 68,
     "DIPLOMA": 62,
@@ -1854,16 +1855,17 @@
    "name": "Machine Works",
    "category": "HEAVY_INDUSTRY",
    "sector": "Manufacturing",
-   "cashCost": 14580,
-   "constructionPoints": 1143,
-   "constructionMaterials": 270,
+   "cashCost": 7612,
+   "constructionPoints": 597,
+   "constructionMaterials": 141,
    "electricity": 820,
    "water": 24,
+   "consumables": 822.2,
    "jobs": {
-    "NO_DIPLOMA": 30,
-    "DIPLOMA": 105,
-    "COLLEGE_ENGINEERING": 34,
-    "UNIV_SCIENCE": 4
+    "NO_DIPLOMA": 20,
+    "DIPLOMA": 71,
+    "COLLEGE_ENGINEERING": 23,
+    "UNIV_SCIENCE": 3
    },
    "land": 150000,
    "roadLoad": 190,
@@ -1913,7 +1915,7 @@
      "source": "research-1900 8.1 PE2 [P2.24]: 30->90 ft/min; PE22 [P2.25]: x4. Carbon=12, HSS=4, carbide=1 units of cutting time. R2d mapping estimate: DIPLOMA posts are the cutting crew; the independent PE2 undo is 12-4=8 modern crews. Capital/life: R1c call 10 estimate.",
      "without": {
       "jobs": {
-       "DIPLOMA": 840
+       "DIPLOMA": 571.1474603369819
       }
      },
      "equipment": "high-speed-tools"
@@ -1923,7 +1925,7 @@
      "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: DIPLOMA posts; undo +3 modern crews. Capital/life: R1c call 10 estimate.",
      "without": {
       "jobs": {
-       "DIPLOMA": 315
+       "DIPLOMA": 214.1802976263682
       }
      },
      "equipment": "carbide-tools"
@@ -1933,7 +1935,7 @@
      "source": "research-design 4 B7 [T58,M-B5a], Krafcik 1988: 26.5->19.1 hours/vehicle. R2e proxy estimate: unskilled production posts, including Machine Works as catalogue requests. Inventory 96->81 days has no per-template inventory dial; no stock amount invented.",
      "without": {
       "jobs": {
-       "NO_DIPLOMA": 11.623036649214654
+       "NO_DIPLOMA": 7.902937932860254
       }
      }
     }
@@ -1944,11 +1946,12 @@
    "name": "Fabrication Works",
    "category": "HEAVY_INDUSTRY",
    "sector": "Manufacturing",
-   "cashCost": 55690,
-   "constructionPoints": 6120,
-   "constructionMaterials": 1326,
+   "cashCost": 22648,
+   "constructionPoints": 2489,
+   "constructionMaterials": 539,
    "electricity": 440,
    "water": 40,
+   "consumables": 364.1,
    "jobs": {
     "NO_DIPLOMA": 142,
     "DIPLOMA": 122,
@@ -2675,11 +2678,12 @@
    "name": "Vehicle Works",
    "category": "AUTOMOTIVE",
    "sector": "Automotive",
-   "cashCost": 66000,
-   "constructionPoints": 7260,
-   "constructionMaterials": 1580,
+   "cashCost": 15324,
+   "constructionPoints": 1686,
+   "constructionMaterials": 367,
    "electricity": 600,
    "water": 45,
+   "consumables": 1520.7,
    "jobs": {
     "NO_DIPLOMA": 100,
     "DIPLOMA": 55,
@@ -2779,11 +2783,12 @@
    "category": "AUTOMOTIVE",
    "since": "PE13",
    "sector": "Automotive",
-   "cashCost": 221000,
-   "constructionPoints": 24300,
-   "constructionMaterials": 5300,
+   "cashCost": 63849,
+   "constructionPoints": 7021,
+   "constructionMaterials": 1531,
    "electricity": 2600,
    "water": 190,
+   "consumables": 6336.4,
    "jobs": {
     "NO_DIPLOMA": 415,
     "DIPLOMA": 225,
@@ -2862,11 +2867,12 @@
    "name": "Commercial Vehicle Plant",
    "category": "AUTOMOTIVE",
    "sector": "Automotive",
-   "cashCost": 132000,
-   "constructionPoints": 14500,
-   "constructionMaterials": 3170,
+   "cashCost": 34978,
+   "constructionPoints": 3842,
+   "constructionMaterials": 840,
    "electricity": 1200,
    "water": 90,
+   "consumables": 4004.8,
    "jobs": {
     "NO_DIPLOMA": 195,
     "DIPLOMA": 106,
@@ -2945,11 +2951,12 @@
    "name": "Locomotive Works",
    "category": "AUTOMOTIVE",
    "sector": "Automotive",
-   "cashCost": 130000,
-   "constructionPoints": 14300,
-   "constructionMaterials": 3120,
+   "cashCost": 31516,
+   "constructionPoints": 3467,
+   "constructionMaterials": 756,
    "electricity": 1100,
    "water": 80,
+   "consumables": 3923.7,
    "jobs": {
     "NO_DIPLOMA": 180,
     "DIPLOMA": 100,
@@ -5631,11 +5638,12 @@
    "name": "Heavy Truck Plant",
    "category": "AUTOMOTIVE",
    "sector": "Automotive",
-   "cashCost": 16600,
-   "constructionPoints": 1830,
-   "constructionMaterials": 400,
+   "cashCost": 4415,
+   "constructionPoints": 487,
+   "constructionMaterials": 106,
    "electricity": 150,
    "water": 11,
+   "consumables": 552.1,
    "jobs": {
     "NO_DIPLOMA": 25,
     "DIPLOMA": 13,
