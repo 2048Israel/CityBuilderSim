@@ -43,6 +43,8 @@ The orchestrator, 06:24: KLB1 ships first and carries KGF1 and the Government fo
 merge it and drop HO5's duplicate KGF1 row (ship file) and known-reds row, keeping KLB1's.
 Done at 06:50: origin/main 71ac6f5a5 (KLB1, 0.9.301) merged, KLB1's known-reds row and QUEUE row kept, HO5's KGF1 row
 dropped from the ship file.
+REV-HO5 delta 1 taken at 10cd26e1b; its checks and KeptCheck on the box at the merged tree are green but KGF1 (section 5).
+Next: the review's last look, then the ALL dry run on the orchestrator's go, then the marker and "ready".
 The P3s are taken at a988693a5 and their checks are green on the laptop (section 5); KeptCheck on the box at the tree
 merged with KLB1 before ready, as the ALL dry run does not run the nightly set.
 
@@ -231,6 +233,12 @@ Sources: [Demographia International Housing Affordability 2025](https://blogs.ch
   Construction Operations signature (month 1521, 276.4 against 277.2 px) and Household money's picture (section 83,
   362 and 460 px) are main df3cb0b41's on this laptop to the digit (MA3's control run beside it), the chain picture
   (108) and the two Government folds as at 93b977ce5, before any P3 change; the folds are main's on the box too.
+
+- **REV-HO5 delta 1 and KLB1's main, on the box (06:48-07:02, e0c070cd5, main 71ac6f5a5 merged)**: exit 3, the only
+  red KLB1's KGF1 row (Government in the panel, Overview's fold toggles). HousingViewCheck 559 checks, 0 failed (5 s);
+  MoneyPagesCheck all OK (section 17 251 OK; "Homes sold in default this month" left out as the city stands, said once
+  with `HOMES_DEFAULTED`, "Claimed" said with `HOME_CLAIMED`); PanelPagesCheck all OK (813 s); KeptCheck 1 FAILED,
+  KGF1's line alone, section 115 and after 48 OK, Services wide 1 moved (738 s). `--fast` green on the laptop.
 
 ## 6. Pictures
 
