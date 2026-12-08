@@ -251,3 +251,12 @@ GDP and not by a median year. Seed 0 gives 1.824 and 1.111 years of that
 native output respectively. This fixed-path extra cash is not a played
 wealth trajectory; a falling stock/flow ratio does not reverse its
 positive accumulated cash.
+
+Seed 1, PID 10516, completes naturally at m2400, exit 0: 2,399 observed
+months and 199 full years. The two-case report validates its native
+money/GDP laws, paid attribution and meal quotes too. Common-window
+C/counter/meals = 34.670/7.273/3.640% GDP; other booked C is 26.952%
+against 60.370% required at fixed GDP and an unchanged booked counter.
+Its generous meal bound reaches 7.223% GDP, 1.722 times the real
+food-services mark. Rotterdam then starts serially as owned PID 20960
+at 37.8942740470856% committed. No JVM overlaps another study run.

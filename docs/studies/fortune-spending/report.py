@@ -151,7 +151,7 @@ for name,window,label in labels:
     m=summary[name]['windows'][window]['native']
     keys=('bookedCounterPctGdp','otherBookedConsumptionPctGdp','otherConsumptionAtTargetPctGdp')
     lines.append('| '+label+' | '+' | '.join(f'{m[k]:.3f}' for k in keys)+' |')
-lines += ['', 'Booked counter C uses the prior monthly payment, under the pinned original player\'s no-currency-reform proof. It excludes scrap sales; live payments are shown separately above.', '',
+lines += ['', 'Booked counter C uses the prior monthly payment, under the pinned original player\'s no-currency-reform proof. It excludes scrap sales; live payments are shown separately above. Present and required other C are separate medians: subtracting those displayed columns need not equal the median annual target gap.', '',
           '| city/window | paid wealth / counter bills, % | matched paid-diversion counter / native GDP | unconstrained frozen counter coefficient, fraction | meals / BEA food services, times |',
           '|---|---:|---:|---:|---:|']
 for name,window,label in labels:
