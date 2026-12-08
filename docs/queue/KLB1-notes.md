@@ -1,0 +1,161 @@
+# KLB1 - a kept node keeps the layout of its last use (2026-12-07)
+
+The brief: QUEUE.md's KLB1 row and RES5-notes section 8. RES5's ALL dry run (cbs-gate-RES5-w7oF3j8d) had two reds where a kept node
+parted from one built new in its bounds alone. KeptCheck 31 (the land office after a plot bought) had a hidden empty Plex Mono label
+at 0 x 15 kept against 0 x 0 new. SectorPictureCheck 8 (the big city's Manufacturing picture, month 2416) had the words "132k t"
+36 x 15 at y 255.9 kept against 36 x 13 at y 256.7 new. Both are main's known reds now (known-reds.txt rows 83-86, naming KLB1).
+KMW1's section 4 had found that its size mend could not reach either.
+
+## 1. The account against main
+
+Both lines are green on main's own path: KMW1's ALL dry run on the box (a1b124aab, cbs-gate-KMW1-HpnKZxDp) had KeptCheck all OK,
+section 31 included, and SectorPictureCheck "All checks passed". RES5's played path reached the two states, main's does not. So
+each case needs a fixture that causes it, and the first job was to find what carries.
+
+A helper probed both on main's classes (its probe is `target/klb1-probe/src/ham/citybuildersim/ui/Klb1Probe.java`, scratch). It
+reproduced each exactly, and **neither cause is Kept's handing nor a size: each is a state of JavaFX 21's own.** Line numbers are
+from the 21-ga sources.
+
+- **A, the label.** It is SegmentBar's own segment label (Pieces.java, made with `new Label()` in `set()`). JavaFX's label skin
+  keeps the wrap size of its last words: `LabeledSkinBase.wrapWidth`/`wrapHeight` are set only in `updateDisplayedText` (:1072,
+  :1095), and an empty label's layout skips that call (:548-551 only sets the text node to ""). The empty text line is still one
+  line high, 15 px at 10 px under modena's `.text` rule (logical_vertical_center). The skin clips the text to the wrap size only
+  where the line is taller (:708-738). A label that never had words has wrap 0 x 0, so its empty line is clipped to nothing; one
+  emptied after "12 ha" still has 30 x 15, so the line goes unclipped. The label's bounds take its visible children's bounds
+  (Region:3301-3323, Node:3832 the clip, Parent:1637 visible children only), so the hidden label reads 0 x 15 against 0 x 0. The
+  label's own `visible=false` plays no part.
+  Every label `Kept.label()` hands out was already immune. `Kept.newLabel()` binds the skin's Text's `visible` to
+  "the text is not empty", so the empty line is a hidden child and adds nothing. SegmentBar's labels never went through it.
+- **B, the words.** Nothing on the node carries: other prior words, faces, sizes, two lines or empty text all come out the same.
+  The cause is `PrismTextLayout`'s one JVM-wide `stringCache`, keyed by the words and the font (:136-148). Only centred layouts
+  (labels) write it (:1331, `!copyCache()`). A Text in the default LOGICAL bounds that finds an entry copies its runs (:718-761),
+  and a run's metrics are recomputed only when its ascent is 0 (:845-873), so the Text takes the centred line's metrics. For IBM
+  Plex Mono 10 that is ascent 11 + descent 4 = 15 px, against the logical 10.25 + 2.75 = 13. The cache empties itself when it
+  passes `prism.cacheLayoutSize` characters (65,536; PrismFontFactory:139, PrismTextLayout:1343). So a Text's height depends on
+  whether a label of its words and font was laid out since the cache last emptied. On the Manufacturing page some label shows
+  "132k t" in Plex Mono 10. A kept Text is laid out again at every draw (SectorScreen.font() returns a new Font, and Text:575
+  rebuilds its layout on a new font), and a page built new lays its Texts out during the draw, before its labels. The kept page
+  and the new one then read the cache at different moments.
+
+## 2. The mend (★ = a call of mine)
+
+**Each case is mended at its own cause, in Kept's factories, because the two causes differ.** Neither is a state a draw sets and
+Kept could reset: A is a skin's private field, and B is nothing on the node at all. Kept's rule is that a node handed back equals
+one built new. For a Label and a Text that holds only if the node is made so that these JavaFX states cannot show. Kept makes them.
+
+- **A: `Kept.newLabel()` is package-private now** (it was private), with its WHY. Every Label a picture or screen keeps across its
+  draws and can empty is made with it in place of `new Label()`. ★ I took every site a read-only audit found (a helper's grep of
+  every `new Label()` in ui/), not SegmentBar alone. One rule is easier to hold than a judgement of which empty labels show:
+  - `Pieces.SegmentBar`'s segment labels and its tick names. This is KeptCheck 31's label.
+  - `ConstructionScreen.Gauge`'s `nowSays` and `foreignSays`. The construction page's kept gauge empties and hides them when the
+    queue stalls or foreign trade ends: the same shape as the segment bar's.
+  - `Pieces.CohortBars`' divider name and `Pieces.MirrorRows`' figures.
+  - `ReplayMode`'s note and drift labels, which are never hidden.
+  - `MapView`'s head note and `FoundingScreen`'s `whyNot`. These two are hidden and unmanaged when empty, so nothing shows today,
+    but they follow the rule.
+  The labels never emptied keep `new Label()`. So do the `Kept.of(Button.class, Button::new)` buttons, which are never given "".
+- **B: `Kept.text()`**, a Text on its own, kept like any node, with `LOGICAL_VERTICAL_CENTER` bounds set at every call. Its
+  bounds are the centred line's, so it reads and writes the cache alike and is one height always. Its words still stand on
+  their baseline at its x and y, and are as wide. `SectorScreen.run()` and `halo()` take it.
+  ★ **Rejected: turning the cache off** (`-Dprism.cacheLayoutSize=0`, set before the toolkit starts, in the launcher and
+  FollowBench). It mends the cause for every Text in the JVM, but it costs every kept page its text measuring. A/B on the young
+  town, month 29, this laptop, KeptTimingCheck.pageCost, kept month ms (built new in brackets), A the cache on, B off:
+
+  | page | A1 | A2 | B1 | B2 |
+  |---|---|---|---|---|
+  | Land | 11.3 (56.5) | 10.2 (53.2) | 13.2 (63.3) | 16.9 (63.3) |
+  | Services | 10.5 (55.7) | 11.3 (53.8) | 17.4 (52.4) | 20.9 (65.1) |
+  | Government | 14.3 (52.3) | 14.4 (54.8) | 21.0 (58.6) | 20.0 (60.4) |
+  | Policy hub | 7.8 (37.9) | 7.2 (37.5) | 15.1 (40.9) | 16.0 (49.4) |
+  | Sectors list | 19.5 (47.2) | 24.7 (52.4) | 29.7 (47.9) | 25.5 (54.4) |
+  | Construction | 1.7 (5.3) | 1.6 (5.9) | 3.5 (6.9) | 3.3 (7.1) |
+
+  The kept month runs 1.4 to 2 times main's on five of six pages, which would put Policy (KEPT_POLICY_MS) and others near or past
+  their dials. Also rejected: a reset at hand-back, since nothing on the node carries; and emptying the cache in the harness
+  before a page is built new, which would hide the fault, not mend it.
+  ★ **Scope: the Texts on their own on kept pages, which are SectorScreen's runs and halos.** The other Texts are left as they
+  are, for these reasons:
+  - A TextFlow's runs (BuildScreen.textRun, ServicesScreen.textRun, both `Kept.of(Text.class)`) are laid out by their flow as
+    spans, and spans never take a cache key (PrismTextLayout:130).
+  - The measuring Texts that read a width alone (AlertRow, MapLenses, MapView, RankingsScreen, ResearchScreen, TimeChart's ruler)
+    are not touched by it: the runs' advances are the same whichever metrics they carry.
+  - Two measuring Texts read a height: `TimeChart.MEASURE` (the Drawn boxes, `s.y() + minY` and the height) and SheetTable's group
+    header (its wrapped height less one line). These carry the same JavaFX cause. Making them centred would move what they measure,
+    and so the header's height and the chart's word boxes, by 2 px a line. That is a visible change and outside this brief, so it
+    is queued as **TXH1** (the ship file), with a caused fixture red on main first.
+
+`SegmentBar`'s comments from FB2 and KP5 slice D (names off the bar while unnamed, the empty label resized to 0 x 0) are left. They
+are still true and do no harm.
+
+## 3. The fixture: KeptTextCheck (new) and ui/KeptTextBench (new)
+
+Both pages go through the code that makes the nodes, `Pieces.segmentBar()` and `SectorScreen.text()`, never through
+`Kept.newLabel()` or `Kept.text()` directly, so a build without the two factories fails them. They are modelled on
+KeptSizesBench: the same Shelf and `KeptBench.signatureOf()`, and a kept page against the same page built new.
+
+- **Section 1 (A): a segment label emptied after it had words.**
+  - Premise: a plain `new Label()` told words, laid out and emptied has a taller box in its parent (15 px) than one never told any
+    (0). This is the JavaFX state the fixture rests on.
+  - A kept bar drawn with a segment labelled "12 ha", shown, then redrawn with that label null. Premises: the bar and the label are
+    handed back; the label had words and was shown; it is empty and hidden now. The law: the kept bar equals a bar built new.
+  - Three variants, each with its premise and its law: the label "" instead of null; the segment 0 wide in the second draw; the
+    label hidden in the first draw too (its segment too narrow for its words).
+  - A control: a label never told words, the bar drawn twice.
+- **Section 2 (B): a picture's words laid out after a label of them.**
+  - Premise: a plain LOGICAL Text of "132k t" in Plex Mono 10 laid out right after a Label of those words is 15.0 px high, and
+    13.0 px after the cache was emptied. The fixture empties the cache by laying out centred strings of its own, 256 characters
+    each, past `PrismFontFactory.cacheLayoutSize` (66,048 characters against 65,536). It reads the constant, not the number.
+  - The law, "the kept words equal the words built new", in both orders: a label laid out before the kept redraw and the cache
+    emptied before the new page; and the cache emptied before the kept redraw and a label laid out before the new page. Each
+    order is run with and without the halo.
+  - "Nothing drawn moves": "132k t" (Mono 10) and "Iron ore" (Sans Strong 12), each drawn by SectorScreen.text() and by a plain
+    LOGICAL Text of the same words, font, fill, x and y on a fixed opaque plate, are the same pixels.
+
+**Red on main.** I compiled main's Kept, Pieces and SectorScreen over the branch's classes: **8 FAILED of 25**, every one an
+equality line. Section 1's four are the label null, "", 0 wide and hidden first. Section 2's four are the two orders, kept 15 against
+13 new and kept 13 against 15 new, each with and without the halo. Every premise line is OK on main and on the branch. On the
+branch all 25 are OK (2 s). It is registered in AllChecks.HARNESSES and DISPLAY, with its row in docs/tree.md. CLAUDE.md's "114
+files" for ui/ is now 115.
+
+## 4. KCP1 and CPK1 (HO2's, not on main)
+
+Neither is built here. KCP1 is KeptCheck 41's construction page. If its parting line is a gauge label emptied and hidden
+(`nowSays` or `foreignSays`, the segment bar's shape), the construction gauge's labels now come from `Kept.newLabel()` and it
+closes; once HO2 ships, KCP1's builder should run KeptCheck 41 on this mend first. CPK1 is ChainPictureCheck 7, 691 pixels a level
+apart along a ribbon edge. That is a pixel difference, and neither mend moves a pixel (section 2's pixel lines), so I expect this
+batch does not close it.
+
+## 5. The checks
+
+(see below, filled as they run)
+
+## 6. Timing
+
+**The mend against main (KeptTimingCheck.pageCost, laptop).** The driver is target/ab's Klb1Ab, a scratch class outside the tracked
+tree. It runs on the young town (`LongPlaytest.probeTodayCity`, played to month 29), 9 samples a page, medians. A is main's seven ui
+files (Kept, Pieces, SectorScreen, ConstructionScreen, ReplayMode, MapView, FoundingScreen) compiled over the branch's classes; B is
+the branch. The runs alternated A B A B A B, one JVM at a time, committed 50%. Kept month, ms (built new in brackets):
+
+| page | A1 | A2 | A3 | B1 | B2 | B3 |
+|---|---|---|---|---|---|---|
+| Land (the segment bar) | 11.5 (55.7) | 11.6 (57.9) | 11.0 (56.7) | 10.7 (56.7) | 11.5 (56.0) | 11.4 (57.1) |
+| Services | 10.6 (54.0) | 10.4 (54.9) | 11.4 (54.0) | 11.1 (54.6) | 11.6 (53.2) | 11.3 (54.9) |
+| Government | 14.2 (52.3) | 13.8 (50.7) | 14.2 (55.4) | 13.9 (51.6) | 15.2 (53.3) | 14.9 (53.4) |
+| Policy hub | 7.8 (35.3) | 7.7 (39.6) | 7.5 (36.6) | 7.3 (37.2) | 7.9 (37.9) | 7.7 (36.9) |
+| Sectors list | 22.2 (53.5) | 21.4 (53.0) | 21.7 (52.2) | 21.8 (53.9) | 22.6 (55.5) | 23.0 (54.1) |
+| Construction (the gauge) | 1.7 (5.4) | 1.6 (5.2) | 1.7 (5.4) | 1.7 (5.4) | 1.6 (5.4) | 1.7 (5.3) |
+| Retail's month (the picture's words) | 31.1 (137.2) | 31.5 (137.9) | 34.1 (146.2) | 31.8 (135.7) | 31.6 (135.2) | 31.5 (134.7) |
+
+The two trees overlap on every page. The branch's figures lie within main's spread or within 1 ms of it (Government 15.2 against
+13.8-14.2, a single run). The added work is one bounds-type set per picture Text per draw (an unchanged set fires nothing) and one
+binding per label in its life. The laptop gives no hard verdict; that is the box's, KeptTimingCheck alone in a scratch clone.
+
+
+## 7. Pictures
+
+None. Neither mend changes a pixel. The label mend hides an empty text line, which draws nothing. The Text mend changes a box,
+not where the words stand: KeptTextCheck's pixel lines show the words the same pixels drawn either way.
+
+## For the manual
+
+Nothing the player reads changes. A bar's emptied figure and a picture's words no longer carry a box from an earlier month.
