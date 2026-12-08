@@ -28,8 +28,10 @@ in `~/cbs/scratch/HO5-*-out/`.
 
 KeptCheck at 835a64424 on the box: 1 FAILED, main's red alone. `--fast` is green at 04:40 (compile OK, stale 0 firm, maps
 regenerated and committed). MoneyWordsCheck, KeptSizesCheck and HousingViewCheck are green on the laptop at 04:41.
-"HO5 mends at" was mailed at 04:42; next is the stranger's review, then on its SHIP the marker and "ready" (no
-ensemble and no dry run: UI only, and the pick is not ALL).
+"HO5 mends at" was mailed at 04:42. The orchestrator, 04:42: REV-HO5, a stranger's review, starts on 5128653f6 once
+the laptop is back, and its verdict comes through the orchestrator. After it, an ALL dry run on the orchestrator's go,
+once KLB1's dry run and gate are done. Then the marker and "ready". Main is still df3cb0b41 at 05:07; merge origin/main
+when KLB1 or MA3 ships.
 
 ## 1. What changed
 
