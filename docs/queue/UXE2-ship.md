@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UXE2, Words at an edge on single screens — 2026-12-08, ready, see docs/queue/UXE2-notes.md
 Research's lead times turn to the other side of a dot near the plot's edge;
