@@ -5197,6 +5197,13 @@ public final class KeptBench {
         return out;
     }
 
+    /** Any node's signature as signature() writes a page's, a line a node, the node first (KMW1's pages, KeptSizesBench). */
+    public static List<String> signatureOf(Node root) {
+        List<String> out = new ArrayList<>();
+        sign(root, "", out);
+        return out;
+    }
+
     /** Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). */
     static final boolean PRECISE = Boolean.getBoolean("keptbench.precise");
 

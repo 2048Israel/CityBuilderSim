@@ -81,6 +81,13 @@ import java.util.function.Consumer;
  * handlers, its action, its cursor, visibility, opacity, disabling and tooltip - where the code
  * set them (a value an inline style set is the style's, and left alone); so a row clickable last
  * month and not this one does not keep last month's click.</li>
+ * <li>A stock node's sizes (min, preferred and max, wide and high, of a JavaFX class's node, as
+ * label() and region() hand out) are the draw's that set them, not the node's (KMW1): a node handed
+ * back to other code than set them - a page whose rows before it came or went, so the third label
+ * of a scope is another call's label - loses at the draw's end the sizes its last draw's code set
+ * and this draw's did not. A size the node was born with, or one a listener set between draws, is
+ * the node's own and stays; and a node of the game's own class keeps all its sizes, which its class
+ * sets by its own rule (HousingPane its height only when its picture changes); see {@link #loosen}.</li>
  * <li>A picture of the game's own (Mirror, SegmentBar...) is kept with its children and told its
  * new figures through a method of its own; its constructor makes its children with new, never
  * through here, since it runs once in the picture's life.</li>
@@ -200,6 +207,10 @@ public final class Kept {
         final Set<Node> tipped = Collections.newSetFromMap(new IdentityHashMap<>());
         final Set<Property<?>> given = Collections.newSetFromMap(new IdentityHashMap<>());
         final Map<Node, Scene> detached = new IdentityHashMap<>();
+        /** A handed-back node's sizes at its hand-back (KMW1): the ones code had set, and of those the ones loosened (see loosen()). */
+        final Map<Region, Integer> sizes = new IdentityHashMap<>();
+        /** The sizes a node made new was born with: its constructor's, its own for life. */
+        final Map<Region, Integer> born = new IdentityHashMap<>();
 
         Draw(Draw outer) {
             this.outer = outer;
@@ -260,6 +271,8 @@ public final class Kept {
             try {
                 for (Scope s : d.begun) s.end();
                 for (Node n : d.handedBack) resetOmitted(d, n);
+                for (Node n : d.handedBack) if (stock(n)) settleSizes(d, (Region) n);
+                for (Node n : d.made) if (stock(n)) own((Region) n, userSizes((Region) n) & ~d.born.getOrDefault(n, 0));
                 for (Staging s : d.staged) s.commit();
                 for (Map.Entry<Node, Scene> e : d.detached.entrySet()) {
                     if (e.getKey().getScene() != e.getValue()) letGo(e.getKey());
@@ -370,6 +383,10 @@ public final class Kept {
         } else {
             n = fresh.get();
             d.made.add(n);
+            if (stock(n)) {
+                int born = userSizes((Region) n);
+                if (born != 0) d.born.put((Region) n, born);
+            }
         }
         s.making.computeIfAbsent(type, k -> new ArrayList<>()).add(n);
         if (n instanceof Staging st) {
@@ -396,6 +413,7 @@ public final class Kept {
     /** A node handed back: optional state is settled after the drawing code has had its turn. */
     private static void handBack(Draw d, Node n) {
         d.handedBack.add(n);
+        if (stock(n)) loosen(d, (Region) n);
     }
 
     /** An explicit optional value, including an unchanged one, belongs to this draw. */
@@ -436,6 +454,142 @@ public final class Kept {
         if (Objects.equals(p.getValue(), initial)) return;
         if (p instanceof StyleableProperty<?> sp && sp.getStyleOrigin() != StyleOrigin.USER) return;
         ((Property<T>) p).setValue(initial);
+    }
+
+    /* ----- a node's sizes are its draw's (KMW1) ----- */
+
+    /**
+     * The sizes a node's draw owns, by bit: min, preferred and max width, then the same three high. A region made new has all six at
+     * USE_COMPUTED_SIZE; a value code set is its draw's.
+     */
+    static final int SIZES = 6;
+    /** The key a node keeps, in its properties, the sizes its last draw's code set (a bit each, SIZES' order); absent for none. */
+    private static final String OWNED = "kept.owned";
+
+    /**
+     * Whether Kept owns this node's sizes by its draw: a stock region, of a JavaFX class or of Kept's own (label(), region() and the
+     * boxes hand them out), which any call of its scope may be handed. A node of the game's own class (a picture, a bar) keeps its sizes
+     * as before: its class sets them by its own rule, and HousingPane sets its height only when its picture changes, so a redraw with
+     * the picture unchanged sets none of it and a draw's ownership took its max height away (KeptCheck 50, the homes picture, on KMW1's
+     * first build). Such a node is handed back only to calls of its own class, which is what the class's rule is written for.
+     */
+    static boolean stock(Node n) {
+        return STOCK.get(n.getClass());
+    }
+
+    /** stock()'s answer for each class, worked out once. */
+    private static final ClassValue<Boolean> STOCK = new ClassValue<>() {
+        @Override protected Boolean computeValue(Class<?> c) {
+            return Region.class.isAssignableFrom(c) && (c.getName().startsWith("javafx.") || c.getDeclaringClass() == Kept.class);
+        }
+    };
+
+    private static double size(Region r, int i) {
+        return switch (i) {
+            case 0 -> r.getMinWidth();
+            case 1 -> r.getPrefWidth();
+            case 2 -> r.getMaxWidth();
+            case 3 -> r.getMinHeight();
+            case 4 -> r.getPrefHeight();
+            default -> r.getMaxHeight();
+        };
+    }
+
+    private static javafx.beans.property.DoubleProperty sizeProperty(Region r, int i) {
+        return switch (i) {
+            case 0 -> r.minWidthProperty();
+            case 1 -> r.prefWidthProperty();
+            case 2 -> r.maxWidthProperty();
+            case 3 -> r.minHeightProperty();
+            case 4 -> r.prefHeightProperty();
+            default -> r.maxHeightProperty();
+        };
+    }
+
+    /**
+     * Whether code set this size, as a value a new node lacks: not USE_COMPUTED_SIZE, not a style's (a style marks it with its origin,
+     * and outranks code), and not bound (a binding is the node's for life). Code's origin is USER, or none: JavaFX 21's Region keeps a
+     * size in a plain field until its property is asked for, and the property made then starts at the field's value with no origin
+     * (KMW1's probe). Asked here, the property is there from now on, so a setter marks the size USER, an unchanged one too. The getter is
+     * asked first, so a size nobody set makes no property.
+     */
+    private static boolean userSet(Region r, int i) {
+        if (size(r, i) == Region.USE_COMPUTED_SIZE) return false;
+        javafx.beans.property.DoubleProperty p = sizeProperty(r, i);
+        StyleOrigin o = ((StyleableProperty<?>) p).getStyleOrigin();
+        return !p.isBound() && (o == null || o == StyleOrigin.USER);
+    }
+
+    /** The sizes code has set on a node, a bit each. */
+    static int userSizes(Region r) {
+        int m = 0;
+        for (int i = 0; i < SIZES; i++) if (userSet(r, i)) m |= 1 << i;
+        return m;
+    }
+
+    /** The sizes this node's last draw set, a bit each (KMW1). */
+    static int ownedSizes(Node n) {
+        return n.hasProperties() && n.getProperties().get(OWNED) instanceof Integer m ? m : 0;
+    }
+
+    private static void own(Region r, int mask) {
+        if (mask == ownedSizes(r)) return;
+        if (mask == 0) r.getProperties().remove(OWNED);
+        else r.getProperties().put(OWNED, mask);
+    }
+
+    /**
+     * A node handed back: the sizes its last draw's code set are this draw's to set again (KMW1). Each loses its mark of code, its value
+     * left as it is: the same number set again makes no change, so nothing is laid out, and a setter marks it code's again even so, an
+     * unchanged one too. What is still unmarked at the draw's end the code did not set this time (settleSizes()). A size code set that the
+     * last draw did not - one the node was born with, or one a listener set after the draw, as a scroller fitted to its table is - keeps its
+     * mark and is left alone.
+     *
+     * <p>WHY. A kept scope hands its nodes back by class and by order, so where the rows before a node come or go, the third label of a scope
+     * is another call's label: KeptCheck 33's land office, on MED3's path, drew 316 nodes where main's drew 300, and its "THE LAND IS NOT
+     * BOUGHT" heading came back with -fx-min-width USE_PREF_SIZE from the label that had stood there, which a page built new lacks. The rule
+     * that a value set under a condition is set on both sides of it holds one call to itself; no call can set what every other call of its
+     * scope ever set. Which call made a node Kept cannot know without the stack; what each draw's code set it can, from the size's origin.
+     */
+    @SuppressWarnings("unchecked")
+    private static void loosen(Draw d, Region r) {
+        int owned = ownedSizes(r);
+        int held = 0, loose = 0;
+        for (int i = 0; i < SIZES; i++) {
+            if (!userSet(r, i)) continue;
+            held |= 1 << i;
+            if ((owned & 1 << i) == 0) continue;
+            javafx.beans.property.DoubleProperty p = sizeProperty(r, i);
+            ((StyleableProperty<Number>) p).applyStyle(null, p.get());
+            loose |= 1 << i;
+        }
+        if (held != 0) d.sizes.put(r, held << SIZES | loose);
+    }
+
+    /**
+     * At the draw's end, a handed-back node's sizes (KMW1): one loosened at its hand-back that the code did not set again goes back to a new
+     * node's USE_COMPUTED_SIZE, with no mark, as a new node's is; and what the code set this draw is what the node's draw owns now.
+     */
+    @SuppressWarnings("unchecked")
+    private static void settleSizes(Draw d, Region r) {
+        int at = d.sizes.getOrDefault(r, 0);
+        int held = at >>> SIZES, loose = at & (1 << SIZES) - 1;
+        int owned = 0;
+        for (int i = 0; i < SIZES; i++) {
+            int bit = 1 << i;
+            if ((loose & bit) != 0) {
+                javafx.beans.property.DoubleProperty p = sizeProperty(r, i);
+                StyleOrigin o = ((StyleableProperty<?>) p).getStyleOrigin();
+                if (o == StyleOrigin.USER) {
+                    if (p.get() != Region.USE_COMPUTED_SIZE) owned |= bit;
+                } else if (o == null && !p.isBound()) {
+                    ((StyleableProperty<Number>) p).applyStyle(null, Region.USE_COMPUTED_SIZE);
+                }
+            } else if ((held & bit) == 0 && userSet(r, i)) {
+                owned |= bit;
+            }
+        }
+        own(r, owned);
     }
 
     /* =====================================================================
