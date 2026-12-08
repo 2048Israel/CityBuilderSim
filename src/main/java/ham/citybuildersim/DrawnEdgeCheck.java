@@ -75,6 +75,7 @@ public final class DrawnEdgeCheck {
         try {
             placement();
             byHand();
+            singleScreens();
             for (String city : List.of("the young town", "a city of millions")) window(city);
             out.println("--- 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's ---");
             check("the fund's chart showed its edge flag's words turned whole at least once (" + turnedFund + ")", turnedFund > 0);
@@ -90,6 +91,29 @@ public final class DrawnEdgeCheck {
     }
 
     /* ===== 1. the placement, pure ===== */
+
+    /** UXE2: the three single-screen painters, their endpoint words caused at resized widths. */
+    static void singleScreens() throws Exception {
+        out.println("--- 6. words at a single screen's edge ---");
+        for (double width : new double[] {760, 420, 300}) {
+            java.util.List<ham.citybuildersim.ui.SingleEdgesBench.Word> words = new java.util.ArrayList<>();
+            var research = ham.citybuildersim.ui.SingleEdgesBench.research(width);
+            int lastRank = WorldMeasures.load().places().size() + 1 + GameFiles.SLOT_COUNT;
+            var ranks = ham.citybuildersim.ui.SingleEdgesBench.ranks(width, lastRank - 1);
+            var dates = ham.citybuildersim.ui.SingleEdgesBench.dates(width, 121);
+            words.addAll(research);
+            words.addAll(ranks);
+            words.addAll(dates);
+            words.addAll(ham.citybuildersim.ui.SingleEdgesBench.dates(width, 13));
+            check(width + ": fixture: two research lead times, two endpoint ranks and date ticks drawn", research.size() == 2 && ranks.size() == 2 && dates.size() >= 2);
+            check(width + ": fixture: the research dot stands at the plot's right edge", Math.abs(research.get(0).dot() - research.get(0).right()) < PX);
+            for (var w : words) {
+                String at = width + " " + w.what() + " '" + w.text() + "' [" + w.x() + ", " + (w.x() + w.width()) + "] inside [" + w.left() + ", " + w.right() + "]";
+                check(at, !w.text().isEmpty() && w.x() >= w.left() - PX && w.x() + w.width() <= w.right() + PX && w.y() >= -PX && w.y() + w.height() <= w.floor() + PX);
+            }
+        }
+        for (String line : ham.citybuildersim.ui.SingleEdgesBench.cuts()) check("cut rules: " + line, !line.startsWith("FAIL"));
+    }
 
     static void placement() {
         out.println("--- 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them ---");
@@ -226,6 +250,13 @@ public final class DrawnEdgeCheck {
             String at = city + " at " + String.format(Locale.ROOT, "%.0f x %.0f", w[0], w[1]);
             charts(at);
             toast(at);
+            for (String page : List.of("policy-research-research", "rankings", "finances-line")) {
+                b.open(page);
+                for (var word : ham.citybuildersim.ui.SingleEdgesBench.onPage(b.frame)) {
+                    check(at + " " + page + ": '" + word.text() + "' whole inside its edge", word.x() >= word.left() - PX && word.x() + word.width() <= word.right() + PX
+                            && word.y() >= -PX && word.y() + word.height() <= word.floor() + PX);
+                }
+            }
         }
         threeLast = 0;
         for (double[] w : WING_WINDOWS) {

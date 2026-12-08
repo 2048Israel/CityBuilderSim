@@ -698,6 +698,10 @@ final class ResearchScreen {
      */
     static final class Timeline extends Pane implements Kept.Staging {
 
+        /** A lead-time word as the canvas drew it, read by the edge harness. */
+        record Word(String text, double dot, double x, double y, double width, double height) { }
+        final List<Word> drawnWords = new ArrayList<>();
+
         private ObservableList<Node> stage;
         private final Canvas canvas = new Canvas();
         private int first = ResearchView.FIRST_MONTH, last = ResearchView.FIRST_MONTH + 12, rows;
@@ -836,6 +840,7 @@ final class ResearchScreen {
         /** The canvas: a rule under each row, the year ticks and their names, and the found-here dots' lines, their figures and the ends of those that run past now. */
         private void paint(Geometry g, double width) {
             GraphicsContext gc = canvas.getGraphicsContext2D();
+            drawnWords.clear();
             gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
             double plot = g.x1 - g.x0;
             gc.setLineWidth(1);
@@ -868,7 +873,12 @@ final class ResearchScreen {
                 if (p.past()) gc.strokeLine(xb, cy - 5, xb, cy + 5);
                 gc.setFill(c);
                 gc.setFont(Palette.Fonts.sansFont(9));
-                gc.fillText(p.ahead(), xa + DOT / 2 + 2, cy - DOT / 2 - 2);
+                Text word = new Text(p.ahead());
+                word.setFont(gc.getFont());
+                double at = xa + DOT / 2 + 2, baseline = cy - DOT / 2 - 2;
+                javafx.geometry.Bounds ink = word.getLayoutBounds();
+                gc.fillText(p.ahead(), at, baseline);
+                drawnWords.add(new Word(p.ahead(), xa, at + ink.getMinX(), baseline + ink.getMinY(), ink.getWidth(), ink.getHeight()));
                 gc.setFont(Palette.Fonts.sansFont(10));
             }
         }

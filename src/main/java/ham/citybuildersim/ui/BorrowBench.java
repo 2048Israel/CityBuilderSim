@@ -143,12 +143,17 @@ public final class BorrowBench {
                 FrameBench.walk(at, k -> {
                     if (!(k instanceof Labeled l) || l.getText() == null || l.getText().isEmpty() || !PagePictures.shown(k)) return;
                     for (Node c : l.getChildrenUnmodifiable()) {
-                        if (c instanceof javafx.scene.text.Text t && !t.getText().equals(l.getText()) && t.getText().endsWith("...")) out.add(l.getText());
+                        if (c instanceof javafx.scene.text.Text t && cut(l, t)) out.add(l.getText());
                     }
                 });
             }
             return out;
         });
+    }
+
+    /** Whether the skin draws less than the control's words. */
+    static boolean cut(Labeled l, javafx.scene.text.Text drawn) {
+        return !drawn.getText().equals(l.getText()) && drawn.getText().endsWith("...");
     }
 
     /** Whether the ticket is out over the map. */
