@@ -6,30 +6,27 @@ REU1's HousingView extended where a figure is missing (the study's HomeMarketVie
 `docs/studies/spec-credit-housing.md` §2.4 and §7 (the HO3 row) and `docs/queue/HO2-notes.md` §5. Cut from main
 df3cb0b41 (HO2, 0.9.300). UI only: no model figure moves, the playtest's trace is main's.
 
-## 0. Where it stands (04:20, before the laptop's 05:00 restart)
+## 0. Where it stands (04:40, before the laptop's 05:00 restart)
 
-The code was final at 627cb9325 (view, HousingViewCheck, screens, KeptCheck 115, MoneyPagesCheck 17); notes, ship file
-(provisional), tree and maps are committed and pushed. The box's hard timing is green (section 5). The pick's laptop half
-was green: AlertsCheck BankCheck BorrowScreenCheck CentralBankCheck CurrencyCheck FinancesPanelCheck FormatsCheck
-HistoryCheck MapCheck RankingsCheck SaveFileCheck ShortSellingCheck StepsCheck (KeptCheck's laptop log is in
-`target/HO5-laptop-KeptCheck.log`). The other 26 ran on the box at 93b977ce5 and ended exit 4, with three NEW reds
-(logs in `~/cbs/scratch/HO5-pick-out/`, copied to `target/ho5-box-pick/`):
+The code is final at a6144eb4a (view, HousingViewCheck, screens, KeptCheck 115, MoneyPagesCheck 17, and the two mends
+below); notes, ship file (provisional), tree and maps are committed and pushed. The box's hard timing is green (section 5).
+The pick's laptop half was green: AlertsCheck BankCheck BorrowScreenCheck CentralBankCheck CurrencyCheck
+FinancesPanelCheck FormatsCheck HistoryCheck MapCheck RankingsCheck SaveFileCheck ShortSellingCheck StepsCheck. The other
+26 ran on the box at 93b977ce5: all green except three reds, now settled. Logs are in `target/ho5-box-*/`, and on the box
+in `~/cbs/scratch/HO5-*-out/`.
 
 - **PanelPagesCheck, a city of millions, people-household:** "10 px paragraph of 4 lines: 2,124 of 1,225,259
-  households · 1,223,135 rent". This is HO5's own: the OWN THEIR HOME note wraps in the panel. Mended at 04:20:
-  `PeopleScreen.noteCount` prints the note's counts from 100,000 short ("2,124 of 1.2M households · 1.2M rent"). This
-  is uncommitted-tested: rerun PanelPagesCheck, MoneyPagesCheck and KeptCheck after the boot.
+  households · 1,223,135 rent". This was HO5's own: the OWN THEIR HOME note wrapped in the panel. It is mended at
+  d03eed1a9: `PeopleScreen.noteCount` prints the note's counts from 100,000 short ("2,124 of 1.2M households · 1.2M
+  rent"). PanelPagesCheck and MoneyPagesCheck are green there on the box (825 s, 467 s).
+- **KeptCheck, Services wide:** "some figure moved over the months (0)". This was HO5's: section 115 played its months
+  just before ux20ServicesKept, whose fixture wants a tab's figure to move at the city's month. Mended at 835a64424:
+  115 runs after Services. On the box main has 4 and 1 moved, 835a64424 has 4 and 1, and 93b977ce5 had 1 and 0.
 - **KeptCheck, Government in the panel, Overview:** "its 2 fold toggles are the same nodes after every month (3 of 4)".
-  This runs before section 115, so it is likely main's, the laptop's same red.
-- **KeptCheck, Services wide:** "some figure moved over the months (0)", in ux20ServicesKept, which runs straight after
-  HO5's section 115, so it may be HO5's path: 115 plays months first.
+  This is main's: main df3cb0b41's KeptCheck on the box (the control) has it word for word, with the same tally
+  ("toggles (2) the same 3, folds as put 4"). It passes by name: a known-reds row and KGF1 queued in the ship file.
 
-At 04:20 (box 08:19) two scratch clones started on the box, detached (`~/cbs/scratch/HO5-box-run.sh`): main df3cb0b41's
-KeptCheck as the control (logs to `~/cbs/scratch/HO5-ctl-out/`), and d03eed1a9's KeptCheck, PanelPagesCheck and
-MoneyPagesCheck (`~/cbs/scratch/HO5-mend-out/`); both end by about 04:40. After the boot: (1) read both, and diff
-the two KeptCheck logs; (2) `--fast` on the laptop; (3) a red that is HO5's
-is mended (for example, 115 leaves the city at the month it found), and one that is main's passes by name with its
-cause and a queued fix; (4) "HO5 mends at".
+KeptCheck at 835a64424 on the box: 1 FAILED, main's red alone. Next: `--fast`, then "HO5 mends at".
 
 ## 1. What changed
 
