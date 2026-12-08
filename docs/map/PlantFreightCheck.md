@@ -1,4 +1,4 @@
-# PlantFreightCheck.java - 582 lines · 24 methods · 5 constants · harnesses
+# PlantFreightCheck.java - 602 lines · 24 methods · 6 constants · harnesses
 
 `ham/citybuildersim/PlantFreightCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -36,7 +36,7 @@
 > the city's own mine, and no works buys coal), and it CAUSES its condition: the harness asserts the plants bought coal at home before
 > a section reads a figure.
 
-**Uses:** [Good](Good.md) (37), [PowerPriceCheck](PowerPriceCheck.md) (37), [Haulage](Haulage.md) (25), [Trade](Trade.md) (14), [Game](Game.md) (12), [Sector](Sector.md) (11), [MoneyAudit](MoneyAudit.md) (10), [Freight](Freight.md) (8), [UtilitiesHandler](UtilitiesHandler.md) (3), [PortDivision](PortDivision.md) (3), [Sectors](Sectors.md) (3), [BuildingsStacks](BuildingsStacks.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [TradeFoot](TradeFoot.md) (2), [Traffic](Traffic.md) (1), [BuildingManager](BuildingManager.md) (1), [Shipper](Shipper.md) (1), [PartnersCheck](PartnersCheck.md) (1)
+**Uses:** [Good](Good.md) (39), [PowerPriceCheck](PowerPriceCheck.md) (37), [Haulage](Haulage.md) (25), [Trade](Trade.md) (14), [Game](Game.md) (12), [Sector](Sector.md) (11), [MoneyAudit](MoneyAudit.md) (10), [Freight](Freight.md) (8), [UtilitiesHandler](UtilitiesHandler.md) (3), [PortDivision](PortDivision.md) (3), [Sectors](Sectors.md) (3), [BuildingsStacks](BuildingsStacks.md) (2), [Traffic](Traffic.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [TradeFoot](TradeFoot.md) (2), [BuildingManager](BuildingManager.md) (1), [Shipper](Shipper.md) (1), [PartnersCheck](PartnersCheck.md) (1)
 
 ## Sections
 
@@ -48,10 +48,10 @@
 | 242 | · 2 |
 | 301 | · 3 |
 | 337 | · 3b |
-| 382 | · 4 |
-| 411 | · 5 |
-| 433 | · 6 |
-| 531 | · 7 |
+| 387 | · 4 |
+| 416 | · 5 |
+| 438 | · 6 |
+| 551 | · 7 |
 
 ## Constants
 
@@ -59,9 +59,10 @@
 |---:|---|---|---|
 | 51 | `PlantFreightCheck.MONTHS_TO_COAL` | `24` | The most months a town is played past its warm-up while it waits for the plants to buy coal at home, before the fixture is called wrong. |
 | 54 | `PlantFreightCheck.TO_THE_CENT` | `1e-9` | How near two money figures that are one sum two ways must be, of the larger. |
-| 436 | `PlantFreightCheck.PLANTS_LARGEST_ASK` | `0.5` | The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,524 t agai... |
-| 439 | `PlantFreightCheck.SHORT_OF_MINE` | `0.5` | The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. |
-| 534 | `PlantFreightCheck.FLEET_OF_PLANTS` | `0.5` | The part of the plants' standing demand section 7's fleet holds: half, so the plants' fuel alone passes what the trucks could carry (REV-PFR1 P2). |
+| 441 | `PlantFreightCheck.PLANTS_LARGEST_ASK` | `0.5` | The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,524 t agai... |
+| 444 | `PlantFreightCheck.SHORT_OF_MINE` | `0.5` | The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. |
+| 451 | `PlantFreightCheck.OPENING_MONTHS` | `3` | The months 3b waits at most for its store to open after the haul: a month that orders the builders' own depot can hand it all the crews' work first (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST), the store's last p... |
+| 554 | `PlantFreightCheck.FLEET_OF_PLANTS` | `0.5` | The part of the plants' standing demand section 7's fleet holds: half, so the plants' fuel alone passes what the trucks could carry (REV-PFR1 P2). |
 
 ## Fields (state)
 
@@ -84,7 +85,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 537 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
+| 46 | 557 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
 | 56 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 62 | 1 | `static void check(String label, boolean ok)` |  |
 | 65 | 3 | `static boolean near(double a, double b, double tol)` | Whether two figures agree to tol of the larger. |
@@ -131,34 +132,34 @@
 |---:|---:|---|---|
 | 303 | 33 | `static void counted(PowerPriceCheck.City c, Month m)` |  |
 
-### 3b (lines 337-381)
+### 3b (lines 337-386)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 340 | 41 | `static void opening()` | A shop explicitly finishing after the haul must not enter the saved need until the following haul. |
+| 340 | 46 | `static void opening()` | A shop explicitly finishing after the haul must not enter the saved need until the following haul. |
 
-### 4 (lines 382-410)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 384 | 26 | `static void delivered(PowerPriceCheck.City c)` |  |
-
-### 5 (lines 411-432)
+### 4 (lines 387-415)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 413 | 19 | `static void both(PowerPriceCheck.City c)` |  |
+| 389 | 26 | `static void delivered(PowerPriceCheck.City c)` |  |
 
-### 6 (lines 433-530)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 442 | 6 | `static double legsOf(Game g, Shipper s)` | A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. |
-| 449 | 81 | `static void firstAndWhole()` |  |
-
-### 7 (lines 531-582)
+### 5 (lines 416-437)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 536 | 46 | `static void pastTheTrucks()` |  |
+| 418 | 19 | `static void both(PowerPriceCheck.City c)` |  |
+
+### 6 (lines 438-550)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 454 | 6 | `static double legsOf(Game g, Shipper s)` | A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. |
+| 461 | 89 | `static void firstAndWhole()` |  |
+
+### 7 (lines 551-602)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 556 | 46 | `static void pastTheTrucks()` |  |
 

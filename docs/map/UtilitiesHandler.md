@@ -1,10 +1,10 @@
-# UtilitiesHandler.java - 1,679 lines · 164 methods · 10 constants · model
+# UtilitiesHandler.java - 1,681 lines · 163 methods · 10 constants · model
 
 `ham/citybuildersim/UtilitiesHandler.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
 > (no class header - the file explains itself in its section banners)
 
-**Uses:** [PowerDispatch](PowerDispatch.md) (78), [BuildingsTemplate](BuildingsTemplate.md) (17), [Good](Good.md) (14), [Currency](Currency.md) (13), [Substations](Substations.md) (8), [PriceLevel](PriceLevel.md) (5), [CityNeeds](CityNeeds.md) (2), [Shipper](Shipper.md) (1), [Trade](Trade.md) (1), [BuildAdvice](BuildAdvice.md) (1)
+**Uses:** [PowerDispatch](PowerDispatch.md) (73), [BuildingsTemplate](BuildingsTemplate.md) (17), [Good](Good.md) (14), [Currency](Currency.md) (13), [Substations](Substations.md) (8), [PriceLevel](PriceLevel.md) (5), [CityNeeds](CityNeeds.md) (2), [Shipper](Shipper.md) (1), [Trade](Trade.md) (1), [BuildAdvice](BuildAdvice.md) (1)
 
 **Used by (69):** [AdviceValueOracle](AdviceValueOracle.md), [AlertsCheck](AlertsCheck.md), [AshbourneCheck](AshbourneCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [CementConcreteCheck](CementConcreteCheck.md), [CityNeeds](CityNeeds.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DataSave](DataSave.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ForestryCheck](ForestryCheck.md), [Forms1900Check](Forms1900Check.md), [Freight](Freight.md), [Game](Game.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HomePowerCheck](HomePowerCheck.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LandManager](LandManager.md), [LicenceFees](LicenceFees.md), [LongPlaytest](LongPlaytest.md), [MaterialsCheck](MaterialsCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [MoneyAudit](MoneyAudit.md), [NewUnitCheck](NewUnitCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [ResearchCheck](ResearchCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [ServicesManager](ServicesManager.md), [ServicesScreen](ServicesScreen.md), [SimulationEngine](SimulationEngine.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [TradeFoot](TradeFoot.md), [WaterCheck](WaterCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WaterSettled](WaterSettled.md), [WaterStaffCheck](WaterStaffCheck.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
@@ -19,9 +19,9 @@
 | 347 | THE POWER THE WORKS MAKE (0.7.112, batch I2; |
 | 486 | THE MERIT ORDER (PW1, 2026-11-11; spec-electricity 2.2, 2.6; Jerus's Q1: "Market price") |
 | 553 | · THE WATER'S POWER (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price") |
-| 1545 | · · ELECTRIC POWER |
-| 1576 | · · WATER |
-| 1617 | · · CONSOLIDATED |
+| 1547 | · · ELECTRIC POWER |
+| 1578 | · · WATER |
+| 1619 | · · CONSOLIDATED |
 
 ## Constants
 
@@ -35,8 +35,8 @@
 | 520 | `UtilitiesHandler.WORKS_ROW` | `"works", GRID_ROW = "grid"` |  |
 | 580 | `UtilitiesHandler.SEA_MARGIN_SHARE` | `.5` | The share of the sea works' output at the fill the sea must deliver to be the water's margin alone: at it or past it the sea's water pays their power, under it their power is spread over the water served, over no more... |
 | 641 | `UtilitiesHandler.WORKS_ID` | `- 1, GRID_ID = - 2, FIXTURE_ID = - 3` | Reserved aggregate row ids; catalogue rows keep their permanent nonnegative ids. |
-| 1096 | `UtilitiesHandler.OUTSIDE_HAULAGE` | `"Outside haulage"` | What the plants' legs past the city's trucks are billed as (REV-PFR1 P2; Haulage.OUTSIDE_AS is this): carriers hired from outside the city, paid abroad. |
-| 1644 | `UtilitiesHandler.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` | miscelanous |
+| 1098 | `UtilitiesHandler.OUTSIDE_HAULAGE` | `"Outside haulage"` | What the plants' legs past the city's trucks are billed as (REV-PFR1 P2; Haulage.OUTSIDE_AS is this): carriers hired from outside the city, paid abroad. |
+| 1646 | `UtilitiesHandler.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` | miscelanous |
 
 ## Fields (state)
 
@@ -115,28 +115,31 @@
 | 876 | `public int struckMonth` |  |
 | 877 | `public double transmissionPrice, distributionPrice` |  |
 | 879 | `public Substations.Costs gridCosts` | The grid costs captured with this dispatch; paid by existing city flows, recovered in the wires' tariff. |
-| 1105 | `public Book struck` |  |
-| 1106 | `public double fuelLocal, fuelImported, upkeepPaid` |  |
-| 1107 | `public Map<String, Double> fuelImportedByGood` |  |
-| 1109 | `public double fuelFreight` | The freight the haul charged the plants' fuel this month, in city money, and by what it was billed as (PFR1); absent in a save from before it: 0, what that build paid. |
-| 1110 | `public Map<String, Double> fuelFreightBy` |  |
-| 1111 | `public int paidDispatchMonth` |  |
-| 1112 | `public int fuelPaidMonth` |  |
-| 1114 | `public PowerDispatch.Month pendingMonth` | The completed closing dispatch, still awaiting the next strike; optional in older saves. |
-| 1115 | `public DispatchRecord pendingDispatch` |  |
-| 1116 | `public Substations.Costs pendingGridCosts` |  |
-| 1118 | `public double waterPowerPaid` | What the water's books paid the power's this month for the works' power, and the update the next strike prices it on (PW1-W); absent in older saves. |
-| 1120 | `public double waterTariff` | The held tariff in local money per water unit, excluding the struck power charge. |
-| 1121 | `public WaterDraw pendingWater` |  |
-| 1123 | `public double wiresShare` | The share of the wires' carry the month's grid posts were offered at (getWiresShare(), ASH1); absent in a save from before it, NaN here, which loads as 1. |
-| 1143 | `private boolean seedOnLoad` | True from a load whose save carried no struck book until seedLoadedRatio() has given the founding book the ratio the load computed. |
-| 1538 | `private boolean fillRatesGiven` | Whether the city's fill rates by job have been handed in (updateJobFillRate()): until they are, every plant runs at the pooled fill. |
+| 885 | `public boolean dearestRan` | The dearest plant that ran in this dispatch (kWh made), past the founding grid and the works: whether one did, its offer, city money a kWh made (zero a valid one, at or past VOLL its own), and its name. |
+| 886 | `public double dearestOffer` |  |
+| 887 | `public String dearestPlant` |  |
+| 1107 | `public Book struck` |  |
+| 1108 | `public double fuelLocal, fuelImported, upkeepPaid` |  |
+| 1109 | `public Map<String, Double> fuelImportedByGood` |  |
+| 1111 | `public double fuelFreight` | The freight the haul charged the plants' fuel this month, in city money, and by what it was billed as (PFR1); absent in a save from before it: 0, what that build paid. |
+| 1112 | `public Map<String, Double> fuelFreightBy` |  |
+| 1113 | `public int paidDispatchMonth` |  |
+| 1114 | `public int fuelPaidMonth` |  |
+| 1116 | `public PowerDispatch.Month pendingMonth` | The completed closing dispatch, still awaiting the next strike; optional in older saves. |
+| 1117 | `public DispatchRecord pendingDispatch` |  |
+| 1118 | `public Substations.Costs pendingGridCosts` |  |
+| 1120 | `public double waterPowerPaid` | What the water's books paid the power's this month for the works' power, and the update the next strike prices it on (PW1-W); absent in older saves. |
+| 1122 | `public double waterTariff` | The held tariff in local money per water unit, excluding the struck power charge. |
+| 1123 | `public WaterDraw pendingWater` |  |
+| 1125 | `public double wiresShare` | The share of the wires' carry the month's grid posts were offered at (getWiresShare(), ASH1); absent in a save from before it, NaN here, which loads as 1. |
+| 1145 | `private boolean seedOnLoad` | True from a load whose save carried no struck book until seedLoadedRatio() has given the founding book the ratio the load computed. |
+| 1540 | `private boolean fillRatesGiven` | Whether the city's fill rates by job have been handed in (updateJobFillRate()): until they are, every plant runs at the pooled fill. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 1657 | **type** `public class UtilitiesHandler` |  |
+| 23 | 1659 | **type** `public class UtilitiesHandler` |  |
 
 ### WATER SUPPLY (lines 40-103)
 
@@ -227,7 +230,7 @@
 |---:|---:|---|---|
 | 551 | 1 | `public void setGridCostSource(Supplier<Substations.Costs> source)` | Real city grid costs; a bare dispatch fixture without a city keeps its unconstrained wires. |
 
-### THE WATER'S POWER (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price") (lines 553-1679)
+### THE WATER'S POWER (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price") (lines 553-1681)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -282,67 +285,66 @@
 | 844 | 1 | `public double getWiresShare()` |  |
 | 847 | 1 | `public void strikeWiresShare()` | Strikes the month's share from the last dispatch (getWiresUsed()): once a month, as it begins and before its posts are counted (Game.nextMonth()). |
 | 849 | 1 | `public List<PowerDispatch.Row> getLatestRows()` |  |
-| 852 | 54 | **type** `public static final class Book` | A month's price and what it was made of: what the bills and the screens read. |
-| 882 | 6 | `public static Book founding()` _(in UtilitiesHandler.Book)_ | The book before any month has cleared: the founding tariff, ratio 1, nothing made. |
-| 889 | 16 | `Book copy()` _(in UtilitiesHandler.Book)_ |  |
-| 907 | 7 | `private static void scale(Book b, double scale)` |  |
-| 916 | 38 | `public void strikePower()` | Strikes the month last dispatched into the book: a new object each time, sharing nothing with the dispatch. |
-| 955 | 1 | `public Book getStruckBook()` |  |
-| 958 | 1 | `public boolean isFoundingBook()` | True while no month has been struck: the prices are the founding tariff (the book's own flag, so a load keeps it). |
-| 961 | 1 | `public double getEnergyPricePerMwh()` | What the month's energy cleared at, city money (thousands) a MWh delivered. |
-| 964 | 1 | `public double getFuelBurned(Good g)` | Units of a good the plants burned in the month last struck (tonnes, for coal). |
-| 967 | 1 | `public double getCurtailedKwh()` | kWh of the wind and the works' surplus turned away in the month last struck, for want of a load. |
-| 970 | 5 | `public double getUnservedKwh()` | kWh of the load left unserved in the month last struck, summed over its six half-blocks. |
-| 977 | 5 | `public int getHalfBlocksShort()` | How many of the month's six half-blocks left some load unserved. |
-| 984 | 1 | `public double getPowerSeason()` | The struck book's season, the month's load over the year's mean: a kW drawn is billed season x the price a kW a month (PW1-R). |
-| 987 | 1 | `public double getPricePerWatt()` | What commerce and light industry pay a kW a month (the struck commerce price). |
-| 990 | 1 | `public double getIndustryPricePerWatt()` | What Heavy Industry and Mining pay a kW a month (the energy and the long wires). |
-| 1004 | 6 | `public double getTariffPricePerKwh()` | What a kWh delivered costs on the homes' tariff's rule, city money, the figure the yearly rate case is heard on (PW8, RateCase; the orchestrator's call (C), 2026-12-08): the energy at the offer of the dearest plant th... |
-| 1012 | 1 | `public boolean isTariffAtOffer()` | True when getTariffPricePerKwh() is the dearest plant's offer and the wires; false when it falls back on the cost of service. |
-| 1020 | 4 | `public double getDearestOffer()` | The offer of the dearest plant that ran in the month last dispatched (kWh made), past the founding grid and the works: city money a kWh made, 0 with none. |
-| 1026 | 4 | `String getDearestPlant()` | The plant getDearestOffer() is the offer of, null with none: what a home's kWh is priced at (LongPlaytest's band). |
-| 1031 | 7 | `private PowerDispatch.Row dearestRow()` |  |
-| 1045 | 5 | `public double getCostOfServiceBeforeScarcity()` | The month's cost of service as kept, the power bought of the works left out, city money: the payroll (the grid units' posts in it), the plants' fuel and upkeep and the fuel's freight, and the wires' capital and repair... |
-| 1052 | 1 | `public double getDeliveredKwh()` | kWh the grid delivered its customers in the month last struck: what it served, less the lines' losses (the kWh a bill is metered on). |
-| 1055 | 1 | `public double getWorksPricePerWatt()` | What the utility pays the works a kW of surplus a month. |
-| 1061 | 3 | `public void setFuelPaid(double local, double imported, double upkeep)` | The fuel the plants burned this month and the upkeep they ran up, in city money: at home, abroad, and the upkeep (a later slice draws them from the market at the top of the month). |
-| 1066 | 14 | `public void setFuelPaid(double local, double imported, double upkeep, Map<String, Double> importedByGood)` | ...with the imported part good by good (Game.buyPowerFuel()). |
-| 1082 | 1 | `public Map<String, Double> getFuelImportedByGood()` | The fuel bought from the world this month, good by good (the Good's name), in city money. |
-| 1084 | 1 | `public double getFuelLocal()` |  |
-| 1085 | 1 | `public double getFuelImported()` |  |
-| 1086 | 1 | `public double getUpkeepPaid()` |  |
-| 1087 | 1 | `public double getFuelBill()` |  |
-| 1090 | 1 | `public double getFuelFreight()` | The freight the haul charged for the plants' fuel this month (PFR1), in city money: taken off the electricity income beside the fuel bill. |
-| 1093 | 1 | `public Map<String, Double> getFuelFreightBy()` | ...and by what it was billed as (the railway's, Haulage's, the ports', the outside carriers'), in the order it was billed. |
-| 1099 | 1 | `public double getFuelFreightAbroad()` | The part of getFuelFreight() paid abroad (REV-PFR1 P2): the plants' legs past the city's trucks, hired from outside carriers. |
-| 1100 | 1 | `public int getPaidDispatchMonth()` |  |
-| 1101 | 1 | `public int getFuelPaidMonth()` |  |
-| 1104 | 21 | **type** `public static final class PowerState` | What the save keeps of the merit order: the struck book and the fuel paid (a later slice wires it to DataSave). |
-| 1126 | 15 | `public PowerState toPowerState()` |  |
-| 1151 | 5 | `public void seedLoadedRatio()` | A save from before PW1 carries no book (REV-PW1c): it loads the founding book, and here, on the load path after updateServices() has dispatched the loaded city, that book takes the ratio just computed, the one the loa... |
-| 1158 | 28 | `public void restorePendingPower()` | Restores the completed closing flow after the load's LAST derived-services rebuild, for the next strike. |
-| 1188 | 18 | `public void restorePowerState(PowerState s)` | Restores a save's book and fuel paid; a save with none (null, or no book) leaves the founding book. |
-| 1208 | 3 | `public void setWattsProduction(double watts)` | setters |
-| 1213 | 4 | `public void setWattsConsumption(double watts)` | The city's draw, kW; the load a forecast plans for is the same one until setPlannedConsumption(). |
-| 1219 | 3 | `public void setPlannedConsumption(double watts)` | The load a forecast plans for (PL1), kW: set beside the draw. |
-| 1223 | 3 | `public void setWaterProduction(double water)` |  |
-| 1228 | 4 | `public void setWaterSources(double fresh, double desal)` | The two parts of that nameplate (0.7.59): the fresh plants' and the desalination plants'. |
-| 1234 | 3 | `public void setFreshCap(double cap)` | The fresh water limit, from the city's land and rights (Game.getFreshCap()); infinite for none. |
-| 1239 | 3 | `public void setBuildingWaterDraw(double water)` | Summed draw of every building standing, from the templates. |
-| 1244 | 3 | `public void setBilledWaterDraw(double water)` | The commercial + industrial slice, i.e. the part with a paying customer. |
-| 1253 | 3 | `public void setPopulation(long population)` | The people. |
-| 1257 | 3 | `public void setPricePerWaterUnit(double price)` |  |
-| 1267 | 53 | `public void updateEnergyRatio()` | The month dispatched (PW1, THE MERIT ORDER): the rows the city's plants make, run against the grid's draw by PowerDispatch; energyRatio is the energy served over the energy asked, and production the power offered, as ... |
-| 1327 | 16 | `private PowerDispatch.Row rowFor(BuildingsTemplate t, long n, double extraKw, double fill, int month)` | The row n of a template make at this staffing, their output at nameplate moved by extraKw (0: the row the month runs, to the bit). |
-| 1345 | 3 | `public double runningPerKwh(BuildingsTemplate t)` | What a kWh a plant runs costs this month, city money: a fuelled row's marginalOf() (its fuel delivered), a station's variable upkeep at the exchange rate (its water is free), a wind or solar farm's nothing. |
-| 1353 | 4 | `public double marginalOf(BuildingsTemplate t)` | What a kWh of a fuelled plant costs to run this month, city money: its fuel DELIVERED (the city's price at the mine and the haul, as the EIA prices a plant's fuel: setFuelPrice(), setFuelFreight()) and its variable up... |
-| 1365 | 27 | `public double deliveredWith(BuildingsTemplate t, double moveKw)` | The kW the grid delivers its customers with one template's output at nameplate moved by moveKw (PW1-L): the month's dispatch run again on the rows it ran, at the same draw, season, cap price and wires, that template's... |
-| 1399 | 27 | `public double yearRunning(Map<BuildingsTemplate, Long> added)` | What the city's power costs to run for a year at today's draw with these plants added (PW3, the planner's spread): the twelve calendar months dispatched on the plants standing plus `added`, each month's load, wind, su... |
-| 1427 | 35 | `public void updateWaterRatio()` |  |
-| 1467 | 3 | `public double getUtilityIncome()` | Both utilities consolidated. |
-| 1478 | 52 | `public void updateUtilitiyWages(double[] wages, long[] electricityJobs, long[] waterJobs)` | NOTE: this now takes the electricity and water job arrays separately rather than one combined array. |
-| 1531 | 5 | `public void updateJobFillRate(double[] fillRate)` |  |
-| 1541 | 101 | `public void printUtilitiesInfo()` | printers |
-| 1646 | 4 | `static { ... }` |  |
-| 1653 | 25 | `public void redenominate(double scale)` | The utilities' prices and this month's bills, in the new unit. |
+| 852 | 63 | **type** `public static final class Book` | A month's price and what it was made of: what the bills and the screens read. |
+| 890 | 6 | `public static Book founding()` _(in UtilitiesHandler.Book)_ | The book before any month has cleared: the founding tariff, ratio 1, nothing made. |
+| 897 | 17 | `Book copy()` _(in UtilitiesHandler.Book)_ |  |
+| 916 | 7 | `private static void scale(Book b, double scale)` |  |
+| 925 | 42 | `public void strikePower()` | Strikes the month last dispatched into the book: a new object each time, sharing nothing with the dispatch. |
+| 968 | 1 | `public Book getStruckBook()` |  |
+| 971 | 1 | `public boolean isFoundingBook()` | True while no month has been struck: the prices are the founding tariff (the book's own flag, so a load keeps it). |
+| 974 | 1 | `public double getEnergyPricePerMwh()` | What the month's energy cleared at, city money (thousands) a MWh delivered. |
+| 977 | 1 | `public double getFuelBurned(Good g)` | Units of a good the plants burned in the month last struck (tonnes, for coal). |
+| 980 | 1 | `public double getCurtailedKwh()` | kWh of the wind and the works' surplus turned away in the month last struck, for want of a load. |
+| 983 | 5 | `public double getUnservedKwh()` | kWh of the load left unserved in the month last struck, summed over its six half-blocks. |
+| 990 | 5 | `public int getHalfBlocksShort()` | How many of the month's six half-blocks left some load unserved. |
+| 997 | 1 | `public double getPowerSeason()` | The struck book's season, the month's load over the year's mean: a kW drawn is billed season x the price a kW a month (PW1-R). |
+| 1000 | 1 | `public double getPricePerWatt()` | What commerce and light industry pay a kW a month (the struck commerce price). |
+| 1003 | 1 | `public double getIndustryPricePerWatt()` | What Heavy Industry and Mining pay a kW a month (the energy and the long wires). |
+| 1021 | 5 | `public double getTariffPricePerKwh()` | What a kWh delivered costs on the homes' tariff's rule, city money, the figure the yearly rate case is heard on (PW8, RateCase; the orchestrator's call (C), 2026-12-08): the energy at the offer of the dearest plant th... |
+| 1028 | 1 | `public boolean isTariffAtOffer()` | True when getTariffPricePerKwh() is the dearest plant's offer and the wires (a plant past the founding grid ran); false when it falls back on the cost of service. |
+| 1036 | 1 | `public double getDearestOffer()` | The offer of the dearest plant that ran in the month last struck (kWh made), past the founding grid and the works: city money a kWh made, 0 with none or with only the wind, the sun and the water (isTariffAtOffer() tel... |
+| 1039 | 1 | `String getDearestPlant()` | The plant getDearestOffer() is the offer of, null with none: what a home's kWh is priced at (LongPlaytest's band). |
+| 1047 | 5 | `public double getCostOfServiceBeforeScarcity()` | The month's cost of service as kept, the power bought of the works left out, city money: the payroll (the grid units' posts in it), the plants' fuel and upkeep and the fuel's freight, and the wires' capital and repair... |
+| 1054 | 1 | `public double getDeliveredKwh()` | kWh the grid delivered its customers in the month last struck: what it served, less the lines' losses (the kWh a bill is metered on). |
+| 1057 | 1 | `public double getWorksPricePerWatt()` | What the utility pays the works a kW of surplus a month. |
+| 1063 | 3 | `public void setFuelPaid(double local, double imported, double upkeep)` | The fuel the plants burned this month and the upkeep they ran up, in city money: at home, abroad, and the upkeep (a later slice draws them from the market at the top of the month). |
+| 1068 | 14 | `public void setFuelPaid(double local, double imported, double upkeep, Map<String, Double> importedByGood)` | ...with the imported part good by good (Game.buyPowerFuel()). |
+| 1084 | 1 | `public Map<String, Double> getFuelImportedByGood()` | The fuel bought from the world this month, good by good (the Good's name), in city money. |
+| 1086 | 1 | `public double getFuelLocal()` |  |
+| 1087 | 1 | `public double getFuelImported()` |  |
+| 1088 | 1 | `public double getUpkeepPaid()` |  |
+| 1089 | 1 | `public double getFuelBill()` |  |
+| 1092 | 1 | `public double getFuelFreight()` | The freight the haul charged for the plants' fuel this month (PFR1), in city money: taken off the electricity income beside the fuel bill. |
+| 1095 | 1 | `public Map<String, Double> getFuelFreightBy()` | ...and by what it was billed as (the railway's, Haulage's, the ports', the outside carriers'), in the order it was billed. |
+| 1101 | 1 | `public double getFuelFreightAbroad()` | The part of getFuelFreight() paid abroad (REV-PFR1 P2): the plants' legs past the city's trucks, hired from outside carriers. |
+| 1102 | 1 | `public int getPaidDispatchMonth()` |  |
+| 1103 | 1 | `public int getFuelPaidMonth()` |  |
+| 1106 | 21 | **type** `public static final class PowerState` | What the save keeps of the merit order: the struck book and the fuel paid (a later slice wires it to DataSave). |
+| 1128 | 15 | `public PowerState toPowerState()` |  |
+| 1153 | 5 | `public void seedLoadedRatio()` | A save from before PW1 carries no book (REV-PW1c): it loads the founding book, and here, on the load path after updateServices() has dispatched the loaded city, that book takes the ratio just computed, the one the loa... |
+| 1160 | 28 | `public void restorePendingPower()` | Restores the completed closing flow after the load's LAST derived-services rebuild, for the next strike. |
+| 1190 | 18 | `public void restorePowerState(PowerState s)` | Restores a save's book and fuel paid; a save with none (null, or no book) leaves the founding book. |
+| 1210 | 3 | `public void setWattsProduction(double watts)` | setters |
+| 1215 | 4 | `public void setWattsConsumption(double watts)` | The city's draw, kW; the load a forecast plans for is the same one until setPlannedConsumption(). |
+| 1221 | 3 | `public void setPlannedConsumption(double watts)` | The load a forecast plans for (PL1), kW: set beside the draw. |
+| 1225 | 3 | `public void setWaterProduction(double water)` |  |
+| 1230 | 4 | `public void setWaterSources(double fresh, double desal)` | The two parts of that nameplate (0.7.59): the fresh plants' and the desalination plants'. |
+| 1236 | 3 | `public void setFreshCap(double cap)` | The fresh water limit, from the city's land and rights (Game.getFreshCap()); infinite for none. |
+| 1241 | 3 | `public void setBuildingWaterDraw(double water)` | Summed draw of every building standing, from the templates. |
+| 1246 | 3 | `public void setBilledWaterDraw(double water)` | The commercial + industrial slice, i.e. the part with a paying customer. |
+| 1255 | 3 | `public void setPopulation(long population)` | The people. |
+| 1259 | 3 | `public void setPricePerWaterUnit(double price)` |  |
+| 1269 | 53 | `public void updateEnergyRatio()` | The month dispatched (PW1, THE MERIT ORDER): the rows the city's plants make, run against the grid's draw by PowerDispatch; energyRatio is the energy served over the energy asked, and production the power offered, as ... |
+| 1329 | 16 | `private PowerDispatch.Row rowFor(BuildingsTemplate t, long n, double extraKw, double fill, int month)` | The row n of a template make at this staffing, their output at nameplate moved by extraKw (0: the row the month runs, to the bit). |
+| 1347 | 3 | `public double runningPerKwh(BuildingsTemplate t)` | What a kWh a plant runs costs this month, city money: a fuelled row's marginalOf() (its fuel delivered), a station's variable upkeep at the exchange rate (its water is free), a wind or solar farm's nothing. |
+| 1355 | 4 | `public double marginalOf(BuildingsTemplate t)` | What a kWh of a fuelled plant costs to run this month, city money: its fuel DELIVERED (the city's price at the mine and the haul, as the EIA prices a plant's fuel: setFuelPrice(), setFuelFreight()) and its variable up... |
+| 1367 | 27 | `public double deliveredWith(BuildingsTemplate t, double moveKw)` | The kW the grid delivers its customers with one template's output at nameplate moved by moveKw (PW1-L): the month's dispatch run again on the rows it ran, at the same draw, season, cap price and wires, that template's... |
+| 1401 | 27 | `public double yearRunning(Map<BuildingsTemplate, Long> added)` | What the city's power costs to run for a year at today's draw with these plants added (PW3, the planner's spread): the twelve calendar months dispatched on the plants standing plus `added`, each month's load, wind, su... |
+| 1429 | 35 | `public void updateWaterRatio()` |  |
+| 1469 | 3 | `public double getUtilityIncome()` | Both utilities consolidated. |
+| 1480 | 52 | `public void updateUtilitiyWages(double[] wages, long[] electricityJobs, long[] waterJobs)` | NOTE: this now takes the electricity and water job arrays separately rather than one combined array. |
+| 1533 | 5 | `public void updateJobFillRate(double[] fillRate)` |  |
+| 1543 | 101 | `public void printUtilitiesInfo()` | printers |
+| 1648 | 4 | `static { ... }` |  |
+| 1655 | 25 | `public void redenominate(double scale)` | The utilities' prices and this month's bills, in the new unit. |
 

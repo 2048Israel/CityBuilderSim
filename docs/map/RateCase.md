@@ -19,7 +19,7 @@
 > kWh-weighted price and a new test year begins. Before the first case the tariff is the months kept so far (an interim rate), so a
 > founded city's first year pays too. A test year that delivered nothing leaves the tariff where it was.
 
-**Used by (3):** [HomePower](HomePower.md), [HomePowerCheck](HomePowerCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (4):** [HomeMarketCheck](HomeMarketCheck.md), [HomePower](HomePower.md), [HomePowerCheck](HomePowerCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

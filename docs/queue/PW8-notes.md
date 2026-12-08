@@ -163,7 +163,7 @@ draw that is now billed to nobody.
 0. the fixtures: `PowerPriceCheck.town()` served whole and short at VOLL (six half-blocks,
    ratio 0.2519, the price 4.94 times), households in leased homes;
 1. the bill is the homes' electrified draw at the rate case's tariff (7), on the cheap month and the dear one, the
-   tariff's rule the coal plant's offer and the wires, under VOLL and the dear town's struck price;
+   tariff's rule the coal plant's offer and the wires, the dear town's its offer and not the short half-block's VOLL;
 2. the measure is the homes the households live in (the leases, a "#sharing" one its base cell's, and the homes held), and a
    cell that moves from a House to a flat is measured and billed at the flat's draw;
 3. Real Estate pays the rest (the vacant doors and the lamp-lit homes), and the utility's income rises by exactly the
@@ -171,7 +171,8 @@ draw that is now billed to nobody.
 4. a home on the lamp pays nothing, and the served draw is the billed draw to the unit (REV-PW8 P1-1);
 5. the households pay it from their balance, `MoneyAudit` closes to the cent and HL1's identity holds;
 6. the carry and the owners' costs carry no power (the lender's carry reads the draw at the tariff);
-7. the rate case (a case alone; the live towns' cases and rule, every month; the fallback on a founded city);
+7. the rate case (a case alone; the live towns' cases and rule, every month, against the dispatch the book struck; the
+   fallback on a founded city; only the wind, a plant past VOLL, a plant starting and stopping, on bare handlers, 8);
 8. the saving takes the month's own bill (REV-PW8 P1-2);
 9. the national accounts' C carries the bill, and GDP with it (REV-PW8 P1-3).
 `SaveFileCheck`'s `homePowerCrossesASave()`: the struck and settled bills and the households' billed power cross a save,
@@ -234,6 +235,7 @@ ALL pick) on the laptop, 2,400 months, every month's audit passed, exit 0. `--fa
   green (babies +26.6% against +201.2%; their illness 5.889 a 1,000 against 16.446). 1921 and 1951 are the same to
   the digit at (a) as at the dearest standing offer: the two rules price alike to 1951. 1981's babies, main's known red
   (LTC1's row), are +780.2% at (a), inside their 800% (+856.0% at the standing offer; main +699.8% on the laptop).
+  (Since the merge with 0.9.304 the elders are green, +36.1%, the row dropped, and the reds are main's known: 8.)
 - `KeptCheck` "Government in the panel, Spending, every fold and line open: ...the scroll is where it was put after
   every month (3 of 4, scrolled to the middle; month 7117: 42.0 to 93.0 px)": GSS1's class (the Spending page,
   scrolled to the middle, moves when a month turns; main's row is the same page without every fold open), on PW8's
@@ -268,7 +270,7 @@ power.
 
 - **The tariff, call (C)** (12:50; 12:27: "PW8's own error"): a home pays a regulated residential tariff, never the
   struck price. The rule, `UtilitiesHandler.getTariffPricePerKwh()`: the energy at the offer of the dearest plant that
-  ran in the month (kWh made), past the founding grid and the works (under VOLL: an offer at VOLL or above never clears), over
+  ran in the month (kWh made), past the founding grid and the works (under VOLL then; since 8, any offer of a plant that ran), over
   the lines' losses, plus the long and the street wires a kWh as commerce pays them; never a short half-block's VOLL. A
   marginal-cost tariff: Boiteux's, on which EDF set its Tarif Vert from 1956, the cost of the marginal plant and not the
   accounts (cited above the getter and in `RateCase`'s WHY). With no such offer, the cost of service as kept, the power
@@ -285,9 +287,9 @@ power.
   - Two edges the harness found. The dear town's month 3 has a delivered rule of 9.43e-5 a kWh, against VOLL's
     energy-only 7.77e-5, and it is the wires: the coal plant's offer is 7.18e-7, 7.56e-7 over the losses, and the
     wires' carry over that founding month's few kWh is 9.35e-5. VOLL is an energy price, so 7(i) asserts the offer
-    under VOLL every month and prints the delivered rule against it, 1 month of 74. An offer at VOLL or above is no
-    offer (`getDearestOffer()`: it never clears) and the month falls back; no fixture month had one (0 of the 5 off an
-    offer). A city on its founding grid alone, no Substation and no plant, keeps no cost, so its
+    under VOLL every month and prints the delivered rule against it, 1 month of 74. (Then: an offer at VOLL or above
+    was no offer and the month fell back. Wrong, REV-PW8's delta, P1-2: the merit order runs such a plant, and since 8
+    it counts at its own offer.) A city on its founding grid alone, no Substation and no plant, keeps no cost, so its
     tariff is nothing until wires or a plant stand; its interim year averages those months in (HomePowerCheck 7(k)
     founds a city with a Substation: the wires' annuity is its tariff).
 - **P1-1, the lamp-lit share**: the smallest mend taken. The lamp-lit share stays billed to Real Estate as on main
@@ -324,7 +326,8 @@ power.
   2% (the floor lowered for the draw alone, the sentence above `HOMES_POWER_SHARE_LOW`); the share a real home's draw
   would pay at the tariff printed beside each year (`REAL_HOME_KWH_MONTH`, 899), asserted nowhere. HDY1's row gains the
   floor's return to 2% and the price level against income; PWP1's the alternatives' figures.
-- **Measured at (a)** (LongPlaytest on the box, exit 0): 1.81-2.70% of the households' spending in 1999-2024, all 26
+- **Measured at (a)** (LongPlaytest on the box, exit 0; before the merge with 0.9.304 and 8's mends, which 8 measures
+  again): 1.81-2.70% of the households' spending in 1999-2024, all 26
   years inside 1-4% and 15 at 2% or over. Every month is at an offer; the plant most often priced at is a Coal Power
   Plant, 4 to 12 months of each year. The tariff is 1.07-2.06 times the kept cost a kWh, and a home's spending buys
   9,755-15,684 kWh at it. The
@@ -335,3 +338,58 @@ power.
 - **The ship file**: the CausesOfDeathCheck 1981 seniors row dropped, and its 1951 elders row added under LTC1 (4); PWP1's tariff clause struck and its figures added;
   HDY1's clause "the lamp-lit homes' draw is served and billed to nobody" struck, P1-1 having mended it (the rest of the
   row as it was).
+
+## 8. The mends after REV-PW8's delta at 0faaf340f (the orchestrator's calls of 16:02)
+
+- **P1-1, one dispatch.** The tariff read `latestRows`, the month's redispatch (`updateServices` runs after
+  `strikePower()`), against the struck book's kWh and wires, so a month whose redispatch started or stopped a plant
+  priced one dispatch's volume at another's offer. `strikePower()` now strikes the dearest plant that ran into the book
+  from the rows it strikes the kWh and the wires from (`Book.dearestRan`, `dearestOffer`, `dearestPlant`: public for
+  the save, copied, redenominated), and the getters read the book. A save from before PW8 reads none until the next
+  strike. HomePowerCheck 7(i) reads the struck dispatch's record every month: 5 of the 74 are months whose redispatch
+  starts the coal plant (the founding months; the first, the plain town's month 3, 1.1618e-5 a kWh at the struck
+  dispatch's fallback against 1.1144e-5 at the redispatch's offer), each priced apart, each at the struck dispatch now;
+  64 months are at the coal plant's offer and 10 fall back (69 and 5 before: the 5 moved). 7(n), on a bare handler, a
+  plant starts and then stops between the strike and the redispatch, the kWh delivered 6.84e6 against 1.08e8 each way
+  round: the rule, the kWh and the wires are the struck dispatch's both times.
+- **P1-2, a plant that ran counts at its offer.** The `marginal > 0` and `< voll` filters are gone: the wind's zero is
+  a marginal price (the home pays the wires), a plant the merit order runs past VOLL is priced at its own offer
+  (`PowerDispatch.dispatch()` runs the fuelled rows whatever VOLL), and "never a VOLL block" is the short half-blocks'
+  price alone. The cost of service only when no plant past the founding grid ran; the works and the founding grid stay
+  out, as before (the power bought, call (C)). HomePowerCheck 7: (k) none ran (the founded city, as before); (l) only a
+  Wind Farm ran, offer 0, and the rule is the wires, 1.537e-6 a kWh; (m) a Coal Power Plant at 1.555e-4 against
+  VOLL's 7.765e-5 ran, a served half-block clearing at it, and the rule is its offer over the losses and the wires,
+  1.653e-4; the live towns' 13 short months are each at a plant's own offer (8 of them under VOLL), never the
+  half-block's VOLL; the dear town's strike month in 1 is its coal plant's offer, under VOLL there, so under its
+  struck price a kWh.
+- **P1-3, the lender's power.** HomeMarketCheck 14 expects the carry's power at the homes' tariff
+  (`EconomyManager.housingCarryParts()`: draw x tariff x the month's hours), and its newly founded town records a
+  month into the rate case (a watt's .02 over the month's hours a kWh) so the tariff is above nothing; its assertions
+  kept, power on all 14 templates.
+- **The merge with main (0.9.304, LQ3; MA3 among it), 2840be5a4.** `PlantFreightCheck` was red on the merge in two
+  fixtures that no longer caused their conditions, neither a PW8 figure: 3b's store did not open in its month (on
+  the merged path a Construction Depot ordered in month 10 took all its 400 points first, the builders' own depots
+  first, and the store opened the month after: `OPENING_MONTHS` 3 waits for it, opened in 2); 6 cut the fleet on the
+  last haul's standing burn, which fell 43,388 t to 40,530 t, more than half the mine's, so the deal was not short (it
+  now cuts on the coming haul's plants, the struck book's fuel at the leg a received tonne weighs). Main at d36f035c6
+  green with the restated harness (66 checks) and with its own (the control); PW8 green (67). No tolerance changed.
+- **CausesOfDeathCheck at the mends** (the laptop): the 1951 elders are green, +36.1% (the merged path), so their
+  known-reds row is dropped; the five reds are main's known rows (1921 children +54.4% and adults +69.8%; 1951
+  babies +191.9%, children +226.1%, teens +205.3%, `docs/notes/known-reds.txt`). 1981's seniors +28.8%, babies
+  +430.4%.
+- **LongPlaytest at the mends** (the laptop, 2,400 months, every month's audit passed, exit 0): 1.83-3.73% of the
+  households' spending in 1999-2024, all 26 years inside 1-4%, 2002 the dearest. Every month is at an offer, the
+  Diesel Station's in all 12 months of every year; the tariff is 1.18-2.81 times the kept cost a kWh, and a home's
+  spending buys 6,291-12,175 kWh at it. The homes draw 212-273 kWh a month; a real home's 899 would pay 7.38-14.29%
+  (printed, asserted nowhere; HDY1's row). **The control, the merge before these mends (2840be5a4, the laptop): red,
+  9 of the 26 years past 4%** (3.19-5.47%), priced at the Diesel Station too (Coal in 2024, 10 months): the Diesel is
+  the merged path's (0.9.304), not P1-2's, its offer under VOLL there as well. The two cities part from the founding
+  months (the struck dispatch's fallback moves the first tariffs, 7(i)): their first coal plant m1430 against m1454,
+  a later one ordered at $4.72B against $602M. The tariff over the kept cost (1.29-2.53) and the kWh a home's spending
+  buys (6,391-11,064) are close; the homes' draw is not, 321-365 kWh a month against 212-273: the share's level is the
+  draw the path builds, HDY1's subject, and the band's 4% lies inside the path's spread.
+- **Runs at the mends** (the laptop; the box held by UXE2): `--fast` and by name `HomePowerCheck`, `PlantFreightCheck`
+  (exit 0), `HomeMarketCheck` (exit 0); before them the named set (`PowerDispatchCheck`, `PowerPriceCheck`,
+  `PowerDrawCheck`, `SaveFileCheck`, `CausesOfDeathCheck`, `LongPlaytest`, `HomePowerCheck`, `PlantFreightCheck`),
+  new-red only in `PlantFreightCheck` (above), `CausesOfDeathCheck`'s reds main's known. No ALL pick (the
+  orchestrator's 15:56).
