@@ -18,7 +18,8 @@ import java.util.Map;
  * 5. buyers stop past half over their reference;
  * 6. the money: a sale, the servicing, the buyers' cash and the losses each on one line, the audit closed, the
  *    bank's book and capital the same across a sale but for what it books;
- * 7. saves.
+ * 7. the crunch, against the study's table (a bank that sells and one that keeps everything, through a price fall);
+ *    saves are SaveFileCheck's.
  */
 public final class PackageCheck {
     static int fails;
@@ -152,6 +153,8 @@ public final class PackageCheck {
         double gains, servicing, passedInterest, passedLosses;
         double fundBought, fundInterest, fundPrincipal, fundLosses, abroadBought, abroadInterest, abroadPrincipal, abroadLosses;
         double lossInsured, claimsPaid, journal;
+        /** The month's losses on the household loans (the uninsured mortgages written off and the cards charged off), and the bank's provision line. */
+        double homeWritten, cardWritten, provisions;
         /** The home market's, by home kind (uninsured 0, insured 1): the loans taken in, the defaults among them, the loans written off, and the pool as the month left it. */
         final double[] intake = new double[2], defaults = new double[2], written = new double[2], poolNow = new double[2], collected = new double[2];
         /** The packages paid off and dropped in the month, as they stood when it opened. */
@@ -198,6 +201,7 @@ public final class PackageCheck {
             }
             lossInsured = hm.flow(HomeMarket.LOSS_INSURED);
             claimsPaid = bank.getInsuranceClaims();
+            homeWritten = bank.getHomeWrittenOff(); cardWritten = g.getHouseholdBalance().getWrittenOff(); provisions = bank.thisMonth(Bank.Line.PROVISIONS);
             for (TreasuryJournal.Entry e : g.getTreasuryJournalBook().lastMonth()) if (TreasuryJournal.HOME_CLAIMS.equals(e.label())) journal -= e.amount();
             MoneyAudit.Result audit = g.getLastMoneyAudit();
             residual = audit.residual;
@@ -273,10 +277,13 @@ public final class PackageCheck {
     }
 
     /** Every household's homes in arrears, in full: what defaults is the share of them that the market takes (HomeMarket.DEFAULT_RATE). */
-    static void fallBehind(Game g) {
+    static void fallBehind(Game g) { fallBehind(g, 1); }
+
+    /** ...or this share of them. */
+    static void fallBehind(Game g, double share) {
         for (Household c : g.getHouseholdBalance().cells())
             for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet())
-                if (!e.getKey().lost()) e.getValue().behind = e.getValue().homes;
+                if (!e.getKey().lost()) e.getValue().behind = share * e.getValue().homes;
     }
 
     /** The prices of every class of home fall to this share of what they were. */
@@ -555,6 +562,344 @@ public final class PackageCheck {
         check("the money audit closes to the cent in each of " + played.size() + " months of the selling city played on (worst residual " + worstResidual + ")", closed);
     }
 
+    /* ==================== 4, 5 (played) and 7: a bank that sells and a bank that keeps ==================== */
+
+    /**
+     * A played city whose bank keeps this share of each loan it sells (the dial's own, or 1: it keeps every loan, sells none, and its lambda stays 0):
+     * SaveFileCheck.sellingCity's recipe (the owners' village with its households buying homes for three months; then the bank's cash cut to the middle of its
+     * capital band, so its rule binds and it sells below par to lend on; then five months with the fund paid into and ordering), with the retention set
+     * before the first month, so cities built alike with different retentions differ in nothing else.
+     */
+    static Game twin(String label, double retention) { return twin(label, retention, false); }
+
+    /**
+     * ...and, where `settle`, with the months played on from the village, before the households buy, until the cities differ by the dial alone: the founding's months (the builder
+     * plays eighteen before it hands the city over) sold cards at the default retention, those packages live CARD_LIFE months and a kind's lambda is read over a year, so the months
+     * go on until no uninsured or card package sold in or before the month the retention was set is live and a year has passed since. What the founding left of the card
+     * book's laxity decays only as the book turns over, and stays.
+     */
+    static Game twin(String label, double retention, boolean settle) {
+        Game live = SaveFileCheck.quietlyGet(() -> HomeMarketCheck.ownerVillage(label));
+        Bank bank = live.getBank();
+        bank.credit().set(CreditRules.Dial.RETENTION, retention);
+        int set = live.getMonth();
+        for (int guard = 0; settle && guard < 60 && (live.getMonth() < set + LoanPackage.Book.YEAR || soldBefore(live, set)); guard++)
+            SaveFileCheck.quietly(() -> ParkingCheck.play(live, 0));
+        HomeMarketCheck.marketOf(live).setHouseholdBuying(true);
+        SaveFileCheck.quietly(() -> { for (int m = 0; m < 3; m++) ParkingCheck.play(live, 0); });
+        double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
+        bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));
+        SaveFileCheck.quietly(() -> { for (int m = 0; m < 5; m++) { live.fundPayIn(1e12); live.fundBuyPackages(live.getFund().getCash()); ParkingCheck.play(live, 0); } });
+        return live;
+    }
+
+    /** Whether a live uninsured or card package was sold in or before this month. */
+    static boolean soldBefore(Game g, int month) {
+        for (LoanPackage.Sold p : g.getBank().packages().live) if (p.kind != LoanPackage.Kind.INSURED && p.month <= month) return true;
+        return false;
+    }
+
+    /** How many months of default rates the bank's buyers have seen (the same of every kind). */
+    static int seen(Game g) { return g.getBank().packages().cdrCount[LoanPackage.Kind.UNINSURED.ordinal()]; }
+
+    /**
+     * What the home market struck the defaults of the homes in arrears at: every home in arrears in full (fallBehind), then one intake of defaults, and the
+     * share of its arrears that defaulted, of each position that lost any of them. Returns the mean, the spread (highest less lowest) and the number of positions,
+     * of those on an uninsured loan and then of those on an insured one.
+     */
+    static double[] intakeRates(Game g) {
+        fallBehind(g);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        Map<String, Double> was = new HashMap<>();
+        for (Household c : hb.cells()) for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet())
+            if (!e.getKey().lost() && e.getValue().behind > 0) was.put(c.key() + "/" + e.getKey(), e.getValue().behind);
+        HomeMarketCheck.marketOf(g).intakeDefaults(g, hb);
+        double[] sum = new double[2], low = {1, 1}, high = new double[2];
+        int[] n = new int[2];
+        for (Household c : hb.cells()) for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+            Double before = was.get(c.key() + "/" + e.getKey());
+            if (before == null) continue;
+            double r = 1 - e.getValue().behind / before;
+            if (!(r > 0)) continue;                                                // under a rounding of a home: it stayed behind
+            int k = e.getKey().insured() ? 1 : 0;
+            sum[k] += r; low[k] = Math.min(low[k], r); high[k] = Math.max(high[k], r); n[k]++;
+        }
+        return new double[] {n[0] > 0 ? sum[0] / n[0] : Double.NaN, high[0] - low[0], n[0], n[1] > 0 ? sum[1] / n[1] : Double.NaN, high[1] - low[1], n[1]};
+    }
+
+    /** Section 4: a bank that sells loans makes worse ones and approves more of them; one that keeps all of its loans does neither. `selling` and `keeping` are twin cities (twin()). */
+    static void laxity(Game selling, Game keeping) {
+        System.out.println("--- 4. laxity raises defaults by LAX_PD x lambda ---");
+        LoanPackage.Kind uninsured = LoanPackage.Kind.UNINSURED, cards = LoanPackage.Kind.CARDS;
+        Game[] cities = {selling, keeping};
+        String[] name = {"the selling city", "the keeping city"};
+        System.out.printf("   fixture: twin cities from one builder, %d months each; the first's bank keeps %.2f of each loan it sells (RETENTION), the second's keeps %.2f, every loan it makes, so it sells no uninsured or card loan (RETENTION governs those; an insured loan has none to keep) and their lambda stays 0%n",
+                selling.getMonth(), selling.getBank().credit().retention(), keeping.getBank().credit().retention());
+        double[] lambdaU = new double[2], laxityC = new double[2], lambdaC = new double[2];
+        for (int i = 0; i < 2; i++) {
+            LoanPackage.Book b = cities[i].getBank().packages();
+            lambdaU[i] = b.lambda(uninsured); lambdaC[i] = b.lambda(cards); laxityC[i] = b.bookLaxity(cards);
+            System.out.printf("   %s: uninsured lambda %.5f (the book's laxity %.5f), cards lambda %.5f (the book's laxity %.5f), sold to the buyers %.5f uninsured and %.5f of cards%n", name[i],
+                    lambdaU[i], b.bookLaxity(uninsured), lambdaC[i], laxityC[i], b.soldBalance(uninsured), b.soldBalance(cards));
+        }
+        LoanPackage.Book s = selling.getBank().packages(), k = keeping.getBank().packages();
+        check("fixture: the selling city's bank sold uninsured loans over the year (lambda " + lambdaU[0] + "), and its books carry laxity (uninsured " + s.bookLaxity(uninsured) + ", cards " + s.bookLaxity(cards) + "); it sold no card loan in the year (cards lambda " + lambdaC[0] + "): its card buyers' appetite is " + s.appetite(cards),
+                lambdaU[0] > 0 && s.bookLaxity(uninsured) > 0 && s.bookLaxity(cards) > 0);
+        boolean packages = false;
+        for (LoanPackage.Sold p : k.live) packages |= p.kind != LoanPackage.Kind.INSURED;
+        check("fixture: the keeping city's bank sold no uninsured or card loan in the year before: no lambda of either, no uninsured laxity and no package of either (it still sells insured loans, which RETENTION does not govern); the card book's laxity "
+                + k.bookLaxity(cards) + " is what the founding months left, as it decays only as the book turns over", lambdaU[1] == 0 && lambdaC[1] == 0 && k.bookLaxity(uninsured) == 0 && !packages);
+
+        // (c) the approvals widen: an uninsured loan's GDS and TDS by LAX_VOLUME x lambda, a card's access by the same, never past everyone; an insured loan's none
+        for (int i = 0; i < 2; i++) {
+            Game g = cities[i];
+            HomeMarket hm = HomeMarketCheck.marketOf(g);
+            HomeMarket.MonthContext month = new HomeMarket.MonthContext(g, hm.infos(g));
+            double widen = 1 + LoanPackage.LAX_VOLUME * lambdaU[i];
+            close(name[i] + ": the market's approvals are widened by 1 + LAX_VOLUME x the uninsured lambda", month.widen, widen, 1e-12);
+            HomeLoan.Terms terms = new HomeLoan.Terms(500, 0.05, month.rules, month.widen);
+            int insuredTiers = 0, uninsuredTiers = 0;
+            double worst = 0;
+            for (int j = 0; j < HomeLoan.DOWN_TIERS.length; j++) {
+                boolean covered = HomeLoan.insured(HomeLoan.DOWN_TIERS[Math.max(j, month.rules.firstTier())]);
+                double by = covered ? 1 : widen;
+                worst = Math.max(worst, Math.max(Math.abs(terms.gdsAt[j] - month.rules.gds() * by), Math.abs(terms.tdsAt[j] - month.rules.tds() * by)));
+                if (covered) insuredTiers++; else uninsuredTiers++;
+            }
+            check("fixture: some of the down payment steps are insured and some are not (" + insuredTiers + " and " + uninsuredTiers + ")", insuredTiers > 0 && uninsuredTiers > 0);
+            close(name[i] + ": the GDS and TDS limits of the uninsured steps are the rules' x " + widen + ", and the insured steps' the rules' (worst miss)", worst, 0, 1e-12);
+            double missed = 0;
+            for (double lambda : new double[] {lambdaC[i], 0.25, 0.5})
+                for (PayTier tier : new PayTier[] {PayTier.UNSKILLED, PayTier.SKILLED})
+                    for (double shutOut : new double[] {0, 0.3})
+                        missed = Math.max(missed, Math.abs(Bank.cardAccess(4, tier, shutOut, lambda) - Math.min(1, Bank.cardAccess(4, tier, shutOut) * (1 + LoanPackage.LAX_VOLUME * lambda))));
+            close(name[i] + ": card access is the unwidened access x (1 + LAX_VOLUME x lambda), capped at 1, at the city's cards lambda " + lambdaC[i] + " and at 0.25 and 0.5 (worst miss over two tiers and two shut-out shares)", missed, 0, 1e-12);
+        }
+        close("a card lambda of 1 widens the unskilled's access by LAX_VOLUME", Bank.cardAccess(4, PayTier.UNSKILLED, 0, 1), Bank.cardAccess(4, PayTier.UNSKILLED, 0) * (1 + LoanPackage.LAX_VOLUME), 1e-12);
+        close("...and no one's access past everyone: a skilled one's, already " + Bank.CARD_OTHER_ACCESS + ", is 1", Bank.cardAccess(4, PayTier.SKILLED, 0, 1), 1, 0);
+        close("...and with nothing sold it is the access unwidened", Bank.cardAccess(4, PayTier.SKILLED, 0.3, 0), Bank.cardAccess(4, PayTier.SKILLED, 0.3), 0);
+
+        // (b) the card arrears hazard: struck in the month by the cell's stamp of the book's laxity, which a month played carries from the book; twin cells alike but for it
+        for (int i = 0; i < 2; i++) {
+            Game g = cities[i];
+            double laxity = g.getBank().packages().bookLaxity(cards), share = g.getBank().packages().lambda(cards);
+            ParkingCheck.play(g, 0);
+            int cells = 0, stamped = 0;
+            for (Household c : g.getHouseholdBalance().cells()) {
+                if (!(c.households() > 0)) continue;
+                cells++;
+                if (c.cardLaxity == laxity && c.cardSoldShare == share) stamped++;
+            }
+            check(name[i] + ": each of its " + cells + " cells was stamped with the book's laxity " + laxity + " and the cards lambda " + share + " for the month played (" + stamped + " were)", cells > 0 && stamped == cells);
+            WorkingHousehold plain = CardCheck.cell(1, 0, 2, .5), laxed = CardCheck.cell(1, 0, 2, .5);
+            laxed.cardLaxity = laxity;
+            plain.settle(1, 1, 0, .2, .2, .04);
+            laxed.settle(1, 1, 0, .2, .2, .04);
+            check("fixture: a cell that cannot carry its minimum goes into arrears (late share " + plain.lateShare + ", late balance " + plain.lateDebt + ")", plain.lateShare > 0 && plain.lateDebt > 0);
+            close(name[i] + ": a cell with the book's laxity " + laxity + " goes late by (1 + LAX_PD x it) times a cell without, of its holders", laxed.lateShare / plain.lateShare, 1 + LoanPackage.LAX_PD * laxity, 1e-9);
+            close("...and of its balance", laxed.lateDebt / plain.lateDebt, 1 + LoanPackage.LAX_PD * laxity, 1e-9);
+        }
+
+        // (a) the home market's intake of defaults: every home behind, one intake, the share of each position's arrears that defaulted
+        double[] struck = new double[2];
+        for (int i = 0; i < 2; i++) {
+            Game g = cities[i];
+            double laxity = g.getBank().packages().bookLaxity(uninsured);
+            double[] r = intakeRates(g);
+            struck[i] = r[0];
+            System.out.printf("   %s: the book's uninsured laxity %.5f; of the homes behind, %.6f defaulted on %d uninsured positions (spread %.2e), %.6f on %d insured (spread %.2e)%n", name[i], laxity, r[0], (int) r[2], r[1], r[3], (int) r[5], r[4]);
+            check("fixture: homes on uninsured and on insured loans were behind and defaulted in the " + name[i], r[2] > 0 && r[5] > 0);
+            close(name[i] + ": the uninsured default rate is DEFAULT_RATE x (1 + LAX_PD x the book's laxity " + laxity + ")", r[0], HomeMarket.DEFAULT_RATE * (1 + LoanPackage.LAX_PD * laxity), 1e-9);
+            close("...the same for every uninsured position (spread)", r[1], 0, 1e-9);
+            close("...and the insured rate is DEFAULT_RATE, unlaxed", r[3], HomeMarket.DEFAULT_RATE, 1e-9);
+        }
+        check("the selling city's uninsured homes defaulted more than the keeping city's (" + struck[0] + " against " + struck[1] + "), the laxity the one difference between the cities", struck[0] > struck[1]);
+    }
+
+    /** Every household's card balance late in full, as fallBehind() puts its homes in arrears: the month's charge-offs are the late stock's share of the card book. */
+    static void fallBehindCards(Game g) {
+        for (Household c : g.getHouseholdBalance().cells()) { c.lateDebt = c.debt; c.lateShare = c.revolving; }
+    }
+
+    /** The buyers' expected rate of a kind is past STAY_AWAY x their reference (read as at least REFERENCE_FLOOR). */
+    static boolean staysAway(LoanPackage.Book b, LoanPackage.Kind kind) {
+        return b.expect(kind) > LoanPackage.STAY_AWAY * Math.max(LoanPackage.REFERENCE_FLOOR, b.reference(kind));
+    }
+
+    /** ...and past PAY_LESS x it but not STAY_AWAY x it. */
+    static boolean paysLess(LoanPackage.Book b, LoanPackage.Kind kind) {
+        return !staysAway(b, kind) && b.expect(kind) > LoanPackage.PAY_LESS * Math.max(LoanPackage.REFERENCE_FLOOR, b.reference(kind));
+    }
+
+    /** The most months section 5 plays on after the arrears, a walk through the buyers' bands taking about LEARN x (STAY_AWAY - 1) of them. */
+    static final int WALK_MONTHS = 30;
+
+    /** One month of a kind as the buyers saw it: what they expected over their reference, their appetite, the loans made and what was offered of them. */
+    static String view(LoanPackage.Book b, LoanPackage.Kind kind) {
+        return String.format("%s expects %.5f of a reference %.5f (x%.2f), appetite %.3f, lent %.5f, offered %.5f", kind.name().toLowerCase(), b.expect(kind), b.reference(kind),
+                b.expect(kind) / Math.max(LoanPackage.REFERENCE_FLOOR, b.reference(kind)), b.appetite(kind), b.lentMonth(kind), b.offered(kind));
+    }
+
+    /** Section 5, played: a city that sells, played past LEARN months of defaults seen, then every household behind on its home and its card, and the months after. */
+    static void appetitePlayed() {
+        System.out.println("--- 5. buyers stop past half over their reference (played) ---");
+        Game g = twin("package-check-appetite", CreditRules.Dial.RETENTION.initial);
+        Bank bank = g.getBank();
+        double retention = bank.credit().retention();
+        int quiet = 0;
+        while (seen(g) <= LoanPackage.LEARN) { SaveFileCheck.quietly(() -> { g.fundPayIn(1e12); g.fundBuyPackages(g.getFund().getCash()); ParkingCheck.play(g, 0); }); quiet++; }
+        check("fixture: the city has been played past LEARN = " + LoanPackage.LEARN + " months of default rates seen (" + seen(g) + " of them, in month " + g.getMonth() + "; " + quiet + " of them played beyond the builder's)",
+                seen(g) > LoanPackage.LEARN);
+        List<Month> run = new ArrayList<>();
+        LoanPackage.Kind[] kinds = {LoanPackage.Kind.UNINSURED, LoanPackage.Kind.CARDS};
+        Month[] away = new Month[2], band = new Month[2];
+        for (int i = 0; i < WALK_MONTHS && (away[0] == null || away[1] == null || band[0] == null || band[1] == null); i++) {
+            if (i == 0) { crash(g, FALL_TO); fallBehind(g); fallBehindCards(g); }
+            Month m = new Month(g, i % 2 == 0);
+            run.add(m);
+            System.out.printf("   month %d (%d seen): %s | %s | insured lent %.5f, offered %.5f, sold %.5f%n", m.number, seen(g), view(m.now, kinds[0]), view(m.now, kinds[1]),
+                    m.now.lentMonth(LoanPackage.Kind.INSURED), m.now.offered(LoanPackage.Kind.INSURED),
+                    m.now.soldTo(LoanPackage.Kind.INSURED, LoanPackage.Buyer.FUND) + m.now.soldTo(LoanPackage.Kind.INSURED, LoanPackage.Buyer.ABROAD));
+            for (int k = 0; k < 2; k++) {
+                if (!(m.now.lentMonth(kinds[k]) > 0)) continue;
+                if (away[k] == null && staysAway(m.now, kinds[k]) && m.now.lentMonth(LoanPackage.Kind.INSURED) > 0) away[k] = m;
+                if (band[k] == null && paysLess(m.now, kinds[k])) band[k] = m;
+            }
+        }
+        check("fixture: the arrears caused defaults: homes were written off and card balances charged off in the first month (" + run.get(0).homeWritten + " and " + run.get(0).cardWritten + ")",
+                run.get(0).homeWritten > 0 && run.get(0).cardWritten > 0);
+        for (int k = 0; k < 2; k++) {
+            LoanPackage.Kind kind = kinds[k];
+            String what = kind.name().toLowerCase();
+            check("fixture: in some month the buyers' expected rate of " + what + " loans passed STAY_AWAY x their reference while loans of both kinds were made (" + run.size() + " months played)", away[k] != null);
+            if (away[k] != null) {
+                LoanPackage.Book b = away[k].now;
+                check("in month " + away[k].number + " (expected " + b.expect(kind) + " against a reference " + b.reference(kind) + ") the appetite for " + what + " is 0 and none of its " + b.lentMonth(kind) + " loans is offered (offered " + b.offered(kind) + ")",
+                        b.appetite(kind) == 0 && b.offered(kind) == 0);
+                LoanPackage.Kind ins = LoanPackage.Kind.INSURED;
+                double sold = b.soldTo(ins, LoanPackage.Buyer.FUND) + b.soldTo(ins, LoanPackage.Buyer.ABROAD);
+                close("...while the insured loans' offer, " + b.lentMonth(ins) + " lent, is all of OFFER_SHARE of them", b.offered(ins), LoanPackage.OFFER_SHARE * b.lentMonth(ins), tol(b.offered(ins)));
+                check("...and insured packages still sold: " + sold + " of them", sold > 0);
+            }
+            check("fixture: in some month the buyers' expected rate of " + what + " loans was between PAY_LESS and STAY_AWAY x their reference", band[k] != null);
+            if (band[k] != null) {
+                LoanPackage.Book b = band[k].now;
+                check("in month " + band[k].number + " (expected " + b.expect(kind) + " against a reference " + b.reference(kind) + ") the appetite for " + what + " is between 0 and 1 (" + b.appetite(kind) + ")", b.appetite(kind) > 0 && b.appetite(kind) < 1);
+                double want = LoanPackage.OFFER_SHARE * (1 - retention) * b.appetite(kind) * b.lentMonth(kind);
+                close("...and its offer is OFFER_SHARE x (1 - retention " + retention + ") x the appetite x its " + b.lentMonth(kind) + " loans", b.offered(kind), want, tol(want));
+            }
+        }
+    }
+
+    /** The prices of every class of home fall to this share of what they were, as a tenth is the study's rate shock (spec-credit-housing.md 2.5). */
+    static final double FALL_TO = 0.9;
+
+    /** The months after the price fall that homes are in arrears (the market's arrears, whose defaults are the market's). */
+    static final int FALL_MONTHS = 1;
+
+    /** The share of every household's homes in arrears in those months: a tenth, a shock the keeping bank rides out (with every home behind for three months its own capital goes, and its lending with it). */
+    static final double FALL_SHARE = 0.1;
+
+    /** The months played from a settled city (twin()) before the fall, so the lending before it is the mean of some. */
+    static final int BEFORE_MONTHS = 18;
+
+    /** The months played after the fall: a year, in which the buyers' expectation of a burst of defaults, a mean over LEARN months, holds. */
+    static final int AFTER_MONTHS = 12;
+
+    /** One bank's months through section 7: the months played, the first after the fall at `fall`, and what they sum to. */
+    static final class Run {
+        final List<Month> months = new ArrayList<>();
+        int fall, seenAtFall;
+        double retention;
+        /** The new loans of all three kinds, the losses on the household loans (the mortgages written off, the cards charged off) and what the buyers bore of them, the insured losses (the treasury's), the provision line, and what it offered of the uninsured and card loans (the kinds RETENTION governs). */
+        double loans, home, cards, passed, claims, provisions, offered;
+        /** The months the buyers stayed away: loans made, an offer the bank would make (it keeps less than all: a bank that keeps everything would offer none) and none offered; all of them, and after the fall. */
+        int away, awayAfter;
+        /** The mean of the months' new lending before the fall, and its least month after it. */
+        double before, least;
+        int leastMonth;
+
+        static double lending(Month m) {
+            return m.now.lentMonth(LoanPackage.Kind.INSURED) + m.now.lentMonth(LoanPackage.Kind.UNINSURED) + m.now.lentMonth(LoanPackage.Kind.CARDS);
+        }
+
+        double losses() { return home + cards; }
+        double bankShare() { return (losses() - passed) / losses(); }
+
+        void sum() {
+            least = Double.MAX_VALUE;
+            for (int i = 0; i < months.size(); i++) {
+                Month m = months.get(i);
+                loans += lending(m); home += m.homeWritten; cards += m.cardWritten; passed += m.passedLosses; claims += m.claimsPaid; provisions += m.provisions;
+                offered += m.now.offered(LoanPackage.Kind.UNINSURED) + m.now.offered(LoanPackage.Kind.CARDS);
+                boolean stayed = retention < 1 && m.now.lentMonth(LoanPackage.Kind.UNINSURED) > 0 && m.now.offered(LoanPackage.Kind.UNINSURED) == 0;
+                if (stayed) { away++; if (i >= fall) awayAfter++; }
+                if (i < fall) before += lending(m) / fall;
+                else if (lending(m) < least) { least = lending(m); leastMonth = m.number; }
+            }
+        }
+    }
+
+    /**
+     * A settled city (twin()) played through the crunch: BEFORE_MONTHS months, then the prices fall to FALL_TO and FALL_SHARE of every household's homes are in arrears for FALL_MONTHS,
+     * and AFTER_MONTHS in all after the fall. The buyers price a burst of defaults on the last LEARN months against all they have seen, so it passes STAY_AWAY x their
+     * reference once that many months have been seen, which the founding's months and the settling have seen already: the buyers' appetite is the fall's to show.
+     */
+    static Run run(String label, double retention) {
+        Game g = twin(label, retention, true);
+        Run r = new Run();
+        r.retention = g.getBank().credit().retention();
+        for (int i = 0; i < BEFORE_MONTHS; i++) r.months.add(new Month(g, i % 2 == 0));
+        r.fall = r.months.size();
+        r.seenAtFall = seen(g);
+        crash(g, FALL_TO);
+        for (int k = 0; k < AFTER_MONTHS; k++) {
+            if (k < FALL_MONTHS) fallBehind(g, FALL_SHARE);
+            r.months.add(new Month(g, (r.fall + k) % 2 == 0));
+        }
+        r.sum();
+        return r;
+    }
+
+    /** Section 7: a bank that keeps everything and one that sells, through the same fall, against the study's table. */
+    static void crunch() {
+        System.out.println("--- 7. the crunch, against the study's table ---");
+        long t0 = System.nanoTime();
+        Run keeps = run("package-check-keeps", 1), sells = run("package-check-sells", CreditRules.Dial.RETENTION.initial);
+        double seconds = (System.nanoTime() - t0) / 1e9;
+        System.out.println("   the study (2.5, measured): keeps everything: losses 1.84, bank's share 100%, lending at its least 100%, 0 months away; sells half keeping 5% of each: 2.80, 57%, 88%, 30 months");
+        System.out.printf("   fixture: two cities from one builder, %d months each with %d before the fall (every class of home to %.2f of its quote, and %.0f%% of every household's homes in arrears for %d month(s)); the first keeps RETENTION %.2f, the second %.2f; their buyers had seen %d months at the fall, with LEARN = %d%n",
+                keeps.months.size(), keeps.fall, FALL_TO, 100 * FALL_SHARE, FALL_MONTHS, keeps.retention, sells.retention, keeps.seenAtFall, LoanPackage.LEARN);
+        for (int i = 0; i < keeps.months.size(); i++) {
+            Month a = keeps.months.get(i), b = sells.months.get(i);
+            System.out.printf("   month %d%s: keeps lent %.4f, lost %.5f | sells lent %.4f, lost %.5f of which buyers bore %.5f, uninsured appetite %.3f, offered %.5f%n", a.number, i == keeps.fall ? " (the fall)" : "",
+                    Run.lending(a), a.homeWritten + a.cardWritten, Run.lending(b), b.homeWritten + b.cardWritten, b.passedLosses, b.now.appetite(LoanPackage.Kind.UNINSURED), b.now.offered(LoanPackage.Kind.UNINSURED));
+        }
+        String[] names = {"keeps everything", "sells, keeps " + (int) Math.round(100 * sells.retention) + "% of each"};
+        Run[] banks = {keeps, sells};
+        for (int i = 0; i < 2; i++) {
+            Run r = banks[i];
+            System.out.printf("   %s: credit losses %.3f%% of the %.4f loans made; the bank bore %.1f%% (wrote off %.5f uninsured mortgages and %.5f cards, the buyers bore %.5f; provision line %.5f); the treasury bore %.5f more on insured loans; the buyers stayed away %d months (%d after the fall); new lending at its least %.1f%% of before the fall (%.5f in month %d against %.5f)%n",
+                    names[i], 100 * r.losses() / r.loans, r.loans, 100 * r.bankShare(), r.home, r.cards, r.passed, r.provisions, r.claims, r.away, r.awayAfter, 100 * r.least / r.before, r.least, r.leastMonth, r.before);
+        }
+        System.out.printf("   the run's seconds: %.1f%n", seconds);
+        check("fixture: both banks made loans and lost some in the run (losses " + keeps.losses() + " and " + sells.losses() + " of loans " + keeps.loans + " and " + sells.loans + ")",
+                keeps.loans > 0 && sells.loans > 0 && keeps.losses() > 0 && sells.losses() > 0);
+        check("the buyers bore no more than was lost (the keeping bank " + keeps.passed + " of " + keeps.losses() + ", the selling " + sells.passed + " of " + sells.losses() + ")",
+                keeps.passed <= keeps.losses() && sells.passed <= sells.losses());
+        check("the keeping bank bears all its losses: its buyers bore none (" + keeps.passed + "), and it offered them no uninsured or card loan (" + keeps.offered + ")", keeps.passed == 0 && keeps.offered == 0);
+        check("...and its buyers never stayed away (" + keeps.away + " months)", keeps.away == 0);
+        check("the selling bank bears less than all its losses: its share " + sells.bankShare() + " (the buyers bore " + sells.passed + ")", sells.passed > 0 && sells.bankShare() < 1);
+        // Read, not asserted: the study's table has the selling bank's losses half again the keeping bank's (2.80 against 1.84), but here the only
+        // lift is the laxity's 1 + LAX_PD x its book's laxity (a few percent at this city's), and a harder fall turns it: the selling bank's lending
+        // collapses first, and the loans it then makes are fewer and later. The notes carry the reading against the table.
+        System.out.printf("   read, not asserted: the selling bank's losses per loan made %.5f against the keeping bank's %.5f (%+.1f%%)%n",
+                sells.losses() / sells.loans, keeps.losses() / keeps.loans, 100 * ((sells.losses() / sells.loans) / (keeps.losses() / keeps.loans) - 1));
+        check("its new lending at its least fell further than the keeping bank's: " + sells.least / sells.before + " of before against " + keeps.least / keeps.before,
+                sells.least / sells.before < keeps.least / keeps.before);
+        check("its buyers stayed away some month after the fall (" + sells.awayAfter + " months)", sells.awayAfter > 0);
+    }
+
     public static void main(String[] args) {
         prices();
         Game selling = SaveFileCheck.sellingCity("package-check-selling");
@@ -564,10 +909,12 @@ public final class PackageCheck {
         List<Month> fall = afterAFall(fallen);
         passThrough(months, fallen);
         shortSales(fall);
-        // section 4: the laxity (a later slice)
+        laxity(twin("package-check-lax-sells", CreditRules.Dial.RETENTION.initial, true), twin("package-check-lax-keeps", 1, true));
         appetite();
+        appetitePlayed();
         money(months, fall, fallen);
-        // section 7: saves (SaveFileCheck's packagesCrossASave)
+        crunch();
+        // saves are SaveFileCheck's (packagesCrossASave)
         System.out.println("PackageCheck: " + fails + " failures");
         System.exit(fails == 0 ? 0 : 1);
     }

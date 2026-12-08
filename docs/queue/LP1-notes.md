@@ -61,3 +61,60 @@ study's packages.py is the only model of a sale. HO4's notes leave the retention
   holders' (the slice passed it on); the fund's hand buys only where the bank sells at all (par or better, or the
   capital rule binding), not at any price; the book, the fund's package sums and abroad's are redenominated with the
   bank's (the slice left the book out of `Bank.redenominate`).
+- **B2 (Sonnet):** the card packages (a share of the card book for CARD_LIFE 24 months, bought back at par), the
+  laxity's effects (the uninsured default rate on intake and the card arrears hazard x (1 + LAX_PD x laxity); the
+  uninsured GDS/TDS limits and the card access widened by LAX_VOLUME x lambda, the access capped at 1), the bank's card
+  allowance on the share of the card book it keeps (`Game.keptLossAllowance`), RETENTION's own line on Policy
+  ("LOANS THE BANK SELLS"). Review: nothing changed. ★ `PolicyPreview` and `HousingView` show the unwidened terms (the
+  rule as the player sets it, not the laxity the bank adds): a preview of the dial, not of the bank.
+- **C (Sonnet):** the book saved whole (`DataSave.loanPackages`, beside HO1's contracts), the fund's package sums in its
+  state's spare slots, abroad's stock at `PACKAGES_HELD_SLOT`; an old save loads with none; no format bump (2.9).
+  SaveFileCheck's LP1 section on a city selling all three kinds to both buyers. Review changed: the book's "under a
+  cent" was 0.01 in the books' thousands; it is the audit's cent (`MoneyAudit.CENT`). ★ A month's loss on a sale (a
+  gain below zero) loads; any other negative figure refuses the book whole.
+- **D1, D2 (Sonnet): PackageCheck 2, 3, 4, 5 played, 6, 7** on `SaveFileCheck.sellingCity` and twin cities that keep
+  everything (RETENTION 1): to 1e-9, never past the cent. 2: 150 package-months, gross interest plus principal less
+  the pool's payment is lent x `Contract.pays` (worst 6e-17); principal + losses + balance + in the market is the
+  balance sold, every kind. 3: a price fall's insured claim, 0.98239, paid by the treasury; five insured packages
+  held 0.1468 of the pool and lost nothing; the uninsured holders bore their claim's share of 0.9149 written off.
+  4: the uninsured intake rate 0.113641 = 1/9 x (1 + 0.25 x 0.0827) on the seller, 1/9 on the keeper; the card hazard
+  x (1 + LAX_PD x laxity) on 85 cells; the widening 1.0501. 5: past LEARN months, a fall: uninsured and cards stay
+  away (offer 0, loans made) while insured sells; the band months at appetite 0.833 and 0.774. 6: a sale moves
+  equity by its gain alone, the four lines are the book's tallies, the audit closes all 13 months (worst 5e-11).
+  Review changed: 7's "losses per loan made no lower" is read, not asserted (below).
+
+## Measured first (the study's 6, item 4) and checked against reality
+**The crunch, against 2.5's table** (PackageCheck 7: twin village cities, the selling bank's capital rule binding,
+then quotes to 0.9 and a tenth of every household's homes behind for one month, 12 months on):
+
+| bank | credit losses / loans made | bank's share | months buyers stayed away | its lending at its least |
+|---|---|---|---|---|
+| keeps everything (RETENTION 1) | 0.552% | 100% | 0 | 54.7% of before |
+| sells, keeps 5% | 0.573% | 79.5% | 12, all after the fall | 42.5% of before |
+| the study's "sells half, keeps 5%" | 2.80 against 1.84 | 57% | 30 | 88% against 100% |
+
+The directions are the table's: the seller bears less of its losses, its buyers leave after the fall, and its lending falls
+further. The size is not: its losses are 3.8% over the keeper's, not 52%. The only lift here is LAX_PD x the book's
+laxity (0.16 at this city), because ★ the study's x(1 + 4 lambda) on a price fall is not built: the game's defaults come
+from owners' cash, with no price-fall term to multiply. A harder fall (every home behind) turns even that, because the
+seller's lending collapses first (9.7% of before against 52%). So 7 asserts the directions and prints the losses.
+★ FALL_SHARE 0.1 (a tenth behind for one month) is the check's fall: it is the study's shock size (prices down a tenth).
+
+**Ordinary play** (a probe on LongPlaytest's Medellín city, 360 months, nothing forced):
+- Share of new loans sold: insured 44.0% (50.0% a year once the price is at par, years 6-30); uninsured 29.3% and cards
+  32.4% (47.5% at most, OFFER_SHARE x (1 - RETENTION)). At year 30, sold balances are 29% of insured mortgages, 28% of
+  uninsured ones and 42% of the card book. Abroad holds 416, the fund 109 (the fund buys nothing until the player pays
+  it in).
+- The capital rule bound in 131 of 360 months, none before year 16. It is the uninsured sale's usual trigger, because
+  an uninsured package prices just under par (99.76 on the village).
+- Buyers stayed away from uninsured loans for 107 months (years 7-13 and 20-22) and from cards for 94 (years 6-8 and
+  21-22, with shorter spells), with no shock. A young city's defaults run above its own history: 0.0213 expected
+  against a reference of 0.0124 in year 20, 1.7 times, past STAY_AWAY's 1.5.
+- ★ Kept as the study's rule. Real buyers stay away for years: US private-label issuance averaged $368.7bn a year in
+  2001-07 and $9.6bn in 2008-14 (SIFMA, "The US private label MBS market in 2015"), while agency and insured pools
+  never stopped, which is the game's insured line.
+- **Reality on the share sold.** The US has 64% of 1-4 family mortgages in agency pools and 3.8% in private-label ones
+  (21.6% at the 2007 peak) [S22]. Canada's insured pools are about 12% of its mortgages, not verified [the study].
+  The game's 29% insured and 28% uninsured sit between the two countries and well under the US private-label peak.
+  The card book's 42% is near what US card pools held before FAS 166/167 put them back on banks' books in 2010; I
+  did not find that share on a primary page, so it is not a target.
