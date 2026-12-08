@@ -88,8 +88,20 @@ years and 27.3 months (2.4 owners, 9.1 listed, 0.33 sold).
   2019 one 4.0, and its series' low (from memory, not a source here) was about 1.6 in early 2022. The city's 1.3-1.6
   is a tight seller's market, at the edge of the real range; the hamlet's 27 months is the far side, a few homes with
   rare buyers, which small real markets also show.
-- **Verdict:** both measures fall inside what real markets show; the city's market is tight. That is HO1's and HO2's
-  listing and turnover, not this batch's; nothing queued, recorded for the next home-market tuning.
+- **The 1900 city is outside both ranges.** PagePictures' playtest city (LongPlaytest's 1900 town) at month 1202,
+  February 2000, as THEIR HOMES draws it: 18% own (564 of 3,212 households); a home costs $11.6k at the quotes and sold
+  at $6,117 this month, against $41.4k of gross pay a household a year (the city's month: wages $11.1M over 3,212
+  households, so the divisor is right), **price over pay 0.3 years**; **1,225 homes listed against 3.2 sold, 380
+  months' supply**. A home sells for under two years of a single adult's rent ($301 a month). No real market prices a
+  home at a third of a year's pay (Demographia's most affordable major market is 3.2), and no national months' supply
+  reaches a year. The cause is queued: **VB1** (R1g-H) found the 1900 town's homes cost their owners 1.05-3.0 times
+  their rent to keep, "so no home can be bought at any price"; a home worth less to hold than its rent sells for
+  little and waits. The view reads the model's figures (HousingViewCheck 7 reconciles the listings to the inventory);
+  the page shows the market as it is.
+- **Verdict:** the today-founded city reads inside the real ranges, at their tight edge. The 1900 city reads far
+  outside them, which is VB1's (queued, unbuilt). Nothing is HO5's to change. For VB1: THEIR HOMES now shows price over
+  pay and months' supply, and a probe reads them from `HousingView.homes(g).market()` (`priceOverIncome()`,
+  `monthsForSale()`), so VB1 can be measured against Demographia's 3-5 and NAHB's 4.5-6.
 
 Sources: [Demographia International Housing Affordability 2025](https://blogs.chapman.edu/wp-content/uploads/sites/56/2025/06/Demographic-International-Housing-Affordability-2025.pdf),
 [2026 edition](https://blogs.chapman.edu/wp-content/uploads/sites/56/2026/05/Demographia-International-Housing-Affordability-2026-Edition-1.pdf),
