@@ -163,6 +163,42 @@ sources and confirms both causes and both mends at the cause. ★ I took its one
 ladder) made its labels with the same listener as `Kept.newLabel()`, written out inline; it now calls `Kept.newLabel()`. The
 code that runs is the same, so nothing moves. BooksPanelCheck (the ladder's harness) and KeptTextCheck are green on the laptop.
 
+**The ALL dry run** (`/home/jerus/cbs/runs/cbs-gate-KLB1-yRtSLhAk`, at 217ee8fdf, the box, ALL 316 harnesses, 4,009 s) exits 1
+on one NEW line:
+- KeptCheck "Government in the panel, Overview: ...its 2 fold toggles are the same nodes after every month (3 of 4) and stay shut
+  (4 of 4)".
+
+Everything else is green or a known red of main's. KeptCheck has 7,878 OK lines and this 1 FAIL. KeptCheck 31 and every section 41
+line are OK, and so are SectorPictureCheck and KeptTextCheck. With the KGF1 row below, `known-reds.sh KLB1` exits 0. The kept suite
+log, judged again (`CBS_REJUDGE=1 ./batch-check.sh --judge`), exits 3: known reds only, 12 harnesses.
+
+★ **The red is main's, on HO2's path, and deterministic. KGF1 is queued for it, and this batch carries its known-reds row.** The
+trace ran KeptCheck twice on the box, side by side in scratch clones: at main df3cb0b41 and at this tip, each with one print added,
+the fold toggles' words in a month the set changes. Both runs print the same thing, word for word, apart from the node hashes:
+
+    KLB1 toggles, Government in the panel, Overview, month 7092: were [details ▸  the bridge, line by line, details ▸  the
+    treasury's month, line by line], now [details ▸  nothing to give back now: what three ways of it would cost, details ▸  the
+    bridge, line by line, details ▸  the treasury's month, line by line]
+
+Both end with 7,878 OK and the same 1 FAIL, as do the dry run and HO5's control on main (~/cbs/scratch/HO5-ctl-out). So two runs
+of one commit do not differ, and nothing nondeterministic reaches the city. GovernmentScreen's wealth card shows "nothing to give
+back now" as a fold only while `GovernmentView.band()` is BROKE or THIN; otherwise the three ways back stand open (UX10). At month
+7092 the city's band falls into THIN or BROKE, the fold comes onto the page, and the toggle set goes from 2 to 3. The page is right
+to gain it. The check asks that the set never change across its 4 months, a premise the fixture does not cause.
+
+KMW1's gate, before HO2, had 3 toggles, the same all 4 months. No gate ran KeptCheck on df3cb0b41's tree, because it is in
+AllChecks.NIGHTLY and an ALL pick skips it, so HO2's path moving the city here went unseen until HO5 and this dry run.
+KGF1 (in the ship file's queued rows, the orchestrator's id, first written by HO5) is a test-only restatement by the check-reality
+rule: the toggles on the page both months are the same nodes, as the parts are, or the city held in one band.
+
+The two trace clones were removed after; the lines above are their record. The laptop meets the same class, red on main's
+laptop control too (section 5's first paragraph: 3 toggles, and "Government wide, every fold open").
+
+**KCP1's rows.** In both traces, main df3cb0b41 on the box has every KeptCheck 41 line OK, and KeptCheck 31 too. KCP1's two rows
+(known-reds 105 and 106), written on HO2's dry-run path at month 1316, do not reproduce on main's own city on the box. KLB1 still
+leaves KCP1 queued (section 4: the gauge's skipped layout is real, and only a stalled month causes it), but the rows match nothing
+on main today.
+
 ## 6. Timing
 
 **The mend against main (KeptTimingCheck.pageCost, laptop).** The driver is target/ab's Klb1Ab, a scratch class outside the tracked
@@ -244,8 +280,9 @@ not where the words stand: KeptTextCheck's pixel lines show the words the same p
 
 ## 8. Where it stands
 
-2026-12-08 03:18: REV-KLB1 says SHIP, its nit taken (1c9b43021), and the hard timing is green on the box (section 6). The ALL dry run
-at 1c9b43021's tree waits for the orchestrator's go after the laptop's 05:00 restart. Nothing runs, on the laptop or the box.
+2026-12-08 07:15: REV-KLB1 says SHIP, its nit taken (1c9b43021), and the hard timing is green on the box (section 6). The ALL dry run
+(yRtSLhAk, at 217ee8fdf) is red only on main's KGF1 line (section 5). That line has its known-reds row and its queued row in the
+ship file, and the rejudge exits 3. The ship file carries the gate-run line. Nothing runs, on the laptop or the box.
 
 ## For the manual
 
