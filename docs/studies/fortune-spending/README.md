@@ -26,6 +26,11 @@ its monthly average divided by that same year's GDP. The headline is
 the median annual ratio from m240 to m2400, not the ratio of medians.
 The seed-0 old-city window is m2400–3996. All annual observations are
 retained beside this note; the monthly files and logs stay in scratch.
+LQ1's seed-0 **main headline** used the longer m240–3996 window (314
+annual observations); its prototype comparisons already used m240–2400
+(181). We retain the full-window convention as a fifth table row, rather
+than attributing a changed window's effect to main. The year ending
+m2400 belongs to both the common and old-city windows.
 Annual audit diagnostic columns retain the maximum absolute monthly
 error, rather than summing relative errors. Both money laws are checked
 against each original monthly observation.

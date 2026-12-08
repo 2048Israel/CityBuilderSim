@@ -170,3 +170,19 @@ Its executable laws separately require zero retained household cash,
 zero world cash change and unchanged C/GDP amounts. All four hold on
 the first 3988 complete seed-0 monthly observations; the final report
 will apply them to every retained city/month as well as the generic books.
+
+## Matching the earlier study's method
+
+The helper verifies identical annual conventions: sum twelve monthly
+flows, average stocks, divide by that year's GDP, then median the yearly
+ratios. LQ1's main seed-0 headline uses m240–3996 (314 years), however;
+its prototypes and LQ3's common three-city window use m240–2400 (181).
+The report therefore adds the full earlier seed-0 window as a fifth
+comparison, alongside m2400–3996 (134 years). No window difference is
+silently attributed to a shipped batch. The year ending2400 overlaps.
+Both probes compare live counter/meal bills with published GDP after
+the retail statement strike; it is the same booking seam, not a claim
+of transaction-perfect C-component alignment. The new plan-time wealth
+observation, paid pro-rata convention and corrected partial-lockout gate
+also differ from the old closing-stock/wanted-gated readings; they are
+not used to claim that the model's consumption formulas changed.

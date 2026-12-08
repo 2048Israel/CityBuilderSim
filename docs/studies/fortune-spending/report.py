@@ -52,6 +52,7 @@ for name in ('seed0', 'seed1', 'rotterdam'):
     windows = {'m240-2400':[x for x in years if 240 <= x['month'] <= 2400]}
     if name == 'seed0':
         windows['m2400-3996'] = [x for x in years if 2400 <= x['month'] <= 3996]
+        windows['m240-3996'] = [x for x in years if 240 <= x['month'] <= 3996]
     quotes = [r['luxLanded']/r['luxPrice'] for r in rows]
     case = {'sha256':hashlib.sha256(path.read_bytes()).hexdigest(), 'months':len(rows),
             'procurementQuoteRatioRange':[min(quotes),max(quotes)],
@@ -107,7 +108,8 @@ receipt = {'mainCommit':(source/'main.txt').read_text().strip(),
            'rawCsvSha256':{name:case['sha256'] for name,case in summary.items()}}
 (out/'provenance.json').write_text(json.dumps(receipt,indent=2)+'\n', encoding='utf-8',newline='\n')
 labels = [('seed0','m240-2400','seed 0'),('seed1','m240-2400','seed 1'),
-          ('rotterdam','m240-2400','Rotterdam'),('seed0','m2400-3996','seed 0, old')]
+          ('rotterdam','m240-2400','Rotterdam'),('seed0','m2400-3996','seed 0, old'),
+          ('seed0','m240-3996','seed 0, LQ1 full-window convention')]
 lines = ['# Current-main measurements', '',
          'Median annual ratios; flows summed before division, stocks averaged. Source: the adjacent annual CSVs and summary.json. Percentages below are percentages of native GDP unless a column says otherwise. Separate component medians need not sum to 100%; the underlying monthly GDP identities are checked.', '',
          '| city/window | C | counter paid | meals paid | desired wealth term | spending base, years GDP |',
