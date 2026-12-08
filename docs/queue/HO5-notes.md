@@ -1,0 +1,116 @@
+# HO5 - the home market and the household's books on the screens (notes)
+
+The row (QUEUE.md): HO3, the screens, split from HO2: the Household money page's tenure and home market (price, price
+over income, sales, months for sale, the stage traders) and the Bank tab's card and mortgage books, through Kept, on
+REU1's HousingView extended where a figure is missing (the study's HomeMarketView is that view). Designed in
+`docs/studies/spec-credit-housing.md` §2.4 and §7 (the HO3 row) and `docs/queue/HO2-notes.md` §5. Cut from main
+df3cb0b41 (HO2, 0.9.300). UI only: no model figure moves, the playtest's trace is main's.
+
+## 1. What changed
+
+- **`HousingView.homes(game)`** (the study's HomeMarketView, a new banner section at the foot of REU1's view): one
+  record, `Homes(view, owning, market, credit)`, every figure a sum of public getters.
+  - `Owning`: households and owners in all and by stage (young, established, retired, others), the mortgages owed
+    (insured, not insured, on homes lost and for sale), the book's weighted rate and payment, the homes owned and
+    behind, the arrears (loan, fee, tax and cost owed), the homes' value at the month's quotes, and from those the
+    share who own, the loan to value and the share behind. Read from `HouseholdBalance.cells()`,
+    `Household.homePositions()` and `HomeMarket.quote`.
+  - `Market`: the price (the homes-weighted mean quote over REU1's classes), the month's sales (homes, value, the
+    price they sold at), the homes listed, the households' gross income a year, the stage traders (STAGE_HOMES,
+    seeking, bought, kept, traded up and down, the net), and today's new-loan rates, insured and not. From these,
+    price over income and months for sale (listed over sold, infinite when none sold).
+  - `Credit`: the card book, its rate and cap, the late and the allowance set aside, the month's drawn, repaid and
+    charged off, the bank's stage; the mortgage book, insured part, the cohorts' loans, the month's lent, repaid,
+    interest and written off, the city insurance's claims and the homes sold in default.
+- **Household money (`ui/PeopleScreen`), THEIR HOMES** after HOUSEHOLD DEBT, wide and in the panel: four figures
+  (OWN THEIR HOME, A HOME COSTS, PRICE OVER PAY, HOMES SOLD with the months' supply), WHO OWNS, BY STAGE (a bar a
+  stage with a tick at the share who would own, `HomeMarket.WANT_*`), the owners' book in a sentence (what they owe, at
+  what rate, the loan to value, who is behind) and the stage traders in a sentence (who moved on, traded up or down).
+  Pure builders (`homeFigures`, `homeStages`, `ownersBook`, `movingOn`) feed both the page and the harnesses.
+- **The Bank's Lending (`ui/BankScreen`)**, under the borrowers: THE FAMILIES' CARDS (the book, its rate under its
+  cap, late, set aside, drawn, repaid, discharged in bankruptcy) and THE FAMILIES' MORTGAGES (insured and not, owed by
+  owners and on homes for sale, its rate and today's new loan, loan to value, homes behind, arrears, the month's
+  lent, repaid and interest, homes sold in default, lost, claimed from the city's insurance), side by side wide, a
+  column in the panel. The families' card keeps its big figure and the split (credit lines, homes, insured); its
+  month lines moved to the two books' cards. A scroll target `#householdBooks`.
+- **Harnesses**: HousingViewCheck 11-13 (new), MoneyPagesCheck 17 (new), KeptCheck 115 (new); KeptBench gains the
+  hands section 115 reads (`homeFigures`, `homeStageWords`, `homeSentences`, `shownWords`, `shownNode`).
+
+## 2. The calls (★, each with its recommendation taken)
+
+- ★1 **HousingView extended, no second view.** The brief's rule: REU1's view already holds the classes, the listings
+  and the sales by seller; `homes()` reads `of(game)` for those and adds the owners, the market and the books.
+- ★2 **A home's price is the homes-weighted mean of the classes' quotes**, what the city's homes cost at the month's
+  price; the month's sale price is thin and absent in a month with no sale, so it stands beside as "sold at".
+- ★3 **Price over income divides by the city's gross pay a household**: (wages + pensions) × 12 over the households,
+  `HouseholdAccounts.getWages()` and `getPensions()`, rather than HomeMarket's private shopping gross (a new model
+  getter in a UI batch). It is a mean, where the real measure's is a median (§4).
+- ★4 **Months for sale is the months' supply**, the realtors' measure: the homes listed over the homes sold this month,
+  "no sale this month" when none sold.
+- ★5 **Stages are `DebtStatistics.stage`'s**, senior and elder folded into Retired, as the debt survey above them
+  reads; each bar's tick is the share that would own (`HomeMarket.WANT_*`).
+- ★6 **Each figure said once on Lending**: the families' card keeps the total and its split; the month's lines moved
+  to the two books' cards. The two cards are drawn while the bank lends to families (a household book, or owned
+  homes), as the cards beside them are.
+- ★7 **`HousingView.homes()` read once a draw** on each page: sums over the cells and their positions.
+- ★8 **HousingViewCheck 13 reports the month's natural defaults sold, and `defaultSold()` causes one**: the trading
+  city's 1.3e-6 of a home in default is the model's chance, and another batch's move could make it zero.
+- ★9 **KeptCheck 115 runs after `ux20GovernmentKept`**: it plays four months, so only `ux20ServicesKept`, which plays
+  the most and reads nothing of the path, comes after it; every earlier section's city is main's.
+
+## 3. Found in passing
+
+- **The debt survey has no mortgages** (queued as HO6 in the ship file): `DebtStatistics.amount` and `holding` return
+  0 for `Kind.MORTGAGE` ("owner mortgages arrive with HO1, so those books are zero"), and DebtStatisticsCheck asserts
+  "owner mortgages await HO1". HO1 shipped, so Household money's debt survey says no family owes on a home while THEIR
+  HOMES, just below, says they do. Not HO5's: the survey is a model statistic with its own harness and the history's
+  series, and the fix reads `Household.homePositions()` into it.
+- **Lending's place moved 2 px at month 634** at a mid-page scroll in KeptCheck's bench, from the borrowers' rows (WHO
+  OWES IT, main's) above the new cards, not from them. Section 115 asserts the scroll at the foot, where it holds.
+- **Few own on the played cities**: 15% of KeptCheck's city at month 605 (431 of 2,860 households), the model's state
+  (HO1, HO2: the young want 36%, the established 68%, the retired 80%). HO5 shows it; the stage bars set the share
+  beside the wanted share, so the gap reads on the page.
+
+## 4. Reality: price over income and months for sale
+
+The city (KeptCheck's played city, section 115's two passes): **price over pay 5.9 and 5.6 years** ($97.2k and $90.7k a
+home against $16.5k and $16.0k a household a year); **months' supply 1.6 and 1.3** (5.0 listed against 3.2 sold; 3.9
+against 3.0). The fixtures: the trading village 10.4 years and 2.9 months; HousingViewCheck's small played city 11.4
+years and 27.3 months (2.4 owners, 9.1 listed, 0.33 sold).
+
+- **Price over income.** Demographia's median multiple (median house price over median gross household income),
+  2025 edition (third quarter of 2024; Chapman University): affordable 3.0 and under, moderately unaffordable to 4.0,
+  seriously to 5.0, severely to 8.9, impossibly 9.0 and over. Pittsburgh, the most affordable major US market, 3.2;
+  San Francisco 9.4 in the 2026 edition. The city's 5.6-5.9 sits at the low end of "severely unaffordable", about a
+  large North American market's level: inside the real range. The city's divisor is a mean (★3), above the median, so
+  on a median the city would read somewhat dearer still. The villages' 10-11 are fixtures of a few homes.
+- **Months' supply.** NAHB, on NAR's figures, calls 4.5 to 6 months balanced; NAR's 2026 readings ran 4.5 to 5.1, its
+  2019 one 4.0, and its series' low (from memory, not a source here) was about 1.6 in early 2022. The city's 1.3-1.6
+  is a tight seller's market, at the edge of the real range; the hamlet's 27 months is the far side, a few homes with
+  rare buyers, which small real markets also show.
+- **Verdict:** both measures fall inside what real markets show; the city's market is tight. That is HO1's and HO2's
+  listing and turnover, not this batch's; nothing queued, recorded for the next home-market tuning.
+
+Sources: [Demographia International Housing Affordability 2025](https://blogs.chapman.edu/wp-content/uploads/sites/56/2025/06/Demographic-International-Housing-Affordability-2025.pdf),
+[2026 edition](https://blogs.chapman.edu/wp-content/uploads/sites/56/2026/05/Demographia-International-Housing-Affordability-2026-Edition-1.pdf),
+[NAHB on NAR's September 2026 sales](https://eyeonhousing.org/2026/10/existing-home-sales-increased-in-september/),
+[NAR existing-home sales](https://www.nar.realtor/newsroom/existing-home-sales-increased-1-5-in-september-according-to-nar-report).
+
+## 5. Checks
+
+(filled in as they run)
+
+## For the manual
+
+- **Household money, THEIR HOMES.** Under the families' debt: how many own their home and how many rent; what a home
+  costs at this month's price, and what the month's sales went for; how many years of a household's gross pay a home
+  costs; how many homes sold this month, how many are for sale, and how many months those would take to sell at this
+  month's pace. Then who owns by stage of life (young, established, retired), each bar against the share who would
+  like to own; what the owners owe on their homes, at what rate, against what the homes are worth, and how many are
+  behind; and which owners moved on this month, trading up or down a door as their family changed.
+- **The Bank, Lending: the families' two books.** Under the borrowers: THE FAMILIES' CARDS, what families owe on
+  their credit lines, its rate today under the city's cap, how much is late, what the bank has set aside against it,
+  and the month's drawing, repaying and bankruptcies; and THE FAMILIES' MORTGAGES, what owners owe on their homes,
+  the part the city insures, the book's rate and a new loan's, the loan to value, the homes behind and the arrears,
+  the month's lending, repayment and interest, the homes sold in default, and what was lost or claimed from the
+  city's insurance.
