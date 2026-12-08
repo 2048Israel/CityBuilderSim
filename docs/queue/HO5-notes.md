@@ -6,6 +6,15 @@ REU1's HousingView extended where a figure is missing (the study's HomeMarketVie
 `docs/studies/spec-credit-housing.md` §2.4 and §7 (the HO3 row) and `docs/queue/HO2-notes.md` §5. Cut from main
 df3cb0b41 (HO2, 0.9.300). UI only: no model figure moves, the playtest's trace is main's.
 
+## 0. Where it stands (03:05, before the laptop's 05:00 restart)
+
+The code is final (ad05d419b view, 7a81bb10c HousingViewCheck, 595072dbd screens, 627cb9325 KeptCheck 115 and
+MoneyPagesCheck 17); notes, ship file (provisional), tree and maps committed and pushed. The pick (`--pick`, 37
+harnesses, on the laptop: the box had MA3's dry run) started 00:58. Green so far: AlertsCheck BankCheck
+BorrowScreenCheck CentralBankCheck CurrencyCheck FinancesPanelCheck FormatsCheck HistoryCheck MapCheck RankingsCheck
+SaveFileCheck ShortSellingCheck StepsCheck; KeptCheck running. After the boot: the pick's harnesses with no log, by name;
+`--fast`; then "HO5 mends at". Owed before ready: the box's `--timing KeptTimingCheck` in a scratch clone.
+
 ## 1. What changed
 
 - **`HousingView.homes(game)`** (the study's HomeMarketView, a new banner section at the foot of REU1's view): one
