@@ -1,0 +1,19 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (10s)
+box       KCP1's check runs on gatebox
+kex_exchange_identification: read: Connection reset by peer
+Connection reset by 140.82.112.4 port 22
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+box       the box cannot make a clone of ef595d4d70380159000e96fb10d3aeea381c7a73
+box       jerus@192.168.0.16 gave no verdict (a dropped connection stops the run there); this check runs on the laptop (34% committed), one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1
+suite     FAILED - incomplete log or unreadable summary/headers: target\checks\suite.txt
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      3 changed (0 of them the generated docs)
+     M docs/studies/kcp1/checks/p1-payer-pre-PW8-owned-jvms.json
+     M docs/studies/kcp1/checks/p1-payer-pre-PW8-partial.txt
+     M docs/studies/kcp1/checks/p1-payer-pre-PW8-stop.json

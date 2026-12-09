@@ -736,6 +736,16 @@ Post-PW8 `--fast` exits 0: compile 97 s, maps regenerated, Stale 0 firm /
 launcher 32732 started no wrapper or JVM and was stopped by its verified PID.
 The full affected KeptCheck is next on the reserved box.
 
+The first post-PW8 box attempt (`p1w-full`, launcher 9132, 34.38%) could
+not clone its snapshot: GitHub SSH reset the connection. Batch-check fell
+back to the laptop. Before retrying, I verified and stopped only owned
+AllChecks 12636 (11:42:32.995, parent 11048, itself under the owned
+batch-check 16224); its wrapper closed exit 1/incomplete, Stale 0 firm.
+This infrastructure retry supplies no harness verdict. The fresh `p1x`
+wrapper starts at 11:44:50, launcher 31276, admission 35.01%, source
+`3a0e06b4e`; it explicitly selects the installed headless software backend
+also used by the box, including if the automatic laptop fallback is needed.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical

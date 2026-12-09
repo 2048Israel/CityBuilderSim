@@ -1,0 +1,8 @@
+{
+    "at":  "2026-12-09T11:43:37.2878021-04:00",
+    "pid":  12636,
+    "parent":  11048,
+    "creation":  "2026-12-09T11:42:32.9958620-04:00",
+    "reason":  "Own first PW8 full run: GitHub clone reset caused unwanted laptop fallback; stop for box retry",
+    "verdict":  "incomplete, not a test result"
+}
