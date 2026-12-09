@@ -684,6 +684,27 @@ or tolerance; the runner makes an unavailable toolkit red. Launcher 25624
 started at 10:22:40, admission 36.17%; this full unmutated run remains
 pending before handoff. No other check or helper JVM runs beside it.
 
+The closed revised focused evidence is retained whole as
+`checks/p1-payer-green-evidence.txt`. The reader verifies **20 paired
+identity checkpoints**, 13 native months, seven funding windows, four
+actual payer-instalment assertions and all original post-strike guards.
+Green paperOnly is 1 passed / 0 failed in 212 s; used-reds empty. The
+Monocle mutation independently has exactly one issuer failure and every
+other identity, payer and scale assertion passes.
+
+The m1247 household path actually prefunds 32m and 64m and debits those
+payments: pool in = out = HH to = HH moved = 96m, own 0, treasury
+40m to 40m. The final scale control pays 13,194,139,533,312 from two actual
+cash legs. Holdings rise from 88,510,205.98524687 to
+13,194,228,043,517.975; ULP is .001953125, above the runtime model
+`MoneyAudit.CENT` .0002588346384297842. Pool residual .00011330842971801758
+and HH residual -.009765625 pass the **unchanged** original tests; the
+HH relative test uses the real payment, not an invented own normalizer.
+Treasury ends 45,974,411.537109375 from 45,974,411.536996074, with its
+arithmetic rounding retained rather than cleaned up. No model/native
+audit tolerance or moved-money method changed. Full grown-city verdict
+is still pending at this checkpoint.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
