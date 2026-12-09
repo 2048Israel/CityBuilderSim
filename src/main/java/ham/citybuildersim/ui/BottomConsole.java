@@ -419,7 +419,7 @@ final class BottomConsole {
         javafx.stage.Window window = shell.getScene() == null ? null : shell.getScene().getWindow();
         double pixel = window == null ? 1 : 1 / window.getRenderScaleX();
         double shortfall = Math.max(0, preferred + preferred + shell.snapSpaceX(wings.getSpacing()) - wings.getWidth());
-        // With two pref=max available, min=0 columns, the shortfall is below 2.5 pixels: at most one off each, left first.
+        // For positive available width, the shortfall is below 2.5 pixels: at most one off each, left first.
         boolean shrink = left ? shortfall >= pixel : shortfall - pixel >= pixel;
         return shell.snapSizeX(Math.max(0, Math.min(available, preferred - (shrink ? pixel : 0))));
     }
