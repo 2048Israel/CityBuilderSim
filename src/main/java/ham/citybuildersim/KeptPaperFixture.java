@@ -11,6 +11,82 @@ import java.util.List;
 final class KeptPaperFixture {
     private KeptPaperFixture() {}
 
+    /**
+     * Between-month fixture money has no production month line: declare it separately, never by
+     * rebasing a month's opening or subtracting a measured residual. Both sides read the real audit
+     * pools, including unsettled paper and household transit, rather than bare cash/savings.
+     */
+    private static final class FundingWindow {
+        final Game game;
+        final String at;
+        final double pools, households;
+        final java.util.Map<String, Double> bookings = new java.util.LinkedHashMap<>();
+        double in, out, toHouseholds, fromHouseholds, own;
+
+        FundingWindow(Game game, String at) {
+            this.game = game;
+            this.at = at;
+            pools = MoneyAudit.pooled(game);
+            households = MoneyAudit.householdsHeld(game);
+        }
+
+        void injection(String label, double poolMoney, double householdMoney) {
+            bookings.put(label + " pools", poolMoney);
+            bookings.put(label + " households", householdMoney);
+            in += Math.max(0, poolMoney);
+            out += Math.max(0, -poolMoney);
+            own += householdMoney;
+        }
+
+        void close() {
+            System.err.println("  KCP1 between-month bookings " + at + " m" + game.getMonth() + ": " + bookings);
+            double after = MoneyAudit.pooled(game);
+            MoneyAudit.Result money = new MoneyAudit.Result(game.getMonth(), pools, after, in, out,
+                    (after - pools) - (in - out), bookings.toString(), new double[12],
+                    null, null, bookings, toHouseholds, fromHouseholds);
+            MoneyAudit.Households hh = new MoneyAudit.Households(game.getMonth(), households,
+                    MoneyAudit.householdsHeld(game), toHouseholds, fromHouseholds, own, bookings.toString(), bookings);
+            audit(at, money, hh);
+        }
+    }
+
+    /** LongPlaytest.audit()/MoneyFixtures.householdsClose()'s ORIGINAL cent-or-1e-7 tests, for both identities. */
+    private static void audit(String at, MoneyAudit.Result money, MoneyAudit.Households hh) {
+        boolean poolsClose = Double.isFinite(money.residual)
+                && (Math.abs(money.residual) <= MoneyAudit.CENT || money.relative() <= 1e-7);
+        boolean householdsClose = Double.isFinite(hh.residual) && LongPlaytest.MoneyFixtures.householdsClose(hh);
+        String poolsLabel = "KCP1 audit: pools close " + at + " m" + money.month;
+        String householdsLabel = "KCP1 audit: household identity closes " + at + " m" + hh.month;
+        KeptCheck.check(poolsLabel, poolsClose);
+        KeptCheck.check(householdsLabel, householdsClose);
+        // afterMonth runs under KeptCheck.QUIET; stderr preserves reports and FAIL lines without
+        // changing System.out or losing KeptCheck's persistent checks/fails counters.
+        System.err.println("  " + poolsLabel + " " + (poolsClose ? "OK" : "FAIL")
+                + ": before=" + money.before + "; after=" + money.after + "; in=" + money.inflows
+                + "; out=" + money.outflows + "; residual=" + money.residual + "; moved=" + money.moved());
+        System.err.println("  " + householdsLabel + " " + (householdsClose ? "OK" : "FAIL")
+                + ": before=" + hh.before + "; after=" + hh.after + "; to=" + hh.toHouseholds
+                + "; from=" + hh.fromHouseholds + "; own=" + hh.own + "; residual=" + hh.residual + "; moved=" + hh.moved());
+        if (!poolsClose || !householdsClose) System.err.println(money.detail + "\n" + hh.detail);
+    }
+
+    private static void auditMonth(Game game, String at) {
+        MoneyAudit.Result money = game.getLastMoneyAudit();
+        MoneyAudit.Households hh = game.getLastHouseholdsAudit();
+        boolean current = money.month == game.getMonth() && hh.month == game.getMonth();
+        KeptCheck.check("KCP1 audit: both strikes cover the completed month " + game.getMonth(), current);
+        if (!current) System.err.println("KCP1 audit: stale strike FAIL: city=" + game.getMonth()
+                + "; pools=" + money.month + "; households=" + hh.month);
+        audit(at, money, hh);
+        // LongPlaytest.audit()'s separate post-strike guard: a balanced month must not hide
+        // money that moved after its closing snapshot and before the next fixture window.
+        double drift = game.getPostAuditDrift();
+        boolean stillClosed = Double.isFinite(drift) && Math.abs(drift) <= MoneyAudit.CENT;
+        KeptCheck.check("KCP1 audit: no money moves after the strike m" + game.getMonth(), stillClosed);
+        if (!stillClosed) System.err.println("KCP1 audit: money moved after strike FAIL: m" + game.getMonth()
+                + "; drift=" + drift + "; pool=" + game.getPostAuditDriftPool() + "; worst=" + game.getPostAuditDriftWorst());
+    }
+
     static double ask(Game g) {
         return Math.max(g.minimumIssueSize() * 3, g.getCash() / 40);
     }
@@ -50,7 +126,12 @@ final class KeptPaperFixture {
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
         Sector buyer = g.getSectors().all().stream().filter(s -> credit.getPrincipal(s.key()) == 0).findFirst().orElse(null);
         double idle = (before.firmsHeld() + need / OutwardInvestment.OUT_SPEED) / OutwardInvestment.MAX_SHARE * 2;
-        if (buyer != null) buyer.addCash(idle + pending);
+        FundingWindow funding = new FundingWindow(g, "business endowment " + at);
+        if (buyer != null) {
+            buyer.addCash(idle + pending);
+            funding.injection("fixture " + buyer.key() + " addCash", idle + pending, 0);
+        }
+        funding.close();
         KeptCheck.check("fixture: a debt-free business has native idle wealth for paper " + at,
                 buyer != null && credit.getPrincipal(buyer.key()) == 0 && g.auctionBidders().firmsIdle() >= idle);
         return buyer;
@@ -58,6 +139,7 @@ final class KeptPaperFixture {
 
     /** Credit actual eligible cells; spareForPaper/offeringMeans, rather than a copied budget formula, close the loop. */
     static void fundHouseholds(Game g, double target, boolean shares) {
+        FundingWindow funding = new FundingWindow(g, shares ? "share-subscriber endowment" : "paper-buyer endowment");
         HouseholdBalance households = g.getHouseholdBalance();
         List<Household> cells = households.cells();
         double[] weights = new double[cells.size()];
@@ -72,6 +154,8 @@ final class KeptPaperFixture {
             if (means >= target) break;
             credited += households.creditByWeight(Math.scalb(target, i), weights);
         }
+        funding.injection("fixture creditByWeight (actual credited return)", 0, credited);
+        funding.close();
         KeptCheck.check("fixture: native " + (shares ? "share subscribers" : "paper buyers") + " can fund their target " + target
                 + " after creditByWeight (credited " + credited + ")",
                 (shares ? households.offeringMeans() : households.spareForPaper()) >= target);
@@ -268,7 +352,12 @@ final class KeptPaperFixture {
     /** Separate native world control: use the real month and GDP, and wait real played months for an existing panic. */
     static void worldControl(Game g) {
         CapitalFlows world = g.getCapitalFlows();
-        for (int i = 0; i <= CapitalFlows.PANIC_MONTHS && world.isStopped(); i++) KeptCheck.month(g);
+        for (int i = 0; i <= CapitalFlows.PANIC_MONTHS && world.isStopped(); i++) {
+            KeptCheck.month(g);
+            auditMonth(g, "world panic wait");
+        }
+        FundingWindow funding = new FundingWindow(g, "native world control");
+        double hotIn = g.getBank().getHotMoneyIn(), hotOut = g.getBank().getHotMoneyOut();
         double before = world.getStock();
         double base = g.getDebtManager().worldRate();
         world.takeMonth(base, base, base, 0, g.getEconomyManager().getMonthGdp(), 0, 0, false, false, g.getMonth());
@@ -276,6 +365,11 @@ final class KeptPaperFixture {
         if (moved > 0) g.getBank().receiveHotMoney(moved);
         else if (moved < 0) g.getBank().returnHotMoney(-moved);
         g.getBank().setForeignDeposits(world.getStock());
+        funding.in = g.getBank().getHotMoneyIn() - hotIn;
+        funding.out = g.getBank().getHotMoneyOut() - hotOut;
+        funding.bookings.put("+ bank HotMoneyIn", funding.in);
+        funding.bookings.put("- bank HotMoneyOut", funding.out);
+        funding.close();
         Auction.Bidders bidders = g.auctionBidders();
         double bid = Auction.worldAt(base + bidders.countryPremium() + CapitalFlows.MAX_SPREAD, bidders);
         System.out.println("  KPB1 world control m" + g.getMonth() + ": deposits=" + before + "->" + world.getStock()
@@ -291,10 +385,17 @@ final class KeptPaperFixture {
         double wanted = Math.max(0, bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need)
                 - bank.equity()) + bank.capitalMinimum() * Bank.RISK_CITY * need;
         fundHouseholds(g, wanted * 2, true);
+        FundingWindow funding = new FundingWindow(g, "final native bank subscriptions");
+        double fromHome = bank.getCapitalFromHome(), fromAbroad = bank.getCapitalInjected();
         double shares = g.getEquity().getShares(Equity.BANK), equity = bank.equity();
         double home = g.getEquity().getRaisedHomeThisMonth(Equity.BANK);
         double raised = g.capitaliseBankForTest(wanted);
         double paidHome = g.getEquity().getRaisedHomeThisMonth(Equity.BANK) - home;
+        funding.fromHouseholds = bank.getCapitalFromHome() - fromHome;
+        funding.in = funding.fromHouseholds + bank.getCapitalInjected() - fromAbroad;
+        funding.bookings.put("+ bank CapitalFromHome", funding.fromHouseholds);
+        funding.bookings.put("+ bank CapitalInjected", bank.getCapitalInjected() - fromAbroad);
+        funding.close();
         System.out.println("  KPB1 bank control m" + g.getMonth() + ": offered=" + wanted + "; raised=" + raised
                 + "; paid home=" + paidHome + "; equity=" + equity + "->" + bank.equity()
                 + "; room=" + g.auctionBidders().bankRoomFace() + "; all eight asks=" + need);
@@ -308,13 +409,28 @@ final class KeptPaperFixture {
         System.out.println("\n--- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---");
         Game g = KeptCheck.playedCity(GameFiles.scratch("keptcheck-paper"));
         KeptBench bench = KeptCheck.fx(() -> new KeptBench(g));
+        Runnable previousAfterMonth = KeptCheck.afterMonth;
+        int[] auditedMonths = {0};
         try {
             KeptCheck.fx(() -> { worldControl(g); matureBorrower(g); return null; });
+            int beforeLossMonths = KeptCheck.fx(g::getMonth);
+            KeptCheck.afterMonth = () -> {
+                if (previousAfterMonth != null) previousAfterMonth.run();
+                auditMonth(g, "completed loss/settlement month");
+                auditedMonths[0]++;
+            };
             scarceBankMonth(g, bench);
             KeptCheck.fx(() -> {
                 double oldCash = g.getCash();
+                FundingWindow funding = new FundingWindow(g, "issuer endowment");
                 // Only the issuer is sized through its documented fixture setter. Every buyer and the completed RE loss remain native.
                 g.setCashForTest(40_000_000);
+                KeptCheck.check("KCP1 audit: the issuer endowment is nonzero at the original audit tolerance",
+                        Math.abs(40_000_000 - oldCash) > MoneyAudit.CENT);
+                // Opt-in mutation: retain the actual endowment but omit exactly its booking.
+                if (!Boolean.getBoolean("keptcheck.omitIssuerBooking"))
+                    funding.injection("fixture issuer setCashForTest", 40_000_000 - oldCash, 0);
+                funding.close();
                 double each = ask(g);
                 System.out.println("  KPB1 explicit issuer fixture m" + g.getMonth() + ": cash=" + oldCash + "->" + g.getCash()
                         + "; actual each ask=" + each + "; all eight asks=" + (KeptCheck.PAPER.length + 2) * each);
@@ -339,7 +455,10 @@ final class KeptPaperFixture {
             });
             KeptCheck.panelPaperLive(g, bench, term, linked, "in the caused under-floor fixture", KeptCheck.MONTHS * 4);
             KeptCheck.fx(() -> { bankControl(g); return null; });
+            KeptCheck.check("KCP1 audit: every actual loss month and the panel settlement were audited",
+                    auditedMonths[0] >= 4 && auditedMonths[0] == KeptCheck.fx(g::getMonth) - beforeLossMonths);
         } finally {
+            KeptCheck.afterMonth = previousAfterMonth;
             KeptCheck.fx(() -> { bench.release(); return null; });
         }
     }
