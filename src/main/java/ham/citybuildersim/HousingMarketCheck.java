@@ -142,8 +142,9 @@ public final class HousingMarketCheck {
             for(var c:market.classes())if(c.recipe==t.getId()){
                 var d=t.getHousingRecipe().mix().stream().filter(home->home.id().equals(c.dwelling)).findFirst().orElseThrow();
                 double anchor=c.capital*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
-                // RES3's unbuilt quote: the gross yield, or the actual operating cost and the build margin a landlord would build it for.
-                double quote=Math.max(anchor,c.carry*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN));
+                // RES3's unbuilt quote: the gross yield, or the actual operating cost and the build margin a landlord would build it for; the
+                // cost the carry and the power, less the bill its tenant pays the utility for the power (PW8: the tenant's whole cost).
+                double quote=Math.max(anchor,(c.carry+c.power)*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN)-c.bill);
                 near("unbuilt "+form.code()+"/"+d.id()+" quotes gross yield or actual operating cost and build margin",c.ask,quote);
                 expected+=quote*d.count();carried+=c.carry*d.count();
             }
@@ -365,8 +366,9 @@ public final class HousingMarketCheck {
             var c=market.classes().stream().filter(row->row.key().equals(key)).findFirst().orElseThrow();
             double anchor=c.capital*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
             double cost=em.housingCarry(t)*dwelling.costWeight()/recipe.costWeight();
-            // RES3's unbuilt quote: the floor is what a landlord would build the class for, its cost and the build margin.
-            double floor=cost*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN);
+            // RES3's unbuilt quote: the floor is what a landlord would build the class for, its cost and the build margin; the cost the
+            // carry and the power, less the bill its tenant pays the utility for the power (PW8: the tenant's whole cost).
+            double floor=(cost+c.power)*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN)-c.bill;
             check("fixture has an available unbuilt quote",c.available&&c.homes==0&&anchor>0&&cost>0);
             check("actual property-tax input causes costs and their build margin "+(high?"above":"below")+" gross yield",high?floor>anchor:floor<anchor);
             near("unbuilt carry comes from the actual operating-cost getter",c.carry,cost);

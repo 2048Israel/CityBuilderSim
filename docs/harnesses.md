@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,472 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,489 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -355,7 +355,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PopulationManager](map/PopulationManager.md) | AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BusinessServicesCheck, ChildcareCheck, ConstructionControlCheck, CrimeCheck, EducationCheck, EssentialWorksCheck, ForeignCrewsCheck, HealthCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, NewGameCheck, NewUnitCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, PromisesFlowCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, YearBookCheck, ZoningCheck |
 | [PortDivision](map/PortDivision.md) | ChainPictureCheck, FreightViewCheck, LandlordPortCheck, LongPlaytest, PanelPagesCheck, PlantFreightCheck, PolicyPreviewCheck, SectorPictureCheck |
 | [Ports](map/Ports.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, CopperMiningCheck, ForestryCheck, FreightViewCheck, GatewayCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PanelPagesCheck, PartnerCallsCheck, PolicyPreviewCheck, PortCheck, PublicLicenceCheck, QuarryingCheck, QuayCraneCheck, RailCheck, ReadPathCheck, RefineryCheck, ResearchCheck, SaveFileCheck, SectorsViewCheck, TradeBandCheck, WoodProductsCheck |
-| [PowerDispatch](map/PowerDispatch.md) | AshbourneCheck, BuildAdviceCheck, BuildCardCheck, ElectrolyserCheck, EssentialWorksCheck, HomeMarketCheck, HomePowerCheck, HydroCheck, NewUnitCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ScaleCheck, SectorFlowCheck, SubstationCheck, TownGridCheck, WaterPowerCheck, WorksFinanceCheck |
+| [PowerDispatch](map/PowerDispatch.md) | AshbourneCheck, BuildAdviceCheck, BuildCardCheck, ElectrolyserCheck, EssentialWorksCheck, HomeMarketCheck, HomePowerCheck, HousingCheck, HydroCheck, NewUnitCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ScaleCheck, SectorFlowCheck, SubstationCheck, TownGridCheck, WaterPowerCheck, WorksFinanceCheck |
 | [PowerDraw](map/PowerDraw.md) | CopperRefiningCheck, MaterialsCheck, PowerDrawCheck, PowerFloorCheck, PowerWiresCheck |
 | [PowerView](map/PowerView.md) | HistoryCheck, PanelPagesCheck, PowerViewCheck, ReadPathCheck |
 | [PriceIndex](map/PriceIndex.md) | AlertsCheck, CentralBankCheck, CentralBankPaceCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, ExchangeRateCheck, ExpectationsCheck, GroceryCheck, HungerCheck, LabourCheck, LongPlaytest, MonetaryCheck, MoneyPagesCheck, PassThroughCheck, RateRuleCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, ScaleCheck, StepsCheck |
@@ -22860,7 +22860,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L552 ...shared with no established, retired or outside cell
   - L553 the stock groups: the rows, the retired's tiers and the young's tiers
 
-## HousingCheck.java - 108 labelled assertions
+## HousingCheck.java - 125 labelled assertions
 
 > Audits the three subsystems that describe the same housing, every month, and
 > makes them agree. Not part of the game.
@@ -22876,132 +22876,150 @@ _(this harness does not label its checks through a helper - it prints its findin
 > first time and reported an apparent contradiction: 15,181 homes standing
 > ...
 
-- **L111 1. every door is accounted for**
-  - L114 let plus empty is owned
-  - L115 ...and the landlords own what was built
-  - L121 ...and the sizes add up to the same stock
-  - L132 nobody lets more homes than exist
-- **L135 2. every household is accounted for**
-  - L140 housed plus doubled up is every household
-  - L142 ...and nobody is doubled up who does not exist
-  - L159 ...nor refused by a studio without being somewhere
-- **L162 3. rent paid is rent received**
-  - L168 the households paid what the landlords billed
-  - L177 ...and that is the weight times the price
-  - L181 ...and the two segment weights are the whole weight
-- **L186 3b. the two segments partition everything**
-  - L194 studio doors plus family doors is every door
-  - L196 ...and studio seekers plus family seekers is every household
-  - L198 a studio never bills more than its own doors hold
-- **L202 3c. rent never falls through the floor**
-  - L244 while neither market is in glut, the blended rent target never goes under break-even
-- **L248 3d. repairs are a flow, not a number**
-  - L276 what the city paid for repairs is what the builders were paid
-  - L283 and the landlords' share is the residential charge
-  - L311 ...and the per-household figure is that over the payers
-- **L354 4b. A CITY THAT REALLY DOES HOLD BOTH AT ONCE.**
-- **L366 a city that built nothing but studios**
-- **L398 WHAT THIS SECTION CAN AND CANNOT CLAIM, REWRITTEN 2026-09-09.**
-  - L473 a studio city either builds family doors or can say who it refused
-  - L476 either way it owns doors a child is allowed in, or refuses openly
-  - L478 ...and every refusal is either crammed in or outside
-- **L482 5. AND ALL OF IT SURVIVES A SAVE.**
-  - L515 fixture: this city really is collecting rent
-  - L516 fixture: ...at two prices that are really being charged
-  - L518 fixture: ...on doors that are really let
-  - L519 saved
-  - L524 households doubled up
-  - L526 ...the ones a studio turned away
-  - L528 ...the ones in something too small
-  - L530 the rent the households paid
-  - L532 the homes the landlords let
-  - L534 ...and the studio market's own price
-  - L537 ...and the family one's
-  - L544 the month after a reload still balances
-- **L547 4b. A SMALL HOUSEHOLD TAKES A BIG DOOR WHEN THE SMALL ONES RUN OUT.**
-- **L567 a single adult takes a four-person flat when that is all there is**
-  - L584 fixture: the city really does have households to place
-  - L586 every household is placed when only big doors exist
-  - L588 ...and each one bills its DOOR's size, not its own
-  - L590 ...and none of it is billed as studio
-  - L606 ...and the only crowding is households too big for the flat
-  - L627 fixture: some households really do have a child
-  - L628 a studio-only city turns away exactly the households with a child
-  - L630 ...and those are exactly the ones it could not place
-  - L632 nothing is billed as a family let when only studios exist
-- **L639 6. THE LANDLORDS BUILD BEFORE ANYONE CAN STAFF THEM (HD1, 2026-10-29)**
-- **L678 the landlords build before anyone can staff them**
-  - L705 fixture: the landlords own three homes, two of them over the NAA's 51 units
-  - L709 a House has no posts: a single house's repairs are the builders' order
-  - L710 a Studio and a Low-Rise each have one office and one maintenance post
-  - L712 ...every home's posts as the NAA rule has them, and all of them diploma posts
-  - L737 fixture: jobs for more people than there are beds
-  - L739 fixture: the city could not staff a Studio (it would fail the bar every other owner is held to)
-  - L741 fixture: ...nor a Low-Rise
-  - L742 fixture: the landlords have no posts of their own yet
-  - L747 the landlords are the one owner that does not hold an order to staffing; every other keeps the gate
-  - L757 fixture: every offered home for this staffing decision has posts
-  - L768 fixture: both offered forms are unbuilt, with no sitting tenant's rent to change
-  - L777 fixture: affordable rent below the build hurdle for
-  - L780 the landlords still refuse blocks whose rent cannot cover their cost
-  - L785 fixture: affordable receipts meet the unchanged build hurdle for
-  - L787 fixture: actual compatible demand remains for
-  - L796 the landlords still order a home the city could not staff
-  - L801 the investors' gate for a Studio is not STAFFING
-  - L804 ...nor does its appraisal ask staffing at all: no mark, where a shop's would pass or fail
-  - L806 ...and the card reads the city could staff all of it (1), so no \"could staff\" words
-  - L815 two Studios standing: their whole capacity counts in the city's housing, staffed or not
-  - L818 the posts are real: the landlords' posts rose by the blocks' own jobs
-  - L820 ...mostly empty, since no spare worker was there to take them (partly or wholly)
-  - L822 ...and the ones the city did have for them are paid: the landlords' payroll is above zero
-  - L824 the block bills rent with its posts empty: the landlords' rent billed rose
-  - L828 the rent floor carries the wages they pay
-  - L830 ...which the floor without them would not have
-- **L865 homes keep headroom over demand**
-  - L896 fixture: catalogue quantities make equal homes and demand
-  - L918 fixture: jobs' demand equals standing capacity
-  - L919 fixture: neither segment lacks a door
-  - L920 the credit check sees the margin still needed
-  - L925 equal homes and demand still plan the spare homes
-  - L926 fixture: the spare homes are Houses, with no added jobs
-  - L928 the order reaches the margin without going past it
-  - L933 the credit check counts the homes on site once
-  - L935 only the last House is ordered beside the existing sites
-  - L938 standing plus planned capacity is demand plus headroom
-  - L940 the credit check has no gap at the planned margin
-  - L941 nothing more is ordered at the planned margin
-  - L946 completed capacity is still exactly the target
-  - L947 nothing more is ordered at the completed margin
-  - L949 nothing is ordered above the margin
-- **L1004 a city at a held 15% rents its glut at no lift**
-  - L1059 held 15%, neither market in glut: the blended target is not under break-even
-  - L1067 fixture: the held dial is the rate the landlords borrow against
-  - L1070 fixture: the landlords ran into loss for the retirement's months with the homes over the people by its slack, which is what closes a home
-  - L1078 closed-home debt is a share in [0, 1]
-  - L1082 saved
-  - L1085 a closed home's debt share comes back from a save
-- **L1098 a closed home's debt is the landlord's loss**
-  - L1105 fixture: nothing closed, nothing stranded
-  - L1106 ...and all the interest is carried
-  - L1108 1000 places down to 600: 400 of 1000 are closed, a share of .4
-  - L1109 ...and the interest carried is the .6 left
-  - L1111 600 up to 1200: the share is diluted by places, .4 x 600 / 1200
-  - L1113 the break-even over what it owns is maintenance, tax, the interest carried and payroll
-  - L1115 ...and it is under what it would be with all the interest counted
-  - L1118 the company still pays all its interest: the line is untouched
-  - L1124 a saved landlord, loaded: the share is back
-  - L1126 ...the load's rebuild counts from nothing, and leaves it as saved
-  - L1128 ...and the count it moves against is put back after it, 1200 places (RN2)
-  - L1130 ...so the month's first count, 1200 up to 1500, dilutes it as the live landlord's does: .2 x 1200 / 1500
-  - L1137 a save from before RN2, loaded: the share is back
-  - L1140 ...the rebuild's count from nothing leaves it as saved, and stands: no count was saved to put back
-  - L1141 ...its count the rebuild's
-  - L1145 1200 places down to none: the whole debt is a closed home's
-  - L1152 a landlord saved with every place closed, loaded: its count of none is put back after the rebuild's (REV-FB16)
-  - L1155 ...so its first month's count is from nothing, and the whole debt stays a closed home's, as the live landlord's
-  - L1158 ...and a count from nothing leaves it
-- **L1174 an exact packing leaves nobody doubled up**
-  - L1190 ...and the match places them all: nobody doubled up (
+- **L116 1. every door is accounted for**
+  - L119 let plus empty is owned
+  - L120 ...and the landlords own what was built
+  - L126 ...and the sizes add up to the same stock
+  - L137 nobody lets more homes than exist
+- **L140 2. every household is accounted for**
+  - L145 housed plus doubled up is every household
+  - L147 ...and nobody is doubled up who does not exist
+  - L164 ...nor refused by a studio without being somewhere
+- **L167 3. rent paid is rent received**
+  - L173 the households paid what the landlords billed
+  - L182 ...and that is the weight times the price
+  - L186 ...and the two segment weights are the whole weight
+- **L191 3b. the two segments partition everything**
+  - L199 studio doors plus family doors is every door
+  - L201 ...and studio seekers plus family seekers is every household
+  - L203 a studio never bills more than its own doors hold
+- **L207 3c. rent never falls through the floor**
+  - L249 while neither market is in glut, the blended rent target never goes under break-even
+- **L253 3d. repairs are a flow, not a number**
+  - L281 what the city paid for repairs is what the builders were paid
+  - L288 and the landlords' share is the residential charge
+  - L316 ...and the per-household figure is that over the payers
+- **L359 4b. A CITY THAT REALLY DOES HOLD BOTH AT ONCE.**
+- **L371 a city that built nothing but studios**
+- **L403 WHAT THIS SECTION CAN AND CANNOT CLAIM, REWRITTEN 2026-09-09.**
+  - L478 a studio city either builds family doors or can say who it refused
+  - L481 either way it owns doors a child is allowed in, or refuses openly
+  - L483 ...and every refusal is either crammed in or outside
+- **L487 5. AND ALL OF IT SURVIVES A SAVE.**
+  - L520 fixture: this city really is collecting rent
+  - L521 fixture: ...at two prices that are really being charged
+  - L523 fixture: ...on doors that are really let
+  - L524 saved
+  - L529 households doubled up
+  - L531 ...the ones a studio turned away
+  - L533 ...the ones in something too small
+  - L535 the rent the households paid
+  - L537 the homes the landlords let
+  - L539 ...and the studio market's own price
+  - L542 ...and the family one's
+  - L549 the month after a reload still balances
+- **L552 4b. A SMALL HOUSEHOLD TAKES A BIG DOOR WHEN THE SMALL ONES RUN OUT.**
+- **L572 a single adult takes a four-person flat when that is all there is**
+  - L589 fixture: the city really does have households to place
+  - L591 every household is placed when only big doors exist
+  - L593 ...and each one bills its DOOR's size, not its own
+  - L595 ...and none of it is billed as studio
+  - L611 ...and the only crowding is households too big for the flat
+  - L632 fixture: some households really do have a child
+  - L633 a studio-only city turns away exactly the households with a child
+  - L635 ...and those are exactly the ones it could not place
+  - L637 nothing is billed as a family let when only studios exist
+- **L644 6. THE LANDLORDS BUILD BEFORE ANYONE CAN STAFF THEM (HD1, 2026-10-29)**
+- **L683 the landlords build before anyone can staff them**
+  - L710 fixture: the landlords own three homes, two of them over the NAA's 51 units
+  - L714 a House has no posts: a single house's repairs are the builders' order
+  - L715 a Studio and a Low-Rise each have one office and one maintenance post
+  - L717 ...every home's posts as the NAA rule has them, and all of them diploma posts
+  - L742 fixture: jobs for more people than there are beds
+  - L744 fixture: the city could not staff a Studio (it would fail the bar every other owner is held to)
+  - L746 fixture: ...nor a Low-Rise
+  - L747 fixture: the landlords have no posts of their own yet
+  - L752 the landlords are the one owner that does not hold an order to staffing; every other keeps the gate
+  - L762 fixture: every offered home for this staffing decision has posts
+  - L773 fixture: both offered forms are unbuilt, with no sitting tenant's rent to change
+  - L782 fixture: affordable rent below the build hurdle for
+  - L785 the landlords still refuse blocks whose rent cannot cover their cost
+  - L790 fixture: affordable receipts meet the unchanged build hurdle for
+  - L792 fixture: actual compatible demand remains for
+  - L801 the landlords still order a home the city could not staff
+  - L806 the investors' gate for a Studio is not STAFFING
+  - L809 ...nor does its appraisal ask staffing at all: no mark, where a shop's would pass or fail
+  - L811 ...and the card reads the city could staff all of it (1), so no \"could staff\" words
+  - L820 two Studios standing: their whole capacity counts in the city's housing, staffed or not
+  - L823 the posts are real: the landlords' posts rose by the blocks' own jobs
+  - L825 ...mostly empty, since no spare worker was there to take them (partly or wholly)
+  - L827 ...and the ones the city did have for them are paid: the landlords' payroll is above zero
+  - L829 the block bills rent with its posts empty: the landlords' rent billed rose
+  - L833 the rent floor carries the wages they pay
+  - L835 ...which the floor without them would not have
+- **L876 homes keep headroom over demand**
+  - L907 fixture: catalogue quantities make equal homes and demand
+  - L929 fixture: jobs' demand equals standing capacity
+  - L930 fixture: neither segment lacks a door
+  - L931 the credit check sees the margin still needed
+  - L936 equal homes and demand still plan the spare homes
+  - L937 fixture: the spare homes are Houses, with no added jobs
+  - L939 the order reaches the margin without going past it
+  - L944 the credit check counts the homes on site once
+  - L946 only the last House is ordered beside the existing sites
+  - L949 standing plus planned capacity is demand plus headroom
+  - L951 the credit check has no gap at the planned margin
+  - L952 nothing more is ordered at the planned margin
+  - L957 completed capacity is still exactly the target
+  - L958 nothing more is ordered at the completed margin
+  - L960 nothing is ordered above the margin
+- **L987 a new home clears its tenant's whole cost, the rent and the power bill (PW8)**
+  - L1017 fixture: jobs for more people than there are beds, and the housing market clears
+  - L1019 fixture: both blocks are unbuilt, with no sitting tenant's rent to change
+  - L1024 fixture: the coal plant's tariff is struck and the homes are on the grid
+  - L1029 (a) fixture: a
+  - L1030 (a) a
+  - L1031 (a) ...its tenants' bill is its power at the electrified share
+  - L1033 (a) a tenant pays a kW the tariff a kWh x the month's hours x the electrified share
+  - L1040 (b) fixture: a
+  - L1041 (b) ...and its tenants' bill is the block's
+  - L1042 (b) ...the rent and the bill fall short of its whole cost, as the rent alone fell short of main's hurdle
+  - L1047 (b) the landlords refuse a block whose tenants cannot pay its whole cost, as main's hurdle refused it
+  - L1058 (b) ...where the old hurdle, the power out of the carry and the bill uncounted, builds it: the young city's overbuild
+  - L1065 (c) fixture: a
+  - L1069 (c) ...and the landlords build it at a rent the bill below main's hurdle: the tenant pays the bill to the utility
+  - L1089 (d) each unbuilt
+  - L1090 (d) ...its doors' power is the block's
+  - L1091 (d) ...so a block let in full at its quote makes the hurdle with its tenants' bill
+- **L1151 a city at a held 15% rents its glut at no lift**
+  - L1206 held 15%, neither market in glut: the blended target is not under break-even
+  - L1214 fixture: the held dial is the rate the landlords borrow against
+  - L1217 fixture: the landlords ran into loss for the retirement's months with the homes over the people by its slack, which is what closes a home
+  - L1225 closed-home debt is a share in [0, 1]
+  - L1229 saved
+  - L1232 a closed home's debt share comes back from a save
+- **L1245 a closed home's debt is the landlord's loss**
+  - L1252 fixture: nothing closed, nothing stranded
+  - L1253 ...and all the interest is carried
+  - L1255 1000 places down to 600: 400 of 1000 are closed, a share of .4
+  - L1256 ...and the interest carried is the .6 left
+  - L1258 600 up to 1200: the share is diluted by places, .4 x 600 / 1200
+  - L1260 the break-even over what it owns is maintenance, tax, the interest carried and payroll
+  - L1262 ...and it is under what it would be with all the interest counted
+  - L1265 the company still pays all its interest: the line is untouched
+  - L1271 a saved landlord, loaded: the share is back
+  - L1273 ...the load's rebuild counts from nothing, and leaves it as saved
+  - L1275 ...and the count it moves against is put back after it, 1200 places (RN2)
+  - L1277 ...so the month's first count, 1200 up to 1500, dilutes it as the live landlord's does: .2 x 1200 / 1500
+  - L1284 a save from before RN2, loaded: the share is back
+  - L1287 ...the rebuild's count from nothing leaves it as saved, and stands: no count was saved to put back
+  - L1288 ...its count the rebuild's
+  - L1292 1200 places down to none: the whole debt is a closed home's
+  - L1299 a landlord saved with every place closed, loaded: its count of none is put back after the rebuild's (REV-FB16)
+  - L1302 ...so its first month's count is from nothing, and the whole debt stays a closed home's, as the live landlord's
+  - L1305 ...and a count from nothing leaves it
+- **L1321 an exact packing leaves nobody doubled up**
+  - L1337 ...and the match places them all: nobody doubled up (
 
 ## HousingChoiceCheck.java - 172 labelled assertions
 
@@ -23371,581 +23389,579 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L131 a class with no new paid observation holds its previous price
   - L132 a vacant class contributes no receipt while its price is carried
 - **L135 actual operating quotes, feasible plots and the full typed backlog**
-  - L147 unbuilt
-  - L150 unbuilt
-  - L155 unbuilt
-  - L157 unbuilt
-  - L160 unbuilt supply quotes earn no actual rent
-  - L166 a profitable compact alternative uses the available plot
-  - L168 the fixture selects the six-door terrace
-  - L169 the order covers the actual typed backlog rather than one project's income
-  - L171 the typed backlog needs the smallest whole recipe covering eighty households
-  - L172 the smaller head-based gap does not inflate the typed order
-  - L175 a child family is not offered an unsuitable compact fallback
-  - L178 an unfunded backlog does not promise a profitable project
-- **L181 actual project choice ranks net operating income before financing**
-  - L191 the choice fixture starts with no endowed material stock
-  - L195 both physical alternatives are actually known
-  - L196 only the two house forms fit the available land
-  - L198 both alternatives have a real positive invoice
-  - L199 compact planner cost is the actual door invoice
-  - L200 House planner cost is the actual door invoice
-  - L209 PW8: a power tariff moves neither form's landlord carry, the household paying its home's power itself
-  - L216 fixture: the water tariff lifts the House's carry more per project dollar than the compact's
-  - L227 fixture: a water tariff binds the House's cost and margin while the compact keeps its gross reference
-  - L236 House opening quote is its actual operating floor and build margin
-  - L238 compact opening quote keeps the unchanged gross reference
-  - L248 fixture: a water tariff parts the gross and net winners inside both build hurdles
-  - L253 the actual match fills the compact alternative
-  - L254 the actual match fills the House alternative
-  - L255 both alternatives clear the unchanged operating hurdle
-  - L256 the House form wins on gross receipts per actual project dollar
-  - L257 the gross winner has higher operating carry per project dollar
-  - L260 the compact dominates on actual net operating income per project dollar
-  - L262 the actual planner chooses the net operating winner
-  - L265 choice fixture saves only in scratch slot10
-  - L270 repeat compact quote keeps the actual invoice
-  - L271 repeat forecast keeps actual expected rent
-  - L273 repeat plan preserves the chosen project and quantity
-  - L275 quotes and plans spend no cash or raise capital in any pool
-  - L276 quotes and plans change no lease or saved market field
-  - L277 quotes and plans change no owned or funded physical stock
-  - L278 repeated quote fixture saves only in scratch slot10
-  - L284 both native writes contain root savedAt write metadata
-  - L287 quotes and plans preserve complete native saved text with only root savedAt normalized
-  - L290 with no water bill the gross winner is also the net winner
-  - L292 the actual planner retains a gross winner that also wins on net
-  - L295 one actual alternative earns exactly zero net operating income
-  - L296 the unchanged hurdle rejects zero net operating income
-  - L298 actual water bills, the landlord's own, cause negative net income for both
-  - L299 the unchanged hurdle rejects negative net operating income
-  - L301 the unchanged land gate rejects every otherwise profitable project
-  - L304 an unfunded actual match promises no compact rent
-  - L305 an unfunded actual match promises no House rent
-  - L306 the unchanged funded-demand gate rejects zero receipts
-- **L309 class-local debt carry, actual trades and zero-demand glut**
-  - L313 zero demand in standing stock has zero target despite debt
-  - L314 zero-demand glut walks down at the existing lease speed
-  - L315 a glut class's debt does not change another class's ask
-  - L316 the tight class covers only its own carry
-  - L322 one ULP of fully placed stock is not an economic glut
-  - L328 a genuine fractional vacancy still waives the carry lift
-  - L334 an unbuilt class has an opening quote, without a fictitious scarce market
-  - L336 repricing itself records no actual rent trade
-  - L337 repricing preserves last observed class trade
-  - L338 actual occupied proceeds remain the accepted lease bill
-  - L340 vacant class records no rent receipt
-  - L341 vacant class's last trade is retained
-  - L342 vacant class trade becomes stale
-  - L343 actual class quantity counts occupied homes only
-  - L344 actual class price is actual value over quantity
-  - L347 corrupt class prices are refused atomically
-  - L350 saved demand below actual occupied quantity is refused atomically
-  - L351 a monetary reform scales actual receipts
-  - L352 a monetary reform scales saved household budgets
-  - L353 a monetary reform scales committed pipeline asks
-  - L354 a monetary reform scales committed pipeline recurring costs
-- **L357 unbuilt gross rent covers actual costs without adding them to gross yield**
-  - L370 fixture has an available unbuilt quote
-  - L371 actual property-tax input causes costs and their build margin
-  - L372 unbuilt carry comes from the actual operating-cost getter
-  - L373 opening quote uses
-  - L376 later unbuilt target uses
-  - L377 an already correct unbuilt quote stays at its target
-  - L378 unbuilt vacancy earns no rent
-  - L380 unbuilt quote records no actual rental trade
-  - L382 reading the unbuilt quote changes no saved market field
-  - L387 the existing lender still refuses an unviable vacant project
-- **L393 actual fractional households receive income and pay their supplied bills**
-  - L420 actual fractional count is retained:
-  - L421 no allocated income is left unsettled:
-  - L422 no supplied fee, shopping or rent is left unsettled:
-  - L423 the funded fixture invents no cash for unpaid bills:
-  - L425 actual household rent equals its landlord recipient:
-  - L429 sender and all actual recipients conserve cash:
-  - L430 card principal and fee claims conserve:
-  - L431 student loan claims conserve:
-  - L432 secured tax claims are not cleared or transferred:
-  - L433 the existing share holdings are conserved:
-  - L435 fractional recipient receives its own earning-weighted income:
-  - L436 fractional recipient pays its actual account bill:
-  - L437 fractional recipient buys actual supplied groceries:
-  - L438 fractional recipient services its own card and student loan:
-  - L439 fractional card claim follows only its own settled flows:
-  - L440 fractional cash follows only its own bills:
-  - L444 exact zero receives no income, groceries, account bill or stock
-  - L446 the cell save restores its existing schema
-  - L450 load/restrike spends no cash and preserves fractional ownership:
-  - L451 live restrike spends no cash:
-  - L452 load preserves the actual card claims:
-  - L453 load preserves the student claims:
-  - L454 load preserves the secured tax claims:
-  - L455 load reproduces the positive fractional spending plan:
-  - L456 load retains the fractional recipient own cash:
-  - L461 the booked deposit-interest debit reaches actual account holders:
-  - L462 credited deposit-income flows reconcile the actual source debit:
-  - L464 a positive fractional deposit receives its own interest:
-  - L465 existing deposit balances receive the same actual return:
-  - L467 the fractional owner retains its interest payment:
-  - L469 exact zero receives no deposit interest
-- **L474 positive fractional owners receive existing paper and bond claims**
-  - L486 paper coupon debit reaches all actual owners:
-  - L487 paper coupon preserves its source face:
-  - L489 the fractional paper owner receives its coupon:
-  - L490 fractional and whole paper claims receive the same coupon per face:
-  - L494 paper principal debit reaches every actual owner:
-  - L495 paper principal reduces exactly the redeemed face:
-  - L496 fractional principal is actually redeemed:
-  - L499 paper buyback pays its actual source cash:
-  - L500 paper buyback reduces its actual source face:
-  - L501 fractional buyback reduces its own paper:
-  - L504 record-date bond coupons reach their actual owners:
-  - L505 bond coupon source debit equals aggregate account credit:
-  - L506 the fractional owner's own recorded coupon stays with it:
-  - L508 paper and bond owner cell save restores
-  - L511 claim reload/replan conserves every owner's cash:
-  - L512 claim reload retains the actual paper face:
-  - L513 claim reload retains the actual bond face:
-  - L514 claim payments preserve existing security basis:
-  - L515 claim reload preserves existing security basis:
-  - L516 claim reload reproduces the same spending plan:
-  - L518 maturing bond principal pays all actual face:
-  - L519 maturing bond source debit reaches accounts:
-  - L520 maturity extinguishes exactly that bond claim:
-  - L521 exact zero has no paper, bond or payment
-  - L523 a genuine orphan coupon retains the existing eligible-recipient fallback:
-  - L524 the genuine orphan fallback conserves its actual source debit:
-  - L527 no eligible recipient creates no orphan-coupon cash
-  - L528 no eligible recipient leaves aggregate cash unchanged
-- **L533 positive fractional owners receive their dividend and lending fee at home**
-  - L544 the dividend paid at home is every actual owner's, none left for Equity to book abroad:
-  - L545 the dividend conserves: the owners' cash and the tax on it are what was paid:
-  - L547 the fractional owner receives its own dividend:
-  - L548 fractional and whole owners receive the same dividend per share:
-  - L553 the lending fee reaches every actual lender at home, all of the cells' share:
-  - L554 the lending fee conserves: the lenders' cash and any claim it settles are what was paid:
-  - L556 the fractional lender receives its own fee:
-  - L557 exact zero holds nothing and is paid nothing
-- **L561 a founding worker's current wage funds the first actual home**
-  - L566 founding month
-  - L567 founding rent receipts are actual accepted bills
-  - L569 the founding premise really admits people and lets occupied homes
-- **L572 fully placed fractional demand creates no phantom blueprint scarcity**
-  - L578 fractional sources all find a real affordable door
-  - L579 no unbuilt class receives floating-point leftover demand
-  - L582 an unbuilt class keeps its gross quote or actual cost floor
-- **L586 affordable singles before emergency sharing; one quote and conserved existing cells**
-  - L597 fixture has an actual existing single-adult cell
-  - L614 sharing preserves the actual family members
-  - L615 all suitable affordable singles placed first
-  - L615 affordable singles are not forced to share
-  - L619 a five-to-one housing move preserves HC1's
-  - L620 five budgets fund a real remaining home
-  - L621 only actually placed sharing groups change the census
-  - L622 the actual sharing rent is one bill per occupied door
-  - L623 emergency sharing retains explicit affordability or hosted-guest reasons
-  - L625 saved sharing transfers and budgets round-trip exactly
-- **L630 actual doubled doors and divided rent, including a vacant affordable pair**
-  - L643 full rent is unaffordable, two actual households fund one door
-  - L644 doubled households occupy half as many real doors
-  - L645 each doubled door earns one rent, not two
-  - L647 fixture: two of these households fit one door within its census line
-  - L649 the asked rent a mover weighs is a half share's, half the door's ask
-  - L650 a half-bill budget creates no unfunded full-rent pressure in that class
-  - L652 actual doubled placements leave no fictional unplaced residual
-  - L654 the existing crowding reader sees actual guest equivalents
-  - L655 the existing unplaced reader sees the actual allocation
-  - L660 a multi-structure retirement cannot cut into typed occupied doors: RES5 sells homes standing, never demolishes one, as many as it holds outside its sale
-  - L663 doubled door and household quantities round-trip
-- **L666 emergency shelter retains funded demand for a door of one's own**
-  - L679 two funded households find emergency shelter in one actual home
-  - L680 emergency shelter consumes one physical door
-  - L681 each sheltered household counts once in class demand for its own door
-  - L682 shelter does not erase scarcity in the occupied class
-  - L685 additional demand creates no additional rent receipt
-  - L686 the one actual door earns at most its one ask
-  - L694 student housing counts the treasury facility available from founding
-  - L696 the student's finite planning allowance follows a currency reform
-  - L697 quoting a funded student budget itself borrows nothing
-- **L700 scarce free host space goes to households that cannot fund a vacant share**
-  - L709 fixture: a host and one guest fill the door to its census line
-  - L714 all three households have feasible emergency shelter
-  - L715 the poor household uses the already funded host
-  - L716 the other guest funds its actual vacant half door
-  - L717 the original host still funds its whole actual bill
-  - L718 one hosted guest is counted explicitly
-  - L719 occupied shares earn only their actual rent
-  - L720 actual occupied door equivalents are bounded
-  - L721 no temporary matching node reaches a saved lease
-  - L727 without a funded vacant share no household is left with no door
-  - L728 ...the one the census line has no room for is counted overcrowded
-  - L729 ...placed past the census line
-  - L730 ...and the zero-budget household is billed nothing
-  - L731 unfunded vacancy creates no extra receipts
-  - L732 unfunded vacancy creates no extra occupied home
-  - L742 a zero-resource emergency guest has an actual funded host
-  - L743 a hosted guest creates no extra occupied door
-  - L744 a hosted guest creates no extra landlord proceeds
-  - L745 the host retains its actual funded bill
-  - L746 the guest owes no invented rent or credit
-  - L747 emergency hosting has an explicit reason count
-  - L749 a doubled home offers migration no fictional extra guest slot
-  - L750 reading actual migration room does not quote or clear
-  - L758 an emergency sharing group can join a funded host without a vacant door
-  - L759 hosting a sharing group still earns just the one funded rent
-  - L761 a sharing group consumes the host slot before further guests
-  - L763 ...and whoever boards beyond it keeps the door within its census line (HousingChoice.line)
-  - L765 migration room sees a real completion and first reserves current unplaced demand
-  - L767 a completion projection leaves the one monthly quote untouched
-  - L770 current domestic household formation reserves the last rooms before arrivals
-  - L772 the formation preview leaves actual families and the monthly market unchanged
-  - L776 real additional doors still admit arrivals after the formation reserve
-  - L777 arrivals who start work next press cannot use the working family's density
-  - L791 retirement fixture starts with two actually placed families
-  - L793 retirement removes the actual occupied form
-  - L795 migration room reserves doors for families displaced by retirement
-  - L797 the retirement room read does not strike a second quote or clearing
-  - L834 door-census fixture pays for active construction jobs
-  - L836 door-census fixture builds actual compact homes
-  - L844 door-census control preserves the exact family matrix
-  - L847 fixture has more family seekers than twice its family doors
-  - L849 family-door scarcity actually raises the migration floor
-  - L850 door-census fixture funds actual replacement homes before the next press
-  - L852 scarce-door fixture saves natively
-  - L859 running load starts with a different actual family-door census
-  - L864 fresh native load rebuilds the scarce family-door floor
-  - L865 running native load replaces the previous city's door census
-  - L867 fresh and running reloads preserve the crowding-floor reader
-  - L875 completed funded homes cause actual positive first-month arrivals
-  - L876 the migration crowding ramp is active before the physical-room cap
-  - L879 first native month after both loads preserves actual arrivals
-  - L881 first native month after both loads preserves the migration crowding factor
-  - L883 scarce-door native continuations keep the actual class market
-- **L889 caused positive closed-home debt, native save and continuation**
-  - L900 closed-debt fixture builds its known standing family stock
-  - L901 closed-debt fixture builds its known standing compact stock
-  - L902 closed-debt fixture funds an actual Bank branch
-  - L903 closed-debt fixture funds actual crews
-  - L932 opening native census preserves the age/stage pyramid and family shape/tier matrix
-  - L935 opening native census preserves every existing financial position
-  - L940 opening wealth has actual positive households and population
-  - L945 opening native House invoice is a positive finite wealth floor
-  - L960 every positive opening cell and household receives the declared wealth floor
-  - L962 opening wealth preserves all non-savings financial positions
-  - L963 opening weighted savings increase equals declared Bank cash backing
-  - L964 opening Bank receives exactly the declared weighted cash backing
-  - L968 opening native Bank deposit book equals actual weighted savings
-  - L969 opening native Bank book refresh transfers no cash
-  - L973 closed-debt fixture starts without stranded debt
-  - L975 closed-debt fixture has no earlier family sites
-  - L993 closed-debt actual quote requires a mortgage with sufficient native down payment
-  - L1004 closed-debt fixture funds the actual residential order
-  - L1005 closed-debt fixture created actual Bank mortgage principal
-  - L1006 closed-debt order is on the actual paid work queue
-  - L1007 closed-debt order wrote one actual mortgage
-  - L1010 new actual mortgage principal is on the native lending flow
-  - L1011 new actual mortgage fee is on the native fee flow
-  - L1012 new actual mortgage premium is on the native premium flow
-  - L1015 closed-debt paid order executed in exactly one native settlement window
-  - L1018 the real Bank holds the borrower's funded claim
-  - L1026 HO1 changed this: normal retirement eligibility REFUSES to demolish this vacant form; RES5: a rule sells it standing, as much as it holds outside its sale
-  - L1028 every class's actual vacant RE titles still permit the whole physical closure
-  - L1035 the caused vacancy really closes all requested structures
-  - L1037 physical closure preserves every actual loan claim
-  - L1038 physical closure creates or loses no money
-  - L1041 the normal capacity writer observes a real owned-capacity reduction
-  - L1042 the actual capacity writer CAUSED a positive stranded share
-  - L1043 positive closed-home share still carries actual Bank debt
-  - L1048 positive closed-home debt saves through the actual native writer
-  - L1055 native reload preserves the exact held positive stranded share
-  - L1056 native reload preserves the exact capacity writer's base
-  - L1057 native reload preserves the exact live borrower principal
-  - L1058 native reload preserves every actual loan claim
-  - L1059 native reload preserves the actual Bank's held claim
-  - L1060 native reload preserves all physical owner/title cohorts
-  - L1062 next native twins keep the exact positive debt share
-  - L1063 next native twins keep the exact capacity base
-  - L1064 next native twins keep all actual borrower claims
-  - L1065 next native twins keep the actual Bank claim
-  - L1066 next native twins keep every physical owner/title cohort
-- **L1070 the real saving return reaches funded demand at the ask**
-  - L1081 saving scales only the bid above the committed rent
-  - L1082 a higher saving return reduces the funded bid
-  - L1083 the current funded lease is protected
-  - L1085 a spending stimulus cannot promise more cash than the cell can fund
-  - L1093 the ask admits only the funded bids at budget
-  - L1096 the reduced bid lowers the class price target through demand
-  - L1097 striking bids moves no household savings
-- **L1100 the housing budget reserves HC1's fixed card minimum**
-  - L1111 principal in the contractual card minimum is reserved before rent
-  - L1114 the quoted minimum at the current price matches actual card settlement
-  - L1115 a housing quote does not overwrite the saved settled minimum or interest
-  - L1116 quoting a home moves no card position
-- **L1119 the final shortage uses the existing whole-match packing resolution**
-  - L1123 fixture: a couple and its guest couple fill the door to its census line
-  - L1133 an ULP of the whole source is exactly zero final shortage
-  - L1134 an ULP cannot activate the farm's housing-priority guard
-  - L1135 a rounded complete match records no phantom affordability or suitability reason
-  - L1139 a genuine fractional shortage is still explicit, overcrowded past the census line
-  - L1140 ...none of it left with no door
-  - L1141 ...placed past the census line
-  - L1142 ...and billed nothing on its zero budget
-  - L1143 a genuine shortage still activates housing priority
-  - L1146 rounding the counter creates no door or extra guest slot
-  - L1147 ...and who is housed beyond the guest slots is the overcrowded count
-- **L1152 emergency adult groups leave compatible host space for child families**
-  - L1164 fixture: the three-bedroom door's line is eight, the one-bedroom's four
-  - L1178 host allocation preserves all actual family members
-  - L1179 four funded hosts occupy exactly four real doors
-  - L1180 actual single adults really form emergency sharing groups
-  - L1181 compatible family host space is not consumed by adult soft preferences
-  - L1182 the child guest obtains its whole compatible host slot
-  - L1183 all emergency guests fit the actual two-household door limit
-  - L1184 and every door within its census line
-  - L1185 emergency hosts collect only the four funded lease bills
-  - L1255 staged fixture completed real housing before catalogue-wide orders
-  - L1259 catalogue order follows actual availability
-  - L1260 modern form unavailable in 1900
-  - L1268 fixture caused funded residential starts
-  - L1269 fixture has actual household demand
-  - L1270 fixture has actual occupied rental homes
-  - L1272 funded form completes through actual builder work
-  - L1275 native fixed-floor twin funds an actual bank branch
-  - L1282 the paid native-twin branch charges its model account fee
-  - L1286 native twin has positive disposable income and an actual non-rent fixed-bill floor
-  - L1290 native reload preserves asks, assignments, actual trades and staleness
-  - L1292 next native month preserves the class market and housing budgets after positive fixed bills
-  - L1295 larger population adds no permanent household cells
-  - L1296 larger city's class count stays bounded
-  - L1297 larger city's assignments stay bounded by H times T
-- **L1304 prior guests retain only currently funded host capacity**
-  - L1310 fixture has a genuine already funded guest
-  - L1317 the existing guest keeps its zero-bill funded arrangement
-  - L1320 a rich new guest boards beside that incumbent, never doorless (call A over R1g)
-  - L1321 ...billed nothing, as a boarder
-  - L1322 ...and counted a boarder
-  - L1325 ...four persons in the door, within its census line: boarding, not overcrowding (REV-RES3b P1-4)
-  - L1326 ...counted within the line, still wanting a home of its own
-  - L1327 incumbency creates no additional door
-  - L1328 retained rent follows the current class quote once
-  - L1329 the retained guest owes no invented rent
-  - L1330 all retained arrangements respect two households per door (the boarder past them counted above)
-  - L1333 a prior zero charge cannot create an unfunded empty-door right
-  - L1334 without a funded host no rent is invented
-  - L1335 without a funded host no door is occupied
-- **L1359 a boarder owes its hosts board at the clearing, no landlord billed, and the census line says if it is overcrowded**
-  - L1363 fixture: two household cells with households (
-  - L1369 fixture: the one door stands
-  - L1380 fixture: the host family of
-  - L1387 a boarder of one boards with the host,
-  - L1388 ...owing board, half the door's ask (
-  - L1389 ...owed at the clearing
-  - L1392 ...and moves no money at the clearing: billed with the rents, at the next month's settlement
-  - L1394 ...billed to no landlord
-  - L1396 ...within the census line: boarding, not overcrowding
-  - L1397 ...counted within the line
-  - L1399 ...past the census line, more than two persons a room: overcrowded
-  - L1400 ...and not counted within it
-- **L1445 the board goes the rents' way through the game's months: billed in the boarders' rent lines, credited to their hosts in full, through a save**
-  - L1450 fixture: a month on the one House boards its payers with the family housed in it, owing board (
-  - L1461 fixture: the census moves households out of the boarders' cells before the settlement: a partner's death from
-  - L1466 a save and load brings the owed board back, cell by cell
-  - L1471 fixture: a working boarder's cell (
-  - L1476 the next month's settlement bills each boarder's cell its whole board in its rent line, cell by cell
-  - L1477 ...credits it in full to their hosts
-  - L1478 ...none of it past a departed boarder or owed a lost host
-  - L1482 fixture: host cells credited (
-  - L1483 ...each host's month's income a household up by its board a household, every cent, beside the twin without it
-  - L1487 ...and the boarders fund it as a rent is funded: no boarder's cell leaves a cent more of its month's bills unfunded than the twin without it
-  - L1488 ...the hosts' board income funding their own: the month's bills unfunded no more than the twin's (
-  - L1490 ...the month's own audits exact, the pools' and the households', in the original and both twins
-  - L1491 the loaded twin's settlement is the original's, billed cell by cell
-  - L1492 ...and credited
-  - L1494 a boarder with wages and no savings is billed its whole board (
-  - L1496 ...and pays it out of the month's wages: its income clears its rent line, the board in it, and none of it is unfunded (
-  - L1500 fixture: households die and retire before the settlement (
-  - L1502 a boarder whose partner dies or who retires before the settlement carries its savings and none of its board: every flow's savings the twin's without it
-  - L1503 ...the widowed household's new cell billed its own board and none of
-  - L1504 ...the cell it left billed its whole board on the households it keeps
-  - L1505 ...and the retiring's,
-  - L1511 fixture: the month saved billed board (
-  - L1512 a save and load re-plans on the settled board: every household's income, rent line and plan the live city's, cell by cell
-  - L1522 fixture: a boarder whose next housing budget main's arithmetic holds down (
-  - L1524 the next clearing's budget takes the board back with the rent, up by no more than the board (
-  - L1529 fixture: the one House of a town stands vacant to that boarder
-  - L1535 at the door's ask (
-  - L1536 ...the board added back buys it
-- **L1546 a currency reform scales the board owed, billed and credited, and the loaded city's next month bills the reformed board**
-  - L1551 fixture: board owed before the reform (
-  - L1554 fixture: a reform of 1,000 to 1
-  - L1555 the reform scales the board owed
-  - L1556 ...as it scales the households' savings
-  - L1558 a save and load after the reform brings back the reformed board owed, cell by cell
-  - L1562 the loaded city's next month bills its boarders the reformed board in full, cell by cell
-  - L1564 fixture: the unreformed twin's month bills board too (
-  - L1565 ...a thousandth of the unreformed twin's, cell by cell
-  - L1566 ...credited to its hosts in full
-  - L1567 ...its month's own audits exact, the pools' and the households'
-  - L1570 fixture: a second reform of 1,000 to 1, with board billed and credited (
-  - L1571 the reform scales the board billed
-  - L1572 ...and credited
-  - L1574 ...and a save and load brings them back, cell by cell
-- **L1584 the trim holds the doors to the homes standing and cannot throw (REV-RES3b P1-3)**
-  - L1588 fixture: the doors summed in the market's order pass the stock by an ulp (
-  - L1593 an ulp past the stock is trimmed, not thrown: the doors held to the homes standing
-  - L1594 ...every household kept
-  - L1595 ...the cut lodged on its door, sponsored
-  - L1596 ...within the packing resolution: nothing past the stock to report
-  - L1599 a pass a door past the stock is held to it all the same, never thrown
-  - L1600 ...every household kept, the one cut lodged
-  - L1601 ...its bill trimmed with its doors
-  - L1602 ...and reported past the stock for LongPlaytest's finding
-- **L1605 RES3 staged housing stocks follow the same funded census**
-  - L1619 a newly unemployed household carries actual source cash
-  - L1620 its existing card balance follows it
-  - L1621 HC1 current borrower share follows
-  - L1622 HC1 late balance follows
-  - L1623 HC1 late borrower share follows
-  - L1624 HC1 shut-out share follows
-  - L1625 security units follow the same stock route
-  - L1626 security basis follows the same stock route
-  - L1627 tagged security units follow
-  - L1628 tagged security claim follows
-  - L1629 student principal follows
-  - L1630 paper follows
-  - L1630 foreign cash follows
-  - L1631 individual bond face follows
-  - L1632 projection leaves every saved live field unchanged
-  - L1633 projection leaves all live bond holdings unchanged
-  - L1635 real inherited cash can fund a finite housing buffer
-  - L1636 quoting also leaves every saved live field unchanged
-  - L1638 equal new cells share cash pro rata
-  - L1639 extra people bring no invented opening cash
-  - L1640 extra people bring no invented card balance
-  - L1642 a different city's complete stock state restores into the warmed ledger
-  - L1644 a warmed quote cannot retain the old city's cash
-  - L1646 an invalid restore is refused
-  - L1647 a refused restore preserves the live ledger
-  - L1648 a refused restore cannot revive stale quoted resources
-  - L1652 no source stocks or received income gives no funded bid
-  - L1655 empty unfunded doors create no tenancy
-  - L1656 the no-funding household stays explicitly unplaced
-- **L1669 housing quotes keep opening paid income and recurring fee source weights**
-  - L1697 a billed fee without source heads still reserves the existing fresh split
-  - L1700 detached stocks preserve the live fixed-bill floor and its live rent denominator
-  - L1701 quoting changes no live disposable income
-  - L1702 quoting changes no live income after fixed bills
-- **L1705 carried student principal reserves current contractual service**
-  - L1719 the new working cell really carries principal from the old unemployed source
-  - L1722 a quote reserves the carried loan's contractual term and current-rate interest
-  - L1724 the quote's reservation agrees with the actual model strike
-  - L1727 a current rate change is reserved without waiting for settled flow fields
-  - L1728 student service quotes and a detached comparison strike change no live saved field
-  - L1730 a working cell carrying no student principal reserves no student service
-  - L1732 unemployed principal remains in contractual forbearance
-  - L1736 an enrolled student's existing principal is not serviced during study
-- **L1740 rent commitment uses surviving recipients; live fixed-bill floor stays separate**
-  - L1748 the unchanged live non-rent fixed floor leaves seven resources
-  - L1753 actual retention scales ten old households to the two current recipients
-  - L1754 the surviving actual rent bill is four, not the stale twenty
-  - L1756 actual current rent commitment is two per household
-  - L1758 contraction protects only the surviving actual commitment from saving
-  - L1760 expansion spreads the original bill over twenty recipients
-  - L1761 both quotes preserve all live saved stocks and flows
-  - L1762 both quotes preserve live household recipients
-  - L1763 both quotes preserve live disposable
-  - L1764 both quotes preserve live fixed-bill balance
-  - L1767 no live source recipients inherit stale bill protection
-- **L1772 current paid occupancy and funded independent-door pressure both survive forecasting**
-  - L1783 fixture one actual recipe door at budget
-  - L1784 fixture actual RE inventory stock at budget
-  - L1785 fixture has no endogenous source households at budget
-  - L1794 actual paid halves retain both old households at budget
-  - L1801 actual newcomer pays for a door only where one is genuinely vacant at budget
-  - L1802 ...and otherwise boards with the housed, never doorless, at budget
-  - L1803 actual occupied footprint uses current paid doors at budget
-  - L1804 actual newcomer leaves no household with no door at budget
-  - L1805 ...who found no door standing counted a boarder at budget
-  - L1806 actual total household source closes at budget
-  - L1807 actual rent follows occupied asks at budget
-  - L1808 only affordable paid crowding is completed after movers, a boarder crowded beside it
-  - L1809 paid incumbent bills follow the completed physical footprint
-  - L1810 fixture retains ask twenty at budget
-  - L1814 forecast preserves funded newcomer and independent-door backlog at budget
-  - L1815 forecast new projects collect only supported full-door income at budget
-  - L1816 forecast moves no actual housing state at budget
-- **L1821 unfinished committed homes and incompatible spare stock**
-  - L1829 committed fixture has one finished family door
-  - L1830 committed fixture excludes endogenous arrivals
-  - L1832 supported stack input is still actually under construction
-  - L1833 unfinished registry contains the one committed door
-  - L1835 spare studio is known and every dwelling excludes children
-  - L1836 incompatible spare is actual finished RE stock
-  - L1846 committed forecast keeps both paid actual families
-  - L1847 neither pending nor incompatible stock creates current occupied doors
-  - L1848 neither pending nor incompatible stock creates current rent
-  - L1849 both actual families remain sheltered
-  - L1852 only suitable affordable committed doors cover independent pressure, pipeline=
-  - L1853 covered pipeline cannot promise a duplicate new funded order, pipeline=
-  - L1854 child families promise no studio project income
-  - L1854 child families require no incompatible studio project
-  - L1855 forecast leaves actual housing and construction inventory unchanged
-  - L1856 forecast never advances the committed work
-- **L1883 late paid footprint completion preserves movers, host funding and equivalent shares**
-  - L1888 equivalent incumbent receives pro-rata physical completion
-  - L1888 equivalent incumbent pays the identical physical delta
-  - L1888 equivalent household source unchanged
-  - L1889 rationed completion occupies all three current doors
-  - L1889 rationed completion leaves one crowded equivalent
-  - L1891 equivalent completion does not confer input-order priority
-  - L1894 full-funded host keeps its one bill rather than paying twice
-  - L1894 hosted zero-bill guest stays free
-  - L1895 full-funded host and guest retain one actual door
-  - L1895 full-funded hosted provenance unchanged
-  - L1895 full-funded guest is not evicted
-  - L1899 mixed host completes only its funded deficit
-  - L1900 mixed host bill funds exactly two households
-  - L1900 mixed paid household count unchanged
-  - L1901 mixed hosted guest physical share unchanged
-  - L1901 mixed guest bill stays zero
-  - L1902 mixed hosted counter unchanged
-  - L1902 mixed paid crowding becomes only the hosted guest
-  - L1902 mixed footprint never expands past funding
-  - L1908 native normal control proves four households can be housed
-  - L1908 native normal control has no unplaced free guests
-  - L1910 late completion does not strand guests feasible in the normal control
-  - L1911 new host placement preserves exact payer households and bill
-  - L1912 new zero-budget guests are assigned exactly once
-  - L1913 newly funded host provenance counts the two new guests
-  - L1913 newly funded host crowding counts only the two guests
-  - L1917 old/new guest follow-up preserves exact payer households and bill
-  - L1918 already hosted zero guest is not assigned a second time
-  - L1919 new zero guests receive exactly the remaining source quantity
-  - L1920 old and new zero guests preserve all six household units
-  - L1921 old/new zero guests leave no feasible source unplaced
-  - L1921 old/new zero guests use three funded physical doors
-  - L1921 old/new zero guest total bills stay three asks
-  - L1922 hosted provenance contains one old plus two new guests
-  - L1922 crowding provenance contains only those three guests
-- **L1956 financial claims and physical guest donations do not create a second funded bid**
-  - L1967 paid pair keeps its two funded normal bids
-  - L1968 paid pair can fund another full door
-  - L1971 cheap alternative has no finished current stock
-  - L1972 cheap alternative is quoted at ten
-  - L1975 new alternative income fits resources remaining after retained claims
-  - L1976 implied remaining incumbents can still pay the retained bill
-  - L1977 alternative quote preserves actual leases and stock
-- **L1981 actual sponsored groups survive coalescence with newly funded sharing groups**
-  - L2000 coalesced
-  - L2001 coalesced
+  - L148 unbuilt
+  - L151 unbuilt
+  - L156 unbuilt
+  - L158 unbuilt
+  - L161 unbuilt supply quotes earn no actual rent
+  - L167 a profitable compact alternative uses the available plot
+  - L169 the fixture selects the six-door terrace
+  - L170 the order covers the actual typed backlog rather than one project's income
+  - L172 the typed backlog needs the smallest whole recipe covering eighty households
+  - L173 the smaller head-based gap does not inflate the typed order
+  - L176 a child family is not offered an unsuitable compact fallback
+  - L179 an unfunded backlog does not promise a profitable project
+- **L182 actual project choice ranks net operating income before financing**
+  - L192 the choice fixture starts with no endowed material stock
+  - L196 both physical alternatives are actually known
+  - L197 only the two house forms fit the available land
+  - L199 both alternatives have a real positive invoice
+  - L200 compact planner cost is the actual door invoice
+  - L201 House planner cost is the actual door invoice
+  - L210 PW8: a power tariff moves neither form's landlord carry, the household paying its home's power itself
+  - L217 fixture: the water tariff lifts the House's carry more per project dollar than the compact's
+  - L228 fixture: a water tariff binds the House's cost and margin while the compact keeps its gross reference
+  - L237 House opening quote is its actual operating floor and build margin
+  - L239 compact opening quote keeps the unchanged gross reference
+  - L249 fixture: a water tariff parts the gross and net winners inside both build hurdles
+  - L254 the actual match fills the compact alternative
+  - L255 the actual match fills the House alternative
+  - L256 both alternatives clear the unchanged operating hurdle
+  - L257 the House form wins on gross receipts per actual project dollar
+  - L258 the gross winner has higher operating carry per project dollar
+  - L261 the compact dominates on actual net operating income per project dollar
+  - L263 the actual planner chooses the net operating winner
+  - L266 choice fixture saves only in scratch slot10
+  - L271 repeat compact quote keeps the actual invoice
+  - L272 repeat forecast keeps actual expected rent
+  - L274 repeat plan preserves the chosen project and quantity
+  - L276 quotes and plans spend no cash or raise capital in any pool
+  - L277 quotes and plans change no lease or saved market field
+  - L278 quotes and plans change no owned or funded physical stock
+  - L279 repeated quote fixture saves only in scratch slot10
+  - L285 both native writes contain root savedAt write metadata
+  - L288 quotes and plans preserve complete native saved text with only root savedAt normalized
+  - L291 with no water bill the gross winner is also the net winner
+  - L293 the actual planner retains a gross winner that also wins on net
+  - L296 one actual alternative earns exactly zero net operating income
+  - L297 the unchanged hurdle rejects zero net operating income
+  - L299 actual water bills, the landlord's own, cause negative net income for both
+  - L300 the unchanged hurdle rejects negative net operating income
+  - L302 the unchanged land gate rejects every otherwise profitable project
+  - L305 an unfunded actual match promises no compact rent
+  - L306 an unfunded actual match promises no House rent
+  - L307 the unchanged funded-demand gate rejects zero receipts
+- **L310 class-local debt carry, actual trades and zero-demand glut**
+  - L314 zero demand in standing stock has zero target despite debt
+  - L315 zero-demand glut walks down at the existing lease speed
+  - L316 a glut class's debt does not change another class's ask
+  - L317 the tight class covers only its own carry
+  - L323 one ULP of fully placed stock is not an economic glut
+  - L329 a genuine fractional vacancy still waives the carry lift
+  - L335 an unbuilt class has an opening quote, without a fictitious scarce market
+  - L337 repricing itself records no actual rent trade
+  - L338 repricing preserves last observed class trade
+  - L339 actual occupied proceeds remain the accepted lease bill
+  - L341 vacant class records no rent receipt
+  - L342 vacant class's last trade is retained
+  - L343 vacant class trade becomes stale
+  - L344 actual class quantity counts occupied homes only
+  - L345 actual class price is actual value over quantity
+  - L348 corrupt class prices are refused atomically
+  - L351 saved demand below actual occupied quantity is refused atomically
+  - L352 a monetary reform scales actual receipts
+  - L353 a monetary reform scales saved household budgets
+  - L354 a monetary reform scales committed pipeline asks
+  - L355 a monetary reform scales committed pipeline recurring costs
+- **L358 unbuilt gross rent covers actual costs without adding them to gross yield**
+  - L372 fixture has an available unbuilt quote
+  - L373 actual property-tax input causes costs and their build margin
+  - L374 unbuilt carry comes from the actual operating-cost getter
+  - L375 opening quote uses
+  - L378 later unbuilt target uses
+  - L379 an already correct unbuilt quote stays at its target
+  - L380 unbuilt vacancy earns no rent
+  - L382 unbuilt quote records no actual rental trade
+  - L384 reading the unbuilt quote changes no saved market field
+  - L389 the existing lender still refuses an unviable vacant project
+- **L395 actual fractional households receive income and pay their supplied bills**
+  - L422 actual fractional count is retained:
+  - L423 no allocated income is left unsettled:
+  - L424 no supplied fee, shopping or rent is left unsettled:
+  - L425 the funded fixture invents no cash for unpaid bills:
+  - L427 actual household rent equals its landlord recipient:
+  - L431 sender and all actual recipients conserve cash:
+  - L432 card principal and fee claims conserve:
+  - L433 student loan claims conserve:
+  - L434 secured tax claims are not cleared or transferred:
+  - L435 the existing share holdings are conserved:
+  - L437 fractional recipient receives its own earning-weighted income:
+  - L438 fractional recipient pays its actual account bill:
+  - L439 fractional recipient buys actual supplied groceries:
+  - L440 fractional recipient services its own card and student loan:
+  - L441 fractional card claim follows only its own settled flows:
+  - L442 fractional cash follows only its own bills:
+  - L446 exact zero receives no income, groceries, account bill or stock
+  - L448 the cell save restores its existing schema
+  - L452 load/restrike spends no cash and preserves fractional ownership:
+  - L453 live restrike spends no cash:
+  - L454 load preserves the actual card claims:
+  - L455 load preserves the student claims:
+  - L456 load preserves the secured tax claims:
+  - L457 load reproduces the positive fractional spending plan:
+  - L458 load retains the fractional recipient own cash:
+  - L463 the booked deposit-interest debit reaches actual account holders:
+  - L464 credited deposit-income flows reconcile the actual source debit:
+  - L466 a positive fractional deposit receives its own interest:
+  - L467 existing deposit balances receive the same actual return:
+  - L469 the fractional owner retains its interest payment:
+  - L471 exact zero receives no deposit interest
+- **L476 positive fractional owners receive existing paper and bond claims**
+  - L488 paper coupon debit reaches all actual owners:
+  - L489 paper coupon preserves its source face:
+  - L491 the fractional paper owner receives its coupon:
+  - L492 fractional and whole paper claims receive the same coupon per face:
+  - L496 paper principal debit reaches every actual owner:
+  - L497 paper principal reduces exactly the redeemed face:
+  - L498 fractional principal is actually redeemed:
+  - L501 paper buyback pays its actual source cash:
+  - L502 paper buyback reduces its actual source face:
+  - L503 fractional buyback reduces its own paper:
+  - L506 record-date bond coupons reach their actual owners:
+  - L507 bond coupon source debit equals aggregate account credit:
+  - L508 the fractional owner's own recorded coupon stays with it:
+  - L510 paper and bond owner cell save restores
+  - L513 claim reload/replan conserves every owner's cash:
+  - L514 claim reload retains the actual paper face:
+  - L515 claim reload retains the actual bond face:
+  - L516 claim payments preserve existing security basis:
+  - L517 claim reload preserves existing security basis:
+  - L518 claim reload reproduces the same spending plan:
+  - L520 maturing bond principal pays all actual face:
+  - L521 maturing bond source debit reaches accounts:
+  - L522 maturity extinguishes exactly that bond claim:
+  - L523 exact zero has no paper, bond or payment
+  - L525 a genuine orphan coupon retains the existing eligible-recipient fallback:
+  - L526 the genuine orphan fallback conserves its actual source debit:
+  - L529 no eligible recipient creates no orphan-coupon cash
+  - L530 no eligible recipient leaves aggregate cash unchanged
+- **L535 positive fractional owners receive their dividend and lending fee at home**
+  - L546 the dividend paid at home is every actual owner's, none left for Equity to book abroad:
+  - L547 the dividend conserves: the owners' cash and the tax on it are what was paid:
+  - L549 the fractional owner receives its own dividend:
+  - L550 fractional and whole owners receive the same dividend per share:
+  - L555 the lending fee reaches every actual lender at home, all of the cells' share:
+  - L556 the lending fee conserves: the lenders' cash and any claim it settles are what was paid:
+  - L558 the fractional lender receives its own fee:
+  - L559 exact zero holds nothing and is paid nothing
+- **L563 a founding worker's current wage funds the first actual home**
+  - L568 founding month
+  - L569 founding rent receipts are actual accepted bills
+  - L571 the founding premise really admits people and lets occupied homes
+- **L574 fully placed fractional demand creates no phantom blueprint scarcity**
+  - L580 fractional sources all find a real affordable door
+  - L581 no unbuilt class receives floating-point leftover demand
+  - L584 an unbuilt class keeps its gross quote or actual cost floor
+- **L588 affordable singles before emergency sharing; one quote and conserved existing cells**
+  - L599 fixture has an actual existing single-adult cell
+  - L616 sharing preserves the actual family members
+  - L617 all suitable affordable singles placed first
+  - L617 affordable singles are not forced to share
+  - L621 a five-to-one housing move preserves HC1's
+  - L622 five budgets fund a real remaining home
+  - L623 only actually placed sharing groups change the census
+  - L624 the actual sharing rent is one bill per occupied door
+  - L625 emergency sharing retains explicit affordability or hosted-guest reasons
+  - L627 saved sharing transfers and budgets round-trip exactly
+- **L632 actual doubled doors and divided rent, including a vacant affordable pair**
+  - L645 full rent is unaffordable, two actual households fund one door
+  - L646 doubled households occupy half as many real doors
+  - L647 each doubled door earns one rent, not two
+  - L649 fixture: two of these households fit one door within its census line
+  - L651 the asked rent a mover weighs is a half share's, half the door's ask
+  - L652 a half-bill budget creates no unfunded full-rent pressure in that class
+  - L654 actual doubled placements leave no fictional unplaced residual
+  - L656 the existing crowding reader sees actual guest equivalents
+  - L657 the existing unplaced reader sees the actual allocation
+  - L662 a multi-structure retirement cannot cut into typed occupied doors: RES5 sells homes standing, never demolishes one, as many as it holds outside its sale
+  - L665 doubled door and household quantities round-trip
+- **L668 emergency shelter retains funded demand for a door of one's own**
+  - L681 two funded households find emergency shelter in one actual home
+  - L682 emergency shelter consumes one physical door
+  - L683 each sheltered household counts once in class demand for its own door
+  - L684 shelter does not erase scarcity in the occupied class
+  - L687 additional demand creates no additional rent receipt
+  - L688 the one actual door earns at most its one ask
+  - L696 student housing counts the treasury facility available from founding
+  - L698 the student's finite planning allowance follows a currency reform
+  - L699 quoting a funded student budget itself borrows nothing
+- **L702 scarce free host space goes to households that cannot fund a vacant share**
+  - L711 fixture: a host and one guest fill the door to its census line
+  - L716 all three households have feasible emergency shelter
+  - L717 the poor household uses the already funded host
+  - L718 the other guest funds its actual vacant half door
+  - L719 the original host still funds its whole actual bill
+  - L720 one hosted guest is counted explicitly
+  - L721 occupied shares earn only their actual rent
+  - L722 actual occupied door equivalents are bounded
+  - L723 no temporary matching node reaches a saved lease
+  - L729 without a funded vacant share no household is left with no door
+  - L730 ...the one the census line has no room for is counted overcrowded
+  - L731 ...placed past the census line
+  - L732 ...and the zero-budget household is billed nothing
+  - L733 unfunded vacancy creates no extra receipts
+  - L734 unfunded vacancy creates no extra occupied home
+  - L744 a zero-resource emergency guest has an actual funded host
+  - L745 a hosted guest creates no extra occupied door
+  - L746 a hosted guest creates no extra landlord proceeds
+  - L747 the host retains its actual funded bill
+  - L748 the guest owes no invented rent or credit
+  - L749 emergency hosting has an explicit reason count
+  - L751 a doubled home offers migration no fictional extra guest slot
+  - L752 reading actual migration room does not quote or clear
+  - L760 an emergency sharing group can join a funded host without a vacant door
+  - L761 hosting a sharing group still earns just the one funded rent
+  - L763 a sharing group consumes the host slot before further guests
+  - L765 ...and whoever boards beyond it keeps the door within its census line (HousingChoice.line)
+  - L767 migration room sees a real completion and first reserves current unplaced demand
+  - L769 a completion projection leaves the one monthly quote untouched
+  - L772 current domestic household formation reserves the last rooms before arrivals
+  - L774 the formation preview leaves actual families and the monthly market unchanged
+  - L778 real additional doors still admit arrivals after the formation reserve
+  - L779 arrivals who start work next press cannot use the working family's density
+  - L793 retirement fixture starts with two actually placed families
+  - L795 retirement removes the actual occupied form
+  - L797 migration room reserves doors for families displaced by retirement
+  - L799 the retirement room read does not strike a second quote or clearing
+  - L836 door-census fixture pays for active construction jobs
+  - L838 door-census fixture builds actual compact homes
+  - L846 door-census control preserves the exact family matrix
+  - L849 fixture has more family seekers than twice its family doors
+  - L851 family-door scarcity actually raises the migration floor
+  - L852 door-census fixture funds actual replacement homes before the next press
+  - L854 scarce-door fixture saves natively
+  - L861 running load starts with a different actual family-door census
+  - L866 fresh native load rebuilds the scarce family-door floor
+  - L867 running native load replaces the previous city's door census
+  - L869 fresh and running reloads preserve the crowding-floor reader
+  - L877 completed funded homes cause actual positive first-month arrivals
+  - L878 the migration crowding ramp is active before the physical-room cap
+  - L881 first native month after both loads preserves actual arrivals
+  - L883 first native month after both loads preserves the migration crowding factor
+  - L885 scarce-door native continuations keep the actual class market
+- **L891 caused positive closed-home debt, native save and continuation**
+  - L902 closed-debt fixture builds its known standing family stock
+  - L903 closed-debt fixture builds its known standing compact stock
+  - L904 closed-debt fixture funds an actual Bank branch
+  - L905 closed-debt fixture funds actual crews
+  - L934 opening native census preserves the age/stage pyramid and family shape/tier matrix
+  - L937 opening native census preserves every existing financial position
+  - L942 opening wealth has actual positive households and population
+  - L947 opening native House invoice is a positive finite wealth floor
+  - L962 every positive opening cell and household receives the declared wealth floor
+  - L964 opening wealth preserves all non-savings financial positions
+  - L965 opening weighted savings increase equals declared Bank cash backing
+  - L966 opening Bank receives exactly the declared weighted cash backing
+  - L970 opening native Bank deposit book equals actual weighted savings
+  - L971 opening native Bank book refresh transfers no cash
+  - L975 closed-debt fixture starts without stranded debt
+  - L977 closed-debt fixture has no earlier family sites
+  - L995 closed-debt actual quote requires a mortgage with sufficient native down payment
+  - L1006 closed-debt fixture funds the actual residential order
+  - L1007 closed-debt fixture created actual Bank mortgage principal
+  - L1008 closed-debt order is on the actual paid work queue
+  - L1009 closed-debt order wrote one actual mortgage
+  - L1012 new actual mortgage principal is on the native lending flow
+  - L1013 new actual mortgage fee is on the native fee flow
+  - L1014 new actual mortgage premium is on the native premium flow
+  - L1017 closed-debt paid order executed in exactly one native settlement window
+  - L1020 the real Bank holds the borrower's funded claim
+  - L1028 HO1 changed this: normal retirement eligibility REFUSES to demolish this vacant form; RES5: a rule sells it standing, as much as it holds outside its sale
+  - L1030 every class's actual vacant RE titles still permit the whole physical closure
+  - L1037 the caused vacancy really closes all requested structures
+  - L1039 physical closure preserves every actual loan claim
+  - L1040 physical closure creates or loses no money
+  - L1043 the normal capacity writer observes a real owned-capacity reduction
+  - L1044 the actual capacity writer CAUSED a positive stranded share
+  - L1045 positive closed-home share still carries actual Bank debt
+  - L1050 positive closed-home debt saves through the actual native writer
+  - L1057 native reload preserves the exact held positive stranded share
+  - L1058 native reload preserves the exact capacity writer's base
+  - L1059 native reload preserves the exact live borrower principal
+  - L1060 native reload preserves every actual loan claim
+  - L1061 native reload preserves the actual Bank's held claim
+  - L1062 native reload preserves all physical owner/title cohorts
+  - L1064 next native twins keep the exact positive debt share
+  - L1065 next native twins keep the exact capacity base
+  - L1066 next native twins keep all actual borrower claims
+  - L1067 next native twins keep the actual Bank claim
+  - L1068 next native twins keep every physical owner/title cohort
+- **L1072 the real saving return reaches funded demand at the ask**
+  - L1083 saving scales only the bid above the committed rent
+  - L1084 a higher saving return reduces the funded bid
+  - L1085 the current funded lease is protected
+  - L1087 a spending stimulus cannot promise more cash than the cell can fund
+  - L1095 the ask admits only the funded bids at budget
+  - L1098 the reduced bid lowers the class price target through demand
+  - L1099 striking bids moves no household savings
+- **L1102 the housing budget reserves HC1's fixed card minimum**
+  - L1113 principal in the contractual card minimum is reserved before rent
+  - L1116 the quoted minimum at the current price matches actual card settlement
+  - L1117 a housing quote does not overwrite the saved settled minimum or interest
+  - L1118 quoting a home moves no card position
+- **L1121 the final shortage uses the existing whole-match packing resolution**
+  - L1125 fixture: a couple and its guest couple fill the door to its census line
+  - L1135 an ULP of the whole source is exactly zero final shortage
+  - L1136 an ULP cannot activate the farm's housing-priority guard
+  - L1137 a rounded complete match records no phantom affordability or suitability reason
+  - L1141 a genuine fractional shortage is still explicit, overcrowded past the census line
+  - L1142 ...none of it left with no door
+  - L1143 ...placed past the census line
+  - L1144 ...and billed nothing on its zero budget
+  - L1145 a genuine shortage still activates housing priority
+  - L1148 rounding the counter creates no door or extra guest slot
+  - L1149 ...and who is housed beyond the guest slots is the overcrowded count
+- **L1154 emergency adult groups leave compatible host space for child families**
+  - L1166 fixture: the three-bedroom door's line is eight, the one-bedroom's four
+  - L1180 host allocation preserves all actual family members
+  - L1181 four funded hosts occupy exactly four real doors
+  - L1182 actual single adults really form emergency sharing groups
+  - L1183 compatible family host space is not consumed by adult soft preferences
+  - L1184 the child guest obtains its whole compatible host slot
+  - L1185 all emergency guests fit the actual two-household door limit
+  - L1186 and every door within its census line
+  - L1187 emergency hosts collect only the four funded lease bills
+  - L1257 staged fixture completed real housing before catalogue-wide orders
+  - L1261 catalogue order follows actual availability
+  - L1262 modern form unavailable in 1900
+  - L1270 fixture caused funded residential starts
+  - L1271 fixture has actual household demand
+  - L1272 fixture has actual occupied rental homes
+  - L1274 funded form completes through actual builder work
+  - L1277 native fixed-floor twin funds an actual bank branch
+  - L1284 the paid native-twin branch charges its model account fee
+  - L1288 native twin has positive disposable income and an actual non-rent fixed-bill floor
+  - L1292 native reload preserves asks, assignments, actual trades and staleness
+  - L1294 next native month preserves the class market and housing budgets after positive fixed bills
+  - L1297 larger population adds no permanent household cells
+  - L1298 larger city's class count stays bounded
+  - L1299 larger city's assignments stay bounded by H times T
+- **L1306 prior guests retain only currently funded host capacity**
+  - L1312 fixture has a genuine already funded guest
+  - L1319 the existing guest keeps its zero-bill funded arrangement
+  - L1322 a rich new guest boards beside that incumbent, never doorless (call A over R1g)
+  - L1323 ...billed nothing, as a boarder
+  - L1324 ...and counted a boarder
+  - L1327 ...four persons in the door, within its census line: boarding, not overcrowding (REV-RES3b P1-4)
+  - L1328 ...counted within the line, still wanting a home of its own
+  - L1329 incumbency creates no additional door
+  - L1330 retained rent follows the current class quote once
+  - L1331 the retained guest owes no invented rent
+  - L1332 all retained arrangements respect two households per door (the boarder past them counted above)
+  - L1335 a prior zero charge cannot create an unfunded empty-door right
+  - L1336 without a funded host no rent is invented
+  - L1337 without a funded host no door is occupied
+- **L1361 a boarder owes its hosts board at the clearing, no landlord billed, and the census line says if it is overcrowded**
+  - L1365 fixture: two household cells with households (
+  - L1371 fixture: the one door stands
+  - L1382 fixture: the host family of
+  - L1389 a boarder of one boards with the host,
+  - L1390 ...owing board, half the door's ask (
+  - L1391 ...owed at the clearing
+  - L1394 ...and moves no money at the clearing: billed with the rents, at the next month's settlement
+  - L1396 ...billed to no landlord
+  - L1398 ...within the census line: boarding, not overcrowding
+  - L1399 ...counted within the line
+  - L1401 ...past the census line, more than two persons a room: overcrowded
+  - L1402 ...and not counted within it
+- **L1447 the board goes the rents' way through the game's months: billed in the boarders' rent lines, credited to their hosts in full, through a save**
+  - L1452 fixture: a month on the one House boards its payers with the family housed in it, owing board (
+  - L1463 fixture: the census moves households out of the boarders' cells before the settlement: a partner's death from
+  - L1468 a save and load brings the owed board back, cell by cell
+  - L1473 fixture: a working boarder's cell (
+  - L1478 the next month's settlement bills each boarder's cell its whole board in its rent line, cell by cell
+  - L1479 ...credits it in full to their hosts
+  - L1480 ...none of it past a departed boarder or owed a lost host
+  - L1484 fixture: host cells credited (
+  - L1485 ...each host's month's income a household up by its board a household, every cent, beside the twin without it
+  - L1489 ...and the boarders fund it as a rent is funded: no boarder's cell leaves a cent more of its month's bills unfunded than the twin without it
+  - L1490 ...the hosts' board income funding their own: the month's bills unfunded no more than the twin's (
+  - L1492 ...the month's own audits exact, the pools' and the households', in the original and both twins
+  - L1493 the loaded twin's settlement is the original's, billed cell by cell
+  - L1494 ...and credited
+  - L1496 a boarder with wages and no savings is billed its whole board (
+  - L1498 ...and pays it out of the month's wages: its income clears its rent line, the board in it, and none of it is unfunded (
+  - L1502 fixture: households die and retire before the settlement (
+  - L1504 a boarder whose partner dies or who retires before the settlement carries its savings and none of its board: every flow's savings the twin's without it
+  - L1505 ...the widowed household's new cell billed its own board and none of
+  - L1506 ...the cell it left billed its whole board on the households it keeps
+  - L1507 ...and the retiring's,
+  - L1513 fixture: the month saved billed board (
+  - L1514 a save and load re-plans on the settled board: every household's income, rent line and plan the live city's, cell by cell
+  - L1524 fixture: a boarder whose next housing budget main's arithmetic holds down (
+  - L1526 the next clearing's budget takes the board back with the rent, up by no more than the board (
+  - L1531 fixture: the one House of a town stands vacant to that boarder
+  - L1537 at the door's ask (
+  - L1538 ...the board added back buys it
+- **L1548 a currency reform scales the board owed, billed and credited, and the loaded city's next month bills the reformed board**
+  - L1553 fixture: board owed before the reform (
+  - L1556 fixture: a reform of 1,000 to 1
+  - L1557 the reform scales the board owed
+  - L1558 ...as it scales the households' savings
+  - L1560 a save and load after the reform brings back the reformed board owed, cell by cell
+  - L1564 the loaded city's next month bills its boarders the reformed board in full, cell by cell
+  - L1566 fixture: the unreformed twin's month bills board too (
+  - L1567 ...a thousandth of the unreformed twin's, cell by cell
+  - L1568 ...credited to its hosts in full
+  - L1569 ...its month's own audits exact, the pools' and the households'
+  - L1572 fixture: a second reform of 1,000 to 1, with board billed and credited (
+  - L1573 the reform scales the board billed
+  - L1574 ...and credited
+  - L1576 ...and a save and load brings them back, cell by cell
+- **L1586 the trim holds the doors to the homes standing and cannot throw (REV-RES3b P1-3)**
+  - L1590 fixture: the doors summed in the market's order pass the stock by an ulp (
+  - L1595 an ulp past the stock is trimmed, not thrown: the doors held to the homes standing
+  - L1596 ...every household kept
+  - L1597 ...the cut lodged on its door, sponsored
+  - L1598 ...within the packing resolution: nothing past the stock to report
+  - L1601 a pass a door past the stock is held to it all the same, never thrown
+  - L1602 ...every household kept, the one cut lodged
+  - L1603 ...its bill trimmed with its doors
+  - L1604 ...and reported past the stock for LongPlaytest's finding
+- **L1607 RES3 staged housing stocks follow the same funded census**
+  - L1621 a newly unemployed household carries actual source cash
+  - L1622 its existing card balance follows it
+  - L1623 HC1 current borrower share follows
+  - L1624 HC1 late balance follows
+  - L1625 HC1 late borrower share follows
+  - L1626 HC1 shut-out share follows
+  - L1627 security units follow the same stock route
+  - L1628 security basis follows the same stock route
+  - L1629 tagged security units follow
+  - L1630 tagged security claim follows
+  - L1631 student principal follows
+  - L1632 paper follows
+  - L1632 foreign cash follows
+  - L1633 individual bond face follows
+  - L1634 projection leaves every saved live field unchanged
+  - L1635 projection leaves all live bond holdings unchanged
+  - L1637 real inherited cash can fund a finite housing buffer
+  - L1638 quoting also leaves every saved live field unchanged
+  - L1640 equal new cells share cash pro rata
+  - L1641 extra people bring no invented opening cash
+  - L1642 extra people bring no invented card balance
+  - L1644 a different city's complete stock state restores into the warmed ledger
+  - L1646 a warmed quote cannot retain the old city's cash
+  - L1648 an invalid restore is refused
+  - L1649 a refused restore preserves the live ledger
+  - L1650 a refused restore cannot revive stale quoted resources
+  - L1654 no source stocks or received income gives no funded bid
+  - L1657 empty unfunded doors create no tenancy
+  - L1658 the no-funding household stays explicitly unplaced
+- **L1671 housing quotes keep opening paid income and recurring fee source weights**
+  - L1699 a billed fee without source heads still reserves the existing fresh split
+  - L1702 detached stocks preserve the live fixed-bill floor and its live rent denominator
+  - L1703 quoting changes no live disposable income
+  - L1704 quoting changes no live income after fixed bills
+- **L1707 carried student principal reserves current contractual service**
+  - L1721 the new working cell really carries principal from the old unemployed source
+  - L1724 a quote reserves the carried loan's contractual term and current-rate interest
+  - L1726 the quote's reservation agrees with the actual model strike
+  - L1729 a current rate change is reserved without waiting for settled flow fields
+  - L1730 student service quotes and a detached comparison strike change no live saved field
+  - L1732 a working cell carrying no student principal reserves no student service
+  - L1734 unemployed principal remains in contractual forbearance
+  - L1738 an enrolled student's existing principal is not serviced during study
+- **L1742 rent commitment uses surviving recipients; live fixed-bill floor stays separate**
+  - L1750 the unchanged live non-rent fixed floor leaves seven resources
+  - L1755 actual retention scales ten old households to the two current recipients
+  - L1756 the surviving actual rent bill is four, not the stale twenty
+  - L1758 actual current rent commitment is two per household
+  - L1760 contraction protects only the surviving actual commitment from saving
+  - L1762 expansion spreads the original bill over twenty recipients
+  - L1763 both quotes preserve all live saved stocks and flows
+  - L1764 both quotes preserve live household recipients
+  - L1765 both quotes preserve live disposable
+  - L1766 both quotes preserve live fixed-bill balance
+  - L1769 no live source recipients inherit stale bill protection
+- **L1774 current paid occupancy and funded independent-door pressure both survive forecasting**
+  - L1785 fixture one actual recipe door at budget
+  - L1786 fixture actual RE inventory stock at budget
+  - L1787 fixture has no endogenous source households at budget
+  - L1796 actual paid halves retain both old households at budget
+  - L1803 actual newcomer pays for a door only where one is genuinely vacant at budget
+  - L1804 ...and otherwise boards with the housed, never doorless, at budget
+  - L1805 actual occupied footprint uses current paid doors at budget
+  - L1806 actual newcomer leaves no household with no door at budget
+  - L1807 ...who found no door standing counted a boarder at budget
+  - L1808 actual total household source closes at budget
+  - L1809 actual rent follows occupied asks at budget
+  - L1810 only affordable paid crowding is completed after movers, a boarder crowded beside it
+  - L1811 paid incumbent bills follow the completed physical footprint
+  - L1812 fixture retains ask twenty at budget
+  - L1816 forecast preserves funded newcomer and independent-door backlog at budget
+  - L1817 forecast new projects collect only supported full-door income at budget
+  - L1818 forecast moves no actual housing state at budget
+- **L1823 unfinished committed homes and incompatible spare stock**
+  - L1831 committed fixture has one finished family door
+  - L1832 committed fixture excludes endogenous arrivals
+  - L1834 supported stack input is still actually under construction
+  - L1835 unfinished registry contains the one committed door
+  - L1837 spare studio is known and every dwelling excludes children
+  - L1838 incompatible spare is actual finished RE stock
+  - L1848 committed forecast keeps both paid actual families
+  - L1849 neither pending nor incompatible stock creates current occupied doors
+  - L1850 neither pending nor incompatible stock creates current rent
+  - L1851 both actual families remain sheltered
+  - L1854 only suitable affordable committed doors cover independent pressure, pipeline=
+  - L1855 covered pipeline cannot promise a duplicate new funded order, pipeline=
+  - L1856 child families promise no studio project income
+  - L1856 child families require no incompatible studio project
+  - L1857 forecast leaves actual housing and construction inventory unchanged
+  - L1858 forecast never advances the committed work
+- **L1885 late paid footprint completion preserves movers, host funding and equivalent shares**
+  - L1890 equivalent incumbent receives pro-rata physical completion
+  - L1890 equivalent incumbent pays the identical physical delta
+  - L1890 equivalent household source unchanged
+  - L1891 rationed completion occupies all three current doors
+  - L1891 rationed completion leaves one crowded equivalent
+  - L1893 equivalent completion does not confer input-order priority
+  - L1896 full-funded host keeps its one bill rather than paying twice
+  - L1896 hosted zero-bill guest stays free
+  - L1897 full-funded host and guest retain one actual door
+  - L1897 full-funded hosted provenance unchanged
+  - L1897 full-funded guest is not evicted
+  - L1901 mixed host completes only its funded deficit
+  - L1902 mixed host bill funds exactly two households
+  - L1902 mixed paid household count unchanged
+  - L1903 mixed hosted guest physical share unchanged
+  - L1903 mixed guest bill stays zero
+  - L1904 mixed hosted counter unchanged
+  - L1904 mixed paid crowding becomes only the hosted guest
+  - L1904 mixed footprint never expands past funding
+  - L1910 native normal control proves four households can be housed
+  - L1910 native normal control has no unplaced free guests
+  - L1912 late completion does not strand guests feasible in the normal control
+  - L1913 new host placement preserves exact payer households and bill
+  - L1914 new zero-budget guests are assigned exactly once
+  - L1915 newly funded host provenance counts the two new guests
+  - L1915 newly funded host crowding counts only the two guests
+  - L1919 old/new guest follow-up preserves exact payer households and bill
+  - L1920 already hosted zero guest is not assigned a second time
+  - L1921 new zero guests receive exactly the remaining source quantity
+  - L1922 old and new zero guests preserve all six household units
+  - L1923 old/new zero guests leave no feasible source unplaced
+  - L1923 old/new zero guests use three funded physical doors
+  - L1923 old/new zero guest total bills stay three asks
+  - L1924 hosted provenance contains one old plus two new guests
+  - L1924 crowding provenance contains only those three guests
+- **L1958 financial claims and physical guest donations do not create a second funded bid**
+  - L1969 paid pair keeps its two funded normal bids
+  - L1970 paid pair can fund another full door
+  - L1973 cheap alternative has no finished current stock
+  - L1974 cheap alternative is quoted at ten
+  - L1977 new alternative income fits resources remaining after retained claims
+  - L1978 implied remaining incumbents can still pay the retained bill
+  - L1979 alternative quote preserves actual leases and stock
+- **L1983 actual sponsored groups survive coalescence with newly funded sharing groups**
   - L2002 coalesced
   - L2003 coalesced
   - L2004 coalesced
   - L2005 coalesced
   - L2006 coalesced
-- **L2010 forecast current contracts and prospective worker cohorts close separate sources**
-  - L2026 press
-  - L2027 press
+  - L2007 coalesced
+  - L2008 coalesced
+- **L2012 forecast current contracts and prospective worker cohorts close separate sources**
   - L2028 press
   - L2029 press
   - L2030 press
@@ -23953,36 +23969,38 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2032 press
   - L2033 press
   - L2034 press
-  - L2037 press
-  - L2038 press
+  - L2035 press
+  - L2036 press
   - L2039 press
-  - L2043 no funded future job cohort requests another free candidate
-  - L2045 prospective worker cause is actual jobs under construction
-  - L2046 actual future jobs create a positive separately projected worker cohort
-  - L2047 projected arriving workers do not inflate the current household source
-  - L2050 incoming projection is repeatable without consuming current contracts
-- **L2053 late normal vacancies receive only privately funded paid-half excess**
-  - L2065 cross excess keeps the old funded footprint exact
-  - L2065 cross excess keeps the old bill exact
-  - L2066 cross excess moves exactly the eligible source household
-  - L2067 cross excess updates the remaining full/half modes
-  - L2068 normal newcomer has priority over excess upgrades
-  - L2069 cross excess uses the actual alternative only when funded
-  - L2070 cross excess preserves source households
-  - L2071 cross excess cannot consume unavailable native stock
-- **L2075 all three coalesced contract modes survive native fresh and running loads**
-  - L2084 nonzero full/half/sponsored contract round-trips exactly
-  - L2085 denomination preserves every contract quantity
-  - L2085 denomination scales only the actual bill
-  - L2088 load rejects funded components inconsistent with actual occupied stock
-  - L2091 load rejects lost sponsored provenance
-  - L2092 all-mode fixture saves natively in scratch slot10
-  - L2100 native load preserves coalesced contract bytes
-  - L2103 next clearing cannot retain an unaffordable full-price component
-  - L2104 without a funded host every actual assignment is now a paid half
-  - L2105 previous sponsorship has priority only in actually funded host room
-  - L2106 next clearing keeps the three actual households
-- **L2120 small scratch-city integrated profile**
+  - L2040 press
+  - L2041 press
+  - L2045 no funded future job cohort requests another free candidate
+  - L2047 prospective worker cause is actual jobs under construction
+  - L2048 actual future jobs create a positive separately projected worker cohort
+  - L2049 projected arriving workers do not inflate the current household source
+  - L2052 incoming projection is repeatable without consuming current contracts
+- **L2055 late normal vacancies receive only privately funded paid-half excess**
+  - L2067 cross excess keeps the old funded footprint exact
+  - L2067 cross excess keeps the old bill exact
+  - L2068 cross excess moves exactly the eligible source household
+  - L2069 cross excess updates the remaining full/half modes
+  - L2070 normal newcomer has priority over excess upgrades
+  - L2071 cross excess uses the actual alternative only when funded
+  - L2072 cross excess preserves source households
+  - L2073 cross excess cannot consume unavailable native stock
+- **L2077 all three coalesced contract modes survive native fresh and running loads**
+  - L2086 nonzero full/half/sponsored contract round-trips exactly
+  - L2087 denomination preserves every contract quantity
+  - L2087 denomination scales only the actual bill
+  - L2090 load rejects funded components inconsistent with actual occupied stock
+  - L2093 load rejects lost sponsored provenance
+  - L2094 all-mode fixture saves natively in scratch slot10
+  - L2102 native load preserves coalesced contract bytes
+  - L2105 next clearing cannot retain an unaffordable full-price component
+  - L2106 without a funded host every actual assignment is now a paid half
+  - L2107 previous sponsorship has priority only in actually funded host room
+  - L2108 next clearing keeps the three actual households
+- **L2122 small scratch-city integrated profile**
 
 ## HousingViewCheck.java - 257 labelled assertions
 
@@ -25335,282 +25353,282 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L804 industry refuses without land
   - L809 land no longer binding -> the order is back
   - L811 fixture: the land-order quantity uses actual funded housing demand
-  - L834 the returned order clears its actual forecast-income hurdle
-  - L838 fixture: the next quantity is inside both funded demand and the land cap
-  - L841 the next requested quantity is blocked by its actual forecast-income hurdle
-  - L864 one house on site does not hold the landlords
-  - L869 ...and the order says nothing of the builders' months of work
-  - L899 fixture: the landlords' best home has a smaller one below it, by points
-  - L924 fixture: a year's room is less than one of the best home, and more than the smallest
-  - L929 fixture: none of the best home's work is past the threshold of months queued at home, so it is not priced at the foreign crews'
-  - L933 the best home does not fit in a year of the builders' work: they order it all the same, not the next smaller
-  - L936 ...an order that owes more than the year's room, which the rule it replaces cut to what fitted
-  - L938 ...and it does not say it would not fit in months of work
-  - L956 fixture: the landlords' sites owe more than a year of what they are left, and are left something
-  - L962 sites owing more than a year of their work do not hold the landlords: the homes on them do not cover the jobs, so they order
-  - L963 ...a home, on the ground there is
-  - L965 ...and it does not say anything of months of work on site
-  - L971 every other sector orders with one of its orders on site too: the shops, a store under construction
-- **L974 13. land is part of what a building costs**
-  - L982 house plus its plot at $3
-  - L983 dearer land makes a house dearer
-  - L987 four houses, four plots
-- **L993 14. distress**
-  - L1021 a solvent sector is left alone however long it has lost
-  - L1027 ...and an overdrawn one gets its two years first
-  - L1031 fixture: the mine has lost on its running costs for the distress runway
-  - L1034 after two years overdrawn it sheds, with nothing spare at all
-  - L1035 ...its biggest holding
-  - L1036 ...at the gradual rate, not all at once
-  - L1038 ...and not while it is still building
-  - L1049 a distressed retailer sells shops
-  - L1050 ...and never the city's bank
-- **L1052 15. every building gets the crew it can use**
-  - L1087 fixture: no site is owed less than its share, so no cap binds
-  - L1089 a site's crew is its buildings times the crew one can use, its points to CREW_SCALE_EXPONENT: the depot
-  - L1091 ...the blocks
-  - L1092 ...the universities
-  - L1094 ...so a university gets a bigger crew than a block, by its points to CREW_SCALE_EXPONENT
-  - L1096 ...more than one block's crew, and less than its points alone would give
-  - L1097 ...and the shares spend the whole output
-  - L1104 no site takes more than it owes: a depot a hundred points from done gets its hundred
-  - L1105 ...and what it did not take goes to the others by the same rule
-  - L1107 a crew does not shrink as its building nears completion: the universities' share is their buildings' crews'
-  - L1113 output past everything owed is not handed out
-  - L1116 the month built what the sites took
-  - L1117 the depot opened
-  - L1118 ...and nothing is parked on its empty stack
-  - L1119 the university a point from done opened too
-  - L1124 no stack carries progress past what it owes
-  - L1128 a month with more than every site owes finishes every site
-  - L1129 ...builds only what was owed, and the rest is idle
-  - L1133 ...and none of it is banked
-  - L1139 load: what a stack carries past what it owes is cleared, and counted
-  - L1141 ...all of it on a stack with nothing on site
-  - L1142 ...and down to what it owes on one with work on it
-- **L1144 16. the landlords' order is the gap, whatever is on site (BA1)**
-  - L1165 fixture: the ground holds a million houses and more
-  - L1166 nothing on site: the gap, a million houses of it
-  - L1169 ten universities on site: the same order, the city's queue is not the landlords' to wait out
-  - L1172 fifty of their own houses on site: the same order, a million
-  - L1174 months of work on site, for the screens: what their sites owe over the builders' site output
-  - L1189 a plant's wait: its points over its crew's share of the site output, beside everything on site
-  - L1192 ...and an order is the gap and the plots, whatever that wait: a gap of a billion is the ground for it
-  - L1194 fixture: that order waits far past a year at those crews (the months the old cap held it to)
-  - L1196 ...never below one, as before
-- **L1198 17. the builders keep what their repairs and queue need**
-  - L1215 fixture: the builders are staffed, have repairs to do and nothing queued
-  - L1218 with nothing queued the need is the repairs, read in staffed output
-  - L1220 ...against the nameplate the depots are sold in
-  - L1235 fixture: nothing on site, and the repairs need more than the core crew
-  - L1238 a builder busy with repairs keeps the crews doing them
-  - L1241 a queue longer than the sites are left keeps every depot
-  - L1244 ...so a builder losing money with that queue sells nothing
-- **L1247 18. a band nobody can fill (0.7.18)**
-- **L1262 a band nobody can fill**
-  - L1272 fixture: the city has no university workers and nobody above them
-  - L1274 fixture: the plant's other posts pass the share on their own
-  - L1275 with migrants who come for the band, its empty posts are friction - it passes
-  - L1281 with no spare, nobody above and no migrants, nobody can fill the band
-  - L1283 ...and the plant fails, whatever its share
-  - L1284 ...and the advisor says which posts
-  - L1286 spare workers alone make a band fillable
-  - L1287 somebody above who can step down alone makes it fillable
-  - L1288 migrants who come for it alone make it fillable
-  - L1289 ...and with none of the three, nobody can fill it
-  - L1295 in a default city every band has migrants who come for it
-  - L1307 ...so over five years of it no planner is refused for a band nobody can fill
-- **L1310 19. the builders' price (0.7.19)**
-- **L1326 the builders' price: labour at today's wages, the tax passed on, material at the price it is drawn (0.7.19)**
-  - L1343 before the labour market has priced anybody, the work is its cash cost
-  - L1386 fixture: the builders' wages have moved off the founding ladder
-  - L1387 ...by the rise that was set
-  - L1388 the builders' index is their depot's wage bill today over at the founding ladder
-  - L1390 ...and a House's work is its cash cost with only its labour moved by it
-  - L1396 fixture: the builders charge a sales tax
-  - L1405 fixture: the quote has no queued site or priority work
-  - L1408 fixture: ten Houses stay below the premium knee at the local sites' pace
-  - L1411 fixture: the empty-queue quote has the same wages and tax rates
-  - L1417 the empty-queue quote's work is ten Houses' work at today's wages, with premium exactly one
-  - L1419 the quote is the work and the material over one less the builders' rate
-  - L1421 ...its allowance the material in it, on the same terms
-  - L1423 ...and its sales tax what the total carries past the work and the material
-  - L1425 so what the builders keep of it, once they remit and buy, is the work
-  - L1439 fixture: the draw costs the builders something
-  - L1445 the city pays what the material cost the builders, grossed up, less its allowance
-  - L1447 ...and the builders earn it, beside the work
-  - L1449 ...on the investment line, as the work is
-  - L1456 a quote that allowed more than the draw cost is refunded the difference
-  - L1458 ...out of what the builders earn
-  - L1462 fixture: the shops claim the tax on their buildings, the landlords and the bank's branch do not
-  - L1476 each payer pays its units' share of the draw less its allowance: the shops
-  - L1478 ...and the landlords
-  - L1479 the shops are recorded as having bought the month's work on their premises and its escalation
-  - L1482 ...the landlords, who cannot claim, are not
-  - L1491 the next strike credits the shops the builders' rate on it, as a capital credit
-  - L1494 ...and the month closes the audit, the escalation and the credits in it
-  - L1507 the bank's repair bill is its branches' work at today's wages and their material, a year's 1%, with the tax
-  - L1516 fixture: a depot's posts cost something
-  - L1517 a depot's estimate is its points at the work's price, less its posts at today's wages and its standing costs
-  - L1525 fixture: the city reforms its currency
-  - L1526 a reform leaves the builders' index where it was
-  - L1527 ...and the work in today's money a tenth of what it was
-  - L1543 fixture: every job has a native wage slot and a slot in the saved labour state
-  - L1563 fixture: a positive native land quote puts the rebate cutoff strictly between the two labour costs
-  - L1574 fixture: the city's Houses are on site under its own contract, material still to draw
-  - L1591 a save carries every payer's contract on site, field for field
-  - L1613 an older save's contract on site is read as its template's owner's - the landlords', for Houses,
-  - L1617 ...the whole contract left, and the material the sites still owe
-  - L1619 ...with an allowance of what is left past the work still owed at its cash cost
-  - L1638 ...the legacy save keeps the wage rise that was set
-  - L1639 fixture: the saved land quote gives a rebate at founding labour and exactly zero at today's labour
-  - L1641 fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older
-- **L1646 the rebates on a new rental home (0.7.19, revised)**
-  - L1648 the landlords' apartment buildings are purpose-built rental and get all the tax back; a House does not qualify
-  - L1651 ...and the city and the bank's branch get none of it back: the city's rebate is the tax coming home
-  - L1684 fixture: the three Houses fall under $350,000, between, and past $450,000
-  - L1686 ...so the rebate is the whole of A, part of it, and nothing
-  - L1692 a landlord's apartment building costs it its price before the tax
-  - L1693 ...a House its price and the tax less the rebate on it
-  - L1695 ...and the repairs on either the bill with all its tax: no rebate reaches a repair
-  - L1704 the landlords' new apartments are recorded as bought from the builders, the work and its escalation, for the rebate
-  - L1711 fixture: the landlords have a rebate coming
-  - L1713 the next strike pays the landlords the builders' rate on it, handed to them apart
-  - L1715 ...and their sales tax, on an exempt rent, is nothing: the rebate is not a tax on them
-  - L1718 ...and the month closes the audit with the rebate in it
-  - L1736 fixture: the landlords ordered an apartment building and five Houses
-  - L1739 an apartment building's contract is booked to get all its tax back, the Houses' the share the rule gives them
-- **L1772 an order is tested on its whole cost, whoever pays (0.7.113)**
-  - L1804 fixture: prime is struck, the restaurants own their till, a Diner costs something, and both bars are above nothing
-  - L1806 fixture: the wait is counted (BA1) - a Diner opens after a wait, so each bar is struck on a cost grown over it (carry over 1)
-  - L1808 fixture: the city is not under a borrowing ban for the restaurants
-  - L1813 fixture: the rule until 0.7.112 asked nothing of it from a till holding twice its cost
-  - L1816 A CASH-RICH SECTOR'S ORDER THAT EARNS LESS THAN ITS INTEREST ON ITS WHOLE COST IS REFUSED
-  - L1819 ...and the same order on a loan is refused alike
-  - L1821 ...and half from the till and half borrowed, alike
-  - L1824 from the till, earning PROFIT_OVER_INTEREST times a month's interest at the real rate on its whole cost
-  - L1826 ...and a hair under that is refused
-  - L1828 on a loan, the same bar at the rate the loan is judged at builds it
-  - L1830 ...and a hair under that is refused
-  - L1832 the refusal's rate is the one the whole order is judged at: the till's, then the loan's
-  - L1843 fixture: those earnings fail the order's own bar (half from the till)
-  - L1845 \"AT PRIME\" FOLLOWS THE WHOLE COST: earnings that would carry prime's interest on what it borrows,
-  - L1857 fixture: the luxury shops own nothing, so their loan is priced past prime
-  - L1859 ...and earnings over prime's bar on the whole cost, under the order's, are refused at prime
-  - L1871 an order of three, the till paying for one, earning each its share of the bar on all three's cost is
-  - L1874 ...and earning half the lower bar, none of it - the slice the till pays for included
-- **L1917 every business may build ahead: an order on site does not stop the next, and counts as supply (BA1)**
-  - L1946 fixture: the builders have a month for the sites, and the city could staff a store
-  - L1951 fixture: the shops are short by several stores, with nothing of theirs on site: they order
-  - L1961 A SECTOR SHORT OF CAPACITY WITH ITS OWN ORDER ON SITE ORDERS AGAIN (the cap held it to one: \"already building\")
-  - L1963 ...the stores on site counted as baskets to come: only what is still missing is ordered, not the whole shortage again
-  - L1970 A SECTOR WHOSE ORDER ON SITE COVERS THE SHORTAGE DOES NOT ORDER AGAIN, with the order on site
-  - L1972 ...the shops' own coverage on site is what holds it (Retail.storeCoverageOnSite())
-  - L1979 fixture: no kitchen on site
-  - L1981 the kitchens' seats on site are the Diners' under construction: three Diners' tables, and the seats standing unchanged
-- **L1989 an order is the gap and the plots; the horizon grows with the lead (BA1)**
-  - L1999 fixture: the ground holds a thousand stores
-  - L2000 a shortfall that needs 600 stores is 600
-  - L2001 ...one baskets under 600 stores' is still 600 (rounded up)
-  - L2002 ...and 599 stores' exactly is 599
-  - L2004 fixture: at a point of site output a store waits for years
-  - L2005 ...whatever the wait: 600 stores' shortfall, its wait years long, is 600 (the cut that read the wait is gone)
-  - L2008 a gap of nothing orders one: floored at one
-  - L2009 ...a negative gap, one
-  - L2010 ...a building that holds nothing to count, one
-  - L2012 the ground for seven stores caps the order at seven
-  - L2013 ...and the gap's own when it is under the plots
-  - L2015 ...and no ground, no order
-  - L2019 fixture: the horizon starts at six months and goes no further than twelve
-  - L2020 horizonFor(0) is the least, PLANNING_HORIZON
-  - L2021 ...(3), the least too
-  - L2022 ...(6), the least where it ends
-  - L2023 ...(9), the lead itself
-  - L2024 ...(12), the lead itself and the most
-  - L2025 ...(20), never past HORIZON_MOST
-  - L2026 ...a lead that is not a number, HORIZON_MOST
-  - L2027 ...an endless lead, HORIZON_MOST
-  - L2028 ...the longest wait Double.MAX_VALUE reads (no builders at all), HORIZON_MOST
-  - L2029 ...a lead under nothing, the least
-  - L2039 leadFor(lead + horizonFor(lead)) is the lead, within 1e-9, for leads from 0 to 100 by a quarter month (worst
-  - L2040 ...because lead + horizonFor(lead) rises strictly with the lead, so the sum says its lead
-  - L2041 leadFor() of the least, six months, is no lead
-  - L2042 ...of anything under it, none
-  - L2048 a building that opens in 30 months is sized to 30 + HORIZON_MOST months (the lead was clamped to twelve until BA1)
-  - L2050 ...its growth the businesses' growthFactor() over them
-  - L2051 one that opens in 9: 9 + 9
-  - L2052 ...in 3: 3 + the least
-  - L2053 ...in 0: the least
-  - L2054 ...a stalled one (NaN) counts as none: the least
-  - L2055 ...the order that opens in a year and a half is sized for the demand a year after it opens, not six months
-- **L2062 the interest on the wait: a cost grown over the months until the order opens (BA1)**
-  - L2072 exactly 1 at no wait
-  - L2073 ...for a wait under nothing
-  - L2074 ...for a wait that is not a number
-  - L2075 ...for a rate of nothing, however long the wait
-  - L2076 ...for a rate under nothing
-  - L2078 a year's wait at 9% with no inflation expected: (1 + .09 / 12)^12
-  - L2079 ...a wait of 30 months
-  - L2080 ...half a month, a fraction of a month's interest
-  - L2082 with 5% inflation expected the rate it grows at is the real one, 4%: (1 + .04 / 12)^12
-  - L2085 ...and never under REAL_HURDLE_FLOOR of the rate, however much is expected: (1 + .09 x .25 / 12)^12
-  - L2088 infinite for a wait that never ends: Double.MAX_VALUE, which leadTime() reads for no builders
-  - L2090 ...and for an infinite one
-  - L2098 it rises with every month of wait, from 1
-  - L2101 with no output supplier a bare fixture's carry is exactly 1
-  - L2103 with one, 5 stores' carry is waitCarry() over leadTime() at that output
-  - L2105 ...above 1, a store waiting for the builders
-  - L2106 ...1 for no template
-  - L2107 ...1 for fewer than one
-  - L2109 with the builders giving the sites nothing the wait never ends and the carry is infinite
-  - L2112 ...and 1 again once no output is handed in
-  - L2130 fixture: the carry is a finite one over 1 for a single store behind a queue
-  - L2131 carryOf() is never under 1 and never falls as the order grows, from 1 to 200 stores
-  - L2132 ...and does rise: 200 stores wait longer than one
-- **L2138 the wait counts: an order that carries its interest as though it opened tomorrow does not when the queue is long (BA1)**
-  - L2166 fixture: the queue lengthens the Diner's wait, and so its carry, and a Diner costs the same on it
-  - L2171 fixture: it earns more than the interest on its cost as though it opened tomorrow (the test before the wait counted), under the interest on the cost grown ov...
-  - L2173 it passes servicesItsOwnDebt() on its whole cost at carry 1
-  - L2175 fixture: the till pays it all and the restaurants are not under a ban
-  - L2176 ...but behind the queue its interest test does not carry: the carry is the long wait's and the cost is grown by it
-  - L2178 ...and consider()'s own search refuses the same order
-  - L2181 fixture: the universities' site is cleared
-  - L2183 with the queue gone the wait is the Diner's own and the same order carries its interest
-  - L2185 ...and consider()'s search builds it
-- **L2191 the posts of a sector's own buildings on site are spoken for: staffing counts them (BA1)**
-  - L2202 fixture: the city has no room (crowding 0), so migration brings nobody for the gate's year and the draw is nothing
-  - L2217 fixture: the city's spare workers are enough for one store's posts and not for two's, in both bands it uses
-  - L2222 fixture: nothing of the shops' is on site
-  - L2223 with nothing of its own on site, a store passes the staffing test
-  - L2226 ...a Diner on site (another sector's) does not touch the shops' test
-  - L2231 with a store of its own on site, the workers it will need are not spare: the second store fails the test
-  - L2234 ...by the posts on site, band by band: the diploma band's spare falls by a store's diploma posts, the unskilled band's by its own and what came down to it
-  - L2238 ...the posts the sector has on site, BuildingManager.postsOnSite(), are the store's, job by job
-  - L2243 fixture: the store's site is cleared
-  - L2244 with the order gone the posts are not spoken for and the store passes again
-  - L2308 the run's tally is consistent: no more orders cleared than judged, none cleared ahead that was not cleared
-  - L2311 ...and no order is cleared for more than the business asked
-- **L2349 20. the investors' count of building materials against Construction's imports (MTI1): the book is a rate, the month's draw is the month's**
-  - L2364 fixture: the materials sector has a plant to build
-  - L2383 fixture: the houses are on site, the builders' book owed in material
-  - L2384 fixture: no materials plant stands or is on site, and the makers hold no stock: the sites' material is the world's
-  - L2391 fixture: the sites owe and nothing has been drawn: the market has no take, so the book does not hold the forecast
-  - L2393 with no take for the book to hold down, the word is the plain first-plant refusal and names no book
-  - L2399 fixture: the first month's sites drew material abroad
-  - L2405 fixture: the take's trend is under the book's rate, so the take and not the book holds the forecast
-  - L2406 ...and the word is the plain first-plant refusal again
-  - L2420 fixture: still no plant stands or is on site, and the builders owe material on sites
-  - L2422 fixture: the customers' book is what holds the forecast: below the take's trend and below this month's take
-  - L2423 fixture: the forecast is under the first plant's gate (the plant's make times Materials.FIRST_PLANT_UTILISATION)
-  - L2426 the plan's word is a first-plant refusal:
-  - L2427 ...its figure is the forecast, in units a month
-  - L2428 ...and it says the book held it:
-  - L2429 ...ending in the plant it refused:
-  - L2432 the book's reading is the material owed over the months planned on, and the repairs
-  - L2441 the month's draw: the builders bought more material abroad than the word counted a month
-  - L2442 ...every unit the sites drew was bought abroad: nothing came from a plant
-  - L2443 ...and none was bought at home
-  - L2448 the market's take that month counts every unit bought abroad: its newest entry is at least the month's imports
+  - L835 the returned order clears its actual forecast-income hurdle, the rent with its tenants' bill
+  - L839 fixture: the next quantity is inside both funded demand and the land cap
+  - L842 the next requested quantity is blocked by its actual forecast-income hurdle
+  - L865 one house on site does not hold the landlords
+  - L870 ...and the order says nothing of the builders' months of work
+  - L900 fixture: the landlords' best home has a smaller one below it, by points
+  - L925 fixture: a year's room is less than one of the best home, and more than the smallest
+  - L930 fixture: none of the best home's work is past the threshold of months queued at home, so it is not priced at the foreign crews'
+  - L934 the best home does not fit in a year of the builders' work: they order it all the same, not the next smaller
+  - L937 ...an order that owes more than the year's room, which the rule it replaces cut to what fitted
+  - L939 ...and it does not say it would not fit in months of work
+  - L957 fixture: the landlords' sites owe more than a year of what they are left, and are left something
+  - L963 sites owing more than a year of their work do not hold the landlords: the homes on them do not cover the jobs, so they order
+  - L964 ...a home, on the ground there is
+  - L966 ...and it does not say anything of months of work on site
+  - L972 every other sector orders with one of its orders on site too: the shops, a store under construction
+- **L975 13. land is part of what a building costs**
+  - L983 house plus its plot at $3
+  - L984 dearer land makes a house dearer
+  - L988 four houses, four plots
+- **L994 14. distress**
+  - L1022 a solvent sector is left alone however long it has lost
+  - L1028 ...and an overdrawn one gets its two years first
+  - L1032 fixture: the mine has lost on its running costs for the distress runway
+  - L1035 after two years overdrawn it sheds, with nothing spare at all
+  - L1036 ...its biggest holding
+  - L1037 ...at the gradual rate, not all at once
+  - L1039 ...and not while it is still building
+  - L1050 a distressed retailer sells shops
+  - L1051 ...and never the city's bank
+- **L1053 15. every building gets the crew it can use**
+  - L1088 fixture: no site is owed less than its share, so no cap binds
+  - L1090 a site's crew is its buildings times the crew one can use, its points to CREW_SCALE_EXPONENT: the depot
+  - L1092 ...the blocks
+  - L1093 ...the universities
+  - L1095 ...so a university gets a bigger crew than a block, by its points to CREW_SCALE_EXPONENT
+  - L1097 ...more than one block's crew, and less than its points alone would give
+  - L1098 ...and the shares spend the whole output
+  - L1105 no site takes more than it owes: a depot a hundred points from done gets its hundred
+  - L1106 ...and what it did not take goes to the others by the same rule
+  - L1108 a crew does not shrink as its building nears completion: the universities' share is their buildings' crews'
+  - L1114 output past everything owed is not handed out
+  - L1117 the month built what the sites took
+  - L1118 the depot opened
+  - L1119 ...and nothing is parked on its empty stack
+  - L1120 the university a point from done opened too
+  - L1125 no stack carries progress past what it owes
+  - L1129 a month with more than every site owes finishes every site
+  - L1130 ...builds only what was owed, and the rest is idle
+  - L1134 ...and none of it is banked
+  - L1140 load: what a stack carries past what it owes is cleared, and counted
+  - L1142 ...all of it on a stack with nothing on site
+  - L1143 ...and down to what it owes on one with work on it
+- **L1145 16. the landlords' order is the gap, whatever is on site (BA1)**
+  - L1166 fixture: the ground holds a million houses and more
+  - L1167 nothing on site: the gap, a million houses of it
+  - L1170 ten universities on site: the same order, the city's queue is not the landlords' to wait out
+  - L1173 fifty of their own houses on site: the same order, a million
+  - L1175 months of work on site, for the screens: what their sites owe over the builders' site output
+  - L1190 a plant's wait: its points over its crew's share of the site output, beside everything on site
+  - L1193 ...and an order is the gap and the plots, whatever that wait: a gap of a billion is the ground for it
+  - L1195 fixture: that order waits far past a year at those crews (the months the old cap held it to)
+  - L1197 ...never below one, as before
+- **L1199 17. the builders keep what their repairs and queue need**
+  - L1216 fixture: the builders are staffed, have repairs to do and nothing queued
+  - L1219 with nothing queued the need is the repairs, read in staffed output
+  - L1221 ...against the nameplate the depots are sold in
+  - L1236 fixture: nothing on site, and the repairs need more than the core crew
+  - L1239 a builder busy with repairs keeps the crews doing them
+  - L1242 a queue longer than the sites are left keeps every depot
+  - L1245 ...so a builder losing money with that queue sells nothing
+- **L1248 18. a band nobody can fill (0.7.18)**
+- **L1263 a band nobody can fill**
+  - L1273 fixture: the city has no university workers and nobody above them
+  - L1275 fixture: the plant's other posts pass the share on their own
+  - L1276 with migrants who come for the band, its empty posts are friction - it passes
+  - L1282 with no spare, nobody above and no migrants, nobody can fill the band
+  - L1284 ...and the plant fails, whatever its share
+  - L1285 ...and the advisor says which posts
+  - L1287 spare workers alone make a band fillable
+  - L1288 somebody above who can step down alone makes it fillable
+  - L1289 migrants who come for it alone make it fillable
+  - L1290 ...and with none of the three, nobody can fill it
+  - L1296 in a default city every band has migrants who come for it
+  - L1308 ...so over five years of it no planner is refused for a band nobody can fill
+- **L1311 19. the builders' price (0.7.19)**
+- **L1327 the builders' price: labour at today's wages, the tax passed on, material at the price it is drawn (0.7.19)**
+  - L1344 before the labour market has priced anybody, the work is its cash cost
+  - L1387 fixture: the builders' wages have moved off the founding ladder
+  - L1388 ...by the rise that was set
+  - L1389 the builders' index is their depot's wage bill today over at the founding ladder
+  - L1391 ...and a House's work is its cash cost with only its labour moved by it
+  - L1397 fixture: the builders charge a sales tax
+  - L1406 fixture: the quote has no queued site or priority work
+  - L1409 fixture: ten Houses stay below the premium knee at the local sites' pace
+  - L1412 fixture: the empty-queue quote has the same wages and tax rates
+  - L1418 the empty-queue quote's work is ten Houses' work at today's wages, with premium exactly one
+  - L1420 the quote is the work and the material over one less the builders' rate
+  - L1422 ...its allowance the material in it, on the same terms
+  - L1424 ...and its sales tax what the total carries past the work and the material
+  - L1426 so what the builders keep of it, once they remit and buy, is the work
+  - L1440 fixture: the draw costs the builders something
+  - L1446 the city pays what the material cost the builders, grossed up, less its allowance
+  - L1448 ...and the builders earn it, beside the work
+  - L1450 ...on the investment line, as the work is
+  - L1457 a quote that allowed more than the draw cost is refunded the difference
+  - L1459 ...out of what the builders earn
+  - L1463 fixture: the shops claim the tax on their buildings, the landlords and the bank's branch do not
+  - L1477 each payer pays its units' share of the draw less its allowance: the shops
+  - L1479 ...and the landlords
+  - L1480 the shops are recorded as having bought the month's work on their premises and its escalation
+  - L1483 ...the landlords, who cannot claim, are not
+  - L1492 the next strike credits the shops the builders' rate on it, as a capital credit
+  - L1495 ...and the month closes the audit, the escalation and the credits in it
+  - L1508 the bank's repair bill is its branches' work at today's wages and their material, a year's 1%, with the tax
+  - L1517 fixture: a depot's posts cost something
+  - L1518 a depot's estimate is its points at the work's price, less its posts at today's wages and its standing costs
+  - L1526 fixture: the city reforms its currency
+  - L1527 a reform leaves the builders' index where it was
+  - L1528 ...and the work in today's money a tenth of what it was
+  - L1544 fixture: every job has a native wage slot and a slot in the saved labour state
+  - L1564 fixture: a positive native land quote puts the rebate cutoff strictly between the two labour costs
+  - L1575 fixture: the city's Houses are on site under its own contract, material still to draw
+  - L1592 a save carries every payer's contract on site, field for field
+  - L1614 an older save's contract on site is read as its template's owner's - the landlords', for Houses,
+  - L1618 ...the whole contract left, and the material the sites still owe
+  - L1620 ...with an allowance of what is left past the work still owed at its cash cost
+  - L1639 ...the legacy save keeps the wage rise that was set
+  - L1640 fixture: the saved land quote gives a rebate at founding labour and exactly zero at today's labour
+  - L1642 fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older
+- **L1647 the rebates on a new rental home (0.7.19, revised)**
+  - L1649 the landlords' apartment buildings are purpose-built rental and get all the tax back; a House does not qualify
+  - L1652 ...and the city and the bank's branch get none of it back: the city's rebate is the tax coming home
+  - L1685 fixture: the three Houses fall under $350,000, between, and past $450,000
+  - L1687 ...so the rebate is the whole of A, part of it, and nothing
+  - L1693 a landlord's apartment building costs it its price before the tax
+  - L1694 ...a House its price and the tax less the rebate on it
+  - L1696 ...and the repairs on either the bill with all its tax: no rebate reaches a repair
+  - L1705 the landlords' new apartments are recorded as bought from the builders, the work and its escalation, for the rebate
+  - L1712 fixture: the landlords have a rebate coming
+  - L1714 the next strike pays the landlords the builders' rate on it, handed to them apart
+  - L1716 ...and their sales tax, on an exempt rent, is nothing: the rebate is not a tax on them
+  - L1719 ...and the month closes the audit with the rebate in it
+  - L1737 fixture: the landlords ordered an apartment building and five Houses
+  - L1740 an apartment building's contract is booked to get all its tax back, the Houses' the share the rule gives them
+- **L1773 an order is tested on its whole cost, whoever pays (0.7.113)**
+  - L1805 fixture: prime is struck, the restaurants own their till, a Diner costs something, and both bars are above nothing
+  - L1807 fixture: the wait is counted (BA1) - a Diner opens after a wait, so each bar is struck on a cost grown over it (carry over 1)
+  - L1809 fixture: the city is not under a borrowing ban for the restaurants
+  - L1814 fixture: the rule until 0.7.112 asked nothing of it from a till holding twice its cost
+  - L1817 A CASH-RICH SECTOR'S ORDER THAT EARNS LESS THAN ITS INTEREST ON ITS WHOLE COST IS REFUSED
+  - L1820 ...and the same order on a loan is refused alike
+  - L1822 ...and half from the till and half borrowed, alike
+  - L1825 from the till, earning PROFIT_OVER_INTEREST times a month's interest at the real rate on its whole cost
+  - L1827 ...and a hair under that is refused
+  - L1829 on a loan, the same bar at the rate the loan is judged at builds it
+  - L1831 ...and a hair under that is refused
+  - L1833 the refusal's rate is the one the whole order is judged at: the till's, then the loan's
+  - L1844 fixture: those earnings fail the order's own bar (half from the till)
+  - L1846 \"AT PRIME\" FOLLOWS THE WHOLE COST: earnings that would carry prime's interest on what it borrows,
+  - L1858 fixture: the luxury shops own nothing, so their loan is priced past prime
+  - L1860 ...and earnings over prime's bar on the whole cost, under the order's, are refused at prime
+  - L1872 an order of three, the till paying for one, earning each its share of the bar on all three's cost is
+  - L1875 ...and earning half the lower bar, none of it - the slice the till pays for included
+- **L1918 every business may build ahead: an order on site does not stop the next, and counts as supply (BA1)**
+  - L1947 fixture: the builders have a month for the sites, and the city could staff a store
+  - L1952 fixture: the shops are short by several stores, with nothing of theirs on site: they order
+  - L1962 A SECTOR SHORT OF CAPACITY WITH ITS OWN ORDER ON SITE ORDERS AGAIN (the cap held it to one: \"already building\")
+  - L1964 ...the stores on site counted as baskets to come: only what is still missing is ordered, not the whole shortage again
+  - L1971 A SECTOR WHOSE ORDER ON SITE COVERS THE SHORTAGE DOES NOT ORDER AGAIN, with the order on site
+  - L1973 ...the shops' own coverage on site is what holds it (Retail.storeCoverageOnSite())
+  - L1980 fixture: no kitchen on site
+  - L1982 the kitchens' seats on site are the Diners' under construction: three Diners' tables, and the seats standing unchanged
+- **L1990 an order is the gap and the plots; the horizon grows with the lead (BA1)**
+  - L2000 fixture: the ground holds a thousand stores
+  - L2001 a shortfall that needs 600 stores is 600
+  - L2002 ...one baskets under 600 stores' is still 600 (rounded up)
+  - L2003 ...and 599 stores' exactly is 599
+  - L2005 fixture: at a point of site output a store waits for years
+  - L2006 ...whatever the wait: 600 stores' shortfall, its wait years long, is 600 (the cut that read the wait is gone)
+  - L2009 a gap of nothing orders one: floored at one
+  - L2010 ...a negative gap, one
+  - L2011 ...a building that holds nothing to count, one
+  - L2013 the ground for seven stores caps the order at seven
+  - L2014 ...and the gap's own when it is under the plots
+  - L2016 ...and no ground, no order
+  - L2020 fixture: the horizon starts at six months and goes no further than twelve
+  - L2021 horizonFor(0) is the least, PLANNING_HORIZON
+  - L2022 ...(3), the least too
+  - L2023 ...(6), the least where it ends
+  - L2024 ...(9), the lead itself
+  - L2025 ...(12), the lead itself and the most
+  - L2026 ...(20), never past HORIZON_MOST
+  - L2027 ...a lead that is not a number, HORIZON_MOST
+  - L2028 ...an endless lead, HORIZON_MOST
+  - L2029 ...the longest wait Double.MAX_VALUE reads (no builders at all), HORIZON_MOST
+  - L2030 ...a lead under nothing, the least
+  - L2040 leadFor(lead + horizonFor(lead)) is the lead, within 1e-9, for leads from 0 to 100 by a quarter month (worst
+  - L2041 ...because lead + horizonFor(lead) rises strictly with the lead, so the sum says its lead
+  - L2042 leadFor() of the least, six months, is no lead
+  - L2043 ...of anything under it, none
+  - L2049 a building that opens in 30 months is sized to 30 + HORIZON_MOST months (the lead was clamped to twelve until BA1)
+  - L2051 ...its growth the businesses' growthFactor() over them
+  - L2052 one that opens in 9: 9 + 9
+  - L2053 ...in 3: 3 + the least
+  - L2054 ...in 0: the least
+  - L2055 ...a stalled one (NaN) counts as none: the least
+  - L2056 ...the order that opens in a year and a half is sized for the demand a year after it opens, not six months
+- **L2063 the interest on the wait: a cost grown over the months until the order opens (BA1)**
+  - L2073 exactly 1 at no wait
+  - L2074 ...for a wait under nothing
+  - L2075 ...for a wait that is not a number
+  - L2076 ...for a rate of nothing, however long the wait
+  - L2077 ...for a rate under nothing
+  - L2079 a year's wait at 9% with no inflation expected: (1 + .09 / 12)^12
+  - L2080 ...a wait of 30 months
+  - L2081 ...half a month, a fraction of a month's interest
+  - L2083 with 5% inflation expected the rate it grows at is the real one, 4%: (1 + .04 / 12)^12
+  - L2086 ...and never under REAL_HURDLE_FLOOR of the rate, however much is expected: (1 + .09 x .25 / 12)^12
+  - L2089 infinite for a wait that never ends: Double.MAX_VALUE, which leadTime() reads for no builders
+  - L2091 ...and for an infinite one
+  - L2099 it rises with every month of wait, from 1
+  - L2102 with no output supplier a bare fixture's carry is exactly 1
+  - L2104 with one, 5 stores' carry is waitCarry() over leadTime() at that output
+  - L2106 ...above 1, a store waiting for the builders
+  - L2107 ...1 for no template
+  - L2108 ...1 for fewer than one
+  - L2110 with the builders giving the sites nothing the wait never ends and the carry is infinite
+  - L2113 ...and 1 again once no output is handed in
+  - L2131 fixture: the carry is a finite one over 1 for a single store behind a queue
+  - L2132 carryOf() is never under 1 and never falls as the order grows, from 1 to 200 stores
+  - L2133 ...and does rise: 200 stores wait longer than one
+- **L2139 the wait counts: an order that carries its interest as though it opened tomorrow does not when the queue is long (BA1)**
+  - L2167 fixture: the queue lengthens the Diner's wait, and so its carry, and a Diner costs the same on it
+  - L2172 fixture: it earns more than the interest on its cost as though it opened tomorrow (the test before the wait counted), under the interest on the cost grown ov...
+  - L2174 it passes servicesItsOwnDebt() on its whole cost at carry 1
+  - L2176 fixture: the till pays it all and the restaurants are not under a ban
+  - L2177 ...but behind the queue its interest test does not carry: the carry is the long wait's and the cost is grown by it
+  - L2179 ...and consider()'s own search refuses the same order
+  - L2182 fixture: the universities' site is cleared
+  - L2184 with the queue gone the wait is the Diner's own and the same order carries its interest
+  - L2186 ...and consider()'s search builds it
+- **L2192 the posts of a sector's own buildings on site are spoken for: staffing counts them (BA1)**
+  - L2203 fixture: the city has no room (crowding 0), so migration brings nobody for the gate's year and the draw is nothing
+  - L2218 fixture: the city's spare workers are enough for one store's posts and not for two's, in both bands it uses
+  - L2223 fixture: nothing of the shops' is on site
+  - L2224 with nothing of its own on site, a store passes the staffing test
+  - L2227 ...a Diner on site (another sector's) does not touch the shops' test
+  - L2232 with a store of its own on site, the workers it will need are not spare: the second store fails the test
+  - L2235 ...by the posts on site, band by band: the diploma band's spare falls by a store's diploma posts, the unskilled band's by its own and what came down to it
+  - L2239 ...the posts the sector has on site, BuildingManager.postsOnSite(), are the store's, job by job
+  - L2244 fixture: the store's site is cleared
+  - L2245 with the order gone the posts are not spoken for and the store passes again
+  - L2309 the run's tally is consistent: no more orders cleared than judged, none cleared ahead that was not cleared
+  - L2312 ...and no order is cleared for more than the business asked
+- **L2350 20. the investors' count of building materials against Construction's imports (MTI1): the book is a rate, the month's draw is the month's**
+  - L2365 fixture: the materials sector has a plant to build
+  - L2384 fixture: the houses are on site, the builders' book owed in material
+  - L2385 fixture: no materials plant stands or is on site, and the makers hold no stock: the sites' material is the world's
+  - L2392 fixture: the sites owe and nothing has been drawn: the market has no take, so the book does not hold the forecast
+  - L2394 with no take for the book to hold down, the word is the plain first-plant refusal and names no book
+  - L2400 fixture: the first month's sites drew material abroad
+  - L2406 fixture: the take's trend is under the book's rate, so the take and not the book holds the forecast
+  - L2407 ...and the word is the plain first-plant refusal again
+  - L2421 fixture: still no plant stands or is on site, and the builders owe material on sites
+  - L2423 fixture: the customers' book is what holds the forecast: below the take's trend and below this month's take
+  - L2424 fixture: the forecast is under the first plant's gate (the plant's make times Materials.FIRST_PLANT_UTILISATION)
+  - L2427 the plan's word is a first-plant refusal:
+  - L2428 ...its figure is the forecast, in units a month
+  - L2429 ...and it says the book held it:
+  - L2430 ...ending in the plant it refused:
+  - L2433 the book's reading is the material owed over the months planned on, and the repairs
+  - L2442 the month's draw: the builders bought more material abroad than the word counted a month
+  - L2443 ...every unit the sites drew was bought abroad: nothing came from a plant
+  - L2444 ...and none was bought at home
+  - L2449 the market's take that month counts every unit bought abroad: its newest entry is at least the month's imports
 
 ## IslandLinkCheck.java - 62 labelled assertions
 

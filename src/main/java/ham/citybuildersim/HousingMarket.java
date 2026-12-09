@@ -20,11 +20,15 @@ public final class HousingMarket {
         public String dwelling;
         public double ask, capital, carry, demand, homes, occupied, target;
         public double lastTrade, tradeQuantity, tradeValue;
+        /** A door's power at the homes' tariff, its share of its building's (EconomyManager.housingCarryParts().power()), and the part of it
+         *  its tenant pays the utility (the share the grid lights): what the unbuilt quote clears the hurdle with (PW8, unbuiltQuote()). A
+         *  save without them reads none, and the next quote() strikes them. */
+        public double power, bill;
         public int stale;
         public boolean available;
         HousingInventory.Key key() { return new HousingInventory.Key(recipe,dwelling); }
         ClassState copy() { ClassState c=new ClassState();c.recipe=recipe;c.capacity=capacity;c.dwelling=dwelling;c.ask=ask;c.capital=capital;
-            c.carry=carry;c.demand=demand;c.homes=homes;c.occupied=occupied;c.target=target;
+            c.carry=carry;c.demand=demand;c.homes=homes;c.occupied=occupied;c.target=target;c.power=power;c.bill=bill;
             c.lastTrade=lastTrade;c.tradeQuantity=tradeQuantity;c.tradeValue=tradeValue;c.stale=stale;c.available=available;return c; }
     }
     /** A bounded save snapshot; a load restores it without quoting, clearing or repricing. */
@@ -243,6 +247,8 @@ public final class HousingMarket {
         var bm=game.getBuildingManager();var em=game.getEconomyManager();var re=game.getSectors().realEstate();
         double totalBasis=0;
         Map<Integer,Double> carry=new HashMap<>();
+        // ...and each form's power at the homes' tariff (PW8): the tenant's, kept out of the carry, cleared with the unbuilt quote.
+        Map<Integer,Double> power=new HashMap<>();
         Set<HousingInventory.Key> opening=new HashSet<>();
         // RES4: the forms with a structure standing, the ones Parking holds a pool for (Parking.allocate() on the same stock rows).
         Set<Integer> standing=new HashSet<>();
@@ -262,7 +268,9 @@ public final class HousingMarket {
             // block let in full at its own quote still clears its hurdle (RES3c, unbuiltQuote()).
             HousingForms.Form f=HousingForms.of(t.getId());
             double phi=f==null||!standing.contains(t.getId())?0:Parking.capital(f,Math.max(0,structure),Math.max(0,land)).phi();
-            carry.put(t.getId(),em.housingCarry(t)*(1-phi));
+            var parts=em.housingCarryParts(t);
+            carry.put(t.getId(),parts.total()*(1-phi));
+            power.put(t.getId(),em.tenantsWholeCost()?parts.power():0);
             HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
             for(var d:r.mix()){
                 var key=new HousingInventory.Key(t.getId(),d.id());
@@ -277,7 +285,8 @@ public final class HousingMarket {
         }
         var stock=bm.getHousingInventory().stock();
         Map<HousingInventory.Key,Double> onSite=new HashMap<>();
-        for(ClassState c:classes.values()){c.homes=0;c.carry=0;}
+        for(ClassState c:classes.values()){c.homes=0;c.carry=0;c.power=0;c.bill=0;}
+        double lit=em.homesElectrifiedShare();
         for(var s:stock){ClassState c=classes.get(s.key());if(c==null)continue;
             c.homes=bm.getHousingInventory().owned(s.key(),HousingInventory.Owner.REAL_ESTATE);
             onSite.put(s.key(),s.pipeline());
@@ -293,6 +302,8 @@ public final class HousingMarket {
                 // cannot inherit another class's loans or promise their rent.
                 double debt=totalBasis>0&&c.homes+onSite.getOrDefault(key,0.0)>0?re.carriedInterest()*c.capital/totalBasis:0;
                 c.carry=carry.getOrDefault(t.getId(),0.0)*share+debt;
+                c.power=power.getOrDefault(t.getId(),0.0)*share;
+                c.bill=c.power*lit;
             }
         }
         for(ClassState c:classes.values())if(opening.contains(c.key())){
@@ -1030,6 +1041,24 @@ public final class HousingMarket {
         public double income(BuildingsTemplate t,long quantity){
             return match(t,quantity).leases().stream().mapToDouble(HousingChoice.Lease::bill).sum();
         }
+        /** What {@code quantity} blocks of a form would let: the rent their leases bill and the power bill their tenants pay the utility (PW8). */
+        public record Take(double rent,double bill){
+            /** The tenants' whole cost of the doors let, rent and power: what a new block clears its hurdle with (EconomyManager.housingBuildHurdle()). */
+            public double gross(){return rent+bill;}
+        }
+        /**
+         * The rent and the tenants' power bill on the doors {@code quantity} blocks would let, off one match: each lease's homes at
+         * their door's draw (HomePower.drawPerHome(), the building's shared by the dwellings' cost weights) at what a tenant pays a
+         * kW (EconomyManager.homesBillPerKw()). The rent is income()'s, to the bit.
+         */
+        public Take take(BuildingsTemplate t,long quantity){
+            var leases=match(t,quantity).leases();
+            double rent=leases.stream().mapToDouble(HousingChoice.Lease::bill).sum();
+            if(city==null||t==null||leases.isEmpty())return new Take(rent,0);
+            double kw=0;
+            for(var l:leases)kw+=l.count()*HomePower.drawPerHome(t,l.home().dwelling(),t.getElectricityConsumption());
+            return new Take(rent,kw*city.getEconomyManager().homesBillPerKw());
+        }
         /** Enough actual recipe units for the remaining compatible, affordable demand; no fictitious head-capacity demand. */
         public int quantityNeeded(BuildingsTemplate t){
             long limit=(long)Math.min(Integer.MAX_VALUE,Math.ceil(remaining.stream().mapToDouble(HousingChoice.Demand::count).sum()));
@@ -1079,8 +1108,11 @@ public final class HousingMarket {
      * 453 posts) drew 647 heads with no home for them, and its Studio, let in full, earned 1.815 against a 2.035 hurdle (a
      * carry of 1.53, 0.68 of it the pay of two diploma posts): only a class already standing, whose ask scarcity lifts,
      * could ever be built, and a new form never.
+     * THE TENANT'S BILL (PW8): the hurdle is struck on the carry and the home's power, and a block clears it on its rent and the
+     * power bill its tenants pay the utility together (EconomyManager.housingBuildHurdle()), so what a door asks is the hurdle's
+     * share less its tenant's bill: the tenant pays the rent and the bill, the whole cost once, and a block let in full still clears.
      */
-    private static double unbuiltQuote(ClassState c,double anchor){return Math.max(anchor,c.carry*(1+RealEstate.BUILD_MARGIN));}
+    private static double unbuiltQuote(ClassState c,double anchor){return Math.max(anchor,(c.carry+c.power)*(1+RealEstate.BUILD_MARGIN)-c.bill);}
     /** Existing lease-length log adjustment and expected-inflation drift, class by class. */
     public void reprice(double expectedMonthly){
         for(ClassState c:classes.values()){

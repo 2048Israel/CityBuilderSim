@@ -18,7 +18,7 @@
 
 **Uses:** [RateCase](RateCase.md) (5), [HousingRecipe](HousingRecipe.md) (2), [HousingChoice](HousingChoice.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [HousingInventory](HousingInventory.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (4):** [DataSave](DataSave.md), [Game](Game.md), [HomePowerCheck](HomePowerCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (5):** [DataSave](DataSave.md), [Game](Game.md), [HomePowerCheck](HomePowerCheck.md), [HousingMarket](HousingMarket.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Fields (state)
 

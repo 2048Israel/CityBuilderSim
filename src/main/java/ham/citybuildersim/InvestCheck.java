@@ -831,15 +831,16 @@ public class InvestCheck {
         if (d.build && d.template != null) {
             var quantityForecast = quantityMarket.forecast(housed);
             double hurdle = housed.getEconomyManager().housingBuildHurdle(d.template);
-            assertTrue("the returned order clears its actual forecast-income hurdle",
-                    quantityForecast.income(d.template, d.quantity) >= hurdle * d.quantity);
+            // the forecast's take: the rent and the tenants' power bill, the whole cost the hurdle is cleared with (PW8)
+            assertTrue("the returned order clears its actual forecast-income hurdle, the rent with its tenants' bill",
+                    quantityForecast.take(d.template, d.quantity).gross() >= hurdle * d.quantity);
             boolean nextRequested = d.quantity < quantityForecast.quantityNeeded(d.template)
                     && d.quantity < tight.plotsAvailableFor(d.template);
             assertTrue("fixture: the next quantity is inside both funded demand and the land cap", nextRequested);
             if (nextRequested) {
                 long next = d.quantity + 1;
                 assertTrue("the next requested quantity is blocked by its actual forecast-income hurdle",
-                        quantityForecast.income(d.template, next) < hurdle * next);
+                        quantityForecast.take(d.template, next).gross() < hurdle * next);
             }
         }
         pricedOut.forEach(BuildingsTemplate::setConstructionMaterials);

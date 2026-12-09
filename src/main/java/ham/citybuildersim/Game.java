@@ -384,6 +384,8 @@ public class Game {
         economyManager.setHouseholdsHomesKw(this::measureHomePower);
         // ...and the tariff a home pays a kWh (PW8, RateCase), which a home's carry values its power at: read live, a load's restored case with it.
         economyManager.setHomesTariff(() -> homePower.rateCase().tariff());
+        // ...and the share of the homes the grid lights, the share of a new home's power its tenant will pay (PW8, housingBuildHurdle()): the last measure's.
+        economyManager.setHomesElectrifiedShare(() -> homePower.electrifiedShare());
         // ...and told when a template's structures change, for the titles' share of what is common to them.
         buildingManager.getHousingInventory().onPhysicalChange(recipe -> getSectors().realEstate().homeMarket().physicalChanged(this, recipe));
         dataSave = new DataSave();

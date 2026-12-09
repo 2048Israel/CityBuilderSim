@@ -1,4 +1,4 @@
-# RealEstate.java - 1,258 lines · 112 methods · 10 constants · sectors
+# RealEstate.java - 1,263 lines · 112 methods · 10 constants · sectors
 
 `ham/citybuildersim/sectors/RealEstate.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -79,8 +79,8 @@
 | 473 | THE PRICE |
 | 663 | THE SALE, at the bottom of the month |
 | 707 | PLANNING - off jobs, and off the segment that is short |
-| 1104 | THE SCREEN |
-| 1179 | SAVE, RESET, THE REFORM |
+| 1109 | THE SCREEN |
+| 1184 | SAVE, RESET, THE REFORM |
 
 ## Constants
 
@@ -94,7 +94,7 @@
 | 190 | `RealEstate.SCARCITY_ELASTICITY` | `1.0` | How hard rent answers a shortage of front doors. |
 | 193 | `RealEstate.GLUT_PRESSURE` | `1.0` | Households a door below which a segment is in glut and its rent is not lifted to cover the carry, an empty flat being the landlord's loss (Jerus, 2026-10-31, RN1). |
 | 196 | `RealEstate.LEASE_MONTHS` | `12` | The lease, in months, which is also the lag. |
-| 199 | `RealEstate.BUILD_MARGIN` | `.33` | The margin a new building has to clear over its own costs to be worth putting up. |
+| 199 | `RealEstate.BUILD_MARGIN` | `.33` | The margin a new building has to clear over its own costs to be worth putting up, a home's costs counting its power and its tenants' takings counting the bill they pay for it, because a developer underwrites on what a... |
 | 202 | `RealEstate.MIN_HOMES_FOR_A_MARKET` | `10` | Below this many front doors the ratio stops meaning anything. |
 
 ## Fields (state)
@@ -135,7 +135,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 122 | 1137 | **type** `public final class RealEstate extends Sector` | The landlords. |
+| 122 | 1142 | **type** `public final class RealEstate extends Sector` | The landlords. |
 | 124 | 1 | `public ham.citybuildersim.HousingMarket housingMarket()` |  |
 | 127 | 1 | `public ham.citybuildersim.Parking parking()` |  |
 | 130 | 1 | `public ham.citybuildersim.HomeMarket homeMarket()` |  |
@@ -249,48 +249,48 @@
 | 699 | 3 | `public void endOfMonth(Game game)` | Rent walks here, and only here: moving a lagged price one step toward its target IS a month passing, and the load path must not do it. |
 | 705 | 1 | `public double getInventoryValue()` | The landlords hold no stock: a home is not a unit in a warehouse. |
 
-### PLANNING - off jobs, and off the segment that is short (lines 707-1103)
+### PLANNING - off jobs, and off the segment that is short (lines 707-1108)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 717 | 1 | `public boolean ordersOnlyWhatItCanStaff()` | False (HD1): the landlords build homes before anyone can staff them. |
-| 720 | 157 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` |  |
-| 879 | 3 | `public double doorShortfall(boolean family)` | Households in one segment with no door of their own, or fewer than none. |
-| 889 | 3 | `private double doorsWanted(boolean family)` | The same shortfall as a planner reads it: less the doors of that segment already on the landlords' sites (0.7.17) - see plan(), "AND SO DO THE HOMES ON SITE". |
-| 894 | 12 | `private double doorsOnSite(boolean family)` | Doors of one segment on the landlords' sites. |
-| 908 | 3 | `private double capacityOnSite()` | People of capacity on the landlords' sites. |
-| 916 | 4 | `public double monthsOfWorkOnSite()` | Months of the builders' site output the landlords' sites owe (0.7.17), for the investor page. |
-| 922 | 4 | `private boolean hasDoorsToSpare(BuildingsTemplate t)` | Whether the segment this template belongs to has spare doors. |
-| 933 | 7 | `public double latentHeadShortfall()` | The head shortage plan() would see if it were asked right now - for the credit check, and the harnesses. |
-| 948 | 7 | `private double fillableDoors(BuildingsTemplate t, double headShortfall)` | How many of this template's doors the city would actually put somebody in: a studio only a studio-seeker; a family unit a family first and then a studio-seeker the studios have no room for. |
-| 962 | 8 | `private double doorsNeeded(boolean family, double headShortfall)` | Doors one segment is short: households here with nowhere, plus the ones the job market is about to bring, at the segment's own household size. |
-| 972 | 3 | `public ham.citybuildersim.HousingMarket.Forecast forecast()` | The housing forecast the landlords weigh a home on now (KT3), built at this call: what one reading of the city hands every home it weighs; null off the typed market, where a weighing reads none. |
-| 977 | 4 | `public double priceForSegment(BuildingsTemplate t)` | The price the segment this template belongs to is charging. |
-| 990 | 3 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What the city's households would pay for it, not what it would collect if it were full. |
-| 1001 | 10 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast)` | ...on a housing forecast in hand (KT3), or on one of its own with none given. |
-| 1018 | 4 | `public double[] retirementDemandAndCapacity(Game game)` | Housing: demand is people actually living in it. |
-| 1025 | 1 | `public boolean sellsStanding(BuildingsTemplate t)` | RES5: a home is sold standing, never demolished for money: a rule that sheds one lists its titles (HomeMarket.exit()). |
-| 1029 | 1 | `public long standingHeld(BuildingsTemplate t)` | RES5: the structures' worth of a recipe's homes it holds outside its exits. |
-| 1062 | 19 | `public boolean mayRetire(BuildingsTemplate t)` | A residential holding is only sheddable if ITS OWN segment has doors to spare - AND NOBODY IN THE CITY IS SHARING A DOOR THEY DID NOT CHOOSE. |
-| 1083 | 10 | `public long limitSpareRetirement(BuildingsTemplate t, long quantity, double keepAtLeast)` | Every class of a retired structure must come from actual vacant RE titles. |
-| 1095 | 4 | `public String noRetirementReason(boolean distress)` |  |
-| 1102 | 1 | `public double unitsOf(BuildingsTemplate t)` | People, not doors: the measure the spare-capacity rule counts in. |
+| 720 | 162 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` |  |
+| 884 | 3 | `public double doorShortfall(boolean family)` | Households in one segment with no door of their own, or fewer than none. |
+| 894 | 3 | `private double doorsWanted(boolean family)` | The same shortfall as a planner reads it: less the doors of that segment already on the landlords' sites (0.7.17) - see plan(), "AND SO DO THE HOMES ON SITE". |
+| 899 | 12 | `private double doorsOnSite(boolean family)` | Doors of one segment on the landlords' sites. |
+| 913 | 3 | `private double capacityOnSite()` | People of capacity on the landlords' sites. |
+| 921 | 4 | `public double monthsOfWorkOnSite()` | Months of the builders' site output the landlords' sites owe (0.7.17), for the investor page. |
+| 927 | 4 | `private boolean hasDoorsToSpare(BuildingsTemplate t)` | Whether the segment this template belongs to has spare doors. |
+| 938 | 7 | `public double latentHeadShortfall()` | The head shortage plan() would see if it were asked right now - for the credit check, and the harnesses. |
+| 953 | 7 | `private double fillableDoors(BuildingsTemplate t, double headShortfall)` | How many of this template's doors the city would actually put somebody in: a studio only a studio-seeker; a family unit a family first and then a studio-seeker the studios have no room for. |
+| 967 | 8 | `private double doorsNeeded(boolean family, double headShortfall)` | Doors one segment is short: households here with nowhere, plus the ones the job market is about to bring, at the segment's own household size. |
+| 977 | 3 | `public ham.citybuildersim.HousingMarket.Forecast forecast()` | The housing forecast the landlords weigh a home on now (KT3), built at this call: what one reading of the city hands every home it weighs; null off the typed market, where a weighing reads none. |
+| 982 | 4 | `public double priceForSegment(BuildingsTemplate t)` | The price the segment this template belongs to is charging. |
+| 995 | 3 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What the city's households would pay for it, not what it would collect if it were full. |
+| 1006 | 10 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast)` | ...on a housing forecast in hand (KT3), or on one of its own with none given. |
+| 1023 | 4 | `public double[] retirementDemandAndCapacity(Game game)` | Housing: demand is people actually living in it. |
+| 1030 | 1 | `public boolean sellsStanding(BuildingsTemplate t)` | RES5: a home is sold standing, never demolished for money: a rule that sheds one lists its titles (HomeMarket.exit()). |
+| 1034 | 1 | `public long standingHeld(BuildingsTemplate t)` | RES5: the structures' worth of a recipe's homes it holds outside its exits. |
+| 1067 | 19 | `public boolean mayRetire(BuildingsTemplate t)` | A residential holding is only sheddable if ITS OWN segment has doors to spare - AND NOBODY IN THE CITY IS SHARING A DOOR THEY DID NOT CHOOSE. |
+| 1088 | 10 | `public long limitSpareRetirement(BuildingsTemplate t, long quantity, double keepAtLeast)` | Every class of a retired structure must come from actual vacant RE titles. |
+| 1100 | 4 | `public String noRetirementReason(boolean distress)` |  |
+| 1107 | 1 | `public double unitsOf(BuildingsTemplate t)` | People, not doors: the measure the spare-capacity rule counts in. |
 
-### THE SCREEN (lines 1104-1178)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1110 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a landlord, whose middle line is its net operating income, before its mortgages. |
-| 1113 | 1 | `public String inputLabel()` |  |
-| 1116 | 1 | `public boolean hasPlantBlock()` |  |
-| 1119 | 59 | `public List<Line> ownLines(Game game)` |  |
-
-### SAVE, RESET, THE REFORM (lines 1179-1258)
+### THE SCREEN (lines 1109-1183)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1184 | 16 | `protected void saveExtras(Map<String, Double> extras)` |  |
-| 1202 | 18 | `protected void restoreExtras(Map<String, Double> extras)` |  |
-| 1222 | 18 | `protected void resetExtras()` |  |
-| 1243 | 15 | `protected void redenominateExtras(double scale)` | The prices and the per-capacity costs are money; the doors, the weights and the rates are not. |
+| 1115 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a landlord, whose middle line is its net operating income, before its mortgages. |
+| 1118 | 1 | `public String inputLabel()` |  |
+| 1121 | 1 | `public boolean hasPlantBlock()` |  |
+| 1124 | 59 | `public List<Line> ownLines(Game game)` |  |
+
+### SAVE, RESET, THE REFORM (lines 1184-1263)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1189 | 16 | `protected void saveExtras(Map<String, Double> extras)` |  |
+| 1207 | 18 | `protected void restoreExtras(Map<String, Double> extras)` |  |
+| 1227 | 18 | `protected void resetExtras()` |  |
+| 1248 | 15 | `protected void redenominateExtras(double scale)` | The prices and the per-capacity costs are money; the doors, the weights and the rates are not. |
 
