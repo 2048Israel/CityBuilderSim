@@ -74,8 +74,11 @@ The first scratch picture driver nested a settling FrameBench read inside anothe
 
 A stale follow-up resumed the finished diagnosis session while the separate trace helper was preparing in that worktree. Its own MemWatch supervisor stopped it at 19:21:29; launcher 22864 had already ended during preparation. The trace helper stopped its own preparation launcher 33228 and captured descendants when the UI check fell back locally. Those interrupted preparations completed no trace and are excluded from comparison. One trace helper subsequently owned that worktree, and no parent heavy JVM ran during the clean pair. The helper's final receipt records completed children and no remaining owned job.
 
+## Handoff
+
+The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh final pick remains DrawnEdgeCheck and TimingCheck. Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.
+
 ## For the manual
 
 No new control or gameplay rule. The console continues to show as many selected figures as fit in order, preserving the first figure and existing overflow behavior. Debt-bearing cities now obey the same visible wing boundary at these window sizes.
 
-The provisional ship file validates with sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md; the fresh final pick remains DrawnEdgeCheck and TimingCheck. Main was fetched again at handoff and remains 5cd5e72ee. The provisional marker stays for the required shared-pack review.
