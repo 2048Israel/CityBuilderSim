@@ -1,0 +1,12 @@
+UXE3 wrapper PID 132061
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (86s)
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      817 changed (814 of them the generated docs)
+     M docs/queue/UXE3-notes.md
+    ?? docs/studies/uxe3/checks/review-150-red-audit.txt
+    ?? docs/studies/uxe3/checks/review-150-sizing-audit.txt
+UXE3 pixel-fast exit 0
+box       UXE3's reservation is gone

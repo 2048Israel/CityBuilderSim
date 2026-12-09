@@ -1,0 +1,23 @@
+UXE3 wrapper PID 119721
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (4s)
+box       UXE3's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.VQZUCB/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+suite     OK - 1 harnesses
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): UiSteadyCheck
+box       back in 535 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      11 changed (4 of them the generated docs)
+     M docs/studies/uxe3/picture-review-manifest.csv
+     M docs/studies/uxe3/pictures/after-millions-1536x864.png
+     M docs/studies/uxe3/pictures/after-millions-1536x960.png
+    ?? docs/studies/uxe3/checks/final-after-pictures.txt
+    ?? docs/studies/uxe3/checks/final-fast.txt
+    ?? docs/studies/uxe3/checks/review-kept-suite.txt
+    ?? docs/studies/uxe3/checks/review-kept.txt
+UXE3 final-steady exit 0
+box       UXE3's reservation is gone

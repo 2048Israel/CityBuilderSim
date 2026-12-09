@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **317 harness files, 39,492 labelled assertions.** AllChecks runs 317 of them.
 
@@ -121,7 +121,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Currency](map/Currency.md) | CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
 | [Danger](map/Danger.md) | MoneyPagesCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
-| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
+| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DrawnEdgeCheck, ER1Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
 | [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GapFundingCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveFileCheck, TreasuryCheck |
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, FundingPageCheck, GapFundingCheck, HeldQuotesCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, HousingViewCheck, MoneyWordsCheck, ReadPathCheck |
@@ -11723,7 +11723,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L197 ...none lies over another
   - L198 ...none lies over a flag's stem
 - **L214 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
-  - L367 fixture: the city has millions of people (
+  - L408 fixture: the city has millions of people (
 
 ## DriverlessTruckCheck.java - 66 labelled assertions
 

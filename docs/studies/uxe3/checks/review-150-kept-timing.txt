@@ -1,0 +1,3 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.nHNx0Y/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+=== KeptTimingCheck: what the kept pages cost, each against the same month built new (KeptCheck's timed sections, FS4) ===
+SKIPPED soft timing: KeptTimingCheck: every section is a clock's verdict

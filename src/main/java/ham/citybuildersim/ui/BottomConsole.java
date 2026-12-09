@@ -123,7 +123,7 @@ final class BottomConsole {
     final CapChips rollover;
     boolean folded;
     private boolean on, panel;
-    private double available, lastWidth = -1;
+    private double available, lastWidth = -1, lastLeftWidth = -1, lastRightWidth = -1, lastScale = -1;
     private String surface;
     private List<CityNeeds.Need> needs = List.of();
     private List<BuildAdvice.Suggestion> advice = List.of();
@@ -258,7 +258,12 @@ final class BottomConsole {
         foldIcons.resizeRelocate(0, FOLD_DROP, width, 28);   // a little under the middle: the cap's shoulders fall to PAD over the icons
         available = Math.max(0, (width - INSET * 2 - SEAM * 2) / 2);
         wings.resizeRelocate(INSET, WING_TOP, Math.max(0, width - INSET * 2), WING_TALL);
-        if (Math.abs(lastWidth - width) > .5) { lastWidth = width; draw(); }
+        double leftWidth = wingWidth(true), rightWidth = wingWidth(false), scale = renderScale();
+        // One device pixel can change hands while the shell moves less than .5 logical px (125%); repack that resize too.
+        if (Math.abs(lastWidth - width) > .5 || lastLeftWidth != leftWidth || lastRightWidth != rightWidth || lastScale != scale) {
+            lastWidth = width; lastLeftWidth = leftWidth; lastRightWidth = rightWidth; lastScale = scale;
+            draw();
+        }
         // The toasts' corner, at the stage's bottom right (UserInterface): they stand over the shell, and over an open card, that reaches it (UXE1).
         double corner = box.getWidth() - UserInterface.TOAST_RIGHT - UserInterface.TOAST_WIDTH;
         double under = x + width > corner ? tall : 0;
@@ -374,7 +379,7 @@ final class BottomConsole {
         // (Quick build eases only its first caption: its tiles' squares already stand in from their cells.)
         boolean eased = left && kind != ConsoleWing.QUICK_BUILD;
         column.setPadding(eased ? new javafx.geometry.Insets(0, 0, 0, HEAD_EASE) : javafx.geometry.Insets.EMPTY);
-        double room = available - (eased ? HEAD_EASE : 0);
+        double room = wingWidth(left) - (eased ? shell.snapSpaceX(HEAD_EASE) : 0);
         if (kind == ConsoleWing.QUICK_BUILD) {
             column.getChildren().add(Kept.scope("build", () -> quick(true, left)));
             return column;
@@ -411,6 +416,21 @@ final class BottomConsole {
             Kept.give(column.onMouseClickedProperty(), e -> { open("debt"); e.consume(); });
         }
         return column;
+    }
+
+    /** The two equal columns' actual HBox allocation: snapped preferences, left-first shrink, then bounded resize/snap. */
+    private double wingWidth(boolean left) {
+        double preferred = shell.snapSizeX(available);
+        double pixel = 1 / renderScale();
+        double shortfall = Math.max(0, preferred + preferred + shell.snapSpaceX(wings.getSpacing()) - wings.getWidth());
+        // For positive available width, the shortfall is below 2.5 pixels: at most one off each, left first.
+        boolean shrink = left ? shortfall >= pixel : shortfall - pixel >= pixel;
+        return shell.snapSizeX(Math.max(0, Math.min(available, preferred - (shrink ? pixel : 0))));
+    }
+
+    private double renderScale() {
+        javafx.stage.Window window = shell.getScene() == null ? null : shell.getScene().getWindow();
+        return window == null ? 1 : window.getRenderScaleX();
     }
 
     static String title(ConsoleWing wing) { return switch (wing) { case QUICK_BUILD -> "QUICK BUILD"; case DEBT -> "MONEY AND DEBT"; case GAUGES -> "THE CITY'S GAUGES"; case LENSES -> "MAP LENSES"; }; }
@@ -852,12 +872,16 @@ final class BottomConsole {
         HBox row = Kept.row(0);
         // As many of the player's figures as stand whole in the wing, in their order, by their words' widths (all five at 1536).
         List<ConsoleFigure> chosen = new ArrayList<>();
-        double used = 0;
+        double scale = renderScale();
+        long roomPixels = devicePixels(room, scale), usedPixels = 0;
         for (ConsoleFigure key : ui.prefs.getConsoleFigures(left)) {
-            double w = cellWidth(reading(ui.game, key, ui.financesScreen.soonest()), key == ConsoleFigure.RATING, gauges) + (chosen.isEmpty() ? FIRST_PAD : CELL_PAD);
-            if (used + w > room && !chosen.isEmpty()) break;
+            // VBox snaps the block's preferred width up, and each inset separately. With USE_PREF_SIZE minima the row
+            // cannot recover even two pixels that a raw text-width sum admitted (UXE3).
+            long cellPixels = devicePixels(cellWidth(reading(ui.game, key, ui.financesScreen.soonest()), key == ConsoleFigure.RATING, gauges)
+                    + shell.snapSpaceX(chosen.isEmpty() ? 0 : CELL_PAD - FIRST_PAD) + shell.snapSpaceX(FIRST_PAD), scale);
+            if (usedPixels + cellPixels > roomPixels && !chosen.isEmpty()) break;
             chosen.add(key);
-            used += w;
+            usedPixels += cellPixels;
         }
         for (int i = 0; i < chosen.size(); i++) {
             ConsoleFigure key = chosen.get(i);
@@ -887,14 +911,22 @@ final class BottomConsole {
         return row;
     }
 
+    /** JavaFX 21 ScaledMath.ceil's numerator, in whole device pixels. */
+    private static long devicePixels(double width, double scale) {
+        // Normalize the complete minimum once before adding cells; logical thirds need not sum exactly (150%).
+        double scaled = width * scale;
+        return (long) Math.ceil(scaled - Math.ulp(scaled));
+    }
+
     /**
-     * A figure cell's width before its padding, as its words measure: the widest of its caption (9 px semibold), its figure (15 px
-     * mono semibold, or the rating's 12 px chip) and its note (9.5 px), and a gauge's 64.
+     * A figure cell's snapped minimum before its outer padding: the widest of its caption (9 px semibold), its figure (15 px
+     * mono semibold, or the rating's 12 px chip with separately snapped insets) and its note (9.5 px), and a gauge's 64.
      */
-    static double cellWidth(Reading r, boolean rating, boolean gauges) {
+    private double cellWidth(Reading r, boolean rating, boolean gauges) {
         double w = Math.max(TimeChart.textWidth(r.label(), Palette.Fonts.sansStrongFont(9)), TimeChart.textWidth(r.note(), Palette.Fonts.sansFont(9.5)));
-        w = Math.max(w, rating ? TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(12)) + 12 : TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(15)));
-        return gauges ? Math.max(w, 64) : w;
+        w = Math.max(w, rating ? TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(12)) + 2 * shell.snapSpaceX(6)
+                : TimeChart.textWidth(r.value(), Palette.Fonts.monoStrongFont(15)));
+        return shell.snapSizeX(gauges ? Math.max(w, 64) : w);
     }
 
     /** The rating as the strip's chip says it, in its colour. */

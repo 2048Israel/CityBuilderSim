@@ -1,0 +1,11 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.F5dBkm/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+KeptCheck                FAILED - exit 2  (688.2s)  known red
+    --- 103: the geometry and retention repairs of FB2, each caused on its own ---
+    [known] fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the 8 sales at the panel's entry, the floor leaving it none, its preferred bought FAIL
+    [known] fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (0 of 6) FAIL
+    [known] 2 FAILED
+
+1 harness run in 688s: 0 passed, 1 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+Against target/checks/known-reds.txt: known red only - KeptCheck
+Whole output of each: target/checks/NAME.log

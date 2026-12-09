@@ -1,6 +1,6 @@
 # ServicesScreen.java - 5,351 lines · 305 methods · 51 constants · interface
 
-`ham/citybuildersim/ui/ServicesScreen.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ServicesScreen.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The services tab: the four systems the city runs for its people - health,
 > education, utilities and safety - each opening on an Overview whose one

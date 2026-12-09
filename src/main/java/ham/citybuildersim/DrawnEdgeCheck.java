@@ -303,6 +303,47 @@ public final class DrawnEdgeCheck {
         }
         out.println("--- 5. the case caused: YOUR LAST's three whole beside the advice: " + city + " ---");
         check(city + ": fixture: YOUR LAST's three stood whole in some window (" + threeLast + " of " + 8 * WING_WINDOWS.length + "; a narrow wing holds fewer)", threeLast > 0);
+        debtWings(city);
+    }
+
+    /** UXE3: live term paper makes the debt wing's next-due date wider than its empty-book reading. */
+    static void debtWings(String city) throws Exception {
+        List<Debt> added = FollowBench.fx(() -> List.of(
+                g.getDebtManager().addLongTermBond(1000, 120, g.getMonth() - 12, .05),
+                g.getDebtManager().addLongTermBond(1000, 120, g.getMonth() - 12, .05)));
+        try {
+            out.println("--- 6. the debt-bearing console: " + city + ", month " + g.getMonth() + ", two extra 1000-face term lines ---");
+            check(city + ": fixture: both added term lines bear 1000 face", added.stream().allMatch(d -> d.getFaceValue() == 1000));
+            for (double[] w : WING_WINDOWS) {
+                b.frame.size(w[0], w[1]);
+                b.frame.open("ground", null, null);
+                if (EdgeBench.consoleFolded(b.frame)) EdgeBench.consoleFold(b.frame);
+                for (boolean left : List.of(false, true)) {
+                    EdgeBench.quickOn(b.frame, left);
+                    wingCase(city + " debt-bearing at " + String.format(Locale.ROOT, "%.0fx%.0f", w[0], w[1]) + ", quick build " + (left ? "left" : "right"));
+                }
+            }
+            if (city.equals("the young town")) {
+                EdgeBench.quickOn(b.frame, false);
+                for (EdgeBench.DebtFit fit : EdgeBench.debtFitThresholds(b.frame)) {
+                    String at = "debt fit at " + fit.scale() + "x";
+                    out.println(at + ": " + fit);
+                    check(at + ": fixture: five live figure minima on the requested device grid",
+                            fit.full() == 5 && fit.pixel() == 1 / fit.scale());
+                    check(at + ": fixture: exact allocated room equals all five minima", fit.roomPixels() == fit.minimumPixels());
+                    if (fit.scale() == 1.5) check(at + ": fixture: available 353.4 and exactly 485 device pixels",
+                            fit.available() == 353.4 && fit.minimumPixels() == 485 && fit.roomPixels() == 485);
+                    check(at + ": exact fit keeps all five, including YOUR RATE", fit.fit() == 5 && fit.rateFits());
+                    check(at + ": fixture: smaller allocation is one device pixel less", fit.roomPixels() - fit.smallerPixels() == 1);
+                    check(at + ": one pixel less drops only YOUR RATE", fit.smaller() == 4 && !fit.rateSmaller());
+                }
+            }
+        } finally {
+            FollowBench.fx(() -> {
+                for (Debt line : added) if (!g.getDebtManager().retire(line)) throw new IllegalStateException("fixture: debt wing line missing");
+                return null;
+            });
+        }
     }
 
     /** A live line's thirteen historical January-to-January prices, with no month between the seed and reading. */

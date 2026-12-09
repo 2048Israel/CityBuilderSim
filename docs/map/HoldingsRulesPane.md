@@ -1,6 +1,6 @@
 # HoldingsRulesPane.java - 29 lines · 1 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/HoldingsRulesPane.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/HoldingsRulesPane.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The central bank's financing line, under its holdings' rules on its dials
 > (CentralDials): what it has lent the treasury at auction lately, and what

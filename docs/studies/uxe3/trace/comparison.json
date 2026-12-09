@@ -1,0 +1,228 @@
+{
+  "byteIdentical": true,
+  "sameFinalMonth": 2405,
+  "runs": {
+    "main": {
+      "sourceCommit": "5cd5e72ee6053c2f577425dfb34d27708dadc9dc",
+      "finalMonth": 2405,
+      "runtime": {
+        "hostName": "JERUSALEM",
+        "osVersion": "Microsoft Windows NT 10.0.26300.0",
+        "javaExecutable": "C:/Program Files/Java/jdk-21/bin/java.exe",
+        "javaVersion": "21.0.4.0",
+        "javaSHA256": "6F792B96630815E9349602C379960C46460065B17432C719902439F9A147064A"
+      },
+      "batchCheckExit": 0,
+      "files": {
+        "bank": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-bank.csv",
+          "size": 882325,
+          "sha256": "8afdcc361bd11d0d2ca59038871471abdd406d01787a6ee333bb11f2a9ac6580",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "bonds": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-bonds.csv",
+          "size": 5297121,
+          "sha256": "9f134e75c16047be5f1c90e67b949857c3f73c15905943df4bfb527351166818",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "borrow": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-borrow.csv",
+          "size": 2783,
+          "sha256": "71e79b248741f7f344209f8337b0bbe5b36075088faa1ca8ebe2f293a54fe233",
+          "dataRows": 35,
+          "firstMonth": 46,
+          "finalMonth": 2285
+        },
+        "build": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-build.csv",
+          "size": 649756,
+          "sha256": "29d2703d527528d64d33509036d9fcb6ef23e0a06a5124c142895099e52658db",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "house": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-house.csv",
+          "size": 963299,
+          "sha256": "fa071939b306878200dd84de71de15711d787675e99f6a1cc6736fea1c2732c6",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "labour": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-labour.csv",
+          "size": 746126,
+          "sha256": "64aa468c20fdde907a7cec0a89f34889e0389a0a35b520afe4945cf05c85c20a",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "month": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-month.csv",
+          "size": 914924,
+          "sha256": "3f47b83051c4a93f330af5b3732758e745b10b636cbb7d15c683209a98c2cdaf",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "pop": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\main\\UXE3-main-pop.csv",
+          "size": 428074,
+          "sha256": "2d8ca145801417b6d022e339a4d405a29bfe4763113c43121e957802c76205c2",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        }
+      }
+    },
+    "branch": {
+      "sourceCommit": "a13d9a4b0c64479d67d7be5a0c0d4cf415c78057",
+      "finalMonth": 2405,
+      "runtime": {
+        "hostName": "JERUSALEM",
+        "osVersion": "Microsoft Windows NT 10.0.26300.0",
+        "javaExecutable": "C:/Program Files/Java/jdk-21/bin/java.exe",
+        "javaVersion": "21.0.4.0",
+        "javaSHA256": "6F792B96630815E9349602C379960C46460065B17432C719902439F9A147064A"
+      },
+      "batchCheckExit": 0,
+      "files": {
+        "bank": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-bank.csv",
+          "size": 882325,
+          "sha256": "8afdcc361bd11d0d2ca59038871471abdd406d01787a6ee333bb11f2a9ac6580",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "bonds": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-bonds.csv",
+          "size": 5297121,
+          "sha256": "9f134e75c16047be5f1c90e67b949857c3f73c15905943df4bfb527351166818",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "borrow": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-borrow.csv",
+          "size": 2783,
+          "sha256": "71e79b248741f7f344209f8337b0bbe5b36075088faa1ca8ebe2f293a54fe233",
+          "dataRows": 35,
+          "firstMonth": 46,
+          "finalMonth": 2285
+        },
+        "build": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-build.csv",
+          "size": 649756,
+          "sha256": "29d2703d527528d64d33509036d9fcb6ef23e0a06a5124c142895099e52658db",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "house": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-house.csv",
+          "size": 963299,
+          "sha256": "fa071939b306878200dd84de71de15711d787675e99f6a1cc6736fea1c2732c6",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "labour": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-labour.csv",
+          "size": 746126,
+          "sha256": "64aa468c20fdde907a7cec0a89f34889e0389a0a35b520afe4945cf05c85c20a",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "month": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-month.csv",
+          "size": 914924,
+          "sha256": "3f47b83051c4a93f330af5b3732758e745b10b636cbb7d15c683209a98c2cdaf",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        },
+        "pop": {
+          "path": "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag\\target\\trace-pair\\branch\\UXE3-branch-pop.csv",
+          "size": 428074,
+          "sha256": "2d8ca145801417b6d022e339a4d405a29bfe4763113c43121e957802c76205c2",
+          "dataRows": 2404,
+          "firstMonth": 2,
+          "finalMonth": 2405
+        }
+      }
+    }
+  },
+  "pairs": [
+    {
+      "csv": "bank",
+      "mainBytes": 882325,
+      "branchBytes": 882325,
+      "mainSHA256": "8afdcc361bd11d0d2ca59038871471abdd406d01787a6ee333bb11f2a9ac6580",
+      "branchSHA256": "8afdcc361bd11d0d2ca59038871471abdd406d01787a6ee333bb11f2a9ac6580",
+      "firstDifference": -1
+    },
+    {
+      "csv": "bonds",
+      "mainBytes": 5297121,
+      "branchBytes": 5297121,
+      "mainSHA256": "9f134e75c16047be5f1c90e67b949857c3f73c15905943df4bfb527351166818",
+      "branchSHA256": "9f134e75c16047be5f1c90e67b949857c3f73c15905943df4bfb527351166818",
+      "firstDifference": -1
+    },
+    {
+      "csv": "borrow",
+      "mainBytes": 2783,
+      "branchBytes": 2783,
+      "mainSHA256": "71e79b248741f7f344209f8337b0bbe5b36075088faa1ca8ebe2f293a54fe233",
+      "branchSHA256": "71e79b248741f7f344209f8337b0bbe5b36075088faa1ca8ebe2f293a54fe233",
+      "firstDifference": -1
+    },
+    {
+      "csv": "build",
+      "mainBytes": 649756,
+      "branchBytes": 649756,
+      "mainSHA256": "29d2703d527528d64d33509036d9fcb6ef23e0a06a5124c142895099e52658db",
+      "branchSHA256": "29d2703d527528d64d33509036d9fcb6ef23e0a06a5124c142895099e52658db",
+      "firstDifference": -1
+    },
+    {
+      "csv": "house",
+      "mainBytes": 963299,
+      "branchBytes": 963299,
+      "mainSHA256": "fa071939b306878200dd84de71de15711d787675e99f6a1cc6736fea1c2732c6",
+      "branchSHA256": "fa071939b306878200dd84de71de15711d787675e99f6a1cc6736fea1c2732c6",
+      "firstDifference": -1
+    },
+    {
+      "csv": "labour",
+      "mainBytes": 746126,
+      "branchBytes": 746126,
+      "mainSHA256": "64aa468c20fdde907a7cec0a89f34889e0389a0a35b520afe4945cf05c85c20a",
+      "branchSHA256": "64aa468c20fdde907a7cec0a89f34889e0389a0a35b520afe4945cf05c85c20a",
+      "firstDifference": -1
+    },
+    {
+      "csv": "month",
+      "mainBytes": 914924,
+      "branchBytes": 914924,
+      "mainSHA256": "3f47b83051c4a93f330af5b3732758e745b10b636cbb7d15c683209a98c2cdaf",
+      "branchSHA256": "3f47b83051c4a93f330af5b3732758e745b10b636cbb7d15c683209a98c2cdaf",
+      "firstDifference": -1
+    },
+    {
+      "csv": "pop",
+      "mainBytes": 428074,
+      "branchBytes": 428074,
+      "mainSHA256": "2d8ca145801417b6d022e339a4d405a29bfe4763113c43121e957802c76205c2",
+      "branchSHA256": "2d8ca145801417b6d022e339a4d405a29bfe4763113c43121e957802c76205c2",
+      "firstDifference": -1
+    }
+  ]
+}

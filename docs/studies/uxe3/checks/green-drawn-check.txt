@@ -1,0 +1,14 @@
+UXE3 wrapper PID 93552
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (85s)
+box       UXE3's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+box       ensemble PW8m came to the gate box, which stopped the check; this check runs on the laptop (46% committed), one harness at a time
+suite     OK - 1 harnesses
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+UXE3 green-drawn exit 0
+box       UXE3's reservation is gone

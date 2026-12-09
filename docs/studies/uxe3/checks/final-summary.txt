@@ -1,0 +1,15 @@
+DONE: final production2722c226e; all retained parent check/picture wrappers are closed; no new reds.
+final-fast exit0: compile86s; Stale0 firm/257 soft. review-picked exit0:4 harness slots/4 exit0 in355s (wrapper372s).
+Picked timings: DrawnEdgeCheck350.5s, BorrowScreenCheck215.8s, TimingCheck3.1s; all three executed and passed.
+KeptTimingCheck exit0/0.0s explicitly SKIPPED soft timing; this is not a measured performance pass.
+DebtFit1x: box1466,min=room324,full5/fit5/YOUR_RATE=true; resize-only room323 ->4/YOUR_RATE=false.
+DebtFit1.25x: box1472.8,min=room325.6,full5/fit5/YOUR_RATE=true; resize-only room324.8 ->4/YOUR_RATE=false.
+UiSteadyCheck exit0 in518.0s (wrapper535s):210 pages,0 move/rebuild/grow/scroll-loss,0 Prism faults.
+KeptCheck raw exit2 in665.6s (wrapper682s), wrapper exit3 known-red-only; new-reds.txt empty.
+final-kept/used-reds.txt has exactly2 rows and one unique ID,KPB1: bank room for8 sales; PAPER sale fixture0/6.
+KPB1 is the documented MA3-path bank-room/Real-Estate-write-off fixture failure; no additional Kept failure was admitted.
+Settled before5cd5e72ee-console/after2722 pair exit0; all8 actual PNG SHA256 match original goldens: intermediate map difference confirmed capture timing.
+Settled before young has expected left-wing overflow at both sizes; before millions clean; settled after has4/4 FAULTS [].
+CITY byteequal: young month41/people695.2346926244321/face2000.0; millions month43/people3394489.2491357774/face1746686.5487325673.
+Vs a13: no model/resource changes; source differences only BottomConsole.java,EdgeBench.java,DrawnEdgeCheck.java.
+All owned jobs finished; no JVM/source/save/image changes in this closeout; consumed mail done; summary retained at own target/final-uxe3-summary.txt.
