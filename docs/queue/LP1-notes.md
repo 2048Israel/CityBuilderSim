@@ -207,11 +207,35 @@ Each mend has a PackageCheck section 8 fixture that is red before it and green a
   so it is untouched". A bisect puts them at c08105209 (P1-4), but no figure is left undivided. LP1's path moves the
   founding price in the 13th digit, and a reformed Retail's fair value lands one ULP over the floor struck again
   (3.2884525879320160e-13 against ...157e-13), so the desk took a worthless company's whole room (15,668 shares).
-  Exchange.atFloor now reads the floor to FLOOR_ROUNDING (1e-12 of it). On the box DenominationCheck exits 3 (main's
-  seven decade lines only); ExchangeCheck, EquityCheck and FundCheck are green.
+  e11d38817 read the floor to an epsilon (FLOOR_ROUNDING, 1e-12 of it); the review's delta withdrew it for a pinned
+  boundary (below).
 - **P2-9** is queued as LP4 (the orchestrator, 12-09), at about 250 lines. Leaving it out keeps a money-and-saves
   batch's review small, and Game.fundBuyPackages stays the seam LP4 calls. Until then only a harness places the order:
   the changelog and the manual's text no longer claim the player's order.
+
+## The review's delta (REV-LP1 at 55cad2f29: four P1s, mended to the orchestrator's calls)
+Each has a fixture red before its mend and green after; the money ones close MoneyAudit to the cent.
+- **The exit month's interest** (47df27f22): an estate, a leaver or a spare home is taken in before the month's
+  accrual, and the pass-through had already paid the holders that month's interest (the bank advancing it). The
+  intake now owes the bank that month's interest on the contracts' part first (Cohort.lateInterest), so the holders
+  are paid it once. DEFAULT and TRADE intakes come after the accrual and are untouched. PackageCheck exitMonth (twin
+  cities, leavers without arrears; OUTBOUND, the same line as ESTATE and SPARE). Red: the pool's interest 0.00256 over.
+- **A partial destruction** (47df27f22): what the owners pay of the principal reimburses the bank's advance first
+  (HomePosition.afterPrincipal), and the pool takes in only what is past it. PackageCheck partialDestruction, within
+  the advance (the bank all, the pool 0) and past it. Red: the pool took 0.19 that was the bank's.
+- **What the bank holds of loans on lost homes** (7eb12a23a): per contract, from what each package owns
+  (Book.soldShares, HouseholdBalance.heldLostBalance in place of lostHomeBalance by kind), never the kind's average.
+  PackageCheck destroyedUnsold burns old vintages while the bank sells newer ones: the lost loans weigh whole at
+  RISK_HOUSEHOLD (insured 2.628, where the average held 2.414). Red: 5 lines, here and in destroyedInsured.
+- **The valuation floor** (35b000260): FLOOR_ROUNDING withdrawn; atFloor is `fair <= valuationFloor()`. A reform
+  notes the companies at the floor in the old unit (Exchange.noteFloored, before the register scales) and puts them
+  on the new floor to the bit; one over it that rounds onto it is put one ULP over. The three roundings (the divided
+  fair value, minFair times the scale, the founding price's) land an ULP apart either way: in 23 reforms of a fresh
+  city, 6 floored companies off the floor and 4 an ULP over onto it. DenominationCheck: a company at floor x
+  (1 + 5e-13) unreformed trades (red with the epsilon); the twin city's six floored companies are the floor to the
+  bit after its reform; the 23 reforms keep both sides (red without each). DenominationCheck exits 3 (main's seven).
+  Left: a load strikes the floor again from the unit, so a saved fair value at the floor can read an ULP off it
+  until the month's step strikes it again, which it does before any trade.
 
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
@@ -220,6 +244,8 @@ Each mend has a PackageCheck section 8 fixture that is red before it and green a
   on the share of the card book the bank keeps. Red at 14.3346 against 14.3748 until restated.
 - **MoneyPagesCheck 17:** the mortgage card's words end at the new card.
 - **WholesaleFundingCheck:** the window's past-due increment is the last number before LP1's four.
+- **PackageCheck homeBook** (the review's delta): the lost loans the bank holds are its own per-contract arithmetic,
+  no longer the kind's average share that P1-4's mend had copied from the model.
 - **PackageCheck 4** (P1-5): one default rate for every uninsured position becomes each position's own, from its
   contracts' laxity (worst miss 1.8e-16), and the selling city's rates spread (0.003).
 
@@ -266,7 +292,7 @@ run past half again what the buyers are used to, they stop buying, and the bank 
 LOANS THE BANK SOLD card says so). Policy's "Retention on loans sold" sets how much of each sold loan the bank keeps.
 
 ## Size
-LoanPackage 851 lines, the rest of the model and screen 746 (HouseholdBalance 101, Bank 92, HomeMarket 91,
-TreasuryFund 82, Household 72, BankScreen 52, ForeignAccounts 52, Game 51, FundView 34, FundScreen 30 ...): about
-1,597 against the study's 1,200, of which the review's mends add about 330. The checks come to 2,190 (PackageCheck
-1,760, SaveFileCheck 203, MoneyPagesCheck 175).
+LoanPackage 868 lines, the rest of the model and screen 807 (HouseholdBalance 116, HomeMarket 97, Bank 92,
+Household 86, TreasuryFund 82, BankScreen 52, Game 52, ForeignAccounts 52, FundView 34, FundScreen 30, Exchange 30
+...): about 1,675 against the study's 1,200, of which the review's mends and its delta add about 410. The checks
+come to 2,593 (PackageCheck 2,064, SaveFileCheck 203, MoneyPagesCheck 175, DenominationCheck 99).
