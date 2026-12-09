@@ -57,8 +57,10 @@ import java.util.function.ToDoubleFunction;
  *      past the founding grid, and the rule is the cost of service as kept, the power bought left out; (l) one plant built, and its
  *      capital a month is its replacement cost as a level annuity at the debt market's real rate over the planner's life, its repairs
  *      its template's share; (m) an overbuilt city lets in the plants' capital and repairs at the share its peak and reserve need of
- *      the firm kW standing, and a city under its need all of it; (n) a plant starts, then stops, running between the strike and the
- *      redispatch, and the rule, its running, the kWh and the wires are the struck dispatch's each time, and cross a save.
+ *      the struck dispatch's firm kW, its stations short of staff each counted at its posts' fill, not its whole output (REV-PW8's
+ *      delta at b71efc337, P1), and a city under its need all of it; (n) a plant starts, then stops, running between the strike and
+ *      the redispatch, and the rule, its running, the kWh and the wires are the struck dispatch's each time, and cross a save with its
+ *      firm kW.
  *   8. THE SAVING TAKES THE MONTH'S OWN BILL (REV-PW8 P1-2): every month of every fixture, the first billed one too, the running saving
  *      moves by the disposable income and the food assistance less the spending, this month's power in it (the save's half is
  *      SaveFileCheck's: the reloaded city's saving is the live one's).
@@ -1029,45 +1031,60 @@ public class HomePowerCheck {
         check("(l) the rule carries it: the plants' payroll, their running and the used and useful share of the capital and repairs struck, over the kWh delivered, and the wires",
                 rel(u.getTariffPricePerKwh(), oneCos.want()) <= TOL && u.getPlantsCostOfService() > oneCos.payroll() + oneCos.running(), f(u.getTariffPricePerKwh()) + " against " + oneCos.says());
 
-        // (m) used and useful: the bare city overbuilt, twenty more stations than it needs; then a handler standing under its need
+        // (m) used and useful: the bare city overbuilt, twenty more stations than it needs, more posts than its people fill; the month's
+        // dispatch at its end is the one the next strike holds, its firm kW the build advice's firm supply then (PowerViewCheck's gauge)
         bare.setCashForTest(bare.getCash() + bare.quoteBuild(steam, OVERBUILT).total);
         boolean overbuilt = bare.buildStack(steam, OVERBUILT, true) == Game.BuildResult.SUCCESS;
         PowerPriceCheck.quietly(() -> bare.simulateMonths(1));
+        double staffed = BuildAdvice.firmFill(steam, BuildAdvice.staffing(steam, bare.getPopulationManager().getJobFillRate()));
+        double stationKw = (OVERBUILT + 1) * steam.getProduction1() * BuildAdvice.credit(bare, steam, BuildAdvice.variableShare(bare, Map.of()));
+        double others = u.getFoundingGridKw() + Math.max(0, u.getWorksPower()), firmWant = others + stationKw * staffed, firmWhole = others + stationKw;
+        double planned = BuildAdvice.supplyDemand(bare, BuildAdvice.Measure.of(BuildAdvice.Kind.POWER), Map.of())[0];
+        PowerPriceCheck.quietly(() -> bare.simulateMonths(1));
         UtilitiesHandler.PlantCosts many = u.getStruckPlantCosts();
         UtilitiesHandler.Book manyBook = u.getStruckBook();
-        double firmWant = u.getFoundingGridKw() + Math.max(0, u.getWorksPower()) + (OVERBUILT + 1) * steam.getProduction1();
+        double firm = u.getStruckFirmKw();
         double need = manyBook.askedKwh * (1 - PowerDispatch.GRID_LOSSES) / (manyBook.season * PowerDispatch.MONTH_HOURS) * PowerDispatch.PLAN_PEAK_HOUR * (1 + UtilitiesHandler.USEFUL_RESERVE);
         Cos manyCos = costOfService(u, false);
         check("(m) premise: the bare city stands " + (OVERBUILT + 1) + " Small Steam Stations, firm kW past its peak and reserve need",
-                overbuilt && bareBm.getQuantity(steam.getId()) == OVERBUILT + 1 && many != null && many.firmKw() > need && need > 0,
-                (many == null ? "none struck" : f(many.firmKw()) + " firm kW") + " against a need of " + f(need));
-        check("(m) the plants' capital and repairs are let in at the share the need is of the firm kW standing: the year's peak hour of the struck draw and"
-                        + " USEFUL_RESERVE over it, over the founding grid's, the works' and the stations' firm kW",
-                many != null && rel(many.firmKw(), firmWant) <= TOL && rel(u.getUsefulShare(), need / firmWant) <= TOL,
-                f(u.getUsefulShare()) + " against " + f(need / firmWant) + " (firm " + (many == null ? "none" : f(many.firmKw())) + " against " + f(firmWant) + ")");
+                overbuilt && bareBm.getQuantity(steam.getId()) == OVERBUILT + 1 && many != null && firm > need && need > 0,
+                f(firm) + " firm kW against a need of " + f(need));
+        check("(m) premise: its people fill part of the stations' posts, well short of all of them, so their firm kW at their posts' fill is apart from their whole output",
+                staffed > 0 && staffed < 1 - 0.05 && rel(firmWant, firmWhole) > 0.05,
+                "stations staffed " + f(staffed) + ": " + f(firmWant) + " firm kW at their fill against " + f(firmWhole) + " at full staff");
+        check("(m) the firm kW is the struck dispatch's own: the build advice's firm supply at the dispatch, each station at its posts' fill counted at that share of"
+                        + " its output, not its whole output",
+                rel(firm, planned) <= TOL && rel(firm, firmWant) <= TOL && rel(firm, firmWhole) > 0.05,
+                f(firm) + " struck against " + f(planned) + " planned, " + f(firmWant) + " at the stations' fill " + f(staffed) + ", " + f(firmWhole) + " at full staff");
+        check("(m) the plants' capital and repairs are let in at the share the need is of that firm kW: the year's peak hour of the struck draw and USEFUL_RESERVE over it",
+                rel(u.getUsefulShare(), need / firmWant) <= TOL && rel(u.getUsefulShare(), need / firmWhole) > 0.05,
+                f(u.getUsefulShare()) + " against " + f(need / firmWant) + " (at full staff " + f(need / firmWhole) + ")");
         check("(m) ...and the rule bills the homes the share let in alone, the rest left to the plants' owner",
                 many != null && rel(u.getTariffPricePerKwh(), manyCos.want()) <= TOL
                         && rel(u.getPlantsCostOfService() - manyCos.payroll() - manyCos.running(), need / firmWant * (many.capital() + many.repairs())) <= TOL,
                 f(u.getTariffPricePerKwh()) + " against " + manyCos.says());
-        System.out.printf("   (m) the overbuilt city's plants' capital and repairs disallowed: %.1f%% of %s a month%n", 100 * (1 - u.getUsefulShare()),
-                many == null ? "none" : f(many.capital() + many.repairs()));
+        System.out.printf("   (m) the overbuilt city's plants' capital and repairs disallowed: %.1f%% of %s a month (%.1f%% at full staff), its stations at %.3f of their staff%n",
+                100 * (1 - u.getUsefulShare()), many == null ? "none" : f(many.capital() + many.repairs()), 100 * (1 - Math.min(1, need / firmWhole)), staffed);
         double vollKwh = PowerDispatch.VOLL_A_KWH;
         double draw = new UtilitiesHandler().getFoundingGridKw() + coalPlant.getProduction1() / 2;
         UtilitiesHandler under = handler(Map.of(coalPlant, 1L), draw, 0.5 * vollKwh / coalPlant.fuelPerKwh());
-        UtilitiesHandler.PlantCosts small = new UtilitiesHandler.PlantCosts(1_000, 100, 1);
+        UtilitiesHandler.PlantCosts small = new UtilitiesHandler.PlantCosts(1_000, 100);
         under.setPlantCostSource(() -> small);
+        under.setPowerObservationSources(() -> 0, () -> 1);
+        under.updateEnergyRatio();
         under.strikePower();
         Cos underCos = costOfService(under, false);
         check("(m) a city standing under its peak and reserve need lets all of the plants' capital and repairs in",
-                under.getUsefulShare() == 1 && rel(under.getTariffPricePerKwh(), underCos.want()) <= TOL
+                under.getStruckFirmKw() == 1 && under.getUsefulShare() == 1 && rel(under.getTariffPricePerKwh(), underCos.want()) <= TOL
                         && rel(under.getPlantsCostOfService() - underCos.payroll() - underCos.running(), 1_100) <= TOL,
                 "share " + f(under.getUsefulShare()) + ", " + f(under.getTariffPricePerKwh()) + " against " + underCos.says());
 
         // (n) a plant starts, then stops, running between the strike and the month's redispatch (REV-PW8's delta, P1-1): the rule, its
         // running, the kWh and the wires stay the struck dispatch's, the plants' capital struck with it
         UtilitiesHandler turn = handler(Map.of(), draw, 0.5 * vollKwh / coalPlant.fuelPerKwh());
-        UtilitiesHandler.PlantCosts heldCosts = new UtilitiesHandler.PlantCosts(1_000, 100, coalPlant.getProduction1());
+        UtilitiesHandler.PlantCosts heldCosts = new UtilitiesHandler.PlantCosts(1_000, 100);
         turn.setPlantCostSource(() -> heldCosts);
+        turn.setPowerObservationSources(() -> 0, () -> coalPlant.getProduction1());
         turn.strikePower();
         turn.setPlants(Map.of(coalPlant, 1L));
         turn.updateEnergyRatio();
@@ -1103,9 +1120,11 @@ public class HomePowerCheck {
         com.google.gson.Gson gson = new com.google.gson.Gson();
         UtilitiesHandler reloaded = new UtilitiesHandler();
         reloaded.restorePowerState(gson.fromJson(gson.toJson(turn.toPowerState()), UtilitiesHandler.PowerState.class));
-        check("(n) the struck month crosses a save: a fresh handler restored from the power state through Gson reads the same rule, running and plants' capital",
+        check("(n) the struck month crosses a save: a fresh handler restored from the power state through Gson reads the same rule, running, plants' capital"
+                        + " and firm kW",
                 reloaded.getPlantsRunning() == turn.getPlantsRunning() && heldCosts.equals(reloaded.getStruckPlantCosts()) && coalPlant.getName().equals(reloaded.getDearestPlant())
-                        && reloaded.getTariffPricePerKwh() == turn.getTariffPricePerKwh(),
+                        && reloaded.getTariffPricePerKwh() == turn.getTariffPricePerKwh() && turn.getStruckFirmKw() == coalPlant.getProduction1()
+                        && reloaded.getStruckFirmKw() == turn.getStruckFirmKw() && reloaded.getUsefulShare() == turn.getUsefulShare(),
                 f(reloaded.getTariffPricePerKwh()) + " against " + f(turn.getTariffPricePerKwh()) + " (" + reloaded.getStruckPlantCosts() + ")");
         sectionEnd();
     }
@@ -1125,8 +1144,8 @@ public class HomePowerCheck {
      * The homes' tariff's rule restated from the book a handler struck (the orchestrator's call, 2026-12-09): the electricity payroll less
      * the wires' posts; what the plants that ran past the founding grid and the works spent on their kWh, each row's kWh at its offer (a
      * station's at its upkeep in city money), read off the struck dispatch's rows, or with `redispatch` off the month's latest rows; the
-     * standing plants' capital and repairs struck, at the share the struck draw's peak hour and USEFUL_RESERVE are of their firm kW (at
-     * most all); over the struck kWh delivered; and the struck wires a kWh.
+     * standing plants' capital and repairs struck, at the share the struck draw's peak hour and USEFUL_RESERVE are of the struck
+     * dispatch's firm kW (at most all); over the struck kWh delivered; and the struck wires a kWh.
      */
     static Cos costOfService(UtilitiesHandler u, boolean redispatch) {
         UtilitiesHandler.Book book = u.getStruckBook();
@@ -1142,7 +1161,8 @@ public class HomePowerCheck {
         }
         UtilitiesHandler.PlantCosts p = book.plantCosts;
         double draw = book.season > 0 ? book.askedKwh * (1 - PowerDispatch.GRID_LOSSES) / (book.season * PowerDispatch.MONTH_HOURS) : 0;
-        double useful = p == null || !(p.firmKw() > 0) ? 1 : Math.min(1, draw * PowerDispatch.PLAN_PEAK_HOUR * (1 + UtilitiesHandler.USEFUL_RESERVE) / p.firmKw());
+        double firm = book.dispatch == null ? -1 : book.dispatch.firmKw();
+        double useful = p == null || !(firm > 0) ? 1 : Math.min(1, draw * PowerDispatch.PLAN_PEAK_HOUR * (1 + UtilitiesHandler.USEFUL_RESERVE) / firm);
         double capital = p == null ? 0 : p.capital() + p.repairs(), delivered = book.servedKwh * (1 - PowerDispatch.GRID_LOSSES);
         double wires = book.transmissionPrice + book.distributionPrice;
         return new Cos(payroll, running, useful, capital, delivered, wires, delivered > 0 ? (payroll + running + useful * capital) / delivered + wires : 0);

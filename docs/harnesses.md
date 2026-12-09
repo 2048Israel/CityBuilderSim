@@ -2,7 +2,7 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,527 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,529 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -21928,7 +21928,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L8233 fixture: with the minimum at the dial's lowest a month's households put down under the
   - L8235 no month's closings put down less than a minimum at the
 
-## HomePowerCheck.java - 143 labelled assertions
+## HomePowerCheck.java - 145 labelled assertions
 
 > The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the
 > month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the cost of service and the wires, heard
@@ -21944,150 +21944,152 @@ _(this harness does not label its checks through a helper - it prints its findin
 > before its bill is struck, so the tariff read after N is the one N's bill was struck at.
 > ...
 
-  - L397 0. the fixtures: a town served whole, a town short at VOLL, households in leased homes
-  - L404 the
-  - L407 the plain town is served whole: no half-block short, the ratio 1, a commerce price struck
-  - L410 the dear town is short: a half-block is left unserved, the ratio is under 1, and every short half-block carries VOLL
-  - L414 the
-  - L417 the
-  - L423 1. the bill is the homes' electrified draw at the rate case's tariff, a cheap month and a dear one
-  - L454 premise: the dear town is short: a half-block carries VOLL and its struck commerce price is above the plain town's
-  - L457 in the dear town's short month the rule is the cost of service, which no short half-block's VOLL enters: the rule and the tariff
-  - L475 2. the measure is the homes they live in, and a home that moves
-  - L492 (a) premise: residential templates draw power, several of them with more than one kind of dwelling
-  - L493 (a) the doors' drawPerHome add to the building's draw: the sum over each recipe's mix of count x drawPerHome is its kW
-  - L496 (a) premise: the House draws power and a template with more than one dwelling does too
-  - L505 (a) two dwellings of one building draw as their cost weights
-  - L507 (a) a dwelling the recipe does not have, a building that draws nothing, and no template draw nothing
-  - L514 (b) the cells' measured kW are the leases' (a cell up to '#') and the homes held's, recomputed from housingMarket().leases() and homesLivedIn()
-  - L527 (c) premise: the House's home and the flat's draw different kW
-  - L538 (c) a cell that leases one House is measured at the House's drawPerHome, and at the flat's once it leases one of those
-  - L540 (c) ...and the bill struck at a fixed rate follows it
-  - L544 (c) a '#sharing' lease belongs to its base cell, and a home held adds to the cell's leases
-  - L581 (d) premise: a cell's lease mix changed in at least one month, and moved its kW
-  - L583 (d) the measured kW follows every cell whose mix changed, every time
-  - L584 (d) ...and every cell in every one of the months is the leases' and homes' recomputed kW
-  - L593 (e) premise: a cell with households that holds neither kind of House yet, to hold one and lose one
-  - L608 (e) a home a household holds and lives in is listed by homesLivedIn() and the one it lost is not
-  - L611 (e) ...it adds its draw to the cell's measure, and the home lost adds none
-  - L614 (e) ...and it leaves Real Estate's draw by as much: its buildings' whole less the electrified kW
-  - L621 (e) put back, the measure is what it was
-  - L634 3. Real Estate pays the rest, and the utility's income rises by exactly the homes' bills
-  - L635 premise: the homes' draw is measured and is less than Real Estate's buildings' whole, a lamp share of 0
-  - L638 Real Estate's held kW is its buildings' summed powerBought() less the electrified kW, floored at 0
-  - L641 Real Estate's statement electricity is its held kW x the rate Real Estate is billed at (the struck commerce price)
-  - L644 its statement and the households' struck bill are the whole draw served: Real Estate's kW at its rate, the homes' at the tariff
-  - L647 the utility's electricity revenue is the sectors' charges and the households' power bill, in the month booked
-  - L651 premise: the twins stood alike when the lamp was set: the same cells measured, the same kW, the grid twin's homes billed
-  - L654 premise: a default-founded town leaves a harness's lamp share alone through the months (basketHearsTheYear)
-  - L656 premise: the twins' sectors but Real Estate were billed alike in the month the homes' bill was booked
-  - L658 the grid twin's homes were billed and the lamp twin's were not
-  - L660 the lamp twin's Real Estate pays for the lamp-lit homes: it holds their kW more than the grid twin's, billed at its rate (REV-PW8 P1-1)
-  - L665 the utility's revenue on the grid differs from the lamp's by exactly the grid twin's homes' bill less what the lamp twin's Real Estate pays more
-  - L668 ...whatever the sectors' charges were (revenue less charges is each twin's own bill)
-  - L674 4. a home on the lamp pays nothing, and no power is served without a payer
-  - L675 premise: the three towns were struck on the same measure, and their lamp shares stood at 0,
-  - L680 premise: the three towns' rate cases stood alike: the same tariff
-  - L684 a half-lamp share halves every cell's struck bill against share 0 on the same measure
-  - L686 ...and what the households were billed at the settlement is half too
-  - L688 at a lamp share of 1 nothing is struck, settled or billed
-  - L701 the measure is the same whatever the lamp share, and the electrified kW is it x (1 - the lamp share)
-  - L704 Real Estate's kW rises by the lamp-lit share: its buildings' whole less the electrified kW at every lamp share (REV-PW8 P1-1)
-  - L706 the served draw equals the billed draw to the unit, on a town with lamp-lit homes: Real Estate's kW and the kW the homes' bill was struck on
-  - L708 ...and Real Estate is billed its kW at its rate in the settled month, at every lamp share
-  - L714 5. the households pay it and the books close
-  - L737 premise: homes' power was billed in several of the months audited
-  - L738 every month of every fixture the pools' money audit closes (a cent, or a part in ten million of what moved: LongPlaytest.audit's)
-  - L740 every month of every fixture the households' identity closes
-  - L741 the audit's + utilities HomePower credit is getLastPowerBilled() in every month
-  - L742 the rows' getRowPower() add to getPower(), which is getLastPowerBilled(), in every month
-  - L743 getRowLeftOver(r) is getRowSaving(r) less the row's fuel, fares, home fuel, bays and power, for every row, in every month
-  - L745 the tier's flow (HouseholdFlow.ofTier) ends in the row's left over in every month a row pays power
-  - L751 6. the carry and the owners' costs carry no power
-  - L773 (a) premise: the home templates carry costs at a priced month, and draw power at a tariff above nothing
-  - L775 (a) housingCarryParts().total() is the repairs + the tax + the payroll + the water, and housingCarry() is it
-  - L776 (a) power() is kept as a part, above 0 for a home that draws, and is the draw at the homes' tariff a kW-month, the price its household pays
-  - L785 (b) fixture: a building of more than one home stands, so the market holds a common class
-  - L815 (b) premise: the market has freehold homes and common ones, and a power to raise
-  - L816 (b) raising every class's power moves no home's tax, a common home's fee or any owner's cost
-  - L817 (b) a freehold home's heat is (1 - phi) x w x power, and its cost to the owner is (1 - phi) x w x (repairs + staff + water): none of the power
-  - L819 (b) a common home's fee and cost carry no power, and its heat is (1 - phi) x w x power as a freehold's: the lender counts it beside the fee
-  - L827 7. the rate case: heard once a year on the test year, its rule the cost of service and the wires
-  - L829 (a) a case never heard, with nothing recorded, bills nothing
-  - L835 (b) before the first case the tariff is the months kept so far, kWh-weighted (an interim rate)
-  - L839 (c) the test year's twelfth month hears the case: the tariff is the year's cost over its kWh, and a new test year begins
-  - L850 (d) the tariff holds through the next eleven months, though they cost ten times as much
-  - L856 (d) ...and the next twelfth month hears the dearer year
-  - L859 (e) a test year that delivered nothing leaves the tariff where it was
-  - L865 (f) a figure that is not a number, infinite or below nothing is recorded as nothing
-  - L878 (g) a case saved mid-year and restored reads and runs on as the live one: the same tariff every month, the next case heard alike
-  - L885 (g) a save that carries no case starts an interim year with nothing kept, and a save's months past a year are held under one
-  - L901 (h) a currency reform scales the tariff and the test year's cost, not its kWh: the next case is the old money's in the new
-  - L933 (i) premise: the towns' struck dispatches ran a plant past the founding grid, and months they ran none; the coal plant's capital carried in the months it ran
-  - L935 (i) every month of every town the rule's price is the cost of service of the dispatch the book struck: the plants' payroll, what the plants
-  - L939 (i) premise: a month whose own redispatch, after the strike, starts or stops the coal plant, and whose running would price it apart from the struck dispatch
-  - L941 (i) ...and in those months the running, the kWh and the wires are the struck dispatch's, all of one dispatch (REV-PW8's delta, P1-1)
-  - L943 (i) premise: the dear town's struck dispatches had half-blocks short at VOLL
-  - L944 (i) ...and in every short month the rule is the cost of service, which no short half-block's VOLL enters (REV-PW8's delta, P1-2)
-  - L974 (j) premise: a live town heard a case, and another a test year on
-  - L975 (j) a live town's case is its test year's rule prices weighted by the kWh delivered, every month after it is heard
-  - L977 (j) ...and its tariff moves only in a month a case is heard: held through the test year whatever the month's rule price
-  - L999 (k) premise: a founded city with no plant past the founding grid and a Substation runs none and stands none to carry a capital, in any month;
-  - L1002 (k) the rule is then the cost of service as kept over the kWh delivered: the payroll and the wires
-  - L1004 (k) ...the payroll, the plants' fuel and its freight, and the wires' capital and repairs: the power bought of the works left out
-  - L1006 (k) the founded city's interim tariff is its months' prices weighted by the kWh delivered
-  - L1018 (l) premise: the bare city stands one Small Steam Station and no other plant, the debt market lends at a real rate above nothing,
-  - L1022 (l) the plants' capital a month is the plant's structure with the builders' tax, as a level annuity at the debt market's real rate over the
-  - L1026 (l) ...its repairs a month of the share a year its template is charged
-  - L1029 (l) the rule carries it: the plants' payroll, their running and the used and useful share of the capital and repairs struck, over the kWh delivered, and the ...
-  - L1041 (m) premise: the bare city stands
-  - L1044 (m) the plants' capital and repairs are let in at the share the need is of the firm kW standing: the year's peak hour of the struck draw and
-  - L1048 (m) ...and the rule bills the homes the share let in alone, the rest left to the plants' owner
-  - L1061 (m) a city standing under its peak and reserve need lets all of the plants' capital and repairs in
-  - L1079 (n) premise: a plant starts: the struck dispatch ran none past the founding grid and left load short, the redispatch runs the coal plant and serves more,
-  - L1083 (n) ...and the rule is the struck dispatch's: no plant's running, the plants' capital struck with it, over its own kWh: not the redispatch's coal plant
-  - L1095 (n) premise: the plant stops: the struck dispatch ran the coal plant, the redispatch has none past the founding grid and serves less, pricing apart
-  - L1098 (n) ...and the rule is still the struck dispatch's: the coal plant's kWh at its offer in it, at its kWh, not the redispatch's
-  - L1106 (n) the struck month crosses a save: a fresh handler restored from the power state through Gson reads the same rule, running and plants' capital
-  - L1188 8. the saving takes the month's own bill (REV-PW8 P1-2)
-  - L1205 premise: the fixtures' first billed months were audited: a month with a power bill after one without
-  - L1206 the first billed month's saving moves by the disposable income and the food assistance less the spending, that month's power bill in it
-  - L1208 every month of every fixture the running saving moves by the disposable income and the food assistance less the spending, the month's power in it
-  - L1230 10. the playtest's band judges the typical home, and the shortage price is red (the orchestrator's call of 17:30)
-  - L1234 premise: the control's path has whole modern years past the band's 4%, the draw alone (a year-by-year band would be red)
-  - L1236 the control's path passes the band: its median year inside 1-4%, no year past the highest national share
-  - L1239 the mends' path passes the band
-  - L1251 premise: every half-block of the bare handler's struck dispatch is short, and its tariff stands at the coal plant's offer
-  - L1262 the control's years at the shortage price fail the band's median, and some year passes the highest national share
-  - L1269 9. the national accounts' consumption carries the homes' bill (REV-PW8 P1-3)
-  - L1285 premise: months that billed the homes' power and months that billed none (a founding month, the lamp twin's)
-  - L1287 every month the accounts' household power is the month's settled bill (getLastPowerBilled()), nothing in a month that billed none
-  - L1289 ...and C is the goods, the housing and that bill: GDP's consumption rises by exactly the homes' bill
-  - L1290 ...and GDP is C + I + G + NX with it, and the history's last month is that GDP
-  - L1310 11. a home draws the year's power: every home its building's draw times the series over today's customer, nothing stepping at any month,
-  - L1339 premise: the city was founded the 1900 way and its month is January 1930, played there
-  - L1341 premise: households live in homes, and the grid lights some of them
-  - L1343 premise: the series has a 1930 knot, read from its source
-  - L1345 (a) the year's kWh a month a home is the 1930 knot's kWh a year over 12
-  - L1360 (b) premise: home buildings, and 1930's series under a tenth of today's customer (
-  - L1362 (b) a door of each draws its building's kWh a month at full times that one ratio
-  - L1363 (b) ...and Real Estate's draw of each, at its settled activity, is the building's scaled by it
-  - L1365 (b) ...so a Large house's door draws more than a House's in 1930, as today, by its building's own ratio
-  - L1371 (c) each cell's measured kW is its leases' and homes held's at the year's draw, the ratio worked from the series
-  - L1376 (d) a House's carry counts its power at the year's draw at the homes' tariff
-  - L1387 (e) at 1960's series a Studio's, a Low-Rise's and a House's doors draw the one share of their own, the series over today's customer
-  - L1394 (f) before the first knot (
-  - L1396 (f) the series runs until it reaches today's customer: its last knot (
-  - L1401 (f) the month before
-  - L1414 (g) a city founded the default way hears no year, and every home draws its building's own, settled and planned
-  - L1437 (h) premise: the ratio reaches 1 before the last knot's January, the series past today's customer there
-  - L1440 (h) premise: the template stands in the file
-  - L1452 (h) a
-  - L1455 (h) ...and a
-  - L1485 premise (i): a House is ordered in the 1930 village, its site opens it inside four years, the month its card quoted
-  - L1496 premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate
-  - L1500 (i) the House forecast pending before it opens, proposed, on its card and as a new unit draws the kW it is billed after: the same kW each time
-- **L1507 HomePowerCheck: the homes pay for their power (PW8)**
+  - L399 0. the fixtures: a town served whole, a town short at VOLL, households in leased homes
+  - L406 the
+  - L409 the plain town is served whole: no half-block short, the ratio 1, a commerce price struck
+  - L412 the dear town is short: a half-block is left unserved, the ratio is under 1, and every short half-block carries VOLL
+  - L416 the
+  - L419 the
+  - L425 1. the bill is the homes' electrified draw at the rate case's tariff, a cheap month and a dear one
+  - L456 premise: the dear town is short: a half-block carries VOLL and its struck commerce price is above the plain town's
+  - L459 in the dear town's short month the rule is the cost of service, which no short half-block's VOLL enters: the rule and the tariff
+  - L477 2. the measure is the homes they live in, and a home that moves
+  - L494 (a) premise: residential templates draw power, several of them with more than one kind of dwelling
+  - L495 (a) the doors' drawPerHome add to the building's draw: the sum over each recipe's mix of count x drawPerHome is its kW
+  - L498 (a) premise: the House draws power and a template with more than one dwelling does too
+  - L507 (a) two dwellings of one building draw as their cost weights
+  - L509 (a) a dwelling the recipe does not have, a building that draws nothing, and no template draw nothing
+  - L516 (b) the cells' measured kW are the leases' (a cell up to '#') and the homes held's, recomputed from housingMarket().leases() and homesLivedIn()
+  - L529 (c) premise: the House's home and the flat's draw different kW
+  - L540 (c) a cell that leases one House is measured at the House's drawPerHome, and at the flat's once it leases one of those
+  - L542 (c) ...and the bill struck at a fixed rate follows it
+  - L546 (c) a '#sharing' lease belongs to its base cell, and a home held adds to the cell's leases
+  - L583 (d) premise: a cell's lease mix changed in at least one month, and moved its kW
+  - L585 (d) the measured kW follows every cell whose mix changed, every time
+  - L586 (d) ...and every cell in every one of the months is the leases' and homes' recomputed kW
+  - L595 (e) premise: a cell with households that holds neither kind of House yet, to hold one and lose one
+  - L610 (e) a home a household holds and lives in is listed by homesLivedIn() and the one it lost is not
+  - L613 (e) ...it adds its draw to the cell's measure, and the home lost adds none
+  - L616 (e) ...and it leaves Real Estate's draw by as much: its buildings' whole less the electrified kW
+  - L623 (e) put back, the measure is what it was
+  - L636 3. Real Estate pays the rest, and the utility's income rises by exactly the homes' bills
+  - L637 premise: the homes' draw is measured and is less than Real Estate's buildings' whole, a lamp share of 0
+  - L640 Real Estate's held kW is its buildings' summed powerBought() less the electrified kW, floored at 0
+  - L643 Real Estate's statement electricity is its held kW x the rate Real Estate is billed at (the struck commerce price)
+  - L646 its statement and the households' struck bill are the whole draw served: Real Estate's kW at its rate, the homes' at the tariff
+  - L649 the utility's electricity revenue is the sectors' charges and the households' power bill, in the month booked
+  - L653 premise: the twins stood alike when the lamp was set: the same cells measured, the same kW, the grid twin's homes billed
+  - L656 premise: a default-founded town leaves a harness's lamp share alone through the months (basketHearsTheYear)
+  - L658 premise: the twins' sectors but Real Estate were billed alike in the month the homes' bill was booked
+  - L660 the grid twin's homes were billed and the lamp twin's were not
+  - L662 the lamp twin's Real Estate pays for the lamp-lit homes: it holds their kW more than the grid twin's, billed at its rate (REV-PW8 P1-1)
+  - L667 the utility's revenue on the grid differs from the lamp's by exactly the grid twin's homes' bill less what the lamp twin's Real Estate pays more
+  - L670 ...whatever the sectors' charges were (revenue less charges is each twin's own bill)
+  - L676 4. a home on the lamp pays nothing, and no power is served without a payer
+  - L677 premise: the three towns were struck on the same measure, and their lamp shares stood at 0,
+  - L682 premise: the three towns' rate cases stood alike: the same tariff
+  - L686 a half-lamp share halves every cell's struck bill against share 0 on the same measure
+  - L688 ...and what the households were billed at the settlement is half too
+  - L690 at a lamp share of 1 nothing is struck, settled or billed
+  - L703 the measure is the same whatever the lamp share, and the electrified kW is it x (1 - the lamp share)
+  - L706 Real Estate's kW rises by the lamp-lit share: its buildings' whole less the electrified kW at every lamp share (REV-PW8 P1-1)
+  - L708 the served draw equals the billed draw to the unit, on a town with lamp-lit homes: Real Estate's kW and the kW the homes' bill was struck on
+  - L710 ...and Real Estate is billed its kW at its rate in the settled month, at every lamp share
+  - L716 5. the households pay it and the books close
+  - L739 premise: homes' power was billed in several of the months audited
+  - L740 every month of every fixture the pools' money audit closes (a cent, or a part in ten million of what moved: LongPlaytest.audit's)
+  - L742 every month of every fixture the households' identity closes
+  - L743 the audit's + utilities HomePower credit is getLastPowerBilled() in every month
+  - L744 the rows' getRowPower() add to getPower(), which is getLastPowerBilled(), in every month
+  - L745 getRowLeftOver(r) is getRowSaving(r) less the row's fuel, fares, home fuel, bays and power, for every row, in every month
+  - L747 the tier's flow (HouseholdFlow.ofTier) ends in the row's left over in every month a row pays power
+  - L753 6. the carry and the owners' costs carry no power
+  - L775 (a) premise: the home templates carry costs at a priced month, and draw power at a tariff above nothing
+  - L777 (a) housingCarryParts().total() is the repairs + the tax + the payroll + the water, and housingCarry() is it
+  - L778 (a) power() is kept as a part, above 0 for a home that draws, and is the draw at the homes' tariff a kW-month, the price its household pays
+  - L787 (b) fixture: a building of more than one home stands, so the market holds a common class
+  - L817 (b) premise: the market has freehold homes and common ones, and a power to raise
+  - L818 (b) raising every class's power moves no home's tax, a common home's fee or any owner's cost
+  - L819 (b) a freehold home's heat is (1 - phi) x w x power, and its cost to the owner is (1 - phi) x w x (repairs + staff + water): none of the power
+  - L821 (b) a common home's fee and cost carry no power, and its heat is (1 - phi) x w x power as a freehold's: the lender counts it beside the fee
+  - L829 7. the rate case: heard once a year on the test year, its rule the cost of service and the wires
+  - L831 (a) a case never heard, with nothing recorded, bills nothing
+  - L837 (b) before the first case the tariff is the months kept so far, kWh-weighted (an interim rate)
+  - L841 (c) the test year's twelfth month hears the case: the tariff is the year's cost over its kWh, and a new test year begins
+  - L852 (d) the tariff holds through the next eleven months, though they cost ten times as much
+  - L858 (d) ...and the next twelfth month hears the dearer year
+  - L861 (e) a test year that delivered nothing leaves the tariff where it was
+  - L867 (f) a figure that is not a number, infinite or below nothing is recorded as nothing
+  - L880 (g) a case saved mid-year and restored reads and runs on as the live one: the same tariff every month, the next case heard alike
+  - L887 (g) a save that carries no case starts an interim year with nothing kept, and a save's months past a year are held under one
+  - L903 (h) a currency reform scales the tariff and the test year's cost, not its kWh: the next case is the old money's in the new
+  - L935 (i) premise: the towns' struck dispatches ran a plant past the founding grid, and months they ran none; the coal plant's capital carried in the months it ran
+  - L937 (i) every month of every town the rule's price is the cost of service of the dispatch the book struck: the plants' payroll, what the plants
+  - L941 (i) premise: a month whose own redispatch, after the strike, starts or stops the coal plant, and whose running would price it apart from the struck dispatch
+  - L943 (i) ...and in those months the running, the kWh and the wires are the struck dispatch's, all of one dispatch (REV-PW8's delta, P1-1)
+  - L945 (i) premise: the dear town's struck dispatches had half-blocks short at VOLL
+  - L946 (i) ...and in every short month the rule is the cost of service, which no short half-block's VOLL enters (REV-PW8's delta, P1-2)
+  - L976 (j) premise: a live town heard a case, and another a test year on
+  - L977 (j) a live town's case is its test year's rule prices weighted by the kWh delivered, every month after it is heard
+  - L979 (j) ...and its tariff moves only in a month a case is heard: held through the test year whatever the month's rule price
+  - L1001 (k) premise: a founded city with no plant past the founding grid and a Substation runs none and stands none to carry a capital, in any month;
+  - L1004 (k) the rule is then the cost of service as kept over the kWh delivered: the payroll and the wires
+  - L1006 (k) ...the payroll, the plants' fuel and its freight, and the wires' capital and repairs: the power bought of the works left out
+  - L1008 (k) the founded city's interim tariff is its months' prices weighted by the kWh delivered
+  - L1020 (l) premise: the bare city stands one Small Steam Station and no other plant, the debt market lends at a real rate above nothing,
+  - L1024 (l) the plants' capital a month is the plant's structure with the builders' tax, as a level annuity at the debt market's real rate over the
+  - L1028 (l) ...its repairs a month of the share a year its template is charged
+  - L1031 (l) the rule carries it: the plants' payroll, their running and the used and useful share of the capital and repairs struck, over the kWh delivered, and the ...
+  - L1049 (m) premise: the bare city stands
+  - L1052 (m) premise: its people fill part of the stations' posts, well short of all of them, so their firm kW at their posts' fill is apart from their whole output
+  - L1055 (m) the firm kW is the struck dispatch's own: the build advice's firm supply at the dispatch, each station at its posts' fill counted at that share of
+  - L1059 (m) the plants' capital and repairs are let in at the share the need is of that firm kW: the year's peak hour of the struck draw and USEFUL_RESERVE over it
+  - L1062 (m) ...and the rule bills the homes the share let in alone, the rest left to the plants' owner
+  - L1077 (m) a city standing under its peak and reserve need lets all of the plants' capital and repairs in
+  - L1096 (n) premise: a plant starts: the struck dispatch ran none past the founding grid and left load short, the redispatch runs the coal plant and serves more,
+  - L1100 (n) ...and the rule is the struck dispatch's: no plant's running, the plants' capital struck with it, over its own kWh: not the redispatch's coal plant
+  - L1112 (n) premise: the plant stops: the struck dispatch ran the coal plant, the redispatch has none past the founding grid and serves less, pricing apart
+  - L1115 (n) ...and the rule is still the struck dispatch's: the coal plant's kWh at its offer in it, at its kWh, not the redispatch's
+  - L1123 (n) the struck month crosses a save: a fresh handler restored from the power state through Gson reads the same rule, running, plants' capital
+  - L1208 8. the saving takes the month's own bill (REV-PW8 P1-2)
+  - L1225 premise: the fixtures' first billed months were audited: a month with a power bill after one without
+  - L1226 the first billed month's saving moves by the disposable income and the food assistance less the spending, that month's power bill in it
+  - L1228 every month of every fixture the running saving moves by the disposable income and the food assistance less the spending, the month's power in it
+  - L1250 10. the playtest's band judges the typical home, and the shortage price is red (the orchestrator's call of 17:30)
+  - L1254 premise: the control's path has whole modern years past the band's 4%, the draw alone (a year-by-year band would be red)
+  - L1256 the control's path passes the band: its median year inside 1-4%, no year past the highest national share
+  - L1259 the mends' path passes the band
+  - L1271 premise: every half-block of the bare handler's struck dispatch is short, and its tariff stands at the coal plant's offer
+  - L1282 the control's years at the shortage price fail the band's median, and some year passes the highest national share
+  - L1289 9. the national accounts' consumption carries the homes' bill (REV-PW8 P1-3)
+  - L1305 premise: months that billed the homes' power and months that billed none (a founding month, the lamp twin's)
+  - L1307 every month the accounts' household power is the month's settled bill (getLastPowerBilled()), nothing in a month that billed none
+  - L1309 ...and C is the goods, the housing and that bill: GDP's consumption rises by exactly the homes' bill
+  - L1310 ...and GDP is C + I + G + NX with it, and the history's last month is that GDP
+  - L1330 11. a home draws the year's power: every home its building's draw times the series over today's customer, nothing stepping at any month,
+  - L1359 premise: the city was founded the 1900 way and its month is January 1930, played there
+  - L1361 premise: households live in homes, and the grid lights some of them
+  - L1363 premise: the series has a 1930 knot, read from its source
+  - L1365 (a) the year's kWh a month a home is the 1930 knot's kWh a year over 12
+  - L1380 (b) premise: home buildings, and 1930's series under a tenth of today's customer (
+  - L1382 (b) a door of each draws its building's kWh a month at full times that one ratio
+  - L1383 (b) ...and Real Estate's draw of each, at its settled activity, is the building's scaled by it
+  - L1385 (b) ...so a Large house's door draws more than a House's in 1930, as today, by its building's own ratio
+  - L1391 (c) each cell's measured kW is its leases' and homes held's at the year's draw, the ratio worked from the series
+  - L1396 (d) a House's carry counts its power at the year's draw at the homes' tariff
+  - L1407 (e) at 1960's series a Studio's, a Low-Rise's and a House's doors draw the one share of their own, the series over today's customer
+  - L1414 (f) before the first knot (
+  - L1416 (f) the series runs until it reaches today's customer: its last knot (
+  - L1421 (f) the month before
+  - L1434 (g) a city founded the default way hears no year, and every home draws its building's own, settled and planned
+  - L1457 (h) premise: the ratio reaches 1 before the last knot's January, the series past today's customer there
+  - L1460 (h) premise: the template stands in the file
+  - L1472 (h) a
+  - L1475 (h) ...and a
+  - L1505 premise (i): a House is ordered in the 1930 village, its site opens it inside four years, the month its card quoted
+  - L1516 premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate
+  - L1520 (i) the House forecast pending before it opens, proposed, on its card and as a new unit draws the kW it is billed after: the same kW each time
+- **L1527 HomePowerCheck: the homes pay for their power (PW8)**
 
 ## HomeRailCheck.java - 44 labelled assertions
 

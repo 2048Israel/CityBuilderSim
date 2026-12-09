@@ -552,7 +552,7 @@ public class UtilitiesHandler {
 
     private Supplier<PlantCosts> plantCostSource;
 
-    /** The standing plants' capital, repairs and firm kW, read at each strike for the homes' tariff (PW8, plantCosts()); a bare fixture without a city has none. */
+    /** The standing plants' capital and repairs, read at each strike for the homes' tariff (PW8, plantCosts()); a bare fixture without a city has none. */
     public void setPlantCostSource(Supplier<PlantCosts> source) { plantCostSource = source; }
 
     /* ----- THE WATER'S POWER (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price") -----
@@ -893,7 +893,7 @@ public class UtilitiesHandler {
         /**
          * The homes' cost of service struck with this dispatch (PW8): what the plants that ran spent on the kWh they made, city money
          * (each fuelled row's kWh at its offer, the fuel, its freight and the variable upkeep; a station's at its upkeep), and the
-         * standing plants' capital, repairs and firm kW at the strike (plantCosts()). A save from before it reads none until the next strike.
+         * standing plants' capital and repairs at the strike (plantCosts()). A save from before it reads none until the next strike.
          */
         public double plantsRunning;
         public PlantCosts plantCosts;
@@ -1028,11 +1028,11 @@ public class UtilitiesHandler {
     public static final double USEFUL_RESERVE = PowerDispatch.RESERVE;
 
     /**
-     * The standing plants' month for the homes' cost of service (PW8), city money: their capital recovered as a level annuity, their
-     * repairs, and the firm kW the city stands against its peak (the founding grid, the works and the plants at their credit).
+     * The standing plants' month for the homes' cost of service (PW8), city money: their capital recovered as a level annuity, and
+     * their repairs. The firm kW they are weighed against is the struck dispatch's own (getStruckFirmKw()), never this record's.
      */
-    public record PlantCosts(double capital, double repairs, double firmKw) {
-        PlantCosts scaled(double scale) { return new PlantCosts(capital * scale, repairs * scale, firmKw); }
+    public record PlantCosts(double capital, double repairs) {
+        PlantCosts scaled(double scale) { return new PlantCosts(capital * scale, repairs * scale); }
     }
 
     /**
@@ -1041,13 +1041,12 @@ public class UtilitiesHandler {
      * as Substations.costs() values the wires. Over BuildAdvice.lifeFactorAsPriced() months it is a level annuity at the planner's real
      * rate over its life, the capital the planner weighed when it built the plant: the depreciation and a return on the declining book,
      * averaged over the life (a real rate on a book at today's prices; a nominal one would count the inflation twice). Its repairs at
-     * repairsPerYear(), as the wires'. The firm kW: the founding grid's, the works' and each plant's production1 at its credit at the
-     * city's variable share (BuildAdvice's firm supply, before the posts' fill: the rate base is the plant, not its shift).
+     * repairsPerYear(), as the wires'.
      */
     public static PlantCosts plantCosts(Game game) {
         BuildingManager bm = game.getBuildingManager();
-        double life = BuildAdvice.lifeFactorAsPriced(game), share = BuildAdvice.variableShare(game, Map.of());
-        double value = 0, repairs = 0, firm = 0;
+        double life = BuildAdvice.lifeFactorAsPriced(game);
+        double value = 0, repairs = 0;
         for (BuildingsTemplate t : bm.getTemplates()) {
             if (t.getCategory() != BuildingType.ELECTRICITY || Substations.isSubstation(t)) continue;
             long n = bm.getQuantity(t.getId());
@@ -1055,11 +1054,8 @@ public class UtilitiesHandler {
             double v = n * game.getEconomyManager().withBuildersTax(bm.structureCost(t));
             value += v;
             repairs += v * t.repairsPerYear() / 12;
-            firm += n * t.getProduction1() * BuildAdvice.credit(game, t, share);
         }
-        UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
-        firm += u.getFoundingGridKw() + Math.max(0, u.getWorksPower());
-        return new PlantCosts(life > 0 ? value / life : 0, repairs, firm);
+        return new PlantCosts(life > 0 ? value / life : 0, repairs);
     }
 
     /**
@@ -1095,21 +1091,30 @@ public class UtilitiesHandler {
 
     /**
      * The share of the standing plants' capital and repairs let into the cost of service (PW8): the year's peak hour of the draw the
-     * book struck, with USEFUL_RESERVE over it, over the firm kW the city stood at the strike, at most all of it; 1 with no plant costs
-     * struck. A city that stands more than its load needs bills its homes for the need's share alone.
+     * book struck, with USEFUL_RESERVE over it, over the struck dispatch's firm kW (getStruckFirmKw()), at most all of it; 1 with no
+     * plant costs struck or no firm kW recorded. A city that stands more than its load needs bills its homes for the need's share
+     * alone, and a plant its posts cannot staff stands no capacity it does not supply (REV-PW8's delta, P1: the firm kW was each
+     * plant's whole output, so an unstaffed plant disallowed capital it did not displace).
      */
     public double getUsefulShare() {
-        PlantCosts p = struck.plantCosts;
-        if (p == null || !(p.firmKw() > 0)) return 1;
-        return Math.min(1, getStruckDrawKw() * PowerDispatch.PLAN_PEAK_HOUR * (1 + USEFUL_RESERVE) / p.firmKw());
+        double firm = getStruckFirmKw();
+        if (struck.plantCosts == null || !(firm > 0)) return 1;
+        return Math.min(1, getStruckDrawKw() * PowerDispatch.PLAN_PEAK_HOUR * (1 + USEFUL_RESERVE) / firm);
     }
+
+    /**
+     * The firm kW the struck dispatch recorded (DispatchRecord.firmKw(), the Services screen's firm capacity): the build advice's firm
+     * supply at the dispatch, the founding grid's, the works' and each plant's output at its credit and its posts' fill
+     * (BuildAdvice.firmFill()); -1 with none recorded (no dispatch struck, or a bare handler without the source).
+     */
+    public double getStruckFirmKw() { return struck.dispatch == null ? -1 : struck.dispatch.firmKw(); }
 
     /** The draw the struck dispatch served from, the year's mean kW at the meter: the kWh it asked less the losses, over its season and the month's hours (the blocks' loads average 1). */
     public double getStruckDrawKw() {
         return struck.season > 0 ? struck.askedKwh * (1 - PowerDispatch.GRID_LOSSES) / (struck.season * PowerDispatch.MONTH_HOURS) : 0;
     }
 
-    /** The standing plants' capital, repairs and firm kW struck with the book (PW8); null before a city's first strike, in a save from before it, or with no city. */
+    /** The standing plants' capital and repairs struck with the book (PW8); null before a city's first strike, in a save from before it, or with no city. */
     public PlantCosts getStruckPlantCosts() { return struck.plantCosts; }
 
     /** What the plants that ran spent on the kWh they made in the struck dispatch, city money (PW8, Book.plantsRunning). */
