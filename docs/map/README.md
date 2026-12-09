@@ -4,7 +4,7 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 819 files, 883,448 lines, 40,844 methods, 9,020 constants. `GameVersion.VERSION` is "0.9.308", `SAVE_FORMAT` 68.
+**The tree:** 819 files, 883,817 lines, 40,857 methods, 9,025 constants. `GameVersion.VERSION` is "0.9.308", `SAVE_FORMAT` 68.
 
 ## model (331 files)
 
@@ -438,7 +438,7 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [InfrastructureScreen.java](InfrastructureScreen.md) | 2,179 | 103 | The infrastructure tab: the roads, the trams, the freight and the ports - four modes, each a chip with its one figure (UX21; the five figures and t... | 6 |
 | [InputRecorder.java](InputRecorder.md) | 246 | 16 | The window's input kept for the replay's ghost (TR1, 2026-10-31): while "Record this city" is on, the mouse and the keys of the sitting - and the m... | 1 |
 | [IslandChip.java](IslandChip.md) | 49 | 2 | The chip the map draws on a landmass no port links: its lines of amber mono caption on a dark rounded plate the width of the longer line (MT1, BK1-L). | 3 |
-| [Kept.java](Kept.md) | 1,431 | 121 | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the... | 76 |
+| [Kept.java](Kept.md) | 1,572 | 125 | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the... | 76 |
 | [KeptBench.java](KeptBench.md) | 7,815 | 790 | The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck. | 21 |
 | [KeptSizesBench.java](KeptSizesBench.md) | 309 | 18 | KMW1's pages: a node's sizes are its draw's, kept or not (KeptSizesCheck). | 2 |
 | [KeptTextBench.java](KeptTextBench.md) | 362 | 27 | KLB1's pages: a kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new is (KeptTextC... | 1 |
@@ -670,7 +670,7 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [IslandRailCheck.java](IslandRailCheck.md) | 1,017 | 47 | The railway has a piece of its own on each piece of the city's ground the water parts, its track dealt by built weight and its yards on the islands... | 1 |
 | [IssueCapCheck.java](IssueCapCheck.md) | 956 | 32 | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; ... | 0 |
 | [JunctionCheck.java](JunctionCheck.md) | 2,549 | 98 | Proves that the junctions and interchanges of spec-freight 4.6 are drawn by rule from what crosses what, not as buildings (0.8.1, batch FR0; D19). | 5 |
-| [KeptCheck.java](KeptCheck.md) | 14,769 | 399 | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exact... | 13 |
+| [KeptCheck.java](KeptCheck.md) | 14,997 | 408 | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exact... | 13 |
 | [KeptSizesCheck.java](KeptSizesCheck.md) | 122 | 7 | A kept node's sizes are its draw's (KMW1): a node a kept draw hands to other code than set its min, preferred or max size, wide or high, comes out ... | 0 |
 | [KeptTextCheck.java](KeptTextCheck.md) | 127 | 8 | A kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new is (KLB1): the two states o... | 0 |
 | [KeptTimingCheck.java](KeptTimingCheck.md) | 740 | 21 | What the kept pages cost: KeptCheck's timed sections, each kept month on a page against the same month built new, within its budget through Timing. | 0 |
