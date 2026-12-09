@@ -537,3 +537,90 @@ so not all the way back. Later on these seeds the mend is 0.97, 1.00, 1.04, 1.06
 | 1.00 | 0.91 | 0.69 | 0.73 | 0.73 | 0.76 | 0.79 |
 
 Every month is inside the README's 1.5x; against PW8 it is t +0.6 to +0.7 from m840.
+
+**The mend on 16 seeds** (the laptop, MA3f's seeds 0-15 as main), geometric means against main, Welch's t on the logs:
+
+| | m480 | m600 | m720 | m840 | m960 | m1080 | m1199 |
+|---|---|---|---|---|---|---|---|
+| (b) alone (PW8b5) | 1.07 | 0.93 | 0.81 | 0.71 | 0.69 | 0.69 | 0.70 |
+| t | +0.69 | -0.42 | -0.89 | -1.11 | -1.00 | -0.90 | -0.80 |
+| (b) and the cap (PW8bc, scratch) | 1.13 | 1.07 | 0.85 | 0.82 | 0.84 | 0.81 | 0.78 |
+
+- (b) alone, read every month (`rule.py`, the orchestrator's rule of 21:24): the lowest is 0.665 at m1124, and 30
+  months, m1108-m1137, are under 0.67. On that rule it fails; the rule's FAIL branch is the fold below. Against PW8
+  itself (b) is 1.15-1.20 from m720.
+- (b) and the cap, every month: the lowest is 0.785 at m1199 and the lowest t -0.69; against (b) alone 1.05-1.20. The cap
+  is not built: it was the counterfactual of §10, and the orchestrator's call was the fold.
+
+**REV-PW8's P1 (mail a13a), at cb34e02df.** A currency reform left a class's `power` and `bill` in the old money, so a
+reformed city's unbuilt quote was `(carry + power) x 1.33 - bill` in two currencies. `HousingMarket.redenominate()`
+now scales them with the carry, and `validate()` holds them nonnegative. `HousingMarketCheck.powerThroughAReform()` causes a
+modern town (a coal plant built and run 3 months, 32 unbuilt classes with power and a bill), reforms it 1000:1, and
+reads power, bill and carry at 1/1000, the repriced quotes at 1/1000, and a save's twin equal; red before the mend.
+
+## 11. The fold: a home draws the year's power (the orchestrator's calls of 21:24 and 21:48)
+
+**The rule.** A city founded the 1900 way caps a home at the year's residential customer:
+- a building's draw is scaled by min(1, the year's kWh a month / the building's kWh a door a month at full);
+- the building's figure is its kW x 720 hours / its doors;
+- from 1980's January, and in every city founded the default way, the scale is 1, to the bit.
+
+A building under the year's figure draws its own: the Studio (72 kWh a door) from about 1938, the Low-Rise (286) from about
+1958, the House (720) from about 1978. Two buildings are still over the series' 752 at its end and step at 1980's January:
+the Large house (2,160 a door, since 1900) from a scale of 0.35, and the Large-home luxury tower (1,578, since 1931) from
+0.48. The orchestrator's "after about 1980, nothing moves" keeps them there; a knot past 1980 would move modern cities.
+
+**The series** (`consumption.json`'s `homeDraw`, kWh a residential customer a year; each knot January of its year,
+linear between, the first knot's figure before it, no cap from the last knot's January):
+
+| | 1912 | 1917 | 1920 | 1925 | 1930 | 1935 | 1940 | 1945 | 1950 | 1955 | 1960 | 1965 | 1970 | 1975 | 1980 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| kWh a year | 264 | 268 | 339 | 394 | 547 | 677 | 952 | 1,229 | 1,830 | 2,751 | 3,854 | 4,933 | 7,066 | 8,176 | 9,025 |
+| a month | 22 | 22 | 28 | 33 | 46 | 56 | 79 | 102 | 153 | 229 | 321 | 411 | 589 | 681 | 752 |
+
+- **1912-1955 [S18]:** Historical Statistics of the United States, Colonial Times to 1957 (Census, 1960), chapter S,
+  series S 70, "Annual use of electric energy per residential customer". It is read off the PDF's text layer
+  (census.gov, hist_stats_colonial-1957-chS.pdf, the table page's OCR, its digits checked against the column's order).
+  Its sources are the 1912 Census of Electrical Industries, NELA and EEI. Its 1950 is 1,830; the brief's 154 a month is
+  EEI's later 1,845.
+- **1900-1911:** 1912's 264, carried back flat; 1917's 268 says the use barely moved. The Census of 1912 is the first count.
+- **1960-1980 [S19]:** the brief's EEI figures. The Statistical Abstract of the United States 1982-83, no. 998, prints the
+  same series, residential average kWh used per customer, from EEI's Statistical Year Book, in thousands: 3.9, 4.9,
+  7.1, 8.2 and 9.0. Each knot rounds to its figure. It was read from the Internet Archive's OCR of the 1982-83 Abstract;
+  census.gov's own scan has no text layer.
+
+**The seam.** `RealEstate.drawScale(t)`, overriding `Sector.drawScale(t)` (1), is the only scale. `Sector.powerBought()`
+and `plannedPowerBought()` multiply by it, so everything reading through them moves alike:
+- the grid's load and billed draw (`ServicesManager` 77, 83);
+- Real Estate's utility bill (`EconomyManager` 288, 304);
+- the homes' bill (`Game.measureHomePower`, `HomePower`).
+
+The raw readers multiply by it by hand:
+- the carry's power, and so the hurdle and the bill a new home's tenant pays (`EconomyManager.housingCarryParts`);
+- the market's bill (`HousingMarket.Forecast.take`);
+- the unbilled homes' load (`ServicesManager`, through the registry's Real Estate).
+
+Game hands Real Estate the year live: `homeKwhAt(month)` when `foundedUnfitted()`, infinity otherwise. Nothing is saved,
+so a load reads its own month and founding.
+
+Left at the building's figure:
+- the build card's "Electricity" line, which is the building's nameplate kW;
+- `NewUnit.powerBought()`, which only the power a building makes reads, and no home makes any;
+- the planners' pending loads (`BuildAdvice` 813 and 866, `AdviceValueOracle`, `WorksValue`), which add the nameplate of
+  what is about to be built when they size a plant. A home about to be built before 1980 counts there at its full draw.
+
+**The check: `HomePowerCheck` 11.** A village founded the 1900 way is played to January 1930: 360 months, 59 s on the laptop.
+- (a) The year Real Estate hears is the 1930 knot over 12.
+- (b) Every home building is over 1930's 45.6 kWh, all 14 of them. Each draws the series a door at full, and Real Estate's
+  draw of each is the building's scaled alike.
+- (c) Each cell is measured at the year's draw, the scale worked in the check from the series and the building:
+  45.6 kWh a home a month at full.
+- (d) A House's carry counts the year's kWh at the tariff.
+- (e) At 1960's series the Studio and the Low-Rise draw their own, to the bit, and the House the series.
+- (f) The series' ends: 22 kWh in January 1900, 750.9 in December 1979, none from 1980.
+- (g) The default town draws every building's own, settled and planned, to the bit.
+
+With the seam off (`drawScale` returning 1), 5 lines are red: (b) twice, (c), (d) and (e). There a 1930 home drew
+500.9 kWh a month at full against the series' 45.6.
+- The homes' power was 0.59% of the households' spending in that month with the seam off, and 0.094% with it on.
+- The two villages are not one path: 1,083 homes with the seam off, 1,663 with it on.
