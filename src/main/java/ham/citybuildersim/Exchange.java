@@ -650,8 +650,11 @@ public class Exchange {
     /** The register's reckoning of a share, struck at the step: its money past the cushion at face and its earnings capitalised (Equity.fairValue(), EM1). */
     public double fair(int c)        { return fair[c]; }
 
-    /** ...true when that is the exchange's valuation floor, which a company whose book and record are gone sits at (BO1: the owner family's broke rule). */
-    public boolean atFloor(int c)    { return fair[c] <= valuationFloor(); }
+    /** ...true when that is the exchange's valuation floor, which a company whose book and record are gone sits at (BO1: the owner family's broke rule), to FLOOR_ROUNDING of it. */
+    public boolean atFloor(int c)    { return fair[c] <= valuationFloor() * (1 + FLOOR_ROUNDING); }
+
+    /** How far over the floor, as a share of it, a fair value is still the floor: a reform divides a fair value at the floor and strikes the floor again from the founding price, and the two can land a rounding apart (LP1: Retail 3.2884525879320160e-13 against 3.2884525879320157e-13, which gave the desk a worthless company's whole room in DenominationCheck). */
+    static final double FLOOR_ROUNDING = 1e-12;
 
     /**
      * One floor for valuation and worthless-company classification (CBK3).
