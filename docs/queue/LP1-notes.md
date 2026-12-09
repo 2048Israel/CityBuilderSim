@@ -227,15 +227,14 @@ Each has a fixture red before its mend and green after; the money ones close Mon
   (Book.soldShares, HouseholdBalance.heldLostBalance in place of lostHomeBalance by kind), never the kind's average.
   PackageCheck destroyedUnsold burns old vintages while the bank sells newer ones: the lost loans weigh whole at
   RISK_HOUSEHOLD (insured 2.628, where the average held 2.414). Red: 5 lines, here and in destroyedInsured.
-- **The valuation floor** (35b000260): FLOOR_ROUNDING withdrawn; atFloor is `fair <= valuationFloor()`. A reform
-  notes the companies at the floor in the old unit (Exchange.noteFloored, before the register scales) and puts them
-  on the new floor to the bit; one over it that rounds onto it is put one ULP over. The three roundings (the divided
-  fair value, minFair times the scale, the founding price's) land an ULP apart either way: in 23 reforms of a fresh
-  city, 6 floored companies off the floor and 4 an ULP over onto it. DenominationCheck: a company at floor x
-  (1 + 5e-13) unreformed trades (red with the epsilon); the twin city's six floored companies are the floor to the
-  bit after its reform; the 23 reforms keep both sides (red without each). DenominationCheck exits 3 (main's seven).
-  Left: a load strikes the floor again from the unit, so a saved fair value at the floor can read an ULP off it
-  until the month's step strikes it again, which it does before any trade.
+- **The valuation floor** (35b000260, then b3b9f9558): FLOOR_ROUNDING withdrawn; atFloor is `fair <= valuationFloor()`
+  as on main. DenominationCheck: a company at floor x (1 + 5e-13), unreformed, is not the floor and trades (red with
+  the epsilon). A reform's rounding onto the floor is main's latent fault (PW8's probe, PW8-notes 18), HCT2's to mend
+  (the orchestrator, 12-09), and its desk rows are on main's known-reds: on the box at b3b9f9558 DenominationCheck
+  exits 3 with main's seven decade lines alone. 35b000260 had a pin (Exchange.noteFloored before the register
+  scales, the floored companies put on the new floor to the bit, one ULP over kept over; 23 reforms of a fresh city
+  showed 6 floored companies off the floor and 4 an ULP over onto it, each red without it), withdrawn in b3b9f9558:
+  HCT2 may take it from there.
 
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
@@ -292,7 +291,7 @@ run past half again what the buyers are used to, they stop buying, and the bank 
 LOANS THE BANK SOLD card says so). Policy's "Retention on loans sold" sets how much of each sold loan the bank keeps.
 
 ## Size
-LoanPackage 868 lines, the rest of the model and screen 807 (HouseholdBalance 116, HomeMarket 97, Bank 92,
-Household 86, TreasuryFund 82, BankScreen 52, Game 52, ForeignAccounts 52, FundView 34, FundScreen 30, Exchange 30
-...): about 1,675 against the study's 1,200, of which the review's mends and its delta add about 410. The checks
-come to 2,593 (PackageCheck 2,064, SaveFileCheck 203, MoneyPagesCheck 175, DenominationCheck 99).
+LoanPackage 868 lines, the rest of the model and screen 780 (HouseholdBalance 116, HomeMarket 97, Bank 92,
+Household 86, TreasuryFund 82, BankScreen 52, ForeignAccounts 52, Game 50, FundView 34, FundScreen 30 ...): about
+1,650 against the study's 1,200, of which the review's mends and its delta add about 380. The checks come to 2,524
+(PackageCheck 2,064, SaveFileCheck 203, MoneyPagesCheck 175, DenominationCheck 30).
