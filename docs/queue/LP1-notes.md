@@ -289,6 +289,17 @@ On the merged tree (0.9.307, the same set and SectorPictureCheck, the laptop): g
   known (known-reds.txt, CFX1: Retail's resale off the market in 0 sector-months); `batch-check.sh KeptCheck
   SectorStatementCheck` on the box exits 3, known red only.
 
+## The 80 (on the box, the merged tree 1fcfae47d on 0.9.307, against docs/ensemble/0.9.307.md; docs/ensemble/LP1.md)
+PASS: the hard criteria 10 of 10 (M1, the money audit, 0 months failed in every policy; F1, 0 runs with a finding),
+23 of 26 in all. The people are level with the base: AUTO2's final median 4,993,938 against 4,401,560 (113%),
+ZERO_SLACK 102%, HIGH 103%, SHOCK 98%, ZERO_HOT 95%, and all 16 AUTO2 seeds reach 40,000 (m824 against m808), so
+LP1 does not thin the cities, whatever the one big city's home chain did. Two verdicts changed, both information:
+SHOCK's T2 passes now (40,680 against 75% of 41,408), and AUTO2's A3 fails: one seed has a deflation spell of 13
+months after m240 against the bound's 12 (the base's longest 6; the median 0; every city finishes at 93.7% of its
+peak or more). A2 and HIGH's R2 fail as they did on the base. The runs finished on the box after the local call that
+holds them hit its two hours behind KCP1's gate and NRG1's dry run; they were copied home and scored here as
+gate-box.sh does (ENS_PART=score).
+
 ## The hard timing (KeptTimingCheck --timing, the box alone and reserved, scratch clones, 12-09 08:32 box time)
 The batch at 6036a95b8 against main at b9c7f40bb, one after the other. Both pass every budget; no budget is
 raised (KeptTimingCheck is main's). The pages LP1 touches:
