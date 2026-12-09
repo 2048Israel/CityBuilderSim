@@ -183,3 +183,42 @@ Reality has industry leading the fringe too:
 - Kneebone's manufacturing at least half past 10 miles.
 
 No source says otherwise, so no row is queued.
+
+**A nearer bound, considered** (the orchestrator, 13:14: consider one if it is still green on every night's figures and
+on the 80's seeds). The figures it would have to hold on are not to be had:
+- The 80's seeds never draw the map: the ensemble does not arm the layout watch, so their share beyond the edge has
+  never been measured.
+- Of the nights, only two spreads are known, .303's 16.1% and .307's 4.4%. Every night before NRG1 printed means alone.
+- A bound near Osaka's 21% would be set on two cities. The fringe fixture (32.3%), a sector city leading the fringe
+  as reality's do, would go red under it.
+
+So the bound stays at over half: clear of every real figure found, and of a realistic city whose works stand on land
+farther out than jobs.
+
+## 7. Checks
+
+| check | where, tree | result |
+|---|---|---|
+| LongPlaytest, 4,000 months, seed 0 | box, main 8b0fd2d2c, plain | green, 501 s: homes 93.76 / industry 83.55 |
+| the same, report-only patch, by month | box, .303 10e6156e6 and .307 8b0fd2d2c | .303 red on the old law (= the night, to the digit), .307 green (= the plain run, to the digit); section 3 |
+| LongPlaytest, 4,000 months, seed 0 | box, branch 0013d92f8 | green, 561 s: m4000 = main's to the digit, 4.4% beyond the edge, no ring, Nothing |
+| the eight trace CSVs, LongPlaytest 2,400 months `-Dplaytest.trace` | box, main 8b0fd2d2c and branch 0013d92f8 | byte-identical, all eight (md5 each); both runs Nothing |
+| IndustryRingCheck | laptop, `./batch-check.sh IndustryRingCheck` | exit 0; red under each of 3 mutations (section 4) |
+| `./batch-check.sh --fast` | laptop | exit 0: compile OK, maps regenerated, Stale 0 firm |
+| `sh tools/pick.sh origin/main HEAD` | | ALL (AllChecks registers the new harness): a dry run is owed after the review |
+
+No model figure moves, so no 80 is owed (the orchestrator, 12:41). A stranger's review is owed, because the batch
+restates a check.
+
+**What the restated law does to the known reds.**
+- The 12-09 night's red (gate.txt's nightly line, "industry stands farther out than the homes") no longer exists as a
+  finding. MA3's city reads 16.1% beyond the edge: no ring.
+- CopperRefiningCheck's child row in `known-reds.txt` (RIM1's, seed 1 at m2400, "the child ran the playtest's seed 1
+  to its end") was red on the old law. Under the new law it is red only if over half its industry stands beyond the
+  homes' edge; the dry run will say.
+- RIM1's proof line ("seed 1's child green at m2400 on every drawn box") then reads the ring's new law. The packed
+  rim's industry (155 boxes at 18.92 km on 0.9.293) is RIM1's still: its share of the drawn city and the packing order.
+
+## For the manual
+
+Nothing: the map, the model and the screens are unchanged. The ring watch is a harness's.
