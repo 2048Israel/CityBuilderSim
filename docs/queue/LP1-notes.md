@@ -248,6 +248,19 @@ LongPlaytest and the rest) is green but for main's known lines (OrderDoorCheck, 
   carry in unchanged), no run laid in the month (MF1 0) and no mine born (DM5 0). That is BMV1's class on main, THE
   MOVES' unexplained move (known-reds.txt has PFR1's at m602), and LP1 changes no map, plan or watch code: its
   economy moves the playtest's path. Filed in the ship file under BMV1; the box's line is the dry run's to say.
+  After the merge with 0.9.307 (a06def0b4) it did not recur on the laptop.
+
+On the merged tree (0.9.307, the same set and SectorPictureCheck, the laptop): green but main's known lines and two.
+- **PackageCheck** "each package on a freed contract lives on": a premise, restated (below, Premises restated).
+- **PriceLevelCheck** "--twin-town: the twins part only where rounding parts two cities of one level (month 65: 0
+  same-level pairs and 1 across)": PLT1's class. Main is green on the laptop (twin-town not reached). A helper's probe
+  of both trees (target/probe): the first parting is sector.Retail.cash at m65, 7.5123748534609530 at the factor
+  against 7.5123752689025130 at today's prices nudged 1+1e-13, 4.154e-7 against the 4.0685e-7 allowance (1.021x),
+  the widest same-level pair 0.82x, and same-level pairs part at m66. Retail's cash is the loan buffer's leftover
+  (EconomyManager.settleBusinessCredit into BusinessDebtManager.coverShortfall), whose rounding grows 1.88x a month
+  on main as well (main's onset is m71, where a same-level pair parts too). LP1 changes none of it; its package
+  book is the same at both levels to 1e-11 every month (24 live by m26, matured to 0 by m64). LP1 moves the path
+  (Retail's cash differs from main's from m24) and the crossing comes six months sooner. Filed under PLT1.
 
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
