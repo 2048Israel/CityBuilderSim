@@ -375,8 +375,22 @@ KPB1's two leave `known-reds.txt`; no other admitted red is removed.
 0 firm / 257 soft. Launcher PID 32728. Regenerated maps were committed at
 `d4f27f5d9`. The final native box `--pick` started with launcher PID 32036,
 admission 35.43% (wrapper 35.66%), serial harnesses and a KCP1 reservation;
-its completed verdict will be added before handoff. No shared Kept/Pieces
-production method, tolerance, conservation or save law changed.
+the box's snapshot was `01e411d78a5adc6fe27ec79e0440ee821beeb84a` on base
+`7de59e26d`. PW8y's ensemble preempted it at 06:36 and the stock runner
+fell back to the laptop at 37% committed. Stop that fallback rather than
+mistake an interrupted box run for final evidence: verified the exact
+owned AllChecks PID 16964, creation 06:36:09.972906, parent 31168 and full
+24-name command, then terminated only that tree at 06:38. Its children
+14604/2852 and 31624 closed too. Stale still completed 0 firm / 257 soft;
+wrapper exit 1 is deliberately incomplete, not a code failure or a pass.
+Reservation released. The wrapper and exact stop record are retained as
+`docs/studies/kcp1/checks/pick-interrupted*`.
+
+After the box reported no heavy job, check or reservation, retry the same
+serial pick with launcher 21036, admission 44.93%, at 06:40:31. Its closed
+verdict is required before handoff. No shared Kept/Pieces production
+method, tolerance, conservation or save law changed. Native buyer fixtures
+must be rerun after merging LP1 if its capital change ships before handoff.
 
 ## For the manual
 

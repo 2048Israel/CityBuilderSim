@@ -1,0 +1,8 @@
+{
+    "base":  "b9c7f40bb2ab61c99d15f010195d308916708f58",
+    "host":  "JERUSALEM",
+    "command":  "./batch-check.sh --here KeptCheck",
+    "admittedCommittedPercent":  42.908996912396745,
+    "launcherPid":  31612,
+    "started":  "2026-12-09T05:10:32.9380554-04:00"
+}

@@ -1,0 +1,7 @@
+{
+    "pid":  2820,
+    "parent":  18304,
+    "created":  "2026-12-09T05:12:21.9401780-04:00",
+    "stopped":  "2026-12-09T06:09:41.9016953-04:00",
+    "reason":  "Requested untouched-main section41 comparison complete; later unrelated work intentionally stopped. Partial diagnostic, no full-suite verdict claimed."
+}
