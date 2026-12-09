@@ -775,6 +775,18 @@ it occurs before the ordinary payer grant. Exact inheritance/main
 reproduction and the 23 replaced shapes are not established yet, and no
 admission or tolerance change is made.
 
+The post-PW8 full box run has now closed: snapshot
+`917bbc52c4f6bf2fb10e8e0b1c0acab5447934a2`, based on root `3a0e06b4e`
+and main `e3c9ca810`. KeptCheck takes 1194.6 s; box return is 1221 s.
+Its terminal has exactly the three assertions above failed, with no
+accounting identity failure. Suite is 0 passed / 1 failed (NEW red);
+the wrapper also detects a newly copied CRLF evidence file and exits 1.
+That evidence is normalized to LF, without altering its assertion text.
+Stale remains 0 firm / 258 soft. This is a real red result, not a green
+candidate. The reservation is released before further work. I mailed the
+orchestrator the blocking Wood classification and requested PW8/main's
+kept log; no waiver or admission is requested.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical

@@ -1,0 +1,19 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (9s)
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.7NuW9h/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+suite     FAILED - NEW red: 5 line(s)
+    KeptCheck | exit 3
+    KeptCheck | KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor FAIL
+    KeptCheck | KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers FAIL
+    KeptCheck | a materials industry's picture (Wood Products): each month keeps nine in ten of the parts it had, or more (206 of 229) FAIL
+    KeptCheck | 3 FAILED
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+box       back in 1221 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+endings   1 file(s) CRLF in the tree, LF wanted:
+    docs/studies/kcp1/checks/p1-PW8-premise-red-blocks.txt
