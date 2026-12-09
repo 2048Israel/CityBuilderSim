@@ -1037,7 +1037,7 @@ public final class PackageCheck {
         double freed = contracts.freedOwes(false, id, month);
         check("fixture: free() dropped the contract while a dollar first lent on it owed " + freed + " (it owed " + owesBefore + " before the month's payment and had "
                 + leftBefore + " payments left)", freed > 0 && leftBefore > 1);
-        int on = 0, freedOnes = 0, lived = 0;
+        int on = 0, freedOnes = 0, lived = 0, dust = 0;
         double worstClaim = 0, worstPrincipal = 0, worstLosses = 0, claims = 0, poolPaid = 0;
         boolean claimStands = true;
         double settled = m.settled(false), lost = Math.min(settled, m.written[0]);
@@ -1047,9 +1047,13 @@ public final class PackageCheck {
             freedOnes++;
             if (p.contract == id && p.month == month) on++;
             LoanPackage.Sold q = m.after.get(p.id);
-            if (q == null) { claimStands = false; continue; }
-            lived++;
             double share = m.share(p), schedule = p.lent * (p.owes - f);
+            if (q == null) {                                                     // settleUp's rule: under a cent on a loan and in the pool, on a gone contract, it is paid at par and ends
+                if (m.claim(p) - share * settled < cent && p.balance < cent) dust++;
+                else claimStands = false;
+                continue;
+            }
+            lived++;
             claimStands &= q.inMarket > 0;
             claims += q.inMarket;
             poolPaid += q.principal - p.principal - schedule + q.losses - p.losses;
@@ -1060,8 +1064,8 @@ public final class PackageCheck {
         System.out.printf("   the pool of uninsured loans for sale: %.6f before, %.6f settled, %.6f of it lost; the packages on freed contracts hold %.6f of it and were paid %.6f by it%n",
                 m.pool(false), settled, lost, claims, poolPaid);
         check("fixture: a package was sold on the freed contract (" + on + " of them, " + freedOnes + " packages in all on freed contracts)", on > 0 && freedOnes >= on);
-        check("each of the " + freedOnes + " packages on a freed contract lives on with a claim on the pool (" + lived + " do): the dollars it first lent x what a dollar owed, less what the pool settled of its share (worst gap "
-                + worstClaim + ", in all " + claims + ")", claimStands && lived == freedOnes && claims > 10 * cent && worstClaim <= cent);
+        check("each of the " + freedOnes + " packages on a freed contract lives on with a claim on the pool (" + lived + " do; " + dust + " left under a cent, paid at par and ended by settleUp's rule): the dollars it first lent x what a dollar owed, less what the pool settled of its share (worst gap "
+                + worstClaim + ", in all " + claims + ")", claimStands && lived + dust == freedOnes && lived > 0 && claims > 10 * cent && worstClaim <= cent);
         check("...and it was paid no par for those loans: its principal is the schedule's cut and the pool's share (worst gap " + worstPrincipal + ")", lived > 0 && worstPrincipal <= cent);
         check("...it bears the pool's share of the losses, as any other claim does (the pool lost " + lost + " of what it settled in the month; worst gap " + worstLosses + ")", lived > 0 && worstLosses <= cent);
         check("the month's money audit closes to the cent with a contract freed (residual " + m.residual + ")", Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize));
