@@ -123,6 +123,9 @@ the condition. The homes lie evenly over a 10 km disc: their middle is 7.07 km, 
    - 19.6% beyond the edge, so the outer arm is green;
    - 2.0% nearer than the middle, so the inner arm is red;
    - mean 8.59 km against the homes' 6.67, so the old mean law read it red too.
+   A wider rim, 6-10 km, reads 21.9% nearer than the middle and 15.6% beyond the edge: red on the inner arm, green on
+   the outer. It pins the floor from the loosening side, so a floor of a tenth turns the harness red (REV-NRG1,
+   delta 1).
 3. A mixed city whose industry's mean is farther is flagged by neither arm (the old law red on each):
    - a 60-degree sector from 3 to 10 km: mean 7.13 km, 45.1% nearer than the middle, 11.0% beyond the edge;
    - a sector from the founding site to 10.8 km, past the homes' rim: mean 7.20 km, 42.9% nearer than the middle,
@@ -150,6 +153,7 @@ untouched; `target/nrg1/mutate.sh`):
 | `layoutRimFlags` returning false | 2: the rim; one box under the floor |
 | `layoutRimFlags` with `<=` | 1: exactly the floor |
 | the floor at 0.01 | 1: the rim |
+| the floor at 0.10 | 1: the wider rim |
 | the middle at the 25th percentile | 5: the sectors, Osaka |
 | `layoutRingFlags` returning false | 3: both rings; one box over the share |
 | `layoutRingFlags` with `>=` | 1: exactly the share |
@@ -186,7 +190,8 @@ The US gives the inside share only as an estimate, from two sources:
   32.4% at 3 to 10, 53.7% beyond 10 (all jobs 21.3%, 33.6%, 45.1%).
 - Glaeser and Kahn 2001: the median resident about 8 miles out (1996).
 - So between 14.0% and 46.4% of manufacturing stands inside the median resident. Laid evenly over the 3-10 mile
-  ring's area, about 34%.
+  ring's area, it is 33.6% at 8 miles. The figure rests on Glaeser and Kahn's 8 miles: at 7 miles it is 28.2%, at 6
+  miles 23.6% (REV-NRG1). The US brackets the share; it does not fix it.
 
 **The two arms, as what "a ring" means.**
 - **The 90th percentile is the housing's extent.** Beyond it is the outermost tenth, the fringe, where every source
@@ -194,16 +199,20 @@ The US gives the inside share only as an estimate, from two sources:
   has about half of manufacturing past the median resident (Kneebone, Glaeser and Kahn), and a median edge would flag
   every real metro. Nor could it be the 100th percentile, which one far home (an island town, the packed rim) would
   set.
-- **The median is the housing's middle.** Jerus's rim is industry kept out of it. Reality puts a third to a half of
-  manufacturing there: Osaka 43.0% in 2018 and 54.9% in 1960, the US about a third.
+- **The median is the housing's middle.** Jerus's rim is industry kept out of it. Osaka puts 43.0% of its
+  manufacturing there in 2018 and 54.9% in 1960; the US somewhere from 14.0% to 46.4%.
 
 **The bounds, the orchestrator's call on REV-NRG1.**
 - **The outer bound is a third.** It stands above every known figure: Osaka's 23.6% at the band edges (20.9%
   interpolated) and the model's 16.1% and 4.4%. REV-NRG1 checked that "over half" was not chosen to let the night
   pass; the night's 16.1% passes a third too.
-- **The inner floor is a quarter.** It sits under every real figure found: Osaka's 33.4% at its lowest band edge
-  (43.0% interpolated), the US's estimated third. It also sits under the model's 46.0% and 46.3%, and far above Jerus's
-  rim (2.0% in the fixture).
+- **The inner floor is a quarter.** It stands on Osaka's margin, the one metro measured by band: 33.4% at its lowest
+  band edge, 43.0% interpolated.
+  - It is not under every real figure found. The US bracket's low edge is 14.0%, and its 33.6% holds only at
+    Glaeser and Kahn's 8 miles; at 6 miles it is 23.6%, under the floor.
+  - It sits under the model's 46.0% and 46.3%.
+  - It sits above Jerus's rim: 2.0% in the 7-10 km fixture and 21.9% in the 6-10 km one. The 6-10 km rim pins it from
+    the loosening side, since a floor of a tenth reads that rim green and the harness red.
 - The watch counts each drawn box once, whatever its footprint (LongPlaytest.java's layoutRingOf). It is a count of
   buildings, like Osaka's establishments (about 16% beyond the edge), not of land. The first draft argued that the
   model's boxes were closer to land, and so would stand farther out than jobs; REV-NRG1 struck that, and it is
@@ -211,7 +220,7 @@ The US gives the inside share only as an estimate, from two sources:
 - **Why not nearer still.** Each arm leaves a margin over the one real metro measured exactly:
   - The outer arm: 1/3 against 23.6%, 1.4 times. A third of industry beyond the edge needs 3.3 times the housing's
     tenth, against Osaka's 2.4 at the band edges.
-  - The inner arm: 1/4 against 33.4%, 0.75 times.
+  - The inner arm: 1/4 against Osaka's 33.4%, 0.75 times; the US's bracket cannot narrow it.
   - The 80's seeds never draw the map (the ensemble does not arm the layout watch), so they cannot narrow either
     bound. Of the nights, only two spreads are known (section 3).
 
@@ -238,7 +247,7 @@ No source says otherwise, so no row is queued.
 | the same, report-only patch, by month | box, .303 10e6156e6 and .307 8b0fd2d2c | .303 red on the old law (= the night, to the digit), .307 green (= the plain run, to the digit); section 3 |
 | LongPlaytest, 4,000 months, seed 0 | box, branch 0013d92f8 | green, 561 s: m4000 = main's to the digit, 4.4% beyond the edge, 46.3% nearer than the middle, no ring, Nothing |
 | the eight trace CSVs, LongPlaytest 2,400 months `-Dplaytest.trace` | box, main 8b0fd2d2c and branch 0013d92f8 | byte-identical, all eight (md5 each); both runs Nothing |
-| IndustryRingCheck | laptop, `./batch-check.sh --here IndustryRingCheck`, ec649f21d | exit 0; red under each of 9 mutations (section 4) |
+| IndustryRingCheck | laptop, `./batch-check.sh --here IndustryRingCheck`, ec649f21d and the delta-1 mends | exit 0; red under each of 10 mutations (section 4) |
 | `./batch-check.sh --fast` | laptop, after the mends | exit 0: compile OK, maps regenerated, Stale 0 firm |
 | `sh tools/pick.sh origin/main HEAD` | | ALL (AllChecks registers the new harness): a dry run is owed |
 
@@ -261,7 +270,7 @@ No model figure moves, so no 80 is owed (the orchestrator, 12:41).
 **RIM1's row, restated, ready to paste** (REV-NRG1 2; the orchestrator replaces QUEUE.md's row in a records push after
 NRG1 ships; this batch does not edit QUEUE.md). The last cell is unchanged:
 
-    | RIM1 | The map's packed rim: the homes no district's plan holds, packed at the city's edge and drawn there. It grew from FB5's 163 boxes to 103,991 at 0.9.290's seed-0 m4000 (box, 31% of the drawn city) and 88,725 on 0.9.292's (laptop, about 26%). At 0.9.290's m4005 the founding district's plan alone leaves out 77,803 homes against the 453 it places, (76,344 against 379 on 0.9.292), and none of the packing stands beyond the ground the city owns (packedCounts()[3] 0 on both). Behind it is the map/model homes-density mismatch (DM3, FB5): about 3 plots a house on the map with its streets, against the model's 0.83. The band's packing deals in rankedTypes order, the largest footprint first from the farthest tile, so the packed industry takes the city's outermost tiles: on 0.9.293's seed 1 at m2400, 155 packed industry boxes stand at 18.92 km against 4,385 packed homes at 11.13. That is about a tenth of seed 1's 1,524 drawn industry boxes, too few for the ring's law (NRG1: over a third of industry beyond the homes' 90th percentile, or under a quarter nearer than their median) to see, so the packing order is measured directly. To prove: on seed 0's m4000 the packed share falls under a bound (a dial, set from the model's own land per home, so the rim is near nil when the map matches it; REV-CL7); the packed industry's mean km from the founding site no farther than the packed homes' (the report's "packed at the city's edge" line) at seed 1's m2400 and seed 0's m4000; CL3's ring, NRG1's two arms, still green on every drawn box at both; and no standing box moved (CL7's (b) moved some). Also CL7's review nit: a band's packing not current when the ring is read drops its boxes silently, so flag it. Map placement only | [CL7 notes §6](docs/queue/CL7-notes.md#6-calls-taken) |
+    | RIM1 | The map's packed rim: the homes no district's plan holds, packed at the city's edge and drawn there. It grew from FB5's 163 boxes to 103,991 at 0.9.290's seed-0 m4000 (box, 31% of the drawn city) and 88,725 on 0.9.292's (laptop, about 26%). At 0.9.290's m4005 the founding district's plan alone leaves out 77,803 homes against the 453 it places, (76,344 against 379 on 0.9.292), and none of the packing stands beyond the ground the city owns (packedCounts()[3] 0 on both). Behind it is the map/model homes-density mismatch (DM3, FB5): about 3 plots a house on the map with its streets, against the model's 0.83. The band's packing deals in rankedTypes order, the largest footprint first from the farthest tile, so the packed industry takes the city's outermost tiles: on 0.9.293's seed 1 at m2400, 155 packed industry boxes stand at 18.92 km against 4,385 packed homes at 11.13. That is about a tenth of seed 1's 1,524 drawn industry boxes, too few for the ring's law (NRG1: over a third of industry beyond the homes' 90th percentile, or under a quarter nearer than their median) to see, so the packing order is measured directly. To prove: on seed 0's m4000 the packed share falls under a bound (a dial, set from the model's own land per home, so the rim is near nil when the map matches it; REV-CL7); the packing order itself at seed 1's m2400 and seed 0's m4000: packAtEdge deals in arrival order rather than footprint rank, or less than a third of the packed industry stands beyond the packed homes' 90th percentile (a mean of the two would come back as the near tie NRG1 retired; REV-NRG1); CL3's ring, NRG1's two arms, still green on every drawn box at both; and no standing box moved (CL7's (b) moved some). Also CL7's review nit: a band's packing not current when the ring is read drops its boxes silently, so flag it. Map placement only | [CL7 notes §6](docs/queue/CL7-notes.md#6-calls-taken) |
 
 ## 8. REV-NRG1, and the mends
 
@@ -278,6 +287,14 @@ REV-NRG1 at 6b7cd8447 was not SHIP. The orchestrator's calls (13:37), each mende
    it green.
 4. **The nit.** A straddling ring, 8.5-11.5 km, reads 70.4% beyond the edge. It is red at a third, and the harness
    goes red under the share mutated to 0.95.
+
+REV-NRG1 on delta 1 (adca446d4): SHIP. Three small points, mended before the dry run:
+- (a) The wider rim, 6-10 km (21.9% nearer than the middle), pins the floor's loosening side. The floor mutated to
+  0.10 is red.
+- (b) Section 5 no longer says the floor sits under every real figure. It stands on Osaka's margin; the US bracket's
+  low edge is 14.0%, and its 33.6% rests on Glaeser and Kahn's 8 miles (28.2% at 7 miles, 23.6% at 6).
+- (c) RIM1's restated row (section 7) proves the packing order itself, not a mean: packAtEdge deals in arrival order,
+  or less than a third of packed industry stands beyond the packed homes' 90th percentile.
 
 The review's clean list stands: every other watch is main's byte for byte, the every-500-months hook only plans and
 reads the map, and m4000 matches main's to the digit.

@@ -2,7 +2,7 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**318 harness files, 39,564 labelled assertions.** AllChecks runs 318 of them.
+**318 harness files, 39,566 labelled assertions.** AllChecks runs 318 of them.
 
 ## Which harnesses read which class
 
@@ -24746,7 +24746,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L701 120 more readings inside the margin around two years raise none
   - L707 past the margin the other way exactly one notice is raised, sound
 
-## IndustryRingCheck.java - 25 labelled assertions
+## IndustryRingCheck.java - 27 labelled assertions
 
 > Verifies the playtest's ring watch, the law by which LongPlaytest flags "industry stands
 > in a ring beyond the homes" (layoutRingFlags, layoutRingBeyond, layoutRingEdge) and
@@ -24762,38 +24762,40 @@ _(this harness does not label its checks through a helper - it prints its findin
 > two means are a near tie whose sign follows the path: the nightly went red on 0.9.306
 > ...
 
-- **L172 1. a ring beyond the homes is flagged**
-  - L177 every industry box of the ring stands beyond the homes' edge
-  - L178 the ring is flagged
-  - L182 the straddling ring has some industry within the homes' edge and most beyond it
-  - L183 the straddling ring is flagged: the bound sits well under all of industry
-- **L185 2. a rim inside the homes' extent is flagged**
-  - L190 the rim stands within the homes' extent: none of it past their farthest box
-  - L191 the outer arm does not see the rim: under the share beyond the edge
-  - L192 the inner arm flags the rim: almost none of its industry nearer than the homes' middle
-  - L193 the old mean law read the rim red too
-- **L195 3. a mixed city whose industry's mean is farther is not a ring**
-  - L200 the sector's industry stands farther out on the mean than the homes (the old law flags it)
-  - L201 the law reads distance alone: the sector's km are its radii's full annulus's
-  - L202 the sector is flagged by neither arm: its industry reaches the middle and stays within the edge
-  - L208 industry leading the fringe from the middle out stands farther on the mean (the old law flags it), some past the homes' rim
-  - L210 industry leading the fringe from the middle out is flagged by neither arm
-- **L213 4. the 12-09 night: the old law red, both arms green, on the same numbers**
-  - L216 0.9.306's night: the old law flags industry's mean (56.52 km) farther than the homes' (54.80)
-  - L217 0.9.306's night: 16.1% of industry beyond the homes' edge is no ring
-  - L218 0.9.306's night: 46.0% of industry nearer than the homes' middle is no rim
-  - L220 0.9.307: green on the old law (industry 83.55 km, the homes 93.76) and on both arms (4.4% beyond the edge, 46.3% nearer than the middle)
-- **L223 5. the bounds, from both sides**
-  - L234 one box over the share beyond the edge is the ring
-  - L244 one box under the floor nearer than the middle is the rim
-- **L247 6. the edge and the middle are the homes' own percentiles**
-  - L255 the edge sits at the homes' radius for the dial's share of a disc's area
-  - L258 the middle sits at the homes' radius for the dial's share of a disc's area
-  - L262 industry standing on the edge is not beyond it
-  - L263 industry standing on the middle is not nearer than it
-- **L265 7. a real metro is neither: Osaka's 70 km region, by 10 km band**
-  - L267 2018: Osaka's manufacturing past the edge exceeds the residents' outer tenth: industry leads the fringe
-  - L269 in 1960 less of Osaka's manufacturing stood past the edge, under the residents' own tenth, and more nearer than the middle
+- **L174 1. a ring beyond the homes is flagged**
+  - L179 every industry box of the ring stands beyond the homes' edge
+  - L180 the ring is flagged
+  - L184 the straddling ring has some industry within the homes' edge and most beyond it
+  - L185 the straddling ring is flagged: the bound sits well under all of industry
+- **L187 2. a rim inside the homes' extent is flagged**
+  - L192 the rim stands within the homes' extent: none of it past their farthest box
+  - L193 the outer arm does not see the rim: under the share beyond the edge
+  - L194 the inner arm flags the rim: almost none of its industry nearer than the homes' middle
+  - L195 the old mean law read the rim red too
+  - L200 the wider rim reaches a little inside the homes' middle, under a quarter of it
+  - L201 the inner arm flags the wider rim too, and the outer arm does not: the floor sits well over a tenth
+- **L204 3. a mixed city whose industry's mean is farther is not a ring**
+  - L209 the sector's industry stands farther out on the mean than the homes (the old law flags it)
+  - L210 the law reads distance alone: the sector's km are its radii's full annulus's
+  - L211 the sector is flagged by neither arm: its industry reaches the middle and stays within the edge
+  - L217 industry leading the fringe from the middle out stands farther on the mean (the old law flags it), some past the homes' rim
+  - L219 industry leading the fringe from the middle out is flagged by neither arm
+- **L222 4. the 12-09 night: the old law red, both arms green, on the same numbers**
+  - L225 0.9.306's night: the old law flags industry's mean (56.52 km) farther than the homes' (54.80)
+  - L226 0.9.306's night: 16.1% of industry beyond the homes' edge is no ring
+  - L227 0.9.306's night: 46.0% of industry nearer than the homes' middle is no rim
+  - L229 0.9.307: green on the old law (industry 83.55 km, the homes 93.76) and on both arms (4.4% beyond the edge, 46.3% nearer than the middle)
+- **L232 5. the bounds, from both sides**
+  - L243 one box over the share beyond the edge is the ring
+  - L253 one box under the floor nearer than the middle is the rim
+- **L256 6. the edge and the middle are the homes' own percentiles**
+  - L264 the edge sits at the homes' radius for the dial's share of a disc's area
+  - L267 the middle sits at the homes' radius for the dial's share of a disc's area
+  - L271 industry standing on the edge is not beyond it
+  - L272 industry standing on the middle is not nearer than it
+- **L274 7. a real metro is neither: Osaka's 70 km region, by 10 km band**
+  - L276 2018: Osaka's manufacturing past the edge exceeds the residents' outer tenth: industry leads the fringe
+  - L278 in 1960 less of Osaka's manufacturing stood past the edge, under the residents' own tenth, and more nearer than the middle
 
 ## IndustryViewCheck.java - 55 labelled assertions
 

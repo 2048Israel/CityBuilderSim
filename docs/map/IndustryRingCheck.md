@@ -1,4 +1,4 @@
-# IndustryRingCheck.java - 275 lines · 10 methods · 6 constants · harnesses
+# IndustryRingCheck.java - 284 lines · 10 methods · 6 constants · harnesses
 
 `ham/citybuildersim/IndustryRingCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -32,7 +32,9 @@
 >      second pinning the bound well under one.
 >   2. A RIM INSIDE THE HOMES' EXTENT IS FLAGGED. Industry in the disc's outer rim, 7 to
 >      10 km of 10: under a fifth beyond the edge (the outer arm green), almost none
->      nearer than the homes' middle (the inner arm red), as the old mean law also read.
+>      nearer than the homes' middle (the inner arm red), as the old mean law also read;
+>      and a wider rim, 6 to 10 km, about a fifth nearer than the middle, still a rim,
+>      pinning the floor well over a tenth.
 >   3. A MIXED CITY WHOSE INDUSTRY'S MEAN IS FARTHER IS NOT. Industry in one sector, from
 >      its inner third to its rim; and industry in a sector from the founding site to past
 >      the homes' rim, Osaka's shape: the old law red on each, both arms green. A sector
@@ -51,38 +53,38 @@
 > 
 > Every fixture causes its condition and asserts against the watch's own constants.
 
-**Uses:** [LongPlaytest](LongPlaytest.md) (48)
+**Uses:** [LongPlaytest](LongPlaytest.md) (52)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 59 | `IndustryRingCheck.OUT` | `System.out` |  |
-| 62 | `IndustryRingCheck.GOLDEN` | `Math.PI *(3 - Math.sqrt(5))` | The golden angle, radians: points laid by it cover a disc or a sector evenly. |
-| 100 | `IndustryRingCheck.OSAKA_RESIDENTS_2020` | `{ 1_617_951, 4_163_041, 3_233_999, 2_308_782, 2_582_503, 1_303_519, 519_034 }` | Osaka City's statistics of the Osaka 70 km region (大阪70km圏), by 10 km band from the centre, 0-10 to 60-70 km (https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html): table 29, the census's resident population... |
-| 101 | `IndustryRingCheck.OSAKA_MAKERS_2018` | `{ 111_774, 198_902, 138_961, 134_825, 126_070, 130_653, 88_567 }` |  |
-| 102 | `IndustryRingCheck.OSAKA_RESIDENTS_1960` | `{ 1_059_544, 1_652_287, 1_351_140, 1_359_486, 1_913_396, 883_935, 447_500 }` |  |
-| 103 | `IndustryRingCheck.OSAKA_MAKERS_1960` | `{ 179_223, 173_582, 159_017, 175_525, 186_539, 85_763, 36_704 }` |  |
+| 61 | `IndustryRingCheck.OUT` | `System.out` |  |
+| 64 | `IndustryRingCheck.GOLDEN` | `Math.PI *(3 - Math.sqrt(5))` | The golden angle, radians: points laid by it cover a disc or a sector evenly. |
+| 102 | `IndustryRingCheck.OSAKA_RESIDENTS_2020` | `{ 1_617_951, 4_163_041, 3_233_999, 2_308_782, 2_582_503, 1_303_519, 519_034 }` | Osaka City's statistics of the Osaka 70 km region (大阪70km圏), by 10 km band from the centre, 0-10 to 60-70 km (https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html): table 29, the census's resident population... |
+| 103 | `IndustryRingCheck.OSAKA_MAKERS_2018` | `{ 111_774, 198_902, 138_961, 134_825, 126_070, 130_653, 88_567 }` |  |
+| 104 | `IndustryRingCheck.OSAKA_RESIDENTS_1960` | `{ 1_059_544, 1_652_287, 1_351_140, 1_359_486, 1_913_396, 883_935, 447_500 }` |  |
+| 105 | `IndustryRingCheck.OSAKA_MAKERS_1960` | `{ 179_223, 173_582, 159_017, 175_525, 186_539, 85_763, 36_704 }` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 58 | `static int fails` |  |
+| 60 | `static int fails` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 220 | **type** `public class IndustryRingCheck` | Verifies the playtest's ring watch, the law by which LongPlaytest flags "industry stands in a ring beyond the homes" (layoutRingFlags, layoutRingBeyond, layoutRingEdge) and "industry stands in a rim around the homes" ... |
-| 64 | 4 | `static void check(String label, boolean ok)` |  |
-| 70 | 10 | `static double[] laid(int n, double r0, double r1, double sector)` | The sorted km from the founding site, at the origin, of n points laid evenly over the area between radii r0 and r1, within `sector` radians from angle 0. |
-| 81 | 5 | `static double mean(double[] v)` |  |
-| 88 | 5 | `static double apart(double[] a, double[] b)` | The largest difference between two arrays of a length. |
-| 105 | 5 | `static double sum(double[] v)` |  |
-| 112 | 5 | `static double within(double[] perBand, int bands)` | The share of a band table's total in its first `bands` bands: the share within 10 * bands km. |
-| 119 | 16 | `static double[] banded(double[] perBand, int per)` | The sorted km of one point per `per` people of each 10 km band, laid evenly over the band's area. |
-| 137 | 3 | `static boolean oldLawFlags(double homesMean, double industryMean)` | The old law, until NRG1: industry's mean farther out than the homes'. |
-| 142 | 20 | `static double[] osakaYear(String year, double[] residentsPerBand, double[] makersPerBand)` | One Osaka year read by both arms, each share against the bounds its band's edges set; the shares, {beyond, inside}. |
-| 163 | 112 | `public static void main(String[] args)` |  |
+| 58 | 227 | **type** `public class IndustryRingCheck` | Verifies the playtest's ring watch, the law by which LongPlaytest flags "industry stands in a ring beyond the homes" (layoutRingFlags, layoutRingBeyond, layoutRingEdge) and "industry stands in a rim around the homes" ... |
+| 66 | 4 | `static void check(String label, boolean ok)` |  |
+| 72 | 10 | `static double[] laid(int n, double r0, double r1, double sector)` | The sorted km from the founding site, at the origin, of n points laid evenly over the area between radii r0 and r1, within `sector` radians from angle 0. |
+| 83 | 5 | `static double mean(double[] v)` |  |
+| 90 | 5 | `static double apart(double[] a, double[] b)` | The largest difference between two arrays of a length. |
+| 107 | 5 | `static double sum(double[] v)` |  |
+| 114 | 5 | `static double within(double[] perBand, int bands)` | The share of a band table's total in its first `bands` bands: the share within 10 * bands km. |
+| 121 | 16 | `static double[] banded(double[] perBand, int per)` | The sorted km of one point per `per` people of each 10 km band, laid evenly over the band's area. |
+| 139 | 3 | `static boolean oldLawFlags(double homesMean, double industryMean)` | The old law, until NRG1: industry's mean farther out than the homes'. |
+| 144 | 20 | `static double[] osakaYear(String year, double[] residentsPerBand, double[] makersPerBand)` | One Osaka year read by both arms, each share against the bounds its band's edges set; the shares, {beyond, inside}. |
+| 165 | 119 | `public static void main(String[] args)` |  |
 

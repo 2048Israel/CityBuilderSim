@@ -9727,12 +9727,12 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 59 | `IndustryRingCheck.OUT` | `System.out` |  |
-| 62 | `IndustryRingCheck.GOLDEN` | `Math.PI *(3 - Math.sqrt(5))` | The golden angle, radians: points laid by it cover a disc or a sector evenly. |
-| 100 | `IndustryRingCheck.OSAKA_RESIDENTS_2020` | `{ 1_617_951, 4_163_041, 3_233_999, 2_308_782, 2_582_503, 1_303_519, 519_034 }` | Osaka City's statistics of the Osaka 70 km region (大阪70km圏), by 10 km band from the centre, 0-10 to 60-70 km (https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html): table 29, the census's... |
-| 101 | `IndustryRingCheck.OSAKA_MAKERS_2018` | `{ 111_774, 198_902, 138_961, 134_825, 126_070, 130_653, 88_567 }` |  |
-| 102 | `IndustryRingCheck.OSAKA_RESIDENTS_1960` | `{ 1_059_544, 1_652_287, 1_351_140, 1_359_486, 1_913_396, 883_935, 447_500 }` |  |
-| 103 | `IndustryRingCheck.OSAKA_MAKERS_1960` | `{ 179_223, 173_582, 159_017, 175_525, 186_539, 85_763, 36_704 }` |  |
+| 61 | `IndustryRingCheck.OUT` | `System.out` |  |
+| 64 | `IndustryRingCheck.GOLDEN` | `Math.PI *(3 - Math.sqrt(5))` | The golden angle, radians: points laid by it cover a disc or a sector evenly. |
+| 102 | `IndustryRingCheck.OSAKA_RESIDENTS_2020` | `{ 1_617_951, 4_163_041, 3_233_999, 2_308_782, 2_582_503, 1_303_519, 519_034 }` | Osaka City's statistics of the Osaka 70 km region (大阪70km圏), by 10 km band from the centre, 0-10 to 60-70 km (https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html): table 29, the census's... |
+| 103 | `IndustryRingCheck.OSAKA_MAKERS_2018` | `{ 111_774, 198_902, 138_961, 134_825, 126_070, 130_653, 88_567 }` |  |
+| 104 | `IndustryRingCheck.OSAKA_RESIDENTS_1960` | `{ 1_059_544, 1_652_287, 1_351_140, 1_359_486, 1_913_396, 883_935, 447_500 }` |  |
+| 105 | `IndustryRingCheck.OSAKA_MAKERS_1960` | `{ 179_223, 173_582, 159_017, 175_525, 186_539, 85_763, 36_704 }` |  |
 
 ### IndustryViewCheck.java ([map](map/IndustryViewCheck.md))
 
@@ -10247,7 +10247,7 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 6097 | `LongPlaytest.LAYOUT_RING_HOMES_EDGE` | `0.9` | The homes' band's outer edge for the ring: the distance from the founding site that nine boxes of the band in ten stand within (NRG1). |
 | 6099 | `LongPlaytest.LAYOUT_RING_INDUSTRY_SHARE` | `1.0 / 3` | Industry is a ring outside the city when more than this share of its boxes stands beyond the homes' edge: a third, above every real metro's share found, Osaka's at most 23.6% (NRG1). |
 | 6101 | `LongPlaytest.LAYOUT_RING_HOMES_MIDDLE` | `0.5` | The homes' band's middle for the rim: the distance from the founding site that half the band's boxes stand within (NRG1). |
-| 6103 | `LongPlaytest.LAYOUT_RING_INDUSTRY_FLOOR` | `0.25` | Industry is a rim around the homes when less than this share of its boxes stands nearer the founding site than the homes' middle: a quarter, under every real metro's share found, Osaka's at least 3... |
+| 6103 | `LongPlaytest.LAYOUT_RING_INDUSTRY_FLOOR` | `0.25` | Industry is a rim around the homes when less than this share of its boxes stands nearer the founding site than the homes' middle: a quarter, under Osaka's least, 33.4% at its bands' edges (NRG1). |
 | 6135 | `LongPlaytest.layoutRingsAt` | `new ArrayList<>()` | The ring every LAYOUT_RING_EVERY months, one phrase each (every box drawn, then the plans' alone): the margin by month (NRG1). |
 | 6895 | `LongPlaytest.DEBT_SERVICE_LIMIT` | `.25` | Whether the advisor can afford the PAYMENTS, not whether it likes the size. |
 | 6901 | `LongPlaytest.ABROAD_SHARE` | `.8` | CC1-S: the share of the city's own quote for a sale that the dollar quote for it must come under for the build to borrow abroad. |

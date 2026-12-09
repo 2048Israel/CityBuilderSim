@@ -34,7 +34,9 @@ import java.util.Arrays;
  *      second pinning the bound well under one.
  *   2. A RIM INSIDE THE HOMES' EXTENT IS FLAGGED. Industry in the disc's outer rim, 7 to
  *      10 km of 10: under a fifth beyond the edge (the outer arm green), almost none
- *      nearer than the homes' middle (the inner arm red), as the old mean law also read.
+ *      nearer than the homes' middle (the inner arm red), as the old mean law also read;
+ *      and a wider rim, 6 to 10 km, about a fifth nearer than the middle, still a rim,
+ *      pinning the floor well over a tenth.
  *   3. A MIXED CITY WHOSE INDUSTRY'S MEAN IS FARTHER IS NOT. Industry in one sector, from
  *      its inner third to its rim; and industry in a sector from the founding site to past
  *      the homes' rim, Osaka's shape: the old law red on each, both arms green. A sector
@@ -191,6 +193,13 @@ public class IndustryRingCheck {
         check("the outer arm does not see the rim: under the share beyond the edge", !LongPlaytest.layoutRingFlags(rimBeyond));
         check("the inner arm flags the rim: almost none of its industry nearer than the homes' middle", LongPlaytest.layoutRimFlags(rimInside));
         check("the old mean law read the rim red too", oldLawFlags(mean(homes), mean(rim)));
+        double[] partRim = laid(10_000, 0.6 * radius, radius, 2 * Math.PI);
+        double partBeyond = LongPlaytest.layoutRingBeyond(homes, partRim), partInside = LongPlaytest.layoutRingInside(homes, partRim);
+        OUT.printf("  industry in a wider rim, %.0f-%.0f km: %.1f%% nearer than the homes' middle, %.1f%% beyond the edge%n", 0.6 * radius, radius,
+                100 * partInside, 100 * partBeyond);
+        check("the wider rim reaches a little inside the homes' middle, under a quarter of it", partInside > 0.1 && partInside < 0.25);
+        check("the inner arm flags the wider rim too, and the outer arm does not: the floor sits well over a tenth",
+                LongPlaytest.layoutRimFlags(partInside) && !LongPlaytest.layoutRingFlags(partBeyond));
 
         OUT.println("\n--- 3. a mixed city whose industry's mean is farther is not a ring ---");
         double[] sector = laid(10_000, 0.3 * radius, radius, Math.PI / 3);

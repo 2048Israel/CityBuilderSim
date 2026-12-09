@@ -6099,7 +6099,7 @@ public class LongPlaytest {
     static final double LAYOUT_RING_INDUSTRY_SHARE = 1.0 / 3;
     /** The homes' band's middle for the rim: the distance from the founding site that half the band's boxes stand within (NRG1). */
     static final double LAYOUT_RING_HOMES_MIDDLE = 0.5;
-    /** Industry is a rim around the homes when less than this share of its boxes stands nearer the founding site than the homes' middle: a quarter, under every real metro's share found, Osaka's at least 33.4% (NRG1). */
+    /** Industry is a rim around the homes when less than this share of its boxes stands nearer the founding site than the homes' middle: a quarter, under Osaka's least, 33.4% at its bands' edges (NRG1). */
     static final double LAYOUT_RING_INDUSTRY_FLOOR = 0.25;
 
     /** The homes' edge, km: the LAYOUT_RING_HOMES_EDGE percentile of the homes' band's boxes, sorted. */
