@@ -909,6 +909,61 @@ and **6/6** pictures, all green. The reader verified runtime fixture blob
 There is no Wood admission or weakened retention law. The full terminal
 is still pending; no partial success is called a whole-run pass.
 
+### Closed P1 full proof on PW8
+
+The final default KeptCheck closes **ALL OK**, child/wrapper 0: 1154 s
+harness, 1172 s box return, Stale 0 firm / 258 soft, tree 0. No actual
+assertion FAIL, known-red use or renderer skip. Runtime fixture blob is
+`4df64eee3`, source root `39383f1d4` on main `8b0fd2d2c` (PW8 code).
+Raw full SHA is `A424735AACA379FBE5DE07E06C02B93F587E5DD30AB3A2FE28F96950C887D031`.
+`checks/p1-final-full-evidence.txt` retains complete bounded blocks,
+wrapper, suite and provenance; the full raw log is also in
+`target/KCP1-p1z-full/KeptCheck.log` and the box's
+`/home/jerus/cbs/runs/check-KCP1.s5yVkr/target/checks/KeptCheck.log`.
+This is a named check, not a reusable gate/dry-run directory.
+
+All **29 paired checkpoints / 58 unique identities** pass (50 physical
+stdout/stderr copies excluded), all 13 native months/current-strike and
+post-strike guards, and exact loss/settlement elapsed-month coverage.
+The restored city actually exercises **four** ordinary room calls:
+section 60 m2295, section 71 m2853, panel entry m5621 and line choices
+m5764. All eight funding windows / sixteen identities close. Real
+household paid = toHouseholds = moved is respectively
+1.3981065363846173e11, 4.151094722488447e11, 5.34465001236005e17 and
+8.749789152803891e17, own zero. HH residuals are +9.1552734375e-5,
+-6.103515625e-5, -128 and -128; firm pool residuals are -1.220703125e-4,
+-4.8828125e-4, 0 and +512. All original cent-or-relative methods hold;
+no residual is subtracted or reclassified. Eight ordinary payer
+instalments (twelve including scratch/high-scale) prove actual treasury
+prefunding and debit. The final share-subscriber window correctly needs
+no grant and closes zero-flow; positive coverage is supplied elsewhere.
+
+After the actual native Retail payment, three home offers are bounded
+by 50,058.052937956134, below the 63,553.297572758594 deficit after
+preferred; world capital bound is zero. The same completed loss's bank
+equity stays 1,907.2822756092064, ratio .013058391006425295, room zero,
+with unchanged capital counters/book/shares/rule. All eight paper-sale,
+paid-holder, proceeds, settlement, lifetime and final native-bank control
+laws pass. High-scale paid/moved remains 1.3194139533312e13; original pool
+residual -.0003343820571899414 and HH +.00390625 close. No law or tolerance
+has widened.
+
+The caused Government traces, gauge hide/reappearance's 35 assertions,
+original construction/Revenue laws and Wood 294/297 all pass. The named
+main control's Lending scroll red happens to be 4/4 green here; no GSS1
+repair or retirement is claimed. The final population and Wood figures
+match the same-box control, and the scratch skip counter is 0->23->0.
+This resolves the new owned retention failure without an admission.
+
+The P1 source is a leaf fixture consumed only by KeptCheck in the accepted
+bounded reference inspection. Other harness runtime paths from the prior
+27-pass selection have no P1 delta; PW8's model is its separately gated
+main. Retain that earlier result with its original provenance rather than
+claim a fresh 27-harness suite here. Run fresh UiSteadyCheck, TimingCheck
+and final fast as additional checks; their verdicts are still pending.
+No LP1 code has landed at the fetch before this run; its required merge
+and native panel rerun remain applicable when it ships, before the gate.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
