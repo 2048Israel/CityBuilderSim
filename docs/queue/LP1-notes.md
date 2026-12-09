@@ -174,6 +174,39 @@ Both were red on b9fe401e1 too, so the mends did not cause them; the ALL pick th
   path closes Materials and Automotive late too). The ensemble against the baseline is the measure of whether LP1
   thins industry. The laptop's LP1 city ends bigger than main's (118,579 people against 53,765), the box's smaller.
 
+## The review's mends (REV-LP1, a stranger's, at e739f8de3: six P1s, three P2s)
+Each mend has a PackageCheck section 8 fixture that is red before it and green after, and that closes MoneyAudit to the cent.
+- **P1-6, P2-8** (1cc495b46): TreasuryFund's reform scaled the package sums twice. It scales them once now. The fund's
+  package interest counts in "What it earns" and in FundView's month income. Fixture: a 1000:1 reform with a live order
+  and flows, then a save and reload, to the cent.
+- **P1-2** (38f4df8ec): a contract that free() drops while it still owes (its last borrowers died or left) was paid to
+  its holders at par. HomeContracts records it for the month (freedOwes, cleared by advance(), not saved). passThrough
+  now pays the schedule's cut and turns the rest into a claim on the pool. Fixture: the 579 positions of a sold contract
+  leave. Red: the 3 packages were paid par and ended.
+- **P2-7** (38f4df8ec): a kind's ring slot opens in sell() after its lambda is read, so the laxity reads twelve
+  completed months. Red: off by 0.0132 (eleven months); green to 1.7e-16.
+- **P1-1** (beed419e8, after the CMHC NHA-MBS guide): the pool's cohorts carry their arrears (lateLoan, lateRate and
+  lateInterest, saved; an old save reads 0). pay() repays the bank's advances first. The packages read only the
+  contracts' part of the intake, the loans (contractLoans()) and the losses. Fixture: twin cities, one with arrears.
+  Red: holders were paid up to 1.7e-4 more interest. Where a sale paid everything, principal was not paid twice
+  (pro rata came out right); the double payment was in interest, and in the loss share when a sale is short.
+- **P1-3** (d754c6b59): destroyed() runs between months, so what it settles is handed to the book's saved `pending`
+  for the next pool(), and the market's tallies are put back. That covers the owners' payments of the contracts' loans
+  as intake, and the burnt rows' interest and losses. Fixture: an empty pool and 2 of 4 structures burnt, plus a save
+  and load between. Red: 8 failures; the holders were paid 0.0046 of the 0.763 their claims rose by.
+- **P1-4** (c08105209): Game.refreshBank books the home loans by the contract's kind (HouseholdBalance.homeLoanBalance
+  and lostHomeBalance by kind, both new getters), so a destroyed insured loan stays insured, both its gross and its sold
+  share. The lost part of each kind is weighed at RISK_HOUSEHOLD in the share the bank holds. Red: the insured book was
+  8.54 against 11.40. BankScreen, HousingView and the save read the insured split; no insurer reads it.
+- **P1-5** (852eb8409): an uninsured loan defaults at the laxity its own contract was made at (Book.laxTilt). In a
+  position whose contracts differ, each contract loses its share × its tilt over the position's mean
+  (HomePosition.takeDefaultByContract). A position with one tilt takes the old O(1) path, which is unchanged to the bit.
+  Red: the prudent and lax contracts both lost 0.05686, where they should lose 0.05556 and 0.06944; adding prudent loans
+  moved the lax one to 0.05621. The card book keeps a book laxity: it is revolving and has no contracts.
+- **P2-9** is queued as LP4 (the orchestrator, 12-09), at about 250 lines. Leaving it out keeps a money-and-saves
+  batch's review small, and Game.fundBuyPackages stays the seam LP4 calls. Until then only a harness places the order:
+  the changelog and the manual's text no longer claim the player's order.
+
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
   and "every rule moved" moves RETENTION too.
@@ -181,6 +214,8 @@ Both were red on b9fe401e1 too, so the mends did not cause them; the ALL pick th
   on the share of the card book the bank keeps. Red at 14.3346 against 14.3748 until restated.
 - **MoneyPagesCheck 17:** the mortgage card's words end at the new card.
 - **WholesaleFundingCheck:** the window's past-due increment is the last number before LP1's four.
+- **PackageCheck 4** (P1-5): one default rate for every uninsured position becomes each position's own, from its
+  contracts' laxity (worst miss 1.8e-16), and the selling city's rates spread (0.003).
 
 ## The checks
 - `./batch-check.sh PackageCheck BankCheck SaveFileCheck HomeMarketCheck CardCheck` (on the box, with CentralBankCheck
@@ -202,10 +237,10 @@ play will say whether buyers staying away for years without a shock reads well. 
 ## For the manual
 (Not this batch's; for the next edition.) The bank now sells shares of its new loans: half of each month's insured
 mortgages when they fetch par, and half of its uninsured mortgages and card balances, less the share Policy makes it
-keep (5%). The buyers are the city's fund (by its rule, and by the player's order) and investors abroad. The bank keeps
+keep (5%). The buyers are the city's fund (by its rule; the player's order comes with LP4) and investors abroad. The bank keeps
 servicing the loans for a fee and passes on what the borrowers pay. The city's insurance still covers insured loans,
 and buyers of uninsured loans and cards bear their share of what goes unpaid. Selling frees capital to lend on, and a
-bank that sells most of what it lends grows careless: its approvals widen and its loans default more. When defaults
+bank that sells most of what it lends grows careless: its approvals widen, and the loans it makes then default more. When defaults
 run past half again what the buyers are used to, they stop buying, and the bank must hold its loans again (Lending's
 LOANS THE BANK SOLD card says so). Policy's "Retention on loans sold" sets how much of each sold loan the bank keeps.
 
