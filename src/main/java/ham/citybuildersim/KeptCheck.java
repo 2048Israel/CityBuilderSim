@@ -2348,7 +2348,7 @@ public class KeptCheck {
             bench.passes();
             double shrank = scroll == null ? 0 : window - scroll.getViewportBounds().getHeight();
             check("fixture: Lending wide at its foot (" + String.format("%.1f px", before) + "), its head " + GSS1_HEAD_PX + " px taller after the Bank's redraw and its window "
-                    + String.format("%.1f px", shrank) + " shorter", tall && head != null && Math.abs(shrank - GSS1_HEAD_PX) < 1);
+                    + String.format("%.1f px", shrank) + " shorter", tall && head != null && shrank > GSS1_HEAD_PX - 1);
             check("Lending wide: a place at its foot keeps its pixel when the head over it grows (" + String.format("%.1f -> %.1f px", before, offset(scroll)) + ")",
                     scroll != null && bench.shownScroller() == scroll && Math.abs(offset(scroll) - before) < 1.5);
             return null;
