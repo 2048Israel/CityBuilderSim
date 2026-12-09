@@ -572,6 +572,8 @@ public class Game {
         servicesManager.getUtilitiesHandler().setPlace(() -> getFounding() == null ? Double.NaN : getFounding().getEarthLat(),
                 () -> getResearch() == null || getResearch().known("E25", getMonth()));
         servicesManager.getUtilitiesHandler().setGridCostSource(() -> Substations.costs(this));
+        // PW8: the standing plants' capital, repairs and firm kW, struck with each book for the homes' cost of service.
+        servicesManager.getUtilitiesHandler().setPlantCostSource(() -> UtilitiesHandler.plantCosts(this));
         servicesManager.getUtilitiesHandler().setPowerObservationSources(this::getMonth,
                 () -> BuildAdvice.supplyDemand(this, BuildAdvice.Measure.of(BuildAdvice.Kind.POWER), java.util.Map.of())[0]);
         // ...and the grid is not sized for the power a factory turns with steam on site (R0c; ServicesManager.setSteamShareSource()).

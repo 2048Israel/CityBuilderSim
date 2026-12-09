@@ -2,17 +2,21 @@ package ham.citybuildersim;
 
 /**
  * The homes' power tariff (PW8): what a household pays a kWh its home is delivered, set once a year by a rate case on the test year
- * past, each month's kWh delivered at the tariff's rule (UtilitiesHandler.getTariffPricePerKwh(): the offer of the dearest plant that ran
- * and the wires, never a short half-block's VOLL; with no plant past the founding grid run, the cost of service as kept, the scarcity out).
+ * past, each month's kWh delivered at the tariff's rule (UtilitiesHandler.getTariffPricePerKwh(): the cost of service, the plants'
+ * running, their payroll and the used and useful share of their capital and repairs over the kWh delivered, and the wires; never a
+ * short half-block's VOLL).
  *
  * WHY: PW8 first billed the homes at the struck commerce price, the month's energy clearing price and both wires. A month the grid runs
  * short clears its short half-blocks at VOLL, and main's grid runs short from 1964 (the wires carry the founding 10 MW against an
  * 11.4-11.8 MW draw, the book serving .87 to .91 of the load asked), so a household paid 15-33% of its spending on power, against
  * the CEX's 2.3% (BLS, 2023: electricity $1,754 of $77,280), and a senior was priced out of care (CausesOfDeathCheck, 1981). A home
- * pays a regulated tariff that a month's wholesale scarcity never reaches. The rule is a marginal-cost tariff, Boiteux's, which EDF's
- * Tarif Vert set on the cost of the marginal plant from 1956, not on the accounts: the game's plants and founding grid carry no capital,
- * so a cost of service as kept priced 75% of the playtest's kWh at nothing (the orchestrator's call (C), 2026-12-08). The utility's
- * income still rises by exactly what the homes are billed: only the price a kWh is the rate case's.
+ * pays a regulated tariff that a month's wholesale scarcity never reaches. The rule was then the offer of the dearest plant that ran
+ * (call (C), 2026-12-08), since the cost of service as kept carried no plant's capital and priced 75% of the playtest's kWh at
+ * nothing; with a Small Steam Station at the margin that offer was 1.66-1.82x the kept cost, and the young city paid the modern share
+ * of its spending from 1970. A commission sets the rate on the revenue requirement, the running costs, the depreciation and a return
+ * on the rate base (Bonbright; FPC v. Hope, 1944), so the rule became that, with the plants' capital at replacement cost (the
+ * orchestrator's call, 2026-12-09). The utility's income still rises by exactly what the homes are billed: only the price a kWh is
+ * the rate case's.
  *
  * The utility's month goes into the test year at the strike; once it holds a test year, the case sets the tariff to the year's
  * kWh-weighted price and a new test year begins. Before the first case the tariff is the months kept so far (an interim rate), so a

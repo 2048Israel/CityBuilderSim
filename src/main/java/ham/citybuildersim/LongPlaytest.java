@@ -1573,7 +1573,8 @@ public class LongPlaytest {
                 HOMES_POWER_SHARE_CEILING * 100, years);
         // what a modern year's share is made of: the kWh a home, the kWh its whole spending buys at the tariff, the share a real home's
         // draw would pay at it (REAL_HOME_KWH_MONTH, printed for HDY1, asserted nowhere), the tariff over the cost of service as kept a
-        // kWh, and the plant a home's kWh was priced at
+        // kWh, the plants' capital and repairs let in, their share of the plants' cost of service and of what stands, and the dearest
+        // plant that ran (an observation since the tariff is the cost of service)
         StringBuilder makeUp = new StringBuilder();
         for (Map.Entry<Integer, double[]> e : homesPowerByYear.entrySet()) {
             int year = e.getKey();
@@ -1585,9 +1586,11 @@ public class LongPlaytest {
                 if (most == null || p.getValue() > most.getValue()) most = p;
             double spendingAHome = v[1] / v[4];
             makeUp.append(String.format("%n     %d %.2f%%: %,.0f kWh a home a month of the %,.0f its spending buys at the tariff; a real home's draw %.2f%%;"
-                    + " the tariff %.2fx the kept cost a kWh; at an offer %.0f of %.0f months, priced at %s (%d)", year, v[1] > 0 ? v[0] / v[1] * 100 : 0, v[3] / v[4],
+                    + " the tariff %.2fx the kept cost a kWh; the plants' capital %.0f%% of their cost of service, %.0f%% of it let in;"
+                    + " a plant ran %.0f of %.0f months, the dearest most often %s (%d)", year, v[1] > 0 ? v[0] / v[1] * 100 : 0, v[3] / v[4],
                     tariff > 0 ? spendingAHome / tariff : 0, spendingAHome > 0 ? tariff * REAL_HOME_KWH_MONTH / spendingAHome * 100 : 0,
-                    kept > 0 ? tariff / kept : 0, v[5], v[2], most == null ? "nothing" : most.getKey(), most == null ? 0 : most.getValue()));
+                    kept > 0 ? tariff / kept : 0, v[9] > 0 ? v[10] / v[9] * 100 : 0, v[11] > 0 ? v[10] / v[11] * 100 : 100,
+                    v[5], v[2], most == null ? "nothing" : most.getKey(), most == null ? 0 : most.getValue()));
         }
         out.printf("  ...what a modern year's share is made of (a real home draws %,.0f kWh a month, EIA 2022):%s%n", REAL_HOME_KWH_MONTH, makeUp);
     }
@@ -1658,7 +1661,7 @@ public class LongPlaytest {
         if (uh.getUnbilledElectricityDraw() > 0) unbilledMonths++;
         // PW8 (call (C)): the homes' power and the households' spending, by calendar year, for the modern years' band (homesPowerShare()).
         int homesYearNo = CityCalendar.yearOf(g.getMonth());
-        double[] homesYear = homesPowerByYear.computeIfAbsent(homesYearNo, k -> new double[9]);
+        double[] homesYear = homesPowerByYear.computeIfAbsent(homesYearNo, k -> new double[12]);
         double homesPower = Math.max(0, g.getHouseholds().getPower()), homesTariff = g.getHomePower().rateCase().tariff();
         homesYear[0] += homesPower;
         homesYear[1] += Math.max(0, g.getHouseholds().getSpending());
@@ -1669,6 +1672,12 @@ public class LongPlaytest {
         homesYear[6] += uh.getCostOfServiceBeforeScarcity();
         homesYear[7] += uh.getDeliveredKwh();
         homesYear[8] += homesTariff;
+        // ...and the cost of service's plants (2026-12-09): their month, their capital and repairs let in, and all of them standing.
+        UtilitiesHandler.PlantCosts plantCosts = uh.getStruckPlantCosts();
+        double plantCapital = plantCosts == null ? 0 : plantCosts.capital() + plantCosts.repairs();
+        homesYear[9] += uh.getPlantsCostOfService();
+        homesYear[10] += uh.getUsefulShare() * plantCapital;
+        homesYear[11] += plantCapital;
         String pricedAt = uh.getDearestPlant();
         homesPricedAt.computeIfAbsent(homesYearNo, k -> new java.util.TreeMap<>()).merge(pricedAt == null ? "the kept cost" : pricedAt, 1, Integer::sum);
         UtilitiesHandler.WaterDraw sea = uh.getLatestWaterDraw();

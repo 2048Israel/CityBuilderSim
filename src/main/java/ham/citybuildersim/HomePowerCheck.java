@@ -12,8 +12,8 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the
- * month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the offer of the dearest plant that ran and
- * the wires, heard once a year on the test year; never a short half-block's VOLL); the next settlement charges it to the households; the
+ * month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the cost of service and the wires, heard
+ * once a year on the test year; never a short half-block's VOLL); the next settlement charges it to the households; the
  * utility books it; Real Estate is billed the rest, the lamp-lit homes' draw with it. The model's own constants and getters are what
  * every section reads the figures against; PowerPriceCheck's town (400 homes, the coal plant the margin) and its short twin (VOLL) are
  * the fixtures.
@@ -29,9 +29,9 @@ import java.util.function.ToDoubleFunction;
  *      short at VOLL, both have households in leased homes, and the lamp share is 0 until a section sets it.
  *   1. THE BILL IS THE HOMES' ELECTRIFIED DRAW AT THE TARIFF, A CHEAP MONTH AND A DEAR ONE: each cell's pending bill is its measured kW x
  *      the electrified share x the ratio x the season x the month's hours x the rate case's tariff; the next month settles exactly it,
- *      and the households' bill is the settled bill over the cell's households, times them. The tariff's rule is the coal plant's offer
- *      over the lines' losses and the wires, and the dear town's, the coal plant's offer and not the short half-block's VOLL, is under
- *      its struck price a kWh.
+ *      and the households' bill is the settled bill over the cell's households, times them. The tariff's rule is the cost of service
+ *      (the plants' payroll, the coal plant's running for its kWh, the used and useful share of the plants' capital and repairs, over
+ *      the kWh delivered) and the wires, and the dear town's carries no short half-block's VOLL and is under its struck price a kWh.
  *   2. THE MEASURE IS THE HOMES THEY LIVE IN, AND A HOME THAT MOVES: a building's doors' draws add to its draw; a cell's kW is its
  *      leases' and its held homes' (a lost one nobody lives in draws nothing), recomputed here from the leases and the homes held; a
  *      cell that moves from a House to a flat is measured at the flat's draw and billed at it; and over 24 live months the measure
@@ -52,12 +52,13 @@ import java.util.function.ToDoubleFunction;
  *      case at the test year's kWh-weighted price and the tariff holds until the next; a year that delivered nothing, or a figure that
  *      is not a number, moves nothing; it crosses a save and a currency reform; a live town's case is the months' rule prices, changed
  *      only when heard, every month read against the dispatch the book struck, a month whose redispatch starts the coal plant too
- *      (REV-PW8's delta, P1-1); a short month's energy is a plant's own offer, never the short half-block's VOLL (the delivered rule,
- *      losses and wires on it, is printed against VOLL). The fixtures of REV-PW8's delta, P1-2, each on a bare handler but (k): (k) no
- *      plant past the founding grid ran, and the rule is the cost of service as kept, the power bought left out; (l) only the wind ran,
- *      and the rule is the wires, the wind's zero offer the energy; (m) a plant whose offer is past VOLL ran, and the rule is its own
- *      offer; (n) a plant starts, then stops, running between the strike and the redispatch, and the rule, the kWh and the wires are
- *      the struck dispatch's each time.
+ *      (REV-PW8's delta, P1-1); a short month's rule is the cost of service, which no short half-block's VOLL enters (the delivered
+ *      rule is printed against VOLL). The cost of service (the orchestrator's call, 2026-12-09): (k) a founded city with no plant
+ *      past the founding grid, and the rule is the cost of service as kept, the power bought left out; (l) one plant built, and its
+ *      capital a month is its replacement cost as a level annuity at the debt market's real rate over the planner's life, its repairs
+ *      its template's share; (m) an overbuilt city lets in the plants' capital and repairs at the share its peak and reserve need of
+ *      the firm kW standing, and a city under its need all of it; (n) a plant starts, then stops, running between the strike and the
+ *      redispatch, and the rule, its running, the kWh and the wires are the struck dispatch's each time, and cross a save.
  *   8. THE SAVING TAKES THE MONTH'S OWN BILL (REV-PW8 P1-2): every month of every fixture, the first billed one too, the running saving
  *      moves by the disposable income and the food assistance less the spending, this month's power in it (the save's half is
  *      SaveFileCheck's: the reloaded city's saving is the live one's).
@@ -150,6 +151,8 @@ public class HomePowerCheck {
          * month's own redispatch, after the strike, ran the coal plant.
          */
         double tariff, rule, delivered, offer, coalOffer, coalKw, coalKwh, cos, wires, voll, ranOffer, bookDelivered, latestCoalOffer;
+        /** ...and the cost of service restated from the struck book (2026-12-09, costOfService()), and what the redispatch's running would make it. */
+        Cos cosStruck, cosRedispatch;
         int monthsKept;
         boolean heard, atOffer, ranPastGrid, latestCoalRan, shortMonth;
         /** The households' running saving before and after the month, and the month's figures it moved by (section 8). */
@@ -213,6 +216,8 @@ public class HomePowerCheck {
         s.bookDelivered = book.servedKwh * (1 - PowerDispatch.GRID_LOSSES);
         s.cos = u.getCostOfServiceBeforeScarcity();
         s.wires = book.transmissionPrice + book.distributionPrice;
+        s.cosStruck = costOfService(u, false);
+        s.cosRedispatch = costOfService(u, true);
         s.voll = PowerDispatch.VOLL_A_KWH / PowerPriceCheck.unitOf(g);
         s.savingBefore = savingBefore;
         s.savingAfter = books.getCumulativeSaving();
@@ -269,8 +274,10 @@ public class HomePowerCheck {
         UtilitiesHandler.Book book;
         double ratio, season, price, utilityPrice, lamp, lampAfter, measuredKw, electrifiedKw, pendingTotal, reDraw, whole;
         /** The rate case's tariff the bill was struck at, and the rule's price a kWh that month, the dearest offer, the coal row's, the wires a kWh, VOLL a kWh. */
-        double tariff, rule, offer, coalOffer, wires, voll;
+        double tariff, rule, offer, coalOffer, coalKwh, wires, voll;
         boolean atOffer;
+        /** ...and the cost of service restated from the struck book (2026-12-09). */
+        Cos cos;
         Map<String, Double> measured, pending;
         Map<String, Double> settled;
         double settledTotal, billed, billedWant, reStatement, revenue, charges;
@@ -308,6 +315,8 @@ public class HomePowerCheck {
         s.wires = last.wires;
         s.voll = last.voll;
         s.atOffer = last.atOffer;
+        s.coalKwh = last.coalKwh;
+        s.cos = last.cosStruck;
         s.reDraw = re.electricity;
         s.whole = g.getBuildingManager().totalBySector(re.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? re.powerBought(x) : 0);
         return s;
@@ -436,20 +445,19 @@ public class HomePowerCheck {
                     s.billed > 0 && rel(s.billed, s.billedWant) <= TOL, f(s.billed) + " against " + f(s.billedWant) + " (settled " + f(s.settledTotal) + ")");
             double perKw = s.pendingTotal / s.electrifiedKw;
             check(who + ": the bill a kW is ratio x season x the month's hours x the tariff", rel(perKw, perKwWant) <= TOL, f(perKw) + " against " + f(perKwWant));
-            // the orchestrator's call (C): the energy at the offer of the dearest plant that ran, over the losses, and the wires; the coal plant is the only one
-            double ruleWant = s.coalOffer / (1 - PowerDispatch.GRID_LOSSES) + s.wires;
-            check(who + ": the tariff's rule that month is the offer of the dearest plant that ran (the coal row's, burned) over the lines' losses, and the wires a kWh",
-                    s.atOffer && s.offer > 0 && s.offer == s.coalOffer && rel(s.rule, ruleWant) <= TOL,
-                    f(s.rule) + " against " + f(ruleWant) + " (offer " + f(s.offer) + ", coal row " + f(s.coalOffer) + ", wires " + f(s.wires) + ")");
+            // the orchestrator's call of 2026-12-09: the cost of service, the plants' payroll, the coal plant's running for its kWh and the
+            // used and useful share of the plants' capital and repairs over the kWh delivered, and the wires
+            check(who + ": the tariff's rule that month is the cost of service: the plants' payroll, what the coal plant spent on the kWh it made,"
+                            + " and the used and useful share of the plants' capital and repairs, over the kWh delivered, and the wires a kWh",
+                    s.coalKwh > 0 && s.cos.running() > 0 && s.cos.capital() > 0 && rel(s.rule, s.cos.want()) <= TOL, f(s.rule) + " against " + s.cos.says());
         }
         check("premise: the dear town is short: a half-block carries VOLL and its struck commerce price is above the plain town's",
                 dear.book.ratio < 1 && dear.price > cheap.price, f(dear.price) + " against " + f(cheap.price) + ", ratio " + f(dear.book.ratio));
         double dearKwh = dear.price / PowerDispatch.MONTH_HOURS;
-        // REV-PW8's delta, P1-2: "never a VOLL block" is the short half-blocks' price alone; a plant that ran is taken at its own offer, whatever VOLL
-        check("in the dear town's short month the rule's energy is the coal plant's own offer, not the short half-block's VOLL; its offer standing under"
-                        + " VOLL there, the rule and the tariff sit under the struck price a kWh, which carries VOLL's blocks: the home is not charged the scarcity",
-                dear.atOffer && dear.offer == dear.coalOffer && dear.coalOffer < dear.voll && dear.tariff < dearKwh && dear.rule < dearKwh,
-                "offer " + f(dear.offer) + ", coal row " + f(dear.coalOffer) + ", VOLL " + f(dear.voll) + "; tariff " + f(dear.tariff) + ", rule " + f(dear.rule) + ", struck " + f(dearKwh));
+        check("in the dear town's short month the rule is the cost of service, which no short half-block's VOLL enters: the rule and the tariff"
+                        + " sit under the struck price a kWh, which carries VOLL's blocks, so the home is not charged the scarcity",
+                rel(dear.rule, dear.cos.want()) <= TOL && dear.tariff < dearKwh && dear.rule < dearKwh,
+                "rule " + f(dear.rule) + " against " + dear.cos.says() + "; tariff " + f(dear.tariff) + ", struck " + f(dearKwh) + ", VOLL " + f(dear.voll));
         sectionEnd();
     }
 
@@ -816,7 +824,7 @@ public class HomePowerCheck {
     static final int BARE_MONTHS = 3;
 
     static void sec7() {
-        section("7. the rate case: heard once a year on the test year, its rule the offer of the dearest plant that ran and the wires");
+        section("7. the rate case: heard once a year on the test year, its rule the cost of service and the wires");
         RateCase rc = new RateCase();
         check("(a) a case never heard, with nothing recorded, bills nothing", rc.tariff() == 0 && !rc.heard() && rc.monthsKept() == 0 && rc.bill(1000) == 0);
         int n = 2 * RateCase.TEST_YEAR_MONTHS;
@@ -894,61 +902,48 @@ public class HomePowerCheck {
                 scaled && reformed.monthsKept() == 0 && rel(reformed.tariff(), old.tariff() * scale) <= TOL, f(reformed.tariff()) + " against " + f(old.tariff() * scale));
 
         // (i) the live towns' rule, every month, read against the dispatch the book struck, not the month's redispatch after it (REV-PW8's
-        // delta, P1-1): the offer of the dearest plant that ran in it past the founding grid and the works, whatever the offer (P1-2), the
-        // cost of service as kept in a month none did
-        int months = 0, ruleOff = 0, atOffer = 0, coalPriced = 0, fellBack = 0, stoodIdle = 0, deliveredOverVoll = 0;
-        int turned = 0, turnedOff = 0, turnedApart = 0, shortMonths = 0, shortOff = 0, shortUnder = 0;
+        // delta, P1-1): the cost of service (2026-12-09), the plants' payroll, what the plants that ran in it spent on their kWh, and the
+        // used and useful share of the standing plants' capital and repairs struck with it, over the kWh delivered, and the wires
+        int months = 0, ruleOff = 0, ranOne = 0, coalCarried = 0, letInPart = 0, deliveredOverVoll = 0;
+        int turned = 0, turnedOff = 0, turnedApart = 0, shortMonths = 0, shortOff = 0;
         String firstRule = "", firstOver = "", firstTurned = "", firstShort = "";
         for (Snap s : snaps) {
             months++;
-            boolean ok;
-            String want;
-            double w;
-            if (s.ranPastGrid) {
-                atOffer++;
-                if (s.coalKwh > 0 && s.ranOffer == s.coalOffer) coalPriced++;
-                w = s.ranOffer / (1 - PowerDispatch.GRID_LOSSES) + s.wires;
-                ok = s.atOffer && s.offer == s.ranOffer && rel(s.rule, w) <= TOL;
-                want = f(w) + " (offer " + f(s.offer) + ", the struck dispatch's dearest that ran " + f(s.ranOffer) + ", coal row " + f(s.coalOffer) + ", " + f(s.coalKwh) + " kWh made of " + f(s.coalKw) + " kW)";
-            } else {
-                fellBack++;
-                if (s.coalKw > 0) stoodIdle++;
-                w = s.delivered > 0 ? s.cos / s.delivered : 0;
-                ok = !s.atOffer && s.offer == 0 && rel(s.rule, w) <= TOL;
-                want = f(w) + " (the cost of service as kept " + f(s.cos) + " over " + f(s.delivered) + " kWh, the coal row offering " + f(s.coalKw) + " kW at " + f(s.coalOffer) + ", " + f(s.coalKwh) + " kWh made)";
-            }
-            ok &= s.delivered == s.bookDelivered;
+            if (s.ranPastGrid) ranOne++;
+            if (s.coalKwh > 0 && s.cosStruck.capital() > 0) coalCarried++;
+            if (s.cosStruck.useful() < 1) letInPart++;
+            boolean ok = rel(s.rule, s.cosStruck.want()) <= TOL && s.delivered == s.bookDelivered;
+            String want = s.cosStruck.says();
             if (!ok && ruleOff++ == 0) firstRule = s.town + " m" + s.month + ": " + f(s.rule) + " against " + want + ", delivered " + f(s.delivered) + " against the book's " + f(s.bookDelivered);
-            // the month's redispatch, after the strike, started or stopped the coal plant: what the rule priced before P1-1's mend
+            // the month's redispatch, after the strike, started or stopped the coal plant: its running would price the month apart
             if ((s.coalKwh > 0) != s.latestCoalRan) {
                 turned++;
                 if (!ok) turnedOff++;
-                double redispatched = s.latestCoalRan ? s.latestCoalOffer / (1 - PowerDispatch.GRID_LOSSES) + s.wires : s.delivered > 0 ? s.cos / s.delivered : 0;
-                if (rel(redispatched, w) > TOL) turnedApart++;
+                if (rel(s.cosRedispatch.want(), s.cosStruck.want()) > TOL) turnedApart++;
                 if (turned == 1) firstTurned = s.town + " m" + s.month + ": the struck dispatch's coal plant " + (s.coalKwh > 0 ? "ran" : "did not run") + ", the redispatch's "
-                        + (s.latestCoalRan ? "ran at " + f(s.latestCoalOffer) : "did not") + "; the rule " + f(s.rule) + " against the struck dispatch's " + f(w) + ", the redispatch's " + f(redispatched);
+                        + (s.latestCoalRan ? "ran" : "did not") + "; the rule " + f(s.rule) + " against the struck dispatch's " + f(s.cosStruck.want()) + ", the redispatch's " + f(s.cosRedispatch.want());
             }
             if (s.shortMonth) {
                 shortMonths++;
                 if (!ok && shortOff++ == 0) firstShort = s.town + " m" + s.month + ": " + f(s.rule) + " against " + want;
-                if (s.ranPastGrid && s.offer < s.voll) shortUnder++;
             }
             if (!(s.rule < s.voll && s.tariff < s.voll) && deliveredOverVoll++ == 0)
-                firstOver = s.town + " m" + s.month + ": rule " + f(s.rule) + ", tariff " + f(s.tariff) + ", VOLL " + f(s.voll) + "; " + want
-                        + (s.ranPastGrid ? ", over the losses " + f(s.ranOffer / (1 - PowerDispatch.GRID_LOSSES)) + " and the wires " + f(s.wires) : "");
+                firstOver = s.town + " m" + s.month + ": rule " + f(s.rule) + ", tariff " + f(s.tariff) + ", VOLL " + f(s.voll) + "; " + want;
         }
-        check("(i) premise: the towns' struck dispatches saw the coal plant run as the dearest that ran, and months no plant past the founding grid ran",
-                coalPriced >= LIVE_MONTHS && fellBack >= 1, coalPriced + " priced at the coal plant of " + atOffer + " at an offer, " + fellBack + " not (" + stoodIdle + " of them it stood with kW)");
-        check("(i) every month of every town the rule's price is the offer of the dearest plant that ran in the dispatch the book struck, over the lines' losses and"
-                + " the wires a kWh; with none past the founding grid, the cost of service as kept over the kWh delivered; the kWh the struck book's served less the losses",
+        check("(i) premise: the towns' struck dispatches ran a plant past the founding grid, and months they ran none; the coal plant's capital carried in the months it ran",
+                ranOne >= LIVE_MONTHS && ranOne < months && coalCarried >= LIVE_MONTHS, ranOne + " of " + months + " ran one, the coal plant's capital in " + coalCarried);
+        check("(i) every month of every town the rule's price is the cost of service of the dispatch the book struck: the plants' payroll, what the plants"
+                + " that ran in it spent on their kWh, and the used and useful share of the plants' capital and repairs struck with it, over the kWh delivered,"
+                + " and the wires a kWh; the kWh the struck book's served less the losses",
                 ruleOff == 0, ruleOff + " of " + months + " off" + (ruleOff > 0 ? "; first " + firstRule : ""));
-        check("(i) premise: a month whose own redispatch, after the strike, starts or stops the coal plant, and prices it apart from the struck dispatch",
+        check("(i) premise: a month whose own redispatch, after the strike, starts or stops the coal plant, and whose running would price it apart from the struck dispatch",
                 turned >= 1 && turnedApart >= 1, turned + " such months, " + turnedApart + " priced apart; first " + firstTurned);
-        check("(i) ...and in those months the price, the kWh and the wires are the struck dispatch's, all three of one dispatch (REV-PW8's delta, P1-1)",
+        check("(i) ...and in those months the running, the kWh and the wires are the struck dispatch's, all of one dispatch (REV-PW8's delta, P1-1)",
                 turnedOff == 0, turnedOff + " of " + turned + " off");
         check("(i) premise: the dear town's struck dispatches had half-blocks short at VOLL", shortMonths >= 1, shortMonths + " short months");
-        check("(i) ...and in every short month the rule's energy is a plant's own offer that ran, never the short half-block's VOLL (REV-PW8's delta, P1-2)",
-                shortOff == 0, shortOff + " of " + shortMonths + " off, " + shortUnder + " of them at an offer under VOLL" + (shortOff > 0 ? "; first " + firstShort : ""));
+        check("(i) ...and in every short month the rule is the cost of service, which no short half-block's VOLL enters (REV-PW8's delta, P1-2)",
+                shortOff == 0, shortOff + " of " + shortMonths + " off" + (shortOff > 0 ? "; first " + firstShort : ""));
+        System.out.println("   (i) the months whose plants' capital was let in at part of it (the town standing more than its peak and reserve need): " + letInPart + " of " + months);
         System.out.println("   (i) the months whose delivered rule or tariff stands at VOLL's energy-only figure or past it: " + deliveredOverVoll + " of " + months
                 + (deliveredOverVoll > 0 ? "; first " + firstOver : ""));
 
@@ -982,68 +977,97 @@ public class HomePowerCheck {
         check("(j) ...and its tariff moves only in a month a case is heard: held through the test year whatever the month's rule price", changedUnheard == 0 && heldMonths >= RateCase.TEST_YEAR_MONTHS - 1,
                 changedUnheard + " moved unheard, " + heldMonths + " held");
 
-        // (k) the fallback: a founded city with no plant past the founding grid, and a Substation, so the wires carry a capital to recover
+        // (k) no plant: a founded city with no plant past the founding grid, and a Substation, so the wires carry a capital to recover
         Game bare = new Game(GameFiles.scratch("homepower-bare"));
         PowerPriceCheck.quietly(bare::newGame);
-        BuildingsTemplate substation = bare.getBuildingManager().getTemplateByName("Substation");
+        BuildingManager bareBm = bare.getBuildingManager();
+        BuildingsTemplate substation = bareBm.getTemplateByName("Substation");
         bare.setCashForTest(bare.getCash() + bare.quoteBuild(substation, 1).total);
         boolean wired = bare.buildStack(substation, 1, true) == Game.BuildResult.SUCCESS;
         UtilitiesHandler u = bare.getServicesManager().getUtilitiesHandler();
         RateCase interim = new RateCase();
-        boolean noOffer = true;
+        boolean noPlant = true;
         for (int i = 0; i < BARE_MONTHS; i++) {
             PowerPriceCheck.quietly(() -> bare.simulateMonths(1));
             interim.record(u.getTariffPricePerKwh() * u.getDeliveredKwh(), u.getDeliveredKwh());
-            noOffer &= !u.isTariffAtOffer() && u.getDearestOffer() == 0;
+            UtilitiesHandler.PlantCosts noneStruck = u.getStruckPlantCosts();
+            noPlant &= !u.isTariffAtOffer() && u.getPlantsRunning() == 0 && noneStruck != null && noneStruck.capital() == 0 && noneStruck.repairs() == 0;
         }
         double delivered = u.getDeliveredKwh(), cos = u.getCostOfServiceBeforeScarcity();
         Substations.Costs wires = u.getStruckBook().gridCosts;
         double cosWant = u.getElectricityPayroll() + u.getFuelBill() + u.getFuelFreight() + (wires == null ? 0 : wires.capital() + wires.repairs());
-        check("(k) premise: a founded city with no plant past the founding grid and a Substation stands no offer in any month, the grid delivered power,"
-                        + " and the cost of service as kept is above nothing",
-                wired && noOffer && delivered > 0 && cos > 0, f(delivered) + " kWh, cost " + f(cos));
-        check("(k) the rule falls back on the cost of service as kept over the kWh delivered", rel(u.getTariffPricePerKwh(), cos / delivered) <= TOL,
+        check("(k) premise: a founded city with no plant past the founding grid and a Substation runs none and stands none to carry a capital, in any month;"
+                        + " the grid delivered power, and the cost of service as kept is above nothing",
+                wired && noPlant && delivered > 0 && cos > 0, f(delivered) + " kWh, cost " + f(cos));
+        check("(k) the rule is then the cost of service as kept over the kWh delivered: the payroll and the wires", rel(u.getTariffPricePerKwh(), cos / delivered) <= TOL,
                 f(u.getTariffPricePerKwh()) + " against " + f(cos / delivered));
         check("(k) ...the payroll, the plants' fuel and its freight, and the wires' capital and repairs: the power bought of the works left out",
                 rel(cos, cosWant) <= TOL, f(cos) + " against " + f(cosWant) + " (bought " + f(u.getPowerBought()) + ")");
-        check("(k) the founded city's interim tariff is its months' fallback prices weighted by the kWh delivered", !bare.getHomePower().rateCase().heard()
+        check("(k) the founded city's interim tariff is its months' prices weighted by the kWh delivered", !bare.getHomePower().rateCase().heard()
                 && rel(bare.getHomePower().rateCase().tariff(), interim.tariff()) <= TOL, f(bare.getHomePower().rateCase().tariff()) + " against " + f(interim.tariff()));
 
-        // (l) only the wind ran past the founding grid: a zero offer is a marginal price, and the home pays the wires (REV-PW8's delta, P1-2)
-        BuildingsTemplate windFarm = bare.getBuildingManager().getTemplateByName("Wind Farm"), coalPlant = bare.getBuildingManager().getTemplateByName("Coal Power Plant");
-        UtilitiesHandler wind = handler(Map.of(windFarm, 1L), windFarm.getProduction1() / 2, null);
-        wind.strikePower();
-        RowRecordPair w = rows(wind.getStruckBook(), windFarm);
-        double windWires = wind.getStruckBook().transmissionPrice + wind.getStruckBook().distributionPrice;
-        check("(l) premise: the struck dispatch's wind farm ran at an offer of nothing, and no other plant past the founding grid ran",
-                w.plant != null && w.plant.kwh() > 0 && w.plant.marginal() == 0 && w.othersRan == 0 && windWires > 0,
-                (w.plant == null ? "no wind row" : f(w.plant.kwh()) + " kWh at " + f(w.plant.marginal())) + ", " + w.othersRan + " others ran, wires " + f(windWires));
-        check("(l) the rule is at the wind's offer, nothing: the home pays the wires a kWh alone, and the cost of service is not taken",
-                wind.isTariffAtOffer() && wind.getDearestOffer() == 0 && windFarm.getName().equals(wind.getDearestPlant()) && rel(wind.getTariffPricePerKwh(), windWires) <= TOL,
-                f(wind.getTariffPricePerKwh()) + " against the wires " + f(windWires) + " (at the offer " + wind.isTariffAtOffer() + ", " + wind.getDearestPlant() + ")");
+        // (l) a plant's capital: one Small Steam Station built in the bare city, and the plants' month read on the city standing still
+        BuildingsTemplate steam = bareBm.getTemplateByName("Small Steam Station"), coalPlant = bareBm.getTemplateByName("Coal Power Plant");
+        bare.setCashForTest(bare.getCash() + bare.quoteBuild(steam, 1).total);
+        boolean built = bare.buildStack(steam, 1, true) == Game.BuildResult.SUCCESS;
+        PowerPriceCheck.quietly(() -> bare.simulateMonths(1));
+        UtilitiesHandler.PlantCosts struckOne = u.getStruckPlantCosts(), one = UtilitiesHandler.plantCosts(bare);
+        double value = bare.getEconomyManager().withBuildersTax(bareBm.structureCost(steam));
+        double rate = bare.getBusinessInvestment().realTestRate(bare.getDebtManager().quoteRate(0, BuildAdvice.LIFE_MONTHS)), im = rate / 12;
+        double annuity = im > 0 ? value * im / (1 - Math.pow(1 + im, -BuildAdvice.LIFE_MONTHS)) : value / BuildAdvice.LIFE_MONTHS;
+        check("(l) premise: the bare city stands one Small Steam Station and no other plant, the debt market lends at a real rate above nothing,"
+                        + " and the month's strike struck the plant's capital",
+                built && plantsStanding(bare) == 1 && bareBm.getQuantity(steam.getId()) == 1 && rate > 0 && struckOne != null && struckOne.capital() > 0,
+                plantsStanding(bare) + " plants, rate " + f(rate) + ", struck " + (struckOne == null ? "none" : f(struckOne.capital())));
+        check("(l) the plants' capital a month is the plant's structure with the builders' tax, as a level annuity at the debt market's real rate over the"
+                        + " planner's life: more than its depreciation alone, less than its depreciation and a month's return on all of it",
+                rel(one.capital(), annuity) <= TOL && annuity > value / BuildAdvice.LIFE_MONTHS && annuity < value / BuildAdvice.LIFE_MONTHS + value * im,
+                f(one.capital()) + " against " + f(annuity) + " (value " + f(value) + ", depreciation " + f(value / BuildAdvice.LIFE_MONTHS) + ", a month's return " + f(value * im) + ")");
+        check("(l) ...its repairs a month of the share a year its template is charged", rel(one.repairs(), value * steam.repairsPerYear() / 12) <= TOL,
+                f(one.repairs()) + " against " + f(value * steam.repairsPerYear() / 12));
+        Cos oneCos = costOfService(u, false);
+        check("(l) the rule carries it: the plants' payroll, their running and the used and useful share of the capital and repairs struck, over the kWh delivered, and the wires",
+                rel(u.getTariffPricePerKwh(), oneCos.want()) <= TOL && u.getPlantsCostOfService() > oneCos.payroll() + oneCos.running(), f(u.getTariffPricePerKwh()) + " against " + oneCos.says());
 
-        // (m) a plant whose offer is past VOLL ran: the merit order runs it, and the rule takes its own offer (REV-PW8's delta, P1-2)
-        double vollKwh = PowerDispatch.VOLL_A_KWH, pastVoll = 2 * vollKwh / coalPlant.fuelPerKwh();
+        // (m) used and useful: the bare city overbuilt, twenty more stations than it needs; then a handler standing under its need
+        bare.setCashForTest(bare.getCash() + bare.quoteBuild(steam, OVERBUILT).total);
+        boolean overbuilt = bare.buildStack(steam, OVERBUILT, true) == Game.BuildResult.SUCCESS;
+        PowerPriceCheck.quietly(() -> bare.simulateMonths(1));
+        UtilitiesHandler.PlantCosts many = u.getStruckPlantCosts();
+        UtilitiesHandler.Book manyBook = u.getStruckBook();
+        double firmWant = u.getFoundingGridKw() + Math.max(0, u.getWorksPower()) + (OVERBUILT + 1) * steam.getProduction1();
+        double need = manyBook.askedKwh * (1 - PowerDispatch.GRID_LOSSES) / (manyBook.season * PowerDispatch.MONTH_HOURS) * PowerDispatch.PLAN_PEAK_HOUR * (1 + UtilitiesHandler.USEFUL_RESERVE);
+        Cos manyCos = costOfService(u, false);
+        check("(m) premise: the bare city stands " + (OVERBUILT + 1) + " Small Steam Stations, firm kW past its peak and reserve need",
+                overbuilt && bareBm.getQuantity(steam.getId()) == OVERBUILT + 1 && many != null && many.firmKw() > need && need > 0,
+                (many == null ? "none struck" : f(many.firmKw()) + " firm kW") + " against a need of " + f(need));
+        check("(m) the plants' capital and repairs are let in at the share the need is of the firm kW standing: the year's peak hour of the struck draw and"
+                        + " USEFUL_RESERVE over it, over the founding grid's, the works' and the stations' firm kW",
+                many != null && rel(many.firmKw(), firmWant) <= TOL && rel(u.getUsefulShare(), need / firmWant) <= TOL,
+                f(u.getUsefulShare()) + " against " + f(need / firmWant) + " (firm " + (many == null ? "none" : f(many.firmKw())) + " against " + f(firmWant) + ")");
+        check("(m) ...and the rule bills the homes the share let in alone, the rest left to the plants' owner",
+                many != null && rel(u.getTariffPricePerKwh(), manyCos.want()) <= TOL
+                        && rel(u.getPlantsCostOfService() - manyCos.payroll() - manyCos.running(), need / firmWant * (many.capital() + many.repairs())) <= TOL,
+                f(u.getTariffPricePerKwh()) + " against " + manyCos.says());
+        System.out.printf("   (m) the overbuilt city's plants' capital and repairs disallowed: %.1f%% of %s a month%n", 100 * (1 - u.getUsefulShare()),
+                many == null ? "none" : f(many.capital() + many.repairs()));
+        double vollKwh = PowerDispatch.VOLL_A_KWH;
         double draw = new UtilitiesHandler().getFoundingGridKw() + coalPlant.getProduction1() / 2;
-        UtilitiesHandler dearPlant = handler(Map.of(coalPlant, 1L), draw, pastVoll);
-        dearPlant.strikePower();
-        RowRecordPair d = rows(dearPlant.getStruckBook(), coalPlant);
-        UtilitiesHandler.Book dearBook = dearPlant.getStruckBook();
-        double dearOffer = d.plant == null ? Double.NaN : d.plant.marginal(), dearKwh = d.plant == null ? 0 : d.plant.kwh();
-        boolean clearedPast = false;
-        for (int h = 0; h < PowerDispatch.HALVES; h++) clearedPast |= dearBook.unserved[h] == 0 && dearBook.price[h] == dearOffer;
-        double dearWant = dearOffer / (1 - PowerDispatch.GRID_LOSSES) + dearBook.transmissionPrice + dearBook.distributionPrice;
-        check("(m) premise: the struck dispatch's coal plant ran at an offer past VOLL, and a served half-block cleared at it",
-                dearKwh > 0 && dearOffer >= vollKwh && clearedPast, f(dearKwh) + " kWh at " + f(dearOffer) + ", VOLL " + f(vollKwh));
-        check("(m) the rule takes the plant's own offer past VOLL, over the lines' losses, and the wires: a real plant that ran, not a short half-block",
-                dearPlant.isTariffAtOffer() && dearPlant.getDearestOffer() == dearOffer && rel(dearPlant.getTariffPricePerKwh(), dearWant) <= TOL,
-                f(dearPlant.getTariffPricePerKwh()) + " against " + f(dearWant));
+        UtilitiesHandler under = handler(Map.of(coalPlant, 1L), draw, 0.5 * vollKwh / coalPlant.fuelPerKwh());
+        UtilitiesHandler.PlantCosts small = new UtilitiesHandler.PlantCosts(1_000, 100, 1);
+        under.setPlantCostSource(() -> small);
+        under.strikePower();
+        Cos underCos = costOfService(under, false);
+        check("(m) a city standing under its peak and reserve need lets all of the plants' capital and repairs in",
+                under.getUsefulShare() == 1 && rel(under.getTariffPricePerKwh(), underCos.want()) <= TOL
+                        && rel(under.getPlantsCostOfService() - underCos.payroll() - underCos.running(), 1_100) <= TOL,
+                "share " + f(under.getUsefulShare()) + ", " + f(under.getTariffPricePerKwh()) + " against " + underCos.says());
 
-        // (n) a plant starts, then stops, running between the strike and the month's redispatch (REV-PW8's delta, P1-1): the rule, the kWh and
-        // the wires stay the struck dispatch's; the fallback is given a cost of service, so the two dispatches price apart
-        double coalOffer = 0.5 * vollKwh;
-        UtilitiesHandler turn = handler(Map.of(), draw, coalOffer / coalPlant.fuelPerKwh());
-        turn.setFuelPaid(1_000, 0, 0);
+        // (n) a plant starts, then stops, running between the strike and the month's redispatch (REV-PW8's delta, P1-1): the rule, its
+        // running, the kWh and the wires stay the struck dispatch's, the plants' capital struck with it
+        UtilitiesHandler turn = handler(Map.of(), draw, 0.5 * vollKwh / coalPlant.fuelPerKwh());
+        UtilitiesHandler.PlantCosts heldCosts = new UtilitiesHandler.PlantCosts(1_000, 100, coalPlant.getProduction1());
+        turn.setPlantCostSource(() -> heldCosts);
         turn.strikePower();
         turn.setPlants(Map.of(coalPlant, 1L));
         turn.updateEnergyRatio();
@@ -1051,36 +1075,86 @@ public class HomePowerCheck {
         PowerDispatch.Row started = null;
         for (PowerDispatch.Row r : turn.getLatestRows()) if (r.fuel == Good.THERMAL_COAL) started = r;
         double struckKwh = before.servedKwh * (1 - PowerDispatch.GRID_LOSSES), redispatchedKwh = turn.getLatestMonth().servedKwh * (1 - PowerDispatch.GRID_LOSSES);
-        double startWant = turn.getCostOfServiceBeforeScarcity() / struckKwh, startOffer = started == null ? 0 : started.marginal / (1 - PowerDispatch.GRID_LOSSES) + before.transmissionPrice + before.distributionPrice;
-        check("(n) premise: a plant starts: the struck dispatch ran none past the founding grid and left load short, the redispatch runs the coal plant and serves more",
-                rows(before, coalPlant).othersRan == 0 && started != null && started.kwh > 0 && redispatchedKwh > struckKwh && rel(startOffer, startWant) > TOL,
-                f(struckKwh) + " kWh delivered struck, " + f(redispatchedKwh) + " redispatched; the coal plant's price " + f(startOffer) + " against the fallback " + f(startWant));
-        check("(n) ...and the rule is the struck dispatch's, the cost of service as kept over its kWh, the kWh its own: not the redispatch's coal plant",
-                !turn.isTariffAtOffer() && turn.getDearestOffer() == 0 && turn.getDeliveredKwh() == struckKwh && rel(turn.getTariffPricePerKwh(), startWant) <= TOL,
-                f(turn.getTariffPricePerKwh()) + " against " + f(startWant) + ", " + f(turn.getDeliveredKwh()) + " kWh against " + f(struckKwh));
+        Cos startStruck = costOfService(turn, false), startRe = costOfService(turn, true);
+        check("(n) premise: a plant starts: the struck dispatch ran none past the founding grid and left load short, the redispatch runs the coal plant and serves more,"
+                        + " its running pricing the month apart",
+                rows(before, coalPlant).othersRan == 0 && started != null && started.kwh > 0 && redispatchedKwh > struckKwh && rel(startRe.want(), startStruck.want()) > TOL,
+                f(struckKwh) + " kWh delivered struck, " + f(redispatchedKwh) + " redispatched; " + startRe.says() + " against " + startStruck.says());
+        check("(n) ...and the rule is the struck dispatch's: no plant's running, the plants' capital struck with it, over its own kWh: not the redispatch's coal plant",
+                turn.getPlantsRunning() == 0 && turn.getStruckPlantCosts() == heldCosts && turn.getDeliveredKwh() == struckKwh && rel(turn.getTariffPricePerKwh(), startStruck.want()) <= TOL,
+                f(turn.getTariffPricePerKwh()) + " against " + startStruck.says() + ", " + f(turn.getDeliveredKwh()) + " kWh against " + f(struckKwh));
         turn.strikePower();
         turn.setPlants(Map.of());
         turn.updateEnergyRatio();
         UtilitiesHandler.Book ran = turn.getStruckBook();
         RowRecordPair c = rows(ran, coalPlant);
         double ranKwh = ran.servedKwh * (1 - PowerDispatch.GRID_LOSSES), stoppedKwh = turn.getLatestMonth().servedKwh * (1 - PowerDispatch.GRID_LOSSES);
-        double stopWant = c.plant == null ? Double.NaN : c.plant.marginal() / (1 - PowerDispatch.GRID_LOSSES) + ran.transmissionPrice + ran.distributionPrice;
         boolean stopped = true;
         for (PowerDispatch.Row r : turn.getLatestRows()) stopped &= r.fuel != Good.THERMAL_COAL;
-        check("(n) premise: the plant stops: the struck dispatch ran the coal plant, the redispatch has none past the founding grid and serves less",
-                c.plant != null && c.plant.kwh() > 0 && stopped && stoppedKwh < ranKwh, f(ranKwh) + " kWh delivered struck, " + f(stoppedKwh) + " redispatched");
-        check("(n) ...and the rule is still the struck dispatch's: the coal plant's offer over the losses and its wires, at its kWh, not the redispatch's fallback",
-                c.plant != null && turn.isTariffAtOffer() && turn.getDearestOffer() == c.plant.marginal() && turn.getDeliveredKwh() == ranKwh && rel(turn.getTariffPricePerKwh(), stopWant) <= TOL,
-                f(turn.getTariffPricePerKwh()) + " against " + f(stopWant) + ", " + f(turn.getDeliveredKwh()) + " kWh against " + f(ranKwh));
-        // ...and the struck plant crosses a save: the power state through Gson, as DataSave writes it, restored on a fresh handler
+        Cos stopStruck = costOfService(turn, false), stopRe = costOfService(turn, true);
+        check("(n) premise: the plant stops: the struck dispatch ran the coal plant, the redispatch has none past the founding grid and serves less, pricing apart",
+                c.plant != null && c.plant.kwh() > 0 && stopped && stoppedKwh < ranKwh && rel(stopRe.want(), stopStruck.want()) > TOL,
+                f(ranKwh) + " kWh delivered struck, " + f(stoppedKwh) + " redispatched");
+        check("(n) ...and the rule is still the struck dispatch's: the coal plant's kWh at its offer in it, at its kWh, not the redispatch's",
+                c.plant != null && rel(turn.getPlantsRunning(), c.plant.kwh() * c.plant.marginal()) <= TOL && turn.getDeliveredKwh() == ranKwh
+                        && rel(turn.getTariffPricePerKwh(), stopStruck.want()) <= TOL,
+                f(turn.getTariffPricePerKwh()) + " against " + stopStruck.says() + ", " + f(turn.getDeliveredKwh()) + " kWh against " + f(ranKwh));
+        // ...and the struck month crosses a save: the power state through Gson, as DataSave writes it, restored on a fresh handler
         com.google.gson.Gson gson = new com.google.gson.Gson();
         UtilitiesHandler reloaded = new UtilitiesHandler();
         reloaded.restorePowerState(gson.fromJson(gson.toJson(turn.toPowerState()), UtilitiesHandler.PowerState.class));
-        check("(n) the struck plant crosses a save: a fresh handler restored from the power state through Gson reads the same rule, offer and plant",
-                reloaded.isTariffAtOffer() && reloaded.getDearestOffer() == turn.getDearestOffer() && coalPlant.getName().equals(reloaded.getDearestPlant())
+        check("(n) the struck month crosses a save: a fresh handler restored from the power state through Gson reads the same rule, running and plants' capital",
+                reloaded.getPlantsRunning() == turn.getPlantsRunning() && heldCosts.equals(reloaded.getStruckPlantCosts()) && coalPlant.getName().equals(reloaded.getDearestPlant())
                         && reloaded.getTariffPricePerKwh() == turn.getTariffPricePerKwh(),
-                f(reloaded.getTariffPricePerKwh()) + " against " + f(turn.getTariffPricePerKwh()) + " (" + reloaded.getDearestPlant() + ")");
+                f(reloaded.getTariffPricePerKwh()) + " against " + f(turn.getTariffPricePerKwh()) + " (" + reloaded.getStruckPlantCosts() + ")");
         sectionEnd();
+    }
+
+    /** Small Steam Stations (m) builds past the bare city's one, standing it well past its peak and reserve need. */
+    static final long OVERBUILT = 20;
+
+    /** The homes' tariff's rule restated from a struck book (2026-12-09): its plants' payroll, their running, the useful share, their capital and repairs, and the rule. */
+    record Cos(double payroll, double running, double useful, double capital, double delivered, double wires, double want) {
+        String says() {
+            return f(want) + " (payroll " + f(payroll) + ", running " + f(running) + ", capital and repairs " + f(capital) + " at " + f(useful)
+                    + ", over " + f(delivered) + " kWh, wires " + f(wires) + ")";
+        }
+    }
+
+    /**
+     * The homes' tariff's rule restated from the book a handler struck (the orchestrator's call, 2026-12-09): the electricity payroll less
+     * the wires' posts; what the plants that ran past the founding grid and the works spent on their kWh, each row's kWh at its offer (a
+     * station's at its upkeep in city money), read off the struck dispatch's rows, or with `redispatch` off the month's latest rows; the
+     * standing plants' capital and repairs struck, at the share the struck draw's peak hour and USEFUL_RESERVE are of their firm kW (at
+     * most all); over the struck kWh delivered; and the struck wires a kWh.
+     */
+    static Cos costOfService(UtilitiesHandler u, boolean redispatch) {
+        UtilitiesHandler.Book book = u.getStruckBook();
+        double payroll = Math.max(0, u.getElectricityPayroll() - (book.gridCosts == null ? 0 : book.gridCosts.payroll())), running = 0;
+        if (redispatch) {
+            for (PowerDispatch.Row r : u.getLatestRows())
+                if (r.kwh > 0 && !UtilitiesHandler.WORKS_ROW.equals(r.name) && !UtilitiesHandler.GRID_ROW.equals(r.name))
+                    running += r.kwh * (r.kind == PowerDispatch.Kind.HYDRO ? r.upkeepPerKwh * u.exchangeRate() : r.marginal);
+        } else if (book.dispatch != null) {
+            for (UtilitiesHandler.RowRecord r : book.dispatch.rows())
+                if (r.kwh() > 0 && r.id() != UtilitiesHandler.WORKS_ID && r.id() != UtilitiesHandler.GRID_ID)
+                    running += r.kwh() * (r.kind() == PowerDispatch.Kind.HYDRO ? r.upkeepPerKwh() * u.exchangeRate() : r.marginal());
+        }
+        UtilitiesHandler.PlantCosts p = book.plantCosts;
+        double draw = book.season > 0 ? book.askedKwh * (1 - PowerDispatch.GRID_LOSSES) / (book.season * PowerDispatch.MONTH_HOURS) : 0;
+        double useful = p == null || !(p.firmKw() > 0) ? 1 : Math.min(1, draw * PowerDispatch.PLAN_PEAK_HOUR * (1 + UtilitiesHandler.USEFUL_RESERVE) / p.firmKw());
+        double capital = p == null ? 0 : p.capital() + p.repairs(), delivered = book.servedKwh * (1 - PowerDispatch.GRID_LOSSES);
+        double wires = book.transmissionPrice + book.distributionPrice;
+        return new Cos(payroll, running, useful, capital, delivered, wires, delivered > 0 ? (payroll + running + useful * capital) / delivered + wires : 0);
+    }
+
+    /** How many plants past the substations a city stands, as the merit order runs them. */
+    static long plantsStanding(Game g) {
+        long n = 0;
+        BuildingManager bm = g.getBuildingManager();
+        for (BuildingsTemplate t : bm.getTemplates())
+            if (t.getCategory() == BuildingType.ELECTRICITY && !Substations.isSubstation(t)) n += bm.getQuantity(t.getId());
+        return n;
     }
 
     /** The plant's row in a struck book's dispatch, and how many other rows past the founding grid and the works made kWh. */

@@ -517,7 +517,7 @@ public class UtilitiesHandler {
     /** The founding tariff a kW a month, D$10 at the founding's level, held by the struck book until a month has cleared (the tariff the game had before PW1). */
     public static final double FOUNDING_TARIFF = .01 * PriceLevel.FACTOR;
 
-    private static final String WORKS_ROW = "works", GRID_ROW = "grid";
+    static final String WORKS_ROW = "works", GRID_ROW = "grid";
 
     /** What a short half-block clears at, and what the long and the street wires charge a kWh delivered: city money, struck by seedConstants(). */
     private double voll = PowerDispatch.VOLL_A_KWH, transmission = PowerDispatch.TRANSMISSION_A_KWH, distribution = PowerDispatch.DISTRIBUTION_A_KWH;
@@ -549,6 +549,11 @@ public class UtilitiesHandler {
 
     /** Real city grid costs; a bare dispatch fixture without a city keeps its unconstrained wires. */
     public void setGridCostSource(Supplier<Substations.Costs> source) { gridCostSource = source; }
+
+    private Supplier<PlantCosts> plantCostSource;
+
+    /** The standing plants' capital, repairs and firm kW, read at each strike for the homes' tariff (PW8, plantCosts()); a bare fixture without a city has none. */
+    public void setPlantCostSource(Supplier<PlantCosts> source) { plantCostSource = source; }
 
     /* ----- THE WATER'S POWER (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price") -----
      *
@@ -800,7 +805,7 @@ public class UtilitiesHandler {
         return Double.isFinite(v) && v > 0 ? v : 0;
     }
 
-    private double exchangeRate() {
+    double exchangeRate() {
         return exchangeRateSource != null ? exchangeRateSource.getAsDouble() : 1;
     }
 
@@ -879,12 +884,19 @@ public class UtilitiesHandler {
         public Substations.Costs gridCosts;
         /**
          * The dearest plant that ran in this dispatch (kWh made), past the founding grid and the works: whether one did, its offer, city
-         * money a kWh made (zero a valid one, at or past VOLL its own), and its name. Struck with the kWh and the wires, so the homes'
-         * tariff prices a month's kWh at that month's offer (PW8; REV-PW8's delta, P1-1). A save from before PW8 reads none until the next strike.
+         * money a kWh made (zero a valid one, at or past VOLL its own), and its name. An observation since the homes' tariff is the cost
+         * of service (PW8, 2026-12-09): LongPlaytest names the plant. A save from before PW8 reads none until the next strike.
          */
         public boolean dearestRan;
         public double dearestOffer;
         public String dearestPlant;
+        /**
+         * The homes' cost of service struck with this dispatch (PW8): what the plants that ran spent on the kWh they made, city money
+         * (each fuelled row's kWh at its offer, the fuel, its freight and the variable upkeep; a station's at its upkeep), and the
+         * standing plants' capital, repairs and firm kW at the strike (plantCosts()). A save from before it reads none until the next strike.
+         */
+        public double plantsRunning;
+        public PlantCosts plantCosts;
 
         /** The book before any month has cleared: the founding tariff, ratio 1, nothing made. */
         public static Book founding() {
@@ -909,6 +921,7 @@ public class UtilitiesHandler {
             b.gridCosts = gridCosts;
             b.transmissionPrice = transmissionPrice; b.distributionPrice = distributionPrice;
             b.dearestRan = dearestRan; b.dearestOffer = dearestOffer; b.dearestPlant = dearestPlant;
+            b.plantsRunning = plantsRunning; b.plantCosts = plantCosts;
             return b;
         }
     }
@@ -916,6 +929,8 @@ public class UtilitiesHandler {
     private static void scale(Book b, double scale) {
         if (b.gridCosts != null) b.gridCosts = b.gridCosts.scaled(scale);
         b.transmissionPrice *= scale; b.distributionPrice *= scale; b.dearestOffer *= scale;
+        b.plantsRunning *= scale;
+        if (b.plantCosts != null) b.plantCosts = b.plantCosts.scaled(scale);
         if (b.dispatch != null) b.dispatch = b.dispatch.scaled(scale);
         b.energyPrice *= scale; b.commercePrice *= scale; b.industryPrice *= scale; b.worksPrice *= scale;
         for (int s = 0; s < b.price.length; s++) b.price[s] *= scale;
@@ -930,6 +945,7 @@ public class UtilitiesHandler {
         b.dispatch = latestRecord;
         b.struckMonth = observationMonth == null ? -1 : observationMonth.getAsInt();
         b.gridCosts = latestGridCosts;
+        b.plantCosts = plantCostSource == null ? null : plantCostSource.get();
         double wires = latestGridCosts != null && m.servedKwh > 0
                 ? latestGridCosts.total() / (m.servedKwh * (1 - PowerDispatch.GRID_LOSSES)) : 0;
         double longWires = latestGridCosts == null ? transmission : wires * Substations.TRANSMISSION_SHARE;
@@ -956,9 +972,10 @@ public class UtilitiesHandler {
             }
             if (r.fuel != null && r.fuelUnits > 0) b.fuel.merge(r.fuel.name(), r.fuelUnits, Double::sum);
             b.upkeepWorld += r.kwh * r.upkeepPerKwh;
-            // The homes' tariff's plant: every plant that ran counts at its own offer, the wind's zero and an offer at or past VOLL with them.
-            if (r.kwh > 0 && !GRID_ROW.equals(r.name) && !WORKS_ROW.equals(r.name) && (!b.dearestRan || r.marginal > b.dearestOffer)) {
-                b.dearestRan = true; b.dearestOffer = r.marginal; b.dearestPlant = r.name;
+            // The homes' cost of service: what each plant that ran spent on its kWh (PW8), and the dearest of them, an observation.
+            if (r.kwh > 0 && !GRID_ROW.equals(r.name) && !WORKS_ROW.equals(r.name)) {
+                b.plantsRunning += r.kwh * (r.kind == PowerDispatch.Kind.HYDRO ? r.upkeepPerKwh * exchangeRate() : r.marginal);
+                if (!b.dearestRan || r.marginal > b.dearestOffer) { b.dearestRan = true; b.dearestOffer = r.marginal; b.dearestPlant = r.name; }
             }
         }
         b.cleared = true;
@@ -1003,28 +1020,102 @@ public class UtilitiesHandler {
     public double getIndustryPricePerWatt() { return struck.industryPrice; }
 
     /**
-     * What a kWh delivered costs on the homes' tariff's rule, city money, the figure the yearly rate case is heard on (PW8, RateCase;
-     * the orchestrator's call (C), 2026-12-08): the energy at the offer of the dearest plant that ran in the month last struck, past the
-     * founding grid and the works, over the lines' losses, plus the long and the street wires a kWh as commerce pays them; the offer, the
-     * kWh and the wires all of the one dispatch the book struck (REV-PW8's delta, P1-1). A plant that ran counts at its offer, zero
-     * included: a month only the wind, the sun or the water ran prices the energy at nothing and the home pays the wires. A real plant
-     * that ran counts at its own offer even at or past VOLL (the merit order runs it, PowerDispatch.dispatch()); the shortage's VOLL, a
-     * short half-block's price, is no plant's offer and never the energy. A marginal-cost tariff, Boiteux's, on which EDF set its Tarif
-     * Vert from 1956: the cost of the marginal plant, the one that clears the last kWh, not the accounts. WHY not the dearest standing
-     * (the call's first form): an idle reserve's offer never clears, and priced at it a modern year's homes paid 4.0-7.4% of their
-     * spending against the CEX's 2.3% (PW8 notes, 7). WHY not the accounts: the game's plants and founding grid carry no capital, so a
-     * cost of service as kept prices most kWh at nothing where a real one recovers the plants' depreciation and return; and the power
-     * bought of the works is bought at the clearing price, VOLL's blocks with it. Only when no plant past the founding grid ran does the
-     * rule fall back on the cost of service as kept, the scarcity left out (getCostOfServiceBeforeScarcity()), over the kWh delivered;
-     * nothing if none was. isTariffAtOffer() says which.
+     * The margin over the year's peak hour a commission lets into the homes' rate base (PW8, the orchestrator's call of 2026-12-09):
+     * plant used and useful in serving the load earns its depreciation and return, and the rest is disallowed, its owner bearing it
+     * (Bonbright, Principles of Public Utility Rates, 1961, the used-and-useful test); the load's need is its peak and the planning
+     * reserve, NERC's 15% reference margin level, the planner's own reserve test (PowerDispatch.RESERVE).
      */
-    public double getTariffPricePerKwh() {
-        if (struck.dearestRan) return struck.dearestOffer / (1 - PowerDispatch.GRID_LOSSES) + struck.transmissionPrice + struck.distributionPrice;
-        double kwh = getDeliveredKwh();
-        return kwh > 0 ? getCostOfServiceBeforeScarcity() / kwh : 0;
+    public static final double USEFUL_RESERVE = PowerDispatch.RESERVE;
+
+    /**
+     * The standing plants' month for the homes' cost of service (PW8), city money: their capital recovered as a level annuity, their
+     * repairs, and the firm kW the city stands against its peak (the founding grid, the works and the plants at their credit).
+     */
+    public record PlantCosts(double capital, double repairs, double firmKw) {
+        PlantCosts scaled(double scale) { return new PlantCosts(capital * scale, repairs * scale, firmKw); }
     }
 
-    /** True when getTariffPricePerKwh() is the dearest plant's offer and the wires (a plant past the founding grid ran); false when it falls back on the cost of service. */
+    /**
+     * What plantCosts holds for a city (PW8). The game keeps no book and no age for a plant, so its rate base is its replacement cost:
+     * every standing plant past the substations (what the merit order runs, ServicesManager) at its structure with the builders' tax,
+     * as Substations.costs() values the wires. Over BuildAdvice.lifeFactorAsPriced() months it is a level annuity at the planner's real
+     * rate over its life, the capital the planner weighed when it built the plant: the depreciation and a return on the declining book,
+     * averaged over the life (a real rate on a book at today's prices; a nominal one would count the inflation twice). Its repairs at
+     * repairsPerYear(), as the wires'. The firm kW: the founding grid's, the works' and each plant's production1 at its credit at the
+     * city's variable share (BuildAdvice's firm supply, before the posts' fill: the rate base is the plant, not its shift).
+     */
+    public static PlantCosts plantCosts(Game game) {
+        BuildingManager bm = game.getBuildingManager();
+        double life = BuildAdvice.lifeFactorAsPriced(game), share = BuildAdvice.variableShare(game, Map.of());
+        double value = 0, repairs = 0, firm = 0;
+        for (BuildingsTemplate t : bm.getTemplates()) {
+            if (t.getCategory() != BuildingType.ELECTRICITY || Substations.isSubstation(t)) continue;
+            long n = bm.getQuantity(t.getId());
+            if (n <= 0) continue;
+            double v = n * game.getEconomyManager().withBuildersTax(bm.structureCost(t));
+            value += v;
+            repairs += v * t.repairsPerYear() / 12;
+            firm += n * t.getProduction1() * BuildAdvice.credit(game, t, share);
+        }
+        UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
+        firm += u.getFoundingGridKw() + Math.max(0, u.getWorksPower());
+        return new PlantCosts(life > 0 ? value / life : 0, repairs, firm);
+    }
+
+    /**
+     * What a kWh delivered costs on the homes' tariff's rule, city money, the figure the yearly rate case is heard on (PW8, RateCase;
+     * the orchestrator's call of 2026-12-09, replacing (C)'s price level). It is the cost of service: a revenue requirement over the kWh
+     * sold, as a commission sets a residential rate, the running costs, the depreciation and a return on the rate base over the kWh
+     * (Bonbright, Principles of Public Utility Rates, 1961; a return that keeps the utility's credit, FPC v. Hope Natural Gas Co., 320
+     * U.S. 591, 1944; Boiteux's Tarif Vert for EDF priced the long-run development cost, not the year's dearest offer). Here: the
+     * plants' month (getPlantsCostOfService()) over the kWh delivered, which puts it over the lines' losses, plus the long and the
+     * street wires a kWh as commerce pays them; all of the one dispatch the book struck, the plants' capital struck with it. A short
+     * half-block's VOLL is no cost of the utility's and never in it. Nothing with no kWh delivered. WHY not the offer of the dearest
+     * plant that ran, call (C) of 2026-12-08: with a Small Steam Station at the margin it set the tariff at 1.66-1.82x the kept cost,
+     * and the young city paid the modern share of its spending from 1970 (PW8 notes, 12).
+     */
+    public double getTariffPricePerKwh() {
+        double kwh = getDeliveredKwh();
+        return kwh > 0 ? getPlantsCostOfService() / kwh + struck.transmissionPrice + struck.distributionPrice : 0;
+    }
+
+    /**
+     * The month's cost of service past the wires, city money (PW8): the plants' payroll (the electricity payroll less the grid units'
+     * posts, which the wires carry), what the plants that ran spent on their kWh in the struck dispatch (Book.plantsRunning), and the
+     * used and useful share (getUsefulShare()) of the standing plants' capital and repairs struck with it. The founding grid makes its
+     * kWh at nothing, and the power bought of the works is left out, bought at the clearing price, VOLL's blocks with it; the kWh of both
+     * are in the kWh delivered.
+     */
+    public double getPlantsCostOfService() {
+        Substations.Costs wires = struck.gridCosts;
+        PlantCosts p = struck.plantCosts;
+        double payroll = Math.max(0, getElectricityPayroll() - (wires == null ? 0 : wires.payroll()));
+        return payroll + struck.plantsRunning + (p == null ? 0 : getUsefulShare() * (p.capital() + p.repairs()));
+    }
+
+    /**
+     * The share of the standing plants' capital and repairs let into the cost of service (PW8): the year's peak hour of the draw the
+     * book struck, with USEFUL_RESERVE over it, over the firm kW the city stood at the strike, at most all of it; 1 with no plant costs
+     * struck. A city that stands more than its load needs bills its homes for the need's share alone.
+     */
+    public double getUsefulShare() {
+        PlantCosts p = struck.plantCosts;
+        if (p == null || !(p.firmKw() > 0)) return 1;
+        return Math.min(1, getStruckDrawKw() * PowerDispatch.PLAN_PEAK_HOUR * (1 + USEFUL_RESERVE) / p.firmKw());
+    }
+
+    /** The draw the struck dispatch served from, the year's mean kW at the meter: the kWh it asked less the losses, over its season and the month's hours (the blocks' loads average 1). */
+    public double getStruckDrawKw() {
+        return struck.season > 0 ? struck.askedKwh * (1 - PowerDispatch.GRID_LOSSES) / (struck.season * PowerDispatch.MONTH_HOURS) : 0;
+    }
+
+    /** The standing plants' capital, repairs and firm kW struck with the book (PW8); null before a city's first strike, in a save from before it, or with no city. */
+    public PlantCosts getStruckPlantCosts() { return struck.plantCosts; }
+
+    /** What the plants that ran spent on the kWh they made in the struck dispatch, city money (PW8, Book.plantsRunning). */
+    public double getPlantsRunning() { return struck.plantsRunning; }
+
+    /** True when a plant past the founding grid and the works ran in the struck dispatch: an observation since the tariff is the cost of service (PW8), getDearestOffer() its dearest offer. */
     public boolean isTariffAtOffer() { return struck.dearestRan; }
 
     /**
@@ -1040,9 +1131,8 @@ public class UtilitiesHandler {
 
     /**
      * The month's cost of service as kept, the power bought of the works left out, city money: the payroll (the grid units' posts in it),
-     * the plants' fuel and upkeep and the fuel's freight, and the wires' capital and repairs the treasury carries (Substations.Costs).
-     * The tariff falls back on it only while no plant past the founding grid ran: every kWh then came of the founding grid or the works,
-     * at nothing or at a short half-block's VOLL, the purchased power scarcity all of it.
+     * the plants' fuel and upkeep as paid and the fuel's freight, and the wires' capital and repairs the treasury carries
+     * (Substations.Costs); the plants' capital out. What LongPlaytest prints the homes' tariff against (PW8).
      */
     public double getCostOfServiceBeforeScarcity() {
         Substations.Costs wires = struck.gridCosts;
