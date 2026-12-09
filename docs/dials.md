@@ -5415,8 +5415,8 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 616 | `BottomConsole.ADVICE_HEAD` | `"THE ADVICE", LAST_HEAD = "YOUR LAST"` | The two groups' captions. |
 | 833 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
 | 850 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facili...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
-| 1193 | `BottomConsole.CHOOSE` | `"Choose this wing and its figures"` | The chooser's words, which its tip and its accessible text say. |
-| 1196 | `BottomConsole.CLOSE` | `"Close onto the map"` | A card's close, which its tip and its accessible text say. |
+| 1201 | `BottomConsole.CHOOSE` | `"Choose this wing and its figures"` | The chooser's words, which its tip and its accessible text say. |
+| 1204 | `BottomConsole.CLOSE` | `"Close onto the map"` | A card's close, which its tip and its accessible text say. |
 
 ### Branding.java ([map](map/Branding.md))
 

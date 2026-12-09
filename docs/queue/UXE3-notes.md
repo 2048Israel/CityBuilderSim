@@ -103,7 +103,7 @@ The tightened normal-resize probe exposed a second part of the same boundary: at
 An initial scratch diagnostic omitted the standard unfolded debt-left setup and returned full0/min0. It was rejected as an uncaused fixture; the helper reran with full5/min324 and325.6. The delivered DrawnEdgeCheck always supplies the correct debt-left setup and asserts all five minima, so no assertion or premise was weakened.
 
 
-## Final validation of the delta
+## Validation before the second review
 
 Final production source is `2722c226e`. The final `--fast` passed (compile86s, Stale0 firm/257 soft). The final pick is **BorrowScreenCheck DrawnEdgeCheck TimingCheck**, with matching KeptTimingCheck explicitly **SKIPPED soft timing** (no measured performance pass): **4 passed / 0 failed**, suite355s, exit0. The final UiSteadyCheck including ConsoleBench passed, exit0,518.0s (wrapper535s). The final KeptCheck returned only the same two inherited KPB1 rows, wrapper exit3 (raw harness exit2),665.6s (wrapper682s). Source remained frozen for these runs. Their wrappers and suites are retained under `docs/studies/uxe3/checks/final-*`. Reservations were released between runs; final supervisors completed.
 
@@ -116,17 +116,35 @@ The settled pair completed normally: supervisor24340; main-overlay javac33056 at
 
 The closed [final summary](../studies/uxe3/checks/final-summary.txt) records the exact fit5/narrow4 values at both scales, all4 after FAULTS[], byte-equal CITY records, and exactly2 admitted KPB1 rows. Picked executed timings were DrawnEdgeCheck350.5s, BorrowScreenCheck215.8s and TimingCheck3.1s on the box; its resource guard held two starts for CPU admission. KeptTimingCheck's0.0s slot was explicitly skipped under the existing soft policy. No new red or raised budget was accepted. All helpers' turns and owned jobs completed before handoff.
 
-## Handoff
+## First-review handoff
 
 The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh delta pick is BorrowScreenCheck, DrawnEdgeCheck and TimingCheck (not ALL). Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.
 
 ## Second review delta: integer device-pixel budgets
 
-REV-UXE3 found a remaining exact-fit rejection at150% on `0cb6577e6`: the five snapped complete minima total485 device pixels, but iterative logical-width addition yields323.33333333333337 against room323.3333333333333. The allocation, FX-thread repack, first-figure rule, cleanup and original guards passed its delta review.
+REV-UXE3 found a remaining exact-fit rejection at 150% on `0cb6577e6`: the five snapped complete minima total 485 device pixels, but iterative logical-width addition yields 323.33333333333337 against room 323.3333333333333. The allocation, FX-thread repack, first-figure rule, cleanup and original guards passed its delta review.
 
-? Extend the existing threshold bench to150%, and compare its independently measured actual complete cell minima and actual room in integer device pixels. At100%, retain box1466. At150%, box1600 and the existing construction panel's645.2 preferred width exercise the literal available353.4 through the free-width constraint; share-limited multiplication skips that literal by one ULP. The bench restores the panel's visibility/width as well as the Window scale and console box. No figure-count-dependent fixture selection or tolerance is used.
+? Extend the existing threshold bench to 150%, and compare its independently measured actual complete cell minima and actual room in integer device pixels. At 100%, retain box 1466. At 150%, box 1600 and the existing construction panel's 645.2 preferred width exercise the literal available 353.4 through the free-width constraint; share-limited multiplication skips that literal by one ULP. The bench restores the panel's visibility/width as well as the Window scale and console box. No figure-count-dependent fixture selection or tolerance is used.
 
-The new check is **red on unchanged production `0cb6577e6`**: exactly one failed assertion,150% exact fit keeps all five including YOUR RATE. The literal353.4 premise,485-pixel minima/room and484-pixel narrow room all pass;100% and125% stay green. [Red wrapper](../studies/uxe3/checks/review-150-red.txt), [suite](../studies/uxe3/checks/review-150-red-suite.txt). Raw log remains at `target/uxe3/red-150-exact/DrawnEdgeCheck.log`. Wrapper35384 / MSYS129822, admitted47.66%, local compile85s, box compile12s, box return369s; exit4, Stale0 firm/257 soft, reservation released. The first calibration run used a share-limited box and reported353.40000000000003; it also exposed the same485-pixel rejection, but its raw-literal premise failed and that calibration was replaced before the production mend. No assertion was relaxed.
+The new check is **red on unchanged production `0cb6577e6`**: exactly one failed assertion,150% exact fit keeps all five including YOUR RATE. The literal 353.4 premise,485-pixel minima/room and 484-pixel narrow room all pass; 100% and 125% stay green. [Red wrapper](../studies/uxe3/checks/review-150-red.txt), [suite](../studies/uxe3/checks/review-150-red-suite.txt). Raw log remains at `target/uxe3/red-150-exact/DrawnEdgeCheck.log`. Wrapper 35384 / MSYS 129822, admitted 47.66%, local compile 85s, box compile 12s, box return 369s; exit 4, Stale 0 firm/257 soft, reservation released. The first calibration run used a share-limited box and reported 353.40000000000003; it also exposed the same 485-pixel rejection, but its raw-literal premise failed and that calibration was replaced before the production mend. No assertion was relaxed.
+
+? Convert the complete cell minimum (snapped block plus separately snapped outer insets) and room once at the shell's render scale, using JavaFX 21 ScaledMath.ceil's integer numerator: `ceil(scaled - ulp(scaled))`. Accumulate and compare those whole device-pixel integers. The ULP subtraction is JavaFX's own ceiling rule, not a new fit epsilon or guard tolerance; plain ceil would charge 102 pixels for the last cell's 101.00000000000001 scaled width instead of JavaFX's 101. The first-figure exception and selected-order break remain unchanged. Production mend: `a3626f13e`.
+
+The delegated [sizing audit](../studies/uxe3/checks/review-150-sizing-audit.txt) follows the cached JavaFX 21 ScaledMath and Region child-minimum code. Its 150% cell costs are 103+95+91+95+101=485; 100% costs 324 and 125% costs 407. It compared 90,000 finite-grid arithmetic cases with public snap-plus-round and found no difference. No JVM was started for that audit. The independent [red-log audit](../studies/uxe3/checks/review-150-red-audit.txt) confirms exactly one failed assertion and all three numeric premises; the helper ended with no owned jobs.
+
+## Validation of the integer-budget mend
+
+Current production source is `a3626f13e`. The [scope receipt](../studies/uxe3/checks/review-150-source-scope.txt) compares it with the trace-tested branch source: only BottomConsole and its DrawnEdgeCheck/EdgeBench coverage changed under src/main/data. Simulation, model resources and save code remain identical, so the retained eight raw CSV pairs still establish the required unchanged playtest trace; no80 ensemble is owed.
+
+The final [fast wrapper](../studies/uxe3/checks/review-150-fast.txt) passed, compile86s and Stale0 firm/257 soft. Launcher21432 / MSYS132061 was admitted at45.52% committed memory. The [picked wrapper](../studies/uxe3/checks/review-150-pick.txt) and [suite](../studies/uxe3/checks/review-150-pick-suite.txt) passed, exit0: BorrowScreenCheck215.5s, DrawnEdgeCheck350.3s and TimingCheck3.3s. The suite reports4 passed slots/0 failed in350s; KeptTimingCheck's0.0s slot is not a measured timing pass. Pick launcher31208 / MSYS132365 was admitted at47.50%; local compile4s, box compile11s, box return368s. Resource admission held two starts for CPU. Reservations released and both wrappers ended.
+
+| Render scale | Complete minima / exact room, device pixels | Exact-fit figures | Narrow room, device pixels | Narrow figures |
+| --- | --- | --- | --- | --- |
+| 100% | 324 / 324 | 5, including YOUR RATE | 323 | 4, without YOUR RATE |
+| 125% | 407 / 407 | 5, including YOUR RATE | 406 | 4, without YOUR RATE |
+| 150% | 485 / 485 | 5, including YOUR RATE | 484 | 4, without YOUR RATE |
+
+The [closed-log audit](../studies/uxe3/checks/review-150-green-audit.txt) confirms every threshold assertion and every original DrawnEdgeCheck guard is green. At150%, available is literal353.4 and the raw logical minimum still prints323.33333333333337 against room323.3333333333333; integer budgeting retains the fifth figure as JavaFX does. No epsilon, edge tolerance, first-figure policy, type scale or KeptTiming budget changed. UiSteadyCheck and KeptCheck are rerun on this same frozen source because the pack is shared.
 
 ## For the manual
 

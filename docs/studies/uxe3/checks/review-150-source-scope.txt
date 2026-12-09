@@ -1,0 +1,8 @@
+Trace-tested branch source: a13d9a4b0c64479d67d7be5a0c0d4cf415c78057
+Integer-budget production: a3626f13e706d92f97a5aef35c4e991d7f0d3e2d
+Command: git diff --name-only a13d9a4b0c64479d67d7be5a0c0d4cf415c78057 a3626f13e706d92f97a5aef35c4e991d7f0d3e2d -- src/main data
+src/main/java/ham/citybuildersim/DrawnEdgeCheck.java
+src/main/java/ham/citybuildersim/ui/BottomConsole.java
+src/main/java/ham/citybuildersim/ui/EdgeBench.java
+
+Only the UI console and its harness/bench changed; no simulation, model resource or save source differs.
