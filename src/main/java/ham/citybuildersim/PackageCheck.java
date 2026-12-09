@@ -157,6 +157,8 @@ public final class PackageCheck {
         double gains, servicing, passedInterest, passedLosses;
         double fundBought, fundInterest, fundPrincipal, fundLosses, abroadBought, abroadInterest, abroadPrincipal, abroadLosses;
         double lossInsured, claimsPaid, journal;
+        /** LP1: what the home market's sales of the month paid the bank (principal, interest: its CLAIM flows), and the bank's own tallies of what it took on home mortgages. */
+        double claimPrincipal, claimInterest, homeRepaid, homeInterest;
         /** The month's losses on the household loans (the uninsured mortgages written off and the cards charged off), and the bank's provision line. */
         double homeWritten, cardWritten, provisions;
         /** The home market's, by home kind (uninsured 0, insured 1): the loans taken in, the defaults among them, the loans written off, and the pool as the month left it. */
@@ -201,10 +203,12 @@ public final class PackageCheck {
             HomeMarket hm = HomeMarketCheck.marketOf(g);
             for (int k = 0; k < 2; k++) {
                 boolean insured = k == 1;
-                intake[k] = hm.intake(insured); defaults[k] = hm.defaults(insured); written[k] = hm.writtenOff(insured); poolNow[k] = hm.cohortLoans(insured);
+                intake[k] = hm.intake(insured); defaults[k] = hm.defaults(insured); written[k] = hm.writtenOff(insured); poolNow[k] = hm.contractLoans(insured);   // LP1: the pool is the contracts' part (the arrears are the bank's)
                 collected[k] = hm.interestCollected(insured);
             }
             lossInsured = hm.flow(HomeMarket.LOSS_INSURED);
+            claimPrincipal = hm.flow(HomeMarket.CLAIM_PRINCIPAL); claimInterest = hm.flow(HomeMarket.CLAIM_INTEREST);
+            homeRepaid = bank.getHomeRepaid(); homeInterest = bank.getHomeInterest();
             claimsPaid = bank.getInsuranceClaims();
             homeWritten = bank.getHomeWrittenOff(); cardWritten = g.getHouseholdBalance().getWrittenOff(); provisions = bank.thisMonth(Bank.Line.PROVISIONS);
             for (TreasuryJournal.Entry e : g.getTreasuryJournalBook().lastMonth()) if (TreasuryJournal.HOME_CLAIMS.equals(e.label())) journal -= e.amount();
@@ -1040,6 +1044,152 @@ public final class PackageCheck {
         check("the month's money audit closes to the cent with a contract freed (residual " + m.residual + ")", Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize));
     }
 
+    /** LP1: the share of its contract balance a leaver of the arrears fixture is behind on (principal owed beside the contract). */
+    static final double BEHIND = 0.02;
+    /** LP1: the months of the contracts' interest a leaver of the arrears fixture owes besides, unpaid. */
+    static final double BEHIND_INTEREST_MONTHS = 1;
+    /** LP1: the months the arrears fixture plays on: the one the leavers come in, and one more. */
+    static final int SALE_MONTHS = 2;
+    /** LP1: the share of its class's quote that what is owed on a home of a leaver of the arrears fixture may be at most, so that what the sale fetches pays all of it. */
+    static final double ROOM = 0.9;
+
+    /** The oldest uninsured package whose contract still owes and has payments left (freedContract()'s pick), or null. */
+    static LoanPackage.Sold oldestUninsured(Game g) {
+        HomeContracts contracts = g.getHouseholdBalance().homeContracts();
+        LoanPackage.Sold oldest = null;
+        for (LoanPackage.Sold p : g.getBank().packages().packages()) {
+            HomeContracts.Contract c = contractOf(contracts, p);
+            if (p.kind == LoanPackage.Kind.UNINSURED && c != null && c.owes > 0 && c.left > 1 && (oldest == null || p.contract < oldest.contract)) oldest = p;
+        }
+        return oldest;
+    }
+
+    /**
+     * The arrears fixture's leavers: the uninsured positions of the cell with the most households owing on contract `id` that carry a loan on it leave their cell, their homes
+     * captured as a leaver's are. Where `behind`, each is first behind on BEHIND of its contract balance and owes BEHIND_INTEREST_MONTHS of the contracts' interest unpaid
+     * (latePrincipal at the position's rate, owedLoan: what a month it could not pay leaves). Returns, summed over the households that left: their number, the contracts' balance
+     * they take, and the late principal, its rate weight and the interest owed that the fixture added.
+     */
+    static double[] leave(Game g, int id, boolean behind) {
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        Household most = null;
+        double mostOn = 0;
+        for (Household c : hb.cells()) {
+            double on = 0;
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet())
+                if (!h.getKey().insured() && sells(hm, h.getKey(), h.getValue())) on += h.getValue().lentOn(id) * c.households();
+            if (on > mostOn) { mostOn = on; most = c; }
+        }
+        double[] sums = new double[5];
+        if (most == null) return sums;
+        double hh = most.households();
+        for (java.util.Iterator<Map.Entry<Household.HomeKey, Household.HomePosition>> it = most.homes.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<Household.HomeKey, Household.HomePosition> h = it.next();
+            Household.HomePosition pos = h.getValue();
+            if (h.getKey().insured() || !(pos.lentOn(id) > 0) || !sells(hm, h.getKey(), pos)) continue;
+            if (behind) {
+                double rate = pos.balance > 0 ? pos.rateWeight / pos.balance : 0;
+                double late = BEHIND * (pos.balance - pos.latePrincipal), owed = BEHIND_INTEREST_MONTHS * (pos.rateWeight - pos.lateRate) / 12;
+                pos.latePrincipal += late; pos.lateRate += late * rate; pos.owedLoan += owed;
+                pos.balance += late; pos.rateWeight += late * rate;
+                pos.behind = pos.homes;
+                sums[2] += hh * late; sums[3] += hh * late * rate; sums[4] += hh * owed;
+            }
+            sums[0] += hh; sums[1] += hh * (pos.balance - pos.latePrincipal);
+            hb.captureOutboundHomes(h.getKey(), pos, hh);
+            it.remove();
+        }
+        return sums;
+    }
+
+    /** What the home market's cohorts carry of arrears, all kinds: the late loan, the rate weight it bears and the interest owed on it first (LP1). */
+    static double[] standingLate(Game g) {
+        double[] s = new double[3];
+        for (HomeMarket.Cohort c : HomeMarketCheck.marketOf(g).cohorts()) { s[0] += c.lateLoan; s[1] += c.lateRate; s[2] += c.lateInterest; }
+        return s;
+    }
+
+    /** Whether a position's homes would sell for what is owed on them with room to spare: its contracts' balance a home is under ROOM of its class's quote. */
+    static boolean sells(HomeMarket hm, Household.HomeKey key, Household.HomePosition pos) {
+        return pos.homes > 0 && (pos.balance - pos.latePrincipal) / pos.homes <= ROOM * hm.quote(new HousingInventory.Key(key.recipe(), key.dwelling()));
+    }
+
+    /** A live package of a saved book by its id, or null. */
+    static LoanPackage.Sold byId(LoanPackage.Book book, int id) {
+        for (LoanPackage.Sold p : book.live) if (p.id == id) return p;
+        return null;
+    }
+
+    /**
+     * 8. P1-1, the arrears are recovered once (LP1): the bank advanced what a borrower behind did not pay to the holders on the schedule, so when his home goes to the
+     * market's pool what the sale recovers of the arrears reimburses the bank first, and the holders share the contract's part alone. Two cities built alike: in one the
+     * positions on the oldest uninsured sold contract of the cell with most of it fall behind (late principal, interest owed) and leave, in the other (the control) they leave
+     * as they are. Played on together for SALE_MONTHS, the households buying part of what they leave in the month. Each holder is paid what it would have been without the
+     * arrears (principal and interest), and the loans it was sold are paid once; the bank is paid the arrears the sales recovered (interest and principal); the audit closes.
+     */
+    static void arrearsRecovery() {
+        System.out.println("--- 8. the review's mends: an arrears recovery ---");
+        Game a = SaveFileCheck.sellingCity("package-check-arrears"), b = SaveFileCheck.sellingCity("package-check-control");
+        LoanPackage.Sold oldest = oldestUninsured(a), alike = oldestUninsured(b);
+        check("fixture: both cities, built alike, sold a package on the same uninsured contract that owes and has payments left", oldest != null && alike != null && oldest.id == alike.id && oldest.contract == alike.contract);
+        if (oldest == null || alike == null) return;
+        double[] behind = leave(a, oldest.contract, true), kept = leave(b, oldest.contract, false);
+        double sizes = behind[1] + behind[2] + behind[4], eps = tol(sizes);
+        System.out.printf("   the cell's %.4f households on contract %d leave: %.6f of the contracts' balance, behind %.6f of principal (rate weight %.6f) and owing %.6f of interest%n",
+                behind[0], oldest.contract, behind[1], behind[2], behind[3], behind[4]);
+        check("fixture: households carried loans on the contract and left behind on principal and interest, and the control's left as they were, with the same contracts' balance",
+                behind[0] > 0 && behind[2] > 100 * TIGHT && behind[4] > 100 * TIGHT && kept[0] == behind[0] && kept[2] == 0 && Math.abs(kept[1] - behind[1]) <= eps);
+        double received = 0, receivedInterest = 0, bankPrincipal = 0, bankInterest = 0, accrual = 0, standing = behind[3], intakeGap = 0, poolGap = 0, writtenGap = 0;
+        double worstInterest = 0, worstPrincipal = 0, worstClaim = 0, worstLosses = 0, worstOnce = 0, gotMore = 0;
+        int holders = 0, months = 0;
+        boolean closed = true;
+        double[] late = new double[3], control = new double[3];
+        for (int i = 0; i < SALE_MONTHS; i++) {
+            Month ma = new Month(a, i % 2 == 0), mb = new Month(b, i % 2 == 0);
+            months++;
+            accrual += standing;                                                    // the arrears that stand at the month's accrual each bear a month of interest (the cohort accrues before it sells)
+            closed &= Math.abs(ma.residual) <= MoneyAudit.tolerance(ma.auditSize) && Math.abs(mb.residual) <= MoneyAudit.tolerance(mb.auditSize);
+            writtenGap = Math.max(writtenGap, Math.abs(ma.written[0] - mb.written[0]) + Math.abs(ma.lossInsured - mb.lossInsured));
+            intakeGap = Math.max(intakeGap, Math.abs(ma.intake[0] - mb.intake[0]));
+            poolGap = Math.max(poolGap, Math.abs(ma.pool(false) - mb.pool(false)) + Math.abs(ma.settled(false) - mb.settled(false)));
+            received += ma.claimPrincipal - mb.claimPrincipal; receivedInterest += ma.claimInterest - mb.claimInterest;
+            bankPrincipal += ma.homeRepaid - mb.homeRepaid; bankInterest += ma.homeInterest - mb.homeInterest;
+            for (LoanPackage.Sold p : ma.was.live) {
+                LoanPackage.Sold pb = byId(mb.was, p.id), qa = ma.after.get(p.id), qb = mb.after.get(p.id);
+                if (p.kind != LoanPackage.Kind.UNINSURED || pb == null || qa == null || qb == null) continue;
+                if (ma.claim(p) > p.inMarket) holders++;
+                double interest = (qa.interest - p.interest) - (qb.interest - pb.interest);
+                worstInterest = Math.max(worstInterest, Math.abs(interest)); gotMore = Math.max(gotMore, interest);
+                worstPrincipal = Math.max(worstPrincipal, Math.abs((qa.principal - p.principal) - (qb.principal - pb.principal)));
+                worstClaim = Math.max(worstClaim, Math.abs(qa.inMarket - qb.inMarket));
+                worstLosses = Math.max(worstLosses, Math.abs((qa.losses - p.losses) - (qb.losses - pb.losses)));
+                worstOnce = Math.max(worstOnce, Math.abs((qa.principal + qa.losses + qa.balance + qa.inMarket) - (p.principal + p.losses + p.balance + p.inMarket)));
+            }
+            late = standingLate(a); control = standingLate(b);
+            standing = late[1] - control[1];
+            System.out.printf("   month %d: pool %.6f (the control's %.6f), settled %.6f (%.6f), intake %.6f (%.6f); the sales paid the bank %.6f of principal and %.6f of interest (control %.6f, %.6f); arrears standing %.6f of principal, %.6f of interest owed first (control %.6f, %.6f)%n",
+                    ma.number, ma.pool(false), mb.pool(false), ma.settled(false), mb.settled(false), ma.intake[0], mb.intake[0], ma.claimPrincipal, ma.claimInterest, mb.claimPrincipal, mb.claimInterest,
+                    late[0], late[2], control[0], control[2]);
+        }
+        double recovered = behind[2] - (late[0] - control[0]), owedFirst = behind[4] + accrual / 12, recoveredInterest = owedFirst - (late[2] - control[2]);
+        System.out.printf("   the sales recovered %.6f of the %.6f of principal in arrears and %.6f of the %.6f of interest owed on them; worst gaps against the control: interest %.9f (the holders got up to %.9f more), principal %.9f, claim %.9f, losses %.9f, once %.12f, intake %.9f, pool %.9f, written off %.9f%n",
+                recovered, behind[2], recoveredInterest, owedFirst, worstInterest, gotMore, worstPrincipal, worstClaim, worstLosses, worstOnce, intakeGap, poolGap, writtenGap);
+        check("fixture: the sales recovered a part of the arrears and not all (principal " + recovered + " of " + behind[2] + ", interest " + recoveredInterest + " of " + owedFirst + "), with " + holders + " package-months of claims on the pool",
+                recovered > 100 * TIGHT && recovered < behind[2] - 100 * TIGHT && recoveredInterest > 100 * TIGHT && holders > 0);
+        check("fixture: what sold paid everything it owed, as it does in the control (written off, past the control's, " + writtenGap + ")", writtenGap <= TIGHT);
+        check("the pool takes in the contracts' part alone: the loans taken in and settled are the control's (worst gap " + (intakeGap + poolGap) + ", the arrears' principal is " + behind[2] + ")", intakeGap + poolGap <= TIGHT);
+        check("each holder was paid in interest what it was paid without the arrears: none of the arrears' interest, owed or borne, reached it (worst gap " + worstInterest + ", up to " + gotMore + " more)", worstInterest <= TIGHT);
+        check("...and in principal, and kept the claim and bore the losses it would have (worst gaps " + worstPrincipal + ", " + worstClaim + ", " + worstLosses + ")",
+                worstPrincipal <= TIGHT && worstClaim <= TIGHT && worstLosses <= TIGHT);
+        check("...the loans it was sold are paid once: principal + losses + what is on its contract + its claim on the pool does not move with the sale (worst gap " + worstOnce + ")", worstOnce <= eps);
+        close("the bank was paid the arrears' principal that the sales recovered (the sales' claims, over the control's)", received, recovered, TIGHT);
+        close("...and the interest owed on them, and what they bore while they stood", receivedInterest, recoveredInterest, TIGHT);
+        close("...it took them in as home mortgage principal repaid", bankPrincipal, recovered, TIGHT);
+        close("...and as interest", bankInterest, recoveredInterest, TIGHT);
+        check("the money audit closes to the cent in each of the " + months + " months, in both cities", closed);
+    }
+
     /** The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. */
     static final int MONTHS = 15;
 
@@ -1110,6 +1260,7 @@ public final class PackageCheck {
         crunch();
         mends();
         freedContract();
+        arrearsRecovery();
         twelveMonths();
         // saves are SaveFileCheck's (packagesCrossASave)
         System.out.println("PackageCheck: " + fails + " failures");

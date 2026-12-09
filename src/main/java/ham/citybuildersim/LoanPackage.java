@@ -598,12 +598,16 @@ public final class LoanPackage {
             }
         }
 
-        /** Step b: the home market's pool of loans for sale, by home kind: what it settled this month, shared among the claims on it. */
+        /**
+         * Step b: the home market's pool of loans for sale, by home kind: what it settled this month, shared among the claims on it. The pool is the contracts'
+         * part of the loans for sale (LP1): the intake without the late principal (the bank advanced it to the holders on the schedule and is repaid it first),
+         * what is left of it (contractLoans(), not cohortLoans()), and the interest collected past what the arrears owed.
+         */
         private void pool(HomeMarket market, double[][] paid) {
             for (int ck = 0; ck < 2; ck++) {
                 boolean insured = ck == 1;
                 Kind kind = insured ? Kind.INSURED : Kind.UNINSURED;
-                double before = marketBefore[ck] + market.intake(insured), now = market.cohortLoans(insured), claims = 0;
+                double before = marketBefore[ck] + market.intake(insured), now = market.contractLoans(insured), claims = 0;
                 for (Sold p : live) if (p.kind == kind) claims += p.inMarket;
                 if (before > 0 && claims > 0) {
                     double f = Math.min(1, claims / before);                              // their share of the pool
