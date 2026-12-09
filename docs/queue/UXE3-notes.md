@@ -12,6 +12,9 @@ The diagnosis helper inspected JavaFX 21 VBox, Region and HBox sizing and report
 
 Native Windows at 125% exposes the same cause with **4 px** excess: the later left inset, 9 padding plus 1 border, rounds from 10 to 10.4, and 45 px content ceils to 45.6. The measured minima are `[68.8,64,60.8,64,68]`, totaling **325.6**, against **321.6** after the heading's snapped 30.4. The last cell is `[690,798,68×34]`. The millions city is **month 43, July 1903**, population **3,394,489.2491357774**, total face **1,746,686.5487325673**; it already selects four figures and has no before fault. The retained [before measurements](../studies/uxe3/checks/before-pictures.txt) include both cities, readings, padding and cell minima.
 
+
+The final read-only [sizing audit](../studies/uxe3/trace/sizing-audit/audit.md) confirms JavaFX 21 Control passes separately snapped insets to LabeledSkinBase, which adds them once to raw text width. At 125%, the chip's 6+6 becomes 6.4+6.4 as budgeted. Native AAA pref is **34.39999847412109**; the **city credit** note is **42.17049789428711** and dominates. Its outer minimum is therefore **42.4+10.4+8 = 60.8**, matching both retained native sets, with no extra 0.8 px budget. The source receipts and extracted native evidence are committed with the audit; the full cached source/driver set remains under `target/uxe3/trace-pair/sizing-audit`. No JVM, source change or trace rerun was needed for this audit. The helper's turn ended successfully and all owned jobs finished before handoff.
+
 ## Changes and calls
 
 ★ Budget the content width and the left/right insets as JavaFX lays them out, using the shell's device scale shared by the figure row. Snap the rating chip's own 6+6 insets before comparing its width; snap the final content minimum up; subtract the heading's snapped inset from the room. This accounts for the measured cause instead of adding a spare-pixel allowance. The existing first-figure exception, selected order, overflow break and type scale stay intact. No shared Pieces or Kept method changes.
@@ -34,7 +37,7 @@ The shared BottomConsole pack changes, so a stranger's review is owed. The pick'
 | KeptCheck | Only two inherited KPB1 failures, exit 3; suite 660.4 s, wrapper 678 s, on the box. |
 | Final `--pick` | Exit 0, 3 runs passed / 0 failed, 397 s; DrawnEdgeCheck 380.9 s, TimingCheck 13.2 s. Matching KeptTimingCheck explicitly SKIPPED soft timing under existing policy. No hard timing claim or raised budget. |
 
-The UI-check wrappers report Stale **0 firm / 257 soft**. The pick is **DrawnEdgeCheck TimingCheck**, not ALL, so no dry run is owed. [Fast](../studies/uxe3/checks/mended-fast.txt), [Drawn](../studies/uxe3/checks/green-drawn-check.txt), [steady](../studies/uxe3/checks/ui-steady-check.txt), [kept](../studies/uxe3/checks/kept-check.txt), [pick](../studies/uxe3/checks/picked-check.txt); corresponding suite summaries are in the same directory.
+After the fix, the UI-check wrappers report Stale **0 firm / 257 soft**. The pick is **DrawnEdgeCheck TimingCheck**, not ALL, so no dry run is owed. [Fast](../studies/uxe3/checks/mended-fast.txt), [Drawn](../studies/uxe3/checks/green-drawn-check.txt), [steady](../studies/uxe3/checks/ui-steady-check.txt), [kept](../studies/uxe3/checks/kept-check.txt), [pick](../studies/uxe3/checks/picked-check.txt); corresponding suite summaries are in the same directory.
 
 The helper matched both KeptCheck assertions uniquely to main's existing KPB1 rows: the bank's room for eight panel-entry sales, and PAPER's six refused sales. MA3's played bank is below its floor and its recapitalisation is insufficient. This batch changes no bank, finance fixture or kept page. The [exact two inherited rows](../studies/uxe3/checks/kept-known-reds.txt) are carried into the ship file unchanged.
 
@@ -74,3 +77,5 @@ A stale follow-up resumed the finished diagnosis session while the separate trac
 ## For the manual
 
 No new control or gameplay rule. The console continues to show as many selected figures as fit in order, preserving the first figure and existing overflow behavior. Debt-bearing cities now obey the same visible wing boundary at these window sizes.
+
+The provisional ship file validates with sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md; the fresh final pick remains DrawnEdgeCheck and TimingCheck. Main was fetched again at handoff and remains 5cd5e72ee. The provisional marker stays for the required shared-pack review.
