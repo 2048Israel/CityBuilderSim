@@ -130,9 +130,11 @@ box compile 11 s, Stale 0 firm / 257 soft. Launcher PID 30940, admission
 42.89%; reservation released. Its wrapper and suite are retained in
 `docs/studies/kcp1/checks/construction*.txt`.
 
-`UiSteadyCheck` is running on the box (launcher PID 30616, admission
-45.95%; its own wrapper sample 45.95% is superseded by the exact sample
-in `target/KCP1-steady-memory.txt`). No timing budget was raised.
+`UiSteadyCheck`: **exit 0**, suite OK / 1 on the box, return 535 s,
+local compile 32 s, box compile 11 s, Stale 0 firm / 257 soft. Launcher
+PID 30616, admission 45.9278%; reservation released. Its wrapper and suite
+are retained in `docs/studies/kcp1/checks/steady*.txt`. No timing budget
+was raised.
 
 ### KPB1 investigation
 
@@ -144,6 +146,15 @@ failed. The helper is constructing a native book with sufficient
 uninsured exposure before causing the completed loss month. It has not
 weakened those premises. The early-world positive control did pass:
 actual GDP 24,921 and native world bid 17,410.
+
+The second loss proof did cause the required bank state: m1244 to 1245,
+Real Estate principal 353,574.13 to 317,956.57, bank loss 34,969.40,
+equity 1,701.05, ratio .6602%, and zero bank paper room. It is still
+**not** the old fixture's causal red: the old preferred and native share
+offer recapitalized the bank and covered the total ask 711,401.39.
+That successful model route cannot be dismissed by a new zero-room guard.
+The helper is testing native competing share subscriptions to cause
+actual liquidity scarcity, including the caller's issue eligibility.
 
 Domestic household/sector deposit reads are memo capacity figures in
 Bank.sheet, unlike foreign deposits. The helper corrected its initial
