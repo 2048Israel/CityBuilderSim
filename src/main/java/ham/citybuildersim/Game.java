@@ -5453,11 +5453,10 @@ public class Game {
             cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
         // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it, insured or not), and their home mortgages at their own weights (HO1).
-        // LP1: the bank holds only the part of each kind it did not sell (held, of the kind's gross), so it weighs that part of what is owed on lost homes at RISK_HOUSEHOLD, and the rest of the kind at the kind's weight.
-        double heldInsured = grossInsured > 0 ? homeInsured / grossInsured : 0;
-        double heldUninsured = grossUninsured > 0 ? homeUninsured / grossUninsured : 0;
-        double lostInsured = householdBalance.lostHomeBalance(true) * heldInsured;
-        double lostUninsured = householdBalance.lostHomeBalance(false) * heldUninsured;
+        // LP1: the bank holds only what it did not sell, and that is per contract, from what each package owns (Book.soldShares): a lost position's loans on a contract are the bank's less the packages' share of that contract,
+        // whatever the kind's average, so what is owed on lost homes and held is weighed at RISK_HOUSEHOLD, and the rest of the kind at the kind's weight.
+        double lostInsured = Math.min(homeInsured, householdBalance.heldLostBalance(true, bank.packages().soldShares(LoanPackage.Kind.INSURED, householdBalance.homeContracts())));
+        double lostUninsured = Math.min(homeUninsured, householdBalance.heldLostBalance(false, bank.packages().soldShares(LoanPackage.Kind.UNINSURED, householdBalance.homeContracts())));
         bank.setWeightedBook(businessWeighted, cityWeighted,
                 (families + lostInsured + lostUninsured) * Bank.RISK_HOUSEHOLD
                         + (homeUninsured - lostUninsured) * Bank.RISK_UNINSURED_MORTGAGE

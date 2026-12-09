@@ -5964,12 +5964,27 @@ public class HouseholdBalance {
         });
     }
 
-    /** ...the part of it owed on homes that are gone (LP1): lostHomeBalance() of the loans of one contract kind. */
-    public double lostHomeBalance(boolean insured) {
+    /**
+     * What the bank holds of what is owed on lost homes of one contract kind (LP1): each lost position's balance less what the packages own of its loans on each contract
+     * (its dollars first lent there times what one owes times the contract's sold share, soldShares indexed from homeContracts().first(insured)), the late principal
+     * (the bank's advance, never sold) left whole, each position floored at nothing.
+     */
+    public double heldLostBalance(boolean insured, double[] soldShares) {
+        int first = homeContracts.first(insured);
+        double[] owes = homeContracts.owes(insured);
         return sum(c -> {
             double t = 0;
-            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet())
-                if (e.getKey().lost() && e.getKey().insured() == insured) t += e.getValue().balance;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet()) {
+                if (!e.getKey().lost() || e.getKey().insured() != insured) continue;
+                Household.HomePosition p = e.getValue();
+                double sold = 0;
+                if (p.lent != null)
+                    for (int j = 0; j < p.lent.length; j++) {
+                        int at = p.from + j - first;
+                        if (p.lent[j] != 0 && at >= 0 && at < owes.length && at < soldShares.length) sold += p.lent[j] * p.unit * owes[at] * soldShares[at];
+                    }
+                t += Math.max(0, p.balance - sold);
+            }
             return t * c.households();
         });
     }

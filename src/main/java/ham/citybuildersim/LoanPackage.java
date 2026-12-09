@@ -438,6 +438,23 @@ public final class LoanPackage {
             return s;
         }
 
+        /**
+         * LP1: the share of each live contract's loans of a home kind that the live packages own, indexed from contracts.first(insured) like HouseholdBalance.lentByContract():
+         * each package's lent over the city's dollars first lent on its contract (as the last step left them), summed by contract and capped at 1; none for cards.
+         */
+        public double[] soldShares(Kind kind, HomeContracts contracts) {
+            boolean insured = kind == Kind.INSURED;
+            double[] out = new double[kind == Kind.CARDS ? 0 : contracts.of(insured).size()];
+            int first = contracts.first(insured);
+            for (Sold p : live) {
+                if (p.kind != kind || !(p.cityLent > 0) || gone(contracts, p)) continue;
+                int at = p.contract - first;
+                if (at >= 0 && at < out.length) out[at] += p.lent / p.cityLent;
+            }
+            for (int i = 0; i < out.length; i++) out[i] = Math.min(1, out[i]);
+            return out;
+        }
+
         /** What a buyer holds, at par: its packages' balances and their claims on the market's pool. */
         public double heldBy(Buyer buyer) {
             double s = 0;

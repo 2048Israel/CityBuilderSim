@@ -22,7 +22,8 @@ import java.util.Map;
  * 8. the review's mends: a reform divides the fund's package figures once, and its package interest is part of what it earns; a contract
  *    freed while it owed is a claim on the pool, not a repayment at par; a home destroyed settles for the pool, so the holders are paid what its owners
  *    paid off and share its rows' interest and losses the month after; a loan owed on a destroyed home stays on its contract's side of the bank's
- *    book, the buyers' share of it off that side, and weighs at RISK_HOUSEHOLD in the part the bank holds; the laxity reads the twelve completed months;
+ *    book, the buyers' share of it off that side, and weighs at RISK_HOUSEHOLD in the part the bank holds, which is per contract, from what each package owns, and never the kind's average
+ *    share (a vintage destroyed that no package owns is the bank's whole, whatever the kind sold on other vintages); the laxity reads the twelve completed months;
  *    each uninsured contract defaults at the laxity it was made at, whatever is lent after it; a month of interest on loans that leave before the month is billed is paid
  *    the holders once (the contract's, never the pool's too); a home destroyed whose owners pay part of the principal reimburses the bank's advance first, then the pool;
  *    saves are SaveFileCheck's.
@@ -1538,9 +1539,36 @@ public final class PackageCheck {
     }
 
     /**
+     * What the bank holds of what is owed on lost homes, by their contract's kind (insured 0, uninsured 1), figured from the packages and the positions alone (LP1, REV-LP1 P1): a contract's share
+     * sold is the sum, over the live packages on it, of their lent over the city's dollars first lent on it (as the last step left them); a lost position's held balance is its balance less its
+     * loans on each contract times what a dollar of them owes times that share (the late principal is the bank's advance, never sold), floored at nothing. It is not the kind's average
+     * retained share: a vintage no package owns is the bank's whole, whatever the kind's other vintages sold.
+     */
+    static double[] heldLost(Game g) {
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HomeContracts contracts = hb.homeContracts();
+        List<Map<Integer, Double>> share = List.of(new HashMap<>(), new HashMap<>());        // by kind (insured 0, uninsured 1): the share of each live contract the packages own, by id
+        for (LoanPackage.Sold p : g.getBank().packages().live)
+            if (contractOf(contracts, p) != null && p.cityLent > 0) share.get(p.kind == LoanPackage.Kind.INSURED ? 0 : 1).merge(p.contract, p.lent / p.cityLent, Double::sum);
+        double[] out = new double[2];
+        for (Household c : hb.cells())
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet()) {
+                if (!h.getKey().lost()) continue;
+                int k = h.getKey().insured() ? 0 : 1;
+                double sold = 0;
+                for (int id = contracts.first(k == 0); id < contracts.next(k == 0); id++) {
+                    Double s = share.get(k).get(id);
+                    if (s != null) sold += h.getValue().lentOn(id) * contracts.get(k == 0, id).owes * Math.min(1, s);
+                }
+                out[k] += c.households() * Math.max(0, h.getValue().balance - sold);
+            }
+        return out;
+    }
+
+    /**
      * The bank's home mortgage book as the refresh strikes it, read against the positions and the pool (LP1, P1-4): each kind is its contracts' loans (the households', owed on destroyed homes
      * with them, and the pool's) less what the buyers hold of it, to the cent; and the households' weighted book is the cards at RISK_HOUSEHOLD, with the part the bank holds of what is
-     * owed on lost homes (its held share of each kind of it), and the rest of each kind at the kind's weight. Returns what the bank holds of the lost insured loans.
+     * owed on lost homes (heldLost(): per contract, from what each package owns, and not the kind's average share), and the rest of each kind at the kind's weight. Returns what the bank holds of the lost insured loans.
      */
     static double homeBook(Game g, String when) {
         AshbourneMendsCheck.refreshBank(g);
@@ -1562,8 +1590,8 @@ public final class PackageCheck {
                 bank.getInsuredHomeMortgageBook(), insured, tol(grossInsured));
         close("..." + when + ": and its uninsured are the uninsured contracts' (the households' " + loans[1] + ", the pool's " + hm.cohortLoans(false) + ") less the " + soldUninsured + " sold",
                 bank.getHomeMortgageBook() - bank.getInsuredHomeMortgageBook(), uninsured, tol(grossUninsured));
-        double heldInsured = grossInsured > 0 ? insured / grossInsured : 0, heldUninsured = grossUninsured > 0 ? uninsured / grossUninsured : 0;
-        double lostInsured = loans[2] * heldInsured, lostUninsured = loans[3] * heldUninsured;
+        double[] held = heldLost(g);                                                    // never more than the kind's held book: the refresh's floor
+        double lostInsured = Math.min(insured, held[0]), lostUninsured = Math.min(uninsured, held[1]);
         double families = Math.max(0, g.getHouseholdBalance().bookOwed() - soldCards);
         double want = (families + lostInsured + lostUninsured) * Bank.RISK_HOUSEHOLD + (uninsured - lostUninsured) * Bank.RISK_UNINSURED_MORTGAGE + (insured - lostInsured) * Bank.RISK_INSURED_MORTGAGE;
         double weighted = 0;
@@ -1629,6 +1657,102 @@ public final class PackageCheck {
 
         double held = homeBook(g, "(b) the fire done");
         check("(c) fixture: the bank holds some of the lost insured loans (" + held + "), weighed at RISK_HOUSEHOLD and not the insured's", held > 100 * TIGHT && Bank.RISK_HOUSEHOLD != Bank.RISK_INSURED_MORTGAGE);
+
+        Month m = new Month(g, true);
+        double articulated = m.equity1 - m.opening - m.income - m.capital;
+        check("(d) the bank's equity moved by its net income and its capital alone in the month (unexplained " + articulated + ")", Math.abs(articulated) <= tol(m.equity1, m.opening, m.income));
+        check("(d) the money audit closes to the cent in the month (residual " + m.residual + ")", Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize));
+        homeBook(g, "(b) a month on");
+    }
+
+    /**
+     * 8. REV-LP1 P1, the bank holds a destroyed vintage whole, whatever the kind's other vintages sold (LP1): a package owns a share of one contract's loans, so what the bank holds of a loan owed on a lost
+     * home is the share of its contract no package owns, and not the kind's average held share. A household position carries loans on every contract it was lent on, so the vintages are made by when the
+     * fire comes: the city is founded as sellingCity() does, and after the three months of buying, before the bank has sold a mortgage, half the structures of the template its households owe most on burn, their owners with
+     * nothing saved, so some positions of both kinds are lost and carry loans on the old contracts alone. Then the bank sells as sellingCity() has it sell, five months, on the new contracts: each kind is partly sold,
+     * on vintages no lost position carries a loan on. The refresh weighs all that the lost positions owe at RISK_HOUSEHOLD, as the households', and the rest of each kind at its weight, to the cent; where the kind's average
+     * held share would have weighed less of it. A month played on, the money audit closes.
+     */
+    static void destroyedUnsold() {
+        System.out.println("--- 8. the review's mends: a home destroyed on vintages no package owns, the kinds sold on others ---");
+        String label = "package-check-destroyed-unsold";
+        Game g = SaveFileCheck.quietlyGet(() -> HomeMarketCheck.ownerVillage(label));
+        Bank bank = g.getBank();
+        HouseholdBalance hb = g.getHouseholdBalance();
+        BuildingManager bm = g.getBuildingManager();
+        LoanPackage.Book book = bank.packages();
+        HomeContracts contracts = hb.homeContracts();
+        HomeMarketCheck.marketOf(g).setHouseholdBuying(true);
+        SaveFileCheck.quietly(() -> { for (int m = 0; m < 3; m++) ParkingCheck.play(g, 0); });
+        check("fixture: the bank has sold no mortgage by the time of the fire", book.soldBalance(LoanPackage.Kind.INSURED) == 0 && book.soldBalance(LoanPackage.Kind.UNINSURED) == 0);
+
+        Map<Integer, Double> owed = new HashMap<>();                                    // the template its households owe most on
+        for (Household c : hb.cells())
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet())
+                if (!h.getKey().lost() && h.getValue().homes > 0) owed.merge(h.getKey().recipe(), h.getValue().balance * c.households(), Double::sum);
+        int recipe = -1;
+        double most = 0;
+        for (Map.Entry<Integer, Double> e : owed.entrySet()) {
+            BuildingsTemplate t = bm.getTemplate(e.getKey());
+            if (t != null && t.getHousingRecipe() != null && bm.getQuantity(t.getId()) - bm.getControl().closingOf(t.getId()) > 0 && e.getValue() > most) { most = e.getValue(); recipe = e.getKey(); }
+        }
+        BuildingsTemplate t = recipe < 0 ? null : bm.getTemplate(recipe);
+        check("fixture: households owe on a housing template with structures to burn (" + recipe + ", " + most + " dollars)", t != null && most > 100 * TIGHT);
+        if (t == null) return;
+        for (Household c : hb.cells())                                                  // its owners have nothing saved: what the land pays is all they can pay
+            for (Household.HomeKey k : c.homes.keySet()) if (k.recipe() == recipe) { c.savings = 0; break; }
+        long exposed = bm.getQuantity(t.getId()) - bm.getControl().closingOf(t.getId()), n = Math.max(1, exposed / 2);
+        check("fixture: half the structures of the template (" + n + " of " + exposed + ") burn", g.homesDestroyed(t, n) == n);
+        double[] fired = homeLoans(g);
+        System.out.printf("   owed on lost homes after the fire: insured %.6f of %.6f, uninsured %.6f of %.6f%n", fired[2], fired[0], fired[3], fired[1]);
+
+        double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
+        bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));
+        SaveFileCheck.quietly(() -> { for (int m = 0; m < 5; m++) { g.fundPayIn(1e12); g.fundBuyPackages(g.getFund().getCash()); ParkingCheck.play(g, 0); } });
+
+        boolean[] insuredKind = {true, false};                                          // the kinds in the order of homeLoans() and heldLost(): insured 0, uninsured 1
+        LoanPackage.Kind[] packKind = {LoanPackage.Kind.INSURED, LoanPackage.Kind.UNINSURED};
+        double[] risk = {Bank.RISK_INSURED_MORTGAGE, Bank.RISK_UNINSURED_MORTGAGE};
+        double[] loans = homeLoans(g), held = heldLost(g);
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        double[] lost = {loans[2], loans[3]}, lostAverage = new double[2];
+        double shortWeighed = 0;
+        for (int k = 0; k < 2; k++) {
+            java.util.Set<Integer> onLost = new java.util.TreeSet<>();                  // the contracts of the kind the lost positions carry loans on
+            for (Household c : hb.cells())
+                for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet())
+                    if (h.getKey().lost() && h.getKey().insured() == insuredKind[k] && h.getValue().balance > 0)
+                        for (int id = contracts.first(insuredKind[k]); id < contracts.next(insuredKind[k]); id++) if (h.getValue().lentOn(id) > 0) onLost.add(id);
+            int on = 0, off = 0;
+            double sold = 0;
+            for (LoanPackage.Sold p : book.live) {
+                if (p.kind != packKind[k] || contractOf(contracts, p) == null || !(p.lent > 0)) continue;
+                if (onLost.contains(p.contract)) on++; else off++;
+                sold += p.balance + p.inMarket;
+            }
+            check("fixture: the " + packKind[k] + " loans owed on lost homes (" + lost[k] + ") are on " + onLost.size() + " contracts " + onLost + ", none a live package is on (" + on + "), while " + off + " packages (" + sold + " owed) are on others",
+                    lost[k] > 100 * TIGHT && !onLost.isEmpty() && on == 0 && off > 0 && sold > 0);
+            close("fixture: ...so the bank holds all of what the lost positions owe", held[k], lost[k], tol(lost[k]));
+            double gross = loans[k] + hm.cohortLoans(insuredKind[k]);                    // what the kind's average held share would have made of it
+            double average = gross > 0 ? Math.max(0, gross - book.soldBalance(packKind[k])) / gross : 0;
+            lostAverage[k] = lost[k] * average;
+            shortWeighed += (lost[k] - lostAverage[k]) * (Bank.RISK_HOUSEHOLD - risk[k]);
+            System.out.printf("   %s: %.6f owed on lost homes; the kind's average held share %.6f of its %.6f gross would hold %.6f of it, short by %.6f%n", packKind[k], lost[k], average, gross, lostAverage[k], lost[k] - lostAverage[k]);
+            check("(c) " + packKind[k] + ": the kind's average held share (" + average + ") holds " + lostAverage[k] + " of the " + lost[k] + " owed on lost homes, short of it by over a cent", lost[k] - lostAverage[k] > MoneyAudit.CENT);
+        }
+
+        homeBook(g, "(b) the vintages lost, the kinds sold on others");
+        double cards = 0;
+        for (LoanPackage.Sold p : book.live) if (p.kind == LoanPackage.Kind.CARDS) cards += p.balance + p.inMarket;
+        double families = Math.max(0, hb.bookOwed() - cards);
+        double bookInsured = bank.getInsuredHomeMortgageBook(), bookUninsured = bank.getHomeMortgageBook() - bookInsured;
+        double want = (families + lost[0] + lost[1]) * Bank.RISK_HOUSEHOLD + (bookUninsured - lost[1]) * Bank.RISK_UNINSURED_MORTGAGE + (bookInsured - lost[0]) * Bank.RISK_INSURED_MORTGAGE;
+        double weighted = 0;
+        for (Bank.WeightRow row : bank.weightTable()) if (row.book() == Bank.Book.FAMILIES) weighted = row.weighted();
+        close("(c) the households' weighted book is the cards and all the lost positions owe (" + lost[0] + " insured, " + lost[1] + " uninsured) at RISK_HOUSEHOLD, the rest of each kind at its own",
+                weighted, want, tol(want, families));
+        System.out.printf("   the households' weighted book %.6f; the kinds' average held share would have weighed it %.6f%n", weighted, want - shortWeighed);
+        check("(c) ...which the kinds' average held share would have weighed short by " + shortWeighed + ", over a cent", shortWeighed > MoneyAudit.CENT && Bank.RISK_HOUSEHOLD > Math.max(risk[0], risk[1]));
 
         Month m = new Month(g, true);
         double articulated = m.equity1 - m.opening - m.income - m.capital;
@@ -1927,6 +2051,7 @@ public final class PackageCheck {
         arrearsRecovery();
         destroyedHome();
         destroyedInsured();
+        destroyedUnsold();
         exitMonth();
         partialDestruction("package-check-partial-within", false);
         partialDestruction("package-check-partial-past", true);
