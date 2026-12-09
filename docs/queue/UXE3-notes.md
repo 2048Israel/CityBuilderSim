@@ -81,4 +81,3 @@ The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue
 ## For the manual
 
 No new control or gameplay rule. The console continues to show as many selected figures as fit in order, preserving the first figure and existing overflow behavior. Debt-bearing cities now obey the same visible wing boundary at these window sizes.
-
