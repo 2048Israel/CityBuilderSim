@@ -523,6 +523,23 @@ shipped. If it ships before gate, merge it and rerun the native panel
 fixtures as instructed. Provisional marker stays until the orchestrator's
 post-review go.
 
+## REV-KCP1 P1: fixture accounting
+
+The stranger reviewed `0269030b7`: the local hidden-layout/reappearance
+proof and KGF1's identity/state law hold, and its independent hashes of
+the eight raw trace pairs match. No 80 is owed. One P1 remains before gate:
+the native buyer credit methods raise balances, but the fixture did not
+assert MoneyAudit or the households' identity. Room, proceeds and holders
+alone do not prove that these books close.
+
+The requested mend books every endowment through an audited route or as
+an explicit fixture injection, asserts both identities at their existing
+tolerances after funding and through loss/settlement/final control, and
+shows an unbooked-injection mutation red. Mechanism tracing and a minimal
+check-only implementation went to `KCP1-audit` in a fresh worktree at the
+reviewed commit; parent retains diff review, tests, records and commits.
+The ship marker remains provisional while this delta is built and checked.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
