@@ -299,9 +299,8 @@ public class DenominationCheck {
         assertTrue("it stops before a double runs out of digits",
                 big.getUnit() <= Denomination.MAX_UNIT && !big.canLop(1000));
 
-        // LP1: the floor a reform keeps a worthless company on is no wider than the floor (the reform's own case is in section 2).
+        // LP1: the worthless company's boundary is the floor, no wider (a reform's rounding onto it is HCT2's: section 2's desk lines).
         floorBoundaryIsExact();
-        floorSurvivesReforms();
 
         /* ============ 2. IT IS THE SAME CITY ============
 
@@ -412,29 +411,6 @@ public class DenominationCheck {
         assertTrue(String.format(
                 "fixture: the desk had a book to be wrong about (%,.0f shares)", deskBook),
                 deskBook > 0);
-
-        /*
-         * LP1: A COMPANY AT THE FLOOR IS AT IT AFTER THE REFORM, TO THE BIT.
-         *
-         * The floor is struck in the new unit by two roads - the exchange's own
-         * (its floor times the scale) and the register's (a founding share's
-         * price times the scale, over the founding price) - and the fair value
-         * of a worthless company is a third rounding of the same figure, so
-         * dividing it can land one ULP over the floor struck again, and the
-         * desk takes a worthless company's whole room (it did, in Retail, at
-         * 3.2884525879320160e-13 against ...157e-13). The reform puts such a
-         * company on the floor in the new unit (Exchange.noteFloored()); no
-         * tolerance sits in atFloor(): floorBoundaryIsExact() holds the boundary and floorSurvivesReforms() the keeping.
-         */
-        int floored = 0;
-        for (int c = 0; c < Equity.COMPANIES.length; c++) {
-            if (!plain.getExchange().atFloor(c)) continue;
-            floored++;
-            assertTrue("at the floor before the reform, at it after, to the bit: " + Equity.COMPANIES[c],
-                    lopped.getExchange().atFloor(c)
-                            && lopped.getExchange().fair(c) == lopped.getExchange().valuationFloor());
-        }
-        assertTrue(String.format("fixture: the twins had %d companies at the floor to keep there", floored), floored > 0);
 
         /*
          * ...AND SO DOES EVERY LINE THE INCOME STATEMENT OPENS INTO.
@@ -1382,7 +1358,7 @@ public class DenominationCheck {
      * something to the market and trades, because nothing is rounded into the floor to widen it.
      */
     static void floorBoundaryIsExact() {
-        out.println("\n--- the floor's boundary is pinned ---");
+        out.println("\n--- the floor's boundary is the floor, no wider ---");
         int company = Equity.indexOf(Sectors.INDUSTRY);
         HouseholdBalance holders = ExchangeCheck.savers(12, 4);
         Equity reg = ExchangeCheck.equity();
@@ -1401,51 +1377,6 @@ public class DenominationCheck {
         ex.setFairForCheck(company, floor);
         assertTrue("...and the floor itself still is, and the desk has none",
                 ex.atFloor(company) && ex.deskCanBuy(reg, company) == 0);
-    }
-
-    /**
-     * LP1: a reform keeps a company at the floor on it, to the bit, whatever the rounding of the floor struck again. A fresh city's register is
-     * struck at a run of expected price levels (what the month's top does: Game.restrikeMoneyConstants()), every company's fair value is set
-     * at the floor as a step strikes a worthless company's, and the city is reformed at a run of factors, none a power of two.
-     * The premise is that the divided fair value would, without the reform's keeping it there, land over the floor struck again in the new
-     * unit (as it did in Retail, 3.2884525879320160e-13 against ...157e-13): the scan counts the reforms it does so in. The boundary is pinned
-     * from the other side too: every other company sits one ULP over the floor, whose divided value can land on it, and must stay over it.
-     */
-    static void floorSurvivesReforms() {
-        out.println("\n--- a company at the floor is at it after a reform, to the bit ---");
-        Game g = new Game(GameFiles.scratch("denom-floor"));
-        quietly(g::run);
-        Exchange ex = g.getExchange();
-        int reforms = 0, landOff = 0, landOver = 0, notAtFloor = 0, notToTheBit = 0, hairLands = 0, hairFloored = 0;
-        for (int k = 0; k < 60; k++) {
-            double factor = 2 + 0.11 * k;
-            if (!g.getDenomination().canLop(factor)) break;
-            g.getEquity().seedConstants(g.getDenomination().getUnit() / (1 + 0.037 * (k + 1)));
-            double floor = ex.valuationFloor(), hair = Math.nextUp(floor);
-            for (int c = 0; c < Equity.COMPANIES.length; c++) ex.setFairForCheck(c, c % 2 == 0 ? floor : hair);   // the even companies at the floor, the odd one ULP over it
-            double divided = floor * (1.0 / factor), hairDivided = hair * (1.0 / factor);
-            if (!force(g, factor)) break;
-            reforms++;
-            double struckAgain = ex.valuationFloor();
-            if (divided != struckAgain) landOff++;
-            if (divided > struckAgain) landOver++;
-            if (hairDivided <= struckAgain) hairLands++;
-            boolean atFloor = true, toTheBit = true, over = true;
-            for (int c = 0; c < Equity.COMPANIES.length; c++) {
-                if (c % 2 == 0) {
-                    atFloor &= ex.atFloor(c);
-                    toTheBit &= ex.fair(c) == struckAgain;
-                } else over &= !ex.atFloor(c);
-            }
-            if (!atFloor) notAtFloor++;
-            if (!toTheBit) notToTheBit++;
-            if (!over) hairFloored++;
-        }
-        assertTrue(String.format("fixture: %d reforms, and the divided fair value lands off the floor struck again in %d (over it in %d), and one an ULP over it lands on or under it in %d",
-                reforms, landOff, landOver, hairLands), reforms >= 15 && landOver > 0 && hairLands > 0);
-        assertTrue(String.format("a company at the floor was at it after every one of them (%d reforms not)", notAtFloor), notAtFloor == 0);
-        assertTrue(String.format("...and its fair value was the floor to the bit (%d reforms not)", notToTheBit), notToTheBit == 0);
-        assertTrue(String.format("a company an ULP over the floor was over it after every one of them (%d reforms not)", hairFloored), hairFloored == 0);
     }
 
     static void housingOrderUnits() {

@@ -657,7 +657,7 @@ public class Exchange {
      * One floor for valuation and worthless-company classification (CBK3).
      * The register's real-price anchor can move above the venue's nominal
      * floor. A presentation epsilon must never trigger repeated consolidations.
-     * Package-private for the checks (LP1: DenominationCheck asks a reformed company's fair value to be this, to the bit).
+     * Package-private for the checks (LP1: DenominationCheck sets a fair value a hair over it and asks whether it is still the floor).
      */
     double valuationFloor() {
         return register == null ? minFair : Math.max(minFair, register.noValue());
@@ -2819,19 +2819,7 @@ public class Exchange {
         startMonth();
     }
 
-    /** The companies that sat at the valuation floor when noteFloored() last ran, in the unit before the reform; null with no reform begun (LP1). */
-    private boolean[] flooredBeforeReform;
-
-    /**
-     * Notes which companies sit at the valuation floor now, in the old unit, for redenominate() to put on the floor in the new one (LP1).
-     * Call it before the register is scaled: the floor reads its founding price, and after that the two units are mixed.
-     */
-    public void noteFloored() {
-        flooredBeforeReform = new boolean[n];
-        for (int c = 0; c < n; c++) flooredBeforeReform[c] = atFloor(c);
-    }
-
-    /** Prices and the month's cash in the new unit; share counts do not move. Run after the register's own (Game's order), so a company noted at the floor lands on its floor. */
+    /** Prices and the month's cash in the new unit; share counts do not move. */
     public void redenominate(double scale) {
         minFair *= scale;
         minDealerEquity *= scale;
@@ -2850,18 +2838,6 @@ public class Exchange {
             // ...the shorts' collateral and the month's fees are money; what is short and lent are shares and stay (EM2).
             shortCollateral[c] *= scale; quoteBefore[c] *= scale;
             feeToCells[c] *= scale; feeToFund[c] *= scale;
-        }
-        // LP1: a company noted at the floor stays on it, to the bit: its divided fair value and the floor struck again in the new unit
-        // (minFair times the scale, the register's founding price times it over the founding price) are three roundings of one figure, and
-        // can land an ULP apart on either side. atFloor() holds no tolerance for it; the register is in the new unit by now (Game's order).
-        // ...and a company over the floor stays over it: one a few ULPs over it can land on it, and is put one over the new floor instead.
-        if (flooredBeforeReform != null) {
-            double floor = valuationFloor();
-            for (int c = 0; c < n; c++) {
-                if (flooredBeforeReform[c]) fair[c] = floor;
-                else if (fair[c] <= floor) fair[c] = Math.nextUp(floor);
-            }
-            flooredBeforeReform = null;
         }
         worldSharesWiped *= scale; shortClosedForNothing *= scale;
         fundBondsValue *= scale;
