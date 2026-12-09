@@ -1,0 +1,285 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.jWxTYV/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dkeptcheck.paperOnly=true -Dkeptcheck.omitIssuerBooking=true -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===
+Dec 09, 2026 4:50:43 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4783da3f'
+
+--- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+KCP1 audit: both strikes cover the completed month 606                   OK
+KCP1 audit: pools close world panic wait m606                            OK
+KCP1 audit: household identity closes world panic wait m606              OK
+  KCP1 audit: pools close world panic wait m606 OK: before=196643.91165164346; after=193391.375594395; in=43653.8869791107; out=46906.423036358836; residual=-3.128661774098873E-10; moved=90560.31001546953
+  KCP1 audit: household identity closes world panic wait m606 OK: before=381388.97581570654; after=403870.6080896703; to=30868.83907663861; from=8443.842922710568; own=56.6361200357047; residual=2.3099744339560857E-11; moved=39312.68199934918
+KCP1 audit: no money moves after the strike m606                         OK
+KCP1 audit: both strikes cover the completed month 607                   OK
+KCP1 audit: pools close world panic wait m607                            OK
+KCP1 audit: household identity closes world panic wait m607              OK
+  KCP1 audit: pools close world panic wait m607 OK: before=193391.375594395; after=192641.87265930133; in=42902.064873317286; out=43651.56780841073; residual=-2.4010660126805305E-10; moved=86553.63268172802
+  KCP1 audit: household identity closes world panic wait m607 OK: before=403870.6080896703; after=424064.6669887053; to=28612.744326725777; from=8471.543105637851; own=52.85767794701916; residual=3.3999469906120794E-11; moved=37084.28743236363
+KCP1 audit: no money moves after the strike m607                         OK
+KCP1 audit: both strikes cover the completed month 608                   OK
+KCP1 audit: pools close world panic wait m608                            OK
+KCP1 audit: household identity closes world panic wait m608              OK
+  KCP1 audit: pools close world panic wait m608 OK: before=192641.87265930133; after=197814.91840207909; in=45278.60646981066; out=40105.560727032636; residual=-2.6193447411060333E-10; moved=85384.1671968433
+  KCP1 audit: household identity closes world panic wait m608 OK: before=424064.6669887053; after=440751.0074604545; to=25307.594337818016; from=8676.851752028913; own=55.59788596000906; residual=8.187583944163634E-11; moved=33984.446089846926
+KCP1 audit: no money moves after the strike m608                         OK
+KCP1 audit: both strikes cover the completed month 609                   OK
+KCP1 audit: pools close world panic wait m609                            OK
+KCP1 audit: household identity closes world panic wait m609              OK
+  KCP1 audit: pools close world panic wait m609 OK: before=197814.91840207909; after=204851.2744785339; in=46447.532615014396; out=39411.17653855925; residual=-3.41970007866621E-10; moved=85858.70915357364
+  KCP1 audit: household identity closes world panic wait m609 OK: before=440751.0074604545; after=458778.0907958827; to=26988.814248082745; from=9017.815165174849; own=56.08425252030864; residual=2.9274360713316128E-12; moved=36006.62941325759
+KCP1 audit: no money moves after the strike m609                         OK
+KCP1 audit: both strikes cover the completed month 610                   OK
+KCP1 audit: pools close world panic wait m610                            OK
+KCP1 audit: household identity closes world panic wait m610              OK
+  KCP1 audit: pools close world panic wait m610 OK: before=204851.2744785339; after=210066.753770355; in=44261.43880597658; out=39045.95951415487; residual=-6.039044819772243E-10; moved=83307.39832013144
+  KCP1 audit: household identity closes world panic wait m610 OK: before=458778.0907958827; after=476968.79825618817; to=27009.681961252863; from=8868.89565686552; own=49.92115591805648; residual=7.842260174584226E-11; moved=35878.57761811838
+KCP1 audit: no money moves after the strike m610                         OK
+KCP1 audit: both strikes cover the completed month 611                   OK
+KCP1 audit: pools close world panic wait m611                            OK
+KCP1 audit: household identity closes world panic wait m611              OK
+  KCP1 audit: pools close world panic wait m611 OK: before=210066.753770355; after=213507.617529413; in=42314.09964669083; out=38873.23588763274; residual=-8.731149137020111E-11; moved=81187.33553432357
+  KCP1 audit: household identity closes world panic wait m611 OK: before=476968.79825618817; after=493740.9780228958; to=25718.053477732792; from=9002.197804342391; own=56.3240933174128; residual=-1.6723333828849718E-10; moved=34720.25128207519
+KCP1 audit: no money moves after the strike m611                         OK
+KCP1 audit: both strikes cover the completed month 612                   OK
+KCP1 audit: pools close world panic wait m612                            OK
+KCP1 audit: household identity closes world panic wait m612              OK
+  KCP1 audit: pools close world panic wait m612 OK: before=213507.617529413; after=214412.07754592012; in=34614.43630696173; out=33709.97629045439; residual=-2.1100277081131935E-10; moved=68324.41259741611
+  KCP1 audit: household identity closes world panic wait m612 OK: before=493740.9780228958; after=503784.0274757403; to=19294.68195169096; from=9304.87778880753; own=53.245289961340696; residual=-2.8814639563279343E-10; moved=28599.559740498487
+KCP1 audit: no money moves after the strike m612                         OK
+KCP1 audit: both strikes cover the completed month 613                   OK
+KCP1 audit: pools close world panic wait m613                            OK
+KCP1 audit: household identity closes world panic wait m613              OK
+  KCP1 audit: pools close world panic wait m613 OK: before=214412.07754592012; after=214750.88831615378; in=34075.64632993081; out=33736.83555969744; residual=2.9103830456733704E-10; moved=67812.48188962825
+  KCP1 audit: household identity closes world panic wait m613 OK: before=503784.0274757403; after=514024.18521116424; to=19854.648316536914; from=9665.268251482259; own=50.777670368986456; residual=3.006235260727408E-10; moved=29519.916568019173
+KCP1 audit: no money moves after the strike m613                         OK
+KCP1 audit: both strikes cover the completed month 614                   OK
+KCP1 audit: pools close world panic wait m614                            OK
+KCP1 audit: household identity closes world panic wait m614              OK
+  KCP1 audit: pools close world panic wait m614 OK: before=214750.88831615378; after=223624.9470823617; in=43443.59141811274; out=34569.53265190457; residual=-2.473825588822365E-10; moved=78013.12407001731
+  KCP1 audit: household identity closes world panic wait m614 OK: before=514024.18521116424; after=524429.7960094707; to=20352.78232373245; from=10002.077196909242; own=54.90567148337391; residual=-1.0800249583553523E-10; moved=30354.85952064169
+KCP1 audit: no money moves after the strike m614                         OK
+  KCP1 between-month bookings native world control m614: {+ bank HotMoneyIn=0.0, - bank HotMoneyOut=1697.1868413935244}
+KCP1 audit: pools close native world control m614                        OK
+KCP1 audit: household identity closes native world control m614          OK
+  KCP1 audit: pools close native world control m614 OK: before=223624.9470823617; after=221927.76024096817; in=0.0; out=1697.1868413935244; residual=-5.4569682106375694E-12; moved=1697.1868413935244
+  KCP1 audit: household identity closes native world control m614 OK: before=524429.7960094707; after=524429.7960094707; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+  KPB1 world control m614: deposits=8485.93420696762->6788.747365574096; world paper=0.0; native bidders=Bidders[depositRate=0.009690069596648199, worldRate=0.01499999999999998, countryPremium=0.0, householdSpare=480581.49274166184, firmsIdle=107152.96616381162, firmsHeld=0.0, worldStock=6788.747365574096, worldPanicking=false, monthlyGdp=25077.4107577284, bankRoomFace=499683.8876856552, bankExtra=0.0, spareInOneIssue=0.25]; world bid=17512.635956318518
+KPB1: the world has native room net of deposits and existing paper on actual GDP OK
+  KPB1 native RE book prepared m614->1244: uninsured=206548.39456022; interim=12443.668998337616; bank equity=15866.469219924416; allowance=1468.8890233546676
+  KCP1 audit: pools close completed loss/settlement month m1245 OK: before=2117263.4977716627; after=2115393.176781373; in=24677.821128469488; out=26548.142118759726; residual=6.766640581190586E-10; moved=51225.963247229214
+  KCP1 audit: household identity closes completed loss/settlement month m1245 OK: before=514306.8955058861; after=525445.3000693885; to=18948.21784314184; from=7809.813279639779; own=7.602807272633072E-13; residual=2.8845903443652787E-10; moved=26758.03112278162
+  KPB1 RE loss m1244->1245: loans=206488.80159041664->190814.35383123087; slice=0.3231093210080464; loan write-off=15674.447759185747; bank loss=15674.447759185747; equity=15866.469219924416->445.88758120543207; weighted=178878.8900745575->165044.78958873678; ratio=0.0027016156178968583; bank room=0.0; native home capital=0.0; abroad capital=0.0; trading=96.36740481576358; mark=0.8826050870884501; net income=-15420.581638718962
+KPB1: the completed month actually writes off existing positive-asset RE loans OK
+  KPB1 prior-paper capacity m1245: wanted=1929734.4145159614; capacity=DebtQuote[instrument=Note, duration=12, requested=1929734.4145159614, marketRate=0.27999999999999997, rateBefore=0.030082953805933545, faceValue=133520.418281959, cashReceived=101233.66596689477, monthlyInterest=0.0, totalCost=32286.752315064223, auction=Result[ask=Ask[kind=BILL, months=12, face=1929800.0, fair=0.029453737515121148, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@749e66cc, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2505462624848788, cover=0.06918873369362576, sold=133520.418281959, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=101233.66600185331, fills=Fill[households=120608.40090724759, firms=2174.670997975206, world=10737.346376736197, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=133200.0, marketRate=0.2772981711672661, rateBefore=0.030082953805933545, faceValue=133400.0, cashReceived=101409.7938791339, monthlyInterest=0.0, totalCost=31990.206120866103, auction=Result[ask=Ask[kind=BILL, months=12, face=133400.0, fair=0.015177335005357229, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@553103eb, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.2772981711672661, tail=0.2621208361619089, cover=1.0009026857718066, sold=133400.0, shortSale=false, coupon=0.0, pricePer100=76.02235371916804, proceeds=101409.79398452184, fills=Fill[households=120608.40090724759, firms=2174.67058316907, world=10616.92850958334, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=133400.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2296263.310129622; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=1563958.7308460018; capacity=DebtQuote[instrument=Note, duration=12, requested=1563958.7308460018, marketRate=0.27999999999999997, rateBefore=0.031144070944292095, faceValue=109654.10631110975, cashReceived=83137.77956178579, monthlyInterest=0.0, totalCost=26516.326749323955, auction=Result[ask=Ask[kind=BILL, months=12, face=1564000.0, fair=0.02760775844438257, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@6897b62f, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2523922415556174, cover=0.07011132117078628, sold=109654.10631110975, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=83137.77947996192, fills=Fill[households=97747.42067787511, firms=2028.326966637334, world=9878.3586665973, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=109400.0, marketRate=0.2787860029236613, rateBefore=0.031144070944292095, faceValue=109600.0, cashReceived=83195.40236433159, monthlyInterest=0.0, totalCost=26404.59763566841, auction=Result[ask=Ask[kind=BILL, months=12, face=109600.0, fair=0.016049308316039124, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@7e59c52, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.2787860029236613, tail=0.26273669460762217, cover=1.0004936707218042, sold=109600.0, shortSale=false, coupon=0.0, pricePer100=75.91188697844423, proceeds=83195.40225152655, fills=Fill[households=97747.42067787511, firms=2028.326870919333, world=9824.252451205555, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=109600.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2397496.976096517; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=1267517.3558191927; capacity=DebtQuote[instrument=Note, duration=12, requested=1267517.3558191927, marketRate=0.27999999999999997, rateBefore=0.032015517072122496, faceValue=90199.75631746411, cashReceived=68387.1256025135, monthlyInterest=0.0, totalCost=21812.630714950617, auction=Result[ask=Ask[kind=BILL, months=12, face=1267600.0, fair=0.026123646027930825, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@408ad28f, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.25387635397206915, cover=0.07115790179667411, sold=90199.75631746411, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=68387.12549235953, fills=Fill[households=79219.83473869954, firms=1891.831605495057, world=9088.08997326951, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=89800.0, marketRate=0.27551798622251045, rateBefore=0.032015517072122496, faceValue=90000.0, cashReceived=68535.25407774048, monthlyInterest=0.0, totalCost=21464.74592225952, auction=Result[ask=Ask[kind=BILL, months=12, face=90000.0, fair=0.016764988938185788, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@15f9227f, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27551798622251045, tail=0.25875299728432466, cover=1.00221951463849, sold=90000.0, shortSale=false, coupon=0.0, pricePer100=76.15475563806578, proceeds=68535.25419741088, fills=Fill[households=79219.83473869954, firms=1891.831481108619, world=8888.333780191837, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=90000.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2480634.755658303; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=1027267.6252359684; capacity=DebtQuote[instrument=Note, duration=12, requested=1027267.6252359684, marketRate=0.27999999999999997, rateBefore=0.0327323550549253, faceValue=74329.79153090144, cashReceived=56354.21981667563, monthlyInterest=0.0, totalCost=17975.571714225807, auction=Result[ask=Ask[kind=BILL, months=12, face=1027400.0, fair=0.02493155971356309, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@2f8e616d, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2550684402864369, cover=0.07234747083015518, sold=74329.79153090144, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=56354.219770066986, fills=Fill[households=64204.226577248024, firms=1764.5221782454578, world=8361.042775407954, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=74000.0, marketRate=0.2770878339450922, rateBefore=0.0327323550549253, faceValue=74200.0, cashReceived=56416.15868681724, monthlyInterest=0.0, totalCost=17783.841313182762, auction=Result[ask=Ask[kind=BILL, months=12, face=74200.0, fair=0.01735626085313502, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@3906d0b9, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.2770878339450922, tail=0.25973157309195716, cover=1.001749212006758, sold=74200.0, shortSale=false, coupon=0.0, pricePer100=76.03798462879978, proceeds=56416.15871772112, fills=Fill[households=64204.226577248024, firms=1764.5219448134621, world=8231.251477938515, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=74200.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2549021.8812608165; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=832558.12729854; capacity=DebtQuote[instrument=Note, duration=12, requested=832558.12729854, marketRate=0.27999999999999997, rateBefore=0.03332307081734525, faceValue=61372.82286090292, cashReceived=46530.00254399071, monthlyInterest=0.0, totalCost=14842.820316912206, auction=Result[ask=Ask[kind=BILL, months=12, face=832600.0, fair=0.023974155356843774, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@72aea9df, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2560258446431562, cover=0.07371225421679428, sold=61372.82286090292, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=46530.00247975507, fills=Fill[households=52034.88295615875, firms=1645.7805513688515, world=7692.1593533753185, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=61000.0, marketRate=0.27612231751389066, rateBefore=0.03332307081734525, faceValue=61200.0, cashReceived=46575.15961151509, monthlyInterest=0.0, totalCost=14624.84038848491, auction=Result[ask=Ask[kind=BILL, months=12, face=61200.0, fair=0.017843662762442314, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@2e772bee, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27612231751389066, tail=0.25827865475144834, cover=1.00282390295593, sold=61200.0, shortSale=false, coupon=0.0, pricePer100=76.10978028660372, proceeds=46575.15965855316, fills=Fill[households=52034.88295615875, firms=1645.780326271408, world=7519.336717569843, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=61200.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2605376.101077492; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=674756.4735070067; capacity=DebtQuote[instrument=Note, duration=12, requested=674756.4735070067, marketRate=0.27999999999999997, rateBefore=0.033810814602191874, faceValue=50784.09639163096, cashReceived=38501.4309039799, monthlyInterest=0.0, totalCost=12282.665487651066, auction=Result[ask=Ask[kind=BILL, months=12, face=674800.0, fair=0.023207826480394544, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@4310bf85, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2567921735196054, cover=0.07525799702375661, sold=50784.09639163096, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=38501.430958804034, fills=Fill[households=42172.279594187916, firms=1535.0301923377572, world=7076.786605105291, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=50400.0, marketRate=0.27586936036869125, rateBefore=0.033810814602191874, faceValue=50600.0, cashReceived=38517.04691538565, monthlyInterest=0.0, totalCost=12082.953084614353, auction=Result[ask=Ask[kind=BILL, months=12, face=50600.0, fair=0.01824716602220189, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@44f71669, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27586936036869125, tail=0.25762219434648936, cover=1.0036382686093075, sold=50600.0, shortSale=false, coupon=0.0, pricePer100=76.12860228049539, proceeds=38517.04687708234, fills=Fill[households=42172.279594187916, firms=1535.0300245064027, world=6892.690381305682, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=50600.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2651906.1036214824; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=546866.5848034616; capacity=DebtQuote[instrument=Note, duration=12, requested=546866.5848034616, marketRate=0.27999999999999997, rateBefore=0.03421440736898066, faceValue=42121.53859716114, cashReceived=31933.316628223012, monthlyInterest=0.0, totalCost=10188.221968938127, auction=Result[ask=Ask[kind=BILL, months=12, face=547000.0, fair=0.02259576344346126, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@2fe31d17, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2574042365565387, cover=0.07700464094544998, sold=42121.53859716114, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=31933.316747043234, fills=Fill[households=34179.16155021635, firms=1431.733370247926, world=6510.643676696865, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=40400.0, marketRate=0.27999999999999997, rateBefore=0.03421440736898066, faceValue=42121.53859716114, cashReceived=31933.316628223012, monthlyInterest=0.0, totalCost=10188.221968938127, auction=Result[ask=Ask[kind=BILL, months=12, face=51600.0, fair=0.018658706104472955, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@694963f9, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.261341293895527, cover=0.8163088875418826, sold=42121.53859716114, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=31933.316747043234, fills=Fill[households=34179.16155021635, firms=1431.733370247926, world=6510.643676696865, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  KCP1 audit: pools close completed loss/settlement month m1246 OK: before=2115393.176781373; after=2505083.590619775; in=476966.66135102964; out=87276.24751262502; residual=-2.735760062932968E-9; moved=564242.9088636547
+  KCP1 audit: household identity closes completed loss/settlement month m1246 OK: before=525445.3000693885; after=240949.77149901638; to=81949.70758564942; from=366445.2361560217; own=3.299138739976115E-12; residual=1.713238440004261E-10; moved=448394.94374167116
+  KPB1 RE loss m1245->1246: loans=189381.18927595436->189255.90125448423; slice=0.00283236752213058; loan write-off=125.28802147016064; bank loss=125.28802147016064; equity=445.88758120543207->19883.28899846424; weighted=165044.78958873678->176389.75260905357; ratio=0.11272360612996113; bank room=360756.7993587471; native home capital=0.0; abroad capital=0.0; trading=-0.5103476999118246; mark=-1.3906957941121618; net income=-2323.310953966015
+KPB1: the completed month actually writes off existing positive-asset RE loans OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+  KPB1 paid prior paper m1246: household paper=0.0->410388.3409062752; native offering means=56974.6997403637->23709.723825990735
+KPB1: actual paid city paper depletes native household offering means    OK
+  KCP1 audit: pools close completed loss/settlement month m1247 OK: before=2505083.590619775; after=2458559.464345112; in=82321.42033707169; out=128845.54661173368; residual=-1.0331859812140465E-9; moved=211166.96694880538
+  KCP1 audit: household identity closes completed loss/settlement month m1247 OK: before=240949.77149901638; after=281503.92438388255; to=73234.13531580007; from=32679.46036311795; own=-0.522067815942231; residual=-1.0819789508786926E-11; moved=105913.59567891802
+  KPB1 RE loss m1246->1247: loans=189241.08719051306->145041.73264246917; slice=0.9999999999999999; loan write-off=44199.354548043855; bank loss=44199.354548043855; equity=19883.28899846424->1907.2822756092064; weighted=176389.75260905357->146057.9848367797; ratio=0.013058391006425295; bank room=0.0; native home capital=25010.11785930358; abroad capital=0.0; trading=5.209358569195808; mark=5.208338439064448; net income=-42986.124582158605
+KPB1: the completed month actually writes off existing positive-asset RE loans OK
+KPB1: nonbank subscriptions start after a completed solvent below-floor loss OK
+KPB1: an existing nonbank listing supports a native new-share offer      OK
+  KCP1 between-month bookings native nonbank subscription 1 m1247: {+ native Retail RaisedHome/fromHouseholds=23598.31394005024, + native Retail RaisedAbroad=0.0}
+KCP1 audit: pools close native nonbank subscription 1 m1247              OK
+KCP1 audit: household identity closes native nonbank subscription 1 m1247 OK
+  KCP1 audit: pools close native nonbank subscription 1 m1247 OK: before=2458559.464345112; after=2482157.778285162; in=23598.31394005024; out=0.0; residual=-1.6007106751203537E-10; moved=23598.31394005024
+  KCP1 audit: household identity closes native nonbank subscription 1 m1247 OK: before=281503.92438388255; after=257905.61044383227; to=0.0; from=23598.31394005024; own=0.0; residual=-4.3655745685100555E-11; moved=23598.31394005024
+KPB1: actual eligible households pay for new nonbank shares and deplete native offering means OK
+KPB1: the native nonbank issuer receives and records the actual subscription proceeds OK
+  KPB1 native nonbank subscription m1247 Retail offer 1: wanted=23598.31394005024; paid home=23598.31394005024; paid abroad=0.0; raised=23598.31394005024; receiver cash=92.87778690319206->23691.19172695343; equity raised record=0.0->23598.31394005024; issued shares=264431.20968376036->6046540.761150992; HH shares=223934.302697558->6006043.854164792; offering means=23598.31394005024->16686.01764598538
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+KPB1: bounded actual nonbank purchases cause the final native bank funding shortage OK
+KPB1: nonbank purchases leave the same completed loss, bank capital and strict floor intact OK
+  KPB1 nonbank funding control m1247: purchases=1; offering means=23598.31394005024->16686.01764598538; bank equity=1907.2822756092064->1907.2822756092064; home capital=25010.11785930358->25010.11785930358; abroad capital=0.0->0.0; bank room=0.0
+KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor OK
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+KPB1: the final loss leaves three native home offers and the world short of the planned paper OK
+KCP1 audit: the issuer endowment is nonzero at the original audit tolerance OK
+  KCP1 between-month bookings issuer endowment m1247: {}
+KCP1 audit: pools close issuer endowment m1247                           FAIL
+KCP1 audit: household identity closes issuer endowment m1247             OK
+  KCP1 audit: pools close issuer endowment m1247 FAIL: before=2482157.778285162; after=3.980440164707448E7; in=0.0; out=0.0; residual=3.732224386878932E7; moved=0.0
+  KCP1 audit: household identity closes issuer endowment m1247 OK: before=257905.61044383227; after=257905.61044383227; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+{}
+{}
+  KPB1 explicit issuer fixture m1247: cash=2677756.131210674->4.0E7; actual each ask=1000000.0; all eight asks=8000000.0
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers OK
+KPB1: sizing only the issuer leaves the real positive bank under-floor with zero paper room OK
+  after the caused RE loss: the bank's book by borrower, 183181.2311406047 lent to the sectors of a weighted book 146057.9848367797: Real Estate 1.450e+05 (PD 0.0160, LGD 0.250); Luxury Retail 2.891e+04 (PD 0.0160, LGD 0.250); Materials 7179 (PD 0.0195, LGD 0.250); Retail 2051 (PD 0.0247, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m1247: {fixture external treasury prefund 0 pools=3.2E7, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=3.2E7, fixture external treasury prefund 1 pools=6.4E7, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=6.4E7}
+KCP1 audit: pools close paper-buyer endowment m1247                      OK
+KCP1 audit: household identity closes paper-buyer endowment m1247        OK
+  KCP1 audit: pools close paper-buyer endowment m1247 OK: before=3.980440164707448E7; after=3.980440164707448E7; in=9.6E7; out=9.6E7; residual=0.0; moved=1.92E8
+  KCP1 audit: household identity closes paper-buyer endowment m1247 OK: before=257905.61044383227; after=9.625790561044388E7; to=9.6E7; from=0.0; own=0.0; residual=4.470348358154297E-8; moved=9.6E7
+  KCP1 treasury household payments m1247: cash=4.0E7->4.0E7; paid=9.6E7; toHouseholds=9.6E7; own=0.0
+fixture: native paper buyers can fund their target 3.2E7 after creditByWeight (credited 9.6E7) OK
+  KCP1 between-month bookings business endowment after the caused RE loss m1247: {fixture Industry addCash pools=4.4445156339992464E8, fixture Industry addCash households=0.0}
+KCP1 audit: pools close business endowment after the caused RE loss m1247 OK
+KCP1 audit: household identity closes business endowment after the caused RE loss m1247 OK
+  KCP1 audit: pools close business endowment after the caused RE loss m1247 OK: before=3.980440164707448E7; after=4.842559650469991E8; in=4.4445156339992464E8; out=0.0; residual=0.0; moved=4.4445156339992464E8
+  KCP1 audit: household identity closes business endowment after the caused RE loss m1247 OK: before=9.625790561044388E7; after=9.625790561044388E7; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper after the caused RE loss OK
+fixture: eligible households have native spare for the 8 paper sales after the caused RE loss OK
+  KPB1 after the caused RE loss m1247: need=8000000.0; before=Bidders[depositRate=0.02176481370470766, worldRate=0.029999999999999975, countryPremium=0.0, householdSpare=217850.40730388102, firmsIdle=53841.906823109384, firmsHeld=3203.529966075739, worldStock=55628.43955877084, worldPanicking=false, monthlyGdp=14533.727902621924, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.02176481370470766, worldRate=0.029999999999999975, countryPremium=0.0, householdSpare=9.393290197301821E7, firmsIdle=4.4450540530674773E8, firmsHeld=3203.529966075739, worldStock=55628.43955877084, worldPanicking=false, monthlyGdp=14533.727902621924, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Industry
+fixture: native Fill it quote covers Note 12 ask 1000000.0               OK
+  KPB1 entry world m1247 Note 12: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 1000000.0               OK
+  KPB1 entry world m1247 Float 5: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 1000000.0             OK
+  KPB1 entry world m1247 Serial 10: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 1000000.0               OK
+  KPB1 entry world m1247 Term 10: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 1000000.0               OK
+  KPB1 entry world m1247 Term 20: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 1000000.0             OK
+  KPB1 entry world m1247 Linked 10: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 7342.639465683964       OK
+  KPB1 entry world m1247 Term 50: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 7342.639465683964     OK
+  KPB1 entry world m1247 Linked 30: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged after the caused RE loss OK
+KPB1: all panel asks are prepared while the bank still has zero native room OK
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=50, amount=7342.639465683964, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.0E7; minimum=2447.5464885613214; lot=2000.0
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=50, amount=7342.639465683964, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=4.0E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Term 50 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Term 50 at Fill it: LongTermBond due month 1847
+  native paper inputs at month 1247: Ask[kind=Linked, money=null, term=30, amount=7342.639465683964, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.0008166169169135E7; minimum=2447.5464885613214; lot=2000.0
+  native paper inputs at month 1247: Ask[kind=Linked, money=null, term=30, amount=7342.639465683964, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=4.0008166169169135E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Linked 30 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Linked 30 at Fill it: InflationLinkedBond due month 1607
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=20, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=true, hold=false]; cash=4.001585274286022E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Term 20 callable sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Term 20 callable: LongTermBond (callable) due month 1487
+  native paper inputs at month 1247: Ask[kind=Note, money=null, term=12, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.100476317549041E7; minimum=2447.5464885613214; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12: ShortTermTBill due month 1259
+  native paper inputs at month 1247: Ask[kind=Float, money=null, term=5, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.200531595417915E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Float 5 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Float 5: FloatingRateNote due month 1307
+  native paper inputs at month 1247: Ask[kind=Serial, money=null, term=10, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.3007311935020976E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Serial 10 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Serial 10: MediumTermBond due month 1367
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=10, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.40093079158628E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Term 10 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Term 10: LongTermBond due month 1367
+  native paper inputs at month 1247: Ask[kind=Linked, money=null, term=10, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.5008559828154474E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Linked 10 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Linked 10: InflationLinkedBond due month 1367
+fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (6 of 6) OK
+  KCP1 audit: pools close completed loss/settlement month m1248 OK: before=4.842559650469991E8; after=4.7114927298296595E8; in=6256777.5979182655; out=1.936346966195129E7; residual=-1.2665987014770508E-7; moved=2.5620247259869553E7
+  KCP1 audit: household identity closes completed loss/settlement month m1248 OK: before=9.625790561044388E7; after=9.005097428055616E7; to=36372.64383820394; from=6243305.779666719; own=1.8059409118114402; residual=-1.1425897383787742E-7; moved=6279678.423504923
+fixture: ShortTermTBill due month 1259 has settled into paid holdings    OK
+fixture: FloatingRateNote due month 1307 has settled into paid holdings  OK
+fixture: MediumTermBond due month 1367 has settled into paid holdings    OK
+fixture: LongTermBond due month 1367 has settled into paid holdings      OK
+fixture: LongTermBond (callable) due month 1487 has settled into paid holdings OK
+fixture: InflationLinkedBond due month 1367 has settled into paid holdings OK
+fixture: LongTermBond due month 1847 has settled into paid holdings      OK
+fixture: InflationLinkedBond due month 1607 has settled into paid holdings OK
+fixture: the panel's native Term and longest Linked remain live in the caused under-floor fixture through month 1348 (LongTermBond due month 1847, InflationLinkedBond due month 1607) OK
+  KCP1 between-month bookings share-subscriber endowment m1248: {}
+KCP1 audit: pools close share-subscriber endowment m1248                 OK
+KCP1 audit: household identity closes share-subscriber endowment m1248   OK
+  KCP1 audit: pools close share-subscriber endowment m1248 OK: before=4.7114927298296595E8; after=4.7114927298296595E8; in=0.0; out=0.0; residual=0.0; moved=0.0
+  KCP1 audit: household identity closes share-subscriber endowment m1248 OK: before=9.005097428055616E7; after=9.005097428055616E7; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+  KCP1 treasury household payments m1248: cash=4.598785477963129E7->4.598785477963129E7; paid=0.0; toHouseholds=0.0; own=0.0
+fixture: native share subscribers can fund their target 606121.3117916532 after creditByWeight (credited 0.0) OK
+  KCP1 between-month bookings final native bank subscriptions m1248: {+ bank CapitalFromHome=303060.6558958266, + bank CapitalInjected=0.0}
+KCP1 audit: pools close final native bank subscriptions m1248            OK
+KCP1 audit: household identity closes final native bank subscriptions m1248 OK
+  KCP1 audit: pools close final native bank subscriptions m1248 OK: before=4.7114927298296595E8; after=4.714523336388618E8; in=303060.6558958266; out=0.0; residual=2.6193447411060333E-9; moved=303060.6558958266
+  KCP1 audit: household identity closes final native bank subscriptions m1248 OK: before=9.005097428055616E7; after=8.974791362466036E7; to=0.0; from=303060.6558958266; own=0.0; residual=2.718297764658928E-8; moved=303060.6558958266
+  KPB1 bank control m1248: offered=303060.6558958266; raised=303060.6558958266; paid home=303060.6558958266; equity=2859.3211605130346->305919.97705633956; room=1.8395141911852516E7; all eight asks=9197570.955926258
+KPB1: native household subscriptions issue bank shares and cover the same enlarged eight-ask budget OK
+KCP1 audit: every actual loss month and the panel settlement were audited OK
+
+--- KCP1: high-scale household grants have a real treasury payer ---
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m1248: {fixture external treasury prefund 0 pools=4.398046511104E12, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=4.398046511104E12, fixture external treasury prefund 1 pools=8.796093022208E12, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=8.796093022208E12}
+KCP1 audit: pools close paper-buyer endowment m1248                      OK
+KCP1 audit: household identity closes paper-buyer endowment m1248        OK
+  KCP1 audit: pools close paper-buyer endowment m1248 OK: before=4.714523336388618E8; after=4.714523336385274E8; in=1.3194139533312E13; out=1.3194139533312E13; residual=-3.343820571899414E-4; moved=2.6388279066624E13
+  KCP1 audit: household identity closes paper-buyer endowment m1248 OK: before=8.974791362466036E7; after=1.3194229281225629E13; to=1.3194139533312E13; from=0.0; own=0.0; residual=0.00390625; moved=1.3194139533312E13
+  KCP1 treasury household payments m1248: cash=4.598785477963129E7->4.5987854779296875E7; paid=1.3194139533312E13; toHouseholds=1.3194139533312E13; own=0.0
+fixture: native paper buyers can fund their target 4.398046511104E12 after creditByWeight (credited 1.3194139533312E13) OK
+KCP1 high scale: the real treasury payment reaches eligible households   OK
+KCP1 high scale: actual householdsHeld has ULP above the unchanged audit CENT OK
+  KCP1 high-scale payer control m1248: target=4.398046511104E12; paid=1.3194139533312E13; held=8.974791362466036E7->1.3194229281225629E13; ULP=0.001953125; CENT=2.588346384297842E-4
+  KCP1 scratch advisor skip counter: 0->23; restored=0
+KeptCheck: 1 FAILED

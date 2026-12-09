@@ -1,0 +1,1306 @@
+KCP1 p1z DEFAULT FULL CLOSED evidence, KCP1-audit read-only; no assertions filtered WITHIN any retained block.
+Parent launched source39383f1d441bc46a6a48f2833aa8930afec440ea; frozen fixture blob4df64eee3d9cc76c9e80f5b08ab0bd423ded3e3b; wrapper launcher28524 at12:53:01, not owned by reader.
+Verified active BOX clone /home/jerus/cbs/runs/check-KCP1.s5yVkr; clone commit4c88b34e8a990c3d80d62784ccbfeac7959f0bdc base8b0fd2d2c475fa7ac0c7ecfd225be2f8704af58b batch/KCP1; runtime fixture hash4df verified read-only.
+Closed raw path C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-KCP1\target\KCP1-p1z-full\KeptCheck.log; SHA256 A424735AACA379FBE5DE07E06C02B93F587E5DD30AB3A2FE28F96950C887D031;11717 lines.
+Exact closure: wrapper0, child0/ALL OK, suite1pass/0fail in1154s, box1172s, Stale0firm/258soft, tree0; actual new0/known0 FAIL assertions; used-reds empty.
+29 paired checkpoints=58 unique pool/HH identity assertions;108 physical stdout/stderr identity reports=58 unique+50 copies.13 audited native months606-614,1245-1248 (3loss+settlement);16 between-month windows, including8 ordinary windows at4call sites.
+9 world-wait strike/post-strike OK guards print;4 loss/settlement guards run under QUIET with persistent checks/fails and surviving stderr reports; actual4-month coverage assertion passes and no stale/post-strike FAIL appears.
+ALL ordinary room calls: section60 m2295, section71 m2853, panel entry m5621, line choices m5764. Actual HH paid=toHouseholds=moved respectively1.3981065363846173e11,4.151094722488447e11,5.34465001236005e17,8.749789152803891e17; own0 throughout.8 ordinary positive prefund/debit assertions;12 total including scratch/highScale.
+HH residuals respectively+0.000091552734375,-0.00006103515625,-128,-128; HH-window pool residuals-0.0000019073486328125,0,0,0. Firm pool inflows6.472715446225078e11,1.92180311226317e12,2.474375005722245e18,4.0508283114832824e18; residuals-0.0001220703125,-0.00048828125,0,512. ALL original tests pass; every firm-window HH residual0.
+No zero-flow ordinary HH grant in this run; the separate scratch share-subscriber window m1248 is correctly empty and both identities close0.
+Native Retail purchase: home23598.31394005024, abroad0; native means23598.31394005024->16686.01764598538, three home offers50058.052937956134 < after-preferred deficit63553.297572758594; world bound0.
+Loss m1247 bank equity1907.2822756092064/weighted146057.9848367797/ratio.013058391006425295; no new bank capital or tick for nonbank purchase; same strict floor/room0 law passes. All paid holds/proceeds/lifetime/final native bank control laws pass.
+HighScale actual HH paid/moved1.3194139533312e13, ULP.001953125>CENT.0002588346384297842; pool residual-.0003343820571899414, HH+.00390625; original cent-or-relative methods pass. ProbeStop0->23 restored0.
+KGF1:31 assertions;4 caused4-month panel/wide, open/shut traces=16 callback months,4 toggle-set transitions per form,0 fresh-page differences.41b gauge5states/35 assertions, including hide/show-again nodes/layout/signature/pixels, pass. Original KP3 and UP7 construction checks pass.
+SAME BOX control /home/jerus/cbs/runs/cbs-gate-PW8-zEOYQ1ro/checks/KeptCheck.log SHA256 fb4307f156591962c75392538701929e1ab4052c57150cf15abc42ea8fa79c4c: m605/pop7508; Wood pictures6/6, parts294/297, both OK; only old Lending scroll3/4 FAIL, terminal1 FAILED.
+Actual p1z ordinary m605/pop7508, Wood6/6 and294/297 independently match that control; current Lending scroll4/4 OK, no whole-program/model repair claim. Accepted static fixture consumers indicate no other affected named regression beyond full KeptCheck; parent decides reuse of prior27 unchanged harness results.
+--- COMPLETE WRAPPER ---
+data      cbs.earth already set; cbs.world already set;
+compile   OK (13s)
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (11s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.s5yVkr/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+suite     OK - 1 harnesses
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+box       back in 1172 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+--- COMPLETE WRAPPER EXIT ---
+0
+--- COMPLETE SUITE ---
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.s5yVkr/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+
+1 harness run in 1154s: 1 passed, 0 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+--- COMPLETE USED-REDS (empty) ---
+--- COMPLETE RETAINED BLOCK leading gauge/Government/native paper/highScale/reappearance/gutter/first-city provenance; raw lines1-472 ---
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.s5yVkr/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===
+Dec 09, 2026 4:53:45 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4783da3f'
+
+--- 41b. the construction gauge lays out its hidden marks afresh ---
+
+both marks shown: the kept gauge's whole signature is the fresh gauge's  OK
+both marks shown: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+both marks shown: every part is the same node                            OK
+both marks shown: now is shown and laid out                              OK
+both marks shown: nowSays is shown and laid out                          OK
+both marks shown: foreign is shown and laid out                          OK
+both marks shown: foreignSays is shown and laid out                      OK
+the queue stalled: the kept gauge's whole signature is the fresh gauge's OK
+the queue stalled: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+the queue stalled: every part is the same node                           OK
+the queue stalled: now is hidden at 0 x 0, at (0, 0)                     OK
+the queue stalled: nowSays is hidden at 0 x 0, at (0, 0)                 OK
+the queue stalled: foreign is shown and laid out                         OK
+the queue stalled: foreignSays is shown and laid out                     OK
+no foreign crews: the kept gauge's whole signature is the fresh gauge's  OK
+no foreign crews: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+no foreign crews: every part is the same node                            OK
+no foreign crews: now is shown and laid out                              OK
+no foreign crews: nowSays is shown and laid out                          OK
+no foreign crews: foreign is hidden at 0 x 0, at (0, 0)                  OK
+no foreign crews: foreignSays is hidden at 0 x 0, at (0, 0)              OK
+stalled with no foreign crews: the kept gauge's whole signature is the fresh gauge's OK
+stalled with no foreign crews: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+stalled with no foreign crews: every part is the same node               OK
+stalled with no foreign crews: now is hidden at 0 x 0, at (0, 0)         OK
+stalled with no foreign crews: nowSays is hidden at 0 x 0, at (0, 0)     OK
+stalled with no foreign crews: foreign is hidden at 0 x 0, at (0, 0)     OK
+stalled with no foreign crews: foreignSays is hidden at 0 x 0, at (0, 0) OK
+both marks shown again: the kept gauge's whole signature is the fresh gauge's OK
+both marks shown again: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+both marks shown again: every part is the same node                      OK
+both marks shown again: now is shown and laid out                        OK
+both marks shown again: nowSays is shown and laid out                    OK
+both marks shown again: foreign is shown and laid out                    OK
+both marks shown again: foreignSays is shown and laid out                OK
+
+--- KGF1. Government's folds follow its caused wealth bands ---
+
+the band fixture has actual annual revenue                               OK
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+  Government in the panel, start shut: net wealth 348.925 / annual revenue 279.140 = 1.250000 years
+Government in the panel, start shut: caused SOUND (SOUND)                OK
+  caused Government in the panel, Overview over 4 months: 31 of 31 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government in the panel, Overview: the page has its parts (7, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government in the panel, Overview: ...each part on the page both months is the same node after every month (31 of 31) OK
+caused Government in the panel, Overview: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government in the panel, Overview: ...fold titles uniquely identify the toggles in both months OK
+caused Government in the panel, Overview: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay shut (4 of 4) OK
+caused Government in the panel, Overview: ...and the page equals a page built new at each month (0 differ) OK
+  Government in the panel, start open: net wealth 363.600 / annual revenue 290.880 = 1.250000 years
+Government in the panel, start open: caused SOUND (SOUND)                OK
+  caused Government in the panel, Overview, every fold and line open over 4 months: 32 of 32 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government in the panel, Overview, every fold and line open: the page has its parts (8, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government in the panel, Overview, every fold and line open: ...each part on the page both months is the same node after every month (32 of 32) OK
+caused Government in the panel, Overview, every fold and line open: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government in the panel, Overview, every fold and line open: ...fold titles uniquely identify the toggles in both months OK
+caused Government in the panel, Overview, every fold and line open: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay open (4 of 4) OK
+caused Government in the panel, Overview, every fold and line open: ...and the page equals a page built new at each month (0 differ) OK
+Government in the panel: the toggle set really changes on entering and leaving the low bands, shut and open (4 changes) OK
+  Government wide, start shut: net wealth 389.000 / annual revenue 311.200 = 1.250000 years
+Government wide, start shut: caused SOUND (SOUND)                        OK
+  caused Government wide, Overview over 4 months: 28 of 28 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government wide, Overview: the page has its parts (7, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government wide, Overview: ...each part on the page both months is the same node after every month (28 of 28) OK
+caused Government wide, Overview: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government wide, Overview: ...fold titles uniquely identify the toggles in both months OK
+caused Government wide, Overview: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay shut (4 of 4) OK
+caused Government wide, Overview: ...and the page equals a page built new at each month (0 differ) OK
+  Government wide, start open: net wealth 397.038 / annual revenue 317.630 = 1.250000 years
+Government wide, start open: caused SOUND (SOUND)                        OK
+  caused Government wide, Overview, every fold and line open over 4 months: 28 of 28 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government wide, Overview, every fold and line open: the page has its parts (7, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government wide, Overview, every fold and line open: ...each part on the page both months is the same node after every month (28 of 28) OK
+caused Government wide, Overview, every fold and line open: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government wide, Overview, every fold and line open: ...fold titles uniquely identify the toggles in both months OK
+caused Government wide, Overview, every fold and line open: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay open (4 of 4) OK
+caused Government wide, Overview, every fold and line open: ...and the page equals a page built new at each month (0 differ) OK
+Government wide: the toggle set really changes on entering and leaving the low bands, shut and open (4 changes) OK
+
+--- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---
+KCP1 audit: both strikes cover the completed month 606                   OK
+KCP1 audit: pools close world panic wait m606                            OK
+KCP1 audit: household identity closes world panic wait m606              OK
+  KCP1 audit: pools close world panic wait m606 OK: before=196643.91165164346; after=193391.375594395; in=43653.8869791107; out=46906.423036358836; residual=-3.128661774098873E-10; moved=90560.31001546953
+  KCP1 audit: household identity closes world panic wait m606 OK: before=381388.97581570654; after=403870.6080896703; to=30868.83907663861; from=8443.842922710568; own=56.6361200357047; residual=2.3099744339560857E-11; moved=39312.68199934918
+KCP1 audit: no money moves after the strike m606                         OK
+KCP1 audit: both strikes cover the completed month 607                   OK
+KCP1 audit: pools close world panic wait m607                            OK
+KCP1 audit: household identity closes world panic wait m607              OK
+  KCP1 audit: pools close world panic wait m607 OK: before=193391.375594395; after=192641.87265930133; in=42902.064873317286; out=43651.56780841073; residual=-2.4010660126805305E-10; moved=86553.63268172802
+  KCP1 audit: household identity closes world panic wait m607 OK: before=403870.6080896703; after=424064.6669887053; to=28612.744326725777; from=8471.543105637851; own=52.85767794701916; residual=3.3999469906120794E-11; moved=37084.28743236363
+KCP1 audit: no money moves after the strike m607                         OK
+KCP1 audit: both strikes cover the completed month 608                   OK
+KCP1 audit: pools close world panic wait m608                            OK
+KCP1 audit: household identity closes world panic wait m608              OK
+  KCP1 audit: pools close world panic wait m608 OK: before=192641.87265930133; after=197814.91840207909; in=45278.60646981066; out=40105.560727032636; residual=-2.6193447411060333E-10; moved=85384.1671968433
+  KCP1 audit: household identity closes world panic wait m608 OK: before=424064.6669887053; after=440751.0074604545; to=25307.594337818016; from=8676.851752028913; own=55.59788596000906; residual=8.187583944163634E-11; moved=33984.446089846926
+KCP1 audit: no money moves after the strike m608                         OK
+KCP1 audit: both strikes cover the completed month 609                   OK
+KCP1 audit: pools close world panic wait m609                            OK
+KCP1 audit: household identity closes world panic wait m609              OK
+  KCP1 audit: pools close world panic wait m609 OK: before=197814.91840207909; after=204851.2744785339; in=46447.532615014396; out=39411.17653855925; residual=-3.41970007866621E-10; moved=85858.70915357364
+  KCP1 audit: household identity closes world panic wait m609 OK: before=440751.0074604545; after=458778.0907958827; to=26988.814248082745; from=9017.815165174849; own=56.08425252030864; residual=2.9274360713316128E-12; moved=36006.62941325759
+KCP1 audit: no money moves after the strike m609                         OK
+KCP1 audit: both strikes cover the completed month 610                   OK
+KCP1 audit: pools close world panic wait m610                            OK
+KCP1 audit: household identity closes world panic wait m610              OK
+  KCP1 audit: pools close world panic wait m610 OK: before=204851.2744785339; after=210066.753770355; in=44261.43880597658; out=39045.95951415487; residual=-6.039044819772243E-10; moved=83307.39832013144
+  KCP1 audit: household identity closes world panic wait m610 OK: before=458778.0907958827; after=476968.79825618817; to=27009.681961252863; from=8868.89565686552; own=49.92115591805648; residual=7.842260174584226E-11; moved=35878.57761811838
+KCP1 audit: no money moves after the strike m610                         OK
+KCP1 audit: both strikes cover the completed month 611                   OK
+KCP1 audit: pools close world panic wait m611                            OK
+KCP1 audit: household identity closes world panic wait m611              OK
+  KCP1 audit: pools close world panic wait m611 OK: before=210066.753770355; after=213507.617529413; in=42314.09964669083; out=38873.23588763274; residual=-8.731149137020111E-11; moved=81187.33553432357
+  KCP1 audit: household identity closes world panic wait m611 OK: before=476968.79825618817; after=493740.9780228958; to=25718.053477732792; from=9002.197804342391; own=56.3240933174128; residual=-1.6723333828849718E-10; moved=34720.25128207519
+KCP1 audit: no money moves after the strike m611                         OK
+KCP1 audit: both strikes cover the completed month 612                   OK
+KCP1 audit: pools close world panic wait m612                            OK
+KCP1 audit: household identity closes world panic wait m612              OK
+  KCP1 audit: pools close world panic wait m612 OK: before=213507.617529413; after=214412.07754592012; in=34614.43630696173; out=33709.97629045439; residual=-2.1100277081131935E-10; moved=68324.41259741611
+  KCP1 audit: household identity closes world panic wait m612 OK: before=493740.9780228958; after=503784.0274757403; to=19294.68195169096; from=9304.87778880753; own=53.245289961340696; residual=-2.8814639563279343E-10; moved=28599.559740498487
+KCP1 audit: no money moves after the strike m612                         OK
+KCP1 audit: both strikes cover the completed month 613                   OK
+KCP1 audit: pools close world panic wait m613                            OK
+KCP1 audit: household identity closes world panic wait m613              OK
+  KCP1 audit: pools close world panic wait m613 OK: before=214412.07754592012; after=214750.88831615378; in=34075.64632993081; out=33736.83555969744; residual=2.9103830456733704E-10; moved=67812.48188962825
+  KCP1 audit: household identity closes world panic wait m613 OK: before=503784.0274757403; after=514024.18521116424; to=19854.648316536914; from=9665.268251482259; own=50.777670368986456; residual=3.006235260727408E-10; moved=29519.916568019173
+KCP1 audit: no money moves after the strike m613                         OK
+KCP1 audit: both strikes cover the completed month 614                   OK
+KCP1 audit: pools close world panic wait m614                            OK
+KCP1 audit: household identity closes world panic wait m614              OK
+  KCP1 audit: pools close world panic wait m614 OK: before=214750.88831615378; after=223624.9470823617; in=43443.59141811274; out=34569.53265190457; residual=-2.473825588822365E-10; moved=78013.12407001731
+  KCP1 audit: household identity closes world panic wait m614 OK: before=514024.18521116424; after=524429.7960094707; to=20352.78232373245; from=10002.077196909242; own=54.90567148337391; residual=-1.0800249583553523E-10; moved=30354.85952064169
+KCP1 audit: no money moves after the strike m614                         OK
+  KCP1 between-month bookings native world control m614: {+ bank HotMoneyIn=0.0, - bank HotMoneyOut=1697.1868413935244}
+KCP1 audit: pools close native world control m614                        OK
+KCP1 audit: household identity closes native world control m614          OK
+  KCP1 audit: pools close native world control m614 OK: before=223624.9470823617; after=221927.76024096817; in=0.0; out=1697.1868413935244; residual=-5.4569682106375694E-12; moved=1697.1868413935244
+  KCP1 audit: household identity closes native world control m614 OK: before=524429.7960094707; after=524429.7960094707; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+  KPB1 world control m614: deposits=8485.93420696762->6788.747365574096; world paper=0.0; native bidders=Bidders[depositRate=0.009690069596648199, worldRate=0.01499999999999998, countryPremium=0.0, householdSpare=480581.49274166184, firmsIdle=107152.96616381162, firmsHeld=0.0, worldStock=6788.747365574096, worldPanicking=false, monthlyGdp=25077.4107577284, bankRoomFace=499683.8876856552, bankExtra=0.0, spareInOneIssue=0.25]; world bid=17512.635956318518
+KPB1: the world has native room net of deposits and existing paper on actual GDP OK
+  KPB1 native RE book prepared m614->1244: uninsured=206548.39456022; interim=12443.668998337616; bank equity=15866.469219924416; allowance=1468.8890233546676
+  KCP1 audit: pools close completed loss/settlement month m1245 OK: before=2117263.4977716627; after=2115393.176781373; in=24677.821128469488; out=26548.142118759726; residual=6.766640581190586E-10; moved=51225.963247229214
+  KCP1 audit: household identity closes completed loss/settlement month m1245 OK: before=514306.8955058861; after=525445.3000693885; to=18948.21784314184; from=7809.813279639779; own=7.602807272633072E-13; residual=2.8845903443652787E-10; moved=26758.03112278162
+  KPB1 RE loss m1244->1245: loans=206488.80159041664->190814.35383123087; slice=0.3231093210080464; loan write-off=15674.447759185747; bank loss=15674.447759185747; equity=15866.469219924416->445.88758120543207; weighted=178878.8900745575->165044.78958873678; ratio=0.0027016156178968583; bank room=0.0; native home capital=0.0; abroad capital=0.0; trading=96.36740481576358; mark=0.8826050870884501; net income=-15420.581638718962
+KPB1: the completed month actually writes off existing positive-asset RE loans OK
+  KPB1 prior-paper capacity m1245: wanted=1929734.4145159614; capacity=DebtQuote[instrument=Note, duration=12, requested=1929734.4145159614, marketRate=0.27999999999999997, rateBefore=0.030082953805933545, faceValue=133520.418281959, cashReceived=101233.66596689477, monthlyInterest=0.0, totalCost=32286.752315064223, auction=Result[ask=Ask[kind=BILL, months=12, face=1929800.0, fair=0.029453737515121148, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@551bb51d, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2505462624848788, cover=0.06918873369362576, sold=133520.418281959, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=101233.66600185331, fills=Fill[households=120608.40090724759, firms=2174.670997975206, world=10737.346376736197, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=133200.0, marketRate=0.2772981711672661, rateBefore=0.030082953805933545, faceValue=133400.0, cashReceived=101409.7938791339, monthlyInterest=0.0, totalCost=31990.206120866103, auction=Result[ask=Ask[kind=BILL, months=12, face=133400.0, fair=0.015177335005357229, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@105fd9fe, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.2772981711672661, tail=0.2621208361619089, cover=1.0009026857718066, sold=133400.0, shortSale=false, coupon=0.0, pricePer100=76.02235371916804, proceeds=101409.79398452184, fills=Fill[households=120608.40090724759, firms=2174.67058316907, world=10616.92850958334, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=133400.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2296263.310129622; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=1563958.7308460018; capacity=DebtQuote[instrument=Note, duration=12, requested=1563958.7308460018, marketRate=0.27999999999999997, rateBefore=0.031144070944292095, faceValue=109654.10631110975, cashReceived=83137.77956178579, monthlyInterest=0.0, totalCost=26516.326749323955, auction=Result[ask=Ask[kind=BILL, months=12, face=1564000.0, fair=0.02760775844438257, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@4a71b16a, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2523922415556174, cover=0.07011132117078628, sold=109654.10631110975, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=83137.77947996192, fills=Fill[households=97747.42067787511, firms=2028.326966637334, world=9878.3586665973, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=109400.0, marketRate=0.2787860029236613, rateBefore=0.031144070944292095, faceValue=109600.0, cashReceived=83195.40236433159, monthlyInterest=0.0, totalCost=26404.59763566841, auction=Result[ask=Ask[kind=BILL, months=12, face=109600.0, fair=0.016049308316039124, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@5ffabccf, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.2787860029236613, tail=0.26273669460762217, cover=1.0004936707218042, sold=109600.0, shortSale=false, coupon=0.0, pricePer100=75.91188697844423, proceeds=83195.40225152655, fills=Fill[households=97747.42067787511, firms=2028.326870919333, world=9824.252451205555, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=109600.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2397496.976096517; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=1267517.3558191927; capacity=DebtQuote[instrument=Note, duration=12, requested=1267517.3558191927, marketRate=0.27999999999999997, rateBefore=0.032015517072122496, faceValue=90199.75631746411, cashReceived=68387.1256025135, monthlyInterest=0.0, totalCost=21812.630714950617, auction=Result[ask=Ask[kind=BILL, months=12, face=1267600.0, fair=0.026123646027930825, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@305cda8b, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.25387635397206915, cover=0.07115790179667411, sold=90199.75631746411, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=68387.12549235953, fills=Fill[households=79219.83473869954, firms=1891.831605495057, world=9088.08997326951, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=89800.0, marketRate=0.27551798622251045, rateBefore=0.032015517072122496, faceValue=90000.0, cashReceived=68535.25407774048, monthlyInterest=0.0, totalCost=21464.74592225952, auction=Result[ask=Ask[kind=BILL, months=12, face=90000.0, fair=0.016764988938185788, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@77e1c70b, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27551798622251045, tail=0.25875299728432466, cover=1.00221951463849, sold=90000.0, shortSale=false, coupon=0.0, pricePer100=76.15475563806578, proceeds=68535.25419741088, fills=Fill[households=79219.83473869954, firms=1891.831481108619, world=8888.333780191837, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=90000.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2480634.755658303; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=1027267.6252359684; capacity=DebtQuote[instrument=Note, duration=12, requested=1027267.6252359684, marketRate=0.27999999999999997, rateBefore=0.0327323550549253, faceValue=74329.79153090144, cashReceived=56354.21981667563, monthlyInterest=0.0, totalCost=17975.571714225807, auction=Result[ask=Ask[kind=BILL, months=12, face=1027400.0, fair=0.02493155971356309, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@5ffbc665, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2550684402864369, cover=0.07234747083015518, sold=74329.79153090144, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=56354.219770066986, fills=Fill[households=64204.226577248024, firms=1764.5221782454578, world=8361.042775407954, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=74000.0, marketRate=0.2770878339450922, rateBefore=0.0327323550549253, faceValue=74200.0, cashReceived=56416.15868681724, monthlyInterest=0.0, totalCost=17783.841313182762, auction=Result[ask=Ask[kind=BILL, months=12, face=74200.0, fair=0.01735626085313502, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@9a5d793, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.2770878339450922, tail=0.25973157309195716, cover=1.001749212006758, sold=74200.0, shortSale=false, coupon=0.0, pricePer100=76.03798462879978, proceeds=56416.15871772112, fills=Fill[households=64204.226577248024, firms=1764.5219448134621, world=8231.251477938515, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=74200.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2549021.8812608165; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=832558.12729854; capacity=DebtQuote[instrument=Note, duration=12, requested=832558.12729854, marketRate=0.27999999999999997, rateBefore=0.03332307081734525, faceValue=61372.82286090292, cashReceived=46530.00254399071, monthlyInterest=0.0, totalCost=14842.820316912206, auction=Result[ask=Ask[kind=BILL, months=12, face=832600.0, fair=0.023974155356843774, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@35b8173e, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2560258446431562, cover=0.07371225421679428, sold=61372.82286090292, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=46530.00247975507, fills=Fill[households=52034.88295615875, firms=1645.7805513688515, world=7692.1593533753185, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=61000.0, marketRate=0.27612231751389066, rateBefore=0.03332307081734525, faceValue=61200.0, cashReceived=46575.15961151509, monthlyInterest=0.0, totalCost=14624.84038848491, auction=Result[ask=Ask[kind=BILL, months=12, face=61200.0, fair=0.017843662762442314, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@34712702, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27612231751389066, tail=0.25827865475144834, cover=1.00282390295593, sold=61200.0, shortSale=false, coupon=0.0, pricePer100=76.10978028660372, proceeds=46575.15965855316, fills=Fill[households=52034.88295615875, firms=1645.780326271408, world=7519.336717569843, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=61200.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2605376.101077492; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=674756.4735070067; capacity=DebtQuote[instrument=Note, duration=12, requested=674756.4735070067, marketRate=0.27999999999999997, rateBefore=0.033810814602191874, faceValue=50784.09639163096, cashReceived=38501.4309039799, monthlyInterest=0.0, totalCost=12282.665487651066, auction=Result[ask=Ask[kind=BILL, months=12, face=674800.0, fair=0.023207826480394544, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@4f97f902, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2567921735196054, cover=0.07525799702375661, sold=50784.09639163096, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=38501.430958804034, fills=Fill[households=42172.279594187916, firms=1535.0301923377572, world=7076.786605105291, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=50400.0, marketRate=0.27586936036869125, rateBefore=0.033810814602191874, faceValue=50600.0, cashReceived=38517.04691538565, monthlyInterest=0.0, totalCost=12082.953084614353, auction=Result[ask=Ask[kind=BILL, months=12, face=50600.0, fair=0.01824716602220189, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@3ae30629, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27586936036869125, tail=0.25762219434648936, cover=1.0036382686093075, sold=50600.0, shortSale=false, coupon=0.0, pricePer100=76.12860228049539, proceeds=38517.04687708234, fills=Fill[households=42172.279594187916, firms=1535.0300245064027, world=6892.690381305682, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  native paper inputs at month 1245: Ask[kind=Note, money=null, term=12, amount=50600.0, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=2651906.1036214824; minimum=2709.0454276477835; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12 at Fill it: ShortTermTBill due month 1257
+KPB1: prior paper fills its actual quoted ask and has real pending household cash OK
+  KPB1 prior-paper capacity m1245: wanted=546866.5848034616; capacity=DebtQuote[instrument=Note, duration=12, requested=546866.5848034616, marketRate=0.27999999999999997, rateBefore=0.03421440736898066, faceValue=42121.53859716114, cashReceived=31933.316628223012, monthlyInterest=0.0, totalCost=10188.221968938127, auction=Result[ask=Ask[kind=BILL, months=12, face=547000.0, fair=0.02259576344346126, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@6f0aed05, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.2574042365565387, cover=0.07700464094544998, sold=42121.53859716114, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=31933.316747043234, fills=Fill[households=34179.16155021635, firms=1431.733370247926, world=6510.643676696865, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]; re-quoted allowed=DebtQuote[instrument=Note, duration=12, requested=40400.0, marketRate=0.27999999999999997, rateBefore=0.03421440736898066, faceValue=42121.53859716114, cashReceived=31933.316628223012, monthlyInterest=0.0, totalCost=10188.221968938127, auction=Result[ask=Ask[kind=BILL, months=12, face=51600.0, fair=0.018658706104472955, lineCoupon=NaN, fee=4.0258768483197445, pricer=ham.citybuildersim.YieldCurve$1@1f25560f, fairCoupon=NaN, schedule=null], cap=Cap[mode=FILL, value=NaN], ceiling=0.27999999999999997, stop=0.27999999999999997, tail=0.261341293895527, cover=0.8163088875418826, sold=42121.53859716114, shortSale=true, coupon=0.0, pricePer100=75.82188041451086, proceeds=31933.316747043234, fills=Fill[households=34179.16155021635, firms=1431.733370247926, world=6510.643676696865, bank=0.0]], coupon=0.0, callable=false, firstCallMonth=-1]
+  KCP1 audit: pools close completed loss/settlement month m1246 OK: before=2115393.176781373; after=2505083.590619775; in=476966.66135102964; out=87276.24751262502; residual=-2.735760062932968E-9; moved=564242.9088636547
+  KCP1 audit: household identity closes completed loss/settlement month m1246 OK: before=525445.3000693885; after=240949.77149901638; to=81949.70758564942; from=366445.2361560217; own=3.299138739976115E-12; residual=1.713238440004261E-10; moved=448394.94374167116
+  KPB1 RE loss m1245->1246: loans=189381.18927595436->189255.90125448423; slice=0.00283236752213058; loan write-off=125.28802147016064; bank loss=125.28802147016064; equity=445.88758120543207->19883.28899846424; weighted=165044.78958873678->176389.75260905357; ratio=0.11272360612996113; bank room=360756.7993587471; native home capital=0.0; abroad capital=0.0; trading=-0.5103476999118246; mark=-1.3906957941121618; net income=-2323.310953966015
+KPB1: the completed month actually writes off existing positive-asset RE loans OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+fixture: ShortTermTBill due month 1257 has settled into paid holdings    OK
+KPB1: the prior city paper is paid and registered to actual household holders OK
+  KPB1 paid prior paper m1246: household paper=0.0->410388.3409062752; native offering means=56974.6997403637->23709.723825990735
+KPB1: actual paid city paper depletes native household offering means    OK
+  KCP1 audit: pools close completed loss/settlement month m1247 OK: before=2505083.590619775; after=2458559.464345112; in=82321.42033707169; out=128845.54661173368; residual=-1.0331859812140465E-9; moved=211166.96694880538
+  KCP1 audit: household identity closes completed loss/settlement month m1247 OK: before=240949.77149901638; after=281503.92438388255; to=73234.13531580007; from=32679.46036311795; own=-0.522067815942231; residual=-1.0819789508786926E-11; moved=105913.59567891802
+  KPB1 RE loss m1246->1247: loans=189241.08719051306->145041.73264246917; slice=0.9999999999999999; loan write-off=44199.354548043855; bank loss=44199.354548043855; equity=19883.28899846424->1907.2822756092064; weighted=176389.75260905357->146057.9848367797; ratio=0.013058391006425295; bank room=0.0; native home capital=25010.11785930358; abroad capital=0.0; trading=5.209358569195808; mark=5.208338439064448; net income=-42986.124582158605
+KPB1: the completed month actually writes off existing positive-asset RE loans OK
+KPB1: nonbank subscriptions start after a completed solvent below-floor loss OK
+KPB1: an existing nonbank listing supports a native new-share offer      OK
+  KCP1 between-month bookings native nonbank subscription 1 m1247: {+ native Retail RaisedHome/fromHouseholds=23598.31394005024, + native Retail RaisedAbroad=0.0}
+KCP1 audit: pools close native nonbank subscription 1 m1247              OK
+KCP1 audit: household identity closes native nonbank subscription 1 m1247 OK
+  KCP1 audit: pools close native nonbank subscription 1 m1247 OK: before=2458559.464345112; after=2482157.778285162; in=23598.31394005024; out=0.0; residual=-1.6007106751203537E-10; moved=23598.31394005024
+  KCP1 audit: household identity closes native nonbank subscription 1 m1247 OK: before=281503.92438388255; after=257905.61044383227; to=0.0; from=23598.31394005024; own=0.0; residual=-4.3655745685100555E-11; moved=23598.31394005024
+KPB1: actual eligible households pay for new nonbank shares and deplete native offering means OK
+KPB1: the native nonbank issuer receives and records the actual subscription proceeds OK
+  KPB1 native nonbank subscription m1247 Retail offer 1: wanted=23598.31394005024; paid home=23598.31394005024; paid abroad=0.0; raised=23598.31394005024; receiver cash=92.87778690319206->23691.19172695343; equity raised record=0.0->23598.31394005024; issued shares=264431.20968376036->6046540.761150992; HH shares=223934.302697558->6006043.854164792; offering means=23598.31394005024->16686.01764598538
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+KPB1: bounded actual nonbank purchases cause the final native bank funding shortage OK
+KPB1: nonbank purchases leave the same completed loss, bank capital and strict floor intact OK
+  KPB1 nonbank funding control m1247: purchases=1; offering means=23598.31394005024->16686.01764598538; bank equity=1907.2822756092064->1907.2822756092064; home capital=25010.11785930358->25010.11785930358; abroad capital=0.0->0.0; bank room=0.0
+KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor OK
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+KPB1: the final loss leaves three native home offers and the world short of the planned paper OK
+KCP1 audit: the issuer endowment is nonzero at the original audit tolerance OK
+  KCP1 between-month bookings issuer endowment m1247: {fixture issuer setCashForTest pools=3.732224386878932E7, fixture issuer setCashForTest households=0.0}
+KCP1 audit: pools close issuer endowment m1247                           OK
+KCP1 audit: household identity closes issuer endowment m1247             OK
+  KCP1 audit: pools close issuer endowment m1247 OK: before=2482157.778285162; after=3.980440164707448E7; in=3.732224386878932E7; out=0.0; residual=0.0; moved=3.732224386878932E7
+  KCP1 audit: household identity closes issuer endowment m1247 OK: before=257905.61044383227; after=257905.61044383227; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+  KPB1 explicit issuer fixture m1247: cash=2677756.131210674->4.0E7; actual each ask=1000000.0; all eight asks=8000000.0
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=69842.31939347119; after preferred lacks=63553.297572758594; three native home offers at most=50058.052937956134; world funded equity at most=0.0
+KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers OK
+KPB1: sizing only the issuer leaves the real positive bank under-floor with zero paper room OK
+  after the caused RE loss: the bank's book by borrower, 183181.2311406047 lent to the sectors of a weighted book 146057.9848367797: Real Estate 1.450e+05 (PD 0.0160, LGD 0.250); Luxury Retail 2.891e+04 (PD 0.0160, LGD 0.250); Materials 7179 (PD 0.0195, LGD 0.250); Retail 2051 (PD 0.0247, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m1247: {fixture external treasury prefund 0 pools=3.2E7, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=3.2E7, fixture external treasury prefund 1 pools=6.4E7, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=6.4E7}
+KCP1 audit: pools close paper-buyer endowment m1247                      OK
+KCP1 audit: household identity closes paper-buyer endowment m1247        OK
+  KCP1 audit: pools close paper-buyer endowment m1247 OK: before=3.980440164707448E7; after=3.980440164707448E7; in=9.6E7; out=9.6E7; residual=0.0; moved=1.92E8
+  KCP1 audit: household identity closes paper-buyer endowment m1247 OK: before=257905.61044383227; after=9.625790561044388E7; to=9.6E7; from=0.0; own=0.0; residual=4.470348358154297E-8; moved=9.6E7
+  KCP1 treasury household payments m1247: cash=4.0E7->4.0E7; paid=9.6E7; toHouseholds=9.6E7; own=0.0
+fixture: native paper buyers can fund their target 3.2E7 after creditByWeight (credited 9.6E7) OK
+  KCP1 between-month bookings business endowment after the caused RE loss m1247: {fixture Industry addCash pools=4.4445156339992464E8, fixture Industry addCash households=0.0}
+KCP1 audit: pools close business endowment after the caused RE loss m1247 OK
+KCP1 audit: household identity closes business endowment after the caused RE loss m1247 OK
+  KCP1 audit: pools close business endowment after the caused RE loss m1247 OK: before=3.980440164707448E7; after=4.842559650469991E8; in=4.4445156339992464E8; out=0.0; residual=0.0; moved=4.4445156339992464E8
+  KCP1 audit: household identity closes business endowment after the caused RE loss m1247 OK: before=9.625790561044388E7; after=9.625790561044388E7; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper after the caused RE loss OK
+fixture: eligible households have native spare for the 8 paper sales after the caused RE loss OK
+  KPB1 after the caused RE loss m1247: need=8000000.0; before=Bidders[depositRate=0.02176481370470766, worldRate=0.029999999999999975, countryPremium=0.0, householdSpare=217850.40730388102, firmsIdle=53841.906823109384, firmsHeld=3203.529966075739, worldStock=55628.43955877084, worldPanicking=false, monthlyGdp=14533.727902621924, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.02176481370470766, worldRate=0.029999999999999975, countryPremium=0.0, householdSpare=9.393290197301821E7, firmsIdle=4.4450540530674773E8, firmsHeld=3203.529966075739, worldStock=55628.43955877084, worldPanicking=false, monthlyGdp=14533.727902621924, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Industry
+fixture: native Fill it quote covers Note 12 ask 1000000.0               OK
+  KPB1 entry world m1247 Note 12: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 1000000.0               OK
+  KPB1 entry world m1247 Float 5: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 1000000.0             OK
+  KPB1 entry world m1247 Serial 10: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 1000000.0               OK
+  KPB1 entry world m1247 Term 10: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 1000000.0               OK
+  KPB1 entry world m1247 Term 20: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 1000000.0             OK
+  KPB1 entry world m1247 Linked 10: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 7342.639465683964       OK
+  KPB1 entry world m1247 Term 50: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 7342.639465683964     OK
+  KPB1 entry world m1247 Linked 30: panic=false; actual GDP=14533.727902621924; stock plus paper=55628.43955877084; native target=130803.55112359731; bid=6014.008925186117
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged after the caused RE loss OK
+KPB1: all panel asks are prepared while the bank still has zero native room OK
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=50, amount=7342.639465683964, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.0E7; minimum=2447.5464885613214; lot=2000.0
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=50, amount=7342.639465683964, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=4.0E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Term 50 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Term 50 at Fill it: LongTermBond due month 1847
+  native paper inputs at month 1247: Ask[kind=Linked, money=null, term=30, amount=7342.639465683964, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.0008166169169135E7; minimum=2447.5464885613214; lot=2000.0
+  native paper inputs at month 1247: Ask[kind=Linked, money=null, term=30, amount=7342.639465683964, cap=Cap[mode=FILL, value=NaN], callable=false, hold=false]; cash=4.0008166169169135E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Linked 30 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Linked 30 at Fill it: InflationLinkedBond due month 1607
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=20, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=true, hold=false]; cash=4.001585274286022E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Term 20 callable sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Term 20 callable: LongTermBond (callable) due month 1487
+  native paper inputs at month 1247: Ask[kind=Note, money=null, term=12, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.100476317549041E7; minimum=2447.5464885613214; lot=200.0
+fixture: Note 12 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Note 12: ShortTermTBill due month 1259
+  native paper inputs at month 1247: Ask[kind=Float, money=null, term=5, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.200531595417915E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Float 5 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Float 5: FloatingRateNote due month 1307
+  native paper inputs at month 1247: Ask[kind=Serial, money=null, term=10, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.3007311935020976E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Serial 10 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Serial 10: MediumTermBond due month 1367
+  native paper inputs at month 1247: Ask[kind=Term, money=null, term=10, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.40093079158628E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Term 10 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Term 10: LongTermBond due month 1367
+  native paper inputs at month 1247: Ask[kind=Linked, money=null, term=10, amount=1000396.3185715055, cap=Cap[mode=TAIL, value=0.01], callable=false, hold=false]; cash=4.5008559828154474E7; minimum=2447.5464885613214; lot=2000.0
+fixture: Linked 10 sold through the model, its proceeds fund the treasury and its buyers owe the settle OK
+  sold Linked 10: InflationLinkedBond due month 1367
+fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (6 of 6) OK
+  KCP1 audit: pools close completed loss/settlement month m1248 OK: before=4.842559650469991E8; after=4.7114927298296595E8; in=6256777.5979182655; out=1.936346966195129E7; residual=-1.2665987014770508E-7; moved=2.5620247259869553E7
+  KCP1 audit: household identity closes completed loss/settlement month m1248 OK: before=9.625790561044388E7; after=9.005097428055616E7; to=36372.64383820394; from=6243305.779666719; own=1.8059409118114402; residual=-1.1425897383787742E-7; moved=6279678.423504923
+fixture: ShortTermTBill due month 1259 has settled into paid holdings    OK
+fixture: FloatingRateNote due month 1307 has settled into paid holdings  OK
+fixture: MediumTermBond due month 1367 has settled into paid holdings    OK
+fixture: LongTermBond due month 1367 has settled into paid holdings      OK
+fixture: LongTermBond (callable) due month 1487 has settled into paid holdings OK
+fixture: InflationLinkedBond due month 1367 has settled into paid holdings OK
+fixture: LongTermBond due month 1847 has settled into paid holdings      OK
+fixture: InflationLinkedBond due month 1607 has settled into paid holdings OK
+fixture: the panel's native Term and longest Linked remain live in the caused under-floor fixture through month 1348 (LongTermBond due month 1847, InflationLinkedBond due month 1607) OK
+  KCP1 between-month bookings share-subscriber endowment m1248: {}
+KCP1 audit: pools close share-subscriber endowment m1248                 OK
+KCP1 audit: household identity closes share-subscriber endowment m1248   OK
+  KCP1 audit: pools close share-subscriber endowment m1248 OK: before=4.7114927298296595E8; after=4.7114927298296595E8; in=0.0; out=0.0; residual=0.0; moved=0.0
+  KCP1 audit: household identity closes share-subscriber endowment m1248 OK: before=9.005097428055616E7; after=9.005097428055616E7; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+  KCP1 treasury household payments m1248: cash=4.598785477963129E7->4.598785477963129E7; paid=0.0; toHouseholds=0.0; own=0.0
+fixture: native share subscribers can fund their target 606121.3117916532 after creditByWeight (credited 0.0) OK
+  KCP1 between-month bookings final native bank subscriptions m1248: {+ bank CapitalFromHome=303060.6558958266, + bank CapitalInjected=0.0}
+KCP1 audit: pools close final native bank subscriptions m1248            OK
+KCP1 audit: household identity closes final native bank subscriptions m1248 OK
+  KCP1 audit: pools close final native bank subscriptions m1248 OK: before=4.7114927298296595E8; after=4.714523336388618E8; in=303060.6558958266; out=0.0; residual=2.6193447411060333E-9; moved=303060.6558958266
+  KCP1 audit: household identity closes final native bank subscriptions m1248 OK: before=9.005097428055616E7; after=8.974791362466036E7; to=0.0; from=303060.6558958266; own=0.0; residual=2.718297764658928E-8; moved=303060.6558958266
+  KPB1 bank control m1248: offered=303060.6558958266; raised=303060.6558958266; paid home=303060.6558958266; equity=2859.3211605130346->305919.97705633956; room=1.8395141911852516E7; all eight asks=9197570.955926258
+KPB1: native household subscriptions issue bank shares and cover the same enlarged eight-ask budget OK
+KCP1 audit: every actual loss month and the panel settlement were audited OK
+
+--- KCP1: high-scale household grants have a real treasury payer ---
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m1248: {fixture external treasury prefund 0 pools=4.398046511104E12, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=4.398046511104E12, fixture external treasury prefund 1 pools=8.796093022208E12, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=8.796093022208E12}
+KCP1 audit: pools close paper-buyer endowment m1248                      OK
+KCP1 audit: household identity closes paper-buyer endowment m1248        OK
+  KCP1 audit: pools close paper-buyer endowment m1248 OK: before=4.714523336388618E8; after=4.714523336385274E8; in=1.3194139533312E13; out=1.3194139533312E13; residual=-3.343820571899414E-4; moved=2.6388279066624E13
+  KCP1 audit: household identity closes paper-buyer endowment m1248 OK: before=8.974791362466036E7; after=1.3194229281225629E13; to=1.3194139533312E13; from=0.0; own=0.0; residual=0.00390625; moved=1.3194139533312E13
+  KCP1 treasury household payments m1248: cash=4.598785477963129E7->4.5987854779296875E7; paid=1.3194139533312E13; toHouseholds=1.3194139533312E13; own=0.0
+fixture: native paper buyers can fund their target 4.398046511104E12 after creditByWeight (credited 1.3194139533312E13) OK
+KCP1 high scale: the real treasury payment reaches eligible households   OK
+KCP1 high scale: actual householdsHeld has ULP above the unchanged audit CENT OK
+  KCP1 high-scale payer control m1248: target=4.398046511104E12; paid=1.3194139533312E13; held=8.974791362466036E7->1.3194229281225629E13; ULP=0.001953125; CENT=2.588346384297842E-4
+  KCP1 scratch advisor skip counter: 0->23; restored=0
+
+--- Government: a disappearing Revenue row keeps top, middle and bottom through the real show path ---
+Revenue shrinking-row fixture, top: actual page has 37 px of travel      OK
+Revenue shrinking-row fixture, top, row appears: real Business tax row and wrapped empty-lines sentence cause the height change OK
+Revenue shrinking-row fixture, top, row appears: scroller, content and all surviving parts are the same nodes OK
+Revenue shrinking-row fixture, top, row appears: place follows its original intent (0.0 -> 0.0 px; expected 0.0) OK
+Revenue shrinking-row fixture, top, row disappears: real Business tax row and wrapped empty-lines sentence cause the height change OK
+Revenue shrinking-row fixture, top, row disappears: scroller, content and all surviving parts are the same nodes OK
+Revenue shrinking-row fixture, top, row disappears: place follows its original intent (0.0 -> 0.0 px; expected 0.0) OK
+Revenue shrinking-row fixture, middle: actual page has 37 px of travel   OK
+Revenue shrinking-row fixture, middle, row appears: real Business tax row and wrapped empty-lines sentence cause the height change OK
+Revenue shrinking-row fixture, middle, row appears: scroller, content and all surviving parts are the same nodes OK
+Revenue shrinking-row fixture, middle, row appears: place follows its original intent (18.5 -> 18.5 px; expected 18.5) OK
+Revenue shrinking-row fixture, middle, row disappears: real Business tax row and wrapped empty-lines sentence cause the height change OK
+Revenue shrinking-row fixture, middle, row disappears: scroller, content and all surviving parts are the same nodes OK
+Revenue shrinking-row fixture, middle, row disappears: place follows its original intent (18.5 -> 18.5 px; expected 18.5) OK
+Revenue shrinking-row fixture, bottom: actual page has 37 px of travel   OK
+Revenue shrinking-row fixture, bottom, row appears: real Business tax row and wrapped empty-lines sentence cause the height change OK
+Revenue shrinking-row fixture, bottom, row appears: scroller, content and all surviving parts are the same nodes OK
+Revenue shrinking-row fixture, bottom, row appears: place follows its original intent (37.0 -> 88.0 px; expected 88.0) OK
+Revenue shrinking-row fixture, bottom, row disappears: real Business tax row and wrapped empty-lines sentence cause the height change OK
+Revenue shrinking-row fixture, bottom, row disappears: scroller, content and all surviving parts are the same nodes OK
+Revenue shrinking-row fixture, bottom, row disappears: place follows its original intent (88.0 -> 37.0 px; expected 37.0) OK
+
+--- Government: native scrollbar histories at a derived wrapping boundary ---
+Government native gutter proof: native gutter=9.0 wrap=43.0/62.0 target=496.0 controls viewport=BoundingBox [minX:0.0, minY:0.0, minZ:0.0, width:1454.0, height:496.0, depth:0.0, maxX:1454.0, maxY:496.0, maxZ:0.0]/BoundingBox [minX:0.0, minY:0.0, minZ:0.0, width:1445.0, height:496.0, depth:0.0, maxX:1445.0, maxY:496.0, maxZ:0.0] content=487.0/506.0
+fixture: real AS_NEEDED skins retain opposite bar states at the same derived wrap boundary OK
+Government boundary/short/tall retained and fresh graphs have exact signatures and dimensions OK
+Government boundary/short/tall retained and fresh graphs have exact pixels OK
+Government opposite histories retain all original nodes and make none    OK
+Government unchanged native gutter draws keep exact signature/pixels/nodes without repair OK
+
+--- KPZ1: a waterfall's axis kept from a walk below zero, against the walk built new ---
+  to a walk that never goes below zero: the axis stood at translateX 126.0, is now 0.0 kept and 0.0 built new
+    first signature difference: null
+    first bit difference: null
+    first bounds difference: null; same pixels true; an unchanged redraw made 0
+  to a zero range: the axis stood at translateX 126.0, is now 0.0 kept and 0.0 built new
+    first signature difference: null
+    first bit difference: null
+    first bounds difference: null; same pixels true; an unchanged redraw made 0
+  control: to a walk below zero by another low, against the walk that never goes below zero built new: the axis stood at translateX 126.0, is now 168.0 kept and 0.0 built new
+    first signature difference: line 3 kept [      Row -fx-alignment=CENTER_LEFT -fx-spacing=8.0 tip{Takings 100} at 0.0,0.0 418.0x16.0] against built new [      Row -fx-alignment=CENTER_LEFT -fx-spacing=8.0 tip{Takings 500} at 0.0,0.0 418.0x16.0]
+    first bit difference: /Pane[0]/VBox[0]/Column[0]/Row[0]/Stack[1]/SizedRegion[0] translateX 168.0 against 0.0
+    first bounds difference: /Pane[0]/VBox[0]/Column[0]/Row[0]/Stack[1]/SizedRegion[0] bounds minX 168.0 against 0.0; same pixels false; an unchanged redraw made 0
+  control: to the walk that never goes below zero, its axis alone then moved a pixel: the axis stood at translateX 126.0, is now 1.0 kept and 0.0 built new
+    first signature difference: line 6 kept [          SizedRegion style{-fx-background-color: #24354a;} -fx-translate-x=1.0 -fx-region-background=javafx.scene.layout.Background -fx-min-width=1.0 -fx-pref-width=1.0 -fx-max-width=1.0 -fx-min-height=16.0 at 1.0,0.0 1.0x16.0] against built new [          SizedRegion style{-fx-background-color: #24354a;} -fx-region-background=javafx.scene.layout.Background -fx-min-width=1.0 -fx-pref-width=1.0 -fx-max-width=1.0 -fx-min-height=16.0 at 0.0,0.0 1.0x16.0]
+    first bit difference: /Pane[0]/VBox[0]/Column[0]/Row[0]/Stack[1]/SizedRegion[0] translateX 1.0 against 0.0
+    first bounds difference: /Pane[0]/VBox[0]/Column[0]/Row[0]/Stack[1]/SizedRegion[0] bounds minX 1.0 against 0.0; same pixels false; an unchanged redraw made -1
+KPZ1 fixture: a walk below zero stands its axis right of the bar's edge (translateX 126.0) OK
+KPZ1 fixture: a walk that never goes below zero, and a zero range, built new stand the axis at the bar's edge (translateX 0.0, 0.0) OK
+KPZ1 fixture: a walk below zero by another low stands its axis at another place right of the edge (translateX 168.0) OK
+KPZ1: an axis kept from a walk below zero, walked to one that never is, equals the walk built new: its signature OK
+KPZ1: an axis kept from a walk below zero, walked to one that never is, equals the walk built new: to the bit on every double property OK
+KPZ1: an axis kept from a walk below zero, walked to one that never is, equals the walk built new: its bounds, to the bit OK
+KPZ1: an axis kept from a walk below zero, walked to one that never is, equals the walk built new: its pixels OK
+KPZ1: an axis kept from a walk below zero, walked to one that never is, equals the walk built new: and an unchanged redraw of it makes no node OK
+KPZ1: an axis kept from a walk below zero, walked to a zero range, equals the walk built new: its signature OK
+KPZ1: an axis kept from a walk below zero, walked to a zero range, equals the walk built new: to the bit on every double property OK
+KPZ1: an axis kept from a walk below zero, walked to a zero range, equals the walk built new: its bounds, to the bit OK
+KPZ1: an axis kept from a walk below zero, walked to a zero range, equals the walk built new: its pixels OK
+KPZ1: an axis kept from a walk below zero, walked to a zero range, equals the walk built new: and an unchanged redraw of it makes no node OK
+KPZ1 control: an axis kept at another zero line parts from the walk built new: its signature OK
+KPZ1 control: an axis kept at another zero line parts from the walk built new: its bits OK
+KPZ1 control: an axis kept at another zero line parts from the walk built new: its pixels OK
+KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its signature OK
+KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its bits OK
+KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its pixels OK
+
+--- FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back ---
+Buildings loaded from packaged buildings.json (174 definitions)
+FPA1 fixture: the ledger prices a GDP and a tax revenue after 2 months (a month's GDP 6.695678671533695, tax revenue 1.5660661257778088) OK
+FPA1 fixture: the book is empty                                          OK
+FPA1 fixture: the rate stands below the ceiling (-10.000000000 points, not pinned) OK
+FPA1 fixture: the treasury is in credit, and the ledger's advances are the central bank's (cash 2591.0822612762613, advances 0.0) OK
+  D$12,052.22 is the least overdraft the market prices at the ceiling, to D$4 (cash D$2,591.08; a month's GDP D$6.70, tax revenue D$1.57; rate less ceiling -10.000000000 points, not pinned; ceiling 13.000000000 points)
+FPA1 fixture: the market prices 12048.873769424883 of overdraft below the ceiling and 12052.22160876065 at it OK
+FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (-10.000000000 points, not pinned) OK
+  drawn into the pin, in the panel: rate less ceiling before -10.000000000 points, not pinned; bands read at 0.000000000 points, pinned; after 0.000000000 points, pinned; the pinned band's words are on the page; 21 nodes made
+FPA1: the panel's empty book drawn into the pin: the bands read the pin the draw leaves (at the bands pinned, after the draw pinned) OK
+FPA1: the panel's empty book drawn into the pin: it says "Your rate is pinned at the top of the curve" OK
+FPA1: the panel's empty book drawn into the pin: the redraw equals a page built new OK
+FPA1: the panel's empty book drawn into the pin: the redraw equals a page built new: its pixels OK
+  drawn into the pin, in the panel, again unchanged: rate less ceiling before 0.000000000 points, pinned; bands read at 0.000000000 points, pinned; after 0.000000000 points, pinned; the pinned band's words are on the page; 0 nodes made
+KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node OK
+  drawn wide, the pin held: rate less ceiling before 0.000000000 points, pinned; bands read at 0.000000000 points, pinned; after 0.000000000 points, pinned; the pinned band's words are on the page; 60 nodes made
+FPA1: the panel's empty book drawn into the pin, then wide: the redraw equals a page built new OK
+FPA1: the panel's empty book drawn into the pin, then wide: the redraw equals a page built new: its pixels OK
+  drawn back in the panel, the pin held: rate less ceiling before 0.000000000 points, pinned; bands read at 0.000000000 points, pinned; after 0.000000000 points, pinned; the pinned band's words are on the page; 59 nodes made
+FPA1: the panel's empty book drawn into the pin, then wide and back in the panel: the redraw equals a page built new OK
+FPA1: the panel's empty book drawn into the pin, then wide and back in the panel: the redraw equals a page built new: its pixels OK
+FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (0.000000000 points, pinned) OK
+  drawn out of the pin, in the panel: rate less ceiling before 0.000000000 points, pinned; bands read at -10.000000000 points, not pinned; after -10.000000000 points, not pinned; the pinned band's words are not on the page; 0 nodes made
+FPA1: the panel's empty book drawn out of the pin: the bands read the pin the draw leaves (at the bands not pinned, after the draw not pinned) OK
+FPA1: the panel's empty book drawn out of the pin: it no longer says "Your rate is pinned at the top of the curve" OK
+FPA1: the panel's empty book drawn out of the pin: the redraw equals a page built new OK
+FPA1: the panel's empty book drawn out of the pin: the redraw equals a page built new: its pixels OK
+  drawn out of the pin, in the panel, again unchanged: rate less ceiling before -10.000000000 points, not pinned; bands read at -10.000000000 points, not pinned; after -10.000000000 points, not pinned; the pinned band's words are not on the page; 0 nodes made
+KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node OK
+FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (-10.000000000 points, not pinned) OK
+  the wide sheet drawn into the pin: rate less ceiling before -10.000000000 points, not pinned; bands read at 0.000000000 points, pinned; after 0.000000000 points, pinned; the pinned band's words are on the page; 60 nodes made
+FPA1 control: the wide sheet's empty book drawn into the pin: the bands read the pin the draw leaves (at the bands pinned, after the draw pinned) OK
+FPA1 control: the wide sheet's empty book drawn into the pin: it says "Your rate is pinned at the top of the curve" OK
+FPA1 control: the wide sheet's empty book drawn into the pin: the redraw equals a page built new OK
+FPA1 control: the wide sheet's empty book drawn into the pin: the redraw equals a page built new: its pixels OK
+  the wide sheet's pin, drawn back in the panel: rate less ceiling before 0.000000000 points, pinned; bands read at 0.000000000 points, pinned; after 0.000000000 points, pinned; the pinned band's words are on the page; 59 nodes made
+FPA1 control: the wide sheet's empty book drawn into the pin, and back in the panel: the redraw equals a page built new OK
+FPA1 control: the wide sheet's empty book drawn into the pin, and back in the panel: the redraw equals a page built new: its pixels OK
+a city played to month 605: 7,508 people
+
+--- COMPLETE RETAINED BLOCK ordinary room before section 60's book; raw lines2495-2553 ---
+  before section 60's book: the bank's book by borrower, 2.3041631828716177E12 lent to the sectors of a weighted book 1.7314311327012092E12: Real Estate 2.229e+12 (PD 0.0194, LGD 0.250); Retail 7.396e+10 (PD 0.0160, LGD 0.250); Construction 1.089e+09 (PD 0.0160, LGD 0.250); Freight 3.874e+07 (PD 0.0160, LGD 0.250); Luxury Retail 5.021e+05 (PD 0.0160, LGD 0.250); Wood Products 4.815e+04 (PD 0.0160, LGD 0.250); Food Processing 51.08 (PD 0.0160, LGD 0.250); Agriculture 9.117 (PD 0.0203, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m2295: {fixture external treasury prefund 0 pools=4.660355121282057E10, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=4.660355121282057E10, fixture external treasury prefund 1 pools=9.320710242564114E10, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=9.320710242564114E10}
+KCP1 audit: pools close paper-buyer endowment m2295                      OK
+KCP1 audit: household identity closes paper-buyer endowment m2295        OK
+  KCP1 audit: pools close paper-buyer endowment m2295 OK: before=-3.9234653354592543E9; after=-3.923465335459256E9; in=1.3981065363846173E11; out=1.3981065363846173E11; residual=-1.9073486328125E-6; moved=2.7962130727692346E11
+  KCP1 audit: household identity closes paper-buyer endowment m2295 OK: before=4.782540929947601E9; after=1.4459319456840942E11; to=1.3981065363846173E11; from=0.0; own=0.0; residual=9.1552734375E-5; moved=1.3981065363846173E11
+  KCP1 treasury household payments m2295: cash=1.0325748707495745E9->1.0325748707495728E9; paid=1.3981065363846173E11; toHouseholds=1.3981065363846173E11; own=0.0
+fixture: native paper buyers can fund their target 4.660355121282057E10 after creditByWeight (credited 1.3981065363846173E11) OK
+  KCP1 between-month bookings business endowment before section 60's book m2295: {fixture Industry addCash pools=6.472715446225078E11, fixture Industry addCash households=0.0}
+KCP1 audit: pools close business endowment before section 60's book m2295 OK
+KCP1 audit: household identity closes business endowment before section 60's book m2295 OK
+  KCP1 audit: pools close business endowment before section 60's book m2295 OK: before=-3.923465335459256E9; after=6.433480792870485E11; in=6.472715446225078E11; out=0.0; residual=-1.220703125E-4; moved=6.472715446225078E11
+  KCP1 audit: household identity closes business endowment before section 60's book m2295 OK: before=1.4459319456840942E11; after=1.4459319456840942E11; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper before section 60's book OK
+fixture: eligible households have native spare for the 6 paper sales before section 60's book OK
+  KPB1 before section 60's book m2295: need=1.1650887803205143E10; before=Bidders[depositRate=0.1188357025459218, worldRate=0.029999999999999975, countryPremium=0.0, householdSpare=9.43471671161757E8, firmsIdle=1.7929559931119265E-6, firmsHeld=0.0, worldStock=2.1583321622183156E9, worldPanicking=false, monthlyGdp=3.548333505450425E8, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.1188357025459218, worldRate=0.029999999999999975, countryPremium=0.0, householdSpare=1.3559771506963976E11, firmsIdle=6.472715446225078E11, firmsHeld=0.0, worldStock=2.1583321622183156E9, worldPanicking=false, monthlyGdp=3.548333505450425E8, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Industry
+fixture: native Fill it quote covers Note 12 ask 1.9418146338675237E9    OK
+  KPB1 entry world m2295 Note 12: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 1.9418146338675237E9    OK
+  KPB1 entry world m2295 Float 5: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 1.9418146338675237E9  OK
+  KPB1 entry world m2295 Serial 10: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 1.9418146338675237E9    OK
+  KPB1 entry world m2295 Term 10: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 1.9418146338675237E9    OK
+  KPB1 entry world m2295 Term 20: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 1.9418146338675237E9  OK
+  KPB1 entry world m2295 Linked 10: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 1.9418146338675237E9    OK
+  KPB1 entry world m2295 Term 50: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 1.9418146338675237E9  OK
+  KPB1 entry world m2295 Linked 30: panic=false; actual GDP=3.548333505450425E8; stock plus paper=2.1583321622183156E9; native target=3.1935001549053826E9; bid=8.281343941496536E7
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged before section 60's book OK
+--- COMPLETE RETAINED BLOCK ordinary room before section 71's paper; raw lines5093-5151 ---
+  before section 71's paper: the bank's book by borrower, 2.7612046199584363E13 lent to the sectors of a weighted book 2.058415600501143E13: Real Estate 2.638e+13 (PD 0.0160, LGD 0.250); Retail 1.230e+12 (PD 0.0160, LGD 0.250); Restaurants 9.387e+08 (PD 0.0210, LGD 0.250); Freight 1.267e+08 (PD 0.0254, LGD 0.250); Luxury Retail 6.766e+06 (PD 0.0226, LGD 0.250); Wood Products 4032 (PD 0.0160, LGD 0.250); Food Processing 4.276 (PD 0.0160, LGD 0.250); Agriculture 0.8736 (PD 0.0471, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m2853: {fixture external treasury prefund 0 pools=1.3836982408294824E11, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=1.3836982408294824E11, fixture external treasury prefund 1 pools=2.767396481658965E11, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=2.767396481658965E11}
+KCP1 audit: pools close paper-buyer endowment m2853                      OK
+KCP1 audit: household identity closes paper-buyer endowment m2853        OK
+  KCP1 audit: pools close paper-buyer endowment m2853 OK: before=-1.4966325656115814E10; after=-1.4966325656115814E10; in=4.151094722488447E11; out=4.151094722488447E11; residual=0.0; moved=8.302189444976895E11
+  KCP1 audit: household identity closes paper-buyer endowment m2853 OK: before=2.7735588922952515E10; after=4.428450611717972E11; to=4.151094722488447E11; from=0.0; own=0.0; residual=-6.103515625E-5; moved=4.151094722488447E11
+  KCP1 treasury household payments m2853: cash=2.5659245828554E9->2.5659245828554077E9; paid=4.151094722488447E11; toHouseholds=4.151094722488447E11; own=0.0
+fixture: native paper buyers can fund their target 1.3836982408294824E11 after creditByWeight (credited 4.151094722488447E11) OK
+  KCP1 between-month bookings business endowment before section 71's paper m2853: {fixture Industry addCash pools=1.92180311226317E12, fixture Industry addCash households=0.0}
+KCP1 audit: pools close business endowment before section 71's paper m2853 OK
+KCP1 audit: household identity closes business endowment before section 71's paper m2853 OK
+  KCP1 audit: pools close business endowment before section 71's paper m2853 OK: before=-1.4966325656115814E10; after=1.9068367866070537E12; in=1.92180311226317E12; out=0.0; residual=-4.8828125E-4; moved=1.92180311226317E12
+  KCP1 audit: household identity closes business endowment before section 71's paper m2853 OK: before=4.428450611717972E11; after=4.428450611717972E11; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper before section 71's paper OK
+fixture: eligible households have native spare for the 6 paper sales before section 71's paper OK
+  KPB1 before section 71's paper m2853: need=3.459245602073706E10; before=Bidders[depositRate=0.11913061181984241, worldRate=0.02249999999999998, countryPremium=2.9054954059986985E-4, householdSpare=1.4513737888553755E9, firmsIdle=1300.5995704869285, firmsHeld=0.0, worldStock=5.209043899788906E9, worldPanicking=true, monthlyGdp=3.2682323587609596E9, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.11913061181984241, worldRate=0.02249999999999998, countryPremium=2.9054954059986985E-4, householdSpare=3.5082570555980066E11, firmsIdle=1.9218031135637695E12, firmsHeld=0.0, worldStock=5.209043899788906E9, worldPanicking=true, monthlyGdp=3.2682323587609596E9, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Industry
+fixture: native Fill it quote covers Note 12 ask 5.76540933678951E9      OK
+  KPB1 entry world m2853 Note 12: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 5.76540933678951E9      OK
+  KPB1 entry world m2853 Float 5: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 5.76540933678951E9    OK
+  KPB1 entry world m2853 Serial 10: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 5.76540933678951E9      OK
+  KPB1 entry world m2853 Term 10: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 5.76540933678951E9      OK
+  KPB1 entry world m2853 Term 20: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 5.76540933678951E9    OK
+  KPB1 entry world m2853 Linked 10: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 5.76540933678951E9      OK
+  KPB1 entry world m2853 Term 50: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 5.76540933678951E9    OK
+  KPB1 entry world m2853 Linked 30: panic=true; actual GDP=3.2682323587609596E9; stock plus paper=5.209043899788906E9; native target=2.9414091228848637E10; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged before section 71's paper OK
+--- COMPLETE RETAINED BLOCK ordinary room at the panel's entry; raw lines9326-9384 ---
+  at the panel's entry: the bank's book by borrower, 2.2329960598977823E19 lent to the sectors of a weighted book 1.6409443423717208E19: Real Estate 2.132e+19 (PD 0.0176, LGD 0.250); Retail 1.005e+18 (PD 0.0160, LGD 0.250); Wood Products 1.004e+15 (PD 0.4907, LGD 0.250); Freight 2.733e+14 (PD 0.3958, LGD 0.250); Luxury Retail 4.446e+12 (PD 0.0174, LGD 0.250); Food Processing 0.0006134 (PD 0.0160, LGD 0.250); Agriculture 6.638e-05 (PD 0.0339, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m5621: {fixture external treasury prefund 0 pools=1.7815500041200166E17, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=1.7815500041200166E17, fixture external treasury prefund 1 pools=3.563100008240033E17, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=3.563100008240033E17}
+KCP1 audit: pools close paper-buyer endowment m5621                      OK
+KCP1 audit: household identity closes paper-buyer endowment m5621        OK
+  KCP1 audit: pools close paper-buyer endowment m5621 OK: before=-4.002640176406547E16; after=-4.002640176406547E16; in=5.34465001236005E17; out=5.34465001236005E17; residual=0.0; moved=1.06893000247201E18
+  KCP1 audit: household identity closes paper-buyer endowment m5621 OK: before=3.3725735388518572E16; after=5.6819073662452346E17; to=5.34465001236005E17; from=0.0; own=0.0; residual=-128.0; moved=5.34465001236005E17
+  KCP1 treasury household payments m5621: cash=1.9838252370684872E15->1.98382523706848E15; paid=5.34465001236005E17; toHouseholds=5.34465001236005E17; own=0.0
+fixture: native paper buyers can fund their target 1.7815500041200166E17 after creditByWeight (credited 5.34465001236005E17) OK
+  KCP1 between-month bookings business endowment at the panel's entry m5621: {fixture Industry addCash pools=2.474375005722245E18, fixture Industry addCash households=0.0}
+KCP1 audit: pools close business endowment at the panel's entry m5621    OK
+KCP1 audit: household identity closes business endowment at the panel's entry m5621 OK
+  KCP1 audit: pools close business endowment at the panel's entry m5621 OK: before=-4.002640176406547E16; after=2.43434860395818E18; in=2.474375005722245E18; out=0.0; residual=0.0; moved=2.474375005722245E18
+  KCP1 audit: household identity closes business endowment at the panel's entry m5621 OK: before=5.6819073662452346E17; after=5.6819073662452346E17; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper at the panel's entry OK
+fixture: eligible households have native spare for the 8 paper sales at the panel's entry OK
+  KPB1 at the panel's entry m5621: need=4.453875010300042E16; before=Bidders[depositRate=0.0584601978965474, worldRate=0.03249999999999997, countryPremium=0.03332606190585008, householdSpare=1.711884874191142E15, firmsIdle=0.0, firmsHeld=2.4923230512265246E-15, worldStock=1.247427880355254E16, worldPanicking=false, monthlyGdp=3.659644316650786E15, bankRoomFace=4.3765896854664765E19, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.0584601978965474, worldRate=0.03249999999999997, countryPremium=0.03332606190585008, householdSpare=4.5848094647208506E17, firmsIdle=2.474375005722245E18, firmsHeld=2.4923230512265246E-15, worldStock=1.247427880355254E16, worldPanicking=false, monthlyGdp=3.659644316650786E15, bankRoomFace=4.3765896854664765E19, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Industry
+fixture: native Fill it quote covers Note 12 ask 5.567343762875052E15    OK
+  KPB1 entry world m5621 Note 12: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 5.567343762875052E15    OK
+  KPB1 entry world m5621 Float 5: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 5.567343762875052E15  OK
+  KPB1 entry world m5621 Serial 10: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 5.567343762875052E15    OK
+  KPB1 entry world m5621 Term 10: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 5.567343762875052E15    OK
+  KPB1 entry world m5621 Term 20: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 5.567343762875052E15  OK
+  KPB1 entry world m5621 Linked 10: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 5.567343762875052E15    OK
+  KPB1 entry world m5621 Term 50: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 5.567343762875052E15  OK
+  KPB1 entry world m5621 Linked 30: panic=false; actual GDP=3.659644316650786E15; stock plus paper=1.247427880355254E16; native target=3.293679884985707E16; bid=1.6370016037043625E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged at the panel's entry OK
+--- COMPLETE RETAINED BLOCK ordinary room before the line choices; raw lines9560-9618 ---
+  before the line choices: the bank's book by borrower, 2.2178834954039607E19 lent to the sectors of a weighted book 1.6111685642454184E19: Real Estate 2.134e+19 (PD 0.0160, LGD 0.250); Retail 8.396e+17 (PD 0.0160, LGD 0.250); Wood Products 1.061e+15 (PD 0.4363, LGD 0.250); Freight 1.631e+14 (PD 0.0160, LGD 0.250); Luxury Retail 3.832e+12 (PD 0.0160, LGD 0.250); Food Processing 0.0002088 (PD 0.0160, LGD 0.250); Agriculture 2.237e-05 (PD 0.0160, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m5764: {fixture external treasury prefund 0 pools=2.9165963842679635E17, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=2.9165963842679635E17, fixture external treasury prefund 1 pools=5.833192768535927E17, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=5.833192768535927E17}
+KCP1 audit: pools close paper-buyer endowment m5764                      OK
+KCP1 audit: household identity closes paper-buyer endowment m5764        OK
+  KCP1 audit: pools close paper-buyer endowment m5764 OK: before=-6.725905421136417E16; after=-6.725905421136417E16; in=8.749789152803891E17; out=8.749789152803891E17; residual=0.0; moved=1.7499578305607782E18
+  KCP1 audit: household identity closes paper-buyer endowment m5764 OK: before=5.0114964600741064E16; after=9.250938798811301E17; to=8.749789152803891E17; from=0.0; own=0.0; residual=-128.0; moved=8.749789152803891E17
+  KCP1 treasury household payments m5764: cash=-8.059109130493698E15->-8.059109130493696E15; paid=8.749789152803891E17; toHouseholds=8.749789152803891E17; own=0.0
+fixture: native paper buyers can fund their target 2.9165963842679635E17 after creditByWeight (credited 8.749789152803891E17) OK
+  KCP1 between-month bookings business endowment before the line choices m5764: {fixture Industry addCash pools=4.0508283114832824E18, fixture Industry addCash households=0.0}
+KCP1 audit: pools close business endowment before the line choices m5764 OK
+KCP1 audit: household identity closes business endowment before the line choices m5764 OK
+  KCP1 audit: pools close business endowment before the line choices m5764 OK: before=-6.725905421136417E16; after=3.9835692572719186E18; in=4.0508283114832824E18; out=0.0; residual=512.0; moved=4.0508283114832824E18
+  KCP1 audit: household identity closes business endowment before the line choices m5764 OK: before=9.250938798811301E17; after=9.250938798811301E17; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper before the line choices OK
+fixture: eligible households have native spare for the 6 paper sales before the line choices OK
+  KPB1 before the line choices m5764: need=7.291490960669909E16; before=Bidders[depositRate=0.05849689995084956, worldRate=0.00999999999999998, countryPremium=0.006374532337813968, householdSpare=8.338675035571512E15, firmsIdle=7.228884603520449E14, firmsHeld=0.0, worldStock=1.8362590666721532E16, worldPanicking=false, monthlyGdp=3.313371207959278E15, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.05849689995084956, worldRate=0.00999999999999998, countryPremium=0.006374532337813968, householdSpare=7.939229120935665E17, firmsIdle=4.0515511999436344E18, firmsHeld=0.0, worldStock=1.8362590666721532E16, worldPanicking=false, monthlyGdp=3.313371207959278E15, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Industry
+fixture: native Fill it quote covers Note 12 ask 1.2152484934449848E16   OK
+  KPB1 entry world m5764 Note 12: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 1.2152484934449848E16   OK
+  KPB1 entry world m5764 Float 5: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 1.2152484934449848E16 OK
+  KPB1 entry world m5764 Serial 10: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 1.2152484934449848E16   OK
+  KPB1 entry world m5764 Term 10: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 1.2152484934449848E16   OK
+  KPB1 entry world m5764 Term 20: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 1.2152484934449848E16 OK
+  KPB1 entry world m5764 Linked 10: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 1.2152484934449848E16   OK
+  KPB1 entry world m5764 Term 50: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 1.2152484934449848E16 OK
+  KPB1 entry world m5764 Linked 30: panic=false; actual GDP=3.313371207959278E15; stock plus paper=1.8362590666721532E16; native target=2.9820340871633504E16; bid=9.166200163929578E14
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged before the line choices OK
+--- COMPLETE RETAINED BLOCK original KP3 construction section; raw lines1172-1436 ---
+=== The construction page (KP3) ===
+  6 sites on
+the city has 6 sites on to draw (6)                                      OK
+
+--- 40: the construction page is kept at month 1290 ---
+  the first draw made 184 nodes through Kept
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+the construction page: an unchanged draw creates no node                 OK
+  25 of 25 redraws made no node; the most made in one: 0
+each month's redraw keeps the page it drew (the same top nodes, 25 of 25) OK
+the construction page: each month hands back nine in ten of the nodes it draws again, or more (4,600 of 4,600 over 25 redraws) OK
+the construction page: no block a month made new repeats drawn again held still (KBP1: 0 did) OK
+
+--- 41: the construction page, the kept page against a page built new, and its pixels ---
+the kept page's signature equals the new page's at every month (0 differ) OK
+  3 of 3 months the very same pixels
+the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (3) OK
+one figure made wrong on the kept page ("0") parts its signature from the new page's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
+  to pick on Demolish: Gravel Road (the city's), House (a buy-out)
+
+--- 41: the construction page, Timeline tab, the kept page against a page built new, and its pixels ---
+the kept page's signature equals the new page's at every month (0 differ) OK
+  3 of 3 months the very same pixels
+the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (3) OK
+one figure made wrong on the kept page ("0") parts its signature from the new page's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
+
+--- 41: the construction page, Demolish tab, the kept page against a page built new, and its pixels ---
+the kept page's signature equals the new page's at every month (0 differ) OK
+  3 of 3 months the very same pixels
+the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (3) OK
+one figure made wrong on the kept page ("2") parts its signature from the new page's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
+
+--- 42: what reshapes the construction page ---
+the Timeline tab: the redraw and the next equal a page built new         OK
+the Demolish tab: the redraw and the next equal a page built new         OK
+a building of the city's picked to demolish (Gravel Road): the redraw and the next equal a page built new OK
+...two of it: the redraw and the next equal a page built new             OK
+a business's building picked to buy out (House): the redraw and the next equal a page built new OK
+nothing picked again: the redraw and the next equal a page built new     OK
+a word typed in the find box (road): the redraw and the next equal a page built new OK
+a word that matches nothing typed (zzz): the redraw and the next equal a page built new OK
+the find box emptied: the redraw and the next equal a page built new     OK
+the Sites tab again: the redraw and the next equal a page built new      OK
+  the share counts 10 of the 10 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the Timeline tab": 0 made, 190 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+the sites were held through the months: 6 on at the end (SITE_ROWS 6)    OK
+
+--- 44: the pages a build is stopped on, and the funding and fell-short pages ---
+a building names the no-deposit page                                     OK
+a building names the no-coast page                                       OK
+a building names the no-river page                                       OK
+a building names the no-bridge page                                      OK
+a building names the no-licence page                                     OK
+a building names the no-land page                                        OK
+a building names the no-water page                                       OK
+  caused (the model refuses the order for it): deposit: 1 x Iron Mine; river: 1 x Hydro Station; bridge: 1 x Highway Bridge; licence: 1 x Engineering Services Office; land: 10000 x Low-Rise Apartments
+  drawn for a building that merely names the page (the city meets no such refusal): coast: 1 x Desalination Plant; water: 1 x Coal Power Plant
+fixture: a run of orders the market lends too little for, both offers short 4 times over at the page's cap OK
+  funding page caused: 10000 x Metro Line costs more than the cash (-1,391,057,880), short by 398,757,584,863; the market's bids reach 24,167,865,704 on the bond and 22,244,370,324 on the bill
+fixture: the funding page's first draw has the shortfall's 4 lines ("THIS SALE WOULD NOT COVER THE RUN") and the cap's chips ("THE HIGHEST YIELD YOU WILL TAKE") OK
+  fell-short pages: drawn for the same run, which the model would not leave unbuilt (no way to cause it)
+
+--- 44: what reshapes the no-deposit page (1 x Iron Mine) ---
+the no-deposit page (1 x Iron Mine) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the no-deposit page (1 x Iron Mine) opened": 0 made, 18 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the no-coast page (1 x Desalination Plant) ---
+the no-coast page (1 x Desalination Plant) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the no-coast page (1 x Desalination Plant) opened": 0 made, 24 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the no-river page (1 x Hydro Station) ---
+the no-river page (1 x Hydro Station) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the no-river page (1 x Hydro Station) opened": 0 made, 19 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the no-bridge page (1 x Highway Bridge) ---
+the no-bridge page (1 x Highway Bridge) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the no-bridge page (1 x Highway Bridge) opened": 0 made, 19 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the no-licence page (1 x Engineering Services Office) ---
+the no-licence page (1 x Engineering Services Office) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the no-licence page (1 x Engineering Services Office) opened": 0 made, 24 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the no-land page (10000 x Low-Rise Apartments) ---
+the no-land page (10000 x Low-Rise Apartments) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the no-land page (10000 x Low-Rise Apartments) opened": 0 made, 15 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the no-water page (1 x Coal Power Plant) ---
+the no-water page (1 x Coal Power Plant) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the no-water page (1 x Coal Power Plant) opened": 0 made, 19 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the build funding page (10000 x Metro Line) ---
+the build funding page (10000 x Metro Line) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the build funding page (10000 x Metro Line) opened": 0 made, 135 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the build fell-short page (2 x Gravel Road built, 10000 x Metro Line left) ---
+the build fell-short page (2 x Gravel Road built, 10000 x Metro Line left) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the build fell-short page (2 x Gravel Road built, 10000 x Metro Line left) opened": 0 made, 13 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 44: what reshapes the build fell-short page (none built, 10000 x Metro Line left) ---
+the build fell-short page (none built, 10000 x Metro Line left) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the build fell-short page (none built, 10000 x Metro Line left) opened": 0 made, 13 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+  the bank's equity is 6.94% of its weighted book, under the 8% minimum: 1,016,851,012 of capital holds it at its target 16.50% for the covered page
+fixture: a run of orders the market lends for, both offers covering 4 times its gap at the page's cap OK
+  covered funding page caused: 1000 x House costs more than the cash (5,541,397), short by 28,463,464, which the market covers
+fixture: the covered funding page's first draw has no shortfall line and no cap chips (0 lines) OK
+BUILD4X before watched month m=1410 House q=1000 ahead=1 invoice=3.400486150674932E7 cash=5541397.146822816 gap=2.84634643599265E7 needed=1.13853857439706E8 cap=Cap[mode=TAIL, value=0.01] deposit=0.11889614708177598 policy=0.13237576434086662 branch=fourfold-native-offers
+  bond requested=1.13853857439706E8 face=1.16E8 cash=1.1501757717234778E8 empty=false short=false askFace=1.16E8 months=240 fair=0.10980274429770928 fee=228.8464439721093 ceiling=0.11980274429770928 stop=0.10980274429770928 sold=1.16E8 proceeds=1.1501757717227454E8 fills=Fill[households=0.0, firms=0.0, world=0.0, bank=1.16E8] biddersNow=Bidders[depositRate=0.11889614708177598, worldRate=0.024999999999999977, countryPremium=0.0, householdSpare=9571001.60286203, firmsIdle=18942.577027344356, firmsHeld=0.0, worldStock=166595.12169069963, worldPanicking=true, monthlyGdp=1657966.6443817047, bankRoomFace=5.649692433411967E10, bankExtra=0.0, spareInOneIssue=0.25]
+  bill requested=1.13853857439706E8 face=1.251E8 cash=1.1388739558868496E8 empty=false short=false askFace=1.251E8 months=6 fair=0.18927968083902336 fee=228.8464439721093 ceiling=0.19927968083902337 stop=0.18927968083902336 sold=1.251E8 proceeds=1.1388739558869538E8 fills=Fill[households=2392750.4007155076, firms=1.4811088384147137, world=0.0, bank=1.2270724811817567E8] biddersNow=Bidders[depositRate=0.11889614708177598, worldRate=0.024999999999999977, countryPremium=0.0, householdSpare=9571001.60286203, firmsIdle=18942.577027344356, firmsHeld=0.0, worldStock=166595.12169069963, worldPanicking=true, monthlyGdp=1657966.6443817047, bankRoomFace=5.649692433411967E10, bankExtra=0.0, spareInOneIssue=0.25]
+fixture: the same covered run is positive and both actual offers cover fourfold before the month OK
+
+--- 44: what reshapes the build funding page (1000 x House) ---
+the build funding page (1000 x House) opened: the redraw and the next equal a page built new OK
+  the share counts 1 of the 1 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "the build funding page (1000 x House) opened": 0 made, 116 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+BUILD4X after watched month m=1411 House q=1000 ahead=1 invoice=3.4129893311709285E7 cash=1626571.0954683484 gap=3.2503322216240935E7 needed=1.3001328886496374E8 cap=Cap[mode=TAIL, value=0.01] deposit=0.11893648721927663 policy=0.13237576434086662 branch=fourfold-native-offers
+  bond requested=1.3001328886496374E8 face=1.315E8 cash=1.3048490317743425E8 empty=false short=false askFace=1.315E8 months=240 fair=0.1071934204884498 fee=228.6548589105006 ceiling=0.1171934204884498 stop=0.1071934204884498 sold=1.315E8 proceeds=1.3048490317730494E8 fills=Fill[households=0.0, firms=0.0, world=0.0, bank=1.3149999999999999E8] biddersNow=Bidders[depositRate=0.11893648721927663, worldRate=0.024999999999999977, countryPremium=0.0, householdSpare=1.1361042250874065E7, firmsIdle=1058.8142086011128, firmsHeld=0.0, worldStock=108662.50539294812, worldPanicking=true, monthlyGdp=1650951.6349673402, bankRoomFace=5.6353590716556915E10, bankExtra=0.0, spareInOneIssue=0.25]
+  bill requested=1.3001328886496374E8 face=1.428E8 cash=1.3005528128661835E8 empty=false short=false askFace=1.428E8 months=6 fair=0.18843150960944755 fee=228.6548589105006 ceiling=0.19843150960944755 stop=0.18843150960944755 sold=1.428E8 proceeds=1.300552812867375E8 fills=Fill[households=2840260.562718516, firms=0.09466812878283916, world=0.0, bank=1.3995973934261337E8] biddersNow=Bidders[depositRate=0.11893648721927663, worldRate=0.024999999999999977, countryPremium=0.0, householdSpare=1.1361042250874065E7, firmsIdle=1058.8142086011128, firmsHeld=0.0, worldStock=108662.50539294812, worldPanicking=true, monthlyGdp=1650951.6349673402, bankRoomFace=5.6353590716556915E10, bankExtra=0.0, spareInOneIssue=0.25]
+fixture: after the month actual cash covers the same eligible run or both real offers cover fourfold OK
+fixture: the actual watched redraw still has no shortfall words or cap chips OK
+
+--- 45: a control keeps the player's hand ---
+  the margin dragged two steps: reading "15%" -> "17%"; a month later "17%", the ladder shows 17.0 for a thumb at 17.0
+a slider pressed is held                                                 OK
+a month landing on a held slider leaves the same slider node, still held OK
+...its value still the thumb's (17.0)                                    OK
+...the reading the thumb's words ("17%", not the margin's "15%")         OK
+...Ladder.shown() the thumb's value                                      OK
+...and the margin is not set before the release (0.15)                   OK
+a slider released is not held                                            OK
+...the margin is set at the thumb (0.17)                                 OK
+...and the page is the same slider, kept, equal to a page built new      OK
+after several kept months the one slider node still carries the dial     OK
+a value set outside any draw updates the reading of the latest draw ("15%", a thumb at it reads "15%") OK
+the margin is put back at the end of the section                         OK
+  the yield box took the focus by: setFocused by reflection
+the Overview's yield box takes the focus (setFocused by reflection)      OK
+the box found is the cap chips' yield box                                OK
+a month landing keeps the yield box (the same node)                      OK
+...its text ("4.5")                                                      OK
+...its caret (3 before, 3 after)                                         OK
+...and its focus                                                         OK
+Kept.text leaves a yield box with the focus as the player typed it ("4.5") OK
+...and sets one that has none ("zzz")                                    OK
+the builder's cap is as it was (nothing typed was set)                   OK
+  the find box took the focus by: setFocused by reflection
+the construction page's find box takes the focus (setFocused by reflection) OK
+the box found is the find box                                            OK
+a month landing keeps the find box (the same node)                       OK
+...its text ("road")                                                     OK
+...its caret (4 before, 4 after)                                         OK
+...and its focus                                                         OK
+Kept.text leaves a find box with the focus as the player typed it ("road") OK
+...and sets one that has none ("zzz")                                    OK
+the screen's own filter changed under the hand leaves the focused find box as typed ("road") OK
+...and the next draw, once the focus is gone, sets the box to it ("changed under the hand") OK
+fixture: the order is still the same building's, its count the field's (Walk-in Clinic, Walk-in Clinic, held 8) OK
+with no tile picked the foot has no count                                OK
+a click on a tile puts its card at the foot, a count on it               OK
+...a click on the card's (i) opens its details and a second puts them away, the count's field the same node OK
+a count typed between draws is the tile's mark ("Ã—7")                    OK
+...the order bar is refilled in place at once, outside any draw, once (1 fill) OK
+...and the next kept draw keeps the bar and equals a page built new      OK
+the arrow's step, a month and a kept draw equal a page built new         OK
+the count emptied clears the order and the tile's mark, the bar goes, and the next kept draw equals a page built new OK
+
+--- 46: the hover is kept (Build) ---
+the Build Overview, wide: the jobTile under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+the Build Overview, wide: the marketTile under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Healthcare: the door under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Healthcare: the buildCategory under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Healthcare: the buildTile under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+  Build, Industry has no door this month: not checked there
+Build, Industry: the buildCategory under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Industry: the buildTile under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Industry: the buildFamily under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Healthcare, wide: the door under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Healthcare, wide: the buildCategory under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Healthcare, wide: the buildRow under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+  Build, Industry, wide has no door this month: not checked there
+Build, Industry, wide: the buildCategory under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Industry, wide: the buildRow under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+Build, Industry, wide: the buildFamily under the pointer keeps its look across a kept redraw, and loses it when the pointer goes OK
+a jobTile was found on a Build page of this city, to put the pointer on  OK
+a marketTile was found on a Build page of this city, to put the pointer on OK
+a door was found on a Build page of this city, to put the pointer on     OK
+a buildTile was found on a Build page of this city, to put the pointer on OK
+a buildRow was found on a Build page of this city, to put the pointer on OK
+a buildCategory was found on a Build page of this city, to put the pointer on OK
+a buildFamily was found on a Build page of this city, to put the pointer on OK
+
+--- COMPLETE RETAINED BLOCK ordinary materials/Wood complete picture block; raw lines1707-1742 ---
+--- 50: the pictures on a business's page are kept ---
+  the city has a counted wood products month with works to draw
+  a materials industry's picture (Wood Products): 1 on the page, with 50 parts
+a materials industry's picture (Wood Products) is on the page of this city (1) OK
+  6 months: 6 of 6 pictures handed back, 6 repainted; 294 of 297 shapes kept across them
+a materials industry's picture (Wood Products): each month's redraw hands back nine in ten of the pictures it had, or more (6 of 6) OK
+a materials industry's picture (Wood Products): a month whose view moved repaints it (6 of 6 months did) OK
+a materials industry's picture (Wood Products): each month keeps nine in ten of the parts it had, or more (294 of 297) OK
+a materials industry's picture (Wood Products): a redraw in the same month paints nothing and makes no part (6 of 6) OK
+a materials industry's picture (Wood Products): the page equals a page built new at every month (0 differ) OK
+  the legs' bars (Retail): 16 on the page, with 157 parts
+the legs' bars (Retail) is on the page of this city (16)                 OK
+  6 months: 94 of 95 pictures handed back, 0 repainted; 922 of 922 shapes kept across them
+the legs' bars (Retail): each month's redraw hands back nine in ten of the pictures it had, or more (94 of 95) OK
+the legs' bars (Retail): each month keeps nine in ten of the parts it had, or more (922 of 922) OK
+the legs' bars (Retail): a redraw in the same month paints nothing and makes no part (6 of 6) OK
+the legs' bars (Retail): the page equals a page built new at every month (0 differ) OK
+  the homes picture (Real Estate): 1 on the page, with 116 parts
+the homes picture (Real Estate) is on the page of this city (1)          OK
+  6 months: 6 of 6 pictures handed back, 6 repainted; 689 of 691 shapes kept across them
+the homes picture (Real Estate): each month's redraw hands back nine in ten of the pictures it had, or more (6 of 6) OK
+the homes picture (Real Estate): a month whose view moved repaints it (6 of 6 months did) OK
+the homes picture (Real Estate): each month keeps nine in ten of the parts it had, or more (689 of 691) OK
+the homes picture (Real Estate): a redraw in the same month paints nothing and makes no part (6 of 6) OK
+the homes picture (Real Estate): the page equals a page built new at every month (0 differ) OK
+the refinery's town has a refinery that runs, so that its picture is drawn (true) OK
+Autosave: Saved to /home/jerus/cbs/runs/check-KCP1.s5yVkr/tmp/citybuildersim-tmp/190879/keptcheck-refinery9559500321436296810/data/saves/autosave.json
+  the refinery's picture: 1 on the page, with 215 parts
+the refinery's picture is on the page of this city (1)                   OK
+  6 months: 6 of 6 pictures handed back, 6 repainted; 1241 of 1254 shapes kept across them
+the refinery's picture: each month's redraw hands back nine in ten of the pictures it had, or more (6 of 6) OK
+the refinery's picture: a month whose view moved repaints it (6 of 6 months did) OK
+the refinery's picture: each month keeps nine in ten of the parts it had, or more (1241 of 1254) OK
+the refinery's picture: a redraw in the same month paints nothing and makes no part (6 of 6) OK
+the refinery's picture: the page equals a page built new at every month (0 differ) OK
+
+--- COMPLETE RETAINED BLOCK original UP7 construction tab/speed/retention section; raw lines9105-9323 ---
+=== The construction tab and the speed's reading (UP7) ===
+
+--- 94: the construction tab is kept ---
+the city has stacks enough to put three on site (35)                     OK
+  the first draw made 6 nodes through Kept
+the first draw made the tab's nodes (6) and handed none back             OK
+after the first, each of 24 draws hands back every node (6) and makes none, through every state (0 drew otherwise) OK
+...and the nodes are the same objects in the same box (0 moved)          OK
+the tab's count is the number of sites the city has, in every state (0 wrong) OK
+the kept tab's signature equals the new one's in every state (0 differ)  OK
+  3 of 3 pictures the very same pixels
+the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (3 of 3) OK
+the tab's count made wrong by hand ("3") parts its signature from the new tab's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
+a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (0 in 12 states) OK
+...and a draw after the count of sites moved does set the tab's count (28 writes in 12 states): the counter sees the tab OK
+the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes OK
+...and drawn with the panel open it has that look with the pointer away  OK
+  the tab says: "Under construction: nothing on site. Click to open the panel." / "Under construction: 1 site. Click to open the panel." / "Under construction: 3 sites. Click to fold the panel."
+the tab's tooltip is the same object across draws                        OK
+...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold) OK
+...and the delay is the tab's own 300 ms (300.0)                         OK
+the tab has its click handler after a kept draw, after one built new and after the kept draw again OK
+...fired, the tab opens and folds the panel (prefs saved in the scratch city) OK
+
+--- 98: the speed's reading is the speed reached, alone and in amber, in one width ---
+  measured in the label's own font: the widest rung words 0.25Ã— 33.00 px, the widest reached text 0.0Ã— 26.40 px; the window holds 34.0 px
+the reading's one width is the widest text it can show, and never under 34 (34.0) OK
+  at pace, the label's width / a label made the old way: 0.1Ã— 34.0/34.0 0.25Ã— 34.0/34.0 0.5Ã— 34.0/34.0 1Ã— 34.0/34.0 2Ã— 34.0/34.0 5Ã— 34.0/34.0 10Ã— 34.0/34.0 20Ã— 34.0/34.0 50Ã— 34.0/34.0
+at pace, at every rung, the reading is the rung's words in the header's colour (0 words and 0 styles wrong) OK
+...laid out at the one width (0 rungs not)                               OK
+...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (0 rungs not) OK
+...and no reading's words are clipped (0 rungs)                          OK
+  short of the rung, what the label reads: 0.1Ã—->0.0Ã— 0.25Ã—->0.1Ã— 0.5Ã—->0.2Ã— 1Ã—->0.4Ã— 2Ã—->0.8Ã— 5Ã—->2Ã— 10Ã—->4Ã— 20Ã—->8Ã— 50Ã—->37Ã—
+short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (0 wrong, 0 with the rung) OK
+...in amber (WARN) and nothing else changed in its style (0 wrong)       OK
+...at the one width (0 rungs not), never clipped (0)                     OK
+...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (0 moved) OK
+with the clock stopped the reading is the rung in the header's colour, though the pace was short OK
+the kept header's signature equals a header built new, at pace and short, at every rung (0 differ) OK
+a second header draw at pace writes nothing on the reading (0)           OK
+paintSpeed() with the reading unchanged writes nothing, at pace and short (0, 0) OK
+a flip from pace to short sets the words once and the style once (2)     OK
+...and back sets them once each (2)                                      OK
+...and a header draw that finds the pace short sets them once each, the next draw nothing (2, 0) OK
+
+--- 107: Build's pages wide, and every filter, sort and fold (UX7) ---
+a city category, wide, has tiles to order from (14)                      OK
+
+--- 107: the Build Overview, wide, the kept page against a page built new, and its pixels ---
+the kept page's signature equals the new page's at every month (0 differ) OK
+  3 of 3 months the very same pixels
+the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (3) OK
+one figure made wrong on the kept page ("32%") parts its signature from the new page's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
+
+--- 107: Build, Healthcare, wide, orders dialled up, a card and its details open, the kept page against a page built new, and its pixels ---
+the kept page's signature equals the new page's at every month (0 differ) OK
+  3 of 3 months the very same pixels
+the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (3) OK
+one figure made wrong on the kept page ("6 sites â€º") parts its signature from the new page's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
+
+--- 107: Build, Industry, wide, the kept page against a page built new, and its pixels ---
+Autosave: Saved to /home/jerus/cbs/runs/check-KCP1.s5yVkr/tmp/citybuildersim-tmp/190879/keptcheck4415484140471688394/data/saves/autosave.json
+the kept page's signature equals the new page's at every month (0 differ) OK
+  3 of 3 months the very same pixels
+the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (3) OK
+one figure made wrong on the kept page ("6 sites â€º") parts its signature from the new page's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
+
+--- 107: what reshapes the Build screen ---
+a tile picked on Healthcare: the redraw and the next equal a page built new OK
+...and the card put away: the redraw and the next equal a page built new OK
+the page Industry opened: the redraw and the next equal a page built new OK
+the filter ALL: the redraw and the next equal a page built new           OK
+the filter NEEDED: the redraw and the next equal a page built new        OK
+the filter STAFF: the redraw and the next equal a page built new         OK
+the city's own alone: the redraw and the next equal a page built new     OK
+everything again: the redraw and the next equal a page built new         OK
+sorted ORDER: the redraw and the next equal a page built new             OK
+sorted PRICE: the redraw and the next equal a page built new             OK
+sorted SHORTFALL: the redraw and the next equal a page built new         OK
+sorted STANDING: the redraw and the next equal a page built new          OK
+sorted NAME: the redraw and the next equal a page built new              OK
+sorted COST: the redraw and the next equal a page built new              OK
+sorted OWNER: the redraw and the next equal a page built new             OK
+sorted POSTS: the redraw and the next equal a page built new             OK
+the families folded: the redraw and the next equal a page built new      OK
+...and the page wide: the redraw and the next equal a page built new     OK
+...the families unfolded there: the redraw and the next equal a page built new OK
+...and back in the panel: the redraw and the next equal a page built new OK
+  the share counts 20 of the 20 choices' months (0 a block of the month's content, a reading; 0 the model acted; 0 refused, no month played)
+  the month's redraw after a choice handed back 100.0% of the nodes it drew again at the fewest (after "a tile picked on Healthcare": 0 made, 367 handed back)
+a month's redraw after each choice hands back nine in ten of the nodes it draws again, or more OK
+nonrepeating content blocks still hand back at least three in four of the nodes drawn again (0 readings, least 100.0%) OK
+...and no block a month made new after a choice repeats drawn again held still (KBP1: 0 did) OK
+
+--- 102: unchanged state stays put, a press survives greying, retired pages are released ---
+restored comparisons keep no saved page, boxes or pools (0)              OK
+an unchanged greyed button and grid change no property or constraint identity OK
+the draw that omits optional state and constraints resets all of them    OK
+the following draw resets nothing again                                  OK
+a kept vitals cell from another maker receives the last cell's look on every draw OK
+the Rankings page starts with its four row handlers and hand cursor      OK
+...two kept redraws preserve all four handlers and the same row picture's hand OK
+History starts with its action button's hand cursor                      OK
+...two kept redraws preserve that same action button's hand              OK
+the strip starts with no sparkline in its figures (UX2)                  OK
+...and two kept redraws make none                                        OK
+Pieces.sparkline starts mouse-transparent when pooled directly           OK
+...two kept redraws preserve that same directly pooled sparkline's transparency OK
+an unchanged icon and HBox margin request no layout (0)                  OK
+the sweep counts an equal raw Region.setPrefSize (1)                     OK
+the sweep counts an equal raw HBox.setMargin (1)                         OK
+a real policy thumb holds through a greyed draw during its drag          OK
+...and through un-greying and a further draw in the same drag            OK
+...release commits the held value and ends the hold                      OK
+...dropping the staged choice follows the city again                     OK
+fixture: soft-only renderer images have zero GC retention age            OK
+fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went) OK
+a held fixture UI releases its completed bench                           OK
+nothing in the rail retains a dropped fixture UI                         OK
+the cache release refuses the FX thread                                  OK
+fixture: the real ScrollPane skin caches its viewport                    OK
+the real viewport owns a bitmap, and invalidate releases that bitmap     OK
+  effect image pools: 1; idle 3 -> 0; locked 11 -> 11
+fixture: invalidating the real viewport returned an image to the idle pool OK
+idle effect images release without changing the locked-image count       OK
+  retained node bitmap caches: 10; images 10 -> 0; idle 0 -> 0; locked 11 -> 1
+the retained node graph has reconstructible bitmaps, and invalidation clears them OK
+a renderer-cache purge preserves the kept page's signature and every node identity OK
+bitmap invalidation changes no retained node's cached flag or hint       OK
+a renderer-cache purge preserves the exact Canvas render targets         OK
+a renderer-cache purge changes no Policy draw counter                    OK
+the kept page's exact picture survives bitmap invalidation               OK
+the real viewport and its Canvas picture survive invalidation            OK
+the viewport fixture really changes its picture                          OK
+the viewport's original state redraws the exact original pixels          OK
+normal rendering recreates the viewport bitmap, which releases again     OK
+the final heap sample starts with reconstructible bitmap and idle caches empty OK
+the repaint counter does not keep a retired picture alive                OK
+a no-stage chrome scene releases the fresh header after restore          OK
+  live heap with reconstructible renderer caches warm: 608.1 MiB; normalized: 565.2 MiB
+  KeptCheck live heap after release: 565.2 MiB of 2048 MiB; the renderer SWPipeline; 16 canvases held, 6 with a render target, 6 of them on the heap, 6.6 MiB; the objects 558.6 MiB
+fixture: the canvases the kept screens hold are found and their render targets read (16 found, 6 with a target) OK
+the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it) OK
+
+--- 103: the geometry and retention repairs of FB2, each caused on its own ---
+fixture: Lending's 150px blank header first rendered real words through its native skin OK
+Lending's 150px blank header retains every node through blank, repeated blank, raw text return and redraw (0 made) OK
+Lending's 150px blank header, made blank, has a page built new's exact native signature OK
+Lending's 150px blank header, drawn blank again, has a page built new's exact native signature OK
+Lending's 150px blank header, given words by raw setText, has a page built new's exact native signature OK
+Lending's 150px blank header, drawn with words again, has a page built new's exact native signature OK
+Lending's 150px blank header has a page built new's exact pixels in all four states OK
+Lending's 150px blank header leaves its real Text graphic visible        OK
+fixture: Lending's 150px blank header inside a ScrollPane first rendered real words through its native skin OK
+Lending's 150px blank header inside a ScrollPane retains every node through blank, repeated blank, raw text return and redraw (0 made) OK
+Lending's 150px blank header inside a ScrollPane, made blank, has a page built new's exact native signature OK
+Lending's 150px blank header inside a ScrollPane, drawn blank again, has a page built new's exact native signature OK
+Lending's 150px blank header inside a ScrollPane, given words by raw setText, has a page built new's exact native signature OK
+Lending's 150px blank header inside a ScrollPane, drawn with words again, has a page built new's exact native signature OK
+Lending's 150px blank header inside a ScrollPane has a page built new's exact pixels in all four states OK
+Lending's 150px blank header inside a ScrollPane leaves its real Text graphic visible OK
+fixture: the debt schedule's 836.0px row first rendered real words through its native skin OK
+the debt schedule's 836.0px row retains every node through blank, repeated blank, raw text return and redraw (0 made) OK
+the debt schedule's 836.0px row, made blank, has a page built new's exact native signature OK
+the debt schedule's 836.0px row, drawn blank again, has a page built new's exact native signature OK
+the debt schedule's 836.0px row, given words by raw setText, has a page built new's exact native signature OK
+the debt schedule's 836.0px row, drawn with words again, has a page built new's exact native signature OK
+the debt schedule's 836.0px row has a page built new's exact pixels in all four states OK
+the debt schedule's 836.0px row leaves its real Text graphic visible     OK
+fixture: the debt schedule's 836.0px row inside a ScrollPane first rendered real words through its native skin OK
+the debt schedule's 836.0px row inside a ScrollPane retains every node through blank, repeated blank, raw text return and redraw (0 made) OK
+the debt schedule's 836.0px row inside a ScrollPane, made blank, has a page built new's exact native signature OK
+the debt schedule's 836.0px row inside a ScrollPane, drawn blank again, has a page built new's exact native signature OK
+the debt schedule's 836.0px row inside a ScrollPane, given words by raw setText, has a page built new's exact native signature OK
+the debt schedule's 836.0px row inside a ScrollPane, drawn with words again, has a page built new's exact native signature OK
+the debt schedule's 836.0px row inside a ScrollPane has a page built new's exact pixels in all four states OK
+the debt schedule's 836.0px row inside a ScrollPane leaves its real Text graphic visible OK
+fixture: a label with a real Text graphic first rendered real words through its native skin OK
+a label with a real Text graphic retains every node through blank, repeated blank, raw text return and redraw (0 made) OK
+a label with a real Text graphic, made blank, has a page built new's exact native signature OK
+a label with a real Text graphic, drawn blank again, has a page built new's exact native signature OK
+a label with a real Text graphic, given words by raw setText, has a page built new's exact native signature OK
+a label with a real Text graphic, drawn with words again, has a page built new's exact native signature OK
+a label with a real Text graphic has a page built new's exact pixels in all four states OK
+a label with a real Text graphic leaves its real Text graphic visible    OK
+the buyback ladder with nothing taken, told a quote whose faces moved by 1.4e-8 of themselves, stays the nodes it was OK
+the buyback ladder with nothing taken, told that quote, shows what a ladder built new and told it shows OK
+the buyback ladder with nothing taken, told a quote whose faces moved by a hundredth, draws again OK
+the buyback ladder with nothing taken, told that quote, shows what a ladder built new and told it shows OK
+the buyback ladder with part of it taken, told a quote whose faces moved by 1.4e-8 of themselves, stays the nodes it was OK
+the buyback ladder with part of it taken, told that quote, shows what a ladder built new and told it shows OK
+the buyback ladder with part of it taken, told a quote whose faces moved by a hundredth, draws again OK
+the buyback ladder with part of it taken, told that quote, shows what a ladder built new and told it shows OK
+fixture: one holder's face moves its bar by 0.01 pixel in one telling and 0.5 in the other, either side of the quantum (0.25) OK
+the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows OK
+...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows OK
+fixture: the header tile shows its longest wording at some widths and hides it at others (2 and 6 of 8) OK
+the header tile told the same words at each width equals a tile built new at that width (0 of 8 differ) OK
+fixture: the bar's dial tick is named in some states and not in others (3 and 3 of 6) OK
+the bar whose dial tick comes and goes equals a bar built new in each state (0 of 6 differ) OK
+fixture: Partners' chart is drawn at the one size in every telling (0 not) OK
+Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ: 0 0 0 0 0) OK
+fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first) OK
+Search's rows whose price, move and held words come and go equal rows built new in each state (0 of 4 differ) OK
+fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each: [56, 38, 0, 0, 0, 19]) OK
+the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them ([56, 38, 0, 0, 0, 19]) OK
+...and the lines away made none either ([56, 38, 0, 0, 0, 19]), nor did a redraw of an unchanged state ([0, 0, 0, 0, 0, 0]) OK
+fixture: more one-off lines are parked than a scope can hold (144 against 48) OK
+the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (0 made anew) OK
+the page of lines that come and go equals a page built new in each state (0 of 6 differ) OK
+
+--- COMPLETE RETAINED BLOCK final Lending trace and exact terminal; raw lines11687-11717 ---
+  Lending wide, the families' two books over 4 months: the view moved in 4, the page said the view's words in 4, the nodes [THE FAMILIES' CARDS, THE FAMILIES' MORTGAGES, owed on the families' cards, owed on the families' homes, Its rate today] the same in 4, the scroll held in 4 (scrolled to the foot)
+Lending wide, the families' two books: after each month's redraw the page says the view's words (4 of 4; the view moved in 4 of them, and the page moved with it) OK
+Lending wide, the families' two books: ...the nodes that say [THE FAMILIES' CARDS, THE FAMILIES' MORTGAGES, owed on the families' cards, owed on the families' homes, Its rate today] are the same nodes after every month (4 of 4) OK
+Lending wide, the families' two books: ...the scroll is where it was put after every month (4 of 4, at the foot) OK
+Lending wide, the families' two books: ...and the redraw and the next equal a page built new at each month (0 differ) OK
+  the pages long enough to scroll whose scroll was held: 3
+
+--- 63: a split exposes old fund dust, never a new purchase ---
+fixture: native offering lists Retail with its actual capital            OK
+fixture: native offering lists Real Estate with its actual capital       OK
+[17:12:59] The city paid $259k into its fund.
+fixture: one share is bought natively, with cash, world holding and ledger counterparts OK
+native consolidation hides a still-owned share below the screen's DUST   OK
+native split exposes the same owned share above DUST                     OK
+the native splits preserve proportional ownership and record no purchase OK
+old dust exposed by a split has no unexplained normalized ownership increase OK
+fixture: the native ledger has dropped rows and is at its bounded length OK
+[17:12:59] The city paid $1k into its fund.
+appending at the bound leaves the ledger length unchanged while its sequence advances OK
+held watch records no new BUY activity, even when the bounded ledger drops a row OK
+held watch acquires no previously unowned security                       OK
+fixture: a native automatic buy creates its current-month row            OK
+a second native buy aggregates into that SAME row without appending      OK
+the cumulative purchase guard detects that native same-month fill        OK
+[17:12:59] The city paid $1k into its fund.
+the final held watch records no BUY, including growth of an existing monthly row OK
+
+KRT1, held still: 0 differences only of place or size did not repeat with the model and the clock held still (each printed above, none failed)
+KBP1, held still: 33 month's redraws made a block; 0 repeated drawn again with the clock held (each failed above), 4 after a choice did not and were the month's content (readings, out of the share)
+
+ALL OK
+No reader-owned JVM, model/probe, harness, helper, background job, process control or source edit; END after final bus report.

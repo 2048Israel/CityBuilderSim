@@ -1,0 +1,17 @@
+Temporary focused dispatch, inserted first in KeptCheck.main only while running named checks; excluded from commits.
+
+        if (Boolean.getBoolean("keptcheck.paperOnly")) {
+            String down = startJavaFx();
+            if (down != null) throw new IllegalStateException(down);
+            try { KeptPaperFixture.proof(); }
+            catch (Throwable failure) { failure.printStackTrace(); fails++; }
+            finally { Platform.exit(); }
+            System.out.println(fails == 0 ? "KeptCheck: paper fixture ALL OK" : "KeptCheck: " + fails + " FAILED");
+            System.exit(fails);
+        }
+
+Named command: ./batch-check.sh KeptCheck ConstructionPageCheck
+JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dkeptcheck.paperOnly=true -Dcbs.parallel=1
+The supported runner substitutes the box's data paths and supplies Monocle there.
+Every launch is preceded by Get-Counter '\Memory\% Committed Bytes In Use'; no launch above 85%.
+All cities use GameFiles.scratch("keptcheck-paper").

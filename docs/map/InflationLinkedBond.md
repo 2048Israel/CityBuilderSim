@@ -41,7 +41,7 @@
 
 **Uses:** [Debt](Debt.md) (1), [Game](Game.md) (1)
 
-**Used by (16):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [BottomConsole](BottomConsole.md), [CapitalGainsCheck](CapitalGainsCheck.md), [ConsoleBench](ConsoleBench.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md)
+**Used by (17):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [BottomConsole](BottomConsole.md), [CapitalGainsCheck](CapitalGainsCheck.md), [ConsoleBench](ConsoleBench.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md)
 
 ## Constants
 

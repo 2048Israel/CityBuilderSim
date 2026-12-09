@@ -1,0 +1,20 @@
+4. 116-land-short-wide: a month keeps the page's scroller at its pixel                           OK
+4. 118-people-wide: a month keeps the page's scroller at its pixel                               OK
+4. 119-people-household-wide: a month keeps the page's scroller at its pixel                     OK
+4. 198-console-debt: a month keeps the page's scroller at its pixel                              OK
+4. 199-console-rollover: a month keeps the page's scroller at its pixel                          OK
+4. 200-console-buyback: a month keeps the page's scroller at its pixel                           OK
+--- 5. what stands over the map stays: a card open and a set lit, over a redraw and over a month ---
+5. map-card: its card is open beside its building                                                OK
+5. map-card: an unchanged redraw moves neither it nor the map                                    OK
+5. map-card: a month keeps the map's place and zoom, and it where it was                         OK
+5. map-lit: its set is lit, its legend up                                                        OK
+5. map-lit: an unchanged redraw moves neither it nor the map                                     OK
+5. map-lit: a month keeps the map's place and zoom, and it where it was                          OK
+5. map-panel: its set is lit, its legend up                                                      OK
+5. map-panel: an unchanged redraw moves neither it nor the map                                   OK
+5. map-panel: a month keeps the map's place and zoom, and it where it was                        OK
+pages that move 0, rebuild 0, grow 0, lose their place 0, of 210
+  Prism renderer faults 0; first null
+Prism reports no renderer faults                                                                 OK
+UiSteadyCheck: all OK

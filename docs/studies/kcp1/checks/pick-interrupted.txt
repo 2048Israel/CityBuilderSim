@@ -1,0 +1,20 @@
+box       reserved for KCP1: no new check but its own starts there for 60 minutes, or until --release KCP1
+data      cbs.earth already set; cbs.world already set;
+compile   OK (10s)
+pick      24 of 316 harnesses for 49 files changed since 7de59e26
+pick      read by no harness: ConstructionScreen.java
+pick      not a harness's: 46 files
+review    not needed - no money, saves or threading in the diff
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+box       ensemble PW8y came to the gate box, which stopped the check; this check runs on the laptop (37% committed), one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1
+suite     FAILED - incomplete log or unreadable summary/headers: target\checks\suite.txt
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      3 changed (0 of them the generated docs)
+    ?? docs/studies/kcp1/checks/KCP1-main-kept-provenance.json
+    ?? docs/studies/kcp1/checks/KCP1-main-kept-stop.json
+    ?? docs/studies/kcp1/checks/nightly-kept-tier-excerpt.txt
+box       KCP1's reservation is gone

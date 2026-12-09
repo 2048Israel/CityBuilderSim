@@ -18,6 +18,30 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.308 — NRG1, The nightly's ring at 4,000 months — 2026-12-09, ready, see docs/queue/NRG1-notes.md
+The playtest's ring watch, restated by reality. It flagged industry's mean distance from the founding site farther
+than the homes', a near tie whose sign followed the path: red on 0.9.306's night (MA3's city, 56.52 km against 54.80),
+green on 0.9.307's. A modern metro's industry stands at or beyond its housing's mean distance, in sectors (Glaeser
+and Kahn, Kneebone, the Paris region). In Osaka's 70 km region in 2018, 21% of manufacturing jobs stood beyond the
+residents' 90th percentile and 43% inside their median (8% and 55% in 1960). The watch now has two arms. It flags a
+ring when over a third of industry stands beyond the homes' 90th percentile, and a rim (Jerus's "industrial in the
+outer rim") when under a quarter stands inside their median. It prints the means, the spread, and the ring every 500
+months. A new harness, IndustryRingCheck: a ring and a rim are red; sector cities, the night's figures and Osaka's
+region are not. No model change: the eight trace CSVs are byte-identical.
+
+### KCP1 — Kept construction marks, Government folds and panel paper — 2026-12-09, ready, see docs/queue/KCP1-notes.md
+Bundles KGF1 and KPB1; retires KCP1. Main's construction row is
+quiet; a caused hidden gauge residual gets a local layout fix.
+Government retains common fold nodes and state across caused low-wealth
+transitions. Native households and firms fund panel paper after a real
+RE loss, with a paid nonbank subscription causing scarce bank subscribers.
+Declared endowments, treasury payments and native receipts close both
+money identities through loss, settlement and bank control at unchanged
+tolerances; an omitted injection fails the check and a scale control passes.
+The scratch proof preserves the ordinary city's advisor cadence.
+Five owned reds retired. Untagged; no pixel, model or save change;
+the accepted pre-PW8 proof has eight byte-identical default CSV pairs.
+
 ### 0.9.307 — PW8, Homes pay for their power — 2026-12-08, ready, see docs/queue/PW8-notes.md
 The households pay their homes' electricity to the utility (spec-electricity Q4, Jerus: "yes, its own batch"): each
 cell's draw, the homes it leases and holds by the dwellings' cost weights, is struck at the month's end on the share of

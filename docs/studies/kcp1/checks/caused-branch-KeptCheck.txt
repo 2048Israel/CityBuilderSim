@@ -1,0 +1,86 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.ecTBTf/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dkeptcheck.kcp1Only=true
+=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===
+Dec 09, 2026 8:03:49 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4783da3f'
+
+--- 41b. the construction gauge lays out its hidden marks afresh ---
+
+both marks shown: the kept gauge's whole signature is the fresh gauge's  OK
+both marks shown: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+both marks shown: every part is the same node                            OK
+both marks shown: now is shown and laid out                              OK
+both marks shown: nowSays is shown and laid out                          OK
+both marks shown: foreign is shown and laid out                          OK
+both marks shown: foreignSays is shown and laid out                      OK
+the queue stalled: the kept gauge's whole signature is the fresh gauge's OK
+the queue stalled: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+the queue stalled: every part is the same node                           OK
+the queue stalled: now is hidden at 0 x 0, at (0, 0)                     OK
+the queue stalled: nowSays is hidden at 0 x 0, at (0, 0)                 OK
+the queue stalled: foreign is shown and laid out                         OK
+the queue stalled: foreignSays is shown and laid out                     OK
+no foreign crews: the kept gauge's whole signature is the fresh gauge's  OK
+no foreign crews: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+no foreign crews: every part is the same node                            OK
+no foreign crews: now is shown and laid out                              OK
+no foreign crews: nowSays is shown and laid out                          OK
+no foreign crews: foreign is hidden at 0 x 0, at (0, 0)                  OK
+no foreign crews: foreignSays is hidden at 0 x 0, at (0, 0)              OK
+stalled with no foreign crews: the kept gauge's whole signature is the fresh gauge's OK
+stalled with no foreign crews: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+stalled with no foreign crews: every part is the same node               OK
+stalled with no foreign crews: now is hidden at 0 x 0, at (0, 0)         OK
+stalled with no foreign crews: nowSays is hidden at 0 x 0, at (0, 0)     OK
+stalled with no foreign crews: foreign is hidden at 0 x 0, at (0, 0)     OK
+stalled with no foreign crews: foreignSays is hidden at 0 x 0, at (0, 0) OK
+both marks shown again: the kept gauge's whole signature is the fresh gauge's OK
+both marks shown again: its picture is the fresh gauge's, to SHADE_LEVELS (64) OK
+both marks shown again: every part is the same node                      OK
+both marks shown again: now is shown and laid out                        OK
+both marks shown again: nowSays is shown and laid out                    OK
+both marks shown again: foreign is shown and laid out                    OK
+both marks shown again: foreignSays is shown and laid out                OK
+
+--- KGF1. Government's folds follow its caused wealth bands ---
+
+the band fixture has actual annual revenue                               OK
+Fonts: words in IBM Plex Sans (semibold IBM Plex Sans SmBld), figures in IBM Plex Mono (semibold IBM Plex Mono SmBld)
+  Government in the panel, start shut: net wealth 348.925 / annual revenue 279.140 = 1.250000 years
+Government in the panel, start shut: caused SOUND (SOUND)                OK
+  caused Government in the panel, Overview over 4 months: 31 of 31 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government in the panel, Overview: the page has its parts (7, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government in the panel, Overview: ...each part on the page both months is the same node after every month (31 of 31) OK
+caused Government in the panel, Overview: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government in the panel, Overview: ...fold titles uniquely identify the toggles in both months OK
+caused Government in the panel, Overview: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay shut (4 of 4) OK
+caused Government in the panel, Overview: ...and the page equals a page built new at each month (0 differ) OK
+  Government in the panel, start open: net wealth 363.600 / annual revenue 290.880 = 1.250000 years
+Government in the panel, start open: caused SOUND (SOUND)                OK
+  caused Government in the panel, Overview, every fold and line open over 4 months: 32 of 32 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government in the panel, Overview, every fold and line open: the page has its parts (8, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government in the panel, Overview, every fold and line open: ...each part on the page both months is the same node after every month (32 of 32) OK
+caused Government in the panel, Overview, every fold and line open: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government in the panel, Overview, every fold and line open: ...fold titles uniquely identify the toggles in both months OK
+caused Government in the panel, Overview, every fold and line open: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay open (4 of 4) OK
+caused Government in the panel, Overview, every fold and line open: ...and the page equals a page built new at each month (0 differ) OK
+Government in the panel: the toggle set really changes on entering and leaving the low bands, shut and open (4 changes) OK
+  Government wide, start shut: net wealth 389.000 / annual revenue 311.200 = 1.250000 years
+Government wide, start shut: caused SOUND (SOUND)                        OK
+  caused Government wide, Overview over 4 months: 28 of 28 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government wide, Overview: the page has its parts (7, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government wide, Overview: ...each part on the page both months is the same node after every month (28 of 28) OK
+caused Government wide, Overview: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government wide, Overview: ...fold titles uniquely identify the toggles in both months OK
+caused Government wide, Overview: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay shut (4 of 4) OK
+caused Government wide, Overview: ...and the page equals a page built new at each month (0 differ) OK
+  Government wide, start open: net wealth 397.038 / annual revenue 317.630 = 1.250000 years
+Government wide, start open: caused SOUND (SOUND)                        OK
+  caused Government wide, Overview, every fold and line open over 4 months: 28 of 28 parts the same node, scroll held 4, toggles (2) the same 4, folds as put 4
+caused Government wide, Overview, every fold and line open: the page has its parts (7, the first [Column: THE BUDGET, THIS MONTH, Column: GOVERNMENT WEALTH, Column: Revenue, Column: FROM EARNED TO BANKED, Column: THE MONTH, AS A FLOW]) OK
+caused Government wide, Overview, every fold and line open: ...each part on the page both months is the same node after every month (28 of 28) OK
+caused Government wide, Overview, every fold and line open: ...its scroller and content are the same and the scroll is where it was put after every month (4 of 4, scrolled to the middle) OK
+caused Government wide, Overview, every fold and line open: ...fold titles uniquely identify the toggles in both months OK
+caused Government wide, Overview, every fold and line open: ...each fold toggle on the page both months is the same node with its prior open state (4 of 4, 9 shared toggles), and all folds stay open (4 of 4) OK
+caused Government wide, Overview, every fold and line open: ...and the page equals a page built new at each month (0 differ) OK
+Government wide: the toggle set really changes on entering and leaving the low bands, shut and open (4 changes) OK
+KeptCheck: caused KCP1 fixtures ALL OK

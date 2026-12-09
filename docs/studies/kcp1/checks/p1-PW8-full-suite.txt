@@ -1,0 +1,13 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.7NuW9h/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+KeptCheck                FAILED - exit 3  (1194.6s)  NEW red: 5 of 5 red lines
+    --- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---
+    [NEW]   KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor FAIL
+    [NEW]   KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers FAIL
+    --- 50: the pictures on a business's page are kept ---
+    [NEW]   a materials industry's picture (Wood Products): each month keeps nine in ten of the parts it had, or more (206 of 229) FAIL
+    [NEW]   3 FAILED
+
+1 harness run in 1195s: 0 passed, 1 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+Against target/checks/known-reds.txt: NEW red - KeptCheck
+Whole output of each: target/checks/NAME.log

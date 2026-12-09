@@ -1,0 +1,16 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (13s)
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.jWxTYV/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dkeptcheck.paperOnly=true -Dkeptcheck.omitIssuerBooking=true -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+suite     FAILED - NEW red: 4 line(s)
+    KeptCheck | exit 1
+    KeptCheck | KCP1 audit: pools close issuer endowment m1247                           FAIL
+    KeptCheck | KCP1 audit: pools close issuer endowment m1247 FAIL: before=2482157.778285162; after=3.980440164707448E7; in=0.0; out=0.0; residual=3.732224386878932E7; moved=0.0
+    KeptCheck | KeptCheck: 1 FAILED
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+box       back in 57 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      4 changed (4 of them the generated docs)
