@@ -48,11 +48,12 @@ final class KeptBondMarket {
     }
 
     /**
-     * A bond page's premise: `bonds` lasting bonds (section 60 and the panel LASTING, 62's buy and KF63's seller one), one the world or the
-     * bank holds and the fund does not, and more than `listed` securities in Search.
+     * A bond page's premise, only what the page uses: `bonds` lasting bonds (section 60 and the panel LASTING, Search, 62's buy and KF63's
+     * seller one), where `outside` one the world or the bank holds and the fund does not (62's buy and KF63's seller), and more than
+     * `listed` securities in Search.
      */
-    static boolean holds(Game g, int bonds, int listed) {
-        return lasting(g) >= bonds && heldOutside(g) && listed(g) > listed;
+    static boolean holds(Game g, int bonds, boolean outside, int listed) {
+        return lasting(g) >= bonds && (!outside || heldOutside(g)) && listed(g) > listed;
     }
 
     /**
@@ -131,14 +132,15 @@ final class KeptBondMarket {
     }
 
     /**
-     * Issues until the premise holds (holds(g, bonds, listed)), each a minimum-size issue of issuer(g) at its quote, the bank's room caused
-     * first where it is what the book lacks (bankRoom); the number sold. It sells nothing where the market already holds the premise. It
-     * stops when an issue raises nothing, or when the world's and the bank's part is all that is missing and the issue gave them none.
+     * Issues until the premise holds (holds(g, bonds, outside, listed)), each a minimum-size issue of issuer(g) at its quote, the bank's
+     * room caused first where it is what the book lacks (bankRoom); the number sold. Where the market already holds the premise it does
+     * nothing, not even a quote asked (main's played city: its path is main's). It stops when an issue raises nothing, or when the world's
+     * and the bank's part is all that is missing and the issue gave them none.
      */
-    static int cause(Game g, String at, int bonds, int listed) {
+    static int cause(Game g, String at, int bonds, boolean outside, int listed) {
         int sold = 0, offerings = 0, before = lasting(g), listedBefore = listed(g);
-        String key = holds(g, bonds, listed) ? null : issuer(g);
-        while (key != null && sold < MOST_ISSUES && !holds(g, bonds, listed)) {
+        String key = holds(g, bonds, outside, listed) ? null : issuer(g);
+        while (key != null && sold < MOST_ISSUES && !holds(g, bonds, outside, listed)) {
             double face = g.minimumIssueSize();
             if (!quoted(g, key, face)) {
                 System.out.println("  KBM1 " + at + ": no funded quote; " + bids(g, key, face));
@@ -148,17 +150,17 @@ final class KeptBondMarket {
             CorporateBond bond = issue(g, key, at);
             if (bond == null) break;
             sold++;
-            boolean outside = bond.world() > FundLedger.DUST || bond.bank() > FundLedger.DUST;
-            if (!outside && !heldOutside(g) && lasting(g) >= bonds && listed(g) > listed) break;
+            boolean soldOutside = bond.world() > FundLedger.DUST || bond.bank() > FundLedger.DUST;
+            if (outside && !soldOutside && !heldOutside(g) && lasting(g) >= bonds && listed(g) > listed) break;
         }
-        boolean holds = holds(g, bonds, listed);
-        System.out.println("  KBM1 " + at + " at m" + g.getMonth() + ": " + sold + " native issues by " + key + " (" + offerings
+        boolean holds = holds(g, bonds, outside, listed);
+        System.out.println("  KBM1 " + at + " at m" + g.getMonth() + ": " + sold + (sold == 1 ? " native issue by " : " native issues by ") + key + " (" + offerings
                 + " of the bank's offerings before them); lasting bonds " + before + " -> " + lasting(g)
                 + ", one held by the world or the bank and not the fund: " + heldOutside(g) + ", securities listed " + listedBefore + " -> " + listed(g));
         KeptCheck.check("fixture: " + at + "'s bond market has " + (bonds == 1 ? "a bond" : bonds + " bonds") + " running past " + LASTS
-                + " months, one the world or the bank holds and the fund does not"
+                + (outside ? ", one the world or the bank holds and the fund does not" : "")
                 + (listed > 0 ? ", and more than " + listed + " securities listed" : "")
-                + (sold > 0 ? " (" + sold + " native issues by " + key + ")" : ""), holds);
+                + (sold > 0 ? " (" + sold + (sold == 1 ? " native issue by " : " native issues by ") + key + ")" : ""), holds);
         return sold;
     }
 
