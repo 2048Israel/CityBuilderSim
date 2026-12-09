@@ -11,6 +11,10 @@ import java.util.List;
 final class KeptPaperFixture {
     private KeptPaperFixture() {}
 
+    /** The issuer endowment: the selector must budget the same eight asks before this cash is actually granted. */
+    private static final double ISSUER_CASH = 40_000_000;
+    private static final int PANEL_SALES = KeptCheck.PAPER.length + 2;
+
     /**
      * Between-month fixture money has no production month line: declare it separately, never by
      * rebasing a month's opening or subtracting a measured residual. Both sides read the real audit
@@ -88,7 +92,11 @@ final class KeptPaperFixture {
     }
 
     static double ask(Game g) {
-        return Math.max(g.minimumIssueSize() * 3, g.getCash() / 40);
+        return askForCash(g, g.getCash());
+    }
+
+    private static double askForCash(Game g, double cash) {
+        return Math.max(g.minimumIssueSize() * 3, cash / 40);
     }
 
     /** Fund eligible buyers, then read their native, pending-allotment-net room. No bank rule is changed. */
@@ -233,8 +241,9 @@ final class KeptPaperFixture {
     /**
      * A genuine slice of existing RE loans, inside a played month's settlement hook. The month then refreshes
      * and provides on its own. Insurance and the bank's bond loss follow Game's same native booking routes.
+     * Returns the observed closing floor state; intermediate losses do not promise final qualification.
      */
-    static void underFloorMonth(Game g, boolean paidOffers) {
+    static boolean underFloorMonth(Game g, boolean paidOffers) {
         Bank bank = g.getBank();
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
         double openingEquity = bank.equity(), openingBook = bank.getWeightedBook();
@@ -288,10 +297,16 @@ final class KeptPaperFixture {
         KeptCheck.check("KPB1: the completed month actually writes off existing positive-asset RE loans",
                 g.getMonth() == month + 1 && credit.getAssets(Sectors.REAL_ESTATE) > 0 && caused[0] > caused[2]
                         && caused[1] > 0 && caused[3] > 0 && bank.getWrittenOff(Sectors.REAL_ESTATE) > 0);
-        KeptCheck.check("KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor",
-                !bank.isInsolvent() && bank.equity() > 0
-                        && bank.equity() < BankRules.Dial.CAPITAL_MINIMUM.min * bank.getWeightedBook()
-                        && g.auctionBidders().bankRoomFace() == 0);
+        // A preparation month can regain capital at its later native settle. Only the selected
+        // final month promises the floor and the subscriber shortage together.
+        return belowFloor(g);
+    }
+
+    private static boolean belowFloor(Game g) {
+        Bank bank = g.getBank();
+        return !bank.isInsolvent() && bank.equity() > 0
+                && bank.equity() < BankRules.Dial.CAPITAL_MINIMUM.min * bank.getWeightedBook()
+                && g.auctionBidders().bankRoomFace() == 0;
     }
 
     /** Insured young-city mortgages are the treasury's loss; first grow a native uninsured RE book large enough to test the bank. */
@@ -316,23 +331,21 @@ final class KeptPaperFixture {
     static boolean fundingIsShort(Game g) {
         Bank bank = g.getBank();
         double target = BankRules.Dial.CAPITAL_MINIMUM.min
-                * (bank.getWeightedBook() + Bank.RISK_CITY * (KeptCheck.PAPER.length + 2) * ask(g));
+                * (bank.getWeightedBook() + Bank.RISK_CITY * PANEL_SALES * askForCash(g, ISSUER_CASH));
         double preferred = g.isPreferredOfferPending() ? g.preferredOfferSize() : 0;
         double home = 3 * g.getHouseholdBalance().offeringMeans();
         double world = Math.max(0, g.getEquity().getTrailingIncome(Equity.BANK))
                 / Equity.requiredYield(DebtManager.WORLD_BASE_RATE);
         double lacks = Math.max(0, target - bank.equity() - preferred);
-        System.out.println("  KPB1 actual funding m" + g.getMonth() + ": target equity=" + target
+        System.out.println("  KPB1 actual funding m" + g.getMonth() + ": planned paper="
+                + PANEL_SALES * askForCash(g, ISSUER_CASH) + "; target equity=" + target
                 + "; after preferred lacks=" + lacks + "; three native home offers at most=" + home
                 + "; world funded equity at most=" + world);
         return lacks > home && target > world;
     }
 
-    /** Buy actual city paper before the final loss; paid holdings, rather than a cash setter, cause scarce subscribers. */
-    static void scarceBankMonth(Game g, KeptBench bench) throws Exception {
-        KeptCheck.fx(() -> { underFloorMonth(g, false); return null; });
-        double means = KeptCheck.fx(() -> g.getHouseholdBalance().offeringMeans());
-        double held = KeptCheck.fx(() -> g.getHouseholdBalance().totalPaper());
+    /** One bounded batch of real pending household purchases, to settle at the next audited loss month. */
+    private static java.util.Set<Debt> buyPriorPaper(Game g, KeptBench bench) throws Exception {
         java.util.Set<Debt> prior = new java.util.LinkedHashSet<>();
         // A twelve-month discount bill pays at maturity. It does not refill savers with a long bond's high Fill coupon next month.
         String[] paper = {"Note", "12", ""};
@@ -366,20 +379,49 @@ final class KeptPaperFixture {
                 return null;
             });
         }
+        return prior;
+    }
+
+    /** Select a real completed loss month only when paid paper causes BOTH strict final premises. */
+    static void scarceBankMonth(Game g, KeptBench bench) throws Exception {
+        KeptCheck.fx(() -> { underFloorMonth(g, false); return null; });
+        double means = KeptCheck.fx(() -> g.getHouseholdBalance().offeringMeans());
+        double held = KeptCheck.fx(() -> g.getHouseholdBalance().totalPaper());
+        boolean qualified = false;
+        int purchases = 0;
+        // First settle prior paper, then try the paid home offers before each candidate loss.
+        // Re-read native room after every settle; at most 24 audited candidate months, stopping
+        // at the first qualified paid-offer loss, without unaudited growth or direct balance changes.
+        for (int round = 0; round < 24; round++) {
+            java.util.Set<Debt> prior = buyPriorPaper(g, bench);
+            purchases += prior.size();
+            boolean paidOffers = round > 0;
+            boolean floor = KeptCheck.fx(() -> {
+                boolean below = underFloorMonth(g, paidOffers);
+                for (Debt debt : prior) {
+                    KeptCheck.settledPaper(debt);
+                    KeptCheck.check("KPB1: the prior city paper is paid and registered to actual household holders",
+                            debt.heldBy(Debt.Holder.HOUSEHOLDS) > 0);
+                }
+                return below;
+            });
+            boolean shortFunding = KeptCheck.fx(() -> fundingIsShort(g));
+            qualified = paidOffers && floor && shortFunding;
+            System.out.println("  KPB1 candidate loss m" + KeptCheck.fx(g::getMonth) + ": round=" + (round + 1)
+                    + "; new paid pieces=" + prior.size() + "; below floor=" + floor
+                    + "; native funding short=" + shortFunding + "; qualified final=" + qualified);
+            if (qualified) break;
+        }
+        KeptCheck.check("KPB1: bounded paid-paper preparation causes a qualified final loss month", qualified);
+        int paidPieces = purchases;
         KeptCheck.fx(() -> {
-            underFloorMonth(g, false);
-            for (Debt debt : prior) {
-                KeptCheck.settledPaper(debt);
-                KeptCheck.check("KPB1: the prior city paper is paid and registered to actual household holders",
-                        debt.heldBy(Debt.Holder.HOUSEHOLDS) > 0);
-            }
             double after = g.getHouseholdBalance().offeringMeans();
             System.out.println("  KPB1 paid prior paper m" + g.getMonth() + ": household paper=" + held + "->"
                     + g.getHouseholdBalance().totalPaper() + "; native offering means=" + means + "->" + after);
             KeptCheck.check("KPB1: actual paid city paper depletes native household offering means",
-                    !prior.isEmpty() && g.getHouseholdBalance().totalPaper() > held && after < means);
-            // At most three further native paid subscriptions fit the live loss book; then finish that real loss month.
-            underFloorMonth(g, true);
+                    paidPieces > 0 && g.getHouseholdBalance().totalPaper() > held && after < means);
+            KeptCheck.check("KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor", belowFloor(g));
+            KeptCheck.check("KPB1: the final loss leaves three native home offers and the world short of the planned paper", fundingIsShort(g));
             return null;
         });
     }
@@ -416,7 +458,7 @@ final class KeptPaperFixture {
     /** Fund actual eligible subscribers, then sell newly issued bank shares; there is no direct bank capital fallback. */
     static void bankControl(Game g) {
         Bank bank = g.getBank();
-        double need = (KeptCheck.PAPER.length + 2) * ask(g);
+        double need = PANEL_SALES * ask(g);
         double wanted = Math.max(0, bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need)
                 - bank.equity()) + bank.capitalMinimum() * Bank.RISK_CITY * need;
         fundHouseholds(g, wanted * 2, true);
@@ -459,16 +501,16 @@ final class KeptPaperFixture {
                 double oldCash = g.getCash();
                 FundingWindow funding = new FundingWindow(g, "issuer endowment");
                 // Only the issuer is sized through its documented fixture setter. Every buyer and the completed RE loss remain native.
-                g.setCashForTest(40_000_000);
+                g.setCashForTest(ISSUER_CASH);
                 KeptCheck.check("KCP1 audit: the issuer endowment is nonzero at the original audit tolerance",
-                        Math.abs(40_000_000 - oldCash) > MoneyAudit.CENT);
+                        Math.abs(ISSUER_CASH - oldCash) > MoneyAudit.CENT);
                 // Opt-in mutation: retain the actual endowment but omit exactly its booking.
                 if (!Boolean.getBoolean("keptcheck.omitIssuerBooking"))
-                    funding.injection("fixture issuer setCashForTest", 40_000_000 - oldCash, 0);
+                    funding.injection("fixture issuer setCashForTest", ISSUER_CASH - oldCash, 0);
                 funding.close();
                 double each = ask(g);
                 System.out.println("  KPB1 explicit issuer fixture m" + g.getMonth() + ": cash=" + oldCash + "->" + g.getCash()
-                        + "; actual each ask=" + each + "; all eight asks=" + (KeptCheck.PAPER.length + 2) * each);
+                        + "; actual each ask=" + each + "; all eight asks=" + PANEL_SALES * each);
                 KeptCheck.check("KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers", fundingIsShort(g));
                 Bank bank = g.getBank();
                 KeptCheck.check("KPB1: sizing only the issuer leaves the real positive bank under-floor with zero paper room",
@@ -477,7 +519,7 @@ final class KeptPaperFixture {
                                 && g.auctionBidders().bankRoomFace() == 0);
                 return null;
             });
-            KeptCheck.roomForThePanelsPaper(g, "after the caused RE loss", KeptCheck.PAPER.length + 2);
+            KeptCheck.roomForThePanelsPaper(g, "after the caused RE loss", PANEL_SALES);
             KeptCheck.check("KPB1: all panel asks are prepared while the bank still has zero native room",
                     KeptCheck.fx(() -> g.auctionBidders().bankRoomFace() == 0));
             Debt term = KeptCheck.sellPiece(g, bench, longestTerm(), KeptCheck.fx(() -> g.minimumIssueSize() * 3));

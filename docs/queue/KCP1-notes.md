@@ -787,6 +787,17 @@ candidate. The reservation is released before further work. I mailed the
 orchestrator the blocking Wood classification and requested PW8/main's
 kept log; no waiver or admission is requested.
 
+Reviewed helper candidate `ad8dcadb6ee76c5f921c3a83ccf961f1f9dac7fd`
+(70 added / 28 removed lines) and adopted only KeptPaperFixture. It shares
+the 40m planned issuer amount, reads native offers after each paid Note12
+batch and real loss tick, and stops at the first final month satisfying
+both unchanged strict predicates. Exhausting 24 candidate months remains
+a hard failure. Every loss still asserts actual existing-loan write-off;
+the after-month accounting callback covers every tick. No direct buyer
+capital/savings setter or unaudited growth was introduced. The focused
+check, before any full rerun, will establish whether the model route
+actually causes that case. This candidate is not yet claimed green.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
