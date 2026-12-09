@@ -1,6 +1,6 @@
 # HouseholdAccounts.java - 1,657 lines · 129 methods · 13 constants · model
 
-`ham/citybuildersim/HouseholdAccounts.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdAccounts.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The city's residents, treated as one household.
 > 

@@ -1,6 +1,6 @@
-# HomePowerCheck.java - 1,374 lines · 38 methods · 7 constants · harnesses
+# HomePowerCheck.java - 1,474 lines · 41 methods · 8 constants · harnesses
 
-`ham/citybuildersim/HomePowerCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomePowerCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the
 > month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the offer of the dearest plant that ran and
@@ -64,7 +64,7 @@
 >      power at the tariff; at 1960's series the Studio and the Low-Rise, under it, draw their own; the series' ends are the first knot's
 > ... (4 more lines in the source)
 
-**Uses:** [PowerDispatch](PowerDispatch.md) (33), [UtilitiesHandler](UtilitiesHandler.md) (31), [RateCase](RateCase.md) (30), [BuildingsTemplate](BuildingsTemplate.md) (22), [Game](Game.md) (19), [LongPlaytest](LongPlaytest.md) (15), [PowerPriceCheck](PowerPriceCheck.md) (13), [HomePower](HomePower.md) (13), [HousingInventory](HousingInventory.md) (11), [Household](Household.md) (10), [RealEstate](RealEstate.md) (9), [HousingRecipe](HousingRecipe.md) (9), [HousingChoice](HousingChoice.md) (7), [HomeMarket](HomeMarket.md) (7), [MoneyAudit](MoneyAudit.md) (6), [HouseholdBalance](HouseholdBalance.md) (6), [BasketYearCheck](BasketYearCheck.md) (5), [Consumption](Consumption.md) (4), [Good](Good.md) (3), [EconomyManager](EconomyManager.md) (3), [ArrivalMix](ArrivalMix.md) (3), [HouseholdFlow](HouseholdFlow.md) (2), [GameFiles](GameFiles.md) (2), [FittingCheck](FittingCheck.md) (2), [BuildingType](BuildingType.md) (2), [HouseholdAccounts](HouseholdAccounts.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BuildingManager](BuildingManager.md) (1), [Substations](Substations.md) (1)
+**Uses:** [PowerDispatch](PowerDispatch.md) (33), [UtilitiesHandler](UtilitiesHandler.md) (31), [RateCase](RateCase.md) (30), [BuildingsTemplate](BuildingsTemplate.md) (30), [Game](Game.md) (21), [RealEstate](RealEstate.md) (15), [LongPlaytest](LongPlaytest.md) (15), [HomePower](HomePower.md) (14), [PowerPriceCheck](PowerPriceCheck.md) (13), [HousingInventory](HousingInventory.md) (11), [Household](Household.md) (10), [HousingRecipe](HousingRecipe.md) (9), [HousingChoice](HousingChoice.md) (7), [HomeMarket](HomeMarket.md) (7), [BasketYearCheck](BasketYearCheck.md) (7), [BuildAdvice](BuildAdvice.md) (7), [MoneyAudit](MoneyAudit.md) (6), [HouseholdBalance](HouseholdBalance.md) (6), [Consumption](Consumption.md) (5), [ArrivalMix](ArrivalMix.md) (4), [Good](Good.md) (3), [EconomyManager](EconomyManager.md) (3), [CityCalendar](CityCalendar.md) (3), [HouseholdFlow](HouseholdFlow.md) (2), [BuildingManager](BuildingManager.md) (2), [GameFiles](GameFiles.md) (2), [FittingCheck](FittingCheck.md) (2), [BuildingType](BuildingType.md) (2), [WorksValue](WorksValue.md) (2), [HouseholdAccounts](HouseholdAccounts.md) (1)... and 4 more
 
 ## Sections
 
@@ -84,6 +84,7 @@
 | 161 | `HomePowerCheck.snaps` | `new ArrayList<>()` |  |
 | 816 | `HomePowerCheck.BARE_MONTHS` | `3` | The months the bare city (no plant past the founding grid) is played in section 7(k): enough to deliver power, short of a case. |
 | 1143 | `HomePowerCheck.CONTROL_SHARES` | `{ 4.13, 4.51, 5.11, 5.47, 5.06, 5.15, 4.20, 3.49, 3.73, 3.98, 3.56, 3.42, 3.2...` | The homes' power as a share of the households' spending, %, 1999-2024, LongPlaytest on the laptop: the merge of 0.9.304 before REV-PW8's delta's mends (2840be5a4), whose homes drew 321-365 kWh a month (the control), a... |
+| 1222 | `HomePowerCheck.REF_MONTH` | `RealEstate.HOME_DRAW_REFERENCE_KWH_YEAR / 12` | Today's customer, kWh a month, the series is set against (RealEstate.HOME_DRAW_REFERENCE_KWH_YEAR over 12). |
 
 ## Fields (state)
 
@@ -117,7 +118,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 1296 | **type** `public class HomePowerCheck` | The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the month's end strikes a bill on the electrified share of it at the residential tariff (... |
+| 79 | 1396 | **type** `public class HomePowerCheck` | The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the month's end strikes a bill on the electrified share of it at the residential tariff (... |
 | 95 | 5 | `static void check(String label, boolean ok, String figures)` |  |
 | 101 | 1 | `static void check(String label, boolean ok)` |  |
 | 103 | 4 | `static void section(String title)` |  |
@@ -146,7 +147,7 @@
 | 365 | 10 | `static Map<String, Map<String, Double>> mixOf(Game g)` | A cell's leases as a figure the mix can be told apart by: each home class and the homes of it, by class. |
 | 376 | 6 | `static boolean sameMix(Map<String, Double> a, Map<String, Double> b)` |  |
 
-### THE SECTIONS (lines 383-1374)
+### THE SECTIONS (lines 383-1474)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -167,7 +168,10 @@
 | 1149 | 5 | `static java.util.SortedMap<Integer, Double> years(double[] percents, double factor)` | A path's modern years' shares, % by year from LongPlaytest.HOMES_POWER_FROM, each times a factor, as fractions by year. |
 | 1155 | 38 | `static void sec10()` |  |
 | 1194 | 26 | `static void sec9()` |  |
-| 1222 | 10 | `static double drawAtYear(Game g, HousingInventory.Key key, double series)` | A home's draw at a year's kWh a month a home, the scale worked here from the series and the building (not RealEstate.drawScale()). |
-| 1233 | 97 | `static void sec11(Town plain)` |  |
-| 1331 | 43 | `public static void main(String[] args) throws Exception` |  |
+| 1225 | 9 | `static double drawAtYear(Game g, HousingInventory.Key key, double series)` | A home's draw at a year's kWh a month a home, the ratio worked here from the series and today's customer (not RealEstate.drawScale()). |
+| 1235 | 110 | `static void sec11(Town plain)` |  |
+| 1347 | 3 | `static double doorKwh(BuildingsTemplate t)` | A building's kWh a door a month at full: its kW at PowerDispatch.MONTH_HOURS over its doors. |
+| 1358 | 30 | `static void sec11Continuity(Game v, BuildingsTemplate house, BuildingsTemplate large, BuildingsTemplate tower, int lastJan)` | 11 (h): nothing steps. |
+| 1396 | 34 | `static void sec11Forecast(Game v, BuildingsTemplate house)` | 11 (i): a home forecast before it stands is the home billed after. |
+| 1431 | 43 | `public static void main(String[] args) throws Exception` |  |
 

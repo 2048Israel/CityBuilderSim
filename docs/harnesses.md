@@ -2,7 +2,7 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,514 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,523 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -47,8 +47,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
 | [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, SankeyCheck |
-| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
-| [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
+| [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
+| [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomePowerCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildCatalogue](map/BuildCatalogue.md) | **none** |
 | [BuildLog](map/BuildLog.md) | CalendarCheck, SaveSlotCheck |
 | [BuildPanel](map/BuildPanel.md) | **none** |
@@ -93,7 +93,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBalance](map/CityBalance.md) | FinancesPanelCheck |
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
-| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
+| [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, ForeignDebtCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
 | [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
@@ -319,7 +319,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [NationsMap](map/NationsMap.md) | GlobeCheck, MapCheck, MoneyPagesCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [NeedsBar](map/NeedsBar.md) | **none** |
 | [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
-| [NewUnit](map/NewUnit.md) | CarCheck, GapOrderCheck, HeldQuotesCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
+| [NewUnit](map/NewUnit.md) | CarCheck, GapOrderCheck, HeldQuotesCheck, HomePowerCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
 | [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, DrawnEdgeCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, WaterStaffCheck |
 | [Observation](map/Observation.md) | AutoBuildCheck, BuildAdviceCheck, ConstructionControlCheck, FittingCheck, HealthCheck, HousingCheck, ObservationCheck, PriceLevelCheck, PrizeCheck, ScaleCheck |
 | [Offending](map/Offending.md) | **none** |
@@ -496,7 +496,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Where](map/Where.md) | KeptCheck |
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
 | [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, MoneyWordsCheck, OutsideCheck, SaveFileCheck |
-| [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
+| [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, HomePowerCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
 | [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
@@ -16331,69 +16331,69 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L756 11. the money adds up with the carts carrying every bulk tonne: the audit closed every month**
   - L764 the month's money audit closes in each of
   - L765 ...the carts having run in each of them: teams hired and crops drawn
-- **L831 12. a lamp-lit home buys lamp oil: JET drawn on Retail's books and sold at the pump's rule, the bill the sale's value exactly**
-  - L837 fixture: a town with a grocery and homes, the fuel duty on, and no share set: nothing struck
-  - L853 fixture: the month had homes to light and the shop sold them lamp oil
-  - L855 the JET Retail sold to the households is the homes x LAMP_OIL_LITRES_A_HOME_MONTH
-  - L856 ...which is what HomeFuel struck
-  - L857 ...and no coal was asked, drawn or sold
-  - L860 Retail's statement books the sale: JET sold, a value inside what it sold the households
-  - L862 the bill the households are charged is the sale's value, exactly (the fuel duty, on for the petrol, is not in it)
-  - L863 Retail paid for the lamp oil at wholesale, on its own books: its purchase of JET is what the draw cost
-  - L864 ...and what it paid the world is what its statement books abroad
-  - L865 ...the town having no refinery, the world sold it all
-  - L867 the price a litre is the pump's rule on its own wholesale: pumpPrice(wholesale, the sales rate)
-  - L869 ...a margin over what it cost
-  - L873 at a lamp share of one half the litres a home are half: LAMP_OIL_LITRES_A_HOME_MONTH / 2
-  - L875 the model asks lampShare x homes x LAMP_OIL_LITRES_A_HOME_MONTH of lamp oil
-  - L883 a share past 1 reads 1, below 0 reads 0, and not a number reads 0
-  - L884 ...and homes that are not a number, or below 0, ask for nothing
-  - L888 with the share back at 0 the held sale is cleared at the next strike and nothing more is sold
-  - L892 ...and the month after, Retail's statement books none
-- **L897 13. a stove-heated home buys coal: THERMAL_COAL drawn and sold the same way, the city's own stock first**
-  - L908 fixture: the month had homes to heat and the shop sold them coal
-  - L909 the THERMAL_COAL Retail sold to the households is the homes x COAL_TONNES_A_HOME_MONTH
-  - L910 ...which is what HomeFuel struck
-  - L911 ...and no lamp oil was asked, drawn or sold
-  - L914 Retail's statement books the sale: coal sold, a value inside what it sold the households
-  - L915 the bill the households are charged is the sale's value, exactly
-  - L916 Retail's purchase of coal is what the draw cost
-  - L917 ...and what it paid the world is what its statement books abroad: the draw's imported part is the bill's
-  - L918 ...the town having no coal mine, the world sold it all
-  - L919 the price a tonne is the pump's rule on its own wholesale
-  - L923 at a coal share of one half the tonnes a home are half: COAL_TONNES_A_HOME_MONTH / 2
-  - L924 the model asks coalShare x homes x COAL_TONNES_A_HOME_MONTH of coal
-  - L929 fixture: the city has a sector that makes coal
-  - L936 the coal is all supplied: the tonnes sold are the tonnes asked
-  - L937 the city's own coal went first: the maker's stock is drawn to nothing
-  - L938 ...at the local price, and the rest from the world at the import price
-  - L939 ...so the imported part is only the world's tonnes
-  - L940 ...and the bill is more than the cost (the pump's margin)
-  - L942 and nothing asked draws, books and returns nothing
-- **L947 14. the households pay it: in their expenses, by the doors, out of the cells' cash like the drivers' fuel**
-  - L963 fixture: the first month sold both goods and struck a bill
-  - L965 the households are told it next month, as the drivers' fuel is: their books show none yet, and spend what the twin does
-  - L972 the bill is the two sales' values on Retail's statement, to the bit
-  - L973 the month after, the households' home fuel bill is the sale's, to the bit
-  - L974 ...and the twin pays none
-  - L978 fixture (PW8): the twin on the grid pays the homes' power and the lamp-lit town none
-  - L980 their expenses rise by the bill over the twin, less the power the lamp-lit homes do not pay
-  - L981 ...the sale is a line of its own and not shopping as well: the shopping is the twin's, the shop's sales less the lamp oil and coal
-  - L982 ...the twin's other lines being equal: wages, rent, healthcare, tuition, fares, fuel, interest and the bank's fee
-  - L987 ...so the saving falls by the bill, less that power: the cash they spent is gone from it
-  - L994 the rows' parts add to the bill
-  - L999 each row pays its share of the doors, the doors the rent is split by
-  - L1000 ...the orphans and the prisoners, who have no door, pay none
-  - L1002 ...and the homes the month was struck for are about the doors the books split it by (the same count, a few weeks on)
-  - L1008 it is paid out of the waterfall like the clinic's fee and the drivers' fuel: each row's fees settled include it, to the bit
-  - L1012 ...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people), less the hom...
-  - L1014 ...which is nearly all of it: a cell too small to settle (HouseholdBalance.EMPTY_CELL) takes its part of the row's fees with it, as it does the drivers'
-  - L1022 with both shares back at 0 the sale is cleared at the next strike
-  - L1026 ...and the month after, the households pay none and their books hold none
-- **L1031 15. the money adds up with the homes buying lamp oil and coal: the audit closed every month**
-  - L1046 the month's money audit closes in each of
-  - L1047 ...the homes having bought both goods in each of them
-  - L1048 ...and the households having paid it in each month after the first
+- **L840 12. a lamp-lit home buys lamp oil: JET drawn on Retail's books and sold at the pump's rule, the bill the sale's value exactly**
+  - L846 fixture: a town with a grocery and homes, the fuel duty on, and no share set: nothing struck
+  - L862 fixture: the month had homes to light and the shop sold them lamp oil
+  - L864 the JET Retail sold to the households is the homes x LAMP_OIL_LITRES_A_HOME_MONTH
+  - L865 ...which is what HomeFuel struck
+  - L866 ...and no coal was asked, drawn or sold
+  - L869 Retail's statement books the sale: JET sold, a value inside what it sold the households
+  - L871 the bill the households are charged is the sale's value, exactly (the fuel duty, on for the petrol, is not in it)
+  - L872 Retail paid for the lamp oil at wholesale, on its own books: its purchase of JET is what the draw cost
+  - L873 ...and what it paid the world is what its statement books abroad
+  - L874 ...the town having no refinery, the world sold it all
+  - L876 the price a litre is the pump's rule on its own wholesale: pumpPrice(wholesale, the sales rate)
+  - L878 ...a margin over what it cost
+  - L882 at a lamp share of one half the litres a home are half: LAMP_OIL_LITRES_A_HOME_MONTH / 2
+  - L884 the model asks lampShare x homes x LAMP_OIL_LITRES_A_HOME_MONTH of lamp oil
+  - L892 a share past 1 reads 1, below 0 reads 0, and not a number reads 0
+  - L893 ...and homes that are not a number, or below 0, ask for nothing
+  - L897 with the share back at 0 the held sale is cleared at the next strike and nothing more is sold
+  - L901 ...and the month after, Retail's statement books none
+- **L906 13. a stove-heated home buys coal: THERMAL_COAL drawn and sold the same way, the city's own stock first**
+  - L917 fixture: the month had homes to heat and the shop sold them coal
+  - L918 the THERMAL_COAL Retail sold to the households is the homes x COAL_TONNES_A_HOME_MONTH
+  - L919 ...which is what HomeFuel struck
+  - L920 ...and no lamp oil was asked, drawn or sold
+  - L923 Retail's statement books the sale: coal sold, a value inside what it sold the households
+  - L924 the bill the households are charged is the sale's value, exactly
+  - L925 Retail's purchase of coal is what the draw cost
+  - L926 ...and what it paid the world is what its statement books abroad: the draw's imported part is the bill's
+  - L927 ...the town having no coal mine, the world sold it all
+  - L928 the price a tonne is the pump's rule on its own wholesale
+  - L932 at a coal share of one half the tonnes a home are half: COAL_TONNES_A_HOME_MONTH / 2
+  - L933 the model asks coalShare x homes x COAL_TONNES_A_HOME_MONTH of coal
+  - L938 fixture: the city has a sector that makes coal
+  - L945 the coal is all supplied: the tonnes sold are the tonnes asked
+  - L946 the city's own coal went first: the maker's stock is drawn to nothing
+  - L947 ...at the local price, and the rest from the world at the import price
+  - L948 ...so the imported part is only the world's tonnes
+  - L949 ...and the bill is more than the cost (the pump's margin)
+  - L951 and nothing asked draws, books and returns nothing
+- **L956 14. the households pay it: in their expenses, by the doors, out of the cells' cash like the drivers' fuel**
+  - L972 fixture: the first month sold both goods and struck a bill
+  - L974 the households are told it next month, as the drivers' fuel is: their books show none yet, and spend what the twin does
+  - L981 the bill is the two sales' values on Retail's statement, to the bit
+  - L982 the month after, the households' home fuel bill is the sale's, to the bit
+  - L983 ...and the twin pays none
+  - L987 fixture (PW8): the twin on the grid pays the homes' power and the lamp-lit town none
+  - L989 their expenses rise by the bill over the twin, less the power the lamp-lit homes do not pay
+  - L990 ...the sale is a line of its own and not shopping as well: the shopping is the twin's, the shop's sales less the lamp oil and coal
+  - L991 ...the twin's other lines being equal: wages, rent, healthcare, tuition, fares, fuel, interest and the bank's fee
+  - L996 ...so the saving falls by the bill, less that power: the cash they spent is gone from it
+  - L1003 the rows' parts add to the bill
+  - L1008 each row pays its share of the doors, the doors the rent is split by
+  - L1009 ...the orphans and the prisoners, who have no door, pay none
+  - L1011 ...and the homes the month was struck for are about the doors the books split it by (the same count, a few weeks on)
+  - L1017 it is paid out of the waterfall like the clinic's fee and the drivers' fuel: each row's fees settled include it, to the bit
+  - L1024 ...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people), less the hom...
+  - L1027 ...which is nearly all of it: a cell too small to settle (HouseholdBalance.EMPTY_CELL) takes its part of the row's fees with it, as it does the drivers'
+  - L1035 with both shares back at 0 the sale is cleared at the next strike
+  - L1039 ...and the month after, the households pay none and their books hold none
+- **L1044 15. the money adds up with the homes buying lamp oil and coal: the audit closed every month**
+  - L1059 the month's money audit closes in each of
+  - L1060 ...the homes having bought both goods in each of them
+  - L1061 ...and the households having paid it in each month after the first
 
 ## FoundingSchoolsCheck.java - 19 labelled assertions
 
@@ -21928,7 +21928,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L8233 fixture: with the minimum at the dial's lowest a month's households put down under the
   - L8235 no month's closings put down less than a minimum at the
 
-## HomePowerCheck.java - 130 labelled assertions
+## HomePowerCheck.java - 139 labelled assertions
 
 > The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the
 > month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the offer of the dearest plant that ran and
@@ -22060,21 +22060,30 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1213 every month the accounts' household power is the month's settled bill (getLastPowerBilled()), nothing in a month that billed none
   - L1215 ...and C is the goods, the housing and that bill: GDP's consumption rises by exactly the homes' bill
   - L1216 ...and GDP is C + I + G + NX with it, and the history's last month is that GDP
-  - L1234 11. a home draws the year's power: a 1930 home the series', a building under it its own, today's from 1980 and in a default city (the fold of HDY1's early draw)
-  - L1261 premise: the city was founded the 1900 way and its month is January 1930, played there
-  - L1263 premise: households live in homes, and the grid lights some of them
-  - L1265 premise: the series has a 1930 knot, read from its source
-  - L1267 (a) the year's kWh a month a home is the 1930 knot's kWh a year over 12
-  - L1281 (b) premise: home buildings, every one of them drawing more than 1930's series a door at full
-  - L1283 (b) a door of each draws the year's kWh a month at full, the less of its own and the series
-  - L1284 (b) ...and Real Estate's draw of each, at its settled activity, is the building's scaled by the series
-  - L1288 (c) each cell's measured kW is its leases' and homes held's at the year's draw, the scale worked from the series and the building
-  - L1295 (d) a House's carry counts its power at the year's kWh a month at the homes' tariff
-  - L1306 (e) at 1960's series a Studio's and a Low-Rise's doors draw their own, to the bit, and a House's the series
-  - L1312 (f) before the first knot (
-  - L1314 (f) the month before
-  - L1327 (g) a city founded the default way hears no year, and every home draws its building's own, settled and planned
-- **L1333 HomePowerCheck: the homes pay for their power (PW8)**
+  - L1236 11. a home draws the year's power: every home its building's draw times the series over today's customer, nothing stepping at any month,
+  - L1265 premise: the city was founded the 1900 way and its month is January 1930, played there
+  - L1267 premise: households live in homes, and the grid lights some of them
+  - L1269 premise: the series has a 1930 knot, read from its source
+  - L1271 (a) the year's kWh a month a home is the 1930 knot's kWh a year over 12
+  - L1286 (b) premise: home buildings, and 1930's series under a tenth of today's customer (
+  - L1288 (b) a door of each draws its building's kWh a month at full times that one ratio
+  - L1289 (b) ...and Real Estate's draw of each, at its settled activity, is the building's scaled by it
+  - L1291 (b) ...so a Large house's door draws more than a House's in 1930, as today, by its building's own ratio
+  - L1297 (c) each cell's measured kW is its leases' and homes held's at the year's draw, the ratio worked from the series
+  - L1302 (d) a House's carry counts its power at the year's draw at the homes' tariff
+  - L1313 (e) at 1960's series a Studio's, a Low-Rise's and a House's doors draw the one share of their own, the series over today's customer
+  - L1320 (f) before the first knot (
+  - L1322 (f) the series runs until it reaches today's customer: its last knot (
+  - L1327 (f) the month before
+  - L1340 (g) a city founded the default way hears no year, and every home draws its building's own, settled and planned
+  - L1363 (h) premise: the ratio reaches 1 before the last knot's January, the series past today's customer there
+  - L1366 (h) premise: the template stands in the file
+  - L1378 (h) a
+  - L1381 (h) ...and a
+  - L1411 premise (i): a House is ordered in the 1930 village, its site opens it inside four years, the month its card quoted
+  - L1422 premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate
+  - L1426 (i) the House forecast pending before it opens, proposed, on its card and as a new unit draws the kW it is billed after: the same kW each time
+- **L1433 HomePowerCheck: the homes pay for their power (PW8)**
 
 ## HomeRailCheck.java - 44 labelled assertions
 

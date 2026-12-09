@@ -1,4 +1,4 @@
-# Forms1900Check.java - 1,050 lines · 40 methods · 6 constants · harnesses
+# Forms1900Check.java - 1,063 lines · 41 methods · 6 constants · harnesses
 
 `ham/citybuildersim/Forms1900Check.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -44,7 +44,7 @@
 > STEAM_COAL_KG_A_KWH, HydroSites.KWH_PER_UNIT, Haulage.HORSES_A_TEAM, HORSE_FEED_TONNES_A_MONTH, TONNES_A_TEAM_MONTH, CARTERS_A_TEAM,
 > HomeFuel.LAMP_OIL_LITRES_A_HOME_MONTH, COAL_TONNES_A_HOME_MONTH, Retail.pumpPrice()) and its own getters, never numbers copied from the brief.
 
-**Uses:** [Good](Good.md) (81), [Game](Game.md) (40), [Sector](Sector.md) (26), [Haulage](Haulage.md) (20), [Agriculture](Agriculture.md) (10), [Retail](Retail.md) (9), [Household](Household.md) (8), [HouseholdAccounts](HouseholdAccounts.md) (7), [MoneyAudit](MoneyAudit.md) (6), [HomeFuel](HomeFuel.md) (6), [Freight](Freight.md) (5), [HydroSites](HydroSites.md) (4), [GameFiles](GameFiles.md) (3), [BuildingManager](BuildingManager.md) (3), [CementConcrete](CementConcrete.md) (3), [HaulageCheck](HaulageCheck.md) (3), [Founding](Founding.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [PriceLevel](PriceLevel.md) (2), [JobType](JobType.md) (2), [GoodsMarket](GoodsMarket.md) (2), [TaxPolicy](TaxPolicy.md) (2), [MaterialsCheck](MaterialsCheck.md) (1), [Statement](Statement.md) (1)
+**Uses:** [Good](Good.md) (81), [Game](Game.md) (41), [Sector](Sector.md) (26), [Haulage](Haulage.md) (20), [Agriculture](Agriculture.md) (10), [Retail](Retail.md) (9), [Household](Household.md) (9), [HouseholdAccounts](HouseholdAccounts.md) (7), [MoneyAudit](MoneyAudit.md) (6), [HomeFuel](HomeFuel.md) (6), [Freight](Freight.md) (5), [HydroSites](HydroSites.md) (4), [GameFiles](GameFiles.md) (3), [BuildingManager](BuildingManager.md) (3), [CementConcrete](CementConcrete.md) (3), [HaulageCheck](HaulageCheck.md) (3), [Founding](Founding.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [PriceLevel](PriceLevel.md) (2), [JobType](JobType.md) (2), [GoodsMarket](GoodsMarket.md) (2), [TaxPolicy](TaxPolicy.md) (2), [MaterialsCheck](MaterialsCheck.md) (1), [Statement](Statement.md) (1)
 
 **Used by (14):** [BasketYearCheck](BasketYearCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EquipmentCheck](EquipmentCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeCheck](RecipeCheck.md)
 
@@ -89,7 +89,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 994 | **type** `public class Forms1900Check` | The farm's horses, the factory's steam, road freight's horse and wagon and the homes' lamp oil and coal, as forms a share of a sector or of the homes runs. |
+| 57 | 1007 | **type** `public class Forms1900Check` | The farm's horses, the factory's steam, road freight's horse and wagon and the homes' lamp oil and coal, as forms a share of a sector or of the homes runs. |
 | 63 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 68 | 1 | `static void check(String label, boolean ok)` |  |
 | 71 | 4 | `static void near(String label, double actual, double expected, double rel)` | A figure against the model's, to a relative tolerance (and an absolute floor for a figure that is nothing). |
@@ -151,7 +151,7 @@
 | 710 | 44 | `static void sectionTen(Game full, Month[] f)` |  |
 | 755 | 12 | `static void sectionEleven(Month[] f)` |  |
 
-### 12 to 15. the homes' lamp oil and coal (lines 768-1050)
+### 12 to 15. the homes' lamp oil and coal (lines 768-1063)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -161,10 +161,11 @@
 | 788 | 4 | `static double boughtAbroad(Sector s, Good g)` |  |
 | 794 | 3 | `static void same(String label, double actual, double expected)` | A figure against the model's, to the bit. |
 | 799 | 7 | `static double fixedBills(Game g)` | What the cells of a city owe before they spend: the take-home less what is left after the fixed bills (rent, fees, interest, loans), summed over their households. |
-| 808 | 7 | `static double cellsPower(Game g)` | PW8: the homes' power the settled cells were handed: each standing cell's settled bill (HomePower.settled()). |
-| 817 | 12 | `static double homeFuelSettled(Game g)` | The home fuel bill the settled cells were handed: each row's part, by the people in the cells that settle (a cell under HouseholdBalance.EMPTY_CELL households settles nothing), as the balance splits a row's fees. |
-| 830 | 65 | `static void sectionTwelve()` |  |
-| 896 | 49 | `static void sectionThirteen()` |  |
-| 946 | 83 | `static void sectionFourteen()` |  |
-| 1030 | 20 | `static void sectionFifteen()` |  |
+| 808 | 7 | `static double cardMinimum(Game g)` | PW8: what the standing cells paid on their cards' minimum this month (Household.minimumPaid()), out of the same cash as their fixed bills. |
+| 817 | 7 | `static double cellsPower(Game g)` | PW8: the homes' power the settled cells were handed: each standing cell's settled bill (HomePower.settled()). |
+| 826 | 12 | `static double homeFuelSettled(Game g)` | The home fuel bill the settled cells were handed: each row's part, by the people in the cells that settle (a cell under HouseholdBalance.EMPTY_CELL households settles nothing), as the balance splits a row's fees. |
+| 839 | 65 | `static void sectionTwelve()` |  |
+| 905 | 49 | `static void sectionThirteen()` |  |
+| 955 | 87 | `static void sectionFourteen()` |  |
+| 1043 | 20 | `static void sectionFifteen()` |  |
 

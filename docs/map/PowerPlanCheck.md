@@ -1,6 +1,6 @@
 # PowerPlanCheck.java - 1,849 lines · 56 methods · 14 constants · harnesses
 
-`ham/citybuildersim/PowerPlanCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerPlanCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The power planner (PW3): wind and solar by place and season, the reserve test and the spread, checked on caused cities.
 > 

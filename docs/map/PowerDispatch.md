@@ -1,6 +1,6 @@
 # PowerDispatch.java - 484 lines · 34 methods · 42 constants · model
 
-`ham/citybuildersim/PowerDispatch.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerDispatch.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > One month's merit order for the city's grid: the rows that make power, the load a month asks of them cut in six half-blocks,
 > and the price each half-block clears at.
@@ -18,7 +18,7 @@
 
 **Uses:** [Good](Good.md) (4), [PriceLevel](PriceLevel.md) (3)
 
-**Used by (34):** [AdviceValueOracle](AdviceValueOracle.md), [AshbourneCheck](AshbourneCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [CityNeeds](CityNeeds.md), [EconomyManager](EconomyManager.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [NewUnitCheck](NewUnitCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RealEstate](RealEstate.md), [ScaleCheck](ScaleCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [TownGridCheck](TownGridCheck.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterPowerCheck](WaterPowerCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
+**Used by (33):** [AdviceValueOracle](AdviceValueOracle.md), [AshbourneCheck](AshbourneCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildingsTemplate](BuildingsTemplate.md), [CityNeeds](CityNeeds.md), [EconomyManager](EconomyManager.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [NewUnitCheck](NewUnitCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ScaleCheck](ScaleCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [TownGridCheck](TownGridCheck.md), [UtilitiesHandler](UtilitiesHandler.md), [WaterPowerCheck](WaterPowerCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
 
 ## Sections
 

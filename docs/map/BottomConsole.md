@@ -1,6 +1,6 @@
 # BottomConsole.java - 1,311 lines · 78 methods · 35 constants · interface
 
-`ham/citybuildersim/ui/BottomConsole.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BottomConsole.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The map's crowned bottom console (UX14): two independent wings and one fold handle.
 > WHY. Building and the city's paper were journeys through a page. These are second doors to the same tiles,

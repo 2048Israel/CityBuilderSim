@@ -1,6 +1,6 @@
 # HouseholdBalance.java - 7,973 lines · 516 methods · 59 constants · model
 
-`ham/citybuildersim/HouseholdBalance.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdBalance.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The households' balance sheet: what they have saved, what they owe, and what
 > happens in the month they cannot cover the shop.
