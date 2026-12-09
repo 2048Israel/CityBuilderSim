@@ -47,7 +47,7 @@ public final class UXE3Pictures {
                             PagePictures.g=city.game();PagePictures.ui=frame.ui;PagePictures.stage=(Stage)field.get(frame);
                             return null;
                         });
-                        PagePictures.shoot(args[1]+"-"+(big?"millions":"young")+"-"+size[0]+"x"+size[1],Path.of(args[0]).toFile());
+                        PagePictures.shoot(args[1]+"-map-"+(big?"millions":"young")+"-"+size[0]+"x"+size[1],Path.of(args[0]).toFile());
                     }
                 } finally {frame.shut();}
             }

@@ -1,4 +1,4 @@
-# EdgeBench.java - 439 lines · 38 methods · 2 constants · interface
+# EdgeBench.java - 444 lines · 39 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/EdgeBench.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > unprofessional". UX22's pictures found a chart's flag words cut at its right edge ("Bough...", "Bought $3.22B...", a mark's "ba")
 > and the toast "The bank failed, and the city took it over" over the console's figures; neither can be seen off the window.
 
-**Uses:** [FrameBench](FrameBench.md) (33), [TimeChart](TimeChart.md) (14), [BottomConsole](BottomConsole.md) (14), [PagePictures](PagePictures.md) (6), [ChartBench](ChartBench.md) (5), [ChartModel](ChartModel.md) (4), [UserInterface](UserInterface.md) (4), [YearBook](YearBook.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [GamePrefs](GamePrefs.md) (2), [CityNeeds](CityNeeds.md) (2), [BuildTiles](BuildTiles.md) (2), [BuildAdvice](BuildAdvice.md) (2), [DecisionLog](DecisionLog.md) (1), [Palette](Palette.md) (1), [Notice](Notice.md) (1), [Game](Game.md) (1), [SummaryScreen](SummaryScreen.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (33), [BottomConsole](BottomConsole.md) (15), [TimeChart](TimeChart.md) (14), [PagePictures](PagePictures.md) (6), [ChartBench](ChartBench.md) (5), [ChartModel](ChartModel.md) (4), [UserInterface](UserInterface.md) (4), [YearBook](YearBook.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [GamePrefs](GamePrefs.md) (2), [CityNeeds](CityNeeds.md) (2), [BuildTiles](BuildTiles.md) (2), [BuildAdvice](BuildAdvice.md) (2), [DecisionLog](DecisionLog.md) (1), [Palette](Palette.md) (1), [Notice](Notice.md) (1), [Game](Game.md) (1), [SummaryScreen](SummaryScreen.md) (1)
 
 **Used by (3):** [BorrowScreenCheck](BorrowScreenCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [MapBench](MapBench.md)
 
@@ -29,7 +29,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14 | 426 | **type** `public final class EdgeBench` | The drawn edges read in the real window, for DrawnEdgeCheck (UXE1): every chart on show, its words as its last frame drew them against its plot, and the toasts against the bottom console. |
+| 14 | 431 | **type** `public final class EdgeBench` | The drawn edges read in the real window, for DrawnEdgeCheck (UXE1): every chart on show, its words as its last frame drew them against its plot, and the toasts against the bottom console. |
 | 15 | 1 | `private EdgeBench()` |  |
 | 18 | 1 | `private static javafx.scene.layout.Region stagePane(FrameBench b)` | The stage the toasts and the console stand in: the toasts' own parent (UserInterface's stagePane). |
 | 21 | 1 | **type** `public record Word(String what, String text, String whole, double at, double x, double y, double w, double h)` | One word a chart drew: what it belongs to ("flag", "mark", "band"), the words drawn ("" for a bare flag) and the whole, its stem's x, and its box on the canvas. |
@@ -53,7 +53,7 @@
 | 169 | 25 | `public static List<String> frameCuts(FrameBench b) throws Exception` | The words cut in the frame every screen shares - the strip, the rail, the needs bar, the alerts' row, the console and the toasts - each a line: a control drawing less than its words (its own ellipsis, or nothing where... |
 | 196 | 7 | `static String cutOf(Node n)` | A control's words as drawn where they are less than its own (its ellipsis, or nothing where not even that fits), else null. |
 
-### the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) (lines 204-439)
+### the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) (lines 204-444)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -65,15 +65,16 @@
 | 247 | 7 | `public static List<double[]> wings(FrameBench b) throws Exception` | The two wings' boxes in the window, the left's then the right's, while the console is unfolded. |
 | 256 | 2 | **type** `public record DebtFit(double scale, double pixel, double boxWidth, double minimum, int full, double room, i...` | UXE3: actual figure minima and allocations at the fit boundary, on both device grids. |
 | 259 | 47 | `public static List<DebtFit> debtFitThresholds(FrameBench b) throws Exception` |  |
-| 307 | 5 | `private static void debtFitSize(BottomConsole c, double width)` |  |
-| 313 | 7 | `private static List<javafx.scene.layout.Region> debtCells(BottomConsole c)` |  |
-| 321 | 4 | `private static double debtRoom(BottomConsole c)` |  |
-| 326 | 7 | `private static boolean debtHasRate(BottomConsole c)` |  |
-| 343 | 45 | `public static List<String> wingFaults(FrameBench b) throws Exception` | What the console's wings hold that stands where it must not, each a line, none when clean: a word, an icon or a control past its own wing's left or right edge, an icon or control over words that are not its own, or wo... |
-| 393 | 12 | `private static javafx.geometry.Bounds ink(javafx.scene.text.Text t)` | A word's ink in the scene: its glyphs' box (VISUAL bounds), not its line's (LOGICAL, the font's ascent and descent beside them): a chooser 16 px tall on a 12 px caption line reaches the line box of the figure's captio... |
-| 407 | 4 | `private static boolean inside(Node n, Node in)` | Whether n stands in (or is) the node `in`. |
-| 413 | 5 | `private static String named(Node n)` | A node as a fault names it: a word by its words, a control by what it says to a reader, else its kind. |
-| 419 | 3 | `private static String at(javafx.geometry.Bounds s)` |  |
-| 424 | 9 | `public static void picture(FrameBench b, java.io.File file) throws Exception` | The window as it stands, written to `file` as a PNG (PagePictures.png()). |
-| 435 | 4 | `private static boolean scrolled(Node n)` | Whether a node stands in a scroller, which shows only part of what it holds. |
+| 307 | 4 | `private static void debtFitSize(BottomConsole c, double width)` |  |
+| 312 | 5 | `private static void debtFitResize(BottomConsole c, double width)` |  |
+| 318 | 7 | `private static List<javafx.scene.layout.Region> debtCells(BottomConsole c)` |  |
+| 326 | 4 | `private static double debtRoom(BottomConsole c)` |  |
+| 331 | 7 | `private static boolean debtHasRate(BottomConsole c)` |  |
+| 348 | 45 | `public static List<String> wingFaults(FrameBench b) throws Exception` | What the console's wings hold that stands where it must not, each a line, none when clean: a word, an icon or a control past its own wing's left or right edge, an icon or control over words that are not its own, or wo... |
+| 398 | 12 | `private static javafx.geometry.Bounds ink(javafx.scene.text.Text t)` | A word's ink in the scene: its glyphs' box (VISUAL bounds), not its line's (LOGICAL, the font's ascent and descent beside them): a chooser 16 px tall on a 12 px caption line reaches the line box of the figure's captio... |
+| 412 | 4 | `private static boolean inside(Node n, Node in)` | Whether n stands in (or is) the node `in`. |
+| 418 | 5 | `private static String named(Node n)` | A node as a fault names it: a word by its words, a control by what it says to a reader, else its kind. |
+| 424 | 3 | `private static String at(javafx.geometry.Bounds s)` |  |
+| 429 | 9 | `public static void picture(FrameBench b, java.io.File file) throws Exception` | The window as it stands, written to `file` as a PNG (PagePictures.png()). |
+| 440 | 4 | `private static boolean scrolled(Node n)` | Whether a node stands in a scroller, which shows only part of what it holds. |
 
