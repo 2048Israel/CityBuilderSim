@@ -953,3 +953,5 @@ read through the trap, and a PW8 change that does not move a non-stalled seed's 
 - The median city is ahead of main's to m600, and behind it from m720, by 13-31%.
 - The geometric mean is 0.80-0.83 from m840: above the rule's 0.67, and t is no lower than -1.41.
 - (13's "the median city is ahead" is against the dearest offer's, not main's.)
+- The orchestrator's reading (05:43): the 17-20% trail is inside the ensemble README's 1.5x, so it is not a finding. A
+  real bill of 2-3% of spending is a real drag on a young city. It does not hold the 80.
