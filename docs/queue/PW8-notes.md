@@ -879,3 +879,58 @@ live towns the 325 MW coal plant is let in at 0.139 of its capital in the plain 
   - the fold 2 (1, 13).
   Seeds 10 and 15 hold at 5,000-7,000 people from m600, while main's grow on. The bill's level alone does not account
   for it: the cost of service's bill is under PW8bc's held 2% through 1960, and its mean is lower (0.46 against 0.78).
+
+## 14. The firm kW at the posts' fill, and the stall's trace (the orchestrator's calls of 04:37 and 04:45)
+
+**The mend (REV-PW8's delta at b71efc337, P1).** The useful share's firm kW was the plants' whole output at their
+credit, while the dispatch counts each plant at `BuildAdvice.firmFill(staffing)`. The share's firm kW is now the struck
+dispatch's own (`UtilitiesHandler.getStruckFirmKw()`, the `DispatchRecord`'s `firmKw()`). That is the build advice's firm
+supply as the dispatch read it, and the Services screen's "Firm capacity": the founding grid, the works, and each plant
+at its credit and its posts' fill. It is read, not recomputed, and it is saved with the dispatch. `plantCosts()` now
+keeps only the capital and the repairs.
+
+**The check.** `HomePowerCheck` is all ok, 159 checks. Section 7(m) is a caused partial staffing: the bare city stands 21
+Small Steam Stations, and its people fill 0.096 of their posts (exact half staff is out of reach in the bare city: 2
+stations are 0.381 staffed, 4 are 0.292). The struck firm kW is 11,481, the planner's to the digit, against 25,393 at
+full staff. 98.4% of the plants' 14.51 a month is disallowed, against 99.3% at full staff. 7(l)'s handler under its
+need and 7(n)'s save read the firm kW from the dispatch. Red before: with each plant counted at full staff in the
+dispatch's firm supply, 4 of 159 are red.
+
+**The trace (the go of 04:37): seeds 10 and 15, both trees, m480-m600.** It is a scratch probe on `Ensemble.main` with
+`LongPlaytest.passiveObserver`, matched to the digit first: main's seeds 10 and 15 read MA3f's CSVs to the digit, and
+PW8's seed 10 reads PW8c's to m644 (the mend parts seed 15 at m74, by 1e-9).
+
+The mechanism is one chain, and it is the same in both stalled seeds:
+1. The treasury runs broke: about 0 from m415 in seed 10, and below 0 from m400 in seed 15.
+2. The test player buys ground from cash, or with a bond it can service (`LongPlaytest.fundGround`'s `canService`: a
+   year of debt service within a quarter of the tax income). Every ground bond it asks is refused, on main's path too.
+3. The free land runs out: seed 10 has 2.7M sq ft at m410 and 2,090 at m520; seed 15 has 2.2M and then 4,367.
+4. Real Estate and Agriculture decide "no land", the jobs stay flat, the homes empty, and the city holds at
+   5,000-7,000 people.
+
+Main's seed 10 refills its cash (1,218 at m430, 2,250 at m440), buys room, and keeps 0.5-4.9M sq ft free.
+
+The four channels named in the go, at seed 10's juncture (m425-m480):
+- The homes' bill is about 0.5 a month and Real Estate's power about 0.03, against a budget gap in the tens.
+- Hurdle (b) is not the refusal: Real Estate's reason is "no land".
+- The plants' build did not drain it: m409-m418's spend was the works' schools, on both trees.
+
+The gap is broad, means a month over m425-m480, PW8 against main:
+
+| business profit tax | capital gains | fund transfer | land sales | sales tax | industrial tax | utility income |
+|---|---|---|---|---|---|---|
+| 7.6 / 45.6 | 14 / 32 | 10 / 27 | 0.4 / 16 | 1.4 / 10.8 | 2.3 / 11.3 | 18 / 23.5 |
+
+The trap is main's: the test player's ground rule with a broke treasury, which main's seed 1 meets too. PW8 puts more
+seeds into it. In the 16 seeds, the share of months broke (cash under 100) over m400-m840 is:
+
+| | the seeds that stall | the rest | all | seeds past 0.4 |
+|---|---|---|---|---|
+| main (MA3f) | 0.72 (seed 1; seed 15 is 0.52) | 0.08 | 0.12 | 2 |
+| the cost of service (PW8c) | 0.92 | 0.12 | 0.32 | 6 |
+| the dearest offer (PW8m) | 0.94 | 0.12 | 0.27 | 5 |
+
+That is suggestive and not significant (Fisher p about 0.2 on the seeds past 0.4). The budget's revenue a head is lower
+before the stall, but not significantly: medians 38.4 against 44.7 (x1000) over m120-m300 (Mann-Whitney p 0.14), equal
+over m300-m420 (p 0.91), and 57.2 against 60.4 over m420-m600 (p 0.21). No single PW8 channel is shown large enough to
+own the broke treasury. The stall is not mended: the orchestrator calls it.
