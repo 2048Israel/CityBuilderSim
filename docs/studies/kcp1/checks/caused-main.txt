@@ -1,0 +1,31 @@
+box       reserved for KCP1: no new check but its own starts there for 10 minutes, or until --release KCP1
+data      cbs.earth already set; cbs.world already set;
+compile   OK (107s)
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.GGLova/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dkeptcheck.kcp1Only=true
+suite     FAILED - NEW red: 16 line(s)
+    KeptCheck | exit 15
+    KeptCheck | the queue stalled: the kept gauge's whole signature is the fresh gauge's FAIL
+    KeptCheck | the queue stalled: now is hidden at 0 x 0, at (0, 0)                     FAIL
+    KeptCheck | the queue stalled: nowSays is hidden at 0 x 0, at (0, 0)                 FAIL
+    KeptCheck | no foreign crews: the kept gauge's whole signature is the fresh gauge's  FAIL
+    KeptCheck | no foreign crews: foreign is hidden at 0 x 0, at (0, 0)                  FAIL
+    KeptCheck | no foreign crews: foreignSays is hidden at 0 x 0, at (0, 0)              FAIL
+    KeptCheck | stalled with no foreign crews: the kept gauge's whole signature is the fresh gauge's FAIL
+    KeptCheck | stalled with no foreign crews: now is hidden at 0 x 0, at (0, 0)         FAIL
+    KeptCheck | stalled with no foreign crews: nowSays is hidden at 0 x 0, at (0, 0)     FAIL
+    KeptCheck | stalled with no foreign crews: foreign is hidden at 0 x 0, at (0, 0)     FAIL
+    KeptCheck | stalled with no foreign crews: foreignSays is hidden at 0 x 0, at (0, 0) FAIL
+    KeptCheck | caused Government in the panel, Overview, every fold and line open: ...its 2 fold toggles are the same nodes after every month (2 of 4) and stay open (4 of 4) FAIL
+    KeptCheck | caused Government wide, Overview: ...its 2 fold toggles are the same nodes after every month (2 of 4) and stay shut (4 of 4) FAIL
+    KeptCheck | caused Government wide, Overview, every fold and line open: ...its 2 fold toggles are the same nodes after every month (2 of 4) and stay open (4 of 4) FAIL
+    KeptCheck | KeptCheck: 15 FAILED
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+box       back in 22 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      6 changed (5 of them the generated docs)
+     M src/main/java/ham/citybuildersim/KeptCheck.java
+box       KCP1's reservation is gone

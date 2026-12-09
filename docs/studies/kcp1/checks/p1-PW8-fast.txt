@@ -1,0 +1,9 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (97s)
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      15 changed (11 of them the generated docs)
+     M docs/queue/KCP1-notes.md
+    ?? docs/studies/kcp1/checks/p1-payer-pre-PW8-owned-jvms.json
+    ?? docs/studies/kcp1/checks/p1-payer-pre-PW8-partial.txt
+    ?? docs/studies/kcp1/checks/p1-payer-pre-PW8-stop.json

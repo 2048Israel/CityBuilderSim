@@ -1,0 +1,1 @@
+BankCheck BooksPanelCheck BorrowScreenCheck ChartFitCheck FrameCheck HousingChoiceCheck KeptCheck KeptSizesCheck KeptTextCheck KeptTimingCheck LongPlaytest MapCheck MoneyPagesCheck MoneyWordsCheck NewUnitCheck ResearchViewCheck SankeyCheck SaveFileCheck SectorPictureCheck SectorsViewCheck StepsCheck TimingCheck ToastCheck UiSteadyCheck

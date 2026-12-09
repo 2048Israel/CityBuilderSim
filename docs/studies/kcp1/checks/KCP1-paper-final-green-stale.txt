@@ -1,0 +1,277 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dkeptcheck.paperOnly=true -Dcbs.parallel=1
+# Stale - what the prose says that the tree does not, 2026-12-09
+scanned 815 source files under src\main\java and the documents under docs
+
+--- orphaned javadoc (0) - FIRM: a /** ... */ with no member under it - the next thing is another javadoc, a banner, a closing brace or the end of the file ---
+(nothing)
+
+--- missing file (0) - FIRM: prose that names a .java file, or a docs/ page, that is not in the tree ---
+(nothing)
+
+--- stated count (0) - FIRM: a header that counts its own banners, or a front door that counts harnesses or interface files, and is out ---
+(nothing)
+
+--- unresolved member (227) - soft: a comment naming name() that nothing in the tree declares or even mentions - it may be a library call this tree never makes ---
+src/main/java/ham/citybuildersim/Auction.java:76  says Ask.fairCoupon() and Ask does not declare fairCoupon (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/Auction.java:76  says Ask.schedule() and Ask does not declare schedule (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/Auction.java:314  says Bidders.spareInOneIssue() and Bidders does not declare spareInOneIssue (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/AuctionCheck.java:1583  says foreignCrewsTakeOrders() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:791  says ratePremium() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:1384  says ratePremium() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:1471  says ratePremium() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:1471  says ratePremium() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:3022  says ratePremium() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:3674  says isDepositRateCapped() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:4506  says branchWouldPayForItself() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:6009  says branchWouldPayForItself() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:6114  says bookAnotherBranchWouldCarry() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:6132  says branchWouldPayForItself() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Bank.java:6652  says branchWouldPayForItself() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/BankCheck.java:468  says branchWouldPayForItself() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/BankCheck.java:1221  says Household.discharge() and nothing in the tree declares discharge
+src/main/java/ham/citybuildersim/BankCheck.java:1487  says bookAnotherBranchWouldCarry() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/BoatSchedule.java:104  says Work.side() and Work does not declare side (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/BoatSchedule.java:522  says Call.exit() and Call does not declare exit (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/BoatSchedule.java:786  says Call.arrives() and Call does not declare arrives (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/BuildCard.java:1650  says Appraisal.planned() and Appraisal does not declare planned (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/BuildCard.java:1897  says Stands.makes() and Stands does not declare makes (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/BuildingManager.java:4129  says Bank.ratePremium() and nothing in the tree declares ratePremium
+src/main/java/ham/citybuildersim/BuildingManager.java:5875  says withinMonthsOfWork() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/BuildingManager.java:7068  says quotePaving() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/BuildingManager.java:10418  says getSetCost() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/BusinessInvestment.java:73  says Ahead.months() and Ahead does not declare months (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/BusinessInvestment.java:622  says withinMonthsOfWork() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/CallCheck.java:352  says foundingDepot() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/CallCheck.java:499  says askTheMarketTakes() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/CapitalFlowCheck.java:596  says CopperRefining.settle() and CopperRefining does not declare settle (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CapitalFlowCheck.java:929  says CopperRefining.settle() and CopperRefining does not declare settle (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CapitalFlows.java:67  says getRateBeforeStrain() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/CapitalFlows.java:302  says arrivalsAt() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/CapitalFlows.java:348  says arrivalsAt() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/CentralBankCheck.java:2098  says foundingDepot() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ChainView.java:83  says Plant.standing() and Plant does not declare standing (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityLand.java:493  says LandDrawing.fromFigure() and nothing in the tree declares fromFigure
+src/main/java/ham/citybuildersim/CityMap.java:1664  says Type.campus() and Type does not declare campus (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:2234  says Type.sites() and Type does not declare sites (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:5336  says Route.holds() and Route does not declare holds (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:7481  says Type.bulk() and Type does not declare bulk (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:7537  says Type.terminal() and Type does not declare terminal (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:7639  says Type.bulk() and Type does not declare bulk (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:7771  says Type.shore() and Type does not declare shore (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:8916  says Type.sea() and Type does not declare sea (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityMap.java:10918  says Site.got() and Site does not declare got (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CityRuns.java:878  says Site.got() and Site does not declare got (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/CurrencyRegimeCheck.java:307  says foundingDepot() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/CurrencyRegimeCheck.java:1434  says surplusTown() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/DebtManager.java:1596  says Bank.ratePremium() and nothing in the tree declares ratePremium
+src/main/java/ham/citybuildersim/DebtManager.java:1598  says getRateBeforeStrain() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/DebtManager.java:3721  says frn_margin() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/DebtManager.java:3721  says ilb_real_coupon() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/DenominationCheck.java:511  says computeMonthlyReport() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/DiscoveryCheck.java:54  says TaxPolicy.bringForward() and nothing in the tree declares bringForward
+src/main/java/ham/citybuildersim/DistrictPlan.java:1296  says Builder.groundNear() and nothing in the tree declares groundNear
+src/main/java/ham/citybuildersim/DistrictPlan.java:1298  says Builder.groundNear() and nothing in the tree declares groundNear
+src/main/java/ham/citybuildersim/DistrictPlan.java:6952  says Type.bulk() and Type does not declare bulk (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ER1Check.java:83  says auditResidual() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/EarthSite.java:28  says Card.refusal() and Card does not declare refusal (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/EarthSite.java:28  says Card.warnings() and Card does not declare warnings (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/EarthSite.java:29  says Card.ironKm() and Card does not declare ironKm (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ExpectationsCheck.java:470  says uipLevel() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ExpectationsCheck.java:472  says uipLevel() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/FittingCheck.java:1402  says foreignCrewsTakeOrders() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ForeignCheck.java:2097  says previewPressure() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ForeignCrewsCheck.java:115  says Game.foreignTermsOfOrder() and nothing in the tree declares foreignTermsOfOrder
+src/main/java/ham/citybuildersim/ForeignCrewsCheck.java:399  says TradeByGood.servicesSold() and TradeByGood does not declare servicesSold (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ForeignDebtCheck.java:124  says foundingDepot() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/FreightView.java:238  says Berth.use() and Berth does not declare use (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/Game.java:318  says resetGame() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:871  says Bank.ratePremium() and nothing in the tree declares ratePremium
+src/main/java/ham/citybuildersim/Game.java:998  says handleStartGame() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:999  says getInput() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:1073  says handleStartGame() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:1148  says handleGraphSettings() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:1155  says handleReportSettings() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:7833  says admissible() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:9496  says handleMultipleMonths() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:9497  says getInput() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:10425  says Figures.siteMonths() and Figures does not declare siteMonths (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/Game.java:11643  says quickIssueDebt() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:12996  says funding_strain() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:15292  says CapitalFlows.arrivalsAt() and nothing in the tree declares arrivalsAt
+src/main/java/ham/citybuildersim/Game.java:15505  says getRateBeforeStrain() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:15836  says printCommercialInfo() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:15838  says handleMultipleMonths() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:19833  says resetGame() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:22510  says updatePop() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:24971  says refreshCommercialReport() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Game.java:24985  says refreshCommercialReport() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/GamePrefs.java:118  says HistoryScreen.pinned() and HistoryScreen does not declare pinned (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/GameVersion.java:787  says Bank.ratePremium() and nothing in the tree declares ratePremium
+src/main/java/ham/citybuildersim/GameVersion.java:936  says CapitalFlows.arrivalsAt() and nothing in the tree declares arrivalsAt
+src/main/java/ham/citybuildersim/GameVersion.java:1201  says faceForNetProceeds() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/GameVersion.java:1442  says Game.clockRefusal() and nothing in the tree declares clockRefusal
+src/main/java/ham/citybuildersim/GameVersion.java:1557  says BusinessInvestment.withinMonthsOfWork() and nothing in the tree declares withinMonthsOfWork
+src/main/java/ham/citybuildersim/GameVersion.java:3254  says sideLane() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/GameVersion.java:3285  says Rail.haul() and Rail does not declare haul (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/GameVersion.java:3505  says fromFigure() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/GameVersion.java:4465  says Rail.getFuelLitres() and Rail does not declare getFuelLitres (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/GovernmentFlow.java:11  says GovernmentScreen.budgetCard() and nothing in the tree declares budgetCard
+src/main/java/ham/citybuildersim/Healthcare.java:802  says getPlotsLeft() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/HomeFuel.java:156  says Game.redenominate() and Game does not declare redenominate (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/HouseholdBalance.java:1104  says Household.discharge() and nothing in the tree declares discharge
+src/main/java/ham/citybuildersim/HouseholdBalance.java:4270  says discharge() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/HousingMarketCheck.java:1315  says boardBookedBothSides() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/HousingView.java:59  says Dwelling.count() and Dwelling does not declare count (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/HousingView.java:121  says Home.lotVacant() and Home does not declare lotVacant (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/HousingView.java:390  says Home.quote() and Home does not declare quote (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/HousingView.java:390  says Home.homes() and Home does not declare homes (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/HousingView.java:395  says Owning.households() and Owning does not declare households (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/InterchangeGround.java:40  says Site.got() and Site does not declare got (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/InvestCheck.java:226  says withinMonthsOfWork() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/InvestCheck.java:1148  says withinMonthsOfWork() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/IssueCapCheck.java:389  says Bidders.bankExtra() and Bidders does not declare bankExtra (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/KeptCheck.java:4284  says BuildScreen.cardHead() and BuildScreen does not declare cardHead (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/KeptCheck.java:7706  says FinancesScreen.linePage() and nothing in the tree declares linePage
+src/main/java/ham/citybuildersim/KeptCheck.java:7812  says FinancesScreen.linePage() and nothing in the tree declares linePage
+src/main/java/ham/citybuildersim/LandMarket.java:909  says Ground.relief() and Ground does not declare relief (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/LongPlaytest.java:304  says isDepositRateCapped() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/LongPlaytest.java:2114  says updatePop() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/LongPlaytest.java:2592  says getStoreIncome() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/LongPlaytest.java:6951  says Type.sea() and Type does not declare sea (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/LuxuryCounter.java:27  says luxuryShopping() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/LuxuryCounter.java:27  says diningOut() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/LuxuryCounter.java:57  says Game.diningOut() and nothing in the tree declares diningOut
+src/main/java/ham/citybuildersim/LuxuryCounter.java:120  says Game.luxuryShopping() and nothing in the tree declares luxuryShopping
+src/main/java/ham/citybuildersim/MapCheck.java:4650  says Type.sqFt() and Type does not declare sqFt (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/MapCheck.java:4663  says Type.sqFt() and Type does not declare sqFt (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/MapCheck.java:6405  says sideLane() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/MapCheck.java:8211  says Found.joinAt() and Found does not declare joinAt (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/MapCheck.java:8757  says Route.holds() and Route does not declare holds (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/MapCheck.java:8762  says Route.enters() and Route does not declare enters (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/Markets.java:12  says EconomyManager.procedureUpdate() and nothing in the tree declares procedureUpdate
+src/main/java/ham/citybuildersim/Markets.java:13  says priceFoodMarket() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Markets.java:13  says priceIronMarket() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Markets.java:13  says mineIron() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Markets.java:13  says produceFood() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Markets.java:14  says updateFinalIndustrialHandler() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/NewGameCheck.java:18  says resetGame() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/NewUnit.java:236  says Site.dig() and Site does not declare dig (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/Offending.java:31  says crimeCauses() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Offending.java:49  says Game.crimeCauses() and nothing in the tree declares crimeCauses
+src/main/java/ham/citybuildersim/Offending.java:138  says Game.steal() and Game does not declare steal (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/OilView.java:116  says Outlook.spareCrude() and Outlook does not declare spareCrude (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/OilView.java:118  says Outlook.room() and Outlook does not declare room (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/OutwardInvestment.java:416  says SectorBooks.record() and SectorBooks does not declare record (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/PartnersView.java:165  says GoodTrade.sold() and GoodTrade does not declare sold (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/PassThroughCheck.java:232  says foundingDepot() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/PopulationCohorts.java:56  says scaleTo() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/PopulationManager.java:333  says updatePop() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/PopulationManager.java:342  says updatePop() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/PopulationManager.java:355  says updatePop() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:20  says printCommercialInfo() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:23  says getIndustrialTaxIncome() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:27  says getStoreIncome() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:28  says updateCommercialHandler() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:286  says printCommercialInfo() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:926  says getLastRevaluation() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:1206  says calculateSalesTax() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ReadPathCheck.java:1814  says getStoreIncome() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Research.java:209  says hidden_size() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Research.java:351  says water_fill() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Research.java:397  says Entry.work() and Entry does not declare work (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/Research.java:1140  says Game.redenominate() and Game does not declare redenominate (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ResearchView.java:599  says Entry.touches() and Entry does not declare touches (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SalesTaxLedger.java:13  says calculateSalesTax() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SaveFileCheck.java:973  says updatePop() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SaveFileCheck.java:984  says getIndustryDemand() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SaveFileCheck.java:1153  says updatePop() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SaveFileCheck.java:6458  says updateFinalIndustrialHandler() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SaveFileCheck.java:6643  says updateMiningWages() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SeaRoutes.java:14  says sea_grid() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SeaRoutes.java:120  says nearest_sea() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/Sector.java:923  says payrollScale() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SectorBooks.java:567  says Shares.shares() and Shares does not declare shares (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorBooks.java:569  says Shares.dividend() and Shares does not declare dividend (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorBooks.java:572  says Shares.price() and Shares does not declare price (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorBooks.java:573  says Shares.fair() and Shares does not declare fair (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorBooks.java:576  says Shares.dividendYear() and Shares does not declare dividendYear (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorBooks.java:577  says Shares.outstanding() and Shares does not declare outstanding (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorStatements.java:373  says SectorMonth.borrowingCostsDeferred() and SectorMonth does not declare borrowingCostsDeferred (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorView.java:41  says View.added() and View does not declare added (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorView.java:104  says In.moneyAbroad() and In does not declare moneyAbroad (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorView.java:126  says Plant.ratios() and Plant does not declare ratios (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/SectorView.java:155  says Out.moneyAbroad() and Out does not declare moneyAbroad (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ServicesManager.java:343  says updateIndustrialWages() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/SimulationEngine.java:143  says refreshDerivedState() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/TownGridCheck.java:637  says Figures.siteMonths() and Figures does not declare siteMonths (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/TrainSchedule.java:49  says Route.holds() and Route does not declare holds (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/TrainSchedule.java:406  says Route.holds() and Route does not declare holds (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/TruckSchedule.java:41  says Move.truck() and Move does not declare truck (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/TruckSchedule.java:467  says Move.truck() and Move does not declare truck (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/sectors/Construction.java:307  says BuildingManager.foreignTermsWith() and nothing in the tree declares foreignTermsWith
+src/main/java/ham/citybuildersim/sectors/Oil.java:848  says shallowFields() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/sectors/Oil.java:875  says isShallow() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/sectors/RealEstate.java:728  says withinMonthsOfWork() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/sectors/Retail.java:589  says restockTarget() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/BuildScreen.java:2824  says Suggestion.needsCredit() and Suggestion does not declare needsCredit (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/BuildScreen.java:3482  says measureCard() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/BuildScreen.java:4736  says Figures.newUnit() and Figures does not declare newUnit (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/CentralDials.java:232  says PolicyScreen.rateLine() and PolicyScreen does not declare rateLine (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/CentralDials.java:253  says expectCard() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/ConstructionScreen.java:78  says Node.getProperties() and Node does not declare getProperties (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/ConstructionScreen.java:250  says ForeignTerms.thresholdMonths() and ForeignTerms does not declare thresholdMonths (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/GovernmentScreen.java:859  says budgetCard() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/GovernmentScreen.java:859  says balanceBlock() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/InfrastructureScreen.java:2137  says Berth.calls() and Berth does not declare calls (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/KeptBench.java:2102  says runAndReset() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/KeptSizesBench.java:220  says requestParentLayout() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/Ladder.java:44  says ceilingCard() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/MapCards.java:91  says Node.getProperties() and Node does not declare getProperties (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/MapCards.java:397  says BuildScreen.heroRow() and nothing in the tree declares heroRow
+src/main/java/ham/citybuildersim/ui/MapWaitBench.java:256  says LandScreen.typesOn() and nothing in the tree declares typesOn
+src/main/java/ham/citybuildersim/ui/Pieces.java:6769  says HistoryScreen.historyPickerRows() and HistoryScreen does not declare historyPickerRows (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/SectorScreen.java:2465  says View.shippers() and View does not declare shippers (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/SheetTable.java:163  says Row.asked() and Row does not declare asked (supertypes not chased - it may be inherited)
+src/main/java/ham/citybuildersim/ui/SummaryScreen.java:315  says UserInterface.openOnNeeds() and nothing in the tree declares openOnNeeds
+src/main/java/ham/citybuildersim/ui/UserInterface.java:4393  says settledLevelAt() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/UserInterface.java:4393  says worldChip() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/UserInterface.java:4394  says WorldEconomy.settledLevelAt() and nothing in the tree declares settledLevelAt
+src/main/java/ham/citybuildersim/ui/UserInterface.java:4395  says FoundingScreen.dollarChip() and nothing in the tree declares dollarChip
+src/main/java/ham/citybuildersim/ui/UserInterface.java:4435  says showStartMenu() and nothing in the tree declares or mentions it
+src/main/java/ham/citybuildersim/ui/UserInterface.java:4584  says getInput() and nothing in the tree declares or mentions it
+
+--- map older than source (7) - soft: docs/map is behind the sources - a regenerate (Maps, or Regenerate maps.bat) clears every line of this, and a fresh checkout writes modification times it does not mean ---
+docs/map/AppIcon.md:1  a map page whose source is gone - nothing in the tree is called AppIcon
+docs/map/IconCheck.md:1  a map page whose source is gone - nothing in the tree is called IconCheck
+docs/map/MiniMap.md:1  a map page whose source is gone - nothing in the tree is called MiniMap
+docs/map/PlaceBench.md:1  a map page whose source is gone - nothing in the tree is called PlaceBench
+docs/map/PlaceGhost.md:1  a map page whose source is gone - nothing in the tree is called PlaceGhost
+docs/map/PolicyDatesCheck.md:1  a map page whose source is gone - nothing in the tree is called PolicyDatesCheck
+docs/map/SankeyPaneCheck.md:1  a map page whose source is gone - nothing in the tree is called SankeyPaneCheck
+
+--- fuzzy count (23) - soft: a count of banners or sections stated away from the class header, or of sectors, which is a game concept as well as a file count - read it before believing it ---
+README.md:8  says "twenty-five private sectors" and sectors/ holds 31 classes - a sector is a game concept too, so this may be about something else
+src/main/java/ham/citybuildersim/BooksPanelCheck.java:1169  says "one banner" away from the class header; this file has 11 top-level banners, but the sentence may be about another file
+src/main/java/ham/citybuildersim/CapitalFlowCheck.java:440  says "Seven sections"; this file has 0 top-level banners and 10 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/CurveCheck.java:675  says "the 2 section"; this file has 12 top-level banners and 13 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/GameVersion.java:44  says "three sections"; this file has 0 top-level banners and 0 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/GameVersion.java:44  says "nine sections"; this file has 0 top-level banners and 0 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/GameVersion.java:44  says "eight sections"; this file has 0 top-level banners and 0 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/GameVersion.java:44  says "nine sections"; this file has 0 top-level banners and 0 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/GameVersion.java:44  says "eight sections"; this file has 0 top-level banners and 0 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/GameVersion.java:44  says "nine sections"; this file has 0 top-level banners and 0 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/GameVersion.java:7374  says "the four banners" away from the class header; this file has 0 top-level banners, but the sentence may be about another file
+src/main/java/ham/citybuildersim/Inbox.java:820  says "the four banners" away from the class header; this file has 5 top-level banners, but the sentence may be about another file
+src/main/java/ham/citybuildersim/KeptCheck.java:4564  says "three sections"; this file has 15 top-level banners and 28 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/LabourCheck.java:866  says "the three sections"; this file has 2 top-level banners and 18 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/PassThroughCheck.java:10  says "four sections"; this file has 8 top-level banners and 8 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/SectorStatementCheck.java:24  says "the three sections"; this file has 1 top-level banners and 22 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/SectorStatements.java:9  says "three sections"; this file has 10 top-level banners and 10 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/SectorStatements.java:804  says "THREE SECTIONS"; this file has 10 top-level banners and 10 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/ui/SectorScreen.java:1568  says "three sections"; this file has 11 top-level banners and 44 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/ui/SectorScreen.java:3317  says "three sections"; this file has 11 top-level banners and 44 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/ui/SummaryScreen.java:276  says "thirteen sections"; this file has 5 top-level banners and 23 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/ui/SummaryScreen.java:802  says "The thirteen sections"; this file has 5 top-level banners and 23 in all - "sections" may mean something else here
+src/main/java/ham/citybuildersim/ui/UserInterface.java:4432  says "The four banners" away from the class header; this file has 29 top-level banners, but the sentence may be about another file
+
+0 firm findings, 257 soft. The prose and the tree agree on everything this tool can check.

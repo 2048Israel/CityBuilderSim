@@ -1,0 +1,15 @@
+Partial source09c63da full run, second rejected ordinary funding window; no terminal pass claimed.
+  panel line setup: native PAPER seeds at month 5765
+  before the line choices: the bank's book by borrower, 2.4606343111090463E19 lent to the sectors of a weighted book 1.8081476842379334E19: Real Estate 2.354e+19 (PD 0.0204, LGD 0.250); Retail 9.413e+17 (PD 0.0160, LGD 0.250); Construction 1.229e+17 (PD 0.9815, LGD 0.250); Wood Products 1.150e+15 (PD 0.5192, LGD 0.250); Freight 2.773e+14 (PD 0.1997, LGD 0.250); Food Processing 667.8 (PD 0.0160, LGD 0.250); Industry 602.3 (PD 0.0160, LGD 0.250); Agriculture 326.2 (PD 0.0160, LGD 0.250);
+  KCP1 between-month bookings paper-buyer endowment m5765: {fixture creditByWeight (actual credited return) pools=0.0, fixture creditByWeight (actual credited return) households=4.3550808832208083E17}
+KCP1 audit: pools close paper-buyer endowment m5765                      OK
+KCP1 audit: household identity closes paper-buyer endowment m5765        FAIL
+  KCP1 audit: pools close paper-buyer endowment m5765 OK: before=-5.032188094256315E16; after=-5.032188094256315E16; in=0.0; out=0.0; residual=0.0; moved=0.0
+  KCP1 audit: household identity closes paper-buyer endowment m5765 FAIL: before=3.581851053650075E16; after=4.713265988585817E17; to=0.0; from=0.0; own=4.3550808832208083E17; residual=128.0; moved=0.0
+{fixture creditByWeight (actual credited return) pools=0.0, fixture creditByWeight (actual credited return) households=4.3550808832208083E17}
+{fixture creditByWeight (actual credited return) pools=0.0, fixture creditByWeight (actual credited return) households=4.3550808832208083E17}
+fixture: native paper buyers can fund their target 1.4516936277402694E17 after creditByWeight (credited 4.3550808832208083E17) OK
+  KCP1 between-month bookings business endowment before the line choices m5765: {fixture Heavy Industry addCash pools=2.016241149639263E18, fixture Heavy Industry addCash households=0.0}
+KCP1 audit: pools close business endowment before the line choices m5765 OK
+KCP1 audit: household identity closes business endowment before the line choices m5765 OK
+  KCP1 audit: pools close business endowment before the line choices m5765 OK: before=-5.032188094256315E16; after=1.9659192686966996E18; in=2.016241149639263E18; out=0.0; residual=-256.0; moved=2.016241149639263E18

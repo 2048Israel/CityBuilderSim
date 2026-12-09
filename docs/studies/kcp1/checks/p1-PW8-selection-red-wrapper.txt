@@ -1,0 +1,20 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (99s)
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (11s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.IBQm3f/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dkeptcheck.paperOnly=true -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+suite     FAILED - NEW red: 8 line(s)
+    KeptCheck | exit 6
+    KeptCheck | KPB1: bounded paid-paper preparation causes a qualified final loss month FAIL
+    KeptCheck | KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor FAIL
+    KeptCheck | KPB1: the final loss leaves three native home offers and the world short of the planned paper FAIL
+    KeptCheck | KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers FAIL
+    KeptCheck | KPB1: sizing only the issuer leaves the real positive bank under-floor with zero paper room FAIL
+    KeptCheck | KPB1: all panel asks are prepared while the bank still has zero native room FAIL
+    KeptCheck | KeptCheck: 6 FAILED
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+box       back in 59 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      3 changed (3 of them the generated docs)

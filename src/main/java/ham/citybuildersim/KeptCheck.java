@@ -2190,10 +2190,78 @@ public class KeptCheck {
             for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) governmentPlaceNodes(child, nodes);
     }
 
+    /** KGF1's caused coverage: a wealth fold arrives and leaves in both forms, shut and open. */
+    static void governmentFoldBandProof() throws Exception {
+        System.out.println("\n--- KGF1. Government's folds follow its caused wealth bands ---\n");
+        Game town = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kept-government-bands"), null));
+        check("the band fixture has actual annual revenue", GovernmentView.of(town).annualRevenue() > 0);
+        if (!(GovernmentView.of(town).annualRevenue() > 0)) return;
+        double sound = (GovernmentView.SOUND_MIN + GovernmentView.RICH_MIN) / 2;
+        double thin = (GovernmentView.THIN_MIN + GovernmentView.SOUND_MIN) / 2;
+        double broke = GovernmentView.THIN_MIN / 2;
+        double[] years = {thin, broke, sound, sound};
+        GovernmentView.Band[] bands = {GovernmentView.Band.THIN, GovernmentView.Band.BROKE,
+                GovernmentView.Band.SOUND, GovernmentView.Band.SOUND};
+        Runnable previous = afterMonth;
+        try {
+            for (boolean panel : new boolean[]{true, false}) {
+                KeptBench bench = fx(() -> {
+                    KeptBench b = new KeptBench(town);
+                    b.narrow(panel);
+                    return b;
+                });
+                String form = panel ? "in the panel" : "wide";
+                KeptBench.Page page = fx(() -> bench.government("caused Government " + form, "Overview"));
+                int[] next = {0};
+                afterMonth = () -> {
+                    int at = next[0]++;
+                    governmentBand(town, years[at], bands[at], "Government " + form + ", draw " + (at + 1) + ", model month " + town.getMonth());
+                };
+                int changedBefore = ux20ToggleChanges;
+                ux20Held(town, bench, page, "caused Government " + form + ", Overview", (b, open) -> {
+                    next[0] = 0;
+                    governmentBand(town, sound, GovernmentView.Band.SOUND, "Government " + form + ", start " + (open ? "open" : "shut"));
+                    for (String fold : KeptBench.governmentAllFolds()) b.governmentFold(fold, open);
+                }, new int[]{0}, true);
+                check("Government " + form + ": the toggle set really changes on entering and leaving the low bands, shut and open ("
+                        + (ux20ToggleChanges - changedBefore) + " changes)", ux20ToggleChanges - changedBefore == 4);
+            }
+        } finally {
+            afterMonth = previous;
+        }
+    }
+
+    /** Use the model's wealth/revenue reads and band constants, with its explicit fixture treasury setter. */
+    static void governmentBand(Game g, double years, GovernmentView.Band expected, String label) {
+        GovernmentView before = GovernmentView.of(g);
+        g.setCashForTest(g.getCash() + years * before.annualRevenue() - before.netWealth());
+        GovernmentView now = GovernmentView.of(g);
+        System.out.printf(java.util.Locale.ROOT, "  %s: net wealth %.3f / annual revenue %.3f = %.6f years%n",
+                label, now.netWealth(), now.annualRevenue(), now.netWealth() / now.annualRevenue());
+        check(label + ": caused " + expected + " (" + now.band() + ")", now.band() == expected);
+    }
+
+    static int ux20ToggleChanges;
+
+    record Ux20Toggle(javafx.scene.control.Labeled node, boolean open) { }
+    record Ux20Toggles(Map<String, Ux20Toggle> byTitle, boolean unique, int count) { }
+
+    /** foldToggles supplies only "details <arrow> <title>"; the title is independent of order, arrow and Node identity. */
+    static Ux20Toggles ux20Toggles(KeptBench bench) {
+        List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
+        Map<String, Ux20Toggle> byTitle = new LinkedHashMap<>();
+        boolean unique = true;
+        for (var toggle : toggles) {
+            String title = toggle.getText().substring("details ".length() + 1).stripLeading();
+            if (title.isBlank() || byTitle.put(title, new Ux20Toggle(toggle, KeptBench.foldOpen(toggle))) != null) unique = false;
+        }
+        return new Ux20Toggles(byTitle, unique, toggles.size());
+    }
+
     /**
      * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
-     * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, its fold toggles
-     * the same nodes and as they were put, and the page equal to one built new.
+     * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, and its fold toggles
+     * present in both months the same nodes with their prior open state. Every current fold is as put, including a newly arriving fold; the page equals one built new.
      */
     static void ux20Held(Game g, KeptBench bench, KeptBench.Page page, String name, java.util.function.BiConsumer<KeptBench, Boolean> folds, int[] scrolls, boolean government) throws Exception {
         for (boolean opened : folds == null ? new boolean[]{false} : new boolean[]{false, true}) {
@@ -2213,7 +2281,7 @@ public class KeptCheck {
             });
             Map<String, javafx.scene.Node> first = fx(bench::shownParts);
             int toggles0 = fx(() -> bench.foldToggles().size());
-            int had = 0, same = 0, held = 0, togglesSame = 0, openKept = 0;
+            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0;
             List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>();
             for (int m = 1; m <= UX20_MONTHS; m++) {
                 Object[] r = fx(() -> {
@@ -2221,7 +2289,7 @@ public class KeptCheck {
                     javafx.scene.Node content = before == null ? null : before.getContent();
                     double v = offset(before);
                     Map<String, javafx.scene.Node> was = bench.shownParts();
-                    List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
+                    Ux20Toggles toggleWas = ux20Toggles(bench);
                     month(g);
                     if (government) ux20GovernmentDraw(bench);
                     else bench.drawKept(page);
@@ -2236,14 +2304,22 @@ public class KeptCheck {
                         if (w == e.getValue()) s++;
                         else made.add(e.getKey());
                     }
-                    List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
-                    boolean same_ = toggles.size() == toggleWas.size();
-                    for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
-                    long open = toggles.stream().filter(KeptBench::foldOpen).count();
+                    Ux20Toggles toggles = ux20Toggles(bench);
+                    if (!toggles.byTitle().keySet().equals(toggleWas.byTitle().keySet())) ux20ToggleChanges++;
+                    boolean unique = toggleWas.unique() && toggles.unique();
+                    boolean same_ = unique;
+                    int shared = 0;
+                    for (var e : toggles.byTitle().entrySet()) {
+                        Ux20Toggle previous = toggleWas.byTitle().get(e.getKey());
+                        if (previous == null) continue;
+                        shared++;
+                        same_ &= previous.node() == e.getValue().node() && previous.open() == e.getValue().open();
+                    }
+                    long open = toggles.byTitle().values().stream().filter(Ux20Toggle::open).count();
                     String lost = before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
                             : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
                             ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
-                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.size() : 0), againstNewHeld(bench, page, false), lost};
+                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.count() : 0), againstNewHeld(bench, page, false), lost, shared, unique};
                 });
                 had += (int) r[0];
                 same += (int) r[1];
@@ -2252,6 +2328,8 @@ public class KeptCheck {
                 if ((boolean) r[3]) held++;
                 else if (moves.size() < 3) moves.add("month " + g.getMonth() + ": " + r[7]);
                 if ((boolean) r[4]) togglesSame++;
+                toggleHad += (int) r[8];
+                if ((boolean) r[9]) toggleKeys++;
                 if ((boolean) r[5]) openKept++;
                 if (r[6] != null) differ.add("month " + g.getMonth() + ": " + r[6]);
             }
@@ -2265,8 +2343,11 @@ public class KeptCheck {
                     + (scrollable[0] ? ", scrolled to the middle" : ", the page fits the window") + (moves.isEmpty() ? "" : "; " + moves) + ")", held == UX20_MONTHS);
             if (scrollable[0] && held == UX20_MONTHS) scrolls[0]++;
             if (folds != null || toggles0 > 0) {
-                check(label + ": ...its " + toggles0 + " fold toggles are the same nodes after every month (" + togglesSame + " of " + UX20_MONTHS + ") and stay "
-                        + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")", togglesSame == UX20_MONTHS && openKept == UX20_MONTHS);
+                check(label + ": ...fold titles uniquely identify the toggles in both months", toggleKeys == UX20_MONTHS);
+                check(label + ": ...each fold toggle on the page both months is the same node with its prior open state (" + togglesSame + " of " + UX20_MONTHS
+                        + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")",
+                        togglesSame == UX20_MONTHS && openKept == UX20_MONTHS
+                                && (toggles0 == 0 || toggleHad > 0 && toggleHad * 2 >= UX20_MONTHS * toggles0));
             }
             check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
         }
@@ -3452,6 +3533,73 @@ public class KeptCheck {
 
         int heldBuild = fx(bench::sitesOn);
         check("the sites were held through the months: " + heldBuild + " on at the end (SITE_ROWS " + SITE_ROWS + ")", heldBuild >= SITE_ROWS);
+    }
+
+    /** KCP1: a gauge drawn with both marks, then stalled or without foreign crews, is a fresh gauge's whole layout. */
+    static void constructionGaugeProof() throws Exception {
+        System.out.println("\n--- 41b. the construction gauge lays out its hidden marks afresh ---\n");
+        fx(() -> {
+            Pane kept = constructionGaugeNode();
+            List<javafx.scene.Node> nodes = List.copyOf(kept.getChildren());
+            double[][] states = {{9, 8}, {Double.NaN, 8}, {9, Double.NaN},
+                    {Double.NaN, Double.NaN}, {9, 8}};
+            String[] names = {"both marks shown", "the queue stalled", "no foreign crews",
+                    "stalled with no foreign crews", "both marks shown again"};
+            for (int i = 0; i < states.length; i++) {
+                Pane fresh = constructionGaugeNode();
+                setConstructionGauge(kept, states[i][0], states[i][1]);
+                setConstructionGauge(fresh, states[i][0], states[i][1]);
+                List<String> was = KeptBench.signatureOf(kept), now = KeptBench.signatureOf(fresh);
+                check(names[i] + ": the kept gauge's whole signature is the fresh gauge's",
+                        was.equals(now), firstDifference(was, now));
+                check(names[i] + ": its picture is the fresh gauge's, to SHADE_LEVELS (" + SHADE_LEVELS + ")",
+                        alike(constructionGaugePixels(kept), constructionGaugePixels(fresh)));
+                check(names[i] + ": every part is the same node", nodes.equals(kept.getChildren()));
+                for (String field : List.of("now", "nowSays", "foreign", "foreignSays")) {
+                    boolean hidden = field.startsWith("now") ? Double.isNaN(states[i][0]) : Double.isNaN(states[i][1]);
+                    var member = kept.getClass().getDeclaredField(field);
+                    member.setAccessible(true);
+                    var part = (javafx.scene.layout.Region) member.get(kept);
+                    check(names[i] + ": " + field + " is " + (hidden ? "hidden at 0 x 0, at (0, 0)" : "shown and laid out"),
+                            hidden ? !part.isVisible() && part.getWidth() == 0 && part.getHeight() == 0
+                                    && part.getLayoutX() == 0 && part.getLayoutY() == 0
+                                    : part.isVisible() && part.getWidth() > 0 && part.getHeight() > 0);
+                }
+            }
+            return null;
+        });
+    }
+
+    /** The actual private gauge, reached by reflection so this fixture adds no production test API. */
+    static Pane constructionGaugeNode() throws Exception {
+        var type = Class.forName("ham.citybuildersim.ui.ConstructionScreen$Gauge");
+        var constructor = type.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        Pane gauge = (Pane) constructor.newInstance();
+        var root = new javafx.scene.layout.StackPane(gauge);
+        new javafx.scene.Scene(root, 480, 100);
+        return gauge;
+    }
+
+    /** Primitive drawer inputs deliberately cross both hidden branches; the model's calculation is not copied. */
+    static void setConstructionGauge(Pane gauge, double queue, double foreign) throws Exception {
+        var set = gauge.getClass().getDeclaredMethod("set", double.class, double.class, double.class, double.class,
+                String.class, String.class, String.class, String.class, String.class);
+        set.setAccessible(true);
+        double knee = 4, end = ConstructionBench.gaugeEnd(queue, knee, foreign);
+        set.invoke(gauge, queue, end, knee, foreign, ConstructionBench.toneHead(), "queue", "knee", "foreign", "end");
+        gauge.getScene().getRoot().applyCss();
+        gauge.getScene().getRoot().layout();
+    }
+
+    static int[] constructionGaugePixels(Pane gauge) {
+        var image = gauge.snapshot(null, null);
+        int width = (int) image.getWidth(), height = (int) image.getHeight();
+        int[] pixels = new int[2 + width * height];
+        pixels[0] = width;
+        pixels[1] = height;
+        image.getPixelReader().getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 2, width);
+        return pixels;
     }
 
     /** The construction page, with the city's sites on: the Sites tab kept, shown, reshaped by its tabs, a pick and the find box, and costed. Sections 40 to 43. */
@@ -5630,6 +5778,11 @@ public class KeptCheck {
      * the buyers' allotment; neither a refusal nor a reopening of an existing line may be mistaken for a new unfunded piece.
      */
     static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face) throws Exception {
+        return sellPiece(g, bench, paper, face, false);
+    }
+
+    /** A prior-paper fixture can ask the same native Fill it handler directly; the proceeds and settle laws are identical. */
+    static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face, boolean fillOnly) throws Exception {
         return fx(() -> {
             Map<Debt, Integer> sales = new LinkedHashMap<>();
             Map<Debt, Double> due = new LinkedHashMap<>();
@@ -5641,7 +5794,7 @@ public class KeptCheck {
             int auctions = g.getDebtManager().auctionSales(), term = Integer.parseInt(paper[1]);
             String what = paper[0] + " " + paper[1] + (paper[2].isEmpty() ? "" : " " + paper[2]);
             String said = "";
-            for (int attempt = 0; attempt < 2; attempt++) {
+            for (int attempt = fillOnly ? 1 : 0; attempt < 2; attempt++) {
                 boolean fill = attempt > 0;
                 Borrowing.Ask nativeAsk = new Borrowing.Ask(paper[0], null, term, face,
                         fill ? Auction.Cap.FILL : Auction.Cap.DEFAULT, !paper[2].isEmpty(), false);
@@ -5918,97 +6071,17 @@ public class KeptCheck {
     }
 
     /**
-     * HT1-H2: the room the panel's paper is sold into, caused. The panel is the last section and sells PAPER twice, at its
-     * entry and again before its line choices some 150 months on, into a city five centuries old. On the gate box its bank
-     * stood there at its capital minimum: the auction's bank room (Game.auctionBidders(): equity over the capital minimum
-     * less the weighted book, over Bank.RISK_CITY) read nothing, the other bidders took less than the smallest issue, and
-     * the model rightly refused the sale (isTinySale()). WHY: HT1-H's fixture found its six papers in the month count. CRL2 added two
-     * months to the shared city and all six were refused at month 6298 on the gate box (5.61e15 sold of a 1.32e16 minimum,
-     * the bank's room at face 0). The laptop's city reaches other months: KPZ1 saw them refused there at 6126, 6228 and
-     * 6286 on 0.9.255, and on 0.9.257 they sold at 6127. So the regulator eases the capital minimum to its floor, through
-     * the bank rules pane's own setter (BankRules.set(), applied at once), and the bank bids again. A regulator does this to
-     * give banks room for the treasury's paper; the Fed took Treasuries out of the leverage ratio in April 2020 for the same
-     * reason. It stays eased for the rest of the section, which nothing follows.
+     * Cause the full paper batch's room through eligible households and debt-free businesses (KPB1).
+     * Native quotes must cover every ask after pending allocations. The bank's capital minimum stays as it was;
+     * a bank below even its floor need not recapitalise for the other buyers to fund the panel's paper.
      *
-     * ...AND WHERE THE FLOOR LEAVES IT NONE, THE CITY BUYS ITS PREFERRED (MED2, 2026-12-04). On MED2's path the bank stood under
-     * even the floor at the panel's entry: equity 1.19e18 against a weighted book of 4.93e19 at month 6133 on the gate box (2.4%,
-     * the floor 4%), 1.39e18 against 4.86e19 at 6132 on the laptop, so the eased minimum read no room either. A bank under its
-     * minimum asks the city for preferred (Bank's A STANDING BANK UNDER ITS MINIMUM ASKS FOR PREFERRED, TARP's term sheet), and
-     * in this city no player answers, so the offer waits. The city buys it, as the Bank tab's button does
-     * (Game.acceptPreferredOffer()): up to 3% of the book, Tier 1 capital, and the bank bids again. The treasury is given the
-     * price first, since the funding page would raise it on the paper this bank cannot yet bid for, and so ends with the cash
-     * it had, which sellPaper()'s asks are sized by.
-     *
-     * <p>UX22: and where the preferred leaves it short, or none is on offer, the bank sells new shares for what the room
-     * still lacks, through the model's own offer (Game.capitaliseBank(): Equity.offer, the households first out of their
-     * savings and the world for the rest, then Bank.injectCapital(home, abroad), so the shares are issued and the balance of
-     * payments reads the world's part), as a bank under its floor is made to raise capital (in 2008 Barclays sold its new
-     * shares to Qatar's and Abu Dhabi's funds). WHY: UX22 made
-     * the central bank's Income, Balance sheet and Money one page, Inflation &amp; trust a card and Trade's six pages four, so
-     * the sections that walk the Bank's and Trade's pages play a month a page fewer, and the panel is entered at another
-     * month: at 5711 on the laptop on 0.9.272 where main's was 6129, the bank stood on 1.3% of its weighted book, 0 of room
-     * at the 4% floor (before MED2's preferred). Where the floor or the preferred leaves room, nothing is sold. Every caller
-     * takes this one route: sections 60 (LE1's), 71, the panel's entry (its six and its longest Term and Linked), and the line choices (REV-LE1: whichever landed second
-     * moved both). The preferred's price is given on a cash of no less than nothing (UX22's dry run on 0.9.275: an overdrawn
-     * treasury given only cash + size was refused), the cash put back after, and both printed.
-     *
-     * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
-     * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
+     * @param sales the complete number of sales at sellPaper()'s ask
+     * @return the unchanged capital minimum, for existing callers that restore it after their section
      */
     static double roomForThePanelsPaper(Game g, String at, int sales) throws Exception {
         return fx(() -> {
-            Bank bank = g.getBank();
-            BankRules rules = bank.rules();
-            BankRules.Dial dial = BankRules.Dial.CAPITAL_MINIMUM;
-            double was = rules.get(dial), before = g.auctionBidders().bankRoomFace();
-            rules.set(dial, dial.min);
-            double after = g.auctionBidders().bankRoomFace();
-            double need = sales * Math.max(g.minimumIssueSize() * 3, g.getCash() / 40);
-            System.out.println("  " + at + ", month " + g.getMonth() + ": the bank's room for the city's paper " + before
-                    + " at a capital minimum of " + was + ", " + after + " at " + rules.get(dial) + "; equity " + bank.equity()
-                    + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
             printBankPath(g, at);
-            String preferred = "";
-            if (after < need) {
-                boolean pending = g.isPreferredOfferPending();
-                double size = g.preferredOfferSize(), cash = g.getCash();
-                boolean bought = false;
-                double room = Double.NaN;
-                if (pending && size > 0) {
-                    // UX22 (its dry run on 0.9.275): the price on top of no less than nothing; cash + size left a treasury
-                    // that was overdrawn short of it, and the purchase was refused. Put back after, as the cash was.
-                    g.setCashForTest(Math.max(0, cash) + size);
-                    room = g.discretionaryRoom();
-                    bought = g.acceptPreferredOffer();
-                    g.setCashForTest(cash);
-                }
-                after = g.auctionBidders().bankRoomFace();
-                preferred = ", the floor leaving it none, its preferred " + (bought ? "bought" : pending ? "refused" : "not on offer");
-                System.out.println("  " + at + ": the bank under even the floor; its offer " + (pending ? "waits" : "does not wait") + ", "
-                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after : "")
-                        + "; the treasury's cash " + cash + ", its room to pay " + room + " with the price given it");
-            }
-            // UX22: what the room still lacks, new shares offered through the model's own path (Game.capitaliseBank(), REV-UX22 3).
-            // The room is (equity / minimum - weighted book) / RISK_CITY less the bank's pending bids: the equity that covers the
-            // need, read again after each offer, since the pending bids are not the fixture's to read. An offer that raises
-            // nothing ends it: the world would not fund this bank, and the check says so.
-            double sold = 0;
-            for (int i = 0; i < 3 && after < need && !bank.isInsolvent(); i++) {
-                double lacks = after > 0
-                        ? bank.capitalMinimum() * Bank.RISK_CITY * (need - after)
-                        : bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need) - bank.equity();
-                double raised = g.capitaliseBankForTest(Math.max(0, lacks) * 1.01 + 1);
-                if (!(raised > 0)) break;
-                sold += raised;
-                after = g.auctionBidders().bankRoomFace();
-            }
-            if (sold > 0) {
-                System.out.println("  " + at + ": " + sold + " of new shares sold (Equity.offer: the households first, the world for the rest): equity "
-                        + bank.equity() + ", the room " + after);
-            }
-            check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
-                    + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
-            return was;
+            return KeptPaperFixture.room(g, at, sales);
         });
     }
 
@@ -13654,6 +13727,24 @@ public class KeptCheck {
         if (down != null) {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
+        }
+        boolean paperOnly = Boolean.getBoolean("keptcheck.paperOnly");
+        try {
+            if (!paperOnly) {
+                constructionGaugeProof();
+                governmentFoldBandProof();
+            }
+            KeptPaperFixture.proof();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            Platform.exit();
+            System.exit(Math.max(1, fails));
+            return;
+        }
+        if (paperOnly || Boolean.getBoolean("keptcheck.kcp1Only")) {
+            System.out.println(fails == 0 ? "KeptCheck: caused KCP1 fixtures ALL OK" : "KeptCheck: " + fails + " FAILED");
+            Platform.exit();
+            System.exit(fails);
         }
         governmentPlaceProof();
         Game g = playedCity(GameFiles.scratch("keptcheck"));

@@ -1,0 +1,7 @@
+{
+    "pid":  16964,
+    "parent":  31168,
+    "created":  "2026-12-09T06:36:09.9729060-04:00",
+    "stopped":  "2026-12-09T06:38:00.7816291-04:00",
+    "reason":  "PW8 ensemble preempted box; stop the owned serial laptop fallback so the final selected evidence can be rerun on the box."
+}

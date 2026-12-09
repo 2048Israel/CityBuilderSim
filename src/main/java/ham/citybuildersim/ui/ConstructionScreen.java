@@ -397,16 +397,22 @@ final class ConstructionScreen {
             fill.resizeRelocate(0, TOP, Double.isNaN(queue) ? w : at(queue, w), BAR_BAND);
             knee.resizeRelocate(Math.round(at(kneeAt, w)) - 1, TOP - 3, 2, BAR_BAND + 6);
             if (!Double.isNaN(foreignAt)) foreign.resizeRelocate(Math.round(at(foreignAt, w)) - 1, TOP - 3, 2, BAR_BAND + 6);
+            else foreign.resizeRelocate(0, 0, 0, 0);
             if (!Double.isNaN(queue)) {
                 double x = Math.round(at(queue, w));
                 now.resizeRelocate(x - 1, TOP - 5, 3, BAR_BAND + 10);
                 double nw = nowSays.prefWidth(-1);
                 nowSays.resizeRelocate(Math.max(0, Math.min(w - nw, x - nw / 2)), 0, nw, ROW);
+            } else {
+                // A hidden mark and its empty label have a fresh gauge's layout (KCP1).
+                now.resizeRelocate(0, 0, 0, 0);
+                nowSays.resizeRelocate(0, 0, 0, 0);
             }
             double[] rowEnd = {-1e9, -1e9};
             below(zero, 0, rowEnd);
             below(kneeSays, at(kneeAt, w), rowEnd);
             if (!Double.isNaN(foreignAt)) below(foreignSays, at(foreignAt, w), rowEnd);
+            else foreignSays.resizeRelocate(0, 0, 0, 0);
             below(end, w, rowEnd);
         }
 

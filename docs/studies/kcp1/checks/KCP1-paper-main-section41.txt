@@ -1,0 +1,7 @@
+--- 41: the construction page, the kept page against a page built new, and its pixels ---
+the kept page's signature equals the new page's at every month (0 differ) OK
+  3 of 3 months the very same pixels
+the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS (3) OK
+one figure made wrong on the kept page ("0") parts its signature from the new page's OK
+...and its picture                                                       OK
+...and the next kept draw sets it right again                            OK
