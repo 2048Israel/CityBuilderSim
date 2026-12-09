@@ -47,9 +47,12 @@ final class KeptBondMarket {
         return FundView.search(g, "", "All").size();
     }
 
-    /** A bond page's premise: LASTING lasting bonds, one the world or the bank holds and the fund does not, and more than `listed` securities in Search. */
-    static boolean holds(Game g, int listed) {
-        return lasting(g) >= LASTING && heldOutside(g) && listed(g) > listed;
+    /**
+     * A bond page's premise: `bonds` lasting bonds (section 60 and the panel LASTING, 62's buy and KF63's seller one), one the world or the
+     * bank holds and the fund does not, and more than `listed` securities in Search.
+     */
+    static boolean holds(Game g, int bonds, int listed) {
+        return lasting(g) >= bonds && heldOutside(g) && listed(g) > listed;
     }
 
     /**
@@ -128,14 +131,14 @@ final class KeptBondMarket {
     }
 
     /**
-     * Issues until the premise holds (holds(g, listed)), each a minimum-size issue of issuer(g) at its quote, the bank's room caused
+     * Issues until the premise holds (holds(g, bonds, listed)), each a minimum-size issue of issuer(g) at its quote, the bank's room caused
      * first where it is what the book lacks (bankRoom); the number sold. It sells nothing where the market already holds the premise. It
      * stops when an issue raises nothing, or when the world's and the bank's part is all that is missing and the issue gave them none.
      */
-    static int cause(Game g, String at, int listed) {
+    static int cause(Game g, String at, int bonds, int listed) {
         int sold = 0, offerings = 0, before = lasting(g), listedBefore = listed(g);
-        String key = holds(g, listed) ? null : issuer(g);
-        while (key != null && sold < MOST_ISSUES && !holds(g, listed)) {
+        String key = holds(g, bonds, listed) ? null : issuer(g);
+        while (key != null && sold < MOST_ISSUES && !holds(g, bonds, listed)) {
             double face = g.minimumIssueSize();
             if (!quoted(g, key, face)) {
                 System.out.println("  KBM1 " + at + ": no funded quote; " + bids(g, key, face));
@@ -146,13 +149,13 @@ final class KeptBondMarket {
             if (bond == null) break;
             sold++;
             boolean outside = bond.world() > FundLedger.DUST || bond.bank() > FundLedger.DUST;
-            if (!outside && !heldOutside(g) && lasting(g) >= LASTING && listed(g) > listed) break;
+            if (!outside && !heldOutside(g) && lasting(g) >= bonds && listed(g) > listed) break;
         }
-        boolean holds = holds(g, listed);
+        boolean holds = holds(g, bonds, listed);
         System.out.println("  KBM1 " + at + " at m" + g.getMonth() + ": " + sold + " native issues by " + key + " (" + offerings
                 + " of the bank's offerings before them); lasting bonds " + before + " -> " + lasting(g)
                 + ", one held by the world or the bank and not the fund: " + heldOutside(g) + ", securities listed " + listedBefore + " -> " + listed(g));
-        KeptCheck.check("fixture: " + at + "'s bond market has " + LASTING + " bonds running past " + LASTS
+        KeptCheck.check("fixture: " + at + "'s bond market has " + (bonds == 1 ? "a bond" : bonds + " bonds") + " running past " + LASTS
                 + " months, one the world or the bank holds and the fund does not"
                 + (listed > 0 ? ", and more than " + listed + " securities listed" : "")
                 + (sold > 0 ? " (" + sold + " native issues by " + key + ")" : ""), holds);

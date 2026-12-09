@@ -5931,7 +5931,7 @@ public class KeptCheck {
 
         // The bond market: every bond a row of its table and a bond's levels opened (each has to add to the page), and the book of a bond, two of the largest.
         // KBM1: the market caused, not found (MED4's path had no business bonds here): native issues until two bonds outlast the sections.
-        fx(() -> KeptBondMarket.cause(g, "section 60", 0));
+        fx(() -> KeptBondMarket.cause(g, "section 60", KeptBondMarket.LASTING, 0));
         List<Integer> bonds = fx(bench::bondIdsLasting);
         System.out.println("  " + bonds.size() + " businesses' bonds outstanding; the book of the two that fall due last (they outlast the section), and every issue a row of the table");
         List<Choice> market = new ArrayList<>();
@@ -6331,7 +6331,7 @@ public class KeptCheck {
 
             // The bond market: the issues by due date, words asked of them, and a bond's book with its levels and its picker's words.
             // KBM1: the market caused, not found (MED4's path had none in the panel at m5606).
-            fx(() -> KeptBondMarket.cause(g, "the panel's section 60", 0));
+            fx(() -> KeptBondMarket.cause(g, "the panel's section 60", KeptBondMarket.LASTING, 0));
             List<Integer> bonds = fx(bench::bondIdsLasting);
             check("fixture: there are bonds to open in the panel (" + bonds.size() + ")", !bonds.isEmpty());
             List<Choice> market = new ArrayList<>();
@@ -6922,14 +6922,14 @@ public class KeptCheck {
         // A bond the fund holds, its page from Portfolio and from Search, first: while the rule is held still the fund's bonds only fall due
         // (FB6's played city held none by the security pages below), so it is the bond held that runs longest as the hold begins, and it must
         // run past the month after its second page (KF63). KBM1: a lasting bond in the fund's reach, for the buy below, is the market's caused.
-        fx(() -> KeptBondMarket.cause(g, "section 62", 0));
+        fx(() -> KeptBondMarket.cause(g, "section 62", 1, 0));
         String bond = lastingBond(g, lots, List.of());
         if (bond == null || monthsLeft(g, bond) <= 2) {
             // FS5 (KP5-N): a bond held is caused, not found - on OP1's city the fund held no lot and the watch had no bond. The bond in the fund's
             // reach that runs the longest is bought through the model, as the ticket's button buys, and its month played with the rule held still.
             // KBM1: the one the world or the bank holds, bought at its model price for half of what that holder holds; when no seller came in
-            // its month the holder sells into the hand's bid on the bond's own book, as KF63's does (settleFundBid), so it fills whole and
-            // leaves no open BUY for the held watch below.
+            // its month the holder sells into the hand's bid on the bond's own book, as KF63's does (settleFundBid), so it fills whole; the
+            // next month's step withdraws the order and closes its row (TreasuryFund.closePosted), so no BUY is open for the held watch below.
             String reachBond = soldBond(g, fx(bench::fundSecurities), lots);
             if (reachBond != null) {
                 fx(() -> quietly(() -> {
@@ -6943,6 +6943,7 @@ public class KeptCheck {
                     TreasuryFund.HandOrder bid = null;
                     for (TreasuryFund.HandOrder o : g.getFund().getPosted()) if (o.bond() && o.buy() && o.bondId() == id) bid = o;
                     if (bid != null && bid.filled() < bid.units()) settleFundBid(g.getBondMarket(), g.getBondMarket().bond(id), bid);
+                    month(g);
                     return null;
                 }));
                 lots = fx(bench::fundHoldings);
@@ -7076,7 +7077,7 @@ public class KeptCheck {
                 + lotsAfter.size() + (bought.isEmpty() ? "" : "; new " + bought) + ")", bought.isEmpty());
 
         // KBM1: the bond the hand bids for below, held by the world or the bank and not the fund, is the market's caused.
-        fx(() -> KeptBondMarket.cause(g, "KF63", 0));
+        fx(() -> KeptBondMarket.cause(g, "KF63", 1, 0));
         // KF63 (PO1-notes: "a newly settled holding exposing book fields must receive deliberate coverage"; the 88.7% red was a lot settling
         // while its page was watched): the rule let go for one month, on Portfolio with every row that folds open, so that its buys settle
         // holdings the fund did not hold; then held again, and the months after it counted - Portfolio with the rows it settled, a settled
@@ -7291,7 +7292,7 @@ public class KeptCheck {
      * KBM1 it copied an existing bond's issuer and coupon, so on MED4's empty market it sold nothing). Returns how many it sold.
      */
     static int searchPagesLong(Game g, int rows) throws Exception {
-        return fx(() -> KeptBondMarket.cause(g, "Search", rows * 2));
+        return fx(() -> KeptBondMarket.cause(g, "Search", 1, rows * 2));
     }
 
     /**
