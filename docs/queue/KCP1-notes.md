@@ -414,6 +414,24 @@ verdict is required before handoff. No shared Kept/Pieces production
 method, tolerance, conservation or save law changed. Native buyer fixtures
 must be rerun after merging LP1 if its capital change ships before handoff.
 
+The final pick's full KeptCheck closed at 11:14:13.620 UTC: **ALL OK,
+zero assertion reds, both new and admitted-known**. The log is 1,100,709
+bytes / 11,484 lines. Its complete leading causal block has 161 visible
+OK assertions (Gauge 35, Government 31, native paper 95), with zero FAIL.
+It is committed, with source-log hash/provenance and terminal result, as
+`docs/studies/kcp1/checks/pick-kept-causes.txt`; the cut is before source
+line 241's ordinary disappearing-Revenue-row section. These are visible
+log counts, not a claim that no assertions execute inside quiet months.
+
+Both ordinary Government forms and the main construction/paper sections
+are green too. KPB1's under-floor/live-line premise holds through m1348;
+the independent bank-share control at m1248 pays 309,767.6774 and restores
+18,389,420.7097 room against the 9,194,710.3549 eight-ask reserve. KeptSizes
+and KeptText also finished ALL OK. KeptTiming is **SKIPPED in soft timing**,
+so no hard timing verdict is claimed. No shared production Kept/Pieces
+method changed, and no timing budget was raised. The full selection and
+UiSteady are still pending at this record.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
