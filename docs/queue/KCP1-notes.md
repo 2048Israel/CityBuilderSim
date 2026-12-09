@@ -115,8 +115,19 @@ The gauge sequence is (queue, foreign tick) = (9, 8), (NaN, 8),
 Government fixture uses 1.25 years of annual revenue for SOUND, .3 for
 THIN and .05 for BROKE, derived from GovernmentView's own band constants.
 Both forms cause four toggle-set changes across their shut/open cases.
-Exact causal months/geometry and the helper's independent reading are
-recorded below once its report lands.
+The first failing hidden mark, on "the queue stalled", is at (153, 13),
+3 x 20 on the kept gauge; a fresh gauge has (0, 0), 0 x 0. The next
+divergent signature line is its label. This causes the residual layout
+fault directly rather than assuming the nightly's played city crosses it.
+
+The red Government starts are SOUND at net wealth / annual revenue:
+panel shut 348.925 / 279.140, panel open 363.600 / 290.880,
+wide shut 389.000 / 311.200, wide open 397.038 / 317.630, each 1.25 years.
+The old toggle-count law holds only 2 of 4 redraws in every case while
+the requested fold state holds 4 of 4. That raw red log predates the
+model-month diagnostic; the green replay records the actual dates and
+all .3/.05/1.25-year transitions. It is not evidence that the old played
+city's 25-month construction failure still occurs on current main.
 
 The helper independently read the first replay: **11 gauge failures and
 4 Government failures**, panel/wide and shut/open, the old identity/count
@@ -180,11 +191,15 @@ The final pick is recalculated after KPB1 integration.
 The retained box `~/.cbs-nightly.log`, copied to
 `target/KCP1-nightly-latest.log`, identifies main `b9c7f40bb` / 0.9.306
 and timing run `/home/jerus/.cbs-timing/gatebox/2026-12-09-b9c7f40bb-bGA3ExKS`.
-The helper found a generic known-red KeptCheck summary but no detailed
-construction/Government/paper rows there. The deleted nightly clone
-cannot supply them; the required `cbs-nightly-bwzEFzn6` Kept log was
-requested from the orchestrator. This is distinct from the independent
-caused red/green replay evidence above.
+The orchestrator located tonight's tier verdict at lines 833-837:
+KeptCheck 793.5 s, exit 2, exactly two failures, both KPB1: bank room
+for eight entry sales, then PAPER's books holding 0 of 6 kinds. Section
+41 ran and was green there. Government Overview was not reached because
+paper setup aborts first; its absence is not a passing result. The
+nightly clone and raw Kept log have been removed. The laptop's untouched
+main construction comparison follows before the final KCP1 decision.
+This is distinct from the residual hidden-gauge defect in the caused
+red/green drawer fixture above.
 
 Final checks, caused red/green evidence, unchanged eight-file default
 playtest trace proof, pick and review handoff are recorded here as completed.
