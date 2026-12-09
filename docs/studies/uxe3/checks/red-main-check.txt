@@ -3,7 +3,7 @@ compile   OK (75s)
 box       UXE3's check runs on gatebox
 data      cbs.earth already set; cbs.world already set;
 compile   OK (11s)
-NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.dK47vl/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.dK47vl/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
 suite     FAILED - NEW red: 4 line(s)
     DrawnEdgeCheck | exit 1
     DrawnEdgeCheck | the young town debt-bearing at 1536x864, quick build right (2 advised, 1 last shown): all inside its own wing, none cut, none over words FAIL  [the left wing: Column [688, 798, 68 x 34] past the wing [402, 784, 352 x 72]]
