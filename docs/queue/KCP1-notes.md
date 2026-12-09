@@ -866,6 +866,38 @@ Native eligibility and closure remain untested at adoption. The new
 focused check launches at 12:45:30 (16492, admission 39.41%), while the
 box reports free, fixture blob `4df64eee3`, root `f853e6d78` plus that diff.
 
+The final focused box fixture is green: `p1z-green`, child/wrapper 0,
+39 s harness / 56 s box return, 21 paired checkpoints (42 unique identity
+assertions), 13 native months (606-614, 1245-1248), all post-strike guards
+and exact elapsed-month coverage. One native Retail subscription at m1247
+pays 23,598.31394005024 from households, abroad zero; issuer cash rises
+92.87778690319206->23,691.19172695343 and HH shares
+223,934.302697558->6,006,043.854164792. Native offering means fall
+23,598.31394005024->16,686.01764598538, while bank equity
+1,907.2822756092064, its home capital 25,010.11785930358, abroad capital,
+weighted book, shares, rule and completed month remain unchanged.
+Original pool/HH residuals -1.6007106751203537e-10 and
+-4.3655745685100555e-11 close. Both strict final floor/zero-room and
+three-offer/world-short laws pass, as do all eight paper sales/settles.
+The high-scale real payer still pays 1.3194139533312e13 with ULP
+.001953125 above unchanged CENT .0002588346384297842. The scratch
+advisor counter is actually 0->23, then restored to 0.
+
+The same-source boxed mutation (`p1z-mutation`, launcher 9356, admission
+44.42%) fails exactly one unique assertion, issuer pooled money at m1247:
+before 2,482,157.778285162, after 39,804,401.64707448, declared in/out zero,
+residual **37,322,243.86878932**, moved zero. Child exit 1, wrapper 4;
+every other identity and native/payer/scale law passes. Raw focused logs,
+wrappers and suites are `checks/p1-final-{green,mutation}-*`; the reader's
+complete unfiltered evidence is retained too. These are expected mutation
+reds, not known-red admissions. Stale is 0 firm / 258 soft in both runs.
+
+The default full box rerun starts at 12:53:01, launcher 28524, admission
+43.12%, source `39383f1d4` plus generated maps, fixture blob `4df64eee3`.
+It has no paperOnly/mutation flag. Main is still .307 (`8b0fd2d2c`, code
+`e3c9ca810`) at the fetch immediately before this run. Its terminal and
+the ordinary-city/Wood restoration remain required before mends.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical

@@ -2,9 +2,9 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,006 constants in 818 files.**
+**9,008 constants in 818 files.**
 
-## model (3551 constants)
+## model (3553 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -2705,6 +2705,13 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 29 | `InterimLoan.TYPE` | `"INTERIM-LOAN"` | The type a save carries it under; Game's load reads it back as this class. |
+
+### KeptPaperFixture.java ([map](map/KeptPaperFixture.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 15 | `KeptPaperFixture.ISSUER_CASH` | `40_000_000` | The issuer endowment: the selector must budget the same eight asks before this cash is actually granted. |
+| 16 | `KeptPaperFixture.PANEL_SALES` | `KeptCheck.PAPER.length + 2` |  |
 
 ### KidneyPool.java ([map](map/KidneyPool.md))
 

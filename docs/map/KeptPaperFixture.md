@@ -1,4 +1,4 @@
-# KeptPaperFixture.java - 543 lines · 24 methods · 2 constants · model
+# KeptPaperFixture.java - 620 lines · 26 methods · 2 constants · model
 
 `ham/citybuildersim/KeptPaperFixture.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY: a bank below even the regulator's floor can legitimately sell too few new shares; a page's
 > paper fixture must also cause the households' and debt-free firms' room, rather than recapitalise it.
 
-**Uses:** [KeptCheck](KeptCheck.md) (70), [MoneyAudit](MoneyAudit.md) (20), [Game](Game.md) (19), [Sectors](Sectors.md) (19), [Auction](Auction.md) (17), [Debt](Debt.md) (11), [Equity](Equity.md) (10), [Bank](Bank.md) (9), [BankRules](BankRules.md) (6), [BusinessDebtManager](BusinessDebtManager.md) (5), [DebtQuote](DebtQuote.md) (5), [KeptBench](KeptBench.md) (4), [Sector](Sector.md) (3), [Borrowing](Borrowing.md) (3), [CapitalFlows](CapitalFlows.md) (3), [LongPlaytest](LongPlaytest.md) (2), [OutwardInvestment](OutwardInvestment.md) (2), [Household](Household.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [LongTermBond](LongTermBond.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [TreasuryLine](TreasuryLine.md) (1), [DebtManager](DebtManager.md) (1), [GameFiles](GameFiles.md) (1)
+**Uses:** [KeptCheck](KeptCheck.md) (72), [Game](Game.md) (20), [MoneyAudit](MoneyAudit.md) (20), [Sectors](Sectors.md) (20), [Auction](Auction.md) (17), [Equity](Equity.md) (16), [Debt](Debt.md) (11), [Bank](Bank.md) (10), [BankRules](BankRules.md) (6), [BusinessDebtManager](BusinessDebtManager.md) (5), [DebtQuote](DebtQuote.md) (5), [KeptBench](KeptBench.md) (4), [LongPlaytest](LongPlaytest.md) (3), [Sector](Sector.md) (3), [Borrowing](Borrowing.md) (3), [CapitalFlows](CapitalFlows.md) (3), [OutwardInvestment](OutwardInvestment.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [Household](Household.md) (2), [DebtManager](DebtManager.md) (2), [LongTermBond](LongTermBond.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [TreasuryLine](TreasuryLine.md) (1), [EconomyManager](EconomyManager.md) (1), [GameFiles](GameFiles.md) (1)
 
 **Used by (1):** [KeptCheck](KeptCheck.md)
 
@@ -31,7 +31,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11 | 533 | **type** `final class KeptPaperFixture` | Native buyer liquidity for KeptCheck's paper, and a completed RE-loss month that tests it (KPB1). |
+| 11 | 610 | **type** `final class KeptPaperFixture` | Native buyer liquidity for KeptCheck's paper, and a completed RE-loss month that tests it (KPB1). |
 | 12 | 1 | `private KeptPaperFixture()` |  |
 | 23 | 33 | **type** `private static final class FundingWindow` | Between-month fixture money has no production month line: declare it separately, never by rebasing a month's opening or subtracting a measured residual. |
 | 30 | 6 | `FundingWindow(Game game, String at)` _(in KeptPaperFixture.FundingWindow)_ |  |
@@ -53,8 +53,10 @@
 | 313 | 16 | `static void matureBorrower(Game g)` | Insured young-city mortgages are the treasury's loss; first grow a native uninsured RE book large enough to test the bank. |
 | 331 | 15 | `static boolean fundingIsShort(Game g)` | The native bank's funding test, after an actual loss: three home offers cannot fill it and the world will not. |
 | 348 | 36 | `private static java.util.Set<Debt> buyPriorPaper(Game g, KeptBench bench) throws Exception` | One bounded batch of real pending household purchases, to settle at the next audited loss month. |
-| 386 | 42 | `static void scarceBankMonth(Game g, KeptBench bench) throws Exception` | Select a real completed loss month only when paid paper causes BOTH strict final premises. |
-| 430 | 27 | `static void worldControl(Game g)` | Separate native world control: use the real month and GDP, and wait real played months for an existing panic. |
-| 459 | 24 | `static void bankControl(Game g)` | Fund actual eligible subscribers, then sell newly issued bank shares; there is no direct bank capital fallback. |
-| 485 | 58 | `static void proof() throws Exception` | Called by default KeptCheck and its focused mode: unchanged proceeds/settles/holders/lifetime laws, after a caused bank loss. |
+| 386 | 76 | `private static void buyNonbankShares(Game g)` | Pay a listed nonbank issuer through Game.consider()'s native offer/receipt route, without another month. |
+| 464 | 24 | `static void scarceBankMonth(Game g, KeptBench bench) throws Exception` | Keep the original three audited loss months and paid paper; cause the remaining shortage after the final loss. |
+| 490 | 27 | `static void worldControl(Game g)` | Separate native world control: use the real month and GDP, and wait real played months for an existing panic. |
+| 519 | 24 | `static void bankControl(Game g)` | Fund actual eligible subscribers, then sell newly issued bank shares; there is no direct bank capital fallback. |
+| 545 | 15 | `static void proof() throws Exception` | Called by default KeptCheck and its focused mode: unchanged proceeds/settles/holders/lifetime laws, after a caused bank loss. |
+| 562 | 58 | `private static void paperProof() throws Exception` | The owned scratch city, with its played preparation audited independently of the ordinary city. |
 
