@@ -169,7 +169,8 @@ Both were red on b9fe401e1 too, so the mends did not cause them; the ALL pick th
   chain closed (Agriculture m1646, Food Processing m1803, Materials m1807, Automotive m1845, Industry m2244) and
   Manufacturing imports all six inputs. The fixture now runs where a city has the condition, notes the city
   without it, and asserts it ran on one (the young town does). Traced by a helper's probe on both trees, matched to
-  the digit (target/lp1-sp-probe).
+  the digit (target/lp1-sp-probe). PW8 (0.9.307) folded the same fixture the same way on main; the merge takes
+  main's text (a06def0b4).
 - **For the 80 to judge:** the big city's home chain closes on both platforms on LP1's path (two samples; main's
   path closes Materials and Automotive late too). The ensemble against the baseline is the measure of whether LP1
   thins industry. The laptop's LP1 city ends bigger than main's (118,579 people against 53,765), the box's smaller.
