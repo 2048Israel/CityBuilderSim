@@ -1,0 +1,5 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.R0GRKN/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1
+
+27 harnesses run in 3810s: 27 passed, 0 failed
+display: monocle: 17 display harnesses started, none can skip here (red if the toolkit cannot start): BooksPanelCheck, BorrowScreenCheck, ChartFitCheck, FrameCheck, KeptCheck, KeptSizesCheck, KeptTextCheck, KeptTimingCheck, MapCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SankeyCheck, SectorPictureCheck, StepsCheck, ToastCheck, UiSteadyCheck
+2 timing assertions SOFT, not counted (-Dcbs.timing=soft): MapCheck 2

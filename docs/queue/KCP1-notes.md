@@ -5,6 +5,12 @@ The three queue rows and HO2 notes 8, KLB1 notes 4-5 and MA3 notes 4 are
 the requirement. This batch changes interface and tests only; no model or
 save change is authorized. PW8 and LP1 own the neighboring model and screens.
 
+Outcome: untagged interface/test mend. Final `--pick` exit 0: 27 passed,
+0 failed; full KeptCheck ALL OK and UiSteady's 210 pages all steady.
+The final source also passed `--fast`; Stale has 0 firm findings. All
+eight raw default trace CSVs are byte-identical. The provisional ship
+file requests the brief's stranger review of the restated fold law.
+
 ## Account against main
 
 KLB1 already fixed empty labels' text bounds, but its notes identify a
@@ -440,8 +446,9 @@ stdout. All sixteen `governmentBand` callbacks therefore execute and
 assert their native bands, but their ratios/month labels are discarded.
 `check` increments `checks` and `fails` before printing; `fails` is never
 reset, so the terminal ALL OK includes those hidden assertions. Government
-has 47 executed checks here (31 visible +16 quiet), not just 31. The whole
-leading fixture block has 177 executed checks, of which 161 are visible.
+has 47 executed checks here (31 visible +16 quiet), not just 31. Those
+callbacks add sixteen executed checks to the 161 visible lines; no total
+is inferred for other quiet model callbacks.
 
 The isolated Government town is not the ordinary page city. Its source
 setup starts at `FOUNDING_MONTH=1` and runs 3+4+5+6 one-month steps, so its
@@ -453,6 +460,68 @@ toggle-set changes per form corroborate both entry and exit. The ordinary
 page starts wide 2610/2635/2660 and panel 4207/4232/4257 do not date this
 fixture. No logging/scaffolding change is needed to establish that its
 band checks execute; the complete original prefix remains the evidence.
+
+### Closed final selection and review handoff
+
+Final `./batch-check.sh --pick`: **exit 0**, 27 passed / 0 failed in
+3810 s, box return 3827 s, local compile 41 s / box compile 11 s, Stale
+0 firm / 257 soft, tree clean. The 24 picked names also match BridgeMap,
+CentralBank and YoungBank, giving 27 actual harnesses. No new or admitted
+assertion red was used; `used-reds.txt` is empty. The reservation was
+renewed for ten minutes near the end, then released by the wrapper.
+Launcher 21036 and MSYS 35128 have closed. Admission was 44.93% at launch,
+45.13% in the compile guard. No helper or check job remains after the
+final verdict reader ends; its report recommends no mend or rerun.
+
+UiSteady: **all OK, 210 pages**, move/rebuild/grow/place-loss all 0,
+Prism renderer faults 0. Kept: **ALL OK**, including ordinary construction
+at m1290 (4800/4800 retained nodes over 25 redraws), signature, pixels and
+repair. MoneyPages: **all OK**, including its first-income growth guard,
+renderer faults 0. LongPlaytest: **all checks passed**, 2405 logged months
+in 261 s. KeptSizes, KeptText, BooksPanel, BorrowScreen, ChartFit, Frame,
+HousingChoice, MoneyWords, NewUnit, ResearchView, Sankey, SaveFile,
+SectorPicture, SectorsView, Steps, Timing and Toast all pass too.
+
+The stock runner's `-Dcbs.timing=soft` reports two MapCheck timing
+observations, not counted: 518 ms and 589/927 ms against 500 ms limits.
+Map correctness passes; its screen rendering and KeptTiming are skipped
+in soft mode. The suite's exit-0 count is not a hard timing verdict.
+All 17 display harnesses started on Monocle, with no unavailable-toolkit
+skip. No tolerance or budget was edited; this batch changes no shared
+production Kept/Pieces method, so the brief's special shared-piece hard
+timing condition does not apply.
+
+Retained records: `docs/studies/kcp1/checks/pick-final{,-suite}.txt`,
+`pick-final-provenance.json`, `pick-final-kept-timing.txt` and the explicit
+UiSteady tail excerpt. Full original logs are in
+`target/KCP1-final-pick2/`. That folder also contains an older copied
+ConstructionPageCheck log from the separate focused run; it is not one
+of this selection's 27. Its earlier 180 green assertions are recorded
+separately above. The full Kept log's SHA-256 matches the leading-proof
+capture's source hash.
+
+This was box check `check-KCP1.R0GRKN`, tested snapshot
+`fa5c931d1a5c552a9b3051c5a44a8493e41b30af` (parent `9fa1657e1`), base
+`7de59e26dc48685306b750f3c71a56d41fdab05e`. It is a named-check run,
+not a reusable gate/dry-run folder. Git verifies its entire `src` tree
+equals final source commit `13becf6d9` and current HEAD; later changes are
+records only. Since trace checkpoint `c13337025`, the only source changes
+are KeptCheck and its test-only KeptPaperFixture. The byte-identical trace
+therefore still proves the final model; no 80-city ensemble is owed.
+
+Final pick (not ALL, so no dry run): BankCheck BooksPanelCheck
+BorrowScreenCheck ChartFitCheck FrameCheck HousingChoiceCheck KeptCheck
+KeptSizesCheck KeptTextCheck KeptTimingCheck LongPlaytest MapCheck
+MoneyPagesCheck MoneyWordsCheck NewUnitCheck ResearchViewCheck SankeyCheck
+SaveFileCheck SectorPictureCheck SectorsViewCheck StepsCheck TimingCheck
+ToastCheck UiSteadyCheck. The script's review line is "not needed - no
+money, saves or threading in the diff"; the brief still explicitly owes a
+stranger's review of KGF1's shared fold-law restatement. Send the quiet
+original construction result and the separately caused residual to that
+review as well. Main remained `7de59e26d` at the final fetch; LP1 has not
+shipped. If it ships before gate, merge it and rerun the native panel
+fixtures as instructed. Provisional marker stays until the orchestrator's
+post-review go.
 
 ## For the manual
 
