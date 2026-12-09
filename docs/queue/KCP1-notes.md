@@ -579,6 +579,17 @@ launcher 16628, admission 34.31%, reservation released. Raw captures are
 The normal, unmutated final selection follows on the same source; its
 closed verdict is required before sending the reviewer this delta.
 
+At 08:36 the selection's admission guard exited 9 before any JVM: PW8's
+dry run had owned the box since 12:32 UTC. This is not a test failure.
+Use the allowed single named KeptCheck run on the laptop while the box is
+occupied, rather than run a multi-name selection beside that dry run.
+Launcher 21340 started the full unmutated harness at 08:41:26, admission
+34.80%; the batch runner applies its own per-JVM memory guard too. This
+covers every ordinary caller of the changed fixture, not just paperOnly.
+The source-reference search shows KeptPaperFixture and its room helper
+are called only by KeptCheck; model/production code and the other selected
+harnesses' runtime paths have no delta from the earlier 27-pass selection.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
