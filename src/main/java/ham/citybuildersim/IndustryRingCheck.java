@@ -36,6 +36,11 @@ import java.util.Arrays;
  *      flag; exactly the share is not.
  *   5. THE EDGE IS THE HOMES' OWN PERCENTILE. It is LAYOUT_RING_HOMES_EDGE of the homes'
  *      distances, and a box standing on the edge is not beyond it.
+ *   6. A REAL METRO IS NOT A RING. Osaka's 70 km region by 10 km band (Osaka City's
+ *      tables): residents in 2020 and manufacturing employees in 2018, each band laid
+ *      evenly over its area. About a fifth of the jobs stand beyond the residents' edge,
+ *      twice the residents' own outer tenth and under the bound; in 1960 fewer than the
+ *      residents' tenth did.
  *
  * Every fixture causes its condition and asserts against the watch's own constants.
  */
@@ -68,6 +73,41 @@ public class IndustryRingCheck {
         double s = 0;
         for (double x : v) s += x;
         return s / v.length;
+    }
+
+    /*
+     * Osaka City's statistics of the Osaka 70 km region (大阪70km圏), by 10 km band from the centre, 0-10 to 60-70 km
+     * (https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html): table 29, the census's resident population
+     * (常住人口), and table 32, the census of manufactures' employees (工業統計調査, 従業者数). Public statistics of Osaka
+     * City, read 2026-12-09 (NRG1).
+     */
+    static final double[] OSAKA_RESIDENTS_2020 = { 1_617_951, 4_163_041, 3_233_999, 2_308_782, 2_582_503, 1_303_519, 519_034 };
+    static final double[] OSAKA_MAKERS_2018 = { 111_774, 198_902, 138_961, 134_825, 126_070, 130_653, 88_567 };
+    static final double[] OSAKA_RESIDENTS_1960 = { 1_059_544, 1_652_287, 1_351_140, 1_359_486, 1_913_396, 883_935, 447_500 };
+    static final double[] OSAKA_MAKERS_1960 = { 179_223, 173_582, 159_017, 175_525, 186_539, 85_763, 36_704 };
+
+    static double sum(double[] v) {
+        double s = 0;
+        for (double x : v) s += x;
+        return s;
+    }
+
+    /** The sorted km of one point per `per` people of each 10 km band, laid evenly over the band's area. */
+    static double[] banded(double[] perBand, int per) {
+        double[][] parts = new double[perBand.length][];
+        int total = 0;
+        for (int b = 0; b < perBand.length; b++) {
+            parts[b] = laid((int) Math.round(perBand[b] / per), 10.0 * b, 10.0 * (b + 1), 2 * Math.PI);
+            total += parts[b].length;
+        }
+        double[] km = new double[total];
+        int at = 0;
+        for (double[] p : parts) {
+            System.arraycopy(p, 0, km, at, p.length);
+            at += p.length;
+        }
+        Arrays.sort(km);
+        return km;
     }
 
     /** The old law, until NRG1: industry's mean farther out than the homes'. */
@@ -137,6 +177,22 @@ public class IndustryRingCheck {
         double[] onEdge = new double[n];
         Arrays.fill(onEdge, edge);
         check("industry standing on the edge is not beyond it", LongPlaytest.layoutRingBeyond(homes, onEdge) == 0);
+
+        OUT.println("\n--- 6. a real metro is not a ring: Osaka's 70 km region, by 10 km band ---");
+        double[] residents2020 = banded(OSAKA_RESIDENTS_2020, 100), works2018 = banded(OSAKA_MAKERS_2018, 10);
+        double osaka = LongPlaytest.layoutRingBeyond(residents2020, works2018);
+        double past50 = (OSAKA_MAKERS_2018[5] + OSAKA_MAKERS_2018[6]) / sum(OSAKA_MAKERS_2018), past60 = OSAKA_MAKERS_2018[6] / sum(OSAKA_MAKERS_2018);
+        OUT.printf("  the residents' edge %.1f km (2020); manufacturing jobs beyond it %.1f%% (2018; by the bands' edges %.1f%% past 50 km, %.1f%% past 60 km)%n",
+                LongPlaytest.layoutRingEdge(residents2020), 100 * osaka, 100 * past50, 100 * past60);
+        check("the residents' edge falls in the 50-60 km band, where the residents' cumulative share passes the dial's", LongPlaytest.layoutRingEdge(residents2020) > 50
+                && LongPlaytest.layoutRingEdge(residents2020) < 60);
+        check("Osaka's manufacturing beyond the residents' edge lies between the bands' own bounds", osaka >= past60 && osaka <= past50);
+        check("Osaka's manufacturing past the edge exceeds the residents' outer tenth: industry leads the fringe", osaka > 1 - edgeQ);
+        check("Osaka's region is not a ring", !LongPlaytest.layoutRingFlags(osaka));
+        double[] residents1960 = banded(OSAKA_RESIDENTS_1960, 100), works1960 = banded(OSAKA_MAKERS_1960, 10);
+        double osaka1960 = LongPlaytest.layoutRingBeyond(residents1960, works1960);
+        OUT.printf("  1960: the residents' edge %.1f km, manufacturing jobs beyond it %.1f%%%n", LongPlaytest.layoutRingEdge(residents1960), 100 * osaka1960);
+        check("in 1960 less of Osaka's manufacturing stood past the edge, under the residents' own tenth", osaka1960 < osaka && osaka1960 < 1 - edgeQ);
 
         OUT.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
