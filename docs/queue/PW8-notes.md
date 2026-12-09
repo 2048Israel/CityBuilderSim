@@ -660,3 +660,119 @@ The pick is ALL, 317 harnesses on the box: exit 4, three harnesses NEW red. The 
 A laptop run of the fold is void: its classes were copied from a `target/classes` the mutation run had left with
 `drawScale` returning 1, and it matched the control's 6.18% median to the digit. A batch-check that mutates leaves the
 classes mutated until the next compile.
+
+## 12. The mends after REV-PW8's delta at 30e2a6531 (the orchestrator's calls of 02:11)
+
+REV-PW8 found three P1s. Its reform P1 was mended, and SectorPictureCheck 3 still causes its condition.
+
+**1. Forms1900Check 14's fixed bills, back at 1e-6.** The count was not the cause. Billed over the cells' own
+households in place of the families' count (`Game.housingCellCount`), the figures were the same to the digit: at the
+settlement the two counts are one. A scratch probe replayed the section cell by cell, (the fixed bills' rise) less (the
+bill handed less the power), and the whole residual, 9.98478e-05, was in one cell, ELDER_ALONE:UNSKILLED, short of cash
+in both towns (unfunded 0.0049 and 0.0061 a household). Its cash went to the twin's power first, and it paid that much
+less of its card's minimum (`Household.settle()`: the minimum is paid out of what the fixed bills leave), which the fixed
+bills hold. The identity takes the card's minimum the twin's short cells paid less (`Forms1900Check.cardMinimum()`):
+9.98478e-05, the residual to the digit. Without it the line is red at 1e-6 (REV-PW8's run on 30e2a6531); with it, green
+on the laptop, Forms1900Check whole, no FAIL. The bound is 1e-6.
+
+**3. The law restated: one ratio for every home** (`RealEstate.drawScaleAt`). The fold capped each building at the
+average customer, min(1, series / the building's own kWh a door), so a building over the average met its own draw only
+when the cap ended at 1980: the Large house stepped from 751 kWh a door a month to 2,160, the tower's average from 751
+to 1,578. Now the series is the average customer, and the year scales every home by the same ratio:
+
+    scale(month) = min(1, series(month) / REF),   REF = 10,791 kWh a year (RealEstate.HOME_DRAW_REFERENCE_KWH_YEAR)
+
+REF is EIA's average residential customer in 2022 ("How much electricity does an American home use?", 899 kWh a
+month), HDY1's reference. The series runs on past 1980 on EEI's series as the Statistical Abstracts print it, until it
+reaches REF:
+
+| | 1980 | 1985 | 1990 | 1995 | 2000 | 2002 |
+|---|---|---|---|---|---|---|
+| kWh a year | 9,025 | 8,900 | 9,500 | 10,000 | 10,700 | 10,900 |
+| source | S19 | S20 | S21 | S21 | S21 | S21 |
+
+- [S20] Statistical Abstract 2000, no. 969 (EEI): residential average kWh per customer, thousands, 9.0 in 1980, 8.9 in 1985.
+- [S21] Statistical Abstract 2008, no. 916 (EEI): 9.5, 10.0, 10.7, 10.5 and 10.9 in 1990, 1995, 2000, 2001 and 2002.
+  2002 is the first year at or over REF; 2001's dip lies between the knots.
+
+Linear by month between knots, the ratio reaches 1 in December 2000 (month 1212) and stays 1; from 2002's January the series is
+infinity and the ratio 1, so nothing moves at the last knot. A Large house draws three Houses' power in 1930 as today.
+
+**2. Homes not yet standing enter the forecasts at the draw they will be billed.** `NewUnit.drawIn(game, months)` is
+the unit's draw times `RealEstate.drawScaleAt(t, the month it stands)` (`NewUnit.standsIn`: now plus the months, rounded
+up). It is taken by:
+- the grid's forecast, the proposed units (`BuildAdvice.powerSupplyDemand`, 813);
+- the wires' (`BuildAdvice.gridSupplyDemand`, 866);
+- the works' pending loads (`WorksValue.pendingPowerLoad`, the held draws scaled at the forecast's month);
+- `AdviceValueOracle`'s three mirrors (the pending loads by date, the pending at `at`, the stock's new units);
+- the build card: `BuildCard.Figures.drawWhenOpen()`, the draw at the month the quote opens it (a standing card's now),
+  and the screen's Electricity line shows it with the nameplate beside it, "24 W, of its 1.0 kW" on a House in 1900
+  (`BuildScreen.electricityWords`).
+
+Left as they were:
+- the running cost of a unit (`BuildAdvice.runningNow`, `BusinessInvestment` 1804, `AdviceValueOracle.gross`), the power
+  price times the building's kW: a cost, not a load;
+- the standing homes in a dated forecast: this month's draw (`plannedPowerBought`) times the forecast's trend
+  (`Ahead.scale()`), as every standing load. The trend is read from the city's own demand, which carries the series'
+  rise.
+
+**The check: `HomePowerCheck` 11, restated.**
+The village founded the 1900 way, played to January 1930 (361 months, 61 s on the laptop):
+- (a) the year Real Estate hears is 1930's knot over 12, 45.58 kWh a month;
+- (b) all 14 home buildings draw their own kWh a door times one ratio, 0.0507 (45.58 of 899.25), to 2e-16, and Real
+  Estate's draw of each is its building's scaled by it; a Large house's door draws 109.5 kWh a month against a House's 36.5;
+- (c) each cell is measured at the year's draw, 23.97 kWh a home a month at full;
+- (d) a House's carry counts its power at the year's draw at the homes' tariff;
+- (e) at 1960's series the Studio, the Low-Rise and the House draw one share, 0.3571;
+- (f) the first knot carried back flat; the last knot, 2002's 10,900, is at or over REF and every knot before it under;
+  907.6 kWh a month in December 2001, then none;
+- (g) the default town draws every building's own, to the bit;
+- (h) **new, nothing steps:** the House, the Large house and the tower, month by month from January 1900 to 2003,
+  across 1980, the crossing and the last knot: a door's change is within its building's draw times the series' own step
+  over REF (to 4e-13, rounding). The largest months: the House 2.37 kWh a door, the Large house 7.12, the tower 5.20.
+  1980: the House 601.2 then 602.2, the Large house 1,803.7 then 1,806.5, the tower 1,317.7 then 1,319.8; 2002: 720,
+  2,160 and 1,578 on both sides. The fold's (f) line, which asserted only that the series ended at 1980, is restated
+  to this;
+- (i) **new, forecast and billed:** a House ordered in the 1930 village opens in a month. Before it opens, its draw
+  pending in the works' forecast, proposed in the grid's, on its card and as a new unit is 0.050891 kW each; played
+  to the month it opens, its tenants are billed 0.050891 kW, of its 1 kW nameplate.
+
+Red before: with the fold's per-door cap back in `drawScaleAt` and the forecasts at the nameplate (`drawScaleIn`
+returning 1), 13 of 153 lines are red on the laptop: (b) three times, (c), (d), (e), (h) five times and (i) twice. (h):
+the Large house 907.6 then 2,160 kWh a door at the last knot's January, the tower 907.6 then 1,578, and the House
+0.59 kWh past the step where it met its own draw. (i): pending, proposed, card and unit 1.000 kW against 0.0636 billed.
+
+`HomePowerCheck` all ok, 153 checks, on the laptop.
+
+**The runs at ec7653441** (the mends' model; main's 0.9.306, UXE3, merged after at bba440626, is interface only).
+
+*LongPlaytest, on the laptop (the box held by UXE3's gate and the night run): red, one line.* "the median modern
+year's homes' power is outside its band": the median of 1999-2024 is **4.27%** (the band 1-4%), none over 8.71%. By
+year: 1910 0.22%, 1920 0.39%, **1930 0.30%**, 1940 0.43%, 1950 0.75%, 1960 1.50%, 1970 2.47%, 1980 2.87%, 1990 3.00%;
+1999-2012 3.56-4.39%, 2013-2016 5.41-7.42%, 2017-2024 4.62-5.90%. The fold's box run had 2.79%, and 1930 0.57%.
+- The draw is not what moved it: from December 2000 every home draws its building's own under both laws, and the
+  modern homes draw 323-356 kWh a month here against 212-365 on this batch's earlier paths.
+- The price is: in 1999-2003 the tariff is 1.06-1.13x the kept cost, and the share is already 3.6-3.8%. From 2005
+  the dearest plant that ran is a Small Steam Station, 7 to 12 months a year, and the tariff is 1.66-1.82x the kept
+  cost. 2013-2016 are the years past 5%. This is PWP1's grid and HDY1's price level, on another path.
+
+*The 16 seeds* (the laptop, AUTO2 seeds 0-15 to m1200, label PW8m, 23.9 min), geometric means against main
+(MA3f's seeds 0-15), Welch's t on the logs, beside the last two readings:
+
+| | m480 | m600 | m720 | m840 | m960 | m1080 | m1199 |
+|---|---|---|---|---|---|---|---|
+| (b) alone (PW8b5) | 1.07 | 0.93 | 0.81 | 0.71 | 0.69 | 0.69 | 0.70 |
+| (b) and the bill held at 2% before 1970 (PW8bc, scratch) | 1.13 | 1.07 | 0.85 | 0.82 | 0.84 | 0.81 | 0.78 |
+| **the mends, one ratio (PW8m)** | 1.32 | 1.03 | 0.71 | 0.61 | 0.60 | 0.57 | 0.54 |
+| t | +2.69 | +0.16 | -1.38 | -1.56 | -1.32 | -1.29 | -1.28 |
+
+- Read every month (`rule.py`, the orchestrator's rule of 21:24), m480-m1199: the lowest ratio is 0.540 at m1199 and
+  the lowest t -1.63 at m806; 442 of 720 months are under 0.67, from m758. **On that rule it fails.**
+- Against (b) alone the mends are 1.23 at m480 (t +1.82), 1.11 at m600, then 0.88, 0.86, 0.86, 0.82 and 0.78 (t
+  -0.37 to -0.49): no lag closed by the year's draw past m600.
+- What the seeds pay (medians, the homes' power over the households' spending): the mends 0.24% at m360 (1930), 0.41%
+  (1940), 0.98% (1950), 2.17% (1960), 3.62% (1970), 3.59% (1980), 4.10% (1990), 3.85% (1999). PW8bc held 1.99% to
+  1970, then 3.44-3.94%; (b) alone 5.5-6.4% to 1970, then 3.5-4.1%. The young city's lag opens in 1950-1960 (main
+  grows 3.3 times, PW8bc 2.4, the mends 1.8), when the series climbs from 0.17 to 0.36 of today's customer and the
+  share from 1% to 2.2%; by 1970 it is 3.6%, the modern share.
+- The fold itself (min(1, series / the building's own)) was never read on 16 seeds; that reading runs at 30e2a6531.
