@@ -804,6 +804,15 @@ public class Forms1900Check {
         return t;
     }
 
+    /** PW8: what the standing cells paid on their cards' minimum this month (Household.minimumPaid()), out of the same cash as their fixed bills. */
+    static double cardMinimum(Game g) {
+        double t = 0;
+        for (Household c : g.getHouseholdBalance().cells()) {
+            if (!c.isEmpty()) t += c.households() * c.minimumPaid();
+        }
+        return t;
+    }
+
     /** PW8: the homes' power the settled cells were handed: each standing cell's settled bill (HomePower.settled()). */
     static double cellsPower(Game g) {
         double t = 0;
@@ -1007,10 +1016,14 @@ public class Forms1900Check {
         }
         check("it is paid out of the waterfall like the clinic's fee and the drivers' fuel: each row's fees settled include it, to the bit", waterfall);
         double settled = homeFuelSettled(both);
-        // PW8: to a part in a thousand, not to the bit. The settlement shares a cell's power bill over the families' count
-        // (Game.housingCellCount), and that is not the cell's households to the bit; the gap was 9e-5 of the figure here.
-        near("...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people), less the homes' power the twin's cells were handed (to a part in a thousand)",
-                fixedBills(both) - fixedBills(twin), settled - (cellsPower(twin) - cellsPower(both)), 1e-3);
+        // PW8, REV-PW8 on 30e2a6531: the line was red by 9e-5 of the figure, without the card term. Not the count the power is shared over:
+        // billed over the cells' own households in place of the families' count (Game.housingCellCount), the figures were the same to the
+        // digit, the two counts being one at the settlement. It was one cell short of cash in both towns (ELDER_ALONE:UNSKILLED): its cash
+        // went to the twin's power first, and it paid that much less of its card's minimum (Household.settle()), which the fixed bills hold.
+        double cardLess = cardMinimum(both) - cardMinimum(twin);
+        near("...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people), less the homes' power the twin's cells were handed, and by what a cell short of cash paid less of its card's minimum in the twin",
+                fixedBills(both) - fixedBills(twin), settled - (cellsPower(twin) - cellsPower(both)) + cardLess, 1e-6);
+        out.printf("   (the card's minimum the twin's short cells paid less: %.6g)%n", cardLess);
         check("...which is nearly all of it: a cell too small to settle (HouseholdBalance.EMPTY_CELL) takes its part of the row's fees with it, as it does the drivers'",
                 settled > 0.9 * bill && settled <= bill * (1 + 1e-9), String.format("%.6f of %.6f", settled, bill));
 
