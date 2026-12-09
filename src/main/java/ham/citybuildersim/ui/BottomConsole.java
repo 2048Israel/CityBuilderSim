@@ -374,7 +374,7 @@ final class BottomConsole {
         // (Quick build eases only its first caption: its tiles' squares already stand in from their cells.)
         boolean eased = left && kind != ConsoleWing.QUICK_BUILD;
         column.setPadding(eased ? new javafx.geometry.Insets(0, 0, 0, HEAD_EASE) : javafx.geometry.Insets.EMPTY);
-        double room = available - (eased ? shell.snapSpaceX(HEAD_EASE) : 0);
+        double room = wingWidth(left) - (eased ? shell.snapSpaceX(HEAD_EASE) : 0);
         if (kind == ConsoleWing.QUICK_BUILD) {
             column.getChildren().add(Kept.scope("build", () -> quick(true, left)));
             return column;
@@ -411,6 +411,17 @@ final class BottomConsole {
             Kept.give(column.onMouseClickedProperty(), e -> { open("debt"); e.consume(); });
         }
         return column;
+    }
+
+    /** The two equal columns' actual HBox allocation: snapped preferences, left-first shrink, then bounded resize/snap. */
+    private double wingWidth(boolean left) {
+        double preferred = shell.snapSizeX(available);
+        javafx.stage.Window window = shell.getScene() == null ? null : shell.getScene().getWindow();
+        double pixel = window == null ? 1 : 1 / window.getRenderScaleX();
+        double shortfall = Math.max(0, preferred + preferred + shell.snapSpaceX(wings.getSpacing()) - wings.getWidth());
+        // With two pref=max available, min=0 columns, the shortfall is below 2.5 pixels: at most one off each, left first.
+        boolean shrink = left ? shortfall >= pixel : shortfall - pixel >= pixel;
+        return shell.snapSizeX(Math.max(0, Math.min(available, preferred - (shrink ? pixel : 0))));
     }
 
     static String title(ConsoleWing wing) { return switch (wing) { case QUICK_BUILD -> "QUICK BUILD"; case DEBT -> "MONEY AND DEBT"; case GAUGES -> "THE CITY'S GAUGES"; case LENSES -> "MAP LENSES"; }; }
