@@ -775,4 +775,107 @@ year: 1910 0.22%, 1920 0.39%, **1930 0.30%**, 1940 0.43%, 1950 0.75%, 1960 1.50%
   1970, then 3.44-3.94%; (b) alone 5.5-6.4% to 1970, then 3.5-4.1%. The young city's lag opens in 1950-1960 (main
   grows 3.3 times, PW8bc 2.4, the mends 1.8), when the series climbs from 0.17 to 0.36 of today's customer and the
   share from 1% to 2.2%; by 1970 it is 3.6%, the modern share.
-- The fold itself (min(1, series / the building's own)) was never read on 16 seeds; that reading runs at 30e2a6531.
+- The fold itself (min(1, series / the building's own)), read on the 16 seeds at 30e2a6531 for the record only (the
+  orchestrator's call of 03:23: the one-ratio law stands, on continuity): 1.19, 1.21, 0.91, 0.76, 0.76, 0.71, 0.69 (t +1.85
+  to -0.83). By `rule.py` the lowest is 0.683 at m1117 and the lowest t -0.95, with no month failing. Its homes' power is 0.41%
+  of spending in 1930, 0.66%, 1.49%, **2.88% in 1960**, **3.61% in 1970**, then 2.67-3.78%: the same modern share in 1970.
+
+## 13. The tariff at the cost of service (the orchestrator's calls of 03:23 and 03:29)
+
+**The call.** RateCase's tariff sits at the cost of service, a revenue requirement over the kWh sold, instead of (C)'s
+offer of the dearest plant that ran. It keeps (C)'s "never a short block's VOLL" and its yearly setting. The size was
+mailed first (about 200 lines). The go of 03:29 chose the planner's rate and life, and added the used-and-useful half.
+
+**What "kept cost" held** (`getCostOfServiceBeforeScarcity()`): the payroll, the fuel and variable upkeep as paid, the
+fuel's freight, and the wires' capital and repairs. It had no plant's capital. The game keeps no book and no age for a
+plant: `BalanceSheet` and `BuildingManager.getBookValueByCategory()` hold a gross book with no depreciation.
+
+**The rule** (`UtilitiesHandler.getTariffPricePerKwh()`): the plants' month (`getPlantsCostOfService()`) over the kWh
+delivered (served less the losses, so over the lines' losses), plus the long and the street wires a kWh as before. The
+plants' month is the sum of three things:
+- The plants' payroll: the electricity payroll less the grid units' posts, which the wires carry.
+- What the plants that ran spent on the kWh they made in the struck dispatch (`Book.plantsRunning`): each fuelled row's
+  kWh at its offer, which is its fuel, the fuel's freight and its variable upkeep (`marginalOf()`), and a hydro
+  station's kWh at its upkeep. It is struck from the dispatch's own rows, not the fuel bill as paid: the bill is paid at
+  the top of the next month, a month behind, and the rule stays all of one dispatch (REV-PW8's P1-1).
+- The standing plants' capital and repairs (`UtilitiesHandler.plantCosts()`, struck with the book), at the used and
+  useful share (`getUsefulShare()`).
+
+The capital and repairs:
+- **The book.** With no book or ages kept, each plant past the substations stands at its replacement cost: its structure
+  with the builders' tax, the measure `Substations.costs()` already values the wires at.
+- **The annuity.** That value over `BuildAdvice.lifeFactorAsPriced()` months is a level annuity: the depreciation and a
+  return on the declining book, averaged over the life. This is the planner's own factor, the city's 20-year debt-market
+  rate less expected inflation over `LIFE_MONTHS` (240), so the tariff recovers the capital the planner weighed. It is
+  read at the market as last priced: pricing it at the strike would move the month's later reads. A real rate goes with
+  a book at today's prices; a nominal one would count the inflation twice.
+- **The repairs**: `repairsPerYear()`, a month of it, as for the wires.
+
+**Used and useful.** The plants' capital and repairs count up to the year's peak hour of the struck draw (`PLAN_PEAK_HOUR`)
+with `USEFUL_RESERVE` over it. That dial is `PowerDispatch.RESERVE`, NERC's 15% reference margin, with Bonbright on the
+used-and-useful test above it. The need is taken over the firm kW the city stands: the founding grid, the works, and each
+plant at its credit at the city's variable share (the planner's firm supply, before the posts' fill). The share is
+pro rata when the city stands more, and all of it when it stands less.
+
+**What stays the same:**
+- The founding grid makes its kWh at nothing.
+- The works' purchased power stays out of the cost (it is bought at the clearing price, VOLL's blocks with it), and in
+  the kWh.
+- The dearest offer stays in the book as an observation, and LongPlaytest names the plant.
+- No save format change: two book fields, and an older save reads none until its next strike.
+
+The planner's reads are unchanged. The utility's income still takes exactly what the homes are billed.
+
+**The check.** `HomePowerCheck` is all ok, 157 checks. Section 1's rule line, 7(i) and 7(k)-(n) are restated:
+- (k) has no plant, and the cost of service as kept.
+- (l) builds one Small Steam Station in the bare city. Its capital is 0.599 a month on a book of 99.67, against
+  depreciation of 0.415 and a month's return of 0.324, a real rate of about 3.9%.
+- (m) overbuilds the bare city with 21 stations (25,393 firm kW against a need of 145). 99.4% of their capital and
+  repairs is disallowed, and a handler standing under its need lets all of it in.
+- (n) keeps the struck dispatch's running and capital across a redispatch and a Gson save.
+
+Red before: with the useful share held at 1, 7 of 157 are red, among them (m)'s two lines, (l)'s rule and 7(i). In the
+live towns the 325 MW coal plant is let in at 0.139 of its capital in the plain town, and at all of it in the dear one
+(65 of 74 months let in at part).
+
+**The three readings, beside the old ones** (code at 8556e4927).
+
+*LongPlaytest, on the box: green.* The old tariff's run on the box, at d5099d4be, reads to the digit what the laptop's did.
+
+| | median 1999-2024 | 1930 | 1940 | 1950 | 1960 | 1970 | 1980 | 1990 | 1999-2024 |
+|---|---|---|---|---|---|---|---|---|---|
+| the dearest offer (d5099d4be) | **4.27%** (red) | 0.30% | 0.43% | 0.75% | 1.50% | 2.47% | 2.87% | 3.00% | 3.56-7.42% |
+| the cost of service (8556e4927) | **2.13%** | 0.37% | 0.69% | 1.06% | 2.04% | 3.47% | 3.79% | 2.67% | 1.98-2.36% |
+
+- The modern tariff is 1.58-1.79x the kept cost a kWh.
+- The plants' capital is 64-69% of their cost of service, and 57-59% of it is let in.
+- A plant ran every month; the dearest was a Diesel Station or a Small Steam Station.
+- No year is past 8.71%.
+- The playtest's 1960-1980 shares rise against the old tariff's.
+
+*The bill in the 16 seeds* (medians, the homes' power over the households' spending), against the real ~2%:
+
+| | 1930 | 1940 | 1950 | 1960 | 1970 | 1980 | 1990 | 1999 |
+|---|---|---|---|---|---|---|---|---|
+| the dearest offer (PW8m) | 0.24% | 0.41% | 0.98% | 2.17% | 3.62% | 3.59% | 4.10% | 3.85% |
+| the cost of service (PW8c) | 0.23% | 0.37% | 0.74% | **1.42%** | **2.70%** | 3.18% | 2.93% | 3.00% |
+
+*The 16 seeds against main* (the laptop, AUTO2 seeds 0-15 to m1200, label PW8c), geometric means against MA3f's seeds 0-15:
+
+| | m480 | m600 | m720 | m840 | m960 | m1080 | m1199 |
+|---|---|---|---|---|---|---|---|
+| the dearest offer (PW8m) | 1.32 | 1.03 | 0.71 | 0.61 | 0.60 | 0.57 | 0.54 |
+| **the cost of service (PW8c)** | 1.27 | 1.04 | 0.73 | 0.57 | 0.54 | 0.50 | 0.46 |
+| t | +2.70 | +0.20 | -1.26 | -1.77 | -1.60 | -1.57 | -1.57 |
+
+- By `rule.py` the lowest ratio is 0.457 at m1199 and the lowest t -1.80 at m851. 444 of 720 months are under 0.67, from
+  m756. **It fails.**
+- The median city is ahead of the dearest offer's from m720: 25,149 people against 19,384, 34,880 against 33,354, and
+  51,703 against 47,320 at m960 (main 37,862, 60,528 and 76,738).
+- The geometric mean is set by the seeds that stall. At m1199, the seeds under 30,000 people:
+  - main 1 (seed 1);
+  - the dearest offer 4 (1, 10, 13, 15);
+  - the cost of service 5 (0, 1, 10, 13, 15);
+  - the fold 2 (1, 13).
+  Seeds 10 and 15 hold at 5,000-7,000 people from m600, while main's grow on. The bill's level alone does not account
+  for it: the cost of service's bill is under PW8bc's held 2% through 1960, and its mean is lower (0.46 against 0.78).

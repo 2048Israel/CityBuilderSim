@@ -5,11 +5,12 @@ The households pay their homes' electricity to the utility (spec-electricity Q4,
 cell's draw, the homes it leases and holds by the dwellings' cost weights, is struck at the month's end on the share of
 the homes the grid lights, at the residential tariff, and paid at the next settlement as "Power for the home", the
 eighth fee part (`HomePower`, `HouseholdBalance`); the utility books it (`MoneyAudit` `+ utilities HomePower`), and it is
-household consumption in the month's GDP. The tariff (`RateCase`) is heard once a year on a twelve-month test year, each
-month's kWh at the offer of the dearest plant that ran in it (the wind's zero, or past VOLL, alike) and the wires,
-never a short half-block's VOLL: Boiteux's marginal-cost rule, EDF's Tarif Vert of 1956
-(`UtilitiesHandler.getTariffPricePerKwh()`; the cost of service as kept,
-scarcity out, where no plant past the founding grid ran). Real Estate pays the vacant doors' and the lamp-lit homes'
+household consumption in the month's GDP. The tariff (`RateCase`) is heard once a year on a twelve-month test year at
+the cost of service, a revenue requirement over the kWh delivered (Bonbright; FPC v. Hope, 1944): the plants' payroll,
+what the plants that ran spent on their kWh, and the standing plants' capital at replacement cost, a level annuity at
+the planner's real rate over its life, with their repairs, let in only up to the year's peak hour and NERC's 15%
+reserve (used and useful; an overbuilt city's owner bears the rest), and the wires; never a short half-block's VOLL
+(`UtilitiesHandler.getTariffPricePerKwh()`, `USEFUL_RESERVE`). Real Estate pays the vacant doors' and the lamp-lit homes'
 power; the rent's carry, the owners' costs, a condo's fee and the parking's common cost drop it, and the lender counts
 it at the tariff as the heat of a house and a condo. A new home clears its tenant's whole cost: the build hurdle is the
 carry and the power times the margin, cleared by the rent and the tenants' bill, the gross rent HUD's Fair Market Rents and
@@ -20,7 +21,7 @@ over today's (EIA's 10,791 kWh a year, 2022), 0.024 of it in 1912, 0.051 in 1930
 December 2000 and no home steps at any month; a home proposed, pending or being built enters the grid's, the wires' and the
 works' forecasts and its build card at the draw of the month it will stand (`RealEstate.drawScaleAt`, `NewUnit.drawIn`,
 `HomePowerCheck` 11). Saved, no format bump. `HomePowerCheck`; fifteen harnesses restated
-or extended (the notes, 4, 7, 8, 10 and 11). The reality check: 1.83-3.73% of the households' spending in 1999-2024 against the
+or extended (the notes, 4, 7, 8, 10 and 11). The reality check: 1.98-2.36% of the households' spending in 1999-2024 (the median 2.13%) against the
 CEX's 2.3%, LongPlaytest asserting the median modern year at 1-4% (the floor lowered for the draw, a quarter to two fifths of a real
 home's, until HDY1) and no year past 8.71%, the highest national share Eurostat records (HICP weights, Bulgaria 2004),
 the guard against the shortage price passed through, 25-33%; PWP1 (the
