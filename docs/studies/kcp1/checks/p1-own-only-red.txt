@@ -1,0 +1,19 @@
+Partial full KeptCheck, source09c63da, laptop; deliberately stopped after a new owned audit failure. No terminal pass claimed.
+Source lines5005-5021:
+  the city owes 1 pieces of paper; selling one of every kind
+  before section 71's paper: the bank's book by borrower, 2.8461360071597156E16 lent to the sectors of a weighted book 2.11032822092432E16: Real Estate 2.727e+16 (PD 0.0160, LGD 0.250); Retail 1.192e+15 (PD 0.0160, LGD 0.250); Freight 2.202e+11 (PD 0.0160, LGD 0.250); Industry 2.178e+10 (PD 0.0160, LGD 0.250); Food Processing 8.258e+08 (PD 0.0160, LGD 0.250); Wood Products 4.820e+06 (PD 0.0160, LGD 0.250);
+  KCP1 between-month bookings paper-buyer endowment m2853: {fixture creditByWeight (actual credited return) pools=0.0, fixture creditByWeight (actual credited return) households=2.363345326144842E15}
+KCP1 audit: pools close paper-buyer endowment m2853                      OK
+KCP1 audit: household identity closes paper-buyer endowment m2853        FAIL
+  KCP1 audit: pools close paper-buyer endowment m2853 OK: before=1.3236429022963062E15; after=1.3236429022963062E15; in=0.0; out=0.0; residual=0.0; moved=0.0
+  KCP1 audit: household identity closes paper-buyer endowment m2853 FAIL: before=2.4515943445897637E13; after=2.387861269590739E15; to=0.0; from=0.0; own=2.363345326144842E15; residual=-0.5; moved=0.0
+{fixture creditByWeight (actual credited return) pools=0.0, fixture creditByWeight (actual credited return) households=2.363345326144842E15}
+{fixture creditByWeight (actual credited return) pools=0.0, fixture creditByWeight (actual credited return) households=2.363345326144842E15}
+fixture: native paper buyers can fund their target 7.87781775381614E14 after creditByWeight (credited 2.363345326144842E15) OK
+  KCP1 between-month bookings business endowment before section 71's paper m2853: {fixture Construction addCash pools=1.094141354696686E16, fixture Construction addCash households=0.0}
+KCP1 audit: pools close business endowment before section 71's paper m2853 OK
+KCP1 audit: household identity closes business endowment before section 71's paper m2853 OK
+  KCP1 audit: pools close business endowment before section 71's paper m2853 OK: before=1.3236429022963062E15; after=1.2265056449263166E16; in=1.094141354696686E16; out=0.0; residual=0.0; moved=1.094141354696686E16
+  KCP1 audit: household identity closes business endowment before section 71's paper m2853 OK: before=2.387861269590739E15; after=2.387861269590739E15; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper before section 71's paper OK
+fixture: eligible households have native spare for the 6 paper sales before section 71's paper OK

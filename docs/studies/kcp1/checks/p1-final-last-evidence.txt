@@ -1,0 +1,1390 @@
+KCP1 p1z last checks, read-only KCP1-audit complete raw evidence. UI/Timing/fast ALL CLOSED; raw assertions/logs are unfiltered.
+Prior full report/source freeze accepted; no source reread, JVM/harness/probe/helper/control by reader. Parent source4b600b88822f73a28d3439c596ccca555ad2d8ea with records-only changes thereafter; fixture4df64eee3d9cc76c9e80f5b08ab0bd423ded3e3b, KeptCheck7250079b; UI launcher source d850863014fd5c4ddbea190040592dd0cd48e5d8 (same frozen code).
+UI: wrapper0/child0, UiSteadyCheck: all OK,210pages move0/rebuild0/grow0/place-loss0,Prism0(first null); suite1pass/0fail527s, box553s, no skip markers, used-reds empty, Stale0firm/258soft/tree0.
+Timing: wrapper0, suite2pass/0fail28s; TimingCheck terminal All checks passed. KeptTimingCheck is SKIPPED soft timing: every section is a clocks verdict. NO page timing-budget measurements are claimed.
+--- UiSteadyCheck COMPLETE CLOSED WRAPPER ---
+data      cbs.earth already set; cbs.world already set;
+compile   OK (10s)
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (20s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.sWrpCC/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+suite     OK - 1 harnesses
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): UiSteadyCheck
+box       back in 553 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+--- UiSteadyCheck EXACT WRAPPER EXIT ---
+0
+--- UiSteadyCheck COMPLETE LAUNCH PROVENANCE ---
+{
+    "label":  "p1z-UiSteadyCheck",
+    "pid":  24672,
+    "started":  "2026-12-09T13:15:07.9187723-04:00",
+    "committed":  45.055583758525451,
+    "source":  "d850863014fd5c4ddbea190040592dd0cd48e5d8",
+    "fixtureBlob":  "4df64eee3d9cc76c9e80f5b08ab0bd423ded3e3b"
+}
+--- UiSteadyCheck COMPLETE SUITE ---
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.sWrpCC/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+
+1 harness run in 527s: 1 passed, 0 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): UiSteadyCheck
+--- UiSteadyCheck COMPLETE USED-REDS (empty) ---
+--- UiSteadyCheck COMPLETE UNFILTERED LOG C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-KCP1\target\KCP1-p1z-UiSteadyCheck\UiSteadyCheck.log SHA256 49D1D85D7D4A4F2B96FEC37679DD3739C44196BD94C13BE43BFABB270DD4498F ---
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.sWrpCC/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+Dec 09, 2026 5:15:55 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @b1bc7ed'
+--- 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen ---
+a still redraw: no node made, lost or moved, no scroller moved, nothing grew                     OK
+a label put in another's place: as many nodes made as lost, and some                             OK
+a box made taller moves the nodes under it                                                       OK
+the scroller moved is seen                                                                       OK
+the page grew is seen                                                                            OK
+the window at 1920x1080, the playtest's young town at month 19, 210 pages
+  the console owns a separate scratch city at the page walk's starting month (19) OK
+Icon: 9 of 9 sizes
+--- 6. the crowned console: present on the young town's map ---
+month 19, debt/GDP 0.0, owed 0.0, annual GDP 811.1683606707485
+  the map has its own bottom console OK
+  1920 on the map: shell stays clear of the page's foot and zoom OK
+  1920 on the map: the crown is 110 px and the shoulder 82 px OK
+  1920 beside Build: shell stays clear of the page's foot and zoom OK
+  1920 beside Build: the crown is 110 px and the shoulder 82 px OK
+  1536 on the map: shell stays clear of the page's foot and zoom OK
+  1536 on the map: the crown is 110 px and the shoulder 82 px OK
+  1536 on the map: all five default debt figures, including YOUR RATE, are visible, fit inside the right wing and do not overlap OK
+  1536 beside Build: shell stays clear of the page's foot and zoom OK
+  1536 beside Build: the crown is 110 px and the shoulder 82 px OK
+  1024 on the map: shell stays clear of the page's foot and zoom OK
+  1024 on the map: the crown is 110 px and the shoulder 82 px OK
+  1024 beside Build: shell stays clear of the page's foot and zoom OK
+  1024 beside Build: the crown is 110 px and the shoulder 82 px OK
+  folding keeps the map's place and zoom and leaves only the handle and small shell OK
+  unfolding keeps the map's place and zoom OK
+  an unchanged clock redraw makes, drops and grows no console node OK
+--- 6b. the console's doors: one size on one line, clear of the window's foot, answering the pointer ---
+  1920: Borrow, Buy back and Rollover stand 20 px tall on one line OK
+  1920: the quick-build tiles are 32 px squares on one line OK
+  1920: nothing in either wing stands within 8 px of the window's foot or outside the shell OK
+  1536: Borrow, Buy back and Rollover stand 20 px tall on one line OK
+  1536: the quick-build tiles are 32 px squares on one line OK
+  1536: nothing in either wing stands within 8 px of the window's foot or outside the shell OK
+  Borrow, Buy back, a tile, the chooser and the knob each look different under the pointer and pressed, and rest again OK
+  folded, the build icon unfolds the console with the map in place OK
+  folded, the money icon unfolds the console with the map in place OK
+--- 6c. nothing in the console within 8 px of an edge ---
+  1920, the wings as they open: no word or door within 8 px of an edge OK
+  a door's words pushed 8 px down onto the foot are found past the inset, and found clean again OK
+  a caption pushed 8 px up into the crown's edge is found past the inset, and found clean again OK
+  1920, folded: no word or door within 8 px of an edge OK
+  1920, the debt card: no word or door within 8 px of an edge OK
+  1920, the rollover card: no word or door within 8 px of an edge OK
+  1920, the buyback card: no word or door within 8 px of an edge OK
+  1920, the settings-left card: no word or door within 8 px of an edge OK
+  1920, the settings-right card: no word or door within 8 px of an edge OK
+  1920, the lenses card: no word or door within 8 px of an edge OK
+  1920, the city's gauges left and map lenses right: no word or door within 8 px of an edge OK
+  1920, money and debt left and quick build right: no word or door within 8 px of an edge OK
+  1920, map lenses left and the city's gauges right: no word or door within 8 px of an edge OK
+  1536, the wings as they open: no word or door within 8 px of an edge OK
+  1536, folded: no word or door within 8 px of an edge OK
+  1536, the debt card: no word or door within 8 px of an edge OK
+  1536, the rollover card: no word or door within 8 px of an edge OK
+  1536, the buyback card: no word or door within 8 px of an edge OK
+  1536, the settings-left card: no word or door within 8 px of an edge OK
+  1536, the settings-right card: no word or door within 8 px of an edge OK
+  1536, the lenses card: no word or door within 8 px of an edge OK
+  1536, the city's gauges left and map lenses right: no word or door within 8 px of an edge OK
+  1536, money and debt left and quick build right: no word or door within 8 px of an edge OK
+  1536, map lenses left and the city's gauges right: no word or door within 8 px of an edge OK
+  every building's name fits a tile's two lines whole or shortened on purpose, none cut with an ellipsis OK
+--- 7. console figures are the public getters, and a kept month equals a new draw ---
+  month 19: DEBT_TO_GDP is its public getter (0.0) OK
+  month 19: OWED is its public getter (0.0) OK
+  month 19: RATING is its public getter (NaN) OK
+  month 19: NEXT_DUE is its public getter (0.0) OK
+  month 19: YOUR_RATE is its public getter (0.03) OK
+  YOUR_RATE gauge follows the rate maximum dial OK
+  month 19: INFLATION is its public getter (NaN) OK
+  the inflation gauge follows the player's target and its span dial OK
+  month 19: UNEMPLOYMENT is its public getter (0.007013664639084289) OK
+  the unemployment gauge follows its maximum dial OK
+  month 19: BUDGET is its public getter (23.73131353393938) OK
+  month 19: POLICY_RATE is its public getter (0.03) OK
+  POLICY_RATE gauge follows the rate maximum dial OK
+  the default right wing has debt/GDP and no Cash or Treasury OK
+  the strip's annual GDP is the NationalAccounts getter (811.1683606707485) OK
+  month 19: DEBT_TO_GDP is drawn with the getter's figure and note OK
+  month 19: OWED is drawn with the getter's figure and note OK
+  month 19: RATING is drawn with the getter's figure and note OK
+  month 19: NEXT_DUE is drawn with the getter's figure and note OK
+  month 19: YOUR_RATE is drawn with the getter's figure and note OK
+  month 19: INFLATION is drawn with the getter's figure and note OK
+  month 19: UNEMPLOYMENT is drawn with the getter's figure and note OK
+  month 19: BUDGET is drawn with the getter's figure and note OK
+  month 19: POLICY_RATE is drawn with the getter's figure and note OK
+Construction Materials Produced:            36
+Total Available:                            126
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+====================== CITY FINANCIAL REPORT ======================
+
+--------------------------- REVENUES ---------------------------
+Business Tax Revenue:        $4.39 Thousand
+Industrial Tax Revenue:      $0 Thousand
+Sales Tax Revenue:           $8.61 Thousand
+Wage Tax Revenue:            $3.51 Thousand
+Municipal Services Profit:    $0.16 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT REVENUE:    $16.68 Thousand
+
+--------------------------- EXPENSES ---------------------------
+Debt Interest Payments:      $0 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT EXPENSES:   $0 Thousand
+
+----------------------- BUDGET BALANCE ------------------------
+Monthly Budget Balance:      $16.68 Thousand
+
+--------------------- ECONOMIC INDICATORS ---------------------
+Monthly GDP:                 $4.76 Thousand
+Annualized GDP:              $811.17 Thousand
+GDP per Capita:              $2,886.72
+Debt-to-GDP Ratio:           0.00%
+================================================================
+
+Interest Rate: 3%
+1/2 Construction Depot(s) finished construction. 3 month(s).
+3/9 Duplex(s) finished construction. 3 month(s).
+[17:16:30] Agriculture consolidated its shares one for 100.
+
+--- Month 20---
+Construction Capacity: 1760
+  month 20: the money wing updates on the nodes already on show OK
+  month 20: DEBT_TO_GDP is its public getter (0.0) OK
+  month 20: OWED is its public getter (0.0) OK
+  month 20: RATING is its public getter (NaN) OK
+  month 20: NEXT_DUE is its public getter (0.0) OK
+  month 20: YOUR_RATE is its public getter (0.03) OK
+  YOUR_RATE gauge follows the rate maximum dial OK
+  month 20: INFLATION is its public getter (NaN) OK
+  the inflation gauge follows the player's target and its span dial OK
+  month 20: UNEMPLOYMENT is its public getter (0.006538875062296571) OK
+  the unemployment gauge follows its maximum dial OK
+  month 20: BUDGET is its public getter (24.928210250094217) OK
+  month 20: POLICY_RATE is its public getter (0.03) OK
+  POLICY_RATE gauge follows the rate maximum dial OK
+  the default right wing has debt/GDP and no Cash or Treasury OK
+  the strip's annual GDP is the NationalAccounts getter (807.2236182994172) OK
+  month 20: DEBT_TO_GDP is drawn with the getter's figure and note OK
+  month 20: OWED is drawn with the getter's figure and note OK
+  month 20: RATING is drawn with the getter's figure and note OK
+  month 20: NEXT_DUE is drawn with the getter's figure and note OK
+  month 20: YOUR_RATE is drawn with the getter's figure and note OK
+  month 20: INFLATION is drawn with the getter's figure and note OK
+  month 20: UNEMPLOYMENT is drawn with the getter's figure and note OK
+  month 20: BUDGET is drawn with the getter's figure and note OK
+  month 20: POLICY_RATE is drawn with the getter's figure and note OK
+  the two wings at month 20: kept text, style, visibility, disabling and bounds equal a fresh draw OK
+  the debt card fixture has a real scroll run (184.0 px) OK
+Construction Materials Produced:            36
+Total Available:                            101
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+====================== CITY FINANCIAL REPORT ======================
+
+--------------------------- REVENUES ---------------------------
+Business Tax Revenue:        $4.38 Thousand
+Industrial Tax Revenue:      $0 Thousand
+Sales Tax Revenue:           $8.55 Thousand
+Wage Tax Revenue:            $3.72 Thousand
+Municipal Services Profit:    $0.16 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT REVENUE:    $16.81 Thousand
+
+--------------------------- EXPENSES ---------------------------
+Debt Interest Payments:      $0 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT EXPENSES:   $0 Thousand
+
+----------------------- BUDGET BALANCE ------------------------
+Monthly Budget Balance:      $16.81 Thousand
+
+--------------------- ECONOMIC INDICATORS ---------------------
+Monthly GDP:                 $4.91 Thousand
+Annualized GDP:              $807.22 Thousand
+GDP per Capita:              $2,664.1
+Debt-to-GDP Ratio:           0.00%
+================================================================
+
+Interest Rate: 3%
+0/1 Construction Depot(s) finished construction. 4 month(s).
+3/11 Duplex(s) finished construction. 3 month(s).
+The builders sold 0 spare points abroad for $0.00000000000655.
+[17:16:33] Agriculture split its shares 100 for one.
+
+--- Month 21---
+Construction Capacity: 1760
+    debt card {px, run, fraction, viewport, body}: before [79.12, 184.0, 0.43, 290.0, 474.0]; after [79.12, 184.0, 0.43, 290.0, 474.0]
+  month 21: the debt card keeps its scroll in pixels OK
+  the open debt card at month 21: kept text, style, visibility, disabling and bounds equal a fresh draw OK
+  the actual figure picker removes RATING and a settings reload agrees OK
+  the actual figure picker adds RATING and a settings reload agrees OK
+  the wing's chooser selects C's gauges OK
+  C's gauges: kept text, style, visibility, disabling and bounds equal a fresh draw OK
+  choosing B immediately puts quick build beside zoom, without waiting for a month OK
+  B's lenses use the map's public lit set on the ground OK
+  B's quick-build door opens its own titled palette beside zoom OK
+--- 8. the console's controls are second doors to the existing forms and actions ---
+  Borrow opens UX15's same ticket straight over the map OK
+  the ticket's whole-page door carries the same ask into Finances OK
+  More opens Build's Overview in the panel OK
+  the shortcut fixture has a wide page and a hidden console OK
+  the lens door on a wide page brings the map and list forward OK
+  the over-map rollover choice books MANUAL through the existing control OK
+  the over-map rollover choice books SAME_STRUCTURE through the existing control OK
+  the over-map rollover choice books TWELVE_MONTH_BILL through the existing control OK
+  the over-map rollover's Fill it chip sets the existing cap OK
+  the over-map rollover's default chip sets fair plus the model's tail OK
+  Enter on the over-map rollover's yield box sets 4.5% and keeps the map OK
+  closing the rollover returns to the same map OK
+  the zoom's lens button opens the short lens list OK
+  the console fixture owns a drawing scene before closing OK
+  closing the console window detaches its old drawing scene OK
+Icon: 9 of 9 sizes
+Icon: 9 of 9 sizes
+  the quick-build fixture has an affordable, placeable real tile OK
+  Build 1 starts from identical legitimate cash and construction queues OK
+1 Gravel Road construction started. $199.548679193034 cash used
+  the quick tile orders exactly one immediately OK
+  the quick tile keeps the map OK
+  the comparison is the selected building's actual card and Build 1 button OK
+1 Gravel Road construction started. $199.548679193034 cash used
+    Build 1 Gravel Road: console paid 199.54867919303388, card paid 199.54867919303388, on site 0 Ã¢â€ â€™ 1 / 0 Ã¢â€ â€™ 1
+  the console and actual card Build 1 spend the same cash to the cent OK
+  the console and actual card Build 1 add one identical construction order OK
+Icon: 9 of 9 sizes
+  console: the fixture has a selling quote OK
+  console: the real Borrow button books OK
+  console: the issue books its quoted cash and face exactly to the cent OK
+  console: the issue is on the debt book OK
+    console before settlement: principal 18.0, unsettled face 18.0, buyers owe 17.514045809351348, asked 4.5, offered 0.0, taken 0.0, paid 0.0
+  console: the newly issued piece is unsettled, so a quarter cannot yet be bought back OK
+Construction Materials Produced:            36
+Total Available:                            140
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+====================== CITY FINANCIAL REPORT ======================
+
+--------------------------- REVENUES ---------------------------
+Business Tax Revenue:        $48.68 Thousand
+Industrial Tax Revenue:      $0.01 Thousand
+Sales Tax Revenue:           $614.87 Thousand
+Wage Tax Revenue:            $2.54 Thousand
+Municipal Services Profit:    $0.07 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT REVENUE:    $666.17 Thousand
+
+--------------------------- EXPENSES ---------------------------
+Debt Interest Payments:      $0 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT EXPENSES:   $0 Thousand
+
+----------------------- BUDGET BALANCE ------------------------
+Monthly Budget Balance:      $666.17 Thousand
+
+--------------------- ECONOMIC INDICATORS ---------------------
+Monthly GDP:                 $79.13 Thousand
+Annualized GDP:              $1,915.56 Thousand
+GDP per Capita:              $7,094.67
+Debt-to-GDP Ratio:           0.00%
+================================================================
+
+Interest Rate: 3.02%
+63/73 House(s) finished construction. 1 month(s).
+3/5 Convenience Store(s) finished construction. 1 month(s).
+1/3 Small Grocery Store(s) finished construction. 2 month(s).
+1/3 Construction Depot(s) finished construction. 2 month(s).
+0/1 Coal Power Plant(s) finished construction. 57 month(s).
+0/1 Water Treatment Plant(s) finished construction. 12 month(s).
+Foreign crews built 6,126 points for the builders at +75%, billed $1.82M; 118,441 points left on their book.
+[17:16:46] Bank split its shares 100 for one.
+
+--- Month 5---
+Construction Capacity: 960
+  console: an actual month settles the sale before the partial buyback OK
+  console: settlement leaves the money audit exact to the cent (2.9103830456733704E-11) OK
+  after the issue settles: fixture debt/GDP is positive (0.0020941445673707077) OK
+  after the issue settles: the raw nonzero ratio is the city's public getter OK
+  after the issue settles: the visible ratio wing draws the public getter's percentage OK
+  Enter on the buyback's price limit retains 99 and stays over the map OK
+  the buyback's no-limit chip clears that price before the half is quoted OK
+    console settled quote: asked 9.0, offered 18.000000000000004, taken 8.999999999999998, paid 9.130375604077717, treasury 2363.956985904148, refusal null
+  console: the buyback fixture takes a positive partial face and can afford it OK
+  the real console buyback starts with the clock paused OK
+  before the real console buyback the visible strip Treasury is its public cash getter OK
+  the real buyback changes the Treasury's rendered cash ($2.36M to $2.35M) OK
+  the paused real console buyback immediately refreshes the visible strip Treasury from its public cash getter OK
+  console: the real buyback button books its quote exactly to the cent OK
+  buyback stays over the map OK
+  after the partial buyback: fixture debt/GDP is positive (0.001047072283685354) OK
+  after the partial buyback: the raw nonzero ratio is the city's public getter OK
+  after the partial buyback: the visible ratio wing draws the public getter's percentage OK
+  the populated debt card shows this piece's coupon, issue yield, face and due date from the book OK
+  the populated debt card shows the book's monthly coupon and gain if closed now OK
+  the populated debt card after a real partial buyback: kept text, style, visibility, disabling and bounds equal a fresh draw OK
+  Buy back on the debt-card piece selects that exact paper over the map OK
+  closing the buyback leaves the map on show OK
+Construction Materials Produced:            36
+Total Available:                            172
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+====================== CITY FINANCIAL REPORT ======================
+
+--------------------------- REVENUES ---------------------------
+Business Tax Revenue:        $19.01 Thousand
+Industrial Tax Revenue:      $0.01 Thousand
+Sales Tax Revenue:           $404.59 Thousand
+Wage Tax Revenue:            $3.89 Thousand
+Municipal Services Profit:    $0.12 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT REVENUE:    $427.63 Thousand
+
+--------------------------- EXPENSES ---------------------------
+Debt Interest Payments:      $0.02 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT EXPENSES:   $0.02 Thousand
+
+----------------------- BUDGET BALANCE ------------------------
+Monthly Budget Balance:      $427.61 Thousand
+
+--------------------- ECONOMIC INDICATORS ---------------------
+Monthly GDP:                 $14.69 Thousand
+Annualized GDP:              $2,865.13 Thousand
+GDP per Capita:              $6,805.54
+Debt-to-GDP Ratio:           0.63%
+================================================================
+
+Interest Rate: 3%
+10/10 House(s) finished construction.0/2 Convenience Store(s) finished construction. 2 month(s).
+1/2 Small Grocery Store(s) finished construction. 2 month(s).
+1/2 Construction Depot(s) finished construction. 2 month(s).
+0/1 Coal Power Plant(s) finished construction. 56 month(s).
+0/1 Water Treatment Plant(s) finished construction. 10 month(s).
+0/1 Boutique(s) finished construction. 2 month(s).
+Foreign crews built 5,802 points for the builders at +75%, billed $1.73M; 112,639 points left on their book.
+[17:16:49] Construction split its shares 10 for one.
+[17:16:49] Bank split its shares 10 for one.
+[17:16:49] Money ran to safety abroad this month: the yen +3.8%, the franc +2.7%, the Australian dollar -10.9% against the US$, and the $ -11.8%.
+[17:16:49] Money ran home: $0.0M of hot money left and $0.1M of the carry was repaid.
+[17:16:49] The STN peg to the EUR broke: -25.5% against the US$.
+
+--- Month 6---
+Construction Capacity: 1360
+  console: the next month's audit exists and is exact to the cent (-1.1641532182693481E-10) OK
+Icon: 9 of 9 sizes
+  Finances: the fixture has a selling quote OK
+  Finances: the real Borrow button books OK
+  Finances: the issue books its quoted cash and face exactly to the cent OK
+  Finances: the issue is on the debt book OK
+    Finances before settlement: principal 18.0, unsettled face 18.0, buyers owe 17.514045809351348, asked 4.5, offered 0.0, taken 0.0, paid 0.0
+  Finances: the newly issued piece is unsettled, so a quarter cannot yet be bought back OK
+Construction Materials Produced:            36
+Total Available:                            140
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+====================== CITY FINANCIAL REPORT ======================
+
+--------------------------- REVENUES ---------------------------
+Business Tax Revenue:        $48.68 Thousand
+Industrial Tax Revenue:      $0.01 Thousand
+Sales Tax Revenue:           $614.87 Thousand
+Wage Tax Revenue:            $2.54 Thousand
+Municipal Services Profit:    $0.07 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT REVENUE:    $666.17 Thousand
+
+--------------------------- EXPENSES ---------------------------
+Debt Interest Payments:      $0 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT EXPENSES:   $0 Thousand
+
+----------------------- BUDGET BALANCE ------------------------
+Monthly Budget Balance:      $666.17 Thousand
+
+--------------------- ECONOMIC INDICATORS ---------------------
+Monthly GDP:                 $79.13 Thousand
+Annualized GDP:              $1,915.56 Thousand
+GDP per Capita:              $7,094.67
+Debt-to-GDP Ratio:           0.00%
+================================================================
+
+Interest Rate: 3.02%
+63/73 House(s) finished construction. 1 month(s).
+3/5 Convenience Store(s) finished construction. 1 month(s).
+1/3 Small Grocery Store(s) finished construction. 2 month(s).
+1/3 Construction Depot(s) finished construction. 2 month(s).
+0/1 Coal Power Plant(s) finished construction. 57 month(s).
+0/1 Water Treatment Plant(s) finished construction. 12 month(s).
+Foreign crews built 6,126 points for the builders at +75%, billed $1.82M; 118,441 points left on their book.
+[17:16:52] Bank split its shares 100 for one.
+
+--- Month 5---
+Construction Capacity: 960
+  Finances: an actual month settles the sale before the partial buyback OK
+  Finances: settlement leaves the money audit exact to the cent (2.9103830456733704E-11) OK
+    Finances settled quote: asked 9.0, offered 18.000000000000004, taken 8.999999999999998, paid 9.130375604077717, treasury 2363.956985904148, refusal null
+  Finances: the buyback fixture takes a positive partial face and can afford it OK
+  Finances: the real buyback button books its quote exactly to the cent OK
+Construction Materials Produced:            36
+Total Available:                            172
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+================================================================================================================================================================
+
+====================== CITY FINANCIAL REPORT ======================
+
+--------------------------- REVENUES ---------------------------
+Business Tax Revenue:        $19.01 Thousand
+Industrial Tax Revenue:      $0.01 Thousand
+Sales Tax Revenue:           $404.59 Thousand
+Wage Tax Revenue:            $3.89 Thousand
+Municipal Services Profit:    $0.12 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT REVENUE:    $427.63 Thousand
+
+--------------------------- EXPENSES ---------------------------
+Debt Interest Payments:      $0.02 Thousand
+---------------------------------------------------------------
+TOTAL GOVERNMENT EXPENSES:   $0.02 Thousand
+
+----------------------- BUDGET BALANCE ------------------------
+Monthly Budget Balance:      $427.61 Thousand
+
+--------------------- ECONOMIC INDICATORS ---------------------
+Monthly GDP:                 $14.69 Thousand
+Annualized GDP:              $2,865.13 Thousand
+GDP per Capita:              $6,805.54
+Debt-to-GDP Ratio:           0.63%
+================================================================
+
+Interest Rate: 3%
+10/10 House(s) finished construction.0/2 Convenience Store(s) finished construction. 2 month(s).
+1/2 Small Grocery Store(s) finished construction. 2 month(s).
+1/2 Construction Depot(s) finished construction. 2 month(s).
+0/1 Coal Power Plant(s) finished construction. 56 month(s).
+0/1 Water Treatment Plant(s) finished construction. 10 month(s).
+0/1 Boutique(s) finished construction. 2 month(s).
+Foreign crews built 5,802 points for the builders at +75%, billed $1.73M; 112,639 points left on their book.
+[17:16:53] Construction split its shares 10 for one.
+[17:16:53] Bank split its shares 10 for one.
+[17:16:53] Money ran to safety abroad this month: the yen +3.8%, the franc +2.7%, the Australian dollar -10.9% against the US$, and the $ -11.8%.
+[17:16:53] Money ran home: $0.0M of hot money left and $0.1M of the carry was repaid.
+[17:16:53] The STN peg to the EUR broke: -25.5% against the US$.
+
+--- Month 6---
+Construction Capacity: 1360
+  Finances: the next month's audit exists and is exact to the cent (-1.1641532182693481E-10) OK
+  the console and Finances issue and buy back the same face and cash to the cent OK
+  both surfaces leave the money audit exact to the cent OK
+  the display fixture actually issues its zero-coupon bill OK
+Icon: 9 of 9 sizes
+  the display fixture has a bill with no coupon and a positive effective issue yield OK
+  the bill's COUPON reads discount over its issue yield, never a generic Rate 0% OK
+  the zero-coupon bill's debt card: kept text, style, visibility, disabling and bounds equal a fresh draw OK
+the console leaves the page walk at its original month (19)                                      OK
+the console leaves the page walk's cash unchanged                                                OK
+the console leaves the page walk's debt unchanged                                                OK
+  retired fixture windows 6
+  retired window showGround: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+  retired window showGround: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+  retired window handleAllBuildingMenus: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+  retired window showGround: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+  retired window showFinanceMenu: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+  retired window showGround: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+closed console fixture windows release after their callers return                                OK
+--- 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller ---
+1. 000-city: an unchanged redraw moves no node and no scroller                                   OK
+1. 001-city-alert: an unchanged redraw moves no node and no scroller                             OK
+1. 002-city-alerts: an unchanged redraw moves no node and no scroller                            OK
+1. 003-city-inbox: an unchanged redraw moves no node and no scroller                             OK
+1. 004-city-alerts-history: an unchanged redraw moves no node and no scroller                    OK
+1. 005-map: an unchanged redraw moves no node and no scroller                                    OK
+1. 006-build-overview: an unchanged redraw moves no node and no scroller                         OK
+1. 007-build-utilities: an unchanged redraw moves no node and no scroller                        OK
+1. 008-build-infrastructure: an unchanged redraw moves no node and no scroller                   OK
+1. 009-build-healthcare: an unchanged redraw moves no node and no scroller                       OK
+1. 010-build-education: an unchanged redraw moves no node and no scroller                        OK
+1. 011-build-safety: an unchanged redraw moves no node and no scroller                           OK
+1. 012-build-homes: an unchanged redraw moves no node and no scroller                            OK
+1. 013-build-shops: an unchanged redraw moves no node and no scroller                            OK
+1. 014-build-industry: an unchanged redraw moves no node and no scroller                         OK
+1. 015-build-offices: an unchanged redraw moves no node and no scroller                          OK
+1. 016-build-farms: an unchanged redraw moves no node and no scroller                            OK
+1. 017-build-freight: an unchanged redraw moves no node and no scroller                          OK
+1. 018-build-vehicles: an unchanged redraw moves no node and no scroller                         OK
+1. 019-build-luxury-shops: an unchanged redraw moves no node and no scroller                     OK
+1. 020-build-restaurants: an unchanged redraw moves no node and no scroller                      OK
+1. 021-construction: an unchanged redraw moves no node and no scroller                           OK
+1. 022-construction-wide: an unchanged redraw moves no node and no scroller                      OK
+1. 023-construction-pull-down: an unchanged redraw moves no node and no scroller                 OK
+1. 024-build-funding: an unchanged redraw moves no node and no scroller                          OK
+1. 025-build-funding-term: an unchanged redraw moves no node and no scroller                     OK
+1. 026-land: an unchanged redraw moves no node and no scroller                                   OK
+1. 027-land-funding: an unchanged redraw moves no node and no scroller                           OK
+1. 028-land-funding-term: an unchanged redraw moves no node and no scroller                      OK
+1. 029-land-short: an unchanged redraw moves no node and no scroller                             OK
+1. 030-land-zoning: an unchanged redraw moves no node and no scroller                            OK
+1. 031-people: an unchanged redraw moves no node and no scroller                                 OK
+1. 032-people-household: an unchanged redraw moves no node and no scroller                       OK
+1. 033-services-health-overview: an unchanged redraw moves no node and no scroller               OK
+1. 034-services-health-general-care: an unchanged redraw moves no node and no scroller           OK
+1. 035-services-health-childcare: an unchanged redraw moves no node and no scroller              OK
+1. 036-services-health-senior-care: an unchanged redraw moves no node and no scroller            OK
+1. 037-services-health-death-care: an unchanged redraw moves no node and no scroller             OK
+1. 038-services-education-overview: an unchanged redraw moves no node and no scroller            OK
+1. 039-services-education-schools: an unchanged redraw moves no node and no scroller             OK
+1. 040-services-education-after-school: an unchanged redraw moves no node and no scroller        OK
+1. 041-services-utilities-overview: an unchanged redraw moves no node and no scroller            OK
+1. 042-services-utilities-power: an unchanged redraw moves no node and no scroller               OK
+1. 043-services-utilities-water: an unchanged redraw moves no node and no scroller               OK
+1. 044-services-safety-overview: an unchanged redraw moves no node and no scroller               OK
+1. 045-infrastructure-roads: an unchanged redraw moves no node and no scroller                   OK
+1. 046-infrastructure-transit: an unchanged redraw moves no node and no scroller                 OK
+1. 047-infrastructure-freight: an unchanged redraw moves no node and no scroller                 OK
+1. 048-infrastructure-ports: an unchanged redraw moves no node and no scroller                   OK
+1. 049-sectors: an unchanged redraw moves no node and no scroller                                OK
+1. 050-sectors-economy: an unchanged redraw moves no node and no scroller                        OK
+1. 051-sectors-chain: an unchanged redraw moves no node and no scroller                          OK
+1. 052-sectors-chain-abroad: an unchanged redraw moves no node and no scroller                   OK
+1. 053-sectors-chain-by-stage: an unchanged redraw moves no node and no scroller                 OK
+1. 054-sectors-construction-the-month: an unchanged redraw moves no node and no scroller         OK
+1. 055-sectors-construction-the-books: an unchanged redraw moves no node and no scroller         OK
+1. 056-sectors-construction-investors: an unchanged redraw moves no node and no scroller         OK
+1. 057-government-overview: an unchanged redraw moves no node and no scroller                    OK
+1. 058-government-revenue: an unchanged redraw moves no node and no scroller                     OK
+1. 059-government-spending: an unchanged redraw moves no node and no scroller                    OK
+1. 060-finances: an unchanged redraw moves no node and no scroller                               OK
+1. 061-finances-the-position-overview: an unchanged redraw moves no node and no scroller         OK
+1. 062-finances-the-book-every-piece: an unchanged redraw moves no node and no scroller          OK
+1. 063-finances-borrow-at-home: an unchanged redraw moves no node and no scroller                OK
+1. 064-finances-borrow-abroad: an unchanged redraw moves no node and no scroller                 OK
+1. 065-finances-the-city-s-fund-portfolio: an unchanged redraw moves no node and no scroller     OK
+1. 066-finances-borrow-asked: an unchanged redraw moves no node and no scroller                  OK
+1. 067-finances-borrow-more: an unchanged redraw moves no node and no scroller                   OK
+1. 068-finances-borrow-wide: an unchanged redraw moves no node and no scroller                   OK
+1. 069-finances-borrow-abroad-asked: an unchanged redraw moves no node and no scroller           OK
+1. 070-finances-borrow-ticket: an unchanged redraw moves no node and no scroller                 OK
+1. 071-bank: an unchanged redraw moves no node and no scroller                                   OK
+1. 072-bank-commercial: an unchanged redraw moves no node and no scroller                        OK
+1. 073-bank-commercial-its-books: an unchanged redraw moves no node and no scroller              OK
+1. 074-bank-commercial-lending: an unchanged redraw moves no node and no scroller                OK
+1. 075-bank-commercial-funding: an unchanged redraw moves no node and no scroller                OK
+1. 076-bank-commercial-history: an unchanged redraw moves no node and no scroller                OK
+1. 077-bank-central-overview: an unchanged redraw moves no node and no scroller                  OK
+1. 078-bank-central-the-dials: an unchanged redraw moves no node and no scroller                 OK
+1. 079-bank-central-its-books: an unchanged redraw moves no node and no scroller                 OK
+1. 080-bank-central-holdings: an unchanged redraw moves no node and no scroller                  OK
+1. 081-bank-central-history: an unchanged redraw moves no node and no scroller                   OK
+1. 082-bank-bonds: an unchanged redraw moves no node and no scroller                             OK
+1. 083-bank-bonds-a-bond: an unchanged redraw moves no node and no scroller                      OK
+1. 084-trade-overview: an unchanged redraw moves no node and no scroller                         OK
+1. 085-trade-what-we-trade: an unchanged redraw moves no node and no scroller                    OK
+1. 086-trade-partners: an unchanged redraw moves no node and no scroller                         OK
+1. 087-trade-the-vault-and-the: an unchanged redraw moves no node and no scroller                OK
+1. 088-policy: an unchanged redraw moves no node and no scroller                                 OK
+1. 089-policy-taxes-taxes: an unchanged redraw moves no node and no scroller                     OK
+1. 090-policy-taxes-who-pays: an unchanged redraw moves no node and no scroller                  OK
+1. 091-policy-taxes-fuel-duty: an unchanged redraw moves no node and no scroller                 OK
+1. 092-policy-taxes-port-dues: an unchanged redraw moves no node and no scroller                 OK
+1. 093-policy-taxes-capital-gains: an unchanged redraw moves no node and no scroller             OK
+1. 094-policy-wages-the-floor: an unchanged redraw moves no node and no scroller                 OK
+1. 095-policy-credit-bank-rules: an unchanged redraw moves no node and no scroller               OK
+1. 096-policy-promises-promises: an unchanged redraw moves no node and no scroller               OK
+1. 097-policy-promises-pensions: an unchanged redraw moves no node and no scroller               OK
+1. 098-policy-promises-out-of-work: an unchanged redraw moves no node and no scroller            OK
+1. 099-policy-promises-food: an unchanged redraw moves no node and no scroller                   OK
+1. 100-policy-promises-health: an unchanged redraw moves no node and no scroller                 OK
+1. 101-policy-promises-schools: an unchanged redraw moves no node and no scroller                OK
+1. 102-policy-promises-subsidies: an unchanged redraw moves no node and no scroller              OK
+1. 103-policy-research-research: an unchanged redraw moves no node and no scroller               OK
+1. 104-policy-money-the-policy-rate: an unchanged redraw moves no node and no scroller           OK
+1. 105-policy-money-the-currency: an unchanged redraw moves no node and no scroller              OK
+1. 106-policy-money-currency-reform: an unchanged redraw moves no node and no scroller           OK
+1. 107-policy-promises-money: an unchanged redraw moves no node and no scroller                  OK
+1. 108-history: an unchanged redraw moves no node and no scroller                                OK
+1. 109-rankings: an unchanged redraw moves no node and no scroller                               OK
+1. 110-finances-line: an unchanged redraw moves no node and no scroller                          OK
+1. 111-finances-close: an unchanged redraw moves no node and no scroller                         OK
+1. 112-finances-security: an unchanged redraw moves no node and no scroller                      OK
+1. 113-land-wide: an unchanged redraw moves no node and no scroller                              OK
+1. 114-land-funding-wide: an unchanged redraw moves no node and no scroller                      OK
+1. 115-land-funding-term-wide: an unchanged redraw moves no node and no scroller                 OK
+1. 116-land-short-wide: an unchanged redraw moves no node and no scroller                        OK
+1. 117-land-zoning-wide: an unchanged redraw moves no node and no scroller                       OK
+1. 118-people-wide: an unchanged redraw moves no node and no scroller                            OK
+1. 119-people-household-wide: an unchanged redraw moves no node and no scroller                  OK
+1. 120-services-health-overview-wide: an unchanged redraw moves no node and no scroller          OK
+1. 121-services-health-general-care-wide: an unchanged redraw moves no node and no scroller      OK
+1. 122-services-health-childcare-wide: an unchanged redraw moves no node and no scroller         OK
+1. 123-services-health-senior-care-wide: an unchanged redraw moves no node and no scroller       OK
+1. 124-services-health-death-care-wide: an unchanged redraw moves no node and no scroller        OK
+1. 125-services-education-overview-wide: an unchanged redraw moves no node and no scroller       OK
+1. 126-services-education-schools-wide: an unchanged redraw moves no node and no scroller        OK
+1. 127-services-education-after-school-wide: an unchanged redraw moves no node and no scroller   OK
+1. 128-services-utilities-overview-wide: an unchanged redraw moves no node and no scroller       OK
+1. 129-services-utilities-power-wide: an unchanged redraw moves no node and no scroller          OK
+1. 130-services-utilities-water-wide: an unchanged redraw moves no node and no scroller          OK
+1. 131-services-safety-overview-wide: an unchanged redraw moves no node and no scroller          OK
+1. 132-infrastructure-roads-wide: an unchanged redraw moves no node and no scroller              OK
+1. 133-infrastructure-transit-wide: an unchanged redraw moves no node and no scroller            OK
+1. 134-infrastructure-freight-wide: an unchanged redraw moves no node and no scroller            OK
+1. 135-infrastructure-ports-wide: an unchanged redraw moves no node and no scroller              OK
+1. 136-sectors-wide: an unchanged redraw moves no node and no scroller                           OK
+1. 137-sectors-economy-wide: an unchanged redraw moves no node and no scroller                   OK
+1. 138-sectors-chain-wide: an unchanged redraw moves no node and no scroller                     OK
+1. 139-sectors-chain-abroad-wide: an unchanged redraw moves no node and no scroller              OK
+1. 140-sectors-chain-by-stage-wide: an unchanged redraw moves no node and no scroller            OK
+1. 141-sectors-construction-the-month-wide: an unchanged redraw moves no node and no scroller    OK
+1. 142-sectors-construction-the-books-wide: an unchanged redraw moves no node and no scroller    OK
+1. 143-sectors-construction-investors-wide: an unchanged redraw moves no node and no scroller    OK
+1. 144-government-overview-wide: an unchanged redraw moves no node and no scroller               OK
+1. 145-government-revenue-wide: an unchanged redraw moves no node and no scroller                OK
+1. 146-government-spending-wide: an unchanged redraw moves no node and no scroller               OK
+1. 147-finances-wide: an unchanged redraw moves no node and no scroller                          OK
+1. 148-finances-the-position-overview-wide: an unchanged redraw moves no node and no scroller    OK
+1. 149-finances-the-book-every-piece-wide: an unchanged redraw moves no node and no scroller     OK
+1. 150-finances-the-city-s-fund-portfolio-wide: an unchanged redraw moves no node and no scroller OK
+1. 151-bank-wide: an unchanged redraw moves no node and no scroller                              OK
+1. 152-bank-commercial-wide: an unchanged redraw moves no node and no scroller                   OK
+1. 153-bank-commercial-its-books-wide: an unchanged redraw moves no node and no scroller         OK
+1. 154-bank-commercial-lending-wide: an unchanged redraw moves no node and no scroller           OK
+1. 155-bank-commercial-funding-wide: an unchanged redraw moves no node and no scroller           OK
+1. 156-bank-commercial-history-wide: an unchanged redraw moves no node and no scroller           OK
+1. 157-bank-central-overview-wide: an unchanged redraw moves no node and no scroller             OK
+1. 158-bank-central-the-dials-wide: an unchanged redraw moves no node and no scroller            OK
+1. 159-bank-central-its-books-wide: an unchanged redraw moves no node and no scroller            OK
+1. 160-bank-central-holdings-wide: an unchanged redraw moves no node and no scroller             OK
+1. 161-bank-central-history-wide: an unchanged redraw moves no node and no scroller              OK
+1. 162-bank-bonds-wide: an unchanged redraw moves no node and no scroller                        OK
+1. 163-bank-bonds-a-bond-wide: an unchanged redraw moves no node and no scroller                 OK
+1. 164-trade-overview-wide: an unchanged redraw moves no node and no scroller                    OK
+1. 165-trade-what-we-trade-wide: an unchanged redraw moves no node and no scroller               OK
+1. 166-trade-partners-wide: an unchanged redraw moves no node and no scroller                    OK
+1. 167-trade-the-vault-and-the-wide: an unchanged redraw moves no node and no scroller           OK
+1. 168-policy-wide: an unchanged redraw moves no node and no scroller                            OK
+1. 169-policy-taxes-taxes-wide: an unchanged redraw moves no node and no scroller                OK
+1. 170-policy-taxes-who-pays-wide: an unchanged redraw moves no node and no scroller             OK
+1. 171-policy-taxes-fuel-duty-wide: an unchanged redraw moves no node and no scroller            OK
+1. 172-policy-taxes-port-dues-wide: an unchanged redraw moves no node and no scroller            OK
+1. 173-policy-taxes-capital-gains-wide: an unchanged redraw moves no node and no scroller        OK
+1. 174-policy-wages-the-floor-wide: an unchanged redraw moves no node and no scroller            OK
+1. 175-policy-credit-bank-rules-wide: an unchanged redraw moves no node and no scroller          OK
+1. 176-policy-promises-promises-wide: an unchanged redraw moves no node and no scroller          OK
+1. 177-policy-promises-pensions-wide: an unchanged redraw moves no node and no scroller          OK
+1. 178-policy-promises-out-of-work-wide: an unchanged redraw moves no node and no scroller       OK
+1. 179-policy-promises-food-wide: an unchanged redraw moves no node and no scroller              OK
+1. 180-policy-promises-health-wide: an unchanged redraw moves no node and no scroller            OK
+1. 181-policy-promises-schools-wide: an unchanged redraw moves no node and no scroller           OK
+1. 182-policy-promises-subsidies-wide: an unchanged redraw moves no node and no scroller         OK
+1. 183-policy-research-research-wide: an unchanged redraw moves no node and no scroller          OK
+1. 184-policy-money-the-policy-rate-wide: an unchanged redraw moves no node and no scroller      OK
+1. 185-policy-money-the-currency-wide: an unchanged redraw moves no node and no scroller         OK
+1. 186-policy-money-currency-reform-wide: an unchanged redraw moves no node and no scroller      OK
+1. 187-policy-promises-money-wide: an unchanged redraw moves no node and no scroller             OK
+1. 188-rankings-wide: an unchanged redraw moves no node and no scroller                          OK
+1. 189-finances-line-wide: an unchanged redraw moves no node and no scroller                     OK
+1. 190-finances-close-wide: an unchanged redraw moves no node and no scroller                    OK
+1. 191-finances-security-wide: an unchanged redraw moves no node and no scroller                 OK
+1. 192-map-ground: an unchanged redraw moves no node and no scroller                             OK
+1. 193-map-card: an unchanged redraw moves no node and no scroller                               OK
+1. 194-map-lit: an unchanged redraw moves no node and no scroller                                OK
+1. 195-map-panel: an unchanged redraw moves no node and no scroller                              OK
+1. 196-console: an unchanged redraw moves no node and no scroller                                OK
+1. 197-console-folded: an unchanged redraw moves no node and no scroller                         OK
+1. 198-console-debt: an unchanged redraw moves no node and no scroller                           OK
+1. 199-console-rollover: an unchanged redraw moves no node and no scroller                       OK
+1. 200-console-buyback: an unchanged redraw moves no node and no scroller                        OK
+1. 201-console-settings-left: an unchanged redraw moves no node and no scroller                  OK
+1. 202-console-settings-right: an unchanged redraw moves no node and no scroller                 OK
+1. 203-console-lenses: an unchanged redraw moves no node and no scroller                         OK
+1. 204-console-gauges: an unchanged redraw moves no node and no scroller                         OK
+1. 205-console-swapped: an unchanged redraw moves no node and no scroller                        OK
+1. 206-opening-the-page: an unchanged redraw moves no node and no scroller                       OK
+1. 207-opening-staged: an unchanged redraw moves no node and no scroller                         OK
+1. 208-map-traffic: an unchanged redraw moves no node and no scroller                            OK
+1. 209-map-list-hover: an unchanged redraw moves no node and no scroller                         OK
+--- 2. an unchanged redraw makes nothing new: the same nodes on the scene after as before ---
+2. 000-city: an unchanged redraw makes no node new and lets none go (572 nodes)                  OK
+2. 001-city-alert: an unchanged redraw makes no node new and lets none go (719 nodes)            OK
+2. 002-city-alerts: an unchanged redraw makes no node new and lets none go (776 nodes)           OK
+2. 003-city-inbox: an unchanged redraw makes no node new and lets none go (616 nodes)            OK
+2. 004-city-alerts-history: an unchanged redraw makes no node new and lets none go (715 nodes)   OK
+2. 005-map: an unchanged redraw makes no node new and lets none go (446 nodes)                   OK
+2. 006-build-overview: an unchanged redraw makes no node new and lets none go (918 nodes)        OK
+2. 007-build-utilities: an unchanged redraw makes no node new and lets none go (890 nodes)       OK
+2. 008-build-infrastructure: an unchanged redraw makes no node new and lets none go (986 nodes)  OK
+2. 009-build-healthcare: an unchanged redraw makes no node new and lets none go (969 nodes)      OK
+2. 010-build-education: an unchanged redraw makes no node new and lets none go (996 nodes)       OK
+2. 011-build-safety: an unchanged redraw makes no node new and lets none go (831 nodes)          OK
+2. 012-build-homes: an unchanged redraw makes no node new and lets none go (923 nodes)           OK
+2. 013-build-shops: an unchanged redraw makes no node new and lets none go (847 nodes)           OK
+2. 014-build-industry: an unchanged redraw makes no node new and lets none go (1913 nodes)       OK
+2. 015-build-offices: an unchanged redraw makes no node new and lets none go (849 nodes)         OK
+2. 016-build-farms: an unchanged redraw makes no node new and lets none go (826 nodes)           OK
+2. 017-build-freight: an unchanged redraw makes no node new and lets none go (845 nodes)         OK
+2. 018-build-vehicles: an unchanged redraw makes no node new and lets none go (836 nodes)        OK
+2. 019-build-luxury-shops: an unchanged redraw makes no node new and lets none go (800 nodes)    OK
+2. 020-build-restaurants: an unchanged redraw makes no node new and lets none go (800 nodes)     OK
+2. 021-construction: an unchanged redraw makes no node new and lets none go (781 nodes)          OK
+2. 022-construction-wide: an unchanged redraw makes no node new and lets none go (564 nodes)     OK
+2. 023-construction-pull-down: an unchanged redraw makes no node new and lets none go (906 nodes) OK
+2. 024-build-funding: an unchanged redraw makes no node new and lets none go (576 nodes)         OK
+2. 025-build-funding-term: an unchanged redraw makes no node new and lets none go (585 nodes)    OK
+2. 026-land: an unchanged redraw makes no node new and lets none go (1065 nodes)                 OK
+2. 027-land-funding: an unchanged redraw makes no node new and lets none go (1065 nodes)         OK
+2. 028-land-funding-term: an unchanged redraw makes no node new and lets none go (1065 nodes)    OK
+2. 029-land-short: an unchanged redraw makes no node new and lets none go (1070 nodes)           OK
+2. 030-land-zoning: an unchanged redraw makes no node new and lets none go (828 nodes)           OK
+2. 031-people: an unchanged redraw makes no node new and lets none go (1382 nodes)               OK
+2. 032-people-household: an unchanged redraw makes no node new and lets none go (1422 nodes)     OK
+2. 033-services-health-overview: an unchanged redraw makes no node new and lets none go (1035 nodes) OK
+2. 034-services-health-general-care: an unchanged redraw makes no node new and lets none go (844 nodes) OK
+2. 035-services-health-childcare: an unchanged redraw makes no node new and lets none go (865 nodes) OK
+2. 036-services-health-senior-care: an unchanged redraw makes no node new and lets none go (902 nodes) OK
+2. 037-services-health-death-care: an unchanged redraw makes no node new and lets none go (782 nodes) OK
+2. 038-services-education-overview: an unchanged redraw makes no node new and lets none go (939 nodes) OK
+2. 039-services-education-schools: an unchanged redraw makes no node new and lets none go (956 nodes) OK
+2. 040-services-education-after-school: an unchanged redraw makes no node new and lets none go (971 nodes) OK
+2. 041-services-utilities-overview: an unchanged redraw makes no node new and lets none go (964 nodes) OK
+2. 042-services-utilities-power: an unchanged redraw makes no node new and lets none go (880 nodes) OK
+2. 043-services-utilities-water: an unchanged redraw makes no node new and lets none go (788 nodes) OK
+2. 044-services-safety-overview: an unchanged redraw makes no node new and lets none go (941 nodes) OK
+2. 045-infrastructure-roads: an unchanged redraw makes no node new and lets none go (852 nodes)  OK
+2. 046-infrastructure-transit: an unchanged redraw makes no node new and lets none go (692 nodes) OK
+2. 047-infrastructure-freight: an unchanged redraw makes no node new and lets none go (938 nodes) OK
+2. 048-infrastructure-ports: an unchanged redraw makes no node new and lets none go (692 nodes)  OK
+2. 049-sectors: an unchanged redraw makes no node new and lets none go (1036 nodes)              OK
+2. 050-sectors-economy: an unchanged redraw makes no node new and lets none go (882 nodes)       OK
+2. 051-sectors-chain: an unchanged redraw makes no node new and lets none go (1097 nodes)        OK
+2. 052-sectors-chain-abroad: an unchanged redraw makes no node new and lets none go (1097 nodes) OK
+2. 053-sectors-chain-by-stage: an unchanged redraw makes no node new and lets none go (1024 nodes) OK
+2. 054-sectors-construction-the-month: an unchanged redraw makes no node new and lets none go (1347 nodes) OK
+2. 055-sectors-construction-the-books: an unchanged redraw makes no node new and lets none go (846 nodes) OK
+2. 056-sectors-construction-investors: an unchanged redraw makes no node new and lets none go (770 nodes) OK
+2. 057-government-overview: an unchanged redraw makes no node new and lets none go (904 nodes)   OK
+2. 058-government-revenue: an unchanged redraw makes no node new and lets none go (800 nodes)    OK
+2. 059-government-spending: an unchanged redraw makes no node new and lets none go (589 nodes)   OK
+2. 060-finances: an unchanged redraw makes no node new and lets none go (668 nodes)              OK
+2. 061-finances-the-position-overview: an unchanged redraw makes no node new and lets none go (1055 nodes) OK
+2. 062-finances-the-book-every-piece: an unchanged redraw makes no node new and lets none go (447 nodes) OK
+2. 063-finances-borrow-at-home: an unchanged redraw makes no node new and lets none go (715 nodes) OK
+2. 064-finances-borrow-abroad: an unchanged redraw makes no node new and lets none go (728 nodes) OK
+2. 065-finances-the-city-s-fund-portfolio: an unchanged redraw makes no node new and lets none go (1007 nodes) OK
+2. 066-finances-borrow-asked: an unchanged redraw makes no node new and lets none go (831 nodes) OK
+2. 067-finances-borrow-more: an unchanged redraw makes no node new and lets none go (1128 nodes) OK
+2. 068-finances-borrow-wide: an unchanged redraw makes no node new and lets none go (1128 nodes) OK
+2. 069-finances-borrow-abroad-asked: an unchanged redraw makes no node new and lets none go (823 nodes) OK
+2. 070-finances-borrow-ticket: an unchanged redraw makes no node new and lets none go (785 nodes) OK
+2. 071-bank: an unchanged redraw makes no node new and lets none go (1279 nodes)                 OK
+2. 072-bank-commercial: an unchanged redraw makes no node new and lets none go (1279 nodes)      OK
+2. 073-bank-commercial-its-books: an unchanged redraw makes no node new and lets none go (1490 nodes) OK
+2. 074-bank-commercial-lending: an unchanged redraw makes no node new and lets none go (1517 nodes) OK
+2. 075-bank-commercial-funding: an unchanged redraw makes no node new and lets none go (921 nodes) OK
+2. 076-bank-commercial-history: an unchanged redraw makes no node new and lets none go (872 nodes) OK
+2. 077-bank-central-overview: an unchanged redraw makes no node new and lets none go (1099 nodes) OK
+2. 078-bank-central-the-dials: an unchanged redraw makes no node new and lets none go (1475 nodes) OK
+2. 079-bank-central-its-books: an unchanged redraw makes no node new and lets none go (1087 nodes) OK
+2. 080-bank-central-holdings: an unchanged redraw makes no node new and lets none go (701 nodes) OK
+2. 081-bank-central-history: an unchanged redraw makes no node new and lets none go (786 nodes)  OK
+2. 082-bank-bonds: an unchanged redraw makes no node new and lets none go (779 nodes)            OK
+2. 083-bank-bonds-a-bond: an unchanged redraw makes no node new and lets none go (913 nodes)     OK
+2. 084-trade-overview: an unchanged redraw makes no node new and lets none go (1030 nodes)       OK
+2. 085-trade-what-we-trade: an unchanged redraw makes no node new and lets none go (1252 nodes)  OK
+2. 086-trade-partners: an unchanged redraw makes no node new and lets none go (898 nodes)        OK
+2. 087-trade-the-vault-and-the: an unchanged redraw makes no node new and lets none go (1489 nodes) OK
+2. 088-policy: an unchanged redraw makes no node new and lets none go (866 nodes)                OK
+2. 089-policy-taxes-taxes: an unchanged redraw makes no node new and lets none go (1097 nodes)   OK
+2. 090-policy-taxes-who-pays: an unchanged redraw makes no node new and lets none go (1265 nodes) OK
+2. 091-policy-taxes-fuel-duty: an unchanged redraw makes no node new and lets none go (738 nodes) OK
+2. 092-policy-taxes-port-dues: an unchanged redraw makes no node new and lets none go (732 nodes) OK
+2. 093-policy-taxes-capital-gains: an unchanged redraw makes no node new and lets none go (709 nodes) OK
+2. 094-policy-wages-the-floor: an unchanged redraw makes no node new and lets none go (953 nodes) OK
+2. 095-policy-credit-bank-rules: an unchanged redraw makes no node new and lets none go (1164 nodes) OK
+2. 096-policy-promises-promises: an unchanged redraw makes no node new and lets none go (923 nodes) OK
+2. 097-policy-promises-pensions: an unchanged redraw makes no node new and lets none go (1189 nodes) OK
+2. 098-policy-promises-out-of-work: an unchanged redraw makes no node new and lets none go (1144 nodes) OK
+2. 099-policy-promises-food: an unchanged redraw makes no node new and lets none go (1118 nodes) OK
+2. 100-policy-promises-health: an unchanged redraw makes no node new and lets none go (1204 nodes) OK
+2. 101-policy-promises-schools: an unchanged redraw makes no node new and lets none go (1549 nodes) OK
+2. 102-policy-promises-subsidies: an unchanged redraw makes no node new and lets none go (1505 nodes) OK
+2. 103-policy-research-research: an unchanged redraw makes no node new and lets none go (717 nodes) OK
+2. 104-policy-money-the-policy-rate: an unchanged redraw makes no node new and lets none go (1475 nodes) OK
+2. 105-policy-money-the-currency: an unchanged redraw makes no node new and lets none go (629 nodes) OK
+2. 106-policy-money-currency-reform: an unchanged redraw makes no node new and lets none go (1475 nodes) OK
+2. 107-policy-promises-money: an unchanged redraw makes no node new and lets none go (793 nodes) OK
+2. 108-history: an unchanged redraw makes no node new and lets none go (791 nodes)               OK
+2. 109-rankings: an unchanged redraw makes no node new and lets none go (755 nodes)              OK
+2. 110-finances-line: an unchanged redraw makes no node new and lets none go (871 nodes)         OK
+2. 111-finances-close: an unchanged redraw makes no node new and lets none go (871 nodes)        OK
+2. 112-finances-security: an unchanged redraw makes no node new and lets none go (936 nodes)     OK
+2. 113-land-wide: an unchanged redraw makes no node new and lets none go (856 nodes)             OK
+2. 114-land-funding-wide: an unchanged redraw makes no node new and lets none go (851 nodes)     OK
+2. 115-land-funding-term-wide: an unchanged redraw makes no node new and lets none go (851 nodes) OK
+2. 116-land-short-wide: an unchanged redraw makes no node new and lets none go (856 nodes)       OK
+2. 117-land-zoning-wide: an unchanged redraw makes no node new and lets none go (601 nodes)      OK
+2. 118-people-wide: an unchanged redraw makes no node new and lets none go (1198 nodes)          OK
+2. 119-people-household-wide: an unchanged redraw makes no node new and lets none go (1674 nodes) OK
+2. 120-services-health-overview-wide: an unchanged redraw makes no node new and lets none go (962 nodes) OK
+2. 121-services-health-general-care-wide: an unchanged redraw makes no node new and lets none go (695 nodes) OK
+2. 122-services-health-childcare-wide: an unchanged redraw makes no node new and lets none go (660 nodes) OK
+2. 123-services-health-senior-care-wide: an unchanged redraw makes no node new and lets none go (705 nodes) OK
+2. 124-services-health-death-care-wide: an unchanged redraw makes no node new and lets none go (577 nodes) OK
+2. 125-services-education-overview-wide: an unchanged redraw makes no node new and lets none go (731 nodes) OK
+2. 126-services-education-schools-wide: an unchanged redraw makes no node new and lets none go (756 nodes) OK
+2. 127-services-education-after-school-wide: an unchanged redraw makes no node new and lets none go (763 nodes) OK
+2. 128-services-utilities-overview-wide: an unchanged redraw makes no node new and lets none go (757 nodes) OK
+2. 129-services-utilities-power-wide: an unchanged redraw makes no node new and lets none go (680 nodes) OK
+2. 130-services-utilities-water-wide: an unchanged redraw makes no node new and lets none go (580 nodes) OK
+2. 131-services-safety-overview-wide: an unchanged redraw makes no node new and lets none go (726 nodes) OK
+2. 132-infrastructure-roads-wide: an unchanged redraw makes no node new and lets none go (653 nodes) OK
+2. 133-infrastructure-transit-wide: an unchanged redraw makes no node new and lets none go (486 nodes) OK
+2. 134-infrastructure-freight-wide: an unchanged redraw makes no node new and lets none go (1003 nodes) OK
+2. 135-infrastructure-ports-wide: an unchanged redraw makes no node new and lets none go (486 nodes) OK
+2. 136-sectors-wide: an unchanged redraw makes no node new and lets none go (837 nodes)          OK
+2. 137-sectors-economy-wide: an unchanged redraw makes no node new and lets none go (715 nodes)  OK
+2. 138-sectors-chain-wide: an unchanged redraw makes no node new and lets none go (1127 nodes)   OK
+2. 139-sectors-chain-abroad-wide: an unchanged redraw makes no node new and lets none go (1127 nodes) OK
+2. 140-sectors-chain-by-stage-wide: an unchanged redraw makes no node new and lets none go (1045 nodes) OK
+2. 141-sectors-construction-the-month-wide: an unchanged redraw makes no node new and lets none go (1336 nodes) OK
+2. 142-sectors-construction-the-books-wide: an unchanged redraw makes no node new and lets none go (854 nodes) OK
+2. 143-sectors-construction-investors-wide: an unchanged redraw makes no node new and lets none go (778 nodes) OK
+2. 144-government-overview-wide: an unchanged redraw makes no node new and lets none go (936 nodes) OK
+2. 145-government-revenue-wide: an unchanged redraw makes no node new and lets none go (808 nodes) OK
+2. 146-government-spending-wide: an unchanged redraw makes no node new and lets none go (623 nodes) OK
+2. 147-finances-wide: an unchanged redraw makes no node new and lets none go (676 nodes)         OK
+2. 148-finances-the-position-overview-wide: an unchanged redraw makes no node new and lets none go (1063 nodes) OK
+2. 149-finances-the-book-every-piece-wide: an unchanged redraw makes no node new and lets none go (455 nodes) OK
+2. 150-finances-the-city-s-fund-portfolio-wide: an unchanged redraw makes no node new and lets none go (1015 nodes) OK
+2. 151-bank-wide: an unchanged redraw makes no node new and lets none go (1145 nodes)            OK
+2. 152-bank-commercial-wide: an unchanged redraw makes no node new and lets none go (1145 nodes) OK
+2. 153-bank-commercial-its-books-wide: an unchanged redraw makes no node new and lets none go (1394 nodes) OK
+2. 154-bank-commercial-lending-wide: an unchanged redraw makes no node new and lets none go (1325 nodes) OK
+2. 155-bank-commercial-funding-wide: an unchanged redraw makes no node new and lets none go (758 nodes) OK
+2. 156-bank-commercial-history-wide: an unchanged redraw makes no node new and lets none go (694 nodes) OK
+2. 157-bank-central-overview-wide: an unchanged redraw makes no node new and lets none go (910 nodes) OK
+2. 158-bank-central-the-dials-wide: an unchanged redraw makes no node new and lets none go (1292 nodes) OK
+2. 159-bank-central-its-books-wide: an unchanged redraw makes no node new and lets none go (1009 nodes) OK
+2. 160-bank-central-holdings-wide: an unchanged redraw makes no node new and lets none go (520 nodes) OK
+2. 161-bank-central-history-wide: an unchanged redraw makes no node new and lets none go (601 nodes) OK
+2. 162-bank-bonds-wide: an unchanged redraw makes no node new and lets none go (926 nodes)       OK
+2. 163-bank-bonds-a-bond-wide: an unchanged redraw makes no node new and lets none go (926 nodes) OK
+2. 164-trade-overview-wide: an unchanged redraw makes no node new and lets none go (867 nodes)   OK
+2. 165-trade-what-we-trade-wide: an unchanged redraw makes no node new and lets none go (1059 nodes) OK
+2. 166-trade-partners-wide: an unchanged redraw makes no node new and lets none go (738 nodes)   OK
+2. 167-trade-the-vault-and-the-wide: an unchanged redraw makes no node new and lets none go (1432 nodes) OK
+2. 168-policy-wide: an unchanged redraw makes no node new and lets none go (657 nodes)           OK
+2. 169-policy-taxes-taxes-wide: an unchanged redraw makes no node new and lets none go (891 nodes) OK
+2. 170-policy-taxes-who-pays-wide: an unchanged redraw makes no node new and lets none go (590 nodes) OK
+2. 171-policy-taxes-fuel-duty-wide: an unchanged redraw makes no node new and lets none go (530 nodes) OK
+2. 172-policy-taxes-port-dues-wide: an unchanged redraw makes no node new and lets none go (524 nodes) OK
+2. 173-policy-taxes-capital-gains-wide: an unchanged redraw makes no node new and lets none go (501 nodes) OK
+2. 174-policy-wages-the-floor-wide: an unchanged redraw makes no node new and lets none go (744 nodes) OK
+2. 175-policy-credit-bank-rules-wide: an unchanged redraw makes no node new and lets none go (955 nodes) OK
+2. 176-policy-promises-promises-wide: an unchanged redraw makes no node new and lets none go (714 nodes) OK
+2. 177-policy-promises-pensions-wide: an unchanged redraw makes no node new and lets none go (672 nodes) OK
+2. 178-policy-promises-out-of-work-wide: an unchanged redraw makes no node new and lets none go (627 nodes) OK
+2. 179-policy-promises-food-wide: an unchanged redraw makes no node new and lets none go (603 nodes) OK
+2. 180-policy-promises-health-wide: an unchanged redraw makes no node new and lets none go (687 nodes) OK
+2. 181-policy-promises-schools-wide: an unchanged redraw makes no node new and lets none go (1020 nodes) OK
+2. 182-policy-promises-subsidies-wide: an unchanged redraw makes no node new and lets none go (987 nodes) OK
+2. 183-policy-research-research-wide: an unchanged redraw makes no node new and lets none go (508 nodes) OK
+2. 184-policy-money-the-policy-rate-wide: an unchanged redraw makes no node new and lets none go (1292 nodes) OK
+2. 185-policy-money-the-currency-wide: an unchanged redraw makes no node new and lets none go (637 nodes) OK
+2. 186-policy-money-currency-reform-wide: an unchanged redraw makes no node new and lets none go (1292 nodes) OK
+2. 187-policy-promises-money-wide: an unchanged redraw makes no node new and lets none go (584 nodes) OK
+2. 188-rankings-wide: an unchanged redraw makes no node new and lets none go (722 nodes)         OK
+2. 189-finances-line-wide: an unchanged redraw makes no node new and lets none go (676 nodes)    OK
+2. 190-finances-close-wide: an unchanged redraw makes no node new and lets none go (676 nodes)   OK
+2. 191-finances-security-wide: an unchanged redraw makes no node new and lets none go (1015 nodes) OK
+2. 192-map-ground: an unchanged redraw makes no node new and lets none go (8 nodes)              OK
+2. 193-map-card: an unchanged redraw makes no node new and lets none go (615 nodes)              OK
+2. 194-map-lit: an unchanged redraw makes no node new and lets none go (613 nodes)               OK
+2. 195-map-panel: an unchanged redraw makes no node new and lets none go (1362 nodes)            OK
+2. 196-console: an unchanged redraw makes no node new and lets none go (552 nodes)               OK
+2. 197-console-folded: an unchanged redraw makes no node new and lets none go (429 nodes)        OK
+2. 198-console-debt: an unchanged redraw makes no node new and lets none go (648 nodes)          OK
+2. 199-console-rollover: an unchanged redraw makes no node new and lets none go (638 nodes)      OK
+2. 200-console-buyback: an unchanged redraw makes no node new and lets none go (656 nodes)       OK
+2. 201-console-settings-left: an unchanged redraw makes no node new and lets none go (606 nodes) OK
+2. 202-console-settings-right: an unchanged redraw makes no node new and lets none go (672 nodes) OK
+2. 203-console-lenses: an unchanged redraw makes no node new and lets none go (709 nodes)        OK
+2. 204-console-gauges: an unchanged redraw makes no node new and lets none go (534 nodes)        OK
+2. 205-console-swapped: an unchanged redraw makes no node new and lets none go (560 nodes)       OK
+2. 206-opening-the-page: an unchanged redraw makes no node new and lets none go (436 nodes)      OK
+2. 207-opening-staged: an unchanged redraw makes no node new and lets none go (522 nodes)        OK
+2. 208-map-traffic: an unchanged redraw makes no node new and lets none go (838 nodes)           OK
+2. 209-map-list-hover: an unchanged redraw makes no node new and lets none go (1049 nodes)       OK
+--- 3. nothing grows: 3 unchanged redraws, the page's content and the window's root ---
+3. 000-city: 3 unchanged redraws grow nothing, the root within the window                        OK
+3. 001-city-alert: 3 unchanged redraws grow nothing, the root within the window                  OK
+3. 002-city-alerts: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 003-city-inbox: 3 unchanged redraws grow nothing, the root within the window                  OK
+3. 004-city-alerts-history: 3 unchanged redraws grow nothing, the root within the window         OK
+3. 005-map: 3 unchanged redraws grow nothing, the root within the window                         OK
+3. 006-build-overview: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 007-build-utilities: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 008-build-infrastructure: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 009-build-healthcare: 3 unchanged redraws grow nothing, the root within the window            OK
+3. 010-build-education: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 011-build-safety: 3 unchanged redraws grow nothing, the root within the window                OK
+3. 012-build-homes: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 013-build-shops: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 014-build-industry: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 015-build-offices: 3 unchanged redraws grow nothing, the root within the window               OK
+3. 016-build-farms: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 017-build-freight: 3 unchanged redraws grow nothing, the root within the window               OK
+3. 018-build-vehicles: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 019-build-luxury-shops: 3 unchanged redraws grow nothing, the root within the window          OK
+3. 020-build-restaurants: 3 unchanged redraws grow nothing, the root within the window           OK
+3. 021-construction: 3 unchanged redraws grow nothing, the root within the window                OK
+3. 022-construction-wide: 3 unchanged redraws grow nothing, the root within the window           OK
+3. 023-construction-pull-down: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 024-build-funding: 3 unchanged redraws grow nothing, the root within the window               OK
+3. 025-build-funding-term: 3 unchanged redraws grow nothing, the root within the window          OK
+3. 026-land: 3 unchanged redraws grow nothing, the root within the window                        OK
+3. 027-land-funding: 3 unchanged redraws grow nothing, the root within the window                OK
+3. 028-land-funding-term: 3 unchanged redraws grow nothing, the root within the window           OK
+3. 029-land-short: 3 unchanged redraws grow nothing, the root within the window                  OK
+3. 030-land-zoning: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 031-people: 3 unchanged redraws grow nothing, the root within the window                      OK
+3. 032-people-household: 3 unchanged redraws grow nothing, the root within the window            OK
+3. 033-services-health-overview: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 034-services-health-general-care: 3 unchanged redraws grow nothing, the root within the window OK
+3. 035-services-health-childcare: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 036-services-health-senior-care: 3 unchanged redraws grow nothing, the root within the window OK
+3. 037-services-health-death-care: 3 unchanged redraws grow nothing, the root within the window  OK
+3. 038-services-education-overview: 3 unchanged redraws grow nothing, the root within the window OK
+3. 039-services-education-schools: 3 unchanged redraws grow nothing, the root within the window  OK
+3. 040-services-education-after-school: 3 unchanged redraws grow nothing, the root within the window OK
+3. 041-services-utilities-overview: 3 unchanged redraws grow nothing, the root within the window OK
+3. 042-services-utilities-power: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 043-services-utilities-water: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 044-services-safety-overview: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 045-infrastructure-roads: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 046-infrastructure-transit: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 047-infrastructure-freight: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 048-infrastructure-ports: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 049-sectors: 3 unchanged redraws grow nothing, the root within the window                     OK
+3. 050-sectors-economy: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 051-sectors-chain: 3 unchanged redraws grow nothing, the root within the window               OK
+3. 052-sectors-chain-abroad: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 053-sectors-chain-by-stage: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 054-sectors-construction-the-month: 3 unchanged redraws grow nothing, the root within the window OK
+3. 055-sectors-construction-the-books: 3 unchanged redraws grow nothing, the root within the window OK
+3. 056-sectors-construction-investors: 3 unchanged redraws grow nothing, the root within the window OK
+3. 057-government-overview: 3 unchanged redraws grow nothing, the root within the window         OK
+3. 058-government-revenue: 3 unchanged redraws grow nothing, the root within the window          OK
+3. 059-government-spending: 3 unchanged redraws grow nothing, the root within the window         OK
+3. 060-finances: 3 unchanged redraws grow nothing, the root within the window                    OK
+3. 061-finances-the-position-overview: 3 unchanged redraws grow nothing, the root within the window OK
+3. 062-finances-the-book-every-piece: 3 unchanged redraws grow nothing, the root within the window OK
+3. 063-finances-borrow-at-home: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 064-finances-borrow-abroad: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 065-finances-the-city-s-fund-portfolio: 3 unchanged redraws grow nothing, the root within the window OK
+3. 066-finances-borrow-asked: 3 unchanged redraws grow nothing, the root within the window       OK
+3. 067-finances-borrow-more: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 068-finances-borrow-wide: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 069-finances-borrow-abroad-asked: 3 unchanged redraws grow nothing, the root within the window OK
+3. 070-finances-borrow-ticket: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 071-bank: 3 unchanged redraws grow nothing, the root within the window                        OK
+3. 072-bank-commercial: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 073-bank-commercial-its-books: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 074-bank-commercial-lending: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 075-bank-commercial-funding: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 076-bank-commercial-history: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 077-bank-central-overview: 3 unchanged redraws grow nothing, the root within the window       OK
+3. 078-bank-central-the-dials: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 079-bank-central-its-books: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 080-bank-central-holdings: 3 unchanged redraws grow nothing, the root within the window       OK
+3. 081-bank-central-history: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 082-bank-bonds: 3 unchanged redraws grow nothing, the root within the window                  OK
+3. 083-bank-bonds-a-bond: 3 unchanged redraws grow nothing, the root within the window           OK
+3. 084-trade-overview: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 085-trade-what-we-trade: 3 unchanged redraws grow nothing, the root within the window         OK
+3. 086-trade-partners: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 087-trade-the-vault-and-the: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 088-policy: 3 unchanged redraws grow nothing, the root within the window                      OK
+3. 089-policy-taxes-taxes: 3 unchanged redraws grow nothing, the root within the window          OK
+3. 090-policy-taxes-who-pays: 3 unchanged redraws grow nothing, the root within the window       OK
+3. 091-policy-taxes-fuel-duty: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 092-policy-taxes-port-dues: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 093-policy-taxes-capital-gains: 3 unchanged redraws grow nothing, the root within the window  OK
+3. 094-policy-wages-the-floor: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 095-policy-credit-bank-rules: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 096-policy-promises-promises: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 097-policy-promises-pensions: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 098-policy-promises-out-of-work: 3 unchanged redraws grow nothing, the root within the window OK
+3. 099-policy-promises-food: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 100-policy-promises-health: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 101-policy-promises-schools: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 102-policy-promises-subsidies: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 103-policy-research-research: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 104-policy-money-the-policy-rate: 3 unchanged redraws grow nothing, the root within the window OK
+3. 105-policy-money-the-currency: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 106-policy-money-currency-reform: 3 unchanged redraws grow nothing, the root within the window OK
+3. 107-policy-promises-money: 3 unchanged redraws grow nothing, the root within the window       OK
+3. 108-history: 3 unchanged redraws grow nothing, the root within the window                     OK
+3. 109-rankings: 3 unchanged redraws grow nothing, the root within the window                    OK
+3. 110-finances-line: 3 unchanged redraws grow nothing, the root within the window               OK
+3. 111-finances-close: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 112-finances-security: 3 unchanged redraws grow nothing, the root within the window           OK
+3. 113-land-wide: 3 unchanged redraws grow nothing, the root within the window                   OK
+3. 114-land-funding-wide: 3 unchanged redraws grow nothing, the root within the window           OK
+3. 115-land-funding-term-wide: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 116-land-short-wide: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 117-land-zoning-wide: 3 unchanged redraws grow nothing, the root within the window            OK
+3. 118-people-wide: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 119-people-household-wide: 3 unchanged redraws grow nothing, the root within the window       OK
+3. 120-services-health-overview-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 121-services-health-general-care-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 122-services-health-childcare-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 123-services-health-senior-care-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 124-services-health-death-care-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 125-services-education-overview-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 126-services-education-schools-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 127-services-education-after-school-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 128-services-utilities-overview-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 129-services-utilities-power-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 130-services-utilities-water-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 131-services-safety-overview-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 132-infrastructure-roads-wide: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 133-infrastructure-transit-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 134-infrastructure-freight-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 135-infrastructure-ports-wide: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 136-sectors-wide: 3 unchanged redraws grow nothing, the root within the window                OK
+3. 137-sectors-economy-wide: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 138-sectors-chain-wide: 3 unchanged redraws grow nothing, the root within the window          OK
+3. 139-sectors-chain-abroad-wide: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 140-sectors-chain-by-stage-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 141-sectors-construction-the-month-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 142-sectors-construction-the-books-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 143-sectors-construction-investors-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 144-government-overview-wide: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 145-government-revenue-wide: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 146-government-spending-wide: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 147-finances-wide: 3 unchanged redraws grow nothing, the root within the window               OK
+3. 148-finances-the-position-overview-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 149-finances-the-book-every-piece-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 150-finances-the-city-s-fund-portfolio-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 151-bank-wide: 3 unchanged redraws grow nothing, the root within the window                   OK
+3. 152-bank-commercial-wide: 3 unchanged redraws grow nothing, the root within the window        OK
+3. 153-bank-commercial-its-books-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 154-bank-commercial-lending-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 155-bank-commercial-funding-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 156-bank-commercial-history-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 157-bank-central-overview-wide: 3 unchanged redraws grow nothing, the root within the window  OK
+3. 158-bank-central-the-dials-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 159-bank-central-its-books-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 160-bank-central-holdings-wide: 3 unchanged redraws grow nothing, the root within the window  OK
+3. 161-bank-central-history-wide: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 162-bank-bonds-wide: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 163-bank-bonds-a-bond-wide: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 164-trade-overview-wide: 3 unchanged redraws grow nothing, the root within the window         OK
+3. 165-trade-what-we-trade-wide: 3 unchanged redraws grow nothing, the root within the window    OK
+3. 166-trade-partners-wide: 3 unchanged redraws grow nothing, the root within the window         OK
+3. 167-trade-the-vault-and-the-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 168-policy-wide: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 169-policy-taxes-taxes-wide: 3 unchanged redraws grow nothing, the root within the window     OK
+3. 170-policy-taxes-who-pays-wide: 3 unchanged redraws grow nothing, the root within the window  OK
+3. 171-policy-taxes-fuel-duty-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 172-policy-taxes-port-dues-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 173-policy-taxes-capital-gains-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 174-policy-wages-the-floor-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 175-policy-credit-bank-rules-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 176-policy-promises-promises-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 177-policy-promises-pensions-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 178-policy-promises-out-of-work-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 179-policy-promises-food-wide: 3 unchanged redraws grow nothing, the root within the window   OK
+3. 180-policy-promises-health-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 181-policy-promises-schools-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 182-policy-promises-subsidies-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 183-policy-research-research-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 184-policy-money-the-policy-rate-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 185-policy-money-the-currency-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 186-policy-money-currency-reform-wide: 3 unchanged redraws grow nothing, the root within the window OK
+3. 187-policy-promises-money-wide: 3 unchanged redraws grow nothing, the root within the window  OK
+3. 188-rankings-wide: 3 unchanged redraws grow nothing, the root within the window               OK
+3. 189-finances-line-wide: 3 unchanged redraws grow nothing, the root within the window          OK
+3. 190-finances-close-wide: 3 unchanged redraws grow nothing, the root within the window         OK
+3. 191-finances-security-wide: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 192-map-ground: 3 unchanged redraws grow nothing, the root within the window                  OK
+3. 193-map-card: 3 unchanged redraws grow nothing, the root within the window                    OK
+3. 194-map-lit: 3 unchanged redraws grow nothing, the root within the window                     OK
+3. 195-map-panel: 3 unchanged redraws grow nothing, the root within the window                   OK
+3. 196-console: 3 unchanged redraws grow nothing, the root within the window                     OK
+3. 197-console-folded: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 198-console-debt: 3 unchanged redraws grow nothing, the root within the window                OK
+3. 199-console-rollover: 3 unchanged redraws grow nothing, the root within the window            OK
+3. 200-console-buyback: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 201-console-settings-left: 3 unchanged redraws grow nothing, the root within the window       OK
+3. 202-console-settings-right: 3 unchanged redraws grow nothing, the root within the window      OK
+3. 203-console-lenses: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 204-console-gauges: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 205-console-swapped: 3 unchanged redraws grow nothing, the root within the window             OK
+3. 206-opening-the-page: 3 unchanged redraws grow nothing, the root within the window            OK
+3. 207-opening-staged: 3 unchanged redraws grow nothing, the root within the window              OK
+3. 208-map-traffic: 3 unchanged redraws grow nothing, the root within the window                 OK
+3. 209-map-list-hover: 3 unchanged redraws grow nothing, the root within the window              OK
+--- 4. a month keeps the place: the page's scroller a third down, a month played and redrawn ---
+4. 113-land-wide: a month keeps the page's scroller at its pixel                                 OK
+4. 114-land-funding-wide: a month keeps the page's scroller at its pixel                         OK
+4. 115-land-funding-term-wide: a month keeps the page's scroller at its pixel                    OK
+4. 116-land-short-wide: a month keeps the page's scroller at its pixel                           OK
+4. 118-people-wide: a month keeps the page's scroller at its pixel                               OK
+4. 119-people-household-wide: a month keeps the page's scroller at its pixel                     OK
+4. 198-console-debt: a month keeps the page's scroller at its pixel                              OK
+4. 199-console-rollover: a month keeps the page's scroller at its pixel                          OK
+4. 200-console-buyback: a month keeps the page's scroller at its pixel                           OK
+--- 5. what stands over the map stays: a card open and a set lit, over a redraw and over a month ---
+5. map-card: its card is open beside its building                                                OK
+5. map-card: an unchanged redraw moves neither it nor the map                                    OK
+5. map-card: a month keeps the map's place and zoom, and it where it was                         OK
+5. map-lit: its set is lit, its legend up                                                        OK
+5. map-lit: an unchanged redraw moves neither it nor the map                                     OK
+5. map-lit: a month keeps the map's place and zoom, and it where it was                          OK
+5. map-panel: its set is lit, its legend up                                                      OK
+5. map-panel: an unchanged redraw moves neither it nor the map                                   OK
+5. map-panel: a month keeps the map's place and zoom, and it where it was                        OK
+pages that move 0, rebuild 0, grow 0, lose their place 0, of 210
+  Prism renderer faults 0; first null
+Prism reports no renderer faults                                                                 OK
+UiSteadyCheck: all OK
+--- TimingCheck COMPLETE CLOSED WRAPPER ---
+data      cbs.earth already set; cbs.world already set;
+compile   OK (9s)
+box       3 s on the box, too short for the trip (under 5); this check runs on the laptop (46% committed), one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+suite     OK - 2 harnesses
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptTimingCheck
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+--- TimingCheck EXACT WRAPPER EXIT ---
+0
+--- TimingCheck COMPLETE LAUNCH PROVENANCE ---
+{
+    "label":  "p1z-TimingCheck",
+    "pid":  11332,
+    "started":  "2026-12-09T13:26:27.5813957-04:00",
+    "committed":  50.678096350905975,
+    "source":  "4b600b88822f73a28d3439c596ccca555ad2d8ea",
+    "fixtureBlob":  "4df64eee3d9cc76c9e80f5b08ab0bd423ded3e3b"
+}
+--- TimingCheck COMPLETE SUITE ---
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+
+2 harnesses run in 28s: 2 passed, 0 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptTimingCheck
+--- TimingCheck COMPLETE USED-REDS (empty) ---
+--- TimingCheck COMPLETE UNFILTERED LOG C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-KCP1\target\KCP1-p1z-TimingCheck\TimingCheck.log SHA256 3C316490716E5DF37608198AB3E7A03081B69F588530BA6737BFC556B7B6046F ---
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+--- 1. hard: a timing miss fails ---
+the property unset: the missed timing assertion fails              OK
+the property unset: and the fixture counts it                      OK
+the property hard: the missed timing assertion fails               OK
+the property hard: and the fixture counts it                       OK
+a figure within a budget it can meet prints OK                     OK
+and the fixture counts nothing                                     OK
+--- 2. soft: a timing miss is told, not counted ---
+the missed assertion's line says SOFT                              OK
+it matches Timing.SOFT_LINE                                        OK
+it carries the figure, in ms                                       OK
+it carries the budget                                              OK
+and the fixture counts nothing                                     OK
+a figure of 1.5 is told as 1.5 ms, budget 0 ms                     OK
+the unit it names is the line's: 1.5 ns, budget 0 ns               OK
+and no milliseconds are told                                       OK
+below(f, f), a strict miss, goes SOFT                              OK
+and the fixture still counts nothing                               OK
+below(f, f) hard fails                                             OK
+and the fixture counts it                                          OK
+within(f, f) hard holds: at most is not below                      OK
+--- 3. only a clock is soft ---
+soft: a false non-timing assertion still fails                     OK
+and counted                                                        OK
+soft: false && a miss fails                                        OK
+and counted                                                        OK
+soft: a miss && false fails                                        OK
+and counted                                                        OK
+it prints OK: the miss a failure swallowed is cleared              OK
+a miss alone is SOFT                                               OK
+and not counted                                                    OK
+it prints OK: the misses are cleared                               OK
+soft: a NaN figure fails, never measured                           OK
+and counted                                                        OK
+one SOFT line                                                      OK
+it carries both figures and budgets                                OK
+and the fixture counts nothing more                                OK
+--- 4. the property's values: soft is exactly "soft" ---
+soft() is true for soft                                            OK
+soft() is false for an unset property                              OK
+soft() is false for ""                                             OK
+soft() is false for "hard"                                         OK
+soft() is false for "SOFT"                                         OK
+soft() is false for "yes"                                          OK
+--- clock-only sections skip their rounds when soft (HA1) ---
+the property unset: only soft skips the rounds and prints one skipped line OK
+the property hard: only soft skips the rounds and prints one skipped line OK
+the property soft: only soft skips the rounds and prints one skipped line OK
+--- longest first and the gate/nightly partition (HA1) ---
+without readable times the refreshed medians decide                OK
+gate seconds include failed runs and ignore invalid rows           OK
+local seconds take precedence over the gate                        OK
+ALL excludes the nightly tier; an exact direct pick includes its harness OK
+every registered harness runs at the default gate or in the nightly tier OK
+--- 5. across the JVM boundary: AllChecks forwards the property ---
+KeptCheck's child collects soft-only renderer images independently of heap headroom OK
+timing and model children keep their ordinary soft-reference policy OK
+soft here: forwarded() is -Dcbs.timing=soft                        OK
+soft here: the child's command carries it                          OK
+soft here: the child JVM exits 0                                   OK
+soft here: and prints a SOFT line                                  OK
+unset here: forwarded() is null                                    OK
+unset here: the child's command carries no -Dcbs.timing            OK
+unset here: the child JVM exits 1                                  OK
+unset here: and its line fails                                     OK
+AllChecks.softLines counts one in a log of a held, a soft and a failed line OK
+and the temp log is removed                                        OK
+--- 6. the suite goes through Timing ---
+the *Check sources are found                                       OK
+no *Check compares a figure against a *_MS or *_NS dial but through Timing OK
+the one allowance still matches exactly one line (a stale one is a finding) OK
+the harnesses that call Timing.within or below are exactly Timing.HARNESSES OK
+each of them prints its assertion lines through Timing.verdict(ok, label) OK
+no source but Timing.java holds the properties' string literals    OK
+and Timing.java holds them, so that rule is not vacuous            OK
+no assertion compares a measured time but through Timing           OK
+AllChecks.HARNESSES holds every name in Timing.HARNESSES           OK
+and holds TimingCheck                                              OK
+--- 7. with no miss held, the verdict is the old one ---
+verdict(true) is exactly OK, the property unset                    OK
+verdict(false) is exactly the old failing word, the property unset OK
+verdict(true) is exactly OK, the property hard                     OK
+verdict(false) is exactly the old failing word, the property hard  OK
+verdict(true) is exactly OK, the property soft                     OK
+verdict(false) is exactly the old failing word, the property soft  OK
+--- 8. the figures' record: each timing assertion writes its figure and budget for the gate ---
+no file named: none is written, and nothing is forwarded to a child OK
+named: forwardedTsv() is -Dcbs.timing.tsv=<the file>               OK
+hard miss: one row of seven columns                                OK
+...the harness is the class that printed the line (this one), the label as printed OK
+...the figure is a measured one above the budget, the budget is the fixture's, in ms OK
+...it is FAIL, the first figure of its assertion                   OK
+soft: three rows, one for each assertion                           OK
+...the missed one is SOFT                                          OK
+...the held one is OK with its figure and its budget               OK
+...and the one in microseconds says so                             OK
+two figures in one condition: two rows, numbered 1 and 2, the one label OK
+...a tab or a line end in a label is a space, and a row stays one line of seven columns OK
+NaN, soft: the row says FAIL, as the verdict does                  OK
+an unlabelled verdict writes no row, and what it judged is not told on the next line OK
+the child's command carries the file                               OK
+a child JVM writes its row to the file: TimingCheck's, FAIL        OK
+--- 9. the margin's arithmetic: the batch against main, at the median of the paired rounds ---
+the dial is a margin of 15 percent (the brief's), told by the script OK
+a batch exactly at the margin over main passes (the margin is a 'more than') OK
+...the line's notes carry both medians, the budget and why (main at the budget is within it) OK
+...and the harness's own count and exit pass with it               OK
+a hair over the margin stops, main at the budget and the batch over it: FAIL, over main's by more than the margin, the figures named OK
+...and the harness's own count and exit stop with it               OK
+the median decides, not one slow round of the batch's: [100 100 900] against main's 100 passes OK
+...nor one fast round of main's: main's median 900 against the batch's 100 passes OK
+two rounds are a median of two (the mean): main 65, batch 105 stops OK
+the margin is a dial: 30% slower passes at 40                      OK
+main's median over the budget too passes though the batch is 30% over main's: main over the budget too OK
+the batch's median within the budget (at it) passes though it is double main's: the batch within the budget OK
+a side with one figure has no median: FAIL, no pair to compare     OK
+no figures at all (the paired runs did not run): FAIL, no pair to compare OK
+an assertion the pairs do not have (a batch's own new one, a label changed): FAIL, no pair OK
+a label that prints a figure pairs with itself across the sides' digits (6B for 5B, 101 for 100) OK
+a red with no missed figure behind it is no timing red: FAIL, and the harness's own count with it OK
+a passing timing red beside a red that is no clock's: the second stops, and the harness's count with it OK
+a harness that failed with no timing red of its own: FAIL          OK
+the harnesses to time again are those with a timing red among the lines: MapCheck, not GridCheck OK
+--- 10. the display harnesses start the toolkit in one place, and where a display is named none skips (GB5) ---
+no harness, bench or probe starts the toolkit but through ui.FollowBench.startJavaFx (tools.ChipRender, run by hand, aside) OK
+...nor asks AWT whether it is headless, which says nothing of Monocle OK
+AllChecks.DISPLAY, the summary's display line, is every harness that starts the toolkit (31: AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ChainPictureCheck, ChartFitCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, KeptCheck, KeptSizesCheck, KeptTextCheck, KeptTimingCheck, MapCheck, MapHooksCheck, MapWaitCheck, MoneyPagesCheck, MoneyWordsCheck, NeedsBarCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, SankeyCheck, SectorPictureCheck, StepsCheck, ToastCheck, UiSteadyCheck) OK
+with no display named, a toolkit that cannot start (prism.order=nonesuch) is a skip and exit 0, as on the PC and in the cloud (0) OK
+...with -Dcbs.display=fixture the same toolkit is a FAIL naming it and exit 1, never a skip (1) OK
+...and on Monocle's software pipeline, the box's, the page is laid out and the harness passes (0) OK
+AllChecks' display line names the display harnesses a run started, and no other OK
+
+All checks passed.
+--- KeptTimingCheck COMPLETE UNFILTERED CHILD LOG ---
+Parent named Timing archive omits this sibling log; captured from current target/checks ONLY after archived/current suite hashes matched 8542CEF82EA1AC59C3BBF43CD3D6C7CBFD41E766E776C66E588502393ACD1A12; modified2026-12-09T13:26:54.0066905-04:00; SHA256 B8A8B28E3772F7789D392D7FAE4B71FFB829022C2ADBDED17AFFF350A497443B
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+=== KeptTimingCheck: what the kept pages cost, each against the same month built new (KeptCheck's timed sections, FS4) ===
+SKIPPED soft timing: KeptTimingCheck: every section is a clock's verdict
+--- FINAL FAST CLOSURE SUMMARY ---
+Parent p1z-fast launcher9400 at13:29:14.6242352, source4b600b88822f73a28d3439c596ccca555ad2d8ea/fixture4df64eee3d9cc76c9e80f5b08ab0bd423ded3e3b. Exact wrapper exit0; compile OK9s; maps regenerated; Stale0firm/258soft; tree0changed/0generated.
+Fast wrapper has no separate line-endings verdict/count and no line-endings error diagnostic; no independent endings measurement is claimed. Parent fast archive contains carried prior KeptCheck.log/suite.txt: NOT read or treated as a fresh fast harness result.
+--- COMPLETE FAST WRAPPER; SHA256 6019649E6C5C9C680C7F94094AA6F0C54DCB0FBE635058974DBB29959EBC2286 ---
+data      cbs.earth already set; cbs.world already set;
+compile   OK (9s)
+maps      regenerated
+stale     0 firm findings, 258 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+--- EXACT FAST WRAPPER EXIT ---
+0
+--- COMPLETE FAST LAUNCH PROVENANCE ---
+{
+    "label":  "p1z-fast",
+    "pid":  9400,
+    "started":  "2026-12-09T13:29:14.6242352-04:00",
+    "committed":  46.98345971922005,
+    "source":  "4b600b88822f73a28d3439c596ccca555ad2d8ea",
+    "fixtureBlob":  "4df64eee3d9cc76c9e80f5b08ab0bd423ded3e3b"
+}
+--- PARENT NOW-ARCHIVED KeptTimingCheck PROVENANCE CONFIRMATION ---
+C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-KCP1\target\KCP1-p1z-TimingCheck\KeptTimingCheck.log SHA256 B8A8B28E3772F7789D392D7FAE4B71FFB829022C2ADBDED17AFFF350A497443B matches the complete3-line raw log preserved above (B8A8B28E3772F7789D392D7FAE4B71FFB829022C2ADBDED17AFFF350A497443B).
+Timing run was chosen for LAPTOP by the wrapper because predicted3s on box was below5s trip threshold; wrapper records46% committed, cbs.parallel1 serial. This is the parent-selected route, no reader-owned runtime.
+Timing policy fixtures verify hard/unset timing misses fail, soft misses report without counting, and non-timing failures remain failures. KeptTimingCheck was SKIPPED soft timing; ZERO kept-page timing budgets measured, no hard performance pass claimed.
+No actual unexpected assertion red, no known-red use, no UI display skip; actual all-clock KeptTiming soft skip preserved literally. No source edit, JVM/Where, harness/probe, helper, reservation, remote mutation/control or owned background job by reader. END.

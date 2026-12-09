@@ -1,0 +1,13 @@
+{
+    "base":  "b9c7f40bb2ab61c99d15f010195d308916708f58",
+    "sourceHead":  "acd820ef5f9350cf0ddcda6e69f578ce0f2497b1",
+    "host":  "JERUSALEM",
+    "admittedCommittedPercent":  31.5759584381189,
+    "launcherPid":  18300,
+    "msysPid":  "10699",
+    "command":  "./batch-check.sh --here LongPlaytest",
+    "java":  "C:\\Program Files\\Common Files\\Oracle\\Java\\javapath\\java.exe",
+    "javaHash":  "4B42F9A6F9CC5C9030904EEF4F2E0131E2F95EC8A001C700E4CCF16A3762BED4",
+    "earthHash":  "C897B2421D0B742899C034EEBA84A4668F6534CAE85E9C5500FA9A26172AE33B",
+    "worldHash":  "FBD11A6A3B880FFEEAE4E5C07E7A9D950B3D28F17F7C77656AEA7A1071A6FCC1"
+}

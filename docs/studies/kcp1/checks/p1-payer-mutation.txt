@@ -1,0 +1,13 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (9s)
+box       the gate box has dry-run PW8; this check runs on the laptop (36% committed), one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1 -Dkeptcheck.paperOnly=true -Dkeptcheck.omitIssuerBooking=true -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+suite     FAILED - NEW red: 4 line(s)
+    KeptCheck | exit 1
+    KeptCheck | KCP1 audit: pools close issuer endowment m1247                           FAIL
+    KeptCheck | KCP1 audit: pools close issuer endowment m1247 FAIL: before=3957955.903048132; after=3.978111661880769E7; in=0.0; out=0.0; residual=3.582316071575955E7; moved=0.0
+    KeptCheck | KeptCheck: 1 FAILED
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)

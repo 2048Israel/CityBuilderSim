@@ -1,0 +1,20 @@
+KCP1 p1x Wood ownership diagnosis: source/read-only evidence, no runtime isolation test.
+Captured UTC: 2026-12-09T16:17:51.1350678Z
+Tested source3a0e06b4e / old fixture3ad; candidate835463561750bb0371faa177a491b8034a2afcc1 is UNTESTED.
+KeptCheck.main L13735 runs KGF scratch, L13737 paper proof, then L13750 constructs ordinary g; ordinary model did not exist during the sixteen KGF callback months.
+KGF L2196 creates town via GameFiles.scratch(kept-government-bands); L2216 callback captures town; L2230 finally restores prior afterMonth. No shared ordinary g.
+LongPlaytest L9776 private static int probeStop; L9844 increments, L9845 switch(probeStop %6) chooses advisor skip; grep finds no reset write.
+probeFounded L9803 resets only resetTheFloat, whose L3872 body resets float statistics, not probeStop.
+New paper proof calls playedCity/probePlay and matureBorrower/probePlay before ordinary playedCity. This leaks advisor cadence across city instances.
+Candidate proof wrapper snapshots/restores ONLY this private harness skip counter in finally; no model cash/opening/month/residual is restored. Numerical restoration of ordinary population/Wood needs parent validation.
+Unknown: which exact23 Wood nodes changed; no inherited-red admission. PW8 control has294/297; current206/229.
+--- CURRENT p1x MARKERS ---
+a city played to month 605: 4,559 people
+--- 21: Infrastructure is kept at month 884 ---
+--- 47: the Sectors list is kept at month 1420 ---
+--- 50: the pictures on a business's page are kept ---
+--- PW8 CONTROL MARKERS ---
+a city played to month 605: 7,508 people
+--- 21: Infrastructure is kept at month 884 ---
+--- 47: the Sectors list is kept at month 1420 ---
+--- 50: the pictures on a business's page are kept ---

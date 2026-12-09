@@ -1,0 +1,11 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.rnzv1e/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dkeptcheck.paperOnly=true -Dkeptcheck.omitIssuerBooking=true
+KeptCheck                FAILED - exit 1  (46.5s)  NEW red: 4 of 4 red lines
+    --- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---
+    [NEW]   KCP1 audit: pools close issuer endowment m1247                           FAIL
+    [NEW]   KCP1 audit: pools close issuer endowment m1247 FAIL: before=3957885.0024597812; after=3.978105664319971E7; in=0.0; out=0.0; residual=3.582317164073993E7; moved=0.0
+    [NEW]   KeptCheck: 1 FAILED
+
+1 harness run in 47s: 0 passed, 1 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+Against target/checks/known-reds.txt: NEW red - KeptCheck
+Whole output of each: target/checks/NAME.log

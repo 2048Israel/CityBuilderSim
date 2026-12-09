@@ -1,0 +1,85 @@
+{
+  "identical": true,
+  "files": {
+    "bank": {
+      "main": "target\\KCP1-main-bank.csv",
+      "branch": "target\\KCP1-branch-bank.csv",
+      "main_bytes": 882325,
+      "branch_bytes": 882325,
+      "main_sha256": "8afdcc361bd11d0d2ca59038871471abdd406d01787a6ee333bb11f2a9ac6580",
+      "branch_sha256": "8afdcc361bd11d0d2ca59038871471abdd406d01787a6ee333bb11f2a9ac6580",
+      "first_differing_byte": -1,
+      "identical": true
+    },
+    "bonds": {
+      "main": "target\\KCP1-main-bonds.csv",
+      "branch": "target\\KCP1-branch-bonds.csv",
+      "main_bytes": 5297121,
+      "branch_bytes": 5297121,
+      "main_sha256": "9f134e75c16047be5f1c90e67b949857c3f73c15905943df4bfb527351166818",
+      "branch_sha256": "9f134e75c16047be5f1c90e67b949857c3f73c15905943df4bfb527351166818",
+      "first_differing_byte": -1,
+      "identical": true
+    },
+    "borrow": {
+      "main": "target\\KCP1-main-borrow.csv",
+      "branch": "target\\KCP1-branch-borrow.csv",
+      "main_bytes": 2783,
+      "branch_bytes": 2783,
+      "main_sha256": "71e79b248741f7f344209f8337b0bbe5b36075088faa1ca8ebe2f293a54fe233",
+      "branch_sha256": "71e79b248741f7f344209f8337b0bbe5b36075088faa1ca8ebe2f293a54fe233",
+      "first_differing_byte": -1,
+      "identical": true
+    },
+    "build": {
+      "main": "target\\KCP1-main-build.csv",
+      "branch": "target\\KCP1-branch-build.csv",
+      "main_bytes": 649756,
+      "branch_bytes": 649756,
+      "main_sha256": "29d2703d527528d64d33509036d9fcb6ef23e0a06a5124c142895099e52658db",
+      "branch_sha256": "29d2703d527528d64d33509036d9fcb6ef23e0a06a5124c142895099e52658db",
+      "first_differing_byte": -1,
+      "identical": true
+    },
+    "house": {
+      "main": "target\\KCP1-main-house.csv",
+      "branch": "target\\KCP1-branch-house.csv",
+      "main_bytes": 963299,
+      "branch_bytes": 963299,
+      "main_sha256": "fa071939b306878200dd84de71de15711d787675e99f6a1cc6736fea1c2732c6",
+      "branch_sha256": "fa071939b306878200dd84de71de15711d787675e99f6a1cc6736fea1c2732c6",
+      "first_differing_byte": -1,
+      "identical": true
+    },
+    "labour": {
+      "main": "target\\KCP1-main-labour.csv",
+      "branch": "target\\KCP1-branch-labour.csv",
+      "main_bytes": 746126,
+      "branch_bytes": 746126,
+      "main_sha256": "64aa468c20fdde907a7cec0a89f34889e0389a0a35b520afe4945cf05c85c20a",
+      "branch_sha256": "64aa468c20fdde907a7cec0a89f34889e0389a0a35b520afe4945cf05c85c20a",
+      "first_differing_byte": -1,
+      "identical": true
+    },
+    "month": {
+      "main": "target\\KCP1-main-month.csv",
+      "branch": "target\\KCP1-branch-month.csv",
+      "main_bytes": 914924,
+      "branch_bytes": 914924,
+      "main_sha256": "3f47b83051c4a93f330af5b3732758e745b10b636cbb7d15c683209a98c2cdaf",
+      "branch_sha256": "3f47b83051c4a93f330af5b3732758e745b10b636cbb7d15c683209a98c2cdaf",
+      "first_differing_byte": -1,
+      "identical": true
+    },
+    "pop": {
+      "main": "target\\KCP1-main-pop.csv",
+      "branch": "target\\KCP1-branch-pop.csv",
+      "main_bytes": 428074,
+      "branch_bytes": 428074,
+      "main_sha256": "2d8ca145801417b6d022e339a4d405a29bfe4763113c43121e957802c76205c2",
+      "branch_sha256": "2d8ca145801417b6d022e339a4d405a29bfe4763113c43121e957802c76205c2",
+      "first_differing_byte": -1,
+      "identical": true
+    }
+  }
+}

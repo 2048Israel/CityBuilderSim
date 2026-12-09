@@ -1,0 +1,8 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (8s)
+box       the gate box has dry-run PW8; this check runs on the laptop (36% committed), one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1 -Dkeptcheck.paperOnly=true
+suite     OK - 1 harnesses
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)

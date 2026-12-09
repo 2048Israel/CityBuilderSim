@@ -1,0 +1,193 @@
+KCP1 p1z native nonbank candidate; source-only review, compile/harness UNTESTED.
+Parent native source HEAD: f853e6d78df2f72196b7fa928ac53e9312ceb91b
+Candidate base: f853e6d78, fixture blob835463561750bb0371faa177a491b8034a2afcc1; candidate blob4df64eee3d9cc76c9e80f5b08ab0bd423ded3e3b
+Delta from accepted835: +89/-29, ONLY KeptPaperFixture.java; private probeStop try/finally untouched; LF/diff-check clean.
+Native methods read from parent PW8 worktree, not the helper old model. No production/model/save or parent edit; no JVM/compile/harness/probe.
+Receipt law: Equity.offer debits eligible HH via subscribe and issues paid shares; Game.consider credits returned proceeds to EconomyManager sector cash and recordEquityRaised.
+FundingWindow declares native RaisedHome delta as pool inflow AND fromHouseholds, RaisedAbroad delta as separate pool inflow. No measured balance correction or opening reset.
+MoneyAudit.java parent1128-1129 declares these same nonbank native receipts; Game.java parent14912 resets equity flows at next startMonth.
+Preparation restores fixed old3-loss sequence; existing pre-final-loss bank subscriptions remain there, but NEW post-loss purchases are solely nonbank, no tick, and assert unchanged bank cash-capital counters/equity/book/shares/minimum/floor.
+Existing original cent-or-relative pool/HH audit methods, post-strike checks, original4-month minimum, issuer omitIssuerBooking mutation, native paper/final bank control, real payer/high-scale controls unchanged.
+Limitation: final loss floor, eligible listed quote, actual home payment/holdings, receiver proceeds and bounded shortage are hard assertions; runtime outcome awaits parent check. No claim that saved p1x/p1y numbers predict candidate digits.
+
+CLOSED p1y/ad8 minimum diagnostics: wrapper exit4; child exit6 at40.4s; 59s box; terminal KeptCheck: 6 FAILED; 8 classifier rows = exit+6 unique assertions+terminal; no audit identity red.
+Raw parent target/KCP1-p1y-green/KeptCheck.log SHA256 5DCA22E7411220AE33B03202E61E7867A516355C5C47E71C382A04A013157001
+KPB1: bounded paid-paper preparation causes a qualified final loss month FAIL
+KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor FAIL
+KPB1: the final loss leaves three native home offers and the world short of the planned paper FAIL
+KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers FAIL
+KPB1: sizing only the issuer leaves the real positive bank under-floor with zero paper room FAIL
+KPB1: all panel asks are prepared while the bank still has zero native room FAIL
+  KPB1 RE loss m1244->1245: loans=206488.80159041664->190814.35383123087; slice=0.3231093210080464; loan write-off=15674.447759185747; bank loss=15674.447759185747; equity=15866.469219924416->445.88758120543207; weighted=178878.8900745575->165044.78958873678; ratio=0.0027016156178968583; bank room=0.0; native home capital=0.0; abroad capital=0.0; trading=96.36740481576358; mark=0.8826050870884501; net income=-15420.581638718962
+  KPB1 RE loss m1246->1247: loans=189241.08719051306->145041.73264246917; slice=1.0; loan write-off=44199.35454804386; bank loss=44199.35454804386; equity=19883.28899846424->8415.911001682747; weighted=176389.75260905357->179019.63514485199; ratio=0.04701110576430957; bank room=0.0; native home capital=25010.11825115995; abroad capital=0.0; trading=5.209358569195808; mark=5.208338439064448; net income=-36477.496247941526
+  KPB1 actual funding m1247: planned paper=8000000.0; target equity=71160.78540579409; after preferred lacks=57374.28534976578; three native home offers at most=38618.893861344346; world funded equity at most=0.0
+  KPB1 candidate loss m1247: round=2; new paid pieces=2; below floor=false; native funding short=true; qualified final=false
+  KPB1 RE loss m1268->1269: loans=8459.733650556595->7404.737741081177; slice=1.0; loan write-off=1054.995909475417; bank loss=1054.995909475417; equity=402106.3975757845->460153.38274288364; weighted=1036763.2072556708->1269568.4877451423; ratio=0.36244864864293674; bank room=2.2411743982704513E7; native home capital=0.0; abroad capital=0.0; trading=-0.07523354132699502; mark=-0.07535540660643392; net income=58046.9851670949
+  KPB1 actual funding m1269: planned paper=8000000.0; target equity=114782.7395098057; after preferred lacks=0.0; three native home offers at most=140791.88504218849; world funded equity at most=3374836.026253975
+  KPB1 candidate loss m1269: round=24; new paid pieces=24; below floor=false; native funding short=false; qualified final=false
+  KPB1 actual funding m1269: planned paper=8000000.0; target equity=114782.7395098057; after preferred lacks=0.0; three native home offers at most=140791.88504218849; world funded equity at most=3374836.026253975
+  KPB1 actual funding m1269: planned paper=8000000.0; target equity=114782.7395098057; after preferred lacks=0.0; three native home offers at most=140791.88504218849; world funded equity at most=3374836.026253975
+KeptCheck: 6 FAILED
+
+PARENT native offer route excerpts, with native source blob hashes:
+Equity.java blob 50b8d51908a90d47ac5028814c563661f7ab01f8
+HouseholdBalance.java blob b55578c6ceeab05dc8c4ff19b5d04ab83fbad9e5
+Game.java blob f416104417818b335ba7889db82dd44b00555a2c
+EconomyManager.java blob d00a9a88536daf008bda32272caad22692c30fc2
+Exchange.java blob d751d829d5f3a740f4e2ec066d8a8495e44b1ebd
+MoneyAudit.java blob 91265b4ddf3ce911e5ea4d00d78b61eb53b146ba
+--- Equity.java 538-593 ---
+538:     public double offer(int company, double amount, double bookEquity,
+539:                         HouseholdBalance households, double worldRate, double marketPrice) {
+540:         Listing l = listings[company];
+541:         if (amount <= 0) return 0;
+542: 
+543:         /*
+544:          * THE FOUNDERS FIRST. A company's first offering can find equity
+545:          * already on its books and owned by nobody - Retail founds with $9.5M
+546:          * of stores the endowment built. Sold at the founding price against
+547:          * no shares, that book would be handed to the first buyer for free.
+548:          * So the founding book is issued to the city's households before the
+549:          * new money is priced: the founders own what they founded, and the
+550:          * new shares buy exactly what they pay for.
+551:          */
+552:         if (l.shares <= 0 && bookEquity > 0 && households != null) {
+553:             double founders = bookEquity / foundingPrice;
+554:             // BO1: with no owner family yet, nothing is raised this month: the company waits for
+555:             // its family (the census forms it). Only while the owner cell is empty: the first listings.
+556:             if (!households.grantFounders(company, founders, foundingPrice)) return 0;
+557:             l.shares += founders;
+558:             founded(l, bookEquity);
+559:         }
+560: 
+561:         double price = marketPrice > 0 && l.shares > 0 ? marketPrice : priceOf(l, bookEquity, worldRate);
+562:         l.offered += amount;
+563:         l.offerings++;
+564: 
+565:         double home = households == null ? 0 : households.subscribe(company, amount, price);
+566:         double left = Math.max(0, amount - home);
+567: 
+568:         /*
+569:          * THE WORLD'S TEST. Its money comes at the same price, and only if
+570:          * the record says the dividend will beat the world's own rate by the
+571:          * premium - the payout on the last twelve months, over the equity
+572:          * after the offering. A founding offering has no record and is
+573:          * bought on prospects; a company with twelve months of losses is not.
+574:          */
+575:         double abroad = 0;
+576:         if (left > OFFER_DUST * foundingPrice / FOUNDING_PRICE) {
+577:             boolean founding = l.months < RECORD_MONTHS;
+578:             double equityAfter = Math.max(0, bookEquity) + home + left;
+579:             double yield = equityAfter > 0 ? PAYOUT * Math.max(0, l.trailingIncome()) / equityAfter : 0;
+580:             if (founding || yield >= Math.max(0, worldRate) + FOREIGN_PREMIUM) {
+581:                 abroad = left;
+582:             }
+583:         }
+584: 
+585:         l.shares += (home + abroad) / price;
+586:         l.foreignShares += abroad / price;
+587:         l.lastPrice = price;
+588:         l.raisedHome += home;
+589:         l.raisedAbroad += abroad;
+590:         l.lifetimeRaisedHome += home;
+591:         l.lifetimeRaisedAbroad += abroad;
+592:         return home + abroad;
+593:     }
+--- HouseholdBalance.java 6391-6436 ---
+6391:     public double subscribe(int company, double offered, double price) {
+6392:         if (offered <= 0 || !(price > 0)) return 0;
+6393: 
+6394:         double[] want = new double[cells.length];
+6395:         double total = 0;
+6396:         for (int i = 0; i < cells.length; i++) {
+6397:             want[i] = offeringWant(cells[i]);
+6398:             total += want[i];
+6399:         }
+6400:         if (total <= 0) return 0;
+6401: 
+6402:         double scale = Math.min(1, offered / total);
+6403:         double taken = 0;
+6404:         for (int i = 0; i < cells.length; i++) {
+6405:             if (want[i] <= 0) continue;
+6406:             Household c = cells[i];
+6407:             double paidPer = want[i] * scale / c.households;
+6408:             c.savings -= paidPer;
+6409:             c.shares[company] += paidPer / price;
+6410:             c.basis[company] += paidPer;
+6411:             taken += paidPer * c.households;
+6412:         }
+6413:         return taken;
+6414:     }
+6415: 
+6416:     /**
+6417:      * What the households would put into an offering today, in all (REV-FC2b): subscribe()'s own weighing, cell by cell, of
+6418:      * a share (SHARE_OF_EXCESS) of what a cell that may buy shares holds past SHARE_CUSHION_MONTHS of its take-home, by its
+6419:      * debt-free share. The most an offering of any size raises from them; OrderDoorCheck's fixture reads it.
+6420:      */
+6421:     public double offeringMeans() {
+6422:         double total = 0;
+6423:         for (Household c : cells) total += offeringWant(c);
+6424:         return total;
+6425:     }
+6426: 
+6427:     /** One cell's want for an offering, as subscribe() weighs it: nothing for a cell that may not, or will not, buy. */
+6428:     private double offeringWant(Household c) {
+6429:         if (c.isEmpty() || !c.canInvest() || debtFreeShare(c) <= 0 || c.isGoingShort()) return 0;
+6430:         // The owner line takes no offering (BO1): its stakes dilute.
+6431:         if (!c.tradesShares()) return 0;
+6432:         double cushion = cushion(c);
+6433:         double excess = c.savings - cushion;
+6434:         if (excess <= 0) return 0;
+6435:         return excess * SHARE_OF_EXCESS * c.households * debtFreeShare(c);
+6436:     }
+--- HouseholdBalance.java 6563-6567 ---
+6563:     public double sharesHeld(int company) {
+6564:         double total = 0;
+6565:         for (Household c : cells) total += c.shares[company] * c.households;
+6566:         return total;
+6567:     }
+--- EconomyManager.java 792-800 ---
+792:     public double getSectorCash(String key) {
+793:         Sector s = sectors.byKey(key);
+794:         return s == null ? 0 : s.getCash();
+795:     }
+796: 
+797:     public void setSectorCash(String key, double cash) {
+798:         Sector s = sectors.byKey(key);
+799:         if (s != null) s.setCash(cash);
+800:     }
+--- EconomyManager.java 1995-2003 ---
+1995:     public void recordEquityRaised(String sector, double amount) {
+1996:         if (sector == null || !(amount > 0)) return;
+1997:         equityRaised.merge(sector, amount, Double::sum);
+1998:     }
+1999:     public void recordDividendPaid(String sector, double amount) {
+2000:         if (sector == null || !(amount > 0)) return;
+2001:         dividendsPaid.merge(sector, amount, Double::sum);
+2002:     }
+2003:     public double getEquityRaised(String sector)  { return equityRaised.getOrDefault(sector, 0.0); }
+--- Exchange.java 712-714 ---
+712:     public boolean quoteSupportsIssue(int c) {
+713:         return price(c) >= fair[c] * (1 - BUYBACK_TOLERANCE);
+714:     }
+--- MoneyAudit.java 1128-1129 ---
+1128:         in += credit.apply("+ equity SubscribedByHouseholds", g.getEquity().getRaisedHomeThisMonth() - g.getEquity().getRaisedHomeThisMonth(Equity.BANK), Scope.DOMESTIC);
+1129:         in += credit.apply("+ equity SubscribedAbroad", g.getEquity().getRaisedAbroadThisMonth() - g.getEquity().getRaisedAbroadThisMonth(Equity.BANK), Scope.FINANCIAL);
+--- Game.consider native quote/offer/receipt block ---
+7527:             }
+7528:             // ...and not at a quote under what the shares are worth: then it borrows.
+7529:             if (ask > 0 && !exchange.quoteSupportsIssue(company)) ask = 0;
+7530:             if (ask > 0) {
+7531:                 // Built at the book's price: its last trade, or fair value
+7532:                 // before one (0.7.12 round 2 - the dealer's mid until then).
+7533:                 double raised = equity.offer(company, ask, books.equity(),
+7534:                         householdBalance, DebtManager.WORLD_BASE_RATE,
+7535:                         exchange.hasTraded(company) ? exchange.price(company) : 0);
+7536:                 if (raised > 0) {
+7537:                     economyManager.setSectorCash(decision.sector,
+7538:                             economyManager.getSectorCash(decision.sector) + raised);
+7539:                     economyManager.recordEquityRaised(decision.sector, raised);
+7540:                 }
+7541:             }
+7542:             double short_ = planCost - payer.getCash();
+No owned job/process remains.
