@@ -92,6 +92,9 @@ The post-mend `--fast` passed: compile84s, Stale0 firm/257 soft. [Wrapper](../st
 
 The picture launch first rejected the GCLocker diagnostic option because its unlock flag was missing; no VM or picture started. After adding the standard unlock-before-retry flags, the complete run passed: supervisor23712, javac27356 admitted45.70%, JVM21012 admitted45.71%. Checks waited in a gap between fast and steady, and their next local compile began only after the picture JVM exited. No source or fixture change resulted from this launcher correction.
 
+
+UiSteadyCheck including ConsoleBench passed on allocation mend `86db8582b`, exit0, box return535s, Stale0 firm/257 soft. [Wrapper](../studies/uxe3/checks/review-steady.txt), [suite](../studies/uxe3/checks/review-steady-suite.txt). KeptCheck follows on the box. The smaller-width probe now uses normal console resize/layout without explicitly drawing again; this tightens the one-pixel-less assertion. The next picked call is held while the helper verifies this path with a small isolated native fixture, with no parent local JVM or compile running.
+
 ## Handoff
 
 The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh delta pick is BorrowScreenCheck, DrawnEdgeCheck and TimingCheck (not ALL). Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.

@@ -287,7 +287,7 @@ public final class EdgeBench {
                     int fit = debtCells(c).size();
                     boolean rateFits = debtHasRate(c);
                     for (int step = 1; step <= 16; step++) {
-                        debtFitSize(c, width - step / scale);
+                        debtFitResize(c, width - step / scale);
                         if (debtRoom(c) < room - .5 / scale) break;
                     }
                     out.add(new DebtFit(scale, pixel, width, minimum, all.size(), room, fit, rateFits,
@@ -305,9 +305,14 @@ public final class EdgeBench {
     }
 
     private static void debtFitSize(BottomConsole c, double width) {
+        debtFitResize(c, width);
+        c.draw(); c.box.applyCss(); c.wings.layout();
+    }
+
+    private static void debtFitResize(BottomConsole c, double width) {
         c.box.resize(width, c.box.getHeight());
         c.box.requestLayout(); c.box.layout();
-        c.draw(); c.box.applyCss(); c.wings.layout();
+        c.box.applyCss(); c.wings.layout();
     }
 
     private static List<javafx.scene.layout.Region> debtCells(BottomConsole c) {
