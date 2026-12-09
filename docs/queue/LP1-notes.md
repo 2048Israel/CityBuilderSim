@@ -203,6 +203,12 @@ Each mend has a PackageCheck section 8 fixture that is red before it and green a
   (HomePosition.takeDefaultByContract). A position with one tilt takes the old O(1) path, which is unchanged to the bit.
   Red: the prudent and lax contracts both lost 0.05686, where they should lose 0.05556 and 0.06944; adding prudent loans
   moved the lax one to 0.05621. The card book keeps a book laxity: it is revolving and has no contracts.
+- **DenominationCheck's desk** (e11d38817): the mends' set found six new reds, "the desk's room in <company> is shares,
+  so it is untouched". A bisect puts them at c08105209 (P1-4), but no figure is left undivided. LP1's path moves the
+  founding price in the 13th digit, and a reformed Retail's fair value lands one ULP over the floor struck again
+  (3.2884525879320160e-13 against ...157e-13), so the desk took a worthless company's whole room (15,668 shares).
+  Exchange.atFloor now reads the floor to FLOOR_ROUNDING (1e-12 of it). On the box DenominationCheck exits 3 (main's
+  seven decade lines only); ExchangeCheck, EquityCheck and FundCheck are green.
 - **P2-9** is queued as LP4 (the orchestrator, 12-09), at about 250 lines. Leaving it out keeps a money-and-saves
   batch's review small, and Game.fundBuyPackages stays the seam LP4 calls. Until then only a harness places the order:
   the changelog and the manual's text no longer claim the player's order.
@@ -229,6 +235,21 @@ Each mend has a PackageCheck section 8 fixture that is red before it and green a
   known (known-reds.txt, CFX1: Retail's resale off the market in 0 sector-months); `batch-check.sh KeptCheck
   SectorStatementCheck` on the box exits 3, known red only.
 
+## The hard timing (KeptTimingCheck --timing, the box alone and reserved, scratch clones, 12-09 08:32 box time)
+The batch at 6036a95b8 against main at b9c7f40bb, one after the other. Both pass every budget; no budget is
+raised (KeptTimingCheck is main's). The pages LP1 touches:
+
+| page | LP1 | main | budget |
+|---|---|---|---|
+| the Bank's Its books, as a statement | 1.62 ms | 3.44 ms | 12 (KEPT_BANK_MS) |
+| the Bank's Lending, in the panel | 2.74 ms | 2.66 ms | 12 (KEPT_BANK_MS) |
+| the fund's Portfolio | 15.97 ms | 19.09 ms | 92 (KEPT_FUND_MS) |
+
+The other 31 figures are within budget on both sides. The largest gaps: Real Estate's Operations 7.77 against
+5.94 (budget 15), Household money 5.82 against 4.26 (8), and Trade's Overview in the panel 2.74 against 1.36 (10).
+These are single runs, and LP1 changes none of those pages. FundScreen is unchanged by the mends (P2-9 is LP4's),
+so there is no Fund re-time.
+
 ## What is left for Jerus
 Nothing is his to decide now. ★ LAX_PD 25%, LAX_VOLUME 30% and the spreads are the study's estimates. The 80 and
 play will say whether buyers staying away for years without a shock reads well. The study's rule says they should
@@ -245,6 +266,7 @@ run past half again what the buyers are used to, they stop buying, and the bank 
 LOANS THE BANK SOLD card says so). Policy's "Retention on loans sold" sets how much of each sold loan the bank keeps.
 
 ## Size
-LoanPackage 788 lines, the rest of the model and screen 477 (Bank 92, TreasuryFund 78, ForeignAccounts 52,
-BankScreen 52, HouseholdBalance 45, HomeMarket 40, Game 39 ...), about 1,265 against the study's 1,200; the checks
-1,292 (PackageCheck 921, SaveFileCheck 192, MoneyPagesCheck 175).
+LoanPackage 851 lines, the rest of the model and screen 746 (HouseholdBalance 101, Bank 92, HomeMarket 91,
+TreasuryFund 82, Household 72, BankScreen 52, ForeignAccounts 52, Game 51, FundView 34, FundScreen 30 ...): about
+1,597 against the study's 1,200, of which the review's mends add about 330. The checks come to 2,190 (PackageCheck
+1,760, SaveFileCheck 203, MoneyPagesCheck 175).
