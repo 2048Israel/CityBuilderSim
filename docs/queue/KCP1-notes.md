@@ -590,6 +590,31 @@ The source-reference search shows KeptPaperFixture and its room helper
 are called only by KeptCheck; model/production code and the other selected
 harnesses' runtime paths have no delta from the earlier 27-pass selection.
 
+The completed unmutated leading block is retained unfiltered as
+`docs/studies/kcp1/checks/p1-green-leading.txt`: **19 paired pool/HH
+checkpoints, all OK**, including 13 checked months (world wait m606-614,
+then actual losses m1245/1246/1247 and settlement m1248) and six funding
+windows. Every native post-strike guard passes at the unchanged CENT.
+This is the laptop run; the boxed mutation figures are not a digitwise
+comparison city. Its declared issuer injection is 35,823,160.71575955,
+household own injection 96m and firm injection 444,444,583.8261999.
+Pool injection residuals are 0; the largest HH injection residual is
+1.4901161193847656e-8. Loss/settlement pool residual magnitudes stay below
+1.602e-7 and HH residual magnitudes below 1.491e-8, far inside the original
+tolerances. Final native subscriptions (home 309,776.60516023886, abroad 0)
+close pools at -2.5029294192790985e-9 and HH at -1.2398231774568558e-8.
+
+★ Test the changed consumer in full, retaining the prior 27-pass result
+for unchanged runtime consumers. The helper traced room callers to
+`finances`, `financesInThePanel`, `kp6Government` and fixture.proof, then
+through money/screensKP6/mainSections to KeptCheck.main. External KeptCheck
+references use other helpers; no external caller of these entry methods,
+literal reflection or method-reference entry was found. AllChecks invokes
+KeptCheck as its own harness; TimingCheck reads command/order metadata.
+This is a bounded reference inspection, not a formal proof about computed
+reflection. No additional affected harness entry was identified. The full
+normal KeptCheck remains running; its final verdict is still required.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
