@@ -86,3 +86,100 @@ The latent cause is still there: the mean test is a near tie whose sign follows 
 
 Reality (section 2) puts a modern metro's industry at about the homes' mean distance or beyond it, in sectors among
 them. The pair share near one half, with about 46% of industry inside the homes' median, is that shape.
+
+## 4. The call, and what was built
+
+The orchestrator's call (12:41, on section 3): (B), restate the watch by the check-reality rule. The mean law is not
+reality's; the watch's purpose is a ring, the map putting industry outside the city.
+
+★ **The law.** `LongPlaytest.layoutFinish` flags "industry stands in a ring beyond the homes" when more than
+`LAYOUT_RING_INDUSTRY_SHARE` (0.5) of industry's drawn boxes stand beyond the homes' edge. The edge is
+`LAYOUT_RING_HOMES_EDGE` (0.9), the 90th percentile of the homes' band's distances from the founding site. The law is
+three small functions, `layoutRingEdge`, `layoutRingBeyond` and `layoutRingFlags`, which the harness calls.
+
+The rest of the watch stays the same:
+- The count is CL7's, every box drawn.
+- The mean comparison is still printed as a reading ("farther than the homes' (a reading since NRG1, no finding)").
+- New report lines: the spread at the end and the ring every `LAYOUT_RING_EVERY` (500) months. The spread gives the
+  percentiles, the share nearer than the homes' median, the share beyond the edge with the verdict, and the pairwise
+  share.
+- Nothing else in LongPlaytest changes. CityMap and DistrictPlan are untouched.
+
+**`IndustryRingCheck`** (new, in `AllChecks` beside MapCheck). Each fixture is laid out as points, so its shape causes
+the condition:
+1. A ring beyond the homes is flagged: homes over a disc, industry in the annulus past its rim, 100% beyond the edge.
+2. A mixed city whose industry's mean is farther is not flagged:
+   - a 60-degree sector from 3 to 10 km: mean 7.13 km against the homes' 6.67, so the old law flags it; 11.0% beyond
+     the edge;
+   - industry leading the fringe past the homes' rim: 32.3% beyond the edge.
+3. The 12-09 night's own numbers: the old law red (56.52 against 54.80), the new law green (16.1%); 0.9.307 green on both.
+4. The bound from both sides: 501 of 1,000 boxes beyond the edge is flagged; exactly 500 is not.
+5. The edge is the homes' own percentile, and a box standing on it is not beyond it.
+6. A real metro is not a ring (section 5's Osaka tables, each band laid evenly over its area):
+   - 2018: 20.9% of manufacturing jobs beyond the residents' edge (52.1 km), between the band edges' 9.5% and 23.6%;
+     more than the residents' own tenth, and no ring.
+   - 1960: 7.8%, under the residents' tenth.
+
+**Mutations, each red then reverted** (the class rebuilt from the commit after each):
+- `layoutRingFlags` with `>=`: section 4's "exactly the share" fails.
+- The edge at the median (0.5): sections 2 and 5 fail, four assertions.
+- `layoutRingFlags` returning false: sections 1 and 4 fail.
+
+## 5. The bound, against the sources
+
+The second search (a helper, then the tables read directly) looked for the share of a metro's industry beyond the
+outermost tenth of its housing. One source gives it, by simple arithmetic on its own tables: Osaka City's statistics
+of the Osaka 70 km region (大阪70km圏), by 10 km band, https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html.
+Table 29 is the census's residents; table 32 is the census of manufactures' employees (従業者数).
+
+| 10 km band | 0-10 | 10-20 | 20-30 | 30-40 | 40-50 | 50-60 | 60-70 | total |
+|---|---|---|---|---|---|---|---|---|
+| residents 2020 | 1,617,951 | 4,163,041 | 3,233,999 | 2,308,782 | 2,582,503 | 1,303,519 | 519,034 | 15,728,829 |
+| manufacturing employees 2018 | 111,774 | 198,902 | 138,961 | 134,825 | 126,070 | 130,653 | 88,567 | 929,752 |
+| residents 1960 | 1,059,544 | 1,652,287 | 1,351,140 | 1,359,486 | 1,913,396 | 883,935 | 447,500 | 8,667,288 |
+| manufacturing employees 1960 | 179,223 | 173,582 | 159,017 | 175,525 | 186,539 | 85,763 | 36,704 | 996,353 |
+
+- 2020: 88.4% of the residents live within 50 km, so their 90th percentile falls in the 50-60 km band. Laid evenly over
+  each band's area it is 52.1 km.
+- 2018: 20.9% of manufacturing jobs stand beyond it. The band edges bound this at 23.6% (beyond 50 km) and 9.5%
+  (beyond 60 km). Establishments come to about 16% (17.7% and 6.9%).
+- 1960: 7.8%. Industry then stood nearer the centre than the residents, as in Mills's 1948-63 US gradients.
+
+The other sources measure wider rings:
+- Paris region: 72% of the business zones' land in the outer ring, which holds 44% of the residents, 1.6 times its
+  share.
+- US: at least half of manufacturing jobs more than 10 miles out (Kneebone 2009), against a median resident about 8
+  miles out (Glaeser and Kahn 2001).
+
+**The two numbers, as what "a ring" means.**
+- **The 90th percentile is the housing's extent.** Beyond it is the outermost tenth, the fringe, and every source
+  has modern industry over-represented there: Osaka 2.1 times, Paris's outer ring 1.6 times. The edge could not be
+  the median: reality has about half of manufacturing past the median resident (Kneebone, Glaeser and Kahn), so a
+  median edge would flag every real metro. It could not be the 100th percentile either: one far home (an island town,
+  the packed rim) would set it.
+- **Over half is "most of the industry".** Reality keeps most within the housing's extent: Osaka 79% in 2018 and 92%
+  in 1960. A ring is the reverse, most of it outside.
+
+★ **Why the bound is not set at Osaka's figure.** The orchestrator asked for the bound from a source if one gives
+the share. Osaka's 21% is reality's level, not a ring's, so it gives the real level the bound must stand clear of.
+- A bound at 21% to 24% would flag a city a little more peripheral than Osaka's jobs. The model's boxes are
+  buildings, closer to land than to jobs, and land stands farther out than jobs: works need ground, and Paris's
+  parcel terminals moved from 6.3 to 18.1 km. The fringe fixture (32.3%) would go red.
+- That is the near-tie fault over again, a realistic city red by the path.
+- The bound stays at over half, 2.4 times Osaka's 2018 share and 2.1 times its band-edge maximum. Half of industry
+  beyond the edge would need five times the housing's share of the fringe, against reality's 1.6 to 2.1.
+
+## 6. The latent mechanism, a finding (no row)
+
+DistrictPlan opens a district's cells outward from the founding site, homes in the nearest and industry next out.
+Industry that finds no cell is sent on to the next district in the chain, which lies farther out. So an outward jump
+of the city takes industry first, and the homes follow:
+- .307 at m3200: industry went from 54.41 to 77.10 km in 100 months, ahead of the homes;
+- .303 from m3500: the margin closes steadily.
+
+Reality has industry leading the fringe too:
+- Osaka's manufacturing beyond the residents' edge went from 7.8% (1960) to 20.9% (2018);
+- logistics sprawl in Paris, Atlanta and Los Angeles;
+- Kneebone's manufacturing at least half past 10 miles.
+
+No source says otherwise, so no row is queued.
