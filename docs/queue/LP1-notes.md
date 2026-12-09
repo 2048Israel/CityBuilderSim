@@ -262,6 +262,35 @@ On the merged tree (0.9.307, the same set and SectorPictureCheck, the laptop): g
   book is the same at both levels to 1e-11 every month (24 live by m26, matured to 0 by m64). LP1 moves the path
   (Retail's cash differs from main's from m24) and the crossing comes six months sooner. Filed under PLT1.
 
+## The ALL dry run's reds (57ebe28f6 on 0.9.308, the box, run cbs-gate-LP1-8qC51pXt: four NEW, each traced)
+- **ScaleCheck**, the bank's equity in both free copies (4.4e7 of 7.7e8, 8.7e7 of 1.5e9, 6 of 6 months): the copy is
+  made by scaling the save's money fields K times, and LP1's new saved money was not in its lists: the `loanPackages`
+  book (a package's dollars lent, its contract's, its balance, pool claim and life sums; the rings, the pool and card
+  book as last struck, `pending`, the month's tallies), the home market cohorts' `lateLoan`, `lateRate` and
+  `lateInterest`, and the foreign accounts' slot 159 (packages held abroad). The copy's packages were one city's
+  against K cities' loans. The copier now scales them as `LoanPackage.Book.redenominate()` does; a share, a price
+  per 100, a coupon, a laxity, `owes` (a dollar first lent's), the term and the default ring stay. The saved-field
+  rule's half for a copy, as PW1's power book and FC2's claims were added.
+- **ShortSellingCheck** "its income last month holds the fee beside its dividends and coupons" (0.712943026 against
+  0.711116756): LP1's FundView counts the fund's package interest in the month's income (P2-8); the expectation adds
+  `getMonthPackageInterest()`.
+- **ForeignCrewsCheck** "the 203 Houses to be quoted at home owe more than a month of everything the city's crews and
+  his could build (2,036 points, 31 months on)": the fixture's wait stopped when half the room passed the month, then
+  ordered the whole Houses in it, floored; on LP1's path half the room stood 0.2 of a House past 2,036 points and 203
+  whole Houses fell under it. The wait now reads the whole Houses the order asks for (`housesInHalfTheRoom()`); the
+  assertion is unchanged.
+- **PromisesFlowCheck** "with a sector protected and paid they were drawn and not named (0 of 6, 3 of 3, 3 of 3)":
+  the fixture states Retail's loss ($5) and pays it through the real `paySubsidyIfOwed`, but a subsidy is
+  discretionary, paid from `discretionaryRoom()` (cash alone once the ceiling binds or arrears are owed), and the
+  fixture waited for the room. A probe in both trees, on the laptop with the world named (it reproduces the box):
+  main's young town had $938-2,021 of cash and $2,770-3,402 of headroom in the six months at 0.5% and paid all six;
+  LP1's found the ceiling bound, $325-510 of arrears and $27-65 overdrawn, and refused all six (it pays again at
+  the maximum premiums). LP1 adds no treasury flow (its fund buys packages from its own cash, on an order the
+  young town never gives); the town's path is the batch's, and the premise was never caused. Main's own tree, without
+  the world, fails the same line (6 of 6, 3 of 3, 1 of 3: its city of millions bound and in arrears). The fixture now
+  CAUSES the room for the stated loss with `setCashForTest` where there is none, as that hook's fixtures do; the law
+  is unchanged. Green on both trees with the world (6 of 6, 3 of 3, 3 of 3).
+
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
   and "every rule moved" moves RETENTION too.

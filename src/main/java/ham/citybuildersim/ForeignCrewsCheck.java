@@ -750,6 +750,11 @@ public class ForeignCrewsCheck {
                 bm.thresholdMonths(), bm.largestDepotPoints());
     }
 
+    /** The whole Houses, at least one, that half the room at home holds (roomAtHome()): what the finished site's order at home asks for. */
+    static long housesInHalfTheRoom(Game g, double houseEach) {
+        return Math.max(1, (long) Math.floor(0.5 * roomAtHome(g) / houseEach));
+    }
+
     /** The points the queue at home has under the threshold: its months under it, in the sites' month at every post. */
     static double roomAtHome(Game g) {
         BuildingManager bm = g.getBuildingManager();
@@ -792,16 +797,17 @@ public class ForeignCrewsCheck {
         // below needs their site on site at the month's end, and PW2's build-time cap holds the plant to its month (1,449.7 points), so the
         // month's points past it land on the Houses: on the merged branch 118 Houses, 1,180 points, met the city's crews' 355 and his 3,729
         // and finished in the month. So the city and its twin are played on alike until half the room owes more than a month of everything
-        // the city's crews and his could build (the room grows by the city's crews' month, and his month falls with his book).
+        // the city's crews and his could build (the room grows by the city's crews' month, and his month falls with his book). LP1: the
+        // wait reads the whole Houses that half the room holds, as the order below does: on LP1's path half the room stood 0.2 of a House
+        // past the month (2,036 points) at month 31, and the 203 whole Houses in it fell under it.
         double houseEach = Fitout.of(g, house).points();
         int waited = 0;
-        while (waited < MOST_MONTHS_TO_FINISH && 0.5 * roomAtHome(g) <= monthOfEveryCrew(g, 0)) {
+        while (waited < MOST_MONTHS_TO_FINISH && housesInHalfTheRoom(g, houseEach) * houseEach <= monthOfEveryCrew(g, 0)) {
             month(g);
             month(twin);
             waited++;
         }
-        double sites = g.getBuildingOutputAtEveryPost();
-        long n = Math.max(1, (long) Math.floor(0.5 * (bm.thresholdMonths() - bm.monthsQueued()) * sites / houseEach));
+        long n = housesInHalfTheRoom(g, houseEach);
         ok(String.format("fixture: the %d Houses to be quoted at home owe more than a month of everything the city's crews and his could build (%,.0f points, %d months on)",
                 n, monthOfEveryCrew(g, 0), waited), n * houseEach > monthOfEveryCrew(g, 0));
         Game.BuildQuote qh = g.quoteBuild(house, n), tqh = twin.quoteBuild(tHouse, n);

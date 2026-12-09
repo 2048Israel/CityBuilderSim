@@ -248,7 +248,8 @@ public class PromisesFlowCheck {
 
     /**
      * Plays months with every premium at this rate (NaN: at its maximum) and the retail sector protected and stated to have lost
-     * LOSS (Game.subsidiseForTest: the real payment, its loss stated), each month held to the laws; the dials go back after.
+     * LOSS (Game.subsidiseForTest: the real payment, its loss stated), the treasury given the room for it where it has none, each
+     * month held to the laws; the dials go back after.
      */
     static void withPremiums(Game g, double rate, Tally t, int months) {
         TaxPolicy policy = g.getEconomyManager().getTaxPolicy();
@@ -260,6 +261,12 @@ public class PromisesFlowCheck {
         g.setAutoSubsidised(g.getSectors().retail(), true);
         for (int i = 0; i < months; i++) {
             play(g);
+            // LP1: the subsidy is a discretionary line, paid from the treasury's room (Game.discretionaryRoom(): its cash alone once the
+            // ceiling binds or it owes arrears), so "paid" is CAUSED, as setCashForTest's fixtures are: a month without the room has the
+            // cash for the loss put in. Waited for, it was the path's: on LP1's young town (box and laptop alike) the six months at 0.5%
+            // found the ceiling bound and $325-510 of arrears on $27-65 overdrawn, and refused all six; main's own city of millions,
+            // played without the world, refused two of three.
+            if (g.discretionaryRoom() < LOSS) g.setCashForTest(Math.max(g.getCash(), 0) + LOSS);
             g.subsidiseForTest(g.getSectors().retail().key(), -LOSS);
             law(g, t);
         }
