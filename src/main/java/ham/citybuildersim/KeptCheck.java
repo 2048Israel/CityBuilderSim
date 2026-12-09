@@ -2195,6 +2195,57 @@ public class KeptCheck {
      * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, its fold toggles
      * the same nodes and as they were put, and the page equal to one built new.
      */
+    /** KGF1's caused coverage: a wealth fold arrives and leaves in both forms, shut and open. */
+    static void governmentFoldBandProof() throws Exception {
+        System.out.println("\n--- KGF1. Government's folds follow its caused wealth bands ---\n");
+        Game town = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kept-government-bands"), null));
+        check("the band fixture has actual annual revenue", GovernmentView.of(town).annualRevenue() > 0);
+        if (!(GovernmentView.of(town).annualRevenue() > 0)) return;
+        double sound = (GovernmentView.SOUND_MIN + GovernmentView.RICH_MIN) / 2;
+        double thin = (GovernmentView.THIN_MIN + GovernmentView.SOUND_MIN) / 2;
+        double broke = GovernmentView.THIN_MIN / 2;
+        double[] years = {thin, broke, sound, sound};
+        GovernmentView.Band[] bands = {GovernmentView.Band.THIN, GovernmentView.Band.BROKE,
+                GovernmentView.Band.SOUND, GovernmentView.Band.SOUND};
+        Runnable previous = afterMonth;
+        try {
+            for (boolean panel : new boolean[]{true, false}) {
+                KeptBench bench = fx(() -> {
+                    KeptBench b = new KeptBench(town);
+                    b.narrow(panel);
+                    return b;
+                });
+                String form = panel ? "in the panel" : "wide";
+                KeptBench.Page page = fx(() -> bench.government("caused Government " + form, "Overview"));
+                int[] next = {0};
+                afterMonth = () -> {
+                    int at = next[0]++;
+                    governmentBand(town, years[at], bands[at], "Government " + form + ", month " + (at + 1));
+                };
+                int changedBefore = ux20ToggleChanges;
+                ux20Held(town, bench, page, "caused Government " + form + ", Overview", (b, open) -> {
+                    next[0] = 0;
+                    governmentBand(town, sound, GovernmentView.Band.SOUND, "Government " + form + ", start " + (open ? "open" : "shut"));
+                    for (String fold : KeptBench.governmentAllFolds()) b.governmentFold(fold, open);
+                }, new int[]{0}, true);
+                check("Government " + form + ": the toggle set really changes on entering and leaving the low bands, shut and open ("
+                        + (ux20ToggleChanges - changedBefore) + " changes)", ux20ToggleChanges - changedBefore == 4);
+            }
+        } finally {
+            afterMonth = previous;
+        }
+    }
+
+    /** Use the model's wealth/revenue reads and band constants, with its explicit fixture treasury setter. */
+    static void governmentBand(Game g, double years, GovernmentView.Band expected, String label) {
+        GovernmentView before = GovernmentView.of(g);
+        g.setCashForTest(g.getCash() + years * before.annualRevenue() - before.netWealth());
+        GovernmentView now = GovernmentView.of(g);
+        check(label + ": caused " + expected + " (" + now.band() + ")", now.band() == expected);
+    }
+
+    static int ux20ToggleChanges;
+
     static void ux20Held(Game g, KeptBench bench, KeptBench.Page page, String name, java.util.function.BiConsumer<KeptBench, Boolean> folds, int[] scrolls, boolean government) throws Exception {
         for (boolean opened : folds == null ? new boolean[]{false} : new boolean[]{false, true}) {
             String label = name + (opened ? ", every fold and line open" : "");
@@ -2237,6 +2288,7 @@ public class KeptCheck {
                         else made.add(e.getKey());
                     }
                     List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
+                    if (toggles.size() != toggleWas.size()) ux20ToggleChanges++;
                     boolean same_ = toggles.size() == toggleWas.size();
                     for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
                     long open = toggles.stream().filter(KeptBench::foldOpen).count();
@@ -3455,6 +3507,73 @@ public class KeptCheck {
     }
 
     /** The construction page, with the city's sites on: the Sites tab kept, shown, reshaped by its tabs, a pick and the find box, and costed. Sections 40 to 43. */
+    /** KCP1: a gauge drawn with both marks, then stalled or without foreign crews, is a fresh gauge's whole layout. */
+    static void constructionGaugeProof() throws Exception {
+        System.out.println("\n--- 41b. the construction gauge lays out its hidden marks afresh ---\n");
+        fx(() -> {
+            Pane kept = constructionGaugeNode();
+            List<javafx.scene.Node> nodes = List.copyOf(kept.getChildren());
+            double[][] states = {{9, 8}, {Double.NaN, 8}, {9, Double.NaN},
+                    {Double.NaN, Double.NaN}, {9, 8}};
+            String[] names = {"both marks shown", "the queue stalled", "no foreign crews",
+                    "stalled with no foreign crews", "both marks shown again"};
+            for (int i = 0; i < states.length; i++) {
+                Pane fresh = constructionGaugeNode();
+                setConstructionGauge(kept, states[i][0], states[i][1]);
+                setConstructionGauge(fresh, states[i][0], states[i][1]);
+                List<String> was = KeptBench.signatureOf(kept), now = KeptBench.signatureOf(fresh);
+                check(names[i] + ": the kept gauge's whole signature is the fresh gauge's",
+                        was.equals(now), firstDifference(was, now));
+                check(names[i] + ": its picture is the fresh gauge's, to SHADE_LEVELS (" + SHADE_LEVELS + ")",
+                        alike(constructionGaugePixels(kept), constructionGaugePixels(fresh)));
+                check(names[i] + ": every part is the same node", nodes.equals(kept.getChildren()));
+                for (String field : List.of("now", "nowSays", "foreign", "foreignSays")) {
+                    boolean hidden = field.startsWith("now") ? Double.isNaN(states[i][0]) : Double.isNaN(states[i][1]);
+                    var member = kept.getClass().getDeclaredField(field);
+                    member.setAccessible(true);
+                    var part = (javafx.scene.layout.Region) member.get(kept);
+                    check(names[i] + ": " + field + " is " + (hidden ? "hidden at 0 x 0, at (0, 0)" : "shown and laid out"),
+                            hidden ? !part.isVisible() && part.getWidth() == 0 && part.getHeight() == 0
+                                    && part.getLayoutX() == 0 && part.getLayoutY() == 0
+                                    : part.isVisible() && part.getWidth() > 0 && part.getHeight() > 0);
+                }
+            }
+            return null;
+        });
+    }
+
+    /** The actual private gauge, reached by reflection so this fixture adds no production test API. */
+    static Pane constructionGaugeNode() throws Exception {
+        var type = Class.forName("ham.citybuildersim.ui.ConstructionScreen$Gauge");
+        var constructor = type.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        Pane gauge = (Pane) constructor.newInstance();
+        var root = new javafx.scene.layout.StackPane(gauge);
+        new javafx.scene.Scene(root, 480, 100);
+        return gauge;
+    }
+
+    /** Primitive drawer inputs deliberately cross both hidden branches; the model's calculation is not copied. */
+    static void setConstructionGauge(Pane gauge, double queue, double foreign) throws Exception {
+        var set = gauge.getClass().getDeclaredMethod("set", double.class, double.class, double.class, double.class,
+                String.class, String.class, String.class, String.class, String.class);
+        set.setAccessible(true);
+        double knee = 4, end = ConstructionBench.gaugeEnd(queue, knee, foreign);
+        set.invoke(gauge, queue, end, knee, foreign, ConstructionBench.toneHead(), "queue", "knee", "foreign", "end");
+        gauge.getScene().getRoot().applyCss();
+        gauge.getScene().getRoot().layout();
+    }
+
+    static int[] constructionGaugePixels(Pane gauge) {
+        var image = gauge.snapshot(null, null);
+        int width = (int) image.getWidth(), height = (int) image.getHeight();
+        int[] pixels = new int[2 + width * height];
+        pixels[0] = width;
+        pixels[1] = height;
+        image.getPixelReader().getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 2, width);
+        return pixels;
+    }
+
     static void construction(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The construction page (KP3) ===");
         System.out.println("  " + fx(() -> ensureSites(g, SITE_ROWS)));
@@ -13654,6 +13773,13 @@ public class KeptCheck {
         if (down != null) {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
+        }
+        constructionGaugeProof();
+        governmentFoldBandProof();
+        if (Boolean.getBoolean("keptcheck.kcp1Only")) {
+            System.out.println(fails == 0 ? "KeptCheck: caused KCP1 fixtures ALL OK" : "KeptCheck: " + fails + " FAILED");
+            Platform.exit();
+            System.exit(fails);
         }
         governmentPlaceProof();
         Game g = playedCity(GameFiles.scratch("keptcheck"));

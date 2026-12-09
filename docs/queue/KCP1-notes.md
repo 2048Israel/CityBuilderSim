@@ -34,12 +34,39 @@ fields to buy a green fixture. The paper-sale law remains unchanged.
 - Source and red-mechanism diagnosis delegated through MemWatch to
   `KCP1-diagnose`, in its own scratch worktree, reporting in 15 lines.
   The builder retains decisions, diff review, checks and commits.
+- The diagnosis confirmed the gauge's skipped NaN branches and the
+  Government count/index comparison in `ux20Held`. It identified native
+  household/firm paper-room routes, and the need for the bank's completed
+  refresh/provision month after a Real Estate default. The paper-only
+  implementation and caused-loss investigation went to `KCP1-paper` in
+  that same scratch worktree after the first helper ended.
+- ★ The gauge fixture reaches its actual private class by reflection,
+  keeping the production API unchanged. It deliberately draws both marks,
+  hides each pair independently and together, then shows both again. It
+  compares whole signatures, native pixels with the existing tolerance,
+  every child identity and the four parts' explicit hidden/shown geometry.
+- ★ Government's fixture uses the model's wealth/revenue reads and band
+  constants with its explicit treasury fixture setter. Both forms exercise
+  SOUND → THIN → BROKE → SOUND with folds shut and open. A toggle-set
+  change counter proves the disputed line actually sees both edges.
+- ★ An additive `keptcheck.kcp1Only` replay mode runs these caused
+  regressions through the named KeptCheck runner; the default still runs
+  them before its ordinary sections. Both production behavior and the old
+  Government toggle law remain unchanged for the first red replay.
 
 ## Checks
 
-Initial `./batch-check.sh --fast` on untouched main source: running.
-Its owned launcher PID is 16524; admission committed memory 35.22%.
-The raw wrapper is `target/KCP1-fast-initial.txt`.
+Initial `./batch-check.sh --fast` on untouched main source: exit 0,
+compile 103 s, maps regenerated, Stale 0 firm / 257 soft. Its owned
+launcher PID is 16524; admission committed memory 35.22%. The raw wrapper
+is `target/KCP1-fast-initial.txt`.
+
+The baseline named `./batch-check.sh --here LongPlaytest` is running on
+JERUSALEM with `-Dplaytest.trace=target/KCP1-main`, default length and seed,
+Earth `earth-2.bin` and world `world-1.bin`. Source is main `b9c7f40bb`
+(HEAD `acd820ef5` adds only these notes). Admission 31.58%; launcher PID
+18300 / MSYS PID 10699. Wrapper `target/KCP1-trace-main.txt`; provenance
+`target/KCP1-main-provenance.json`. Raw CSVs are compared only once closed.
 
 Final checks, caused red/green evidence, unchanged eight-file default
 playtest trace proof, pick and review handoff are recorded here as completed.
