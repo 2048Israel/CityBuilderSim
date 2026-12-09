@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### KCP1 — Kept construction marks, Government folds and panel paper — 2026-12-09, ready, see docs/queue/KCP1-notes.md
 Bundles KGF1 and KPB1; retires KCP1. Main's construction row is
