@@ -2,7 +2,7 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,529 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,539 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -18662,7 +18662,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1303 the commercial pool closes to the cent over both native settles and the single collection
   - L1308 M0 closes to the cent on native issued less retired, without a negative reserve
 
-## GovernmentPlayerCheck.java - 34 labelled assertions
+## GovernmentPlayerCheck.java - 44 labelled assertions
 
 > The test player's annual wealth policy: both directions, boundaries, caps, the first eligible January and the actual skip/reload path.
 > 
@@ -18670,46 +18670,59 @@ _(this harness does not label its checks through a helper - it prints its findin
 > founding, and the player's first move is month 13's), and a driver that only reviewed its skip's endpoint
 > could cross years without ever reviewing policy. The fixtures cause each balance directly; the last section plays through two actual
 > Januaries, saving and loading between them, and counts how often taxes really move. Every city and its slot 10 live in scratch data.
+> Since YTR1 (folded into PW8) the player reads the treasury's own position, and a section causes the three readings that misled it:
+> a full vault over a broke treasury, a rich fund over a treasury short of a month's cash, and the rescue's warrants struck at a floor price.
 
-  - L52 fixture causes the requested years of wealth
-  - L66 profit tax
-  - L67 sales tax
-  - L68 pension replacement
-  - L69 EI replacement
-  - L70 fund withdrawal steps
-- **L74 wealth moves all three lever families in both directions, to their caps**
-  - L80 a rich January changes policy
-  - L83 another invocation in the same January changes nothing
-  - L89 a poor January changes policy
-  - L93 next poor January reduces the fund one more literal step
-  - L97 poor-side floors and ceilings stop further moves
-  - L103 rich-side caps take a partial last step
-  - L106 rich-side caps stop further moves
-  - L111 poor policy never raises a zero promise or cuts a tax already above its ceiling
-- **L116 only a new completed January outside the band moves policy**
-  - L122 founding January does not act even with seeded history
-  - L124 December does not act
-  - L127 exactly two years stays in the band
-  - L129 an already reviewed January cannot act after its wealth changes
-  - L132 exactly half a year stays in the band
-  - L135 inside the band does nothing
-  - L138 less than a full year of revenue does nothing
-  - L141 an unmeasurable January was still reviewed only once
-  - L144 zero annual revenue does nothing
-  - L148 a later measurable January can act
-- **L152 every lever this player moves is open from the founding, and moves in the first eligible January**
-- **L183 borrowed fixture months retain the supplied policy across January**
-  - L189 the fixture crosses a January with measurable wealth above the band
-- **L196 actual skips cross each January once, and a loaded January is not replayed**
-  - L207 the first twelve-month skip finishes in January
-  - L208 the played city really is above the band
-  - L210 one annual tax move inside the first long skip
-  - L211 the scratch January save succeeds
-  - L215 the loaded January retains its policy
-  - L217 resuming a loaded January runs February without another annual move
-  - L219 the second skip reaches the next January
-  - L221 two actual annual tax moves over two played years
-  - L222 an immediate repeated review after the skip does nothing
+  - L55 fixture causes the requested years of the treasury's position
+  - L69 profit tax
+  - L70 sales tax
+  - L71 pension replacement
+  - L72 EI replacement
+  - L73 fund withdrawal steps
+- **L77 wealth moves all three lever families in both directions, to their caps**
+  - L83 a rich January changes policy
+  - L86 another invocation in the same January changes nothing
+  - L92 a poor January changes policy
+  - L96 next poor January reduces the fund one more literal step
+  - L100 poor-side floors and ceilings stop further moves
+  - L106 rich-side caps take a partial last step
+  - L109 rich-side caps stop further moves
+  - L114 poor policy never raises a zero promise or cuts a tax already above its ceiling
+- **L119 only a new completed January outside the band moves policy**
+  - L125 founding January does not act even with seeded history
+  - L127 December does not act
+  - L130 exactly two years stays in the band
+  - L132 an already reviewed January cannot act after its wealth changes
+  - L135 exactly half a year stays in the band
+  - L138 inside the band does nothing
+  - L141 less than a full year of revenue does nothing
+  - L144 an unmeasurable January was still reviewed only once
+  - L147 zero annual revenue does nothing
+  - L151 a later measurable January can act
+- **L155 every lever this player moves is open from the founding, and moves in the first eligible January**
+- **L182 the player reads the treasury's own position: the vault is not its cash, the warrants not its book, and a short treasury gives nothing ba...**
+  - L193 premise: the vault holds ten years of revenue, and the government's wealth with it reads rich -
+  - L195 premise: the treasury's cash is under a month of its spending -
+  - L197 the treasury's own position leaves the vault out: its cash, the fund and the debt over the year's revenue
+  - L201 a broke treasury with a full vault cuts no tax - profit
+  - L203 ...and raises no promise - pension
+  - L213 premise: the fund makes the treasury's position rich -
+  - L215 a rich position with the treasury's cash under CASH_MONTHS of its spending moves nothing
+  - L219 the next January, with the cash past it, the same position gives back
+  - L230 premise: warrants struck at a floor price mark the government's wealth rich -
+  - L232 the treasury's position counts the preferred at par and the warrants at nothing
+- **L248 borrowed fixture months retain the supplied policy across January**
+  - L254 the fixture crosses a January with measurable wealth above the band
+- **L261 actual skips cross each January once, and a loaded January is not replayed**
+  - L272 the first twelve-month skip finishes in January
+  - L273 the played city really is above the band
+  - L275 one annual tax move inside the first long skip
+  - L276 the scratch January save succeeds
+  - L280 the loaded January retains its policy
+  - L282 resuming a loaded January runs February without another annual move
+  - L284 the second skip reaches the next January
+  - L286 two actual annual tax moves over two played years
+  - L287 an immediate repeated review after the skip does nothing
 
 ## GovernmentViewCheck.java - 92 labelled assertions
 
