@@ -323,6 +323,19 @@ public final class DrawnEdgeCheck {
                     wingCase(city + " debt-bearing at " + String.format(Locale.ROOT, "%.0fx%.0f", w[0], w[1]) + ", quick build " + (left ? "left" : "right"));
                 }
             }
+            if (city.equals("the young town")) {
+                EdgeBench.quickOn(b.frame, false);
+                for (EdgeBench.DebtFit fit : EdgeBench.debtFitThresholds(b.frame)) {
+                    String at = "debt fit at " + fit.scale() + "x";
+                    out.println(at + ": " + fit);
+                    check(at + ": fixture: five live figure minima on the requested device grid",
+                            fit.full() == 5 && Math.abs(fit.pixel() - 1 / fit.scale()) < 1e-7);
+                    check(at + ": fixture: exact allocated room equals all five minima", Math.abs(fit.room() - fit.minimum()) < 1e-7);
+                    check(at + ": exact fit keeps all five, including YOUR RATE", fit.fit() == 5 && fit.rateFits());
+                    check(at + ": fixture: smaller allocation is one device pixel less", Math.abs(fit.room() - fit.smallerRoom() - fit.pixel()) < 1e-7);
+                    check(at + ": one pixel less drops only YOUR RATE", fit.smaller() == 4 && !fit.rateSmaller());
+                }
+            }
         } finally {
             FollowBench.fx(() -> {
                 for (Debt line : added) if (!g.getDebtManager().retire(line)) throw new IllegalStateException("fixture: debt wing line missing");

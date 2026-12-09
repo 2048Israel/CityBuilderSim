@@ -11722,7 +11722,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L197 ...none lies over another
   - L198 ...none lies over a flag's stem
 - **L214 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
-  - L393 fixture: the city has millions of people (
+  - L406 fixture: the city has millions of people (
 
 ## DriverlessTruckCheck.java - 66 labelled assertions
 

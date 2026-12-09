@@ -252,6 +252,85 @@ public final class EdgeBench {
         });
     }
 
+    /** UXE3: actual figure minima and allocations at the fit boundary, on both device grids. */
+    public record DebtFit(double scale, double pixel, double boxWidth, double minimum, int full,
+            double room, int fit, boolean rateFits, double smallerRoom, int smaller, boolean rateSmaller) { }
+
+    public static List<DebtFit> debtFitThresholds(FrameBench b) throws Exception {
+        return b.read(() -> {
+            BottomConsole c = b.ui().frame.console;
+            javafx.stage.Window window = c.box.getScene().getWindow();
+            double oldX = window.getRenderScaleX(), oldY = window.getRenderScaleY();
+            boolean integer = window.isForceIntegerRenderScale();
+            double oldWidth = c.box.getWidth(), oldHeight = c.box.getHeight();
+            List<DebtFit> out = new ArrayList<>();
+            try {
+                window.setForceIntegerRenderScale(false);
+                for (double scale : new double[] {1, 1.25}) {
+                    window.setRenderScaleX(scale);
+                    window.setRenderScaleY(scale);
+                    debtFitSize(c, 2200);
+                    List<javafx.scene.layout.Region> all = debtCells(c);
+                    double minimum = all.stream().mapToDouble(n -> n.minWidth(-1)).sum();
+                    double heading = c.shell.snapSpaceX(BottomConsole.HEAD_EASE);
+                    double ideal = (2 * (minimum + heading) + 2 * BottomConsole.INSET + 2 * BottomConsole.SEAM) / BottomConsole.SHARE;
+                    double width = scale == 1 ? 1466 : Math.floor(ideal * scale) / scale;
+                    if (scale != 1) {
+                        // Find the allocation, never the figure count: a failed pack cannot move this premise.
+                        for (int offset = -4; offset <= 4; offset++) {
+                            debtFitSize(c, width + offset / scale);
+                            if (Math.abs(debtRoom(c) - minimum) < 1e-7) { width += offset / scale; break; }
+                        }
+                    }
+                    debtFitSize(c, width);
+                    double room = debtRoom(c), pixel = c.shell.snapSizeX(.1);
+                    int fit = debtCells(c).size();
+                    boolean rateFits = debtHasRate(c);
+                    for (int step = 1; step <= 16; step++) {
+                        debtFitSize(c, width - step / scale);
+                        if (debtRoom(c) < room - .5 / scale) break;
+                    }
+                    out.add(new DebtFit(scale, pixel, width, minimum, all.size(), room, fit, rateFits,
+                            debtRoom(c), debtCells(c).size(), debtHasRate(c)));
+                }
+            } finally {
+                window.setRenderScaleX(oldX);
+                window.setRenderScaleY(oldY);
+                window.setForceIntegerRenderScale(integer);
+                c.box.resize(oldWidth, oldHeight);
+                c.box.requestLayout(); c.box.layout(); c.draw(); c.wings.layout();
+            }
+            return out;
+        });
+    }
+
+    private static void debtFitSize(BottomConsole c, double width) {
+        c.box.resize(width, c.box.getHeight());
+        c.box.requestLayout(); c.box.layout();
+        c.draw(); c.box.applyCss(); c.wings.layout();
+    }
+
+    private static List<javafx.scene.layout.Region> debtCells(BottomConsole c) {
+        List<javafx.scene.layout.Region> out = new ArrayList<>();
+        FrameBench.walk(c.wings.getChildren().get(0), n -> {
+            if (n instanceof BottomConsole.Lines) out.add((javafx.scene.layout.Region) n.getParent());
+        });
+        return out;
+    }
+
+    private static double debtRoom(BottomConsole c) {
+        javafx.scene.layout.Region wing = (javafx.scene.layout.Region) c.wings.getChildren().get(0);
+        return wing.getWidth() - wing.snapSpaceX(wing.getInsets().getLeft()) - wing.snapSpaceX(wing.getInsets().getRight());
+    }
+
+    private static boolean debtHasRate(BottomConsole c) {
+        boolean[] found = {false};
+        FrameBench.walk(c.wings.getChildren().get(0), n -> {
+            if (n instanceof javafx.scene.control.Label l && "YOUR RATE".equals(l.getText())) found[0] = true;
+        });
+        return found[0];
+    }
+
     /**
      * What the console's wings hold that stands where it must not, each a line, none when clean: a word, an icon or a control
      * past its own wing's left or right edge, an icon or control over words that are not its own, or words cut (cutOf(), as in

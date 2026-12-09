@@ -1,6 +1,6 @@
 # UXE3 — The console's laid-out debt cells
 
-Base: `5cd5e72ee`, 0.9.305. Final production source: `a13d9a4b0c64479d67d7be5a0c0d4cf415c78057`. Interface only; no model, save, type-scale or timing-budget change.
+Base: `5cd5e72ee`, 0.9.305. First reviewed production source: `a13d9a4b0c64479d67d7be5a0c0d4cf415c78057`. Interface only; no model, save, type-scale or timing-budget change.
 
 ## Finding and cause
 
@@ -45,7 +45,7 @@ Versioned runners used the box when free, releasing UXE3's reservation between c
 
 ## Default playtest trace
 
-Both full named LongPlaytest runs passed, **exit 0 / 0**. Default seed 0, target 2400 months, finished at **month 2405 in both runs** (playtest reports 1639 s on main and 1836 s on the branch). A is `5cd5e72ee6053c2f577425dfb34d27708dadc9dc`; B is `a13d9a4b0c64479d67d7be5a0c0d4cf415c78057`. Later commits contain records only.
+Both full named LongPlaytest runs passed, **exit 0 / 0**. Default seed 0, target 2400 months, finished at **month 2405 in both runs** (playtest reports 1639 s on main and 1836 s on the branch). A is `5cd5e72ee6053c2f577425dfb34d27708dadc9dc`; B is `a13d9a4b0c64479d67d7be5a0c0d4cf415c78057`. Commits through the first review after B contain records only. The P1 delta below changes UI allocation and harness coverage; simulation code and model resources remain identical to this trace-tested source.
 
 **All eight raw CSVs are byte-identical**: bank, bonds, borrow, build, house, labour, month and pop. Every first-difference offset is -1, and both lengths and SHA-256 match. [Comparison table](../studies/uxe3/trace/comparison.md), [machine-readable proof](../studies/uxe3/trace/comparison.json), [comparison program](../studies/uxe3/trace/compare.py). No 80-city ensemble is owed.
 
@@ -74,6 +74,13 @@ The first scratch picture driver nested a settling FrameBench read inside anothe
 
 A stale follow-up resumed the finished diagnosis session while the separate trace helper was preparing in that worktree. Its own MemWatch supervisor stopped it at 19:21:29; launcher 22864 had already ended during preparation. The trace helper stopped its own preparation launcher 33228 and captured descendants when the UI check fell back locally. Those interrupted preparations completed no trace and are excluded from comparison. One trace helper subsequently owned that worktree, and no parent heavy JVM ran during the clean pair. The helper's final receipt records completed children and no remaining owned job.
 
+## Review delta: fit thresholds
+
+REV-UXE3 found P1 at `212541b9f`: cell minima were snapped but `available` was still raw. Its independent eight-file trace comparison passed, and it confirmed the guards, first-figure exception and fixture cleanup. The orchestrator requested the room from the HBox allocation and exact-fit/one-pixel-less coverage at 100% and 125%.
+
+★ Add `EdgeBench.debtFitThresholds` beside the existing bench methods, changing none of their rules. It uses the same live debt-bearing young city, sets and restores the real Window render scales, measures all five actual cell minima and actual wing width, and probes an exact-fit allocation and one device pixel less. Width selection depends on the allocation, never on the resulting figure count. Existing edge guards and tolerances stay unchanged.
+
+The new check on the reviewed production is **red at both scales**, exactly two failed assertions: exact fit must retain five including YOUR RATE. All fixture grid/room checks and both smaller-allocation checks passed. Local compile 207 s, box run wrapper 368 s, Stale 0 firm / 257 soft, batch exit 4. Launcher PID 25208 / MSYS 109473, admitted at 55.94%; reservation released and wrapper completed. [Wrapper](../studies/uxe3/checks/review-red-fit.txt), [suite](../studies/uxe3/checks/review-red-fit-suite.txt); full raw log retained under `target/uxe3/red-fit/DrawnEdgeCheck.log`.
 ## Handoff
 
 The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh final pick remains DrawnEdgeCheck and TimingCheck. Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.

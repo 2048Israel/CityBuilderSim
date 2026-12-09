@@ -1,0 +1,22 @@
+UXE3 wrapper PID 109473
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (207s)
+box       UXE3's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.dsMb5S/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+suite     FAILED - NEW red: 4 line(s)
+    DrawnEdgeCheck | exit 1
+    DrawnEdgeCheck | debt fit at 1.0x: exact fit keeps all five, including YOUR RATE                                                          FAIL
+    DrawnEdgeCheck | debt fit at 1.25x: exact fit keeps all five, including YOUR RATE                                                         FAIL
+    DrawnEdgeCheck | DrawnEdgeCheck: 2 FAILED
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): DrawnEdgeCheck
+box       back in 368 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      7 changed (5 of them the generated docs)
+     M src/main/java/ham/citybuildersim/DrawnEdgeCheck.java
+     M src/main/java/ham/citybuildersim/ui/EdgeBench.java
+UXE3 red-fit exit 4
+box       UXE3's reservation is gone
