@@ -302,3 +302,25 @@ reads the map, and m4000 matches main's to the digit.
 ## For the manual
 
 Nothing: the map, the model and the screens are unchanged. The ring watch is a harness's.
+
+## 9. The dry run
+
+`sh tools/gate.sh NRG1 --dry-run` on the box, the ALL pick, at caa5078f4. That is the branch at 8738ef7f4 merged
+with origin/main 61788636d (KCP1); only the generated docs conflicted, and they were taken from main and regenerated.
+- Run `/home/jerus/cbs/runs/cbs-gate-NRG1-DQ0TRWVw`: the suite in 4,093 s, exit 3, so **gate exit 0**.
+- Known reds only, all main's: AuctionCheck, AutoBuildCheck, ChainPictureCheck, CreditCrunchCheck,
+  DenominationCheck, GroundSkipCheck, HealthCheck, HousingDoorCheck, HousingViewCheck, MonetaryCheck, OilCheck,
+  OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck and Village1900Check.
+- IndustryRingCheck: all checks passed.
+- LongPlaytest (2,400 months, seed 0): all checks passed. At m2400, 62.3% of industry stands nearer than the homes'
+  middle (no rim) and 7.1% beyond their edge (no ring).
+
+**CopperRefiningCheck passed whole.** Its section 11 child ran the playtest's seed 1 to its end with exit 0. A
+LongPlaytest exit 0 means no finding, so seed 1's m2400 is neither a ring nor a rim. Its red was the old mean law's,
+so NRG1 retires RIM1's three rows in `known-reds.txt` (98 to 100), through three ship-file rows with NRG1's id:
+`sh tools/known-reds.sh NRG1 docs/queue/NRG1-ship.md` marks all three removed and leaves no RIM1 row for the harness.
+Two related items are not this batch's to edit, and are left to the orchestrator:
+- gate.txt's lines for the same red (CopperRefiningCheck's `exit 1`, the child's line and `1 FAILED`);
+- the harness's FS8 rows (8, 41, 42 and 81), now green with it.
+
+RIM1's row, restated in section 7, goes in by the orchestrator's records push after NRG1 ships.
