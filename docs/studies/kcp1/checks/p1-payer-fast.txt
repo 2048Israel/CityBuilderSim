@@ -1,0 +1,6 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (92s)
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      3 changed (2 of them the generated docs)
+     M src/main/java/ham/citybuildersim/KeptPaperFixture.java

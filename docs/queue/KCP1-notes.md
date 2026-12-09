@@ -641,6 +641,49 @@ control after the existing scarcity/loss/sale/control premises, so it
 cannot make those premises disappear. The helper is implementing this
 check-only route; the box now reports free for its focused and full reruns.
 
+The same invalidated ordinary run also rejects the **m5765** line-choice
+window: HH residual +128, with own about 4.355e17 and moved 0. Its pool
+side and both firm endowment windows close at the original relative test.
+The observed ordinary total is six windows: six pool passes, four HH
+passes and these two HH failures. The second context is retained as
+`checks/p1-own-only-red-second.txt`. Neither failure is admitted.
+
+★ Use two actual treasury cash legs for each household payment. The
+known grant prefunds treasury cash, the unchanged `creditByWeight`
+weights/target ladder pays eligible households, and the treasury is
+debited by the paid amount. Book the external pool inflow, pool payment
+outflow and matching `toHouseholds`; do not invent a moved-money value or
+relabel an `own` entry without a real payer. Each instalment asserts that
+treasury cash actually rose and then fell and that paid equals grant.
+No audit opening, residual or balance is reset. Arithmetic addition and
+subtraction may leave treasury rounding, which is tested at the original
+pool tolerance, rather than cleared by hand.
+
+Source `dfdce5dda` keeps all MoneyAudit/household relative, moved, cent and
+post-strike definitions unchanged. A final high-scale control uses the
+double fraction width and `MoneyAudit.CENT` to derive its scale, calls the
+real household funding route, and asserts a positive payment, increased
+holdings and actual holdings ULP above CENT. It runs only after all
+scarcity, loss, sale, settlement, bank-control and elapsed-month assertions,
+with no later model tick, so it cannot erase their premise.
+
+Revised `--fast`: exit 0, compile 92 s, Stale 0 firm / 257 soft; launcher
+26144, admission 36.20%. The native-display laptop paperOnly run passes
+exit 0 (launcher 24388, admission 36.20%). The same revised issuer-booking
+mutation, now on the laptop's standard Monocle/headless/software backend,
+fails **exactly one assertion**, issuer pools at m1247, residual
+35,823,160.71575955 with declared in/out 0; all other checks, including
+real payer and high-scale controls, pass. Mutation launcher 3384,
+admission 35.89%, compile 9 s, Stale 0 firm / 257 soft, wrapper exit 4.
+Captures are `checks/p1-payer-*`.
+
+PW8's new dry run owns the box from 14:02 UTC, so the final full named
+KeptCheck uses the same installed Monocle/headless/software backend on
+the laptop. This avoids native display overhead without dropping a law
+or tolerance; the runner makes an unavailable toolkit red. Launcher 25624
+started at 10:22:40, admission 36.17%; this full unmutated run remains
+pending before handoff. No other check or helper JVM runs beside it.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
