@@ -120,6 +120,14 @@ The closed [final summary](../studies/uxe3/checks/final-summary.txt) records the
 
 The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh delta pick is BorrowScreenCheck, DrawnEdgeCheck and TimingCheck (not ALL). Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.
 
+## Second review delta: integer device-pixel budgets
+
+REV-UXE3 found a remaining exact-fit rejection at150% on `0cb6577e6`: the five snapped complete minima total485 device pixels, but iterative logical-width addition yields323.33333333333337 against room323.3333333333333. The allocation, FX-thread repack, first-figure rule, cleanup and original guards passed its delta review.
+
+? Extend the existing threshold bench to150%, and compare its independently measured actual complete cell minima and actual room in integer device pixels. At100%, retain box1466. At150%, box1600 and the existing construction panel's645.2 preferred width exercise the literal available353.4 through the free-width constraint; share-limited multiplication skips that literal by one ULP. The bench restores the panel's visibility/width as well as the Window scale and console box. No figure-count-dependent fixture selection or tolerance is used.
+
+The new check is **red on unchanged production `0cb6577e6`**: exactly one failed assertion,150% exact fit keeps all five including YOUR RATE. The literal353.4 premise,485-pixel minima/room and484-pixel narrow room all pass;100% and125% stay green. [Red wrapper](../studies/uxe3/checks/review-150-red.txt), [suite](../studies/uxe3/checks/review-150-red-suite.txt). Raw log remains at `target/uxe3/red-150-exact/DrawnEdgeCheck.log`. Wrapper35384 / MSYS129822, admitted47.66%, local compile85s, box compile12s, box return369s; exit4, Stale0 firm/257 soft, reservation released. The first calibration run used a share-limited box and reported353.40000000000003; it also exposed the same485-pixel rejection, but its raw-literal premise failed and that calibration was replaced before the production mend. No assertion was relaxed.
+
 ## For the manual
 
 No new control or gameplay rule. The console continues to show as many selected figures as fit in order, preserving the first figure and existing overflow behavior. Debt-bearing cities now obey the same visible wing boundary at these window sizes.

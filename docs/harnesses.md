@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **316 harness files, 39,342 labelled assertions.** AllChecks runs 316 of them.
 
@@ -11722,7 +11722,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L197 ...none lies over another
   - L198 ...none lies over a flag's stem
 - **L214 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
-  - L406 fixture: the city has millions of people (
+  - L408 fixture: the city has millions of people (
 
 ## DriverlessTruckCheck.java - 66 labelled assertions
 

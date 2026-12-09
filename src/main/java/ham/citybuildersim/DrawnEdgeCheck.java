@@ -329,10 +329,12 @@ public final class DrawnEdgeCheck {
                     String at = "debt fit at " + fit.scale() + "x";
                     out.println(at + ": " + fit);
                     check(at + ": fixture: five live figure minima on the requested device grid",
-                            fit.full() == 5 && Math.abs(fit.pixel() - 1 / fit.scale()) < 1e-7);
-                    check(at + ": fixture: exact allocated room equals all five minima", Math.abs(fit.room() - fit.minimum()) < 1e-7);
+                            fit.full() == 5 && fit.pixel() == 1 / fit.scale());
+                    check(at + ": fixture: exact allocated room equals all five minima", fit.roomPixels() == fit.minimumPixels());
+                    if (fit.scale() == 1.5) check(at + ": fixture: available 353.4 and exactly 485 device pixels",
+                            fit.available() == 353.4 && fit.minimumPixels() == 485 && fit.roomPixels() == 485);
                     check(at + ": exact fit keeps all five, including YOUR RATE", fit.fit() == 5 && fit.rateFits());
-                    check(at + ": fixture: smaller allocation is one device pixel less", Math.abs(fit.room() - fit.smallerRoom() - fit.pixel()) < 1e-7);
+                    check(at + ": fixture: smaller allocation is one device pixel less", fit.roomPixels() - fit.smallerPixels() == 1);
                     check(at + ": one pixel less drops only YOUR RATE", fit.smaller() == 4 && !fit.rateSmaller());
                 }
             }
