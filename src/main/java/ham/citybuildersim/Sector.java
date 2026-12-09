@@ -1163,20 +1163,20 @@ public abstract class Sector implements Shipper {
 
     /** Charged for what was DELIVERED, not asked for - the utility books the same slice - and on the kWh the season served it, not the year's mean (PW1-R). */
     public double getElectricityCost() {
-        return electricityCostOf(electricity);
+        return electricityCostOf(electricity, highVoltageShare);
     }
 
     /** What a month's power costs at the run a unit is costed at (PL1; setElectricityAtRun()): getElectricityCost(), to the bit, where the month ran all it could. */
     public double getElectricityCostAtRun() {
-        return electricityCostOf(electricityAtRun);
+        return electricityCostOf(electricityAtRun, highVoltageShare);
     }
 
-    /** A draw's bill at the month's ratio, season and prices. */
-    private double electricityCostOf(double kw) {
+    /** A draw's bill at the month's ratio, season and prices, a share of it at the industry price. */
+    private double electricityCostOf(double kw, double hvShare) {
         double served = kw * energyRatio * powerSeason;
-        if (highVoltageShare <= 0) return served * pricePerWatt;
-        if (highVoltageShare >= 1) return served * pricePerWattIndustry;
-        return served * (pricePerWatt * (1 - highVoltageShare) + pricePerWattIndustry * highVoltageShare);
+        if (hvShare <= 0) return served * pricePerWatt;
+        if (hvShare >= 1) return served * pricePerWattIndustry;
+        return served * (pricePerWatt * (1 - hvShare) + pricePerWattIndustry * hvShare);
     }
     public double getWaterCost()       { return water * waterRatio * pricePerWaterUnit; }
 
@@ -1333,9 +1333,20 @@ public abstract class Sector implements Shipper {
         return t == null ? 1 : powerRun.getOrDefault(t.getId(), powerActivity(t));
     }
 
-    /** kW one of its buildings buys from the grid at its settled activity, past what it made itself. */
+    /**
+     * The share of a building's own draw the year lets it draw, 0 to 1: 1 here, and for a home in a city founded the 1900 way the year's
+     * (RealEstate.drawScale(), PW8). The one seam every reader of a home's draw takes, powerBought() and plannedPowerBought() and the
+     * readers of its draw at full (the carry's power, the market's bill, the unbilled homes' load); a home proposed, pending or being
+     * built takes the year's at the month it will stand (NewUnit.drawIn(), RealEstate.drawScaleAt()): the grid's, the wires' and the
+     * works' forecasts and the build card.
+     */
+    public double drawScale(BuildingsTemplate t) {
+        return 1;
+    }
+
+    /** kW one of its buildings buys from the grid at its settled activity, past what it made itself, at the year's draw (drawScale()). */
     public double powerBought(BuildingsTemplate t) {
-        return t.powerBought(powerActivity(t), powerRun(t));
+        return t.powerBought(powerActivity(t), powerRun(t)) * drawScale(t);
     }
 
     /** kW one of its buildings sells the grid: what it made itself past its draw at its settled activity. */
@@ -1343,9 +1354,9 @@ public abstract class Sector implements Shipper {
         return t.powerSold(powerActivity(t), powerRun(t));
     }
 
-    /** kW one of its buildings buys from the grid at the activity a forecast plans for. */
+    /** kW one of its buildings buys from the grid at the activity a forecast plans for, at the year's draw (drawScale()). */
     public double plannedPowerBought(BuildingsTemplate t) {
-        return t.powerBought(plannedActivity(t));
+        return t.powerBought(plannedActivity(t)) * drawScale(t);
     }
 
     /** A settled activity as a save carries it, by the template's id as text, in the ids' order. */

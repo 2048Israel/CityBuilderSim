@@ -1,4 +1,4 @@
-# SankeyCheck.java - 973 lines · 31 methods · 5 constants · harnesses
+# SankeyCheck.java - 975 lines · 31 methods · 5 constants · harnesses
 
 `ham/citybuildersim/SankeyCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -51,8 +51,8 @@
 | 101 | 1. THE ARITHMETIC |
 | 185 | 2. THE LAYOUT IS TO SCALE |
 | 279 | 3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS |
-| 582 | 6 AND 7 (UX22): THE BANK'S SHEET AND TRADE BY PARTNER |
-| 779 | 6. THE BOOKS' MONEY (UX21) |
+| 584 | 6 AND 7 (UX22): THE BANK'S SHEET AND TRADE BY PARTNER |
+| 781 | 6. THE BOOKS' MONEY (UX21) |
 
 ## Constants
 
@@ -62,7 +62,7 @@
 | 58 | `SankeyCheck.CENT` | `Sankey.Unit.MONEY.tolerance` | Money is in thousands, so this is a cent. |
 | 61 | `SankeyCheck.PX` | `1` | A px, for the layout's sums. |
 | 284 | `SankeyCheck.MONTHS` | `24` | The playtest's young town, as LongPlaytest.probeTodayCity founds it, is played this many months more, each month's Sankeys held. |
-| 587 | `SankeyCheck.MONTHS_67` | `18` | The months sections 6 and 7 hold their laws on: the playtest's young town, as section 3 founds it, played this many months (each a sheet and a year to date). |
+| 589 | `SankeyCheck.MONTHS_67` | `18` | The months sections 6 and 7 hold their laws on: the playtest's young town, as section 3 founds it, played this many months (each a sheet and a year to date). |
 
 ## Fields (state)
 
@@ -75,19 +75,19 @@
 | 450 | `final List<String> govFoot` |  |
 | 451 | `final List<String> householdLeft` |  |
 | 452 | `final List<String> refused` |  |
-| 603 | `static Game played67` |  |
-| 606 | `static boolean sheetRan` | Whether section 6 played the city its months: section 7 then plays a few more, not all of them again. |
-| 799 | `final Tally base` |  |
-| 801 | `final java.util.Set<String> sectors` | Which sectors were seen, and which cost rows came out as money paid back (a positive row), by id. |
-| 802 | `final java.util.Map<String, Integer> backRows` |  |
-| 803 | `int withPlant, seen, profits, losses, kept, drawn, overWithProfit, owners, refunds, finance, paidBack, outs...` |  |
-| 804 | `final List<String> revenue` |  |
+| 605 | `static Game played67` |  |
+| 608 | `static boolean sheetRan` | Whether section 6 played the city its months: section 7 then plays a few more, not all of them again. |
+| 801 | `final Tally base` |  |
+| 803 | `final java.util.Set<String> sectors` | Which sectors were seen, and which cost rows came out as money paid back (a positive row), by id. |
+| 804 | `final java.util.Map<String, Integer> backRows` |  |
+| 805 | `int withPlant, seen, profits, losses, kept, drawn, overWithProfit, owners, refunds, finance, paidBack, outs...` |  |
+| 806 | `final List<String> revenue` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 51 | 923 | **type** `public class SankeyCheck` | The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's books' money (the Operations flow of UX24 went to SectorPicture, UX25) on it, held to the model's own ... |
+| 51 | 925 | **type** `public class SankeyCheck` | The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's books' money (the Operations flow of UX24 went to SectorPicture, UX25) on it, held to the model's own ... |
 | 63 | 3 | `static void check(String label, boolean ok)` |  |
 | 67 | 5 | `static void check(String label, boolean ok, Object detail)` |  |
 | 73 | 4 | `static boolean runs(int section)` |  |
@@ -108,7 +108,7 @@
 | 190 | 51 | `static List<String> layoutFaults(Sankey s, Sankey.Layout L)` | What is wrong with a layout of this Sankey: section 2's laws. |
 | 242 | 36 | `static void toScale()` |  |
 
-### 3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS (lines 279-581)
+### 3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS (lines 279-583)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -120,30 +120,30 @@
 | 483 | 8 | `void reportGovernment(String where)` _(in SankeyCheck.Tally)_ | The government's month's laws on what section 3 found (UX20): footed, every band a BudgetLines figure, the balance, the closing band, the doors. |
 | 492 | 3 | `void note(List<String> list, String what)` _(in SankeyCheck.Tally)_ |  |
 | 498 | 19 | `static void river(Game g, Tally t)` | The river's laws on this month. |
-| 529 | 52 | `static void households(Game g, Tally t)` | Household money's flows on this month (UX20, docs/queue/UX20.md "The guard"): HouseholdFlow.of for every shape x tier cell with households, HouseholdFlow.ofTier for every tier row with households, each held to the mod... |
+| 529 | 54 | `static void households(Game g, Tally t)` | Household money's flows on this month (UX20, docs/queue/UX20.md "The guard"): HouseholdFlow.of for every shape x tier cell with households, HouseholdFlow.ofTier for every tier row with households, each held to the mod... |
 
-### 6 AND 7 (UX22): THE BANK'S SHEET AND TRADE BY PARTNER (lines 582-778)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 590 | 12 | `static List<Game> months67() throws Exception` | The city sections 6 and 7 read, month by month: section 3's young town founded again, so either runs alone (-Dsankey.only=6). |
-| 609 | 9 | `static void play67(Game g)` | Plays the sections' city a month, quietly. |
-| 619 | 36 | `static void bankSheet() throws Exception` |  |
-| 657 | 3 | `static double fig(SectorStatements.Row r, boolean then)` | A row's figure, this month's or a year ago's. |
-| 661 | 3 | `static void note(List<String> list, String what)` |  |
-| 671 | 29 | `static double sheetBands(Sankey s, SectorStatements.Table sheet, boolean then, String what, List<String> faults)` | Section 6's band law, restated from the statement: every line of the sheet's assets, loans and liabilities that is not nothing is one band touching the node named by its id, carrying \|its figure\|; the allowance a clos... |
-| 701 | 56 | `static void tradeByPartner() throws Exception` |  |
-| 759 | 5 | `static void ribbon(Sankey s, String from, String to, double amount, String what, List<String> faults)` | One ribbon's law: the band between these two nodes carries this much. |
-| 766 | 12 | `static void common(Sankey s, String what, Tally t)` | The laws every Sankey drawn keeps: nothing refused, every node footed, to scale at both sizes, every tone a Palette colour. |
-
-### 6. THE BOOKS' MONEY (UX21) (lines 779-973)
+### 6 AND 7 (UX22): THE BANK'S SHEET AND TRADE BY PARTNER (lines 584-780)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 798 | 31 | **type** `static final class BooksTally` | What section 6 found on one city, law by law. |
-| 807 | 4 | `void add(BooksTally o)` _(in SankeyCheck.BooksTally)_ |  |
-| 812 | 16 | `void report(String where)` _(in SankeyCheck.BooksTally)_ |  |
-| 831 | 87 | `static void booksOf(Game g, BooksTally t)` | The books' Sankey of every sector with a plant on this month, held to the statements. |
-| 919 | 6 | `static void booksCounts(String where, BooksTally t)` |  |
-| 926 | 47 | `static void books() throws Exception` |  |
+| 592 | 12 | `static List<Game> months67() throws Exception` | The city sections 6 and 7 read, month by month: section 3's young town founded again, so either runs alone (-Dsankey.only=6). |
+| 611 | 9 | `static void play67(Game g)` | Plays the sections' city a month, quietly. |
+| 621 | 36 | `static void bankSheet() throws Exception` |  |
+| 659 | 3 | `static double fig(SectorStatements.Row r, boolean then)` | A row's figure, this month's or a year ago's. |
+| 663 | 3 | `static void note(List<String> list, String what)` |  |
+| 673 | 29 | `static double sheetBands(Sankey s, SectorStatements.Table sheet, boolean then, String what, List<String> faults)` | Section 6's band law, restated from the statement: every line of the sheet's assets, loans and liabilities that is not nothing is one band touching the node named by its id, carrying \|its figure\|; the allowance a clos... |
+| 703 | 56 | `static void tradeByPartner() throws Exception` |  |
+| 761 | 5 | `static void ribbon(Sankey s, String from, String to, double amount, String what, List<String> faults)` | One ribbon's law: the band between these two nodes carries this much. |
+| 768 | 12 | `static void common(Sankey s, String what, Tally t)` | The laws every Sankey drawn keeps: nothing refused, every node footed, to scale at both sizes, every tone a Palette colour. |
+
+### 6. THE BOOKS' MONEY (UX21) (lines 781-975)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 800 | 31 | **type** `static final class BooksTally` | What section 6 found on one city, law by law. |
+| 809 | 4 | `void add(BooksTally o)` _(in SankeyCheck.BooksTally)_ |  |
+| 814 | 16 | `void report(String where)` _(in SankeyCheck.BooksTally)_ |  |
+| 833 | 87 | `static void booksOf(Game g, BooksTally t)` | The books' Sankey of every sector with a plant on this month, held to the statements. |
+| 921 | 6 | `static void booksCounts(String where, BooksTally t)` |  |
+| 928 | 47 | `static void books() throws Exception` |  |
 

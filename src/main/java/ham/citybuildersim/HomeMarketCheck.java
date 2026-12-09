@@ -427,7 +427,8 @@ public class HomeMarketCheck {
         close("...parking is in the cash test, over take-home", with.cashIncome() - without.cashIncome(),
                 withParking.carry().parking() / fits.takeHome(), 1e-9);
         check("...and in neither GDS nor TDS", with.gdsIncome() == without.gdsIncome() && with.tdsIncome() == without.tdsIncome());
-        /* a house counts its heat in GDS; an apartment's heat is inside its fee and counts as 0 */
+        /* a house counts its heat in GDS; a fee that holds the heat counts it at FEE_IN_GDS and no heat besides (HomeLoan's arithmetic:
+           since PW8 the game's fees hold no power, so HomeMarket gives an apartment its heat as a house's, section 15's "every home's heat") */
         Offer cold = new Offer(house.price(), new Carry(hc.tax(), hc.fee(), hc.ownerCost(), 0, 0));
         Buyer any = buyer(9_000, 7_000, 1_500, 400, 1);
         Tier warm = HomeLoan.tier(any, house, RATE, top);
@@ -3190,7 +3191,11 @@ public class HomeMarketCheck {
 
     static boolean sameBits(double a, double b) { return Double.doubleToLongBits(a) == Double.doubleToLongBits(b); }
 
-    /** housingCarry() as it was written before it was split into parts: the harness's own copy of the old expression, off the public readers. */
+    /**
+     * housingCarry() as it was written before it was split into parts: the harness's own copy of the old expression, off the public readers,
+     * less the home's power since PW8 (the household pays its home's power to the utility itself, HomePower, so it is no part of what the home
+     * costs its landlord to hold). The other terms keep their old order, so the sum is still the old one's to the bit.
+     */
     static double carryAsItWas(Game g, BuildingsTemplate t) {
         EconomyManager em = g.getEconomyManager();
         BuildingManager bm = g.getBuildingManager();
@@ -3204,7 +3209,6 @@ public class HomeMarketCheck {
         for (JobType job : JobType.values()) if (job.ordinal() < wage.length) payroll += t.getJobs(job) * wage[job.ordinal()];
         return repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12
                 + full * em.getTaxPolicy().effectiveMonthlyPropertyRate(re) + payroll
-                + t.getElectricityConsumption() * em.getPowerPriceFor(t)
                 + t.getWaterConsumption() * em.getPricePerWaterUnit();
     }
 
@@ -3266,18 +3270,23 @@ public class HomeMarketCheck {
         }
         if (!(em.getPricePerWatt() > 0)) em.setPricePerWatt(.02);
         if (!(em.getPricePerWaterUnit() > 0)) em.setPricePerWaterUnit(.5);
+        // ...and a tariff for the homes' power, which no rate case has heard before a month is recorded (PW8): a month at a watt's price a kWh.
+        RateCase homesCase = g.getHomePower().rateCase();
+        if (!(homesCase.tariff() > 0)) homesCase.record(.02 / PowerDispatch.MONTH_HOURS * 1000, 1000);
         check("fixture: its ground has a price and a tax rate, and no zone or slope prices it otherwise",
                 em.getLandPricePerSqFt() > 0 && em.getTaxPolicy().effectiveMonthlyPropertyRate(re) > 0 && !em.valuesByRelief()
                         && sameBits(em.assessedLandValueOf(re), em.landValueOf(re)));
+        check("fixture: the homes' rate case holds a tariff above nothing (" + homesCase.tariff() + ")", homesCase.tariff() > 0);
 
         /* ---- the carry, in parts ---- */
         int withRepairs = 0, withTax = 0, withPayroll = 0, withPower = 0, withWater = 0;
-        boolean sameCarry = true, sameSum = true;
+        boolean sameCarry = true, sameSum = true, powerKept = true;
         for (BuildingsTemplate t : homes) {
             EconomyManager.CarryParts p = em.housingCarryParts(t);
             double was = carryAsItWas(g, t);
             sameCarry &= sameBits(em.housingCarry(t), was);
             sameSum &= sameBits(p.total(), was);
+            powerKept &= sameBits(p.power(), t.getElectricityConsumption() * homesCase.tariff() * PowerDispatch.MONTH_HOURS);
             if (p.repairs() > 0) withRepairs++;
             if (p.tax() > 0) withTax++;
             if (p.payroll() > 0) withPayroll++;
@@ -3287,8 +3296,9 @@ public class HomeMarketCheck {
         check("fixture: some template carries each part (repairs " + withRepairs + ", tax " + withTax + ", staff " + withPayroll
                 + ", power " + withPower + ", water " + withWater + " of " + homes.size() + ")",
                 withRepairs > 0 && withTax > 0 && withPayroll > 0 && withPower > 0 && withWater > 0);
-        check("housingCarry() is the old expression to the bit, on every residential template", sameCarry);
-        check("...and its five parts add to it to the bit, in its order", sameSum);
+        check("housingCarry() is the old expression less the home's power, to the bit, on every residential template (PW8: the household pays its home's power itself)", sameCarry);
+        check("...and its parts but the power add to it to the bit, in its order", sameSum);
+        check("...while its power part is the home's draw at the homes' tariff, the rate case's, over the month's hours, to the bit, kept for the heat the lender counts", powerKept);
         EconomyManager.CarryParts one = em.housingCarryParts(A);
         close("the tax part is the property rate on the structure and its plot", one.tax(),
                 (em.housingStructureValue(A) + em.housingLandValue(A)) * em.getTaxPolicy().effectiveMonthlyPropertyRate(re), 1e-12);
@@ -3614,10 +3624,10 @@ public class HomeMarketCheck {
         return p.payroll() / (1 - rate);
     }
 
-    /** One structure's common budget (no facility): the roof's share of the repairs, the staff as billed, the power and the water. */
+    /** One structure's common budget (no facility): the roof's share of the repairs, the staff as billed and the water; no power since PW8, which the households pay the utility themselves. */
     static double budgetOf(Game g, HousingInventory.Stock s) {
         EconomyManager.CarryParts p = g.getEconomyManager().housingCarryParts(g.getBuildingManager().getTemplate(s.key().recipe()));
-        return (1 - phiOf(g, s)) * (HomeMarket.COMMON_REPAIR * p.repairs() + serviceOf(g, p) + p.power() + p.water());
+        return (1 - phiOf(g, s)) * (HomeMarket.COMMON_REPAIR * p.repairs() + serviceOf(g, p) + p.water());
     }
 
     /** Sets what a recipe's bays took in last (all structures'), as the parking clearing left it: its leases' bills, the whole of it on one of them. */
@@ -3800,17 +3810,18 @@ public class HomeMarketCheck {
             }
             boolean isCommon = commonStock(s0);
             if (isCommon) common++; else freehold++;
-            double service = serviceOf(g, p), plain = p.repairs() + service + p.power() + p.water();
+            // PW8: no power in what the owners pay Real Estate, the facility's with it: the households pay their homes' power to the utility themselves
+            double service = serviceOf(g, p), plain = p.repairs() + service + p.water();
             taxed += service - p.payroll();
             Parking.Pool pool = par.pool(id);
             // the facility's owners' due over what its bays took in: the whole facility's carry (no property tax, which the titles pay), less its receipts
             double receipts = isCommon && pool != null ? pool.receipts() : 0, facility = isCommon && pool != null ? structures * phi * plain : 0;
             if (facility > receipts) deficits++; else if (facility < receipts) surpluses++;
             allTax &= Math.abs(tax - structures * p.tax()) <= 1e-9 * Math.max(1, tax);
-            double feeWant = isCommon ? Math.max(0, structures * (1 - phi) * (HomeMarket.COMMON_REPAIR * p.repairs() + service + p.power() + p.water()) + facility - receipts) : 0;
+            double feeWant = isCommon ? Math.max(0, structures * (1 - phi) * (HomeMarket.COMMON_REPAIR * p.repairs() + service + p.water()) + facility - receipts) : 0;
             double costWant = isCommon ? structures * (1 - phi) * (1 - HomeMarket.COMMON_REPAIR) * p.repairs() : structures * (1 - phi) * plain;
             allParts &= Math.abs(fee - feeWant) <= 1e-9 * Math.max(1, feeWant) && Math.abs(cost - costWant) <= 1e-9 * Math.max(1, costWant);
-            double heatWant = isCommon ? 0 : structures * (1 - phi) * p.power();
+            double heatWant = structures * (1 - phi) * p.power();   // PW8: an apartment's too, its fee holding no power
             allHeat &= Math.abs(heat - heatWant) <= 1e-9 * Math.max(1, heatWant);
             allWhole &= Math.abs(whole + receipts - structures * (p.total() + service - p.payroll())) <= 1e-9 * Math.max(1, whole);
             allWhole &= Math.abs(wholeOwners + wholeEstate + reOwn - whole) <= 1e-9 * Math.max(1, whole);
@@ -3820,8 +3831,8 @@ public class HomeMarketCheck {
         check("every charge is a figure at or over nothing", nonnegative);
         check("fixture: facilities stand that take in less than they cost (" + deficits + "; " + surpluses + " that take in more), and the manager's service is taxed (" + taxed + ")", deficits > 0 && taxed > 0);
         check("the tax of every home of a recipe adds to its structures' whole property tax: a title is assessed with its interest in the facility", allTax);
-        check("the fees and the owner costs add to the recipe's repairs, the manager's service with its sales tax, power and water, and the facility's carry over its receipts; the roof's share of the repairs through the fee", allParts);
-        check("a house's heat is its power, an apartment's is nothing (it is inside its fee)", allHeat);
+        check("the fees and the owner costs add to the recipe's repairs, the manager's service with its sales tax and the water, and the facility's carry over its receipts; the roof's share of the repairs through the fee; no power (PW8: the household pays its home's power itself)", allParts);
+        check("every home's heat is its power, a house's and an apartment's: the lender counts it beside the fee, which holds no power (PW8: the owner pays its home's power itself)", allHeat);
         check("the homes' charges and the bays' receipts add to the whole template's carry with the tax on the service, once: owners' + estate's + Real Estate's own = every home's", allWhole);
 
         // ---- the tax is the per-home part of what Real Estate's roll no longer carries
@@ -4116,6 +4127,17 @@ public class HomeMarketCheck {
         check("fixture: a home releases more debt than it fetches (" + gapPerHome + " a home)", gapPerHome > 0);
         if (!(gapPerHome > 0)) return;
         em.setSectorCash(RE, out3);
+        // ...to the reserve exactly: 1e10 less the spare is rounded at 1e10's ulp (1.9e-6), so it can land a few ten-millionths of a
+        // dollar over the reserve (5.8e-7 once PW8 took the power out of the carry), which the ration sells as a trillionth of a home;
+        // take what is left over off the cash until none is
+        for (int k = 0; k < 4; k++) {
+            double over = hm.spareCash(g, hm.infos(g));
+            if (!(over > 0)) break;
+            out3 -= over;
+            em.setSectorCash(RE, out3);
+        }
+        check("fixture: Real Estate's cash is its reserve to the last bit, no spare cash at all (" + hm.spareCash(g, hm.infos(g)) + ")",
+                hm.spareCash(g, hm.infos(g)) == 0);
         HomeMarket.Listing tight = new HomeMarket.Listing(null, key2, false, inv.vacant(key2, RE_OWNER), price2);
         double soldNone = hm.closedHomes(0);
         hm.closePurchases(g, List.of(tight), hm.infos(g), List.of(new HomeMarket.Purchase(0, cell.key(), 0, 5)));
@@ -6893,11 +6915,12 @@ public class HomeMarketCheck {
         int r = key.recipe();
         double n = s.structures(), w = weightOf(s), price = classCapital(g, key), homes = 5, W = homes * w;
         EconomyManager.CarryParts p = em.housingCarryParts(g.getBuildingManager().getTemplate(r));
-        double budget = budgetOf(g, s), facility = phiOf(g, s) * (p.repairs() + serviceOf(g, p) + p.power() + p.water());
+        // PW8: no power in the facility's carry: the households pay the building's whole draw by their dwellings' weights, the garage's with it
+        double budget = budgetOf(g, s), facility = phiOf(g, s) * (p.repairs() + serviceOf(g, p) + p.water());
         Household cell = workingCell(g, 0, 1_000_000, 50 * price);
         bankRoom(g, price * 1000);
         em.setSectorCash(re.key(), 1e10);
-        close("the facility's carry its owners are billed on is its share of the repairs, the service, the power and the water, no property tax", par.pool(r).commonCarry(), n * facility, 1e-9);
+        close("the facility's carry its owners are billed on is its share of the repairs, the service and the water, no property tax and no power (PW8: the households pay the garage's power with their homes')", par.pool(r).commonCarry(), n * facility, 1e-9);
         // ---- underwriting: the first buyer of the recipe is quoted the fee the facility makes
         seedReceipts(g, r, 0);
         hm.strikeCharges(g);
@@ -7119,8 +7142,8 @@ public class HomeMarketCheck {
         close("the owners' corporation pays its manager for everything", m.all(), full, 1e-9);
         close("...of which its people's work, the homes' and the facility's, is its own sale", m.own(), service, 1e-9);
         close("...that leaves it, after the sales tax, what it paid them", m.own() * (1 - rate), pay, 1e-9);
-        close("...and the rest is others' bills it paid for them and is paid back: the repairs, the power and the water, to the dollar", m.agent(),
-                W * ((1 - phiOf(g, s)) * (HomeMarket.COMMON_REPAIR * p.repairs() + p.power() + p.water()) + phiOf(g, s) * (p.repairs() + p.power() + p.water())), 1e-9);
+        close("...and the rest is others' bills it paid for them and is paid back: the repairs and the water, to the dollar (PW8: no power, the owners pay theirs to the utility)", m.agent(),
+                W * ((1 - phiOf(g, s)) * (HomeMarket.COMMON_REPAIR * p.repairs() + p.water()) + phiOf(g, s) * (p.repairs() + p.water())), 1e-9);
         // ---- half paid: half of each, and the rest is still of its kind when it is paid
         Sold s1 = Sold.of(g);
         par.settleCommon();

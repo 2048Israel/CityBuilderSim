@@ -670,6 +670,17 @@ public class HouseholdBalance {
         double v = parkingBills.applyAsDouble(c);
         return Double.isFinite(v) ? Math.max(0, v) : 0;
     }
+    /**
+     * PW8: the power of the homes a cell's households live in, per household per month, a fixed bill beside the parking, booked in full by the
+     * utility; what a household cannot fund is its Unfunded line, as every bill a seller books in full (HL1). 0 until the game wires it.
+     */
+    private ToDoubleFunction<Household> powerBills = c -> 0;
+    public void setPowerBills(ToDoubleFunction<Household> bills) { powerBills=bills; }
+    /** PW8: a cell's power bill per household: never negative, and 0 where the function gives nothing finite. */
+    private double powerBill(Household c) {
+        double v = powerBills.applyAsDouble(c);
+        return Double.isFinite(v) ? Math.max(0, v) : 0;
+    }
     /** RES4: a cell's whole parking bill struck for the month (its leases' bills, whatever its households), for the cell with none left to bill; 0 until the game wires it. */
     private ToDoubleFunction<Household> parkingTotals = c -> 0;
     public void setParkingTotals(ToDoubleFunction<Household> totals) { parkingTotals=totals; }
@@ -1133,6 +1144,10 @@ public class HouseholdBalance {
     private double lastUnsettledRent;
     /** RES4: the parking the month's settled cells were billed (per-household bill times households), in the fixed bills with the fees. */
     private double lastParkingBilled;
+    /** PW8: the power the month's settled cells were billed for their homes (per-household bill times households), in the fixed bills with the fees... */
+    private double lastPowerBilled;
+    /** ...and the same by the row, for the row's own statement (HouseholdAccounts.getRowPower()). */
+    private final double[] lastPowerByRow = new double[ROWS];
     /** Savings left in a pool nobody is handed: a shrinking cell with no grown-ups releases its savings to a stock group that has none to claim them (moveStock, the savings stock only). */
     private double lastCensusStranded;
     /** Savings a growing cell with no grown-ups keeps per household on more households: money made by the census (moveStock, the savings stock only). */
@@ -1524,6 +1539,8 @@ public class HouseholdBalance {
         lastUnsettledShopping = 0;
         lastUnsettledRent = 0;
         lastParkingBilled = 0;
+        lastPowerBilled = 0;
+        java.util.Arrays.fill(lastPowerByRow, 0);
         lastCensusStranded = 0;
         lastCensusCreated = 0;
         clearOwnerMonth();
@@ -1707,6 +1724,8 @@ public class HouseholdBalance {
             double accountDue = accountFeeFor(c, c.households);
             // RES4: the bays its households lease, a fixed bill the next housing budget sees as it sees fuel.
             double parkingDue = parkingBill(c);
+            // PW8: ...and the power of the homes they live in, a fixed bill beside it, booked in full by the utility.
+            double powerDue = powerBill(c);
             // HO1: the owners' bills of the opening positions, fixed bills with the others: the mortgage, and per home the tax, the fee and the costs.
             java.util.List<OwnerLine> ownerLines = ownerLinesOf(c);
             double ownerDue = 0;
@@ -1715,8 +1734,10 @@ public class HouseholdBalance {
             double ownHomes = 0;
             for (OwnerLine l : ownerLines) if (!l.key.lost()) ownHomes += l.total();
             if (ownHomes > 0) ownerBill.put(c.key(), ownHomes);
-            double feesDue = feesPer[i] + accountDue + parkingDue + ownerDue;
+            double feesDue = feesPer[i] + accountDue + parkingDue + powerDue + ownerDue;
             lastParkingBilled += parkingDue * c.households;
+            lastPowerBilled += powerDue * c.households;
+            lastPowerByRow[c.row()] += powerDue * c.households;
             // ...a host's board, its boarders' rent lines, credited in full as the month's income, as a landlord books a rent (RES3).
             c.settle(disposablePer[i] + boarded.in(c), rentDue, feesDue, spentPer,
                     foodPricePerHead, riskFreeAnnual, liquidity, localPerUsd);
@@ -5863,6 +5884,42 @@ public class HouseholdBalance {
     /** RES4: the month's parking bill put back from a save (REV-RES4); a save without it reads 0, as does a figure that is not finite or is negative. */
     public void restoreParkingBilled(double saved) { lastParkingBilled = Double.isFinite(saved) && saved > 0 ? saved : 0; }
 
+    /** PW8: the power the month's settled cells were billed for their homes: the utility's revenue from the households. */
+    public double getLastPowerBilled() { return lastPowerBilled; }
+
+    /** PW8: ...and what one row's cells were billed of it (0 for a row that is not one). */
+    public double getLastPowerByRow(int row) { return row >= 0 && row < lastPowerByRow.length ? lastPowerByRow[row] : 0; }
+
+    /** PW8: the month's power bill put back from a save; a save without it reads 0, as does a figure that is not finite or is negative. */
+    public void restorePowerBilled(double saved) { lastPowerBilled = Double.isFinite(saved) && saved > 0 ? saved : 0; }
+
+    /** PW8: the month's power bill by the row put back from a save; a save without it (null), or a figure that is not finite or is negative, reads 0. */
+    public void restorePowerByRow(double[] saved) {
+        for (int r = 0; r < lastPowerByRow.length; r++)
+            lastPowerByRow[r] = saved != null && r < saved.length && Double.isFinite(saved[r]) && saved[r] > 0 ? saved[r] : 0;
+    }
+
+    /** PW8: one cell's non-lost homes its households live in, as the home class and the count of them (per household times the cell's households). */
+    public record HeldHome(String cell, HousingInventory.Key home, double homes) { }
+
+    /**
+     * The homes the households hold and live in, cell by cell and class by class (PW8): what HomePower draws the owners' power on. A lost
+     * home is the estate's or the lender's, which nobody lives in, and is not here; an insured class and an uninsured one are two entries.
+     */
+    public java.util.List<HeldHome> homesLivedIn() {
+        java.util.List<HeldHome> out = new java.util.ArrayList<>();
+        for (Household c : cells) {
+            if (!(c.households > 0) || c.homes.isEmpty()) continue;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+                Household.HomeKey k = e.getKey();
+                double homes = e.getValue().homes * c.households;
+                if (k.lost() || !(homes > 0)) continue;
+                out.add(new HeldHome(c.key(), new HousingInventory.Key(k.recipe(), k.dwelling()), homes));
+            }
+        }
+        return out;
+    }
+
     /** Savings the census left in a pool nobody is handed (HL1: an open fault, named for HL2). */
     public double getCensusStranded()    { return lastCensusStranded; }
 
@@ -6087,7 +6144,7 @@ public class HouseholdBalance {
             c.studentLoanRate = studentLoanRate;
             stampCredit(c);
             c.restrike(disposablePer[i] + boarded.in(c), rentBill(c,rentPerHousehold) + boarded.out(c),
-                    feesPer[i] + accountFeeFor(c, c.households) + parkingBill(c),   // RES4: the same parking the month's settlement billed
+                    feesPer[i] + accountFeeFor(c, c.households) + parkingBill(c) + powerBill(c),   // RES4: the same parking, and PW8: the same power, the month's settlement billed
                     foodPricePerHead, riskFreeAnnual);
             c.voucher = foodAssistanceFor(c, foodPricePerHead);
             plannedSpend += c.plan(localPerUsd, paperRatio, spendFactor, bondRatio) * c.households;
@@ -7250,6 +7307,8 @@ public class HouseholdBalance {
         lastUnsettledShopping *= scale;
         lastUnsettledRent *= scale;
         lastParkingBilled *= scale;
+        lastPowerBilled *= scale;
+        for (int r = 0; r < lastPowerByRow.length; r++) lastPowerByRow[r] *= scale;
         lastCensusStranded *= scale;
         lastCensusCreated *= scale;
         scaleOwnerMonth(scale);

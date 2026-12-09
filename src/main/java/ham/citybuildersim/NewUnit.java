@@ -179,6 +179,28 @@ public final class NewUnit {
 
     public int getElectricityConsumption() { return recipe == null ? template.getElectricityConsumption() : recipe.getElectricity(); }
 
+    /**
+     * PW8: the kW this unit will draw when it stands `months` from now: its draw, a home's at the year's (RealEstate.drawScaleAt() at
+     * standsIn()), the draw it is billed when it stands. What a forecast of the grid, the wires or a works takes for a home proposed,
+     * pending or being built.
+     * WHY (REV-PW8 on 30e2a6531): the standing homes drew the year's and the forecasts took a new one at its nameplate, so a 1900
+     * House added 1 kW to the plan and drew 22/720 of it once it stood.
+     */
+    public double drawIn(Game game, double months) {
+        return getElectricityConsumption() * drawScaleIn(game, template, months);
+    }
+
+    /** ...the share of its draw a building of `t` draws when it stands `months` from now (RealEstate.drawScaleAt()): 1 where no game holds the year. */
+    public static double drawScaleIn(Game game, BuildingsTemplate t, double months) {
+        if (game == null || game.getSectors() == null || game.getSectors().realEstate() == null) return 1;
+        return game.getSectors().realEstate().drawScaleAt(t, standsIn(game, months));
+    }
+
+    /** The game month a unit `months` from now stands in: this month at no lead, else the month its last part reaches (the forecasts' completedAt() counts it by then). */
+    public static int standsIn(Game game, double months) {
+        return game.getMonth() + (months > 0 ? (int) Math.ceil(months - 1e-9) : 0);
+    }
+
     public double getWaterConsumption() { return recipe == null ? template.getWaterConsumption() : recipe.getWater(); }
 
     public double getGen() { return recipe == null ? template.getGen() : recipe.getGen(); }

@@ -212,6 +212,7 @@ public class Consumption {
     /** For each good in `all` the index of its homeMadeFrom good, or -1: homeMade turned into positions once, so basket() scans nothing. */
     private int[] homeMadeIndex = new int[0];
     private final List<Year> years = new ArrayList<>();
+    private final List<HomeDrawKnot> homeDraw = new ArrayList<>();
     private double referenceIncomeMultiple = 8.0;
     private String source = "none";
     private double meanConvenience;
@@ -227,6 +228,15 @@ public class Consumption {
      * Read only by a city founded the 1900 way; see yearAt(). WHY: research-1900 5.4 item 5, R0e.
      */
     public List<Year> years() { return Collections.unmodifiableList(years); }
+
+    /**
+     * One knot of what a home drew by year (PW8, the fold of HDY1's early draw): the electricity a residential customer used in the year,
+     * kWh, at January of its year, and the source it was read from (consumption.json's _homeDrawComment). What homeKwhAt() reads.
+     */
+    public record HomeDrawKnot(int year, double kwhYear, String source) { }
+
+    /** What a home drew by year, in year order, empty when the file has no homeDraw block (or a malformed one). See homeKwhAt(). */
+    public List<HomeDrawKnot> homeDraw() { return Collections.unmodifiableList(homeDraw); }
 
     /**
      * The good a good is made from at home when a household does not buy it ready made, by key; null when it names none, or names a good the
@@ -306,6 +316,7 @@ public class Consumption {
         all.clear();
         homeMade.clear();
         years.clear();
+        homeDraw.clear();
         Map<String, String> declaredHomeMade = new LinkedHashMap<>();
         if (root.has("referenceIncomeMultiple")) {
             referenceIncomeMultiple = root.get("referenceIncomeMultiple").getAsDouble();
@@ -347,6 +358,7 @@ public class Consumption {
         meanConvenience = all.isEmpty() ? 0 : c / all.size();
         readHomeMade(declaredHomeMade);
         readYears(root);
+        readHomeDraw(root);
         return true;
     }
 
@@ -476,6 +488,58 @@ public class Consumption {
                     bought);
         }
         return null;   // unreachable: the month is under the last knot's January, so some knot ends after it
+    }
+
+    /**
+     * Reads the optional "homeDraw" block into homeDraw. A missing block is none; a malformed one (a year or kwhYear missing or not a number,
+     * years not strictly ascending, a kWh not finite or under 0) logs one line and leaves none, as readYears() does.
+     */
+    private void readHomeDraw(JsonObject root) {
+        if (!root.has("homeDraw") || root.get("homeDraw").isJsonNull()) return;
+        List<HomeDrawKnot> read = new ArrayList<>();
+        try {
+            for (JsonElement e : root.getAsJsonArray("homeDraw")) {
+                JsonObject o = e.getAsJsonObject();
+                double yearValue = yearNumber(o, "year");
+                if (yearValue != Math.rint(yearValue)) throw new IllegalArgumentException("year " + yearValue + " is not a whole year");
+                int year = (int) yearValue;
+                if (!read.isEmpty() && year <= read.get(read.size() - 1).year()) {
+                    throw new IllegalArgumentException("year " + year + " does not follow " + read.get(read.size() - 1).year());
+                }
+                double kwh = yearNumber(o, "kwhYear");
+                if (!(kwh >= 0 && Double.isFinite(kwh))) throw new IllegalArgumentException(year + "'s kwhYear " + kwh + " is not a kWh");
+                read.add(new HomeDrawKnot(year, kwh, yearText(o, "source", "")));
+            }
+        } catch (RuntimeException ex) {
+            System.out.println(FILE_NAME + ": the homeDraw block is dropped, no year scales a home's draw: " + ex.getMessage());
+            return;
+        }
+        homeDraw.addAll(read);
+    }
+
+    /**
+     * The kWh a month a home drew in a game month (PW8, the fold of HDY1's early draw): the year's kWh a residential customer over 12, linear
+     * by month from one knot's January to the next, the first knot's before it; and infinity, no scale, from the last knot's January on and
+     * when the file has none. Game hands it to Real Estate for a city founded the 1900 way (RealEstate.drawScale()); no state.
+     *
+     * WHY: a 1900 city's homes drew today's power, 308-373 kWh a household a month before 1950 against a US home's 22 in 1912 and 46 in
+     * 1930 (PW8 notes §8), and PW8 puts the bill they pay on the People screen.
+     */
+    public double homeKwhAt(int gameMonth) {
+        if (homeDraw.isEmpty()) return Double.POSITIVE_INFINITY;
+        HomeDrawKnot first = homeDraw.get(0), last = homeDraw.get(homeDraw.size() - 1);
+        if (gameMonth >= ArrivalMix.januaryOf(last.year())) return Double.POSITIVE_INFINITY;
+        if (gameMonth < ArrivalMix.januaryOf(first.year())) return first.kwhYear() / 12;
+        for (int i = 1; i < homeDraw.size(); i++) {
+            HomeDrawKnot to = homeDraw.get(i);
+            int end = ArrivalMix.januaryOf(to.year());
+            if (gameMonth >= end) continue;
+            HomeDrawKnot from = homeDraw.get(i - 1);
+            int start = ArrivalMix.januaryOf(from.year());
+            double t = (gameMonth - start) / (double) (end - start);
+            return (from.kwhYear() + (to.kwhYear() - from.kwhYear()) * t) / 12;
+        }
+        return Double.POSITIVE_INFINITY;   // unreachable: the month is under the last knot's January
     }
 
     private static YearPoint pointOf(Year y) {

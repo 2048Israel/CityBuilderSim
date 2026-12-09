@@ -2701,6 +2701,24 @@ public class DataSave implements Cloneable {
     public void setHouseholdParkingBilled(double v) { this.householdParkingBilled = v; }
     public double getHouseholdParkingBilled()       { return householdParkingBilled; }
 
+    /**
+     * PW8: the households' homes' power bills, struck at the month's end and the ones the last settlement billed (HomePower). Not a
+     * SAVE_FORMAT change: a save from before it loads with none, so its first month bills no power and nobody is charged twice.
+     */
+    private HomePower.State homePower;
+    public void setHomePower(HomePower.State state) { homePower = state == null ? null : state.copy(); }
+    public HomePower.State getHomePower()           { return homePower == null ? null : homePower.copy(); }
+
+    /** PW8: the power the month's settled cells were billed for their homes (HouseholdBalance.getLastPowerBilled()), a figure of the month no census rebuilds. */
+    private double householdPowerBilled;
+    public void setHouseholdPowerBilled(double v) { this.householdPowerBilled = v; }
+    public double getHouseholdPowerBilled()       { return householdPowerBilled; }
+
+    /** PW8: ...and the same by the row (HouseholdBalance.getLastPowerByRow()), for the row's own statement. */
+    private double[] householdPowerByRow;
+    public void setHouseholdPowerByRow(double[] v) { this.householdPowerByRow = v == null ? null : v.clone(); }
+    public double[] getHouseholdPowerByRow()       { return householdPowerByRow == null ? null : householdPowerByRow.clone(); }
+
     public void setRememberedCommute(double v) { this.rememberedCommute = v; }
     public double getRememberedCommute() {
         return rememberedCommute > 0 ? rememberedCommute : 1;

@@ -1,4 +1,4 @@
-# Consumption.java - 763 lines · 35 methods · 7 constants · model
+# Consumption.java - 827 lines · 38 methods · 7 constants · model
 
 `ham/citybuildersim/Consumption.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -64,9 +64,9 @@
 > Hunger feeds sickness feeds mortality, so the cost of guessing that wrong is
 > ... (1 more lines in the source)
 
-**Uses:** [ArrivalMix](ArrivalMix.md) (4), [PriceLevel](PriceLevel.md) (2), [FamilyStructure](FamilyStructure.md) (1)
+**Uses:** [ArrivalMix](ArrivalMix.md) (8), [PriceLevel](PriceLevel.md) (2), [FamilyStructure](FamilyStructure.md) (1)
 
-**Used by (10):** [BasketYearCheck](BasketYearCheck.md), [CityBasket](CityBasket.md), [ConsumptionCheck](ConsumptionCheck.md), [ForeignCheck](ForeignCheck.md), [Game](Game.md), [Motoring](Motoring.md), [PeopleScreen](PeopleScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [SectorView](SectorView.md), [ShadowBasket](ShadowBasket.md)
+**Used by (11):** [BasketYearCheck](BasketYearCheck.md), [CityBasket](CityBasket.md), [ConsumptionCheck](ConsumptionCheck.md), [ForeignCheck](ForeignCheck.md), [Game](Game.md), [HomePowerCheck](HomePowerCheck.md), [Motoring](Motoring.md), [PeopleScreen](PeopleScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [SectorView](SectorView.md), [ShadowBasket](ShadowBasket.md)
 
 ## Sections
 
@@ -74,11 +74,11 @@
 |---:|---|
 | 87 | ENGEL'S CURVE, AND WHY IT HAS NO FLOOR IN IT |
 | 160 | · the goods |
-| 248 | · loading |
-| 485 | · what it costs |
-| 549 | · the basket |
-| 643 | · reading a basket |
-| 744 | · who a household is |
+| 258 | · loading |
+| 549 | · what it costs |
+| 613 | · the basket |
+| 707 | · reading a basket |
+| 808 | · who a household is |
 
 ## Constants
 
@@ -102,19 +102,20 @@
 | 211 | `private final Map<String, String> homeMade` | Each good's homeMadeFrom good by key, only for the goods that name one the file holds (see parse()). |
 | 213 | `private int[] homeMadeIndex` | For each good in `all` the index of its homeMadeFrom good, or -1: homeMade turned into positions once, so basket() scans nothing. |
 | 214 | `private final List<Year> years` |  |
-| 215 | `private double referenceIncomeMultiple` |  |
-| 216 | `private String source` |  |
-| 217 | `private double meanConvenience` |  |
+| 215 | `private final List<HomeDrawKnot> homeDraw` |  |
+| 216 | `private double referenceIncomeMultiple` |  |
+| 217 | `private String source` |  |
+| 218 | `private double meanConvenience` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 83 | 681 | **type** `public class Consumption` | What a household eats, and what changes it. |
+| 83 | 745 | **type** `public class Consumption` | What a household eats, and what changes it. |
 
 ### ENGEL'S CURVE, AND WHY IT HAS NO FLOOR IN IT (lines 87-159)
 
-### the goods (lines 160-247)
+### the goods (lines 160-257)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -124,63 +125,67 @@
 | 195 | 11 | **type** `public record YearPoint(double lampShare, double coalShare, double carCeiling, Map<String, Double> bought)` | The figures of one game month, interpolated between two knots (Consumption.yearAt): the shares of the homes on lamp oil and coal, the ceiling the year puts on the households' cars, and the share of each good a househo... |
 | 196 | 3 | `{ ... }` _(in Consumption.YearPoint)_ |  |
 | 201 | 4 | `public double bought(String key)` _(in Consumption.YearPoint)_ | The share of this good a household buys ready made: the map's, or 1 (bought whole) for a good it does not name. |
-| 219 | 1 | `public String getSource()` |  |
-| 220 | 1 | `public List<Item> items()` |  |
-| 221 | 1 | `public Item item(String key)` |  |
-| 222 | 1 | `public boolean isLoaded()` |  |
-| 223 | 1 | `public double referenceMultiple()` |  |
-| 229 | 1 | `public List<Year> years()` | The household's basket by year, in year order, empty when the file has no years block (or a malformed one, which parse() drops). |
-| 236 | 1 | `public String homeMadeFrom(String key)` | The good a good is made from at home when a household does not buy it ready made, by key; null when it names none, or names a good the file does not hold, or itself. |
-| 239 | 1 | `public Map<String, Double> targetShares()` | The calorie share each category should carry in a balanced diet. |
-| 242 | 5 | `public List<String> categories()` | Every category in the file, in the order the goods first mention them. |
+| 220 | 1 | `public String getSource()` |  |
+| 221 | 1 | `public List<Item> items()` |  |
+| 222 | 1 | `public Item item(String key)` |  |
+| 223 | 1 | `public boolean isLoaded()` |  |
+| 224 | 1 | `public double referenceMultiple()` |  |
+| 230 | 1 | `public List<Year> years()` | The household's basket by year, in year order, empty when the file has no years block (or a malformed one, which parse() drops). |
+| 236 | 1 | **type** `public record HomeDrawKnot(int year, double kwhYear, String source)` | One knot of what a home drew by year (PW8, the fold of HDY1's early draw): the electricity a residential customer used in the year, kWh, at January of its year, and the source it was read from (consumption.json's _hom... |
+| 239 | 1 | `public List<HomeDrawKnot> homeDraw()` | What a home drew by year, in year order, empty when the file has no homeDraw block (or a malformed one). |
+| 246 | 1 | `public String homeMadeFrom(String key)` | The good a good is made from at home when a household does not buy it ready made, by key; null when it names none, or names a good the file does not hold, or itself. |
+| 249 | 1 | `public Map<String, Double> targetShares()` | The calorie share each category should carry in a balanced diet. |
+| 252 | 5 | `public List<String> categories()` | Every category in the file, in the order the goods first mention them. |
 
-### loading (lines 248-484)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 255 | 28 | `public boolean load()` | An editable copy beside the game first, the packaged one second - the same two steps and the same order as buildings.json, because a modder who can retune the buildings should be able to retune the diet. |
-| 289 | 11 | `public boolean loadFrom(Reader reader)` | Loads from anywhere, for a harness that needs to ask what the model does with DIFFERENT numbers - the currency-reform test below all others, which cannot be written at all if the only way in is a file on disk. |
-| 301 | 51 | `private boolean parse(Reader reader)` |  |
-| 357 | 21 | `private void readHomeMade(Map<String, String> declared)` | Keeps the homeMadeFrom lines that name a good the file holds and not the good itself; any other is ignored with a line in the log (a data file must not stop a game). |
-| 385 | 38 | `private void readYears(JsonObject root)` | Reads the optional "years" block into years. |
-| 424 | 7 | `private static double yearNumber(JsonObject o, String name)` |  |
-| 432 | 5 | `private static double yearShare(JsonObject o, String name, int year)` |  |
-| 438 | 4 | `private static String yearText(JsonObject o, String name, String otherwise)` |  |
-| 452 | 28 | `public YearPoint yearAt(int gameMonth)` | The household's basket of a game month in a city founded the 1900 way: null when the file has no years, and null from the LAST knot's January on, where the basket is today's model and nothing jumps. |
-| 481 | 3 | `private static YearPoint pointOf(Year y)` |  |
-
-### what it costs (lines 485-548)
+### loading (lines 258-548)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 494 | 8 | `public double cheapestCalorie()` | The cheapest calorie in the file, per kcal. |
-| 519 | 3 | `public double subsistenceCostAtWorldPrices()` | What a month of bare survival costs one person, IN THE WORLD'S MONEY. |
-| 528 | 3 | `public double subsistenceCost(double exchangeRate)` | What a month of bare survival costs one person, in THIS city's money. |
-| 544 | 4 | `public double incomeMultiple(double incomePerHead, double exchangeRate)` | Where a household sits on Engel's curve. |
+| 265 | 28 | `public boolean load()` | An editable copy beside the game first, the packaged one second - the same two steps and the same order as buildings.json, because a modder who can retune the buildings should be able to retune the diet. |
+| 299 | 11 | `public boolean loadFrom(Reader reader)` | Loads from anywhere, for a harness that needs to ask what the model does with DIFFERENT numbers - the currency-reform test below all others, which cannot be written at all if the only way in is a file on disk. |
+| 311 | 53 | `private boolean parse(Reader reader)` |  |
+| 369 | 21 | `private void readHomeMade(Map<String, String> declared)` | Keeps the homeMadeFrom lines that name a good the file holds and not the good itself; any other is ignored with a line in the log (a data file must not stop a game). |
+| 397 | 38 | `private void readYears(JsonObject root)` | Reads the optional "years" block into years. |
+| 436 | 7 | `private static double yearNumber(JsonObject o, String name)` |  |
+| 444 | 5 | `private static double yearShare(JsonObject o, String name, int year)` |  |
+| 450 | 4 | `private static String yearText(JsonObject o, String name, String otherwise)` |  |
+| 464 | 28 | `public YearPoint yearAt(int gameMonth)` | The household's basket of a game month in a city founded the 1900 way: null when the file has no years, and null from the LAST knot's January on, where the basket is today's model and nothing jumps. |
+| 497 | 22 | `private void readHomeDraw(JsonObject root)` | Reads the optional "homeDraw" block into homeDraw. |
+| 528 | 16 | `public double homeKwhAt(int gameMonth)` | The kWh a month a home drew in a game month (PW8, the fold of HDY1's early draw): the year's kWh a residential customer over 12, linear by month from one knot's January to the next, the first knot's before it; and inf... |
+| 545 | 3 | `private static YearPoint pointOf(Year y)` |  |
 
-### the basket (lines 549-642)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 556 | 5 | `public static double foodShare(double incomeMultiple)` | How much of its income a household spends on food. |
-| 576 | 3 | `public Map<String, Double> basket(double incomeMultiple, double timePressure)` | What one person buys in a month, by key, in the file's units. |
-| 594 | 48 | `public Map<String, Double> basket(double incomeMultiple, double timePressure, YearPoint year)` | The same basket in the year of a city founded the 1900 way: what one person buys in a month when part of what today's household buys ready made was made at home. |
-
-### reading a basket (lines 643-743)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 645 | 8 | `public double costOf(Map<String, Double> basket)` |  |
-| 654 | 8 | `public double caloriesOf(Map<String, Double> basket)` |  |
-| 672 | 11 | `public double itemQualityOf(Map<String, Double> basket)` | The average healthiness of what is in a basket, weighted by calories. |
-| 695 | 14 | `public double dietQuality(Map<String, Double> basket)` | How close a basket is to a balanced diet, 1 for on target and 0 for nothing in common with it. |
-| 711 | 11 | `public double calorieShareOf(Map<String, Double> basket, String category)` | The share of a basket's calories that comes from one category. |
-| 733 | 10 | `public Map<String, Double> valueShares(Map<String, Double> basket)` | What a basket is worth to each good, as shares of one. |
-
-### who a household is (lines 744-763)
+### what it costs (lines 549-612)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 747 | 1 | `public Item byKey(String key)` | One good by its key, or null if the file has no such line. |
-| 759 | 4 | `public static double timePressure(FamilyStructure shape)` | Dependants per adult, for a household that works - and zero for one that does not, which is the whole point of the time axis. |
+| 558 | 8 | `public double cheapestCalorie()` | The cheapest calorie in the file, per kcal. |
+| 583 | 3 | `public double subsistenceCostAtWorldPrices()` | What a month of bare survival costs one person, IN THE WORLD'S MONEY. |
+| 592 | 3 | `public double subsistenceCost(double exchangeRate)` | What a month of bare survival costs one person, in THIS city's money. |
+| 608 | 4 | `public double incomeMultiple(double incomePerHead, double exchangeRate)` | Where a household sits on Engel's curve. |
+
+### the basket (lines 613-706)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 620 | 5 | `public static double foodShare(double incomeMultiple)` | How much of its income a household spends on food. |
+| 640 | 3 | `public Map<String, Double> basket(double incomeMultiple, double timePressure)` | What one person buys in a month, by key, in the file's units. |
+| 658 | 48 | `public Map<String, Double> basket(double incomeMultiple, double timePressure, YearPoint year)` | The same basket in the year of a city founded the 1900 way: what one person buys in a month when part of what today's household buys ready made was made at home. |
+
+### reading a basket (lines 707-807)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 709 | 8 | `public double costOf(Map<String, Double> basket)` |  |
+| 718 | 8 | `public double caloriesOf(Map<String, Double> basket)` |  |
+| 736 | 11 | `public double itemQualityOf(Map<String, Double> basket)` | The average healthiness of what is in a basket, weighted by calories. |
+| 759 | 14 | `public double dietQuality(Map<String, Double> basket)` | How close a basket is to a balanced diet, 1 for on target and 0 for nothing in common with it. |
+| 775 | 11 | `public double calorieShareOf(Map<String, Double> basket, String category)` | The share of a basket's calories that comes from one category. |
+| 797 | 10 | `public Map<String, Double> valueShares(Map<String, Double> basket)` | What a basket is worth to each good, as shares of one. |
+
+### who a household is (lines 808-827)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 811 | 1 | `public Item byKey(String key)` | One good by its key, or null if the file has no such line. |
+| 823 | 4 | `public static double timePressure(FamilyStructure shape)` | Dependants per adult, for a household that works - and zero for one that does not, which is the whole point of the time axis. |
 
