@@ -4,9 +4,10 @@ import java.io.PrintStream;
 import java.util.Arrays;
 
 /**
- * Verifies the playtest's ring watch, the law LongPlaytest flags "industry stands in a
- * ring beyond the homes" by (layoutRingFlags, layoutRingBeyond, layoutRingEdge). Not part
- * of the game.
+ * Verifies the playtest's ring watch, the law by which LongPlaytest flags "industry stands
+ * in a ring beyond the homes" (layoutRingFlags, layoutRingBeyond, layoutRingEdge) and
+ * "industry stands in a rim around the homes" (layoutRimFlags, layoutRingInside,
+ * layoutRingMiddle). Not part of the game.
  *
  * WHY THIS EXISTS
  *
@@ -16,31 +17,39 @@ import java.util.Arrays;
  * the Paris region's business land; docs/queue/NRG1-notes.md). On the playtest's city the
  * two means are a near tie whose sign follows the path: the nightly went red on 0.9.306
  * (industry 56.52 km against the homes' 54.80) and green on 0.9.307. What Jerus named
- * (2026-10-20: "residential in middle then industrial in the outer rim, always") is a ring:
- * industry put outside the city. The watch now flags that, and this harness holds the law
- * on cities whose shape causes each case. The playtest itself runs for an hour; the law is
- * a function of the drawn boxes' distances, so the fixtures are the distances of laid-out
- * points.
+ * (2026-10-20: "residential in middle then industrial in the outer rim, always") is a ring,
+ * and it has two sides: industry put outside the city, and industry kept out of the city's
+ * middle, in a rim within its extent (REV-NRG1). The watch now flags each, by an arm whose
+ * bound stands clear of every real metro's figure found, and this harness holds the law on
+ * cities whose shape causes each case. The playtest itself runs for an hour; the law is a
+ * function of the drawn boxes' distances, so the fixtures are the distances of laid-out
+ * points. The law reads distance alone: a sector of the city reads as the annulus of its
+ * radii, so a sector city is green when its industry reaches the middle as reality's does.
  *
  * What this has to prove, by section:
  *
  *   1. A RING BEYOND THE HOMES IS FLAGGED. Homes evenly over a disc, industry in an
- *      annulus past its rim: every industry box beyond the homes' edge, and the flag.
- *   2. A MIXED CITY WHOSE INDUSTRY'S MEAN IS FARTHER IS NOT. Industry in one sector of the
- *      disc, from its inner third to its rim: its mean farther than the homes' (the old law
- *      red) and the share beyond the edge under the bound (no flag); and a city whose
- *      industry leads the fringe past the homes' rim in a sector, still not a ring.
- *   3. THE 12-09 NIGHT. MA3's city at m4000 on the box (0.9.306's night): the old law red on
- *      its means, the new law green on its share beyond the edge; 0.9.307's city green on both.
- *   4. THE BOUND, FROM BOTH SIDES. One industry box over the share beyond the edge is the
- *      flag; exactly the share is not.
- *   5. THE EDGE IS THE HOMES' OWN PERCENTILE. It is LAYOUT_RING_HOMES_EDGE of the homes'
- *      distances, and a box standing on the edge is not beyond it.
- *   6. A REAL METRO IS NOT A RING. Osaka's 70 km region by 10 km band (Osaka City's
- *      tables): residents in 2020 and manufacturing employees in 2018, each band laid
- *      evenly over its area. About a fifth of the jobs stand beyond the residents' edge,
- *      twice the residents' own outer tenth and under the bound; in 1960 fewer than the
- *      residents' tenth did.
+ *      annulus past its rim (every box beyond the homes' edge), and industry in an
+ *      annulus straddling the rim (about 70% beyond): both flagged by the outer arm, the
+ *      second pinning the bound well under one.
+ *   2. A RIM INSIDE THE HOMES' EXTENT IS FLAGGED. Industry in the disc's outer rim, 7 to
+ *      10 km of 10: under a fifth beyond the edge (the outer arm green), almost none
+ *      nearer than the homes' middle (the inner arm red), as the old mean law also read.
+ *   3. A MIXED CITY WHOSE INDUSTRY'S MEAN IS FARTHER IS NOT. Industry in one sector, from
+ *      its inner third to its rim; and industry in a sector from the founding site to past
+ *      the homes' rim, Osaka's shape: the old law red on each, both arms green. A sector
+ *      reads as its radii's annulus.
+ *   4. THE 12-09 NIGHT. MA3's city at m4000 on the box (0.9.306's night): the old law red on
+ *      its means, both arms green on its shares; 0.9.307's city green on all three.
+ *   5. THE BOUNDS, FROM BOTH SIDES. One industry box over the share beyond the edge is the
+ *      ring, exactly the share is not; one box under the floor nearer than the middle is
+ *      the rim, exactly the floor is not.
+ *   6. THE EDGE AND THE MIDDLE ARE THE HOMES' OWN PERCENTILES. Each is its dial's share of
+ *      the homes' distances, and a box standing on either is not past it.
+ *   7. A REAL METRO IS NEITHER. Osaka's 70 km region by 10 km band (Osaka City's tables):
+ *      residents in 2020 and manufacturing employees in 2018, and both in 1960, each band
+ *      laid evenly over its area. Each share lies within the bounds the bands' own edges
+ *      set, and the bands' edges keep each clear of its arm's bound.
  *
  * Every fixture causes its condition and asserts against the watch's own constants.
  */
@@ -75,6 +84,13 @@ public class IndustryRingCheck {
         return s / v.length;
     }
 
+    /** The largest difference between two arrays of a length. */
+    static double apart(double[] a, double[] b) {
+        double d = 0;
+        for (int i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i]));
+        return d;
+    }
+
     /*
      * Osaka City's statistics of the Osaka 70 km region (大阪70km圏), by 10 km band from the centre, 0-10 to 60-70 km
      * (https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html): table 29, the census's resident population
@@ -90,6 +106,13 @@ public class IndustryRingCheck {
         double s = 0;
         for (double x : v) s += x;
         return s;
+    }
+
+    /** The share of a band table's total in its first `bands` bands: the share within 10 * bands km. */
+    static double within(double[] perBand, int bands) {
+        double s = 0;
+        for (int b = 0; b < bands; b++) s += perBand[b];
+        return s / sum(perBand);
     }
 
     /** The sorted km of one point per `per` people of each 10 km band, laid evenly over the band's area. */
@@ -115,12 +138,36 @@ public class IndustryRingCheck {
         return industryMean > homesMean;
     }
 
+    /** One Osaka year read by both arms, each share against the bounds its band's edges set; the shares, {beyond, inside}. */
+    static double[] osakaYear(String year, double[] residentsPerBand, double[] makersPerBand) {
+        double[] residents = banded(residentsPerBand, 100), works = banded(makersPerBand, 10);
+        double edge = LongPlaytest.layoutRingEdge(residents), middle = LongPlaytest.layoutRingMiddle(residents);
+        double beyond = LongPlaytest.layoutRingBeyond(residents, works), inside = LongPlaytest.layoutRingInside(residents, works);
+        int edgeBand = (int) (edge / 10), middleBand = (int) (middle / 10);
+        double beyondMost = 1 - within(makersPerBand, edgeBand), beyondLeast = 1 - within(makersPerBand, edgeBand + 1);
+        double insideLeast = within(makersPerBand, middleBand), insideMost = within(makersPerBand, middleBand + 1);
+        OUT.printf("  %s: the residents' middle %.1f km and edge %.1f km; manufacturing jobs nearer than the middle %.1f%% (by the band's edges %.1f%% to %.1f%%),"
+                + " beyond the edge %.1f%% (%.1f%% to %.1f%%)%n", year, middle, edge, 100 * inside, 100 * insideLeast, 100 * insideMost, 100 * beyond,
+                100 * beyondLeast, 100 * beyondMost);
+        check(year + ": the residents' middle and edge fall in the bands where their cumulative share passes each dial",
+                within(residentsPerBand, middleBand) < LongPlaytest.LAYOUT_RING_HOMES_MIDDLE && within(residentsPerBand, middleBand + 1) >= LongPlaytest.LAYOUT_RING_HOMES_MIDDLE
+                && within(residentsPerBand, edgeBand) < LongPlaytest.LAYOUT_RING_HOMES_EDGE && within(residentsPerBand, edgeBand + 1) >= LongPlaytest.LAYOUT_RING_HOMES_EDGE);
+        check(year + ": Osaka's manufacturing beyond the edge and nearer than the middle each lie between its band's own bounds",
+                beyond >= beyondLeast && beyond <= beyondMost && inside >= insideLeast && inside <= insideMost);
+        check(year + ": even at its band's edges Osaka is no ring and no rim: at most the share beyond, at least the floor nearer",
+                beyondMost <= LongPlaytest.LAYOUT_RING_INDUSTRY_SHARE && insideLeast >= LongPlaytest.LAYOUT_RING_INDUSTRY_FLOOR);
+        check(year + ": Osaka's region is not flagged by either arm", !LongPlaytest.layoutRingFlags(beyond) && !LongPlaytest.layoutRimFlags(inside));
+        return new double[] { beyond, inside };
+    }
+
     public static void main(String[] args) {
         double edgeQ = LongPlaytest.LAYOUT_RING_HOMES_EDGE, share = LongPlaytest.LAYOUT_RING_INDUSTRY_SHARE;
-        OUT.printf("The watch's dials: the homes' edge at their %.0fth percentile; a ring past %.0f%% of industry beyond it%n", 100 * edgeQ, 100 * share);
+        double middleQ = LongPlaytest.LAYOUT_RING_HOMES_MIDDLE, floor = LongPlaytest.LAYOUT_RING_INDUSTRY_FLOOR;
+        OUT.printf("The watch's dials: a ring past %.1f%% of industry beyond the homes' %.0fth percentile; a rim under %.1f%% of it nearer than their %.0fth%n",
+                100 * share, 100 * edgeQ, 100 * floor, 100 * middleQ);
         double radius = 10;
         double[] homes = laid(200_000, 0, radius, 2 * Math.PI);
-        double edge = LongPlaytest.layoutRingEdge(homes);
+        double edge = LongPlaytest.layoutRingEdge(homes), middle = LongPlaytest.layoutRingMiddle(homes);
 
         OUT.println("\n--- 1. a ring beyond the homes is flagged ---");
         double[] ring = laid(10_000, radius, 1.2 * radius, 2 * Math.PI);
@@ -129,33 +176,52 @@ public class IndustryRingCheck {
                 radius, edge, radius, 1.2 * radius, 100 * ringBeyond);
         check("every industry box of the ring stands beyond the homes' edge", ringBeyond == 1.0);
         check("the ring is flagged", LongPlaytest.layoutRingFlags(ringBeyond));
+        double[] straddle = laid(10_000, 0.85 * radius, 1.15 * radius, 2 * Math.PI);
+        double straddleBeyond = LongPlaytest.layoutRingBeyond(homes, straddle);
+        OUT.printf("  industry in the annulus %.1f-%.1f km, straddling the homes' rim: %.1f%% beyond the edge%n", 0.85 * radius, 1.15 * radius, 100 * straddleBeyond);
+        check("the straddling ring has some industry within the homes' edge and most beyond it", straddleBeyond > 0.5 && straddleBeyond < 0.75);
+        check("the straddling ring is flagged: the bound sits well under all of industry", LongPlaytest.layoutRingFlags(straddleBeyond));
 
-        OUT.println("\n--- 2. a mixed city whose industry's mean is farther is not a ring ---");
+        OUT.println("\n--- 2. a rim inside the homes' extent is flagged ---");
+        double[] rim = laid(10_000, 0.7 * radius, radius, 2 * Math.PI);
+        double rimBeyond = LongPlaytest.layoutRingBeyond(homes, rim), rimInside = LongPlaytest.layoutRingInside(homes, rim);
+        OUT.printf("  industry in the disc's rim, %.0f-%.0f km: mean %.2f km against the homes' %.2f; %.1f%% nearer than the homes' middle (%.2f km), %.1f%% beyond the edge%n",
+                0.7 * radius, radius, mean(rim), mean(homes), 100 * rimInside, middle, 100 * rimBeyond);
+        check("the rim stands within the homes' extent: none of it past their farthest box", rim[rim.length - 1] <= homes[homes.length - 1]);
+        check("the outer arm does not see the rim: under the share beyond the edge", !LongPlaytest.layoutRingFlags(rimBeyond));
+        check("the inner arm flags the rim: almost none of its industry nearer than the homes' middle", LongPlaytest.layoutRimFlags(rimInside));
+        check("the old mean law read the rim red too", oldLawFlags(mean(homes), mean(rim)));
+
+        OUT.println("\n--- 3. a mixed city whose industry's mean is farther is not a ring ---");
         double[] sector = laid(10_000, 0.3 * radius, radius, Math.PI / 3);
-        double sectorBeyond = LongPlaytest.layoutRingBeyond(homes, sector);
-        OUT.printf("  industry in a 60-degree sector from %.0f to %.0f km: mean %.2f km against the homes' %.2f, %.1f%% beyond the edge%n",
-                0.3 * radius, radius, mean(sector), mean(homes), 100 * sectorBeyond);
+        double sectorBeyond = LongPlaytest.layoutRingBeyond(homes, sector), sectorInside = LongPlaytest.layoutRingInside(homes, sector);
+        OUT.printf("  industry in a 60-degree sector from %.0f to %.0f km: mean %.2f km against the homes' %.2f, %.1f%% nearer than the middle, %.1f%% beyond the edge%n",
+                0.3 * radius, radius, mean(sector), mean(homes), 100 * sectorInside, 100 * sectorBeyond);
         check("the sector's industry stands farther out on the mean than the homes (the old law flags it)", oldLawFlags(mean(homes), mean(sector)));
-        check("some of the sector's industry stands beyond the homes' edge, the rest within it", sectorBeyond > 0 && sectorBeyond < 1);
-        check("the sector is not flagged: most of its industry stands within the homes' edge", !LongPlaytest.layoutRingFlags(sectorBeyond));
-        double[] fringe = laid(10_000, 0.5 * radius, 1.1 * radius, Math.PI / 3);
-        double fringeBeyond = LongPlaytest.layoutRingBeyond(homes, fringe);
-        OUT.printf("  industry leading the fringe, a sector from %.0f to %.0f km, past the homes' rim: mean %.2f km, %.1f%% beyond the edge%n",
-                0.5 * radius, 1.1 * radius, mean(fringe), 100 * fringeBeyond);
-        check("industry leading the fringe in a sector has some boxes past the homes' rim", fringe[fringe.length - 1] > homes[homes.length - 1]);
-        check("industry leading the fringe in a sector is not flagged", !LongPlaytest.layoutRingFlags(fringeBeyond));
+        check("the law reads distance alone: the sector's km are its radii's full annulus's", apart(sector, laid(10_000, 0.3 * radius, radius, 2 * Math.PI)) < 1e-9);
+        check("the sector is flagged by neither arm: its industry reaches the middle and stays within the edge",
+                !LongPlaytest.layoutRingFlags(sectorBeyond) && !LongPlaytest.layoutRimFlags(sectorInside));
+        double[] reach = laid(10_000, 0, 1.08 * radius, Math.PI / 3);
+        double reachBeyond = LongPlaytest.layoutRingBeyond(homes, reach), reachInside = LongPlaytest.layoutRingInside(homes, reach);
+        OUT.printf("  industry in a sector from the founding site to %.1f km, past the homes' rim (Osaka's shape): mean %.2f km, %.1f%% nearer than the middle,"
+                + " %.1f%% beyond the edge%n", 1.08 * radius, mean(reach), 100 * reachInside, 100 * reachBeyond);
+        check("industry leading the fringe from the middle out stands farther on the mean (the old law flags it), some past the homes' rim",
+                oldLawFlags(mean(homes), mean(reach)) && reach[reach.length - 1] > homes[homes.length - 1]);
+        check("industry leading the fringe from the middle out is flagged by neither arm",
+                !LongPlaytest.layoutRingFlags(reachBeyond) && !LongPlaytest.layoutRimFlags(reachInside));
 
-        OUT.println("\n--- 3. the 12-09 night: the old law red, the new law green, on the same numbers ---");
+        OUT.println("\n--- 4. the 12-09 night: the old law red, both arms green, on the same numbers ---");
         // MA3's city at m4000 (the box, 0.9.306's night and NRG1's run of 0.9.303, to the digit): every box drawn.
-        double nightHomes = 54.80, nightIndustry = 56.52, nightBeyond = 0.161;
+        double nightHomes = 54.80, nightIndustry = 56.52, nightBeyond = 0.161, nightInside = 0.460;
         check("0.9.306's night: the old law flags industry's mean (56.52 km) farther than the homes' (54.80)", oldLawFlags(nightHomes, nightIndustry));
         check("0.9.306's night: 16.1% of industry beyond the homes' edge is no ring", !LongPlaytest.layoutRingFlags(nightBeyond));
+        check("0.9.306's night: 46.0% of industry nearer than the homes' middle is no rim", !LongPlaytest.layoutRimFlags(nightInside));
         // 0.9.307's city at m4000 (the box, NRG1's first reading).
-        check("0.9.307: green on the old law (industry 83.55 km, the homes 93.76) and on the new (4.4% beyond the edge)",
-                !oldLawFlags(93.76, 83.55) && !LongPlaytest.layoutRingFlags(0.044));
+        check("0.9.307: green on the old law (industry 83.55 km, the homes 93.76) and on both arms (4.4% beyond the edge, 46.3% nearer than the middle)",
+                !oldLawFlags(93.76, 83.55) && !LongPlaytest.layoutRingFlags(0.044) && !LongPlaytest.layoutRimFlags(0.463));
 
-        OUT.println("\n--- 4. the bound, from both sides ---");
-        int n = 1_000, atShare = (int) Math.round(n * share);
+        OUT.println("\n--- 5. the bounds, from both sides ---");
+        int n = 3_000, atShare = (int) Math.round(n * share);
         double[] over = new double[n], at = new double[n];
         for (int i = 0; i < n; i++) {
             over[i] = i < n - (atShare + 1) ? edge * 0.5 : edge * 1.5;
@@ -164,35 +230,44 @@ public class IndustryRingCheck {
         Arrays.sort(over);
         Arrays.sort(at);
         double overBeyond = LongPlaytest.layoutRingBeyond(homes, over), atBeyond = LongPlaytest.layoutRingBeyond(homes, at);
-        check(String.format("%d of %d industry boxes beyond the edge read as %.1f%%", atShare + 1, n, 100 * overBeyond), overBeyond == (atShare + 1) / (double) n);
-        check("one box over the share beyond the edge is flagged", LongPlaytest.layoutRingFlags(overBeyond));
-        check(String.format("exactly the share, %d of %d, is not", atShare, n), atBeyond == atShare / (double) n && !LongPlaytest.layoutRingFlags(atBeyond));
+        check(String.format("%d of %d industry boxes beyond the edge read as %.2f%%", atShare + 1, n, 100 * overBeyond), overBeyond == (atShare + 1) / (double) n);
+        check("one box over the share beyond the edge is the ring", LongPlaytest.layoutRingFlags(overBeyond));
+        check(String.format("exactly the share, %d of %d, is not", atShare, n), atBeyond == share && !LongPlaytest.layoutRingFlags(atBeyond));
+        int m = 1_000, atFloor = (int) Math.round(m * floor);
+        double[] under = new double[m], onFloor = new double[m];
+        for (int i = 0; i < m; i++) {
+            under[i] = i < atFloor - 1 ? middle * 0.5 : middle * 1.5;
+            onFloor[i] = i < atFloor ? middle * 0.5 : middle * 1.5;
+        }
+        double underInside = LongPlaytest.layoutRingInside(homes, under), floorInside = LongPlaytest.layoutRingInside(homes, onFloor);
+        check(String.format("%d of %d industry boxes nearer than the middle read as %.1f%%", atFloor - 1, m, 100 * underInside), underInside == (atFloor - 1) / (double) m);
+        check("one box under the floor nearer than the middle is the rim", LongPlaytest.layoutRimFlags(underInside));
+        check(String.format("exactly the floor, %d of %d, is not", atFloor, m), floorInside == floor && !LongPlaytest.layoutRimFlags(floorInside));
 
-        OUT.println("\n--- 5. the edge is the homes' own percentile ---");
-        int below = 0;
-        for (double h : homes) if (h <= edge) below++;
+        OUT.println("\n--- 6. the edge and the middle are the homes' own percentiles ---");
+        int below = 0, belowMiddle = 0;
+        for (double h : homes) {
+            if (h <= edge) below++;
+            if (h <= middle) belowMiddle++;
+        }
         check(String.format("the edge, %.3f km, has the dial's share of the homes within it (%.4f)", edge, below / (double) homes.length),
                 Math.abs(below / (double) homes.length - edgeQ) <= 1.0 / homes.length);
         check("the edge sits at the homes' radius for the dial's share of a disc's area", Math.abs(edge - radius * Math.sqrt(edgeQ)) < 0.01);
-        double[] onEdge = new double[n];
+        check(String.format("the middle, %.3f km, has the dial's share of the homes within it (%.4f)", middle, belowMiddle / (double) homes.length),
+                Math.abs(belowMiddle / (double) homes.length - middleQ) <= 1.0 / homes.length);
+        check("the middle sits at the homes' radius for the dial's share of a disc's area", Math.abs(middle - radius * Math.sqrt(middleQ)) < 0.01);
+        double[] onEdge = new double[n], onMiddle = new double[n];
         Arrays.fill(onEdge, edge);
+        Arrays.fill(onMiddle, middle);
         check("industry standing on the edge is not beyond it", LongPlaytest.layoutRingBeyond(homes, onEdge) == 0);
+        check("industry standing on the middle is not nearer than it", LongPlaytest.layoutRingInside(homes, onMiddle) == 0);
 
-        OUT.println("\n--- 6. a real metro is not a ring: Osaka's 70 km region, by 10 km band ---");
-        double[] residents2020 = banded(OSAKA_RESIDENTS_2020, 100), works2018 = banded(OSAKA_MAKERS_2018, 10);
-        double osaka = LongPlaytest.layoutRingBeyond(residents2020, works2018);
-        double past50 = (OSAKA_MAKERS_2018[5] + OSAKA_MAKERS_2018[6]) / sum(OSAKA_MAKERS_2018), past60 = OSAKA_MAKERS_2018[6] / sum(OSAKA_MAKERS_2018);
-        OUT.printf("  the residents' edge %.1f km (2020); manufacturing jobs beyond it %.1f%% (2018; by the bands' edges %.1f%% past 50 km, %.1f%% past 60 km)%n",
-                LongPlaytest.layoutRingEdge(residents2020), 100 * osaka, 100 * past50, 100 * past60);
-        check("the residents' edge falls in the 50-60 km band, where the residents' cumulative share passes the dial's", LongPlaytest.layoutRingEdge(residents2020) > 50
-                && LongPlaytest.layoutRingEdge(residents2020) < 60);
-        check("Osaka's manufacturing beyond the residents' edge lies between the bands' own bounds", osaka >= past60 && osaka <= past50);
-        check("Osaka's manufacturing past the edge exceeds the residents' outer tenth: industry leads the fringe", osaka > 1 - edgeQ);
-        check("Osaka's region is not a ring", !LongPlaytest.layoutRingFlags(osaka));
-        double[] residents1960 = banded(OSAKA_RESIDENTS_1960, 100), works1960 = banded(OSAKA_MAKERS_1960, 10);
-        double osaka1960 = LongPlaytest.layoutRingBeyond(residents1960, works1960);
-        OUT.printf("  1960: the residents' edge %.1f km, manufacturing jobs beyond it %.1f%%%n", LongPlaytest.layoutRingEdge(residents1960), 100 * osaka1960);
-        check("in 1960 less of Osaka's manufacturing stood past the edge, under the residents' own tenth", osaka1960 < osaka && osaka1960 < 1 - edgeQ);
+        OUT.println("\n--- 7. a real metro is neither: Osaka's 70 km region, by 10 km band ---");
+        double[] y2018 = osakaYear("2018", OSAKA_RESIDENTS_2020, OSAKA_MAKERS_2018);
+        check("2018: Osaka's manufacturing past the edge exceeds the residents' outer tenth: industry leads the fringe", y2018[0] > 1 - edgeQ);
+        double[] y1960 = osakaYear("1960", OSAKA_RESIDENTS_1960, OSAKA_MAKERS_1960);
+        check("in 1960 less of Osaka's manufacturing stood past the edge, under the residents' own tenth, and more nearer than the middle",
+                y1960[0] < y2018[0] && y1960[0] < 1 - edgeQ && y1960[1] > y2018[1]);
 
         OUT.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
