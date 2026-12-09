@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,000 constants in 817 files.**
+**9,001 constants in 817 files.**
 
 ## model (3549 constants)
 
@@ -7775,7 +7775,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3114 constants)
+## harnesses (3115 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -9656,6 +9656,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 16 | `HousingMarketCheck.JSON` | `new Gson()` |  |
 | 18 | `HousingMarketCheck.SECTOR_ENDOWMENT` | `2_000_000 * PriceLevel.FACTOR` | Two billion present-day dollars of fixture equity, before the first audit opens. |
+| 1580 | `HousingMarketCheck.POWER_REFORM_MONTHS` | `3` | The months the reform's town is played before it: enough for the coal plant's months to strike a tariff (from the third). |
 
 ### HousingViewCheck.java ([map](map/HousingViewCheck.md))
 

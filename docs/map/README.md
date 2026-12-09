@@ -4,7 +4,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 817 files, 881,266 lines, 40,731 methods, 9,000 constants. `GameVersion.VERSION` is "0.9.305", `SAVE_FORMAT` 68.
+**The tree:** 817 files, 881,330 lines, 40,733 methods, 9,001 constants. `GameVersion.VERSION` is "0.9.305", `SAVE_FORMAT` 68.
 
 ## model (330 files)
 
@@ -160,7 +160,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HousingChoice.java](HousingChoice.md) | 510 | 38 | A bounded household-cell to dwelling-class allocation, retaining valid leases first. | 19 |
 | [HousingForms.java](HousingForms.md) | 112 | 11 | The fourteen fixed forms, geometry and capital partitions of the RES1 catalogue. | 14 |
 | [HousingInventory.java](HousingInventory.md) | 369 | 39 | Aggregate housing titles, occupants and listings over the physical stacks. | 27 |
-| [HousingMarket.java](HousingMarket.md) | 1,247 | 94 | One monthly residential quote and clearing, with saved class prices and actual leases. | 21 |
+| [HousingMarket.java](HousingMarket.md) | 1,248 | 94 | One monthly residential quote and clearing, with saved class prices and actual leases. | 21 |
 | [HousingPicture.java](HousingPicture.md) | 577 | 44 | The city's homes laid out as a picture, to scale (REU1): a row for each residential form standing or on site, its building's pictogram and its name... | 2 |
 | [HousingRecipe.java](HousingRecipe.md) | 55 | 6 | The fixed dwelling mix and rights delivered by one residential structure. | 21 |
 | [HousingView.java](HousingView.md) | 510 | 47 | The city's homes as the Real Estate page draws them (REU1; docs/queue/REU1.md, docs/studies/spec-real-estate.md sections 8, 10 and 14): every resid... | 8 |
@@ -652,7 +652,7 @@ Generated 2026-12-08 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HousingChoiceCheck.java](HousingChoiceCheck.md) | 799 | 35 | Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing. | 0 |
 | [HousingDoorCheck.java](HousingDoorCheck.md) | 624 | 12 | The landlords' order at the lender's door (HN1, 2026-11-18): a played city's households held from the homes that fit them while the plan passed tho... | 0 |
 | [HousingInventoryCheck.java](HousingInventoryCheck.md) | 288 | 11 | Aggregate housing inventory, caused through recipes, construction and transfers. | 0 |
-| [HousingMarketCheck.java](HousingMarketCheck.md) | 2,130 | 70 | Integrated quotes, funded sites, rental receipts, budgets and reload evidence. | 0 |
+| [HousingMarketCheck.java](HousingMarketCheck.md) | 2,193 | 72 | Integrated quotes, funded sites, rental receipts, budgets and reload evidence. | 0 |
 | [HousingViewCheck.java](HousingViewCheck.md) | 1,538 | 54 | The Real Estate page's homes as figures and as a picture (REU1): HousingView's every figure against the getter it reads, and HousingPicture's boxes... | 0 |
 | [HungerCheck.java](HungerCheck.md) | 759 | 34 | A town with no shop goes hungry, the screens say so, and the price index does not wait for the shop (HG1). | 1 |
 | [HydroCheck.java](HydroCheck.md) | 628 | 17 | The Hydro Station and the river it needs (HY1, 2026-10-26; docs/queue/HY1-notes.md): the physics of a drop against its own constants, the sites on ... | 1 |

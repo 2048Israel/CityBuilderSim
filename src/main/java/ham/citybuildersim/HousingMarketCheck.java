@@ -1576,6 +1576,69 @@ public final class HousingMarketCheck {
         check("...and a save and load brings them back, cell by cell",again.getLoadFailure()==null
                 &&marketOf(again).boardPaidByCell().equals(loaded.boardPaidByCell())&&marketOf(again).boardReceivedByCell().equals(loaded.boardReceivedByCell()));
     }
+    /** The months the reform's town is played before it: enough for the coal plant's months to strike a tariff (from the third). */
+    static final int POWER_REFORM_MONTHS = 3;
+    /**
+     * REV-PW8's P1 on (b): a class's power and its tenants' bill (PW8) are money, saved and read by the unbuilt quote, so a
+     * currency reform scales them with the carry, or the next repricing mixes the old currency's power into the new one's carry.
+     * A modern town on the grid (no lamp, so its tenants pay the whole of a door's power) with a coal plant's tariff struck, at
+     * the top property tax so the cost and not the yield sets the unbuilt quotes; the reform scales the power and the bill,
+     * repricing then quotes a thousandth of what it quoted, and a save and load brings them back. Red before redenominate()
+     * scaled them. (A 1900 town's homes are lit by the lamp, so its classes carry no bill.)
+     */
+    static void powerThroughAReform(){
+        out.println("--- a currency reform scales a class's power and its tenants' bill, and the unbuilt quote reprices a thousandth (REV-PW8 P1) ---");
+        Game g=new Game(GameFiles.scratch("pw8-power-reform"));
+        PrintStream stdout=System.out;System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try{g.run();}finally{System.setOut(stdout);}
+        g.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        // the coal plant on land and money of its own, so its months strike the homes' tariff
+        var coal=g.getBuildingManager().getTemplateByName("Coal Power Plant");
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt()+coal.getLandSqFt());
+        g.setCashForTest(g.getCash()+g.quoteBuild(coal,1).total);
+        check("fixture: a coal plant stands",g.buildStack(coal,1,true)==Game.BuildResult.SUCCESS);
+        play(g,POWER_REFORM_MONTHS);
+        var market=marketOf(g);
+        HousingMarket.State before=market.forSave();
+        Map<HousingInventory.Key,HousingMarket.ClassState> was=new LinkedHashMap<>();
+        for(var c:before.classes)if(c.homes==0&&c.power>0&&c.bill>0)was.put(c.key(),c);
+        HousingMarket bare=new HousingMarket();bare.restore(before);bare.reprice(0);
+        Map<HousingInventory.Key,Double> quoted=new HashMap<>();int binds=0;
+        for(var c:bare.classes())if(was.containsKey(c.key())){
+            quoted.put(c.key(),c.target);
+            if(c.target>c.capital*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12*(1+1e-9))binds++;
+        }
+        check("fixture: unbuilt classes carry a power and a bill on the coal plant's tariff ("+was.size()+"), and the cost, not the yield, sets some quotes ("+binds+")",
+                !was.isEmpty()&&binds>0);
+        if(was.isEmpty())return;
+        check("fixture: a reform of 1,000 to 1",g.reformCurrencyForTest(1000));
+        HousingMarket.State after=market.forSave();
+        double worstPower=0,worstBill=0,worstCarry=0;
+        for(var c:after.classes){var w=was.get(c.key());if(w==null)continue;
+            worstPower=Math.max(worstPower,relGap(c.power,w.power/1000));
+            worstBill=Math.max(worstBill,relGap(c.bill,w.bill/1000));
+            worstCarry=Math.max(worstCarry,relGap(c.carry,w.carry/1000));
+        }
+        check("the reform scales each class's power to a thousandth (worst "+worstPower+")",worstPower<=1e-12);
+        check("...and its tenants' bill (worst "+worstBill+")",worstBill<=1e-12);
+        check("...as it scales the carry (worst "+worstCarry+")",worstCarry<=1e-12);
+        HousingMarket reformed=new HousingMarket();reformed.restore(after);reformed.reprice(0);
+        double worstQuote=0;
+        for(var c:reformed.classes())if(quoted.containsKey(c.key()))worstQuote=Math.max(worstQuote,relGap(c.target,quoted.get(c.key())/1000));
+        check("repricing after the reform quotes each unbuilt class a thousandth of its quote before (worst "+worstQuote+")",worstQuote<=1e-12);
+        saveTen(g);Game loaded=twin(g);
+        HousingMarket.State back=loaded.getLoadFailure()==null?marketOf(loaded).forSave():null;
+        boolean same=back!=null;
+        if(same)for(var c:back.classes){var w=after.classes.stream().filter(r->r.key().equals(c.key())).findFirst().orElse(null);
+            same&=w!=null&&w.power==c.power&&w.bill==c.bill;}
+        check("a save and load after the reform brings back every class's reformed power and bill",same);
+        if(!same)return;
+        HousingMarket reloaded=new HousingMarket();reloaded.restore(back);reloaded.reprice(0);
+        double worstLoaded=0;
+        for(var c:reloaded.classes())if(quoted.containsKey(c.key()))worstLoaded=Math.max(worstLoaded,relGap(c.target,quoted.get(c.key())/1000));
+        check("...and the reloaded market reprices them at the same thousandth (worst "+worstLoaded+")",worstLoaded<=1e-12);
+    }
+    static double relGap(double a,double b){double m=Math.max(Math.abs(a),Math.abs(b));return m==0?0:Math.abs(a-b)/m;}
     /**
      * REV-RES3b P1-3: the trim to the standing stock (HousingMarket.holdToStock(), overcrowding()'s) cannot throw. Doors
      * whose sum in the market's order passes the stock by an ulp, the vacancy read as the stock less a sum taken in another
@@ -2112,7 +2175,7 @@ public final class HousingMarketCheck {
         out=System.out;fractionalSettlement();fractionalClaims();fractionalDividends();
         out=System.out;unbuiltGrossQuotes();
         out=System.out;coalescedSponsored();sharingForecastSources();crossClassPaidExcess();savedContractModes();
-        out=System.out;fundedPressureAndForecast();rentCommitmentBudgets();independentDoorPressure();committedDoorBoundaries();latePaidFootprints();stagedHousingStocks();stagedHousingFlows();carriedStudentService();retainedFundedGuest();boardOwedAtTheClearing();boardWithTheRents();boardThroughAReform();trimHeldToStock();PrintStream silent=new PrintStream(OutputStream.nullOutputStream());
+        out=System.out;fundedPressureAndForecast();rentCommitmentBudgets();independentDoorPressure();committedDoorBoundaries();latePaidFootprints();stagedHousingStocks();stagedHousingFlows();carriedStudentService();retainedFundedGuest();boardOwedAtTheClearing();boardWithTheRents();boardThroughAReform();powerThroughAReform();trimHeldToStock();PrintStream silent=new PrintStream(OutputStream.nullOutputStream());
         StringBuilder report=new StringBuilder("# RES3 actual quote, budget and availability report\n\nGenerated by HousingMarketCheck through scratch cities, model inputs and the paid build path. Starting geometry, capital partitions and reference anchors are RES1 section 12; observed completions and receipts below are actual model outcomes.\n\nThe two catalogue cities begin with two billion present-day dollars of RE equity, four billion of government equity, two billion square feet of owned land, 100 construction depots, 20 coal plants, 20 water plants, 200 gravel roads and 100,000 migrants. These are supporting fixture inputs before the audit opens; every residential order uses the paid builder, materials, work queue, land, funding and settlement path. Ordinary city construction may also finish during the observation window. Historical founding gates use current research/known-template state; modern equipment is not inferred. Timings are individual integrated months on the executing host, including all other city systems, not isolated solver timings.\n");
         try{System.setOut(silent);classPrices();rentPriceIndex();mergedBudgetPressure();plannerInputs();netOperatingChoice();foundingBudgets();fractionalPressure();sharingOrder();doubledDoors();doubledDemand();studentFacility();fundedHost();scarceFreeHost();retiredRoom();loadedDoorCensus();causedStrandedDebtContinuation();familyHostReservation();aggregatePackingRemainder();savingHousingBudget();cardHousingBudget();smallProfile(report);city(report,false);city(report,true);}finally{System.setOut(out);silent.close();}
         Path target=Path.of("target/RES3-catalogue-report.md");Files.writeString(target,report);

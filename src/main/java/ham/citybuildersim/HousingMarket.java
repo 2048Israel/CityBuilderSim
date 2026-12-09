@@ -22,7 +22,8 @@ public final class HousingMarket {
         public double lastTrade, tradeQuantity, tradeValue;
         /** A door's power at the homes' tariff, its share of its building's (EconomyManager.housingCarryParts().power()), and the part of it
          *  its tenant pays the utility (the share the grid lights): what the unbuilt quote clears the hurdle with (PW8, unbuiltQuote()). A
-         *  save without them reads none, and the next quote() strikes them. */
+         *  save without them reads none, and the next quote() strikes them; a currency reform scales them with the carry (redenominate(),
+         *  REV-PW8's P1). */
         public double power, bill;
         public int stale;
         public boolean available;
@@ -1145,7 +1146,7 @@ public final class HousingMarket {
         Map<HousingInventory.Key,ClassState> rows=new HashMap<>();
         for(ClassState c:s.classes){
             if(c.dwelling==null||c.dwelling.isBlank()||c.capacity<1||rows.put(c.key(),c)!=null)throw new IllegalArgumentException("Invalid saved housing class");
-            for(double n:new double[]{c.ask,c.capital,c.carry,c.demand,c.homes,c.occupied,c.target,c.lastTrade,c.tradeQuantity,c.tradeValue})nonnegative(n);
+            for(double n:new double[]{c.ask,c.capital,c.carry,c.demand,c.homes,c.occupied,c.target,c.lastTrade,c.tradeQuantity,c.tradeValue,c.power,c.bill})nonnegative(n);
             if(c.occupied>c.homes||c.demand<c.occupied||c.stale<0)throw new IllegalArgumentException("Invalid saved housing occupancy");
         }
         Map<HousingInventory.Key,Double> occupied=new HashMap<>(),funded=new HashMap<>(),bills=new HashMap<>();double sponsored=0;
@@ -1232,7 +1233,7 @@ public final class HousingMarket {
         restore(s);
     }
     public void reset(){classes.clear();leases=List.of();demand=List.of();offers=List.of();pipeline=List.of();sharing=List.of();hosted=0;overcrowded=Map.of();withinTheLine=Map.of();boarding=Map.of();boardPaid=Map.of();boardReceived=Map.of();owed=List.of();boardUnsettled=boardUnhosted=0;pastTheStock=0;rentPriceIndex=0;arrivalProjection=false;formingFamilies=formingAdults=0;month=Integer.MIN_VALUE;result=new HousingChoice.Result(List.of(),0,0,0,0,0,0);}
-    public void redenominate(double scale){for(ClassState c:classes.values()){c.ask*=scale;c.capital*=scale;c.carry*=scale;c.target*=scale;c.lastTrade*=scale;c.tradeValue*=scale;}
+    public void redenominate(double scale){for(ClassState c:classes.values()){c.ask*=scale;c.capital*=scale;c.carry*=scale;c.target*=scale;c.lastTrade*=scale;c.tradeValue*=scale;c.power*=scale;c.bill*=scale;}
         rentPriceIndex*=scale;
         leases=leases.stream().map(l->new HousingChoice.Lease(l.cell(),l.home(),l.count(),l.bill()*scale,l.households(),l.funding())).toList();
         sharing=sharing.stream().map(t->new Sharing(t.source(),t.target(),t.groups(),t.sourceCount(),t.targetCount(),t.sourceBudget()*scale,t.targetBudget()*scale)).toList();

@@ -1,4 +1,4 @@
-# HousingMarketCheck.java - 2,130 lines · 70 methods · 2 constants · harnesses
+# HousingMarketCheck.java - 2,193 lines · 72 methods · 3 constants · harnesses
 
 `ham/citybuildersim/HousingMarketCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY (RES3): a synthetic catalogue quote does not prove an actual funded project
 > or a month whose occupied rents and household cash reconcile.
 
-**Uses:** [HousingChoice](HousingChoice.md) (215), [Game](Game.md) (115), [FamilyStructure](FamilyStructure.md) (47), [HousingInventory](HousingInventory.md) (45), [HousingMarket](HousingMarket.md) (45), [PayTier](PayTier.md) (44), [HouseholdBalance](HouseholdBalance.md) (36), [GameFiles](GameFiles.md) (35), [Household](Household.md) (33), [FamilyModel](FamilyModel.md) (31), [HousingForms](HousingForms.md) (24), [AgeBand](AgeBand.md) (24), [WorkingHousehold](WorkingHousehold.md) (20), [Sectors](Sectors.md) (20), [RealEstate](RealEstate.md) (18), [LongPlaytest](LongPlaytest.md) (15), [PopulationCohorts](PopulationCohorts.md) (11), [MoneyAudit](MoneyAudit.md) (10), [HouseholdAccounts](HouseholdAccounts.md) (10), [AdultStage](AdultStage.md) (9), [Founding](Founding.md) (9), [Mortgage](Mortgage.md) (7), [UnemployedHousehold](UnemployedHousehold.md) (7), [TaxPolicy](TaxPolicy.md) (6), [JobType](JobType.md) (6), [Equity](Equity.md) (4), [HousingRecipe](HousingRecipe.md) (3), [StudentHousehold](StudentHousehold.md) (3), [PriceLevel](PriceLevel.md) (2), [BusinessInvestment](BusinessInvestment.md) (2)... and 9 more
+**Uses:** [HousingChoice](HousingChoice.md) (215), [Game](Game.md) (119), [HousingMarket](HousingMarket.md) (55), [HousingInventory](HousingInventory.md) (47), [FamilyStructure](FamilyStructure.md) (47), [PayTier](PayTier.md) (44), [GameFiles](GameFiles.md) (36), [HouseholdBalance](HouseholdBalance.md) (36), [Household](Household.md) (33), [FamilyModel](FamilyModel.md) (31), [HousingForms](HousingForms.md) (24), [AgeBand](AgeBand.md) (24), [WorkingHousehold](WorkingHousehold.md) (20), [Sectors](Sectors.md) (20), [RealEstate](RealEstate.md) (19), [LongPlaytest](LongPlaytest.md) (15), [PopulationCohorts](PopulationCohorts.md) (11), [MoneyAudit](MoneyAudit.md) (10), [HouseholdAccounts](HouseholdAccounts.md) (10), [AdultStage](AdultStage.md) (9), [Founding](Founding.md) (9), [TaxPolicy](TaxPolicy.md) (7), [Mortgage](Mortgage.md) (7), [UnemployedHousehold](UnemployedHousehold.md) (7), [JobType](JobType.md) (6), [Equity](Equity.md) (4), [HousingRecipe](HousingRecipe.md) (3), [StudentHousehold](StudentHousehold.md) (3), [PriceLevel](PriceLevel.md) (2), [BusinessInvestment](BusinessInvestment.md) (2)... and 9 more
 
 ## Constants
 
@@ -14,6 +14,7 @@
 |---:|---|---|---|
 | 16 | `HousingMarketCheck.JSON` | `new Gson()` |  |
 | 18 | `HousingMarketCheck.SECTOR_ENDOWMENT` | `2_000_000 * PriceLevel.FACTOR` | Two billion present-day dollars of fixture equity, before the first audit opens. |
+| 1580 | `HousingMarketCheck.POWER_REFORM_MONTHS` | `3` | The months the reform's town is played before it: enough for the coal plant's months to strike a tariff (from the third). |
 
 ## Fields (state)
 
@@ -26,7 +27,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 13 | 2118 | **type** `public final class HousingMarketCheck` | Integrated quotes, funded sites, rental receipts, budgets and reload evidence. |
+| 13 | 2181 | **type** `public final class HousingMarketCheck` | Integrated quotes, funded sites, rental receipts, budgets and reload evidence. |
 | 19 | 1 | `static void check(String label, boolean ok)` |  |
 | 20 | 1 | `static void near(String label, double a, double b)` |  |
 | 21 | 5 | `static void audits(Game g)` |  |
@@ -76,26 +77,28 @@
 | 1429 | 4 | `static double gap(Map<String, Double> a, Map<String, Double> b)` | The largest gap between two maps of money, key by key (a key one lacks reads zero). |
 | 1446 | 95 | `static void boardWithTheRents()` | REV-RES3b on 0925f4661: the board goes the rents' own way, through the game's own months. |
 | 1547 | 32 | `static void boardThroughAReform()` | REV-RES3b on 19fcb37f0, P1 2, played through (REV-RES3b on 0925f4661: its fixture settled the original city, not the loaded one). |
-| 1585 | 21 | `static void trimHeldToStock()` | REV-RES3b P1-3: the trim to the standing stock (HousingMarket.holdToStock(), overcrowding()'s) cannot throw. |
-| 1606 | 54 | `static void stagedHousingStocks()` |  |
-| 1662 | 8 | `static HouseholdAccounts paidHousingRow(int row, double people, double income, double fees)` | An actually paid non-wage row and its billed source population, before the next census. |
-| 1670 | 36 | `static void stagedHousingFlows()` |  |
-| 1706 | 34 | `static void carriedStudentService()` |  |
-| 1741 | 30 | `static void rentCommitmentBudgets()` |  |
-| 1773 | 48 | `static void independentDoorPressure()` |  |
-| 1822 | 39 | `static void committedDoorBoundaries()` |  |
-| 1862 | 1 | `static HousingInventory.Key lateHome()` |  |
-| 1863 | 1 | `static HousingChoice.Demand lateDemand(String key, double count, double budget)` |  |
-| 1864 | 20 | `static HousingMarket lateFixture(String label, int stock, List<HousingChoice.Demand> current, List<HousingChoice.Demand> previo...` |  |
-| 1884 | 43 | `static void latePaidFootprints()` |  |
-| 1929 | 1 | **type** `private record FundingFixture(Game game, HousingMarket market, BuildingsTemplate house, BuildingsTemplate s...` |  |
-| 1930 | 3 | `static HousingChoice.Demand fundingDemand(String key, double count, boolean retired, double budget)` |  |
-| 1933 | 24 | `static FundingFixture fundingFixture(String label, List<HousingChoice.Demand> demand, boolean pair, boolean cheap)` |  |
-| 1957 | 24 | `static void fundedPressureAndForecast()` |  |
-| 1982 | 29 | `static void coalescedSponsored()` |  |
-| 2011 | 43 | `static void sharingForecastSources()` |  |
-| 2054 | 22 | `static void crossClassPaidExcess()` |  |
-| 2076 | 35 | `static void savedContractModes() throws Exception` |  |
-| 2111 | 10 | `public static void main(String[] args) throws Exception` |  |
-| 2121 | 9 | `static void smallProfile(StringBuilder report)` |  |
+| 1589 | 52 | `static void powerThroughAReform()` | REV-PW8's P1 on (b): a class's power and its tenants' bill (PW8) are money, saved and read by the unbuilt quote, so a currency reform scales them with the carry, or the next repricing mixes the old currency's power in... |
+| 1641 | 1 | `static double relGap(double a, double b)` |  |
+| 1648 | 21 | `static void trimHeldToStock()` | REV-RES3b P1-3: the trim to the standing stock (HousingMarket.holdToStock(), overcrowding()'s) cannot throw. |
+| 1669 | 54 | `static void stagedHousingStocks()` |  |
+| 1725 | 8 | `static HouseholdAccounts paidHousingRow(int row, double people, double income, double fees)` | An actually paid non-wage row and its billed source population, before the next census. |
+| 1733 | 36 | `static void stagedHousingFlows()` |  |
+| 1769 | 34 | `static void carriedStudentService()` |  |
+| 1804 | 30 | `static void rentCommitmentBudgets()` |  |
+| 1836 | 48 | `static void independentDoorPressure()` |  |
+| 1885 | 39 | `static void committedDoorBoundaries()` |  |
+| 1925 | 1 | `static HousingInventory.Key lateHome()` |  |
+| 1926 | 1 | `static HousingChoice.Demand lateDemand(String key, double count, double budget)` |  |
+| 1927 | 20 | `static HousingMarket lateFixture(String label, int stock, List<HousingChoice.Demand> current, List<HousingChoice.Demand> previo...` |  |
+| 1947 | 43 | `static void latePaidFootprints()` |  |
+| 1992 | 1 | **type** `private record FundingFixture(Game game, HousingMarket market, BuildingsTemplate house, BuildingsTemplate s...` |  |
+| 1993 | 3 | `static HousingChoice.Demand fundingDemand(String key, double count, boolean retired, double budget)` |  |
+| 1996 | 24 | `static FundingFixture fundingFixture(String label, List<HousingChoice.Demand> demand, boolean pair, boolean cheap)` |  |
+| 2020 | 24 | `static void fundedPressureAndForecast()` |  |
+| 2045 | 29 | `static void coalescedSponsored()` |  |
+| 2074 | 43 | `static void sharingForecastSources()` |  |
+| 2117 | 22 | `static void crossClassPaidExcess()` |  |
+| 2139 | 35 | `static void savedContractModes() throws Exception` |  |
+| 2174 | 10 | `public static void main(String[] args) throws Exception` |  |
+| 2184 | 9 | `static void smallProfile(StringBuilder report)` |  |
 

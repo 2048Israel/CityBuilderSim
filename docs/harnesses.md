@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,489 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,498 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -23349,7 +23349,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L281 first month retains the conveyed title
   - L283 a new city clears both physical and assignment cohorts
 
-## HousingMarketCheck.java - 608 labelled assertions
+## HousingMarketCheck.java - 617 labelled assertions
 
 > Integrated quotes, funded sites, rental receipts, budgets and reload evidence.
 > WHY (RES3): a synthetic catalogue quote does not prove an actual funded project
@@ -23808,199 +23808,209 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1573 the reform scales the board billed
   - L1574 ...and credited
   - L1576 ...and a save and load brings them back, cell by cell
-- **L1586 the trim holds the doors to the homes standing and cannot throw (REV-RES3b P1-3)**
-  - L1590 fixture: the doors summed in the market's order pass the stock by an ulp (
-  - L1595 an ulp past the stock is trimmed, not thrown: the doors held to the homes standing
-  - L1596 ...every household kept
-  - L1597 ...the cut lodged on its door, sponsored
-  - L1598 ...within the packing resolution: nothing past the stock to report
-  - L1601 a pass a door past the stock is held to it all the same, never thrown
-  - L1602 ...every household kept, the one cut lodged
-  - L1603 ...its bill trimmed with its doors
-  - L1604 ...and reported past the stock for LongPlaytest's finding
-- **L1607 RES3 staged housing stocks follow the same funded census**
-  - L1621 a newly unemployed household carries actual source cash
-  - L1622 its existing card balance follows it
-  - L1623 HC1 current borrower share follows
-  - L1624 HC1 late balance follows
-  - L1625 HC1 late borrower share follows
-  - L1626 HC1 shut-out share follows
-  - L1627 security units follow the same stock route
-  - L1628 security basis follows the same stock route
-  - L1629 tagged security units follow
-  - L1630 tagged security claim follows
-  - L1631 student principal follows
-  - L1632 paper follows
-  - L1632 foreign cash follows
-  - L1633 individual bond face follows
-  - L1634 projection leaves every saved live field unchanged
-  - L1635 projection leaves all live bond holdings unchanged
-  - L1637 real inherited cash can fund a finite housing buffer
-  - L1638 quoting also leaves every saved live field unchanged
-  - L1640 equal new cells share cash pro rata
-  - L1641 extra people bring no invented opening cash
-  - L1642 extra people bring no invented card balance
-  - L1644 a different city's complete stock state restores into the warmed ledger
-  - L1646 a warmed quote cannot retain the old city's cash
-  - L1648 an invalid restore is refused
-  - L1649 a refused restore preserves the live ledger
-  - L1650 a refused restore cannot revive stale quoted resources
-  - L1654 no source stocks or received income gives no funded bid
-  - L1657 empty unfunded doors create no tenancy
-  - L1658 the no-funding household stays explicitly unplaced
-- **L1671 housing quotes keep opening paid income and recurring fee source weights**
-  - L1699 a billed fee without source heads still reserves the existing fresh split
-  - L1702 detached stocks preserve the live fixed-bill floor and its live rent denominator
-  - L1703 quoting changes no live disposable income
-  - L1704 quoting changes no live income after fixed bills
-- **L1707 carried student principal reserves current contractual service**
-  - L1721 the new working cell really carries principal from the old unemployed source
-  - L1724 a quote reserves the carried loan's contractual term and current-rate interest
-  - L1726 the quote's reservation agrees with the actual model strike
-  - L1729 a current rate change is reserved without waiting for settled flow fields
-  - L1730 student service quotes and a detached comparison strike change no live saved field
-  - L1732 a working cell carrying no student principal reserves no student service
-  - L1734 unemployed principal remains in contractual forbearance
-  - L1738 an enrolled student's existing principal is not serviced during study
-- **L1742 rent commitment uses surviving recipients; live fixed-bill floor stays separate**
-  - L1750 the unchanged live non-rent fixed floor leaves seven resources
-  - L1755 actual retention scales ten old households to the two current recipients
-  - L1756 the surviving actual rent bill is four, not the stale twenty
-  - L1758 actual current rent commitment is two per household
-  - L1760 contraction protects only the surviving actual commitment from saving
-  - L1762 expansion spreads the original bill over twenty recipients
-  - L1763 both quotes preserve all live saved stocks and flows
-  - L1764 both quotes preserve live household recipients
-  - L1765 both quotes preserve live disposable
-  - L1766 both quotes preserve live fixed-bill balance
-  - L1769 no live source recipients inherit stale bill protection
-- **L1774 current paid occupancy and funded independent-door pressure both survive forecasting**
-  - L1785 fixture one actual recipe door at budget
-  - L1786 fixture actual RE inventory stock at budget
-  - L1787 fixture has no endogenous source households at budget
-  - L1796 actual paid halves retain both old households at budget
-  - L1803 actual newcomer pays for a door only where one is genuinely vacant at budget
-  - L1804 ...and otherwise boards with the housed, never doorless, at budget
-  - L1805 actual occupied footprint uses current paid doors at budget
-  - L1806 actual newcomer leaves no household with no door at budget
-  - L1807 ...who found no door standing counted a boarder at budget
-  - L1808 actual total household source closes at budget
-  - L1809 actual rent follows occupied asks at budget
-  - L1810 only affordable paid crowding is completed after movers, a boarder crowded beside it
-  - L1811 paid incumbent bills follow the completed physical footprint
-  - L1812 fixture retains ask twenty at budget
-  - L1816 forecast preserves funded newcomer and independent-door backlog at budget
-  - L1817 forecast new projects collect only supported full-door income at budget
-  - L1818 forecast moves no actual housing state at budget
-- **L1823 unfinished committed homes and incompatible spare stock**
-  - L1831 committed fixture has one finished family door
-  - L1832 committed fixture excludes endogenous arrivals
-  - L1834 supported stack input is still actually under construction
-  - L1835 unfinished registry contains the one committed door
-  - L1837 spare studio is known and every dwelling excludes children
-  - L1838 incompatible spare is actual finished RE stock
-  - L1848 committed forecast keeps both paid actual families
-  - L1849 neither pending nor incompatible stock creates current occupied doors
-  - L1850 neither pending nor incompatible stock creates current rent
-  - L1851 both actual families remain sheltered
-  - L1854 only suitable affordable committed doors cover independent pressure, pipeline=
-  - L1855 covered pipeline cannot promise a duplicate new funded order, pipeline=
-  - L1856 child families promise no studio project income
-  - L1856 child families require no incompatible studio project
-  - L1857 forecast leaves actual housing and construction inventory unchanged
-  - L1858 forecast never advances the committed work
-- **L1885 late paid footprint completion preserves movers, host funding and equivalent shares**
-  - L1890 equivalent incumbent receives pro-rata physical completion
-  - L1890 equivalent incumbent pays the identical physical delta
-  - L1890 equivalent household source unchanged
-  - L1891 rationed completion occupies all three current doors
-  - L1891 rationed completion leaves one crowded equivalent
-  - L1893 equivalent completion does not confer input-order priority
-  - L1896 full-funded host keeps its one bill rather than paying twice
-  - L1896 hosted zero-bill guest stays free
-  - L1897 full-funded host and guest retain one actual door
-  - L1897 full-funded hosted provenance unchanged
-  - L1897 full-funded guest is not evicted
-  - L1901 mixed host completes only its funded deficit
-  - L1902 mixed host bill funds exactly two households
-  - L1902 mixed paid household count unchanged
-  - L1903 mixed hosted guest physical share unchanged
-  - L1903 mixed guest bill stays zero
-  - L1904 mixed hosted counter unchanged
-  - L1904 mixed paid crowding becomes only the hosted guest
-  - L1904 mixed footprint never expands past funding
-  - L1910 native normal control proves four households can be housed
-  - L1910 native normal control has no unplaced free guests
-  - L1912 late completion does not strand guests feasible in the normal control
-  - L1913 new host placement preserves exact payer households and bill
-  - L1914 new zero-budget guests are assigned exactly once
-  - L1915 newly funded host provenance counts the two new guests
-  - L1915 newly funded host crowding counts only the two guests
-  - L1919 old/new guest follow-up preserves exact payer households and bill
-  - L1920 already hosted zero guest is not assigned a second time
-  - L1921 new zero guests receive exactly the remaining source quantity
-  - L1922 old and new zero guests preserve all six household units
-  - L1923 old/new zero guests leave no feasible source unplaced
-  - L1923 old/new zero guests use three funded physical doors
-  - L1923 old/new zero guest total bills stay three asks
-  - L1924 hosted provenance contains one old plus two new guests
-  - L1924 crowding provenance contains only those three guests
-- **L1958 financial claims and physical guest donations do not create a second funded bid**
-  - L1969 paid pair keeps its two funded normal bids
-  - L1970 paid pair can fund another full door
-  - L1973 cheap alternative has no finished current stock
-  - L1974 cheap alternative is quoted at ten
-  - L1977 new alternative income fits resources remaining after retained claims
-  - L1978 implied remaining incumbents can still pay the retained bill
-  - L1979 alternative quote preserves actual leases and stock
-- **L1983 actual sponsored groups survive coalescence with newly funded sharing groups**
-  - L2002 coalesced
-  - L2003 coalesced
-  - L2004 coalesced
-  - L2005 coalesced
-  - L2006 coalesced
-  - L2007 coalesced
-  - L2008 coalesced
-- **L2012 forecast current contracts and prospective worker cohorts close separate sources**
-  - L2028 press
-  - L2029 press
-  - L2030 press
-  - L2031 press
-  - L2032 press
-  - L2033 press
-  - L2034 press
-  - L2035 press
-  - L2036 press
-  - L2039 press
-  - L2040 press
-  - L2041 press
-  - L2045 no funded future job cohort requests another free candidate
-  - L2047 prospective worker cause is actual jobs under construction
-  - L2048 actual future jobs create a positive separately projected worker cohort
-  - L2049 projected arriving workers do not inflate the current household source
-  - L2052 incoming projection is repeatable without consuming current contracts
-- **L2055 late normal vacancies receive only privately funded paid-half excess**
-  - L2067 cross excess keeps the old funded footprint exact
-  - L2067 cross excess keeps the old bill exact
-  - L2068 cross excess moves exactly the eligible source household
-  - L2069 cross excess updates the remaining full/half modes
-  - L2070 normal newcomer has priority over excess upgrades
-  - L2071 cross excess uses the actual alternative only when funded
-  - L2072 cross excess preserves source households
-  - L2073 cross excess cannot consume unavailable native stock
-- **L2077 all three coalesced contract modes survive native fresh and running loads**
-  - L2086 nonzero full/half/sponsored contract round-trips exactly
-  - L2087 denomination preserves every contract quantity
-  - L2087 denomination scales only the actual bill
-  - L2090 load rejects funded components inconsistent with actual occupied stock
-  - L2093 load rejects lost sponsored provenance
-  - L2094 all-mode fixture saves natively in scratch slot10
-  - L2102 native load preserves coalesced contract bytes
-  - L2105 next clearing cannot retain an unaffordable full-price component
-  - L2106 without a funded host every actual assignment is now a paid half
-  - L2107 previous sponsorship has priority only in actually funded host room
-  - L2108 next clearing keeps the three actual households
-- **L2122 small scratch-city integrated profile**
+- **L1590 a currency reform scales a class's power and its tenants' bill, and the unbuilt quote reprices a thousandth (REV-PW8 P1)**
+  - L1599 fixture: a coal plant stands
+  - L1611 fixture: unbuilt classes carry a power and a bill on the coal plant's tariff (
+  - L1614 fixture: a reform of 1,000 to 1
+  - L1622 the reform scales each class's power to a thousandth (worst
+  - L1623 ...and its tenants' bill (worst
+  - L1624 ...as it scales the carry (worst
+  - L1628 repricing after the reform quotes each unbuilt class a thousandth of its quote before (worst
+  - L1634 a save and load after the reform brings back every class's reformed power and bill
+  - L1639 ...and the reloaded market reprices them at the same thousandth (worst
+- **L1649 the trim holds the doors to the homes standing and cannot throw (REV-RES3b P1-3)**
+  - L1653 fixture: the doors summed in the market's order pass the stock by an ulp (
+  - L1658 an ulp past the stock is trimmed, not thrown: the doors held to the homes standing
+  - L1659 ...every household kept
+  - L1660 ...the cut lodged on its door, sponsored
+  - L1661 ...within the packing resolution: nothing past the stock to report
+  - L1664 a pass a door past the stock is held to it all the same, never thrown
+  - L1665 ...every household kept, the one cut lodged
+  - L1666 ...its bill trimmed with its doors
+  - L1667 ...and reported past the stock for LongPlaytest's finding
+- **L1670 RES3 staged housing stocks follow the same funded census**
+  - L1684 a newly unemployed household carries actual source cash
+  - L1685 its existing card balance follows it
+  - L1686 HC1 current borrower share follows
+  - L1687 HC1 late balance follows
+  - L1688 HC1 late borrower share follows
+  - L1689 HC1 shut-out share follows
+  - L1690 security units follow the same stock route
+  - L1691 security basis follows the same stock route
+  - L1692 tagged security units follow
+  - L1693 tagged security claim follows
+  - L1694 student principal follows
+  - L1695 paper follows
+  - L1695 foreign cash follows
+  - L1696 individual bond face follows
+  - L1697 projection leaves every saved live field unchanged
+  - L1698 projection leaves all live bond holdings unchanged
+  - L1700 real inherited cash can fund a finite housing buffer
+  - L1701 quoting also leaves every saved live field unchanged
+  - L1703 equal new cells share cash pro rata
+  - L1704 extra people bring no invented opening cash
+  - L1705 extra people bring no invented card balance
+  - L1707 a different city's complete stock state restores into the warmed ledger
+  - L1709 a warmed quote cannot retain the old city's cash
+  - L1711 an invalid restore is refused
+  - L1712 a refused restore preserves the live ledger
+  - L1713 a refused restore cannot revive stale quoted resources
+  - L1717 no source stocks or received income gives no funded bid
+  - L1720 empty unfunded doors create no tenancy
+  - L1721 the no-funding household stays explicitly unplaced
+- **L1734 housing quotes keep opening paid income and recurring fee source weights**
+  - L1762 a billed fee without source heads still reserves the existing fresh split
+  - L1765 detached stocks preserve the live fixed-bill floor and its live rent denominator
+  - L1766 quoting changes no live disposable income
+  - L1767 quoting changes no live income after fixed bills
+- **L1770 carried student principal reserves current contractual service**
+  - L1784 the new working cell really carries principal from the old unemployed source
+  - L1787 a quote reserves the carried loan's contractual term and current-rate interest
+  - L1789 the quote's reservation agrees with the actual model strike
+  - L1792 a current rate change is reserved without waiting for settled flow fields
+  - L1793 student service quotes and a detached comparison strike change no live saved field
+  - L1795 a working cell carrying no student principal reserves no student service
+  - L1797 unemployed principal remains in contractual forbearance
+  - L1801 an enrolled student's existing principal is not serviced during study
+- **L1805 rent commitment uses surviving recipients; live fixed-bill floor stays separate**
+  - L1813 the unchanged live non-rent fixed floor leaves seven resources
+  - L1818 actual retention scales ten old households to the two current recipients
+  - L1819 the surviving actual rent bill is four, not the stale twenty
+  - L1821 actual current rent commitment is two per household
+  - L1823 contraction protects only the surviving actual commitment from saving
+  - L1825 expansion spreads the original bill over twenty recipients
+  - L1826 both quotes preserve all live saved stocks and flows
+  - L1827 both quotes preserve live household recipients
+  - L1828 both quotes preserve live disposable
+  - L1829 both quotes preserve live fixed-bill balance
+  - L1832 no live source recipients inherit stale bill protection
+- **L1837 current paid occupancy and funded independent-door pressure both survive forecasting**
+  - L1848 fixture one actual recipe door at budget
+  - L1849 fixture actual RE inventory stock at budget
+  - L1850 fixture has no endogenous source households at budget
+  - L1859 actual paid halves retain both old households at budget
+  - L1866 actual newcomer pays for a door only where one is genuinely vacant at budget
+  - L1867 ...and otherwise boards with the housed, never doorless, at budget
+  - L1868 actual occupied footprint uses current paid doors at budget
+  - L1869 actual newcomer leaves no household with no door at budget
+  - L1870 ...who found no door standing counted a boarder at budget
+  - L1871 actual total household source closes at budget
+  - L1872 actual rent follows occupied asks at budget
+  - L1873 only affordable paid crowding is completed after movers, a boarder crowded beside it
+  - L1874 paid incumbent bills follow the completed physical footprint
+  - L1875 fixture retains ask twenty at budget
+  - L1879 forecast preserves funded newcomer and independent-door backlog at budget
+  - L1880 forecast new projects collect only supported full-door income at budget
+  - L1881 forecast moves no actual housing state at budget
+- **L1886 unfinished committed homes and incompatible spare stock**
+  - L1894 committed fixture has one finished family door
+  - L1895 committed fixture excludes endogenous arrivals
+  - L1897 supported stack input is still actually under construction
+  - L1898 unfinished registry contains the one committed door
+  - L1900 spare studio is known and every dwelling excludes children
+  - L1901 incompatible spare is actual finished RE stock
+  - L1911 committed forecast keeps both paid actual families
+  - L1912 neither pending nor incompatible stock creates current occupied doors
+  - L1913 neither pending nor incompatible stock creates current rent
+  - L1914 both actual families remain sheltered
+  - L1917 only suitable affordable committed doors cover independent pressure, pipeline=
+  - L1918 covered pipeline cannot promise a duplicate new funded order, pipeline=
+  - L1919 child families promise no studio project income
+  - L1919 child families require no incompatible studio project
+  - L1920 forecast leaves actual housing and construction inventory unchanged
+  - L1921 forecast never advances the committed work
+- **L1948 late paid footprint completion preserves movers, host funding and equivalent shares**
+  - L1953 equivalent incumbent receives pro-rata physical completion
+  - L1953 equivalent incumbent pays the identical physical delta
+  - L1953 equivalent household source unchanged
+  - L1954 rationed completion occupies all three current doors
+  - L1954 rationed completion leaves one crowded equivalent
+  - L1956 equivalent completion does not confer input-order priority
+  - L1959 full-funded host keeps its one bill rather than paying twice
+  - L1959 hosted zero-bill guest stays free
+  - L1960 full-funded host and guest retain one actual door
+  - L1960 full-funded hosted provenance unchanged
+  - L1960 full-funded guest is not evicted
+  - L1964 mixed host completes only its funded deficit
+  - L1965 mixed host bill funds exactly two households
+  - L1965 mixed paid household count unchanged
+  - L1966 mixed hosted guest physical share unchanged
+  - L1966 mixed guest bill stays zero
+  - L1967 mixed hosted counter unchanged
+  - L1967 mixed paid crowding becomes only the hosted guest
+  - L1967 mixed footprint never expands past funding
+  - L1973 native normal control proves four households can be housed
+  - L1973 native normal control has no unplaced free guests
+  - L1975 late completion does not strand guests feasible in the normal control
+  - L1976 new host placement preserves exact payer households and bill
+  - L1977 new zero-budget guests are assigned exactly once
+  - L1978 newly funded host provenance counts the two new guests
+  - L1978 newly funded host crowding counts only the two guests
+  - L1982 old/new guest follow-up preserves exact payer households and bill
+  - L1983 already hosted zero guest is not assigned a second time
+  - L1984 new zero guests receive exactly the remaining source quantity
+  - L1985 old and new zero guests preserve all six household units
+  - L1986 old/new zero guests leave no feasible source unplaced
+  - L1986 old/new zero guests use three funded physical doors
+  - L1986 old/new zero guest total bills stay three asks
+  - L1987 hosted provenance contains one old plus two new guests
+  - L1987 crowding provenance contains only those three guests
+- **L2021 financial claims and physical guest donations do not create a second funded bid**
+  - L2032 paid pair keeps its two funded normal bids
+  - L2033 paid pair can fund another full door
+  - L2036 cheap alternative has no finished current stock
+  - L2037 cheap alternative is quoted at ten
+  - L2040 new alternative income fits resources remaining after retained claims
+  - L2041 implied remaining incumbents can still pay the retained bill
+  - L2042 alternative quote preserves actual leases and stock
+- **L2046 actual sponsored groups survive coalescence with newly funded sharing groups**
+  - L2065 coalesced
+  - L2066 coalesced
+  - L2067 coalesced
+  - L2068 coalesced
+  - L2069 coalesced
+  - L2070 coalesced
+  - L2071 coalesced
+- **L2075 forecast current contracts and prospective worker cohorts close separate sources**
+  - L2091 press
+  - L2092 press
+  - L2093 press
+  - L2094 press
+  - L2095 press
+  - L2096 press
+  - L2097 press
+  - L2098 press
+  - L2099 press
+  - L2102 press
+  - L2103 press
+  - L2104 press
+  - L2108 no funded future job cohort requests another free candidate
+  - L2110 prospective worker cause is actual jobs under construction
+  - L2111 actual future jobs create a positive separately projected worker cohort
+  - L2112 projected arriving workers do not inflate the current household source
+  - L2115 incoming projection is repeatable without consuming current contracts
+- **L2118 late normal vacancies receive only privately funded paid-half excess**
+  - L2130 cross excess keeps the old funded footprint exact
+  - L2130 cross excess keeps the old bill exact
+  - L2131 cross excess moves exactly the eligible source household
+  - L2132 cross excess updates the remaining full/half modes
+  - L2133 normal newcomer has priority over excess upgrades
+  - L2134 cross excess uses the actual alternative only when funded
+  - L2135 cross excess preserves source households
+  - L2136 cross excess cannot consume unavailable native stock
+- **L2140 all three coalesced contract modes survive native fresh and running loads**
+  - L2149 nonzero full/half/sponsored contract round-trips exactly
+  - L2150 denomination preserves every contract quantity
+  - L2150 denomination scales only the actual bill
+  - L2153 load rejects funded components inconsistent with actual occupied stock
+  - L2156 load rejects lost sponsored provenance
+  - L2157 all-mode fixture saves natively in scratch slot10
+  - L2165 native load preserves coalesced contract bytes
+  - L2168 next clearing cannot retain an unaffordable full-price component
+  - L2169 without a funded host every actual assignment is now a paid half
+  - L2170 previous sponsorship has priority only in actually funded host room
+  - L2171 next clearing keeps the three actual households
+- **L2185 small scratch-city integrated profile**
 
 ## HousingViewCheck.java - 257 labelled assertions
 
