@@ -1003,6 +1003,18 @@ proofs. All checks and the bounded reader have closed; reservations are
 released. Push this delta with the marker and mail **mends at**. The
 marker is deliberately not dropped and no ready/go is assumed.
 
+### Review SHIP and ready handoff
+
+At 13:43 on 2026-12-09, the orchestrator relayed REV-KCP1's **SHIP** on
+delta 1, `887b6b5f9`: declared grant injections and FundingWindow booking
+accepted, original tolerances retained, probeStop restoration safe, and
+exactly the five owned rows removed. Mail `20261209-134303-030-orchestrator-00c8`
+explicitly gives GO to remove the marker, publish ready state and mail
+ready. The pick is 24, so no dry run is owed; the orchestrator gates fresh
+on main. Record this approval, then drop only the provisional marker in
+its own final commit and verify that commit and absence on origin. No
+code or check changes follow the reviewed delta.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
