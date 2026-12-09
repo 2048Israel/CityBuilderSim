@@ -71,6 +71,12 @@ public class ServicesManager {
         return ownerSource == null || !t.isOwnedBySector() ? null : ownerSource.apply(t.getSector());
     }
 
+    /** The share of an unbilled home's own draw the year lets it draw (Sector.drawScale(), PW8): Real Estate's, which holds the year; 1 in a bare fixture. */
+    private double homeDrawScale(BuildingsTemplate t) {
+        Sector homes = ownerSource == null ? null : ownerSource.apply(Sectors.REAL_ESTATE);
+        return homes == null ? 1 : homes.drawScale(t);
+    }
+
     /** What a building draws from the grid at the activity the month settled (Sector.powerBought(), PL1), less the part its sector turns with steam (R0c). */
     private double gridDraw(BuildingsTemplate t) {
         Sector owner = ownerOf(t);
@@ -234,7 +240,7 @@ public class ServicesManager {
         // already occur in the billed category and must not be counted twice.
         utilitiesHandler.setHomesDraw(
                 buildingManager.getTotalDouble(
-                        t -> t.getCategory() == BuildingType.RESIDENTIAL && !BuildingsTemplate.isBilledForUtilities(t) ? t.getElectricityConsumption() : 0),
+                        t -> t.getCategory() == BuildingType.RESIDENTIAL && !BuildingsTemplate.isBilledForUtilities(t) ? t.getElectricityConsumption() * homeDrawScale(t) : 0),
                 buildingManager.getTotalDouble(
                         t -> t.getCategory() == BuildingType.RESIDENTIAL && !BuildingsTemplate.isBilledForUtilities(t) ? t.getWaterConsumption() : 0));
 

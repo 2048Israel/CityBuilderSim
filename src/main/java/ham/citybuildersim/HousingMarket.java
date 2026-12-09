@@ -1056,8 +1056,8 @@ public final class HousingMarket {
             var leases=match(t,quantity).leases();
             double rent=leases.stream().mapToDouble(HousingChoice.Lease::bill).sum();
             if(city==null||t==null||leases.isEmpty())return new Take(rent,0);
-            double kw=0;
-            for(var l:leases)kw+=l.count()*HomePower.drawPerHome(t,l.home().dwelling(),t.getElectricityConsumption());
+            double kw=0,draw=t.getElectricityConsumption()*city.getSectors().realEstate().drawScale(t);// the year's draw (RealEstate.drawScale())
+            for(var l:leases)kw+=l.count()*HomePower.drawPerHome(t,l.home().dwelling(),draw);
             return new Take(rent,kw*city.getEconomyManager().homesBillPerKw());
         }
         /** Enough actual recipe units for the remaining compatible, affordable demand; no fictitious head-capacity demand. */

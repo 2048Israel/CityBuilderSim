@@ -67,6 +67,11 @@ import java.util.function.ToDoubleFunction;
  *      band, the median modern year at 1-4% and no year past the highest national share, passes both paths PW8's playtest has drawn
  *      (the control's, whose years passed 4% on the draw alone, and the mends'), and the same control's years at the shortage price
  *      a bare handler strikes, every half-block short, fail both halves of it.
+ *  11. A HOME DRAWS THE YEAR'S POWER (the orchestrator's fold of HDY1's early draw): a village founded the 1900 way, played to January
+ *      1930, hears the series' 1930 knot; every home building, each over it, draws the series a door at full, Real Estate's draw of it
+ *      scaled alike; each cell is measured at that draw, worked here from the series and the building; a House's carry counts the year's
+ *      power at the tariff; at 1960's series the Studio and the Low-Rise, under it, draw their own; the series' ends are the first knot's
+ *      figure carried back and no cap from the last knot's January; and a city founded the default way draws every building's own.
  *
  * Every expected figure is the model's own constant or getter; the fixtures cause their conditions (the coal row burned, a half-block
  * short, a cell's mix moved, a home held and one lost) and each section asserts its premise before it reads a figure.
@@ -1213,6 +1218,116 @@ public class HomePowerCheck {
         sectionEnd();
     }
 
+    /** A home's draw at a year's kWh a month a home, the scale worked here from the series and the building (not RealEstate.drawScale()). */
+    static double drawAtYear(Game g, HousingInventory.Key key, double series) {
+        BuildingsTemplate t = g.getBuildingManager().getTemplate(key.recipe());
+        HousingRecipe recipe = t == null ? null : t.getHousingRecipe();
+        if (recipe == null || t.getDwellings() <= 0) return 0;
+        RealEstate re = g.getSectors().realEstate();
+        double perDoor = t.getElectricityConsumption() * (double) PowerDispatch.MONTH_HOURS / t.getDwellings();
+        double kw = t.powerBought(re.powerActivity(t), re.powerRun(t)) * Math.min(1, series / perDoor);
+        for (HousingRecipe.Dwelling d : recipe.mix()) if (d.id().equals(key.dwelling())) return kw * d.costWeight() / recipe.costWeight();
+        return 0;
+    }
+
+    static void sec11(Town plain) {
+        section("11. a home draws the year's power: a 1930 home the series', a building under it its own, today's from 1980 and in a default city (the fold of HDY1's early draw)");
+        // The 1930 city: a village founded the 1900 way (BasketYearCheck's), played to January 1930, both harnesses' quiet streams set here.
+        java.io.PrintStream nothing = new java.io.PrintStream(java.io.OutputStream.nullOutputStream());
+        if (FittingCheck.quiet == null) FittingCheck.quiet = nothing;
+        if (BasketYearCheck.quiet == null) BasketYearCheck.quiet = nothing;
+        Game v =BasketYearCheck.village("pw8-home-draw-1930", BasketYearCheck.THE_1900_WAY);
+        int jan1930 = ArrivalMix.januaryOf(1930);
+        long started = System.nanoTime();
+        BasketYearCheck.step(v, jan1930 - v.getMonth());
+        RealEstate re = v.getSectors().realEstate();
+        Consumption c = v.getConsumption();
+        Consumption.HomeDrawKnot knot = c.homeDraw().stream().filter(k -> k.year() == 1930).findFirst().orElse(null);
+        double series = knot == null ? Double.NaN : knot.kwhYear() / 12;
+        double homes = 0;
+        Map<String, Double> atYear = new TreeMap<>();
+        for (HousingChoice.Lease l : re.housingMarket().leases()) {
+            String cell = l.cell();
+            int hash = cell.indexOf('#');
+            if (hash >= 0) cell = cell.substring(0, hash);
+            atYear.merge(cell, l.count() * drawAtYear(v, l.home(), series), Double::sum);
+            homes += l.count();
+        }
+        for (HouseholdBalance.HeldHome h : v.getHouseholdBalance().homesLivedIn()) {
+            atYear.merge(h.cell(), h.homes() * drawAtYear(v, h.home(), series), Double::sum);
+            homes += h.homes();
+        }
+        atYear.values().removeIf(x -> !(x > 0));
+        check("premise: the city was founded the 1900 way and its month is January 1930, played there", v.foundedUnfitted() && v.getMonth() == jan1930,
+                "month " + v.getMonth() + " of " + jan1930 + ", " + (System.nanoTime() - started) / 1_000_000_000 + " s");
+        check("premise: households live in homes, and the grid lights some of them", homes > 0 && v.getHomePower().electrifiedShare() > 0,
+                f(homes) + " homes, " + f(v.getHomePower().electrifiedShare()) + " lit");
+        check("premise: the series has a 1930 knot, read from its source", knot != null && !knot.source().isEmpty(), knot == null ? "none" : knot.toString());
+        // (a) the year Real Estate hears is the series'
+        check("(a) the year's kWh a month a home is the 1930 knot's kWh a year over 12", rel(re.homeKwhMonth(), series) <= TOL,
+                f(re.homeKwhMonth()) + " against " + f(series));
+        // (b) every home building draws at most the series a door, at full; one over it draws exactly the series
+        int templates = 0, over = 0;
+        double worstB = 0, worstSeam = 0;
+        for (BuildingsTemplate t : v.getBuildingManager().getTemplates()) {
+            if (t.getCategory() != BuildingType.RESIDENTIAL || t.getDwellings() <= 0 || t.getElectricityConsumption() <= 0) continue;
+            templates++;
+            double perDoor = t.getElectricityConsumption() * (double) PowerDispatch.MONTH_HOURS / t.getDwellings();
+            if (perDoor > series) over++;
+            double door = t.getElectricityConsumption() * re.drawScale(t) * PowerDispatch.MONTH_HOURS / t.getDwellings();
+            worstB = Math.max(worstB, rel(door, Math.min(perDoor, series)));
+            worstSeam = Math.max(worstSeam, rel(re.powerBought(t), t.powerBought(re.powerActivity(t), re.powerRun(t)) * Math.min(1, series / perDoor)));
+        }
+        check("(b) premise: home buildings, every one of them drawing more than 1930's series a door at full", templates >= 3 && over == templates,
+                over + " of " + templates + " over " + f(series) + " kWh a month");
+        check("(b) a door of each draws the year's kWh a month at full, the less of its own and the series", worstB <= TOL, "worst " + worstB);
+        check("(b) ...and Real Estate's draw of each, at its settled activity, is the building's scaled by the series", worstSeam <= TOL, "worst " + worstSeam);
+        // (c) the homes the households live in are measured at the year's draw
+        double wc = worst(atYear, v.getHomePower().measured());
+        double kwhHome = v.getHomePower().measuredKw() * PowerDispatch.MONTH_HOURS / Math.max(1, homes);
+        check("(c) each cell's measured kW is its leases' and homes held's at the year's draw, the scale worked from the series and the building", wc <= TOL && !atYear.isEmpty(),
+                "worst " + wc + "; " + f(kwhHome) + " kWh a home a month at full against the series' " + f(series));
+        // (d) the carry's power, the bill a new home's tenant pays with it, is the year's
+        BuildingsTemplate house = v.getBuildingManager().getTemplateByName("House");
+        double tariff = v.getHomePower().rateCase().tariff();
+        double housePerDoor = house.getElectricityConsumption() * (double) PowerDispatch.MONTH_HOURS / house.getDwellings();
+        double carryPower = v.getEconomyManager().housingCarryParts(house).power();
+        check("(d) a House's carry counts its power at the year's kWh a month at the homes' tariff", tariff > 0 && rel(carryPower, Math.min(housePerDoor, series) * house.getDwellings() * tariff) <= TOL,
+                f(carryPower) + " a month at " + f(tariff) + " a kWh");
+        double power = v.getHouseholds().getPower(), spending = v.getHouseholds().getSpending();
+        System.out.println("    the 1930 city's homes' power this month: " + f(power) + ", " + f(spending > 0 ? 100 * power / spending : Double.NaN)
+                + "% of the households' spending");
+        // (e) a building under the year draws its own: at 1960's January the Studio's and the Low-Rise's doors are under the series
+        Consumption.HomeDrawKnot k1960 = c.homeDraw().stream().filter(k -> k.year() == 1960).findFirst().orElse(null);
+        RealEstate bare = new RealEstate();
+        double s1960 = k1960 == null ? Double.NaN : k1960.kwhYear() / 12;
+        bare.setHomeDrawSeries(() -> s1960);
+        BuildingsTemplate studio = v.getBuildingManager().getTemplateByName("Studio Apartments"), low = v.getBuildingManager().getTemplateByName("Low-Rise Apartments");
+        check("(e) at 1960's series a Studio's and a Low-Rise's doors draw their own, to the bit, and a House's the series",
+                studio != null && low != null && bare.drawScale(studio) == 1 && bare.drawScale(low) == 1 && rel(bare.drawScale(house) * housePerDoor, s1960) <= TOL,
+                "Studio " + (studio == null ? "none" : bare.drawScale(studio)) + ", Low-Rise " + (low == null ? "none" : bare.drawScale(low)) + ", House " + bare.drawScale(house));
+        // (f) the series' ends: the first knot's figure before it, a finite one the month before the last knot's January, none from it
+        Consumption.HomeDrawKnot first = c.homeDraw().get(0), last = c.homeDraw().get(c.homeDraw().size() - 1);
+        int lastJan = ArrivalMix.januaryOf(last.year());
+        check("(f) before the first knot (" + first.year() + ") a 1900 home draws its figure, carried back flat", c.homeKwhAt(1) == first.kwhYear() / 12
+                && c.homeKwhAt(ArrivalMix.januaryOf(first.year()) - 1) == first.kwhYear() / 12, f(c.homeKwhAt(1)) + " kWh a month in January 1900");
+        check("(f) the month before " + last.year() + "'s January draws a figure under its knot's, and from that January no year scales a home",
+                c.homeKwhAt(lastJan - 1) < last.kwhYear() / 12 && c.homeKwhAt(lastJan - 1) > 0 && c.homeKwhAt(lastJan) == Double.POSITIVE_INFINITY
+                        && c.homeKwhAt(lastJan + 600) == Double.POSITIVE_INFINITY, f(c.homeKwhAt(lastJan - 1)) + " then " + c.homeKwhAt(lastJan));
+        // (g) a city founded the default way: no year, every home its own draw, to the bit
+        RealEstate pre = plain.re();
+        boolean whole = pre.homeKwhMonth() == Double.POSITIVE_INFINITY;
+        int homesPlain = 0;
+        for (BuildingsTemplate t : plain.g.getBuildingManager().getTemplates()) {
+            if (t.getCategory() != BuildingType.RESIDENTIAL) continue;
+            homesPlain++;
+            whole &= pre.drawScale(t) == 1 && pre.powerBought(t) == t.powerBought(pre.powerActivity(t), pre.powerRun(t))
+                    && pre.plannedPowerBought(t) == t.powerBought(pre.plannedActivity(t));
+        }
+        check("(g) a city founded the default way hears no year, and every home draws its building's own, settled and planned", whole && homesPlain >= 3, homesPlain + " home buildings");
+        sectionEnd();
+    }
+
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.CANADA);
         System.out.println("=== HomePowerCheck: the homes pay for their power (PW8) ===");
@@ -1251,6 +1366,7 @@ public class HomePowerCheck {
         sec8();
         sec9();
         sec10();
+        sec11(plain);
         fails += PowerPriceCheck.fails;
         System.out.println(fails == 0 ? "HomePowerCheck: all ok (" + checks + " checks)" : "HomePowerCheck: " + fails + " FAILED of " + checks);
         System.exit(fails);

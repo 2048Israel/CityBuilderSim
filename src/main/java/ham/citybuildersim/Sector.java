@@ -1333,9 +1333,18 @@ public abstract class Sector implements Shipper {
         return t == null ? 1 : powerRun.getOrDefault(t.getId(), powerActivity(t));
     }
 
-    /** kW one of its buildings buys from the grid at its settled activity, past what it made itself. */
+    /**
+     * The share of a building's own draw the year lets it draw, 0 to 1: 1 here, and for a home in a city founded the 1900 way the year's
+     * (RealEstate.drawScale(), PW8). The one seam every reader of a home's draw takes, powerBought() and plannedPowerBought() and the
+     * readers of its draw at full (the carry's power, the market's bill, the unbilled homes' load, the build card).
+     */
+    public double drawScale(BuildingsTemplate t) {
+        return 1;
+    }
+
+    /** kW one of its buildings buys from the grid at its settled activity, past what it made itself, at the year's draw (drawScale()). */
     public double powerBought(BuildingsTemplate t) {
-        return t.powerBought(powerActivity(t), powerRun(t));
+        return t.powerBought(powerActivity(t), powerRun(t)) * drawScale(t);
     }
 
     /** kW one of its buildings sells the grid: what it made itself past its draw at its settled activity. */
@@ -1343,9 +1352,9 @@ public abstract class Sector implements Shipper {
         return t.powerSold(powerActivity(t), powerRun(t));
     }
 
-    /** kW one of its buildings buys from the grid at the activity a forecast plans for. */
+    /** kW one of its buildings buys from the grid at the activity a forecast plans for, at the year's draw (drawScale()). */
     public double plannedPowerBought(BuildingsTemplate t) {
-        return t.powerBought(plannedActivity(t));
+        return t.powerBought(plannedActivity(t)) * drawScale(t);
     }
 
     /** A settled activity as a save carries it, by the template's id as text, in the ids' order. */

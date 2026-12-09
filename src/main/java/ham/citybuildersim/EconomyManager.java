@@ -727,8 +727,9 @@ public class EconomyManager {
         for(JobType job:JobType.values())if(job.ordinal()<wageRates.length)payroll+=t.getJobs(job)*wageRates[job.ordinal()];
         return new CarryParts(repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12,
                 full * monthlyPropertyRate, payroll,
-                // ...the power at the homes' tariff a kW of the year's mean (PW8): what the home pays the utility, the heat its lender counts.
-                t.getElectricityConsumption() * homesTariff.getAsDouble() * PowerDispatch.MONTH_HOURS,
+                // ...the power at the homes' tariff a kW of the year's mean (PW8): what the home pays the utility, the heat its lender counts,
+                // on the draw the year lets it (RealEstate.drawScale(), 1 but in a city founded the 1900 way before 1980).
+                t.getElectricityConsumption() * sectors.realEstate().drawScale(t) * homesTariff.getAsDouble() * PowerDispatch.MONTH_HOURS,
                 t.getWaterConsumption()*getPricePerWaterUnit());
     }
 

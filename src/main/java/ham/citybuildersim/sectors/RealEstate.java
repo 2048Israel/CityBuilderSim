@@ -279,6 +279,39 @@ public final class RealEstate extends Sector {
                 + "and never below what the standing stock costs to hold.");
     }
 
+    /* ----- WHAT A HOME DRAWS BY THE YEAR (PW8, the orchestrator's fold of HDY1's early draw, 2026-12-08) -----
+       A home's draw is its building's (buildings.json), a House's 720 kWh a month and a Large house's 2,160 a door, which is today's
+       and more. A city founded the 1900 way draws the year's instead: no home more than the year's residential customer drew
+       (consumption.json's homeDraw, Consumption.homeKwhAt()), 22 kWh a month in 1912, 46 in 1930, 321 in 1960, 752 by 1980; a
+       building whose own draw a door is under the year's draws its own. From 1980 on, and in every other city, nothing is scaled. */
+
+    /** The kWh a month the year lets a home draw (Consumption.homeKwhAt(), infinity for no cap): Game's, live; none until Game hands it in. */
+    private java.util.function.DoubleSupplier homeKwh;
+
+    /** Hands in the kWh a month the year lets a home draw, read live each time a draw is asked (Game, for a city founded the 1900 way). */
+    public void setHomeDrawSeries(java.util.function.DoubleSupplier kwhMonth) {
+        this.homeKwh = kwhMonth;
+    }
+
+    /** The kWh a month the year lets a home draw: infinity, no cap, where none is handed in or the year scales nothing. */
+    public double homeKwhMonth() {
+        return homeKwh == null ? Double.POSITIVE_INFINITY : homeKwh.getAsDouble();
+    }
+
+    /**
+     * A home's share of its own draw the year lets it draw: min(1, the year's kWh a month over the building's kWh a door a month at full,
+     * its kW times PowerDispatch.MONTH_HOURS over its doors), so a home never draws more than the year's customer did and meets its own
+     * draw where the year reaches it. 1, to the bit, for anything not a home with doors and a draw, and where the year sets no cap.
+     */
+    @Override
+    public double drawScale(BuildingsTemplate t) {
+        if (t == null || t.getCategory() != BuildingType.RESIDENTIAL || t.getDwellings() <= 0 || t.getElectricityConsumption() <= 0) return 1;
+        double year = homeKwhMonth();
+        if (!(year < Double.POSITIVE_INFINITY)) return 1;
+        double perDoor = t.getElectricityConsumption() * (double) ham.citybuildersim.PowerDispatch.MONTH_HOURS / t.getDwellings();
+        return Math.min(1, year / perDoor);
+    }
+
     /** Rent per person of capacity at a given unskilled wage: the founding value and the yardstick. */
     public static double rentFor(double unskilledWage) {
         return TARGET_RENT_BURDEN * (REFERENCE_EARNERS * unskilledWage) / REFERENCE_HOME_CAPACITY;

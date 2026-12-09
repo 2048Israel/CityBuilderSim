@@ -32,6 +32,8 @@
 
 **Uses:** [Consumption](Consumption.md) (60), [Good](Good.md) (44), [Game](Game.md) (22), [Founding](Founding.md) (7), [Forms1900Check](Forms1900Check.md) (7), [ArrivalMix](ArrivalMix.md) (7), [HomeFuel](HomeFuel.md) (6), [FittingCheck](FittingCheck.md) (3), [EquipmentCheck](EquipmentCheck.md) (2), [Household](Household.md) (2), [Retail](Retail.md) (2), [GameFiles](GameFiles.md) (2), [CityCalendar](CityCalendar.md) (1), [BuildingManager](BuildingManager.md) (1), [HouseholdBalance](HouseholdBalance.md) (1)
 
+**Used by (1):** [HomePowerCheck](HomePowerCheck.md)
+
 ## Sections
 
 | line | section |

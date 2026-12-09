@@ -2,7 +2,7 @@
 
 Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,498 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,512 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -18,7 +18,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Alerts](map/Alerts.md) | AlertsCheck, FrameCheck, InboxCheck, KeptCheck, PanelPagesCheck, SaveSlotCheck, WaterStaffCheck |
 | [AlertsBench](map/AlertsBench.md) | AlertsCheck, KeptCheck |
 | [AlertsScreen](map/AlertsScreen.md) | **none** |
-| [ArrivalMix](map/ArrivalMix.md) | ArrivalMixCheck, BasketYearCheck, FoundingSchoolsCheck, SchoolAttendanceCheck, StaffingDrawCheck, Village1900Check |
+| [ArrivalMix](map/ArrivalMix.md) | ArrivalMixCheck, BasketYearCheck, FoundingSchoolsCheck, HomePowerCheck, SchoolAttendanceCheck, StaffingDrawCheck, Village1900Check |
 | [Auction](map/Auction.md) | AskProceedsCheck, AuctionCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, FundingPageCheck, GapFundingCheck, HeldQuotesCheck, HoldersCheck, IssueCapCheck, KeptCheck, NewGameCheck, SaveFileCheck, StepsCheck, WorksFinanceCheck |
 | [AuctionTally](map/AuctionTally.md) | AuctionCheck, IssueCapCheck, LongPlaytest, SaveFileCheck |
 | [AutoBuilder](map/AutoBuilder.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, EssentialWorksCheck, FarmlandReserveCheck, HeldQuotesCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, LongPlaytest, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, SubstationCheck, TownGridCheck, WaterStaffCheck, WorksFinanceCheck |
@@ -59,7 +59,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingInstance](map/BuildingInstance.md) | **none** |
 | [BuildingLook](map/BuildingLook.md) | BuildCardCheck, BuildingDataCheck, MapHooksCheck |
 | [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCostCheck, ChainPictureCheck, ChainViewCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GovernmentViewCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PanelPagesCheck, PlantFreightCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorsViewCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DrawnEdgeCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
+| [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DrawnEdgeCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
 | [BuildingsStacks](map/BuildingsStacks.md) | AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
@@ -108,7 +108,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ConstructionBench](map/ConstructionBench.md) | ConstructionPageCheck, KeptCheck |
 | [ConstructionControl](map/ConstructionControl.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildersFirstCheck, BuildingStackCheck, ChartCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, DeathCareFirstCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, ForeignChoiceCheck, ForeignCrewsCheck, HeldQuotesCheck, HousingMarketCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerWiresCheck, RoadCheck, SaveFileCheck, SaveSlotCheck, TownGridCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
 | [ConstructionScreen](map/ConstructionScreen.md) | **none** |
-| [Consumption](map/Consumption.md) | BasketYearCheck, ConsumptionCheck, ForeignCheck, PriceLevelCheck |
+| [Consumption](map/Consumption.md) | BasketYearCheck, ConsumptionCheck, ForeignCheck, HomePowerCheck, PriceLevelCheck |
 | [CopperMining](map/CopperMining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, CopperRefiningCheck, GdpCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, PowerDrawCheck, SulphideLeachCheck |
 | [CopperRefining](map/CopperRefining.md) | BuildCardCheck, BuildingDataCheck, CopperBufferCheck, CopperRefiningCheck, GdpCheck, IndustryViewCheck, LongPlaytest, MaterialsCheck, PowerDrawCheck, PowerFloorCheck, ReadPathCheck, SaveFileCheck, SulphideLeachCheck, UndemandedFeedCheck |
 | [CorporateBond](map/CorporateBond.md) | BankFailureCheck, BondCheck, CapitalFlowCheck, CapitalGainsCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, KeptTimingCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, ReadPathCheck, SaveFileCheck |
@@ -21927,7 +21927,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L8233 fixture: with the minimum at the dial's lowest a month's households put down under the
   - L8235 no month's closings put down less than a minimum at the
 
-## HomePowerCheck.java - 116 labelled assertions
+## HomePowerCheck.java - 130 labelled assertions
 
 > The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the
 > month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the offer of the dearest plant that ran and
@@ -21943,123 +21943,137 @@ _(this harness does not label its checks through a helper - it prints its findin
 > before its bill is struck, so the tariff read after N is the one N's bill was struck at.
 > ...
 
-  - L383 0. the fixtures: a town served whole, a town short at VOLL, households in leased homes
-  - L390 the
-  - L393 the plain town is served whole: no half-block short, the ratio 1, a commerce price struck
-  - L396 the dear town is short: a half-block is left unserved, the ratio is under 1, and every short half-block carries VOLL
-  - L400 the
-  - L403 the
-  - L409 1. the bill is the homes' electrified draw at the rate case's tariff, a cheap month and a dear one
-  - L440 premise: the dear town is short: a half-block carries VOLL and its struck commerce price is above the plain town's
-  - L444 in the dear town's short month the rule's energy is the coal plant's own offer, not the short half-block's VOLL; its offer standing under
-  - L462 2. the measure is the homes they live in, and a home that moves
-  - L479 (a) premise: residential templates draw power, several of them with more than one kind of dwelling
-  - L480 (a) the doors' drawPerHome add to the building's draw: the sum over each recipe's mix of count x drawPerHome is its kW
-  - L483 (a) premise: the House draws power and a template with more than one dwelling does too
-  - L492 (a) two dwellings of one building draw as their cost weights
-  - L494 (a) a dwelling the recipe does not have, a building that draws nothing, and no template draw nothing
-  - L501 (b) the cells' measured kW are the leases' (a cell up to '#') and the homes held's, recomputed from housingMarket().leases() and homesLivedIn()
-  - L514 (c) premise: the House's home and the flat's draw different kW
-  - L525 (c) a cell that leases one House is measured at the House's drawPerHome, and at the flat's once it leases one of those
-  - L527 (c) ...and the bill struck at a fixed rate follows it
-  - L531 (c) a '#sharing' lease belongs to its base cell, and a home held adds to the cell's leases
-  - L568 (d) premise: a cell's lease mix changed in at least one month, and moved its kW
-  - L570 (d) the measured kW follows every cell whose mix changed, every time
-  - L571 (d) ...and every cell in every one of the months is the leases' and homes' recomputed kW
-  - L580 (e) premise: a cell with households that holds neither kind of House yet, to hold one and lose one
-  - L595 (e) a home a household holds and lives in is listed by homesLivedIn() and the one it lost is not
-  - L598 (e) ...it adds its draw to the cell's measure, and the home lost adds none
-  - L601 (e) ...and it leaves Real Estate's draw by as much: its buildings' whole less the electrified kW
-  - L608 (e) put back, the measure is what it was
-  - L621 3. Real Estate pays the rest, and the utility's income rises by exactly the homes' bills
-  - L622 premise: the homes' draw is measured and is less than Real Estate's buildings' whole, a lamp share of 0
-  - L625 Real Estate's held kW is its buildings' summed powerBought() less the electrified kW, floored at 0
-  - L628 Real Estate's statement electricity is its held kW x the rate Real Estate is billed at (the struck commerce price)
-  - L631 its statement and the households' struck bill are the whole draw served: Real Estate's kW at its rate, the homes' at the tariff
-  - L634 the utility's electricity revenue is the sectors' charges and the households' power bill, in the month booked
-  - L638 premise: the twins stood alike when the lamp was set: the same cells measured, the same kW, the grid twin's homes billed
-  - L641 premise: a default-founded town leaves a harness's lamp share alone through the months (basketHearsTheYear)
-  - L643 premise: the twins' sectors but Real Estate were billed alike in the month the homes' bill was booked
-  - L645 the grid twin's homes were billed and the lamp twin's were not
-  - L647 the lamp twin's Real Estate pays for the lamp-lit homes: it holds their kW more than the grid twin's, billed at its rate (REV-PW8 P1-1)
-  - L652 the utility's revenue on the grid differs from the lamp's by exactly the grid twin's homes' bill less what the lamp twin's Real Estate pays more
-  - L655 ...whatever the sectors' charges were (revenue less charges is each twin's own bill)
-  - L661 4. a home on the lamp pays nothing, and no power is served without a payer
-  - L662 premise: the three towns were struck on the same measure, and their lamp shares stood at 0,
-  - L667 premise: the three towns' rate cases stood alike: the same tariff
-  - L671 a half-lamp share halves every cell's struck bill against share 0 on the same measure
-  - L673 ...and what the households were billed at the settlement is half too
-  - L675 at a lamp share of 1 nothing is struck, settled or billed
-  - L688 the measure is the same whatever the lamp share, and the electrified kW is it x (1 - the lamp share)
-  - L691 Real Estate's kW rises by the lamp-lit share: its buildings' whole less the electrified kW at every lamp share (REV-PW8 P1-1)
-  - L693 the served draw equals the billed draw to the unit, on a town with lamp-lit homes: Real Estate's kW and the kW the homes' bill was struck on
-  - L695 ...and Real Estate is billed its kW at its rate in the settled month, at every lamp share
-  - L701 5. the households pay it and the books close
-  - L724 premise: homes' power was billed in several of the months audited
-  - L725 every month of every fixture the pools' money audit closes (a cent, or a part in ten million of what moved: LongPlaytest.audit's)
-  - L727 every month of every fixture the households' identity closes
-  - L728 the audit's + utilities HomePower credit is getLastPowerBilled() in every month
-  - L729 the rows' getRowPower() add to getPower(), which is getLastPowerBilled(), in every month
-  - L730 getRowLeftOver(r) is getRowSaving(r) less the row's fuel, fares, home fuel, bays and power, for every row, in every month
-  - L732 the tier's flow (HouseholdFlow.ofTier) ends in the row's left over in every month a row pays power
-  - L738 6. the carry and the owners' costs carry no power
-  - L760 (a) premise: the home templates carry costs at a priced month, and draw power at a tariff above nothing
-  - L762 (a) housingCarryParts().total() is the repairs + the tax + the payroll + the water, and housingCarry() is it
-  - L763 (a) power() is kept as a part, above 0 for a home that draws, and is the draw at the homes' tariff a kW-month, the price its household pays
-  - L772 (b) fixture: a building of more than one home stands, so the market holds a common class
-  - L802 (b) premise: the market has freehold homes and common ones, and a power to raise
-  - L803 (b) raising every class's power moves no home's tax, a common home's fee or any owner's cost
-  - L804 (b) a freehold home's heat is (1 - phi) x w x power, and its cost to the owner is (1 - phi) x w x (repairs + staff + water): none of the power
-  - L806 (b) a common home's fee and cost carry no power, and its heat is (1 - phi) x w x power as a freehold's: the lender counts it beside the fee
-  - L814 7. the rate case: heard once a year on the test year, its rule the offer of the dearest plant that ran and the wires
-  - L816 (a) a case never heard, with nothing recorded, bills nothing
-  - L822 (b) before the first case the tariff is the months kept so far, kWh-weighted (an interim rate)
-  - L826 (c) the test year's twelfth month hears the case: the tariff is the year's cost over its kWh, and a new test year begins
-  - L837 (d) the tariff holds through the next eleven months, though they cost ten times as much
-  - L843 (d) ...and the next twelfth month hears the dearer year
-  - L846 (e) a test year that delivered nothing leaves the tariff where it was
-  - L852 (f) a figure that is not a number, infinite or below nothing is recorded as nothing
-  - L865 (g) a case saved mid-year and restored reads and runs on as the live one: the same tariff every month, the next case heard alike
-  - L872 (g) a save that carries no case starts an interim year with nothing kept, and a save's months past a year are held under one
-  - L888 (h) a currency reform scales the tariff and the test year's cost, not its kWh: the next case is the old money's in the new
-  - L935 (i) premise: the towns' struck dispatches saw the coal plant run as the dearest that ran, and months no plant past the founding grid ran
-  - L937 (i) every month of every town the rule's price is the offer of the dearest plant that ran in the dispatch the book struck, over the lines' losses and
-  - L940 (i) premise: a month whose own redispatch, after the strike, starts or stops the coal plant, and prices it apart from the struck dispatch
-  - L942 (i) ...and in those months the price, the kWh and the wires are the struck dispatch's, all three of one dispatch (REV-PW8's delta, P1-1)
-  - L944 (i) premise: the dear town's struck dispatches had half-blocks short at VOLL
-  - L945 (i) ...and in every short month the rule's energy is a plant's own offer that ran, never the short half-block's VOLL (REV-PW8's delta, P1-2)
-  - L974 (j) premise: a live town heard a case, and another a test year on
-  - L975 (j) a live town's case is its test year's rule prices weighted by the kWh delivered, every month after it is heard
-  - L977 (j) ...and its tariff moves only in a month a case is heard: held through the test year whatever the month's rule price
-  - L997 (k) premise: a founded city with no plant past the founding grid and a Substation stands no offer in any month, the grid delivered power,
-  - L1000 (k) the rule falls back on the cost of service as kept over the kWh delivered
-  - L1002 (k) ...the payroll, the plants' fuel and its freight, and the wires' capital and repairs: the power bought of the works left out
-  - L1004 (k) the founded city's interim tariff is its months' fallback prices weighted by the kWh delivered
-  - L1013 (l) premise: the struck dispatch's wind farm ran at an offer of nothing, and no other plant past the founding grid ran
-  - L1016 (l) the rule is at the wind's offer, nothing: the home pays the wires a kWh alone, and the cost of service is not taken
-  - L1031 (m) premise: the struck dispatch's coal plant ran at an offer past VOLL, and a served half-block cleared at it
-  - L1033 (m) the rule takes the plant's own offer past VOLL, over the lines' losses, and the wires: a real plant that ran, not a short half-block
-  - L1050 (n) premise: a plant starts: the struck dispatch ran none past the founding grid and left load short, the redispatch runs the coal plant and serves more
-  - L1053 (n) ...and the rule is the struck dispatch's, the cost of service as kept over its kWh, the kWh its own: not the redispatch's coal plant
-  - L1065 (n) premise: the plant stops: the struck dispatch ran the coal plant, the redispatch has none past the founding grid and serves less
-  - L1067 (n) ...and the rule is still the struck dispatch's: the coal plant's offer over the losses and its wires, at its kWh, not the redispatch's fallback
-  - L1074 (n) the struck plant crosses a save: a fresh handler restored from the power state through Gson reads the same rule, offer and plant
-  - L1109 8. the saving takes the month's own bill (REV-PW8 P1-2)
-  - L1126 premise: the fixtures' first billed months were audited: a month with a power bill after one without
-  - L1127 the first billed month's saving moves by the disposable income and the food assistance less the spending, that month's power bill in it
-  - L1129 every month of every fixture the running saving moves by the disposable income and the food assistance less the spending, the month's power in it
-  - L1151 10. the playtest's band judges the typical home, and the shortage price is red (the orchestrator's call of 17:30)
-  - L1155 premise: the control's path has whole modern years past the band's 4%, the draw alone (a year-by-year band would be red)
-  - L1157 the control's path passes the band: its median year inside 1-4%, no year past the highest national share
-  - L1160 the mends' path passes the band
-  - L1172 premise: every half-block of the bare handler's struck dispatch is short, and its tariff stands at the coal plant's offer
-  - L1183 the control's years at the shortage price fail the band's median, and some year passes the highest national share
-  - L1190 9. the national accounts' consumption carries the homes' bill (REV-PW8 P1-3)
-  - L1206 premise: months that billed the homes' power and months that billed none (a founding month, the lamp twin's)
-  - L1208 every month the accounts' household power is the month's settled bill (getLastPowerBilled()), nothing in a month that billed none
-  - L1210 ...and C is the goods, the housing and that bill: GDP's consumption rises by exactly the homes' bill
-  - L1211 ...and GDP is C + I + G + NX with it, and the history's last month is that GDP
-- **L1218 HomePowerCheck: the homes pay for their power (PW8)**
+  - L388 0. the fixtures: a town served whole, a town short at VOLL, households in leased homes
+  - L395 the
+  - L398 the plain town is served whole: no half-block short, the ratio 1, a commerce price struck
+  - L401 the dear town is short: a half-block is left unserved, the ratio is under 1, and every short half-block carries VOLL
+  - L405 the
+  - L408 the
+  - L414 1. the bill is the homes' electrified draw at the rate case's tariff, a cheap month and a dear one
+  - L445 premise: the dear town is short: a half-block carries VOLL and its struck commerce price is above the plain town's
+  - L449 in the dear town's short month the rule's energy is the coal plant's own offer, not the short half-block's VOLL; its offer standing under
+  - L467 2. the measure is the homes they live in, and a home that moves
+  - L484 (a) premise: residential templates draw power, several of them with more than one kind of dwelling
+  - L485 (a) the doors' drawPerHome add to the building's draw: the sum over each recipe's mix of count x drawPerHome is its kW
+  - L488 (a) premise: the House draws power and a template with more than one dwelling does too
+  - L497 (a) two dwellings of one building draw as their cost weights
+  - L499 (a) a dwelling the recipe does not have, a building that draws nothing, and no template draw nothing
+  - L506 (b) the cells' measured kW are the leases' (a cell up to '#') and the homes held's, recomputed from housingMarket().leases() and homesLivedIn()
+  - L519 (c) premise: the House's home and the flat's draw different kW
+  - L530 (c) a cell that leases one House is measured at the House's drawPerHome, and at the flat's once it leases one of those
+  - L532 (c) ...and the bill struck at a fixed rate follows it
+  - L536 (c) a '#sharing' lease belongs to its base cell, and a home held adds to the cell's leases
+  - L573 (d) premise: a cell's lease mix changed in at least one month, and moved its kW
+  - L575 (d) the measured kW follows every cell whose mix changed, every time
+  - L576 (d) ...and every cell in every one of the months is the leases' and homes' recomputed kW
+  - L585 (e) premise: a cell with households that holds neither kind of House yet, to hold one and lose one
+  - L600 (e) a home a household holds and lives in is listed by homesLivedIn() and the one it lost is not
+  - L603 (e) ...it adds its draw to the cell's measure, and the home lost adds none
+  - L606 (e) ...and it leaves Real Estate's draw by as much: its buildings' whole less the electrified kW
+  - L613 (e) put back, the measure is what it was
+  - L626 3. Real Estate pays the rest, and the utility's income rises by exactly the homes' bills
+  - L627 premise: the homes' draw is measured and is less than Real Estate's buildings' whole, a lamp share of 0
+  - L630 Real Estate's held kW is its buildings' summed powerBought() less the electrified kW, floored at 0
+  - L633 Real Estate's statement electricity is its held kW x the rate Real Estate is billed at (the struck commerce price)
+  - L636 its statement and the households' struck bill are the whole draw served: Real Estate's kW at its rate, the homes' at the tariff
+  - L639 the utility's electricity revenue is the sectors' charges and the households' power bill, in the month booked
+  - L643 premise: the twins stood alike when the lamp was set: the same cells measured, the same kW, the grid twin's homes billed
+  - L646 premise: a default-founded town leaves a harness's lamp share alone through the months (basketHearsTheYear)
+  - L648 premise: the twins' sectors but Real Estate were billed alike in the month the homes' bill was booked
+  - L650 the grid twin's homes were billed and the lamp twin's were not
+  - L652 the lamp twin's Real Estate pays for the lamp-lit homes: it holds their kW more than the grid twin's, billed at its rate (REV-PW8 P1-1)
+  - L657 the utility's revenue on the grid differs from the lamp's by exactly the grid twin's homes' bill less what the lamp twin's Real Estate pays more
+  - L660 ...whatever the sectors' charges were (revenue less charges is each twin's own bill)
+  - L666 4. a home on the lamp pays nothing, and no power is served without a payer
+  - L667 premise: the three towns were struck on the same measure, and their lamp shares stood at 0,
+  - L672 premise: the three towns' rate cases stood alike: the same tariff
+  - L676 a half-lamp share halves every cell's struck bill against share 0 on the same measure
+  - L678 ...and what the households were billed at the settlement is half too
+  - L680 at a lamp share of 1 nothing is struck, settled or billed
+  - L693 the measure is the same whatever the lamp share, and the electrified kW is it x (1 - the lamp share)
+  - L696 Real Estate's kW rises by the lamp-lit share: its buildings' whole less the electrified kW at every lamp share (REV-PW8 P1-1)
+  - L698 the served draw equals the billed draw to the unit, on a town with lamp-lit homes: Real Estate's kW and the kW the homes' bill was struck on
+  - L700 ...and Real Estate is billed its kW at its rate in the settled month, at every lamp share
+  - L706 5. the households pay it and the books close
+  - L729 premise: homes' power was billed in several of the months audited
+  - L730 every month of every fixture the pools' money audit closes (a cent, or a part in ten million of what moved: LongPlaytest.audit's)
+  - L732 every month of every fixture the households' identity closes
+  - L733 the audit's + utilities HomePower credit is getLastPowerBilled() in every month
+  - L734 the rows' getRowPower() add to getPower(), which is getLastPowerBilled(), in every month
+  - L735 getRowLeftOver(r) is getRowSaving(r) less the row's fuel, fares, home fuel, bays and power, for every row, in every month
+  - L737 the tier's flow (HouseholdFlow.ofTier) ends in the row's left over in every month a row pays power
+  - L743 6. the carry and the owners' costs carry no power
+  - L765 (a) premise: the home templates carry costs at a priced month, and draw power at a tariff above nothing
+  - L767 (a) housingCarryParts().total() is the repairs + the tax + the payroll + the water, and housingCarry() is it
+  - L768 (a) power() is kept as a part, above 0 for a home that draws, and is the draw at the homes' tariff a kW-month, the price its household pays
+  - L777 (b) fixture: a building of more than one home stands, so the market holds a common class
+  - L807 (b) premise: the market has freehold homes and common ones, and a power to raise
+  - L808 (b) raising every class's power moves no home's tax, a common home's fee or any owner's cost
+  - L809 (b) a freehold home's heat is (1 - phi) x w x power, and its cost to the owner is (1 - phi) x w x (repairs + staff + water): none of the power
+  - L811 (b) a common home's fee and cost carry no power, and its heat is (1 - phi) x w x power as a freehold's: the lender counts it beside the fee
+  - L819 7. the rate case: heard once a year on the test year, its rule the offer of the dearest plant that ran and the wires
+  - L821 (a) a case never heard, with nothing recorded, bills nothing
+  - L827 (b) before the first case the tariff is the months kept so far, kWh-weighted (an interim rate)
+  - L831 (c) the test year's twelfth month hears the case: the tariff is the year's cost over its kWh, and a new test year begins
+  - L842 (d) the tariff holds through the next eleven months, though they cost ten times as much
+  - L848 (d) ...and the next twelfth month hears the dearer year
+  - L851 (e) a test year that delivered nothing leaves the tariff where it was
+  - L857 (f) a figure that is not a number, infinite or below nothing is recorded as nothing
+  - L870 (g) a case saved mid-year and restored reads and runs on as the live one: the same tariff every month, the next case heard alike
+  - L877 (g) a save that carries no case starts an interim year with nothing kept, and a save's months past a year are held under one
+  - L893 (h) a currency reform scales the tariff and the test year's cost, not its kWh: the next case is the old money's in the new
+  - L940 (i) premise: the towns' struck dispatches saw the coal plant run as the dearest that ran, and months no plant past the founding grid ran
+  - L942 (i) every month of every town the rule's price is the offer of the dearest plant that ran in the dispatch the book struck, over the lines' losses and
+  - L945 (i) premise: a month whose own redispatch, after the strike, starts or stops the coal plant, and prices it apart from the struck dispatch
+  - L947 (i) ...and in those months the price, the kWh and the wires are the struck dispatch's, all three of one dispatch (REV-PW8's delta, P1-1)
+  - L949 (i) premise: the dear town's struck dispatches had half-blocks short at VOLL
+  - L950 (i) ...and in every short month the rule's energy is a plant's own offer that ran, never the short half-block's VOLL (REV-PW8's delta, P1-2)
+  - L979 (j) premise: a live town heard a case, and another a test year on
+  - L980 (j) a live town's case is its test year's rule prices weighted by the kWh delivered, every month after it is heard
+  - L982 (j) ...and its tariff moves only in a month a case is heard: held through the test year whatever the month's rule price
+  - L1002 (k) premise: a founded city with no plant past the founding grid and a Substation stands no offer in any month, the grid delivered power,
+  - L1005 (k) the rule falls back on the cost of service as kept over the kWh delivered
+  - L1007 (k) ...the payroll, the plants' fuel and its freight, and the wires' capital and repairs: the power bought of the works left out
+  - L1009 (k) the founded city's interim tariff is its months' fallback prices weighted by the kWh delivered
+  - L1018 (l) premise: the struck dispatch's wind farm ran at an offer of nothing, and no other plant past the founding grid ran
+  - L1021 (l) the rule is at the wind's offer, nothing: the home pays the wires a kWh alone, and the cost of service is not taken
+  - L1036 (m) premise: the struck dispatch's coal plant ran at an offer past VOLL, and a served half-block cleared at it
+  - L1038 (m) the rule takes the plant's own offer past VOLL, over the lines' losses, and the wires: a real plant that ran, not a short half-block
+  - L1055 (n) premise: a plant starts: the struck dispatch ran none past the founding grid and left load short, the redispatch runs the coal plant and serves more
+  - L1058 (n) ...and the rule is the struck dispatch's, the cost of service as kept over its kWh, the kWh its own: not the redispatch's coal plant
+  - L1070 (n) premise: the plant stops: the struck dispatch ran the coal plant, the redispatch has none past the founding grid and serves less
+  - L1072 (n) ...and the rule is still the struck dispatch's: the coal plant's offer over the losses and its wires, at its kWh, not the redispatch's fallback
+  - L1079 (n) the struck plant crosses a save: a fresh handler restored from the power state through Gson reads the same rule, offer and plant
+  - L1114 8. the saving takes the month's own bill (REV-PW8 P1-2)
+  - L1131 premise: the fixtures' first billed months were audited: a month with a power bill after one without
+  - L1132 the first billed month's saving moves by the disposable income and the food assistance less the spending, that month's power bill in it
+  - L1134 every month of every fixture the running saving moves by the disposable income and the food assistance less the spending, the month's power in it
+  - L1156 10. the playtest's band judges the typical home, and the shortage price is red (the orchestrator's call of 17:30)
+  - L1160 premise: the control's path has whole modern years past the band's 4%, the draw alone (a year-by-year band would be red)
+  - L1162 the control's path passes the band: its median year inside 1-4%, no year past the highest national share
+  - L1165 the mends' path passes the band
+  - L1177 premise: every half-block of the bare handler's struck dispatch is short, and its tariff stands at the coal plant's offer
+  - L1188 the control's years at the shortage price fail the band's median, and some year passes the highest national share
+  - L1195 9. the national accounts' consumption carries the homes' bill (REV-PW8 P1-3)
+  - L1211 premise: months that billed the homes' power and months that billed none (a founding month, the lamp twin's)
+  - L1213 every month the accounts' household power is the month's settled bill (getLastPowerBilled()), nothing in a month that billed none
+  - L1215 ...and C is the goods, the housing and that bill: GDP's consumption rises by exactly the homes' bill
+  - L1216 ...and GDP is C + I + G + NX with it, and the history's last month is that GDP
+  - L1234 11. a home draws the year's power: a 1930 home the series', a building under it its own, today's from 1980 and in a default city (the fold of HDY1's early draw)
+  - L1261 premise: the city was founded the 1900 way and its month is January 1930, played there
+  - L1263 premise: households live in homes, and the grid lights some of them
+  - L1265 premise: the series has a 1930 knot, read from its source
+  - L1267 (a) the year's kWh a month a home is the 1930 knot's kWh a year over 12
+  - L1281 (b) premise: home buildings, every one of them drawing more than 1930's series a door at full
+  - L1283 (b) a door of each draws the year's kWh a month at full, the less of its own and the series
+  - L1284 (b) ...and Real Estate's draw of each, at its settled activity, is the building's scaled by the series
+  - L1288 (c) each cell's measured kW is its leases' and homes held's at the year's draw, the scale worked from the series and the building
+  - L1295 (d) a House's carry counts its power at the year's kWh a month at the homes' tariff
+  - L1306 (e) at 1960's series a Studio's and a Low-Rise's doors draw their own, to the bit, and a House's the series
+  - L1312 (f) before the first knot (
+  - L1314 (f) the month before
+  - L1327 (g) a city founded the default way hears no year, and every home draws its building's own, settled and planned
+- **L1333 HomePowerCheck: the homes pay for their power (PW8)**
 
 ## HomeRailCheck.java - 44 labelled assertions
 
