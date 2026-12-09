@@ -479,7 +479,7 @@ public final class HomeMarket {
      * LP1: the month's tallies by kind of loan (uninsured 0, insured 1), for the pass-through to the bank's packages (LoanPackage.Book): the
      * balance taken into the pool of loans for sale and the part of it that was a default, the interest its sales collected, and the loans
      * written off (the uninsured shortfall and the loans no title was left to sell; an insured shortfall is the treasury's claim, not written off).
-     * Cleared with the month's flows; not saved, the Book reads them in the month they are made.
+     * Cleared with the month's flows; not saved, the Book reads them in the month they are made (a home destroyed between months hands its own to the Book, destroyed()).
      */
     private final double[] pkgIntake = new double[2], pkgDefaults = new double[2], pkgInterest = new double[2], pkgWrittenOff = new double[2];
     private boolean struck;
@@ -1700,9 +1700,15 @@ public final class HomeMarket {
      * their months, and what was behind (HouseholdBalance.oweOnLost()). An insurer does not pay for the damage to a house, and nobody forgives the loan on
      * it: the lender loses what a borrower does not pay, when it defaults (intakeDefaults()), leaves or dies with too little (intakeFlows()). A seller's row
      * has no borrower left to owe, so what its lot does not pay is lost now. Returns the owners' part of `land`.
+     *
+     * LP1: the packages' view of it. A home is destroyed between months, after the month's packages step and before the tallies they read are cleared, so what it
+     * settles for the pool is handed to the Book (LoanPackage.Book.destroyed()) for its next pool() and the tallies are put back as they were: the interest and the
+     * losses of the pool's own rows it burnt, and, for the households' positions, the contracts' loans their owners paid off (the part of the contract that left the
+     * city's positions, which the holders' claims rose by at the next passThrough, and which no cohort's fall would show).
      */
     double destroyed(Game game, BuildingsTemplate t, long structures, long exposed, double land) {
         if (t == null || t.getHousingRecipe() == null || structures <= 0 || exposed <= 0) return 0;
+        double[] tallied = pkgIntake.clone(), interestWas = pkgInterest.clone(), writtenWas = pkgWrittenOff.clone();
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         HouseholdBalance balance = game.getHouseholdBalance();
         double x = Math.min(1, (double) structures / exposed), plots = Math.max(0, land);
@@ -1731,8 +1737,10 @@ public final class HomeMarket {
             p.gain += plot - c.basis;                                        // their own money is no price of the home's
             net(balance, c, paid.left(), p);
             p.calls++;
-            if (!(owed - plot - own > owed * 1e-12)) continue;               // to the last cent the arithmetic holds
-            double still = c.balance > 0 ? Math.max(0, c.balance - paid.principal()) / c.balance : 0;
+            boolean paidAll = !(owed - plot - own > owed * 1e-12);           // to the last cent the arithmetic holds
+            double still = paidAll || !(c.balance > 0) ? 0 : Math.max(0, c.balance - paid.principal()) / c.balance;
+            pkgIntake[c.insured ? 1 : 0] += (1 - still) * Math.max(0, o.balance - o.latePrincipal);      // LP1: the contract's loans they paid off, taken in as a pool's sale takes them
+            if (paidAll) continue;
             HomePosition left = o.scaled(still);
             left.homes = left.basis = 0;
             left.lost = o.homes; left.behind = Math.min(o.homes, o.behind);
@@ -1741,11 +1749,21 @@ public final class HomeMarket {
             owedStill += left.owed();
             balance.oweOnLost(f.cell(), f.key().destroyed(), left);
         }
-        if (!(lost > 0)) return 0;
+        if (!(lost > 0)) { handToPackages(game, tallied, interestWas, writtenWas); return 0; }
         inv.destroy(game.getBuildingManager().getStack(t), structures, exposed);
         post(game, p);
+        handToPackages(game, tallied, interestWas, writtenWas);
         add(HOMES_DESTROYED, lost); add(LAND_OF_DESTROYED, owners); add(PAID_FROM_SAVINGS, fromSavings); add(OWED_ON_LOST, owedStill);
         return owners;                                                       // the shares of what is common are the titles' once the structures are gone (physicalChanged())
+    }
+
+    /** LP1: gives the Book what the packages' tallies gained since the snapshot (a home destroyed, between months) and puts the tallies back, so none is counted twice. */
+    private void handToPackages(Game game, double[] intakeWas, double[] interestWas, double[] writtenWas) {
+        LoanPackage.Book book = game.getBank().packages();
+        for (int k = 0; k < 2; k++) {
+            book.destroyed(k == 1, pkgIntake[k] - intakeWas[k], pkgInterest[k] - interestWas[k], pkgWrittenOff[k] - writtenWas[k]);
+            pkgIntake[k] = intakeWas[k]; pkgInterest[k] = interestWas[k]; pkgWrittenOff[k] = writtenWas[k];
+        }
     }
 
     /* ===================== the month ===================== */

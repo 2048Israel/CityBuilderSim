@@ -5815,6 +5815,7 @@ public class SaveFileCheck {
                 sumOf(now.lentRing) > 0 && sumOf(now.soldRing) > 0 && now.cdrCount[0] + now.cdrCount[1] + now.cdrCount[2] > 0 && !now.laxity.isEmpty() && now.cardBefore > 0
                         && now.monthProceeds[0] + now.monthProceeds[1] + now.monthProceeds[2] > 0 && now.monthInterest[0] + now.monthInterest[1] > 0);
         assertTrue("(e) fixture: the player's order for packages stands (" + lf.getPackageOrder() + ")", lf.getPackageOrder() > 0);
+        bank.packages().destroyed(false, 1.25, 0.0625, 0.03125); bank.packages().destroyed(true, 2.5, 0.125, 0.015625);   // LP1: what a home destroyed settled for the pool, waiting for the month after (HomeMarket.destroyed())
         int monthSaved = live.getMonth();
         assertTrue("(a) the city that sold them saves", quietlyGet(() -> live.saveGame(10, "sold packages")).ok);
         Game back = new Game(files);
@@ -5835,6 +5836,9 @@ public class SaveFileCheck {
                 new Object[] {sb.monthLent, sb.monthOffered, sb.monthProceeds, sb.monthGains, sb.monthSoldTo, sb.monthPrice, sb.monthInterest, sb.monthServicing, sb.monthPrincipal, sb.monthLosses, sb.monthBought},
                 new Object[] {lb.monthLent, lb.monthOffered, lb.monthProceeds, lb.monthGains, lb.monthSoldTo, lb.monthPrice, lb.monthInterest, lb.monthServicing, lb.monthPrincipal, lb.monthLosses, lb.monthBought});
         sameJson("(a) the book whole", sb, lb);
+        sameJson("(a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it", sb.pending, lb.pending);
+        assertTrue("(a) fixture: it was something (" + java.util.Arrays.deepToString(sb.pending) + ")", sb.pending[0][0] == 1.25 && sb.pending[1][0] == 2.5 && sb.pending[0][1] > 0 && sb.pending[1][2] > 0);
+        bank.packages().pending = new double[2][3]; back.getBank().packages().pending = new double[2][3];   // ...the fixture's figures came from no sale: neither city goes on with them
         // ...a pool and a claim on it (the village's pool stands empty), through the JSON a save is, and a book that does not fit today's rings or is not a number
         LoanPackage.Book pooled = bank.packages().forSave();
         pooled.marketBefore = new double[] {3.5, 4.25};
@@ -5866,6 +5870,13 @@ public class SaveFileCheck {
         LoanPackage.Book lossBack = new LoanPackage.Book();
         lossBack.restore(loss);
         assertTrue("(a) ...but a month's loss on a sale (its gain below zero) is kept", lossBack.monthGains[1] == -2.5);
+        LoanPackage.Book oldSave = bank.packages().forSave(), bareBack = new LoanPackage.Book();
+        oldSave.pending = null;                                                  // LP1: a save from before a home destroyed settled for the pool has no such record
+        bareBack.restore(gson.fromJson(gson.toJson(oldSave), LoanPackage.Book.class));
+        LoanPackage.Book badFigure = bank.packages().forSave();
+        badFigure.pending[1][2] = Double.NaN;
+        assertTrue("(a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is refused whole",
+                java.util.Arrays.deepEquals(bareBack.pending, new double[2][3]) && packageRefused(held, badFigure));
 
         // (b) the bank's books
         Bank lbk = bank, bbk = back.getBank();

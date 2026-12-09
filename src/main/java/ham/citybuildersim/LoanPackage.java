@@ -266,6 +266,12 @@ public final class LoanPackage {
         public int cdrAt;
         /** The loans the home market held for sale of each home kind (uninsured 0, insured 1), as the last step left them. */
         public double[] marketBefore = new double[2];
+        /**
+         * What a home destroyed between months settled for the pool (LP1), by home kind (uninsured 0, insured 1) and then: the contracts' loans it took in (the part the
+         * owners paid off), the interest it collected past the arrears', and the loans it wrote off. HomeMarket.destroyed() adds to it; the next month's pool() reads it
+         * with that month's own tallies and clears it, since the market's tallies are cleared at the top of that month.
+         */
+        public double[][] pending = new double[2][3];
         /** The laxity of every live uninsured contract made since this feature: pruned as the contract is repaid. */
         public List<Lax> laxity = new ArrayList<>();
         /** The balance-weighted laxity of the live uninsured contracts, as the last step struck it (by Kind.ordinal(); only UNINSURED is read). */
@@ -288,7 +294,7 @@ public final class LoanPackage {
             live = new ArrayList<>(); nextId = 0;
             lentRing = new double[3][YEAR]; soldRing = new double[3][YEAR]; ringAt = 0;
             cdrRing = new double[3][REFERENCE]; cdrCount = new int[3]; cdrAt = 0;
-            marketBefore = new double[2]; laxity = new ArrayList<>(); bookLax = new double[3];
+            marketBefore = new double[2]; pending = new double[2][3]; laxity = new ArrayList<>(); bookLax = new double[3];
             cardBefore = 0; cardLax = 0;
             startMonth();
         }
@@ -302,6 +308,7 @@ public final class LoanPackage {
             for (double[] r : lentRing) for (int i = 0; i < r.length; i++) r[i] *= scale;
             for (double[] r : soldRing) for (int i = 0; i < r.length; i++) r[i] *= scale;
             for (int i = 0; i < marketBefore.length; i++) marketBefore[i] *= scale;
+            for (double[] r : pending) for (int i = 0; i < r.length; i++) r[i] *= scale;
             cardBefore *= scale;
             for (double[] m : new double[][] {monthLent, monthOffered, monthProceeds, monthGains, monthInterest, monthServicing, monthPrincipal, monthLosses, monthBought})
                 for (int i = 0; i < m.length; i++) m[i] *= scale;
@@ -318,7 +325,7 @@ public final class LoanPackage {
 
         /**
          * A deep copy of all of it, for the save (LP1; spec-credit-housing.md 2.9): the live packages, the rings and where they stand, the counts, the
-         * market's pool as the last step left it, the laxities, the card book before and its laxity, the next id, and the month's tallies, which a
+         * market's pool as the last step left it and what a home destroyed since settled for it, the laxities, the card book before and its laxity, the next id, and the month's tallies, which a
          * screen reads a month on and which a flow cannot be rebuilt from. A caller that changes the copy changes nothing here.
          */
         public Book forSave() {
@@ -327,7 +334,7 @@ public final class LoanPackage {
             c.nextId = nextId;
             c.lentRing = copy2(lentRing); c.soldRing = copy2(soldRing); c.ringAt = ringAt;
             c.cdrRing = copy2(cdrRing); c.cdrCount = cdrCount.clone(); c.cdrAt = cdrAt;
-            c.marketBefore = marketBefore.clone();
+            c.marketBefore = marketBefore.clone(); c.pending = copy2(pending);
             for (Lax l : laxity) c.laxity.add(new Lax(l.id, l.month, l.lambda));
             c.bookLax = bookLax.clone(); c.cardBefore = cardBefore; c.cardLax = cardLax;
             c.monthLent = monthLent.clone(); c.monthOffered = monthOffered.clone(); c.monthProceeds = monthProceeds.clone(); c.monthGains = monthGains.clone();
@@ -367,6 +374,7 @@ public final class LoanPackage {
                 if (seen[k] < 0 || seen[k] > REFERENCE) throw new IllegalArgumentException("The default rate has been seen " + seen[k] + " months");
             }
             double[] before = fit("market before", saved.marketBefore, 2, false), bookLaxes = fit("book laxity", saved.bookLax, 3, false);
+            double[][] destroyed = fit2("homes destroyed", saved.pending, 2, 3, false);          // LP1: a save from before it reads none
             if (!Double.isFinite(saved.cardBefore) || saved.cardBefore < 0 || !Double.isFinite(saved.cardLax) || saved.cardLax < 0)
                 throw new IllegalArgumentException("The card book is " + saved.cardBefore + " at laxity " + saved.cardLax);
             List<Lax> lax = new ArrayList<>();
@@ -384,7 +392,7 @@ public final class LoanPackage {
             live = on; nextId = saved.nextId;
             lentRing = lent; soldRing = sold; ringAt = saved.ringAt;
             cdrRing = cdr; cdrCount = seen; cdrAt = saved.cdrAt;
-            marketBefore = before; laxity = lax; bookLax = bookLaxes;
+            marketBefore = before; pending = destroyed; laxity = lax; bookLax = bookLaxes;
             cardBefore = saved.cardBefore; cardLax = saved.cardLax;
             monthLent = mLent; monthOffered = mOffered; monthProceeds = mProceeds; monthGains = mGains;
             monthSoldTo = mSoldTo; monthPrice = mPrice;
@@ -599,27 +607,41 @@ public final class LoanPackage {
         }
 
         /**
+         * Adds what a home destroyed settled for the pool of a kind (HomeMarket.destroyed(), between months): the contracts' loans its owners paid off, the interest
+         * past the arrears' and the loans it wrote off. The next pool() reads them with its month's own, for the market's tallies are cleared before it (LP1).
+         */
+        void destroyed(boolean insured, double intake, double interest, double writtenOff) {
+            double[] to = pending[insured ? 1 : 0];
+            to[0] += intake; to[1] += interest; to[2] += writtenOff;
+        }
+
+        /**
          * Step b: the home market's pool of loans for sale, by home kind: what it settled this month, shared among the claims on it. The pool is the contracts'
          * part of the loans for sale (LP1): the intake without the late principal (the bank advanced it to the holders on the schedule and is repaid it first),
-         * what is left of it (contractLoans(), not cohortLoans()), and the interest collected past what the arrears owed.
+         * what is left of it (contractLoans(), not cohortLoans()), and the interest collected past what the arrears owed. What a home destroyed since the last
+         * step settled (pending: its owners' payments of the contracts' loans, the interest and the losses of the pool's own rows it burnt) is read as the month's
+         * own intake, interest and losses, and is cleared whether or not there are claims on the pool.
          */
         private void pool(HomeMarket market, double[][] paid) {
             for (int ck = 0; ck < 2; ck++) {
                 boolean insured = ck == 1;
                 Kind kind = insured ? Kind.INSURED : Kind.UNINSURED;
-                double before = marketBefore[ck] + market.intake(insured), now = market.contractLoans(insured), claims = 0;
+                double[] destroyed = pending[ck];
+                double before = marketBefore[ck] + market.intake(insured) + destroyed[0], now = market.contractLoans(insured), claims = 0;
+                double interest = market.interestCollected(insured) + destroyed[1], written = market.writtenOff(insured) + destroyed[2];
+                java.util.Arrays.fill(destroyed, 0);
                 for (Sold p : live) if (p.kind == kind) claims += p.inMarket;
                 if (before > 0 && claims > 0) {
                     double f = Math.min(1, claims / before);                              // their share of the pool
                     double settled = Math.max(0, before - now);
                     // An insured package's holders bear nothing (the NHA MBS guarantee): a shortfall the insurer pays comes back as principal, and one it
                     // does not (a home destroyed, a loan with no title) is the bank's, as issuer. An uninsured package's holders bear their share.
-                    double lost = insured ? 0 : Math.min(settled, market.writtenOff(false));
+                    double lost = insured ? 0 : Math.min(settled, written);
                     for (Sold p : live) {
                         if (p.kind != kind || !(p.inMarket > 0)) continue;
                         double share = p.inMarket / claims * f;
                         p.inMarket = Math.max(0, p.inMarket - share * settled);
-                        owed(p, share * market.interestCollected(insured), 0, share * (settled - lost), share * lost, paid);
+                        owed(p, share * interest, 0, share * (settled - lost), share * lost, paid);
                     }
                 }
                 marketBefore[ck] = now;

@@ -20,7 +20,8 @@ import java.util.Map;
  *    bank's book and capital the same across a sale but for what it books;
  * 7. the crunch, against the study's table (a bank that sells and one that keeps everything, through a price fall);
  * 8. the review's mends: a reform divides the fund's package figures once, and its package interest is part of what it earns; a contract
- *    freed while it owed is a claim on the pool, not a repayment at par; the laxity reads the twelve completed months;
+ *    freed while it owed is a claim on the pool, not a repayment at par; a home destroyed settles for the pool, so the holders are paid what its owners
+ *    paid off and share its rows' interest and losses the month after; the laxity reads the twelve completed months;
  *    saves are SaveFileCheck's.
  */
 public final class PackageCheck {
@@ -257,8 +258,8 @@ public final class PackageCheck {
             return p.inMarket + Math.max(0, p.lent - q.lent) * owes;
         }
 
-        /** The pool of a kind the step shared: the loans for sale it was left, and what came in; and what the month's sales of them settled. */
-        double pool(boolean insured) { return was.marketBefore[insured ? 1 : 0] + intake[insured ? 1 : 0]; }
+        /** The pool of a kind the step shared: the loans for sale it was left, and what came in (with what a home destroyed since had its owners pay off, LP1); and what the month's sales of them settled. */
+        double pool(boolean insured) { return was.marketBefore[insured ? 1 : 0] + intake[insured ? 1 : 0] + was.pending[insured ? 1 : 0][0]; }
         double settled(boolean insured) { return Math.max(0, pool(insured) - poolNow[insured ? 1 : 0]); }
 
         /** The share of the pool of its kind a package's claim is. */
@@ -1190,6 +1191,143 @@ public final class PackageCheck {
         check("the money audit closes to the cent in each of the " + months + " months, in both cities", closed);
     }
 
+    /** The contracts' loans (balance less late principal) of the households' uninsured or insured positions of a recipe, that a share x of its homes lost would take: what their owners pay off if they pay all. */
+    static double contractPart(Game g, int recipe, boolean insured, double x) {
+        double s = 0;
+        for (Household c : g.getHouseholdBalance().cells())
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet()) {
+                Household.HomePosition pos = h.getValue();
+                if (h.getKey().recipe() == recipe && h.getKey().insured() == insured && !h.getKey().lost() && pos.homes > 0 && c.households() > 0)
+                    s += c.households() * x * Math.max(0, pos.balance - pos.latePrincipal);
+            }
+        return s;
+    }
+
+    /**
+     * 8. P1-3, what a home destroyed settles is the pool's intake (LP1): a home is destroyed between months (REV-HO1 8: Game.homesDestroyed), and its owners pay what they
+     * owe from the lot and their savings, the contracts' loans going back to the bank; the pool's own rows of the template are settled by the lot, which pays their interest
+     * and does not reach all they owe. The village's pool of uninsured loans holds only the dust of its trades (rows of the template among them), and the owners of the
+     * template carry the oldest sold uninsured contract and have saved what they owe. Half its structures burn. What waits for the pool is the owners' contract loans and
+     * the interest and the losses of the pool's rows, as the sales' own flows booked them; a save and a load keep it, and a reform divides it. The month after, each
+     * holder is paid its share of the pool with the month's own: the contract dollars that left the city's positions as principal (its claim back to where it was, within
+     * the month's own loans in the pool), and the interest and losses of the rows destroyed; what waited is cleared, and the audit closes.
+     */
+    static void destroyedHome() {
+        System.out.println("--- 8. the review's mends: a home destroyed ---");
+        Game g = SaveFileCheck.sellingCity("package-check-destroyed");
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HomeMarket hm = HomeMarketCheck.marketOf(g);
+        BuildingManager bm = g.getBuildingManager();
+        LoanPackage.Book book = g.getBank().packages();
+        LoanPackage.Sold oldest = oldestUninsured(g);
+        check("fixture: the bank sold a package on an uninsured contract that owes and has payments left", oldest != null);
+        if (oldest == null) return;
+        Map<Integer, Double> onRecipe = new HashMap<>();                            // the template the households' loans on that contract are mostly on
+        for (Household c : hb.cells())
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet())
+                if (!h.getKey().insured() && !h.getKey().lost()) onRecipe.merge(h.getKey().recipe(), h.getValue().lentOn(oldest.contract) * c.households(), Double::sum);
+        int recipe = -1;
+        double most = 0;
+        for (Map.Entry<Integer, Double> e : onRecipe.entrySet()) if (e.getValue() > most) { most = e.getValue(); recipe = e.getKey(); }
+        BuildingsTemplate t = recipe < 0 ? null : bm.getTemplate(recipe);
+        check("fixture: households carry loans on that contract, in a housing template (" + recipe + ", " + most + " dollars first lent)", t != null && t.getHousingRecipe() != null && most > 0);
+        if (t == null || t.getHousingRecipe() == null) return;
+        long exposed = bm.getQuantity(t.getId()) - bm.getControl().closingOf(t.getId()), n = Math.max(1, exposed / 2);
+        double x = Math.min(1, (double) n / exposed);
+        double expect = contractPart(g, recipe, false, x), expectInsured = contractPart(g, recipe, true, x);
+        double claimsOn = 0, rowLoans = 0;
+        int rows = 0;
+        for (LoanPackage.Sold p : book.live) if (p.kind == LoanPackage.Kind.UNINSURED) claimsOn += p.inMarket;
+        for (HomeMarket.Cohort c : hm.cohorts()) if (c.recipe == recipe && !c.insured && c.homes > 0) { rows++; rowLoans += c.balance - c.lateLoan; }
+        double dust = Math.max(book.marketBefore[0], hm.contractLoans(false)) + claimsOn;
+        check("fixture: the pool of uninsured loans holds only dust: the market holds " + hm.contractLoans(false) + ", the book's pool " + book.marketBefore[0] + ", the claims on it " + claimsOn
+                + ", against the " + expect + " the owners will pay off", dust <= 1e-3 * expect);
+        check("fixture (ii): ...and among it " + rows + " seller rows of the template, of " + rowLoans + " in uninsured loans", rows > 0 && rowLoans > 0);
+        for (Household c : hb.cells()) {                                            // the owners can pay all they owe: each has saved twice what the dearest home of the template owes, and twice the debt on all its homes of it
+            double owes = 0, dearest = 0;
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet()) {
+                if (h.getKey().recipe() != recipe || !(h.getValue().homes > 0)) continue;
+                owes += h.getValue().owed();
+                dearest = Math.max(dearest, h.getValue().owed() / h.getValue().homes);
+            }
+            if (owes > 0) c.savings = Math.max(c.savings, 2 * Math.max(owes, dearest));
+        }
+        double owedInterest = 0;                                                    // the interest the households owed on the homes lost: their arrears' own, which is the bank's before it is the packages'
+        for (Household c : hb.cells())
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> h : c.homes.entrySet()) if (h.getKey().recipe() == recipe && !h.getKey().lost() && h.getValue().homes > 0) owedInterest += c.households() * x * h.getValue().owedLoan;
+        double[] tallies = {hm.intake(false), hm.interestCollected(false), hm.writtenOff(false), hm.intake(true), hm.interestCollected(true), hm.writtenOff(true)};
+        double owedStill = hm.flow(HomeMarket.OWED_ON_LOST), interestPaid = hm.flow(HomeMarket.CLAIM_INTEREST), lostLoans = hm.flow(HomeMarket.LOSS_UNINSURED);
+        check("fixture: half the structures of the template (" + n + " of " + exposed + ") burn, with uninsured loans in them (" + expect + " of the contracts', insured " + expectInsured + ")",
+                expect > 100 * TIGHT && g.homesDestroyed(t, n) == n);
+        interestPaid = hm.flow(HomeMarket.CLAIM_INTEREST) - interestPaid;
+        lostLoans = hm.flow(HomeMarket.LOSS_UNINSURED) - lostLoans;
+        double[][] pending = book.forSave().pending;
+        System.out.printf("   what waits for the pool: uninsured %s, insured %s; the lot paid %.9f of interest and did not reach %.9f of the pool's rows' loans%n", java.util.Arrays.toString(pending[0]),
+                java.util.Arrays.toString(pending[1]), interestPaid, lostLoans);
+        check("fixture: the owners paid all they owed (nothing is owed still on the homes lost), and the rows paid interest and lost loans", hm.flow(HomeMarket.OWED_ON_LOST) - owedStill <= TIGHT
+                && interestPaid > 100 * TIGHT && lostLoans > 10 * TIGHT);
+        close("the contracts' loans the owners paid off wait for the pool's next step (uninsured)", pending[0][0], expect, tol(expect));
+        close("...and the insured's", pending[1][0], expectInsured, tol(expectInsured));
+        close("(ii) the interest the lot paid on the pool's rows waits for it too (both kinds: of the " + interestPaid + " paid in all, " + owedInterest + " was the households' arrears' own, the bank's first)", pending[0][1] + pending[1][1], interestPaid - owedInterest, tol(interestPaid));
+        close("(ii) ...and the loans it did not reach, written off", pending[0][2] + pending[1][2], lostLoans, tol(lostLoans));
+        check("the home market's own tallies are as they stood (it counts none of it twice)", tallies[0] == hm.intake(false) && tallies[1] == hm.interestCollected(false) && tallies[2] == hm.writtenOff(false)
+                && tallies[3] == hm.intake(true) && tallies[4] == hm.interestCollected(true) && tallies[5] == hm.writtenOff(true));
+        // what the claims will rise by, read off the contracts as the destruction left them
+        HomeContracts contracts = hb.homeContracts();
+        double[] cityLent = hb.lentByContract(false);
+        Map<Integer, Double> kept = new HashMap<>();
+        for (LoanPackage.Sold p : book.live) {
+            HomeContracts.Contract c = contractOf(contracts, p);
+            if (p.kind != LoanPackage.Kind.UNINSURED || c == null) continue;
+            int at = c.id - contracts.first(false);
+            kept.put(p.id, p.cityLent > 0 && at >= 0 && at < cityLent.length ? Math.min(1, cityLent[at] / p.cityLent) : 0);
+        }
+
+        // (iii) a save and a reload between the destruction and the month keep what waits; a reform divides it
+        GameFiles files = g.getGameFiles();
+        check("fixture: the city, its homes destroyed, saves", SaveFileCheck.quietlyGet(() -> g.saveGame(10, "a home destroyed")).ok);
+        Game back = new Game(files);
+        SaveFileCheck.quietly(() -> back.loadGameSave(10));
+        double[][] reloaded = back.getBank().packages().forSave().pending;
+        check("(iii) the city loads, and the book reads what waited for the pool as it did (uninsured " + java.util.Arrays.toString(reloaded[0]) + ")", back.getLoadFailure() == null
+                && java.util.Arrays.equals(reloaded[0], pending[0]) && java.util.Arrays.equals(reloaded[1], pending[1]) && reloaded[0][0] > 0);
+        LoanPackage.Book scaled = book.forSave();
+        scaled.redenominate(1.0 / 1000);
+        boolean divided = true;
+        for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) divided &= Math.abs(scaled.pending[k][i] - pending[k][i] / 1000) <= 1e-9 * pending[k][i] / 1000;
+        check("a reform's factor divides what waits, as every sum the book keeps", divided);
+
+        Month m = new Month(g, true);
+        double lost = Math.min(m.settled(false), m.written[0] + pending[0][2]);        // the holders' share of the loans written off: the month's own and the destroyed rows'
+        double noise = (m.was.marketBefore[0] + m.intake[0] + m.poolNow[0]) / expect;
+        double worstBack = 0, worstPrincipal = 0, worstLosses = 0, worstInterest = 0, rose = 0, principal = 0, fromHomes = 0;
+        int holders = 0;
+        for (LoanPackage.Sold p : m.was.live) {
+            if (p.kind != LoanPackage.Kind.UNINSURED || !m.plain(p) || !kept.containsKey(p.id)) continue;
+            LoanPackage.Sold q = m.after.get(p.id);
+            double rise = m.claim(p) - p.inMarket, share = m.share(p);
+            if (!(rise > 0)) continue;
+            holders++;
+            rose += rise; fromHomes += p.lent * (1 - kept.get(p.id)) * m.owesAfter.get(p.id); principal += m.poolPrincipal(p);
+            worstPrincipal = Math.max(worstPrincipal, Math.abs(m.poolPrincipal(p) - share * (m.settled(false) - lost)));
+            worstLosses = Math.max(worstLosses, Math.abs((q.losses - p.losses) - share * lost));
+            worstInterest = Math.max(worstInterest, Math.abs((q.interest - p.interest) - p.lent * p.owes * p.rate / 12 - share * (m.collected[0] + pending[0][1])));
+            worstBack = Math.max(worstBack, Math.abs(q.inMarket - p.inMarket) / rise);
+        }
+        System.out.printf("   the month: %d holders' claims rose by %.6f (%.6f of it by the destroyed homes), the pool %.6f (the old pool %.6f, the month's intake %.6f, left %.6f), settled %.6f, written off %.9f, they were paid %.6f of principal%n",
+                holders, rose, fromHomes, m.pool(false), m.was.marketBefore[0], m.intake[0], m.poolNow[0], m.settled(false), lost, principal);
+        check("fixture: holders' claims on the pool rose with the destruction (" + holders + " packages), and the month's own loans in the pool are a small part of what the owners paid off (" + noise + ")",
+                holders > 0 && fromHomes > 100 * TIGHT && noise <= 1e-2);
+        close("the holders were paid, as principal, the contract dollars their claims rose by, the same month (to the month's own loans in the pool)", principal, rose, noise * rose + tol(rose));
+        check("...and each claim is back to where it was (worst gap " + worstBack + " of what it rose by)", worstBack <= noise + tol(rose));
+        check("each holder was paid its share of the pool's settled loans, less what was written off (worst miss " + worstPrincipal + ")", worstPrincipal <= tol(principal));
+        check("(ii) ...bore its share of the loans written off, the destroyed rows' with the month's (worst miss " + worstLosses + ")", worstLosses <= tol(lost));
+        check("(ii) ...and was paid its share of the interest collected, the destroyed rows' with the month's (worst miss " + worstInterest + ")", worstInterest <= tol(m.collected[0] + pending[0][1]));
+        double[][] left = book.forSave().pending;
+        check("nothing is left waiting for the pool", left[0][0] == 0 && left[0][1] == 0 && left[0][2] == 0 && left[1][0] == 0 && left[1][1] == 0 && left[1][2] == 0);
+        check("the money audit closes to the cent in the month (residual " + m.residual + ")", Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize));
+    }
+
     /** The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. */
     static final int MONTHS = 15;
 
@@ -1261,6 +1399,7 @@ public final class PackageCheck {
         mends();
         freedContract();
         arrearsRecovery();
+        destroyedHome();
         twelveMonths();
         // saves are SaveFileCheck's (packagesCrossASave)
         System.out.println("PackageCheck: " + fails + " failures");
