@@ -1,0 +1,14 @@
+[
+    {
+        "Path":  "C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin",
+        "Bytes":  281761695,
+        "LastWriteUtc":  "2026-10-12T20:47:27.2586632Z",
+        "SHA256":  "C897B2421D0B742899C034EEBA84A4668F6534CAE85E9C5500FA9A26172AE33B"
+    },
+    {
+        "Path":  "C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin",
+        "Bytes":  8712947,
+        "LastWriteUtc":  "2026-11-02T20:15:53.2315550Z",
+        "SHA256":  "FBD11A6A3B880FFEEAE4E5C07E7A9D950B3D28F17F7C77656AEA7A1071A6FCC1"
+    }
+]

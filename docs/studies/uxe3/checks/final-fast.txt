@@ -1,0 +1,10 @@
+UXE3 wrapper PID 117948
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (86s)
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      5 changed (4 of them the generated docs)
+     M src/main/java/ham/citybuildersim/ui/BottomConsole.java
+UXE3 final-fast exit 0
+box       UXE3's reservation is gone

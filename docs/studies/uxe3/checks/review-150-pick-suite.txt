@@ -1,0 +1,7 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.nHNx0Y/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+memory: TimingCheck start held Ã¢â‚¬â€ CPU NaN%, need below 80.0% over 6 seconds
+memory: BorrowScreenCheck start held Ã¢â‚¬â€ CPU NaN%, need below 80.0% over 6 seconds
+
+4 harnesses run in 350s: 4 passed, 0 failed
+display: monocle: 3 display harnesses started, none can skip here (red if the toolkit cannot start): BorrowScreenCheck, DrawnEdgeCheck, KeptTimingCheck
+memory: 2 start(s) held until resources allowed Ã¢â‚¬â€ free commit 0, available RAM 0, CPU 2

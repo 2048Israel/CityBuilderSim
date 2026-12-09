@@ -1,0 +1,19 @@
+UXE3 wrapper PID 134616
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (3s)
+box       UXE3's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (11s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.F5dBkm/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+suite     known red only - 1 harnesses
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+box       back in 705 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      814 changed (811 of them the generated docs)
+     M docs/queue/UXE3-notes.md
+    ?? docs/studies/uxe3/checks/review-150-steady-suite.txt
+    ?? docs/studies/uxe3/checks/review-150-steady.txt
+UXE3 pixel-kept exit 3
+box       UXE3's reservation is gone

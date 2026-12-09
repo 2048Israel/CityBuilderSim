@@ -1,0 +1,19 @@
+from: UXE3-fit
+to: UXE3
+kind: info
+urgency: normal
+time: 2026-12-08T22:36:12.4744574-04:00
+---
+DONE: a real production console-layout defect is reproduced by resize-only layout; later pulses do not repair it. Native setter reachability is limited as noted below.
+Correct fixture: UXE3PictureCity.make(false),1536x864,ground,unfolded,debt left; young month41/face2000. Parent86db classes + current stricter EdgeBench overlay only.
+1x: full5/min324.0; box1466 room324.0 retains5/YOUR_RATE; normal shrink room323.0 drops to4/rate=false (PASS).
+1.25x: full5/min325.6; box1472.8 room325.6 retains5/YOUR_RATE; normal shrink room324.8 STILL5/rate=true (RED).
+Exact cause BottomConsole.lay:261: box1472.8->1472.0 means shell883.68->883.1999999999999 (delta0.48), so >0.5 suppresses draw.
+Available changes355.84->355.59999999999997, but wing pref/max stay355.84; HBox shrinks actual left356.0->355.2, leaving min325.6 inside room324.8.
+With only the console box unmanaged to isolate its size from the outer stage, the same5/rate=true state persists350ms across actual pulses; no callback repacks it.
+Native125% Window.setWidth scan sampled25 requests: this host jumps console1472.0->1473.6 and never reaches1472.8; those sampled native resizes repacked correctly.
+Therefore do not claim a directly observed native-window overflow; the valid resize-only container/pixel law is violated and is not a missing-pulse artifact.
+Recommendation: remove the half-unit redraw deadband (or redraw on allocated-wing changes) so a0.48 shell change can repack; keep the strict resize-only regression.
+Proofs: uxe3-diag/target/normal-resize/{probe.txt,native.txt,UXE3NormalResizeProbe.java,UXE3NativeResizeProbe.java,run.ps1}.
+Both guarded javac/JVM pairs exit0:35768/37044 and36904/32376, wrappers31816/37560 ended; committed admissions47.35/47.26% and45.39/45.28%.
+No production/tracked-file edits, no real saves/slots1-9, no owned jobs remain; consumed mail marked done. Parent can release its next-check hold.

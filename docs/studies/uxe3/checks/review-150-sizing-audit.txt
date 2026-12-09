@@ -1,0 +1,21 @@
+from: UXE3-fit
+to: UXE3
+kind: info
+urgency: normal
+time: 2026-12-09T00:02:31.1808722-04:00
+---
+DONE: normalize each COMPLETE cell minimum and room to device-pixel longs before addition/comparison; this fixes the150% false exclusion without an epsilon.
+Cached FX21 ScaledMath.ceil:74-82 computes d=x*s; returns ceil(d-ulp(d))/s (infinite d returns x). Current GUI widths are finite and snapToPixel=true.
+Recommended exact conversion: double d=width*scale; return (long)Math.ceil(d-Math.ulp(d)); // FX21 ceil numerator, no divide/rescale.
+Read renderScale once; compute roomPx once; for each cell compute wPx once, compare usedPx+wPx>roomPx, then add longs. Preserve the first-cell policy.
+Convert AFTER cellWidth(block)+separately snapped left/right cell insets: VBox pref adds insets and HBox/Region:1959 snaps that WHOLE minimum again.
+150% pre-HBox complete widths:68.66666666666666,63.333333333333336,60.666666666666664,63.333333333333336,67.33333333333334.
+Their FX-normalized pixels are103+95+91+95+101=485; normalized complete logical minima sum323.3333333333333, matching room485px.
+Current unsnapped logical accumulation gives323.33333333333337>room323.3333333333333; converting only after accumulating is the wrong structure.
+Last cell illustrates why plain ceil is wrong:67.33333333333334*1.5=101.00000000000001; FX subtracts ulp1.4210854715202004e-14, yielding101, not102.
+100%:69+63+61+63+68=324px/room324. 125%:86+80+76+80+85=407px/room325.6; both existing boundaries are unchanged.
+150% target box=(2*353.4+172)/.60=1464.6666666666667 gives left wing530px/353.3333333333333, heading45px, room485px; smaller room484px drops only the fifth.
+Public alternative Math.round(shell.snapSizeX(width)*scale) recovers the same integer at GUI sizes; round AFTER snap, not round(rawWidth*scale), and do not truncate.
+Prefer the direct ceil numerator in production; independent actual-node oracle can sum Math.round(cell.snapSizeX(cell.minWidth(-1))*scale) longs and compare actual room pixels exactly.
+Pure JS with exact double-exponent ulp reproduced all three boundaries;90000 finite-grid cases at1/1.25/1.5 matched direct conversion to public snap+round.
+No JVM, source/save/file edits, or owned jobs; consumed mail marked done. Parent owns implementation and red/green validation.
