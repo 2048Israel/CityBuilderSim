@@ -798,6 +798,26 @@ capital/savings setter or unaudited growth was introduced. The focused
 check, before any full rerun, will establish whether the model route
 actually causes that case. This candidate is not yet claimed green.
 
+The `97e1d6b8a` candidate's focused boxed check is **red**, not a mend:
+box return 59 s, six fixture-premise failures, wrapper exit 4, Stale 0
+firm / 258 soft. It exhausts the 24 candidate months without both final
+predicates. Every accounting assertion still closes; no tolerance is
+changed. The reservation is released. Do not raise the bound: repeating
+native settlements can rebuild the bank's capital. The next route to
+investigate is an actual household purchase of nonbank equity after the
+qualifying loss, which may reduce subscriber cash without recapitalising
+the bank or adding another native month. Its native route and accounting
+still need to be established before adoption.
+
+The orchestrator supplied main's same-box control:
+`/home/jerus/cbs/runs/cbs-gate-PW8-zEOYQ1ro/checks/KeptCheck.log`, code
+`df29ef80e` merged with `7de59e26d`, published as .307. Main's Wood
+Products is green at 294/297; our 206/229 is not inherited by that evidence.
+The reader must establish the city/month movement before any filing.
+The older control is `cbs-gate-PW8-e2V4r60I`; local copies are under
+`C:/Users/Jerus/AppData/Local/Temp/cbs-kept-PW8/`. The box is used only
+between NRG1/LP1 jobs; the focused check started when it reported free.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical

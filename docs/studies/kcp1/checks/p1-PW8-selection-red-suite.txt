@@ -1,0 +1,16 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.IBQm3f/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dcbs.parallel=1 -Dkeptcheck.paperOnly=true -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+KeptCheck                FAILED - exit 6  (40.4s)  NEW red: 8 of 8 red lines
+    --- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---
+    [NEW]   KPB1: bounded paid-paper preparation causes a qualified final loss month FAIL
+    [NEW]   KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor FAIL
+    [NEW]   KPB1: the final loss leaves three native home offers and the world short of the planned paper FAIL
+    [NEW]   KPB1: the explicitly sized issuer's actual eight asks exceed three native bank offers FAIL
+    [NEW]   KPB1: sizing only the issuer leaves the real positive bank under-floor with zero paper room FAIL
+    [NEW]   KPB1: all panel asks are prepared while the bank still has zero native room FAIL
+    --- KCP1: high-scale household grants have a real treasury payer ---
+    [NEW]   KeptCheck: 6 FAILED
+
+1 harness run in 40s: 0 passed, 1 failed
+display: monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): KeptCheck
+Against target/checks/known-reds.txt: NEW red - KeptCheck
+Whole output of each: target/checks/NAME.log

@@ -4,7 +4,7 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 818 files, 882,892 lines, 40,814 methods, 9,006 constants. `GameVersion.VERSION` is "0.9.307", `SAVE_FORMAT` 68.
+**The tree:** 818 files, 882,934 lines, 40,817 methods, 9,008 constants. `GameVersion.VERSION` is "0.9.307", `SAVE_FORMAT` 68.
 
 ## model (331 files)
 
@@ -176,7 +176,7 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [InterimLoan.java](InterimLoan.md) | 35 | 1 | Interim financing: the bank's loan to a sector in the month it defaulted, for what the month's bills left unpaid after its debt was written down, r... | 6 |
 | [Investor.java](Investor.md) | 44 | 6 | Whoever is paying for a building. | 13 |
 | [JobType.java](JobType.md) | 20 | 0 |  | 138 |
-| [KeptPaperFixture.java](KeptPaperFixture.md) | 501 | 21 | Native buyer liquidity for KeptCheck's paper, and a completed RE-loss month that tests it (KPB1). | 1 |
+| [KeptPaperFixture.java](KeptPaperFixture.md) | 543 | 24 | Native buyer liquidity for KeptCheck's paper, and a completed RE-loss month that tests it (KPB1). | 1 |
 | [KidneyPool.java](KidneyPool.md) | 453 | 29 | The people living with kidney failure, band by band: who enters it each month, whom dialysis serves, and who dies of it unserved (MED5, docs/studie... | 7 |
 | [KnownReds.java](KnownReds.md) | 130 | 8 | The common red-line judge for the suite, batch checks and publisher. | 2 |
 | [LabourMarket.java](LabourMarket.md) | 1,130 | 68 | What labour costs, and why it costs that. | 31 |
