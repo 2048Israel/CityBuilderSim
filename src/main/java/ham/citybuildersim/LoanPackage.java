@@ -257,7 +257,7 @@ public final class LoanPackage {
         public List<Sold> live = new ArrayList<>();
         /** The number the next package takes. */
         public int nextId;
-        /** The month's new loans of each kind and what was sold of them, a ring of YEAR months at ringAt. */
+        /** The month's new loans of each kind and what was sold of them, a ring of YEAR months at ringAt: the slot there holds the oldest month till the month's sale opens it (LP1). */
         public double[][] lentRing = new double[3][YEAR], soldRing = new double[3][YEAR];
         public int ringAt;
         /** The yearly default rate seen each month, a ring of REFERENCE months of each kind at cdrAt, and how many of them have been seen. */
@@ -444,7 +444,7 @@ public final class LoanPackage {
             return out;
         }
 
-        /** The share of a kind's new loans that were sold over the last YEAR months (0 where none were made): the laxity the next loans are made at. */
+        /** The share of a kind's new loans that were sold over the last YEAR completed months (0 where none were made): the laxity the next loans are made at. */
         public double lambda(Kind kind) {
             double lent = 0, sold = 0;
             for (int m = 0; m < YEAR; m++) { lent += lentRing[kind.ordinal()][m]; sold += soldRing[kind.ordinal()][m]; }
@@ -525,9 +525,11 @@ public final class LoanPackage {
             observe(Kind.CARDS, 12 * hb.getWrittenOff() / Math.max(cardBefore, TINY));    // the cards': the year's charge-off rate at this month's
             cdrAt = (cdrAt + 1) % REFERENCE;
             sell(g, contracts, cityLent);                                                  // e
-            ringAt = (ringAt + 1) % YEAR;
-            for (int k = 0; k < 3; k++) { lentRing[k][ringAt] = 0; soldRing[k][ringAt] = 0; }
+            ringAt = (ringAt + 1) % YEAR;                                                  // LP1: the slot stands full till sell() opens it: every reader sees the YEAR completed months
         }
+
+        /** LP1: opens the month's slot of a kind in the rings, once its lambda is read and before the month's first loan or sale is added to it. */
+        private void openSlot(int k) { lentRing[k][ringAt] = 0; soldRing[k][ringAt] = 0; }
 
         /** What a buyer is owed of a package: tallied on the package and in the buyer's totals (interest, servicing, principal, losses). */
         private void owed(Sold p, double interest, double servicing, double principal, double losses, double[][] paid) {
@@ -550,8 +552,14 @@ public final class LoanPackage {
                 HomeContracts.Contract c = contracts.get(insured, p.contract);
                 double open = p.lent * p.owes;
                 double interest = open * p.rate / 12, servicing = open * LoanPackage.servicing(p.kind) / 12, principal;
-                if (c == null || c.month != p.month) {                                    // repaid: its last payment paid it whole
-                    principal = open;
+                if (c == null || c.month != p.month) {                                    // the contract is gone
+                    double freed = contracts.freedOwes(insured, p.contract, p.month);
+                    if (Double.isNaN(freed)) {                                            // repaid: its last payment paid it whole
+                        principal = open;
+                    } else {                                                              // LP1: freed while it owed (its last borrowers died or left): its loans are the market's pool's, as the kept = 0 branch's
+                        principal = Math.max(0, p.lent * (p.owes - freed));               // ...the schedule's cut, as advance() made it
+                        p.inMarket += p.lent * freed;                                     // ...and the rest a claim on the pool, borne as any other claim is
+                    }
                     p.lent = p.balance = 0; p.owes = 0; p.cityLent = 0;
                 } else {
                     int at = c.id - contracts.first(insured);
@@ -655,6 +663,7 @@ public final class LoanPackage {
                 boolean insured = kind == Kind.INSURED;
                 int k = kind.ordinal();
                 double lax = lambda(kind), retain = insured ? 0 : bank.credit().retention();
+                openSlot(k);
                 double expect = insured ? 0 : expect(kind), appetite = appetite(kind);
                 double[] lentOn = cityLent[insured ? 1 : 0];
                 for (HomeContracts.Contract c : contracts.of(insured)) {
@@ -703,6 +712,7 @@ public final class LoanPackage {
             TreasuryFund fund = g.getFund();
             int k = Kind.CARDS.ordinal();
             double lax = lambda(Kind.CARDS), added = hb.totalBorrowed(), book = hb.bookOwed();
+            openSlot(k);
             lentRing[k][ringAt] += added; monthLent[k] += added;
             double offer = OFFER_SHARE * (1 - bank.credit().retention()) * appetite(Kind.CARDS) * added;
             monthOffered[k] += offer;

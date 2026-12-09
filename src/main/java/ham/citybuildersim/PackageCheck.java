@@ -19,7 +19,8 @@ import java.util.Map;
  * 6. the money: a sale, the servicing, the buyers' cash and the losses each on one line, the audit closed, the
  *    bank's book and capital the same across a sale but for what it books;
  * 7. the crunch, against the study's table (a bank that sells and one that keeps everything, through a price fall);
- * 8. the review's mends: a reform divides the fund's package figures once, and its package interest is part of what it earns;
+ * 8. the review's mends: a reform divides the fund's package figures once, and its package interest is part of what it earns; a contract
+ *    freed while it owed is a claim on the pool, not a repayment at par; the laxity reads the twelve completed months;
  *    saves are SaveFileCheck's.
  */
 public final class PackageCheck {
@@ -146,6 +147,8 @@ public final class PackageCheck {
         LoanPackage.Book was, now;
         /** By package id: its contract's level payment per dollar first lent as the month opened, and what a dollar first lent owed when it closed (NaN: no contract). */
         final Map<Integer, Double> pays = new HashMap<>(), owesAfter = new HashMap<>();
+        /** By package id: what a dollar first lent on its contract owed when free() dropped it in the month while it still owed (LP1), NaN where it was not freed. */
+        final Map<Integer, Double> freedBy = new HashMap<>();
         final Map<Integer, LoanPackage.Sold> after = new HashMap<>();
         int dropped, droppedMortgages;
         /** What the packages dropped in the month held (their balance and claim on the pool as it opened). */
@@ -184,6 +187,7 @@ public final class PackageCheck {
                 }
                 HomeContracts.Contract c = contractOf(contracts, p);
                 owesAfter.put(p.id, c == null ? Double.NaN : c.owes);
+                if (p.kind != LoanPackage.Kind.CARDS) freedBy.put(p.id, contracts.freedOwes(p.kind == LoanPackage.Kind.INSURED, p.contract, p.month));
             }
             equity1 = bank.equity(); opening = bank.getOpeningEquity(); income = bank.getNetIncome(); capital = BankCheck.capitalMoved(bank);
             gains = bank.thisMonth(Bank.Line.PACKAGE_GAINS); servicing = bank.thisMonth(Bank.Line.SERVICING);
@@ -241,6 +245,8 @@ public final class PackageCheck {
 
         /** The package's claim on the home market's pool as the month's pool step found it: what it had there, and what of its loans left their contract in the month, at what a dollar then owed. */
         double claim(LoanPackage.Sold p) {
+            Double freed = freedBy.get(p.id);
+            if (freed != null && !freed.isNaN()) return p.inMarket + p.lent * freed;   // freed while it owed: all its loans went to the pool (LP1)
             Double owes = owesAfter.get(p.id);
             LoanPackage.Sold q = after.get(p.id);
             if (q == null || owes == null || owes.isNaN()) return p.inMarket;
@@ -961,6 +967,133 @@ public final class PackageCheck {
             close("the reloaded city reads the fund's package " + MENDS_FIGURES[i] + " as the reformed city had it", reloaded[i], after[i], newCent);
     }
 
+    /**
+     * 8. P1-2, a contract freed is not a contract repaid (LP1): the loans of the oldest uninsured contract a package is sold on lose every borrower before
+     * the month's payments, as a leaving does (the home capture the flows make, and the position gone from its cell: HouseholdBalance.carryTheFlows(),
+     * foldEmptyCells()), so free() drops the contract while it still owes. Its loans are the home market's pool's, so the package takes a claim on the
+     * pool and bears the pool's share of its losses as any other claim does, and is paid no par for it; the month's audit closes.
+     */
+    static void freedContract() {
+        System.out.println("--- 8. the review's mends: a contract freed is not a contract repaid ---");
+        Game g = SaveFileCheck.sellingCity("package-check-freed");
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HomeContracts contracts = hb.homeContracts();
+        double cent = MoneyAudit.CENT / g.getDenomination().getUnit();
+        LoanPackage.Sold oldest = null;
+        for (LoanPackage.Sold p : g.getBank().packages().packages()) {
+            HomeContracts.Contract c = contractOf(contracts, p);
+            if (p.kind == LoanPackage.Kind.UNINSURED && c != null && c.owes > 0 && c.left > 1 && (oldest == null || p.contract < oldest.contract)) oldest = p;
+        }
+        check("fixture: a package is sold on an uninsured contract that still owes and has payments left", oldest != null);
+        if (oldest == null) return;
+        int id = oldest.contract, month = oldest.month;
+        HomeContracts.Contract x = contracts.get(false, id);
+        double owesBefore = x.owes;
+        int leftBefore = x.left;
+        // Every position that carries a loan on it (or on an older contract, which free() would have to drop first) leaves its cell, its homes captured as a leaver's are.
+        int holders = 0, gone = 0;
+        double households = 0;
+        for (Household c : hb.cells()) {
+            for (java.util.Iterator<Map.Entry<Household.HomeKey, Household.HomePosition>> it = c.homes.entrySet().iterator(); it.hasNext(); ) {
+                Map.Entry<Household.HomeKey, Household.HomePosition> h = it.next();
+                Household.HomePosition pos = h.getValue();
+                if (h.getKey().insured() || pos.lent == null || pos.from > id) continue;
+                if (pos.lentOn(id) > 0) { holders++; households += c.households(); }
+                hb.captureOutboundHomes(h.getKey(), pos, c.households());
+                it.remove();
+                gone++;
+            }
+        }
+        check("fixture: households carried loans on contract " + id + " of month " + month + " in " + holders + " positions (" + households + " households), "
+                + gone + " positions in all left their cells", holders > 0);
+        Month m = new Month(g, true);
+        double freed = contracts.freedOwes(false, id, month);
+        check("fixture: free() dropped the contract while a dollar first lent on it owed " + freed + " (it owed " + owesBefore + " before the month's payment and had "
+                + leftBefore + " payments left)", freed > 0 && leftBefore > 1);
+        int on = 0, freedOnes = 0, lived = 0;
+        double worstClaim = 0, worstPrincipal = 0, worstLosses = 0, claims = 0, poolPaid = 0;
+        boolean claimStands = true;
+        double settled = m.settled(false), lost = Math.min(settled, m.written[0]);
+        for (LoanPackage.Sold p : m.was.live) {
+            Double f = m.freedBy.get(p.id);
+            if (p.kind != LoanPackage.Kind.UNINSURED || f == null || f.isNaN()) continue;
+            freedOnes++;
+            if (p.contract == id && p.month == month) on++;
+            LoanPackage.Sold q = m.after.get(p.id);
+            if (q == null) { claimStands = false; continue; }
+            lived++;
+            double share = m.share(p), schedule = p.lent * (p.owes - f);
+            claimStands &= q.inMarket > 0;
+            claims += q.inMarket;
+            poolPaid += q.principal - p.principal - schedule + q.losses - p.losses;
+            worstClaim = Math.max(worstClaim, Math.abs(q.inMarket - (m.claim(p) - share * settled)));            // it kept what the pool did not pay it
+            worstPrincipal = Math.max(worstPrincipal, Math.abs(q.principal - p.principal - schedule - share * (settled - lost)));   // principal: the schedule's cut and the pool's share, no par
+            worstLosses = Math.max(worstLosses, Math.abs(q.losses - p.losses - share * lost));                    // and the pool's share of its losses
+        }
+        System.out.printf("   the pool of uninsured loans for sale: %.6f before, %.6f settled, %.6f of it lost; the packages on freed contracts hold %.6f of it and were paid %.6f by it%n",
+                m.pool(false), settled, lost, claims, poolPaid);
+        check("fixture: a package was sold on the freed contract (" + on + " of them, " + freedOnes + " packages in all on freed contracts)", on > 0 && freedOnes >= on);
+        check("each of the " + freedOnes + " packages on a freed contract lives on with a claim on the pool (" + lived + " do): the dollars it first lent x what a dollar owed, less what the pool settled of its share (worst gap "
+                + worstClaim + ", in all " + claims + ")", claimStands && lived == freedOnes && claims > 10 * cent && worstClaim <= cent);
+        check("...and it was paid no par for those loans: its principal is the schedule's cut and the pool's share (worst gap " + worstPrincipal + ")", lived > 0 && worstPrincipal <= cent);
+        check("...it bears the pool's share of the losses, as any other claim does (the pool lost " + lost + " of what it settled in the month; worst gap " + worstLosses + ")", lived > 0 && worstLosses <= cent);
+        check("the month's money audit closes to the cent with a contract freed (residual " + m.residual + ")", Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize));
+    }
+
+    /** The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. */
+    static final int MONTHS = 15;
+
+    /**
+     * 8. P2-7, twelve completed months (LP1): the laxity a kind's loans are made at (lambda) is the share of the last twelve months' new loans that were sold.
+     * Played on for MONTHS months, the bank short of capital in two of every three, each month's uninsured loans and sales are read off the book's
+     * tallies, and lambda, read between one month and the next (before the next month's sale), is the sum of the last twelve completed months' sales
+     * over their loans.
+     */
+    static void twelveMonths() {
+        System.out.println("--- 8. the review's mends: twelve completed months ---");
+        Game g = SaveFileCheck.sellingCity("package-check-ring");
+        LoanPackage.Kind u = LoanPackage.Kind.UNINSURED;
+        List<double[]> played = new ArrayList<>();
+        int read = 0, apart = 0;
+        double worst = 0, worstApart = 0, got = 0, want = 0;
+        boolean closed = true;
+        int sellingMonths = 0;
+        for (int i = 0; i < MONTHS; i++) {
+            if (i % 3 != 2) {                                                    // short of capital (as sellingCity() leaves the bank): it sells below par to lend on; in the third month it is not, and sells none
+                Bank bank = g.getBank();
+                double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
+                bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));
+            }
+            Month m = new Month(g, i % 2 == 0);
+            closed &= Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize);
+            LoanPackage.Book b = g.getBank().packages();
+            played.add(new double[] {b.lentMonth(u), b.soldTo(u, LoanPackage.Buyer.FUND) + b.soldTo(u, LoanPackage.Buyer.ABROAD)});
+            if (played.get(i)[1] > 0) sellingMonths++;
+            int n = played.size(), year = LoanPackage.Book.YEAR;
+            if (n < year) continue;
+            double lent = 0, sold = 0, lentEleven = 0, soldEleven = 0;
+            for (int j = n - year; j < n; j++) {
+                lent += played.get(j)[0]; sold += played.get(j)[1];
+                if (j > n - year) { lentEleven += played.get(j)[0]; soldEleven += played.get(j)[1]; }
+            }
+            want = lent > 0 ? sold / lent : 0;
+            double eleven = lentEleven > 0 ? soldEleven / lentEleven : 0;
+            got = b.lambda(u);
+            read++;
+            worst = Math.max(worst, Math.abs(got - want));
+            if (Math.abs(want - eleven) > 1e-9) { apart++; worstApart = Math.max(worstApart, Math.abs(want - eleven)); }
+            System.out.printf("   month %d: uninsured lambda %.12f, the last twelve completed months' %.12f (the last eleven's %.12f)%n", g.getMonth(), got, want, eleven);
+        }
+        check("fixture: lambda was read after " + read + " months with twelve played, the uninsured loans sold in " + sellingMonths + " of the " + MONTHS + " (" + got + " of the last twelve months' loans)", read >= 3 && sellingMonths > 0 && sellingMonths < MONTHS && want > 0);
+        check("fixture: the share of the last twelve months and of the last eleven are apart in " + apart + " of the reads (by up to " + worstApart + "), so a read of eleven is told from one of twelve", apart > 0);
+        close("lambda, read between the months, is the last twelve completed months' sales over their loans (worst miss in " + read + " reads)", worst, 0, 1e-12);
+        LoanPackage.Book b = g.getBank().packages();
+        close("a copy of the book (as the save takes it) reads the same lambda: the ring and where it stands are saved as they are", b.forSave().lambda(u), b.lambda(u), 0);
+        HomeMarket.MonthContext context = new HomeMarket.MonthContext(g, HomeMarketCheck.marketOf(g).infos(g));
+        close("the home market reads the same twelve months at the top of the month (its approvals widened by 1 + LAX_VOLUME x lambda)", context.widen, 1 + LoanPackage.LAX_VOLUME * want, 1e-12);
+        check("the money audit closes to the cent in each of the " + MONTHS + " months", closed);
+    }
+
     public static void main(String[] args) {
         prices();
         Game selling = SaveFileCheck.sellingCity("package-check-selling");
@@ -976,6 +1109,8 @@ public final class PackageCheck {
         money(months, fall, fallen);
         crunch();
         mends();
+        freedContract();
+        twelveMonths();
         // saves are SaveFileCheck's (packagesCrossASave)
         System.out.println("PackageCheck: " + fails + " failures");
         System.exit(fails == 0 ? 0 : 1);
