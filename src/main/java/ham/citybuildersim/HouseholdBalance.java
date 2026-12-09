@@ -5954,6 +5954,26 @@ public class HouseholdBalance {
         });
     }
 
+    /** What the households owe on the loans of one contract kind (LP1), the HomeKey's insured flag, lost homes' debts included: a loan stays on its contract's side when its home is destroyed, as the packages sold on it do. */
+    public double homeLoanBalance(boolean insured) {
+        return sum(c -> {
+            double t = 0;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet())
+                if (e.getKey().insured() == insured) t += e.getValue().balance;
+            return t * c.households();
+        });
+    }
+
+    /** ...the part of it owed on homes that are gone (LP1): lostHomeBalance() of the loans of one contract kind. */
+    public double lostHomeBalance(boolean insured) {
+        return sum(c -> {
+            double t = 0;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet())
+                if (e.getKey().lost() && e.getKey().insured() == insured) t += e.getValue().balance;
+            return t * c.households();
+        });
+    }
+
     /**
      * The city's dollars first lent on each live contract of one kind (LP1), indexed from homeContracts().first(insured): every cell's
      * positions of the kind (the HomeKey's insured flag, the contract's own kind) times the cell's households, as homeMortgageBalance()

@@ -5377,11 +5377,13 @@ public class Game {
          * book, M2 and the interest split below all read it.
          */
         // ...and the loans on homes an estate, a leaver or a lender has for sale (HO1): owed until the home sells, so the bank's still.
-        double homeInsured = householdBalance.homeMortgageBalance(true) + getSectors().realEstate().homeMarket().cohortLoans(true);
-        double homeUninsured = householdBalance.homeMortgageBalance(false) + getSectors().realEstate().homeMarket().cohortLoans(false);
+        // By the contract's kind (LP1), what is owed on a home destroyed with them: the loan stays on the contract it was made on, whose packages the buyers hold.
+        double grossInsured = householdBalance.homeLoanBalance(true) + getSectors().realEstate().homeMarket().cohortLoans(true);
+        double grossUninsured = householdBalance.homeLoanBalance(false) + getSectors().realEstate().homeMarket().cohortLoans(false);
         // ...less what it sold as packages (LP1): the live packages' loans and their claims on the market's pool, the buyers' and no longer its own.
-        homeInsured = Math.max(0, homeInsured - bank.packages().soldBalance(LoanPackage.Kind.INSURED));
-        homeUninsured = Math.max(0, homeUninsured - bank.packages().soldBalance(LoanPackage.Kind.UNINSURED));
+        // Both are of the contracts' loans, so neither side is short of the other's; the floor at nothing is only a rounding guard.
+        double homeInsured = Math.max(0, grossInsured - bank.packages().soldBalance(LoanPackage.Kind.INSURED));
+        double homeUninsured = Math.max(0, grossUninsured - bank.packages().soldBalance(LoanPackage.Kind.UNINSURED));
         // ...and the cards it sold (LP1): a share of the card book, the buyers' and no longer its own.
         double families = Math.max(0, householdBalance.bookOwed() - bank.packages().soldBalance(LoanPackage.Kind.CARDS));
         bank.refresh(
@@ -5450,12 +5452,16 @@ public class Game {
             // settle (Debt.bankPrincipalPaid(), bankBook()).
             cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
-        // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it), and their home mortgages at their own weights (HO1).
-        double homeLost = householdBalance.lostHomeBalance();
+        // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it, insured or not), and their home mortgages at their own weights (HO1).
+        // LP1: the bank holds only the part of each kind it did not sell (held, of the kind's gross), so it weighs that part of what is owed on lost homes at RISK_HOUSEHOLD, and the rest of the kind at the kind's weight.
+        double heldInsured = grossInsured > 0 ? homeInsured / grossInsured : 0;
+        double heldUninsured = grossUninsured > 0 ? homeUninsured / grossUninsured : 0;
+        double lostInsured = householdBalance.lostHomeBalance(true) * heldInsured;
+        double lostUninsured = householdBalance.lostHomeBalance(false) * heldUninsured;
         bank.setWeightedBook(businessWeighted, cityWeighted,
-                (families + homeLost) * Bank.RISK_HOUSEHOLD
-                        + (homeUninsured - homeLost) * Bank.RISK_UNINSURED_MORTGAGE
-                        + homeInsured * Bank.RISK_INSURED_MORTGAGE);
+                (families + lostInsured + lostUninsured) * Bank.RISK_HOUSEHOLD
+                        + (homeUninsured - lostUninsured) * Bank.RISK_UNINSURED_MORTGAGE
+                        + (homeInsured - lostInsured) * Bank.RISK_INSURED_MORTGAGE);
         bank.setMortgageBook(mortgageFace, mortgageWeighted);
         bank.setHomeMortgageBook(homeInsured, homeUninsured);
         bank.setSectorLoans(loansBySector, interimBySector);
