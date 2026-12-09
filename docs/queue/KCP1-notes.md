@@ -205,6 +205,32 @@ Final checks, caused red/green evidence, unchanged eight-file default
 playtest trace proof, pick and review handoff are recorded here as completed.
 No 80-city ensemble is owed if the trace remains byte-identical.
 
+### Default trace: all eight raw CSVs identical
+
+The branch named `./batch-check.sh --here LongPlaytest` passed: **exit 0,
+suite OK / 1, Stale 0 firm**. Same JERUSALEM host, default seed/length,
+Earth/world files and hashes as the main baseline. Source checkpoint
+`c13337025` contains the final local gauge fix and Government law; later
+paper changes are tests only. Launcher PID 9532, MSYS PID 20122; its
+actual JVM chain was 26040 to 3852 to LongPlaytest 31220. Initial admission
+38.10%, script admission 39.37%. The run is closed. Its wrapper, suite and
+provenance are retained in `docs/studies/kcp1/checks/trace-branch*`.
+
+The helper ran `target/KCP1-compare-trace.py` on the closed, unmodified
+`target/KCP1-main-{bank,bonds,borrow,build,house,labour,month,pop}.csv` and
+corresponding `KCP1-branch` files. **All eight are byte-identical**, without
+normalization or excluded fields. Each byte count, both SHA-256 hashes,
+and first differing byte (-1 throughout) are committed in
+`docs/studies/kcp1/trace-proof/comparison.json` and `comparison.md`.
+No model/save file changed and no 80-city ensemble is owed.
+
+The untouched-main laptop comparison requested after the nightly started
+in separate worktree `cl-KCP1-main`, detached `b9c7f40bb`, through named
+`./batch-check.sh --here KeptCheck` with the same data. Launcher 31612,
+initial committed memory 42.91%; compile 92 s. It is independent of the
+branch and helper targets. Its construction section 41 and actual panel
+entry outcomes will be recorded after closure.
+
 ## For the manual
 
 No manual edit is part of KCP1. The intended fixes concern retained hidden
