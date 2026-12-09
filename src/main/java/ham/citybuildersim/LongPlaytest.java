@@ -5512,12 +5512,24 @@ public class LongPlaytest {
      *    no run explains - DM5's law, that what a mine moves is never built on a field
      *    again, where the next ring would move it. Any other move is flagged "a
      *    building on the map moved".
-     *  - THE RING. At the last window's last month, each use's mean distance from the
-     *    founding site in km, flagged when industry's is farther than the homes'
-     *    (Jerus, 2026-10-20: "residential in middle then industrial in the outer
-     *    rim, always"). Every box the map draws counts: each plan's, and since CL7
-     *    its band's packing at the city's edge, which the watch had never read
-     *    (seed 0's m4005: 104,580 houses at the rim, 30% of the drawn city).
+     *  - THE RING. At the last window's last month, flagged "industry stands in a ring
+     *    beyond the homes" when more than LAYOUT_RING_INDUSTRY_SHARE of industry's boxes
+     *    stand beyond the homes' edge, the LAYOUT_RING_HOMES_EDGE percentile of the
+     *    homes' band's distances from the founding site; and "industry stands in a rim
+     *    around the homes" when less than LAYOUT_RING_INDUSTRY_FLOOR of them stand
+     *    nearer than the homes' middle, their LAYOUT_RING_HOMES_MIDDLE percentile
+     *    (Jerus, 2026-10-20: "residential in middle then industrial in the outer rim,
+     *    always"; the rim inside the city's extent, REV-NRG1). Each
+     *    use's mean distance, the spread and the ring every LAYOUT_RING_EVERY months
+     *    are printed, read and not flagged. Every box the map draws counts: each
+     *    plan's, and since CL7 its band's packing at the city's edge, which the watch
+     *    had never read (seed 0's m4005: 104,580 houses at the rim, 30% of the drawn
+     *    city). WHY (NRG1, 2026-12-09): until NRG1 the flag was industry's mean
+     *    farther than the homes', which is not reality's law: a modern metro's industry
+     *    stands at or beyond its housing's mean distance, in sectors among it
+     *    (docs/queue/NRG1-notes.md). That test was a near tie whose sign followed the
+     *    path: red on 0.9.306's night (industry 56.52 km against the homes' 54.80, 16.1%
+     *    of industry beyond the edge) and green on 0.9.307's.
      *  - THE OLDEST WORKS. The industry boxes of the first window's first month that
      *    has any (the playtest's city has none at m1001), and how many stand where
      *    they stood at the last window's last month; flagged "an old works moved"
@@ -5589,6 +5601,8 @@ public class LongPlaytest {
     static double[] layoutRing;
     /** The same of the plans' boxes alone, the packing at the city's edge left out: the watch's count until CL7, for the report. */
     static double[] layoutRingPlans;
+    /** Every drawn box's km at the ring's month, sorted: {the homes' band, industry} (NRG1); null until then. */
+    static double[][] layoutSpread;
     /** The boxes the map's packing drew at the ring's month (CityMap.packedCounts(), less those with no ground): what the ring's packed boxes are held against in the report. */
     static long layoutPackedDrawn;
     static int layoutRingMonth;
@@ -5712,6 +5726,10 @@ public class LongPlaytest {
         try {
             CityMap m = g.getCityMap();
             if (layoutOldMonth != 0) layoutTrackLow(m);
+            if (month % LAYOUT_RING_EVERY == 0) {
+                layoutSnapshot(m);   // every district planned, as at a window's month
+                layoutRingsAt.add(layoutRingPhrase(m, month));
+            }
             if (w < 0) {
                 layoutPrev = null;
                 return;
@@ -6005,6 +6023,28 @@ public class LongPlaytest {
      * industry's 63.22), where the map drew homes at 73.41 against 65.79.
      */
     static double[] layoutRingOf(CityMap m, double[] plans) {
+        return layoutRingOf(m, plans, null);
+    }
+
+    /** Every drawn box's km from the founding site, a growing list a band (0 the homes' band, 1 industry, 2 the outer kinds): the spread the ring's means are of (NRG1). */
+    static final class RingKm {
+        final double[][] km = { new double[1024], new double[1024], new double[1024] };
+        final int[] n = new int[3];
+
+        void add(int band, double v) {
+            if (n[band] == km[band].length) km[band] = java.util.Arrays.copyOf(km[band], km[band].length * 2);
+            km[band][n[band]++] = v;
+        }
+
+        double[] sorted(int band) {
+            double[] s = java.util.Arrays.copyOf(km[band], n[band]);
+            java.util.Arrays.sort(s);
+            return s;
+        }
+    }
+
+    /** layoutRingOf, each drawn box's km also into `spread` when given. */
+    static double[] layoutRingOf(CityMap m, double[] plans, RingKm spread) {
         BuildingVisual.Type[] types = m.types();
         // 0-2 every box drawn, 3-5 the plans' alone.
         double[] dist = new double[6];
@@ -6028,6 +6068,7 @@ public class LongPlaytest {
                     double km = Math.hypot(tx + (b & 31) + bw / 2.0 - in.hubX, ty + ((b >> 5) & 31) + bh / 2.0 - in.hubY) * World.PLOT_M / 1000;
                     dist[band] += km;
                     n[band]++;
+                    if (spread != null) spread.add(band, km);
                     if (q >= CityMap.TILES) continue;
                     dist[3 + band] += km;
                     n[3 + band]++;
@@ -6050,6 +6091,53 @@ public class LongPlaytest {
 
     /** How many boxes each window's first month holds in the homes' band, in industry and in the outer kinds, one phrase a window: what the oldest works are read against. */
     static final List<String> layoutBandsAt = new ArrayList<>();
+    /** How many months apart the report reads the ring through the run, not only at its end (NRG1). */
+    static final int LAYOUT_RING_EVERY = 500;
+    /** The homes' band's outer edge for the ring: the distance from the founding site that nine boxes of the band in ten stand within (NRG1). */
+    static final double LAYOUT_RING_HOMES_EDGE = 0.9;
+    /** Industry is a ring outside the city when more than this share of its boxes stands beyond the homes' edge: a third, above every real metro's share found, Osaka's at most 23.6% (NRG1). */
+    static final double LAYOUT_RING_INDUSTRY_SHARE = 1.0 / 3;
+    /** The homes' band's middle for the rim: the distance from the founding site that half the band's boxes stand within (NRG1). */
+    static final double LAYOUT_RING_HOMES_MIDDLE = 0.5;
+    /** Industry is a rim around the homes when less than this share of its boxes stands nearer the founding site than the homes' middle: a quarter, under Osaka's least, 33.4% at its bands' edges (NRG1). */
+    static final double LAYOUT_RING_INDUSTRY_FLOOR = 0.25;
+
+    /** The homes' edge, km: the LAYOUT_RING_HOMES_EDGE percentile of the homes' band's boxes, sorted. */
+    static double layoutRingEdge(double[] homesSorted) {
+        return ringQuantile(homesSorted, LAYOUT_RING_HOMES_EDGE);
+    }
+
+    /** The share of industry's boxes standing beyond the homes' edge, farther from the founding site than it; both sorted km. */
+    static double layoutRingBeyond(double[] homesSorted, double[] industrySorted) {
+        return ringBeyond(industrySorted, layoutRingEdge(homesSorted));
+    }
+
+    /** The homes' middle, km: the LAYOUT_RING_HOMES_MIDDLE percentile of the homes' band's boxes, sorted. */
+    static double layoutRingMiddle(double[] homesSorted) {
+        return ringQuantile(homesSorted, LAYOUT_RING_HOMES_MIDDLE);
+    }
+
+    /** The share of industry's boxes standing nearer the founding site than the homes' middle; both sorted km. */
+    static double layoutRingInside(double[] homesSorted, double[] industrySorted) {
+        return ringBelow(industrySorted, layoutRingMiddle(homesSorted));
+    }
+
+    /** THE RING'S LAW, ITS OUTER ARM (NRG1): industry is a ring outside the city when more than LAYOUT_RING_INDUSTRY_SHARE of it stands beyond the homes' edge. */
+    static boolean layoutRingFlags(double beyondShare) {
+        return beyondShare > LAYOUT_RING_INDUSTRY_SHARE;
+    }
+
+    /** THE RING'S LAW, ITS INNER ARM (NRG1, REV-NRG1): industry is a rim around the homes when less than LAYOUT_RING_INDUSTRY_FLOOR of it stands nearer than their middle. */
+    static boolean layoutRimFlags(double insideShare) {
+        return insideShare < LAYOUT_RING_INDUSTRY_FLOOR;
+    }
+    /** The ring every LAYOUT_RING_EVERY months, one phrase each (every box drawn, then the plans' alone): the margin by month (NRG1). */
+    static final List<String> layoutRingsAt = new ArrayList<>();
+
+    static String layoutRingPhrase(CityMap m, int month) {
+        double[] plans = new double[6], r = layoutRingOf(m, plans);
+        return String.format("m%d %.2f / %.2f (plans %.2f / %.2f)", month, r[0], r[2], plans[0], plans[2]);
+    }
 
     static String layoutBandsOf(CityMap m, int month, Map<Long, LayoutSnap> now) {
         BuildingVisual.Type[] types = m.types();
@@ -6125,13 +6213,27 @@ public class LongPlaytest {
     static void layoutFinish(Game g, CityMap m, int month, Map<Long, LayoutSnap> now) {
         layoutRingMonth = month;
         layoutRingPlans = new double[6];
-        layoutRing = layoutRingOf(m, layoutRingPlans);
+        RingKm spread = new RingKm();
+        layoutRing = layoutRingOf(m, layoutRingPlans, spread);
+        layoutSpread = new double[][] { spread.sorted(0), spread.sorted(1) };
         int[] pk = m.packedCounts();
         layoutPackedDrawn = pk[0] - pk[2];
-        if (layoutRing[3] > 0 && layoutRing[1] > 0 && layoutRing[2] > layoutRing[0]) {
-            flag(month, "industry stands farther out than the homes", String.format("m%d: industry %.2f km from the founding site (%.0f boxes),"
-                    + " the homes' band %.2f km (%.0f), the outer kinds %.2f km (%.0f)", month, layoutRing[2], layoutRing[3],
-                    layoutRing[0], layoutRing[1], layoutRing[4], layoutRing[5]), layoutRing[2] - layoutRing[0]);
+        double[] homes = layoutSpread[0], industry = layoutSpread[1];
+        if (homes.length > 0 && industry.length > 0) {
+            double edge = layoutRingEdge(homes), beyond = layoutRingBeyond(homes, industry);
+            if (layoutRingFlags(beyond)) {
+                flag(month, "industry stands in a ring beyond the homes", String.format("m%d: %.1f%% of industry (%,d boxes) beyond %.2f km, the homes' band's"
+                        + " %.0fth percentile (%,d boxes); the means: industry %.2f km from the founding site, the homes' band %.2f, the outer kinds %.2f (%.0f)",
+                        month, 100 * beyond, industry.length, edge, 100 * LAYOUT_RING_HOMES_EDGE, homes.length, layoutRing[2], layoutRing[0],
+                        layoutRing[4], layoutRing[5]), beyond);
+            }
+            double middle = layoutRingMiddle(homes), inside = layoutRingInside(homes, industry);
+            if (layoutRimFlags(inside)) {
+                flag(month, "industry stands in a rim around the homes", String.format("m%d: %.1f%% of industry (%,d boxes) nearer than %.2f km, the homes' band's"
+                        + " %.0fth percentile (%,d boxes); the means: industry %.2f km from the founding site, the homes' band %.2f, the outer kinds %.2f (%.0f)",
+                        month, 100 * inside, industry.length, middle, 100 * LAYOUT_RING_HOMES_MIDDLE, homes.length, layoutRing[2], layoutRing[0],
+                        layoutRing[4], layoutRing[5]), inside);
+            }
         }
         if (layoutOldMonth == 0) return;
         for (Map.Entry<Long, long[]> e : layoutOldBoxes.entrySet()) {
@@ -6223,7 +6325,7 @@ public class LongPlaytest {
         String ring = layoutRing == null ? "not reached"
                 : String.format("m%d, mean km from the founding site: homes' band %.2f (%,.0f boxes), industry %.2f (%,.0f), the outer kinds %.2f (%,.0f) - industry %s",
                 layoutRingMonth, layoutRing[0], layoutRing[1], layoutRing[2], layoutRing[3], layoutRing[4], layoutRing[5],
-                layoutRing[2] > layoutRing[0] ? "FARTHER than the homes'" : "no farther than the homes'")
+                layoutRing[2] > layoutRing[0] ? "farther than the homes' (a reading since NRG1, no finding)" : "no farther than the homes'")
                 + " (boxes at the windows' first months, homes' band / industry / outer: " + String.join(", ", layoutBandsAt) + ")";
         String old = layoutOldMonth == 0 || layoutRing == null ? "not measured (no industry on the map at a window's first month before the last window)"
                 : String.format("%,d of %,d industry box(es) of m%d stand where they stood at m%d (%,d of %,d in the types whose district count held;"
@@ -6241,8 +6343,59 @@ public class LongPlaytest {
             out.add(String.format("  ...of it packed at the city's edge: %,d box(es) of the %,d the map's packing drew - the homes' band %,d at %.2f km, industry %,d at %.2f,"
                     + " the outer kinds %,d at %.2f; the plans' boxes alone (the watch's count until CL7): the homes' band %.2f (%,.0f), industry %.2f (%,.0f), the outer kinds %.2f (%,.0f)",
                     nOf[0] + nOf[1] + nOf[2], layoutPackedDrawn, nOf[0], kmOf[0], nOf[1], kmOf[1], nOf[2], kmOf[2], p[0], p[1], p[2], p[3], p[4], p[5]));
+            // NRG1: the margin by window, and the spread the means are of.
+            out.add("  ...the ring every " + LAYOUT_RING_EVERY + " months, homes' band / industry km, every box drawn (the plans' alone): " + String.join(", ", layoutRingsAt));
+            if (layoutSpread != null && layoutSpread[0].length > 0 && layoutSpread[1].length > 0) {
+                double[] h = layoutSpread[0], ind = layoutSpread[1];
+                double beyond = layoutRingBeyond(h, ind), inside = layoutRingInside(h, ind);
+                out.add(String.format("  ...the spread at m%d, km at the 10th / 25th / 50th / 75th / 90th percentile: the homes' band %s, industry %s; industry nearer than the homes'"
+                        + " %.0fth percentile, their middle, %.1f%% (a rim under %.0f%%: %s), beyond their %.0fth percentile, the ring's edge, %.1f%% (a ring past %.0f%%: %s);"
+                        + " an industry box farther out than a box of the homes' band in %.1f%% of pairs", layoutRingMonth, ringQuantiles(h), ringQuantiles(ind),
+                        100 * LAYOUT_RING_HOMES_MIDDLE, 100.0 * inside, 100 * LAYOUT_RING_INDUSTRY_FLOOR, layoutRimFlags(inside) ? "A RIM" : "no rim",
+                        100 * LAYOUT_RING_HOMES_EDGE, 100.0 * beyond, 100 * LAYOUT_RING_INDUSTRY_SHARE, layoutRingFlags(beyond) ? "A RING" : "no ring",
+                        100.0 * ringFarther(ind, h)));
+            }
         }
         return out;
+    }
+
+    /** The value at quantile q of a sorted array (the nearest rank). */
+    static double ringQuantile(double[] sorted, double q) {
+        return sorted[Math.min(sorted.length - 1, Math.max(0, (int) Math.ceil(q * sorted.length) - 1))];
+    }
+
+    static String ringQuantiles(double[] sorted) {
+        return String.format("%.2f / %.2f / %.2f / %.2f / %.2f", ringQuantile(sorted, 0.1), ringQuantile(sorted, 0.25), ringQuantile(sorted, 0.5),
+                ringQuantile(sorted, 0.75), ringQuantile(sorted, 0.9));
+    }
+
+    /** The share of a sorted array strictly below x. */
+    static double ringBelow(double[] sorted, double x) {
+        int i = java.util.Arrays.binarySearch(sorted, x);
+        if (i < 0) return (-i - 1) / (double) sorted.length;
+        while (i > 0 && sorted[i - 1] == x) i--;
+        return i / (double) sorted.length;
+    }
+
+    /** The share of a sorted array strictly above x. */
+    static double ringBeyond(double[] sorted, double x) {
+        int i = java.util.Arrays.binarySearch(sorted, x);
+        if (i < 0) return (sorted.length - (-i - 1)) / (double) sorted.length;
+        while (i < sorted.length - 1 && sorted[i + 1] == x) i++;
+        return (sorted.length - 1 - i) / (double) sorted.length;
+    }
+
+    /** The share of pairs (a, b), a from `a` and b from `b`, both sorted, with a farther than b, a tie counted half. */
+    static double ringFarther(double[] a, double[] b) {
+        double sum = 0;
+        int lo = 0, hi = 0;
+        for (double x : a) {
+            while (lo < b.length && b[lo] < x) lo++;
+            if (hi < lo) hi = lo;
+            while (hi < b.length && b[hi] <= x) hi++;
+            sum += lo + (hi - lo) / 2.0;
+        }
+        return sum / ((double) a.length * b.length);
     }
 
     /**
