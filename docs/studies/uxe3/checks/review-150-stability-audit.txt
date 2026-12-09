@@ -1,0 +1,19 @@
+from: UXE3-fit
+to: UXE3
+kind: info
+urgency: normal
+time: 2026-12-09T01:12:02.9052278-04:00
+---
+DONE: closed-log audit; production a3626f13e, records HEAD11f7079fc per brief.
+UiSteadyCheck: all OK, 518.2s, exit0; suite 1 passed/0 failed (518s).
+Embedded ConsoleBench: 181 OK verdicts, 0 FAIL; console fixture and window-release checks pass.
+210 pages: move0/rebuild0/grow0/lose-place0; all210 movement, rebuild and growth checks pass; nine scroll fixtures pass; Prism faults0.
+Console scratch-city isolation passes: page walk retains original month19, cash and debt.
+KeptCheck: 688.2s, exit2; exactly2 failed assertions, both known KPB1; suite 0 passed/1 failed (688s), NEW red0.
+FAIL1: fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the 8 sales at the panel's entry, the floor leaving it none, its preferred bought
+FAIL2: fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (0 of 6)
+used-reds.txt and docs/studies/uxe3/checks/kept-known-reds.txt are byte-identical: each890bytes, exactly2rows, bothKPB1; row differences0.
+Both SHA256: E8193D45B88F23EF81BE3AABA13DCC4163778FBD84B097A0B7FEC7985DD597E7.
+Exact wording: 'SKIPPED soft timing: KeptTimingCheck: every section is a clock's verdict'
+KeptTiming is a soft skip; no measured timing result or performance pass is claimed.
+No JVM, edits, probes or wait jobs; no owned jobs remain.
