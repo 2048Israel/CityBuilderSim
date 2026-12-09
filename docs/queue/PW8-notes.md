@@ -990,3 +990,74 @@ CSV to PW8c's and MA3f's.
 The reading mailed (06:12): the rent hypothesis holds, and PW8's faster growth is the real law. The utility's margin
 is real but small. The broke treasury is the test player's wealth rule, which counts the reserves and the fund at
 market and gives the taxes away while the treasury's own cash is nil. Why PW8's vault fills is not traced.
+
+## 16. YTR1 folded in (the orchestrator's call of 06:13), and the readings
+
+**The fold.** Only the playtest uses `GovernmentPlayer`: LongPlaytest's run loop, `runPlayer`, and the ensemble through
+it. Game never calls it, and no player can switch it on. The fix reads the treasury's own position, `positionYears()`:
+- the treasury's cash, plus the fund's cash and its holdings at book (`fundHoldingsAtBook()`), less the debt
+  GovernmentView counts, over the year's revenue;
+- the vault's foreign reserves left out, since they are the reserves, not money the treasury can spend;
+- and nothing given back while the cash is under `CASH_MONTHS` (1) of `Game.monthOfSpending()`, the month of net cash
+  flows Canada's Department of Finance holds.
+
+The fund at book:
+- each company's shares at the lower of the register's fair value (`Exchange.fair()`) and the fund's mark;
+- the bonds as held and the preferred at par;
+- the warrants at nothing.
+
+The fund keeps no cost for its shares. The register's fair value is the nearest it has to a book, and the lower of book
+and market is the prudent count. The warrants came free with the preferred, and it is their mark that spiked.
+
+`GovernmentPlayerCheck`'s new section causes the three readings that misled the old rule:
+- a full vault with no cash cuts no tax;
+- the fund's cash alone gives nothing back until the treasury holds its month;
+- a rescue struck at 1e-12 puts 3.88e12 of warrants on the premise, and the position counts none of them.
+
+With the old rule put back the check is red on 13 lines.
+
+**WRT1, sized.** The quote is `Game.fundWarrantsValue()`, `bank.warrantValue()` at the bank's mark. `Bank.issuePreferred()`
+gives the fund WARRANT_SHARE x par / last month's price shares, valued undiluted. So a rescue bought near the bank's floor
+price (4.69e-11 at m390 in seed 10) gives a count out of all proportion to the bank's 3.2e6 shares. Queued in the ship file.
+
+**(a) LongPlaytest, the folded tree.** It passes on the box and on the laptop, its findings "Nothing":
+- the median modern year 1.65% (laptop 1.66%), 1999-2024 at 1.31-2.29%, none past 8.71%;
+- 1910 0.23%, 1920 0.46%, 1930 0.37%.
+
+The city escapes the trap:
+- 4,338 people at m263, then 9,797 at m604 with $24.9M in the treasury;
+- 22,549 at m754, 45,877 at m1060, 132,354 at m1307 (the two machines alike to here);
+- 3,782,229 at the end on the box, and 3,125,631 on the laptop.
+
+The red run held at 7,000-8,000 people from m601 to m1603 and ended at 33,507. Main's ended at 1,386,345.
+
+**(b) PW8 with the fold against main with the fold alone**: 16 AUTO2 seeds to m1200, both on the laptop. The
+control is main 5cd5e72ee with the same `GovernmentPlayer` copied in. The 21:24 rule fails no month in m480-m1199. The
+lowest ratio is 1.027 at m972, and the lowest t +0.08.
+
+| | m480 | m600 | m720 | m840 | m960 | m1080 | m1199 |
+|---|---|---|---|---|---|---|---|
+| ratio | 1.28 | 1.12 | 1.28 | 1.17 | 1.03 | 1.08 | 1.12 |
+| t | +2.19 | +0.63 | +1.04 | +0.58 | +0.10 | +0.22 | +0.32 |
+
+**(c) Main with the fold against main**: the control is MA3f, main's 80's seeds 0-15, run on the box. The rule fails
+no month. The lowest ratio is 0.860 at m819, and the lowest t -0.52.
+
+| | m480 | m600 | m720 | m840 | m960 | m1080 | m1199 |
+|---|---|---|---|---|---|---|---|
+| ratio | 0.99 | 0.98 | 0.90 | 0.87 | 0.97 | 0.97 | 0.96 |
+
+**The broke share**, the months m400-m840 with the treasury's cash under 100, over the 16 seeds:
+- main 0.12, with seed 1 at 0.72 and seed 15 at 0.52;
+- main with the fold 0.01;
+- PW8 with the fold 0.02, its highest seed 10's 0.15.
+
+**The harnesses that play the player.** BondPremiumCheck, GroundSkipCheck, HousingDoorCheck, OrderDoorCheck and
+Village1900Check pass on the laptop. CreditCrunchCheck's section 4 is red on one fixture line, "the hand order has actual
+replacement demand from removed homes", alike on the box and the laptop:
+- the seed-13 town ends the crunch short of homes (m270: 595 households, 444 homes, 161 doubled up);
+- the doors the fixture retires fall short of the order's 378 (6 Low-Rise Apartments of 63);
+- the lender passes 4 of the 6 on the twin, so main's two CCF1 lines pass.
+
+Main with the fold alone ends at 625, 463 and 212 and passes whole. This is CCF1's case: section 4 hangs on the town's
+homes balance. Filed under CCF1 in the ship file, as MA3's two lines were.
