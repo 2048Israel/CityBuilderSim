@@ -615,6 +615,32 @@ This is a bounded reference inspection, not a formal proof about computed
 reflection. No additional affected harness entry was identified. The full
 normal KeptCheck remains running; its final verdict is still required.
 
+The full ordinary-city run then found a new owned red, not a pass: before
+section 71's paper at **m2853**, its household endowment window has before
+24,515,943,445,897.637, after 2,387,861,269,590,739, declared own
+2,363,345,326,144,842, residual **-0.5**, moved **0**. The existing
+household `moved()` excludes own, so the original cent-or-relative test
+correctly rejects this window. The half-unit is one ULP at the closing
+balance, consistent with distribution/reaggregation rounding; the log
+does not establish exactly which summation introduced it. It is not
+waived, admitted or hidden by a changed tolerance.
+
+Preserved the actual context as `checks/p1-own-only-red.txt` and the full
+partial original as `target/KCP1-p1-full-red-live.log`. At 09:55, verified
+the exact owned AllChecks PID 29020, creation 08:41:52.525050, parent 22168
+(`batch-check.sh KeptCheck`), then stopped only that tree; children
+10004/29028/26108 closed. The wrapper completed Stale 0 firm / 257 soft
+and exited 1 for its deliberately incomplete summary. Stop/ownership
+records are retained beside the excerpt. This is not a full suite verdict.
+
+★ Change the household fixture's funding route to a genuinely funded
+internal payer transfer, with real prefunding/debit cash legs and explicit
+bookings. Keep household moved/relative/cent rules intact; do not merely
+relabel own as a payment or add a residual correction. Add a high-scale
+control after the existing scarcity/loss/sale/control premises, so it
+cannot make those premises disappear. The helper is implementing this
+check-only route; the box now reports free for its focused and full reruns.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
