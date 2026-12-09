@@ -804,6 +804,15 @@ public class Forms1900Check {
         return t;
     }
 
+    /** PW8: the homes' power the settled cells were handed: each standing cell's settled bill (HomePower.settled()). */
+    static double cellsPower(Game g) {
+        double t = 0;
+        for (Household c : g.getHouseholdBalance().cells()) {
+            if (!c.isEmpty()) t += g.getHomePower().settled().getOrDefault(c.key(), 0.0);
+        }
+        return t;
+    }
+
     /** The home fuel bill the settled cells were handed: each row's part, by the people in the cells that settle (a cell under HouseholdBalance.EMPTY_CELL households settles nothing), as the balance splits a row's fees. */
     static double homeFuelSettled(Game g) {
         HouseholdAccounts books = g.getHouseholds();
@@ -963,14 +972,19 @@ public class Forms1900Check {
         same("the bill is the two sales' values on Retail's statement, to the bit", bill, soldValue(shop, Good.JET) + soldValue(shop, Good.THERMAL_COAL));
         same("the month after, the households' home fuel bill is the sale's, to the bit", hb.getHomeFuel(), bill);
         check("...and the twin pays none", ht.getHomeFuel() == 0 && ht.getRowHomeFuel(0) == 0);
-        near("their expenses rise by the bill over the twin", hb.getSpending() - ht.getSpending(), bill, 1e-9);
+        // PW8: a lamp-lit home pays no power (HomePower bills the electrified share), so the twin, on the grid, pays the homes' power
+        // and the town on lamp oil none: the expenses differ by the fuel bill less that power.
+        final double powerOff = ht.getPower() - hb.getPower();
+        check("fixture (PW8): the twin on the grid pays the homes' power and the lamp-lit town none", ht.getPower() > 0 && hb.getPower() == 0,
+                String.format("twin %.9g, lamp-lit %.9g", ht.getPower(), hb.getPower()));
+        near("their expenses rise by the bill over the twin, less the power the lamp-lit homes do not pay", hb.getSpending() - ht.getSpending(), bill - powerOff, 1e-9);
         near("...the sale is a line of its own and not shopping as well: the shopping is the twin's, the shop's sales less the lamp oil and coal", hb.getShopping(), ht.getShopping(), 1e-9);
         check("...the twin's other lines being equal: wages, rent, healthcare, tuition, fares, fuel, interest and the bank's fee",
                 hb.getWages() == ht.getWages() && hb.getRent() == ht.getRent() && hb.getHealthcare() == ht.getHealthcare()
                         && hb.getTuition() == ht.getTuition() && hb.getFares() == ht.getFares() && hb.getFuel() == ht.getFuel()
                         && hb.getInterest() == ht.getInterest() && hb.getAccountFees() == ht.getAccountFees(),
                 String.format("wages %.9g/%.9g, rent %.9g/%.9g, fuel %.9g/%.9g", hb.getWages(), ht.getWages(), hb.getRent(), ht.getRent(), hb.getFuel(), ht.getFuel()));
-        near("...so the saving falls by the bill: the cash they spent is gone from it", ht.getNetSaving() - hb.getNetSaving(), bill, 1e-9);
+        near("...so the saving falls by the bill, less that power: the cash they spent is gone from it", ht.getNetSaving() - hb.getNetSaving(), bill - powerOff, 1e-9);
 
         double parts = 0, doors = 0;
         for (int r = 0; r < hb.getRowCount(); r++) {
@@ -993,8 +1007,10 @@ public class Forms1900Check {
         }
         check("it is paid out of the waterfall like the clinic's fee and the drivers' fuel: each row's fees settled include it, to the bit", waterfall);
         double settled = homeFuelSettled(both);
-        near("...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people)",
-                fixedBills(both) - fixedBills(twin), settled, 1e-6);
+        // PW8: to a part in a thousand, not to the bit. The settlement shares a cell's power bill over the families' count
+        // (Game.housingCellCount), and that is not the cell's households to the bit; the gap was 9e-5 of the figure here.
+        near("...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people), less the homes' power the twin's cells were handed (to a part in a thousand)",
+                fixedBills(both) - fixedBills(twin), settled - (cellsPower(twin) - cellsPower(both)), 1e-3);
         check("...which is nearly all of it: a cell too small to settle (HouseholdBalance.EMPTY_CELL) takes its part of the row's fees with it, as it does the drivers'",
                 settled > 0.9 * bill && settled <= bill * (1 + 1e-9), String.format("%.6f of %.6f", settled, bill));
 

@@ -624,3 +624,39 @@ With the seam off (`drawScale` returning 1), 5 lines are red: (b) twice, (c), (d
 500.9 kWh a month at full against the series' 45.6.
 - The homes' power was 0.59% of the households' spending in that month with the seam off, and 0.094% with it on.
 - The two villages are not one path: 1,083 homes with the seam off, 1,663 with it on.
+
+### The pick at 39d649b7c, and its reds
+
+The pick is ALL, 317 harnesses on the box: exit 4, three harnesses NEW red. The rest of the reds are main's, by
+`docs/notes/gate.txt` and `docs/notes/known-reds.txt`.
+
+- **SectorPictureCheck 3, the big city:** "the store-gap fixture has a drawn goods feed with named home sellers", none.
+  The fold moves the big city's path, and it passes at cb34e02df, before the fold. The fixture is restated across the
+  cities: each city runs it where it has such a feed and notes where it has none, and one line asserts that a city had
+  one. On the laptop the young town caused it (Automotive, Fabricated steel) and the big city had none.
+- **Forms1900Check 14, three lines:** the expenses, the saving and the cells' fixed bills, −1.16 against the home fuel's
+  0.58. The twin, its lamp share 0, is on the grid, and since PW8 its households pay the homes' power; the lamp-lit
+  town pays none. Restated:
+  - the expenses and the saving rise by the bill, less the power the lamp-lit homes do not pay;
+  - the fixed bills rise by the bill the settled cells were handed, less the difference in the cells' settled power
+    bills, to a part in a thousand. The settlement shares a cell's bill over the families' count
+    (`Game.housingCellCount`), which is not the cell's households to the bit: the gap was 9e-5 of the figure;
+  - a fixture line: the twin pays the homes' power and the lamp-lit town none.
+- **AuctionCheck 7, two lines, main's:** "...so a two-year sale opens a NEW line" and "...a piece more, the old line not
+  touched, and the new one is the benchmark now". Main 5cd5e72ee (0.9.305) fails them word for word on the laptop.
+  AuctionCheck is nightly, so no pick had run it. A probe on main, the lineup city and section 7 alone:
+  - at m61 the bank has room for 22,255 of the city's paper, so HF1's `handRoom` hands nothing;
+  - by m63 its equity has fallen from 934.8 to 492.9 and its room to 0;
+  - the two-year sale past the edge, at m64, opens a new line but draws 84.1 of the 253.6 asked at a stop of 4.35%,
+    and the short quote books nothing (its face 0).
+  Queued as AUL1, the two lines in the ship file's known reds.
+
+**The playtest with the fold, on the box.** LongPlaytest passes:
+- the median modern year is 2.79%, in the 1-4% band;
+- 1910 is 0.38%, 1920 0.73% and 1930 0.57%; the box's 18:18 run, before (b) and the fold, had 8.01% in 1930 and a
+  median of 2.57%;
+- the final population is 1,666,437, and its findings are "Nothing".
+
+A laptop run of the fold is void: its classes were copied from a `target/classes` the mutation run had left with
+`drawScale` returning 1, and it matched the control's 6.18% median to the digit. A batch-check that mutates leaves the
+classes mutated until the next compile.

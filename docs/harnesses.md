@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-08 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,512 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,514 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -16190,7 +16190,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L354 a foreign sum is not the city's and stays
   - L355 read twice is read once, and no sentence is none
 
-## Forms1900Check.java - 172 labelled assertions
+## Forms1900Check.java - 173 labelled assertions
 
 > The farm's horses, the factory's steam, road freight's horse and wagon and the homes' lamp oil and coal, as forms a share of a sector or of the homes runs.
 > 
@@ -16331,68 +16331,69 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L756 11. the money adds up with the carts carrying every bulk tonne: the audit closed every month**
   - L764 the month's money audit closes in each of
   - L765 ...the carts having run in each of them: teams hired and crops drawn
-- **L822 12. a lamp-lit home buys lamp oil: JET drawn on Retail's books and sold at the pump's rule, the bill the sale's value exactly**
-  - L828 fixture: a town with a grocery and homes, the fuel duty on, and no share set: nothing struck
-  - L844 fixture: the month had homes to light and the shop sold them lamp oil
-  - L846 the JET Retail sold to the households is the homes x LAMP_OIL_LITRES_A_HOME_MONTH
-  - L847 ...which is what HomeFuel struck
-  - L848 ...and no coal was asked, drawn or sold
-  - L851 Retail's statement books the sale: JET sold, a value inside what it sold the households
-  - L853 the bill the households are charged is the sale's value, exactly (the fuel duty, on for the petrol, is not in it)
-  - L854 Retail paid for the lamp oil at wholesale, on its own books: its purchase of JET is what the draw cost
-  - L855 ...and what it paid the world is what its statement books abroad
-  - L856 ...the town having no refinery, the world sold it all
-  - L858 the price a litre is the pump's rule on its own wholesale: pumpPrice(wholesale, the sales rate)
-  - L860 ...a margin over what it cost
-  - L864 at a lamp share of one half the litres a home are half: LAMP_OIL_LITRES_A_HOME_MONTH / 2
-  - L866 the model asks lampShare x homes x LAMP_OIL_LITRES_A_HOME_MONTH of lamp oil
-  - L874 a share past 1 reads 1, below 0 reads 0, and not a number reads 0
-  - L875 ...and homes that are not a number, or below 0, ask for nothing
-  - L879 with the share back at 0 the held sale is cleared at the next strike and nothing more is sold
-  - L883 ...and the month after, Retail's statement books none
-- **L888 13. a stove-heated home buys coal: THERMAL_COAL drawn and sold the same way, the city's own stock first**
-  - L899 fixture: the month had homes to heat and the shop sold them coal
-  - L900 the THERMAL_COAL Retail sold to the households is the homes x COAL_TONNES_A_HOME_MONTH
-  - L901 ...which is what HomeFuel struck
-  - L902 ...and no lamp oil was asked, drawn or sold
-  - L905 Retail's statement books the sale: coal sold, a value inside what it sold the households
-  - L906 the bill the households are charged is the sale's value, exactly
-  - L907 Retail's purchase of coal is what the draw cost
-  - L908 ...and what it paid the world is what its statement books abroad: the draw's imported part is the bill's
-  - L909 ...the town having no coal mine, the world sold it all
-  - L910 the price a tonne is the pump's rule on its own wholesale
-  - L914 at a coal share of one half the tonnes a home are half: COAL_TONNES_A_HOME_MONTH / 2
-  - L915 the model asks coalShare x homes x COAL_TONNES_A_HOME_MONTH of coal
-  - L920 fixture: the city has a sector that makes coal
-  - L927 the coal is all supplied: the tonnes sold are the tonnes asked
-  - L928 the city's own coal went first: the maker's stock is drawn to nothing
-  - L929 ...at the local price, and the rest from the world at the import price
-  - L930 ...so the imported part is only the world's tonnes
-  - L931 ...and the bill is more than the cost (the pump's margin)
-  - L933 and nothing asked draws, books and returns nothing
-- **L938 14. the households pay it: in their expenses, by the doors, out of the cells' cash like the drivers' fuel**
-  - L954 fixture: the first month sold both goods and struck a bill
-  - L956 the households are told it next month, as the drivers' fuel is: their books show none yet, and spend what the twin does
-  - L963 the bill is the two sales' values on Retail's statement, to the bit
-  - L964 the month after, the households' home fuel bill is the sale's, to the bit
-  - L965 ...and the twin pays none
-  - L966 their expenses rise by the bill over the twin
-  - L967 ...the sale is a line of its own and not shopping as well: the shopping is the twin's, the shop's sales less the lamp oil and coal
-  - L968 ...the twin's other lines being equal: wages, rent, healthcare, tuition, fares, fuel, interest and the bank's fee
-  - L973 ...so the saving falls by the bill: the cash they spent is gone from it
-  - L980 the rows' parts add to the bill
-  - L985 each row pays its share of the doors, the doors the rent is split by
-  - L986 ...the orphans and the prisoners, who have no door, pay none
-  - L988 ...and the homes the month was struck for are about the doors the books split it by (the same count, a few weeks on)
-  - L994 it is paid out of the waterfall like the clinic's fee and the drivers' fuel: each row's fees settled include it, to the bit
-  - L996 ...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people)
-  - L998 ...which is nearly all of it: a cell too small to settle (HouseholdBalance.EMPTY_CELL) takes its part of the row's fees with it, as it does the drivers'
-  - L1006 with both shares back at 0 the sale is cleared at the next strike
-  - L1010 ...and the month after, the households pay none and their books hold none
-- **L1015 15. the money adds up with the homes buying lamp oil and coal: the audit closed every month**
-  - L1030 the month's money audit closes in each of
-  - L1031 ...the homes having bought both goods in each of them
-  - L1032 ...and the households having paid it in each month after the first
+- **L831 12. a lamp-lit home buys lamp oil: JET drawn on Retail's books and sold at the pump's rule, the bill the sale's value exactly**
+  - L837 fixture: a town with a grocery and homes, the fuel duty on, and no share set: nothing struck
+  - L853 fixture: the month had homes to light and the shop sold them lamp oil
+  - L855 the JET Retail sold to the households is the homes x LAMP_OIL_LITRES_A_HOME_MONTH
+  - L856 ...which is what HomeFuel struck
+  - L857 ...and no coal was asked, drawn or sold
+  - L860 Retail's statement books the sale: JET sold, a value inside what it sold the households
+  - L862 the bill the households are charged is the sale's value, exactly (the fuel duty, on for the petrol, is not in it)
+  - L863 Retail paid for the lamp oil at wholesale, on its own books: its purchase of JET is what the draw cost
+  - L864 ...and what it paid the world is what its statement books abroad
+  - L865 ...the town having no refinery, the world sold it all
+  - L867 the price a litre is the pump's rule on its own wholesale: pumpPrice(wholesale, the sales rate)
+  - L869 ...a margin over what it cost
+  - L873 at a lamp share of one half the litres a home are half: LAMP_OIL_LITRES_A_HOME_MONTH / 2
+  - L875 the model asks lampShare x homes x LAMP_OIL_LITRES_A_HOME_MONTH of lamp oil
+  - L883 a share past 1 reads 1, below 0 reads 0, and not a number reads 0
+  - L884 ...and homes that are not a number, or below 0, ask for nothing
+  - L888 with the share back at 0 the held sale is cleared at the next strike and nothing more is sold
+  - L892 ...and the month after, Retail's statement books none
+- **L897 13. a stove-heated home buys coal: THERMAL_COAL drawn and sold the same way, the city's own stock first**
+  - L908 fixture: the month had homes to heat and the shop sold them coal
+  - L909 the THERMAL_COAL Retail sold to the households is the homes x COAL_TONNES_A_HOME_MONTH
+  - L910 ...which is what HomeFuel struck
+  - L911 ...and no lamp oil was asked, drawn or sold
+  - L914 Retail's statement books the sale: coal sold, a value inside what it sold the households
+  - L915 the bill the households are charged is the sale's value, exactly
+  - L916 Retail's purchase of coal is what the draw cost
+  - L917 ...and what it paid the world is what its statement books abroad: the draw's imported part is the bill's
+  - L918 ...the town having no coal mine, the world sold it all
+  - L919 the price a tonne is the pump's rule on its own wholesale
+  - L923 at a coal share of one half the tonnes a home are half: COAL_TONNES_A_HOME_MONTH / 2
+  - L924 the model asks coalShare x homes x COAL_TONNES_A_HOME_MONTH of coal
+  - L929 fixture: the city has a sector that makes coal
+  - L936 the coal is all supplied: the tonnes sold are the tonnes asked
+  - L937 the city's own coal went first: the maker's stock is drawn to nothing
+  - L938 ...at the local price, and the rest from the world at the import price
+  - L939 ...so the imported part is only the world's tonnes
+  - L940 ...and the bill is more than the cost (the pump's margin)
+  - L942 and nothing asked draws, books and returns nothing
+- **L947 14. the households pay it: in their expenses, by the doors, out of the cells' cash like the drivers' fuel**
+  - L963 fixture: the first month sold both goods and struck a bill
+  - L965 the households are told it next month, as the drivers' fuel is: their books show none yet, and spend what the twin does
+  - L972 the bill is the two sales' values on Retail's statement, to the bit
+  - L973 the month after, the households' home fuel bill is the sale's, to the bit
+  - L974 ...and the twin pays none
+  - L978 fixture (PW8): the twin on the grid pays the homes' power and the lamp-lit town none
+  - L980 their expenses rise by the bill over the twin, less the power the lamp-lit homes do not pay
+  - L981 ...the sale is a line of its own and not shopping as well: the shopping is the twin's, the shop's sales less the lamp oil and coal
+  - L982 ...the twin's other lines being equal: wages, rent, healthcare, tuition, fares, fuel, interest and the bank's fee
+  - L987 ...so the saving falls by the bill, less that power: the cash they spent is gone from it
+  - L994 the rows' parts add to the bill
+  - L999 each row pays its share of the doors, the doors the rent is split by
+  - L1000 ...the orphans and the prisoners, who have no door, pay none
+  - L1002 ...and the homes the month was struck for are about the doors the books split it by (the same count, a few weeks on)
+  - L1008 it is paid out of the waterfall like the clinic's fee and the drivers' fuel: each row's fees settled include it, to the bit
+  - L1012 ...and the cells' fixed bills, out of the cash they hold, rise over the twin's by the bill the settled cells were handed (the row's, by people), less the hom...
+  - L1014 ...which is nearly all of it: a cell too small to settle (HouseholdBalance.EMPTY_CELL) takes its part of the row's fees with it, as it does the drivers'
+  - L1022 with both shares back at 0 the sale is cleared at the next strike
+  - L1026 ...and the month after, the households pay none and their books hold none
+- **L1031 15. the money adds up with the homes buying lamp oil and coal: the audit closed every month**
+  - L1046 the month's money audit closes in each of
+  - L1047 ...the homes having bought both goods in each of them
+  - L1048 ...and the households having paid it in each month after the first
 
 ## FoundingSchoolsCheck.java - 19 labelled assertions
 
@@ -44007,7 +44008,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L490 power fixture reload: units are not counted
   - L492 power fixture reload:
 
-## SectorPictureCheck.java - 6 labelled assertions
+## SectorPictureCheck.java - 7 labelled assertions
 
 > The picture every sector without one now gets (UX25: SectorView's figures and SectorPicture's layout of them), checked: its
 > figures held to the model's own reads in two played cities, every sector of Sectors.KEYS in each.
@@ -44024,14 +44025,15 @@ _(this harness does not label its checks through a helper - it prints its findin
 > ...
 
 - **L216 the counts, section by section and city by city**
-- **L881 the rows the study named**
-  - L932 the row occurs:
-  - L934 the row occurs in a drawn view of a city:
-- **L938 Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name**
-  - L1014 the rows pair:
-  - L1015 the rows pair in a drawn view of a city:
-  - L1651 section 8 skipped: the JavaFX toolkit cannot start here (
-  - L1655 the first of KeptBench.sectorPages() is The month (
+  - L709 the store-gap fixture was caused: a city had a drawn goods feed with named home sellers
+- **L898 the rows the study named**
+  - L949 the row occurs:
+  - L951 the row occurs in a drawn view of a city:
+- **L955 Haulage, Rail freight and Port handling: the shipper's row and Freight's pair up by name**
+  - L1031 the rows pair:
+  - L1032 the rows pair in a drawn view of a city:
+  - L1668 section 8 skipped: the JavaFX toolkit cannot start here (
+  - L1672 the first of KeptBench.sectorPages() is The month (
 
 ## SectorStatementCheck.java - 43 labelled assertions
 

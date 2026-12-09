@@ -1,6 +1,6 @@
 # RealEstate.java - 1,296 lines · 115 methods · 10 constants · sectors
 
-`ham/citybuildersim/sectors/RealEstate.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/RealEstate.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The landlords. Own every home in the city and let them by the month.
 > 
@@ -64,7 +64,7 @@
 > rentBreakEven() - is what the EXISTING stock costs to hold this month, per
 > ... (39 more lines in the source)
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (13), [BusinessInvestment](BusinessInvestment.md) (12), [FamilyModel](FamilyModel.md) (9), [HousingInventory](HousingInventory.md) (6), [HousingMarket](HousingMarket.md) (5), [Game](Game.md) (5), [Trade](Trade.md) (4), [Parking](Parking.md) (3), [HomeMarket](HomeMarket.md) (3), [PayTier](PayTier.md) (3), [Good](Good.md) (2), [Retail](Retail.md) (2), [MoneyAudit](MoneyAudit.md) (2), [NewUnit](NewUnit.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [PowerDispatch](PowerDispatch.md) (1), [Markets](Markets.md) (1), [GoodsMarket](GoodsMarket.md) (1), [HousingChoice](HousingChoice.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (13), [BusinessInvestment](BusinessInvestment.md) (12), [FamilyModel](FamilyModel.md) (9), [HousingInventory](HousingInventory.md) (6), [HousingMarket](HousingMarket.md) (5), [Game](Game.md) (5), [Trade](Trade.md) (4), [Parking](Parking.md) (3), [HomeMarket](HomeMarket.md) (3), [PayTier](PayTier.md) (3), [BuildingType](BuildingType.md) (2), [Good](Good.md) (2), [Retail](Retail.md) (2), [MoneyAudit](MoneyAudit.md) (2), [NewUnit](NewUnit.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [PowerDispatch](PowerDispatch.md) (1), [Markets](Markets.md) (1), [GoodsMarket](GoodsMarket.md) (1), [HousingChoice](HousingChoice.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)
 
 **Used by (32):** [BuildingsTemplate](BuildingsTemplate.md), [BusinessInvestment](BusinessInvestment.md), [DiscoveryCheck](DiscoveryCheck.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdCheck](HouseholdCheck.md), [HousingCheck](HousingCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [InvestCheck](InvestCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [Migration](Migration.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PopulationCheck](PopulationCheck.md), [RES5Check](RES5Check.md), [ReadPathCheck](ReadPathCheck.md), [ReloadCheck](ReloadCheck.md), [RoadCheck](RoadCheck.md), [SectorFlow](SectorFlow.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [StaffingDrawCheck](StaffingDrawCheck.md), [Village1900Check](Village1900Check.md), [WageLadderCheck](WageLadderCheck.md)
 
