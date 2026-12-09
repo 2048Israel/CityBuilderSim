@@ -754,8 +754,11 @@ that intermediate month is legitimately above the 4% floor. The next
 44,199.354548043855 write-off leaves the bank at 1.305839% and room zero.
 However three native home offers total 70,794.94182015072, exceeding the
 63,553.297572758594 deficit after preferred: actual scarcity is not caused.
-The existing `fundingIsShort` selector used the smaller pre-endowment
-issuer ask, while the final check used the eight 1m asks. The reader
+The proposed pre-endowment selection loop needed the planned eight 1m
+asks rather than the current smaller issuer ask. This was a proposed
+loop concern, not the cause in the original preparation: its prior-paper
+drain already uses actual native quotes and does not use that predicate.
+The original failure is the actual capacity inequality above. The reader
 preserved complete blocks as `target/KCP1-p1x-red-blocks.txt` in its own
 worktree. These reds are not admitted; all observed money identities close.
 
@@ -897,6 +900,14 @@ The default full box rerun starts at 12:53:01, launcher 28524, admission
 It has no paperOnly/mutation flag. Main is still .307 (`8b0fd2d2c`, code
 `e3c9ca810`) at the fetch immediately before this run. Its terminal and
 the ordinary-city/Wood restoration remain required before mends.
+
+The final full run now numerically restores the same-box main control:
+ordinary city m605 population **7508**, Wood Products **294/297** parts
+and **6/6** pictures, all green. The reader verified runtime fixture blob
+`4df64eee3` and control raw SHA
+`fb4307f156591962c75392538701929e1ab4052c57150cf15abc42ea8fa79c4c`.
+There is no Wood admission or weakened retention law. The full terminal
+is still pending; no partial success is called a whole-run pass.
 
 ## For the manual
 
