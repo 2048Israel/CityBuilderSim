@@ -1061,3 +1061,50 @@ replacement demand from removed homes", alike on the box and the laptop:
 
 Main with the fold alone ends at 625, 463 and 212 and passes whole. This is CCF1's case: section 4 hangs on the town's
 homes balance. Filed under CCF1 in the ship file, as MA3's two lines were.
+
+## 17. The FRESH 80 (the orchestrator's go of 07:54), REV-PW8 SHIP on delta-8
+
+**The run.** Label PW8f at 3f3df21ba, on the gate box (Java 21.0.13), 80 of 80 runs in 31.2 min. It is scored against
+`docs/ensemble/0.9.303.md` (MA3f), and the record is `docs/ensemble/PW8.md`, which replaces section 9's.
+**Verdict: PASS, hard criteria 10 of 10** (M1 and F1 in every policy); 23 of 26 criteria (1 retired, not counted).
+
+| policy | criterion | PW8f (fresh) | PW8 (section 9) | 0.9.303 |
+|---|---|---|---|---|
+| AUTO2 | A1 inflation m240-end | 2.68%, 13/16 in band, PASS | 2.68%, 15/16, PASS | 2.54%, PASS |
+| AUTO2 | A2 longest spell of yoy > 10% | 22 [12-34], FAIL | 18, FAIL | 23, FAIL |
+| AUTO2 | A3 deflation spell | 0 [0-6], PASS | 0 [0-10], PASS | 0 [0-16], FAIL |
+| ZERO_HOT | H2 | -1.19%, 14/16 below, PASS | - | -1.14%, VACUOUS |
+| SHOCK | K1; K2 | 20.40%; 1.59% and -0.27%, PASS | 20.49%; PASS | 20.89%; PASS |
+| HIGH | R1; R2; R3 | -3.87%; +0.16 pt, FAIL; -3.55%, PASS | -3.59%; +0.58, PASS; -3.24% | -3.33%; +0.56; -3.80% |
+| ALL | T1 AUTO2 seeds to 40,000 | 16/16 at m808 [629-1,182], PASS | 16/16 at m977 | 15/16 at m734 |
+| AUTO2 | T2 final people | 4,401,560 (0.86), PASS | 4,137,795 (0.80) | 5,140,877 |
+| ZERO_SLACK | T2 | 2,692,049 (0.87), PASS | 2,207,606 (0.72), FAIL | 3,085,387 |
+| ZERO_HOT | T2 | 6,036 (1.51), PASS | 5,399 (1.35) | 4,002 |
+| SHOCK | T2 (at m840) | 41,408 (0.61), FAIL | 26,336 (0.39), FAIL | 68,319 |
+| HIGH | T2 (at m720) | 21,759 (0.81), PASS | 18,910 (0.71), FAIL | 26,790 |
+
+AUTO2's bank failures are 47, against section 9's 44 and the baseline's 96.
+
+**The lag, by the README.**
+
+*The history first:*
+- SHOCK's 41,408 is 0.9.300's 41,585 to 0.4%, the lowest of main's since 0.9.267.
+- HIGH's R2 at +0.16 pt sits beside 0.9.275's +0.19. Six of main's last fourteen read under the +0.50 its info line
+  asks.
+- T1 at m808 is 14 months past main's latest, 0.9.284's m794, and every seed gets there (main's last two: 15/16).
+
+*AUTO2's medians against the baseline, seeds 0-15:*
+
+| month | m480 | m600 | m720 | m840 | m960 | m1200 | m1800 | m2399 |
+|---|---|---|---|---|---|---|---|---|
+| fresh | 1.10 | 1.08 | 0.80 | 0.75 | 0.74 | 0.97 | 0.88 | 0.86 |
+| section 9 | 1.12 | 0.78 | 0.56 | 0.47 | 0.51 | 0.52 | 0.63 | 0.81 |
+
+All of m480-m1200 is within 1.5x, which says nothing. The geometric means are 1.27, 1.10, 1.14, 1.02, 1.00, 1.05 and
+1.08 at m480-m1199, and the 21:24 rule fails no month (lowest 0.965 at m908, t -0.13). Section 9's lag past 2x at m840
+is gone, so no control is run.
+
+**What the fold alone moves** (16 (c), main with the fold against main's 80): the geometric means 0.87-0.99, no
+failing month. The broke share in m400-m840 falls from 0.12 to 0.01. So YTR1 moves main's ensemble inside its draw,
+and lifts PW8's AUTO2 from section 9's 0.47 (the median at m840) to 0.75. Section 9's lag was PW8's young cities caught
+in the test player's trap, which the fold closes.
