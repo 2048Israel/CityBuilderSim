@@ -964,6 +964,45 @@ and final fast as additional checks; their verdicts are still pending.
 No LP1 code has landed at the fetch before this run; its required merge
 and native panel rerun remain applicable when it ships, before the gate.
 
+### Final P1 checks and review delta
+
+UiSteadyCheck is freshly green on the box: child/wrapper 0, 527 s harness,
+553 s box return, all 210 pages, move/rebuild/grow/place-loss **0**, Prism
+faults **0**, no display or soft skip. Launcher 24672, admission 45.06%.
+TimingCheck's name also selects KeptTimingCheck; serial suite is 2 passed /
+0 failed in 28 s, wrapper 0. The script selects the laptop because its
+3 s prediction is under the 5 s trip threshold (launcher 11332, admission
+50.68%, actual admission 46%). TimingCheck's policy fixtures pass;
+KeptTimingCheck explicitly **SKIPPED soft timing**, so no kept-page hard
+budget measurement is claimed. No timing budget changed; production
+Kept/shared Pieces did not change, so the brief's shared-code quiet-budget
+condition is not triggered. Final fast (9400, admission 46.98%) is exit 0:
+compile 9 s, regenerated maps, Stale 0 firm / 258 soft, tree 0, no ending
+error. All three complete logs/wrappers/provenance are retained unfiltered
+as `checks/p1-final-last-evidence.txt` (reader source SHA
+`F1C21AA474C43AEF37F8FF91FEA7C467674B5C641A7D42C2AFFEAE4E172DB930`).
+The fast archive's prior suite is not claimed as a new suite run.
+
+Final source review against `origin/main` still contains only KeptCheck,
+KeptPaperFixture and the six local ConstructionScreen layout lines. No
+own model, save, protected publisher record, PeopleScreen, BankScreen,
+shared Kept or shared piece edit. Exactly the five owned red rows are
+removed; no other red is retired or added. The accepted pre-PW8 eight-CSV
+byte proof and independent reviewer hashes stand; PW8 owns its changed
+model/trace. No new trace equality on PW8 is claimed and no own 80 is owed.
+LP1 has not landed at the final 13:29 fetch (main `8b0fd2d2c`); adopt it
+and rerun the native panel fixtures if it ships before this batch's gate.
+
+The provisional ship file validates with `tools/known-reds.sh` exit 0.
+The actual pick remains 24 / 317, not ALL, with automatic review line
+`not needed - no money, saves or threading in the diff`; the brief still
+owes the stranger's delta review for the KGF law and these money fixtures.
+The earlier 27-pass result is retained with its original source/date;
+this P1 leaf delta has fresh full KeptCheck, UiSteady, Timing and fast
+proofs. All checks and the bounded reader have closed; reservations are
+released. Push this delta with the marker and mail **mends at**. The
+marker is deliberately not dropped and no ready/go is assumed.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
