@@ -386,9 +386,9 @@ public class Game {
         economyManager.setHomesTariff(() -> homePower.rateCase().tariff());
         // ...and the share of the homes the grid lights, the share of a new home's power its tenant will pay (PW8, housingBuildHurdle()): the last measure's.
         economyManager.setHomesElectrifiedShare(() -> homePower.electrifiedShare());
-        // ...and the kWh a month the year lets a home draw (PW8, the fold of HDY1's early draw): the year's in a city founded the 1900 way,
-        // read live so a load's month and founding hold at once; no cap in every other city (RealEstate.drawScale()).
-        getSectors().realEstate().setHomeDrawSeries(() -> foundedUnfitted() ? getConsumption().homeKwhAt(month) : Double.POSITIVE_INFINITY);
+        // ...and the kWh a month the year's average home drew, by month (PW8, the fold of HDY1's early draw): the year's in a city founded the 1900 way,
+        // read live so a load's month and founding hold at once; no scale in every other city (RealEstate.drawScale()).
+        getSectors().realEstate().setHomeDrawSeries(m -> foundedUnfitted() ? getConsumption().homeKwhAt(m) : Double.POSITIVE_INFINITY, () -> month);
         // ...and told when a template's structures change, for the titles' share of what is common to them.
         buildingManager.getHousingInventory().onPhysicalChange(recipe -> getSectors().realEstate().homeMarket().physicalChanged(this, recipe));
         dataSave = new DataSave();

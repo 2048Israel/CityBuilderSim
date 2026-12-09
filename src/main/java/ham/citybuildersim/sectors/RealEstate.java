@@ -279,37 +279,60 @@ public final class RealEstate extends Sector {
                 + "and never below what the standing stock costs to hold.");
     }
 
-    /* ----- WHAT A HOME DRAWS BY THE YEAR (PW8, the orchestrator's fold of HDY1's early draw, 2026-12-08) -----
-       A home's draw is its building's (buildings.json), a House's 720 kWh a month and a Large house's 2,160 a door, which is today's
-       and more. A city founded the 1900 way draws the year's instead: no home more than the year's residential customer drew
-       (consumption.json's homeDraw, Consumption.homeKwhAt()), 22 kWh a month in 1912, 46 in 1930, 321 in 1960, 752 by 1980; a
-       building whose own draw a door is under the year's draws its own. From 1980 on, and in every other city, nothing is scaled. */
+    /* ----- WHAT A HOME DRAWS BY THE YEAR (PW8, the orchestrator's fold of HDY1's early draw, 2026-12-08; its law restated on REV-PW8, 2026-12-09) -----
+       A home's draw is its building's (buildings.json), set to today's homes: a House's 720 kWh a month, a Large house's 2,160 a door.
+       A city founded the 1900 way draws the year's instead. The series is the year's average US residential customer (consumption.json's
+       homeDraw, Consumption.homeKwhAt()), 22 kWh a month in 1912, 46 in 1930, 321 in 1960, 752 in 1980; the year scales every home by
+       the same ratio, the series over today's customer (HOME_DRAW_REFERENCE_KWH_YEAR), until the series reaches it, December 2000, and from
+       its last knot on nothing is scaled. A Large house draws three Houses' power in 1930 as today, and no home steps at any month.
+       WHY (REV-PW8 on 30e2a6531): the fold capped each home at the average customer, min(1, series / the building's own), so a building
+       over the average met its own draw only when the cap ended at 1980: the Large house stepped from 751 kWh a month to 2,160. */
 
-    /** The kWh a month the year lets a home draw (Consumption.homeKwhAt(), infinity for no cap): Game's, live; none until Game hands it in. */
-    private java.util.function.DoubleSupplier homeKwh;
+    /** Today's average US residential customer, kWh a year, that the homes' buildings are set to: EIA's for 2022 ("How much electricity does an American home use?", 10,791 kWh, 899 a month; HDY1's reference). */
+    public static final double HOME_DRAW_REFERENCE_KWH_YEAR = 10_791;
 
-    /** Hands in the kWh a month the year lets a home draw, read live each time a draw is asked (Game, for a city founded the 1900 way). */
-    public void setHomeDrawSeries(java.util.function.DoubleSupplier kwhMonth) {
-        this.homeKwh = kwhMonth;
+    /** The kWh a month the year lets the average home draw, by game month (Consumption.homeKwhAt(), infinity for no scale): Game's, live; none until Game hands it in. */
+    private java.util.function.IntToDoubleFunction homeKwh;
+    /** ...and the month it is now (Game's). */
+    private java.util.function.IntSupplier homeMonth;
+
+    /** Hands in the series by game month and the month it is, read live each time a draw is asked (Game, for a city founded the 1900 way). */
+    public void setHomeDrawSeries(java.util.function.IntToDoubleFunction kwhMonthAt, java.util.function.IntSupplier now) {
+        this.homeKwh = kwhMonthAt;
+        this.homeMonth = now;
     }
 
-    /** The kWh a month the year lets a home draw: infinity, no cap, where none is handed in or the year scales nothing. */
+    /** The kWh a month the year lets the average home draw in a game month: infinity, no scale, where none is handed in or the year scales nothing. */
+    public double homeKwhAt(int month) {
+        return homeKwh == null ? Double.POSITIVE_INFINITY : homeKwh.applyAsDouble(month);
+    }
+
+    /** ...this month. */
     public double homeKwhMonth() {
-        return homeKwh == null ? Double.POSITIVE_INFINITY : homeKwh.getAsDouble();
+        return homeMonth == null ? homeKwhAt(0) : homeKwhAt(homeMonth.getAsInt());
+    }
+
+    /** The share of its building's draw a home draws in a game month: the series over today's customer, at most 1; 1, to the bit, where the year scales nothing. One ratio for every home. */
+    public double homeDrawRatioAt(int month) {
+        double year = homeKwhAt(month);
+        if (!(year < Double.POSITIVE_INFINITY)) return 1;
+        return Math.min(1, year / (HOME_DRAW_REFERENCE_KWH_YEAR / 12));
     }
 
     /**
-     * A home's share of its own draw the year lets it draw: min(1, the year's kWh a month over the building's kWh a door a month at full,
-     * its kW times PowerDispatch.MONTH_HOURS over its doors), so a home never draws more than the year's customer did and meets its own
-     * draw where the year reaches it. 1, to the bit, for anything not a home with doors and a draw, and where the year sets no cap.
+     * A building's share of its own draw in a game month: the year's ratio (homeDrawRatioAt()) for a home with doors and a draw, 1 to the bit
+     * for anything else. The month a proposed, pending or building home will stand is asked by the forecasts (NewUnit.drawIn()), this
+     * month by everything that reads a standing one (drawScale()).
      */
+    public double drawScaleAt(BuildingsTemplate t, int month) {
+        if (t == null || t.getCategory() != BuildingType.RESIDENTIAL || t.getDwellings() <= 0 || t.getElectricityConsumption() <= 0) return 1;
+        return homeDrawRatioAt(month);
+    }
+
+    /** ...this month: the one seam every reader of a standing home's draw takes (Sector.powerBought() and plannedPowerBought()). */
     @Override
     public double drawScale(BuildingsTemplate t) {
-        if (t == null || t.getCategory() != BuildingType.RESIDENTIAL || t.getDwellings() <= 0 || t.getElectricityConsumption() <= 0) return 1;
-        double year = homeKwhMonth();
-        if (!(year < Double.POSITIVE_INFINITY)) return 1;
-        double perDoor = t.getElectricityConsumption() * (double) ham.citybuildersim.PowerDispatch.MONTH_HOURS / t.getDwellings();
-        return Math.min(1, year / perDoor);
+        return drawScaleAt(t, homeMonth == null ? 0 : homeMonth.getAsInt());
     }
 
     /** Rent per person of capacity at a given unskilled wage: the founding value and the yardstick. */

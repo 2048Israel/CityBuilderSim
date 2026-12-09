@@ -810,7 +810,7 @@ public final class BuildAdvice {
             BuildingsTemplate t = e.getKey();
             long n = e.getValue();
             NewUnit nu = adding(game, t, n);
-            demand += n * nu.getElectricityConsumption();
+            demand += n * nu.drawIn(game, p.months());   // a home at the year's draw when it stands (PW8)
             if (t.getCategory() == BuildingType.ELECTRICITY) firm += n * nu.getProduction1() * credit(game, t, share) * firmFill(t, staffing(nu, fill));
         }
         // PW9: the endowment owns no posts; hiring a small plant cannot remove its power. Match native dispatch.
@@ -863,7 +863,7 @@ public final class BuildAdvice {
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             if (e.getKey().getId() == Substations.ID) nSub += e.getValue();
             if (e.getKey().getId() == Substations.DISTRIBUTION_ID) nDist += e.getValue();
-            draw += e.getValue() * adding(game, e.getKey(), e.getValue()).getElectricityConsumption();
+            draw += e.getValue() * adding(game, e.getKey(), e.getValue()).drawIn(game, p.months());   // a home at the year's draw (PW8)
         }
         double supply = Substations.carryKw(u.getFoundingGridKw(), nSub, nDist);
         return new double[] {supply, Substations.peak(draw, season)};

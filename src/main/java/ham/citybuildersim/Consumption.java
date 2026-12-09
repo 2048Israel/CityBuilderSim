@@ -519,7 +519,7 @@ public class Consumption {
 
     /**
      * The kWh a month a home drew in a game month (PW8, the fold of HDY1's early draw): the year's kWh a residential customer over 12, linear
-     * by month from one knot's January to the next, the first knot's before it; and infinity, no cap, from the last knot's January on and
+     * by month from one knot's January to the next, the first knot's before it; and infinity, no scale, from the last knot's January on and
      * when the file has none. Game hands it to Real Estate for a city founded the 1900 way (RealEstate.drawScale()); no state.
      *
      * WHY: a 1900 city's homes drew today's power, 308-373 kWh a household a month before 1950 against a US home's 22 in 1912 and 46 in

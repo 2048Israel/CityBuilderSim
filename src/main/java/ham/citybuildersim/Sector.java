@@ -1336,7 +1336,9 @@ public abstract class Sector implements Shipper {
     /**
      * The share of a building's own draw the year lets it draw, 0 to 1: 1 here, and for a home in a city founded the 1900 way the year's
      * (RealEstate.drawScale(), PW8). The one seam every reader of a home's draw takes, powerBought() and plannedPowerBought() and the
-     * readers of its draw at full (the carry's power, the market's bill, the unbilled homes' load, the build card).
+     * readers of its draw at full (the carry's power, the market's bill, the unbilled homes' load); a home proposed, pending or being
+     * built takes the year's at the month it will stand (NewUnit.drawIn(), RealEstate.drawScaleAt()): the grid's, the wires' and the
+     * works' forecasts and the build card.
      */
     public double drawScale(BuildingsTemplate t) {
         return 1;
