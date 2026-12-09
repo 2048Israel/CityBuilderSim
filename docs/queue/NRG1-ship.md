@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-NRG1-DQ0TRWVw -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — NRG1, The nightly's ring at 4,000 months — 2026-12-09, ready, see docs/queue/NRG1-notes.md
 The playtest's ring watch, restated by reality. It flagged industry's mean distance from the founding site farther
