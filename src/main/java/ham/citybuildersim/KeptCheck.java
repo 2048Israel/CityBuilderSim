@@ -2190,11 +2190,6 @@ public class KeptCheck {
             for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) governmentPlaceNodes(child, nodes);
     }
 
-    /**
-     * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
-     * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, its fold toggles
-     * the same nodes and as they were put, and the page equal to one built new.
-     */
     /** KGF1's caused coverage: a wealth fold arrives and leaves in both forms, shut and open. */
     static void governmentFoldBandProof() throws Exception {
         System.out.println("\n--- KGF1. Government's folds follow its caused wealth bands ---\n");
@@ -2220,7 +2215,7 @@ public class KeptCheck {
                 int[] next = {0};
                 afterMonth = () -> {
                     int at = next[0]++;
-                    governmentBand(town, years[at], bands[at], "Government " + form + ", month " + (at + 1));
+                    governmentBand(town, years[at], bands[at], "Government " + form + ", draw " + (at + 1) + ", model month " + town.getMonth());
                 };
                 int changedBefore = ux20ToggleChanges;
                 ux20Held(town, bench, page, "caused Government " + form + ", Overview", (b, open) -> {
@@ -2241,11 +2236,33 @@ public class KeptCheck {
         GovernmentView before = GovernmentView.of(g);
         g.setCashForTest(g.getCash() + years * before.annualRevenue() - before.netWealth());
         GovernmentView now = GovernmentView.of(g);
+        System.out.printf(java.util.Locale.ROOT, "  %s: net wealth %.3f / annual revenue %.3f = %.6f years%n",
+                label, now.netWealth(), now.annualRevenue(), now.netWealth() / now.annualRevenue());
         check(label + ": caused " + expected + " (" + now.band() + ")", now.band() == expected);
     }
 
     static int ux20ToggleChanges;
 
+    record Ux20Toggle(javafx.scene.control.Labeled node, boolean open) { }
+    record Ux20Toggles(Map<String, Ux20Toggle> byTitle, boolean unique, int count) { }
+
+    /** foldToggles supplies only "details <arrow> <title>"; the title is independent of order, arrow and Node identity. */
+    static Ux20Toggles ux20Toggles(KeptBench bench) {
+        List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
+        Map<String, Ux20Toggle> byTitle = new LinkedHashMap<>();
+        boolean unique = true;
+        for (var toggle : toggles) {
+            String title = toggle.getText().substring("details ".length() + 1).stripLeading();
+            if (title.isBlank() || byTitle.put(title, new Ux20Toggle(toggle, KeptBench.foldOpen(toggle))) != null) unique = false;
+        }
+        return new Ux20Toggles(byTitle, unique, toggles.size());
+    }
+
+    /**
+     * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
+     * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, and its fold toggles
+     * present in both months the same nodes with their prior open state. Every current fold is as put, including a newly arriving fold; the page equals one built new.
+     */
     static void ux20Held(Game g, KeptBench bench, KeptBench.Page page, String name, java.util.function.BiConsumer<KeptBench, Boolean> folds, int[] scrolls, boolean government) throws Exception {
         for (boolean opened : folds == null ? new boolean[]{false} : new boolean[]{false, true}) {
             String label = name + (opened ? ", every fold and line open" : "");
@@ -2264,7 +2281,7 @@ public class KeptCheck {
             });
             Map<String, javafx.scene.Node> first = fx(bench::shownParts);
             int toggles0 = fx(() -> bench.foldToggles().size());
-            int had = 0, same = 0, held = 0, togglesSame = 0, openKept = 0;
+            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0;
             List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>();
             for (int m = 1; m <= UX20_MONTHS; m++) {
                 Object[] r = fx(() -> {
@@ -2272,7 +2289,7 @@ public class KeptCheck {
                     javafx.scene.Node content = before == null ? null : before.getContent();
                     double v = offset(before);
                     Map<String, javafx.scene.Node> was = bench.shownParts();
-                    List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
+                    Ux20Toggles toggleWas = ux20Toggles(bench);
                     month(g);
                     if (government) ux20GovernmentDraw(bench);
                     else bench.drawKept(page);
@@ -2287,15 +2304,22 @@ public class KeptCheck {
                         if (w == e.getValue()) s++;
                         else made.add(e.getKey());
                     }
-                    List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
-                    if (toggles.size() != toggleWas.size()) ux20ToggleChanges++;
-                    boolean same_ = toggles.size() == toggleWas.size();
-                    for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
-                    long open = toggles.stream().filter(KeptBench::foldOpen).count();
+                    Ux20Toggles toggles = ux20Toggles(bench);
+                    if (!toggles.byTitle().keySet().equals(toggleWas.byTitle().keySet())) ux20ToggleChanges++;
+                    boolean unique = toggleWas.unique() && toggles.unique();
+                    boolean same_ = unique;
+                    int shared = 0;
+                    for (var e : toggles.byTitle().entrySet()) {
+                        Ux20Toggle previous = toggleWas.byTitle().get(e.getKey());
+                        if (previous == null) continue;
+                        shared++;
+                        same_ &= previous.node() == e.getValue().node() && previous.open() == e.getValue().open();
+                    }
+                    long open = toggles.byTitle().values().stream().filter(Ux20Toggle::open).count();
                     String lost = before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
                             : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
                             ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
-                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.size() : 0), againstNewHeld(bench, page, false), lost};
+                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.count() : 0), againstNewHeld(bench, page, false), lost, shared, unique};
                 });
                 had += (int) r[0];
                 same += (int) r[1];
@@ -2304,6 +2328,8 @@ public class KeptCheck {
                 if ((boolean) r[3]) held++;
                 else if (moves.size() < 3) moves.add("month " + g.getMonth() + ": " + r[7]);
                 if ((boolean) r[4]) togglesSame++;
+                toggleHad += (int) r[8];
+                if ((boolean) r[9]) toggleKeys++;
                 if ((boolean) r[5]) openKept++;
                 if (r[6] != null) differ.add("month " + g.getMonth() + ": " + r[6]);
             }
@@ -2317,8 +2343,11 @@ public class KeptCheck {
                     + (scrollable[0] ? ", scrolled to the middle" : ", the page fits the window") + (moves.isEmpty() ? "" : "; " + moves) + ")", held == UX20_MONTHS);
             if (scrollable[0] && held == UX20_MONTHS) scrolls[0]++;
             if (folds != null || toggles0 > 0) {
-                check(label + ": ...its " + toggles0 + " fold toggles are the same nodes after every month (" + togglesSame + " of " + UX20_MONTHS + ") and stay "
-                        + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")", togglesSame == UX20_MONTHS && openKept == UX20_MONTHS);
+                check(label + ": ...fold titles uniquely identify the toggles in both months", toggleKeys == UX20_MONTHS);
+                check(label + ": ...each fold toggle on the page both months is the same node with its prior open state (" + togglesSame + " of " + UX20_MONTHS
+                        + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")",
+                        togglesSame == UX20_MONTHS && openKept == UX20_MONTHS
+                                && (toggles0 == 0 || toggleHad > 0 && toggleHad * 2 >= UX20_MONTHS * toggles0));
             }
             check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
         }
@@ -3506,7 +3535,6 @@ public class KeptCheck {
         check("the sites were held through the months: " + heldBuild + " on at the end (SITE_ROWS " + SITE_ROWS + ")", heldBuild >= SITE_ROWS);
     }
 
-    /** The construction page, with the city's sites on: the Sites tab kept, shown, reshaped by its tabs, a pick and the find box, and costed. Sections 40 to 43. */
     /** KCP1: a gauge drawn with both marks, then stalled or without foreign crews, is a fresh gauge's whole layout. */
     static void constructionGaugeProof() throws Exception {
         System.out.println("\n--- 41b. the construction gauge lays out its hidden marks afresh ---\n");
@@ -3574,6 +3602,7 @@ public class KeptCheck {
         return pixels;
     }
 
+    /** The construction page, with the city's sites on: the Sites tab kept, shown, reshaped by its tabs, a pick and the find box, and costed. Sections 40 to 43. */
     static void construction(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The construction page (KP3) ===");
         System.out.println("  " + fx(() -> ensureSites(g, SITE_ROWS)));
@@ -13774,8 +13803,15 @@ public class KeptCheck {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
         }
-        constructionGaugeProof();
-        governmentFoldBandProof();
+        try {
+            constructionGaugeProof();
+            governmentFoldBandProof();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            Platform.exit();
+            System.exit(Math.max(1, fails));
+            return;
+        }
         if (Boolean.getBoolean("keptcheck.kcp1Only")) {
             System.out.println(fails == 0 ? "KeptCheck: caused KCP1 fixtures ALL OK" : "KeptCheck: " + fails + " FAILED");
             Platform.exit();

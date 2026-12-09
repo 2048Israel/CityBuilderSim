@@ -53,6 +53,21 @@ fields to buy a green fixture. The paper-sale law remains unchanged.
   regressions through the named KeptCheck runner; the default still runs
   them before its ordinary sections. Both production behavior and the old
   Government toggle law remain unchanged for the first red replay.
+- ★ Restate the toggle law by semantic fold title, removing only the
+  `details` arrow prefix. Capture each prior node and open state before
+  the month. Reject blank/duplicate titles, compare every title present
+  in both draws, require coverage using the existing parts witness rule,
+  and require all current folds to retain their configured open/shut
+  state, including newly arriving ones. Intersecting Node sets would
+  assert a tautology and is deliberately avoided. The Government page
+  is right to gain the low-wealth fold; its toggle count is not a law.
+  No retention budget, steadiness rule, pixel tolerance or save/money
+  check was relaxed. The existing HANDED_BACK and Redraws rules are intact.
+- ★ Keep all four hidden geometry resets in ConstructionScreen.Gauge's
+  own `layoutChildren`. Neither `ui/Kept` nor a shared production piece
+  changes. The zero geometry concerns invisible parts; the caused
+  pictures match before and after, so this is an untagged interface/test
+  repair with no player-visible redraw or manual text change.
 
 ## Checks
 
@@ -61,12 +76,47 @@ compile 103 s, maps regenerated, Stale 0 firm / 257 soft. Its owned
 launcher PID is 16524; admission committed memory 35.22%. The raw wrapper
 is `target/KCP1-fast-initial.txt`.
 
-The baseline named `./batch-check.sh --here LongPlaytest` is running on
+The baseline named `./batch-check.sh --here LongPlaytest` passed on
 JERUSALEM with `-Dplaytest.trace=target/KCP1-main`, default length and seed,
 Earth `earth-2.bin` and world `world-1.bin`. Source is main `b9c7f40bb`
 (HEAD `acd820ef5` adds only these notes). Admission 31.58%; launcher PID
 18300 / MSYS PID 10699. Wrapper `target/KCP1-trace-main.txt`; provenance
-`target/KCP1-main-provenance.json`. Raw CSVs are compared only once closed.
+`target/KCP1-main-provenance.json`. Its suite reports OK / 1 harness;
+all eight raw CSVs are closed and nonempty. The wrapper exits 1 only on
+two Stale findings in the newly added, in-progress fixture Javadocs; the
+following caused replay has Stale 0 firm after restoring those comments
+to their original methods. This does not change the baseline's compiled
+model or its successful LongPlaytest verdict.
+
+### Caused KCP1/KGF1 replay, before and after
+
+Both use named `./batch-check.sh KeptCheck` with
+`-Dkeptcheck.kcp1Only=true` on the gate box's native Monocle display.
+Each reservation was released between runs.
+
+- **Main production / old law:** fixture checkpoint `13a2dd20c`, with
+  exception cleanup and diagnostics added, but ConstructionScreen and
+  the original count/index law unchanged from `b9c7f40bb`. Wrapper
+  `target/KCP1-caused-main.txt`, raw
+  `target/KCP1-caused-main-KeptCheck.log`, exit 4: **15 caused failures**.
+  Every gauge pixel comparison passes. Admission 37.91%; launcher PID
+  22156. Local compile 107 s, box compile 12 s, box return 22 s; Stale
+  0 firm / 257 soft.
+- **Mended gauge and toggle law:** wrapper
+  `target/KCP1-caused-branch.txt`, raw
+  `target/KCP1-caused-branch-KeptCheck.log`, **exit 0**, suite OK / 1,
+  Stale 0 firm / 257 soft. Admission 38.03%; launcher PID 16688. Local
+  compile 116 s, box compile 12 s, box return 21 s. The same caused
+  geometry, identity, pixels, band transitions, scroller/content/place,
+  fold-state and fresh-page checks all hold.
+
+The gauge sequence is (queue, foreign tick) = (9, 8), (NaN, 8),
+(9, NaN), (NaN, NaN), (9, 8), on the actual drawer at 480 px. The
+Government fixture uses 1.25 years of annual revenue for SOUND, .3 for
+THIN and .05 for BROKE, derived from GovernmentView's own band constants.
+Both forms cause four toggle-set changes across their shut/open cases.
+Exact causal months/geometry and the helper's independent reading are
+recorded below once its report lands.
 
 Final checks, caused red/green evidence, unchanged eight-file default
 playtest trace proof, pick and review handoff are recorded here as completed.
