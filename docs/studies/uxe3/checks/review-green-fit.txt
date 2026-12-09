@@ -1,0 +1,16 @@
+UXE3 wrapper PID 110956
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (91s)
+box       UXE3's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (12s)
+Read from remote host 192.168.0.16: Connection reset by peer
+client_loop: send disconnect: Connection reset by peer
+box       jerus@192.168.0.16 gave no verdict (a dropped connection stops the run there); this check runs on the laptop (46% committed), one harness at a time
+suite     OK - 1 harnesses
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      3 changed (3 of them the generated docs)
+UXE3 green-fit exit 0
+box       UXE3's reservation is gone

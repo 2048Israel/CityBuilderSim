@@ -84,6 +84,9 @@ The new check on the reviewed production is **red at both scales**, exactly two 
 
 ★ Derive the two wings' allocations from the same JavaFX 21 HBox rule used by their min=0, pref=max=available columns. Snap their preferred widths, compare their total plus the snapped gap with the actual HBox width, remove whole pixels left first, then apply Region's max bound and final size snap. The shortfall is below 2.5 pixels for these two columns, so at most one pixel is removed from each. Direct sequential comparisons preserve HBox's remainder behavior without division near a pixel boundary. Merely snapping available would be wrong at available353.5, where the left gets353 and the right354. The helper compared 247,050 pure arithmetic boundary cases with the cached source loop, including a fractional-gap scale1.01, and found them equal; no JVM, check change or model mutation was involved.
 
+
+The mended DrawnEdgeCheck is **green**, exit 0, including both exact-fit retention assertions, both one-device-pixel-less assertions and every original wing guard. Local compile91s; the box connection reset before its verdict, so the versioned runner stopped that remote run and completed locally at46% committed. Stale0 firm/257 soft; reservation released. Launcher5036 / MSYS110956. [Wrapper](../studies/uxe3/checks/review-green-fit.txt), [suite](../studies/uxe3/checks/review-green-fit-suite.txt). The production mend is `86db8582b` (the last commit only clarifies its positive-width comment). The following fast, steady, kept and picked checks are serialized; native pictures have their own gap so no local compile or second owned heavy JVM overlaps them.
+
 ## Handoff
 
 The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh final pick remains DrawnEdgeCheck and TimingCheck. Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.
