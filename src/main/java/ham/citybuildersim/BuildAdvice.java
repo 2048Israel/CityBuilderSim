@@ -810,7 +810,7 @@ public final class BuildAdvice {
             BuildingsTemplate t = e.getKey();
             long n = e.getValue();
             NewUnit nu = adding(game, t, n);
-            demand += n * nu.getElectricityConsumption();
+            demand += n * nu.drawIn(game, p.months());   // a home at the year's draw when it stands (PW8)
             if (t.getCategory() == BuildingType.ELECTRICITY) firm += n * nu.getProduction1() * credit(game, t, share) * firmFill(t, staffing(nu, fill));
         }
         // PW9: the endowment owns no posts; hiring a small plant cannot remove its power. Match native dispatch.
@@ -863,7 +863,7 @@ public final class BuildAdvice {
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             if (e.getKey().getId() == Substations.ID) nSub += e.getValue();
             if (e.getKey().getId() == Substations.DISTRIBUTION_ID) nDist += e.getValue();
-            draw += e.getValue() * adding(game, e.getKey(), e.getValue()).getElectricityConsumption();
+            draw += e.getValue() * adding(game, e.getKey(), e.getValue()).drawIn(game, p.months());   // a home at the year's draw (PW8)
         }
         double supply = Substations.carryKw(u.getFoundingGridKw(), nSub, nDist);
         return new double[] {supply, Substations.peak(draw, season)};
@@ -2708,7 +2708,22 @@ public final class BuildAdvice {
      * at a rate of nothing.
      */
     public static double lifeFactor(Game game) {
-        double i = lifeRate(game) / 12;
+        return lifeFactorAt(lifeRate(game));
+    }
+
+    /**
+     * ...the same factor at the debt market as last priced, not pricing it again (PW8): what the homes' tariff recovers a standing
+     * plant's capital over (UtilitiesHandler.plantCosts()), read at the strike, where pricing the market would move the month's later
+     * reads; LIFE_MONTHS with no market.
+     */
+    public static double lifeFactorAsPriced(Game game) {
+        if (game == null || game.getDebtManager() == null || game.getBusinessInvestment() == null) return LIFE_MONTHS;
+        return lifeFactorAt(game.getBusinessInvestment().realTestRate(game.getDebtManager().quoteRate(0, LIFE_MONTHS)));
+    }
+
+    /** ...the level annuity's factor over LIFE_MONTHS at this real rate a year: LIFE_MONTHS at a rate of nothing or less. */
+    static double lifeFactorAt(double yearRate) {
+        double i = yearRate / 12;
         return i > 0 ? (1 - Math.pow(1 + i, -LIFE_MONTHS)) / i : LIFE_MONTHS;
     }
 

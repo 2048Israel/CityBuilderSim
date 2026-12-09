@@ -1902,11 +1902,12 @@ public class HouseholdCheck {
                 + books.getRowHealthcare(un) + books.getRowTuition(un) + books.getRowAccountFees(un) + books.getRowInterest(un)
                 + books.getRowHomeFuel(un) + books.getRowParking(un), 1e-5);
         close("...the bays' part is the row's bill", books.getRowParking(un), FEE_PARKING, 1e-9);
-        double four = books.getRowFuel(un) + books.getRowFares(un) + books.getRowHomeFuel(un) + books.getRowParking(un);
+        // PW8 2026-12-08: the homes' power is a charge on the row's statement: getRowLeftOver() subtracts getRowPower() too (0 in this bare fixture, which wires none).
+        double five = books.getRowFuel(un) + books.getRowFares(un) + books.getRowHomeFuel(un) + books.getRowParking(un) + books.getRowPower(un);
         assertTrue("fixture: the row pays fuel, fares, home fuel and bays, the four getRowSpending() leaves out", books.getRowFuel(un) > 0
                 && books.getRowFares(un) > 0 && books.getRowHomeFuel(un) > 0 && books.getRowParking(un) > 0);
-        close("the row's left over is its saving less those four (getRowLeftOver(), the matrix's \"every household\" row)",
-                books.getRowLeftOver(un), books.getRowSaving(un) - four, 1e-9);
+        close("the row's left over is its saving less those five: the fuel, fares, home fuel, bays and power (getRowLeftOver(), the matrix's \"every household\" row)",
+                books.getRowLeftOver(un), books.getRowSaving(un) - five, 1e-9);
         close("...and the tier's flow ends in it", HouseholdFlow.left(tier), books.getRowLeftOver(un), 1e-5);
         // REV-UX20 (P3): one household's share is the model's getter, the screen's division no longer.
         assertTrue("fixture: the row has households", books.getRowHouseholds(un) > 0);

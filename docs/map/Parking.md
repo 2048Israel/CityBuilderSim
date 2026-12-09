@@ -1,4 +1,4 @@
-# Parking.java - 1,037 lines · 77 methods · 3 constants · model
+# Parking.java - 1,038 lines · 77 methods · 3 constants · model
 
 `ham/citybuildersim/Parking.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -70,7 +70,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 1009 | **type** `public final class Parking` | Aggregate shared parking pools, rights and leases over the housing stock. |
+| 29 | 1010 | **type** `public final class Parking` | Aggregate shared parking pools, rights and leases over the housing stock. |
 | 38 | 12 | **type** `public record Lease(String cell, HousingInventory.Key home, double optional, double extra, double bill)` | The bays a (cell, home) cohort has let from its pool: the optional and the extra ones, and what it is billed. |
 | 39 | 4 | `{ ... }` _(in Parking.Lease)_ |  |
 | 43 | 1 | `public double bays()` _(in Parking.Lease)_ |  |
@@ -161,5 +161,5 @@
 | 898 | 8 | `public void reset()` |  |
 | 908 | 15 | `public void redenominate(double scale)` | A redenomination: every money figure moves by the scale and no quantity does. |
 | 933 | 3 | `public void month(Game game, HouseholdBalance.HousingRoute route)` | Strikes the month from the game: every housing lease's households bring cars (door()), the pool lets them bays (allocate()), and the cars no bay and no home holds are counted: noHome (cars of cells with no lease to pa... |
-| 947 | 90 | `public void month(Game game, HouseholdBalance.HousingRoute route, Map<String, Double> housingBudgets)` | ...with every household cell's housing budget (HouseholdBalance.strikeHousingBudgets(), per household before any housing cost), so that a cell whose households all own, which brings no renting demand, has a budget for... |
+| 947 | 91 | `public void month(Game game, HouseholdBalance.HousingRoute route, Map<String, Double> housingBudgets)` | ...with every household cell's housing budget (HouseholdBalance.strikeHousingBudgets(), per household before any housing cost), so that a cell whose households all own, which brings no renting demand, has a budget for... |
 

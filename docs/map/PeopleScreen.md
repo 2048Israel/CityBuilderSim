@@ -1,4 +1,4 @@
-# PeopleScreen.java - 6,756 lines · 304 methods · 71 constants · interface
+# PeopleScreen.java - 6,762 lines · 304 methods · 71 constants · interface
 
 `ham/citybuildersim/ui/PeopleScreen.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -38,7 +38,7 @@
 > another. Since KP7 Household money has a pool of its own too. KeptCheck
 > holds both kept pages to ones built new.
 
-**Uses:** [Palette](Palette.md) (791), [Kept](Kept.md) (432), [PanelPieces](PanelPieces.md) (104), [Icons](Icons.md) (92), [Pieces](Pieces.md) (80), [AgeBand](AgeBand.md) (78), [HouseholdAccounts](HouseholdAccounts.md) (47), [PayTier](PayTier.md) (44), [Household](Household.md) (42), [HouseholdBalance](HouseholdBalance.md) (34), [FamilyModel](FamilyModel.md) (33), [FamilyStructure](FamilyStructure.md) (32), [WageBand](WageBand.md) (25), [HouseholdFlow](HouseholdFlow.md) (23), [Migration](Migration.md) (20), [AdultStage](AdultStage.md) (20), [HousingView](HousingView.md) (17), [CityNeeds](CityNeeds.md) (15), [PopulationManager](PopulationManager.md) (12), [Unemployment](Unemployment.md) (11), [PopulationCohorts](PopulationCohorts.md) (10), [UnemployedHousehold](UnemployedHousehold.md) (9), [EducationType](EducationType.md) (8), [JobType](JobType.md) (8), [LabourMarket](LabourMarket.md) (7), [Statement](Statement.md) (7), [BuildScreen](BuildScreen.md) (6), [Formats](Formats.md) (5), [Equity](Equity.md) (5), [CareType](CareType.md) (4)... and 32 more
+**Uses:** [Palette](Palette.md) (791), [Kept](Kept.md) (432), [PanelPieces](PanelPieces.md) (104), [Icons](Icons.md) (93), [Pieces](Pieces.md) (80), [AgeBand](AgeBand.md) (78), [HouseholdAccounts](HouseholdAccounts.md) (47), [PayTier](PayTier.md) (44), [Household](Household.md) (42), [HouseholdBalance](HouseholdBalance.md) (34), [FamilyModel](FamilyModel.md) (33), [FamilyStructure](FamilyStructure.md) (32), [WageBand](WageBand.md) (25), [HouseholdFlow](HouseholdFlow.md) (24), [Migration](Migration.md) (20), [AdultStage](AdultStage.md) (20), [HousingView](HousingView.md) (17), [CityNeeds](CityNeeds.md) (15), [PopulationManager](PopulationManager.md) (12), [Unemployment](Unemployment.md) (11), [PopulationCohorts](PopulationCohorts.md) (10), [UnemployedHousehold](UnemployedHousehold.md) (9), [EducationType](EducationType.md) (8), [JobType](JobType.md) (8), [LabourMarket](LabourMarket.md) (7), [Statement](Statement.md) (7), [BuildScreen](BuildScreen.md) (6), [Formats](Formats.md) (5), [Equity](Equity.md) (5), [CareType](CareType.md) (4)... and 32 more
 
 **Used by (8):** [BankScreen](BankScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [Pieces](Pieces.md), [SectorScreen](SectorScreen.md), [UserInterface](UserInterface.md)
 
@@ -76,8 +76,8 @@
 | 5642 | · · and outside the families |
 | 5762 | THE MONEY BLOCKS BOTH PANELS SHARE |
 | 6192 | · · the month |
-| 6646 | THE TIER TABLE, AS A TABLE. |
-| 6752 | · Small helpers so the report screens stay readable. Shared by the sector |
+| 6652 | THE TIER TABLE, AS A TABLE. |
+| 6758 | · Small helpers so the report screens stay readable. Shared by the sector |
 
 ## Constants
 
@@ -203,7 +203,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 6700 | **type** `final class PeopleScreen` | The People tab and its second page, Household money. |
+| 57 | 6706 | **type** `final class PeopleScreen` | The People tab and its second page, Household money. |
 | 62 | 1 | `PeopleScreen(UserInterface ui)` |  |
 
 ### PEOPLE (0.7.27) (lines 64-144)
@@ -634,7 +634,7 @@
 | 5693 | 1 | `private static String ofThem(double homes)` | What "N of them" says of a row's households. |
 | 5710 | 51 | `VBox basketBlock(Household cell)` | What a full basket would have been, what they planned to spend, and where the difference came from. |
 
-### THE MONEY BLOCKS BOTH PANELS SHARE (lines 5762-6645)
+### THE MONEY BLOCKS BOTH PANELS SHARE (lines 5762-6651)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -656,22 +656,22 @@
 | 6242 | 1 | `PayTier tier()` _(in PeopleScreen.FamilyCell)_ |  |
 | 6245 | 11 | `static FamilyCell of(String cellKey)` _(in PeopleScreen.FamilyCell)_ | ...null for a key that names none. |
 | 6266 | 92 | `VBox statementOf(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The month of the cell under `cellKey` (the one open, or the default the page shows with none open), in full; null where it has no households. |
-| 6363 | 119 | `private void statementLines(VBox panel, HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, Househ...` | The open household's statement, line by line (UX20: "The statement", the books' other half): what comes in, what comes off it, the take-home, what the month costs - the rent, the basket and the fees by their seven par... |
-| 6484 | 18 | `private HBox booksSwitch()` | The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13). |
-| 6508 | 5 | `private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier)` | A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to Government and the rent's to the homes. |
-| 6515 | 4 | `private void flowDoor(String door)` | Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. |
-| 6521 | 11 | `void openHomes()` | People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). |
-| 6537 | 21 | `static String flowIcon(String key, PayTier tier)` | The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the homes', the basket the shops', the fees each part's own; null for a key it does not k... |
-| 6560 | 9 | `static int tierRowOf(String cellKey)` | The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. |
-| 6574 | 28 | `private VBox tierBooks(String cellKey, HouseholdAccounts hh)` | A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and the statement of the same rows one click away. |
-| 6609 | 29 | `private void tierStatement(VBox panel, HouseholdAccounts hh, int row, Sankey flow)` | A tier's statement, line by line, from the accounts' rows (getRowWages() and the rest, the ones HouseholdFlow.ofTier() reads): what comes in, what comes off it, the take-home, what the month costs - the rent, the bask... |
-| 6640 | 5 | `private void tierLine(VBox panel, String label, double thousands, boolean cost, String tone)` | One line of a tier's statement, in the game's thousands made dollars: a cost printed negative, and none where it is nothing. |
+| 6363 | 123 | `private void statementLines(VBox panel, HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, Househ...` | The open household's statement, line by line (UX20: "The statement", the books' other half): what comes in, what comes off it, the take-home, what the month costs - the rent, the basket and the fees by their seven par... |
+| 6488 | 18 | `private HBox booksSwitch()` | The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13). |
+| 6512 | 5 | `private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier)` | A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to Government and the rent's to the homes. |
+| 6519 | 4 | `private void flowDoor(String door)` | Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. |
+| 6525 | 11 | `void openHomes()` | People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). |
+| 6541 | 22 | `static String flowIcon(String key, PayTier tier)` | The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the homes', the basket the shops', the fees each part's own; null for a key it does not k... |
+| 6565 | 9 | `static int tierRowOf(String cellKey)` | The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. |
+| 6579 | 28 | `private VBox tierBooks(String cellKey, HouseholdAccounts hh)` | A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and the statement of the same rows one click away. |
+| 6614 | 30 | `private void tierStatement(VBox panel, HouseholdAccounts hh, int row, Sankey flow)` | A tier's statement, line by line, from the accounts' rows (getRowWages() and the rest, the ones HouseholdFlow.ofTier() reads): what comes in, what comes off it, the take-home, what the month costs - the rent, the bask... |
+| 6646 | 5 | `private void tierLine(VBox panel, String label, double thousands, boolean cost, String tone)` | One line of a tier's statement, in the game's thousands made dollars: a cost printed negative, and none where it is nothing. |
 
-### THE TIER TABLE, AS A TABLE. (lines 6646-6751)
+### THE TIER TABLE, AS A TABLE. (lines 6652-6757)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6689 | 26 | `HBox flowBar(double tax, double rent, double fees, double shops, double left, double width)` | Where a household's month went, as one bar. |
-| 6717 | 11 | `Region barPart(double width, String colour, String what)` | One segment. |
-| 6730 | 21 | `HBox flowKey()` | The key under the bar, so the colours mean something the first time. |
+| 6695 | 26 | `HBox flowBar(double tax, double rent, double fees, double shops, double left, double width)` | Where a household's month went, as one bar. |
+| 6723 | 11 | `Region barPart(double width, String colour, String what)` | One segment. |
+| 6736 | 21 | `HBox flowKey()` | The key under the bar, so the colours mean something the first time. |
 

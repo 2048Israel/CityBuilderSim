@@ -1792,6 +1792,17 @@ public final class BuildScreen {
         return needs;
     }
 
+    /**
+     * PW8: the card's Electricity words: the draw the building will be billed when it opens (BuildCard.Figures.drawWhenOpen()), and its
+     * building's nameplate beside it where the year draws less, "26 W, of its 1.0 kW" on a 1900 House; the nameplate alone elsewhere.
+     * WHY (REV-PW8 on 30e2a6531): the card said 1.0 kW for a House that would draw 22/720 of it.
+     */
+    static String electricityWords(BuildCard.Figures f) {
+        double nameplate = f.newUnit().getElectricityConsumption(), draw = f.drawWhenOpen();
+        if (!(draw < nameplate - 1e-9)) return power(nameplate);
+        return (draw > 0 && draw < 1 ? Math.round(draw * 1000) + " W" : power(draw)) + ", of its " + power(nameplate);
+    }
+
     /** ...its words. */
     String needsWords(BuildCard.Figures f) {
         BuildingsTemplate t = f.template();
@@ -4435,7 +4446,7 @@ public final class BuildScreen {
                     statPair("Materials", formatter.format(t.getConstructionMaterials())),
                     statPair("Build points", formatter.format(t.getConstructionPoints())),
                     statPair("Road load", formatter.format(t.getRoadLoad())),
-                    statPair("Electricity", power(f.newUnit().getElectricityConsumption())),
+                    statPair("Electricity", electricityWords(f)),
                     statPair("Water", formatter.format(f.newUnit().getWaterConsumption()))));
             if (tile.posts() > 0) rows.add(statPair("Wages", money(wageBill) + "/mo"));
             if (tile.investors() != null) rows.add(statPair("Investors' estimate, to its owner", money(tile.investors().estimate()) + "/mo"));

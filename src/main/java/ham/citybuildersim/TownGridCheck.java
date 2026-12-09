@@ -197,7 +197,10 @@ public final class TownGridCheck {
     static double growthSlack;
 
     /** Stock added a month: the town's water works. */
-    static final int FIRST_WORKS = 4, WORKS_A_MONTH = 3, GROWING_MONTHS = 8, SETTLING_MONTHS = 24, MOST_MONTHS = 70, WARM_MONTHS = 10;
+    static final int FIRST_WORKS = 3, WORKS_A_MONTH = 3, GROWING_MONTHS = 8, SETTLING_MONTHS = 24, MOST_MONTHS = 70, WARM_MONTHS = 10;
+
+    /** The crews the growing town is given, builders' points a month: a stack of depots past 3,000 (PW8), and FIRST_WORKS one works fewer for their draw, so the town still starts under the founding grid. */
+    static final int GROWTH_CREWS = 10_000;
 
     static void growth() {
         OUT.println("--- 2. a town grows past 10 MW in small steps ---");
@@ -206,9 +209,12 @@ public final class TownGridCheck {
         BuildingsTemplate works = named(g, "Water Treatment Plant"), unit = bm.getTemplate(Substations.DISTRIBUTION_ID);
         AutoBuilder auto = g.getAutoBuilder();
         // The plants stand over the town's peak and the crews are ample, so that the wires are the one thing the automatic builder is asked for.
+        // PW8: at 3,000 the homes' sites held a unit's quote at 100 to 340 months, and where it fell just inside the advice's life (BuildAdvice.LIFE_MONTHS;
+        // 235 months on PW8's path, as Real Estate started 250 more places in month 14) the unit's plan bought the life's growth for a few months of it,
+        // and the 100 MW Substation, opening past the life, won on its capital alone. With GROWTH_CREWS the quotes fall to a few years after the first orders.
         quietly(() -> {
             bm.addStack(named(g, "Coal Power Plant"), 3, true);
-            for (int guard = 0; guard < 40 && g.getBuildingOutput() < 3000; guard++) bm.addStack(named(g, "Construction Depot"), 25, true);
+            for (int guard = 0; guard < 40 && g.getBuildingOutput() < GROWTH_CREWS; guard++) bm.addStack(named(g, "Construction Depot"), 25, true);
             bm.addStack(works, FIRST_WORKS, true);
             g.getServicesManager().updateServices();
             g.simulateMonths(WARM_MONTHS);

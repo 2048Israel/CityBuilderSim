@@ -878,6 +878,8 @@ public final class MoneyAudit {
          */
         in += credit.apply("+ bank HomeMortgagePrincipal", g.getHouseholdBalance().homeBillsPrincipal(), Scope.DOMESTIC);
         in += credit.apply("+ treasury HomePropertyTax", g.getHouseholdBalance().homeBillsTax(), Scope.DOMESTIC);
+        // PW8: ...and the power of the homes the households live in, paid to the utility (HomePower), which books it in full with the sectors' bills.
+        in += credit.apply("+ utilities HomePower", g.getHouseholdBalance().getLastPowerBilled(), Scope.DOMESTIC);
         in += credit.apply("+ " + sectors.realEstate().key() + " HomeFees", g.getHouseholdBalance().homeBillsFeesTotal(), Scope.DOMESTIC);
         in += credit.apply("+ " + sectors.realEstate().key() + " HomeCosts", g.getHouseholdBalance().homeBillsCosts(), Scope.DOMESTIC);
         /*
@@ -1694,7 +1696,8 @@ public final class MoneyAudit {
         note.accept("chk sectors sold to sectors", localSales);
         note.accept("chk sectors bought from sectors", localPurchases);
         note.accept("chk utility revenue", utilities.getUtilityRevenue());
-        note.accept("chk sector utility bills", bills);
+        // PW8: the utility's revenue is the sectors' bills and the households' power for their homes (HomePower).
+        note.accept("chk sector utility bills", bills + g.getHouseholdBalance().getLastPowerBilled());
         /*
          * ...AND THE POWER THE WORKS SELL THE GRID (0.7.112, batch I2; spec-
          * materials 2.8): what the sectors' statements booked as sold, and what

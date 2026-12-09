@@ -1032,9 +1032,19 @@ public class PowerDrawCheck {
         boolean draws = true, atRun = true, surplus = true, hv = true;
         String bad = "";
         double sum = 0;
+        // PW8: the households pay their homes' power themselves (HomePower), the share the grid lights, so Real Estate's draw is its buildings'
+        // less the homes' electrified kW, floored at none (the lamp-lit share stays Real Estate's, REV-PW8 P1-1), and the utility invoices the
+        // households that much beside the sectors: every kW served has a payer.
+        double homes = g.getHomePower().electrifiedKw(), homesBilled = 0;
         for (Sector s : g.getSectors().all()) {
             double kw = settled(g, s);
             double run = bare(g, s, s::plannedActivity);
+            if (s == g.getSectors().realEstate()) {
+                double taken = Math.min(kw, homes);
+                kw -= taken;
+                run = Math.max(0, run - homes);
+                homesBilled = taken * (1 - s.getSteamShare());
+            }
             if (s instanceof HeavyIndustry h) {
                 kw = Math.max(0, kw - h.getElectrolyserUnitsSaved());
                 run = Math.max(0, run - h.getElectrolyserUnitsPlanned());
@@ -1057,7 +1067,7 @@ public class PowerDrawCheck {
         check(when + ": every sector's draw is its buildings' at the activity settled, the steam share and the saving off it", draws, bad);
         check(when + ": ...the draw a unit is costed at is the planned run's", atRun, bad);
         check(when + ": ...what its works sell, and its share at high voltage, the same activity's", surplus && hv, bad);
-        near(when + ": the draw the utility invoices is the sectors' draws", u.getBilledElectricityDraw(), sum);
+        near(when + ": the draw the utility invoices is the sectors' draws and the households' homes' (PW8)", u.getBilledElectricityDraw(), sum + homesBilled);
         double steamed = 0;
         for (Sector s : g.getSectors().all()) steamed += settled(g, s) * s.getSteamShare();
         near(when + ": the load is every building's draw at it, less what is turned with steam and saved", u.getConsumption(),
@@ -1150,8 +1160,14 @@ public class PowerDrawCheck {
         boolean nameplate = true;
         String bad = "";
         double load = 0;
+        // PW8: Real Estate's is its nameplates' less the households' homes' electrified kW, which they pay themselves; the utility invoices the
+        // nameplates' still, the households for their lit homes and Real Estate for the rest, the lamp-lit homes with it (REV-PW8 P1-1).
+        double homes = old.getHomePower().electrifiedKw(), invoiced = 0;
+        check("fixture: the loaded city's households live in homes that draw power (PW8)", homes > 0, String.valueOf(homes));
         for (Sector s : old.getSectors().all()) {
             double kw = old.getBuildingManager().totalBySector(s.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? x.powerBought() : 0);
+            double plate = kw;
+            if (s == old.getSectors().realEstate()) kw = Math.max(0, kw - homes);
             double sold = old.getBuildingManager().totalBySector(s.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? x.powerSold() : 0);
             double high = old.getBuildingManager().totalBySector(s.key(),
                     x -> BuildingsTemplate.isBilledForUtilities(x) && BuildingsTemplate.isHighVoltage(x) ? x.powerBought() : 0);
@@ -1159,9 +1175,13 @@ public class PowerDrawCheck {
                     && s.getElectricityCostAtRun() == s.getElectricityCost();
             if (!same) { nameplate = false; bad += " " + s.key(); }
             load += s.getGridDraw();
+            invoiced += s == old.getSectors().realEstate() ? plate * (1 - s.getSteamShare()) : s.getGridDraw();
         }
-        check("...every sector's draw, what it sells, its share at high voltage and the bill a unit is costed at, the nameplate's to the bit, as before PL1", nameplate, bad);
-        same("...the draw the utility invoices it, the nameplates'", grid(old).getBilledElectricityDraw(), load);
+        check("...every sector's draw, what it sells, its share at high voltage and the bill a unit is costed at, the nameplate's to the bit, as before PL1"
+                + " (Real Estate's less the households' homes', PW8)", nameplate, bad);
+        same("...the draw the utility invoices, the nameplates', the households' homes' with them (PW8)", grid(old).getBilledElectricityDraw(), invoiced);
+        check("...which is the sectors' draws and the households' homes', no more than the homes' electrified kW (PW8)",
+                invoiced >= load && invoiced - load <= homes * (1 + 1e-12), invoiced + " against " + load + " and the homes' " + homes);
         same("...and the planned load is the load", grid(old).getPlannedConsumption(), grid(old).getConsumption());
         java.util.Map<String, Double> bills = new java.util.HashMap<>();
         double total = 0;

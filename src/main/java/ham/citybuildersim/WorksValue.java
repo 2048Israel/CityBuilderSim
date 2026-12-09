@@ -345,13 +345,16 @@ public final class WorksValue {
         return loads;
     }
 
-    /** The draw ahead on a schedule: each template's new unit's draw from `draws` when held (AP1), else read afresh. */
+    /**
+     * The draw ahead on a schedule: each template's new unit's draw from `draws` when held (AP1), else read afresh, a home's at the
+     * year's draw in the month the forecast reads (NewUnit.drawScaleIn(), PW8), the draw it is billed once it stands.
+     */
     private static double pendingPowerLoad(Game g, Map<BuildingsTemplate, PendingWork> schedule,
                                            Map<BuildingsTemplate, Double> draws, double months) {
         double load = 0;
         for (Map.Entry<BuildingsTemplate, Long> e : completedAt(g, schedule, months).entrySet())
             load += e.getValue() * (draws != null ? draws.get(e.getKey())
-                    : (double) NewUnit.of(g, e.getKey()).getElectricityConsumption());
+                    : (double) NewUnit.of(g, e.getKey()).getElectricityConsumption()) * NewUnit.drawScaleIn(g, e.getKey(), months);
         return load;
     }
 

@@ -18,6 +18,43 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.307 — PW8, Homes pay for their power — 2026-12-08, ready, see docs/queue/PW8-notes.md
+The households pay their homes' electricity to the utility (spec-electricity Q4, Jerus: "yes, its own batch"): each
+cell's draw, the homes it leases and holds by the dwellings' cost weights, is struck at the month's end on the share of
+the homes the grid lights, at the residential tariff, and paid at the next settlement as "Power for the home", the
+eighth fee part (`HomePower`, `HouseholdBalance`); the utility books it (`MoneyAudit` `+ utilities HomePower`), and it is
+household consumption in the month's GDP. The tariff (`RateCase`) is heard once a year on a twelve-month test year at
+the cost of service, a revenue requirement over the kWh delivered (Bonbright; FPC v. Hope, 1944): the plants' payroll,
+what the plants that ran spent on their kWh, and the standing plants' capital at replacement cost, a level annuity at
+the planner's real rate over its life, with their repairs, let in only up to the year's peak hour and NERC's 15%
+reserve (used and useful; an overbuilt city's owner bears the rest), and the wires; never a short half-block's VOLL
+(`UtilitiesHandler.getTariffPricePerKwh()`, `USEFUL_RESERVE`). Real Estate pays the vacant doors' and the lamp-lit homes'
+power; the rent's carry, the owners' costs, a condo's fee and the parking's common cost drop it, and the lender counts
+it at the tariff as the heat of a house and a condo. A new home clears its tenant's whole cost: the build hurdle is the
+carry and the power times the margin, cleared by the rent and the tenants' bill, the gross rent HUD's Fair Market Rents and
+the LIHTC cap count (the young city had overbuilt on the power-free carry, a third of its homes empty; `HousingCheck` 8).
+In a city founded the 1900 way a home draws the year's power: its building's draw times the year's US residential customer
+over today's (EIA's 10,791 kWh a year, 2022), 0.024 of it in 1912, 0.051 in 1930, 0.36 in 1960 and 0.84 in 1980, the series
+(Historical Statistics' S 70, EEI's in the Statistical Abstracts) run on until it reaches today's, so the share is 1 from
+December 2000 and no home steps at any month; a home proposed, pending or being built enters the grid's, the wires' and the
+works' forecasts and its build card at the draw of the month it will stand (`RealEstate.drawScaleAt`, `NewUnit.drawIn`,
+`HomePowerCheck` 11). Saved, no format bump. `HomePowerCheck`; fifteen harnesses restated
+or extended (the notes, 4, 7, 8, 10 and 11). The reality check: 1.31-2.29% of the households' spending in 1999-2024 (the median 1.65%) against the
+CEX's 2.3%, LongPlaytest asserting the median modern year at 1-4% (the floor lowered for the draw, a quarter to two fifths of a real
+home's, until HDY1) and no year past 8.71%, the highest national share Eurostat records (HICP weights, Bulgaria 2004),
+the guard against the shortage price passed through, 25-33%; PWP1 (the
+playtest's short grid) and HDY1 queued.
+Bundled: YTR1, the young city's broke-treasury trap (the orchestrator's call of 2026-12-09, PW8 notes 15). The test player
+(`GovernmentPlayer`) read the government's wealth with the vault's foreign reserves and the fund at its marks, and gave the taxes
+away while the treasury's own cash was nil; with the profit and sales taxes at nothing, the playtest's ground rule refused
+every ground bond, the land ran out and the young city held at 5,000-8,000 people. It now reads the treasury's own position
+(`positionYears()`: its cash, the fund at book, less the debt, the vault left out) and gives nothing back while its cash is
+under a month of its spending (`CASH_MONTHS`, Canada's Department of Finance's month of net cash flows); `GovernmentPlayerCheck`
+causes the three readings that misled it. LongPlaytest's city now grows on: 9,797 people at m604 with $24.9M in the
+treasury, 22,549 at m754 and 3.78 million at the end (main's 1.39 million). In 16 seeds, the share of the months m400-m840
+with the treasury under 100 falls from 0.12 to 0.01 on main and is 0.02 on PW8. The bank's rescue warrants, the fund's mark
+that spiked, are queued as WRT1.
+
 ### 0.9.306 — UXE3, The console's laid-out debt cells — 2026-12-09, ready, see docs/queue/UXE3-notes.md
 The bottom console budgets complete snapped figure minima in integer device pixels against the widths HBox actually allocates, and repacks when those widths or the device grid change. Debt cells stay inside their wings, exact fits retain the last figure, and a one-device-pixel shrink drops it at 100%, 125% and 150%. The original guards, first-figure rule and type scale remain. Caused checks and settled same-main before/after pictures cover both city scales. Interface only, with an unchanged default playtest trace. Retires UXE3 from Queued.
 

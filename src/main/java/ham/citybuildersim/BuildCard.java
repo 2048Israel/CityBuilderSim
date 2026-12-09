@@ -118,7 +118,10 @@ public final class BuildCard {
                           double bar1, double bar2, Bar2 bar2Kind,
                           String per, String perTag,
                           double staffable, double staffableWithArrivals, double running, double[] detail,
-                          long owned, long onSite, double siteMonths, double landFree, NewUnit newUnit) {
+                          long owned, long onSite, double siteMonths, double landFree, NewUnit newUnit, double draw) {
+
+        /** PW8: the kW its building draws as its draw is billed, at newUnit()'s, a home's at the year's draw (NewUnit.drawIn()); below the nameplate (newUnit().getElectricityConsumption()) only in a city founded the 1900 way before 2001. */
+        public double drawWhenOpen() { return draw; }
 
         /** No positive unit to price against: a maker whose inputs cost more than it makes, or a city building nobody could staff. Both bars read "—". */
         public boolean addsNothing() { return !(unit > 0); }
@@ -560,16 +563,18 @@ public final class BuildCard {
      */
     public static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m) {
         // One new building of the template as it would open now (QN1): the posts, power, output and input every figure below reads, resolved once.
-        return of(game, t, m, NewUnit.of(game, t));
+        return of(game, t, m, NewUnit.of(game, t), false);
     }
 
     /** ...of one that stands (UX5, the map's card): what an installed building of the template does, at its own recipe and posts. */
-    public static Figures standing(Game game, BuildingsTemplate t) { return of(game, t, null, NewUnit.standing(t)); }
+    public static Figures standing(Game game, BuildingsTemplate t) { return of(game, t, null, NewUnit.standing(t), true); }
 
-    private static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m, NewUnit nu) {
+    private static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m, NewUnit nu, boolean stands) {
         Kind kind = kindOf(t);
         Game.BuildQuote one = game.quoteBuild(t, 1);
         double price = one.total, sticker = one.sticker;
+        // PW8: the draw it will be billed, a new one's in the month the quote opens it (the forecasts' NewUnit.drawIn()), a standing one's now.
+        double draw = nu.drawIn(game, stands || !(one.months > 0) || !Double.isFinite(one.months) ? 0 : one.months);
         double running = runningCost(game, nu);
         double land = t.getLandSqFt();
         // ...on the ground its sector may build on (0.7.109, Z2): free for anyone, and its zone's (LandManager.freeFor()) - a works's, any dry ground (ET2).
@@ -600,7 +605,7 @@ public final class BuildCard {
                 return new Figures(t, kind, on.label(), does[0], served, does[1], served,
                         BuildAdvice.built(game, on, nu), Double.NaN, null, price, sticker,
                         bar1, bar2, Bar2.LAND, ROAD_PER, perWords(on),
-                        Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu);
+                        Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw);
             }
             // The cost per unit served at today's staffing, and the posts the
             // city likely cannot fill per 10,000 of it (0.7.24, Jerus's pick):
@@ -611,7 +616,7 @@ public final class BuildCard {
             return new Figures(t, kind, on.label(), does[0], served, does[1], served,
                     BuildAdvice.built(game, on, nu), Double.NaN, null, price, sticker,
                     bar1, bar2, posts ? Bar2.UNFILLED : Bar2.NONE, perWords(on), perWords(on),
-                    Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu);
+                    Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw);
         }
 
         if (kind == Kind.BRIDGE) {
@@ -619,7 +624,7 @@ public final class BuildCard {
             // landings', per metre of it; the span is billed per order (Game.bridgeSpan()), not on the card's price.
             double deck = BridgeWorks.deckWidthM(t.bridgeKind());
             return new Figures(t, kind, group(t), "carries a deck ", deck, " m wide", deck, Double.NaN, Double.NaN, null, price, sticker,
-                    price / deck, land / deck, Bar2.LAND, "m of deck", "m of deck", Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu);
+                    price / deck, land / deck, Bar2.LAND, "m of deck", "m of deck", Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw);
         }
         Sector builder = ownerOf(game, t);
         // ...a landlord's block is not held to its posts being staffable (Sector.ordersOnlyWhatItCanStaff()): 1, no "could staff" words.
@@ -786,7 +791,7 @@ public final class BuildCard {
             kind2 = Bar2.LAND;
         }
         return new Figures(t, kind, group, verb, figure, words, unit, Double.NaN, va, good, price, sticker,
-                bar1, bar2, kind2, per, perTag, staffable, staffableWithArrivals, running, detail, owned, onSite, siteMonths, free, nu);
+                bar1, bar2, kind2, per, perTag, staffable, staffableWithArrivals, running, detail, owned, onSite, siteMonths, free, nu, draw);
     }
 
     /* =====================================================================
