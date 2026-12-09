@@ -702,6 +702,20 @@ public abstract class Household {
         /** A new position, every field times f (a per-household position times its households is the total, and back). */
         public HomePosition scaled(double f) { return new HomePosition().addScaled(this, f); }
 
+        /**
+         * A new position of what is left once `paid` of its principal is paid, the late principal first (LP1: the bank's advance comes back before the contracts' loans): the contracts' loans, their
+         * rate weight and payment are cut in the share of the contracts' part that is paid past the late principal, the late principal and its rate in the share paid of it; the arrears and
+         * the homes are scaled with the contracts' loans, for the caller to set.
+         */
+        HomePosition afterPrincipal(double paid) {
+            double late = Math.min(Math.max(0, paid), latePrincipal), contract = balance - latePrincipal, took = Math.min(Math.max(0, contract), Math.max(0, paid) - late);
+            double stay = contract > 0 ? (contract - took) / contract : 0, lateStay = latePrincipal > 0 ? (latePrincipal - late) / latePrincipal : 0;
+            HomePosition left = scaled(stay);
+            left.latePrincipal = latePrincipal * lateStay; left.lateRate = lateRate * lateStay;
+            left.balance = Math.max(0, contract) * stay + left.latePrincipal; left.rateWeight = Math.max(0, rateWeight - lateRate) * stay + left.lateRate;
+            return left;
+        }
+
         /** This position plus o times f, field by field and contract by contract; this one, for a chain. */
         public HomePosition addScaled(HomePosition o, double f) {
             addSums(o, f);

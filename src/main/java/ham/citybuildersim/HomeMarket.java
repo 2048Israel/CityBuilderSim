@@ -174,7 +174,7 @@ public final class HomeMarket {
         public double homes, basis, balance, rateWeight, owedLoan, owedFee, owedTax, owedCost;
         /**
          * LP1: the late principal in balance (what the positions did not pay of the contracts' schedule, which the bank advanced to the packages' holders), the
-         * rate weight it bears, and the interest owed the bank first (what the arrears were owed when they came in, and what they have borne since). A row of an
+         * rate weight it bears, and the interest owed the bank first (what the arrears were owed when they came in, and what they have borne since, and, for an estate, leavers or spare homes taken in before the month's accrual, that month's interest on the contracts' part, which the bank advanced to the holders). A row of an
          * old save has none: its arrears count as the contract's, as before.
          */
         public double lateLoan, lateRate, lateInterest;
@@ -1197,6 +1197,9 @@ public final class HomeMarket {
             add(COHORT_HOMES_IN, homes); add(COHORT_VALUE_IN, homes * c.ask);    // what came in at its ask, apart from the markdown (0 not struck: the listing books it)
             c.owedLoan += p.owedLoan; c.owedFee += p.owedFee; c.owedTax += p.owedTax; c.owedCost += p.owedCost;
             c.lateLoan += p.latePrincipal; c.lateRate += p.lateRate; c.lateInterest += p.owedLoan;      // LP1: the arrears it brought: the bank's, paid back first (pay())
+            // LP1: a cohort taken in before the month's accrual (an estate, a leaver, a spare home: intakeFlows()) accrues the month on the contracts' part as well, and the packages' pass-through
+            // has paid the holders that month's interest on the schedule, the bank advancing it as it does for arrears: so that month's interest is the bank's first, and the holders are paid it once
+            if (kind == Kind.ESTATE || kind == Kind.OUTBOUND || kind == Kind.SPARE) c.lateInterest += Math.max(0, p.rateWeight - p.lateRate) / 12;
         }
         if (onLost.calls > 0) post(game, onLost);
         if (titleless > 0) { game.getBank().writeOffHomeMortgages(titleless); add(LOSS_UNINSURED, titleless); }
@@ -1739,10 +1742,12 @@ public final class HomeMarket {
             net(balance, c, paid.left(), p);
             p.calls++;
             boolean paidAll = !(owed - plot - own > owed * 1e-12);           // to the last cent the arithmetic holds
-            double still = paidAll || !(c.balance > 0) ? 0 : Math.max(0, c.balance - paid.principal()) / c.balance;
-            pkgIntake[c.insured ? 1 : 0] += (1 - still) * Math.max(0, o.balance - o.latePrincipal);      // LP1: the contract's loans they paid off, taken in as a pool's sale takes them
+            // LP1: what the owners paid of the principal reimburses the bank's advance (latePrincipal) first, as a sale's does (pay()), and the contract's loans they paid off are what is past it,
+            // taken in as a pool's sale takes them: the loans left are the contract's less that and the late principal less what was paid of it, never both cut in one share
+            double contractPart = Math.max(0, o.balance - o.latePrincipal);
+            pkgIntake[c.insured ? 1 : 0] += paidAll ? contractPart : Math.min(contractPart, Math.max(0, paid.principal() - o.latePrincipal));
             if (paidAll) continue;
-            HomePosition left = o.scaled(still);
+            HomePosition left = o.afterPrincipal(paid.principal());
             left.homes = left.basis = 0;
             left.lost = o.homes; left.behind = Math.min(o.homes, o.behind);
             left.owedLoan = Math.max(0, o.owedLoan - paid.interest()); left.owedTax = Math.max(0, o.owedTax - paid.tax());
