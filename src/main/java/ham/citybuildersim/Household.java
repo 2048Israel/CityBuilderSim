@@ -609,6 +609,67 @@ public abstract class Household {
             return gone;
         }
 
+        /**
+         * The mean, the lowest and the highest of `tilt` (indexed from contracts.first(insured), as the contracts are) over the contracts of the kind it carries loans
+         * on that owe, the mean weighed by the dollars first lent on each times what a dollar owes; all 1 where it carries none (LP1).
+         */
+        double[] tiltOf(HomeContracts contracts, boolean insured, double[] tilt) {
+            double weight = 0, sum = 0, low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;
+            if (lent != null) {
+                double[] owes = contracts.owes(insured);
+                int at = from - contracts.first(insured);
+                for (int i = 0; i < lent.length; i++) {
+                    int j = at + i;
+                    if (j < 0 || j >= owes.length || !(lent[i] > 0)) continue;
+                    double w = lent[i] * owes[j], t = j < tilt.length ? tilt[j] : 1;
+                    if (!(w > 0)) continue;
+                    weight += w; sum += w * t; low = Math.min(low, t); high = Math.max(high, t);
+                }
+            }
+            return weight > 0 ? new double[] {sum / weight, low, high} : new double[] {1, 1, 1};
+        }
+
+        /**
+         * takeDefault() with a share of each contract's loans of its own (LP1): shares[j] of what it carries on the contract of the kind with id contracts.first(insured) + j
+         * (none where the list stops short), the homes behind that default g of them, `rate` of the arrears. What went has the contracts' part of its balance, rate weight and
+         * payment summed from the shares taken and its basis at the share of what is owed on them that went; what is left has each loan scaled by what its share leaves and its
+         * sums lowered by exactly what went, so that restate() finds no drift.
+         */
+        HomePosition takeDefaultByContract(double g, double rate, boolean lostKind, HomeContracts contracts, boolean insured, double[] shares) {
+            HomePosition gone = new HomePosition();
+            if (lostKind) gone.lost = g; else gone.homes = g;
+            gone.behind = g;
+            gone.owedLoan = owedLoan * rate; gone.owedFee = owedFee * rate; gone.owedTax = owedTax * rate; gone.owedCost = owedCost * rate;
+            gone.latePrincipal = latePrincipal * rate; gone.lateRate = lateRate * rate;
+            double b = 0, w = 0, p = 0, owed = 0;                                       // what went of the contracts' balance, rate weight and payment, and what is owed on them in all
+            boolean kept = false;
+            if (lent != null) {
+                double[] owes = contracts.owes(insured), weighs = contracts.weighs(insured), pays = contracts.pays(insured);
+                int at = from - contracts.first(insured);
+                for (int i = 0; i < lent.length; i++) {
+                    if (!(lent[i] > 0)) continue;
+                    int j = at + i;
+                    double v = lent[i] * unit, s = j >= 0 && j < shares.length ? Math.max(0, Math.min(1, shares[j])) : 0;
+                    if (j >= 0 && j < owes.length) {
+                        owed += v * owes[j];
+                        b += v * s * owes[j]; w += v * s * weighs[j]; p += v * s * pays[j];
+                    }
+                    lent[i] *= 1 - s;
+                    kept |= lent[i] > 0;
+                }
+            }
+            gone.basis = owed > 0 ? basis * (b / owed) : 0;
+            gone.balance = b + gone.latePrincipal; gone.rateWeight = w + gone.lateRate; gone.payment = p;
+            double owes = balance - latePrincipal, bears = rateWeight - lateRate;
+            homes = Math.max(0, homes - gone.homes); basis = Math.max(0, basis - gone.basis); behind = Math.max(0, behind - gone.behind); lost = Math.max(0, lost - gone.lost);
+            owedLoan = Math.max(0, owedLoan - gone.owedLoan); owedFee = Math.max(0, owedFee - gone.owedFee);
+            owedTax = Math.max(0, owedTax - gone.owedTax); owedCost = Math.max(0, owedCost - gone.owedCost);
+            latePrincipal = Math.max(0, latePrincipal - gone.latePrincipal); lateRate = Math.max(0, lateRate - gone.lateRate);
+            if (kept) { balance = Math.max(0, owes - b) + latePrincipal; rateWeight = Math.max(0, bears - w) + lateRate; payment = Math.max(0, payment - p); }
+            else { balance = latePrincipal; rateWeight = lateRate; payment = 0; if (lent != null) none(); }          // every loan went: no rounding of the sums is left of them
+            return gone;
+        }
+
         /** This position times f (a share: not less than none) and another times g, in place: what addScaled() of the two into a new one comes to (g 0 or no other: this one alone). */
         HomePosition blend(double f, HomePosition o, double g) {
             homes *= f; basis *= f; balance *= f; rateWeight *= f; payment *= f; behind *= f;

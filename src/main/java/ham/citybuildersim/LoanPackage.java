@@ -816,8 +816,25 @@ public final class LoanPackage {
             });
         }
 
+        /**
+         * What each live uninsured contract's loans default at, as a multiple of the base rate, from contracts.first(false): 1 + LAX_PD times the laxity it was
+         * made at, 0 where none was noted (LP1: each contract's is taken when it was lent, not the book's balance-weighted figure, which a new prudent loan would lower).
+         */
+        double[] laxTilt(HomeContracts contracts) {
+            Map<Integer, Lax> byId = new HashMap<>();
+            for (Lax l : laxity) byId.put(l.id, l);
+            List<HomeContracts.Contract> live = contracts.of(false);
+            double[] tilt = new double[live.size()];
+            for (int i = 0; i < tilt.length; i++) {
+                HomeContracts.Contract c = live.get(i);
+                Lax l = byId.get(c.id);
+                tilt[i] = 1 + LAX_PD * (l != null && l.month == c.month ? l.lambda : 0);
+            }
+            return tilt;
+        }
+
         /** The laxity of the live uninsured contracts weighted by what is owed on each (city dollars first lent times what a dollar owes); a contract made before it was noted counts at none. */
-        private double weighLax(HomeContracts contracts, double[] lentOn) {
+        double weighLax(HomeContracts contracts, double[] lentOn) {
             Map<Integer, Lax> byId = new HashMap<>();
             for (Lax l : laxity) byId.put(l.id, l);
             double weight = 0, sum = 0;

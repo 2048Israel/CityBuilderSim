@@ -7504,10 +7504,29 @@ public class HouseholdBalance {
      * on the risk of loans with no insurer makes worse ones (LP1, LoanPackage.LAX_PD).
      */
     public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate) {
+        return takeDefaults(insuredRate, uninsuredRate, null);
+    }
+
+    /**
+     * ...and, on an uninsured mortgage, a rate of each contract's own: `tilt` is what the uninsured rate is times, for the contract of each
+     * place from homeContracts().first(false) (LoanPackage.Book.laxTilt(), at the laxity it was made at: a prudent vintage does not default at
+     * a lax one's rate, nor a lax one at a prudent book's); null for none. A position whose contracts all have one tilt defaults as one at the
+     * uninsured rate times it. One whose contracts differ defaults at the rate of their mean tilt, weighed by what is owed on each, and each
+     * contract loses a share of its own loans (tilt over the mean, times the position's), so that the shares weighed by balance are the position's
+     * (LP1).
+     */
+    public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate, double[] tilt) {
         for (double r : new double[] {insuredRate, uninsuredRate})
             if (!Double.isFinite(r) || r < 0 || r > 1) throw new IllegalArgumentException("A default rate is " + r);
+        boolean flat = true;                                                              // no tilt, or every contract at one (a city that never sold: all 1)
+        if (tilt != null) for (double t : tilt) {
+            if (!Double.isFinite(t) || t < 0) throw new IllegalArgumentException("A default tilt is " + t);
+            flat &= t == 1;
+        }
+        if (flat) tilt = null;
         java.util.List<HomeFlow> out = new java.util.ArrayList<>();
         if (insuredRate == 0 && uninsuredRate == 0) return out;
+        double[] shares = null;                                                           // each contract's share of its loans that goes, in a position whose tilts differ
         for (Household c : cells) {
             if (!(c.households > 0)) continue;
             double defaulted = 0;
@@ -7517,10 +7536,26 @@ public class HouseholdBalance {
                 Household.HomePosition p = e.getValue();
                 double held = e.getKey().lost() ? p.lost : p.homes;
                 if (!(p.behind > 0) || !(held > 0)) continue;
-                double rate = e.getKey().insured() ? insuredRate : uninsuredRate;
+                double rate = e.getKey().insured() ? insuredRate : uninsuredRate, mean = 1;
+                boolean mixed = false;
+                if (tilt != null && !e.getKey().insured()) {
+                    double[] t = p.tiltOf(homeContracts, false, tilt);                    // mean, lowest, highest
+                    mixed = t[2] > t[1];
+                    mean = mixed ? t[0] : t[1];
+                    rate = Math.min(1, uninsuredRate * mean);
+                }
                 double g = rate * p.behind, share = Math.min(1, g / held);
                 if (!(g * c.households > HOME_DUST)) continue;                    // a rounding of a home: it stays behind, and is cured or grows
-                Household.HomePosition gone = p.takeDefault(g, share, rate, e.getKey().lost());
+                Household.HomePosition gone;
+                if (mixed) {
+                    if (shares == null) shares = new double[tilt.length];
+                    int at = p.from - homeContracts.first(false);
+                    for (int i = 0; i < p.lent.length; i++) {
+                        int j = at + i;
+                        if (j >= 0 && j < tilt.length) shares[j] = share >= 1 ? 1 : Math.min(1, share * tilt[j] / mean);
+                    }
+                    gone = p.takeDefaultByContract(g, rate, e.getKey().lost(), homeContracts, false, shares);
+                } else gone = p.takeDefault(g, share, rate, e.getKey().lost());
                 if (p.isEmpty()) it.remove();
                 defaulted += g;
                 out.add(new HomeFlow(cell, e.getKey(), gone.blend(c.households, null, 0)));

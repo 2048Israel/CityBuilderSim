@@ -23,6 +23,7 @@ import java.util.Map;
  *    freed while it owed is a claim on the pool, not a repayment at par; a home destroyed settles for the pool, so the holders are paid what its owners
  *    paid off and share its rows' interest and losses the month after; a loan owed on a destroyed home stays on its contract's side of the bank's
  *    book, the buyers' share of it off that side, and weighs at RISK_HOUSEHOLD in the part the bank holds; the laxity reads the twelve completed months;
+ *    each uninsured contract defaults at the laxity it was made at, whatever is lent after it;
  *    saves are SaveFileCheck's.
  */
 public final class PackageCheck {
@@ -618,17 +619,31 @@ public final class PackageCheck {
     /**
      * What the home market struck the defaults of the homes in arrears at: every home in arrears in full (fallBehind), then one intake of defaults, and the
      * share of its arrears that defaulted, of each position that lost any of them. Returns the mean, the spread (highest less lowest) and the number of positions,
-     * of those on an uninsured loan and then of those on an insured one.
+     * of those on an uninsured loan and then of those on an insured one; and last (LP1: each contract defaults at the laxity it was made at) the worst miss, over
+     * the uninsured positions, of the rate it defaulted at from DEFAULT_RATE x (1 + LAX_PD x the laxity noted for its own contracts, weighed by what it owes on each).
      */
     static double[] intakeRates(Game g) {
         fallBehind(g);
         HouseholdBalance hb = g.getHouseholdBalance();
-        Map<String, Double> was = new HashMap<>();
-        for (Household c : hb.cells()) for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet())
-            if (!e.getKey().lost() && e.getValue().behind > 0) was.put(c.key() + "/" + e.getKey(), e.getValue().behind);
+        Map<Integer, LoanPackage.Lax> noted = new HashMap<>();
+        for (LoanPackage.Lax l : g.getBank().packages().laxity) noted.put(l.id, l);
+        Map<String, Double> was = new HashMap<>(), expected = new HashMap<>();
+        for (Household c : hb.cells()) for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+            if (e.getKey().lost() || !(e.getValue().behind > 0)) continue;
+            was.put(c.key() + "/" + e.getKey(), e.getValue().behind);
+            double owed = 0, lax = 0;
+            for (HomeContracts.Contract k : hb.homeContracts().of(false)) {
+                double v = e.getValue().lentOn(k.id) * k.owes;
+                LoanPackage.Lax l = noted.get(k.id);
+                owed += v;
+                if (l != null && l.month == k.month) lax += v * l.lambda;
+            }
+            expected.put(c.key() + "/" + e.getKey(), HomeMarket.DEFAULT_RATE * (1 + LoanPackage.LAX_PD * (owed > 0 ? lax / owed : 0)));
+        }
         HomeMarketCheck.marketOf(g).intakeDefaults(g, hb);
         double[] sum = new double[2], low = {1, 1}, high = new double[2];
         int[] n = new int[2];
+        double miss = 0;
         for (Household c : hb.cells()) for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
             Double before = was.get(c.key() + "/" + e.getKey());
             if (before == null) continue;
@@ -636,8 +651,9 @@ public final class PackageCheck {
             if (!(r > 0)) continue;                                                // under a rounding of a home: it stayed behind
             int k = e.getKey().insured() ? 1 : 0;
             sum[k] += r; low[k] = Math.min(low[k], r); high[k] = Math.max(high[k], r); n[k]++;
+            if (k == 0) miss = Math.max(miss, Math.abs(r - expected.get(c.key() + "/" + e.getKey())));
         }
-        return new double[] {n[0] > 0 ? sum[0] / n[0] : Double.NaN, high[0] - low[0], n[0], n[1] > 0 ? sum[1] / n[1] : Double.NaN, high[1] - low[1], n[1]};
+        return new double[] {n[0] > 0 ? sum[0] / n[0] : Double.NaN, high[0] - low[0], n[0], n[1] > 0 ? sum[1] / n[1] : Double.NaN, high[1] - low[1], n[1], miss};
     }
 
     /** Section 4: a bank that sells loans makes worse ones and approves more of them; one that keeps all of its loans does neither. `selling` and `keeping` are twin cities (twin()). */
@@ -722,8 +738,11 @@ public final class PackageCheck {
             struck[i] = r[0];
             System.out.printf("   %s: the book's uninsured laxity %.5f; of the homes behind, %.6f defaulted on %d uninsured positions (spread %.2e), %.6f on %d insured (spread %.2e)%n", name[i], laxity, r[0], (int) r[2], r[1], r[3], (int) r[5], r[4]);
             check("fixture: homes on uninsured and on insured loans were behind and defaulted in the " + name[i], r[2] > 0 && r[5] > 0);
-            close(name[i] + ": the uninsured default rate is DEFAULT_RATE x (1 + LAX_PD x the book's laxity " + laxity + ")", r[0], HomeMarket.DEFAULT_RATE * (1 + LoanPackage.LAX_PD * laxity), 1e-9);
-            close("...the same for every uninsured position (spread)", r[1], 0, 1e-9);
+            close(name[i] + ": each uninsured position defaulted at DEFAULT_RATE x (1 + LAX_PD x the laxity its own contracts were made at, weighed by what it owes on each) (worst miss over " + (int) r[2] + ")", r[6], 0, 1e-9);
+            if (laxity == 0) {                                                       // no laxity noted: the base for every position
+                close("...with no laxity on the uninsured book, the uninsured rate is DEFAULT_RATE", r[0], HomeMarket.DEFAULT_RATE, 1e-9);
+                close("...the same for every uninsured position (spread)", r[1], 0, 1e-9);
+            } else check("...and the positions' rates differ with the contracts they carry, as the book's laxity does not tell (spread " + r[1] + ", the book's " + laxity + ")", r[1] > 1e-6);
             close("...and the insured rate is DEFAULT_RATE, unlaxed", r[3], HomeMarket.DEFAULT_RATE, 1e-9);
         }
         check("the selling city's uninsured homes defaulted more than the keeping city's (" + struck[0] + " against " + struck[1] + "), the laxity the one difference between the cities", struck[0] > struck[1]);
@@ -1496,6 +1515,223 @@ public final class PackageCheck {
         check("the money audit closes to the cent in each of the " + MONTHS + " months", closed);
     }
 
+    /** An uninsured position behind that carries loans on two live contracts: its cell, its key, and the ids of the two, the older first. */
+    record Pick(String cell, Household.HomeKey key, int prudent, int lax) { }
+
+    /** A position as it stands, every field and its list of loans exactly (copy() strikes the list in a unit of one). */
+    static Household.HomePosition exact(Household.HomePosition p) {
+        Household.HomePosition q = new Household.HomePosition();
+        for (int k = 0; k < Household.HomePosition.FIELDS; k++) q.field(k, p.field(k));
+        q.from = p.from; q.unit = p.unit; q.lent = p.lent == null ? null : p.lent.clone();
+        return q;
+    }
+
+    /** Whether two positions are the same to the bit: every field and every loan on every contract. */
+    static boolean sameBits(Household.HomePosition x, Household.HomePosition y) {
+        for (int k = 0; k < Household.HomePosition.FIELDS; k++) if (Double.compare(x.field(k), y.field(k)) != 0) return false;
+        return x.from == y.from && Double.compare(x.unit, y.unit) == 0 && java.util.Arrays.equals(x.lent, y.lent);
+    }
+
+    static Household cellOf(Game g, String key) {
+        for (Household c : g.getHouseholdBalance().cells()) if (c.key().equals(key)) return c;
+        return null;
+    }
+
+    /** The uninsured position (not on a home lost) with the most homes behind, by households, of those that carry loans on two live contracts; null where none. */
+    static Pick twoContracts(Game g) {
+        HouseholdBalance hb = g.getHouseholdBalance();
+        Pick best = null;
+        double most = 0;
+        for (Household c : hb.cells()) {
+            if (!(c.households() > 0)) continue;
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+                Household.HomePosition p = e.getValue();
+                if (e.getKey().insured() || e.getKey().lost() || !(p.behind > 0) || !(p.homes > 0)) continue;
+                int[] ids = new int[2];
+                int n = 0;
+                for (HomeContracts.Contract k : hb.homeContracts().of(false)) if (n < 2 && k.owes > 0 && p.lentOn(k.id) > 0) ids[n++] = k.id;
+                double size = p.behind * c.households();
+                if (n == 2 && size > most) { most = size; best = new Pick(c.key(), e.getKey(), ids[0], ids[1]); }
+            }
+        }
+        return best;
+    }
+
+    /** The book's uninsured laxity struck again, as the month strikes it (Book.sell()), once a fixture has changed the contracts' laxity or loans. */
+    static void strikeLax(Game g) {
+        LoanPackage.Book book = g.getBank().packages();
+        HouseholdBalance hb = g.getHouseholdBalance();
+        book.bookLax[LoanPackage.Kind.UNINSURED.ordinal()] = book.weighLax(hb.homeContracts(), hb.lentByContract(false));
+    }
+
+    /** Notes the laxity of the uninsured contracts as the fixture has it: the pick's older contract at 0 (prudent), its newer at 1 (lax), no other; struck again. */
+    static void noteTwo(Game g, Pick pick) {
+        LoanPackage.Book book = g.getBank().packages();
+        HomeContracts contracts = g.getHouseholdBalance().homeContracts();
+        book.laxity.clear();
+        book.laxity.add(new LoanPackage.Lax(pick.prudent(), contracts.get(false, pick.prudent()).month, 0));
+        book.laxity.add(new LoanPackage.Lax(pick.lax(), contracts.get(false, pick.lax()).month, 1));
+        strikeLax(g);
+    }
+
+    /**
+     * Prudent loans made after the pick's: a new uninsured contract noted at laxity 0, and loans on it, as large in dollars as the city's uninsured loans, to the first
+     * other cell's uninsured position that holds homes; the book's laxity struck again. Returns the new contract's id, -1 where no cell took it.
+     */
+    static int addPrudent(Game g, Pick pick) {
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HomeContracts contracts = hb.homeContracts();
+        double total = 0;
+        for (double v : hb.lentByContract(false)) total += v;
+        int id = contracts.open(g.getMonth(), false, 0.0123, 300);
+        HomeContracts.Contract made = contracts.get(false, id);
+        g.getBank().packages().laxity.add(new LoanPackage.Lax(id, made.month, 0));
+        for (Household c : hb.cells()) {
+            if (c.key().equals(pick.cell()) || !(c.households() > 0)) continue;
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+                if (e.getKey().insured() || e.getKey().lost() || !(e.getValue().homes > 0)) continue;
+                e.getValue().lend(made, total / c.households());
+                strikeLax(g);
+                return id;
+            }
+        }
+        return -1;
+    }
+
+    /** One intake of defaults on a pick, as the month takes them: its position before (exactly) and after, and the share of its loans on each of the two contracts that went. */
+    record Taken(Household.HomePosition before, Household.HomePosition after, double prudent, double lax) {
+        /** The share of its homes that were behind. */
+        double behindShare() { return before.behind / before.homes; }
+    }
+
+    static Taken takeOnce(Game g, Pick pick) {
+        Household cell = cellOf(g, pick.cell());
+        Household.HomePosition before = exact(cell.homes.get(pick.key()));
+        HomeMarketCheck.marketOf(g).intakeDefaults(g, g.getHouseholdBalance());
+        Household.HomePosition after = cell.homes.get(pick.key());
+        double[] went = new double[2];
+        int i = 0;
+        for (int id : new int[] {pick.prudent(), pick.lax()}) went[i++] = before.lentOn(id) > 0 ? 1 - (after == null ? 0 : after.lentOn(id)) / before.lentOn(id) : Double.NaN;
+        return new Taken(before, after, went[0], went[1]);
+    }
+
+    /** What the check of the old path reads: the lowest and highest of the tilts. */
+    static double[] spread(double[] tilt) {
+        double[] s = {Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        for (double t : tilt) { s[0] = Math.min(s[0], t); s[1] = Math.max(s[1], t); }
+        return s;
+    }
+
+    /**
+     * 8. P1-5, each uninsured contract defaults at the laxity it was made at (LP1, "each contract's taken when it was lent"): the book-wide laxity the defaults read
+     * made a prudent vintage default at the lax book's rate, and new prudent loans lower the rate the old lax loans default at. In a selling city a position behind that
+     * carries two contracts has one noted at laxity 0 and the other at 1; the month's defaults are taken (intakeDefaults) and each contract's loans in the position are read
+     * before and after. (a) The prudent one loses DEFAULT_RATE x behind / held of its loans, the lax one (1 + LAX_PD) times that. (b) In a twin city with new prudent loans, a
+     * contract at laxity 0 lent to another cell and the book's laxity struck again, the lax one loses the same. (c) The position's sums are what restate() strikes from its
+     * loans. (d) A city with no laxity noted takes what takeDefault() takes, to the bit. (e) A month played with the two noted closes the money audit.
+     */
+    static void laxByContract() {
+        System.out.println("--- 8. the review's mends: each contract defaults at the laxity it was made at ---");
+        LoanPackage.Kind u = LoanPackage.Kind.UNINSURED;
+        double base = HomeMarket.DEFAULT_RATE;
+        Game a = SaveFileCheck.sellingCity("package-check-tilt-a"), b = SaveFileCheck.sellingCity("package-check-tilt-b");
+        fallBehind(a, 0.5);
+        fallBehind(b, 0.5);
+        Pick pick = twoContracts(a);
+        check("fixture: a selling city has an uninsured position behind that carries loans on two live contracts", pick != null);
+        if (pick == null) return;
+        HomeContracts contracts = a.getHouseholdBalance().homeContracts();
+        Household.HomePosition at = cellOf(a, pick.cell()).homes.get(pick.key());
+        check("fixture: its twin built from the same builder has the same uninsured loans on every contract, and the same position behind (" + at.behind + " homes of " + at.homes + ")",
+                java.util.Arrays.equals(a.getHouseholdBalance().lentByContract(false), b.getHouseholdBalance().lentByContract(false)) && sameBits(at, cellOf(b, pick.cell()).homes.get(pick.key())));
+        check("fixture: the homes behind default enough to move (" + base * at.behind * cellOf(a, pick.cell()).households() + " homes in the cell)", base * at.behind * cellOf(a, pick.cell()).households() > 1e-3);
+        noteTwo(a, pick);
+        noteTwo(b, pick);
+        int added = addPrudent(b, pick);
+        check("fixture: the twin's new prudent contract (" + added + ") took loans in another cell", added >= 0);
+        LoanPackage.Book ba = a.getBank().packages(), bb = b.getBank().packages();
+        double laxA = ba.bookLaxity(u), laxB = bb.bookLaxity(u);
+        check("fixture: the first city's book laxity struck is " + laxA + ", and the twin's with the prudent loans added " + laxB + ", the lower", laxA > 0 && laxB > 0 && laxB < 0.75 * laxA);
+        double[] tilt = ba.laxTilt(contracts), range = spread(tilt);
+        int first = contracts.first(false);
+        check("fixture: the tilts are 1 for the prudent contract and 1 + LAX_PD for the lax (of " + tilt.length + " contracts, the lowest " + range[0] + ", the highest " + range[1] + ")",
+                tilt[pick.prudent() - first] == 1 && tilt[pick.lax() - first] == 1 + LoanPackage.LAX_PD && range[0] == 1 && range[1] == 1 + LoanPackage.LAX_PD);
+        check("fixture: the twin's tilt carries the added contract at 1 and the others as the first city's", bb.laxTilt(b.getHouseholdBalance().homeContracts()).length == tilt.length + 1
+                && bb.laxTilt(b.getHouseholdBalance().homeContracts())[added - first] == 1);
+        Household.HomePosition drift = exact(at);
+        drift.restate(contracts, false);
+        close("fixture: the position's balance is what restate() strikes from its loans before the defaults", at.balance, drift.balance, 1e-12 * at.balance);
+        Taken ta = takeOnce(a, pick), tb = takeOnce(b, pick);
+        check("fixture: the position still holds homes after the intake in each city", ta.after() != null && tb.after() != null);
+        if (ta.after() == null || tb.after() == null) return;
+        double want = base * ta.behindShare();
+        System.out.printf("   the position lost, of its loans on the prudent contract %.9f and on the lax one %.9f (DEFAULT_RATE x behind / held %.9f); in the twin %.9f and %.9f%n", ta.prudent(), ta.lax(), want, tb.prudent(), tb.lax());
+        close("(a) the prudent contract (laxity 0) lost DEFAULT_RATE x behind / held of its loans in the position", ta.prudent(), want, 1e-12);
+        close("(a) ...and the lax one (laxity 1) lost (1 + LAX_PD) times that", ta.lax(), (1 + LoanPackage.LAX_PD) * want, 1e-12);
+        close("(b) with prudent loans added to the book and its laxity struck again, the lax contract loses what it lost", tb.lax(), ta.lax(), 1e-12);
+        close("(b) ...and the prudent one too", tb.prudent(), ta.prudent(), 1e-12);
+        double weight = 0, tilted = 0;
+        for (HomeContracts.Contract k : contracts.of(false)) { double w = ta.before().lentOn(k.id) * k.owes; weight += w; tilted += w * tilt[k.id - first]; }
+        double owedBefore = ta.before().balance - ta.before().latePrincipal, owedAfter = ta.after().balance - ta.after().latePrincipal;
+        close("(a) ...and of what its contracts owed it lost DEFAULT_RATE x their mean tilt (weighed by what each owes) x behind / held: the shares weighed by balance are the position's",
+                1 - owedAfter / owedBefore, base * tilted / weight * ta.behindShare(), 1e-12);
+        Household.HomePosition struck = exact(ta.after());
+        struck.restate(contracts, false);
+        double size = ta.before().balance;
+        close("(c) the position's balance after the defaults is what restate() strikes from its loans", ta.after().balance, struck.balance, 1e-12 * size);
+        close("(c) ...its rate weight", ta.after().rateWeight, struck.rateWeight, 1e-12 * size);
+        close("(c) ...its payment", ta.after().payment, struck.payment, 1e-12 * ta.before().payment);
+
+        // (e) a month played with the two noted: the defaults of the month are taken contract by contract, and the money audit closes
+        double[] mixed = spread(ba.laxTilt(contracts));
+        Month m = new Month(a, false);
+        check("(e) fixture: the month took defaults on uninsured loans (" + m.defaults[0] + ") whose contracts' tilts differ (" + mixed[0] + " to " + mixed[1] + ")", m.defaults[0] > 0 && mixed[1] > mixed[0]);
+        check("(e) the money audit closes to the cent in the month (residual " + m.residual + ")", Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize));
+
+        // (d) a city with no laxity noted takes what takeDefault() takes of each position, to the bit; (f) so does one whose contracts all have one laxity, at the rate that tilts it to
+        Game c = SaveFileCheck.sellingCity("package-check-tilt-c");
+        c.getBank().packages().laxity.clear();
+        strikeLax(c);
+        int[] none = againstTakeDefault(c, base);
+        check("(d) fixture: in a city with no laxity noted, " + none[1] + " of " + none[0] + " positions had homes behind that defaulted", none[1] > 0);
+        check("(d) a city with no laxity noted takes exactly what takeDefault() takes at DEFAULT_RATE: every position the same to the bit (" + none[2] + " apart)", none[2] == 0);
+        for (HomeContracts.Contract k : c.getHouseholdBalance().homeContracts().of(false)) c.getBank().packages().laxity.add(new LoanPackage.Lax(k.id, k.month, 1));
+        strikeLax(c);
+        int[] all = againstTakeDefault(c, base * (1 + LoanPackage.LAX_PD));
+        check("(f) fixture: in a city whose uninsured contracts were all made at laxity 1, " + all[1] + " of " + all[0] + " positions had homes behind that defaulted", all[1] > 0);
+        check("(f) ...each takes exactly what takeDefault() takes at DEFAULT_RATE x (1 + LAX_PD), an insured one at DEFAULT_RATE: the same to the bit (" + all[2] + " apart)", all[2] == 0);
+    }
+
+    /**
+     * Every home in arrears in half, then one intake of defaults, and every position against the same position with takeDefault() taken on it at DEFAULT_RATE (an insured one's)
+     * or `uninsuredRate`, as the intake's rates leave it (a position whose defaulted homes are under a rounding stays: HouseholdBalance.HOME_DUST). Returns the positions
+     * read, those that had homes defaulting, and those that are not the same to the bit as takeDefault() leaves them.
+     */
+    static int[] againstTakeDefault(Game c, double uninsuredRate) {
+        fallBehind(c, 0.5);
+        Map<Household, Map<Household.HomeKey, Household.HomePosition>> was = new HashMap<>();
+        for (Household cell : c.getHouseholdBalance().cells()) {
+            Map<Household.HomeKey, Household.HomePosition> held = new HashMap<>();
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> e : cell.homes.entrySet()) held.put(e.getKey(), exact(e.getValue()));
+            was.put(cell, held);
+        }
+        HomeMarketCheck.marketOf(c).intakeDefaults(c, c.getHouseholdBalance());
+        int compared = 0, moved = 0, apart = 0;
+        for (Map.Entry<Household, Map<Household.HomeKey, Household.HomePosition>> ce : was.entrySet()) {
+            Household cell = ce.getKey();
+            for (Map.Entry<Household.HomeKey, Household.HomePosition> e : ce.getValue().entrySet()) {
+                Household.HomePosition expect = e.getValue();                                 // the old path on it: the same fields and loans, takeDefault() as it stands
+                boolean lost = e.getKey().lost();
+                double rate = e.getKey().insured() ? HomeMarket.DEFAULT_RATE : uninsuredRate, homes = lost ? expect.lost : expect.homes, g = rate * expect.behind;
+                if (cell.households() > 0 && expect.behind > 0 && homes > 0 && g * cell.households() > 1e-9) { expect.takeDefault(g, Math.min(1, g / homes), rate, lost); moved++; }   // 1e-9: HouseholdBalance.HOME_DUST
+                compared++;
+                Household.HomePosition got = cell.homes.get(e.getKey());
+                if (expect.isEmpty() ? got != null : got == null || !sameBits(got, expect)) apart++;
+            }
+        }
+        return new int[] {compared, moved, apart};
+    }
+
     public static void main(String[] args) {
         prices();
         Game selling = SaveFileCheck.sellingCity("package-check-selling");
@@ -1516,6 +1752,7 @@ public final class PackageCheck {
         destroyedHome();
         destroyedInsured();
         twelveMonths();
+        laxByContract();
         // saves are SaveFileCheck's (packagesCrossASave)
         System.out.println("PackageCheck: " + fails + " failures");
         System.exit(fails == 0 ? 0 : 1);

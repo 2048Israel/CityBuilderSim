@@ -1121,9 +1121,10 @@ public final class HomeMarket {
      * brought, and its cohort's first accrual is the next month's (REV-HO1 3: before, the sale's claims charged the default month twice).
      */
     void intakeDefaults(Game game, HouseholdBalance balance) {
-        // ...an uninsured loan defaults more where the bank passes its risk on: by LAX_PD for every unit of the laxity its book was made at (LP1)
-        double uninsured = Math.min(1, DEFAULT_RATE * (1 + LoanPackage.LAX_PD * game.getBank().packages().bookLaxity(LoanPackage.Kind.UNINSURED)));
-        takeIn(game, balance.takeDefaults(DEFAULT_RATE, uninsured), Kind.DEFAULT);
+        // ...an uninsured loan defaults more where the bank passes its risk on: by LAX_PD for every unit of the laxity ITS contract was made at, each contract's
+        // taken when it was lent (LP1; Keys et al. 2010), not the book's balance-weighted figure, at which a prudent vintage would default as a lax book does
+        // and every new prudent loan would lower the rate the old lax ones default at
+        takeIn(game, balance.takeDefaults(DEFAULT_RATE, DEFAULT_RATE, game.getBank().packages().laxTilt(balance.homeContracts())), Kind.DEFAULT);
     }
 
     /**
