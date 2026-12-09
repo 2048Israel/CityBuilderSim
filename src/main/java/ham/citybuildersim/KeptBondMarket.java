@@ -56,18 +56,37 @@ final class KeptBondMarket {
      * (corporate bonds are the large firms' paper). Null when no sector has books and a quote.
      */
     static String issuer(Game g) {
-        String best = null;
-        double most = 0;
+        String best = null, top = null;
+        double most = 0, largest = 0;
         double face = g.minimumIssueSize();
         for (String key : Sectors.KEYS) {
             if (g.getSectors().byKey(key) == null) continue;
             SectorBooks.SectorMonth books = g.getSectorBooks().get(key);
-            if (books.isEmpty() || !(books.equity() > most)) continue;
-            if (!Double.isFinite(g.getBondMarket().quoteCoupon(key, face, 0))) continue;
+            if (books.isEmpty()) continue;
+            if (books.equity() > largest) {
+                largest = books.equity();
+                top = key;
+            }
+            if (!(books.equity() > most) || !Double.isFinite(g.getBondMarket().quoteCoupon(key, face, 0))) continue;
             best = key;
             most = books.equity();
         }
+        if (best == null && top != null) System.out.println("  KBM1: no sector has a funded quote; " + bids(g, top, face));
         return best;
+    }
+
+    /** The book a minimum-size issue by `key` would meet at its ceiling, each bidder's part, and the bank's reasons: why it fills or not. */
+    static String bids(Game g, String key, double face) {
+        BondMarket market = g.getBondMarket();
+        BondMarket.Demand dm = market.new Demand(key, face, face, face, 0);
+        double c = dm.ceiling(), companies = 0;
+        for (int i = 0; i < dm.companies.length; i++) companies += dm.company(i, c);
+        Bank bank = g.getBank();
+        return String.format("%s's issue of %.4g at the ceiling %.4f: households %.4g (spare %.4g), world %.4g (running %b), companies %.4g,"
+                        + " bank %.4g (its yield %.4f, room %.4g; equity %.4g against target %.4g, spare capital %.4g, project headroom %.4g,"
+                        + " project room %.4g, insolvent %b)", key, face, c, dm.households(c), dm.householdSpare, dm.world(c), dm.running,
+                companies, dm.bank(c), dm.bankYield, dm.bankRoom, bank.equity(), bank.targetEquity(), bank.spareCapital(),
+                bank.projectHeadroom(), g.getEconomyManager().getBusinessDebtManager().projectRoom(), bank.isInsolvent());
     }
 
     /**
