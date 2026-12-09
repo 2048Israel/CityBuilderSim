@@ -872,15 +872,16 @@ final class BottomConsole {
         HBox row = Kept.row(0);
         // As many of the player's figures as stand whole in the wing, in their order, by their words' widths (all five at 1536).
         List<ConsoleFigure> chosen = new ArrayList<>();
-        double used = 0;
+        double scale = renderScale();
+        long roomPixels = devicePixels(room, scale), usedPixels = 0;
         for (ConsoleFigure key : ui.prefs.getConsoleFigures(left)) {
             // VBox snaps the block's preferred width up, and each inset separately. With USE_PREF_SIZE minima the row
             // cannot recover even two pixels that a raw text-width sum admitted (UXE3).
-            double w = cellWidth(reading(ui.game, key, ui.financesScreen.soonest()), key == ConsoleFigure.RATING, gauges)
-                    + shell.snapSpaceX(chosen.isEmpty() ? 0 : CELL_PAD - FIRST_PAD) + shell.snapSpaceX(FIRST_PAD);
-            if (used + w > room && !chosen.isEmpty()) break;
+            long cellPixels = devicePixels(cellWidth(reading(ui.game, key, ui.financesScreen.soonest()), key == ConsoleFigure.RATING, gauges)
+                    + shell.snapSpaceX(chosen.isEmpty() ? 0 : CELL_PAD - FIRST_PAD) + shell.snapSpaceX(FIRST_PAD), scale);
+            if (usedPixels + cellPixels > roomPixels && !chosen.isEmpty()) break;
             chosen.add(key);
-            used += w;
+            usedPixels += cellPixels;
         }
         for (int i = 0; i < chosen.size(); i++) {
             ConsoleFigure key = chosen.get(i);
@@ -908,6 +909,13 @@ final class BottomConsole {
             }));
         }
         return row;
+    }
+
+    /** JavaFX 21 ScaledMath.ceil's numerator, in whole device pixels. */
+    private static long devicePixels(double width, double scale) {
+        // Normalize the complete minimum once before adding cells; logical thirds need not sum exactly (150%).
+        double scaled = width * scale;
+        return (long) Math.ceil(scaled - Math.ulp(scaled));
     }
 
     /**
