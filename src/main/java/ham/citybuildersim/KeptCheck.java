@@ -5778,6 +5778,11 @@ public class KeptCheck {
      * the buyers' allotment; neither a refusal nor a reopening of an existing line may be mistaken for a new unfunded piece.
      */
     static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face) throws Exception {
+        return sellPiece(g, bench, paper, face, false);
+    }
+
+    /** A prior-paper fixture can ask the same native Fill it handler directly; the proceeds and settle laws are identical. */
+    static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face, boolean fillOnly) throws Exception {
         return fx(() -> {
             Map<Debt, Integer> sales = new LinkedHashMap<>();
             Map<Debt, Double> due = new LinkedHashMap<>();
@@ -5789,7 +5794,7 @@ public class KeptCheck {
             int auctions = g.getDebtManager().auctionSales(), term = Integer.parseInt(paper[1]);
             String what = paper[0] + " " + paper[1] + (paper[2].isEmpty() ? "" : " " + paper[2]);
             String said = "";
-            for (int attempt = 0; attempt < 2; attempt++) {
+            for (int attempt = fillOnly ? 1 : 0; attempt < 2; attempt++) {
                 boolean fill = attempt > 0;
                 Borrowing.Ask nativeAsk = new Borrowing.Ask(paper[0], null, term, face,
                         fill ? Auction.Cap.FILL : Auction.Cap.DEFAULT, !paper[2].isEmpty(), false);
