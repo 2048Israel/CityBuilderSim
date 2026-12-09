@@ -54,7 +54,7 @@
 
 **Uses:** [HousingChoice](HousingChoice.md) (65), [PartnerTrade](PartnerTrade.md) (52), [Game](Game.md) (45), [TradeLanes](TradeLanes.md) (32), [LongPlaytest](LongPlaytest.md) (18), [HousingInventory](HousingInventory.md) (13), [Equity](Equity.md) (12), [HouseholdBalance](HouseholdBalance.md) (10), [Household](Household.md) (8), [Sector](Sector.md) (8), [CityCalendar](CityCalendar.md) (8), [Good](Good.md) (7), [Motoring](Motoring.md) (6), [Denomination](Denomination.md) (6), [Nations](Nations.md) (6), [WorldData](WorldData.md) (5), [GameFiles](GameFiles.md) (4), [WorldMarket](WorldMarket.md) (4), [Founding](Founding.md) (3), [PriceLevel](PriceLevel.md) (3), [FamilyStructure](FamilyStructure.md) (2), [PayTier](PayTier.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Currency](Currency.md) (2), [HistorySave](HistorySave.md) (2), [Mining](Mining.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [MoneyAudit](MoneyAudit.md) (1)... and 5 more
 
-**Used by (2):** [FinancialOwnerFinding](FinancialOwnerFinding.md), [ScaleCheck](ScaleCheck.md)
+**Used by (3):** [FinancialOwnerFinding](FinancialOwnerFinding.md), [PackageCheck](PackageCheck.md), [ScaleCheck](ScaleCheck.md)
 
 ## Sections
 

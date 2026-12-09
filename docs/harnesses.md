@@ -2,7 +2,7 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**317 harness files, 39,492 labelled assertions.** AllChecks runs 317 of them.
+**317 harness files, 39,589 labelled assertions.** AllChecks runs 317 of them.
 
 ## Which harnesses read which class
 
@@ -58,11 +58,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingCatalog](map/BuildingCatalog.md) | BridgeMapCheck, BuildingDataCheck, CrossingCheck, DiscoveryCheck, EarthTerrainCheck, EquipmentCheck, GatewayCheck, IslandNetCheck, JunctionCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, PowerDispatchCheck, PowerViewCheck, PriceLevelCheck, PrizeCheck, RailDrawCheck, RecipeCheck, ResearchCheck, SlopeCheck, WellCheck, WorldMarketCheck |
 | [BuildingInstance](map/BuildingInstance.md) | **none** |
 | [BuildingLook](map/BuildingLook.md) | BuildCardCheck, BuildingDataCheck, MapHooksCheck |
-| [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCostCheck, ChainPictureCheck, ChainViewCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GovernmentViewCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PanelPagesCheck, PlantFreightCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorsViewCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCostCheck, ChainPictureCheck, ChainViewCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GovernmentViewCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PackageCheck, PanelPagesCheck, PlantFreightCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorsViewCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DrawnEdgeCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
 | [BuildingsStacks](map/BuildingsStacks.md) | AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
-| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
 | [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, PolicyPagesCheck, RES5Check, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, GapOrderCheck, HaulageCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RES5Check, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, TownGridCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
@@ -183,10 +183,10 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FuelSplit](map/FuelSplit.md) | OilCheck |
 | [FundLedger](map/FundLedger.md) | CapitalGainsCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [FundScreen](map/FundScreen.md) | **none** |
-| [FundView](map/FundView.md) | FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
+| [FundView](map/FundView.md) | FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PackageCheck, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
 | [FundingBench](map/FundingBench.md) | FundingPageCheck |
 | [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
 | [GamePrefs](map/GamePrefs.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, KeptCheck, MapCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
@@ -231,7 +231,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HouseholdFlow](map/HouseholdFlow.md) | HouseholdCheck, KeptCheck, OutsideCheck, PanelPagesCheck, SankeyCheck |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HomeMarketCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HousingViewCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
 | [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HomeMarketCheck, HousingMarketCheck, HousingViewCheck, MonetaryCheck, ParkingCheck, RES5Check, ResearchCheck |
-| [HousingInventory](map/HousingInventory.md) | BuildCardCheck, DenominationCheck, HomeMarketCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, MonetaryCheck, ParkingCheck, RES5Check, ReadPathCheck, SaveFileCheck |
+| [HousingInventory](map/HousingInventory.md) | BuildCardCheck, DenominationCheck, HomeMarketCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, MonetaryCheck, PackageCheck, ParkingCheck, RES5Check, ReadPathCheck, SaveFileCheck |
 | [HousingMarket](map/HousingMarket.md) | BuildCardCheck, CreditCrunchCheck, HomeMarketCheck, HousingCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, KeptCheck, MonetaryCheck, ParkingCheck, PopulationCheck, Village1900Check |
 | [HousingPicture](map/HousingPicture.md) | HousingViewCheck |
 | [HousingRecipe](map/HousingRecipe.md) | BuildCardCheck, BuildingDataCheck, HomeMarketCheck, HousingCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, ParkingCheck, RES5Check, SaveFileCheck |
@@ -34795,7 +34795,7 @@ _(no printed sections or labelled assertions found)_
   - L1001 ...the cell holds them, and a waiting listing lists to them
   - L1002 ...the founders' shares all the owner cell's
 
-## PackageCheck.java - 104 labelled assertions
+## PackageCheck.java - 198 labelled assertions
 
 > Banks selling loans: a package's price, its buyers' appetite and the money it moves (LP1).
 > WHY: until LP1 a loan stayed on the bank's book from its advance to its last payment; a package sells a month's
@@ -34811,118 +34811,219 @@ _(no printed sections or labelled assertions found)_
 >    bank's book and capital the same across a sale but for what it books;
 > ...
 
-- **L48 1. part 1's prices to the cent**
-  - L59 mortgages at a yield of
-  - L66 prepayment at CPR
-  - L73 cards at CDR
-  - L74 cards at CDR
-  - L78 an insured package prices higher than the same uninsured one at CDR 1% (
-  - L79 the city's guarantee recovers a default at par and a card default almost nothing
-  - L85 the 4.05% CDR 0.3% package's average life is between 30 and 60 months (
-  - L88 a package's principal falls by the whole of its balance
-  - L89 a package of no principal has no average life
-  - L90 a non-finite or negative input is refused
-- **L102 5. buyers stop past half over their reference (the rule)**
-  - L104 appetite is 1 at the reference
-  - L105 appetite is 1 below the reference
-  - L106 appetite is 1 at PAY_LESS x the reference
-  - L107 appetite is half halfway from PAY_LESS to STAY_AWAY
-  - L108 appetite is 0 at STAY_AWAY x the reference
-  - L109 appetite is 0 past STAY_AWAY x the reference
-  - L111 a reference of 0 reads as REFERENCE_FLOOR
-  - L112 a reference of 0 reads as REFERENCE_FLOOR, half at its middle
-  - L113 a city that has seen no defaults and expects none is sold to in full
-  - L120 appetite never rises as the expected defaults do, and stays within 0 and 1
-  - L121 a non-finite or negative appetite input is refused
-- **L299 2. a pass-through's cash sums to its loans'**
-  - L317 fixture:
-  - L318 an uninsured package's gross interest plus principal in a month, past what the pool paid it, is its dollars first lent times its contract's level payment per...
-  - L319 ...an insured package's the same (worst gap
-  - L333 fixture: live packages of every kind at month
-  - L334 over its life an insured package's principal + losses + balance + claim on the pool is the balance it was sold at, to the cent (worst gap
-  - L335 ...an uninsured package's the same (worst gap
-  - L336 ...a card package's the same (worst gap
-  - L370 fixture:
-  - L371 each buyer's cash that month (interest - servicing + principal, summed over its packages, those that ended included) is what the book passed to it, to the ce...
-  - L372 the bank's passed interest - servicing + principal is what the two buyers' cash sums to (worst gap
-  - L373 the fund's receipts are its packages' cash (worst gap
-  - L374 abroad's receipts are its packages' cash (worst gap
-  - L378 passing 40 of interest less 1.5 of servicing, and 120 of principal, takes that out of the bank's cash
-  - L379 ...the interest passed line rose by 40
-  - L380 ...the servicing line by 1.5
-  - L381 ...and the losses line by the 7 the holders bore, which moved no cash
-- **L415 3. insured losses land on the treasury**
-  - L421 fixture: an insured loan was sold short with insured packages holding a claim on the pool, in month
-  - L424 fixture: the claim was the market's (
-  - L425 the treasury paid the insured shortfall, on its Home mortgage insurance claims line
-  - L426 ...and it reached the bank as the insurance claim
-  - L443 fixture:
-  - L444 every insured package's losses are zero, in the month and over its life
-  - L445 an insured package's principal that month, past its scheduled part, is its share of the pool of what the pool settled, to the cent (worst gap
-  - L446 ...which includes its share of the treasury's claim (
-  - L448 fixture: an uninsured loan was written off with uninsured packages holding a claim on the pool, in month
-  - L452 fixture: what was written off (
-  - L466 fixture:
-  - L467 an uninsured package's losses over the loans written off are its claim over the pool (worst ratio gap
-  - L468 the holders' losses together are their share of the pool of what was written off
-  - L470 the bank's passed-losses line is what the holders bore (all kinds, the card packages that ended included)
-  - L471 ...the fund's and abroad's reported losses sum to it
-  - L472 ...none of it an insured package's (insured losses
-- **L478 6. the money**
-  - L484 fixture: the bank's household book (
-  - L495 ...the gain is on the month's package-gains line
-  - L496 ...the household book fell by the balance
-  - L497 ...the weighted book fell by the balance times the kind's weight (
-  - L498 ...cash rose by what was paid
-  - L499 ...the capital ratio is the new equity over the new weighted book
-  - L500 ...and nothing else moved (the other books)
-  - L501 ...nor the allowance
-  - L521 fixture: over
-  - L522 the month's package-gains line is the book's gains on its sales (worst gap
-  - L523 ...the servicing line is the servicing the book kept (worst gap
-  - L524 ...the passed-interest line is the gross interest the book passed (worst gap
-  - L525 ...the passed-losses line is the losses the buyers bore (worst gap
-  - L526 the bank's equity moved by its net income and its capital alone across every selling month (worst unexplained
-  - L537 fixture: the fund bought
-  - L538 the month's fund purchases are the treasury fund's month bought (worst gap
-  - L539 ...and abroad's the foreign account's packages bought (worst gap
-  - L543 a package the fund buys for 7.5 takes it out of its cash
-  - L544 ...into the month's purchases
-  - L545 ...and into the sum bought
-  - L549 a package a buyer abroad pays 7.5 for is in the account's month bought
-  - L550 ...and in what is held abroad
-  - L561 fixture: money went abroad in some month (sold abroad
-  - L562 the money audit closes to the cent in each of
-- **L632 4. laxity raises defaults by LAX_PD x lambda**
-  - L646 fixture: the selling city's bank sold uninsured loans over the year (lambda
-  - L650 fixture: the keeping city's bank sold no uninsured or card loan in the year before: no lambda of either, no uninsured laxity and no package of either (it sti...
-  - L669 fixture: some of the down payment steps are insured and some are not (
-  - L678 a card lambda of 1 widens the unskilled's access by LAX_VOLUME
-  - L679 ...and no one's access past everyone: a skilled one's, already
-  - L680 ...and with nothing sold it is the access unwidened
-  - L698 fixture: a cell that cannot carry its minimum goes into arrears (late share
-  - L700 ...and of its balance
-  - L711 fixture: homes on uninsured and on insured loans were behind and defaulted in the
-  - L713 ...the same for every uninsured position (spread)
-  - L714 ...and the insured rate is DEFAULT_RATE, unlaxed
-  - L716 the selling city's uninsured homes defaulted more than the keeping city's (
-- **L745 5. buyers stop past half over their reference (played)**
-  - L751 fixture: the city has been played past LEARN =
-  - L769 fixture: the arrears caused defaults: homes were written off and card balances charged off in the first month (
-  - L774 fixture: in some month the buyers' expected rate of
-  - L777 in month
-  - L781 ...while the insured loans' offer,
-  - L782 ...and insured packages still sold:
-  - L784 fixture: in some month the buyers' expected rate of
-  - L787 in month
-  - L789 ...and its offer is OFFER_SHARE x (1 - retention
-- **L866 7. the crunch, against the study's table**
-  - L886 fixture: both banks made loans and lost some in the run (losses
-  - L888 the buyers bore no more than was lost (the keeping bank
-  - L890 the keeping bank bears all its losses: its buyers bore none (
-  - L891 ...and its buyers never stayed away (
-  - L892 the selling bank bears less than all its losses: its share
-  - L901 its buyers stayed away some month after the fall (
+- **L53 1. part 1's prices to the cent**
+  - L64 mortgages at a yield of
+  - L71 prepayment at CPR
+  - L78 cards at CDR
+  - L79 cards at CDR
+  - L83 an insured package prices higher than the same uninsured one at CDR 1% (
+  - L84 the city's guarantee recovers a default at par and a card default almost nothing
+  - L90 the 4.05% CDR 0.3% package's average life is between 30 and 60 months (
+  - L93 a package's principal falls by the whole of its balance
+  - L94 a package of no principal has no average life
+  - L95 a non-finite or negative input is refused
+- **L107 5. buyers stop past half over their reference (the rule)**
+  - L109 appetite is 1 at the reference
+  - L110 appetite is 1 below the reference
+  - L111 appetite is 1 at PAY_LESS x the reference
+  - L112 appetite is half halfway from PAY_LESS to STAY_AWAY
+  - L113 appetite is 0 at STAY_AWAY x the reference
+  - L114 appetite is 0 past STAY_AWAY x the reference
+  - L116 a reference of 0 reads as REFERENCE_FLOOR
+  - L117 a reference of 0 reads as REFERENCE_FLOOR, half at its middle
+  - L118 a city that has seen no defaults and expects none is sold to in full
+  - L125 appetite never rises as the expected defaults do, and stays within 0 and 1
+  - L126 a non-finite or negative appetite input is refused
+- **L313 2. a pass-through's cash sums to its loans'**
+  - L331 fixture:
+  - L332 an uninsured package's gross interest plus principal in a month, past what the pool paid it, is its dollars first lent times its contract's level payment per...
+  - L333 ...an insured package's the same (worst gap
+  - L347 fixture: live packages of every kind at month
+  - L348 over its life an insured package's principal + losses + balance + claim on the pool is the balance it was sold at, to the cent (worst gap
+  - L349 ...an uninsured package's the same (worst gap
+  - L350 ...a card package's the same (worst gap
+  - L384 fixture:
+  - L385 each buyer's cash that month (interest - servicing + principal, summed over its packages, those that ended included) is what the book passed to it, to the ce...
+  - L386 the bank's passed interest - servicing + principal is what the two buyers' cash sums to (worst gap
+  - L387 the fund's receipts are its packages' cash (worst gap
+  - L388 abroad's receipts are its packages' cash (worst gap
+  - L392 passing 40 of interest less 1.5 of servicing, and 120 of principal, takes that out of the bank's cash
+  - L393 ...the interest passed line rose by 40
+  - L394 ...the servicing line by 1.5
+  - L395 ...and the losses line by the 7 the holders bore, which moved no cash
+- **L429 3. insured losses land on the treasury**
+  - L435 fixture: an insured loan was sold short with insured packages holding a claim on the pool, in month
+  - L438 fixture: the claim was the market's (
+  - L439 the treasury paid the insured shortfall, on its Home mortgage insurance claims line
+  - L440 ...and it reached the bank as the insurance claim
+  - L457 fixture:
+  - L458 every insured package's losses are zero, in the month and over its life
+  - L459 an insured package's principal that month, past its scheduled part, is its share of the pool of what the pool settled, to the cent (worst gap
+  - L460 ...which includes its share of the treasury's claim (
+  - L462 fixture: an uninsured loan was written off with uninsured packages holding a claim on the pool, in month
+  - L466 fixture: what was written off (
+  - L480 fixture:
+  - L481 an uninsured package's losses over the loans written off are its claim over the pool (worst ratio gap
+  - L482 the holders' losses together are their share of the pool of what was written off
+  - L484 the bank's passed-losses line is what the holders bore (all kinds, the card packages that ended included)
+  - L485 ...the fund's and abroad's reported losses sum to it
+  - L486 ...none of it an insured package's (insured losses
+- **L492 6. the money**
+  - L498 fixture: the bank's household book (
+  - L509 ...the gain is on the month's package-gains line
+  - L510 ...the household book fell by the balance
+  - L511 ...the weighted book fell by the balance times the kind's weight (
+  - L512 ...cash rose by what was paid
+  - L513 ...the capital ratio is the new equity over the new weighted book
+  - L514 ...and nothing else moved (the other books)
+  - L515 ...nor the allowance
+  - L535 fixture: over
+  - L536 the month's package-gains line is the book's gains on its sales (worst gap
+  - L537 ...the servicing line is the servicing the book kept (worst gap
+  - L538 ...the passed-interest line is the gross interest the book passed (worst gap
+  - L539 ...the passed-losses line is the losses the buyers bore (worst gap
+  - L540 the bank's equity moved by its net income and its capital alone across every selling month (worst unexplained
+  - L551 fixture: the fund bought
+  - L552 the month's fund purchases are the treasury fund's month bought (worst gap
+  - L553 ...and abroad's the foreign account's packages bought (worst gap
+  - L557 a package the fund buys for 7.5 takes it out of its cash
+  - L558 ...into the month's purchases
+  - L559 ...and into the sum bought
+  - L563 a package a buyer abroad pays 7.5 for is in the account's month bought
+  - L564 ...and in what is held abroad
+  - L575 fixture: money went abroad in some month (sold abroad
+  - L576 the money audit closes to the cent in each of
+- **L661 4. laxity raises defaults by LAX_PD x lambda**
+  - L675 fixture: the selling city's bank sold uninsured loans over the year (lambda
+  - L679 fixture: the keeping city's bank sold no uninsured or card loan in the year before: no lambda of either, no uninsured laxity and no package of either (it sti...
+  - L698 fixture: some of the down payment steps are insured and some are not (
+  - L707 a card lambda of 1 widens the unskilled's access by LAX_VOLUME
+  - L708 ...and no one's access past everyone: a skilled one's, already
+  - L709 ...and with nothing sold it is the access unwidened
+  - L727 fixture: a cell that cannot carry its minimum goes into arrears (late share
+  - L729 ...and of its balance
+  - L740 fixture: homes on uninsured and on insured loans were behind and defaulted in the
+  - L743 ...with no laxity on the uninsured book, the uninsured rate is DEFAULT_RATE
+  - L744 ...the same for every uninsured position (spread)
+  - L745 ...and the positions' rates differ with the contracts they carry, as the book's laxity does not tell (spread
+  - L746 ...and the insured rate is DEFAULT_RATE, unlaxed
+  - L748 the selling city's uninsured homes defaulted more than the keeping city's (
+- **L777 5. buyers stop past half over their reference (played)**
+  - L783 fixture: the city has been played past LEARN =
+  - L801 fixture: the arrears caused defaults: homes were written off and card balances charged off in the first month (
+  - L806 fixture: in some month the buyers' expected rate of
+  - L809 in month
+  - L813 ...while the insured loans' offer,
+  - L814 ...and insured packages still sold:
+  - L816 fixture: in some month the buyers' expected rate of
+  - L819 in month
+  - L821 ...and its offer is OFFER_SHARE x (1 - retention
+- **L898 7. the crunch, against the study's table**
+  - L918 fixture: both banks made loans and lost some in the run (losses
+  - L920 the buyers bore no more than was lost (the keeping bank
+  - L922 the keeping bank bears all its losses: its buyers bore none (
+  - L923 ...and its buyers never stayed away (
+  - L924 the selling bank bears less than all its losses: its share
+  - L933 its buyers stayed away some month after the fall (
+- **L948 8. the review's mends**
+  - L957 fixture: its packages paid the fund interest in the month, net of the bank's servicing, over ten cents (
+  - L958 what it earns owes the treasury the month's package interest with the dividends and coupons (earnedOwed)
+  - L959 the Fund page's month income counts the month's package interest with the dividends, coupons and lending fees
+  - L962 ...and at the next month's top the closed month's package interest is due to the treasury with the rest (earnedDue, struck as the transfer's due)
+  - L973 fixture: each package figure on the fund's books is over ten cents before the reform,
+  - L978 fixture: the city reformed its currency 1000:1 (the unit
+  - L982 a reform divides the fund's package
+  - L985 fixture: the reformed city saves
+  - L988 ...and loads, in the new money (the unit
+  - L992 the reloaded city reads the fund's package
+- **L1002 8. the review's mends: a contract freed is not a contract repaid**
+  - L1012 fixture: a package is sold on an uninsured contract that still owes and has payments left
+  - L1032 fixture: households carried loans on contract
+  - L1036 fixture: free() dropped the contract while a dollar first lent on it owed
+  - L1060 fixture: a package was sold on the freed contract (
+  - L1061 each of the
+  - L1063 ...and it was paid no par for those loans: its principal is the schedule's cut and the pool's share (worst gap
+  - L1064 ...it bears the pool's share of the losses, as any other claim does (the pool lost
+  - L1065 the month's money audit closes to the cent with a contract freed (residual
+- **L1153 8. the review's mends: an arrears recovery**
+  - L1156 fixture: both cities, built alike, sold a package on the same uninsured contract that owes and has payments left
+  - L1162 fixture: households carried loans on the contract and left behind on principal and interest, and the control's left as they were, with the same contracts' ba...
+  - L1199 fixture: the sales recovered a part of the arrears and not all (principal
+  - L1201 fixture: what sold paid everything it owed, as it does in the control (written off, past the control's,
+  - L1202 the pool takes in the contracts' part alone: the loans taken in and settled are the control's (worst gap
+  - L1203 each holder was paid in interest what it was paid without the arrears: none of the arrears' interest, owed or borne, reached it (worst gap
+  - L1204 ...and in principal, and kept the claim and bore the losses it would have (worst gaps
+  - L1206 ...the loans it was sold are paid once: principal + losses + what is on its contract + its claim on the pool does not move with the sale (worst gap
+  - L1207 the bank was paid the arrears' principal that the sales recovered (the sales' claims, over the control's)
+  - L1208 ...and the interest owed on them, and what they bore while they stood
+  - L1209 ...it took them in as home mortgage principal repaid
+  - L1210 ...and as interest
+  - L1211 the money audit closes to the cent in each of the
+- **L1236 8. the review's mends: a home destroyed**
+  - L1243 fixture: the bank sold a package on an uninsured contract that owes and has payments left
+  - L1253 fixture: households carry loans on that contract, in a housing template (
+  - L1263 fixture: the pool of uninsured loans holds only dust: the market holds
+  - L1265 fixture (ii): ...and among it
+  - L1280 fixture: half the structures of the template (
+  - L1287 fixture: the owners paid all they owed (nothing is owed still on the homes lost), and the rows paid interest and lost loans
+  - L1289 the contracts' loans the owners paid off wait for the pool's next step (uninsured)
+  - L1290 ...and the insured's
+  - L1291 (ii) the interest the lot paid on the pool's rows waits for it too (both kinds: of the
+  - L1292 (ii) ...and the loans it did not reach, written off
+  - L1293 the home market's own tallies are as they stood (it counts none of it twice)
+  - L1308 fixture: the city, its homes destroyed, saves
+  - L1312 (iii) the city loads, and the book reads what waited for the pool as it did (uninsured
+  - L1318 a reform's factor divides what waits, as every sum the book keeps
+  - L1339 fixture: holders' claims on the pool rose with the destruction (
+  - L1341 the holders were paid, as principal, the contract dollars their claims rose by, the same month (to the month's own loans in the pool)
+  - L1342 ...and each claim is back to where it was (worst gap
+  - L1343 each holder was paid its share of the pool's settled loans, less what was written off (worst miss
+  - L1344 (ii) ...bore its share of the loans written off, the destroyed rows' with the month's (worst miss
+  - L1345 (ii) ...and was paid its share of the interest collected, the destroyed rows' with the month's (worst miss
+  - L1347 nothing is left waiting for the pool
+  - L1348 the money audit closes to the cent in the month (residual
+  - L1387 ...
+  - L1395 ...
+- **L1408 8. the review's mends: a home destroyed, its insured loan left owing**
+  - L1426 fixture: the bank sold a package on an insured contract that owes, and households carry loans on it in a template (
+  - L1429 fixture: ...a housing template
+  - L1436 fixture: half the structures of the template (
+  - L1447 fixture: a lost insured position owes (
+  - L1452 fixture: the packages' share of the insured loans (
+  - L1455 (c) fixture: the bank holds some of the lost insured loans (
+  - L1459 (d) the bank's equity moved by its net income and its capital alone in the month (unexplained
+  - L1460 (d) the money audit closes to the cent in the month (residual
+- **L1474 8. the review's mends: twelve completed months**
+  - L1508 fixture: lambda was read after
+  - L1509 fixture: the share of the last twelve months and of the last eleven are apart in
+  - L1510 lambda, read between the months, is the last twelve completed months' sales over their loans (worst miss in
+  - L1512 a copy of the book (as the save takes it) reads the same lambda: the ring and where it stands are saved as they are
+  - L1514 the home market reads the same twelve months at the top of the month (its approvals widened by 1 + LAX_VOLUME x lambda)
+  - L1515 the money audit closes to the cent in each of the
+- **L1634 8. the review's mends: each contract defaults at the laxity it was made at**
+  - L1641 fixture: a selling city has an uninsured position behind that carries loans on two live contracts
+  - L1645 fixture: its twin built from the same builder has the same uninsured loans on every contract, and the same position behind (
+  - L1647 fixture: the homes behind default enough to move (
+  - L1651 fixture: the twin's new prudent contract (
+  - L1654 fixture: the first city's book laxity struck is
+  - L1657 fixture: the tilts are 1 for the prudent contract and 1 + LAX_PD for the lax (of
+  - L1659 fixture: the twin's tilt carries the added contract at 1 and the others as the first city's
+  - L1663 fixture: the position's balance is what restate() strikes from its loans before the defaults
+  - L1665 fixture: the position still holds homes after the intake in each city
+  - L1669 (a) the prudent contract (laxity 0) lost DEFAULT_RATE x behind / held of its loans in the position
+  - L1670 (a) ...and the lax one (laxity 1) lost (1 + LAX_PD) times that
+  - L1671 (b) with prudent loans added to the book and its laxity struck again, the lax contract loses what it lost
+  - L1672 (b) ...and the prudent one too
+  - L1676 (a) ...and of what its contracts owed it lost DEFAULT_RATE x their mean tilt (weighed by what each owes) x behind / held: the shares weighed by balance are t...
+  - L1681 (c) the position's balance after the defaults is what restate() strikes from its loans
+  - L1682 (c) ...its rate weight
+  - L1683 (c) ...its payment
+  - L1688 (e) fixture: the month took defaults on uninsured loans (
+  - L1689 (e) the money audit closes to the cent in the month (residual
+  - L1696 (d) fixture: in a city with no laxity noted,
+  - L1697 (d) a city with no laxity noted takes exactly what takeDefault() takes at DEFAULT_RATE: every position the same to the bit (
+  - L1701 (f) fixture: in a city whose uninsured contracts were all made at laxity 1,
+  - L1702 (f) ...each takes exactly what takeDefault() takes at DEFAULT_RATE x (1 + LAX_PD), an insured one at DEFAULT_RATE: the same to the bit (
 
 ## PackagingCheck.java - 67 labelled assertions
 
@@ -42274,7 +42375,7 @@ _(no printed sections or labelled assertions found)_
   - L968 over the run, both sides of the profit's closing occur: a month with a profit (
   - L970 ...and of what it kept: a month that kept some of its profit (
 
-## SaveFileCheck.java - 1062 labelled assertions
+## SaveFileCheck.java - 1065 labelled assertions
 
 > Verifies where saves go and how they are written.
 > 
@@ -43284,125 +43385,128 @@ _(no printed sections or labelled assertions found)_
   - L5811 (a) fixture: the bank has sold packages of all three kinds (insured
   - L5814 (a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, ...
   - L5817 (e) fixture: the player's order for packages stands (
-  - L5819 (a) the city that sold them saves
-  - L5824 (a) ...and loads at its month
-  - L5827 (a) every live package, every field (
-  - L5828 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
-  - L5830 (a) the yearly default rates seen, how many, and where the ring stands
-  - L5831 (a) the home market's pool as the last step left it (
-  - L5832 (a) the laxity of each uninsured contract (
-  - L5834 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
-  - L5837 (a) the book whole
-  - L5844 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
-  - L5853 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
-  - L5862 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
-  - L5868 (a) ...but a month's loss on a sale (its gain below zero) is kept
-  - L5872 (b) the bank's book, weighted book and equity read the same after the load as before it (
-  - L5878 (b) ...and what is sold of each kind, and what each buyer holds
-  - L5883 (e) the fund's package sums (bought
-  - L5890 (e) what is held abroad (
-  - L5899 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
-  - L5906 (d) the save names the book (loanPackages)
-  - L5914 (d) a save without the key loads (no failure, the month it was saved in)
-  - L5917 (d) ...with no packages and an empty book, as a bank that has sold nothing
-  - L5918 (d) ...none live, nothing sold of any kind (the saved city's bank had
-  - L5919 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
-  - L5937 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
-  - L5938 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
-  - L5939 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
-  - L5942 (c) ...the fund's sums and abroad's stock after it, and the order spent
-  - L5945 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
-  - L5946 (c) ...and the bank's book, weighted book and equity after it
-  - L5949 (d) ...and the city with no packages plays its next month
-- **L6000 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
-  - L6023 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
-  - L6026 LE1: the city saves
-  - L6032 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
-  - L6049 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
-  - L6058 LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit
-  - L6061 LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month'...
-  - L6133 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
-  - L6145 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
-  - L6154 HO4 a new city founded after every lending rule was moved starts with every rule at its default
-- **L6224 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
-  - L6226 fixture: the twelve-nation world file is beside the classes
-  - L6283 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
-  - L6284 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
-  - L6287 fixture: with the file named, the city built a market and solved the year it is in (
-  - L6291 fixture: it tallied its trade by partner, and one year turned into the history (
-  - L6294 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
-  - L6297 fixture: the month's cells by good and nation are on file, so the round trip carries them (
-  - L6302 fixture: the house order past the yard was placed (
-  - L6306 saved
-  - L6308 the save writes the market's year, its prices and scales, and the trade by partner
-  - L6313 fixture: the city built the world's moneys with the market, in the city's month
-  - L6318 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
-  - L6322 fixture: the city built the policy rates with the moneys, in the city's month
-  - L6326 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
-  - L6328 fixture: the city's price of money is the US's policy rate (
-  - L6330 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
-  - L6333 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
-  - L6334 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
-  - L6339 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
-  - L6350 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
-  - L6363 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
-  - L6368 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
-  - L6371 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
-  - L6374 ...and saved again it is a full array (
-  - L6383 a currency whose gold broke (
-  - L6387 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
-  - L6388 ...and the city's own, which never broke off gold, saves 0
-  - L6396 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
-  - L6401 ...a restore returns both to the bit, and what it saves is what it read
-  - L6405 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
-  - L6407 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
-  - L6411 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
-  - L6416 ...and the history writes each finished year's table by partner and good (1)
-  - L6424 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
-  - L6430 a load builds the market and restores its year
-  - L6433 ...its mill prices and supply scales bit for bit
-  - L6440 ...restored and not solved again: no sweeps in the loaded market (
-  - L6443 a load restores the world's moneys in the month they were saved in, the very same state to the bit
-  - L6445 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
-  - L6448 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
-  - L6451 ...and the history's policy series as they were
-  - L6468 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
-  - L6469 ...the trade by partner, the month and the year to date, as it was
-  - L6470 ...the finished years in the history
-  - L6472 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
-  - L6486 ...and every good's market stands at the band it was struck at (
-  - L6489 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
-  - L6491 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
-  - L6496 ...and the policy rates and the city's price of money to the bit (the US's rate
-  - L6500 the month after runs the same in both: the cash to the cent and the trade by partner
-  - L6513 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
-  - L6526 a save with no world moneys loads, and they are caught up from the first January to the saved month (
-  - L6528 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
-  - L6537 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
-  - L6552 fixture: with no world file the city has no market and no partner record
-  - L6554 ...no moneys either, and its D$ has no world (WN4)
-  - L6556 saved
-  - L6558 ...and its save writes none of the new keys, in the markets or beside them
-  - L6562 ...no policy rates, and its price of money is the constant (XR4)
-  - L6566 ...every market on the goods' literals
-- **L6591 current-format land repair and refusal**
-  - L6607 a current-format save's changed land figure loads and redraws its actual ground
-  - L6631 ...and the refused save is untouched
-- **L6756 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
-  - L6788 
-  - L6794 ...and matches the city that was saved
-  - L6820 
-  - L6823 ...and it is back at month one
-- **L6825 5. WHAT A RELOAD MUST NOT FORGET**
-  - L6864 the mine has a payroll at all after a load
-  - L6865 ...and it is the payroll it was working
-  - L6869 utility income survives a load
-  - L6871 the residents' statement is not blank after a load
-  - L6873 ...and the government's revenue block is not either
-  - L6881 ...and rebuilding it does not book the month twice
-  - L6889 the population trend survives, so forecasts are not flat
-  - L6897 every sector's losing streak survives a load
-  - L6904 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
+  - L5820 (a) the city that sold them saves
+  - L5825 (a) ...and loads at its month
+  - L5828 (a) every live package, every field (
+  - L5829 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
+  - L5831 (a) the yearly default rates seen, how many, and where the ring stands
+  - L5832 (a) the home market's pool as the last step left it (
+  - L5833 (a) the laxity of each uninsured contract (
+  - L5835 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
+  - L5838 (a) the book whole
+  - L5839 (a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it
+  - L5840 (a) fixture: it was something (
+  - L5848 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
+  - L5857 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
+  - L5866 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
+  - L5872 (a) ...but a month's loss on a sale (its gain below zero) is kept
+  - L5878 (a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is ref...
+  - L5883 (b) the bank's book, weighted book and equity read the same after the load as before it (
+  - L5889 (b) ...and what is sold of each kind, and what each buyer holds
+  - L5894 (e) the fund's package sums (bought
+  - L5901 (e) what is held abroad (
+  - L5910 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
+  - L5917 (d) the save names the book (loanPackages)
+  - L5925 (d) a save without the key loads (no failure, the month it was saved in)
+  - L5928 (d) ...with no packages and an empty book, as a bank that has sold nothing
+  - L5929 (d) ...none live, nothing sold of any kind (the saved city's bank had
+  - L5930 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
+  - L5948 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
+  - L5949 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
+  - L5950 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
+  - L5953 (c) ...the fund's sums and abroad's stock after it, and the order spent
+  - L5956 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
+  - L5957 (c) ...and the bank's book, weighted book and equity after it
+  - L5960 (d) ...and the city with no packages plays its next month
+- **L6011 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
+  - L6034 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
+  - L6037 LE1: the city saves
+  - L6043 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
+  - L6060 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
+  - L6069 LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit
+  - L6072 LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month'...
+  - L6144 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
+  - L6156 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
+  - L6165 HO4 a new city founded after every lending rule was moved starts with every rule at its default
+- **L6235 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
+  - L6237 fixture: the twelve-nation world file is beside the classes
+  - L6294 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
+  - L6295 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
+  - L6298 fixture: with the file named, the city built a market and solved the year it is in (
+  - L6302 fixture: it tallied its trade by partner, and one year turned into the history (
+  - L6305 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
+  - L6308 fixture: the month's cells by good and nation are on file, so the round trip carries them (
+  - L6313 fixture: the house order past the yard was placed (
+  - L6317 saved
+  - L6319 the save writes the market's year, its prices and scales, and the trade by partner
+  - L6324 fixture: the city built the world's moneys with the market, in the city's month
+  - L6329 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
+  - L6333 fixture: the city built the policy rates with the moneys, in the city's month
+  - L6337 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
+  - L6339 fixture: the city's price of money is the US's policy rate (
+  - L6341 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
+  - L6344 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
+  - L6345 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
+  - L6350 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
+  - L6361 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
+  - L6374 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
+  - L6379 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
+  - L6382 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
+  - L6385 ...and saved again it is a full array (
+  - L6394 a currency whose gold broke (
+  - L6398 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
+  - L6399 ...and the city's own, which never broke off gold, saves 0
+  - L6407 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
+  - L6412 ...a restore returns both to the bit, and what it saves is what it read
+  - L6416 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
+  - L6418 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
+  - L6422 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
+  - L6427 ...and the history writes each finished year's table by partner and good (1)
+  - L6435 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
+  - L6441 a load builds the market and restores its year
+  - L6444 ...its mill prices and supply scales bit for bit
+  - L6451 ...restored and not solved again: no sweeps in the loaded market (
+  - L6454 a load restores the world's moneys in the month they were saved in, the very same state to the bit
+  - L6456 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
+  - L6459 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
+  - L6462 ...and the history's policy series as they were
+  - L6479 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
+  - L6480 ...the trade by partner, the month and the year to date, as it was
+  - L6481 ...the finished years in the history
+  - L6483 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
+  - L6497 ...and every good's market stands at the band it was struck at (
+  - L6500 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
+  - L6502 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
+  - L6507 ...and the policy rates and the city's price of money to the bit (the US's rate
+  - L6511 the month after runs the same in both: the cash to the cent and the trade by partner
+  - L6524 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
+  - L6537 a save with no world moneys loads, and they are caught up from the first January to the saved month (
+  - L6539 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
+  - L6548 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
+  - L6563 fixture: with no world file the city has no market and no partner record
+  - L6565 ...no moneys either, and its D$ has no world (WN4)
+  - L6567 saved
+  - L6569 ...and its save writes none of the new keys, in the markets or beside them
+  - L6573 ...no policy rates, and its price of money is the constant (XR4)
+  - L6577 ...every market on the goods' literals
+- **L6602 current-format land repair and refusal**
+  - L6618 a current-format save's changed land figure loads and redraws its actual ground
+  - L6642 ...and the refused save is untouched
+- **L6767 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
+  - L6799 
+  - L6805 ...and matches the city that was saved
+  - L6831 
+  - L6834 ...and it is back at month one
+- **L6836 5. WHAT A RELOAD MUST NOT FORGET**
+  - L6875 the mine has a payroll at all after a load
+  - L6876 ...and it is the payroll it was working
+  - L6880 utility income survives a load
+  - L6882 the residents' statement is not blank after a load
+  - L6884 ...and the government's revenue block is not either
+  - L6892 ...and rebuilding it does not book the month twice
+  - L6900 the population trend survives, so forecasts are not flat
+  - L6908 every sector's losing streak survives a load
+  - L6915 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
 ## SaveSlotCheck.java - 229 labelled assertions
 
