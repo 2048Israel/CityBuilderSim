@@ -153,9 +153,9 @@ The first attempted native Real Estate default is **not** accepted as
 the required causal red. At m614→615 its debt fell 98,313.71→73,735.28,
 but 24,450.64 was insured: bank loss 127.789 against equity 8,700.50 left
 the ratio 80.04%. The under-floor and zero-bank-room assertions rightly
-failed. The helper is constructing a native book with sufficient
-uninsured exposure before causing the completed loss month. It has not
-weakened those premises. The early-world positive control did pass:
+failed. The subsequent fixture grows a native book with sufficient
+uninsured exposure before causing the completed loss month. It does not
+weaken those premises. The early-world positive control did pass:
 actual GDP 24,921 and native world bid 17,410.
 
 The second loss proof did cause the required bank state: m1244 to 1245,
@@ -164,7 +164,7 @@ equity 1,701.05, ratio .6602%, and zero bank paper room. It is still
 **not** the old fixture's causal red: the old preferred and native share
 offer recapitalized the bank and covered the total ask 711,401.39.
 That successful model route cannot be dismissed by a new zero-room guard.
-The helper is testing native competing share subscriptions to cause
+The next attempt tested native competing share subscriptions to cause
 actual liquidity scarcity, including the caller's issue eligibility.
 
 That third attempt is also rejected: competing subscriptions depleted
@@ -202,7 +202,9 @@ Further rejected candidates, retained in the helper's target logs:
   means, followed by the actual Real Estate loss month. No invented
   debit, bid, GDP, future month or bank equity. The existing sale callers'
   proceeds, pending allocation and settlement laws stay intact. Its
-  replay is still pending; success will not be assumed.
+  Term50 replay was rejected too: a stale quoted price first prevented
+  the sale; after native re-quoting, paid paper caused coupon income and
+  repaired bank room. The accepted route below uses short discount bills.
 
 ★ Focused replay timings cached KeptCheck as four seconds, which makes
 the stock runner keep it on the laptop. Use the supported serial pair
@@ -223,7 +225,8 @@ Merged main `9e235e698` at `41367baa3`: only the NRG1 queue row, no source
 or data change. The preliminary pick is 24 / 316, not ALL. The script's
 review floor says no money/saves/threading; the brief nevertheless
 requires a stranger's review because KGF1 restates the shared fold law.
-The final pick is recalculated after KPB1 integration.
+Merged the later queue-only main `7de59e26d` at `108518c56` too; no source
+or data changed. The final integrated selection remains 24 / 316, not ALL.
 
 The retained box `~/.cbs-nightly.log`, copied to
 `target/KCP1-nightly-latest.log`, identifies main `b9c7f40bb` / 0.9.306
@@ -234,13 +237,13 @@ for eight entry sales, then PAPER's books holding 0 of 6 kinds. Section
 41 ran and was green there. Government Overview was not reached because
 paper setup aborts first; its absence is not a passing result. The
 nightly clone and raw Kept log have been removed. The laptop's untouched
-main construction comparison follows before the final KCP1 decision.
+main construction comparison is recorded below.
 This is distinct from the residual hidden-gauge defect in the caused
 red/green drawer fixture above.
 
-Final checks, caused red/green evidence, unchanged eight-file default
-playtest trace proof, pick and review handoff are recorded here as completed.
-No 80-city ensemble is owed if the trace remains byte-identical.
+Caused red/green evidence and the unchanged eight-file default playtest
+trace are recorded here. The final integrated pick is running; its closed
+verdict is required before the provisional review handoff.
 
 ### Default trace: all eight raw CSVs identical
 
@@ -265,10 +268,14 @@ The untouched-main laptop comparison requested after the nightly started
 in separate worktree `cl-KCP1-main`, detached `b9c7f40bb`, through named
 `./batch-check.sh --here KeptCheck` with the same data. Launcher 31612,
 initial committed memory 42.91%; compile 92 s. It is independent of the
-branch and helper targets. Its construction section 41 and actual panel
-entry outcomes will be recorded after closure.
+branch and helper targets. Only its completed construction section is
+used as evidence; the full run was intentionally stopped at 06:09:42
+after that comparison, not declared a full harness pass. The exact owned
+KeptCheck PID 2820 was verified by command, creation time and parent 18304
+before terminating its tree. The wrapper then closed (exit 4). No owned
+baseline process or reservation remains; no panel result is claimed.
 
-An immutable completed section of that still-running main log supplies the
+An immutable completed section of that partial main log supplies the
 requested comparison: section 41 at lines 852-858 has **signature 0 differ,
 picture equal at 3 of 3 watched months, corrupted-figure signature and
 picture guards OK, and next kept draw repair OK**. Its original rows are
@@ -284,8 +291,96 @@ owned by KCP1, now exercised deliberately instead of depending on the
 played city. The stranger's review receives both the quiet original path
 and this component-level counterexample. No shared Kept law is changed.
 
+### KPB1: accepted native loss and paired proof
+
+★ Keep the bank out of the panel's prerequisite. The replacement
+`roomForThePanelsPaper` delegates to a check-only `KeptPaperFixture`:
+credit eligible households through `Household.creditByWeight`, and a
+debt-free firm's cash through its model method. Size those credits from
+the actual native household spare, firm idle money, pending allotments
+and auction constants. Require native full quotes and household-plus-firm
+bids to cover the entire eight-sale reserve for every PAPER kind and the
+longest Term/Linked choices. Do not lower the bank floor, alter a capital
+rule or manufacture a bid. The world control uses the actual model month,
+GDP, stock and panic bounds; a separate positive control still proves the
+bank's native paid-share route can create room when that route is needed.
+
+The causal fixture grows a scratch played city until its actual uninsured
+Real Estate book can cause the loss, then buys fully re-quoted native
+discount bills with household funds, settles those purchases, and causes
+the real loss in the settlement hook before the normal month refresh and
+provisions. It books native insurance claims and paid capital offers in
+their actual phases. No fake bank equity, future month, world GDP or raw
+household debit is used. The settlement hook is restored in `finally`.
+
+★ The final stronger ask is deliberately explicit: only the issuer's
+treasury uses `Game.setCashForTest`, from 4,176,828.3593 to 40,000,000,
+making the first unit ask 1m and the conservative eight-sale reserve 8m.
+Buyers' room is caused through model routes. The actual sales remain six
+PAPER asks plus the two original longest Term/Linked minimum-size choices;
+the latter are not falsely described as 1m sales. The original helper's
+3.09m room is insufficient even for the six large PAPER asks. A proposed
+native issuer-firm alternative was not run; this paired fixture was frozen
+instead so the old and new helper see exactly the same caused conditions.
+
+Both focused pairs use named `./batch-check.sh KeptCheck
+ConstructionPageCheck` with `-Dkeptcheck.paperOnly=true -Dcbs.parallel=1`
+on the box's native display. Helper checkpoint `f4f66408e` adds the caused
+proof but retains the original main room helper; `50d00aa7a` changes only
+that helper to fund the native buyers. The utility is byte-identical across
+the two: SHA-256
+`107A9D371014FB0D231EF0C6F56BBCF876642C643E13B239E58A71B1FF43C626`.
+The temporary focused dispatch and exact options, absent from those source
+commits, are preserved in `checks/KCP1-paper-focused-dispatch.txt` below
+`docs/studies/kcp1/`. The integrated default now runs all three causal proofs
+before the ordinary sections; the permanent paper-only selector is additive.
+
+- **Old helper, genuine red:** launcher 12028, admission 42.20%, exit 4,
+  Stale 0 firm / 257 soft; ConstructionPageCheck green. At m1246 to 1247,
+  RE principal falls 316,682.061011 to 270,489.351918, loan loss is
+  46,192.709094, bank write-off 45,371.648355. Bank equity ends 1,117.708998
+  on weighted book 217,653.989295: ratio .005135256 below its .04 floor,
+  with positive equity/assets and zero bank paper room. Earlier native
+  household paper settled to 733,768.719401; offering means fell
+  63,007.638755 to 20,122.151902 before the final paid capital offers.
+  Every native-loss premise passes. The original unchanged bank-room
+  assertion then fails: preferred 7,655.70 and three paid share offers
+  totaling 26,159.3444 yield only 3,090,644.10 room against the 8m reserve.
+  The added bank-still-zero guard also fails as expected after those
+  capital offers; it is not substituted for the original red assertion.
+- **New buyer helper, green:** launcher 536, admission 35.91%, exit 0,
+  suite OK / 2, Stale 0 firm / 257 soft. Local compile 91 s, box compile
+  12 s, box return 260 s. The exact same real-loss figures and under-floor
+  bank hold. Native entry household spare becomes 94.612428m and firm idle
+  cash 444.465887m, with full quotes, unchanged bank floor and bank room
+  still zero. Actual world GDP is 17,052.473443, stock plus paper
+  65,389.385146, target 153,472.260989 and native world bid 7,046.630067.
+  All eight sales' proceeds, pending allotments, settled holders and
+  panel lifetime checks pass. The separate bank positive control at
+  m1248 pays 309,767.677410 through native household share purchases and
+  creates 18.389421m room against the then-current 9.194710m reserve.
+
+Raw paired KeptCheck/ConstructionPageCheck logs, suites, Stale report,
+release and dispatch are committed under `docs/studies/kcp1/checks/` as
+`KCP1-paper-caused-old-*` and `KCP1-paper-final-green-*`. Both reservations
+were released and the helper ended. Root cherry-picked the red proof at
+`7a19eb730` and the buyer mend at `e25c8538d`, then integrated all causal
+proofs and removed only the remaining KPB1 rows at `13becf6d9`. Together
+with the prior three removals, exactly KCP1's two rows, KGF1's one and
+KPB1's two leave `known-reds.txt`; no other admitted red is removed.
+
+### Final integration checks
+
+`./batch-check.sh --fast` on `13becf6d9`: exit 0, compile 89 s, Stale
+0 firm / 257 soft. Launcher PID 32728. Regenerated maps were committed at
+`d4f27f5d9`. The final native box `--pick` started with launcher PID 32036,
+admission 35.43% (wrapper 35.66%), serial harnesses and a KCP1 reservation;
+its completed verdict will be added before handoff. No shared Kept/Pieces
+production method, tolerance, conservation or save law changed.
+
 ## For the manual
 
-No manual edit is part of KCP1. The intended fixes concern retained hidden
-layout and harness fixtures; Government's conditional fold remains correct.
-Final player-visible/versioning judgment follows the measured diff.
+No manual edit is part of KCP1. Hidden layout is made fresh-page identical
+without changing pixels; Government's conditional fold remains correct.
+The other changes repair check fixtures and their identity law. This is
+untagged: no player-visible screen change and no model or save change.

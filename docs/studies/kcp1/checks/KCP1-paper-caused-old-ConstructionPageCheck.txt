@@ -1,0 +1,236 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-scratch-KCP1-diagnose.QqN9V2/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dkeptcheck.paperOnly=true -Dcbs.parallel=1 
+Dec 09, 2026 10:06:34 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @17a7cec2'
+--- 1. the doors, in the young town: month 47, 1176 people ---
+  the young town: the page opens in the panel on the list, the path line Build > Construction, the head's Pull down beside Wide    OK
+  the young town: ...and it is the page: the builders' four figures, the queue and the sites are on it                             OK
+  the young town: showSite(B52) opens the list with that site open, from Pull down too                                             OK
+  the young town: the old tab Sites by showTab lands on Sites, the path line Build > Construction                                  OK
+  the young town: the old tab Sites left in the field lands on Sites, the path line Build > Construction                           OK
+  the young town: the old tab Timeline by showTab lands on Sites, the path line Build > Construction                               OK
+  the young town: the old tab Timeline left in the field lands on Sites, the path line Build > Construction                        OK
+  the young town: the old tab Demolish by showTab lands on Pull down in the panel, the path line Build > Construction > Pull down, Pull down docked beside the list OK
+  the young town: ...and laid wide it is the page as it was: Pull down alone, the list gone, nothing docked                        OK
+  the young town: the old tab Demolish left in the field lands on Pull down in the panel, the path line Build > Construction > Pull down, Pull down docked beside the list OK
+  the young town: ...and laid wide it is the page as it was: Pull down alone, the list gone, nothing docked                        OK
+  the young town: homeOf says it: Timeline is the list, Demolish is Pull down, and the new names are themselves                    OK
+  the young town: the head's Pull down opens Construction > Pull down, docked beside the list, and its button now reads "× Pull down" OK
+  the young town: the path line's "× Pull down" puts it away: the list alone, nothing docked, the head's Pull down back            OK
+  the young town: the Construction crumb comes back to the list                                                                    OK
+  the young town: the path line's Back from Pull down is the list                                                                  OK
+  the young town: Wide is the same page over the map: the same sites, the same figures                                             OK
+  the young town: Esc folds it back to the panel                                                                                   OK
+  section 1 in the young town: 0 red
+--- 2. it fits, in the young town: month 47, 1176 people ---
+  the young town at 1920 x 1080, the page: in the panel, nothing past its side, cut short or over other words                      OK
+  the young town at 1920 x 1080, Pull down: in the panel, nothing past its side, cut short or over other words                     OK
+  the young town at 1920 x 1080, Pull down with a pick of the city's staged: in the panel, nothing past its side, cut short or over other words OK
+  the young town at 1920 x 1080, Pull down with a buy-out staged: in the panel, nothing past its side, cut short or over other words OK
+  the young town at 1536 x 864, the page: in the panel, nothing past its side, cut short or over other words                       OK
+  the young town at 1536 x 864, Pull down: in the panel, nothing past its side, cut short or over other words                      OK
+  the young town at 1536 x 864, Pull down with a pick of the city's staged: in the panel, nothing past its side, cut short or over other words OK
+  the young town at 1536 x 864, Pull down with a buy-out staged: in the panel, nothing past its side, cut short or over other words OK
+  the young town: what the fit is worth: the page's words held to a letter's width are seen as cut                                 OK
+  section 2 in the young town: 8 windows fitted, 0 red
+--- 3. the four figures and the queue's gauge, in the young town: month 47, 1176 people ---
+  the young town: builders 593, owed 585 on 3 sites and 9 buildings, queue 0.3 months, premium 0%, foreign crews +15% past 20.3 months
+  the young town: the strip has the four figures, in order                                                                         OK
+  the young town: BUILDERS is the builders' month after the repairs (Game.getBuildingOutput())                                     OK
+  the young town: OWED ON SITE is BuildingManager.pointsOwedOnSite(), across the sites and buildings the model counts              OK
+  the young town: THE QUEUE is the owed points over the crews with every post filled, ≈ 0.3 mo, plain under it                     OK
+  the young town: A POINT COSTS is the model's premium, and its note the foreign crews' share                                      OK
+  the young town: the gauge's first tick stands at the knee, 9.0 months, and says a point's price rises there                      OK
+  the young town: the second tick stands at the foreign crews' threshold, 20.3 months, and says so                                 OK
+  the young town: the now marker stands at the queue, 0.3 months, and says so                                                      OK
+  the young town: the bar runs from 0 to 33.0 months, past both ticks and the queue                                                OK
+  the young town: under the bar the yard's material and the world's price a unit are the model's                                   OK
+  the young town: the foreign crews' line is under the gauge exactly when the queue is past their threshold or they hold work of the city's (true) OK
+  the young town: ...and the line of the spare points sold abroad exactly when the model has any to say (true)                     OK
+  the young town: fixture: orders put the queue past the knee (10.5 months)                                                        OK
+  the young town: ...and THE QUEUE is amber, and the now marker is past the knee's tick on the gauge                               OK
+  the young town: fixture: orders put the queue past the foreign crews' threshold (26.8 months at home)                            OK
+  the young town: ...and the foreign crews' line says they are taking the queue past the threshold, and the now marker stands past their tick OK
+  section 3 in the young town: 0 red
+--- 4. the list, in the young town: month 47, 1176 people ---
+  the young town: every one of the 4 sites in siteKeysOnSite() is on the page once, and nothing else is                            OK
+  the young town: the city's own come first, in the order the plan serves them (cityOrder()), then the city's with the foreign crews alone, then the others OK
+  the young town: the heads say whose order it is                                                                                  OK
+  the young town: the arrows and the rank are on the city's ordered rows alone, the rank the row's place in the plan's order       OK
+  the young town: the time line runs to the longest site, 95 months, rounded up to a year: 96 months, at most TIMELINE_MAX         OK
+  the young town: each row's finish is the model's months (Game.sitePaceMonths()), as the bar's own figure                         OK
+  the young town: each bar is as long on the one axis as its months are of it, and every row is on the one axis                    OK
+  the young town: the years over the bars are that axis': [now, +2 yr, +4 yr, +6 yr, +8 yr]                                        OK
+  the young town: Cancel (or Keep, or the paving words) is on the city's ordered rows and no other row has a button                OK
+  section 4 in the young town: 4 sites, 0 red
+--- 5. whose is a site, in the young town: month 47, 1176 people ---
+  CHECK 2 fixture: the city's own handed by the stack (nothing left to build)
+  CHECK 2: Convenience Store        contracts [], abroad contracts [Retail], payers() [Retail]; the old tag read [City]; isCitySite false, isCitysOwn false
+  CHECK 2: Paved Road               contracts [], abroad contracts [City], payers() [City]; the old tag read [City]; isCitySite false, isCitysOwn false
+  CHECK 2: House                    contracts [Real Estate], abroad contracts [], payers() [Real Estate]; the old tag read [Real Estate]; isCitySite false, isCitysOwn false
+  CHECK 2: Bakery                   contracts [City, Real Estate], abroad contracts [], payers() [City, Real Estate]; the old tag read [City, Real Estate]; isCitySite false, isCitysOwn false
+  the young town: fixture: a sector's site handed wholly abroad has no contract at home and its sector's abroad                    OK
+  the young town: the premise: the old read (the home contracts' payers, the City where none) said City for that business's site   OK
+  the young town: BuildingsStacks.payers() names its sector instead                                                                OK
+  the young town: fixture: the city's own site with the foreign crews alone has no contract at home, the City's abroad             OK
+  the young town: payers() on every site is getContracts() then getAbroadContracts(), each payer once, in order                    OK
+  the young town: payers() changes nothing it reads: a read leaves the contracts as they were                                      OK
+  the young town: the sector's site is tagged with its sector, not City, drawn purple in the others' group, with no arrows and no rank, and is not a city site to reorder OK
+  the young town: the city's own with the foreign crews alone is tagged City, blue, in the city's group, with no arrows and no rank OK
+  the young town: ...at the end of the city's group, after every ordered row, before the others' head                              OK
+  the young town: a landlords' site is tagged Landlords, purple, in the others' group                                              OK
+  the young town: a site the city and a landlord both pay for lists both, the City blue and Landlords purple, and is the others', its bar purple OK
+  the young town: "their order" is only on sites with a payer other than the City, and the city's group has none                   OK
+  the young town: the group, the tag and the colour agree on every row: purple exactly where the group is theirs                   OK
+  section 5 in the young town: 0 red
+--- 6. Pull down, in the young town: month 47, 1176 people ---
+  the young town: Pull down's dock says to pick it on the map or find it here, and has the find box                                OK
+  the young town: THE CITY'S OWN lists the 3 kinds the city may pull down, by count, as written by the model's demolishable() and isCitysToDemolish() OK
+  the young town: ...its head counts them: "THE CITY'S OWN · 3 KINDS"                                                              OK
+  the young town: BUSINESSES' AND LANDLORDS' lists the 9 kinds bought out first (isBuyOutable()), by count                         OK
+  the young town: fixture: the city has kinds of both to pull down and to buy out                                                  OK
+  the young town: a row says why fewer can go than stand, as the model does, and one with none kept back says nothing (1 kept back of 12) OK
+  the young town: fixture: the young town's builders' last depot is kept back, so its yards say "N of M can go: the last one builds" OK
+  the young town: the find box ("walk") keeps the kinds whose name has it, in both lists                                           OK
+  the young town: picking Walk-in Clinic opens its staging card, in the dock, with what it would do, its cost and its buttons      OK
+  the young town: Discard puts the list back: nothing picked, the find box and the kinds on the page                               OK
+  the young town: picking Duplex opens its staging card, in the dock, with what it would do, its cost and its buttons              OK
+  the young town: Discard puts the list back: nothing picked, the find box and the kinds on the page                               OK
+  section 6 in the young town: 0 red
+--- 7. kept, in the young town: month 47, 1176 people ---
+  the young town: a month played keeps the list's rows as the same nodes (8 of the 8 that stand)                                   OK
+  the young town: ...and the list's scroll where it was put (262 px before, 262 after)                                             OK
+  the young town: Pull down's scroll is where it was put after a month (263 px before, 263 after)                                  OK
+  the young town: Pull down's find box is the node it was after a month, with what was typed in it, and the list still narrowed    OK
+  section 7 in the young town: 0 red
+--- 8. Pull down docked beside the panel, in the young town: month 50, 1263 people ---
+  the young town: the list on its own docks nothing                                                                                OK
+  the young town: Pull down in the panel docks beside the list under its head "Construction › Pull down", the list of sites still the page, the path line's button reading "× Pull down" OK
+  the young town: ...the dock holds the pick-it-on-the-map line, the find box and the kinds (THE CITY'S OWN), and the page under it none of them OK
+  the young town: a pick (Gravel Road) puts its staging card in the dock in the kinds' place: Demolish and Discard in the dock, the kinds gone from it, the list of sites still the page OK
+  the young town: Discard brings the kinds back in the dock: nothing picked, the picker's page, the find box and the kinds, no staging card OK
+  the young town: the dock's × puts Pull down away: the list alone, nothing docked, the head's Pull down back on the path line     OK
+  the young town: laid wide Pull down is the page as it was: nothing docked, its line, find box and kinds on the page, the list of sites gone from it OK
+  the young town: ...and folded back to the panel it docks again                                                                   OK
+  the young town: the map card's Pull down (pullDownOn Gravel Road) lands docked with the kind picked and staged, nothing pulled down OK
+  section 8 in the young town: 0 red
+--- 1. the doors, in a city of millions: month 48, 2068594 people ---
+  a city of millions: the page opens in the panel on the list, the path line Build > Construction, the head's Pull down beside Wide OK
+  a city of millions: ...and it is the page: the builders' four figures, the queue and the sites are on it                         OK
+  a city of millions: showSite(B2) opens the list with that site open, from Pull down too                                          OK
+  a city of millions: the old tab Sites by showTab lands on Sites, the path line Build > Construction                              OK
+  a city of millions: the old tab Sites left in the field lands on Sites, the path line Build > Construction                       OK
+  a city of millions: the old tab Timeline by showTab lands on Sites, the path line Build > Construction                           OK
+  a city of millions: the old tab Timeline left in the field lands on Sites, the path line Build > Construction                    OK
+  a city of millions: the old tab Demolish by showTab lands on Pull down in the panel, the path line Build > Construction > Pull down, Pull down docked beside the list OK
+  a city of millions: ...and laid wide it is the page as it was: Pull down alone, the list gone, nothing docked                    OK
+  a city of millions: the old tab Demolish left in the field lands on Pull down in the panel, the path line Build > Construction > Pull down, Pull down docked beside the list OK
+  a city of millions: ...and laid wide it is the page as it was: Pull down alone, the list gone, nothing docked                    OK
+  a city of millions: homeOf says it: Timeline is the list, Demolish is Pull down, and the new names are themselves                OK
+  a city of millions: the head's Pull down opens Construction > Pull down, docked beside the list, and its button now reads "× Pull down" OK
+  a city of millions: the path line's "× Pull down" puts it away: the list alone, nothing docked, the head's Pull down back        OK
+  a city of millions: the Construction crumb comes back to the list                                                                OK
+  a city of millions: the path line's Back from Pull down is the list                                                              OK
+  a city of millions: Wide is the same page over the map: the same sites, the same figures                                         OK
+  a city of millions: Esc folds it back to the panel                                                                               OK
+  section 1 in a city of millions: 0 red
+--- 2. it fits, in a city of millions: month 48, 2068594 people ---
+  a city of millions at 1920 x 1080, the page: in the panel, nothing past its side, cut short or over other words                  OK
+  a city of millions at 1920 x 1080, Pull down: in the panel, nothing past its side, cut short or over other words                 OK
+  a city of millions at 1920 x 1080, Pull down with a pick of the city's staged: in the panel, nothing past its side, cut short or over other words OK
+  a city of millions at 1920 x 1080, Pull down with a buy-out staged: in the panel, nothing past its side, cut short or over other words OK
+  a city of millions at 1536 x 864, the page: in the panel, nothing past its side, cut short or over other words                   OK
+  a city of millions at 1536 x 864, Pull down: in the panel, nothing past its side, cut short or over other words                  OK
+  a city of millions at 1536 x 864, Pull down with a pick of the city's staged: in the panel, nothing past its side, cut short or over other words OK
+  a city of millions at 1536 x 864, Pull down with a buy-out staged: in the panel, nothing past its side, cut short or over other words OK
+  a city of millions: what the fit is worth: the page's words held to a letter's width are seen as cut                             OK
+  section 2 in a city of millions: 8 windows fitted, 0 red
+--- 3. the four figures and the queue's gauge, in a city of millions: month 48, 2068594 people ---
+  a city of millions: builders 0, owed 124,604 on 8 sites and 79 buildings, queue NaN months, premium 80%, foreign crews +54% past 20.0 months
+  a city of millions: the strip has the four figures, in order                                                                     OK
+  a city of millions: BUILDERS is the builders' month after the repairs (Game.getBuildingOutput())                                 OK
+  a city of millions: OWED ON SITE is BuildingManager.pointsOwedOnSite(), across the sites and buildings the model counts          OK
+  a city of millions: THE QUEUE is the owed points over the crews with every post filled, stalled, plain under it                  OK
+  a city of millions: A POINT COSTS is the model's premium, and its note the foreign crews' share                                  OK
+  a city of millions: the gauge's first tick stands at the knee, 9.0 months, and says a point's price rises there                  OK
+  a city of millions: the second tick stands at the foreign crews' threshold, 20.0 months, and says so                             OK
+  a city of millions: a stalled queue has no now marker                                                                            OK
+  a city of millions: the bar runs from 0 to 33.0 months, past both ticks and the queue                                            OK
+  a city of millions: under the bar the yard's material and the world's price a unit are the model's                               OK
+  a city of millions: the foreign crews' line is under the gauge exactly when the queue is past their threshold or they hold work of the city's (true) OK
+  a city of millions: ...and the line of the spare points sold abroad exactly when the model has any to say (true)                 OK
+  section 3 in a city of millions: 0 red
+--- 4. the list, in a city of millions: month 48, 2068594 people ---
+  a city of millions: every one of the 8 sites in siteKeysOnSite() is on the page once, and nothing else is                        OK
+  a city of millions: the city's own come first, in the order the plan serves them (cityOrder()), then the city's with the foreign crews alone, then the others OK
+  a city of millions: the heads say whose order it is                                                                              OK
+  a city of millions: the arrows and the rank are on the city's ordered rows alone, the rank the row's place in the plan's order   OK
+  a city of millions: the time line runs to the longest site, 0 months, rounded up to a year: 12 months, at most TIMELINE_MAX      OK
+  a city of millions: each row's finish is the model's months (Game.sitePaceMonths()), as the bar's own figure                     OK
+  a city of millions: each bar is as long on the one axis as its months are of it, and every row is on the one axis                OK
+  a city of millions: the years over the bars are that axis': [now, +1 yr]                                                         OK
+  a city of millions: fixture: the last of the city's own moved up one by the hand (true)                                          OK
+  a city of millions: ...and the page follows the order it is now in                                                               OK
+  a city of millions: Cancel (or Keep, or the paving words) is on the city's ordered rows and no other row has a button            OK
+  a city of millions: fixture: a site stopped at the month's end leaves a shell (true)                                             OK
+  a city of millions: ...the stopped shells are last, after every site, under their own head                                       OK
+  section 4 in a city of millions: 8 sites, 0 red
+--- 5. whose is a site, in a city of millions: month 49, 2014651 people ---
+  CHECK 2 fixture: the city's own handed by the stack (no sooner abroad)
+  CHECK 2: Convenience Store        contracts [], abroad contracts [Retail], payers() [Retail]; the old tag read [City]; isCitySite false, isCitysOwn false
+  CHECK 2: Elementary School        contracts [], abroad contracts [City], payers() [City]; the old tag read [City]; isCitySite false, isCitysOwn false
+  CHECK 2: Duplex                   contracts [Real Estate], abroad contracts [], payers() [Real Estate]; the old tag read [Real Estate]; isCitySite false, isCitysOwn false
+  CHECK 2: Diner                    contracts [City, Real Estate], abroad contracts [], payers() [City, Real Estate]; the old tag read [City, Real Estate]; isCitySite false, isCitysOwn false
+  a city of millions: fixture: a sector's site handed wholly abroad has no contract at home and its sector's abroad                OK
+  a city of millions: the premise: the old read (the home contracts' payers, the City where none) said City for that business's site OK
+  a city of millions: BuildingsStacks.payers() names its sector instead                                                            OK
+  a city of millions: fixture: the city's own site with the foreign crews alone has no contract at home, the City's abroad         OK
+  a city of millions: payers() on every site is getContracts() then getAbroadContracts(), each payer once, in order                OK
+  a city of millions: payers() changes nothing it reads: a read leaves the contracts as they were                                  OK
+  a city of millions: the sector's site is tagged with its sector, not City, drawn purple in the others' group, with no arrows and no rank, and is not a city site to reorder OK
+  a city of millions: the city's own with the foreign crews alone is tagged City, blue, in the city's group, with no arrows and no rank OK
+  a city of millions: ...at the end of the city's group, after every ordered row, before the others' head                          OK
+  a city of millions: a landlords' site is tagged Landlords, purple, in the others' group                                          OK
+  a city of millions: a site the city and a landlord both pay for lists both, the City blue and Landlords purple, and is the others', its bar purple OK
+  a city of millions: "their order" is only on sites with a payer other than the City, and the city's group has none               OK
+  a city of millions: the group, the tag and the colour agree on every row: purple exactly where the group is theirs               OK
+  section 5 in a city of millions: 0 red
+--- 6. Pull down, in a city of millions: month 49, 2014651 people ---
+  a city of millions: Pull down's dock says to pick it on the map or find it here, and has the find box                            OK
+  a city of millions: THE CITY'S OWN lists the 3 kinds the city may pull down, by count, as written by the model's demolishable() and isCitysToDemolish() OK
+  a city of millions: ...its head counts them: "THE CITY'S OWN · 3 KINDS"                                                          OK
+  a city of millions: BUSINESSES' AND LANDLORDS' lists the 11 kinds bought out first (isBuyOutable()), by count                    OK
+  a city of millions: fixture: the city has kinds of both to pull down and to buy out                                              OK
+  a city of millions: a row says why fewer can go than stand, as the model does, and one with none kept back says nothing (0 kept back of 14) OK
+  a city of millions: fixture: the young town's builders' last depot is kept back, so its yards say "N of M can go: the last one builds" OK
+  a city of millions: the find box ("walk") keeps the kinds whose name has it, in both lists                                       OK
+  a city of millions: picking Walk-in Clinic opens its staging card, in the dock, with what it would do, its cost and its buttons  OK
+  a city of millions: Discard puts the list back: nothing picked, the find box and the kinds on the page                           OK
+  a city of millions: picking Duplex opens its staging card, in the dock, with what it would do, its cost and its buttons          OK
+  a city of millions: Discard puts the list back: nothing picked, the find box and the kinds on the page                           OK
+  section 6 in a city of millions: 0 red
+--- 7. kept, in a city of millions: month 49, 2014651 people ---
+  a city of millions: a month played keeps the list's rows as the same nodes (1 of the 1 that stand)                               OK
+  (the list does not reach where it was scrolled to after the month in this city: its sites finish within it; Pull down's scroll is held below)
+  (Pull down does not scroll in this city at 1536 x 864: no scroll to keep)
+  a city of millions: Pull down's find box is the node it was after a month, with what was typed in it, and the list still narrowed OK
+  section 7 in a city of millions: 0 red
+--- 8. Pull down docked beside the panel, in a city of millions: month 51, 4492977 people ---
+  a city of millions: the list on its own docks nothing                                                                            OK
+  a city of millions: Pull down in the panel docks beside the list under its head "Construction › Pull down", the list of sites still the page, the path line's button reading "× Pull down" OK
+  a city of millions: ...the dock holds the pick-it-on-the-map line, the find box and the kinds (THE CITY'S OWN), and the page under it none of them OK
+  a city of millions: a pick (Gravel Road) puts its staging card in the dock in the kinds' place: Demolish and Discard in the dock, the kinds gone from it, the list of sites still the page OK
+  a city of millions: Discard brings the kinds back in the dock: nothing picked, the picker's page, the find box and the kinds, no staging card OK
+  a city of millions: the dock's × puts Pull down away: the list alone, nothing docked, the head's Pull down back on the path line OK
+  a city of millions: laid wide Pull down is the page as it was: nothing docked, its line, find box and kinds on the page, the list of sites gone from it OK
+  a city of millions: ...and folded back to the panel it docks again                                                               OK
+  a city of millions: the map card's Pull down (pullDownOn Gravel Road) lands docked with the kind picked and staged, nothing pulled down OK
+  section 8 in a city of millions: 0 red
+  retired fixture windows 2
+  retired window showConstruction: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+  retired window showConstruction: bench alive false, UI alive false, Scene alive false, drawing root alive false
+    owned toast lifetimes at disposal 0
+  closed construction-page fixture windows release after their callers return                                                      OK
+  Prism renderer faults 0; first null
+  Prism reports no renderer faults                                                                                                 OK
+ConstructionPageCheck: all OK (180 assertions)
