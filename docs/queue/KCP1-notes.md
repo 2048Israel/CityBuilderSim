@@ -818,6 +818,33 @@ The older control is `cbs-gate-PW8-e2V4r60I`; local copies are under
 `C:/Users/Jerus/AppData/Local/Temp/cbs-kept-PW8/`. The box is used only
 between NRG1/LP1 jobs; the focused check started when it reported free.
 
+The complete first post-PW8 read confirms 26 paired checkpoints / 52
+unique identities green (44 stdout copies excluded), 13 actual native
+months and all 13 post-strike guards. All six ordinary windows close.
+At m5628 actual household payments total 2.382859532169217e18 with HH
+residual -512, own zero, at the original relative test. At m5771 native
+means already suffice, so that household window is correctly zero-flow,
+not positive-payer coverage. The high-scale control pays
+1.3194139533312e13, ULP .001953125 above CENT .0002588346384297842;
+pool residual -.0003350973129272461 and HH residual .00390625 pass the
+original tests. Complete bounded evidence, the ownership trace and both
+main controls are retained as `checks/p1-PW8-{full-evidence,city-ownership,Wood-main-reference}.txt`.
+
+★ Fix the observed harness-state leak rather than file Wood as inherited.
+Both main/control ordinary cities start at m605, Infrastructure m884 and
+Sectors m1420, but the opening population differs (7508 against 4559).
+KGF's 16 callback months use a separate town and restore their callback;
+there is no 16-month ordinary-city shift. The reader traced the difference
+to LongPlaytest's private static `probeStop`: `probePlay` advances it to
+choose the advisor's skip cadence; founding resets other fixture stats
+but not this counter. The extra paper preparation advances it before the
+ordinary city is constructed. Scope this harness counter with a snapshot
+and `finally` restoration around our independent scratch proof. No model
+balance, audit opening or money flow is restored, and no shared
+LongPlaytest method changes. Adopted 17 lines, fixture blob `835463561`.
+Population and Wood's numerical restoration still require the permitted
+full box run; no inherited-red admission is made.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical

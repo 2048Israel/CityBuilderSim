@@ -1,0 +1,27 @@
+Existing PW8 closed gate reference: complete Wood Products retention block from both paths named in PW8-notes.
+Captured UTC: 2026-12-09T16:09:44.9076681Z
+Reference only: establishes observed main gate outcome, not digitwise equivalence of separate cities.
+PW8 CLOSED REFERENCE: /home/jerus/cbs/runs/cbs-gate-PW8-e2V4r60I/checks/KeptCheck.log
+--- 50: the pictures on a business's page are kept ---
+  the city has a counted wood products month with works to draw
+  a materials industry's picture (Wood Products): 1 on the page, with 50 parts
+a materials industry's picture (Wood Products) is on the page of this city (1) OK
+  6 months: 6 of 6 pictures handed back, 6 repainted; 294 of 297 shapes kept across them
+a materials industry's picture (Wood Products): each month's redraw hands back nine in ten of the pictures it had, or more (6 of 6) OK
+a materials industry's picture (Wood Products): a month whose view moved repaints it (6 of 6 months did) OK
+a materials industry's picture (Wood Products): each month keeps nine in ten of the parts it had, or more (294 of 297) OK
+a materials industry's picture (Wood Products): a redraw in the same month paints nothing and makes no part (6 of 6) OK
+a materials industry's picture (Wood Products): the page equals a page built new at every month (0 differ) OK
+1 FAILED
+PW8 CLOSED REFERENCE: /home/jerus/cbs/runs/cbs-gate-PW8-zEOYQ1ro/checks/KeptCheck.log
+--- 50: the pictures on a business's page are kept ---
+  the city has a counted wood products month with works to draw
+  a materials industry's picture (Wood Products): 1 on the page, with 50 parts
+a materials industry's picture (Wood Products) is on the page of this city (1) OK
+  6 months: 6 of 6 pictures handed back, 6 repainted; 294 of 297 shapes kept across them
+a materials industry's picture (Wood Products): each month's redraw hands back nine in ten of the pictures it had, or more (6 of 6) OK
+a materials industry's picture (Wood Products): a month whose view moved repaints it (6 of 6 months did) OK
+a materials industry's picture (Wood Products): each month keeps nine in ten of the parts it had, or more (294 of 297) OK
+a materials industry's picture (Wood Products): a redraw in the same month paints nothing and makes no part (6 of 6) OK
+a materials industry's picture (Wood Products): the page equals a page built new at every month (0 differ) OK
+1 FAILED

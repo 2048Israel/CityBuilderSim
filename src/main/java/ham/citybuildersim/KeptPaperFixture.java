@@ -483,6 +483,23 @@ final class KeptPaperFixture {
 
     /** Called by default KeptCheck and its focused mode: unchanged proceeds/settles/holders/lifetime laws, after a caused bank loss. */
     static void proof() throws Exception {
+        // probePlay's private static skip counter belongs to its harness, not this scratch city.
+        // Preserve the ordinary city's advisor schedule across this additional proof. No model
+        // balance, audit opening or money flow is restored here.
+        java.lang.reflect.Field cadence = LongPlaytest.class.getDeclaredField("probeStop");
+        cadence.setAccessible(true);
+        int previous = cadence.getInt(null);
+        try {
+            paperProof();
+        } finally {
+            int used = cadence.getInt(null);
+            cadence.setInt(null, previous);
+            System.err.println("  KCP1 scratch advisor skip counter: " + previous + "->" + used + "; restored=" + previous);
+        }
+    }
+
+    /** The owned scratch city, with its played preparation audited independently of the ordinary city. */
+    private static void paperProof() throws Exception {
         System.out.println("\n--- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---");
         Game g = KeptCheck.playedCity(GameFiles.scratch("keptcheck-paper"));
         KeptBench bench = KeptCheck.fx(() -> new KeptBench(g));
