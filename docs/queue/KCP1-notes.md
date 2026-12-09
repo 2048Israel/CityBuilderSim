@@ -175,6 +175,43 @@ including all its primitive calls. The fourth attempt grows the native
 book against the model's actual household/world funding reads, bounded
 at 6,000 months; failure to cause the premise stays a failure.
 
+Further rejected candidates, retained in the helper's target logs:
+
+- The structural run reached m1559 without its funding bound. It was
+  cancelled as inconclusive. A Windows launcher-tree stop left its
+  detached JVM alive; the helper identified the exact owned JVM tree
+  from its recorded start and parents and closed it. The same correction
+  closed a later interrupted local fallback. Other builders' JVMs and
+  MemWatch were untouched.
+- Twelve native recap/loss months at half available loss capacity left
+  household offering means 17,643 (three offers 52,929) against a 6,161
+  shortage, despite all loss/positive-underfloor assertions passing.
+  The old helper rightly rescued the bank: not an accepted red.
+- Full capacity estimated before amortization overfunded later months:
+  m1253 ratio .047999 above the .04 floor; m1256 equity 9,101.86 on book
+  129,391.63, ratio .07034. Nine guard failures, including empty residual
+  share retries, reject that setup. No guard or tolerance was removed.
+- Budgeting actual paid issues from the live book at the settlement hook
+  fixed those premises. All twelve completed real-loss months passed,
+  but three native household offers still supplied 21,475 against 6,024
+  lacking at m1256; world bank capital was zero. Again the old helper
+  correctly rescued the bank, so this is not the required old-fixture red.
+- ★ Switch to prior native city-paper purchases to cause actual liquidity
+  scarcity: at most 24 fully re-quoted Term50 purchases through the same
+  native sale path, then settled household holdings and lower offering
+  means, followed by the actual Real Estate loss month. No invented
+  debit, bid, GDP, future month or bank equity. The existing sale callers'
+  proceeds, pending allocation and settlement laws stay intact. Its
+  replay is still pending; success will not be assumed.
+
+★ Focused replay timings cached KeptCheck as four seconds, which makes
+the stock runner keep it on the laptop. Use the supported serial pair
+`KeptCheck ConstructionPageCheck` with `-Dcbs.parallel=1` to take the
+normal box route; do not edit the shared timing cache or check machinery.
+The helper reservation matches its actual branch label,
+`scratch-KCP1-diagnose`, per `tools/check-box.sh`. Each pair's reservation
+is released on closure. The ordinary ConstructionPageCheck stayed green.
+
 Domestic household/sector deposit reads are memo capacity figures in
 Bank.sheet, unlike foreign deposits. The helper corrected its initial
 cash interpretation: no invented bank-cash offset is booked when a
