@@ -90,47 +90,80 @@ them. The pair share near one half, with about 46% of industry inside the homes'
 ## 4. The call, and what was built
 
 The orchestrator's call (12:41, on section 3): (B), restate the watch by the check-reality rule. The mean law is not
-reality's; the watch's purpose is a ring, the map putting industry outside the city.
+reality's; the watch's purpose is a ring, the map putting industry outside the city. REV-NRG1 (13:37) added the ring's
+other side, Jerus's own words of 2026-10-20 (DistrictPlan.java:107-110), "residential in middle then industrial in the
+outer rim": a rim within the city's extent, which the outer arm alone cannot see. Section 8 lists the review and the
+mends.
 
-★ **The law.** `LongPlaytest.layoutFinish` flags "industry stands in a ring beyond the homes" when more than
-`LAYOUT_RING_INDUSTRY_SHARE` (0.5) of industry's drawn boxes stand beyond the homes' edge. The edge is
-`LAYOUT_RING_HOMES_EDGE` (0.9), the 90th percentile of the homes' band's distances from the founding site. The law is
-three small functions, `layoutRingEdge`, `layoutRingBeyond` and `layoutRingFlags`, which the harness calls.
+★ **The law, two arms.** `LongPlaytest.layoutFinish` reads every drawn box at the last window's last month.
+- **The outer arm** flags "industry stands in a ring beyond the homes" when more than `LAYOUT_RING_INDUSTRY_SHARE`
+  (1/3) of industry's boxes stand beyond the homes' edge. The edge is `LAYOUT_RING_HOMES_EDGE` (0.9), the 90th
+  percentile of the homes' band's distances from the founding site.
+- **The inner arm** flags "industry stands in a rim around the homes" when less than `LAYOUT_RING_INDUSTRY_FLOOR`
+  (1/4) of industry's boxes stand nearer the founding site than the homes' middle. The middle is
+  `LAYOUT_RING_HOMES_MIDDLE` (0.5), the homes' band's median.
+- Six small functions, which the harness calls: `layoutRingEdge`, `layoutRingBeyond` and `layoutRingFlags`;
+  `layoutRingMiddle`, `layoutRingInside` and `layoutRimFlags`.
 
 The rest of the watch stays the same:
 - The count is CL7's, every box drawn.
 - The mean comparison is still printed as a reading ("farther than the homes' (a reading since NRG1, no finding)").
 - New report lines: the spread at the end and the ring every `LAYOUT_RING_EVERY` (500) months. The spread gives the
-  percentiles, the share nearer than the homes' median, the share beyond the edge with the verdict, and the pairwise
-  share.
+  percentiles, the share nearer than the homes' middle with the rim's verdict, the share beyond the edge with the
+  ring's, and the pairwise share.
 - Nothing else in LongPlaytest changes. CityMap and DistrictPlan are untouched.
 
 **`IndustryRingCheck`** (new, in `AllChecks` beside MapCheck). Each fixture is laid out as points, so its shape causes
-the condition:
-1. A ring beyond the homes is flagged: homes over a disc, industry in the annulus past its rim, 100% beyond the edge.
-2. A mixed city whose industry's mean is farther is not flagged:
-   - a 60-degree sector from 3 to 10 km: mean 7.13 km against the homes' 6.67, so the old law flags it; 11.0% beyond
-     the edge;
-   - industry leading the fringe past the homes' rim: 32.3% beyond the edge.
-3. The 12-09 night's own numbers: the old law red (56.52 against 54.80), the new law green (16.1%); 0.9.307 green on both.
-4. The bound from both sides: 501 of 1,000 boxes beyond the edge is flagged; exactly 500 is not.
-5. The edge is the homes' own percentile, and a box standing on it is not beyond it.
-6. A real metro is not a ring (section 5's Osaka tables, each band laid evenly over its area):
-   - 2018: 20.9% of manufacturing jobs beyond the residents' edge (52.1 km), between the band edges' 9.5% and 23.6%;
-     more than the residents' own tenth, and no ring.
-   - 1960: 7.8%, under the residents' tenth.
+the condition. The homes lie evenly over a 10 km disc: their middle is 7.07 km, their edge 9.49.
+1. A ring beyond the homes is flagged:
+   - industry in the annulus 10-12 km: 100% beyond the edge;
+   - industry in the annulus 8.5-11.5 km, straddling the rim: 70.4% beyond the edge. This pins the share well under 1
+     (REV-NRG1's nit).
+2. A rim inside the homes' extent is flagged. Industry in the disc's rim, 7-10 km:
+   - 19.6% beyond the edge, so the outer arm is green;
+   - 2.0% nearer than the middle, so the inner arm is red;
+   - mean 8.59 km against the homes' 6.67, so the old mean law read it red too.
+3. A mixed city whose industry's mean is farther is flagged by neither arm (the old law red on each):
+   - a 60-degree sector from 3 to 10 km: mean 7.13 km, 45.1% nearer than the middle, 11.0% beyond the edge;
+   - a sector from the founding site to 10.8 km, past the homes' rim: mean 7.20 km, 42.9% nearer than the middle,
+     22.8% beyond the edge. This is Osaka's shape (2018: 43.0% and 20.9%). It replaces the 5-11 km "fringe" sector,
+     which had no industry in the inner half of the radius (REV-NRG1).
+   - The law reads distance alone. The harness asserts that a sector's distances are its radii's full annulus's, so
+     a sector city is green exactly when its distances are a real city's.
+4. The 12-09 night's own numbers:
+   - the old law red (56.52 against 54.80);
+   - both arms green: 16.1% beyond the edge, 46.0% nearer than the middle;
+   - 0.9.307 green on all three: means 83.55 and 93.76, 4.4% beyond, 46.3% nearer.
+5. The bounds from both sides:
+   - 1,001 of 3,000 boxes beyond the edge is the ring; exactly 1,000, the third, is not;
+   - 249 of 1,000 nearer than the middle is the rim; exactly 250, the quarter, is not.
+6. The edge and the middle are the homes' own percentiles, and a box standing on either is not past it.
+7. A real metro is neither (section 5's Osaka tables, each band laid evenly over its area):
+   - each share lies within the bounds its band's edges set;
+   - even at the band edges, Osaka is neither a ring nor a rim.
 
-**Mutations, each red then reverted** (the class rebuilt from the commit after each):
-- `layoutRingFlags` with `>=`: section 4's "exactly the share" fails.
-- The edge at the median (0.5): sections 2 and 5 fail, four assertions.
-- `layoutRingFlags` returning false: sections 1 and 4 fail.
+**Mutations, each red** (scratch copies of the two classes compiled together, since the dials are inlined; the tree
+untouched; `target/nrg1/mutate.sh`):
 
-## 5. The bound, against the sources
+| mutation | red assertions |
+|---|---|
+| `layoutRimFlags` returning false | 2: the rim; one box under the floor |
+| `layoutRimFlags` with `<=` | 1: exactly the floor |
+| the floor at 0.01 | 1: the rim |
+| the middle at the 25th percentile | 5: the sectors, Osaka |
+| `layoutRingFlags` returning false | 3: both rings; one box over the share |
+| `layoutRingFlags` with `>=` | 1: exactly the share |
+| the share at 0.95 | 1: the straddling ring |
+| the share at 0.2 | 3: Osaka's shape, Osaka 2018 |
+| the edge at the median (0.5) | 8: the straddling ring, the rim's outer arm, the sectors, Osaka |
+
+## 5. The bounds, against the sources
 
 The second search (a helper, then the tables read directly) looked for the share of a metro's industry beyond the
 outermost tenth of its housing. One source gives it, by simple arithmetic on its own tables: Osaka City's statistics
 of the Osaka 70 km region (大阪70km圏), by 10 km band, https://www.city.osaka.lg.jp/toshikeikaku/page/0000069047.html.
-Table 29 is the census's residents; table 32 is the census of manufactures' employees (従業者数).
+Table 29 is the census's residents; table 32 is the census of manufactures' employees (従業者数). The same tables
+give the share inside the residents' median.
 
 | 10 km band | 0-10 | 10-20 | 20-30 | 30-40 | 40-50 | 50-60 | 60-70 | total |
 |---|---|---|---|---|---|---|---|---|
@@ -139,35 +172,48 @@ Table 29 is the census's residents; table 32 is the census of manufactures' empl
 | residents 1960 | 1,059,544 | 1,652,287 | 1,351,140 | 1,359,486 | 1,913,396 | 883,935 | 447,500 | 8,667,288 |
 | manufacturing employees 1960 | 179,223 | 173,582 | 159,017 | 175,525 | 186,539 | 85,763 | 36,704 | 996,353 |
 
-- 2020: 88.4% of the residents live within 50 km, so their 90th percentile falls in the 50-60 km band. Laid evenly over
-  each band's area it is 52.1 km.
-- 2018: 20.9% of manufacturing jobs stand beyond it. The band edges bound this at 23.6% (beyond 50 km) and 9.5%
-  (beyond 60 km). Establishments come to about 16% (17.7% and 6.9%).
-- 1960: 7.8%. Industry then stood nearer the centre than the residents, as in Mills's 1948-63 US gradients.
+Each band laid evenly over its area, with the bounds the band's own edges set:
 
-The other sources measure wider rings:
-- Paris region: 72% of the business zones' land in the outer ring, which holds 44% of the residents, 1.6 times its
-  share.
-- US: at least half of manufacturing jobs more than 10 miles out (Kneebone 2009), against a median resident about 8
-  miles out (Glaeser and Kahn 2001).
+| | residents' middle | inside it | residents' edge | beyond it |
+|---|---|---|---|---|
+| 2018 jobs, 2020 residents | 26.9 km | 43.0% (33.4% to 48.4%) | 52.1 km | 20.9% (9.5% to 23.6%) |
+| 1960 | 32.2 km | 54.9% (51.4% to 69.0%) | 55.5 km | 7.8% (3.7% to 12.3%) |
 
-**The two numbers, as what "a ring" means.**
-- **The 90th percentile is the housing's extent.** Beyond it is the outermost tenth, the fringe, and every source
-  has modern industry over-represented there: Osaka 2.1 times, Paris's outer ring 1.6 times. The edge could not be
-  the median: reality has about half of manufacturing past the median resident (Kneebone, Glaeser and Kahn), so a
-  median edge would flag every real metro. It could not be the 100th percentile either: one far home (an island town,
-  the packed rim) would set it.
-- **Over half is "most of the industry".** Reality keeps most within the housing's extent: Osaka 79% in 2018 and 92%
-  in 1960. A ring is the reverse, most of it outside.
+Establishments beyond the 2018 edge come to about 16% (17.7% and 6.9%). REV-NRG1 checked the arithmetic to the digit.
 
-★ **Why the bound is not set at Osaka's figure.** The orchestrator asked for the bound from a source if one gives
-the share. Osaka's 21% is reality's level, not a ring's, so it gives the real level the bound must stand clear of.
-- A bound at 21% to 24% would flag a city a little more peripheral than Osaka's jobs. The model's boxes are
-  buildings, closer to land than to jobs, and land stands farther out than jobs: works need ground, and Paris's
-  parcel terminals moved from 6.3 to 18.1 km. The fringe fixture (32.3%) would go red.
-- That is the near-tie fault over again, a realistic city red by the path.
-- The bound stays at over half, 2.4 times Osaka's 2018 share and 2.1 times its band-edge maximum. Half of industry
-  beyond the edge would need five times the housing's share of the fringe, against reality's 1.6 to 2.1.
+The US gives the inside share only as an estimate, from two sources:
+- Kneebone 2009, Table 3 (98 metros, 2006, jobs within 35 miles of the CBD): manufacturing 14.0% within 3 miles,
+  32.4% at 3 to 10, 53.7% beyond 10 (all jobs 21.3%, 33.6%, 45.1%).
+- Glaeser and Kahn 2001: the median resident about 8 miles out (1996).
+- So between 14.0% and 46.4% of manufacturing stands inside the median resident. Laid evenly over the 3-10 mile
+  ring's area, about 34%.
+
+**The two arms, as what "a ring" means.**
+- **The 90th percentile is the housing's extent.** Beyond it is the outermost tenth, the fringe, where every source
+  has modern industry over-represented (Osaka 2.1 times in 2018). The edge could not be the median, since reality
+  has about half of manufacturing past the median resident (Kneebone, Glaeser and Kahn), and a median edge would flag
+  every real metro. Nor could it be the 100th percentile, which one far home (an island town, the packed rim) would
+  set.
+- **The median is the housing's middle.** Jerus's rim is industry kept out of it. Reality puts a third to a half of
+  manufacturing there: Osaka 43.0% in 2018 and 54.9% in 1960, the US about a third.
+
+**The bounds, the orchestrator's call on REV-NRG1.**
+- **The outer bound is a third.** It stands above every known figure: Osaka's 23.6% at the band edges (20.9%
+  interpolated) and the model's 16.1% and 4.4%. REV-NRG1 checked that "over half" was not chosen to let the night
+  pass; the night's 16.1% passes a third too.
+- **The inner floor is a quarter.** It sits under every real figure found: Osaka's 33.4% at its lowest band edge
+  (43.0% interpolated), the US's estimated third. It also sits under the model's 46.0% and 46.3%, and far above Jerus's
+  rim (2.0% in the fixture).
+- The watch counts each drawn box once, whatever its footprint (LongPlaytest.java's layoutRingOf). It is a count of
+  buildings, like Osaka's establishments (about 16% beyond the edge), not of land. The first draft argued that the
+  model's boxes were closer to land, and so would stand farther out than jobs; REV-NRG1 struck that, and it is
+  withdrawn. The bound is no longer set clear of land.
+- **Why not nearer still.** Each arm leaves a margin over the one real metro measured exactly:
+  - The outer arm: 1/3 against 23.6%, 1.4 times. A third of industry beyond the edge needs 3.3 times the housing's
+    tenth, against Osaka's 2.4 at the band edges.
+  - The inner arm: 1/4 against 33.4%, 0.75 times.
+  - The 80's seeds never draw the map (the ensemble does not arm the layout watch), so they cannot narrow either
+    bound. Of the nights, only two spreads are known (section 3).
 
 ## 6. The latent mechanism, a finding (no row)
 
@@ -184,40 +230,57 @@ Reality has industry leading the fringe too:
 
 No source says otherwise, so no row is queued.
 
-**A nearer bound, considered** (the orchestrator, 13:14: consider one if it is still green on every night's figures and
-on the 80's seeds). The figures it would have to hold on are not to be had:
-- The 80's seeds never draw the map: the ensemble does not arm the layout watch, so their share beyond the edge has
-  never been measured.
-- Of the nights, only two spreads are known, .303's 16.1% and .307's 4.4%. Every night before NRG1 printed means alone.
-- A bound near Osaka's 21% would be set on two cities. The fringe fixture (32.3%), a sector city leading the fringe
-  as reality's do, would go red under it.
-
-So the bound stays at over half: clear of every real figure found, and of a realistic city whose works stand on land
-farther out than jobs.
-
 ## 7. Checks
 
 | check | where, tree | result |
 |---|---|---|
 | LongPlaytest, 4,000 months, seed 0 | box, main 8b0fd2d2c, plain | green, 501 s: homes 93.76 / industry 83.55 |
 | the same, report-only patch, by month | box, .303 10e6156e6 and .307 8b0fd2d2c | .303 red on the old law (= the night, to the digit), .307 green (= the plain run, to the digit); section 3 |
-| LongPlaytest, 4,000 months, seed 0 | box, branch 0013d92f8 | green, 561 s: m4000 = main's to the digit, 4.4% beyond the edge, no ring, Nothing |
+| LongPlaytest, 4,000 months, seed 0 | box, branch 0013d92f8 | green, 561 s: m4000 = main's to the digit, 4.4% beyond the edge, 46.3% nearer than the middle, no ring, Nothing |
 | the eight trace CSVs, LongPlaytest 2,400 months `-Dplaytest.trace` | box, main 8b0fd2d2c and branch 0013d92f8 | byte-identical, all eight (md5 each); both runs Nothing |
-| IndustryRingCheck | laptop, `./batch-check.sh IndustryRingCheck` | exit 0; red under each of 3 mutations (section 4) |
-| `./batch-check.sh --fast` | laptop | exit 0: compile OK, maps regenerated, Stale 0 firm |
-| `sh tools/pick.sh origin/main HEAD` | | ALL (AllChecks registers the new harness): a dry run is owed after the review |
+| IndustryRingCheck | laptop, `./batch-check.sh --here IndustryRingCheck`, ec649f21d | exit 0; red under each of 9 mutations (section 4) |
+| `./batch-check.sh --fast` | laptop, after the mends | exit 0: compile OK, maps regenerated, Stale 0 firm |
+| `sh tools/pick.sh origin/main HEAD` | | ALL (AllChecks registers the new harness): a dry run is owed |
 
-No model figure moves, so no 80 is owed (the orchestrator, 12:41). A stranger's review is owed, because the batch
-restates a check.
+No model figure moves, so no 80 is owed (the orchestrator, 12:41).
+- The mends since the CSV proof (0013d92f8) touch only `layoutFinish`'s flags, the report's spread line, the dials and
+  the harness. `flag` writes only the findings map, so the eight CSVs stay byte-identical by construction.
+- The box's 4,000 months were not rerun. The law's reading of main's m4000 does not change: 4.4% beyond the edge is
+  under a third, and 46.3% nearer than the middle is over a quarter.
 
 **What the restated law does to the known reds.**
 - The 12-09 night's red (gate.txt's nightly line, "industry stands farther out than the homes") no longer exists as a
-  finding. MA3's city reads 16.1% beyond the edge: no ring.
-- CopperRefiningCheck's child row in `known-reds.txt` (RIM1's, seed 1 at m2400, "the child ran the playtest's seed 1
-  to its end") was red on the old law. Under the new law it is red only if over half its industry stands beyond the
-  homes' edge; the dry run will say.
-- RIM1's proof line ("seed 1's child green at m2400 on every drawn box") then reads the ring's new law. The packed
-  rim's industry (155 boxes at 18.92 km on 0.9.293) is RIM1's still: its share of the drawn city and the packing order.
+  finding. MA3's city reads 16.1% beyond the edge and 46.0% nearer than the middle: neither arm.
+- CopperRefiningCheck's child rows in `known-reds.txt` (98 to 100, RIM1's, seed 1 at m2400) were red on the old law.
+  Under the new law they are red only if one arm flags seed 1's drawn city. The dry run will say; row 98 (and its
+  tallies) is retired only if it shows green.
+- RIM1's proof line ("seed 1's child green at m2400 on every drawn box") would then be empty. packAtEdge's 155 packed
+  industry boxes at 18.92 km are about 10% of seed 1's 1,524 (0.9.293), too few for either arm to see. The row is
+  restated below to measure the packing order directly.
+
+**RIM1's row, restated, ready to paste** (REV-NRG1 2; the orchestrator replaces QUEUE.md's row in a records push after
+NRG1 ships; this batch does not edit QUEUE.md). The last cell is unchanged:
+
+    | RIM1 | The map's packed rim: the homes no district's plan holds, packed at the city's edge and drawn there. It grew from FB5's 163 boxes to 103,991 at 0.9.290's seed-0 m4000 (box, 31% of the drawn city) and 88,725 on 0.9.292's (laptop, about 26%). At 0.9.290's m4005 the founding district's plan alone leaves out 77,803 homes against the 453 it places, (76,344 against 379 on 0.9.292), and none of the packing stands beyond the ground the city owns (packedCounts()[3] 0 on both). Behind it is the map/model homes-density mismatch (DM3, FB5): about 3 plots a house on the map with its streets, against the model's 0.83. The band's packing deals in rankedTypes order, the largest footprint first from the farthest tile, so the packed industry takes the city's outermost tiles: on 0.9.293's seed 1 at m2400, 155 packed industry boxes stand at 18.92 km against 4,385 packed homes at 11.13. That is about a tenth of seed 1's 1,524 drawn industry boxes, too few for the ring's law (NRG1: over a third of industry beyond the homes' 90th percentile, or under a quarter nearer than their median) to see, so the packing order is measured directly. To prove: on seed 0's m4000 the packed share falls under a bound (a dial, set from the model's own land per home, so the rim is near nil when the map matches it; REV-CL7); the packed industry's mean km from the founding site no farther than the packed homes' (the report's "packed at the city's edge" line) at seed 1's m2400 and seed 0's m4000; CL3's ring, NRG1's two arms, still green on every drawn box at both; and no standing box moved (CL7's (b) moved some). Also CL7's review nit: a band's packing not current when the ring is read drops its boxes silently, so flag it. Map placement only | [CL7 notes §6](docs/queue/CL7-notes.md#6-calls-taken) |
+
+## 8. REV-NRG1, and the mends
+
+REV-NRG1 at 6b7cd8447 was not SHIP. The orchestrator's calls (13:37), each mended at ec649f21d:
+1. **P1, the inner arm.** The outer arm could not see Jerus's rim within the city's extent: homes over 0-10 km and
+   industry in the 7-10 km rim read 19.6% beyond the edge, green. Mended:
+   - the second arm, a sourced floor of a quarter nearer than the homes' median (section 5);
+   - the rim fixture, red on the inner arm and green on the outer;
+   - the inner arm red by four mutations.
+   The sector cities stay green, and the harness asserts that a sector reads as its radii's annulus.
+2. **The outer bound at a third**, from over half. Note 5's land argument is struck. The 5-11 km fringe sector is
+   replaced by Osaka's shape.
+3. **RIM1.** The restated row is in section 7, ready to paste. Known-reds row 98 is retired only if the dry run shows
+   it green.
+4. **The nit.** A straddling ring, 8.5-11.5 km, reads 70.4% beyond the edge. It is red at a third, and the harness
+   goes red under the share mutated to 0.95.
+
+The review's clean list stands: every other watch is main's byte for byte, the every-500-months hook only plans and
+reads the map, and m4000 matches main's to the digit.
 
 ## For the manual
 
