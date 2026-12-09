@@ -2753,7 +2753,7 @@ final class FundScreen {
     }
 
     /** The rules' sentence under What it earns: what it pays, and when. */
-    static final String EARNS_WORDS = "The month's dividends and coupons, paid the month after: the fund never draws down.";
+    static final String EARNS_WORDS = "The month's dividends, coupons and interest on the bank's loans it holds, paid the month after: the fund never draws down.";
 
     /**
      * The fund's rules in the dock's card shape: the withdrawal - its switch of the two rules, what the rule owes the treasury
@@ -2783,7 +2783,7 @@ final class FundScreen {
             rows.getChildren().add(due);
             if (earns) {
                 rows.getChildren().add(Kept.scope("earned", () -> {
-                    HBox income = PanelPieces.line("...the month's dividends and coupons", d(g, fund.earnedOwed()), null, false);
+                    HBox income = PanelPieces.line("...the month's dividends, coupons and loan interest", d(g, fund.earnedOwed()), null, false);
                     income.getProperties().put(OWES, "earned");
                     return income;
                 }));

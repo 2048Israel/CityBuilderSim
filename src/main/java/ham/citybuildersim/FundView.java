@@ -298,7 +298,8 @@ public final class FundView {
                     f.getPackageLosses() > 0 ? "losses the borrowers' defaults left with it" : null));
         }
         // What the treasury had of it last month: the month's own and, over the default withdrawal, the month before's sale (0.7.48).
-        return new Portfolio(value, f.getCash(), f.getMonthDividends() + f.getMonthCoupons() + f.getMonthLendingFees(), f.getTransferPaid() + f.getTransferPaidLate(),
+        // LP1: the month's income counts the interest its loan packages paid it, net of the bank's servicing (the review's P2-8).
+        return new Portfolio(value, f.getCash(), f.getMonthDividends() + f.getMonthCoupons() + f.getMonthLendingFees() + f.getMonthPackageInterest(), f.getTransferPaid() + f.getTransferPaidLate(),
                 f.getTransferShort(), putIn, takenOut, gain, putIn > 0 ? (value + takenOut) / putIn : Double.NaN,
                 g.fundMarketSharesValue(), bonds, g.fundRescueValue(), kinds, f.handReserve(), g.fundCashFree());
     }

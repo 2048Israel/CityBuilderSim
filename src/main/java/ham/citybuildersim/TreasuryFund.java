@@ -191,7 +191,7 @@ public final class TreasuryFund {
         /** A share of all it is worth a month, the withdrawal dial's steps (0.7.48, C1): Norway's rule by default - a new city's and an older save's. */
         SHARE_OF_WORTH,
         /**
-         * The month's dividends and coupons, paid at the next month's transfer and kept back from the rule's
+         * The month's dividends and coupons, paid at the next month's transfer (and, LP1, the net interest of its loan packages) and kept back from the rule's
          * bids until then (cashForTheRule()), so the fund never draws down: not the idle cash, not its holdings.
          */
         WHAT_IT_EARNS
@@ -533,9 +533,10 @@ public final class TreasuryFund {
      * What the treasury is owed of the fund's income and not yet paid (UX22), under What it earns: the closed
      * month's dividends and coupons until the month's transfer pays them, and this month's as they come in, which
      * the next month's pays. Kept back from the rule's bids (cashForTheRule()). Nothing under the share of worth.
+     * LP1: the interest its loan packages paid it, net of the bank's servicing, counts with the dividends and coupons.
      */
     public double earnedOwed() {
-        return paysWhatItEarns() ? earnedDue + monthDividends + monthCoupons : 0;
+        return paysWhatItEarns() ? earnedDue + monthDividends + monthCoupons + monthPackageInterest : 0;
     }
 
     /** The whole steps a share a month comes to, as the dial takes it: rounded, and held at 0-MAX_WITHDRAWAL_STEPS; a share that is not a number, the default. */
@@ -845,7 +846,8 @@ public final class TreasuryFund {
     void startMonth() {
         transferDue = transferPaid = transferPaidLate = transferFromIdle = 0;
         // ...and under What it earns (UX22) the closed month's income is what this month's transfer owes.
-        earnedDue = paysWhatItEarns() ? monthDividends + monthCoupons : 0;
+        // LP1: ...and the interest its packages paid it, net of the bank's servicing, is income too.
+        earnedDue = paysWhatItEarns() ? monthDividends + monthCoupons + monthPackageInterest : 0;
         monthDividends = monthCoupons = monthPrincipal = monthBought = monthSold = monthLendingFees = 0;
         monthPackagesBought = monthPackageInterest = monthPackagePrincipal = monthPackageLosses = 0;
     }
@@ -1367,8 +1369,6 @@ public final class TreasuryFund {
     /** Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. */
     public void redenominate(double scale) {
         cash *= scale;
-        packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packageOrder *= scale;   // LP1
-        monthPackagesBought *= scale; monthPackageInterest *= scale; monthPackagePrincipal *= scale; monthPackageLosses *= scale;
         rescueCost *= scale;
         for (Resolution r : resolutions) {
             r.paid *= scale; r.fromCash *= scale; r.advanced *= scale; r.shortfall *= scale; r.exitCapital *= scale;
@@ -1396,6 +1396,7 @@ public final class TreasuryFund {
         transferDue *= scale; transferPaid *= scale; toRaise *= scale; transferPaidLate *= scale; transferFromIdle *= scale;
         monthDividends *= scale; monthCoupons *= scale; monthPrincipal *= scale; monthBought *= scale; monthSold *= scale; monthLendingFees *= scale;
         lendingFees *= scale;
+        // LP1: the packages' sums and the order, each scaled once (the review's P1-6: they were scaled here and again at the top, a reform by the square).
         packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packageOrder *= scale;
         monthPackagesBought *= scale; monthPackageInterest *= scale; monthPackagePrincipal *= scale; monthPackageLosses *= scale;
     }

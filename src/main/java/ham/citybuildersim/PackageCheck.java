@@ -19,6 +19,7 @@ import java.util.Map;
  * 6. the money: a sale, the servicing, the buyers' cash and the losses each on one line, the audit closed, the
  *    bank's book and capital the same across a sale but for what it books;
  * 7. the crunch, against the study's table (a bank that sells and one that keeps everything, through a price fall);
+ * 8. the review's mends: a reform divides the fund's package figures once, and its package interest is part of what it earns;
  *    saves are SaveFileCheck's.
  */
 public final class PackageCheck {
@@ -901,6 +902,65 @@ public final class PackageCheck {
         check("its buyers stayed away some month after the fall (" + sells.awayAfter + " months)", sells.awayAfter > 0);
     }
 
+    /** The fund's package figures, in the order of MENDS_FIGURES: the life's four sums, the month's four, and the player's order. */
+    static double[] packageFigures(TreasuryFund f) {
+        return new double[] {f.getPackagesBought(), f.getPackageInterest(), f.getPackagePrincipal(), f.getPackageLosses(),
+                f.getMonthPackagesBought(), f.getMonthPackageInterest(), f.getMonthPackagePrincipal(), f.getMonthPackageLosses(), f.getPackageOrder()};
+    }
+    static final String[] MENDS_FIGURES = {"bought", "interest", "principal", "losses", "this month's bought", "this month's interest", "this month's principal", "this month's losses", "order"};
+
+    /**
+     * 8. The review's mends: a currency reform divides each package figure on the fund's books once, and the interest its packages paid it
+     * is part of what it earns (P1-6 and P2-8).
+     */
+    static void mends() {
+        System.out.println("--- 8. the review's mends ---");
+        Game g = SaveFileCheck.sellingCity("package-check-mends");
+        TreasuryFund f = g.getFund();
+        double cent = MoneyAudit.CENT / g.getDenomination().getUnit();
+        // What it earns: the month's dividends, coupons and the net interest of its packages, paid to the treasury at the next month's top.
+        g.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
+        new Month(g, true);
+        double interest = f.getMonthPackageInterest();
+        double earned = f.getMonthDividends() + f.getMonthCoupons() + interest;
+        check("fixture: its packages paid the fund interest in the month, net of the bank's servicing, over ten cents (" + interest + ")", interest > 10 * cent);
+        close("what it earns owes the treasury the month's package interest with the dividends and coupons (earnedOwed)", f.earnedOwed(), earned, cent);
+        close("the Fund page's month income counts the month's package interest with the dividends, coupons and lending fees",
+                FundView.portfolio(g).incomeLastMonth(), f.getMonthDividends() + f.getMonthCoupons() + f.getMonthLendingFees() + interest, cent);
+        new Month(g, true);
+        close("...and at the next month's top the closed month's package interest is due to the treasury with the rest (earnedDue, struck as the transfer's due)",
+                f.getTransferDue(), earned, cent);
+
+        // A reform, 1000:1: the fund's book in the new money is the old figure over 1000, and the save carries it.
+        SaveFileCheck.quietly(() -> { g.fundPayIn(1e12); g.fundBuyPackages(1e12); });
+        f.receivePackages(0, 0, 1000 * MoneyAudit.CENT);   // a loss the packages bore: no cash, and a figure to divide
+        double[] before = packageFigures(f);
+        double unitBefore = g.getDenomination().getUnit();
+        boolean[] stands = new boolean[before.length];
+        boolean all = true;
+        for (int i = 0; i < before.length; i++) { stands[i] = before[i] > 10 * cent; all &= stands[i]; }
+        check("fixture: each package figure on the fund's books is over ten cents before the reform, " + java.util.Arrays.toString(before)
+                + " (" + java.util.Arrays.toString(stands) + "), the order among them", all);
+        double factor = 1000;
+        boolean reformed = DenominationCheck.force(g, factor);
+        double unit = g.getDenomination().getUnit();
+        check("fixture: the city reformed its currency 1000:1 (the unit " + unitBefore + " to " + unit + ")", reformed && Math.abs(unit - unitBefore * factor) <= 1e-9 * unit);
+        double[] after = packageFigures(f);
+        double newCent = MoneyAudit.CENT / unit;
+        for (int i = 0; i < before.length; i++)
+            close("a reform divides the fund's package " + MENDS_FIGURES[i] + " by 1000, once", after[i], before[i] / factor, newCent);
+
+        GameFiles files = g.getGameFiles();
+        check("fixture: the reformed city saves", SaveFileCheck.quietlyGet(() -> g.saveGame(10, "reformed with packages")).ok);
+        Game back = new Game(files);
+        SaveFileCheck.quietly(() -> back.loadGameSave(10));
+        check("...and loads, in the new money (the unit " + back.getDenomination().getUnit() + ")",
+                back.getLoadFailure() == null && Math.abs(back.getDenomination().getUnit() - unit) <= 1e-9 * unit);
+        double[] reloaded = packageFigures(back.getFund());
+        for (int i = 0; i < before.length; i++)
+            close("the reloaded city reads the fund's package " + MENDS_FIGURES[i] + " as the reformed city had it", reloaded[i], after[i], newCent);
+    }
+
     public static void main(String[] args) {
         prices();
         Game selling = SaveFileCheck.sellingCity("package-check-selling");
@@ -915,6 +975,7 @@ public final class PackageCheck {
         appetitePlayed();
         money(months, fall, fallen);
         crunch();
+        mends();
         // saves are SaveFileCheck's (packagesCrossASave)
         System.out.println("PackageCheck: " + fails + " failures");
         System.exit(fails == 0 ? 0 : 1);
