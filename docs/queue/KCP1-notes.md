@@ -156,6 +156,14 @@ That successful model route cannot be dismissed by a new zero-room guard.
 The helper is testing native competing share subscriptions to cause
 actual liquidity scarcity, including the caller's issue eligibility.
 
+That third attempt is also rejected: competing subscriptions depleted
+household funds from 63,183.34 to .00256, but the world still subscribed
+7,030.86 and the old helper covered 713,632.78. The competing issue also
+lacked its caller's quote eligibility. The drain has been removed,
+including all its primitive calls. The fourth attempt grows the native
+book against the model's actual household/world funding reads, bounded
+at 6,000 months; failure to cause the premise stays a failure.
+
 Domestic household/sector deposit reads are memo capacity figures in
 Bank.sheet, unlike foreign deposits. The helper corrected its initial
 cash interpretation: no invented bank-cash offset is booked when a
@@ -168,6 +176,15 @@ or data change. The preliminary pick is 24 / 316, not ALL. The script's
 review floor says no money/saves/threading; the brief nevertheless
 requires a stranger's review because KGF1 restates the shared fold law.
 The final pick is recalculated after KPB1 integration.
+
+The retained box `~/.cbs-nightly.log`, copied to
+`target/KCP1-nightly-latest.log`, identifies main `b9c7f40bb` / 0.9.306
+and timing run `/home/jerus/.cbs-timing/gatebox/2026-12-09-b9c7f40bb-bGA3ExKS`.
+The helper found a generic known-red KeptCheck summary but no detailed
+construction/Government/paper rows there. The deleted nightly clone
+cannot supply them; the required `cbs-nightly-bwzEFzn6` Kept log was
+requested from the orchestrator. This is distinct from the independent
+caused red/green replay evidence above.
 
 Final checks, caused red/green evidence, unchanged eight-file default
 playtest trace proof, pick and review handoff are recorded here as completed.
