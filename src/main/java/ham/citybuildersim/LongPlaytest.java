@@ -5589,6 +5589,8 @@ public class LongPlaytest {
     static double[] layoutRing;
     /** The same of the plans' boxes alone, the packing at the city's edge left out: the watch's count until CL7, for the report. */
     static double[] layoutRingPlans;
+    /** Every drawn box's km at the ring's month, sorted: {the homes' band, industry} (NRG1); null until then. */
+    static double[][] layoutSpread;
     /** The boxes the map's packing drew at the ring's month (CityMap.packedCounts(), less those with no ground): what the ring's packed boxes are held against in the report. */
     static long layoutPackedDrawn;
     static int layoutRingMonth;
@@ -5712,6 +5714,10 @@ public class LongPlaytest {
         try {
             CityMap m = g.getCityMap();
             if (layoutOldMonth != 0) layoutTrackLow(m);
+            if (month % LAYOUT_RING_EVERY == 0) {
+                layoutSnapshot(m);   // every district planned, as at a window's month
+                layoutRingsAt.add(layoutRingPhrase(m, month));
+            }
             if (w < 0) {
                 layoutPrev = null;
                 return;
@@ -6005,6 +6011,28 @@ public class LongPlaytest {
      * industry's 63.22), where the map drew homes at 73.41 against 65.79.
      */
     static double[] layoutRingOf(CityMap m, double[] plans) {
+        return layoutRingOf(m, plans, null);
+    }
+
+    /** Every drawn box's km from the founding site, a growing list a band (0 the homes' band, 1 industry, 2 the outer kinds): the spread the ring's means are of (NRG1). */
+    static final class RingKm {
+        final double[][] km = { new double[1024], new double[1024], new double[1024] };
+        final int[] n = new int[3];
+
+        void add(int band, double v) {
+            if (n[band] == km[band].length) km[band] = java.util.Arrays.copyOf(km[band], km[band].length * 2);
+            km[band][n[band]++] = v;
+        }
+
+        double[] sorted(int band) {
+            double[] s = java.util.Arrays.copyOf(km[band], n[band]);
+            java.util.Arrays.sort(s);
+            return s;
+        }
+    }
+
+    /** layoutRingOf, each drawn box's km also into `spread` when given. */
+    static double[] layoutRingOf(CityMap m, double[] plans, RingKm spread) {
         BuildingVisual.Type[] types = m.types();
         // 0-2 every box drawn, 3-5 the plans' alone.
         double[] dist = new double[6];
@@ -6028,6 +6056,7 @@ public class LongPlaytest {
                     double km = Math.hypot(tx + (b & 31) + bw / 2.0 - in.hubX, ty + ((b >> 5) & 31) + bh / 2.0 - in.hubY) * World.PLOT_M / 1000;
                     dist[band] += km;
                     n[band]++;
+                    if (spread != null) spread.add(band, km);
                     if (q >= CityMap.TILES) continue;
                     dist[3 + band] += km;
                     n[3 + band]++;
@@ -6050,6 +6079,15 @@ public class LongPlaytest {
 
     /** How many boxes each window's first month holds in the homes' band, in industry and in the outer kinds, one phrase a window: what the oldest works are read against. */
     static final List<String> layoutBandsAt = new ArrayList<>();
+    /** How many months apart the report reads the ring through the run, not only at its end (NRG1). */
+    static final int LAYOUT_RING_EVERY = 100;
+    /** The ring every LAYOUT_RING_EVERY months, one phrase each (every box drawn, then the plans' alone): the margin by month (NRG1). */
+    static final List<String> layoutRingsAt = new ArrayList<>();
+
+    static String layoutRingPhrase(CityMap m, int month) {
+        double[] plans = new double[6], r = layoutRingOf(m, plans);
+        return String.format("m%d %.2f / %.2f (plans %.2f / %.2f)", month, r[0], r[2], plans[0], plans[2]);
+    }
 
     static String layoutBandsOf(CityMap m, int month, Map<Long, LayoutSnap> now) {
         BuildingVisual.Type[] types = m.types();
@@ -6125,7 +6163,9 @@ public class LongPlaytest {
     static void layoutFinish(Game g, CityMap m, int month, Map<Long, LayoutSnap> now) {
         layoutRingMonth = month;
         layoutRingPlans = new double[6];
-        layoutRing = layoutRingOf(m, layoutRingPlans);
+        RingKm spread = new RingKm();
+        layoutRing = layoutRingOf(m, layoutRingPlans, spread);
+        layoutSpread = new double[][] { spread.sorted(0), spread.sorted(1) };
         int[] pk = m.packedCounts();
         layoutPackedDrawn = pk[0] - pk[2];
         if (layoutRing[3] > 0 && layoutRing[1] > 0 && layoutRing[2] > layoutRing[0]) {
@@ -6241,8 +6281,48 @@ public class LongPlaytest {
             out.add(String.format("  ...of it packed at the city's edge: %,d box(es) of the %,d the map's packing drew - the homes' band %,d at %.2f km, industry %,d at %.2f,"
                     + " the outer kinds %,d at %.2f; the plans' boxes alone (the watch's count until CL7): the homes' band %.2f (%,.0f), industry %.2f (%,.0f), the outer kinds %.2f (%,.0f)",
                     nOf[0] + nOf[1] + nOf[2], layoutPackedDrawn, nOf[0], kmOf[0], nOf[1], kmOf[1], nOf[2], kmOf[2], p[0], p[1], p[2], p[3], p[4], p[5]));
+            // NRG1: the margin by window, and the spread the means are of.
+            out.add("  ...the ring every " + LAYOUT_RING_EVERY + " months, homes' band / industry km, every box drawn (the plans' alone): " + String.join(", ", layoutRingsAt));
+            if (layoutSpread != null && layoutSpread[0].length > 0 && layoutSpread[1].length > 0) {
+                double[] h = layoutSpread[0], ind = layoutSpread[1];
+                out.add(String.format("  ...the spread at m%d, km at the 10th / 25th / 50th / 75th / 90th percentile: the homes' band %s, industry %s; industry nearer than the homes'"
+                        + " median %.1f%%, beyond their 90th percentile %.1f%%; an industry box farther out than a box of the homes' band in %.1f%% of pairs",
+                        layoutRingMonth, ringQuantiles(h), ringQuantiles(ind), 100.0 * ringBelow(ind, ringQuantile(h, 0.5)),
+                        100.0 * (1 - ringBelow(ind, ringQuantile(h, 0.9))), 100.0 * ringFarther(ind, h)));
+            }
         }
         return out;
+    }
+
+    /** The value at quantile q of a sorted array (the nearest rank). */
+    static double ringQuantile(double[] sorted, double q) {
+        return sorted[Math.min(sorted.length - 1, Math.max(0, (int) Math.ceil(q * sorted.length) - 1))];
+    }
+
+    static String ringQuantiles(double[] sorted) {
+        return String.format("%.2f / %.2f / %.2f / %.2f / %.2f", ringQuantile(sorted, 0.1), ringQuantile(sorted, 0.25), ringQuantile(sorted, 0.5),
+                ringQuantile(sorted, 0.75), ringQuantile(sorted, 0.9));
+    }
+
+    /** The share of a sorted array strictly below x. */
+    static double ringBelow(double[] sorted, double x) {
+        int i = java.util.Arrays.binarySearch(sorted, x);
+        if (i < 0) return (-i - 1) / (double) sorted.length;
+        while (i > 0 && sorted[i - 1] == x) i--;
+        return i / (double) sorted.length;
+    }
+
+    /** The share of pairs (a, b), a from `a` and b from `b`, both sorted, with a farther than b, a tie counted half. */
+    static double ringFarther(double[] a, double[] b) {
+        double sum = 0;
+        int lo = 0, hi = 0;
+        for (double x : a) {
+            while (lo < b.length && b[lo] < x) lo++;
+            if (hi < lo) hi = lo;
+            while (hi < b.length && b[hi] <= x) hi++;
+            sum += lo + (hi - lo) / 2.0;
+        }
+        return sum / ((double) a.length * b.length);
     }
 
     /**
