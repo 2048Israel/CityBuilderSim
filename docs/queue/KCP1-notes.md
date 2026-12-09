@@ -705,6 +705,37 @@ arithmetic rounding retained rather than cleaned up. No model/native
 audit tolerance or moved-money method changed. Full grown-city verdict
 is still pending at this checkpoint.
 
+The revised full run's three ordinary callers also close at their original
+tolerances: section 71 m2853, panel entry m5622 and line choices m5765.
+The reader counted six funding windows / twelve identity invocations and
+six actual treasury-payment instalments, all green. Household payment
+totals were 2.363345326144842e15, 4.326775868148347e17 and
+4.3550808832208083e17 respectively, with own zero. In particular the first
+and last household residuals remain -0.5 and +128; real payments, rather
+than an invented own normalizer, supply the original relative test's
+denominator. No tolerance or measured residual was changed.
+
+PW8 landed as `e3c9ca810` during that run. At 11:29 I verified the owned
+AllChecks PID 31604 (creation 10:23:05.5567810, parent 30092), then stopped
+only that tree to revalidate the new main. The old run ends at section 62,
+with no assertion red observed but **no terminal verdict**; wrapper exit 1
+is deliberately incomplete. The reader's bounded evidence and the owned
+process/stop records are `checks/p1-payer-pre-PW8-*`. No owned JVM remained.
+
+Merged PW8 at `f8ed914f4`; source conflicts were absent. Regeneration
+resolves the generated-index conflicts; the red-list merge retains every
+new PW8 row and removes only the five owned rows. PW8 supplies its model,
+save and publisher changes: the diff against the merged main still has
+only our three interface/check Java files. PW8's changed city is its own
+trace movement, not a new KCP1 model change. The previously accepted eight
+CSV pairs were measured before PW8; no fresh equality measurement on PW8
+is claimed. The orchestrator requested the panel and paper rerun here.
+
+Post-PW8 `--fast` exits 0: compile 97 s, maps regenerated, Stale 0 firm /
+258 soft. Launcher 18932 was admitted at 34.73%; the earlier quoted-shell
+launcher 32732 started no wrapper or JVM and was stopped by its verified PID.
+The full affected KeptCheck is next on the reserved box.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical

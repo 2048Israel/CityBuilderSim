@@ -1,0 +1,212 @@
+KCP1 P1 revised full run: BOUNDED INCOMPLETE evidence; parent-stopped old-base run after PW8 landed.
+Captured UTC: 2026-12-09T15:31:14.8324170Z
+Origin: C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-KCP1/target/KCP1-p1r-pre-PW8-live.log
+Origin SHA256: CED0EFBD2D2183B9B2A5BA4228EA898CA83B7F6E848C6DF52EE503D9F5D957FB
+Parent-reported source: dfdce5ddaca25614c5e450db667960f7baee1cc6; fixture blob3ad3b4d757dc04305f3b3989d290d16b5d95c4c1.
+Parent steering: stopped verified owned old-base AllChecks31604/tree at11:29 after PW8 e3c9ca810 landed; new validation follows in root p1w wrapper.
+Wrapper exit: 1; wrapper says incomplete suite. Harness exit unavailable; KeptCheck terminal lines observed: 0. This is NOT a completed harness pass.
+Preserved log has 9653 lines; ordinary proof below retains all assertions within3 complete room-call blocks (177 original lines), excluding unrelated UI output.
+No source/tolerance changes or cross-host/configuration digitwise equivalence claim.
+
+--- COMPLETE ORDINARY ROOM BLOCK 1, original log lines 5015-5073 ---
+  before section 71's paper: the bank's book by borrower, 2.8461360071597156E16 lent to the sectors of a weighted book 2.11032822092432E16: Real Estate 2.727e+16 (PD 0.0160, LGD 0.250); Retail 1.192e+15 (PD 0.0160, LGD 0.250); Freight 2.202e+11 (PD 0.0160, LGD 0.250); Industry 2.178e+10 (PD 0.0160, LGD 0.250); Food Processing 8.258e+08 (PD 0.0160, LGD 0.250); Wood Products 4.820e+06 (PD 0.0160, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m2853: {fixture external treasury prefund 0 pools=7.87781775381614E14, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=7.87781775381614E14, fixture external treasury prefund 1 pools=1.575563550763228E15, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=1.575563550763228E15}
+KCP1 audit: pools close paper-buyer endowment m2853                      OK
+KCP1 audit: household identity closes paper-buyer endowment m2853        OK
+  KCP1 audit: pools close paper-buyer endowment m2853 OK: before=1.3236429022963062E15; after=1.323642902296306E15; in=2.363345326144842E15; out=2.363345326144842E15; residual=-0.25; moved=4.726690652289684E15
+  KCP1 audit: household identity closes paper-buyer endowment m2853 OK: before=2.4515943445897637E13; after=2.387861269590739E15; to=2.363345326144842E15; from=0.0; own=0.0; residual=-0.5; moved=2.363345326144842E15
+  KCP1 treasury household payments m2853: cash=1.3129696256360232E15->1.312969625636023E15; paid=2.363345326144842E15; toHouseholds=2.363345326144842E15; own=0.0
+fixture: native paper buyers can fund their target 7.87781775381614E14 after creditByWeight (credited 2.363345326144842E15) OK
+  KCP1 between-month bookings business endowment before section 71's paper m2853: {fixture Construction addCash pools=1.094141354696686E16, fixture Construction addCash households=0.0}
+KCP1 audit: pools close business endowment before section 71's paper m2853 OK
+KCP1 audit: household identity closes business endowment before section 71's paper m2853 OK
+  KCP1 audit: pools close business endowment before section 71's paper m2853 OK: before=1.323642902296306E15; after=1.2265056449263166E16; in=1.094141354696686E16; out=0.0; residual=0.0; moved=1.094141354696686E16
+  KCP1 audit: household identity closes business endowment before section 71's paper m2853 OK: before=2.387861269590739E15; after=2.387861269590739E15; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper before section 71's paper OK
+fixture: eligible households have native spare for the 6 paper sales before section 71's paper OK
+  KPB1 before section 71's paper m2853: need=1.969454438454035E14; before=Bidders[depositRate=0.0, worldRate=0.02249999999999998, countryPremium=5.426000332149878E-4, householdSpare=5.814793686758981E11, firmsIdle=3.927687149196703E13, firmsHeld=3.64912580081625E-9, worldStock=6.217224127028288E9, worldPanicking=true, monthlyGdp=6.495930683183035E12, bankRoomFace=4.3163977346815E16, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.0, worldRate=0.02249999999999998, countryPremium=5.426000332149878E-4, householdSpare=2.0176928953483298E15, firmsIdle=1.0980690418458828E16, firmsHeld=3.64912580081625E-9, worldStock=6.217224127028288E9, worldPanicking=true, monthlyGdp=6.495930683183035E12, bankRoomFace=4.3163977346815E16, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Construction
+fixture: native Fill it quote covers Note 12 ask 3.2824240640900574E13   OK
+  KPB1 entry world m2853 Note 12: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 3.2824240640900574E13   OK
+  KPB1 entry world m2853 Float 5: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 3.2824240640900574E13 OK
+  KPB1 entry world m2853 Serial 10: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 3.2824240640900574E13   OK
+  KPB1 entry world m2853 Term 10: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 3.2824240640900574E13   OK
+  KPB1 entry world m2853 Term 20: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 3.2824240640900574E13 OK
+  KPB1 entry world m2853 Linked 10: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 1.1318801116916174E13   OK
+  KPB1 entry world m2853 Term 50: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 1.1318801116916174E13 OK
+  KPB1 entry world m2853 Linked 30: panic=true; actual GDP=6.495930683183035E12; stock plus paper=6.217224127028288E9; native target=5.846337614864731E13; bid=0.0
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged before section 71's paper OK
+--- END COMPLETE ORDINARY ROOM BLOCK ---
+--- COMPLETE ORDINARY ROOM BLOCK 2, original log lines 9258-9316 ---
+  at the panel's entry: the bank's book by borrower, 2.1687361831183892E19 lent to the sectors of a weighted book 1.6069544091609526E19: Real Estate 2.064e+19 (PD 0.0194, LGD 0.250); Retail 1.046e+18 (PD 0.0160, LGD 0.250); Wood Products 1.211e+15 (PD 0.5406, LGD 0.250); Freight 3.965e+14 (PD 0.0160, LGD 0.250); Food Processing 1946 (PD 0.0160, LGD 0.250); Industry 1756 (PD 0.0160, LGD 0.250); Agriculture 950.8 (PD 0.0160, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m5622: {fixture external treasury prefund 0 pools=1.4422586227161155E17, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=1.4422586227161155E17, fixture external treasury prefund 1 pools=2.884517245432231E17, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=2.884517245432231E17}
+KCP1 audit: pools close paper-buyer endowment m5622                      OK
+KCP1 audit: household identity closes paper-buyer endowment m5622        OK
+  KCP1 audit: pools close paper-buyer endowment m5622 OK: before=-2.105489143141412E16; after=-2.1054891431414136E16; in=4.326775868148347E17; out=4.326775868148347E17; residual=-16.0; moved=8.653551736296694E17
+  KCP1 audit: household identity closes paper-buyer endowment m5622 OK: before=1.7688809814712542E16; after=4.503663966295472E17; to=4.326775868148347E17; from=0.0; own=0.0; residual=0.0; moved=4.326775868148347E17
+  KCP1 treasury household payments m5622: cash=1.8443985466176785E15->1.844398546617664E15; paid=4.326775868148347E17; toHouseholds=4.326775868148347E17; own=0.0
+fixture: native paper buyers can fund their target 1.4422586227161155E17 after creditByWeight (credited 4.326775868148347E17) OK
+  KCP1 between-month bookings business endowment at the panel's entry m5622: {fixture Construction addCash pools=2.0031369759946048E18, fixture Construction addCash households=0.0}
+KCP1 audit: pools close business endowment at the panel's entry m5622    OK
+KCP1 audit: household identity closes business endowment at the panel's entry m5622 OK
+  KCP1 audit: pools close business endowment at the panel's entry m5622 OK: before=-2.1054891431414136E16; after=1.9820820845631905E18; in=2.0031369759946048E18; out=0.0; residual=-256.0; moved=2.0031369759946048E18
+  KCP1 audit: household identity closes business endowment at the panel's entry m5622 OK: before=4.503663966295472E17; after=4.503663966295472E17; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper at the panel's entry OK
+fixture: eligible households have native spare for the 8 paper sales at the panel's entry OK
+  KPB1 at the panel's entry m5622: need=3.605646556790289E16; before=Bidders[depositRate=0.05849999475162367, worldRate=0.03249999999999997, countryPremium=0.03332606190585008, householdSpare=1.5016413928176575E15, firmsIdle=0.0025642546552932196, firmsHeld=0.0, worldStock=6.738862549976784E15, worldPanicking=false, monthlyGdp=2.200678762536405E15, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.05849999475162367, worldRate=0.03249999999999997, countryPremium=0.03332606190585008, householdSpare=3.696706601323662E17, firmsIdle=2.0031369759946048E18, firmsHeld=0.0, worldStock=6.738862549976784E15, worldPanicking=false, monthlyGdp=2.200678762536405E15, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Construction
+fixture: native Fill it quote covers Note 12 ask 4.507058195987861E15    OK
+  KPB1 entry world m5622 Note 12: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 4.507058195987861E15    OK
+  KPB1 entry world m5622 Float 5: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 4.507058195987861E15  OK
+  KPB1 entry world m5622 Serial 10: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 4.507058195987861E15    OK
+  KPB1 entry world m5622 Term 10: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 4.507058195987861E15    OK
+  KPB1 entry world m5622 Term 20: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 4.507058195987861E15  OK
+  KPB1 entry world m5622 Linked 10: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 4.507058195987861E15    OK
+  KPB1 entry world m5622 Term 50: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 4.507058195987861E15  OK
+  KPB1 entry world m5622 Linked 30: panic=false; actual GDP=2.200678762536405E15; stock plus paper=6.738862549976784E15; native target=1.9806108862827644E16; bid=1.0453797050280689E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged at the panel's entry OK
+--- END COMPLETE ORDINARY ROOM BLOCK ---
+--- COMPLETE ORDINARY ROOM BLOCK 3, original log lines 9499-9557 ---
+  before the line choices: the bank's book by borrower, 2.4606343111090463E19 lent to the sectors of a weighted book 1.8081476842379334E19: Real Estate 2.354e+19 (PD 0.0204, LGD 0.250); Retail 9.413e+17 (PD 0.0160, LGD 0.250); Construction 1.229e+17 (PD 0.9815, LGD 0.250); Wood Products 1.150e+15 (PD 0.5192, LGD 0.250); Freight 2.773e+14 (PD 0.1997, LGD 0.250); Food Processing 667.8 (PD 0.0160, LGD 0.250); Industry 602.3 (PD 0.0160, LGD 0.250); Agriculture 326.2 (PD 0.0160, LGD 0.250);
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+KCP1 payer: the treasury receives the grant and pays its full amount to eligible households OK
+  KCP1 between-month bookings paper-buyer endowment m5765: {fixture external treasury prefund 0 pools=1.4516936277402694E17, fixture external treasury prefund 0 households=0.0, - fixture treasury paid households 0=1.4516936277402694E17, fixture external treasury prefund 1 pools=2.903387255480539E17, fixture external treasury prefund 1 households=0.0, - fixture treasury paid households 1=2.903387255480539E17}
+KCP1 audit: pools close paper-buyer endowment m5765                      OK
+KCP1 audit: household identity closes paper-buyer endowment m5765        OK
+  KCP1 audit: pools close paper-buyer endowment m5765 OK: before=-5.032188094256315E16; after=-5.032188094256315E16; in=4.3550808832208083E17; out=4.3550808832208083E17; residual=0.0; moved=8.710161766441617E17
+  KCP1 audit: household identity closes paper-buyer endowment m5765 OK: before=3.581851053650075E16; after=4.713265988585817E17; to=4.3550808832208083E17; from=0.0; own=0.0; residual=128.0; moved=4.3550808832208083E17
+  KCP1 treasury household payments m5765: cash=-5.961827580788944E15->-5.961827580788928E15; paid=4.3550808832208083E17; toHouseholds=4.3550808832208083E17; own=0.0
+fixture: native paper buyers can fund their target 1.4516936277402694E17 after creditByWeight (credited 4.3550808832208083E17) OK
+  KCP1 between-month bookings business endowment before the line choices m5765: {fixture Heavy Industry addCash pools=2.016241149639263E18, fixture Heavy Industry addCash households=0.0}
+KCP1 audit: pools close business endowment before the line choices m5765 OK
+KCP1 audit: household identity closes business endowment before the line choices m5765 OK
+  KCP1 audit: pools close business endowment before the line choices m5765 OK: before=-5.032188094256315E16; after=1.9659192686966996E18; in=2.016241149639263E18; out=0.0; residual=-256.0; moved=2.016241149639263E18
+  KCP1 audit: household identity closes business endowment before the line choices m5765 OK: before=4.713265988585817E17; after=4.713265988585817E17; to=0.0; from=0.0; own=0.0; residual=0.0; moved=0.0
+fixture: a debt-free business has native idle wealth for paper before the line choices OK
+fixture: eligible households have native spare for the 6 paper sales before the line choices OK
+  KPB1 before the line choices m5765: need=3.629234069350674E16; before=Bidders[depositRate=0.05849784718808998, worldRate=0.00999999999999998, countryPremium=0.006374532337813968, householdSpare=9.8749577881595E15, firmsIdle=2.526587697874743E14, firmsHeld=7.807209379294218E-7, worldStock=1.9687517171456864E16, worldPanicking=false, monthlyGdp=3.599691105425674E15, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; after=Bidders[depositRate=0.05849784718808998, worldRate=0.00999999999999998, countryPremium=0.006374532337813968, householdSpare=4.014862451992736E17, firmsIdle=2.0164938084090504E18, firmsHeld=7.807209379294218E-7, worldStock=1.9687517171456864E16, worldPanicking=false, monthlyGdp=3.599691105425674E15, bankRoomFace=0.0, bankExtra=0.0, spareInOneIssue=0.25]; funded firm=Heavy Industry
+fixture: native Fill it quote covers Note 12 ask 6.04872344891779E15     OK
+  KPB1 entry world m5765 Note 12: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Note 12 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Note 12 OK
+fixture: native Fill it quote covers Float 5 ask 6.04872344891779E15     OK
+  KPB1 entry world m5765 Float 5: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Float 5 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Float 5 OK
+fixture: native Fill it quote covers Serial 10 ask 6.04872344891779E15   OK
+  KPB1 entry world m5765 Serial 10: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Serial 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Serial 10 OK
+fixture: native Fill it quote covers Term 10 ask 6.04872344891779E15     OK
+  KPB1 entry world m5765 Term 10: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 10 OK
+fixture: native Fill it quote covers Term 20 ask 6.04872344891779E15     OK
+  KPB1 entry world m5765 Term 20: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 20 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 20 OK
+fixture: native Fill it quote covers Linked 10 ask 6.04872344891779E15   OK
+  KPB1 entry world m5765 Linked 10: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 10 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 10 OK
+fixture: native Fill it quote covers Term 50 ask 6.04872344891779E15     OK
+  KPB1 entry world m5765 Term 50: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Term 50 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Term 50 OK
+fixture: native Fill it quote covers Linked 30 ask 6.04872344891779E15   OK
+  KPB1 entry world m5765 Linked 30: panic=false; actual GDP=3.599691105425674E15; stock plus paper=1.9687517171456864E16; native target=3.2397219948831064E16; bid=1.016776222189936E15
+fixture: the world's actual native bid is positive or its own panic/stock bound explains zero OK
+fixture: native household and business bids are both positive for Linked 30 OK
+fixture: native household and business bids cover all planned paper without world or bank room for Linked 30 OK
+fixture: causing the other buyers' paper room leaves the bank's capital minimum unchanged before the line choices OK
+--- END COMPLETE ORDINARY ROOM BLOCK ---
+
+--- BOUNDED HARNESS END (last8 original lines, no KeptCheck terminal) ---
+the fund's Portfolio in the panel: an unchanged draw creates no node     OK
+the fund's Portfolio in the panel: an unchanged draw creates no node     OK
+  7 of 25 redraws made no node; the most made in one: 96
+each month's redraw keeps the page it drew (the same top nodes, 25 of 25) OK
+the fund's Portfolio in the panel: each month hands back nine in ten of the nodes it draws again, or more (49,963 of 50,123 over 25 redraws) OK
+the fund's Portfolio in the panel: no block a month made new repeats drawn again held still (KBP1: 0 did) OK
+
+--- 62: the fund's Portfolio in the panel, the kept page against a page built new, and its pixels ---
+--- COMPLETE OLD WRAPPER ---
+data      cbs.earth already set; cbs.world already set;
+compile   OK (8s)
+box       the gate box has dry-run PW8; this check runs on the laptop (36% committed), one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dcbs.parallel=1 -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+suite     FAILED - incomplete log or unreadable summary/headers: target\checks\suite.txt
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)

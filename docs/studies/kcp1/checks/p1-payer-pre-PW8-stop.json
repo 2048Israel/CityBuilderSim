@@ -1,0 +1,7 @@
+{
+    "pid":  31604,
+    "parent":  30092,
+    "created":  "2026-12-09T10:23:05.5567810-04:00",
+    "stopped":  "2026-12-09T11:29:02.2314362-04:00",
+    "reason":  "PW8 landed as e3c9ca810; stop old-base validation to merge main and rerun full on the now-free gate box. No terminal pass claimed."
+}
