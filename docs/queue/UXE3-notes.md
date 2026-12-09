@@ -87,9 +87,14 @@ The new check on the reviewed production is **red at both scales**, exactly two 
 
 The mended DrawnEdgeCheck is **green**, exit 0, including both exact-fit retention assertions, both one-device-pixel-less assertions and every original wing guard. Local compile91s; the box connection reset before its verdict, so the versioned runner stopped that remote run and completed locally at46% committed. Stale0 firm/257 soft; reservation released. Launcher5036 / MSYS110956. [Wrapper](../studies/uxe3/checks/review-green-fit.txt), [suite](../studies/uxe3/checks/review-green-fit-suite.txt). The production mend is `86db8582b` (the last commit only clarifies its positive-width comment). The following fast, steady, kept and picked checks are serialized; native pictures have their own gap so no local compile or second owned heavy JVM overlaps them.
 
+
+The post-mend `--fast` passed: compile84s, Stale0 firm/257 soft. [Wrapper](../studies/uxe3/checks/review-fast.txt). Refreshed all four after pictures from production `86db8582b` through the same native PagePictures driver, then visually inspected all four. Every PNG is byte-identical to the first after set and its refreshed trailer copy; [review manifest](../studies/uxe3/picture-review-manifest.csv), [new measurements](../studies/uxe3/checks/review-after-pictures.txt). The original requested 1536-wide appearance is preserved while exact-fit widths now keep the fifth figure.
+
+The picture launch first rejected the GCLocker diagnostic option because its unlock flag was missing; no VM or picture started. After adding the standard unlock-before-retry flags, the complete run passed: supervisor23712, javac27356 admitted45.70%, JVM21012 admitted45.71%. Checks waited in a gap between fast and steady, and their next local compile began only after the picture JVM exited. No source or fixture change resulted from this launcher correction.
+
 ## Handoff
 
-The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh final pick remains DrawnEdgeCheck and TimingCheck. Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.
+The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh delta pick is BorrowScreenCheck, DrawnEdgeCheck and TimingCheck (not ALL). Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.
 
 ## For the manual
 
