@@ -118,6 +118,46 @@ Both forms cause four toggle-set changes across their shut/open cases.
 Exact causal months/geometry and the helper's independent reading are
 recorded below once its report lands.
 
+The helper independently read the first replay: **11 gauge failures and
+4 Government failures**, panel/wide and shut/open, the old identity/count
+line holding only 2 of 4 redraws. It read the baseline's closed suite as
+**1 passed / 0 failed in 2028 s**. The raw causal replays and baseline
+summary/provenance are retained in `docs/studies/kcp1/checks/`.
+
+`ConstructionPageCheck` on the mended tree: **exit 0**, native box display,
+box return 213 s, local compile 211 s (alongside the helper's compile),
+box compile 11 s, Stale 0 firm / 257 soft. Launcher PID 30940, admission
+42.89%; reservation released. Its wrapper and suite are retained in
+`docs/studies/kcp1/checks/construction*.txt`.
+
+`UiSteadyCheck` is running on the box (launcher PID 30616, admission
+45.95%; its own wrapper sample 45.95% is superseded by the exact sample
+in `target/KCP1-steady-memory.txt`). No timing budget was raised.
+
+### KPB1 investigation
+
+The first attempted native Real Estate default is **not** accepted as
+the required causal red. At m614→615 its debt fell 98,313.71→73,735.28,
+but 24,450.64 was insured: bank loss 127.789 against equity 8,700.50 left
+the ratio 80.04%. The under-floor and zero-bank-room assertions rightly
+failed. The helper is constructing a native book with sufficient
+uninsured exposure before causing the completed loss month. It has not
+weakened those premises. The early-world positive control did pass:
+actual GDP 24,921 and native world bid 17,410.
+
+Domestic household/sector deposit reads are memo capacity figures in
+Bank.sheet, unlike foreign deposits. The helper corrected its initial
+cash interpretation: no invented bank-cash offset is booked when a
+fixture endows household savings or a firm's cash through native methods.
+
+### Main and pick
+
+Merged main `9e235e698` at `41367baa3`: only the NRG1 queue row, no source
+or data change. The preliminary pick is 24 / 316, not ALL. The script's
+review floor says no money/saves/threading; the brief nevertheless
+requires a stranger's review because KGF1 restates the shared fold law.
+The final pick is recalculated after KPB1 integration.
+
 Final checks, caused red/green evidence, unchanged eight-file default
 playtest trace proof, pick and review handoff are recorded here as completed.
 No 80-city ensemble is owed if the trace remains byte-identical.

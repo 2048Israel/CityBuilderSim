@@ -1,0 +1,15 @@
+box       reserved for KCP1: no new check but its own starts there for 10 minutes, or until --release KCP1
+data      cbs.earth already set; cbs.world already set;
+compile   OK (211s)
+box       KCP1's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (11s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-KCP1.oqeD8H/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw 
+suite     OK - 1 harnesses
+display   monocle: 1 display harness started, none can skip here (red if the toolkit cannot start): ConstructionPageCheck
+box       back in 213 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      7 changed (6 of them the generated docs)
+    ?? docs/studies/kcp1/
+box       KCP1's reservation is gone
