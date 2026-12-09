@@ -24914,6 +24914,8 @@ public class Game {
         foreign.redenominate(scale);
         hotMoney.redenominate(scale);
         outward.redenominate(scale);
+        // LP1: the companies at the floor are noted in the old unit, while the register's floor is too; the exchange then puts them on the new one.
+        exchange.noteFloored();
         equity.redenominate(scale);
         exchange.redenominate(scale);
         bondMarket.redenominate(scale);
