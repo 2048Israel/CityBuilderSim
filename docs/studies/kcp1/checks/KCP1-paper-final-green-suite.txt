@@ -1,4 +1,4 @@
-NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-scratch-KCP1-diagnose.oxECjx/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dkeptcheck.paperOnly=true -Dcbs.parallel=1 
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-scratch-KCP1-diagnose.oxECjx/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dkeptcheck.paperOnly=true -Dcbs.parallel=1
 
 2 harnesses run in 242s: 2 passed, 0 failed
 display: monocle: 2 display harnesses started, none can skip here (red if the toolkit cannot start): ConstructionPageCheck, KeptCheck

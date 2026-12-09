@@ -1,4 +1,4 @@
-NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-scratch-KCP1-diagnose.QqN9V2/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dkeptcheck.paperOnly=true -Dcbs.parallel=1 
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-scratch-KCP1-diagnose.QqN9V2/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dkeptcheck.paperOnly=true -Dcbs.parallel=1
 KeptCheck                FAILED - exit 2  (46.4s)  NEW red: 4 of 4 red lines
     --- KPB1: panel paper after a real RE write-off month, every buyer through a native route ---
     [NEW]   fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the 8 sales after the caused RE loss, the floor leaving it none, its preferred bought FAIL

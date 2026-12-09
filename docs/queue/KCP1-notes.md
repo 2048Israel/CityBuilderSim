@@ -125,8 +125,10 @@ panel shut 348.925 / 279.140, panel open 363.600 / 290.880,
 wide shut 389.000 / 311.200, wide open 397.038 / 317.630, each 1.25 years.
 The old toggle-count law holds only 2 of 4 redraws in every case while
 the requested fold state holds 4 of 4. That raw red log predates the
-model-month diagnostic; the green replay records the actual dates and
-all .3/.05/1.25-year transitions. It is not evidence that the old played
+model-month diagnostic; the retained focused green log also predates
+those labels. It records the .3/.05/1.25-year transitions and four toggle-set
+changes per form, not actual start/end month indices. The final integrated
+proof prints its model months. This is not evidence that the old played
 city's 25-month construction failure still occurs on current main.
 
 The helper independently read the first replay: **11 gauge failures and
@@ -291,6 +293,22 @@ owned by KCP1, now exercised deliberately instead of depending on the
 played city. The stranger's review receives both the quiet original path
 and this component-level counterexample. No shared Kept law is changed.
 
+The final source-only helper `KCP1-source` independently recommended
+keeping the six local lines. The live route is UserInterface.drawPaced /
+redraw to ConstructionScreen.draw, keepMenu / Kept.draw, drawPage, queue,
+Gauge.set. `queueMonths` returns NaN without foreign trade or with nonfinite
+months; `foreignTerms` can be null when output is zero. `monthsQueued` is
+infinite with no sites. Thus queue-only NaN and both-NaN states are real
+page inputs. The finite-queue/NaN-foreign case is extra drawer coverage,
+not a claimed played-page state. `queue` hands out only the custom Gauge
+through Kept.of; its private children are not individually pooled or stock
+nodes. Kept.handBack / resetOmitted do not recursively reset their geometry,
+and newLabel's empty Text visibility does not reset its parent Label's
+layout. The existing shared fixes therefore do not subsume this local mend.
+This is source applicability evidence, not a runtime whole-page transition
+or an explanation of the vanished natural red. The helper made no tracked
+edits or harness runs and closed every own process before ending.
+
 ### KPB1: accepted native loss and paired proof
 
 ★ Keep the bank out of the panel's prerequisite. The replacement
@@ -368,6 +386,10 @@ were released and the helper ended. Root cherry-picked the red proof at
 proofs and removed only the remaining KPB1 rows at `13becf6d9`. Together
 with the prior three removals, exactly KCP1's two rows, KGF1's one and
 KPB1's two leave `known-reds.txt`; no other admitted red is removed.
+
+Committed log presentation copies use LF and omit trailing whitespace;
+the full original captures remain under target. No assertion line is
+filtered. The eight trace CSVs used for byte comparison are unmodified.
 
 ### Final integration checks
 
