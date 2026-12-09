@@ -540,6 +540,45 @@ check-only implementation went to `KCP1-audit` in a fresh worktree at the
 reviewed commit; parent retains diff review, tests, records and commits.
 The ship marker remains provisional while this delta is built and checked.
 
+★ Account for fixture money explicitly in the check, using real
+`MoneyAudit.pooled` and `householdsHeld` readings, including pending paper
+and transit. Each funding window books its caller's actual credit return,
+firm cash amount or issuer target-minus-old-cash; its opening is never
+reset and no measured residual is used as a correction. Native world
+flows use the bank's HotMoneyIn/Out deltas; the final paid capital control
+uses CapitalFromHome/CapitalInjected deltas and the household counterparty.
+Ordinary paper-room calls get the same endowment checks.
+
+Completed RE-loss and paper-settlement months assert both native audit
+strikes and post-strike drift through the existing `afterMonth` hook,
+restored in `finally`. An elapsed-month counter proves every such actual
+month was checked. Original tolerances stay: absolute residual at most
+`MoneyAudit.CENT` or relative at most `1e-7`; households call the existing
+`LongPlaytest.MoneyFixtures.householdsClose`. Post-strike drift keeps its
+original CENT guard. Nonfinite residuals fail. stderr preserves the
+checkpoint rows while monthly stdout is QUIET.
+
+Code/checkpoint `09c63da` changes only KeptPaperFixture and its generated
+maps. P1 `--fast`: exit 0, compile 94 s, Stale 0 firm / 257 soft; launcher
+11560, admission 32.96%. No model or save source changed.
+
+The opt-in mutation `-Dkeptcheck.omitIssuerBooking=true` leaves the actual
+issuer cash change intact and omits only its injection booking. Named
+`KeptCheck` with `-Dkeptcheck.paperOnly=true` ran on the box: **exactly one
+failed assertion**, `KCP1 audit: pools close issuer endowment m1247`.
+Before pools 3,957,885.0024597812, after 39,781,056.64319971, declared
+inflows/outflows 0, residual **35,823,171.64073993**. This is the actual
+40m-minus-old-cash endowment. The harness counter is 1 FAILED; the runner's
+four new-red extraction lines include its exit/tally and repeated stderr
+diagnostic, not four failed assertions. All other new conservation checks
+and existing paper premises pass. Wrapper exit 4 is the expected mutation
+red, compile 10 s / box compile 12 s, return 65 s, Stale 0 firm / 257 soft;
+launcher 16628, admission 34.31%, reservation released. Raw captures are
+`target/KCP1-p1-mutation/` and `target/KCP1-p1-mutation.txt`.
+
+The normal, unmutated final selection follows on the same source; its
+closed verdict is required before sending the reviewer this delta.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
