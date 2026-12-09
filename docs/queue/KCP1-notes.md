@@ -127,8 +127,9 @@ The old toggle-count law holds only 2 of 4 redraws in every case while
 the requested fold state holds 4 of 4. That raw red log predates the
 model-month diagnostic; the retained focused green log also predates
 those labels. It records the .3/.05/1.25-year transitions and four toggle-set
-changes per form, not actual start/end month indices. The final integrated
-proof prints its model months. This is not evidence that the old played
+changes per form, not actual start/end month indices. The integrated
+callback's month labels are swallowed by the existing quiet-month wrapper,
+as traced below. This is not evidence that the old played
 city's 25-month construction failure still occurs on current main.
 
 The helper independently read the first replay: **11 gauge failures and
@@ -431,6 +432,27 @@ and KeptText also finished ALL OK. KeptTiming is **SKIPPED in soft timing**,
 so no hard timing verdict is claimed. No shared production Kept/Pieces
 method changed, and no timing budget was raised. The full selection and
 UiSteady are still pending at this record.
+
+★ Keep the shared quiet-month wrapper unchanged. The helper traced the
+actual executed snapshot: `KeptCheck.month` sets `System.out` to QUIET,
+advances the month and runs `afterMonth` before its `finally` restores
+stdout. All sixteen `governmentBand` callbacks therefore execute and
+assert their native bands, but their ratios/month labels are discarded.
+`check` increments `checks` and `fails` before printing; `fails` is never
+reset, so the terminal ALL OK includes those hidden assertions. Government
+has 47 executed checks here (31 visible +16 quiet), not just 31. The whole
+leading fixture block has 177 executed checks, of which 161 are visible.
+
+The isolated Government town is not the ordinary page city. Its source
+setup starts at `FOUNDING_MONTH=1` and runs 3+4+5+6 one-month steps, so its
+expected start is m19: panel shut callbacks m20-23, panel open m24-27,
+wide shut m28-31, wide open m32-35. These are **source-derived expected
+indices on successful setup, not runtime-observed log indices**. Each case
+starts SOUND and causes THIN, BROKE, SOUND, SOUND; the four visible
+toggle-set changes per form corroborate both entry and exit. The ordinary
+page starts wide 2610/2635/2660 and panel 4207/4232/4257 do not date this
+fixture. No logging/scaffolding change is needed to establish that its
+band checks execute; the complete original prefix remains the evidence.
 
 ## For the manual
 
