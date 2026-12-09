@@ -382,44 +382,104 @@ final class KeptPaperFixture {
         return prior;
     }
 
-    /** Select a real completed loss month only when paid paper causes BOTH strict final premises. */
+    /** Pay a listed nonbank issuer through Game.consider()'s native offer/receipt route, without another month. */
+    private static void buyNonbankShares(Game g) {
+        Bank bank = g.getBank();
+        Equity register = g.getEquity();
+        HouseholdBalance households = g.getHouseholdBalance();
+        EconomyManager economy = g.getEconomyManager();
+        int month = g.getMonth();
+        double equity = bank.equity(), weighted = bank.getWeightedBook();
+        double homeCapital = bank.getCapitalFromHome(), abroadCapital = bank.getCapitalInjected();
+        double bankShares = register.getShares(Equity.BANK), minimum = bank.capitalMinimum();
+        KeptCheck.check("KPB1: nonbank subscriptions start after a completed solvent below-floor loss", belowFloor(g));
+        if (!belowFloor(g)) return;
+
+        // Existing listed firms only: no free founders' grant can masquerade as a paid holding.
+        // Keep Game.consider()'s native quote gate, market/book price and receiver bookkeeping.
+        int company = -1;
+        for (String key : Sectors.KEYS) {
+            int candidate = Equity.indexOf(key);
+            if (candidate >= 0 && candidate != Equity.BANK && register.getShares(candidate) > 0
+                    && !g.getSectorBooks().get(key).isEmpty() && g.getExchange().quoteSupportsIssue(candidate)) {
+                company = candidate;
+                break;
+            }
+        }
+        KeptCheck.check("KPB1: an existing nonbank listing supports a native new-share offer", company >= 0);
+        if (company < 0) return;
+        String key = Equity.COMPANIES[company];
+        double initialMeans = households.offeringMeans();
+        int purchases = 0;
+        // Bound transactions, not loss months. No tick can refill savers or recapitalise the bank here.
+        for (int offer = 0; offer < 24 && (offer == 0 || !fundingIsShort(g)); offer++) {
+            double wanted = households.offeringMeans();
+            if (!(wanted > 0)) break;
+            FundingWindow funding = new FundingWindow(g, "native nonbank subscription " + (offer + 1));
+            double home = register.getRaisedHomeThisMonth(company), abroad = register.getRaisedAbroadThisMonth(company);
+            double shares = register.getShares(company), held = households.sharesHeld(company);
+            double cash = economy.getSectorCash(key), recorded = economy.getEquityRaised(key);
+            double raised = register.offer(company, wanted, g.getSectorBooks().get(key).equity(), households,
+                    DebtManager.WORLD_BASE_RATE, g.getExchange().hasTraded(company) ? g.getExchange().price(company) : 0);
+            if (raised > 0) {
+                economy.setSectorCash(key, economy.getSectorCash(key) + raised);
+                economy.recordEquityRaised(key, raised);
+            }
+            double paidHome = register.getRaisedHomeThisMonth(company) - home;
+            double paidAbroad = register.getRaisedAbroadThisMonth(company) - abroad;
+            funding.fromHouseholds = paidHome;
+            funding.in = paidHome + paidAbroad;
+            funding.bookings.put("+ native " + key + " RaisedHome/fromHouseholds", paidHome);
+            funding.bookings.put("+ native " + key + " RaisedAbroad", paidAbroad);
+            funding.close();
+            double after = households.offeringMeans();
+            boolean paid = paidHome > 0 && raised > 0 && register.getShares(company) > shares
+                    && households.sharesHeld(company) > held && after < wanted;
+            KeptCheck.check("KPB1: actual eligible households pay for new nonbank shares and deplete native offering means", paid);
+            KeptCheck.check("KPB1: the native nonbank issuer receives and records the actual subscription proceeds",
+                    raised > 0 && economy.getSectorCash(key) > cash && economy.getSectorCash(key) == cash + raised
+                            && economy.getEquityRaised(key) == recorded + raised);
+            System.err.println("  KPB1 native nonbank subscription m" + g.getMonth() + " " + key + " offer " + (offer + 1)
+                    + ": wanted=" + wanted + "; paid home=" + paidHome + "; paid abroad=" + paidAbroad + "; raised=" + raised
+                    + "; receiver cash=" + cash + "->" + economy.getSectorCash(key)
+                    + "; equity raised record=" + recorded + "->" + economy.getEquityRaised(key)
+                    + "; issued shares=" + shares + "->" + register.getShares(company)
+                    + "; HH shares=" + held + "->" + households.sharesHeld(company) + "; offering means=" + wanted + "->" + after);
+            if (!paid) break;
+            purchases++;
+        }
+        KeptCheck.check("KPB1: bounded actual nonbank purchases cause the final native bank funding shortage",
+                purchases > 0 && households.offeringMeans() < initialMeans && fundingIsShort(g));
+        KeptCheck.check("KPB1: nonbank purchases leave the same completed loss, bank capital and strict floor intact",
+                g.getMonth() == month && bank.equity() == equity && bank.getWeightedBook() == weighted
+                        && bank.getCapitalFromHome() == homeCapital && bank.getCapitalInjected() == abroadCapital
+                        && register.getShares(Equity.BANK) == bankShares && bank.capitalMinimum() == minimum && belowFloor(g));
+        System.err.println("  KPB1 nonbank funding control m" + month + ": purchases=" + purchases
+                + "; offering means=" + initialMeans + "->" + households.offeringMeans() + "; bank equity=" + equity + "->" + bank.equity()
+                + "; home capital=" + homeCapital + "->" + bank.getCapitalFromHome()
+                + "; abroad capital=" + abroadCapital + "->" + bank.getCapitalInjected() + "; bank room=" + g.auctionBidders().bankRoomFace());
+    }
+
+    /** Keep the original three audited loss months and paid paper; cause the remaining shortage after the final loss. */
     static void scarceBankMonth(Game g, KeptBench bench) throws Exception {
         KeptCheck.fx(() -> { underFloorMonth(g, false); return null; });
         double means = KeptCheck.fx(() -> g.getHouseholdBalance().offeringMeans());
         double held = KeptCheck.fx(() -> g.getHouseholdBalance().totalPaper());
-        boolean qualified = false;
-        int purchases = 0;
-        // First settle prior paper, then try the paid home offers before each candidate loss.
-        // Re-read native room after every settle; at most 24 audited candidate months, stopping
-        // at the first qualified paid-offer loss, without unaudited growth or direct balance changes.
-        for (int round = 0; round < 24; round++) {
-            java.util.Set<Debt> prior = buyPriorPaper(g, bench);
-            purchases += prior.size();
-            boolean paidOffers = round > 0;
-            boolean floor = KeptCheck.fx(() -> {
-                boolean below = underFloorMonth(g, paidOffers);
-                for (Debt debt : prior) {
-                    KeptCheck.settledPaper(debt);
-                    KeptCheck.check("KPB1: the prior city paper is paid and registered to actual household holders",
-                            debt.heldBy(Debt.Holder.HOUSEHOLDS) > 0);
-                }
-                return below;
-            });
-            boolean shortFunding = KeptCheck.fx(() -> fundingIsShort(g));
-            qualified = paidOffers && floor && shortFunding;
-            System.out.println("  KPB1 candidate loss m" + KeptCheck.fx(g::getMonth) + ": round=" + (round + 1)
-                    + "; new paid pieces=" + prior.size() + "; below floor=" + floor
-                    + "; native funding short=" + shortFunding + "; qualified final=" + qualified);
-            if (qualified) break;
-        }
-        KeptCheck.check("KPB1: bounded paid-paper preparation causes a qualified final loss month", qualified);
-        int paidPieces = purchases;
+        java.util.Set<Debt> prior = buyPriorPaper(g, bench);
         KeptCheck.fx(() -> {
+            underFloorMonth(g, false);
+            for (Debt debt : prior) {
+                KeptCheck.settledPaper(debt);
+                KeptCheck.check("KPB1: the prior city paper is paid and registered to actual household holders",
+                        debt.heldBy(Debt.Holder.HOUSEHOLDS) > 0);
+            }
             double after = g.getHouseholdBalance().offeringMeans();
             System.out.println("  KPB1 paid prior paper m" + g.getMonth() + ": household paper=" + held + "->"
                     + g.getHouseholdBalance().totalPaper() + "; native offering means=" + means + "->" + after);
             KeptCheck.check("KPB1: actual paid city paper depletes native household offering means",
-                    paidPieces > 0 && g.getHouseholdBalance().totalPaper() > held && after < means);
+                    !prior.isEmpty() && g.getHouseholdBalance().totalPaper() > held && after < means);
+            underFloorMonth(g, true);
+            buyNonbankShares(g);
             KeptCheck.check("KPB1: after the RE write-off month the solvent bank is below even CAPITAL_MINIMUM's floor", belowFloor(g));
             KeptCheck.check("KPB1: the final loss leaves three native home offers and the world short of the planned paper", fundingIsShort(g));
             return null;

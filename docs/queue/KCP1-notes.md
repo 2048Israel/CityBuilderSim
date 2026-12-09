@@ -845,6 +845,27 @@ LongPlaytest method changes. Adopted 17 lines, fixture blob `835463561`.
 Population and Wood's numerical restoration still require the permitted
 full box run; no inherited-red admission is made.
 
+★ Adopted reviewed candidate `4df64eee3`: return to the original three
+audited loss months and one actual prior-paper batch, then use existing
+listed nonbank equity to deplete subscribers without another settlement
+month. The drain already quotes actual native paper lots; no further
+preparatory-budget override is needed. `Equity.offer` pays through
+`HouseholdBalance.subscribe`; the receiver gets exactly those raised
+proceeds and records them, following Game.consider's existing three-step
+route. RaisedHome is the actual household outflow and pool inflow;
+RaisedAbroad is separately the external pool inflow, as MoneyAudit's
+native subscribed-capital lines specify. Each transaction closes both
+original identities and proves issued/held shares, payment, reduced
+offering means and received cash. The bank's capital counters, equity,
+weighted book, share count, rule and completed month must stay unchanged,
+with the strict floor/zero-room predicate still true. At most 24 purchases
+are permitted; exhaustion or missing payment is hard red. No savings
+setter, extra loss tick, yield change, residual correction or law change.
+The source excerpt/booking basis is `checks/p1-PW8-native-subscription-source.txt`.
+Native eligibility and closure remain untested at adoption. The new
+focused check launches at 12:45:30 (16492, admission 39.41%), while the
+box reports free, fixture blob `4df64eee3`, root `f853e6d78` plus that diff.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
