@@ -461,3 +461,79 @@ LongPlaytest's homes pay 7.32% of the households' spending in 1920, 8.01% in 193
 founding (311-373 kWh a household a month before 1950, 7 to 16 times a US home's), billed at the tariff in the very
 decades the young city grows. **The homes' power share across the 80's cities**: the CSVs do not carry it (no
 column; `-Densemble.extra` would add one on a run, and none was started for it).
+
+## 10. The lag's mechanism, and the tenant's whole cost (the orchestrator's calls of 19:32 and 20:44)
+
+**The trace.** Box traces on both trees: PW8 d07ebadae (ca296006e's model) and main 5cd5e72ee. AUTO2 seeds 2 and 13 ran
+first, then 8 seeds (0 2 3 6 7 11 13 14), all to m1200, with 30 extra columns (`-Densemble.extra`). Two counterfactuals
+ran on the laptop, 16 seeds each. The laptop matches the box to the digit: seed 0, flags off, people identical through
+m1199. Below, P/M is PW8 against main, as medians over the 8 seeds; the scratch patches are not committed.
+
+- **The bill does not act through migration:** the affordability pull is 1.000 in every year on both trees. It acts
+  through spending: 1.5% of the homes' spending at m120, 4.3-7.2% at m240-m600 and 5.6-6.2% at m720-m840.
+  The bill held at 2% before 1970 (16 seeds) is 0.86, 0.76, 0.75, 0.72 and 0.75 of main at m720-m1199 (geometric
+  means; PW8 0.70, 0.61, 0.58, 0.59, 0.59). That is half the log gap, t +0.5 to +0.8 against PW8.
+- **The rent fell by the landlord's power.** A household-year's rent and bill on PW8 against its rent on main: 161/156
+  at m120 and 423/431 at m600; Real Estate's operating income is level. The carry that lost the power was also the build
+  hurdle and the unbuilt quote, so Real Estate overbuilt the young city:
+  - home capacity 5,526/3,861 at m180 and 5,687/4,064 at m360;
+  - vacancy 29.1/17.7% at m240 and 33.8/16.5% at m360.
+
+  The power back in the carry at main's price, the households still billed (16 seeds), ends the overbuild, and the
+  founding returns to main's (0.98 at m360). It is 0.70, 0.66, 0.73, 0.77 and 0.82 of main at m720-m1199.
+- **Elsewhere nothing leaks:**
+  - the utility's net goes to the treasury, as main's landlord's payment did;
+  - homes per job are level from m420;
+  - real wages are level or higher;
+  - power, police and senior care are served whole;
+  - jobs are what lag (13,419/37,162 at m840).
+
+**The mend (b), PW8's own.** A new home must clear the tenant's whole cost of the home:
+- the hurdle is (the carry + its power at the tariff on the rated draw) x (1 + BUILD_MARGIN);
+- it is cleared by the rent plus the tenants' bill, the doors let at their draw at the tariff on the electrified share
+  (`EconomyManager.housingBuildHurdle`, `housingTenantsBill`, `homesBillPerKw`; `HousingMarket.Forecast.take`, the rent
+  and the bill off one match);
+- the unbuilt quote is max(the gross yield, (the carry + the power) x 1.33 - the bill), so the tenant pays the
+  hurdle, rent and bill, and not twice;
+- the rent floor, the lender's NOI and `estimatedMonthlyProfit` keep the rent alone.
+
+Developers underwrite on gross rent, what a tenant can pay for occupancy including utilities. HUD's Fair Market Rents
+are "shelter rent plus the cost of all tenant-paid utilities" (huduser.gov, the FMR overview). The LIHTC rent cap
+counts the utility allowance in the gross rent: 26 U.S.C. 42(g)(2)(B)(ii) and 26 CFR 1.42-10(a). `setTenantsWholeCost(false)`
+is the check's and the probe's switch back to the old hurdle; it is not saved.
+
+**The check: `HousingCheck` 8.** It causes HD1's young city: two years, a coal plant's tariff struck, two blocks unbuilt.
+- (a) The hurdle, the bill and the price a kW, to 1e-9.
+- (b) At the old hurdle's rent (the power-free carry x 1.33) the landlords refuse ("rent does not cover a new
+  Low-Rise Apartments"), as main's hurdle did, and with the old hurdle switched back the same city orders 2 Studios.
+- (c) At the hurdle less the bill they build.
+- (d) The market's own unbuilt quote follows the formula door by door, and a block let in full at it makes the hurdle.
+
+With the old hurdle as the default, 8 lines are red, the refusal among them. `HousingMarketCheck`'s unbuilt quotes
+and `InvestCheck`'s quantity test now read the bill.
+
+**The trace's 5 seeds on the mend** (0 2 3 6 7, the laptop, label PW8b5), medians, mend/PW8/main:
+
+| | m240 | m300 | m360 |
+|---|---|---|---|
+| vacancy % | 18.1/31.6/17.2 | 22.4/36.9/20.3 | 19.9/36.6/15.8 |
+| home capacity | 5,518/6,056/3,908 | 5,518/6,056/3,926 | 5,518/6,056/4,202 |
+| people against main (geometric) | 1.18/1.16 | 1.16/1.17 | 1.15/1.16 |
+
+By seed:
+- Seeds 0 and 2: the overbuild is gone (18-21% empty against PW8's 32-38%; 1.20-1.25 homes a head, main's 1.08-1.24).
+- Seed 3: the same on every tree.
+- Seed 7: PW8's own path, 6,027 people at m240 against main's 3,066, and 11.5% empty.
+- Seed 6: main's capacity (5,518 against 5,480), but its people leave (2,678 at m360 against 3,830), and it is 49.5% empty.
+
+The vacancy is back to main's on 4 of 5 seeds; home capacity a head is 1.32 at m360 against PW8's 1.38 and main's 1.23,
+so not all the way back. Later on these seeds the mend is 0.97, 1.00, 1.04, 1.06 and 1.18 of main at m720-m1199
+(PW8 0.56, 0.45, 0.40, 0.37, 0.42). That is five seeds, which do not pair.
+
+**The combined counterfactual** (the cap and the carry, 16 seeds), geometric means against main (MA3f's seeds 0-15):
+
+| m480 | m600 | m720 | m840 | m960 | m1080 | m1199 |
+|---|---|---|---|---|---|---|
+| 1.00 | 0.91 | 0.69 | 0.73 | 0.73 | 0.76 | 0.79 |
+
+Every month is inside the README's 1.5x; against PW8 it is t +0.6 to +0.7 from m840.

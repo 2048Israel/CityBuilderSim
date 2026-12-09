@@ -11,8 +11,11 @@ never a short half-block's VOLL: Boiteux's marginal-cost rule, EDF's Tarif Vert 
 (`UtilitiesHandler.getTariffPricePerKwh()`; the cost of service as kept,
 scarcity out, where no plant past the founding grid ran). Real Estate pays the vacant doors' and the lamp-lit homes'
 power; the rent's carry, the owners' costs, a condo's fee and the parking's common cost drop it, and the lender counts
-it at the tariff as the heat of a house and a condo. Saved, no format bump. `HomePowerCheck`; eleven harnesses restated
-or extended (the notes, 4, 7 and 8). The reality check: 1.83-3.73% of the households' spending in 1999-2024 against the
+it at the tariff as the heat of a house and a condo. A new home clears its tenant's whole cost: the build hurdle is the
+carry and the power times the margin, cleared by the rent and the tenants' bill, the gross rent HUD's Fair Market Rents and
+the LIHTC cap count (the young city had overbuilt on the power-free carry, a third of its homes empty; `HousingCheck` 8).
+Saved, no format bump. `HomePowerCheck`; thirteen harnesses restated
+or extended (the notes, 4, 7, 8 and 10). The reality check: 1.83-3.73% of the households' spending in 1999-2024 against the
 CEX's 2.3%, LongPlaytest asserting the median modern year at 1-4% (the floor lowered for the draw, a quarter to two fifths of a real
 home's, until HDY1) and no year past 8.71%, the highest national share Eurostat records (HICP weights, Bulgaria 2004),
 the guard against the shortage price passed through, 25-33%; PWP1 (the
