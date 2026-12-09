@@ -2111,15 +2111,30 @@ public class KeptCheck {
      * drawKept(Page) draws only the page; native ScrollPane layout alone can move its pixels
      * when a budget row disappears (the original Revenue finding, month 7112). */
     static void ux20GovernmentDraw(KeptBench bench) throws Exception {
-        Object ui = healthcareField(bench, "ui");
-        java.lang.reflect.Field scene = ui.getClass().getDeclaredField("scene");
-        scene.setAccessible(true);
-        Object was = scene.get(ui);
-        scene.set(ui, bench.shownScroller().getScene());
+        realDraw(bench, bench::showGovernment);
+    }
+
+    /** The Bank's real month redraw, keepMenu's hold on this bench's scene, as ux20GovernmentDraw has Government's (GSS1): drawKept(Page)
+     *  draws the page alone with no hold, so Lending at its foot measured a bare ScrollPane, a redraw the game never makes (PW8's month 7384). */
+    static void bankDraw(KeptBench bench) {
+        realDraw(bench, bench::showBank);
+    }
+
+    /** A tab's real show method run with the window's scene set to the bench's, so keepMenu's hold of the page's places is on this scene. */
+    static void realDraw(KeptBench bench, Runnable show) {
         try {
-            bench.showGovernment();
-        } finally {
-            scene.set(ui, was);
+            Object ui = healthcareField(bench, "ui");
+            java.lang.reflect.Field scene = ui.getClass().getDeclaredField("scene");
+            scene.setAccessible(true);
+            Object was = scene.get(ui);
+            scene.set(ui, bench.shownScroller().getScene());
+            try {
+                show.run();
+            } finally {
+                scene.set(ui, was);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -2188,6 +2203,198 @@ public class KeptCheck {
         nodes.add(node);
         if (node instanceof javafx.scene.Parent parent)
             for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) governmentPlaceNodes(child, nodes);
+    }
+
+    /* ----- GSS1: a place at the foot is a pixel too (Kept.Places, "THE FOOT IS A PIXEL TOO") ----- */
+
+    /** How much taller a fixture makes the head over a page's scroller, as a figure's note that wraps to another line makes it (Lending wide, 4 px at PW8's month 7384). */
+    static final double GSS1_HEAD_PX = 9;
+
+    /**
+     * GSS1's caused coverage of KeptCheck's three scroll reds (Government in the panel, Spending, at months 5898 and 7117; Lending wide at
+     * 7384), through the real show paths. A place at the foot keeps its pixel when what grows lies above the window: the Revenue page in
+     * the panel, its Business tax row made to come above the window (governmentPlaceProof's row), and the head over the scroller made a
+     * line taller, there and on Lending wide. A middle place the page shrank to its foot is still a middle place when the row comes back
+     * in view. And from the other side: a page put at its foot by hand still follows that same row coming in view, and stays at its foot
+     * (governmentPlaceProof's bottom intent, FrameCheck 13). Each is held to KeptCheck's own law, 1.5 px (scrollLost).
+     */
+    static void footPlaceProof() throws Exception {
+        System.out.println("\n--- GSS1: a kept place at its foot holds its pixel against what grows above the window, a clamped middle place stays one, and a foot put by hand follows a row in view ---");
+        Game g = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kept-foot-place"), null));
+        fx(() -> {
+            NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+            java.lang.reflect.Field business = NationalAccounts.class.getDeclaredField("taxBusiness");
+            java.lang.reflect.Field industrial = NationalAccounts.class.getDeclaredField("taxIndustrial");
+            business.setAccessible(true);
+            industrial.setAccessible(true);
+            industrial.setDouble(na, 0); // Both feed the one Business tax row: the row is there with business tax, gone without.
+            KeptBench bench = new KeptBench(g);
+            bench.narrow(true);
+            KeptBench.Page page = bench.government("GSS1 foot place fixture", "Revenue");
+            bench.home(page);
+            business.setDouble(na, 1_000_000);
+            bench.drawKept(page);
+            bench.passes();
+            javafx.scene.control.ScrollPane scroll = bench.shownScroller();
+            javafx.scene.Node content = scroll.getContent();
+            double tallWith = content.getLayoutBounds().getHeight();
+            javafx.scene.Node row = footRow(content);
+            double rowTop = row == null ? Double.NaN : footTop(content, row);
+            business.setDouble(na, 0);
+            ux20GovernmentDraw(bench);
+            bench.passes();
+            double grow = tallWith - content.getLayoutBounds().getHeight();
+            check("fixture: the Business tax row comes and goes with the business tax, " + String.format("%.0f px", grow) + " of the Revenue page in the panel, its top "
+                    + String.format("%.0f px", rowTop) + " down it", row != null && footRow(content) == null && grow >= 10);
+            if (row == null || grow < 10) return null;
+
+            // 1. At the foot, the row comes ABOVE the window: the pixel holds (PW8's Lending row, 24 px above the place at month 630 of the probe).
+            double travel = rowTop + grow + 150;
+            javafx.scene.Parent root = footTravel(scroll, travel);
+            boolean roomy = Math.abs(farthest(scroll) - travel) < 1 && scroll.getViewportBounds().getHeight() >= 150;
+            scroll.setVvalue(1);
+            footSettle(root);
+            double before = offset(scroll);
+            business.setDouble(na, 1_000_000);
+            ux20GovernmentDraw(bench);
+            footSettle(root);
+            javafx.scene.Node came = footRow(content);
+            double cameAt = came == null ? Double.NaN : footTop(content, came);
+            check("fixture: at its foot (" + String.format("%.1f of %.1f px", before, travel) + ") the row comes " + String.format("%.0f px", cameAt)
+                    + " down the page, above the window's top, and the page grows", roomy && came != null && cameAt + grow <= before && content.getLayoutBounds().getHeight() > tallWith - 1);
+            check("a place at its foot keeps its pixel when a row comes above the window (" + String.format("%.1f -> %.1f px", before, offset(scroll)) + ")",
+                    bench.shownScroller() == scroll && scroll.getContent() == content && Math.abs(offset(scroll) - before) < 1.5);
+
+            // 2. At the foot, the head over the scroller a line taller: the window shrinks from its top and the pixel holds (Lending wide, month 7384).
+            scroll.setVvalue(0);
+            scroll.setVvalue(1);
+            footSettle(root);
+            before = offset(scroll);
+            double window = scroll.getViewportBounds().getHeight();
+            ux20GovernmentDraw(bench);
+            javafx.scene.layout.Region head = footHead(scroll);
+            double headWas = head == null ? 0 : head.getMinHeight();
+            if (head != null) head.setMinHeight(head.getHeight() + GSS1_HEAD_PX);
+            footSettle(root);
+            double shrank = window - scroll.getViewportBounds().getHeight();
+            check("fixture: in the panel, at its foot, the head over Revenue's scroller is " + GSS1_HEAD_PX + " px taller after the month's draw and the window "
+                    + String.format("%.1f px", shrank) + " shorter", head != null && Math.abs(shrank - GSS1_HEAD_PX) < 1);
+            check("a place at its foot keeps its pixel when the window shrinks from its top (" + String.format("%.1f -> %.1f px", before, offset(scroll)) + ")",
+                    Math.abs(offset(scroll) - before) < 1.5);
+            if (head != null) head.setMinHeight(headWas);
+            footSettle(root);
+
+            // 3. A middle place the row's going shrinks to the foot: the row comes back in view and the pixel holds (Government's Spending, months 5898 and 7117).
+            root = footTravel(scroll, grow + 10);
+            double middle = grow + 5;
+            scroll.setVvalue(middle / farthest(scroll));
+            footSettle(root);
+            double put = offset(scroll);
+            business.setDouble(na, 0);
+            ux20GovernmentDraw(bench);
+            footSettle(root);
+            double clamped = offset(scroll);
+            boolean foot = scroll.getVvalue() == scroll.getVmax() && Math.abs(clamped - farthest(scroll)) < 1.5 && clamped < put - 1.5;
+            business.setDouble(na, 1_000_000);
+            ux20GovernmentDraw(bench);
+            footSettle(root);
+            came = footRow(content);
+            cameAt = came == null ? Double.NaN : footTop(content, came);
+            check("fixture: a place put in the middle (" + String.format("%.1f px", put) + ") goes to the foot as the row goes (" + String.format("%.1f px", clamped)
+                    + "), and the row comes back in view (" + String.format("%.0f px", cameAt) + " down the page)", foot && came != null && cameAt > clamped);
+            check("a middle place the page shrank to its foot keeps its pixel when the page grows back in view (" + String.format("%.1f -> %.1f px", clamped, offset(scroll)) + ")",
+                    Math.abs(offset(scroll) - clamped) < 1.5);
+
+            // 4. From the other side: the same row coming in view at a foot put there by hand keeps the page at its foot.
+            business.setDouble(na, 0);
+            ux20GovernmentDraw(bench);
+            footSettle(root);
+            scroll.setVvalue(0);
+            scroll.setVvalue(1);
+            footSettle(root);
+            before = offset(scroll);
+            business.setDouble(na, 1_000_000);
+            ux20GovernmentDraw(bench);
+            footSettle(root);
+            came = footRow(content);
+            cameAt = came == null ? Double.NaN : footTop(content, came);
+            check("fixture: a page put at its foot by hand (" + String.format("%.1f px", before) + "), the row comes in view (" + String.format("%.0f px", cameAt) + " down it)",
+                    came != null && cameAt > before && farthest(scroll) > before + 5);
+            check("...and the page stays at its foot (" + String.format("%.1f of %.1f px", offset(scroll), farthest(scroll)) + ")",
+                    scroll.getVvalue() == scroll.getVmax() && Math.abs(offset(scroll) - farthest(scroll)) < 1.5);
+            return null;
+        });
+
+        // 5. Lending wide at its foot, the head over its scroller a line taller: through the Bank's real show path, the pixel holds (PW8's month 7384).
+        KeptBench bench = fx(() -> {
+            KeptBench b = new KeptBench(g);
+            b.clock(false, null);
+            b.speed(0);
+            return b;
+        });
+        KeptBench.Page lending = fx(() -> bench.bank("GSS1 Lending wide foot fixture", "pages", "Lending", false));
+        arrive(bench, lending);
+        fx(() -> {
+            javafx.scene.control.ScrollPane scroll = bench.shownScroller();
+            boolean tall = scroll != null && farthest(scroll) > 100;
+            if (scroll != null) {
+                scroll.setVvalue(1);
+                bench.passes();
+            }
+            double before = offset(scroll), window = scroll == null ? 0 : scroll.getViewportBounds().getHeight();
+            if (scroll != null) bankDraw(bench);
+            javafx.scene.layout.Region head = scroll == null ? null : footHead(scroll);
+            if (head != null) head.setMinHeight(head.getHeight() + GSS1_HEAD_PX);
+            bench.passes();
+            double shrank = scroll == null ? 0 : window - scroll.getViewportBounds().getHeight();
+            check("fixture: Lending wide at its foot (" + String.format("%.1f px", before) + "), its head " + GSS1_HEAD_PX + " px taller after the Bank's redraw and its window "
+                    + String.format("%.1f px", shrank) + " shorter", tall && head != null && Math.abs(shrank - GSS1_HEAD_PX) < 1);
+            check("Lending wide: a place at its foot keeps its pixel when the head over it grows (" + String.format("%.1f -> %.1f px", before, offset(scroll)) + ")",
+                    scroll != null && bench.shownScroller() == scroll && Math.abs(offset(scroll) - before) < 1.5);
+            return null;
+        });
+    }
+
+    /** The Revenue page's Business tax row (its label), or null when the page has none. */
+    static javafx.scene.Node footRow(javafx.scene.Node content) {
+        List<javafx.scene.Node> nodes = new ArrayList<>();
+        governmentPlaceNodes(content, nodes);
+        return nodes.stream().filter(n -> n instanceof javafx.scene.control.Label l && l.getText().equals("Business tax") && l.isVisible()).findFirst().orElse(null);
+    }
+
+    /** A node's top in its scroller's content, in px. */
+    static double footTop(javafx.scene.Node content, javafx.scene.Node n) {
+        return content.sceneToLocal(n.localToScene(0, 0)).getY();
+    }
+
+    /** The node over a scroller in the box that lays the two out, a page's head: the child before the scroller's branch, or null. */
+    static javafx.scene.layout.Region footHead(javafx.scene.control.ScrollPane scroll) {
+        for (javafx.scene.Node at = scroll; at.getParent() != null; at = at.getParent()) {
+            List<javafx.scene.Node> kids = at.getParent().getChildrenUnmodifiable();
+            int i = kids.indexOf(at);
+            if (i > 0 && kids.get(i - 1) instanceof javafx.scene.layout.Region r && r.isManaged() && r.isVisible() && r.getHeight() > 0) return r;
+        }
+        return null;
+    }
+
+    /** The page laid out as a frame's pulses would lay it out, four times over (governmentPlaceProof's). */
+    static void footSettle(javafx.scene.Parent root) {
+        for (int pass = 0; pass < 4; pass++) {
+            root.applyCss();
+            root.layout();
+        }
+    }
+
+    /** The page's scene made again at the height that leaves its scroller `travel` px to scroll (governmentPlaceProof's way), and laid out. */
+    static javafx.scene.Parent footTravel(javafx.scene.control.ScrollPane scroll, double travel) {
+        javafx.scene.Scene old = scroll.getScene();
+        javafx.scene.Parent root = old.getRoot();
+        double height = old.getHeight() + scroll.getContent().getLayoutBounds().getHeight() - travel - scroll.getViewportBounds().getHeight();
+        old.setRoot(new javafx.scene.Group());
+        javafx.scene.Scene scene = new javafx.scene.Scene(root, old.getWidth(), height);
+        scene.getStylesheets().setAll(old.getStylesheets());
+        footSettle(root);
+        return root;
     }
 
     /** KGF1's caused coverage: a wealth fold arrives and leaves in both forms, shut and open. */
@@ -13728,6 +13935,19 @@ public class KeptCheck {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
         }
+        if (Boolean.getBoolean("keptcheck.gss1Only")) {
+            // GSS1's caused place fixtures alone, beside MA2's (whose bottom intent the foot rule keeps).
+            try {
+                governmentPlaceProof();
+                footPlaceProof();
+            } catch (Throwable failure) {
+                failure.printStackTrace();
+                fails = Math.max(1, fails);
+            }
+            System.out.println(fails == 0 ? "KeptCheck: caused GSS1 fixtures ALL OK" : "KeptCheck: " + fails + " FAILED");
+            Platform.exit();
+            System.exit(fails);
+        }
         boolean paperOnly = Boolean.getBoolean("keptcheck.paperOnly");
         try {
             if (!paperOnly) {
@@ -13747,6 +13967,7 @@ public class KeptCheck {
             System.exit(fails);
         }
         governmentPlaceProof();
+        footPlaceProof();
         Game g = playedCity(GameFiles.scratch("keptcheck"));
         KeptBench bench = fx(() -> new KeptBench(g));
         try {
@@ -13815,6 +14036,13 @@ public class KeptCheck {
     static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPane> scroller, String what, List<String> kept,
                             java.util.function.Supplier<String> view,
                             java.util.function.Function<List<String>, String> fault, int[] scrolls) throws Exception {
+        homesMonths(g, bench, page, scroller, what, kept, view, fault, scrolls, () -> bench.drawKept(page));
+    }
+
+    /** ...each month's redraw made by `redraw`: the Bank's through its real show path (bankDraw, GSS1), the hold on the place a month's redraw has in the game. */
+    static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPane> scroller, String what, List<String> kept,
+                            java.util.function.Supplier<String> view,
+                            java.util.function.Function<List<String>, String> fault, int[] scrolls, Runnable redraw) throws Exception {
         arrive(bench, page);
         String first = fx(() -> againstNewHeld(bench, page, false));
         check(what + ": the page as first drawn equals a page built new", first == null, String.valueOf(first));
@@ -13839,7 +14067,7 @@ public class KeptCheck {
                 for (String k : kept) nodes.add(bench.shownNode(k));
                 String viewWas = view.get();
                 month(g);
-                bench.drawKept(page);
+                redraw.run();
                 bench.passes();
                 String viewNow = view.get();
                 List<String> shown = bench.shownWords();
@@ -13918,7 +14146,7 @@ public class KeptCheck {
                 says.apply(words) == null, String.valueOf(says.apply(words)));
         homesMonths(g, bench, lending, bench::shownScroller, "Lending " + form + ", the families' two books",
                 List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, "owed on the families' cards", "owed on the families' homes", "Its rate today"), () -> HousingView.credit(g) + " " + HousingView.owning(g).bookRate(),
-                says, scrolls);
+                says, scrolls, () -> bankDraw(bench));
     }
 
     /**

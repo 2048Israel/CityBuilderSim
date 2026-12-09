@@ -1162,6 +1162,16 @@ public final class Kept {
      * REV-UX2 on 7e3b14d81); a waiting hold whose place is the
      * player's is left theirs, not armed again over them (REV-UX2 on 0df7c2f56). Each putting-back looks again for a held
      * bar too. The skin's own move as the content's height changes is the only move the hold overrides.
+     *
+     * <p>THE FOOT IS A PIXEL TOO (GSS1, 2026-12-09). A place at the foot was put back at the foot, whatever grew: a head
+     * over the scroller a line taller (Lending wide, a wrapped note in its figures, 4 px), a row that came above the window
+     * (Lending, "Homes sold in default this month", 24 px) or a card in view on a page a month had shrunk under a place in
+     * its middle (Government's Spending, 51 px) each moved the place by what grew, KeptCheck's three known reds. Now a foot
+     * place keeps its pixel and follows only what grew under the words at the window's top (mark()): a row that comes in
+     * view or the room under the page (a toast's corner, FrameCheck 13) still keeps the page at its foot, as the player
+     * left it reading the end; what grows above the window, or a window that changes, leaves the pixel where it was, as it
+     * does for a place in the middle. And a foot this hold made itself, clamping a middle place as its page shrank under
+     * it, is still that middle place at the next kept draw (CLAMPED), until the scroller moves by another hand.
      */
     static final class Places {
         /** The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the
@@ -1202,6 +1212,104 @@ public final class Kept {
             sp.addEventFilter(MouseEvent.MOUSE_PRESSED, GRIP);
         }
 
+        /** The key, in a scroller's properties, of a foot a hold made of a middle place (GSS1): set when put() clamps one there. */
+        private static final Object CLAMPED = new Object();
+
+        /** The key of the listener that forgets CLAMPED, put on a scroller once. */
+        private static final Object CLAMP_HEARD = new Object();
+
+        /** Whether a hold is setting a scroller's value now: the one move that does not forget a clamped foot. */
+        private static boolean clamping;
+
+        /** Forgets a clamped foot as soon as the scroller moves by any hand but a hold's: the wheel, the bar, the skin's own layout. */
+        private static final javafx.beans.value.ChangeListener<Number> UNCLAMP = (o, was, now) -> {
+            if (!clamping && o instanceof javafx.beans.property.ReadOnlyProperty<?> p && p.getBean() instanceof ScrollPane sp) {
+                sp.getProperties().remove(CLAMPED);
+            }
+        };
+
+        /** Notes whether the hold has just put a middle place at its scroller's foot because the page shrank under it. */
+        private static void clamped(ScrollPane sp, boolean at) {
+            if (!at) {
+                sp.getProperties().remove(CLAMPED);
+                return;
+            }
+            if (sp.getProperties().putIfAbsent(CLAMP_HEARD, Boolean.TRUE) == null) sp.vvalueProperty().addListener(UNCLAMP);
+            sp.getProperties().put(CLAMPED, Boolean.TRUE);
+        }
+
+        /** The most words a foot place marks its window's top by: the words shown nearest that top, the first found again telling. */
+        static final int MARKS = 8;
+
+        /**
+         * The words shown on the nodes reaching into [lo, hi] of a scroller's content, at and under `n` (whose origin lies `origin` px
+         * down the content): a label's words, or a text's on its own (a label's text node is its label's), each with its top in px.
+         */
+        private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops) {
+            if (!n.isVisible()) return;
+            javafx.geometry.Bounds b = n.getLayoutBounds();
+            double top = origin + b.getMinY();
+            if (top > hi || origin + b.getMaxY() < lo) return;
+            String w = n instanceof javafx.scene.control.Labeled l ? l.getText()
+                    : n instanceof javafx.scene.text.Text t && !(n.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
+            if (w != null && !w.isBlank() && top >= lo) {
+                words.add(w);
+                tops.add(top);
+            }
+            if (n instanceof javafx.scene.Parent p) {
+                for (Node c : p.getChildrenUnmodifiable()) words(c, origin + c.localToParent(0, 0).getY(), lo, hi, words, tops);
+            }
+        }
+
+        /**
+         * A foot place's marks: the words in its window nearest the window's top, each with how far the content's foot lay under
+         * it. Words, not nodes: a kept draw hands a box's nodes back in order, so the label at the window's top can be another
+         * row's after the draw, where its words are where that row went (the Revenue page's rows, GSS1).
+         */
+        private static void mark(Place p) {
+            List<String> w = new ArrayList<>();
+            List<Double> t = new ArrayList<>();
+            javafx.geometry.Bounds b = p.content.getLayoutBounds();
+            double edge = b.getMinY() + p.px;
+            words(p.content, 0, edge, edge + p.window, w, t);
+            Integer[] order = new Integer[w.size()];
+            for (int i = 0; i < order.length; i++) order[i] = i;
+            java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(t::get));
+            int n = Math.min(MARKS, order.length);
+            p.marks = new String[n];
+            p.under = new double[n];
+            for (int i = 0; i < n; i++) {
+                p.marks[i] = w.get(order[i]);
+                p.under[i] = b.getMaxY() - t.get(order[i]);
+            }
+            p.foot = b.getMaxY();
+        }
+
+        /**
+         * What grew under a foot place's window top since it was taken: how much further the content's foot lies under its first
+         * mark shown again (the nearest, where its words show twice), or NaN when none is. Read across the bottom of the content
+         * only, as far up as the marks reached and anything since moved.
+         */
+        private static double grownUnder(Place p) {
+            if (p.marks == null || p.marks.length == 0) return Double.NaN;
+            double foot = p.content.getLayoutBounds().getMaxY(), reach = 0;
+            for (double u : p.under) reach = Math.max(reach, u);
+            reach += Math.abs(foot - p.foot) + p.window + p.at.getViewportBounds().getHeight();
+            List<String> w = new ArrayList<>();
+            List<Double> t = new ArrayList<>();
+            words(p.content, 0, foot - reach, foot, w, t);
+            for (int i = 0; i < p.marks.length; i++) {
+                double grown = Double.NaN;
+                for (int j = 0; j < w.size(); j++) {
+                    if (!w.get(j).equals(p.marks[i])) continue;
+                    double g = foot - t.get(j) - p.under[i];
+                    if (Double.isNaN(grown) || Math.abs(g) < Math.abs(grown)) grown = g;
+                }
+                if (!Double.isNaN(grown)) return grown;
+            }
+            return Double.NaN;
+        }
+
         /** What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. */
         private static void heed(ScrollPane sp) {
             Scene on = sp.getScene();
@@ -1218,6 +1326,8 @@ public final class Kept {
         private final Runnable pulse = this::pulsed;
         private Scene scene;
         private boolean closed;
+        /** Whether a kept draw took these places (of()), not a toast's hold (across()): only a draw reads a clamped foot as the middle place it was. */
+        private boolean draw;
         /** Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. */
         private boolean stirred;
         private int quiet, pulses;
@@ -1229,8 +1339,14 @@ public final class Kept {
             final double value, px;
             final int end;
             double tall, window;
+            /** A foot place's marks (mark()): the words nearest its window's top, how far the content's foot lay under each, and where that foot was. */
+            String[] marks;
+            double[] under;
+            double foot;
             boolean theirs, putting;
             javafx.beans.value.ChangeListener<Number> moved;
+            /** Hears a foot place's content laid out: its words stand where the layout put them only then, after the size it was given. */
+            javafx.beans.value.ChangeListener<Boolean> laid;
             javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized;
 
             Place(ScrollPane at, double value, double px, int end) {
@@ -1289,6 +1405,7 @@ public final class Kept {
         static Places of(ScrollPane page, Node column) {
             letGo();
             Places p = new Places();
+            p.draw = true;
             if (page != null) p.take(page);
             if (column != null) {
                 for (ScrollPane sp : new ArrayList<>(KEPT)) if (under(sp, column)) p.take(sp);
@@ -1317,7 +1434,11 @@ public final class Kept {
             if (run <= 0 || span <= 0) return;
             double v = sp.getVvalue();
             int end = v <= sp.getVmin() + AT_END * span ? -1 : v >= sp.getVmax() - AT_END * span ? 1 : 0;
-            places.add(new Place(sp, v, (v - sp.getVmin()) / span * run, end));
+            // A foot the last hold clamped a middle place to is that middle place still, for a kept draw (a toast's hold takes the foot it sees).
+            if (end > 0 && draw && sp.getProperties().containsKey(CLAMPED)) end = 0;
+            Place p = new Place(sp, v, (v - sp.getVmin()) / span * run, end);
+            if (end > 0) mark(p);
+            places.add(p);
         }
 
         /** The draw is done: each place still ours is put back as the layout measures what the draw made. Says whether any is. */
@@ -1338,6 +1459,14 @@ public final class Kept {
                 sp.vvalueProperty().addListener(p.moved);
                 sp.viewportBoundsProperty().addListener(p.sized);
                 p.content.layoutBoundsProperty().addListener(p.sized);
+                if (p.marks != null && p.content instanceof javafx.scene.Parent laidOut) {
+                    p.laid = (o, was, now) -> {
+                        if (now) return;
+                        stirred = true;
+                        put(p);
+                    };
+                    laidOut.needsLayoutProperty().addListener(p.laid);
+                }
                 any = true;
             }
             if (!any) return false;
@@ -1364,15 +1493,26 @@ public final class Kept {
             double span = sp.getVmax() - sp.getVmin(), run = Math.max(0, p.tall - p.window);
             if (span <= 0) return;
             double to;
+            boolean clamp = false;
             if (run <= 0 || p.end < 0) to = sp.getVmin();       // a page that now fits its window stands at its top (KeptCheck 106)
-            else if (p.end > 0) to = sp.getVmax();
-            else to = sp.getVmin() + Math.min(1, p.px / run) * span;
+            else if (p.end > 0) {
+                // The foot's pixel and what grew under the window's top; with no words there found again, the pixel alone.
+                double grown = grownUnder(p);
+                double at = p.px + (Double.isNaN(grown) ? 0 : grown);
+                to = at >= run * (1 - AT_END) ? sp.getVmax() : sp.getVmin() + Math.max(0, at) / run * span;
+            } else {
+                clamp = p.px >= run;
+                to = clamp ? sp.getVmax() : sp.getVmin() + p.px / run * span;
+            }
+            clamped(sp, clamp);
             if (Math.abs(to - sp.getVvalue()) <= AT_END * span) return;
             p.putting = true;
+            clamping = true;
             try {
                 sp.setVvalue(to);
             } finally {
                 p.putting = false;
+                clamping = false;
             }
         }
 
@@ -1402,6 +1542,7 @@ public final class Kept {
                 p.at.vvalueProperty().removeListener(p.moved);
                 p.at.viewportBoundsProperty().removeListener(p.sized);
                 p.content.layoutBoundsProperty().removeListener(p.sized);
+                if (p.laid != null && p.content instanceof javafx.scene.Parent laidOut) laidOut.needsLayoutProperty().removeListener(p.laid);
             }
             // Not from inside the pulse's own walk of its listeners: the frame after.
             Scene s = scene;
