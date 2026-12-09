@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UXE3, The console's laid-out debt cells — 2026-12-09, ready, see docs/queue/UXE3-notes.md
 The bottom console budgets complete snapped figure minima in integer device pixels against the widths HBox actually allocates, and repacks when those widths or the device grid change. Debt cells stay inside their wings, exact fits retain the last figure, and a one-device-pixel shrink drops it at 100%, 125% and 150%. The original guards, first-figure rule and type scale remain. Caused checks and settled same-main before/after pictures cover both city scales. Interface only, with an unchanged default playtest trace. Retires UXE3 from Queued.
