@@ -1146,3 +1146,16 @@ PW8 changes nothing `BankScreen` draws: its screen edits are BuildScreen's Elect
 row is the same rule on the Spending page ("find what above the place grows and hold the scroll").
 
 The mend changes a .java file, so the kept run is refused and the next dry run replays the whole suite.
+
+## 19. The ALL dry run at df29ef80e: green
+
+`sh tools/gate.sh PW8 --dry-run` at df29ef80e, main 7de59e26d in it, on the box:
+`/home/jerus/cbs/runs/cbs-gate-PW8-zEOYQ1ro`.
+- The suite ran 4,186 s (exit 3, known red only), and the gate exits 0.
+- Every red harness is named, by main's `gate.txt` and `known-reds.txt` or by this ship file: AuctionCheck,
+  AutoBuildCheck, ChainPictureCheck, CopperRefiningCheck, CreditCrunchCheck, DenominationCheck, GroundSkipCheck,
+  HealthCheck, HousingDoorCheck, HousingViewCheck, KeptCheck, MonetaryCheck, OilCheck, OrderDoorCheck, PlanCheck,
+  PowerPlanCheck, RailDrawCheck, RoadCheck and Village1900Check.
+- PlantFreightCheck passes on the box.
+
+REV-PW8 says SHIP on delta 9. The run's directory is the gate-run line on the ship file's first line.
