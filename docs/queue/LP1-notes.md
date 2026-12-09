@@ -236,6 +236,18 @@ Each has a fixture red before its mend and green after; the money ones close Mon
   showed 6 floored companies off the floor and 4 an ULP over onto it, each red without it), withdrawn in b3b9f9558:
   HCT2 may take it from there.
 
+## The delta's reds (the 31 harnesses that read what the delta changed, the laptop, the box held)
+The pick is ALL (Game.java); the delta's two Game spots are refreshBank's lost loans and, for a while, the reform.
+The set that reads them (weightTable, homesDestroyed, atFloor, the reform, captureOutboundHomes: PackageCheck,
+HomeMarketCheck, SaveFileCheck, MoneyPagesCheck, DenominationCheck, ExchangeCheck, EquityCheck, FundCheck, BankCheck
+with CentralBankCheck and YoungBankCheck, MortgageCheck, HoldersCheck, OwnerCheck, RES5Check, HousingViewCheck,
+LongPlaytest and the rest) is green but for main's known lines (OrderDoorCheck, DenominationCheck's seven) and one:
+- **LongPlaytest** "a building on the map moved 1 time(s), months 2394-2394", at 35b000260 and again at b3b9f9558:
+  3 Terraces in district (-1,0), drawn 1429 and counted 999 before and after, outside the spill's districts (the
+  carry in unchanged), no run laid in the month (MF1 0) and no mine born (DM5 0). That is BMV1's class on main, THE
+  MOVES' unexplained move (known-reds.txt has PFR1's at m602), and LP1 changes no map, plan or watch code: its
+  economy moves the playtest's path. Filed in the ship file under BMV1; the box's line is the dry run's to say.
+
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
   and "every rule moved" moves RETENTION too.
