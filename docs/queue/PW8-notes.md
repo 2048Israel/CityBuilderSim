@@ -934,3 +934,22 @@ That is suggestive and not significant (Fisher p about 0.2 on the seeds past 0.4
 before the stall, but not significantly: medians 38.4 against 44.7 (x1000) over m120-m300 (Mann-Whitney p 0.14), equal
 over m300-m420 (p 0.91), and 57.2 against 60.4 over m420-m600 (p 0.21). No single PW8 channel is shown large enough to
 own the broke treasury. The stall is not mended: the orchestrator calls it.
+
+**The call (05:40).** The trap is main's, queued as YTR1. PW8 is not held for it: the 21:24 rule's geometric mean is
+read through the trap, and a PW8 change that does not move a non-stalled seed's path off main's is not a lag.
+
+*The seeds that never stall* are the 11 that no run leaves under 30,000 people at m1199 (2-9, 11, 12, 14; out are main's
+1 and PW8c's 0, 1, 10, 13, 15). Their median people, PW8 against main:
+
+| | m480 | m600 | m720 | m840 | m960 | m1080 | m1199 |
+|---|---|---|---|---|---|---|---|
+| main (MA3f) | 6,656 | 10,265 | 38,609 | 60,936 | 78,304 | 124,250 | 198,453 |
+| the cost of service (PW8c) | 7,985 | 13,689 | 26,767 | 46,129 | 71,291 | 110,436 | 172,978 |
+| the dearest offer (PW8m) | 7,493 | 13,211 | 30,436 | 49,913 | 85,799 | 138,816 | 218,041 |
+| PW8c's geometric mean against main | 1.31 | 1.24 | 0.94 | 0.80 | 0.81 | 0.81 | 0.83 |
+| its t | +2.66 | +1.83 | -0.57 | -1.41 | -1.16 | -1.24 | -1.00 |
+| its seeds ahead of main (of 11) | 9 | 7 | 6 | 4 | 4 | 4 | 5 |
+
+- The median city is ahead of main's to m600, and behind it from m720, by 13-31%.
+- The geometric mean is 0.80-0.83 from m840: above the rule's 0.67, and t is no lower than -1.41.
+- (13's "the median city is ahead" is against the dearest offer's, not main's.)
