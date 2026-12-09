@@ -168,7 +168,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
 | [FoodProcessing](map/FoodProcessing.md) | FoodProcessingCheck, GapOrderCheck |
-| [ForeignAccounts](map/ForeignAccounts.md) | AlertsCheck, AshbourneCheck, BankRulesCheck, CapitalFlowCheck, CarryTradeCheck, CreditsCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PackageCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SankeyCheck, SaveFileCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
+| [ForeignAccounts](map/ForeignAccounts.md) | AlertsCheck, AshbourneCheck, BankRulesCheck, CapitalFlowCheck, CarryTradeCheck, CreditsCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PackageCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SankeyCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [ForeignCouponView](map/ForeignCouponView.md) | FB13Check |
 | [Forestry](map/Forestry.md) | BuildCardCheck, BuildingDataCheck, ForestryCheck, IndustryViewCheck, WoodProductsCheck, ZoningCheck |
 | [Formats](map/Formats.md) | AgricultureCheck, AlertsCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, ChainPictureCheck, CurrencyCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, FreightViewCheck, KeptCheck, LandCheck, MoneySignCheck, MortgageCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
@@ -15821,55 +15821,55 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L725 the plant's takes its work's share of his book
   - L726 ...off his book after his month, never more than its points left
   - L727 ...which leaves the Houses' work on his book whole
-  - L771 fixture: a second plant, split at the threshold, its work past it on his book beside the Houses'
-  - L777 fixture: the Houses' site finished with the plant's work still on his book
-  - L808 fixture: Houses on the finished site are quoted at home, in the city and in its loaded twin
-  - L810 fixture: ...and ordered in both
-  - L813 an order quoted at home on a site that finished claims none of his book
-  - L814 ...as its loaded twin reads it
-  - L815 ...and the plant's work on his book is the twin's
-  - L817 fixture: the Houses' and the plant's sites can be cancelled, in both
-  - L826 fixture: the month's end stopped both, in both, with points left
-  - L828 the Houses' cancel takes no share of his book: their order was quoted at home
-  - L829 ...nor in the twin
-  - L830 the plant's takes the share the twin's takes
-  - L831 ...and his book after the cancels is the twin's
-  - L851 fixture: on foothill ground it carries its pad's preparation, and the threshold splits it
-  - L853 ...its preparation quoted abroad in the share its building's points are
-  - L856 fixture: ...and ordered
-  - L858 the queue counts its preparation with its building: what the sites owe rose by both
-  - L859 ...his book took its work quoted abroad, the preparation's share with it
-  - L860 ...which the sites owe: the offer's cut to what they owe takes none of it
-  - L862 a month on, his book is what it held less what he built: the offer cut none of the work its payer paid for abroad
-- **L929 9. his work earned at his price: an order quoted dear on his book, his crews on cheaper sites; the sites earn his points at what he bills...**
-  - L939 fixture: the city's cheap order went at home whole: his book was empty before the plant
-  - L940 fixture: the plant's quote handed him its points past the threshold as it was billed
-  - L941 fixture: ...at the price a point its quote charged for them, paid by its payer
-  - L942 fixture: ...more than the plant can take in a month (its build time, PW2): his crews go to the cheaper sites too
-  - L943 fixture: the twins are the same city
-  - L963 fixture: his points are most of the month, in the city and its twin
-  - L964 with -Dr1g.hisprice=off the sites earn his points at their own rates: the builders recognise less work than they pay him for
-  - L966 fixture: his points drew material, priced into the contracts
-  - L967 on, the sites earn his points at his price: what they earned for them, their material apart, is his bill
-  - L972 ...so the month's work the builders recognise, the month's escalation apart, is at least his bill and his points' material: their
-  - L978 ...and at most that and the city's own share of the twin's work and the month's escalation: their material counted once
-  - L980 ...his bill is the twin's: the switch moves what the sites earn, not what he is paid
-  - L981 ...and the twins owe the same points: nor what is built
-  - L982 what the sites earned past the twin's, their contracts hold less: earned sooner out of what the payers paid, never more
-  - L984 ...and out of the plant's, the contract that paid his price: the cheap sites' contracts fell alike in the twins
-- **L990 8. a currency reform: his book's price a point is the city's money, divided with it**
-  - L993 fixture: his book holds points at a price
-  - L996 fixture: the reform is made
-  - L1000 the book's price a point is divided by the reform
-  - L1001 ...and the offer bills his month at it
-  - L1006 fixture: he built in the month after
-  - L1007 ...and billed them at the book's price in the new unit, not a thousandfold
-  - L1033 the builders' workers are the same with and without the foreign crews: no city worker is taken
-  - L1034 ...in every sector, not the builders' alone
-  - L1038 ...and the city offers the same posts in every tier: his crews are his own, and open none
-  - L1040 the foreign crews built in a and not in the twin
-  - L1041 a's sites took more points than the twin's
-  - L1042 ...by his month
+  - L776 fixture: a second plant, split at the threshold, its work past it on his book beside the Houses'
+  - L782 fixture: the Houses' site finished with the plant's work still on his book
+  - L814 fixture: Houses on the finished site are quoted at home, in the city and in its loaded twin
+  - L816 fixture: ...and ordered in both
+  - L819 an order quoted at home on a site that finished claims none of his book
+  - L820 ...as its loaded twin reads it
+  - L821 ...and the plant's work on his book is the twin's
+  - L823 fixture: the Houses' and the plant's sites can be cancelled, in both
+  - L832 fixture: the month's end stopped both, in both, with points left
+  - L834 the Houses' cancel takes no share of his book: their order was quoted at home
+  - L835 ...nor in the twin
+  - L836 the plant's takes the share the twin's takes
+  - L837 ...and his book after the cancels is the twin's
+  - L857 fixture: on foothill ground it carries its pad's preparation, and the threshold splits it
+  - L859 ...its preparation quoted abroad in the share its building's points are
+  - L862 fixture: ...and ordered
+  - L864 the queue counts its preparation with its building: what the sites owe rose by both
+  - L865 ...his book took its work quoted abroad, the preparation's share with it
+  - L866 ...which the sites owe: the offer's cut to what they owe takes none of it
+  - L868 a month on, his book is what it held less what he built: the offer cut none of the work its payer paid for abroad
+- **L935 9. his work earned at his price: an order quoted dear on his book, his crews on cheaper sites; the sites earn his points at what he bills...**
+  - L945 fixture: the city's cheap order went at home whole: his book was empty before the plant
+  - L946 fixture: the plant's quote handed him its points past the threshold as it was billed
+  - L947 fixture: ...at the price a point its quote charged for them, paid by its payer
+  - L948 fixture: ...more than the plant can take in a month (its build time, PW2): his crews go to the cheaper sites too
+  - L949 fixture: the twins are the same city
+  - L969 fixture: his points are most of the month, in the city and its twin
+  - L970 with -Dr1g.hisprice=off the sites earn his points at their own rates: the builders recognise less work than they pay him for
+  - L972 fixture: his points drew material, priced into the contracts
+  - L973 on, the sites earn his points at his price: what they earned for them, their material apart, is his bill
+  - L978 ...so the month's work the builders recognise, the month's escalation apart, is at least his bill and his points' material: their
+  - L984 ...and at most that and the city's own share of the twin's work and the month's escalation: their material counted once
+  - L986 ...his bill is the twin's: the switch moves what the sites earn, not what he is paid
+  - L987 ...and the twins owe the same points: nor what is built
+  - L988 what the sites earned past the twin's, their contracts hold less: earned sooner out of what the payers paid, never more
+  - L990 ...and out of the plant's, the contract that paid his price: the cheap sites' contracts fell alike in the twins
+- **L996 8. a currency reform: his book's price a point is the city's money, divided with it**
+  - L999 fixture: his book holds points at a price
+  - L1002 fixture: the reform is made
+  - L1006 the book's price a point is divided by the reform
+  - L1007 ...and the offer bills his month at it
+  - L1012 fixture: he built in the month after
+  - L1013 ...and billed them at the book's price in the new unit, not a thousandfold
+  - L1039 the builders' workers are the same with and without the foreign crews: no city worker is taken
+  - L1040 ...in every sector, not the builders' alone
+  - L1044 ...and the city offers the same posts in every tier: his crews are his own, and open none
+  - L1046 the foreign crews built in a and not in the twin
+  - L1047 a's sites took more points than the twin's
+  - L1048 ...by his month
 
 ## ForeignDebtCheck.java - 111 labelled assertions
 
@@ -39342,18 +39342,18 @@ _(no printed sections or labelled assertions found)_
 > ...
 
 - **L144 the fixtures: the young town played, the promises set, the premiums and a subsidy caused, then the city of millions**
-- **L433 1. every band is the getter it reads, and each promise is the getter its page prints**
-  - L440 the premiums at their maximum raised past what the promises cost, and pastCost() said so, in every month (
-- **L445 2. the flow foots: promises and sources are the sums of their bands, foot() and refused() are empty, laid out to the bands**
-- **L453 3. the head is the sum: total() the six together, treasuryShare() + raised() the same, the Sankey's bands the same**
-- **L460 4. a zero is named and not drawn, caused: the premiums at 0.00% and above it, the subsidies none protected, none needed and paid**
-  - L465 the premiums at 0.00% raised nothing and were named, not drawn (
-  - L468 ...set above 0 they raised something and were drawn, not named (
-  - L471 the subsidies paid nothing and were named, not drawn: none protected (
-  - L474 ...with a sector protected and paid they were drawn and not named (
-- **L480 5. how many months each band was above $0**
-  - L488 with the promises on and no premium,
-  - L491 with every premium at 0.5%,
+- **L440 1. every band is the getter it reads, and each promise is the getter its page prints**
+  - L447 the premiums at their maximum raised past what the promises cost, and pastCost() said so, in every month (
+- **L452 2. the flow foots: promises and sources are the sums of their bands, foot() and refused() are empty, laid out to the bands**
+- **L460 3. the head is the sum: total() the six together, treasuryShare() + raised() the same, the Sankey's bands the same**
+- **L467 4. a zero is named and not drawn, caused: the premiums at 0.00% and above it, the subsidies none protected, none needed and paid**
+  - L472 the premiums at 0.00% raised nothing and were named, not drawn (
+  - L475 ...set above 0 they raised something and were drawn, not named (
+  - L478 the subsidies paid nothing and were named, not drawn: none protected (
+  - L481 ...with a sector protected and paid they were drawn and not named (
+- **L487 5. how many months each band was above $0**
+  - L495 with the promises on and no premium,
+  - L498 with every premium at 0.5%,
 
 ## PublicLicenceCheck.java - 68 labelled assertions
 
@@ -44685,179 +44685,179 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L666 ...and its life's is all of them
   - L669 ...and the ledger has its rows, a LENDING_FEE a month, which add to it
   - L670 ...the fund's page files them under income, with its dividends and coupons
-  - L672 ...its income last month holds the fee beside its dividends and coupons
-  - L675 ...and the company shares' income, since it began, holds it too:
-  - L695 fixture: the town has a company it never listed, with no shares in issue and none held abroad
-  - L700 fixture:
-  - L710 fixture: a cell holds the founders' shares and a cell has savings to buy a short
-  - L715 fixture: the register is whole with the short open: the cells hold the shares in issue plus the short,
-  - L726 fixture:
-  - L735 the short is closed, what it sold gone with the company, the desk's and the world's shares with them
-  - L737 the exchange's wipe is the world's shares at the quote
-  - L738 ...and its closed short the shares it owed at the quote
-  - L739 fixture: both are above the audit's cent, so a line that was left out would show
-  - L741 the month foots with both declared: residual
-  - L744 the households' cash identity closes through the noncash wipe and short closure:
-  - L747 the audit's wipe line is the exchange's figure, a valuation in the city's favour
-  - L748 ...and its closed-short line, a valuation against it
-  - L749 ...each with its half that moves no cash: the wipe's debit
-  - L750 ...and the closed short's credit
-  - L751 the balance of payments' valuation in is the wipe: nothing else was written off that month
-  - L752 ...and its valuation out the closed short
-  - L753 ForeignAccounts' forgiven counts the two: it moved by the wipe less the short closed
-  - L755 fixture: the month's valuation nets under nothing, the short closed being more than the world's shares wiped:
-  - L758 the Trade screen's chip for it says the claims were lost, not written off in the city's favour:
-  - L761 ...a month that wrote claims off in its favour still says it improves what the city owes:
-  - L763 ...and the chip for what was written off since founding says forgiven or settled for a gain and against the city for a loss
-  - L780 fixture: the fund was paid fees (
-  - L781 the Activity page has a line in words for each month's fees:
-  - L782 ...and none says the row's kind,
-  - L786 the market book's share lot, which the fees are credited to, labels its income for what is in it:
-  - L788 ...a bond's stays coupons, and the rescue book's, which no fee is credited to (FundLedger.lendingFee()), dividends
-  - L792 fixture: the company's rescue book holds no income of the fees: it holds none at all
-  - L794 the income card says what the city's fund's income covered, as its own note does
-  - L797 ...and with no transfer to cover it says what the income is made of, the lending fees beside the dividends and coupons:
-  - L799 ...but with one it says how much of it the income covered:
-  - L804 a share's write-off reads on the page as the shares going with the company:
-  - L806 ...a bond's keeps its face
-  - L821 4. the lender is paid: the dividend on every share it holds, the short's on what is short, and the lending fee on the quote
-  - L830 fixture: the desk holds the 100 shares the world is short of, and the holdings are the shares in issue plus 100
-  - L834 with nothing short the cell is paid the company's dividend on every share it holds
-  - L836 ...and with 100 short, the same: the company's dividend per share on its shares in issue
-  - L837 ...the lender kept the shares it lent, so was paid on all of them
-  - L839 the fund is paid the same either way
-  - L840 ...and the world on its own long
-  - L841 the short pays the dividend per share on the shares it is short
-  - L842 ...the desk, which holds them, is paid it
-  - L843 ...every holder was paid, the company's dividend and the short's together
-  - L846 ...and with nothing short the short paid nothing
-  - L858 fixture: the short is
-  - L860 fixture: the quote moved at the step, so the fee's price is the one the book stood at before it
-  - L863 the world pays the lenders LENDING_FEE a year of the shares lent at the quote before the step, a twelfth a month
-  - L865 ...the fund's part pro rata to what it holds of what can be lent
-  - L866 ...and the cells', the rest
-  - L867 ...the fund's cash rose by its part
-  - L869 ...a cell's savings by its part, per household, pro rata to what it holds
-  - L870 ...the other cell the same per share it holds
-  - L872 ...as investment income, which it plans on
-  - L873 ...and not as a dividend, which is a company's: it paid nothing
-  - L874 ...counted over the city's life
-  - L882 fixture: 200 short of 250 that can be lent:
-  - L885 hard to borrow, the fee a year is LENDING_FEE plus HARD_TO_BORROW_FEE of the way from HARD_TO_BORROW to all lent
-  - L887 ...which is more a share lent than at the general rate (
-  - L889 the rate at HARD_TO_BORROW is the general rate
-  - L890 ...at all of it lent, the general rate and the whole of HARD_TO_BORROW_FEE
-  - L891 ...halfway between, half of it
-  - L892 ...and no more past all of it lent
-  - L893 ...the dial's own reading of the fixtures
-  - L898 5. a margin call makes the short cover, at the most it can pay; a recall covers what the lenders can no longer lend
-  - L910 fixture: short 50, with INITIAL_MARGIN times the sale held, and the call line over the price it sold at, under the break price
-  - L921 control: a print between the ask it sold at and the call line (
-  - L925 ...so no margin call: none counted, nothing bid by the short, and it asks to sell more at its band
-  - L932 a print at
-  - L938 the next step counts the margin call
-  - L940 ...the short bid for all it is short at the most it can pay, and the holders sold into the bid at once: it has covered all of it
-  - L942 ...every share at the quote it bid at, the market, and not the break price (the collateral over the shares): a buy-in at the market is the squeeze
-  - L944 ...which is under the break price, so the account kept some of its collateral's worth
-  - L945 ...so it is short nothing, holds no collateral and has nothing resting, and the holders hold
-  - L949 ...and the holdings are the shares in issue again
-  - L964 fixture: 60 short, and the lenders hold
-  - L966 fixture: the quote is fair value, so no margin call
-  - L969 the next step counts the recall, and no margin call
-  - L971 ...the short bids for what is short over what can be lent
-  - L973 ...at the market, fair value here, and not at the break price
-  - L974 ...which is under the break price, the collateral over the shares
-  - L975 ...and a bid at value is no bid over it, so no holder sold into it at the step: nothing covered yet
-  - L979 ...a holder selling at the market covers it: the fund's hand sold
-  - L981 ...at fair value, the bid's price
-  - L982 ...it is short
-  - L1003 ...the collateral held against them
-  - L1004 ...the shares the cells lend
-  - L1005 ...the shares the fund lends
-  - L1006 ...the month's lending fee the cells were paid
-  - L1007 ...and the fund
-  - L1008 ...what the short has paid at the dividends over the city's life
-  - L1010 ...shares sold short and what they fetched over the city's life
-  - L1012 ...shares covered and what that cost
-  - L1014 ...asks posted, company-months a short stood open, margin calls and recalls
-  - L1017 ...the lending fees paid over the city's life
-  - L1018 ...the quote of
-  - L1021 ...and every company's shorts, collateral, lenders, fees and dividends added up, the same
-  - L1025 6. a save in the middle of a short: the shorts, their lenders, their fees and the dividends paid on them come back, and the month after is the same
-  - L1044 fixture: the short stands, lent by the cells and the fund, charged a fee this month, and has been paid a dividend on
-  - L1047 ...with its life counted: sold short, asks posted, months open and the fees paid
-  - L1064 saved to slot 10 of the scratch folder and loaded into a second game
-  - L1080 fixture: the state carries a short before the fields are taken out of it
-  - L1085 a state without the shorts' fields still restores
-  - L1086 ...with nothing short, lent or charged, and nothing counted
-  - L1234 8. the lending fee on the lenders' books, and the review's four edges (LF1)
-  - L1243 fixture: the fund lent shares to the short and was paid for them: $
-  - L1244 the fund's income for the month counts the fee, to the cent it was paid
-  - L1245 ...and its life's
-  - L1251 the ledger has one LENDING_FEE row for the month
-  - L1252 ...of the money it was paid
-  - L1255 ...and the company's market lot has it as income
-  - L1256 the fund's page files the row under income
-  - L1271 fixture: 60 short, and the lenders hold 50 between them, the fund all of it
-  - L1274 the step lends what the lenders hold and no more: 50 of the 60
-  - L1276 ...and the fee is charged on those 50, all lent so the top of the rate
-  - L1277 ...which is not the fee on all 60, shares the lenders had sold
-  - L1278 ...the fund's, which holds them all
-  - L1279 ...and the cells', which hold none, nothing
-  - L1280 ...and the step recalls the 10 the lenders do not hold
-  - L1296 fixture: the town holds
-  - L1298 fixture: this register's real departure batch has not been handed off
-  - L1301 told what is short, the register holds them all abroad: the holdings add to the shares in issue plus the short
-  - L1304 ...as the one-argument form, which knows of no short, caps them at the shares in issue
-  - L1306 the receiving register consumes the departure batch once
-  - L1309 another handoff cannot add the same departing shares again
-  - L1316 fixture: 40 short, held by the desk, and the register is whole
-  - L1325 fixture: the quote is over the last trade,
-  - L1326 fixture: the month's listing comes first and finds no book to list against, so the company is still with no shares in issue, the world holding
-  - L1329 the short is closed
-  - L1330 ...the world's own shares in it, wiped for nothing, are the month's valuation at the quote the company stood at
-  - L1332 ...and the short closed for nothing, the shares it owed at that quote
-  - L1333 ...the world holds none of it after
-  - L1334 ...and what it sold goes with the company: nobody holds a share of it
-  - L1335 ...the desk's 40 among them
-  - L1338 ...and the fund's lot is closed in its ledger, the shares it held gone
-  - L1340 ...and a month after the figures are cleared, a company with no short wiping nothing
-  - L1342 a listing of the company later, when its book is back, holds the founders' shares alone: the holdings are the shares in issue
-  - L1352 fixture: fair value is minFair now, and the quote is over the short's collateral
-  - L1354 a short open at a company under minFair is still margin-called when its account is under water
-  - L1359 fixture: the same quote, no short open, and over the band above minFair
-  - L1360 ...opens no new short at a company under minFair
-  - L1384 9. the cells' share trades with the world: each a pair of lines in the audit, a financial flow and its domestic half (LF1b)
-  - L1398 fixture: the town's cells hold shares in a company
-  - L1406 fixture: an ordinary cell holds
-  - L1452 fixture: no cell had traded a share with the world that month before the fixture's two trades
-  - L1455 fixture: a cell sold the world
-  - L1456 ...and the exchange's sale abroad rose by it, at that price
-  - L1458 ...the money in its savings, less the capital-gains tax on its gain (R1g: the town moved, and the cell sells at a gain)
-  - L1460 fixture: the same cell bought half of that back from the world, at the same price
-  - L1461 ...and the exchange's purchase abroad rose by it
-  - L1462 ...the money out of its savings
-  - L1463 ...the world holding what it bought less what it sold
-  - L1467 the month's two figures hold the fixture's trades
-  - L1468 fixture: both trades are over the audit's cent, so a line that was left out would show
-  - L1469 the month foots with both declared: residual
-  - L1471 the audit's line for the cells' sale abroad is the exchange's figure
-  - L1472 ...with its half into their savings, the same size
-  - L1473 the audit's line for the cells' purchase abroad is the exchange's figure
-  - L1474 ...with its half out of their savings, the same size
-  - L1475 fixture: the sale is over
-  - L1477 the balance of payments' financial inflow holds the sale: $
-  - L1478 ...and its financial outflow the purchase: $
-  - L1480 ForeignAccounts' month, which the rate reads, is that financial account
-  - L1485 7. how often, in a real run:
-  - L1491 fixture: in month
-  - L1493 fixture: ...over the audit's cent each, so a line left out of that month's audit would show
-  - L1502 the cells traded shares with the world in the real run: they sold to it in
-  - L1504 ...and every month the audit's four lines for them were the exchange's two figures (
-  - L1507 every month passed the audit: worst residual $
-  - L1508 every company's holdings were the shares in issue plus what the world was short, every month: worst drift
-  - L1513 ...and with them off the world posted no ask and sold nothing short, as the switch says
-  - L1515 ...and that city passed the audit and kept its register whole too
+  - L673 ...its income last month holds the fee beside its dividends, coupons and packages' interest
+  - L677 ...and the company shares' income, since it began, holds it too:
+  - L697 fixture: the town has a company it never listed, with no shares in issue and none held abroad
+  - L702 fixture:
+  - L712 fixture: a cell holds the founders' shares and a cell has savings to buy a short
+  - L717 fixture: the register is whole with the short open: the cells hold the shares in issue plus the short,
+  - L728 fixture:
+  - L737 the short is closed, what it sold gone with the company, the desk's and the world's shares with them
+  - L739 the exchange's wipe is the world's shares at the quote
+  - L740 ...and its closed short the shares it owed at the quote
+  - L741 fixture: both are above the audit's cent, so a line that was left out would show
+  - L743 the month foots with both declared: residual
+  - L746 the households' cash identity closes through the noncash wipe and short closure:
+  - L749 the audit's wipe line is the exchange's figure, a valuation in the city's favour
+  - L750 ...and its closed-short line, a valuation against it
+  - L751 ...each with its half that moves no cash: the wipe's debit
+  - L752 ...and the closed short's credit
+  - L753 the balance of payments' valuation in is the wipe: nothing else was written off that month
+  - L754 ...and its valuation out the closed short
+  - L755 ForeignAccounts' forgiven counts the two: it moved by the wipe less the short closed
+  - L757 fixture: the month's valuation nets under nothing, the short closed being more than the world's shares wiped:
+  - L760 the Trade screen's chip for it says the claims were lost, not written off in the city's favour:
+  - L763 ...a month that wrote claims off in its favour still says it improves what the city owes:
+  - L765 ...and the chip for what was written off since founding says forgiven or settled for a gain and against the city for a loss
+  - L782 fixture: the fund was paid fees (
+  - L783 the Activity page has a line in words for each month's fees:
+  - L784 ...and none says the row's kind,
+  - L788 the market book's share lot, which the fees are credited to, labels its income for what is in it:
+  - L790 ...a bond's stays coupons, and the rescue book's, which no fee is credited to (FundLedger.lendingFee()), dividends
+  - L794 fixture: the company's rescue book holds no income of the fees: it holds none at all
+  - L796 the income card says what the city's fund's income covered, as its own note does
+  - L799 ...and with no transfer to cover it says what the income is made of, the lending fees beside the dividends and coupons:
+  - L801 ...but with one it says how much of it the income covered:
+  - L806 a share's write-off reads on the page as the shares going with the company:
+  - L808 ...a bond's keeps its face
+  - L823 4. the lender is paid: the dividend on every share it holds, the short's on what is short, and the lending fee on the quote
+  - L832 fixture: the desk holds the 100 shares the world is short of, and the holdings are the shares in issue plus 100
+  - L836 with nothing short the cell is paid the company's dividend on every share it holds
+  - L838 ...and with 100 short, the same: the company's dividend per share on its shares in issue
+  - L839 ...the lender kept the shares it lent, so was paid on all of them
+  - L841 the fund is paid the same either way
+  - L842 ...and the world on its own long
+  - L843 the short pays the dividend per share on the shares it is short
+  - L844 ...the desk, which holds them, is paid it
+  - L845 ...every holder was paid, the company's dividend and the short's together
+  - L848 ...and with nothing short the short paid nothing
+  - L860 fixture: the short is
+  - L862 fixture: the quote moved at the step, so the fee's price is the one the book stood at before it
+  - L865 the world pays the lenders LENDING_FEE a year of the shares lent at the quote before the step, a twelfth a month
+  - L867 ...the fund's part pro rata to what it holds of what can be lent
+  - L868 ...and the cells', the rest
+  - L869 ...the fund's cash rose by its part
+  - L871 ...a cell's savings by its part, per household, pro rata to what it holds
+  - L872 ...the other cell the same per share it holds
+  - L874 ...as investment income, which it plans on
+  - L875 ...and not as a dividend, which is a company's: it paid nothing
+  - L876 ...counted over the city's life
+  - L884 fixture: 200 short of 250 that can be lent:
+  - L887 hard to borrow, the fee a year is LENDING_FEE plus HARD_TO_BORROW_FEE of the way from HARD_TO_BORROW to all lent
+  - L889 ...which is more a share lent than at the general rate (
+  - L891 the rate at HARD_TO_BORROW is the general rate
+  - L892 ...at all of it lent, the general rate and the whole of HARD_TO_BORROW_FEE
+  - L893 ...halfway between, half of it
+  - L894 ...and no more past all of it lent
+  - L895 ...the dial's own reading of the fixtures
+  - L900 5. a margin call makes the short cover, at the most it can pay; a recall covers what the lenders can no longer lend
+  - L912 fixture: short 50, with INITIAL_MARGIN times the sale held, and the call line over the price it sold at, under the break price
+  - L923 control: a print between the ask it sold at and the call line (
+  - L927 ...so no margin call: none counted, nothing bid by the short, and it asks to sell more at its band
+  - L934 a print at
+  - L940 the next step counts the margin call
+  - L942 ...the short bid for all it is short at the most it can pay, and the holders sold into the bid at once: it has covered all of it
+  - L944 ...every share at the quote it bid at, the market, and not the break price (the collateral over the shares): a buy-in at the market is the squeeze
+  - L946 ...which is under the break price, so the account kept some of its collateral's worth
+  - L947 ...so it is short nothing, holds no collateral and has nothing resting, and the holders hold
+  - L951 ...and the holdings are the shares in issue again
+  - L966 fixture: 60 short, and the lenders hold
+  - L968 fixture: the quote is fair value, so no margin call
+  - L971 the next step counts the recall, and no margin call
+  - L973 ...the short bids for what is short over what can be lent
+  - L975 ...at the market, fair value here, and not at the break price
+  - L976 ...which is under the break price, the collateral over the shares
+  - L977 ...and a bid at value is no bid over it, so no holder sold into it at the step: nothing covered yet
+  - L981 ...a holder selling at the market covers it: the fund's hand sold
+  - L983 ...at fair value, the bid's price
+  - L984 ...it is short
+  - L1005 ...the collateral held against them
+  - L1006 ...the shares the cells lend
+  - L1007 ...the shares the fund lends
+  - L1008 ...the month's lending fee the cells were paid
+  - L1009 ...and the fund
+  - L1010 ...what the short has paid at the dividends over the city's life
+  - L1012 ...shares sold short and what they fetched over the city's life
+  - L1014 ...shares covered and what that cost
+  - L1016 ...asks posted, company-months a short stood open, margin calls and recalls
+  - L1019 ...the lending fees paid over the city's life
+  - L1020 ...the quote of
+  - L1023 ...and every company's shorts, collateral, lenders, fees and dividends added up, the same
+  - L1027 6. a save in the middle of a short: the shorts, their lenders, their fees and the dividends paid on them come back, and the month after is the same
+  - L1046 fixture: the short stands, lent by the cells and the fund, charged a fee this month, and has been paid a dividend on
+  - L1049 ...with its life counted: sold short, asks posted, months open and the fees paid
+  - L1066 saved to slot 10 of the scratch folder and loaded into a second game
+  - L1082 fixture: the state carries a short before the fields are taken out of it
+  - L1087 a state without the shorts' fields still restores
+  - L1088 ...with nothing short, lent or charged, and nothing counted
+  - L1236 8. the lending fee on the lenders' books, and the review's four edges (LF1)
+  - L1245 fixture: the fund lent shares to the short and was paid for them: $
+  - L1246 the fund's income for the month counts the fee, to the cent it was paid
+  - L1247 ...and its life's
+  - L1253 the ledger has one LENDING_FEE row for the month
+  - L1254 ...of the money it was paid
+  - L1257 ...and the company's market lot has it as income
+  - L1258 the fund's page files the row under income
+  - L1273 fixture: 60 short, and the lenders hold 50 between them, the fund all of it
+  - L1276 the step lends what the lenders hold and no more: 50 of the 60
+  - L1278 ...and the fee is charged on those 50, all lent so the top of the rate
+  - L1279 ...which is not the fee on all 60, shares the lenders had sold
+  - L1280 ...the fund's, which holds them all
+  - L1281 ...and the cells', which hold none, nothing
+  - L1282 ...and the step recalls the 10 the lenders do not hold
+  - L1298 fixture: the town holds
+  - L1300 fixture: this register's real departure batch has not been handed off
+  - L1303 told what is short, the register holds them all abroad: the holdings add to the shares in issue plus the short
+  - L1306 ...as the one-argument form, which knows of no short, caps them at the shares in issue
+  - L1308 the receiving register consumes the departure batch once
+  - L1311 another handoff cannot add the same departing shares again
+  - L1318 fixture: 40 short, held by the desk, and the register is whole
+  - L1327 fixture: the quote is over the last trade,
+  - L1328 fixture: the month's listing comes first and finds no book to list against, so the company is still with no shares in issue, the world holding
+  - L1331 the short is closed
+  - L1332 ...the world's own shares in it, wiped for nothing, are the month's valuation at the quote the company stood at
+  - L1334 ...and the short closed for nothing, the shares it owed at that quote
+  - L1335 ...the world holds none of it after
+  - L1336 ...and what it sold goes with the company: nobody holds a share of it
+  - L1337 ...the desk's 40 among them
+  - L1340 ...and the fund's lot is closed in its ledger, the shares it held gone
+  - L1342 ...and a month after the figures are cleared, a company with no short wiping nothing
+  - L1344 a listing of the company later, when its book is back, holds the founders' shares alone: the holdings are the shares in issue
+  - L1354 fixture: fair value is minFair now, and the quote is over the short's collateral
+  - L1356 a short open at a company under minFair is still margin-called when its account is under water
+  - L1361 fixture: the same quote, no short open, and over the band above minFair
+  - L1362 ...opens no new short at a company under minFair
+  - L1386 9. the cells' share trades with the world: each a pair of lines in the audit, a financial flow and its domestic half (LF1b)
+  - L1400 fixture: the town's cells hold shares in a company
+  - L1408 fixture: an ordinary cell holds
+  - L1454 fixture: no cell had traded a share with the world that month before the fixture's two trades
+  - L1457 fixture: a cell sold the world
+  - L1458 ...and the exchange's sale abroad rose by it, at that price
+  - L1460 ...the money in its savings, less the capital-gains tax on its gain (R1g: the town moved, and the cell sells at a gain)
+  - L1462 fixture: the same cell bought half of that back from the world, at the same price
+  - L1463 ...and the exchange's purchase abroad rose by it
+  - L1464 ...the money out of its savings
+  - L1465 ...the world holding what it bought less what it sold
+  - L1469 the month's two figures hold the fixture's trades
+  - L1470 fixture: both trades are over the audit's cent, so a line that was left out would show
+  - L1471 the month foots with both declared: residual
+  - L1473 the audit's line for the cells' sale abroad is the exchange's figure
+  - L1474 ...with its half into their savings, the same size
+  - L1475 the audit's line for the cells' purchase abroad is the exchange's figure
+  - L1476 ...with its half out of their savings, the same size
+  - L1477 fixture: the sale is over
+  - L1479 the balance of payments' financial inflow holds the sale: $
+  - L1480 ...and its financial outflow the purchase: $
+  - L1482 ForeignAccounts' month, which the rate reads, is that financial account
+  - L1487 7. how often, in a real run:
+  - L1493 fixture: in month
+  - L1495 fixture: ...over the audit's cent each, so a line left out of that month's audit would show
+  - L1504 the cells traded shares with the world in the real run: they sold to it in
+  - L1506 ...and every month the audit's four lines for them were the exchange's two figures (
+  - L1509 every month passed the audit: worst residual $
+  - L1510 every company's holdings were the shares in issue plus what the world was short, every month: worst drift
+  - L1515 ...and with them off the world posted no ask and sold nothing short, as the switch says
+  - L1517 ...and that city passed the audit and kept its register whole too
 
 ## SicknessCheck.java - 68 labelled assertions
 

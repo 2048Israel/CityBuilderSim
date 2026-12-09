@@ -1,4 +1,4 @@
-# ForeignCrewsCheck.java - 1,044 lines · 31 methods · 18 constants · harnesses
+# ForeignCrewsCheck.java - 1,050 lines · 32 methods · 18 constants · harnesses
 
 `ham/citybuildersim/ForeignCrewsCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
@@ -61,7 +61,7 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [Game](Game.md) (52), [BuildingManager](BuildingManager.md) (30), [BuildersShort](BuildersShort.md) (29), [Construction](Construction.md) (11), [ConstructionControl](ConstructionControl.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (9), [ConstructionTrapCheck](ConstructionTrapCheck.md) (8), [BuildingsStacks](BuildingsStacks.md) (8), [MoneyAudit](MoneyAudit.md) (5), [ForeignAccounts](ForeignAccounts.md) (4), [Fitout](Fitout.md) (4), [GameFiles](GameFiles.md) (3), [DeathCareFirstCheck](DeathCareFirstCheck.md) (2), [Sector](Sector.md) (2), [TempDirs](TempDirs.md) (1), [Sectors](Sectors.md) (1), [CityLand](CityLand.md) (1), [PopulationManager](PopulationManager.md) (1)
+**Uses:** [Game](Game.md) (53), [BuildingManager](BuildingManager.md) (30), [BuildersShort](BuildersShort.md) (29), [Construction](Construction.md) (11), [ConstructionControl](ConstructionControl.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (9), [ConstructionTrapCheck](ConstructionTrapCheck.md) (8), [BuildingsStacks](BuildingsStacks.md) (8), [MoneyAudit](MoneyAudit.md) (5), [ForeignAccounts](ForeignAccounts.md) (4), [Fitout](Fitout.md) (4), [GameFiles](GameFiles.md) (3), [DeathCareFirstCheck](DeathCareFirstCheck.md) (2), [Sector](Sector.md) (2), [TempDirs](TempDirs.md) (1), [Sectors](Sectors.md) (1), [CityLand](CityLand.md) (1), [PopulationManager](PopulationManager.md) (1)
 
 **Used by (1):** [ForeignChoiceCheck](ForeignChoiceCheck.md)
 
@@ -77,8 +77,8 @@
 | 352 | 5. THE EXPORT |
 | 430 | 6. A 240-MONTH BACKLOG |
 | 577 | 7. THE BUILDING THE THRESHOLD FALLS IN |
-| 872 | 9. HIS WORK EARNED AT HIS PRICE (R1g) |
-| 987 | 8. A CURRENCY REFORM |
+| 878 | 9. HIS WORK EARNED AT HIS PRICE (R1g) |
+| 993 | 8. A CURRENCY REFORM |
 
 ## Constants
 
@@ -101,7 +101,7 @@
 | 135 | `ForeignCrewsCheck.REFORM` | `1000` | Section 8's reform: the money divided by a thousand, the reviewer's case. |
 | 138 | `ForeignCrewsCheck.ONE_MONTH` | `1` | The months queued within which, under the threshold, the backlog read at both paces must stay: one month. |
 | 141 | `ForeignCrewsCheck.A_POINT` | `1` | The points within which two figures of one month are the same: the sites take whole points of a month struck in whole ones. |
-| 880 | `ForeignCrewsCheck.CHEAP` | `"Home Care Service"` | Section 9's cheap work, the city's, ordered at home up to the threshold before the plant (section 7's PLANT) goes past it onto his book: the cheapest a point the city builds, so his points the plant cannot take are ea... |
+| 886 | `ForeignCrewsCheck.CHEAP` | `"Home Care Service"` | Section 9's cheap work, the city's, ordered at home up to the threshold before the plant (section 7's PLANT) goes past it onto his book: the cheapest a point the city builds, so his points the plant cannot take are ea... |
 
 ## Fields (state)
 
@@ -113,7 +113,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 86 | 959 | **type** `public class ForeignCrewsCheck` | The foreign crews always on offer (FC2): the threshold past which the city's orders go abroad, read at the exchange rate the city's money stands at and the city's own inflation; the handover of the queue past it; the ... |
+| 86 | 965 | **type** `public class ForeignCrewsCheck` | The foreign crews always on offer (FC2): the threshold past which the city's orders go abroad, read at the exchange rate the city's money stands at and the city's own inflation; the handover of the queue past it; the ... |
 | 146 | 1 | `static void ok(String label, boolean cond)` |  |
 | 148 | 1 | `static void near(String label, double actual, double expected, double tol)` |  |
 | 150 | 1 | `static void exact(String label, double actual, double expected)` |  |
@@ -166,7 +166,7 @@
 | 437 | 22 | `static Game backlog(Path root, String name, double months)` | A calm city with the landlords' Houses ordered on top of its own, enough that the queue at home is `months` of the sites (ConstructionTrapCheck.calm()'s own way of ordering them: the landlords given twice the quoted p... |
 | 460 | 116 | `static Game theBacklog(Path root)` |  |
 
-### 7. THE BUILDING THE THRESHOLD FALLS IN (lines 577-871)
+### 7. THE BUILDING THE THRESHOLD FALLS IN (lines 577-877)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -175,25 +175,26 @@
 | 597 | 135 | `static void theSplit(Path root)` |  |
 | 738 | 7 | `static long housesToOutlast(Game g, BuildingsTemplate house, double houseEach)` | The Houses section 7 orders after the plant: HOUSES, doubled until their site owes more than HOUSE_MONTHS of everything the city's crews (at every post, before the repairs) and his (his month at his book with them on ... |
 | 747 | 5 | `static double monthOfEveryCrew(Game g, double moreOnHisBook)` | Everything the city's crews (at every post, before the repairs) and his (his month at his book, and this more on it) could build in a month. |
-| 754 | 4 | `static double roomAtHome(Game g)` | The points the queue at home has under the threshold: its months under it, in the sites' month at every post. |
-| 765 | 68 | `static void claimOfAFinishedSite(Path root, Game g)` | REV-FC2, the third review (P2-1): the Houses' site finishes with the work its orders handed him on his book beside a second plant's; a load reads no claim for a site that owes nothing, and the city must read none eith... |
-| 840 | 25 | `static void partsAbroadOwedOnSite(Game g)` | REV-FC2, the third review (P2-2): a works on foothill ground, split at the threshold, hands him its pad's preparation in the share its building's points are (Game.abroadWork()); the preparation is owed on its site wit... |
-| 866 | 5 | `static double sum(java.util.Map<Integer, Double> m)` |  |
+| 754 | 3 | `static long housesInHalfTheRoom(Game g, double houseEach)` | The whole Houses, at least one, that half the room at home holds (roomAtHome()): what the finished site's order at home asks for. |
+| 759 | 4 | `static double roomAtHome(Game g)` | The points the queue at home has under the threshold: its months under it, in the sites' month at every post. |
+| 770 | 69 | `static void claimOfAFinishedSite(Path root, Game g)` | REV-FC2, the third review (P2-1): the Houses' site finishes with the work its orders handed him on his book beside a second plant's; a load reads no claim for a site that owes nothing, and the city must read none eith... |
+| 846 | 25 | `static void partsAbroadOwedOnSite(Game g)` | REV-FC2, the third review (P2-2): a works on foothill ground, split at the threshold, hands him its pad's preparation in the share its building's points are (Game.abroadWork()); the preparation is owed on its site wit... |
+| 872 | 5 | `static double sum(java.util.Map<Integer, Double> m)` |  |
 
-### 9. HIS WORK EARNED AT HIS PRICE (R1g) (lines 872-986)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 883 | 8 | `static double sitesRate(BuildingManager bm)` | The sites' contract value a point still owed, over every site on the city. |
-| 898 | 16 | `static Game dearOrder(Path root, String name)` | A calm city played on until its landlords' Houses have finished, with the city's CHEAP ordered at home, as many as go under the threshold, then one PLANT, its points past the threshold handed him as it is billed at wh... |
-| 916 | 5 | `static double held(BuildingManager bm)` | What the sites' contracts still hold, over every site on the city: what their payers paid for work not yet earned. |
-| 923 | 4 | `static double heldOn(Game g, String name)` | What one template's site's contracts still hold; 0 with none on site. |
-| 928 | 58 | `static void hisPrice(Path root)` |  |
-
-### 8. A CURRENCY REFORM (lines 987-1044)
+### 9. HIS WORK EARNED AT HIS PRICE (R1g) (lines 878-992)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 989 | 20 | `static void theReform(Game a)` |  |
-| 1011 | 33 | `static void afterTheFirstMonth(Game a, Game off)` | The city's workers after a's first month and the twin's, which had no foreign crews. |
+| 889 | 8 | `static double sitesRate(BuildingManager bm)` | The sites' contract value a point still owed, over every site on the city. |
+| 904 | 16 | `static Game dearOrder(Path root, String name)` | A calm city played on until its landlords' Houses have finished, with the city's CHEAP ordered at home, as many as go under the threshold, then one PLANT, its points past the threshold handed him as it is billed at wh... |
+| 922 | 5 | `static double held(BuildingManager bm)` | What the sites' contracts still hold, over every site on the city: what their payers paid for work not yet earned. |
+| 929 | 4 | `static double heldOn(Game g, String name)` | What one template's site's contracts still hold; 0 with none on site. |
+| 934 | 58 | `static void hisPrice(Path root)` |  |
+
+### 8. A CURRENCY REFORM (lines 993-1050)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 995 | 20 | `static void theReform(Game a)` |  |
+| 1017 | 33 | `static void afterTheFirstMonth(Game a, Game off)` | The city's workers after a's first month and the twin's, which had no foreign crews. |
 
