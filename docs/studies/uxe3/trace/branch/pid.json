@@ -1,0 +1,13 @@
+{
+    "label":  "branch",
+    "launcherPid":  516,
+    "startedUtc":  "2026-12-09T00:31:12.5123185Z",
+    "timeoutMs":  7200000,
+    "command":  "./batch-check.sh --here LongPlaytest",
+    "cwd":  "C:\\Users\\Jerus\\Documents\\NetBeansProjects\\CityBuilderSim\\.claude\\worktrees\\uxe3-diag",
+    "hostName":  "JERUSALEM",
+    "osVersion":  "Microsoft Windows NT 10.0.26300.0",
+    "javaExecutable":  "C:/Program Files/Java/jdk-21/bin/java.exe",
+    "javaVersion":  "21.0.4.0",
+    "javaSHA256":  "6F792B96630815E9349602C379960C46460065B17432C719902439F9A147064A"
+}

@@ -1,0 +1,11 @@
+utc=2026-12-08T23:58:44Z
+bashPid=98216 timeoutMs=7200000
+      PID    PPID    PGID     WINPID   TTY         UID    STIME COMMAND
+    98216       1   98216      13232  ?         197610 19:58:43 /usr/bin/bash
+command=./batch-check.sh LongPlaytest
+JDK_JAVA_OPTIONS=-Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dplaytest.trace=target/checks/UXE3-main -Dcbs.admit=C:/Progra~1/Git/bin/bash.exe -Dcbs.parallel=1
+MSYS_NT-10.0-26300 Jerusalem 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+host=JERUSALEM javaExecutable=/c/Program Files/Java/jdk-21/bin/java.exe
+5cd5e72ee6053c2f577425dfb34d27708dadc9dc
+eb39f7b3d4c5d8b415dd976755ba9bba5102c215
+ec29e33fa53004ea98f72ad2280b4f41fe7def91

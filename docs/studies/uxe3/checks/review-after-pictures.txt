@@ -1,0 +1,252 @@
+UXE3 pictures PID 21012
+[22:08:28] The city paid $78k into its fund.
+fixture: the city paid $78.4k into its fund by hand
+--- 2. the charts' words whole inside their plots: picture fixture ---
+  fund:worth flag at 64.5 of [64.0, 450.0]: "A failed bank to be resolved at once" drawn [64.5, 64.5]
+  fund:worth flag at 337.5 of [64.0, 450.0]: "Paid $78.4k into the fund" drawn [211.0, 324.5]
+  fund:worth flag at 433.5 of [64.0, 450.0]: "Paid $1.0M into the fund" drawn [433.5, 433.5]
+picture fixture, the fund's portfolio: 1 charts, 1 words drawn, 3 flags (2 bare)
+picture fixture, the fund's portfolio: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio: ...neither side holds its words ("Paid $1.0M into the fund"): the flag stands bare, its words never cut OK
+picture fixture, the fund's portfolio: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio: every flag's words drawn are its whole words, none cut                            OK
+  fund:worth flag at 64.5 of [64.0, 766.0]: "A failed bank to be resolved at once" drawn [77.5, 237.2]
+  fund:worth flag at 561.5 of [64.0, 766.0]: "Paid $78.4k into the fund" drawn [435.0, 548.5]
+  fund:worth flag at 736.5 of [64.0, 766.0]: "Paid $1.0M into the fund" drawn [613.2, 723.5]
+picture fixture, the fund's portfolio wide: 1 charts, 3 words drawn, 3 flags (0 bare)
+picture fixture, the fund's portfolio wide: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio wide: ...the room on its left holds its words: drawn whole ("Paid $1.0M into the fund"), turned to end WORDS_OFF before its stem OK
+picture fixture, the fund's portfolio wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio wide: every flag's words drawn are its whole words, none cut                       OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 480.0]: "A failed bank to be resolved at once" drawn [74.3, 218.0]
+  bank:policyRate,bankDepositRate,bankPrime flag at 465.5 of [64.0, 480.0]: "Bought $1.0M of the bank's preferred shares" drawn [275.4, 455.8]
+picture fixture, Bank History: 7 charts, 2 words drawn, 2 flags (0 bare)
+picture fixture, Bank History: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History: ...the room on its left holds its words: drawn whole ("Bought $1.0M of the bank's preferred shares"), turned to end WORDS_OFF before its stem OK
+picture fixture, Bank History: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas     OK
+picture fixture, Bank History: every flag's words drawn are its whole words, none cut                                    OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 1166.0]: "A failed bank to be resolved at once" drawn [74.3, 218.0]
+  bank:policyRate,bankDepositRate,bankPrime flag at 1128.5 of [64.0, 1166.0]: "Bought $1.0M of the bank's preferred shares" drawn [938.4, 1118.8]
+picture fixture, Bank History wide: 7 charts, 2 words drawn, 2 flags (0 bare)
+picture fixture, Bank History wide: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History wide: ...the room on its left holds its words: drawn whole ("Bought $1.0M of the bank's preferred shares"), turned to end WORDS_OFF before its stem OK
+picture fixture, Bank History wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, Bank History wide: every flag's words drawn are its whole words, none cut                               OK
+--- 3. the toast clear of the console: picture fixture ---
+picture fixture, on the map: 1 toasts, shell [423, 970, 1106 x 110], card none, corner from 1528, lifted 110
+picture fixture, on the map: fixture: the toast is up and the console on show                                            OK
+picture fixture, on the map: ...and the toasts stand lifted the console's CROWN over the foot                            OK
+picture fixture, on the map: no toast meets the console's shell                                                          OK
+picture fixture, on the map: every toast stands inside the stage (the window right of the rail)                          OK
+picture fixture, on the map: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, the console's quick card open by the zoom: 1 toasts, shell [423, 970, 1106 x 110], card [1300, 809, 560 x 131], corner from 1528, lifted 271
+picture fixture, the console's quick card open by the zoom: fixture: the toast is up and the console on show             OK
+picture fixture, the console's quick card open by the zoom: no toast meets the console's shell or its card               OK
+picture fixture, the console's quick card open by the zoom: every toast stands inside the stage (the window right of the rail) OK
+picture fixture, beside the panel: 1 toasts, shell [703, 970, 1106 x 110], card none, corner from 1528, lifted 110
+picture fixture, beside the panel: fixture: the toast is up and the console on show                                      OK
+picture fixture, beside the panel: fixture: the console's shell reaches the toasts' corner (under them, unlifted)        OK
+picture fixture, beside the panel: ...and the toasts stand lifted the console's CROWN over the foot                      OK
+picture fixture, beside the panel: no toast meets the console's shell                                                    OK
+picture fixture, beside the panel: every toast stands inside the stage (the window right of the rail)                    OK
+picture fixture, beside the panel: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, folded: the console stands clear of the toasts' corner, and the toasts keep the foot (lifted 0)         OK
+--- 2. the charts' words whole inside their plots: picture fixture ---
+  fund:worth flag at 64.5 of [64.0, 450.0]: "A failed bank to be resolved at once" drawn [64.5, 64.5]
+  fund:worth flag at 257.5 of [64.0, 450.0]: "Paid $78.4k into the fund" drawn [131.0, 244.5]
+  fund:worth flag at 325.5 of [64.0, 450.0]: "Paid $1.0M into the fund" drawn [325.5, 325.5]
+  fund:worth flag at 381.5 of [64.0, 450.0]: "Bought $1.0M of the bank's preferred shares" drawn [381.5, 381.5]
+  fund:worth flag at 438.5 of [64.0, 450.0]: "Paid $1.0M into the fund" drawn [438.5, 438.5]
+picture fixture, the fund's portfolio: 1 charts, 1 words drawn, 5 flags (4 bare)
+picture fixture, the fund's portfolio: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio: ...neither side holds its words ("Paid $1.0M into the fund"): the flag stands bare, its words never cut OK
+picture fixture, the fund's portfolio: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio: every flag's words drawn are its whole words, none cut                            OK
+  fund:worth flag at 64.5 of [64.0, 766.0]: "A failed bank to be resolved at once" drawn [77.5, 237.2]
+  fund:worth flag at 415.5 of [64.0, 766.0]: "Paid $78.4k into the fund" drawn [289.0, 402.5]
+  fund:worth flag at 538.5 of [64.0, 766.0]: "Paid $1.0M into the fund" drawn [538.5, 538.5]
+  fund:worth flag at 642.5 of [64.0, 766.0]: "Bought $1.0M of the bank's preferred shares" drawn [642.5, 642.5]
+  fund:worth flag at 745.5 of [64.0, 766.0]: "Paid $1.0M into the fund" drawn [745.5, 745.5]
+picture fixture, the fund's portfolio wide: 1 charts, 2 words drawn, 5 flags (3 bare)
+picture fixture, the fund's portfolio wide: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio wide: ...neither side holds its words ("Paid $1.0M into the fund"): the flag stands bare, its words never cut OK
+picture fixture, the fund's portfolio wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio wide: every flag's words drawn are its whole words, none cut                       OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 480.0]: "A failed bank to be resolved at once" drawn [64.5, 64.5]
+  bank:policyRate,bankDepositRate,bankPrime flag at 362.5 of [64.0, 480.0]: "Bought $1.0M of the bank's preferred shares" drawn [172.4, 352.8]
+  bank:policyRate,bankDepositRate,bankPrime flag at 469.5 of [64.0, 480.0]: "Bought $1.0M of the bank's preferred shares" drawn [469.5, 469.5]
+picture fixture, Bank History: 7 charts, 1 words drawn, 3 flags (2 bare)
+picture fixture, Bank History: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History: ...neither side holds its words ("Bought $1.0M of the bank's preferred shares"): the flag stands bare, its words never cut OK
+picture fixture, Bank History: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas     OK
+picture fixture, Bank History: every flag's words drawn are its whole words, none cut                                    OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 1166.0]: "A failed bank to be resolved at once" drawn [74.3, 218.0]
+  bank:policyRate,bankDepositRate,bankPrime flag at 855.5 of [64.0, 1166.0]: "Bought $1.0M of the bank's preferred shares" drawn [665.4, 845.8]
+  bank:policyRate,bankDepositRate,bankPrime flag at 1137.5 of [64.0, 1166.0]: "Bought $1.0M of the bank's preferred shares" drawn [947.4, 1127.8]
+picture fixture, Bank History wide: 7 charts, 3 words drawn, 3 flags (0 bare)
+picture fixture, Bank History wide: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History wide: ...the room on its left holds its words: drawn whole ("Bought $1.0M of the bank's preferred shares"), turned to end WORDS_OFF before its stem OK
+picture fixture, Bank History wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, Bank History wide: every flag's words drawn are its whole words, none cut                               OK
+--- 3. the toast clear of the console: picture fixture ---
+picture fixture, on the map: 1 toasts, shell [346, 754, 876 x 110], card none, corner from 1144, lifted 110
+picture fixture, on the map: fixture: the toast is up and the console on show                                            OK
+picture fixture, on the map: ...and the toasts stand lifted the console's CROWN over the foot                            OK
+picture fixture, on the map: no toast meets the console's shell                                                          OK
+picture fixture, on the map: every toast stands inside the stage (the window right of the rail)                          OK
+picture fixture, on the map: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, the console's quick card open by the zoom: 1 toasts, shell [346, 754, 876 x 110], card [916, 593, 560 x 131], corner from 1144, lifted 271
+picture fixture, the console's quick card open by the zoom: fixture: the toast is up and the console on show             OK
+picture fixture, the console's quick card open by the zoom: no toast meets the console's shell or its card               OK
+picture fixture, the console's quick card open by the zoom: every toast stands inside the stage (the window right of the rail) OK
+picture fixture, beside the panel: 1 toasts, shell [652, 754, 824 x 110], card none, corner from 1144, lifted 110
+picture fixture, beside the panel: fixture: the toast is up and the console on show                                      OK
+picture fixture, beside the panel: fixture: the console's shell reaches the toasts' corner (under them, unlifted)        OK
+picture fixture, beside the panel: ...and the toasts stand lifted the console's CROWN over the foot                      OK
+picture fixture, beside the panel: no toast meets the console's shell                                                    OK
+picture fixture, beside the panel: every toast stands inside the stage (the window right of the rail)                    OK
+picture fixture, beside the panel: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, folded: the console stands clear of the toasts' corner, and the toasts keep the foot (lifted 0)         OK
+CITY big=false month=41 people=695.2346926244321 face=2000.0
+WINGS [[402.0, 784.0, 352.0, 72.0], [814.0, 784.0, 352.0, 72.0]]
+CELL [DEBT / GDP pref=49.34700393676758, 215.2% pref=54.0, of annual GDP pref=60.534000396728516] blockPref=60.534000396728516 cellPref=68.8 min=68.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=0.0] bounds=BoundingBox [minX:432.3999938964844, minY:798.4000244140625, minZ:0.0, width:84.80001831054688, height:34.39996337890625, depth:0.0, maxX:517.2000122070312, maxY:832.7999877929688, maxZ:0.0]
+CELL [OWED pref=26.55000114440918, $2.0M pref=45.0, at face pref=28.794498443603516] blockPref=45.0 cellPref=64.0 min=64.0 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:517.2000122070312, minY:798.4000244140625, minZ:0.0, width:80.0, height:34.39996337890625, depth:0.0, maxX:597.2000122070312, maxY:832.7999877929688, maxZ:0.0]
+CELL [RATED pref=28.844999313354492, AAA pref=34.39999847412109, city credit pref=42.17049789428711] blockPref=42.17049789428711 cellPref=60.8 min=60.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:597.2000122070312, minY:798.4000244140625, minZ:0.0, width:76.79998779296875, height:34.39996337890625, depth:0.0, maxX:674.0, maxY:832.7999877929688, maxZ:0.0]
+CELL [NEXT DUE pref=42.92100143432617, $1.0M pref=45.0, May 1912 pref=42.56950378417969] blockPref=45.0 cellPref=64.0 min=64.0 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:674.0, minY:798.4000244140625, minZ:0.0, width:80.0, height:34.39996337890625, depth:0.0, maxX:754.0, maxY:832.7999877929688, maxZ:0.0]
+FAULTS []
+WINGS [[402.0, 880.0, 352.0, 72.0], [814.0, 880.0, 352.0, 72.0]]
+CELL [DEBT / GDP pref=49.34700393676758, 215.2% pref=54.0, of annual GDP pref=60.534000396728516] blockPref=60.534000396728516 cellPref=68.8 min=68.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=0.0] bounds=BoundingBox [minX:432.3999938964844, minY:894.4000244140625, minZ:0.0, width:84.80001831054688, height:34.39996337890625, depth:0.0, maxX:517.2000122070312, maxY:928.7999877929688, maxZ:0.0]
+CELL [OWED pref=26.55000114440918, $2.0M pref=45.0, at face pref=28.794498443603516] blockPref=45.0 cellPref=64.0 min=64.0 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:517.2000122070312, minY:894.4000244140625, minZ:0.0, width:80.0, height:34.39996337890625, depth:0.0, maxX:597.2000122070312, maxY:928.7999877929688, maxZ:0.0]
+CELL [RATED pref=28.844999313354492, AAA pref=34.39999847412109, city credit pref=42.17049789428711] blockPref=42.17049789428711 cellPref=60.8 min=60.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:597.2000122070312, minY:894.4000244140625, minZ:0.0, width:76.79998779296875, height:34.39996337890625, depth:0.0, maxX:674.0, maxY:928.7999877929688, maxZ:0.0]
+CELL [NEXT DUE pref=42.92100143432617, $1.0M pref=45.0, May 1912 pref=42.56950378417969] blockPref=45.0 cellPref=64.0 min=64.0 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:674.0, minY:894.4000244140625, minZ:0.0, width:80.0, height:34.39996337890625, depth:0.0, maxX:754.0, maxY:928.7999877929688, maxZ:0.0]
+FAULTS []
+[22:09:24] The city paid $78k into its fund.
+fixture: the city paid $78.4k into its fund by hand
+fixture: the city has millions of people (3433468)                                                                       OK
+--- 2. the charts' words whole inside their plots: picture fixture ---
+  fund:worth flag at 64.5 of [64.0, 450.0]: "A failed bank to be resolved at once" drawn [64.5, 64.5]
+  fund:worth flag at 316.5 of [64.0, 450.0]: "Paid $78.4k into the fund" drawn [190.0, 303.5]
+  fund:worth flag at 360.5 of [64.0, 450.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [360.5, 360.5]
+  fund:worth flag at 435.5 of [64.0, 450.0]: "Paid $3.99M into the fund" drawn [435.5, 435.5]
+picture fixture, the fund's portfolio: 1 charts, 2 words drawn, 4 flags (3 bare)
+picture fixture, the fund's portfolio: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio: ...neither side holds its words ("Paid $3.99M into the fund"): the flag stands bare, its words never cut OK
+picture fixture, the fund's portfolio: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio: every flag's words drawn are its whole words, none cut                            OK
+  fund:worth flag at 64.5 of [64.0, 766.0]: "A failed bank to be resolved at once" drawn [77.5, 237.2]
+  fund:worth flag at 523.5 of [64.0, 766.0]: "Paid $78.4k into the fund" drawn [397.0, 510.5]
+  fund:worth flag at 604.5 of [64.0, 766.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [604.5, 604.5]
+  fund:worth flag at 739.5 of [64.0, 766.0]: "Paid $3.99M into the fund" drawn [739.5, 739.5]
+picture fixture, the fund's portfolio wide: 1 charts, 3 words drawn, 4 flags (2 bare)
+picture fixture, the fund's portfolio wide: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio wide: ...neither side holds its words ("Paid $3.99M into the fund"): the flag stands bare, its words never cut OK
+picture fixture, the fund's portfolio wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio wide: every flag's words drawn are its whole words, none cut                       OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 480.0]: "A failed bank to be resolved at once" drawn [64.5, 64.5]
+  bank:policyRate,bankDepositRate,bankPrime flag at 332.5 of [64.0, 480.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [128.4, 322.8]
+  bank:policyRate,bankDepositRate,bankPrime flag at 466.5 of [64.0, 480.0]: "Bought $3.99M of the bank's preferred shares" drawn [466.5, 466.5]
+picture fixture, Bank History: 7 charts, 1 words drawn, 3 flags (2 bare)
+picture fixture, Bank History: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History: ...neither side holds its words ("Bought $3.99M of the bank's preferred shares"): the flag stands bare, its words never cut OK
+picture fixture, Bank History: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas     OK
+picture fixture, Bank History: every flag's words drawn are its whole words, none cut                                    OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 1166.0]: "A failed bank to be resolved at once" drawn [74.3, 218.0]
+  bank:policyRate,bankDepositRate,bankPrime flag at 774.5 of [64.0, 1166.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [570.4, 764.8]
+  bank:policyRate,bankDepositRate,bankPrime flag at 1130.5 of [64.0, 1166.0]: "Bought $3.99M of the bank's preferred shares" drawn [935.0, 1120.8]
+picture fixture, Bank History wide: 7 charts, 3 words drawn, 3 flags (0 bare)
+picture fixture, Bank History wide: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History wide: ...the room on its left holds its words: drawn whole ("Bought $3.99M of the bank's preferred shares"), turned to end WORDS_OFF before its stem OK
+picture fixture, Bank History wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, Bank History wide: every flag's words drawn are its whole words, none cut                               OK
+--- 3. the toast clear of the console: picture fixture ---
+picture fixture, on the map: 1 toasts, shell [423, 970, 1106 x 110], card none, corner from 1528, lifted 110
+picture fixture, on the map: fixture: the toast is up and the console on show                                            OK
+picture fixture, on the map: ...and the toasts stand lifted the console's CROWN over the foot                            OK
+picture fixture, on the map: no toast meets the console's shell                                                          OK
+picture fixture, on the map: every toast stands inside the stage (the window right of the rail)                          OK
+picture fixture, on the map: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, the console's quick card open by the zoom: 1 toasts, shell [423, 970, 1106 x 110], card [1300, 809, 560 x 131], corner from 1528, lifted 271
+picture fixture, the console's quick card open by the zoom: fixture: the toast is up and the console on show             OK
+picture fixture, the console's quick card open by the zoom: no toast meets the console's shell or its card               OK
+picture fixture, the console's quick card open by the zoom: every toast stands inside the stage (the window right of the rail) OK
+picture fixture, beside the panel: 1 toasts, shell [703, 970, 1106 x 110], card none, corner from 1528, lifted 110
+picture fixture, beside the panel: fixture: the toast is up and the console on show                                      OK
+picture fixture, beside the panel: fixture: the console's shell reaches the toasts' corner (under them, unlifted)        OK
+picture fixture, beside the panel: ...and the toasts stand lifted the console's CROWN over the foot                      OK
+picture fixture, beside the panel: no toast meets the console's shell                                                    OK
+picture fixture, beside the panel: every toast stands inside the stage (the window right of the rail)                    OK
+picture fixture, beside the panel: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, folded: the console stands clear of the toasts' corner, and the toasts keep the foot (lifted 0)         OK
+--- 2. the charts' words whole inside their plots: picture fixture ---
+  fund:worth flag at 64.5 of [64.0, 450.0]: "A failed bank to be resolved at once" drawn [64.5, 64.5]
+  fund:worth flag at 246.5 of [64.0, 450.0]: "Paid $78.4k into the fund" drawn [120.0, 233.5]
+  fund:worth flag at 278.5 of [64.0, 450.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [278.5, 278.5]
+  fund:worth flag at 332.5 of [64.0, 450.0]: "Paid $3.99M into the fund" drawn [332.5, 332.5]
+  fund:worth flag at 385.5 of [64.0, 450.0]: "Bought $3.99M of the bank's preferred shares" drawn [385.5, 385.5]
+  fund:worth flag at 439.5 of [64.0, 450.0]: "Paid $3.64M into the fund" drawn [439.5, 439.5]
+picture fixture, the fund's portfolio: 1 charts, 2 words drawn, 6 flags (5 bare)
+picture fixture, the fund's portfolio: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio: ...neither side holds its words ("Paid $3.64M into the fund"): the flag stands bare, its words never cut OK
+picture fixture, the fund's portfolio: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio: every flag's words drawn are its whole words, none cut                            OK
+  fund:worth flag at 64.5 of [64.0, 766.0]: "A failed bank to be resolved at once" drawn [77.5, 237.2]
+  fund:worth flag at 395.5 of [64.0, 766.0]: "Paid $78.4k into the fund" drawn [269.0, 382.5]
+  fund:worth flag at 454.5 of [64.0, 766.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [454.5, 454.5]
+  fund:worth flag at 551.5 of [64.0, 766.0]: "Paid $3.99M into the fund" drawn [551.5, 551.5]
+  fund:worth flag at 649.5 of [64.0, 766.0]: "Bought $3.99M of the bank's preferred shares" drawn [649.5, 649.5]
+  fund:worth flag at 746.5 of [64.0, 766.0]: "Paid $3.64M into the fund" drawn [746.5, 746.5]
+picture fixture, the fund's portfolio wide: 1 charts, 3 words drawn, 6 flags (4 bare)
+picture fixture, the fund's portfolio wide: fixture: a chart of the fund's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, the fund's portfolio wide: ...neither side holds its words ("Paid $3.64M into the fund"): the flag stands bare, its words never cut OK
+picture fixture, the fund's portfolio wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, the fund's portfolio wide: every flag's words drawn are its whole words, none cut                       OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 480.0]: "A failed bank to be resolved at once" drawn [74.3, 218.0]
+  bank:policyRate,bankDepositRate,bankPrime flag at 266.5 of [64.0, 480.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [266.5, 266.5]
+  bank:policyRate,bankDepositRate,bankPrime flag at 368.5 of [64.0, 480.0]: "Bought $3.99M of the bank's preferred shares" drawn [368.5, 368.5]
+  bank:policyRate,bankDepositRate,bankPrime flag at 469.5 of [64.0, 480.0]: "Bought $3.64M of the bank's preferred shares" drawn [469.5, 469.5]
+picture fixture, Bank History: 7 charts, 1 words drawn, 4 flags (3 bare)
+picture fixture, Bank History: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History: ...neither side holds its words ("Bought $3.64M of the bank's preferred shares"): the flag stands bare, its words never cut OK
+picture fixture, Bank History: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas     OK
+picture fixture, Bank History: every flag's words drawn are its whole words, none cut                                    OK
+  bank:policyRate,bankDepositRate,bankPrime flag at 64.5 of [64.0, 1166.0]: "A failed bank to be resolved at once" drawn [74.3, 218.0]
+  bank:policyRate,bankDepositRate,bankPrime flag at 601.5 of [64.0, 1166.0]: "Bank rescued for its shares: $23.3M (automatic)" drawn [397.4, 591.8]
+  bank:policyRate,bankDepositRate,bankPrime flag at 870.5 of [64.0, 1166.0]: "Bought $3.99M of the bank's preferred shares" drawn [675.0, 860.8]
+  bank:policyRate,bankDepositRate,bankPrime flag at 1139.5 of [64.0, 1166.0]: "Bought $3.64M of the bank's preferred shares" drawn [944.0, 1129.8]
+picture fixture, Bank History wide: 7 charts, 4 words drawn, 4 flags (0 bare)
+picture fixture, Bank History wide: fixture: a chart of the bank's has a decision's flag at its right edge, its words wider than the room to its right OK
+picture fixture, Bank History wide: ...the room on its left holds its words: drawn whole ("Bought $3.64M of the bank's preferred shares"), turned to end WORDS_OFF before its stem OK
+picture fixture, Bank History wide: every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas OK
+picture fixture, Bank History wide: every flag's words drawn are its whole words, none cut                               OK
+--- 3. the toast clear of the console: picture fixture ---
+picture fixture, on the map: 1 toasts, shell [346, 754, 876 x 110], card none, corner from 1144, lifted 110
+picture fixture, on the map: fixture: the toast is up and the console on show                                            OK
+picture fixture, on the map: ...and the toasts stand lifted the console's CROWN over the foot                            OK
+picture fixture, on the map: no toast meets the console's shell                                                          OK
+picture fixture, on the map: every toast stands inside the stage (the window right of the rail)                          OK
+picture fixture, on the map: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, the console's quick card open by the zoom: 1 toasts, shell [346, 754, 876 x 110], card [916, 593, 560 x 131], corner from 1144, lifted 271
+picture fixture, the console's quick card open by the zoom: fixture: the toast is up and the console on show             OK
+picture fixture, the console's quick card open by the zoom: no toast meets the console's shell or its card               OK
+picture fixture, the console's quick card open by the zoom: every toast stands inside the stage (the window right of the rail) OK
+picture fixture, beside the panel: 1 toasts, shell [652, 754, 824 x 110], card none, corner from 1144, lifted 110
+picture fixture, beside the panel: fixture: the toast is up and the console on show                                      OK
+picture fixture, beside the panel: fixture: the console's shell reaches the toasts' corner (under them, unlifted)        OK
+picture fixture, beside the panel: ...and the toasts stand lifted the console's CROWN over the foot                      OK
+picture fixture, beside the panel: no toast meets the console's shell                                                    OK
+picture fixture, beside the panel: every toast stands inside the stage (the window right of the rail)                    OK
+picture fixture, beside the panel: the shared frame (the strip, the rail, the needs bar, the alerts, the console, the toasts): no word cut or past the window OK
+picture fixture, folded: the console stands clear of the toasts' corner, and the toasts keep the foot (lifted 0)         OK
+CITY big=true month=43 people=3394489.2491357774 face=1746686.5487325673
+WINGS [[402.0, 784.0, 352.0, 72.0], [814.0, 784.0, 352.0, 72.0]]
+CELL [DEBT / GDP pref=49.34700393676758, 33.5% pref=45.0, of annual GDP pref=60.534000396728516] blockPref=60.534000396728516 cellPref=68.8 min=68.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=0.0] bounds=BoundingBox [minX:432.3999938964844, minY:798.4000244140625, minZ:0.0, width:83.19998168945312, height:34.39996337890625, depth:0.0, maxX:515.5999755859375, maxY:832.7999877929688, maxZ:0.0]
+CELL [OWED pref=26.55000114440918, $1.75B pref=54.0, at face pref=28.794498443603516] blockPref=54.0 cellPref=72.8 min=72.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:515.5999755859375, minY:798.4000244140625, minZ:0.0, width:86.4000244140625, height:34.39996337890625, depth:0.0, maxX:602.0, maxY:832.7999877929688, maxZ:0.0]
+CELL [RATED pref=28.844999313354492, AAA pref=34.39999847412109, city credit pref=42.17049789428711] blockPref=42.17049789428711 cellPref=60.8 min=60.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:602.0, minY:798.4000244140625, minZ:0.0, width:74.4000244140625, height:34.39996337890625, depth:0.0, maxX:676.4000244140625, maxY:832.7999877929688, maxZ:0.0]
+CELL [NEXT DUE pref=42.92100143432617, $1.0M pref=45.0, Jul 1912 pref=37.867000579833984] blockPref=45.0 cellPref=64.0 min=64.0 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:676.4000244140625, minY:798.4000244140625, minZ:0.0, width:77.5999755859375, height:34.39996337890625, depth:0.0, maxX:754.0, maxY:832.7999877929688, maxZ:0.0]
+FAULTS []
+WINGS [[402.0, 880.0, 352.0, 72.0], [814.0, 880.0, 352.0, 72.0]]
+CELL [DEBT / GDP pref=49.34700393676758, 33.5% pref=45.0, of annual GDP pref=60.534000396728516] blockPref=60.534000396728516 cellPref=68.8 min=68.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=0.0] bounds=BoundingBox [minX:432.3999938964844, minY:894.4000244140625, minZ:0.0, width:83.19998168945312, height:34.39996337890625, depth:0.0, maxX:515.5999755859375, maxY:928.7999877929688, maxZ:0.0]
+CELL [OWED pref=26.55000114440918, $1.75B pref=54.0, at face pref=28.794498443603516] blockPref=54.0 cellPref=72.8 min=72.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:515.5999755859375, minY:894.4000244140625, minZ:0.0, width:86.4000244140625, height:34.39996337890625, depth:0.0, maxX:602.0, maxY:928.7999877929688, maxZ:0.0]
+CELL [RATED pref=28.844999313354492, AAA pref=34.39999847412109, city credit pref=42.17049789428711] blockPref=42.17049789428711 cellPref=60.8 min=60.8 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:602.0, minY:894.4000244140625, minZ:0.0, width:74.4000244140625, height:34.39996337890625, depth:0.0, maxX:676.4000244140625, maxY:928.7999877929688, maxZ:0.0]
+CELL [NEXT DUE pref=42.92100143432617, $1.0M pref=45.0, Jul 1912 pref=37.867000579833984] blockPref=45.0 cellPref=64.0 min=64.0 insets=Insets [top=0.0, right=8.0, bottom=0.0, left=10.0] bounds=BoundingBox [minX:676.4000244140625, minY:894.4000244140625, minZ:0.0, width:77.5999755859375, height:34.39996337890625, depth:0.0, maxX:754.0, maxY:928.7999877929688, maxZ:0.0]
+FAULTS []

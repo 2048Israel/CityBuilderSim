@@ -1,0 +1,4 @@
+Primary controls source: https://repo.maven.apache.org/maven2/org/openjfx/javafx-controls/21/javafx-controls-21-sources.jar
+controls21 SHA256=9E79222828841332428A15964489F73BBA293C75009F50E34AAC5C62D01925DF
+cached graphics SHA256=599FA2B1C7DD343AB48BEBB7B3DA7F490D2420DC82F448E517345E182B94CC76
+Read only audit after both named runs exited; no JVM launched, no traces rerun or normalized.

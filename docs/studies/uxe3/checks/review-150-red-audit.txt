@@ -1,0 +1,15 @@
+from: UXE3-fit
+to: UXE3
+kind: info
+urgency: normal
+time: 2026-12-09T00:35:58.0724259-04:00
+---
+DONE: read only parent target/uxe3/red-150-exact/DrawnEdgeCheck.log and suite.txt; production identified by brief as 0cb6577e6.
+debt fit at 1.0x: DebtFit[scale=1.0, pixel=1.0, boxWidth=1466.0, minimum=324.0, full=5, room=324.0, fit=5, rateFits=true, smallerRoom=323.0, smaller=4, rateSmaller=false, available=353.8, minimumPixels=324, roomPixels=324, smallerPixels=323]
+debt fit at 1.25x: DebtFit[scale=1.25, pixel=0.8, boxWidth=1472.8, minimum=325.6, full=5, room=325.6, fit=5, rateFits=true, smallerRoom=324.8, smaller=4, rateSmaller=false, available=355.84, minimumPixels=407, roomPixels=407, smallerPixels=406]
+debt fit at 1.5x: DebtFit[scale=1.5, pixel=0.6666666666666666, boxWidth=1600.0, minimum=323.33333333333337, full=5, room=323.3333333333333, fit=4, rateFits=false, smallerRoom=322.6666666666667, smaller=4, rateSmaller=false, available=353.4, minimumPixels=485, roomPixels=485, smallerPixels=484]
+Exactly 1 failed assertion: 150% exact fit keeps all five, including YOUR RATE (fit=4, rateFits=false).
+150% literal available=353.4 confirmed; minimumPixels=roomPixels=485, smallerPixels=484; all geometry/grid and one-pixel-less assertions pass.
+100% and 125%: all five debt-fit assertions pass at each scale; exact fit retains five/YOUR RATE, one pixel less retains four.
+Suite: DrawnEdgeCheck exit 1 in 351.6s; 1 harness failed. The 3 NEW red lines are summary classification, not 3 failed assertions.
+No JVM, source edits, or geometry experiments; no owned jobs remain.

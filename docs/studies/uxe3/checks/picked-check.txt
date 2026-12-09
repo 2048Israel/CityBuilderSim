@@ -1,0 +1,18 @@
+UXE3 wrapper PID 97049
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (3s)
+pick      2 of 316 harnesses for 30 files changed since 5cd5e72e
+pick      read by no harness: BottomConsole.java
+pick      not a harness's: 28 files
+review    not needed - no money, saves or threading in the diff
+box       UXE3's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+box       ensemble PW8t came to the gate box, which stopped the check; this check runs on the laptop (52% committed), one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin
+suite     OK - 3 harnesses
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+UXE3 picked exit 0
+box       UXE3's reservation is gone

@@ -1,0 +1,9 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (6s)
+box       JDK_JAVA_OPTIONS holds -Dplaytest.trace=target/checks/UXE3-main, which the box does not take; this check runs on the laptop, one harness at a time
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dplaytest.trace=target/checks/UXE3-main -Dcbs.admit=C:/Progra~1/Git/bin/bash.exe -Dcbs.parallel=1
+suite     OK - 1 harnesses
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+trace-pair main exit 0

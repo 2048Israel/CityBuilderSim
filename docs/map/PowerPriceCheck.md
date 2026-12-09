@@ -1,6 +1,6 @@
 # PowerPriceCheck.java - 763 lines · 32 methods · 9 constants · harnesses
 
-`ham/citybuildersim/PowerPriceCheck.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerPriceCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The month's power at the market's price, through the game's own month (PW1, 2026-11-11; Jerus's Q1: "Market price"): the struck
 > book's prices, what each class is billed at them, the coal the plants burn bought from the market, the utility's margin and the

@@ -1,6 +1,6 @@
 # MoneyAudit.java - 1,767 lines · 42 methods · 8 constants · model
 
-`ham/citybuildersim/MoneyAudit.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyAudit.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > Where the money went this month, and whether it all went somewhere.
 > 

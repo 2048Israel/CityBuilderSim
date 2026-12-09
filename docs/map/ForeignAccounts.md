@@ -1,6 +1,6 @@
 # ForeignAccounts.java - 4,009 lines · 261 methods · 57 constants · model
 
-`ham/citybuildersim/ForeignAccounts.java` - generated 2026-12-08 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ForeignAccounts.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The city's dealings with the rest of the world: the balance of payments, the
 > reserve position, and the exchange rate.

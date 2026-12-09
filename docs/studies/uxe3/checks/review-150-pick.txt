@@ -1,0 +1,28 @@
+UXE3 wrapper PID 132365
+box       reserved for UXE3: no new check but its own starts there for 20 minutes, or until --release UXE3
+data      cbs.earth already set; cbs.world already set;
+compile   OK (4s)
+pick      3 of 316 harnesses for 90 files changed since 5cd5e72e
+pick      read by no harness: BottomConsole.java
+pick      not a harness's: 87 files
+review    not needed - no money, saves or threading in the diff
+box       UXE3's check runs on gatebox
+data      cbs.earth already set; cbs.world already set;
+compile   OK (11s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin -Djava.io.tmpdir=/home/jerus/cbs/runs/check-UXE3.nHNx0Y/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+suite     OK - 4 harnesses
+memory    TimingCheck start held Ã¢â‚¬â€ CPU NaN%, need below 80.0% over 6 seconds
+memory    BorrowScreenCheck start held Ã¢â‚¬â€ CPU NaN%, need below 80.0% over 6 seconds
+memory    2 start(s) held until resources allowed Ã¢â‚¬â€ free commit 0, available RAM 0, CPU 2
+display   monocle: 3 display harnesses started, none can skip here (red if the toolkit cannot start): BorrowScreenCheck, DrawnEdgeCheck, KeptTimingCheck
+box       back in 368 s; logs in target/checks
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      819 changed (814 of them the generated docs)
+     M docs/queue/UXE3-notes.md
+    ?? docs/studies/uxe3/checks/review-150-fast.txt
+    ?? docs/studies/uxe3/checks/review-150-red-audit.txt
+    ?? docs/studies/uxe3/checks/review-150-sizing-audit.txt
+    ?? docs/studies/uxe3/checks/review-150-source-scope.txt
+UXE3 pixel-pick exit 0
+box       UXE3's reservation is gone
