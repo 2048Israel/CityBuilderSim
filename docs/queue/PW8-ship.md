@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-PW8-zEOYQ1ro -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — PW8, Homes pay for their power — 2026-12-08, ready, see docs/queue/PW8-notes.md
 The households pay their homes' electricity to the utility (spec-electricity Q4, Jerus: "yes, its own batch"): each
