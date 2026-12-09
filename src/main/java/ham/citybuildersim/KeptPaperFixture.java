@@ -137,9 +137,10 @@ final class KeptPaperFixture {
         return buyer;
     }
 
-    /** Credit actual eligible cells; spareForPaper/offeringMeans, rather than a copied budget formula, close the loop. */
-    static void fundHouseholds(Game g, double target, boolean shares) {
+    /** Pay eligible cells from an externally prefunded treasury; native buyer means close the loop. Returns actual payments. */
+    static double fundHouseholds(Game g, double target, boolean shares) {
         FundingWindow funding = new FundingWindow(g, shares ? "share-subscriber endowment" : "paper-buyer endowment");
+        double treasuryBefore = g.getCash();
         HouseholdBalance households = g.getHouseholdBalance();
         List<Household> cells = households.cells();
         double[] weights = new double[cells.size()];
@@ -148,17 +149,51 @@ final class KeptPaperFixture {
             if (!c.isEmpty() && c.canInvest() && !c.isGoingShort() && households.debtFreeShare(c) > 0
                     && (!shares || c.tradesShares())) weights[i] = c.households;
         }
+        boolean hasPayees = java.util.Arrays.stream(weights).anyMatch(weight -> weight > 0);
         double credited = 0;
         for (int i = 0; i < 12; i++) {
             double means = shares ? households.offeringMeans() : households.spareForPaper();
-            if (means >= target) break;
-            credited += households.creditByWeight(Math.scalb(target, i), weights);
+            if (means >= target || !hasPayees) break;
+            double grant = Math.scalb(target, i);
+            // Two real treasury cash legs, from transaction arguments, never a residual or a
+            // balance restored by hand: the external grant arrives, then the treasury pays cells.
+            double payerBefore = g.getCash();
+            g.setCashForTest(payerBefore + grant);
+            double prefunded = g.getCash();
+            funding.injection("fixture external treasury prefund " + i, grant, 0);
+            double paid = households.creditByWeight(grant, weights);
+            g.setCashForTest(prefunded - paid);
+            funding.out += paid;
+            funding.toHouseholds += paid;
+            funding.bookings.put("- fixture treasury paid households " + i, paid);
+            KeptCheck.check("KCP1 payer: the treasury receives the grant and pays its full amount to eligible households",
+                    prefunded > payerBefore && g.getCash() < prefunded && paid == grant);
+            credited += paid;
         }
-        funding.injection("fixture creditByWeight (actual credited return)", 0, credited);
         funding.close();
+        System.err.println("  KCP1 treasury household payments m" + g.getMonth() + ": cash=" + treasuryBefore
+                + "->" + g.getCash() + "; paid=" + credited + "; toHouseholds=" + funding.toHouseholds + "; own=" + funding.own);
         KeptCheck.check("fixture: native " + (shares ? "share subscribers" : "paper buyers") + " can fund their target " + target
                 + " after creditByWeight (credited " + credited + ")",
                 (shares ? households.offeringMeans() : households.spareForPaper()) >= target);
+        return credited;
+    }
+
+    /** A real payer at a scale where a double's step exceeds CENT, after every shortage/sale/control law and with no later tick. */
+    private static void highScaleHouseholds(Game g) {
+        System.out.println("\n--- KCP1: high-scale household grants have a real treasury payer ---");
+        // A normal double at exponent floor(log2(CENT)) + 54 has ULP above CENT:
+        // its 52 fraction bits leave a step 2^(floor(log2(CENT)) + 2). No played-month pin.
+        double scale = Math.scalb(1.0, Math.getExponent(MoneyAudit.CENT) + 54);
+        double target = Math.max(scale, g.getHouseholdBalance().spareForPaper() * 2);
+        double before = MoneyAudit.householdsHeld(g);
+        double paid = fundHouseholds(g, target, false);
+        double after = MoneyAudit.householdsHeld(g);
+        KeptCheck.check("KCP1 high scale: the real treasury payment reaches eligible households", paid > 0 && after > before);
+        KeptCheck.check("KCP1 high scale: actual householdsHeld has ULP above the unchanged audit CENT",
+                Double.isFinite(after) && Math.ulp(after) > MoneyAudit.CENT);
+        System.err.println("  KCP1 high-scale payer control m" + g.getMonth() + ": target=" + target + "; paid=" + paid
+                + "; held=" + before + "->" + after + "; ULP=" + Math.ulp(after) + "; CENT=" + MoneyAudit.CENT);
     }
 
     /** A native quote must offer the entire requested face; its bids at the ceiling also expose every buyer's room. */
@@ -457,6 +492,7 @@ final class KeptPaperFixture {
             KeptCheck.fx(() -> { bankControl(g); return null; });
             KeptCheck.check("KCP1 audit: every actual loss month and the panel settlement were audited",
                     auditedMonths[0] >= 4 && auditedMonths[0] == KeptCheck.fx(g::getMonth) - beforeLossMonths);
+            KeptCheck.fx(() -> { highScaleHouseholds(g); return null; });
         } finally {
             KeptCheck.afterMonth = previousAfterMonth;
             KeptCheck.fx(() -> { bench.release(); return null; });
