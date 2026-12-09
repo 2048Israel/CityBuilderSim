@@ -746,6 +746,35 @@ wrapper starts at 11:44:50, launcher 31276, admission 35.01%, source
 `3a0e06b4e`; it explicitly selects the installed headless software backend
 also used by the box, including if the automatic laptop fallback is needed.
 
+The first complete-attempt post-PW8 box run is still open, but it has
+already exposed two owned fixture-premise failures. At m1245->1246 a real
+125.28802147016064 write-off leaves equity 19,883.28899846424 against
+weighted book 176,389.75260905357 (11.27236%), after native recapitalisation;
+that intermediate month is legitimately above the 4% floor. The next
+44,199.354548043855 write-off leaves the bank at 1.305839% and room zero.
+However three native home offers total 70,794.94182015072, exceeding the
+63,553.297572758594 deficit after preferred: actual scarcity is not caused.
+The existing `fundingIsShort` selector used the smaller pre-endowment
+issuer ask, while the final check used the eight 1m asks. The reader
+preserved complete blocks as `target/KCP1-p1x-red-blocks.txt` in its own
+worktree. These reds are not admitted; all observed money identities close.
+
+★ Share the planned issuer/ask sizing between selection and the final
+proof. Keep every real loss tick audited, and require both strict
+under-floor and three-offer/world scarcity on the selected final month,
+rather than demand that every preparatory loss exhaust capital. The
+helper is implementing only this test fixture repair, using actual paid
+paper transactions and real audited months, with hard bounded exhaustion.
+No model route, floor, conservation tolerance or original final premise
+is weakened.
+
+The same box run also reports Wood Products retention 206/229, below the
+unchanged 90% law. Its pictures, redraw equality and fresh-page equality
+pass. That caller and its production classes are unchanged against PW8;
+it occurs before the ordinary payer grant. Exact inheritance/main
+reproduction and the 23 replaced shapes are not established yet, and no
+admission or tolerance change is made.
+
 ## For the manual
 
 No manual edit is part of KCP1. Hidden layout is made fresh-page identical
