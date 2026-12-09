@@ -188,7 +188,11 @@ Both were red on b9fe401e1 too, so the mends did not cause them; the ALL pick th
 - The whole pick (ALL, KeptCheck among its nightly ones) ran at b9fe401e1: six reds, above, mended. The mends'
   own pick (`tools/pick.sh b9fe401e1 HEAD`, 28 harnesses, and the six) found the two played cities above.
   KeptCheck and SankeyCheck are green on the box; BankCheck, CentralBankCheck, YoungBankCheck and LongPlaytest
-  green on the laptop at 5ab7e3e45.
+  green on the laptop at 5ab7e3e45. HomeMarketCheck and SectorPictureCheck green as restated.
+- After merging 0.9.305 (UXE2, the interface): `tools/pick.sh 18a48d001 HEAD`, 28 harnesses, green on the laptop
+  but KeptCheck (the laptop's played pages, green on the box) and SectorStatementCheck, whose one red is main's
+  known (known-reds.txt, CFX1: Retail's resale off the market in 0 sector-months); `batch-check.sh KeptCheck
+  SectorStatementCheck` on the box exits 3, known red only.
 
 ## What is left for Jerus
 Nothing is his to decide now. ★ LAX_PD 25%, LAX_VOLUME 30% and the spreads are the study's estimates. The 80 and
