@@ -19,8 +19,9 @@ final class KeptPaperFixture {
      * Between-month fixture money has no production month line: declare it separately, never by
      * rebasing a month's opening or subtracting a measured residual. Both sides read the real audit
      * pools, including unsettled paper and household transit, rather than bare cash/savings.
+     * KeptBondMarket's issues close in it too (KBM1).
      */
-    private static final class FundingWindow {
+    static final class FundingWindow {
         final Game game;
         final String at;
         final double pools, households;
