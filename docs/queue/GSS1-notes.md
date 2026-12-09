@@ -105,6 +105,18 @@ the harness's Lending path. Mended once, in `Kept.Places`, as the brief's "one s
 - ★6 **Versioned.** A player sees the difference: a page at its foot keeps its place in pixels as a middle place
   does (what grows above the window, or a head that grows, no longer carries the page with it to the new foot), and
   a middle place no longer turns into a foot place after a month that shrank the page. `{next}`.
+- ★7 **FrameCheck 13's foot lines restated to the foot's law.** The laptop's 21 found FrameCheck red on this tree:
+  "...and when the month grows it a frame after its draw (311.2 px of 311.2, then 551.2 px of 619.2)". A scratch dump
+  of the page (`target/gss1-frame/`) showed why: that month the city's own People page gained an alert row,
+  "Outbreak" (56 px and its spacing, 68 px), at y 170, far above the window (the place at 311); the fixture's
+  240 px went under the page's foot. The place followed the 240 and held against the 68, which is this batch's law
+  and KeptCheck's (case 1), where FrameCheck asked the foot of both. The fixture's own condition is the growth at the
+  foot; the alert row is the city's, incidental. So both of its foot lines (the month's and the late month's) now go
+  through one helper, `footFollows`: the place follows exactly what grew under the words at the window's top
+  (FrameBench's new `wordsAtTop` and `under`, measured apart from Kept's marks), to `STILL_PX`; the growth under
+  them is at least `FOOT_GROW_PX`; and where nothing grew above the window, the page stands at its foot, as before.
+  No tolerance moved; the law changed only where something grew above the window. This is the eye's loss of ★2 made
+  concrete, and the line to restate back if the orchestrator takes the eye's law.
 
 ## The checks
 
@@ -126,6 +138,17 @@ the harness's Lending path. Mended once, in `Kept.Places`, as the brief's "one s
   (below) took a snapshot of the scene before the Bank's redraw, and that snapshot's own layout made Lending wide's
   head 4 px taller (the window 13 px shorter, not 9); the line under it held the pixel all the same (1256 -> 1256 px;
   main's Kept 1256 -> 1269). A wrapped note in that head settling a pass late is the probe's month 607 (4 px) too.
+- The laptop's 21 (`--here`, one JVM at a time, 2026-12-09): 19 green; FrameCheck red, mended by ★7; SankeyCheck red
+  on "...kept and fresh pixels are identical after each transition", not this batch's: PW8's notes record the same
+  line red on the laptop on main and green on the box, and its pane is drawn through `Kept.draw` alone, no scroller,
+  no `Kept.Places` (KeptBench.sankeyTagOwnership).
+- The box (`batch/GSS1-box`, a spare worktree at 7b1fed1ab, reserved GSS1-box, released when it ended): KeptCheck,
+  BankCheck, CentralBankCheck, YoungBankCheck, MapCheck, BridgeMapCheck, UiSteadyCheck: "suite OK - 7 harnesses",
+  1204 s. KeptCheck's GSS1 lines: Government in the panel, Spending, "4 of 4, the page fits the window" (on the box
+  today the page is shorter than its window, so the line holds without a scroll: the caused section is the proof),
+  every fold and line open "4 of 4, scrolled to the middle", Lending wide, the families' two books, "4 of 4, at the
+  foot"; the GSS1 section's five cases all OK (315 -> 315, 366 -> 366, 10 -> 10, Lending 1256 -> 1256, its window 9 px
+  shorter).
 
 ## What a player sees
 

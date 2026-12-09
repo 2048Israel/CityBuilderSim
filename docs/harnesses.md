@@ -2,7 +2,7 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**318 harness files, 39,578 labelled assertions.** AllChecks runs 318 of them.
+**318 harness files, 39,577 labelled assertions.** AllChecks runs 318 of them.
 
 ## Which harnesses read which class
 
@@ -16534,7 +16534,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 143 labelled assertions
+## FrameCheck.java - 142 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -16550,163 +16550,162 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-- **L199 UX14. the console's choices are preferences, never a city's saved state**
-  - L202 A is the default: quick build left, money and debt right
-  - L204 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
-  - L210 C's gauges start with inflation, out of work, the budget and the policy rate
-  - L215 the chosen wings and their independent figure lists save on scratch
-  - L217 a restart keeps each wing and each figure choice
-  - L221 swapping the right wing leaves the left wing and its choices alone
-  - L227 a replay's choice changes neither the player's lists nor their settings file
-  - L235 unknown or null wings and figures fall back to A without losing other settings
-  - L240 a partly valid figure list retains its order, drops unknown choices and holds each once
-  - L243 a settings file without console choices reads A
-  - L255 both wings can choose
-  - L259 the city saves with
-  - L269 with
-  - L289 fixture: Government's Overview is on show, with its door \"The economy\" (
-  - L292 Government's door \"The economy\" lands on Sectors > The economy: two crumbs
-  - L294 ...each drawn on the path line, with Back and close
-  - L303 the last crumb is no door: a click on \"The economy\" has nothing to click on and leaves the page as it was (refused
-  - L306 Back from The economy steps up to the Sectors list, not off the tab
-  - L310 ...and the door again lands on The economy, not on the list the tab was left on
-  - L312 the Sectors crumb lands on the list, The economy left
-- **L339 1. the city opens on its map**
-  - L341 the city opens on the ground: no page over its map (
-  - L343 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L346 the map's canvas is on the ground and fills it (
-  - L349 the zoom stands in the gutter and the map's key is folded
-  - L350 on the map Esc is the menu's, not the frame's
-- **L352 2. the strip**
-  - L354 the strip is one band of
-  - L360 six figures in the strip, in order:
-  - L365 
-  - L373 then building, the rating, the inbox and Menu, Menu last
-  - L376 the rail is its
-  - L378 nothing stands at the window's right edge (the construction tab until UX2)
-  - L382 the building chip opens the construction panel, and folds it again
-  - L384 the strip's Menu opens the game menu (
-- **L387 3. a rail button opens its page wide, at today's width**
-  - L393 People opens in the wide sheet (
-  - L395 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L398 the map under it is dimmed, the path line on top (
-  - L400 the map stays on the ground under the page
-  - L403 a month keeps the page in the sheet where it was (
-  - L406 the same rail button again puts the page away (
-- **L410 4. the map keeps its place and zoom**
-  - L414 fixture: the zoom moved the view
-  - L417 a page opened and closed leaves the map's view as it was
-  - L420 ...and so does the path line's close
-  - L422 ...and a month
-- **L425 5. the path line**
-  - L429 fixture: the market lists a security to open under the fund
-  - L430 Finances > The city's fund >
-  - L432 ...each drawn on the path line, with Back and close
-  - L435 the middle crumb lands on its level
-  - L437 Back steps up a level
-  - L439 ...and at the top closes onto the map (
-  - L469 fixture: a level's page scrolls at this window (
-  - L477 from
-- **L482 6. esc**
-  - L487 fixture: Government, its narrow form taken away, is open wide
-  - L489 Esc on a wide page with no narrow form folds it onto the map (
-  - L495 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L497 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
-  - L501 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
-  - L503 Esc takes the map head back to the office, whose hero has the canvas (
-  - L507 ...and the next page puts the canvas back on the ground
-  - L510 on the map Esc opens the game menu (
-- **L513 7. the keys**
-  - L525 1 to 9 and 0 press the first ten rail buttons:
-  - L529 the same number again closes its page (
-  - L535 Space runs and pauses the clock
-- **L537 8. the panel, on a page with a narrow form**
-  - L541 Services, which has a narrow form since UX9, opens in the panel (
-  - L542 the panel is
-  - L545 the map beside it is not dimmed, and the path line offers Wide
-  - L548 Wide lays it wide, with Back to the panel (
-  - L551 Esc folds it back to the panel
-  - L553 fixture: a level down, Health > Books
-  - L555 Esc in the panel steps up a level
-  - L557 ...and at the top closes onto the map (
-- **L559 9. the zoom and the map's key**
-  - L561 the zoom stands at the gutter's foot, inside the window (
-  - L569 zoom in moves the view, zoom out brings it back
-  - L573 the key's door opens the map's key, and folds it
-  - L577 the zoom goes on the game menu and comes back on the map
-  - L581 ...and goes in cinematic mode, and comes back after
-  - L597 fixture: the window is the laptop's (
-  - L598 the strip's parts fit the window: their least widths come to
-  - L608 every figure keeps its label and its figure (
-  - L613 a month leaves Menu where it was (
-- **L617 11. an unchanged redraw holds the frame still**
-  - L630 
-- **L635 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L638 fixture: the map on the ground with nothing to draw stops its pump
-  - L642 a month on the map draws the map again, its pump stopped before (
-  - L646 fixture: W held on the map pans it
-  - L656 fixture: 1 with W held opens its page wide over the map (
-  - L657 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L667 fixture: People left
-  - L672 People's crumb and Household money in one turn leave Household money where it opens (
-  - L683 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L686 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L698 fixture: People left
-  - L700 a month that grows the page keeps its place to the pixel (
-  - L702 ...and a month that shrinks it keeps its place too (
-  - L708 fixture: a month makes the page's window
-  - L710 a month that makes the page's window shorter keeps its place to the pixel (
-  - L712 ...and a month that gives it back keeps it too (
-  - L718 fixture: a month makes the page's window
-  - L720 a month whose layout lands a frame late keeps the place to the pixel (
-  - L722 ...and so does the month that gives the window back as late (
-  - L729 fixture: the page's thumb is pressed (
-  - L731 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L749 fixture: at
-  - L751 a toast that comes keeps the page's place to the pixel (the furthest of them
-  - L752 ...and a toast that leaves keeps it too (the furthest of them
-  - L763 fixture:
-  - L765 ...and a toast's hold never puts back a place that is the player's (value
-  - L774 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
-  - L776 a press whose release is lost does not stop the month keeping the place (
-  - L785 a scroll the player makes between months is theirs:
-  - L791 fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run
-  - L793 a page at its foot stays at its foot as a month grows it (
-  - L800 ...and when the month grows it a frame after its draw (
-  - L807 ...and a page at its top stays at its top (
-  - L818 fixture: People in the panel (
-  - L820 a toast beside the panel leaves its page as it was: its place, its length and its window (
-- **L844 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
-  - L848 fixture: a city with no ground free has a red mark for it (
-  - L854 the marks are
-  - L859 the red marks are before the amber ones (
-  - L863 an unchanged redraw leaves every mark and all it holds as they were
-  - L881 a month that changes no alert changes no node of the row (the marks and the chip): the same nodes, their look and their place; a figure's words are the month...
-  - L882 ...and a mark that stays keeps its node through months that change others (
-  - L885 fixture: the ground's alert is a red mark again for the clicks (
-  - L890 a click on a mark opens its card in place, on the map: its title, its line, since when, the page and Dismiss (
-  - L894 ...inside the window under the row (
-  - L897 ...a redraw leaves it out with the same words
-  - L899 ...a second click puts it away
-  - L902 ...Esc puts it away and the map stays (
-  - L905 ...a press on the map puts it away
-  - L909 the right click puts the mark away at once (
-  - L912 ...with a short toast that says so and takes it back (
-  - L915 ...Undo puts the mark back and takes the toast away
-  - L919 the card's title opens the alert's own view
-  - L922 ...in the panel beside the rail,
-  - L924 ...at Alerts > its title (
-  - L925 ...with what is happening, its two years, what to do and how to put it away
-  - L928 ...the row stands beside the panel (
-  - L930 ...its own button puts it away too
-  - L932 Esc steps up to the list (
-  - L934 ...where the one put away is listed with when it is back (
-  - L937 ...and Esc twice, the dismissed and then the list, puts the panel away (
-  - L946 fixture: more alerts than the old row showed (
-  - L947 every red is a mark and the ambers are one chip, no +N (
-  - L952 the chip opens Alerts on its watch list in the panel (
-  - L963 a wide page has the row in its path line,
-  - L966 the game menu has no row
+  - L180 ...and where nothing grew above the window it stands at its foot (
+- **L216 UX14. the console's choices are preferences, never a city's saved state**
+  - L219 A is the default: quick build left, money and debt right
+  - L221 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
+  - L227 C's gauges start with inflation, out of work, the budget and the policy rate
+  - L232 the chosen wings and their independent figure lists save on scratch
+  - L234 a restart keeps each wing and each figure choice
+  - L238 swapping the right wing leaves the left wing and its choices alone
+  - L244 a replay's choice changes neither the player's lists nor their settings file
+  - L252 unknown or null wings and figures fall back to A without losing other settings
+  - L257 a partly valid figure list retains its order, drops unknown choices and holds each once
+  - L260 a settings file without console choices reads A
+  - L272 both wings can choose
+  - L276 the city saves with
+  - L286 with
+  - L306 fixture: Government's Overview is on show, with its door \"The economy\" (
+  - L309 Government's door \"The economy\" lands on Sectors > The economy: two crumbs
+  - L311 ...each drawn on the path line, with Back and close
+  - L320 the last crumb is no door: a click on \"The economy\" has nothing to click on and leaves the page as it was (refused
+  - L323 Back from The economy steps up to the Sectors list, not off the tab
+  - L327 ...and the door again lands on The economy, not on the list the tab was left on
+  - L329 the Sectors crumb lands on the list, The economy left
+- **L356 1. the city opens on its map**
+  - L358 the city opens on the ground: no page over its map (
+  - L360 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L363 the map's canvas is on the ground and fills it (
+  - L366 the zoom stands in the gutter and the map's key is folded
+  - L367 on the map Esc is the menu's, not the frame's
+- **L369 2. the strip**
+  - L371 the strip is one band of
+  - L377 six figures in the strip, in order:
+  - L382 
+  - L390 then building, the rating, the inbox and Menu, Menu last
+  - L393 the rail is its
+  - L395 nothing stands at the window's right edge (the construction tab until UX2)
+  - L399 the building chip opens the construction panel, and folds it again
+  - L401 the strip's Menu opens the game menu (
+- **L404 3. a rail button opens its page wide, at today's width**
+  - L410 People opens in the wide sheet (
+  - L412 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L415 the map under it is dimmed, the path line on top (
+  - L417 the map stays on the ground under the page
+  - L420 a month keeps the page in the sheet where it was (
+  - L423 the same rail button again puts the page away (
+- **L427 4. the map keeps its place and zoom**
+  - L431 fixture: the zoom moved the view
+  - L434 a page opened and closed leaves the map's view as it was
+  - L437 ...and so does the path line's close
+  - L439 ...and a month
+- **L442 5. the path line**
+  - L446 fixture: the market lists a security to open under the fund
+  - L447 Finances > The city's fund >
+  - L449 ...each drawn on the path line, with Back and close
+  - L452 the middle crumb lands on its level
+  - L454 Back steps up a level
+  - L456 ...and at the top closes onto the map (
+  - L486 fixture: a level's page scrolls at this window (
+  - L494 from
+- **L499 6. esc**
+  - L504 fixture: Government, its narrow form taken away, is open wide
+  - L506 Esc on a wide page with no narrow form folds it onto the map (
+  - L512 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L514 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
+  - L518 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
+  - L520 Esc takes the map head back to the office, whose hero has the canvas (
+  - L524 ...and the next page puts the canvas back on the ground
+  - L527 on the map Esc opens the game menu (
+- **L530 7. the keys**
+  - L542 1 to 9 and 0 press the first ten rail buttons:
+  - L546 the same number again closes its page (
+  - L552 Space runs and pauses the clock
+- **L554 8. the panel, on a page with a narrow form**
+  - L558 Services, which has a narrow form since UX9, opens in the panel (
+  - L559 the panel is
+  - L562 the map beside it is not dimmed, and the path line offers Wide
+  - L565 Wide lays it wide, with Back to the panel (
+  - L568 Esc folds it back to the panel
+  - L570 fixture: a level down, Health > Books
+  - L572 Esc in the panel steps up a level
+  - L574 ...and at the top closes onto the map (
+- **L576 9. the zoom and the map's key**
+  - L578 the zoom stands at the gutter's foot, inside the window (
+  - L586 zoom in moves the view, zoom out brings it back
+  - L590 the key's door opens the map's key, and folds it
+  - L594 the zoom goes on the game menu and comes back on the map
+  - L598 ...and goes in cinematic mode, and comes back after
+  - L614 fixture: the window is the laptop's (
+  - L615 the strip's parts fit the window: their least widths come to
+  - L625 every figure keeps its label and its figure (
+  - L630 a month leaves Menu where it was (
+- **L634 11. an unchanged redraw holds the frame still**
+  - L647 
+- **L652 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L655 fixture: the map on the ground with nothing to draw stops its pump
+  - L659 a month on the map draws the map again, its pump stopped before (
+  - L663 fixture: W held on the map pans it
+  - L673 fixture: 1 with W held opens its page wide over the map (
+  - L674 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L684 fixture: People left
+  - L689 People's crumb and Household money in one turn leave Household money where it opens (
+  - L700 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L703 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
+  - L715 fixture: People left
+  - L717 a month that grows the page keeps its place to the pixel (
+  - L719 ...and a month that shrinks it keeps its place too (
+  - L725 fixture: a month makes the page's window
+  - L727 a month that makes the page's window shorter keeps its place to the pixel (
+  - L729 ...and a month that gives it back keeps it too (
+  - L735 fixture: a month makes the page's window
+  - L737 a month whose layout lands a frame late keeps the place to the pixel (
+  - L739 ...and so does the month that gives the window back as late (
+  - L746 fixture: the page's thumb is pressed (
+  - L748 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L766 fixture: at
+  - L768 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L769 ...and a toast that leaves keeps it too (the furthest of them
+  - L780 fixture:
+  - L782 ...and a toast's hold never puts back a place that is the player's (value
+  - L791 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
+  - L793 a press whose release is lost does not stop the month keeping the place (
+  - L802 a scroll the player makes between months is theirs:
+  - L809 fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run
+  - L823 ...and a page at its top stays at its top (
+  - L834 fixture: People in the panel (
+  - L836 a toast beside the panel leaves its page as it was: its place, its length and its window (
+- **L860 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
+  - L864 fixture: a city with no ground free has a red mark for it (
+  - L870 the marks are
+  - L875 the red marks are before the amber ones (
+  - L879 an unchanged redraw leaves every mark and all it holds as they were
+  - L897 a month that changes no alert changes no node of the row (the marks and the chip): the same nodes, their look and their place; a figure's words are the month...
+  - L898 ...and a mark that stays keeps its node through months that change others (
+  - L901 fixture: the ground's alert is a red mark again for the clicks (
+  - L906 a click on a mark opens its card in place, on the map: its title, its line, since when, the page and Dismiss (
+  - L910 ...inside the window under the row (
+  - L913 ...a redraw leaves it out with the same words
+  - L915 ...a second click puts it away
+  - L918 ...Esc puts it away and the map stays (
+  - L921 ...a press on the map puts it away
+  - L925 the right click puts the mark away at once (
+  - L928 ...with a short toast that says so and takes it back (
+  - L931 ...Undo puts the mark back and takes the toast away
+  - L935 the card's title opens the alert's own view
+  - L938 ...in the panel beside the rail,
+  - L940 ...at Alerts > its title (
+  - L941 ...with what is happening, its two years, what to do and how to put it away
+  - L944 ...the row stands beside the panel (
+  - L946 ...its own button puts it away too
+  - L948 Esc steps up to the list (
+  - L950 ...where the one put away is listed with when it is back (
+  - L953 ...and Esc twice, the dismissed and then the list, puts the panel away (
+  - L962 fixture: more alerts than the old row showed (
+  - L963 every red is a mark and the ambers are one chip, no +N (
+  - L968 the chip opens Alerts on its watch list in the panel (
+  - L979 a wide page has the row in its path line,
+  - L982 the game menu has no row
 
 ## FreightViewCheck.java - 98 labelled assertions
 
