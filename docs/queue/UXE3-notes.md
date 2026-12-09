@@ -156,6 +156,16 @@ The current [timing log](../studies/uxe3/checks/review-150-kept-timing.txt) says
 
 The production delta is integer packing arithmetic and threshold coverage only. No model or save source changed, no conservation/save check was weakened and no check's law was restated. A stranger's delta review remains owed because the shared BottomConsole pack changed. The provisional marker remains. Main was fetched again after the final harness and remains `5cd5e72ee`; the pick remains **BorrowScreenCheck DrawnEdgeCheck TimingCheck**, not ALL, so there is no dry run. The existing same-main settled picture set, trailer copies and independently rehashed eight-file trace comparison remain retained above.
 
+## SHIP and ready go
+
+REV-UXE3 answered **SHIP** on `35b51bd8a` for the integer device-pixel pack and 150% threshold case. The orchestrator relayed that verdict and gave the ready go on 2026-12-09 at 01:18:48 AST (mail `20261209-011848-623-orchestrator-341a`): record the verdict/go, remove the provisional marker, push and report ready. The gate runs on the box at once; no dry run.
+
+The follow-up at 01:18:57 (mail `20261209-011857-702-orchestrator-91eb`) adds **KeptTimingCheck** to the gate scope, because allocation/grid changes repack every page's console and the earlier soft runs skipped the timing measurement. The requested gate pick is **BorrowScreenCheck DrawnEdgeCheck TimingCheck KeptTimingCheck**, with hard KeptTiming measurement on the quiet box. No source, fixture, budget or prior check result changes with this readiness handoff.
+
+The read-only workflow audit found no ship-file pick override: the checked-in selector still returns the original three names, and `ship.sh` rejects explicit harness names for a real gate. Normal `batch-check.sh` suites force soft timing; `--timing` enables hard measurement but filters out the three other requested harnesses. The four-name hard scope is therefore handed explicitly to the gate operator in the ready mail. The supported separate hard command is `./batch-check.sh --timing --here KeptTimingCheck`, to be arranged on the quiet box as a required gate stage before publication. No publisher or check machinery is changed by this batch.
+
+The PC restart at 01:32 and the later network disconnect interrupted only this readiness record. Recovery confirmed HEAD still 35b51bd8a, the ship still provisional and only this notes edit pending. No harness or gate was in flight; no test was restarted. The helper's final receipt confirms no owned jobs remain.
+
 ## For the manual
 
 No new control or gameplay rule. The console continues to show as many selected figures as fit in order, preserving the first figure and existing overflow behavior. Debt-bearing cities now obey the same visible wing boundary at these window sizes.
