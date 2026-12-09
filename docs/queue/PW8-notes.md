@@ -1108,3 +1108,41 @@ is gone, so no control is run.
 failing month. The broke share in m400-m840 falls from 0.12 to 0.01. So YTR1 moves main's ensemble inside its draw,
 and lifts PW8's AUTO2 from section 9's 0.47 (the median at m840) to 0.75. Section 9's lag was PW8's young cities caught
 in the test player's trap, which the fold closes.
+
+## 18. The ALL dry run at c604fc4ec, and its three reds
+
+**The run.** `sh tools/gate.sh PW8 --dry-run` at c604fc4ec, main 7de59e26d in it, on the box:
+`/home/jerus/cbs/runs/cbs-gate-PW8-e2V4r60I`. The suite ran 4,176 s, gate exit 1, with 19 unnamed lines in three
+harnesses. All three passed PW8's ALL pick at 39d649b7c, though KeptCheck is nightly and the pick does not run it.
+
+**PlantFreightCheck 6, five lines, PW8's own: mended.** Section 6's short town had no mine legs at the last haul (the
+plants 43,344 t, the mine 0 t).
+- Bisected on the laptop: it passes at d5099d4be, before the tariff at the cost of service (8556e4927), and fails at
+  the head the same way as on the box.
+- The coal burned is the same to 0.1% month by month. The town's power is about a fifth dearer at m7-m8 (6.2e-7 a kWh
+  against 5.2e-7), and the coal held by m8 is 12,600 t less, so the mine has nothing left to export.
+- `PLANTS_LARGEST_ASK` goes back to 0.45, PW8's value before the rate case for the same reason (7c26c195f set main's 0.5
+  again). There the plants stand at 38,828 t and the mine at 9,315 t, and all 66 checks pass on the laptop.
+
+**DenominationCheck, seven lines, main's latent fault: named under HCT2.** "The desk's room in <company> is shares, so
+it is untouched": the plain city has 0 shares of room and the reformed one 0.9 to 100,246. A scratch probe replayed the
+fixture's twins at m121 on both trees on the laptop.
+- On PW8's tree, the seven companies are exactly at the floor in the plain city: fair = `valuationFloor()` = 3.327e-11,
+  since `Exchange` clamps fair to it. So `atFloor()` gives the desk no room.
+- The reform multiplies `fair[]` by the scale, but recomputes the floor from the register's scaled founding price
+  (`Equity.noValue()`). On the laptop the two products land on the same bits (0 ulps apart), the room stays 0 and the
+  lines pass, with main's seven HCT2 decade lines red as on main. On the box the city's last bits differ (Math
+  intrinsics), the reformed fair rounds above the floor, and the desk has room.
+- Main's own fixture city has six companies on the same edge (Retail, Real Estate, Industry, Luxury Retail,
+  Restaurants, the bank), and its bits happen to land equal.
+
+The fault is the floor's knife edge under a reform, in HCT2's family (reform neutrality, residual cause unlocated).
+A mend would re-clamp a floored fair to the recomputed floor after the reform, or give `atFloor()` a relative
+tolerance. That is shared trading code, HCT2's to take.
+
+**KeptCheck, one line, GSS1's class: named.** "Lending wide, the families' two books: ...the scroll is where it was
+put after every month (3 of 4, at the foot)": at month 7384 of the box's city the place moved from 1542.0 to 1553.0 px.
+PW8 changes nothing `BankScreen` draws: its screen edits are BuildScreen's Electricity words and PeopleScreen. GSS1's
+row is the same rule on the Spending page ("find what above the place grows and hold the scroll").
+
+The mend changes a .java file, so the kept run is refused and the next dry run replays the whole suite.

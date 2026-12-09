@@ -36703,22 +36703,22 @@ _(no printed sections or labelled assertions found)_
   - L430 the haul bills both: the legs are the sectors' own plus the plants' legs, which are positive and no more than the coal's tonnes
   - L433 the utility paid for it, and its lines are the freight paid to 1e-9
   - L434 the month's money audit closes
-  - L462 6. a short fleet carries the plants' fuel first and whole, and the works take the shortfall
-  - L486 fixture: the fleet sufficed at the last haul, the plants' coal is the largest standing demand, the mine the largest sector's, and another sector has legs
-  - L518 fixture: the fleet the haul dealt on is short of the standing, by less than the mine's
-  - L520 the plants' fuel is served first and whole: a literal 1, dealt its whole need
-  - L522 ...every other sector that stood keeps a literal 1, one asking for the first time is dealt the newest share (FR8: the room the standing leave), and the mine,...
-  - L526 ...so the standing share is the sectors' alone: under 1, and no less than the room left over what they were carried (each asks no more than that)
-  - L537 the plants are carried and billed in full: their Haulage line is all their legs at the tonne's price, to 1e-9
-  - L539 ...and the mine is billed for its cut share at most: its line is no more than its legs at its share at that price, and less than its legs whole
-  - L542 the money conserves: Haulage's bill is the sectors' lines and the plants' line, the utility paid its lines, and the month's audit closes
-  - L557 7. a fleet short of the plants' fuel alone carries what it can of it and no sector's, and the rest is hired outside and paid abroad
-  - L575 fixture: no horse form, the plants bought coal at home, and the plants' legs this haul pass the fleet it ran on by half again, the sectors having legs too
-  - L579 the trucks carry what they could and no more, all of it the plants': carried is the fleet, no sector is billed Haulage, the plants the fleet at the tonne's p...
-  - L583 ...the rest of the plants' legs is hired outside at the same price: Haulage's outside tonnes and bill, the plants' \"
-  - L587 ...so the plants pay their whole legs at the tonne's price, trucked or not, and their freight is their lines
-  - L590 the money conserves: the audit notes the freight paid at home, debits the outside haulage in TRADE, and the month closes
-  - L598 ...and the trade record bridges to the accounts that month, the outside haulage among the services bought abroad (TradeFoot)
+  - L468 6. a short fleet carries the plants' fuel first and whole, and the works take the shortfall
+  - L492 fixture: the fleet sufficed at the last haul, the plants' coal is the largest standing demand, the mine the largest sector's, and another sector has legs
+  - L524 fixture: the fleet the haul dealt on is short of the standing, by less than the mine's
+  - L526 the plants' fuel is served first and whole: a literal 1, dealt its whole need
+  - L528 ...every other sector that stood keeps a literal 1, one asking for the first time is dealt the newest share (FR8: the room the standing leave), and the mine,...
+  - L532 ...so the standing share is the sectors' alone: under 1, and no less than the room left over what they were carried (each asks no more than that)
+  - L543 the plants are carried and billed in full: their Haulage line is all their legs at the tonne's price, to 1e-9
+  - L545 ...and the mine is billed for its cut share at most: its line is no more than its legs at its share at that price, and less than its legs whole
+  - L548 the money conserves: Haulage's bill is the sectors' lines and the plants' line, the utility paid its lines, and the month's audit closes
+  - L563 7. a fleet short of the plants' fuel alone carries what it can of it and no sector's, and the rest is hired outside and paid abroad
+  - L581 fixture: no horse form, the plants bought coal at home, and the plants' legs this haul pass the fleet it ran on by half again, the sectors having legs too
+  - L585 the trucks carry what they could and no more, all of it the plants': carried is the fleet, no sector is billed Haulage, the plants the fleet at the tonne's p...
+  - L589 ...the rest of the plants' legs is hired outside at the same price: Haulage's outside tonnes and bill, the plants' \"
+  - L593 ...so the plants pay their whole legs at the tonne's price, trucked or not, and their freight is their lines
+  - L596 the money conserves: the audit notes the freight paid at home, debits the outside haulage in TRADE, and the month closes
+  - L604 ...and the trade record bridges to the accounts that month, the outside haulage among the services bought abroad (TradeFoot)
 
 ## PlaytestFixCheck.java - 27 labelled assertions
 

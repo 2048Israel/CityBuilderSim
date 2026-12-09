@@ -11025,10 +11025,10 @@ Generated 2026-12-09 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 51 | `PlantFreightCheck.MONTHS_TO_COAL` | `24` | The most months a town is played past its warm-up while it waits for the plants to buy coal at home, before the fixture is called wrong. |
 | 54 | `PlantFreightCheck.TO_THE_CENT` | `1e-9` | How near two money figures that are one sum two ways must be, of the larger. |
-| 441 | `PlantFreightCheck.PLANTS_LARGEST_ASK` | `0.5` | The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the... |
-| 444 | `PlantFreightCheck.SHORT_OF_MINE` | `0.5` | The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. |
-| 451 | `PlantFreightCheck.OPENING_MONTHS` | `3` | The months 3b waits at most for its store to open after the haul: a month that orders the builders' own depot can hand it all the crews' work first (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST)... |
-| 554 | `PlantFreightCheck.FLEET_OF_PLANTS` | `0.5` | The part of the plants' standing demand section 7's fleet holds: half, so the plants' fuel alone passes what the trucks could carry (REV-PFR1 P2). |
+| 447 | `PlantFreightCheck.PLANTS_LARGEST_ASK` | `0.45` | The houses' draw in section 6's and 7's towns, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still expo... |
+| 450 | `PlantFreightCheck.SHORT_OF_MINE` | `0.5` | The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. |
+| 457 | `PlantFreightCheck.OPENING_MONTHS` | `3` | The months 3b waits at most for its store to open after the haul: a month that orders the builders' own depot can hand it all the crews' work first (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST)... |
+| 560 | `PlantFreightCheck.FLEET_OF_PLANTS` | `0.5` | The part of the plants' standing demand section 7's fleet holds: half, so the plants' fuel alone passes what the trucks could carry (REV-PFR1 P2). |
 
 ### PlaytestFixCheck.java ([map](map/PlaytestFixCheck.md))
 

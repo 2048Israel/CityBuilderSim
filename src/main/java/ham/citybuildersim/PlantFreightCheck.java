@@ -437,8 +437,14 @@ public class PlantFreightCheck {
 
     /* ---------- 6 ---------- */
 
-    /** The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,524 t against the mine's 19,087 t when written, REV-PFR1 item 2). */
-    static final double PLANTS_LARGEST_ASK = 0.5;
+    /**
+     * The houses' draw in section 6's and 7's towns, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the
+     * largest standing demand on the trucks, the mine still exporting the rest (40,524 t against the mine's 19,087 t when written, REV-PFR1 item 2).
+     * 0.45 since PW8's tariff at the cost of service, from 0.5: the town's power is about a fifth dearer at m7-m8 (6.2e-7 a kWh against 5.2e-7),
+     * the mine's coal grows 12,600 t less by m8, and at 0.5 it had no legs at the last haul (the plants 43,344 t, the mine 0 t). At 0.4 the mine's
+     * exports pass the plants' coal.
+     */
+    static final double PLANTS_LARGEST_ASK = 0.45;
 
     /** The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. */
     static final double SHORT_OF_MINE = 0.5;
