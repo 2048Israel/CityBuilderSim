@@ -11,6 +11,8 @@ import java.lang.reflect.Field;
  * founding, and the player's first move is month 13's), and a driver that only reviewed its skip's endpoint
  * could cross years without ever reviewing policy. The fixtures cause each balance directly; the last section plays through two actual
  * Januaries, saving and loading between them, and counts how often taxes really move. Every city and its slot 10 live in scratch data.
+ * Since YTR1 (folded into PW8) the player reads the treasury's own position, and a section causes the three readings that misled it:
+ * a full vault over a broke treasury, a rich fund over a treasury short of a month's cash, and the rescue's warrants struck at a floor price.
  */
 public final class GovernmentPlayerCheck {
     private static final PrintStream out = System.out;
@@ -46,10 +48,11 @@ public final class GovernmentPlayerCheck {
         field.set(g, history);
     }
 
+    /** The treasury's cash set so the player's own position (GovernmentPlayer.positionYears(), YTR1) reads the years asked. */
     private static void wealth(Game g, double years) {
         GovernmentView view = GovernmentView.of(g);
-        g.setCashForTest(years * view.annualRevenue() - view.fundCash() - view.fundHoldings() - view.vault() + view.debt());
-        same("fixture causes the requested years of wealth", GovernmentView.of(g).wealthYears(), years);
+        g.setCashForTest(years * view.annualRevenue() - view.fundCash() - GovernmentPlayer.fundHoldingsAtBook(g) + view.debt());
+        same("fixture causes the requested years of the treasury's position", GovernmentPlayer.positionYears(g), years);
     }
 
     private static void rates(Game g, double profit, double sales, double pension, double ei, int withdrawal) {
@@ -168,6 +171,68 @@ public final class GovernmentPlayerCheck {
         }
     }
 
+    /** The fund's cash set directly, as a fund that has been paid in holds it. */
+    private static void fundCash(Game g, double cash) throws ReflectiveOperationException {
+        Field field = TreasuryFund.class.getDeclaredField("cash");
+        field.setAccessible(true);
+        field.setDouble(g.getFund(), cash);
+    }
+
+    private static void treasuryPosition() throws Exception {
+        out.println("--- the player reads the treasury's own position: the vault is not its cash, the warrants not its book, and a short treasury gives nothing back (YTR1) ---");
+        double revenue = 1_000_000;
+
+        // (a) PW8's trace: a young city with its treasury broke and the vault full.
+        Game g = city("government-player-vault");
+        history(g, GovernmentView.REVENUE_MONTHS, revenue);
+        at(g, 13);
+        rates(g, .20, .10, .50, .65, 4);
+        g.getForeignAccounts().buyReserves(10 * GovernmentView.REVENUE_MONTHS * revenue);
+        g.setCashForTest(0);
+        GovernmentView view = GovernmentView.of(g);
+        check("premise: the vault holds ten years of revenue, and the government's wealth with it reads rich - " + view.vault() + " in the vault, "
+                + view.wealthYears() + " years", view.wealthYears() > GovernmentView.RICH_MIN);
+        check("premise: the treasury's cash is under a month of its spending - " + g.getCash() + " against " + g.monthOfSpending(),
+                g.getCash() < GovernmentPlayer.CASH_MONTHS * g.monthOfSpending());
+        same("the treasury's own position leaves the vault out: its cash, the fund and the debt over the year's revenue",
+                GovernmentPlayer.positionYears(g), 0);
+        GovernmentPlayer.step(g);
+        TaxPolicy tax = g.getEconomyManager().getTaxPolicy();
+        check("a broke treasury with a full vault cuts no tax - profit " + tax.getProfitTaxRate() + ", sales " + tax.getSalesTaxRate(),
+                tax.getProfitTaxRate() >= .20 && tax.getSalesTaxRate() >= .10);
+        check("...and raises no promise - pension " + tax.getPensionReplacement() + ", EI " + tax.getEiBenefitRate(),
+                tax.getPensionReplacement() <= .50 && tax.getEiBenefitRate() <= .65);
+
+        // (b) Rich by the fund, short of cash: the cushion holds every give-back.
+        Game f = city("government-player-cushion");
+        history(f, GovernmentView.REVENUE_MONTHS, revenue);
+        at(f, 13);
+        rates(f, .20, .10, .50, .65, 4);
+        fundCash(f, 10 * GovernmentView.REVENUE_MONTHS * revenue);
+        f.setCashForTest(0);
+        check("premise: the fund makes the treasury's position rich - " + GovernmentPlayer.positionYears(f) + " years",
+                GovernmentPlayer.positionYears(f) > GovernmentView.RICH_MIN);
+        check("a rich position with the treasury's cash under CASH_MONTHS of its spending moves nothing", !GovernmentPlayer.step(f));
+        levers(f, .20, .10, .50, .65, 4);
+        at(f, 25);
+        f.setCashForTest(2 * GovernmentPlayer.CASH_MONTHS * f.monthOfSpending());
+        check("the next January, with the cash past it, the same position gives back", GovernmentPlayer.step(f));
+        levers(f, .20 - GovernmentPlayer.PROFIT_STEP, .10 - GovernmentPlayer.SALES_STEP,
+                .50 + GovernmentPlayer.TRANSFER_STEP, .65 + GovernmentPlayer.TRANSFER_STEP, TreasuryFund.MAX_WITHDRAWAL_STEPS);
+
+        // (c) The rescue's warrants struck at a floor price: their mark is not the fund's book.
+        Game w = city("government-player-warrants");
+        w.run();
+        history(w, GovernmentView.REVENUE_MONTHS, revenue);
+        w.setCashForTest(0);
+        double before = GovernmentPlayer.positionYears(w), par = 1_000;
+        w.getBank().issuePreferred(par, 1e-12, 0);
+        check("premise: warrants struck at a floor price mark the government's wealth rich - " + w.fundWarrantsValue() + " of warrants, "
+                + GovernmentView.of(w).wealthYears() + " years", GovernmentView.of(w).wealthYears() > GovernmentView.RICH_MIN);
+        same("the treasury's position counts the preferred at par and the warrants at nothing",
+                GovernmentPlayer.positionYears(w), before + par / (GovernmentView.REVENUE_MONTHS * revenue));
+    }
+
     private static double rate(Game g, PolicyDates.Lever lever) {
         TaxPolicy tax = g.getEconomyManager().getTaxPolicy();
         return switch (lever) {
@@ -188,7 +253,7 @@ public final class GovernmentPlayerCheck {
         LongPlaytest.run(g, 12);
         check("the fixture crosses a January with measurable wealth above the band",
                 CityCalendar.yearOf(g.getMonth()) > CityCalendar.yearOf(before)
-                        && GovernmentView.of(g).wealthYears() > GovernmentView.RICH_MIN);
+                        && GovernmentPlayer.positionYears(g) > GovernmentView.RICH_MIN);
         levers(g, .25, .10, .50, .65, 0);
     }
 
@@ -205,7 +270,7 @@ public final class GovernmentPlayerCheck {
         int changes = 0;
         LongPlaytest.runPlayer(g, 12);
         same("the first twelve-month skip finishes in January", g.getMonth(), 13);
-        check("the played city really is above the band", GovernmentView.of(g).wealthYears() > GovernmentView.RICH_MIN);
+        check("the played city really is above the band", GovernmentPlayer.positionYears(g) > GovernmentView.RICH_MIN);
         if (Math.abs(g.getEconomyManager().getTaxPolicy().getProfitTaxRate() - (.25 - GovernmentPlayer.PROFIT_STEP)) < 1e-10) changes++;
         same("one annual tax move inside the first long skip", changes, 1);
         check("the scratch January save succeeds", g.saveGame(10, "Government player scratch").ok);
@@ -229,6 +294,7 @@ public final class GovernmentPlayerCheck {
                 directionsAndCaps();
                 calendarAndBoundaries();
                 openFromFounding();
+                treasuryPosition();
                 fixtureRunnerKeepsPolicy();
                 skipsAndReload();
             } finally {

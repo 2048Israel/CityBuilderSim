@@ -372,7 +372,19 @@ public class HouseholdAccounts {
 
         assign(wages, wageTax, rent, shopping, contributions, pensions, healthcare,
                 tuition, interest, population, workforce, jobsFilled);
-        cumulativeSaving += getNetSaving();
+        // ...all of the month but the homes' power, which the settlement bills after this (PW8, REV-PW8 P1-2): accruePower() takes it there.
+        cumulativeSaving += getDisposableIncome() + foodAssistance - spendingBeforePower();
+    }
+
+    /**
+     * The month's homes' power, taken off the running saving once the settlement has billed it (PW8, REV-PW8 P1-2). update() runs
+     * before the settlement replaces last month's bill, so the saving took the bill a month late: the first one never, and a save
+     * carried a running total one bill behind the statements. The live month only, right after the settlement; nothing billed takes
+     * nothing, so a city with no power line accrues to the bit what it did.
+     */
+    public void accruePower() {
+        double power = getPower();
+        if (power > 0) cumulativeSaving -= power;
     }
 
     /**
@@ -464,9 +476,18 @@ public class HouseholdAccounts {
      * were paying school fees out of savings they did not have.
      */
     public double getSpending() {
+        double spending = spendingBeforePower();
+        // ...and the power of the homes the households live in (PW8, HomePower), the same way: none adds nothing.
+        double power = getPower();
+        return power > 0 ? spending + power : spending;
+    }
+
+    /** Everything that leaves a household in a month but its homes' power, which the settlement bills (accruePower()). */
+    private double spendingBeforePower() {
         double spending = rent + shopping + healthcare + tuition + fares + fuel + interest + accountFees;
         // ...and the homes' lamp oil and coal (R0c), added only when there is one: with none this is the old sum to the bit.
-        return homeFuel > 0 ? spending + homeFuel : spending;
+        if (homeFuel > 0) spending += homeFuel;
+        return spending;
     }
 
     /** Income less tax less everything paid out, and the food assistance in (0.7.43). Negative means living beyond it. */
@@ -576,6 +597,17 @@ public class HouseholdAccounts {
     public void setTypedParking(java.util.function.IntToDoubleFunction parking) { typedParking=parking; }
     /** ...and what the row's households paid for their bays this month (UX20: a tier's flow), nothing where none is leased or it is not a number. */
     public double getRowParking(int row) { double p = typedParking.applyAsDouble(row); return p > 0 ? p : 0; }
+    /** PW8: the row's total power bill in a live city (the homes its households live in); a bare accounts fixture pays none. */
+    private java.util.function.IntToDoubleFunction typedPower = r -> 0;
+    public void setTypedPower(java.util.function.IntToDoubleFunction power) { typedPower=power; }
+    /** ...and what the row's households paid the utility for their homes' power this month, nothing where none is billed or it is not a number. */
+    public double getRowPower(int row) { double p = typedPower.applyAsDouble(row); return p > 0 ? p : 0; }
+    /** ...and the rows' sum. */
+    public double getPower() {
+        double total = 0;
+        for (int r = 0; r < Household.ROWS; r++) total += getRowPower(r);
+        return total;
+    }
     private final double[] rowShopping  = new double[ROWS];
     private final double[] rowPeople    = new double[ROWS];
     private final double[] rowHouseholds = new double[ROWS];
@@ -1148,6 +1180,9 @@ public class HouseholdAccounts {
         // ...and the bays its households lease (RES4), one household's share of the row's, only when the row paid any: the old sum to the bit otherwise.
         double parking = rowHouseholds[t] > 0 ? typedParking.applyAsDouble(t) / rowHouseholds[t] : 0;
         if (parking > 0) feesDue += parking;
+        // ...and the homes' power (PW8), one household's share of the row's bill to the utility, only when the row paid any: the old sum to the bit otherwise.
+        double power = rowHouseholds[t] > 0 ? getRowPower(t) / rowHouseholds[t] : 0;
+        if (power > 0) feesDue += power;
         double shop = people * shoppingPerHead();
 
         return new Statement(homes, people, income, tax, rentDue, feesDue, shop,
@@ -1205,23 +1240,24 @@ public class HouseholdAccounts {
     }
 
     /**
-     * What one household's fees are made of (UX20, docs/queue/UX20.md 7): the seven parts statementFor() adds
+     * What one household's fees are made of (UX20, docs/queue/UX20.md 7): the eight parts statementFor() adds
      * into {@link Statement#fees()}, each from the same per-unit rate it charges. All in the game's thousands.
      *
      * <p>WHY. The opened statement printed five of them (care and school, the fares, the fuel to work, the interest,
      * the bank's fee) and statementFor() charges seven: the homes' lamp oil and coal (R0c) and the bays the
      * households lease (RES4) were in the fees and on no line, so the big city's unskilled single adult's lines left
-     * $142.4k over a printed $139k (UX19A's CHECK). The screen worked the five out itself; it reads the seven here.
+     * $142.4k over a printed $139k (UX19A's CHECK). The screen worked the five out itself; it reads the parts here.
+     * PW8 made the eighth: the homes' power, one household's share of the row's bill to the utility.
      */
     public record FeeParts(double careAndSchool, double fares, double fuel, double interest, double bankFees,
-                           double homeFuel, double parking) {
+                           double homeFuel, double parking, double power) {
         /** The parts together: statementFor()'s fees, within the rounding of adding them in another order. */
-        public double total() { return careAndSchool + fares + fuel + interest + bankFees + homeFuel + parking; }
+        public double total() { return careAndSchool + fares + fuel + interest + bankFees + homeFuel + parking + power; }
     }
 
     /**
      * One household's fees by part, for a shape at a tier: statementFor()'s divisions, the same rates and the same
-     * conditions (the homes' fuel only when its row paid any, the bays only when they cost anything), nothing new
+     * conditions (the homes' fuel only when its row paid any, the bays and the power only when they cost anything), nothing new
      * allocated. Changes nothing: statementFor() is as it was, and this reads what it reads.
      */
     public FeeParts feePartsFor(FamilyStructure shape, PayTier tier) {
@@ -1230,8 +1266,10 @@ public class HouseholdAccounts {
         double homes = rowHouseholds[t];
         double homeFuel = rowHomeFuel[t] > 0 ? rowHomeFuelPerDoor(t) : 0;
         double parking = rowHouseholds[t] > 0 ? typedParking.applyAsDouble(t) / rowHouseholds[t] : 0;
+        double power = rowHouseholds[t] > 0 ? getRowPower(t) / rowHouseholds[t] : 0;
         return new FeeParts(people * careAndSchoolPerHead(), people * rowFaresPerHead(t), people * rowFuelPerHead(t),
-                homes > 0 ? rowInterest[t] / homes : 0, homes > 0 ? rowAccountFees[t] / homes : 0, homeFuel, parking > 0 ? parking : 0);
+                homes > 0 ? rowInterest[t] / homes : 0, homes > 0 ? rowAccountFees[t] / homes : 0, homeFuel, parking > 0 ? parking : 0,
+                power > 0 ? power : 0);
     }
 
     public double getRowWages(int row)      { return rowWages[row]; }
@@ -1505,12 +1543,12 @@ public class HouseholdAccounts {
 
     /**
      * What a tier row has left after every charge a household's statement makes (statementFor()'s fees, UX20):
-     * getRowSaving() less the fuel to work, the fares, the homes' fuel and the parking bays, which getRowSpending()
+     * getRowSaving() less the fuel to work, the fares, the homes' fuel, the parking bays and the homes' power (PW8), which getRowSpending()
      * was written before. Household money's "every household" row and the tier's flow (HouseholdFlow.ofTier) read
      * it; the month does not (Game.burialShare() reads getRowSaving()). Reads; changes nothing.
      */
     public double getRowLeftOver(int row) {
-        return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row);
+        return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row) - getRowPower(row);
     }
 
     /** One household's share of getRowLeftOver(): the row's left over over its households, 0 for a row with none (UX20: the "every household" row's cell). Reads; changes nothing. */

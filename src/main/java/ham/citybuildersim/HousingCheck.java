@@ -62,6 +62,11 @@ package ham.citybuildersim;
  *      capacity the plan orders the margin, counts homes on site once,
  *      and stops at that margin, both before and after they finish.
  *
+ *   8. A NEW HOME CLEARS ITS TENANT'S WHOLE COST (PW8). The hurdle is the carry
+ *      and the power, times the margin, cleared by the rent and the tenants' bill;
+ *      the old hurdle's rent is refused, as main's hurdle refused it, and the
+ *      old hurdle builds it (aHomeClearsItsTenantsWholeCost()'s list).
+ *
  * @author Jerus
  */
 public class HousingCheck {
@@ -835,6 +840,7 @@ public class HousingCheck {
         aClosedHomesDebtIsTheLandlordsLoss();
         homesKeepHeadroomOverDemand();
         anExactPackingLeavesNobody();
+        aHomeClearsItsTenantsWholeCost();
 
         System.out.println(fails == 0
                 ? "\nEvery door, every household and every dollar of rent is accounted for."
@@ -845,11 +851,16 @@ public class HousingCheck {
 
     /** Current-cost supply asks for this scratch staffing contrast, never paid rents. */
     static void staffingQuotes(Game game, BuildingsTemplate[] offered, double carryShare) {
+        quotesAt(game, offered, t -> game.getEconomyManager().housingBuildHurdle(t) * carryShare);
+    }
+
+    /** Asks on the offered unbuilt forms that let a whole block for {@code rent} of it, each door its cost weight's share. */
+    static void quotesAt(Game game, BuildingsTemplate[] offered, java.util.function.ToDoubleFunction<BuildingsTemplate> rent) {
         HousingMarket market = game.getSectors().realEstate().housingMarket();
         HousingMarket.State quoted = market.forSave();
         for (BuildingsTemplate t : offered) {
             HousingRecipe recipe = t.getHousingRecipe();
-            double gross = game.getEconomyManager().housingBuildHurdle(t) * carryShare;
+            double gross = rent.applyAsDouble(t);
             for (var dwelling : recipe.mix()) {
                 for (HousingMarket.ClassState c : quoted.classes) {
                     if (c.recipe == t.getId() && c.dwelling.equals(dwelling.id())) {
@@ -947,6 +958,142 @@ public class HousingCheck {
         assertTrue("nothing more is ordered at the completed margin", !re.plan(plans, g).build);
         built.addStack(house, 1, true);
         assertTrue("nothing is ordered above the margin", !re.plan(plans, g).build);
+    }
+
+    /** How near two money figures that are one must be, of the larger: the rounding of a sum of leases, far under any real difference. */
+    static final double REL = 1e-9;
+
+    static void isClose(String label, double actual, double expected) {
+        boolean ok = Math.abs(actual - expected) <= REL * Math.max(Math.abs(actual), Math.abs(expected));
+        assertTrue(label + (ok ? "" : String.format(" (%,.9f against %,.9f)", actual, expected)), ok);
+    }
+
+    /*
+     * 8. A NEW HOME CLEARS ITS TENANT'S WHOLE COST (PW8, the orchestrator's call of 2026-12-08 20:44). The households pay their homes'
+     * power to the utility, so the landlord's carry lost it; and the carry was also the build hurdle, so a block whose rent cleared
+     * the power-free carry and the margin was built though its tenants, rent and bill together, paid less than main's hurdle asked.
+     * Real Estate overbuilt the young city (the 80's trace: home capacity 1.43x main's at m240, 29-35% empty in months 240-360
+     * against main's 16-21%). The hurdle is now the carry and the power, times the margin, and the rent clears it with the tenants'
+     * bill: what a developer underwrites, occupancy gross of utilities (HUD's Fair Market Rents and the LIHTC cap are gross rents).
+     * The section causes the young city HD1's section does, two blocks unbuilt and the coal plant's tariff struck, and asks:
+     *   (a) the hurdle is (the carry + its power) x (1 + BUILD_MARGIN), the tenants' bill a block's power at the electrified share;
+     *   (b) quoted at the old hurdle, rent alone at the power-free carry and the margin, the landlords refuse the block, as main's
+     *       hurdle (its carry held the power) did, and with the old hurdle switched back the same city builds it: red with it;
+     *   (c) quoted at the hurdle less the bill, the rent and the bill make the hurdle and they build: no underbuild either;
+     *   (d) the market's own unbuilt quote is (the carry + the power) x (1 + BUILD_MARGIN) less the bill, door by door, so a
+     *       block let in full at it makes the hurdle with its tenants' bill.
+     */
+    static void aHomeClearsItsTenantsWholeCost() {
+        System.out.println("\n--- a new home clears its tenant's whole cost, the rent and the power bill (PW8) ---");
+        Game city = new Game(GameFiles.scratch("housing-whole-cost"));
+        city.run();
+        // HD1's young city, the same orders and the same two years: jobs for more people than there are beds, two blocks unbuilt.
+        city.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
+        legacyHousingMenu(city);
+        ham.citybuildersim.sectors.RealEstate landlords = city.getSectors().realEstate();
+        landlords.homeMarket().setHouseholdBuying(false);
+        city.getGovernmentInvestor().spend(-4_000_000);
+        city.getLandManager().setOwnedSqFt(city.getLandManager().getOwnedSqFt() + 200_000_000L);
+        city.getBusinessInvestment().holdSector(landlords.key());
+        for (String[] o : new String[][] {
+                {"House", "12"}, {"Convenience Store", "14"}, {"Construction Depot", "4"},
+                {"Coal Power Plant", "2"}, {"Water Treatment Plant", "2"}, {"Paved Road", "10"} }) {
+            city.buildStack(template(city, o[0]), Integer.parseInt(o[1]), true);
+        }
+        city.simulateMonths(24);
+        city.getBuildingManager().setConstructionMaterials(0);
+        city.getBusinessInvestment().releaseSector(landlords.key());
+        EconomyManager em = city.getEconomyManager();
+        BuildingsTemplate house = template(city, "House");
+        BuildingsTemplate[] blocks = {template(city, "Studio Apartments"), template(city, "Low-Rise Apartments")};
+        java.util.Set<Integer> menu = new java.util.HashSet<>();
+        for (var t : city.getBuildingManager().getKnownTemplates()) menu.add(t.getId());
+        city.getBuildingManager().setTemplateKnown(t -> menu.contains(t.getId()) && t.getId() != house.getId());
+        HousingMarket market = landlords.housingMarket();
+        HousingMarket.State kept = market.forSave();
+        double margin = 1 + ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN;
+        double tariff = city.getHomePower().rateCase().tariff(), lit = em.homesElectrifiedShare();
+        try {
+            assertTrue("fixture: jobs for more people than there are beds, and the housing market clears",
+                    city.getPopulationManager().getTotalJobs() * 2.25 > city.getHouseholdCapacity() && market.active());
+            assertTrue("fixture: both blocks are unbuilt, with no sitting tenant's rent to change",
+                    kept.classes.stream().filter(c -> c.recipe == blocks[0].getId() || c.recipe == blocks[1].getId())
+                            .allMatch(c -> c.homes == 0 && c.occupied == 0)
+                    && kept.pipeline.stream().noneMatch(o -> o.key().recipe() == blocks[0].getId() || o.key().recipe() == blocks[1].getId()));
+            System.out.printf("   the homes' tariff %.6g a kWh, %.0f%% of the homes on the grid%n", tariff, lit * 100);
+            assertTrue("fixture: the coal plant's tariff is struck and the homes are on the grid", tariff > 0 && lit > 0);
+
+            /* (a) the hurdle and the bill */
+            for (BuildingsTemplate t : blocks) {
+                EconomyManager.CarryParts p = em.housingCarryParts(t);
+                assertTrue("(a) fixture: a " + t.getName() + " draws power at the tariff, and has a carry besides", p.power() > 0 && p.total() > 0);
+                isClose("(a) a " + t.getName() + "'s hurdle is (its carry + its power) x (1 + BUILD_MARGIN)", em.housingBuildHurdle(t), (p.total() + p.power()) * margin);
+                isClose("(a) ...its tenants' bill is its power at the electrified share", em.housingTenantsBill(t), p.power() * lit);
+            }
+            isClose("(a) a tenant pays a kW the tariff a kWh x the month's hours x the electrified share", em.homesBillPerKw(), tariff * PowerDispatch.MONTH_HOURS * lit);
+
+            /* (b) the old hurdle's rent: the power-free carry and the margin */
+            quotesAt(city, blocks, t -> em.housingCarry(t) * margin);
+            var atOld = landlords.forecast();
+            for (BuildingsTemplate t : blocks) {
+                var take = atOld.take(t, 1);
+                isClose("(b) fixture: a " + t.getName() + " lets in full for the old hurdle, its power-free carry x the margin", take.rent(), em.housingCarry(t) * margin);
+                isClose("(b) ...and its tenants' bill is the block's", take.bill(), em.housingTenantsBill(t));
+                assertTrue("(b) ...the rent and the bill fall short of its whole cost, as the rent alone fell short of main's hurdle",
+                        take.gross() < em.housingBuildHurdle(t) && atOld.quantityNeeded(t) > 0);
+            }
+            BusinessInvestment.Decision refused = landlords.plan(city.getBusinessInvestment(), city);
+            System.out.println("   " + refused.reason);
+            assertTrue("(b) the landlords refuse a block whose tenants cannot pay its whole cost, as main's hurdle refused it",
+                    !refused.build && refused.reason.contains("rent does not cover"));
+            BusinessInvestment.Decision overbuilt;
+            em.setTenantsWholeCost(false);
+            try {
+                overbuilt = landlords.plan(city.getBusinessInvestment(), city);
+            } finally {
+                em.setTenantsWholeCost(true);
+            }
+            System.out.println("   with the old hurdle: " + overbuilt.reason
+                    + (overbuilt.template == null ? "" : " -> " + overbuilt.quantity + " x " + overbuilt.template.getName()));
+            assertTrue("(b) ...where the old hurdle, the power out of the carry and the bill uncounted, builds it: the young city's overbuild",
+                    overbuilt.build && overbuilt.quantity > 0);
+
+            /* (c) the hurdle less the bill: the rent and the bill make the hurdle */
+            quotesAt(city, blocks, t -> em.housingBuildHurdle(t) - em.housingTenantsBill(t));
+            var atWhole = landlords.forecast();
+            for (BuildingsTemplate t : blocks) {
+                isClose("(c) fixture: a " + t.getName() + "'s rent and its tenants' bill make its hurdle", atWhole.take(t, 1).gross(), em.housingBuildHurdle(t));
+            }
+            BusinessInvestment.Decision built = landlords.plan(city.getBusinessInvestment(), city);
+            System.out.println("   " + built.reason + (built.template == null ? "" : " -> " + built.quantity + " x " + built.template.getName()));
+            assertTrue("(c) ...and the landlords build it at a rent the bill below main's hurdle: the tenant pays the bill to the utility",
+                    built.build && built.quantity > 0);
+
+            /* (d) the market's own unbuilt quote */
+            market.reset();
+            market.clear(city, java.util.List.of());
+            for (BuildingsTemplate t : blocks) {
+                HousingRecipe recipe = t.getHousingRecipe();
+                double power = 0, rent = 0, bill = 0;
+                boolean each = true;
+                for (HousingMarket.ClassState c : market.classes()) {
+                    if (c.recipe != t.getId()) continue;
+                    int count = recipe.mix().stream().filter(d -> d.id().equals(c.dwelling)).findFirst().orElseThrow().count();
+                    double anchor = c.capital * ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD / 12;
+                    each &= Math.abs(c.ask - Math.max(anchor, (c.carry + c.power) * margin - c.bill)) <= REL * c.ask
+                            && Math.abs(c.bill - c.power * lit) <= REL * Math.max(c.bill, 1e-300);
+                    power += c.power * count;
+                    rent += c.ask * count;
+                    bill += c.bill * count;
+                }
+                assertTrue("(d) each unbuilt " + t.getName() + " door asks max(its gross yield, (its carry + its power) x (1 + BUILD_MARGIN) - its bill)", each);
+                isClose("(d) ...its doors' power is the block's", power, em.housingCarryParts(t).power());
+                assertTrue("(d) ...so a block let in full at its quote makes the hurdle with its tenants' bill", rent + bill >= em.housingBuildHurdle(t) * (1 - REL));
+            }
+        } finally {
+            market.restore(kept, city.getBuildingManager());
+            city.getBuildingManager().setTemplateKnown(t -> menu.contains(t.getId()));
+        }
     }
 
     static BuildingsTemplate template(Game game, String name) {

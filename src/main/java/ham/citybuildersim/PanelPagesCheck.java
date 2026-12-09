@@ -2509,15 +2509,16 @@ public class PanelPagesCheck {
         return out;
     }
 
-    /** The seven fee parts of a statement, by the line each is printed as, from HouseholdAccounts.feePartsFor(); the care and school fees are always a line, the others when they cost anything. */
+    /** The eight fee parts of a statement (the homes' power the eighth since PW8, 2026-12-08), by the line each is printed as, from HouseholdAccounts.feePartsFor(); the care and school fees are always a line, the others when they cost anything. */
     static List<Object[]> feeLines(HouseholdAccounts.FeeParts f) {
         return List.of(new Object[] {"Fuel for the drive to work", f.fuel(), false}, new Object[] {"Transit fares", f.fares(), false},
             new Object[] {"Healthcare and school fees", f.careAndSchool(), true}, new Object[] {"Bank fees", f.bankFees(), false},
             new Object[] {"Interest on what they owe", f.interest(), false}, new Object[] {"Lamp oil and coal for the home", f.homeFuel(), false},
-            new Object[] {"Parking bays they lease", f.parking(), false});
+            new Object[] {"Parking bays they lease", f.parking(), false},
+            new Object[] {"Power for the home", f.power(), false});
     }
 
-    /** What a household's statement half must say of the model's HouseholdAccounts.statementFor() and feePartsFor(): every line's name and figure, the seven fee parts and what is left. */
+    /** What a household's statement half must say of the model's HouseholdAccounts.statementFor() and feePartsFor(): every line's name and figure, the eight fee parts and what is left. */
     static List<String> statementExpect(String key) throws Exception {
         String[] p = key.split(":");
         AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;

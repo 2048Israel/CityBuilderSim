@@ -672,9 +672,10 @@ public final class HomeMarket {
 
     /* ===================== the unit charges ===================== */
 
-    /** The base of a home's common fee, a month: its weight's share of the building's budget, the roof's share of the repairs, the manager's staff as billed, and the power and water. */
+    /** The base of a home's common fee, a month: its weight's share of the building's budget, the roof's share of the repairs, the manager's staff as billed, and the water. */
     private static double baseFee(Info i) {
-        return (1 - i.phi) * i.w * (COMMON_REPAIR * i.p.repairs() + i.service + i.p.power() + i.p.water());
+        // PW8: no power in it: the owner pays its home's power to the utility; heat is what the lender counts.
+        return (1 - i.phi) * i.w * (COMMON_REPAIR * i.p.repairs() + i.service + i.p.water());
     }
 
     /** ...the manager's own work in it. */
@@ -777,8 +778,9 @@ public final class HomeMarket {
      * no fee, all its other costs privately and its power as heat; a common home's fee is its weight of ONE figure per structure, the
      * common budget and the facility's carry over its receipts as last struck, with the account's and the pool's standing call or cash
      * shared by the owners' weights (carried()), and never less than nothing: what the owners are asked in all is the shared budget and
-     * the management less the parking's receipts. Its private costs are the units' own share of the repairs, its heat nothing (it is
-     * inside the fee). A recipe nobody has bought in quotes the same figure, so the first buyer underwrites the facility's deficit too.
+     * the management less the parking's receipts. Its private costs are the units' own share of the repairs, and its heat its power as a
+     * house's (PW8: the owner pays its home's power to the utility, so the fee no longer holds it and the lender counts it beside the
+     * fee). A recipe nobody has bought in quotes the same figure, so the first buyer underwrites the facility's deficit too.
      */
     public Map<Key, Charge> unitCharges(Game game) { return unitCharges(game, infos(game)); }
 
@@ -794,18 +796,20 @@ public final class HomeMarket {
         for (Info i : infos.values()) {
             double tax = i.share * i.p.tax();
             if (!i.common) {
-                double cost = (1 - i.phi) * i.w * (i.p.repairs() + i.service + i.p.power() + i.p.water());
+                // PW8: its power is the owner's own bill to the utility (HomePower), not a cost paid to Real Estate; its heat stays what the lender counts.
+                double cost = (1 - i.phi) * i.w * (i.p.repairs() + i.service + i.p.water());
                 out.put(i.key, new Charge(tax, 0, cost, (1 - i.phi) * i.w * i.p.power()));
                 continue;
             }
-            out.put(i.key, new Charge(tax, Math.max(0, baseFee(i) + i.w * call.get(i.key.recipe())), (1 - i.phi) * i.w * (1 - COMMON_REPAIR) * i.p.repairs(), 0));
+            out.put(i.key, new Charge(tax, Math.max(0, baseFee(i) + i.w * call.get(i.key.recipe())), (1 - i.phi) * i.w * (1 - COMMON_REPAIR) * i.p.repairs(),
+                    (1 - i.phi) * i.w * i.p.power()));
         }
         return out;
     }
 
     /** The manager's own work in a class's private cost, of it: a freehold home's staff, if its building has any; a common home's is all in the fee. */
     private static double serviceShare(Info i) {
-        double all = i.p.repairs() + i.service + i.p.power() + i.p.water();
+        double all = i.p.repairs() + i.service + i.p.water();   // PW8: the cost paid has no power in it
         return i.common || !(all > 0) ? 0 : i.service / all;
     }
 

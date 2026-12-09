@@ -537,6 +537,7 @@ public class SectorPictureCheck {
 
     static void everyFigure(List<City> cities) {
         section(3, "every figure is the model's: feeds, takers, fills, appraisals and runs");
+        boolean storeGap = false;
         for (City c : cities) {
             cityNow = c.name();
             Game g = c.game();
@@ -703,19 +704,30 @@ public class SectorPictureCheck {
             report(c.name() + ": ...and its count standing and on site is the building manager's", counts.length() == 0, why(counts));
             report(c.name() + ": a fresh draw weighs exactly its shown kinds, each built (unbuilt goods kinds: " + unbuilt + ")",
                     unbuilt > 0 && weighed.length() == 0, why(weighed));
-            storeRecordFixture(c);
+            storeGap |= storeRecordFixture(c);
         }
+        report("the store-gap fixture was caused: a city had a drawn goods feed with named home sellers", storeGap, storeGap ? "" : "no city had one");
     }
 
-    /** Cause the seller-only record to exceed the buyer's row: the store bands must count the units the home parts carry. */
-    static void storeRecordFixture(City c) {
+    /**
+     * Cause the seller-only record to exceed the buyer's row: the store bands must count the units the home parts carry. True when this
+     * city had a drawn goods feed with named home sellers to cause it on; everyFigure() asserts that one city did.
+     */
+    static boolean storeRecordFixture(City c) {
         Game g = c.game();
+        int goodsViews = 0, goodsFeeds = 0, noRow = 0;
+        double mostNamed = 0;
+        String mostAt = "none";
         for (View v : views(c)) {
             if (!v.drawn() || v.form() != Form.GOODS) continue;
+            goodsViews++;
             for (Feed f : v.feeds()) {
                 if (f.good() == null) continue;
+                goodsFeeds++;
                 double named = homeBought(g, f.good(), v.sector().key());
                 Sector.Input row = v.sector().inputRow(f.good());
+                if (row == null) noRow++;
+                if (named > mostNamed) { mostNamed = named; mostAt = who(v) + ", " + f.name(); }
                 if (row == null || named <= 2 * SectorView.UNIT) continue;
                 double kept = row.boughtLocal;
                 View changed;
@@ -730,10 +742,15 @@ public class SectorPictureCheck {
                 report(c.name() + ": with boughtLocal half the named sellers, the goods picture still foots and its home parts hold the record",
                         changed.foot().isEmpty() && Math.abs(home - named) <= SectorView.UNIT,
                         String.format("%s, %s: boughtLocal %,.3f, record %,.3f, home %,.3f, foot %s", who(v), f.name(), named / 2, named, home, changed.foot()));
-                return;
+                return true;
             }
         }
-        report(c.name() + ": the store-gap fixture has a drawn goods feed with named home sellers", false, "none");
+        // PW8's fold: the big city's path can buy every drawn feed abroad (the 1900 playtest's city at m2400, 2 drawn goods views and 9
+        // feeds, nothing bought at home from a named seller), which a real city's works do; one city causing the gap proves the bands.
+        note(c.name() + ": no drawn goods feed with named home sellers to cause the store gap on (the other city's decides)",
+                String.format("%d drawn goods views, %d goods feeds (%d with no input row), the most bought at home from named sellers %,.3f (%s)",
+                        goodsViews, goodsFeeds, noRow, mostNamed, mostAt));
+        return false;
     }
 
     /**

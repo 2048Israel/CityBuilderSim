@@ -71,6 +71,12 @@ public class ServicesManager {
         return ownerSource == null || !t.isOwnedBySector() ? null : ownerSource.apply(t.getSector());
     }
 
+    /** The share of an unbilled home's own draw the year lets it draw (Sector.drawScale(), PW8): Real Estate's, which holds the year; 1 in a bare fixture. */
+    private double homeDrawScale(BuildingsTemplate t) {
+        Sector homes = ownerSource == null ? null : ownerSource.apply(Sectors.REAL_ESTATE);
+        return homes == null ? 1 : homes.drawScale(t);
+    }
+
     /** What a building draws from the grid at the activity the month settled (Sector.powerBought(), PL1), less the part its sector turns with steam (R0c). */
     private double gridDraw(BuildingsTemplate t) {
         Sector owner = ownerOf(t);
@@ -207,8 +213,11 @@ public class ServicesManager {
                 BuildingsTemplate::getWaterConsumption);
 
         // Sector-owned buildings are invoiced, including rental homes through
-        // Real Estate. Residents' per-person draw, city buildings and the bank
-        // remain unbilled.
+        // Real Estate, less the power of the homes the households live in,
+        // which they are billed themselves since PW8 (HomePower): the vacant
+        // doors, the estates' and leavers' homes and Real Estate's other
+        // buildings stay Real Estate's, and the homes' water. Residents'
+        // per-person draw, city buildings and the bank remain unbilled.
         //
         // The sector template replaced a hand-kept list of four categories:
         // every sector's statement charges its own buildings. RES3 includes
@@ -231,7 +240,7 @@ public class ServicesManager {
         // already occur in the billed category and must not be counted twice.
         utilitiesHandler.setHomesDraw(
                 buildingManager.getTotalDouble(
-                        t -> t.getCategory() == BuildingType.RESIDENTIAL && !BuildingsTemplate.isBilledForUtilities(t) ? t.getElectricityConsumption() : 0),
+                        t -> t.getCategory() == BuildingType.RESIDENTIAL && !BuildingsTemplate.isBilledForUtilities(t) ? t.getElectricityConsumption() * homeDrawScale(t) : 0),
                 buildingManager.getTotalDouble(
                         t -> t.getCategory() == BuildingType.RESIDENTIAL && !BuildingsTemplate.isBilledForUtilities(t) ? t.getWaterConsumption() : 0));
 

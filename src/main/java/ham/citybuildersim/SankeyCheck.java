@@ -544,7 +544,8 @@ public class SankeyCheck {
                 if ((s.left() < -CENT) != (f.node(HouseholdFlow.SHORT) != null && f.node(HouseholdFlow.LEFT) == null))
                     t.note(t.householdLeft, m + ": left() " + s.left() + " but the closing band is " + (f.node(HouseholdFlow.SHORT) != null ? "short" : "left over"));
                 HouseholdAccounts.FeeParts p = hh.feePartsFor(shape, tier);
-                double[] parts = { p.fuel(), p.fares(), p.careAndSchool(), p.bankFees(), p.interest(), p.homeFuel(), p.parking() };
+                // PW8 2026-12-08: the homes' power is a fee part of its own, the eighth (the households pay the utility for their homes' draw).
+                double[] parts = { p.fuel(), p.fares(), p.careAndSchool(), p.bankFees(), p.interest(), p.homeFuel(), p.parking(), p.power() };
                 double drawn = 0;
                 for (int i = 0; i < parts.length; i++) {
                     String key = HouseholdFlow.FEE_PARTS.get(i);
@@ -563,11 +564,12 @@ public class SankeyCheck {
             Sankey f = HouseholdFlow.ofTier(hh, row);
             common(f, m + " tier", t);
             double want = hh.getRowDisposable(row) + hh.getRowFoodAssistance(row) - hh.getRowSpending(row)
-                    - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row);
+                    - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row)
+                    - hh.getRowPower(row);   // PW8 2026-12-08: the homes' power is a charge on the row's statement
             if (Math.abs(HouseholdFlow.left(f) - want) > CENT) t.note(t.tierLeft, m + ": flow " + HouseholdFlow.left(f) + " vs rows " + want);
             if (Math.abs(hh.getRowLeftOver(row) - want) > CENT) t.note(t.tierLeft, m + ": getRowLeftOver() " + hh.getRowLeftOver(row) + " vs rows " + want);
             double[] parts = { hh.getRowFuel(row), hh.getRowFares(row), hh.getRowHealthcare(row) + hh.getRowTuition(row), hh.getRowAccountFees(row),
-                    hh.getRowInterest(row), hh.getRowHomeFuel(row), hh.getRowParking(row) };
+                    hh.getRowInterest(row), hh.getRowHomeFuel(row), hh.getRowParking(row), hh.getRowPower(row) };   // PW8: the power, the eighth part
             double drawn = 0;
             for (int i = 0; i < parts.length; i++) {
                 String key = HouseholdFlow.FEE_PARTS.get(i);

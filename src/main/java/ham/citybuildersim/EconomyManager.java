@@ -233,25 +233,72 @@ public class EconomyManager {
     /** What the sectors are currently running at, for the harnesses. */
     public double getHealthRatio() { return sectors.retail().getHealthRatio(); }
 
+    /** The kW of the households' homes the grid lights (HomePower.electrifiedKw()), which they pay for and Real Estate does not; 0 until the game wires it (PW8). */
+    private java.util.function.DoubleSupplier householdsHomesKw = () -> 0;
+
+    public void setHouseholdsHomesKw(java.util.function.DoubleSupplier kw) { householdsHomesKw = kw == null ? () -> 0 : kw; }
+
+    /** The homes' tariff, city money a kWh delivered (HomePower.rateCase(), PW8): what a home's power is valued at in its carry; 0 until the game wires it. */
+    private java.util.function.DoubleSupplier homesTariff = () -> 0;
+
+    public void setHomesTariff(java.util.function.DoubleSupplier perKwh) { homesTariff = perKwh == null ? () -> 0 : perKwh; }
+
+    /** The share of the households' homes the grid lights (HomePower.electrifiedShare(), PW8): the share of a home's power its tenant pays the utility; 1 until the game wires it. */
+    private java.util.function.DoubleSupplier homesElectrified = () -> 1;
+
+    public void setHomesElectrifiedShare(java.util.function.DoubleSupplier share) { homesElectrified = share == null ? () -> 1 : share; }
+
+    /** The share of a home's power its tenant pays the utility, the homes the grid lights: 0 to 1, the nearest end outside it, 0 for not a number (HomePower.measure()'s rule). */
+    public double homesElectrifiedShare() {
+        double s = homesElectrified.getAsDouble();
+        return Double.isFinite(s) ? Math.max(0, Math.min(1, s)) : 0;
+    }
+
+    /**
+     * Whether a new home is held to the tenant's whole cost of it (housingBuildHurdle(), PW8): true in every game. A check's or a probe's
+     * switch, as Game.setOrderGate() is: false puts back the hurdle PW8 first shipped, the carry alone against the rent alone, the
+     * counterfactual the young city's overbuild was traced on. Not saved: nothing in the game sets it.
+     */
+    private boolean tenantsWholeCost = true;
+
+    /** A check's or a probe's: see tenantsWholeCost. Nothing in the game calls it. */
+    public void setTenantsWholeCost(boolean on) { tenantsWholeCost = on; }
+
+    /** Whether a new home is held to its tenant's whole cost: true unless a check or a probe said otherwise. */
+    public boolean tenantsWholeCost() { return tenantsWholeCost; }
+
     /**
      * Every sector's draw, off its own buildings. Billed to the sectors that
      * draw it, water exactly as power is.
      *
-     * Rental homes are billed to Real Estate once, like its other operating
-     * costs. Tenants pay their actual lease bill and no separate utility
-     * invoice. Buildings owned by the city or the bank remain unbilled here.
+     * Rental homes are billed to Real Estate like its other operating costs,
+     * less the power of the homes the households live in: since PW8 their
+     * households pay that to the utility themselves (HomePower), so it leaves
+     * Real Estate's draw by the kW the households' homes were measured at.
+     * The vacant doors, the estates' and leavers' homes and Real Estate's
+     * other buildings stay Real Estate's, and so does the homes' water.
+     * Buildings owned by the city or the bank remain unbilled here.
      */
     public void setElectricityConsumption() {
+        // Read once: the measure walks the leases and the homes held (PW8).
+        double homesKw = Math.max(0, householdsHomesKw.getAsDouble());
         for (Sector s : sectors.all()) {
             // ...each building's draw past the power it makes itself, and beside it what it makes past its
             // draw, sold to the grid (0.7.112, batch I2; Sector, THE POWER ITS WORKS MAKE THEMSELVES), at the activity the month settled (PL1).
             double kw = buildingManager.totalBySector(s.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? s.powerBought(t) : 0);
+            double atRun = buildingManager.totalBySector(s.key(),
+                    t -> BuildingsTemplate.isBilledForUtilities(t) ? s.plannedPowerBought(t) : 0);
+            // PW8: the households' homes pay their own power, the share the grid lights, so it is not Real Estate's (the other sectors have no
+            // such home); the lamp-lit share stays Real Estate's, billed to it as on main, so no kW served goes unbilled (REV-PW8 P1-1).
+            if (sectors.realEstate().key().equals(s.key())) {
+                kw = Math.max(0, kw - homesKw);
+                atRun = Math.max(0, atRun - homesKw);
+            }
             s.setElectricityConsumption(kw);
             s.setPowerSurplus(buildingManager.totalBySector(s.key(),
                     t -> BuildingsTemplate.isBilledForUtilities(t) ? s.powerSold(t) : 0));
             // ...the draw of the run its line is costed at, no order cutting it (PL1; Sector.getElectricityCostAtRun()).
-            s.setElectricityAtRun(buildingManager.totalBySector(s.key(),
-                    t -> BuildingsTemplate.isBilledForUtilities(t) ? s.plannedPowerBought(t) : 0));
+            s.setElectricityAtRun(atRun);
             // ...and the share of that draw its Heavy Industry and Mining buildings take at high voltage (PW1; Sector.getElectricityCost()).
             double hvKw = buildingManager.totalBySector(s.key(),
                     t -> BuildingsTemplate.isBilledForUtilities(t) && BuildingsTemplate.isHighVoltage(t) ? s.powerBought(t) : 0);
@@ -592,9 +639,50 @@ public class EconomyManager {
      * servicesItsOwnDebt()'s for a loan, and for a landlord's mortgage since
      * 0.7.11 the debt coverage on housingCarry() - and asking it twice
      * answered no both times.
+     *
+     * THE TENANT'S WHOLE COST OF THE HOME (PW8, the orchestrator's call on
+     * the young city's lag, 2026-12-08). The margin is struck on the carry
+     * and the home's power (housingCarryParts().power(), its draw at the
+     * homes' tariff), and a new block clears it on its rent and the power
+     * bill its tenants pay the utility together (housingTenantsBill(),
+     * HousingMarket.Forecast.take()). A developer underwrites on what a
+     * tenant can pay to live there, gross of utilities: HUD's Fair Market
+     * Rents are gross rents, the shelter rent plus every tenant-paid utility
+     * but the telephone, television and internet (huduser.gov, the FMR
+     * overview), and a tax-credit home's rent limit is a gross rent with
+     * the utility allowance in it, the landlord's rent the limit less what
+     * the tenant pays the utility (26 U.S.C. 42(g)(2)(B)(ii), 26 CFR
+     * 1.42-10). The rent floor and the lender's net operating income stay
+     * without the power: those are the landlord's own costs. WHY: PW8 took
+     * the power out of the carry when the tenant began to pay it, and with
+     * it out of the hurdle, so a block cleared on its rent alone what it had
+     * cleared on its rent and its power. Real Estate built the young city
+     * ahead of its people: home capacity 1.43x main's at month 240, and
+     * 29-35% of its homes empty in months 240-360 against main's 16-21%
+     * (the lag's trace, 8 seeds, PW8-notes 10).
      */
     public double housingBuildHurdle(BuildingsTemplate t) {
-        return housingCarry(t) * (1 + ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN);
+        if (!tenantsWholeCost) return housingCarry(t) * (1 + ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN);
+        CarryParts p = housingCarryParts(t);
+        return (p.total() + p.power()) * (1 + ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN);
+    }
+
+    /**
+     * What the tenants of one of these, every door let, pay the utility a month for its power: the carry's power part at the share of
+     * the homes the grid lights (the lamp-lit share's power is Real Estate's own, setElectricityConsumption()). What a new
+     * block's rent is cleared with against housingBuildHurdle(); 0 while a check or a probe holds the old hurdle (tenantsWholeCost).
+     */
+    public double housingTenantsBill(BuildingsTemplate t) {
+        return tenantsWholeCost ? housingCarryParts(t).power() * homesElectrifiedShare() : 0;
+    }
+
+    /**
+     * What a door's tenant pays the utility a month for a kW of its home's draw, the year's mean month at the homes' tariff and the
+     * share the grid lights: housingTenantsBill() a kW, for the doors a forecast lets (HousingMarket.Forecast.take()). 0 while a check
+     * or a probe holds the old hurdle.
+     */
+    public double homesBillPerKw() {
+        return tenantsWholeCost ? homesTariff.getAsDouble() * PowerDispatch.MONTH_HOURS * homesElectrifiedShare() : 0;
     }
 
     /**
@@ -612,10 +700,11 @@ public class EconomyManager {
     /**
      * housingCarry()'s five parts (HO1), so that what an owner reimburses Real Estate at cost - the repairs, the staff, the power and the
      * water - and what it pays the treasury itself, the property tax, can be told apart. total() adds them in the order housingCarry() always
-     * did, so the sum is the same to the bit.
+     * did, less the power: the tenant pays its own power since PW8 (HomePower), so it is no part of what a home costs to hold, and power()
+     * stays for the readers of the draw (the heat the lender counts), at the homes' tariff (RateCase), what the home is billed at.
      */
     public record CarryParts(double repairs, double tax, double payroll, double power, double water) {
-        public double total() { return repairs + tax + payroll + power + water; }
+        public double total() { return repairs + tax + payroll + water; }
     }
 
     /** housingCarry()'s parts for one template: all nothing for a null one, a bare economy, or a template with no value. */
@@ -638,7 +727,9 @@ public class EconomyManager {
         for(JobType job:JobType.values())if(job.ordinal()<wageRates.length)payroll+=t.getJobs(job)*wageRates[job.ordinal()];
         return new CarryParts(repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12,
                 full * monthlyPropertyRate, payroll,
-                t.getElectricityConsumption()*getPowerPriceFor(t),
+                // ...the power at the homes' tariff a kW of the year's mean (PW8): what the home pays the utility, the heat its lender counts,
+                // on the draw the year lets it (RealEstate.drawScale(), 1 but in a city founded the 1900 way before December 2000).
+                t.getElectricityConsumption() * sectors.realEstate().drawScale(t) * homesTariff.getAsDouble() * PowerDispatch.MONTH_HOURS,
                 t.getWaterConsumption()*getPricePerWaterUnit());
     }
 
@@ -2721,7 +2812,12 @@ public class EconomyManager {
                 ? java.util.Arrays.copyOfRange(a, heldAt, heldAt + held) : null);
         int valuablesAt = heldAt + NationalAccounts.HELD.length;
         nationalAccounts.restoreValuables(a.length > valuablesAt ? a[valuablesAt] : 0);
+        // ...and the slot after it, the homes' power in C (PW8): a file without it read none, and had none.
+        nationalAccounts.restoreHomesPower(a.length > valuablesAt + 1 ? a[valuablesAt + 1] : 0);
     }
+
+    /** The homes' power the month's settlement billed, into the month's C (PW8, REV-PW8 P1-3; NationalAccounts.bookHomesPower()). */
+    public void bookHomesPower(double billed) { nationalAccounts.bookHomesPower(billed); }
 
     public double[] getNationalAccountsState() {
         double[] base = new double[] {
@@ -2743,9 +2839,10 @@ public class EconomyManager {
         };
         // ...and slots 15 on, the other goods held (0.7.58), in HELD's order.
         double[] held = nationalAccounts.getLastHeldUnits();
-        double[] out = java.util.Arrays.copyOf(base, base.length + held.length + 1);
+        double[] out = java.util.Arrays.copyOf(base, base.length + held.length + 2);
         System.arraycopy(held, 0, out, base.length, held.length);
         out[base.length + held.length] = nationalAccounts.getInvestmentValuables();
+        out[base.length + held.length + 1] = nationalAccounts.getConsumptionPower();   // PW8
         return out;
     }
 

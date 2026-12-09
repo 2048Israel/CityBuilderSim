@@ -104,7 +104,8 @@ final class AdviceValueOracle {
                 double present = g.getServicesManager().getUtilitiesHandler().getPlannedConsumption();
                 double pendingLoad = 0;
                 for (Map.Entry<BuildingsTemplate, Long> load : ready(g, loads, date).entrySet())
-                    pendingLoad += load.getValue() * (double) load.getKey().getElectricityConsumption();
+                    pendingLoad += load.getValue() * (double) load.getKey().getElectricityConsumption()
+                            * NewUnit.drawScaleIn(g, load.getKey(), date);   // a home at the year's draw when it stands (PW8)
                 double demand = present * future.scale() + pendingLoad;
                 before = new double[] {before[0], demand + (before[1] - present)};
                 after = new double[] {after[0], demand + (after[1] - present)};
@@ -155,7 +156,7 @@ final class AdviceValueOracle {
         BuildingManager bm = g.getBuildingManager();
         double demand = utility.getPlannedConsumption() * at.scale();
         if (at.months() > 0) for (Map.Entry<BuildingsTemplate, Long> e : ready(g, loads, at.months()).entrySet())
-            demand += e.getValue() * (double) NewUnit.of(g, e.getKey()).getElectricityConsumption();
+            demand += e.getValue() * NewUnit.of(g, e.getKey()).drawIn(g, at.months());
         double variable = 0, sun = PowerDispatch.solarYear(utility.latitude(), utility.trackers());
         for (BuildingsStacks stack : bm.getStacksView()) {
             BuildingsTemplate t = stack.getBuilding();
@@ -177,7 +178,7 @@ final class AdviceValueOracle {
             BuildingsTemplate t = e.getKey();
             long count = e.getValue();
             NewUnit unit = count > 0 ? NewUnit.of(g, t) : NewUnit.standing(t);
-            demand += count * unit.getElectricityConsumption();
+            demand += count * unit.drawIn(g, at.months());
             if (t.getCategory() == BuildingType.ELECTRICITY) supply += firm(utility, t, unit, count, fill, share);
         }
         supply += utility.getFoundingGridKw();

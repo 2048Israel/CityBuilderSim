@@ -142,8 +142,9 @@ public final class HousingMarketCheck {
             for(var c:market.classes())if(c.recipe==t.getId()){
                 var d=t.getHousingRecipe().mix().stream().filter(home->home.id().equals(c.dwelling)).findFirst().orElseThrow();
                 double anchor=c.capital*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
-                // RES3's unbuilt quote: the gross yield, or the actual operating cost and the build margin a landlord would build it for.
-                double quote=Math.max(anchor,c.carry*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN));
+                // RES3's unbuilt quote: the gross yield, or the actual operating cost and the build margin a landlord would build it for; the
+                // cost the carry and the power, less the bill its tenant pays the utility for the power (PW8: the tenant's whole cost).
+                double quote=Math.max(anchor,(c.carry+c.power)*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN)-c.bill);
                 near("unbuilt "+form.code()+"/"+d.id()+" quotes gross yield or actual operating cost and build margin",c.ask,quote);
                 expected+=quote*d.count();carried+=c.carry*d.count();
             }
@@ -198,59 +199,68 @@ public final class HousingMarketCheck {
         check("both alternatives have a real positive invoice",compactCost>0&&houseCost>0);
         near("compact planner cost is the actual door invoice",compactCost,g.doorPriceOf(compact,1));
         near("House planner cost is the actual door invoice",houseCost,g.doorPriceOf(house,1));
-        // The carry is linear in the tariff: read at two tariffs (none, and an electricity bill equal to the compact
-        // form's gross capital return) it gives each form's carry at any tariff.
-        double openingPower=compactCost*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12/compact.getElectricityConsumption();
-        em.setPricePerWatt(0);double compactAt0=em.housingCarry(compact),houseAt0=em.housingCarry(house);
-        em.setPricePerWatt(openingPower);
-        double compactPer=(em.housingCarry(compact)-compactAt0)/openingPower,housePer=(em.housingCarry(house)-houseAt0)/openingPower;
+        // The carry is linear in the tariff: read at two tariffs (none, and a water bill equal to the House's gross
+        // capital return) it gives each form's carry at any tariff. PW8: the tariff is the water's, no longer the power's. The
+        // household pays its home's power to the utility itself (HomePower), as most renters pay some or all of their
+        // utilities, so the power is no part of what a home costs its landlord to hold and its tariff moves no carry; the
+        // water is still the landlord's. The House draws more water per project dollar than the compact (0.2 a door against
+        // 0.0917), where the two drew the same power (one each on invoices of about 13.6 and 7.3), so the parts the power
+        // tariff gave the two forms are swapped: the House is now the form whose carry the tariff lifts faster.
+        em.setPricePerWatt(1);
+        check("PW8: a power tariff moves neither form's landlord carry, the household paying its home's power itself",
+                em.housingCarry(compact)==compactBase&&em.housingCarry(house)==houseBase);
+        em.setPricePerWatt(0);
+        double openingWater=houseCost*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12/house.getWaterConsumption();
+        em.setPricePerWaterUnit(0);double compactAt0=em.housingCarry(compact),houseAt0=em.housingCarry(house);
+        em.setPricePerWaterUnit(openingWater);
+        double compactPer=(em.housingCarry(compact)-compactAt0)/openingWater,housePer=(em.housingCarry(house)-houseAt0)/openingWater;
+        check("fixture: the water tariff lifts the House's carry more per project dollar than the compact's",housePer/houseCost>compactPer/compactCost);
         // RES3's unbuilt quote: the cost and the build margin a landlord would build a class for, or its gross reference
         // (the ask's capital is the home's market value, the carry's own base, 4f690edfc), whichever is more. Open at a tariff
-        // where the compact's cost and margin bind and the House's stay under its gross reference, then lower that tariff
+        // where the House's cost and margin bind and the compact's stay under its gross reference, then lower that tariff
         // (below). Existing asks retain their opening quote; no rent, yield, template cost or preference is fitted to the ranking.
         double margin=1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN;
         double compactGross=(em.housingStructureValue(compact)+em.housingLandValue(compact))*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
         double houseGross=(em.housingStructureValue(house)+em.housingLandValue(house))*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
-        double compactBinds=(compactGross/margin-compactAt0)/compactPer,houseHolds=(houseGross/margin-houseAt0)/housePer;
-        out.printf(Locale.ROOT,"   the compact's cost and margin bind above %.6g of the probe tariff; the House's hold its gross reference to %.6g%n",
-                compactBinds/openingPower,houseHolds/openingPower);
-        check("fixture: a tariff binds the compact's cost and margin while the House keeps its gross reference",compactBinds<houseHolds);
-        double opened=(Math.max(0,compactBinds)+houseHolds)/2;
+        double houseBinds=(houseGross/margin-houseAt0)/housePer,compactHolds=(compactGross/margin-compactAt0)/compactPer;
+        out.printf(Locale.ROOT,"   the House's cost and margin bind above %.6g of the probe tariff; the compact's hold its gross reference to %.6g%n",
+                houseBinds/openingWater,compactHolds/openingWater);
+        check("fixture: a water tariff binds the House's cost and margin while the compact keeps its gross reference",houseBinds<compactHolds);
+        double opened=(Math.max(0,houseBinds)+compactHolds)/2;
         double households=compact.getDwellings()+house.getDwellings();
-        em.setPricePerWatt(opened);market.reset();
+        em.setPricePerWaterUnit(opened);market.reset();
         var demand=List.of(new HousingChoice.Demand("choice-retired-couples",households,2,0,true,0,false,houseCost));
         market.clear(g,demand);
         var compactKey=new HousingInventory.Key(compact.getId(),compact.getHousingRecipe().mix().getFirst().id());
         var houseKey=new HousingInventory.Key(house.getId(),house.getHousingRecipe().mix().getFirst().id());
-        // RES3's unbuilt quote: the compact's floor is its actual operating cost and the build margin.
-        near("compact opening quote is its actual operating floor and build margin",market.price(compactKey),em.housingCarry(compact)*margin);
+        // RES3's unbuilt quote: the House's floor is its actual operating cost and the build margin.
+        near("House opening quote is its actual operating floor and build margin",market.price(houseKey),em.housingCarry(house)*margin);
         // The ask's capital is the home's market value, the carry's own base (RES3c, 4f690edfc), not the door's invoice.
-        near("House opening quote keeps the unchanged gross reference",market.price(houseKey),houseGross);
-        // ...then move the tariff to where the gross and net winners part (RES3c). Since the ask's capital is the home's market
-        // value (4f690edfc), the House's gross per project dollar fell, and at half the tariff the compact form won both ways.
-        // The two tariff readings give the tariff where the two forms' net per project dollar are equal and where the first
-        // build hurdle would bind, and the fixture stands halfway between.
+        near("compact opening quote keeps the unchanged gross reference",market.price(compactKey),compactGross);
+        // ...then move the tariff to where the gross and net winners part (RES3c). The two tariff readings give the tariff
+        // where the two forms' net per project dollar are equal and where the first build hurdle would bind, and the fixture
+        // stands halfway between.
         var opening=market.forecast(g);
         double openIncomeC=opening.income(compact,1),openIncomeH=opening.income(house,1);
         double parity=((openIncomeH-houseAt0)/houseCost-(openIncomeC-compactAt0)/compactCost)/(housePer/houseCost-compactPer/compactCost);
         double hurdle=Math.min((openIncomeC/margin-compactAt0)/compactPer,(openIncomeH/margin-houseAt0)/housePer);
         out.printf(Locale.ROOT,"   the tariff parts the winners from %.6g of the probe tariff; the first hurdle binds at %.6g%n",
-                parity/openingPower,hurdle/openingPower);
-        check("fixture: a tariff parts the gross and net winners inside both build hurdles",parity>0&&parity<hurdle);
-        em.setPricePerWatt((parity+hurdle)/2);
+                parity/openingWater,hurdle/openingWater);
+        check("fixture: a water tariff parts the gross and net winners inside both build hurdles",parity>0&&parity<hurdle);
+        em.setPricePerWaterUnit((parity+hurdle)/2);
         var forecast=market.forecast(g);
         double compactIncome=forecast.income(compact,1),houseIncome=forecast.income(house,1);
         double compactCarry=em.housingCarry(compact),houseCarry=em.housingCarry(house);
         near("the actual match fills the compact alternative",compactIncome,market.price(compactKey)*compact.getDwellings());
         near("the actual match fills the House alternative",houseIncome,market.price(houseKey)*house.getDwellings());
         check("both alternatives clear the unchanged operating hurdle",compactIncome>em.housingBuildHurdle(compact)&&houseIncome>em.housingBuildHurdle(house));
-        check("the compact form wins on gross receipts per actual project dollar",compactIncome/compactCost>houseIncome/houseCost);
-        check("the gross winner has higher operating carry per project dollar",compactCarry/compactCost>houseCarry/houseCost);
+        check("the House form wins on gross receipts per actual project dollar",houseIncome/houseCost>compactIncome/compactCost);
+        check("the gross winner has higher operating carry per project dollar",houseCarry/houseCost>compactCarry/compactCost);
         out.printf(Locale.ROOT,"   per project dollar: gross House %.6g compact %.6g; net House %.6g compact %.6g%n",houseIncome/houseCost,
                 compactIncome/compactCost,(houseIncome-houseCarry)/houseCost,(compactIncome-compactCarry)/compactCost);
-        check("House dominates on actual net operating income per project dollar",(houseIncome-houseCarry)/houseCost>(compactIncome-compactCarry)/compactCost);
+        check("the compact dominates on actual net operating income per project dollar",(compactIncome-compactCarry)/compactCost>(houseIncome-houseCarry)/houseCost);
         var choice=re.plan(plans,g);
-        check("the actual planner chooses the net operating winner",choice.build&&choice.template==house);
+        check("the actual planner chooses the net operating winner",choice.build&&choice.template==compact);
 
         // A planner quote is an observation, including its full native saved state.
         check("choice fixture saves only in scratch slot10",g.saveGame(10,"RES3 net operating choice").ok);
@@ -277,18 +287,18 @@ public final class HousingMarketCheck {
                 +repeatedSave.substring(repeatedStamp.end(1)):repeatedSave;
         check("quotes and plans preserve complete native saved text with only root savedAt normalized",saved.equals(sameStamp));
 
-        em.setPricePerWatt(0);
-        check("with no power bill the gross winner is also the net winner",(compactIncome-em.housingCarry(compact))/compactCost>(houseIncome-em.housingCarry(house))/houseCost);
+        em.setPricePerWaterUnit(0);
+        check("with no water bill the gross winner is also the net winner",(houseIncome-em.housingCarry(house))/houseCost>(compactIncome-em.housingCarry(compact))/compactCost);
         var same=re.plan(plans,g);
-        check("the actual planner retains a gross winner that also wins on net",same.build&&same.template==compact);
-        double breakEvenPower=Math.max((compactIncome-compactBase)/compact.getElectricityConsumption(),(houseIncome-houseBase)/house.getElectricityConsumption());
-        em.setPricePerWatt(breakEvenPower);
+        check("the actual planner retains a gross winner that also wins on net",same.build&&same.template==house);
+        double breakEvenWater=Math.max((compactIncome-compactBase)/compact.getWaterConsumption(),(houseIncome-houseBase)/house.getWaterConsumption());
+        em.setPricePerWaterUnit(breakEvenWater);
         near("one actual alternative earns exactly zero net operating income",Math.max(compactIncome-em.housingCarry(compact),houseIncome-em.housingCarry(house)),0);
         check("the unchanged hurdle rejects zero net operating income",!re.plan(plans,g).build);
-        em.setPricePerWatt(breakEvenPower+openingPower);
-        check("actual utility bills cause negative net income for both",compactIncome<em.housingCarry(compact)&&houseIncome<em.housingCarry(house));
+        em.setPricePerWaterUnit(breakEvenWater+openingWater);
+        check("actual water bills, the landlord's own, cause negative net income for both",compactIncome<em.housingCarry(compact)&&houseIncome<em.housingCarry(house));
         check("the unchanged hurdle rejects negative net operating income",!re.plan(plans,g).build);
-        em.setPricePerWatt(0);plans.setLandAvailable(compact.getLandSqFt()/2,0);
+        em.setPricePerWaterUnit(0);plans.setLandAvailable(compact.getLandSqFt()/2,0);
         check("the unchanged land gate rejects every otherwise profitable project",!re.plan(plans,g).build);
         plans.setLandAvailable(house.getLandSqFt(),0);market.reset();
         market.clear(g,List.of(new HousingChoice.Demand("choice-unfunded",households,2,0,true,0,false,0)));
@@ -356,8 +366,9 @@ public final class HousingMarketCheck {
             var c=market.classes().stream().filter(row->row.key().equals(key)).findFirst().orElseThrow();
             double anchor=c.capital*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12;
             double cost=em.housingCarry(t)*dwelling.costWeight()/recipe.costWeight();
-            // RES3's unbuilt quote: the floor is what a landlord would build the class for, its cost and the build margin.
-            double floor=cost*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN);
+            // RES3's unbuilt quote: the floor is what a landlord would build the class for, its cost and the build margin; the cost the
+            // carry and the power, less the bill its tenant pays the utility for the power (PW8: the tenant's whole cost).
+            double floor=(cost+c.power)*(1+ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN)-c.bill;
             check("fixture has an available unbuilt quote",c.available&&c.homes==0&&anchor>0&&cost>0);
             check("actual property-tax input causes costs and their build margin "+(high?"above":"below")+" gross yield",high?floor>anchor:floor<anchor);
             near("unbuilt carry comes from the actual operating-cost getter",c.carry,cost);
@@ -1565,6 +1576,69 @@ public final class HousingMarketCheck {
         check("...and a save and load brings them back, cell by cell",again.getLoadFailure()==null
                 &&marketOf(again).boardPaidByCell().equals(loaded.boardPaidByCell())&&marketOf(again).boardReceivedByCell().equals(loaded.boardReceivedByCell()));
     }
+    /** The months the reform's town is played before it: enough for the coal plant's months to strike a tariff (from the third). */
+    static final int POWER_REFORM_MONTHS = 3;
+    /**
+     * REV-PW8's P1 on (b): a class's power and its tenants' bill (PW8) are money, saved and read by the unbuilt quote, so a
+     * currency reform scales them with the carry, or the next repricing mixes the old currency's power into the new one's carry.
+     * A modern town on the grid (no lamp, so its tenants pay the whole of a door's power) with a coal plant's tariff struck, at
+     * the top property tax so the cost and not the yield sets the unbuilt quotes; the reform scales the power and the bill,
+     * repricing then quotes a thousandth of what it quoted, and a save and load brings them back. Red before redenominate()
+     * scaled them. (A 1900 town's homes are lit by the lamp, so its classes carry no bill.)
+     */
+    static void powerThroughAReform(){
+        out.println("--- a currency reform scales a class's power and its tenants' bill, and the unbuilt quote reprices a thousandth (REV-PW8 P1) ---");
+        Game g=new Game(GameFiles.scratch("pw8-power-reform"));
+        PrintStream stdout=System.out;System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try{g.run();}finally{System.setOut(stdout);}
+        g.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        // the coal plant on land and money of its own, so its months strike the homes' tariff
+        var coal=g.getBuildingManager().getTemplateByName("Coal Power Plant");
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt()+coal.getLandSqFt());
+        g.setCashForTest(g.getCash()+g.quoteBuild(coal,1).total);
+        check("fixture: a coal plant stands",g.buildStack(coal,1,true)==Game.BuildResult.SUCCESS);
+        play(g,POWER_REFORM_MONTHS);
+        var market=marketOf(g);
+        HousingMarket.State before=market.forSave();
+        Map<HousingInventory.Key,HousingMarket.ClassState> was=new LinkedHashMap<>();
+        for(var c:before.classes)if(c.homes==0&&c.power>0&&c.bill>0)was.put(c.key(),c);
+        HousingMarket bare=new HousingMarket();bare.restore(before);bare.reprice(0);
+        Map<HousingInventory.Key,Double> quoted=new HashMap<>();int binds=0;
+        for(var c:bare.classes())if(was.containsKey(c.key())){
+            quoted.put(c.key(),c.target);
+            if(c.target>c.capital*ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD/12*(1+1e-9))binds++;
+        }
+        check("fixture: unbuilt classes carry a power and a bill on the coal plant's tariff ("+was.size()+"), and the cost, not the yield, sets some quotes ("+binds+")",
+                !was.isEmpty()&&binds>0);
+        if(was.isEmpty())return;
+        check("fixture: a reform of 1,000 to 1",g.reformCurrencyForTest(1000));
+        HousingMarket.State after=market.forSave();
+        double worstPower=0,worstBill=0,worstCarry=0;
+        for(var c:after.classes){var w=was.get(c.key());if(w==null)continue;
+            worstPower=Math.max(worstPower,relGap(c.power,w.power/1000));
+            worstBill=Math.max(worstBill,relGap(c.bill,w.bill/1000));
+            worstCarry=Math.max(worstCarry,relGap(c.carry,w.carry/1000));
+        }
+        check("the reform scales each class's power to a thousandth (worst "+worstPower+")",worstPower<=1e-12);
+        check("...and its tenants' bill (worst "+worstBill+")",worstBill<=1e-12);
+        check("...as it scales the carry (worst "+worstCarry+")",worstCarry<=1e-12);
+        HousingMarket reformed=new HousingMarket();reformed.restore(after);reformed.reprice(0);
+        double worstQuote=0;
+        for(var c:reformed.classes())if(quoted.containsKey(c.key()))worstQuote=Math.max(worstQuote,relGap(c.target,quoted.get(c.key())/1000));
+        check("repricing after the reform quotes each unbuilt class a thousandth of its quote before (worst "+worstQuote+")",worstQuote<=1e-12);
+        saveTen(g);Game loaded=twin(g);
+        HousingMarket.State back=loaded.getLoadFailure()==null?marketOf(loaded).forSave():null;
+        boolean same=back!=null;
+        if(same)for(var c:back.classes){var w=after.classes.stream().filter(r->r.key().equals(c.key())).findFirst().orElse(null);
+            same&=w!=null&&w.power==c.power&&w.bill==c.bill;}
+        check("a save and load after the reform brings back every class's reformed power and bill",same);
+        if(!same)return;
+        HousingMarket reloaded=new HousingMarket();reloaded.restore(back);reloaded.reprice(0);
+        double worstLoaded=0;
+        for(var c:reloaded.classes())if(quoted.containsKey(c.key()))worstLoaded=Math.max(worstLoaded,relGap(c.target,quoted.get(c.key())/1000));
+        check("...and the reloaded market reprices them at the same thousandth (worst "+worstLoaded+")",worstLoaded<=1e-12);
+    }
+    static double relGap(double a,double b){double m=Math.max(Math.abs(a),Math.abs(b));return m==0?0:Math.abs(a-b)/m;}
     /**
      * REV-RES3b P1-3: the trim to the standing stock (HousingMarket.holdToStock(), overcrowding()'s) cannot throw. Doors
      * whose sum in the market's order passes the stock by an ulp, the vacancy read as the stock less a sum taken in another
@@ -2101,7 +2175,7 @@ public final class HousingMarketCheck {
         out=System.out;fractionalSettlement();fractionalClaims();fractionalDividends();
         out=System.out;unbuiltGrossQuotes();
         out=System.out;coalescedSponsored();sharingForecastSources();crossClassPaidExcess();savedContractModes();
-        out=System.out;fundedPressureAndForecast();rentCommitmentBudgets();independentDoorPressure();committedDoorBoundaries();latePaidFootprints();stagedHousingStocks();stagedHousingFlows();carriedStudentService();retainedFundedGuest();boardOwedAtTheClearing();boardWithTheRents();boardThroughAReform();trimHeldToStock();PrintStream silent=new PrintStream(OutputStream.nullOutputStream());
+        out=System.out;fundedPressureAndForecast();rentCommitmentBudgets();independentDoorPressure();committedDoorBoundaries();latePaidFootprints();stagedHousingStocks();stagedHousingFlows();carriedStudentService();retainedFundedGuest();boardOwedAtTheClearing();boardWithTheRents();boardThroughAReform();powerThroughAReform();trimHeldToStock();PrintStream silent=new PrintStream(OutputStream.nullOutputStream());
         StringBuilder report=new StringBuilder("# RES3 actual quote, budget and availability report\n\nGenerated by HousingMarketCheck through scratch cities, model inputs and the paid build path. Starting geometry, capital partitions and reference anchors are RES1 section 12; observed completions and receipts below are actual model outcomes.\n\nThe two catalogue cities begin with two billion present-day dollars of RE equity, four billion of government equity, two billion square feet of owned land, 100 construction depots, 20 coal plants, 20 water plants, 200 gravel roads and 100,000 migrants. These are supporting fixture inputs before the audit opens; every residential order uses the paid builder, materials, work queue, land, funding and settlement path. Ordinary city construction may also finish during the observation window. Historical founding gates use current research/known-template state; modern equipment is not inferred. Timings are individual integrated months on the executing host, including all other city systems, not isolated solver timings.\n");
         try{System.setOut(silent);classPrices();rentPriceIndex();mergedBudgetPressure();plannerInputs();netOperatingChoice();foundingBudgets();fractionalPressure();sharingOrder();doubledDoors();doubledDemand();studentFacility();fundedHost();scarceFreeHost();retiredRoom();loadedDoorCensus();causedStrandedDebtContinuation();familyHostReservation();aggregatePackingRemainder();savingHousingBudget();cardHousingBudget();smallProfile(report);city(report,false);city(report,true);}finally{System.setOut(out);silent.close();}
         Path target=Path.of("target/RES3-catalogue-report.md");Files.writeString(target,report);
