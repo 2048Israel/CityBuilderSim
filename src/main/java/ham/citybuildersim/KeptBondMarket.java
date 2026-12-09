@@ -9,7 +9,8 @@ import java.util.Map;
  * WHY: the bond fixtures of sections 60, 62 and 63 and of UX11's Finances in the panel found their bonds
  * on the played city's path, and on two paths (RES5's first dry run TzfBbUMG, MED4's Sk65M83w) the city
  * had none: 15 lines refused their choices. searchPagesLong tried to cause its own premise, but it copied
- * an existing bond's issuer and coupon, so on an empty market it sold nothing. Every issue here closes
+ * an existing bond's issuer and coupon, so on an empty market it sold nothing. Where the bank's capital is what the
+ * book lacks (MED4's path at section 62), the bank's new shares are sold first, as the model sells them. Every issue here closes
  * the books in KPB1's between-month window (KeptPaperFixture.FundingWindow), at the original tolerances.
  */
 final class KeptBondMarket {
@@ -52,8 +53,8 @@ final class KeptBondMarket {
     }
 
     /**
-     * The issuer: the sector with the most equity on its books that the market quotes a funded minimum-size coupon
-     * (corporate bonds are the large firms' paper). Null when no sector has books and a quote.
+     * The issuer: the sector with the most equity on its books (corporate bonds are the large firms' paper), first among
+     * those the market quotes a funded minimum-size coupon, else among all with books; null when no sector has books.
      */
     static String issuer(Game g) {
         String best = null, top = null;
@@ -67,12 +68,16 @@ final class KeptBondMarket {
                 largest = books.equity();
                 top = key;
             }
-            if (!(books.equity() > most) || !Double.isFinite(g.getBondMarket().quoteCoupon(key, face, 0))) continue;
+            if (!(books.equity() > most) || !quoted(g, key, face)) continue;
             best = key;
             most = books.equity();
         }
-        if (best == null && top != null) System.out.println("  KBM1: no sector has a funded quote; " + bids(g, top, face));
-        return best;
+        return best != null ? best : top;
+    }
+
+    /** Whether the market quotes `key` a funded coupon for an issue of `face`: its bids at the book's ceiling fill it. */
+    static boolean quoted(Game g, String key, double face) {
+        return Double.isFinite(g.getBondMarket().quoteCoupon(key, face, 0));
     }
 
     /** The book a minimum-size issue by `key` would meet at its ceiling, each bidder's part, and the bank's reasons: why it fills or not. */
@@ -90,14 +95,53 @@ final class KeptBondMarket {
     }
 
     /**
-     * Issues until the premise holds (holds(g, listed)), each a minimum-size issue of issuer(g) at its quote; the number
-     * sold. It sells nothing where the market already holds it. It stops when an issue raises nothing, or when the
-     * world's and the bank's part is all that is missing and the issue gave them none.
+     * The bank's room for one issue, caused where the bank's capital is what the book lacks (MED4's path at section 62, m2397: equity
+     * 9.146e14 against a target of 1.179e15). A bank under its target buffer buys no business bond (BondMarket.bankBuys), and without it
+     * no issue fills: the households take at most MAX_HOUSEHOLD_PAPER_SHARE of one, the world and the companies a month's step to their
+     * targets. Its new shares are offered as the model offers them (Game.capitaliseBank: the households first, the world for the rest),
+     * enough to stand at its target with the spare capital one issue's bank part asks, the books closed around the offering as KPB1's
+     * bankControl closes them. Returns what was raised: 0 where the bank already buys the issue whole, or where capital is not what is
+     * missing (an insolvent bank, its project headroom or the credit's room short of the issue).
+     */
+    static double bankRoom(Game g, String key, double face, String at) {
+        Bank bank = g.getBank();
+        BondMarket.Demand dm = g.getBondMarket().new Demand(key, face, face, face, 0);
+        double perDollar = bank.capitalPerDollar(Bank.RISK_BUSINESS, key);
+        double claim = Math.min(bank.projectHeadroom(), g.getEconomyManager().getBusinessDebtManager().projectRoom());
+        if (bank.isInsolvent() || !(perDollar > 0) || !(claim >= face) || (Double.isFinite(dm.bankYield) && dm.bankRoom >= face)) return 0;
+        double wanted = perDollar * face - Math.min(bank.spareCapital(), bank.equity() - bank.targetEquity());
+        if (!(wanted > 0)) return 0;
+        KeptPaperFixture.FundingWindow window = new KeptPaperFixture.FundingWindow(g, at + " bank's offering for " + key + "'s issue");
+        double home = bank.getCapitalFromHome(), abroad = bank.getCapitalInjected(), equity = bank.equity();
+        double raised = g.capitaliseBankForTest(wanted);
+        window.fromHouseholds = bank.getCapitalFromHome() - home;
+        window.in = window.fromHouseholds + (bank.getCapitalInjected() - abroad);
+        window.bookings.put("+ bank CapitalFromHome", window.fromHouseholds);
+        window.bookings.put("+ bank CapitalInjected", bank.getCapitalInjected() - abroad);
+        window.close();
+        KeptCheck.check("fixture: " + at + "'s bank sells new shares as the model offers them, households first, and its equity grows by them",
+                raised > 0 && bank.equity() > equity);
+        System.out.printf("  KBM1 %s: the bank's offering for %s's issue at m%d: wanted %.4g, raised %.4g (home %.4g, abroad %.4g);"
+                        + " equity %.4g -> %.4g against target %.4g, spare capital %.4g%n", at, key, g.getMonth(), wanted, raised,
+                bank.getCapitalFromHome() - home, bank.getCapitalInjected() - abroad, equity, bank.equity(), bank.targetEquity(), bank.spareCapital());
+        return raised;
+    }
+
+    /**
+     * Issues until the premise holds (holds(g, listed)), each a minimum-size issue of issuer(g) at its quote, the bank's room caused
+     * first where it is what the book lacks (bankRoom); the number sold. It sells nothing where the market already holds the premise. It
+     * stops when an issue raises nothing, or when the world's and the bank's part is all that is missing and the issue gave them none.
      */
     static int cause(Game g, String at, int listed) {
-        int sold = 0, before = lasting(g), listedBefore = listed(g);
+        int sold = 0, offerings = 0, before = lasting(g), listedBefore = listed(g);
         String key = holds(g, listed) ? null : issuer(g);
         while (key != null && sold < MOST_ISSUES && !holds(g, listed)) {
+            double face = g.minimumIssueSize();
+            if (!quoted(g, key, face)) {
+                System.out.println("  KBM1 " + at + ": no funded quote; " + bids(g, key, face));
+                if (!(bankRoom(g, key, face, at) > 0)) break;
+                offerings++;
+            }
             CorporateBond bond = issue(g, key, at);
             if (bond == null) break;
             sold++;
@@ -105,9 +149,9 @@ final class KeptBondMarket {
             if (!outside && !heldOutside(g) && lasting(g) >= LASTING && listed(g) > listed) break;
         }
         boolean holds = holds(g, listed);
-        System.out.println("  KBM1 " + at + " at m" + g.getMonth() + ": " + sold + " native issues by " + key + "; lasting bonds "
-                + before + " -> " + lasting(g) + ", one held by the world or the bank and not the fund: " + heldOutside(g)
-                + ", securities listed " + listedBefore + " -> " + listed(g));
+        System.out.println("  KBM1 " + at + " at m" + g.getMonth() + ": " + sold + " native issues by " + key + " (" + offerings
+                + " of the bank's offerings before them); lasting bonds " + before + " -> " + lasting(g)
+                + ", one held by the world or the bank and not the fund: " + heldOutside(g) + ", securities listed " + listedBefore + " -> " + listed(g));
         KeptCheck.check("fixture: " + at + "'s bond market has " + LASTING + " bonds running past " + LASTS
                 + " months, one the world or the bank holds and the fund does not"
                 + (listed > 0 ? ", and more than " + listed + " securities listed" : "")
