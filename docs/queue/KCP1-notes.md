@@ -268,6 +268,22 @@ initial committed memory 42.91%; compile 92 s. It is independent of the
 branch and helper targets. Its construction section 41 and actual panel
 entry outcomes will be recorded after closure.
 
+An immutable completed section of that still-running main log supplies the
+requested comparison: section 41 at lines 852-858 has **signature 0 differ,
+picture equal at 3 of 3 watched months, corrupted-figure signature and
+picture guards OK, and next kept draw repair OK**. Its original rows are
+quiet on both laptop and box on current main. They are retired with that
+evidence, not described as a reproduced 25-difference played-path failure.
+
+★ Retain the local gauge repair for the distinct residual cause proved
+above: draw the actual production Gauge with both marks, then cross its
+documented NaN hidden branches. Main still retains the exact 3 x 20 mark
+and label geometry there, with identical pixels; the branch restores a
+fresh gauge's signature. This is the same drawer and hidden-layout defect
+owned by KCP1, now exercised deliberately instead of depending on the
+played city. The stranger's review receives both the quiet original path
+and this component-level counterexample. No shared Kept law is changed.
+
 ## For the manual
 
 No manual edit is part of KCP1. The intended fixes concern retained hidden
