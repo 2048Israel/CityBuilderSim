@@ -955,3 +955,38 @@ read through the trap, and a PW8 change that does not move a non-stalled seed's 
 - (13's "the median city is ahead" is against the dearest offer's, not main's.)
 - The orchestrator's reading (05:43): the 17-20% trail is inside the ensemble README's 1.5x, so it is not a finding. A
   real bill of 2-3% of spending is a real drag on a young city. It does not hold the 80.
+
+## 15. LongPlaytest red at 4.59%, and the young city's trace (the orchestrator's calls of 05:47 and 05:50)
+
+**The red.** LongPlaytest on the box at a6f5e37fa (the mend, with main merged) is red, and new. The median modern year
+is 4.59%, outside its band of 1-4%. The years 1930-1980 read as at 8556e4927, and 1999-2024 is 4.3-5.2% against about
+2%. The tariff is not the cause: it is 1.27-1.36x the kept cost a kWh. The city is: it holds at 7,000-8,000 people
+from m601 to m1603 with the treasury at or under 0, and ends at 33,507 with -51.7M. d5099d4be's city sat in the same
+place from m598 to m1034 and ended at 335,179. Main's own playtest city never goes there (UXE2-audit: m590 2,592,
++161k), and ends at 1,386,345. No 80 plays a tree whose hard check is red.
+
+**The trace, m1-m600, both trees** (scratch probes on `LongPlaytest.main` with `-Dplaytest.months`, and on
+`Ensemble`'s AUTO2 seed 10). Each was matched to the digit first: the playtest's checkpoints to the box's, and seed 10's
+CSV to PW8c's and MA3f's.
+
+1. *Main's rent carries the power.* In main's playtest city, Real Estate's power a door is 1.5-3.4x its rent a door
+   through m600, and its operating income is negative (-0.85 at m400). It builds no home: 917 doors from m120 to m600,
+   47-77% let. PW8's power is 0.1-13% of the rent; its homes go from 716 to 2,006, 86-97% let, and it has 2.8x the people
+   at m600. In seed 10, main's ratio is 2.8-4.2 to m240, and its homes hold at 769 from m180 to m360, against PW8's
+   1,161.
+2. *Main's treasury takes a margin through the utility.* The utility's income a head (x1000) is 4.0-6.5 against PW8's
+   0.6-2.1 (seed 10: 4.9-10.4 against 3.6-7.3), in budgets of 35-80 a head.
+3. *The switch is the test player's.* `GovernmentPlayer`, unchanged by PW8, reads wealth in years each January:
+   (treasury + fund + the fund's holdings at market + the vault, the foreign reserves, less debt) over revenue. Past
+   `RICH_MIN` (2) it cuts the profit tax 5 points and the sales tax 2, and raises pensions and EI 5.
+   - The playtest city on PW8's tree fills its vault from m326 (207, then 18,199, then 33,478), at 9.8-22 years. By
+     m398-m410 the profit and sales taxes are 0, pensions 0.65-1.00 and EI 0.80-1.00, and the treasury's cash is -17 to
+     -145 from m409. Main's playtest city has no vault and negative wealth, and holds at 30% and 15%.
+   - In seed 10, both trees cut to 0 by m350. PW8's vault (8-16k against 4-10k), and its fund holdings' quotes past 10x
+     (3.8e11 at m350), keep it rich longer: main raises its taxes at m422, PW8 only at m446.
+   - With those taxes at 0, `canService`'s quarter of the tax income refuses every ground bond. Then the land runs out
+     (section 14).
+
+The reading mailed (06:12): the rent hypothesis holds, and PW8's faster growth is the real law. The utility's margin
+is real but small. The broke treasury is the test player's wealth rule, which counts the reserves and the fund at
+market and gives the taxes away while the treasury's own cash is nil. Why PW8's vault fills is not traced.
