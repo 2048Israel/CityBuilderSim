@@ -13728,16 +13728,20 @@ public class KeptCheck {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
         }
+        boolean paperOnly = Boolean.getBoolean("keptcheck.paperOnly");
         try {
-            constructionGaugeProof();
-            governmentFoldBandProof();
+            if (!paperOnly) {
+                constructionGaugeProof();
+                governmentFoldBandProof();
+            }
+            KeptPaperFixture.proof();
         } catch (Throwable failure) {
             failure.printStackTrace();
             Platform.exit();
             System.exit(Math.max(1, fails));
             return;
         }
-        if (Boolean.getBoolean("keptcheck.kcp1Only")) {
+        if (paperOnly || Boolean.getBoolean("keptcheck.kcp1Only")) {
             System.out.println(fails == 0 ? "KeptCheck: caused KCP1 fixtures ALL OK" : "KeptCheck: " + fails + " FAILED");
             Platform.exit();
             System.exit(fails);
