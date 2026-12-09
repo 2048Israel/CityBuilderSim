@@ -123,7 +123,7 @@ final class BottomConsole {
     final CapChips rollover;
     boolean folded;
     private boolean on, panel;
-    private double available, lastWidth = -1;
+    private double available, lastWidth = -1, lastLeftWidth = -1, lastRightWidth = -1, lastScale = -1;
     private String surface;
     private List<CityNeeds.Need> needs = List.of();
     private List<BuildAdvice.Suggestion> advice = List.of();
@@ -258,7 +258,12 @@ final class BottomConsole {
         foldIcons.resizeRelocate(0, FOLD_DROP, width, 28);   // a little under the middle: the cap's shoulders fall to PAD over the icons
         available = Math.max(0, (width - INSET * 2 - SEAM * 2) / 2);
         wings.resizeRelocate(INSET, WING_TOP, Math.max(0, width - INSET * 2), WING_TALL);
-        if (Math.abs(lastWidth - width) > .5) { lastWidth = width; draw(); }
+        double leftWidth = wingWidth(true), rightWidth = wingWidth(false), scale = renderScale();
+        // One device pixel can change hands while the shell moves less than .5 logical px (125%); repack that resize too.
+        if (Math.abs(lastWidth - width) > .5 || lastLeftWidth != leftWidth || lastRightWidth != rightWidth || lastScale != scale) {
+            lastWidth = width; lastLeftWidth = leftWidth; lastRightWidth = rightWidth; lastScale = scale;
+            draw();
+        }
         // The toasts' corner, at the stage's bottom right (UserInterface): they stand over the shell, and over an open card, that reaches it (UXE1).
         double corner = box.getWidth() - UserInterface.TOAST_RIGHT - UserInterface.TOAST_WIDTH;
         double under = x + width > corner ? tall : 0;
@@ -416,12 +421,16 @@ final class BottomConsole {
     /** The two equal columns' actual HBox allocation: snapped preferences, left-first shrink, then bounded resize/snap. */
     private double wingWidth(boolean left) {
         double preferred = shell.snapSizeX(available);
-        javafx.stage.Window window = shell.getScene() == null ? null : shell.getScene().getWindow();
-        double pixel = window == null ? 1 : 1 / window.getRenderScaleX();
+        double pixel = 1 / renderScale();
         double shortfall = Math.max(0, preferred + preferred + shell.snapSpaceX(wings.getSpacing()) - wings.getWidth());
         // For positive available width, the shortfall is below 2.5 pixels: at most one off each, left first.
         boolean shrink = left ? shortfall >= pixel : shortfall - pixel >= pixel;
         return shell.snapSizeX(Math.max(0, Math.min(available, preferred - (shrink ? pixel : 0))));
+    }
+
+    private double renderScale() {
+        javafx.stage.Window window = shell.getScene() == null ? null : shell.getScene().getWindow();
+        return window == null ? 1 : window.getRenderScaleX();
     }
 
     static String title(ConsoleWing wing) { return switch (wing) { case QUICK_BUILD -> "QUICK BUILD"; case DEBT -> "MONEY AND DEBT"; case GAUGES -> "THE CITY'S GAUGES"; case LENSES -> "MAP LENSES"; }; }

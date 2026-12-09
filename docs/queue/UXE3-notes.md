@@ -95,6 +95,13 @@ The picture launch first rejected the GCLocker diagnostic option because its unl
 
 UiSteadyCheck including ConsoleBench passed on allocation mend `86db8582b`, exit0, box return535s, Stale0 firm/257 soft. [Wrapper](../studies/uxe3/checks/review-steady.txt), [suite](../studies/uxe3/checks/review-steady-suite.txt). KeptCheck follows on the box. The smaller-width probe now uses normal console resize/layout without explicitly drawing again; this tightens the one-pixel-less assertion. The next picked call is held while the helper verifies this path with a small isolated native fixture, with no parent local JVM or compile running.
 
+
+The tightened normal-resize probe exposed a second part of the same boundary: at125%, room325.6 retained5, but room324.8 still retained5. A0.8px console-box change moved the shell by0.48px, so lay's existing >0.5 redraw guard left column pref/max stale. The correctly caused young-city component remained wrong after350ms of actual pulses. The native Window setter scan sampled25 requests and skipped that exact width; this is a demonstrated console-container layout defect, with no claim of a directly observed native-window overflow. [Helper diagnosis](../studies/uxe3/checks/review-resize-diagnosis.txt); full driver/log proof copied to `target/uxe3/normal-resize`. The helper's guarded javac/JVM pairs35768/37044 and36904/32376 completed at47.35/47.26% and45.39/45.28%; no owned jobs remained before final compilation.
+
+★ Keep the existing raw-width redraw trigger and also repack whenever either predicted snapped wing allocation or the render scale changes. This responds to the one-device-pixel boundary while retaining the guard's existing behavior elsewhere. The stored values are UI layout state; no model, save, type size, edge tolerance or timing budget changes. The delivered narrow probe calls normal resize/layout without a manual redraw.
+
+An initial scratch diagnostic omitted the standard unfolded debt-left setup and returned full0/min0. It was rejected as an uncaused fixture; the helper reran with full5/min324 and325.6. The delivered DrawnEdgeCheck always supplies the correct debt-left setup and asserts all five minima, so no assertion or premise was weakened.
+
 ## Handoff
 
 The provisional ship file validates with `sh tools/known-reds.sh UXE3 docs/queue/UXE3-ship.md`; the fresh delta pick is BorrowScreenCheck, DrawnEdgeCheck and TimingCheck (not ALL). Main was fetched again at handoff and remains `5cd5e72ee`. The provisional marker stays for the required shared-pack review.
