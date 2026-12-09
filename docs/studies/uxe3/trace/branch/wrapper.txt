@@ -1,0 +1,8 @@
+data      cbs.earth already set; cbs.world already set;
+compile   OK (124s)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Dcbs.earth=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/earth-2.bin -Dcbs.world=C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin -Dplaytest.trace=target/checks/UXE3-branch -Dcbs.admit=C:/Progra~1/Git/bin/bash.exe -Dcbs.parallel=1
+suite     OK - 1 harnesses
+maps      regenerated
+stale     0 firm findings, 257 soft - report: target/checks/stale.txt
+tree      0 changed (0 of them the generated docs)
+trace-pair branch exit 0
