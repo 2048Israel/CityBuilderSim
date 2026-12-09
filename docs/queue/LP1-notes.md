@@ -258,6 +258,9 @@ LongPlaytest and the rest) is green but for main's known lines (OrderDoorCheck, 
 - **WholesaleFundingCheck:** the window's past-due increment is the last number before LP1's four.
 - **PackageCheck homeBook** (the review's delta): the lost loans the bank holds are its own per-contract arithmetic,
   no longer the kind's average share that P1-4's mend had copied from the model.
+- **PackageCheck 8, a freed contract** (on 0.9.307's path, 1fcfae47d): "each package on a freed contract lives on with
+  a claim" counts a package left under a cent (on a loan and in the pool) as ended, which settleUp's rule pays at par
+  and drops: package 27 (abroad) came into the month at nothing. Each one with a cent or more lives on, to the cent.
 - **PackageCheck 4** (P1-5): one default rate for every uninsured position becomes each position's own, from its
   contracts' laxity (worst miss 1.8e-16), and the selling city's rates spread (0.003).
 
