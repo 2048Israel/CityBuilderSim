@@ -185,7 +185,8 @@ def run(variants, seeds, requested_base):
                 raise RuntimeError(f'{variant}-{seed} incomplete: exit {code}; see {dest}')
             result = dict(base=base, variant=variant, seed=seed, exit=code, months=rows[-1]['month'],
                           seconds=round(time.time()-started, 1), pid=rows[0]['pid'])
-            write(dest/'result.json', json.dumps(result, indent=2)+'\n')
+            write(dest/'result.json.tmp', json.dumps(result, indent=2)+'\n')
+            os.replace(dest/'result.json.tmp', dest/'result.json')
             print('DONE '+json.dumps(result), flush=True)
 
 def readrows(dest):
@@ -198,10 +199,11 @@ def report():
     print('Model source: 98a7b0ab5 (0.9.310); scratch 07981aba1 differs only in docs/script; src tree: 2c185d45076a47bee3017a03d05da7420eddb182.')
     print('main=capped level; pull=original make-fx defaults; level=only remove balanceTarget clamp.')
     print('GDP shares use sums of the last 12 monthly GDPs, not an ending-month annualisation.')
+    print('All observation statistics stop at month2400; manifests give the full harness horizon.')
     for dest in sorted(RUNS.glob('*')):
         if not (dest/'result.json').exists(): continue
         result = json.loads((dest/'result.json').read_text())
-        rows = readrows(dest)
+        rows = [r for r in readrows(dest) if r['month'] <= 2400]
         print('\nRUN '+json.dumps(result, sort_keys=True))
         log = dest/'LongPlaytest.log'
         if log.exists():

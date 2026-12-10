@@ -147,6 +147,23 @@ The seed-1/2 main and level cases then start under runner PID 30672 in the
 same isolated `one` lane, at 50.90% committed; the `tree` lane continues
 level seed 0. Only two simulations are admitted at once.
 
+## Uncapped level seed 0
+
+Passed the full harness, exit 0, through 2,405 in 1,960.6 seconds. At exactly
+2,400: population 4,265,634, rate/parity .7426833; last-year trade +52.9362%,
+income −12.1214%, financial −.5716%, overall +40.2432% of GDP; treasury
+1.4853 years of GDP. Money audits and every reload pass; PW8 median 2.09%.
+The raw target passed the former ±.20 boundary in 307 months through 2,400,
+ranging from −2.83620 to +.50084; reached pressure −2.11444 to +.49730.
+Hence the experiment genuinely removes an active bound. Population at 2,400
+is 96.096% of its 4,438,931 peak at 2,385 and 96.278% of paired main0's.
+The minimum pressure can be sharp, but is not accumulated for ten years.
+Remaining matched seeds must establish the proposal's scope.
+
+Runner PID 36380 then takes main/pull/level seed 3 in the `tree` lane,
+starting at 52.29% committed. After its trio, that lane still owes pull
+seed 2; the `one` lane owns main and level seeds 1 and 2.
+
 ## For the manual
 
 This study changes no player behaviour. XC1's proposed implementation should

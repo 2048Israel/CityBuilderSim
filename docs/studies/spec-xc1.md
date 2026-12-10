@@ -77,6 +77,30 @@ and harness has fresh admission. No run uses Jerus's save folder or the box.
 
 ## What the priority reruns show
 
+On completed seed 0, removing only the level's cap passes the full harness
+and preserves the city's scale. All money audits and save/reload rounds
+pass; PW8's median power share is 2.09%, inside its unchanged band.
+
+| seed 0 at month 2,400 | rate/parity | population | net exports / last-year GDP | treasury / last-year GDP |
+|---|---:|---:|---:|---:|
+| main, capped level | .83078 | 4,430,535 | 44.149% | 1.674 |
+| historical pull | .49564 | 57,582 | .659% | .213 |
+| uncapped level | .74268 | 4,265,634 | 52.936% | 1.485 |
+
+The unclamped target actually passes the former ±.20 boundary in 307
+months through 2,400: its range is −2.83620 to +.50084, and reached pressure
+ranges from −2.11444 to +.49730. This is not an inactive-cap test. The rate
+can move sharply and then recover; a level reached halfway each month does not
+carry an earlier pulse for the historical prototype's ten-year half-life.
+End population is 3.72% below paired main, against the pull's 98.70% deficit.
+The other matched seeds are needed before generalizing this result.
+
+The level's last-year overall surplus remains +40.243% of GDP (trade
++52.936%, income −12.121%, financial −.572%). Thus an external surplus
+need not disappear for the rate and population to remain viable. The
+float uses its own smoothed trailing means; the table's twelve-month sums
+need not equal its instantaneous target input exactly.
+
 The historical pull does **not** reproduce an uninterrupted terminal
 spiral on seeds 0 or 1. Both reach their population maximum at month 2,400.
 Seed 0 grows from 7,744 at 1,200 to 57,582 at 2,400; seed 1 grows from
