@@ -200,6 +200,8 @@ final class FundScreen {
         priceKind = FAIR;
         steps = 0;
         review = false;
+        loansKind = LoanPackage.Kind.INSURED;
+        loansAmount = 0;
         here = false;
         drawnPage = null;
         drawnMonth = -1;
@@ -1248,6 +1250,7 @@ final class FundScreen {
             page.getChildren().add(Kept.scope("worth", () -> worthCard(g)));
             page.getChildren().add(partOf(PART_HOLDINGS, Kept.scope("map", () -> holdingsSection(g))));
             page.getChildren().add(partOf(PART_MONTH, Kept.scope("month", () -> monthCard(g))));
+            page.getChildren().add(Kept.scope("loans", () -> loansCard(g)));
             // The rules stand beside the panel; the orders that wait and the yearly share's facts stay under the page, the rest is Wide's.
             if (ui.frame != null) ui.frame.dock.show(DOCK, List.of(() -> rulesCard(g, true)));
             rulesDetails(page, true);
@@ -1274,6 +1277,7 @@ final class FundScreen {
         }));
         page.getChildren().add(Kept.scope("holdings", () -> holdingsCard(g)));
         page.getChildren().add(Kept.scope("holds", () -> holdsCard(g)));
+        page.getChildren().add(Kept.scope("loans", () -> loansCard(g)));
         Node kinds = Kept.scope("kinds", () -> kindsCard(g));
         Node closed = Kept.scope("closed", () -> closedCard(g));
         page.getChildren().add(Kept.scope("pair", () -> pair(kinds, closed)));
@@ -2105,6 +2109,8 @@ final class FundScreen {
             if (FundView.companyOf(key) >= 0 || (key.startsWith("B:") && g.getBondMarket().bond(FundView.bondIdOf(key)) != null)) {
                 column.getChildren().add(Kept.scope("ticket", () -> ticketCard(g, key)));
             }
+            // The loans from the bank are not traded: their desk is the bank's sale, and the order of what it sells (LP4).
+            if (key.equals(FundLedger.PACKAGES_KEY)) column.getChildren().add(Kept.scope("loans", () -> loansCard(g)));
             if (c == Equity.BANK) column.getChildren().add(Kept.scope("stake", () -> stakeCard(g)));
             return column;
         });
@@ -3172,5 +3178,180 @@ final class FundScreen {
         card.getChildren().add(line(capRule()));
         card.getChildren().add(fin.settingsPointer());
         return card;
+    }
+
+    /* =====================================================================
+       THE BANK'S LOANS (LP4) - what does the bank sell, what does the fund take of it, and what will it order?
+       (The card stands in the panel after the month's, laid wide after what the fund holds, and on the loans' own page under the
+       position, where the other securities have their ticket. Its words are pure statics, as the WORDS section's are, so that
+       FinancesPanelCheck reads them without a node.)
+       ===================================================================== */
+
+    /** The kind of loans the order is for, and its amount: kept across the clock's redraws as the order ticket's fields are. */
+    LoanPackage.Kind loansKind = LoanPackage.Kind.INSURED;
+    double loansAmount = 0;
+
+    /** THE BANK'S LOANS' caption (LP4): KeptBench knows the card by it. */
+    static final String LOANS_TITLE = "THE BANK'S LOANS";
+
+    /** THE BANK'S LOANS' (i). */
+    static final String LOANS_INFO = "Each month the bank sells part of the loans it has just made - insured mortgages, uninsured mortgages "
+            + "and card balances - at a price per 100 of balance that follows what they will earn and what the buyers expect them to lose. "
+            + "The fund's rule buys insured mortgages only, within " + FinancesScreen.pc(LoanPackage.FUND_SHARE) + " of its worth, what it holds "
+            + "of every kind counted against that; it never buys uninsured mortgages or card balances. Your order names a kind and an amount, "
+            + "and joins next month's sale of that kind ahead of the rule, at the fund's price: what the loans are worth at the city's own "
+            + "rates. The fund buys, by rule or by order, only where that price is at par or better, or under par when the bank is short of "
+            + "capital; where the city's rates stand above the world's, its price is the lower, and investors abroad may take loans the fund "
+            + "will not. Your order is held to the fund's cash, not to the rule's room: it can take the fund past "
+            + FinancesScreen.pc(LoanPackage.FUND_SHARE) + " of its worth in loans, as the fund's owner may, and what you buy of insured "
+            + "mortgages counts against the room, so the rule buys none while the fund is past its share. "
+            + "The cash is held from the moment you place the order; what the sale does not take is dropped, and its cash is the rule's again. "
+            + "Investors abroad take what the fund does not: the bank sells as much either way.";
+
+    /** A kind's name on its row. */
+    static String loansName(LoanPackage.Kind kind) {
+        return switch (kind) {
+            case INSURED -> "Insured mortgages";
+            case UNINSURED -> "Uninsured mortgages";
+            case CARDS -> "Card balances";
+        };
+    }
+
+    /** ...in a sentence, as the order button names it. */
+    static String loansWords(LoanPackage.Kind kind) { return loansName(kind).toLowerCase(Locale.ROOT); }
+
+    /** ...short, as the ticket's switch names it. */
+    static String loansShort(LoanPackage.Kind kind) {
+        return switch (kind) {
+            case INSURED -> "Insured";
+            case UNINSURED -> "Uninsured";
+            case CARDS -> "Cards";
+        };
+    }
+
+    /** The rule's room, named. */
+    static String loansRoomTitle() { return "Room under its rule for insured loans"; }
+
+    /** ...and what it is: the rule's share of the fund's worth, less what the fund holds (each row shows its own kind's holding). */
+    static String loansRoomNote(Game g, FundView.PackageDesk desk) {
+        return FinancesScreen.pc(desk.ruleShare()) + " of its worth, " + d(g, desk.worth()) + ", less the loans it holds";
+    }
+
+    /** What the card says with no room: the rule buys no insured loans now, because the fund is worth nothing or holds its share already. */
+    static String loansNoRoom(FundView.PackageDesk desk) {
+        if (!(desk.worth() > 0))
+            return "No room under its rule for insured loans: it buys within " + FinancesScreen.pc(desk.ruleShare())
+                    + " of the fund's worth, and the fund is worth nothing yet";
+        return "No room under its rule for insured loans: it holds " + FinancesScreen.pc(desk.ruleShare())
+                + " of its worth or more in loans, so the rule buys none now";
+    }
+
+    /** LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. */
+    static String loansPastTheRule(FundView.PackageDesk desk) {
+        return "Your order is held to the fund's free cash, not to the rule's room: it can take the fund past " + FinancesScreen.pc(desk.ruleShare())
+                + " of its worth in loans, and the rule buys none while it is past";
+    }
+
+    /** What the fund holds of a kind, at par. */
+    static String loansHeld(Game g, FundView.PackageKind k) { return d(g, k.held()) + " held"; }
+
+    /** The month's sale of a kind: what the bank offered, what the fund took at what price per 100, and what went abroad. */
+    static String loansSale(Game g, FundView.PackageKind k) {
+        if (!(k.offered() > 0)) return "The bank offered none this month";
+        String fund = k.fundBought() > 0 ? "the fund bought " + d(g, k.fundBought()) + " at " + price(g, true, k.fundPrice() / 100) : "the fund bought none";
+        return "The bank offered " + d(g, k.offered()) + ": " + fund + ", abroad " + d(g, k.abroadBought());
+    }
+
+    /** The player's order of a kind, waiting for next month's sale. */
+    static String loansOrder(Game g, double order) { return "Your order for next month: " + d(g, order); }
+
+    /** An order of any kind (only a harness or an older save places one): there is no Cancel for it here. */
+    static String loansAnyOrder(Game g, double order) { return "An order of any kind for next month: " + d(g, order); }
+
+    /** What the fund has free to hold for a new order. */
+    static String loansFree(Game g, double free) { return "Free cash for an order: " + d(g, free); }
+
+    /** The order button: held with no free cash, to choose with no amount, else to place (an amount past the free cash is placed as the free cash, as Game does). */
+    static Press loansPress(Game g, FundView.PackageDesk desk, LoanPackage.Kind kind, double amount) {
+        if (!(desk.cashFree() > 0)) return new Press(Look.HELD, "The fund's free cash is " + d(g, 0), "pay in from the treasury first");
+        if (!(amount > 0)) return new Press(Look.CHOOSE, "Choose an amount", null);
+        return new Press(Look.GO, "Order " + d(g, Math.min(amount, desk.cashFree())) + " of " + loansWords(kind), "for next month's sale, its cash held from now");
+    }
+
+    /**
+     * THE BANK'S LOANS: the rule's room for insured loans, a row a kind (what the fund holds, the month's sale, and the player's order with its
+     * Cancel), an order of any kind where one waits, and the ticket that orders a kind for next month's sale. Every figure is FundView.packageDesk()'s.
+     */
+    VBox loansCard(Game g) {
+        FundView.PackageDesk desk = FundView.packageDesk(g);
+        VBox card = card(caption(LOANS_TITLE, LOANS_INFO));
+        // Kept: the room, a row a kind, the order of any kind and the ticket are scopes of their own, and what a part has only sometimes is a scope within it.
+        card.getChildren().add(Kept.scope("room", () -> loansRoom(g, desk)));
+        for (FundView.PackageKind k : desk.kinds()) card.getChildren().add(Kept.scope(k.kind().name(), () -> loansRow(g, k)));
+        if (desk.anyOrder() > 0) card.getChildren().add(Kept.scope("any", () -> line(loansAnyOrder(g, desk.anyOrder()))));
+        card.getChildren().add(Kept.scope("ticket", () -> loansTicket(g, desk)));
+        return card;
+    }
+
+    /** The rule's room for insured loans, or that it has none. */
+    VBox loansRoom(Game g, FundView.PackageDesk desk) {
+        VBox box = Kept.column(2);
+        if (desk.room() > 0) {
+            box.getChildren().add(Kept.scope("room", () -> narrowLine(loansRoomTitle(), d(g, desk.room()), null)));
+            box.getChildren().add(Kept.scope("note", () -> muted(loansRoomNote(g, desk))));
+        } else {
+            box.getChildren().add(Kept.scope("none", () -> line(loansNoRoom(desk))));
+        }
+        return box;
+    }
+
+    /** One kind: its name with what the fund holds of it, the month's sale, and the player's order with its Cancel while one waits. */
+    VBox loansRow(Game g, FundView.PackageKind k) {
+        VBox row = Kept.column(2);
+        row.getChildren().add(Kept.scope("held", () -> narrowLine(loansName(k.kind()), loansHeld(g, k), null)));
+        row.getChildren().add(Kept.scope("sale", () -> muted(loansSale(g, k))));
+        if (k.order() > 0) {
+            row.getChildren().add(Kept.scope("order", () -> orderRow(loansOrder(g, k.order()), "Cancel", () -> {
+                g.fundCancelPackages(k.kind());
+                redraw();
+            })));
+        }
+        return row;
+    }
+
+    /** The ticket: the kind, the amount with its steps, the free cash, that an order is held to it and not to the rule's room, and the button that orders it for next month's sale. */
+    VBox loansTicket(Game g, FundView.PackageDesk desk) {
+        VBox box = Kept.column(6);
+        LoanPackage.Kind[] kinds = LoanPackage.Kind.values();
+        String[] names = new String[kinds.length];
+        for (int i = 0; i < kinds.length; i++) names[i] = loansShort(kinds[i]);
+        box.getChildren().add(Settings.cells(names, loansShort(loansKind), pick -> {
+            for (LoanPackage.Kind kind : kinds) if (loansShort(kind).equals(pick)) loansKind = kind;
+            redraw();
+        }));
+        box.getChildren().add(figure(d(g, loansAmount), Palette.SIZE_TITLE, loansAmount > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
+        FlowPane up = Kept.flow(4, 4), down = Kept.flow(4, 4);
+        for (double s : MagnitudeSteps.of(loansAmount, MONEY_STEP)) {
+            up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + d(g, s), () -> { loansAmount += s; redraw(); }, false)));
+            down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { loansAmount = Math.max(0, loansAmount - s); redraw(); }, true)));
+        }
+        if (desk.cashFree() > 0) {
+            up.getChildren().add(Kept.scope("up:free", () -> stepChip("all its free cash", () -> { loansAmount = desk.cashFree(); redraw(); }, false)));
+        }
+        down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { loansAmount = 0; redraw(); }, true)));
+        box.getChildren().addAll(up, down);
+        box.getChildren().add(Kept.scope("free", () -> muted(loansFree(g, desk.cashFree()))));
+        box.getChildren().add(Kept.scope("past", () -> muted(loansPastTheRule(desk))));
+        Press press = loansPress(g, desk, loansKind, loansAmount);
+        ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, press, () -> {
+            // A ticket that cannot go ahead (nothing chosen, no free cash) does nothing, as the order ticket's HELD press does.
+            if (press.look() != Look.GO) return;
+            g.fundBuyPackages(loansKind, loansAmount);
+            loansAmount = 0;
+            redraw();
+        });
+        go.setMaxWidth(Double.MAX_VALUE);
+        box.getChildren().add(go);
+        return box;
     }
 }

@@ -1,4 +1,4 @@
-# LoanPackage.java - 868 lines · 65 methods · 23 constants · model
+# LoanPackage.java - 883 lines · 67 methods · 23 constants · model
 
 `ham/citybuildersim/LoanPackage.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -13,14 +13,14 @@
 
 **Uses:** [HomeContracts](HomeContracts.md) (18), [Game](Game.md) (7), [HouseholdBalance](HouseholdBalance.md) (3), [YieldCurve](YieldCurve.md) (3), [HomeMarket](HomeMarket.md) (2), [Bank](Bank.md) (2), [TreasuryFund](TreasuryFund.md) (2), [MoneyAudit](MoneyAudit.md) (1), [DebtManager](DebtManager.md) (1)
 
-**Used by (12):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [DataSave](DataSave.md), [FundView](FundView.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [Household](Household.md), [HouseholdBalance](HouseholdBalance.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PackageCheck](PackageCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (15):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [DataSave](DataSave.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [Household](Household.md), [HouseholdBalance](HouseholdBalance.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PackageCheck](PackageCheck.md), [SaveFileCheck](SaveFileCheck.md), [TreasuryFund](TreasuryFund.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 425 | · what it reads |
-| 535 | · the month |
+| 550 | · the month |
 
 ## Enum constants
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 851 | **type** `public final class LoanPackage` | A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the bank's servicing fee and their principal as it is paid and prepaid, and bears their defaults less what is re... |
+| 18 | 866 | **type** `public final class LoanPackage` | A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the bank's servicing fee and their principal as it is paid and prepaid, and bears their defaults less what is re... |
 | 19 | 1 | `private LoanPackage()` |  |
 | 22 | 1 | **type** `public enum Kind` | What the loans are: mortgages the city insures, mortgages it does not, or card balances. |
 | 25 | 1 | **type** `public enum Buyer` | Who bought the package: the city's own fund, or a buyer abroad. |
@@ -127,7 +127,7 @@
 | 230 | 8 | **type** `public static final class Lax` | The laxity a contract's loans were made at: the share of the kind's loans that had been sold when they were lent. |
 | 235 | 1 | `public Lax()` _(in LoanPackage.Lax)_ |  |
 | 236 | 1 | `Lax(int id, int month, double lambda)` _(in LoanPackage.Lax)_ |  |
-| 245 | 623 | **type** `public static final class Book` | The bank's book of sold packages and what its buyers remember (LP1): the live packages, the months of new loans and of sales that make a kind's laxity, the yearly default rates the buyers price on, what the home marke... |
+| 245 | 638 | **type** `public static final class Book` | The bank's book of sold packages and what its buyers remember (LP1): the live packages, the months of new loans and of sales that make a kind's laxity, the yearly default rates the buyers price on, what the home marke... |
 | 293 | 8 | `public void reset()` _(in LoanPackage.Book)_ | Forgets everything: a new city's. |
 | 303 | 14 | `public void redenominate(double scale)` _(in LoanPackage.Book)_ | Scales every sum of money it keeps by a redenomination's factor, as the bank's own are (Bank.redenominate). |
 | 319 | 6 | `public void startMonth()` _(in LoanPackage.Book)_ | Clears the month's tallies, at the top of the month. |
@@ -140,43 +140,45 @@
 | 435 | 5 | `public double soldBalanceAll()` _(in LoanPackage.Book)_ | What the buyers are still owed in all: the live packages' balances and their claims on the market's pool, of every kind. |
 | 445 | 12 | `public double[] soldShares(Kind kind, HomeContracts contracts)` _(in LoanPackage.Book)_ | LP1: the share of each live contract's loans of a home kind that the live packages own, indexed from contracts.first(insured) like HouseholdBalance.lentByContract(): each package's lent over the city's dollars first l... |
 | 459 | 5 | `public double heldBy(Buyer buyer)` _(in LoanPackage.Book)_ | What a buyer holds, at par: its packages' balances and their claims on the market's pool. |
-| 466 | 5 | `public List<Sold> packages()` _(in LoanPackage.Book)_ | The packages the bank still has a claim on, copies, oldest first. |
-| 473 | 5 | `public double lambda(Kind kind)` _(in LoanPackage.Book)_ | The share of a kind's new loans that were sold over the last YEAR completed months (0 where none were made): the laxity the next loans are made at. |
-| 480 | 3 | `public double bookLaxity(Kind kind)` _(in LoanPackage.Book)_ | The balance-weighted laxity of the uninsured loans on the books (city dollars first lent times what each owes) and of the card book, as the last step struck them; 0 for insured loans. |
-| 485 | 1 | `public double expect(Kind kind)` _(in LoanPackage.Book)_ | The yearly default rate the buyers expect of a kind: the mean of the last LEARN months seen (fewer while fewer are seen), 0 where none. |
-| 488 | 1 | `public double reference(Kind kind)` _(in LoanPackage.Book)_ | The yearly default rate the buyers read as usual: the mean of every month in the ring, up to REFERENCE of them, 0 where none. |
-| 491 | 4 | `public double appetite(Kind kind)` _(in LoanPackage.Book)_ | The share of its usual offer the buyers take of a kind: all of an insured one, and of any while LEARN months or fewer have been seen; else by what they expect against their reference. |
-| 497 | 1 | `public double lentMonth(Kind kind)` _(in LoanPackage.Book)_ | The month's new loans of a kind: what the households were lent, net of what left them since. |
-| 499 | 1 | `public double offered(Kind kind)` _(in LoanPackage.Book)_ | What the bank offered for sale of the month's new loans of a kind: its share, less what it keeps, times the buyers' appetite. |
-| 501 | 1 | `public double proceeds(Kind kind)` _(in LoanPackage.Book)_ | What the month's sales of a kind brought in. |
-| 503 | 1 | `public double proceedsAll()` _(in LoanPackage.Book)_ | What the month's sales of every kind brought in. |
-| 505 | 1 | `public double gains(Kind kind)` _(in LoanPackage.Book)_ | What the month's sales of a kind brought in over (or under) the balance they took off the bank's book. |
-| 507 | 1 | `public double soldTo(Kind kind, Buyer buyer)` _(in LoanPackage.Book)_ | The balance sold of a kind to a buyer this month. |
-| 509 | 1 | `public double lastPrice(Kind kind, Buyer buyer)` _(in LoanPackage.Book)_ | The last price per 100 a buyer paid for a kind this month (0 where it bought none). |
-| 511 | 1 | `public double interestPaid(Buyer buyer)` _(in LoanPackage.Book)_ | The loans' gross interest the bank passed to a buyer this month, before its servicing fee. |
-| 513 | 1 | `public double servicingKept(Buyer buyer)` _(in LoanPackage.Book)_ | The servicing fee the bank kept of a buyer's interest this month. |
-| 515 | 1 | `public double principalPaid(Buyer buyer)` _(in LoanPackage.Book)_ | The principal the bank passed to a buyer this month: scheduled, prepaid, the pool's, and what it bought back at par. |
-| 517 | 1 | `public double lossesBorne(Buyer buyer)` _(in LoanPackage.Book)_ | The losses a buyer bore this month. |
-| 519 | 1 | `public double boughtBy(Buyer buyer)` _(in LoanPackage.Book)_ | What a buyer paid for the month's packages. |
-| 521 | 6 | `private double mean(Kind kind, int months)` _(in LoanPackage.Book)_ |  |
-| 529 | 5 | `private void observe(Kind kind, double rate)` _(in LoanPackage.Book)_ | Notes a kind's yearly default rate for the month just ended. |
-| 538 | 17 | `public void month(Game g)` _(in LoanPackage.Book)_ | The month's step, after the home market's (Game.startOfMonthUpdate): the pass-through, the pool's, the defaults seen, the new loans sold. |
-| 557 | 1 | `private void openSlot(int k)` _(in LoanPackage.Book)_ | LP1: opens the month's slot of a kind in the rings, once its lambda is read and before the month's first loan or sale is added to it. |
-| 560 | 5 | `private void owed(Sold p, double interest, double servicing, double principal, double losses, double[][] paid)` _(in LoanPackage.Book)_ | What a buyer is owed of a package: tallied on the package and in the buyer's totals (interest, servicing, principal, losses). |
-| 567 | 4 | `private static boolean gone(HomeContracts contracts, Sold p)` _(in LoanPackage.Book)_ | Whether a mortgage package's contract is repaid (or its id is another month's, used again once every contract is repaid). |
-| 573 | 30 | `private void passThrough(HomeContracts contracts, double[][] cityLent, double[][] paid)` _(in LoanPackage.Book)_ | Step a: each package's month, read off its contract and the city's dollars still lent on it. |
-| 611 | 14 | `private void cardPassThrough(HouseholdBalance hb, double[][] paid)` _(in LoanPackage.Book)_ | Step a for the card packages: a package is a share of the card book (its balance over the book the last step left), paid that share of the interest the households were charged and of what they repaid, and bearing that... |
-| 630 | 4 | `void destroyed(boolean insured, double intake, double interest, double writtenOff)` _(in LoanPackage.Book)_ | Adds what a home destroyed settled for the pool of a kind (HomeMarket.destroyed(), between months): the contracts' loans its owners paid off, the interest past the arrears' and the loans it wrote off. |
-| 642 | 25 | `private void pool(HomeMarket market, double[][] paid)` _(in LoanPackage.Book)_ | Step b: the home market's pool of loans for sale, by home kind: what it settled this month, shared among the claims on it. |
-| 672 | 25 | `private void settleUp(Game g, double[][] paid)` _(in LoanPackage.Book)_ | Step c: a package with under a cent on a loan and in the pool, past its term or on a repaid contract, is paid what is left at par and dropped; then the pass-through is booked, by the bank and by each buyer. |
-| 699 | 47 | `private void sell(Game g, HomeContracts contracts, double[][] cityLent)` _(in LoanPackage.Book)_ | Step e: the month's new loans of each mortgage kind, offered for sale at the buyers' prices; the laxity they were made at is noted. |
-| 753 | 28 | `private void sellCards(Game g, HouseholdBalance hb, YieldCurve city, YieldCurve world, boolean binds)` _(in LoanPackage.Book)_ | The month's new card credit, offered for sale: the same share, retention and buyers' appetite as the uninsured mortgages', at the price of the book's own yield (its interest over the book the last step left, or the ca... |
-| 786 | 3 | `private static double bid(double[] cash, double yearly)` _(in LoanPackage.Book)_ | What a buyer pays per 100 at its yield: the price, a negative curve read as no negative yield; nothing (no bid) where its curve is not a figure, as the city's is in a month whose treasury's cash was not one (CapitalFl... |
-| 791 | 9 | `private double place(Game g, Kind kind, Buyer buyer, HomeContracts.Contract c, double cityLent, double piece, double price, dou...` _(in LoanPackage.Book)_ | Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. |
-| 802 | 8 | `private double placeCards(Game g, Buyer buyer, double piece, double price, double rate, double lax)` _(in LoanPackage.Book)_ | Sells a piece of the card book (a balance) to a buyer at a price per 100: a package of no contract, no share and no loans of its own, which lasts CARD_LIFE months. |
-| 812 | 9 | `private double enter(Game g, Sold s)` _(in LoanPackage.Book)_ | Books a package just made up: it is live, the bank's book and the buyer's holdings take it, and the month's tallies note the sale; returns the balance sold. |
-| 823 | 4 | `private void noteLax(HomeContracts.Contract c, double lambda)` _(in LoanPackage.Book)_ | Notes the laxity an uninsured contract was made at, once. |
-| 829 | 6 | `private void pruneLax(HomeContracts contracts)` _(in LoanPackage.Book)_ | Drops the laxity of the contracts that are repaid. |
-| 840 | 12 | `double[] laxTilt(HomeContracts contracts)` _(in LoanPackage.Book)_ | What each live uninsured contract's loans default at, as a multiple of the base rate, from contracts.first(false): 1 + LAX_PD times the laxity it was made at, 0 where none was noted (LP1: each contract's is taken when... |
-| 854 | 13 | `double weighLax(HomeContracts contracts, double[] lentOn)` _(in LoanPackage.Book)_ | The laxity of the live uninsured contracts weighted by what is owed on each (city dollars first lent times what a dollar owes); a contract made before it was noted counts at none. |
+| 466 | 5 | `public double heldBy(Buyer buyer, Kind kind)` _(in LoanPackage.Book)_ | LP4: what a buyer holds of one kind, at par: those packages' balances and their claims on the market's pool. |
+| 476 | 3 | `public double fundRoom(double fundValue)` _(in LoanPackage.Book)_ | LP4: the room the fund's rule has for insured packages, given the fund's value: FUND_SHARE of it less what the fund holds of every kind (what its hand bought counts against it), never under nothing. |
+| 481 | 5 | `public List<Sold> packages()` _(in LoanPackage.Book)_ | The packages the bank still has a claim on, copies, oldest first. |
+| 488 | 5 | `public double lambda(Kind kind)` _(in LoanPackage.Book)_ | The share of a kind's new loans that were sold over the last YEAR completed months (0 where none were made): the laxity the next loans are made at. |
+| 495 | 3 | `public double bookLaxity(Kind kind)` _(in LoanPackage.Book)_ | The balance-weighted laxity of the uninsured loans on the books (city dollars first lent times what each owes) and of the card book, as the last step struck them; 0 for insured loans. |
+| 500 | 1 | `public double expect(Kind kind)` _(in LoanPackage.Book)_ | The yearly default rate the buyers expect of a kind: the mean of the last LEARN months seen (fewer while fewer are seen), 0 where none. |
+| 503 | 1 | `public double reference(Kind kind)` _(in LoanPackage.Book)_ | The yearly default rate the buyers read as usual: the mean of every month in the ring, up to REFERENCE of them, 0 where none. |
+| 506 | 4 | `public double appetite(Kind kind)` _(in LoanPackage.Book)_ | The share of its usual offer the buyers take of a kind: all of an insured one, and of any while LEARN months or fewer have been seen; else by what they expect against their reference. |
+| 512 | 1 | `public double lentMonth(Kind kind)` _(in LoanPackage.Book)_ | The month's new loans of a kind: what the households were lent, net of what left them since. |
+| 514 | 1 | `public double offered(Kind kind)` _(in LoanPackage.Book)_ | What the bank offered for sale of the month's new loans of a kind: its share, less what it keeps, times the buyers' appetite. |
+| 516 | 1 | `public double proceeds(Kind kind)` _(in LoanPackage.Book)_ | What the month's sales of a kind brought in. |
+| 518 | 1 | `public double proceedsAll()` _(in LoanPackage.Book)_ | What the month's sales of every kind brought in. |
+| 520 | 1 | `public double gains(Kind kind)` _(in LoanPackage.Book)_ | What the month's sales of a kind brought in over (or under) the balance they took off the bank's book. |
+| 522 | 1 | `public double soldTo(Kind kind, Buyer buyer)` _(in LoanPackage.Book)_ | The balance sold of a kind to a buyer this month. |
+| 524 | 1 | `public double lastPrice(Kind kind, Buyer buyer)` _(in LoanPackage.Book)_ | The last price per 100 a buyer paid for a kind this month (0 where it bought none). |
+| 526 | 1 | `public double interestPaid(Buyer buyer)` _(in LoanPackage.Book)_ | The loans' gross interest the bank passed to a buyer this month, before its servicing fee. |
+| 528 | 1 | `public double servicingKept(Buyer buyer)` _(in LoanPackage.Book)_ | The servicing fee the bank kept of a buyer's interest this month. |
+| 530 | 1 | `public double principalPaid(Buyer buyer)` _(in LoanPackage.Book)_ | The principal the bank passed to a buyer this month: scheduled, prepaid, the pool's, and what it bought back at par. |
+| 532 | 1 | `public double lossesBorne(Buyer buyer)` _(in LoanPackage.Book)_ | The losses a buyer bore this month. |
+| 534 | 1 | `public double boughtBy(Buyer buyer)` _(in LoanPackage.Book)_ | What a buyer paid for the month's packages. |
+| 536 | 6 | `private double mean(Kind kind, int months)` _(in LoanPackage.Book)_ |  |
+| 544 | 5 | `private void observe(Kind kind, double rate)` _(in LoanPackage.Book)_ | Notes a kind's yearly default rate for the month just ended. |
+| 553 | 17 | `public void month(Game g)` _(in LoanPackage.Book)_ | The month's step, after the home market's (Game.startOfMonthUpdate): the pass-through, the pool's, the defaults seen, the new loans sold. |
+| 572 | 1 | `private void openSlot(int k)` _(in LoanPackage.Book)_ | LP1: opens the month's slot of a kind in the rings, once its lambda is read and before the month's first loan or sale is added to it. |
+| 575 | 5 | `private void owed(Sold p, double interest, double servicing, double principal, double losses, double[][] paid)` _(in LoanPackage.Book)_ | What a buyer is owed of a package: tallied on the package and in the buyer's totals (interest, servicing, principal, losses). |
+| 582 | 4 | `private static boolean gone(HomeContracts contracts, Sold p)` _(in LoanPackage.Book)_ | Whether a mortgage package's contract is repaid (or its id is another month's, used again once every contract is repaid). |
+| 588 | 30 | `private void passThrough(HomeContracts contracts, double[][] cityLent, double[][] paid)` _(in LoanPackage.Book)_ | Step a: each package's month, read off its contract and the city's dollars still lent on it. |
+| 626 | 14 | `private void cardPassThrough(HouseholdBalance hb, double[][] paid)` _(in LoanPackage.Book)_ | Step a for the card packages: a package is a share of the card book (its balance over the book the last step left), paid that share of the interest the households were charged and of what they repaid, and bearing that... |
+| 645 | 4 | `void destroyed(boolean insured, double intake, double interest, double writtenOff)` _(in LoanPackage.Book)_ | Adds what a home destroyed settled for the pool of a kind (HomeMarket.destroyed(), between months): the contracts' loans its owners paid off, the interest past the arrears' and the loans it wrote off. |
+| 657 | 25 | `private void pool(HomeMarket market, double[][] paid)` _(in LoanPackage.Book)_ | Step b: the home market's pool of loans for sale, by home kind: what it settled this month, shared among the claims on it. |
+| 687 | 25 | `private void settleUp(Game g, double[][] paid)` _(in LoanPackage.Book)_ | Step c: a package with under a cent on a loan and in the pool, past its term or on a repaid contract, is paid what is left at par and dropped; then the pass-through is booked, by the bank and by each buyer. |
+| 714 | 47 | `private void sell(Game g, HomeContracts contracts, double[][] cityLent)` _(in LoanPackage.Book)_ | Step e: the month's new loans of each mortgage kind, offered for sale at the buyers' prices; the laxity they were made at is noted. |
+| 768 | 28 | `private void sellCards(Game g, HouseholdBalance hb, YieldCurve city, YieldCurve world, boolean binds)` _(in LoanPackage.Book)_ | The month's new card credit, offered for sale: the same share, retention and buyers' appetite as the uninsured mortgages', at the price of the book's own yield (its interest over the book the last step left, or the ca... |
+| 801 | 3 | `private static double bid(double[] cash, double yearly)` _(in LoanPackage.Book)_ | What a buyer pays per 100 at its yield: the price, a negative curve read as no negative yield; nothing (no bid) where its curve is not a figure, as the city's is in a month whose treasury's cash was not one (CapitalFl... |
+| 806 | 9 | `private double place(Game g, Kind kind, Buyer buyer, HomeContracts.Contract c, double cityLent, double piece, double price, dou...` _(in LoanPackage.Book)_ | Sells a piece of a contract's loans (a balance) to a buyer at a price per 100, books it, and returns the balance sold. |
+| 817 | 8 | `private double placeCards(Game g, Buyer buyer, double piece, double price, double rate, double lax)` _(in LoanPackage.Book)_ | Sells a piece of the card book (a balance) to a buyer at a price per 100: a package of no contract, no share and no loans of its own, which lasts CARD_LIFE months. |
+| 827 | 9 | `private double enter(Game g, Sold s)` _(in LoanPackage.Book)_ | Books a package just made up: it is live, the bank's book and the buyer's holdings take it, and the month's tallies note the sale; returns the balance sold. |
+| 838 | 4 | `private void noteLax(HomeContracts.Contract c, double lambda)` _(in LoanPackage.Book)_ | Notes the laxity an uninsured contract was made at, once. |
+| 844 | 6 | `private void pruneLax(HomeContracts contracts)` _(in LoanPackage.Book)_ | Drops the laxity of the contracts that are repaid. |
+| 855 | 12 | `double[] laxTilt(HomeContracts contracts)` _(in LoanPackage.Book)_ | What each live uninsured contract's loans default at, as a multiple of the base rate, from contracts.first(false): 1 + LAX_PD times the laxity it was made at, 0 where none was noted (LP1: each contract's is taken when... |
+| 869 | 13 | `double weighLax(HomeContracts contracts, double[] lentOn)` _(in LoanPackage.Book)_ | The laxity of the live uninsured contracts weighted by what is owed on each (city dollars first lent times what a dollar owes); a contract made before it was noted counts at none. |
 

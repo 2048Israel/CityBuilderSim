@@ -407,6 +407,31 @@ reuse by later unrelated processes, which it left alone. MemWatch confirms
 the helper ended exit 0. Both review findings are mended for the requested
 delta re-review; the provisional ship marker remains.
 
+## SHIP and the ensemble slot
+
+REV-R3b-R approved **26abfd49b** through the orchestrator's 04:52 mail,
+confirming that the per-fill correction protects every company's current
+cushion and genuinely moves the trace. The requested order is the 80,
+then the ALL dry run, then publication. The branch waited for the explicit
+ensemble go; no model job was started while LP4 held the box.
+
+The 06:26 ensemble go names main's newly shipped LP4, **1c938305f**
+(0.9.311), and `docs/ensemble/0.9.307.md` as the comparison. Merging it
+produced five conflicts, all generated: dials, harnesses, Game's map, map
+README and month order. ★ Resolve those through regeneration, preserving
+the clean source merges in Game and FundScreen. The reserve getter and
+both P2 consumers remain intact. No R3b-R model code changed in the merge.
+
+Post-merge `./batch-check.sh --fast` exits 0, owned Bash PID 401938,
+`target/R3b-R-LP4-fast.log`. The merged, regenerated snapshot is committed
+and pushed before the box reads it. The ensemble is label **R3b-R**, all
+seeds 0-15 and five standard policies, with explicit baseline 0.9.307.
+The local launcher unsets Windows data JVM options for box routing; the
+box uses its own earth-2/world-1 copies. A task-local Maven stub prevents
+an unrequested laptop fallback; it does not change repository tools or
+the remote build. The sole helper reads progress and scores, starting no
+JVM or competing box job.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research

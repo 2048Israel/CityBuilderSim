@@ -1,4 +1,4 @@
-# TreasuryFund.java - 1,403 lines · 185 methods · 15 constants · model
+# TreasuryFund.java - 1,436 lines · 188 methods · 15 constants · model
 
 `ham/citybuildersim/TreasuryFund.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > come from):
 > ... (56 more lines in the source)
 
-**Uses:** [FundLedger](FundLedger.md) (10), [Equity](Equity.md) (3), [SaveCopy](SaveCopy.md) (3), [Exchange](Exchange.md) (1)
+**Uses:** [FundLedger](FundLedger.md) (10), [LoanPackage](LoanPackage.md) (5), [Equity](Equity.md) (3), [SaveCopy](SaveCopy.md) (3), [Exchange](Exchange.md) (1)
 
 **Used by (55):** [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [Bank](Bank.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BankStanceCheck](BankStanceCheck.md), [BondMarket](BondMarket.md), [BondPremiumCheck](BondPremiumCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [ChartCheck](ChartCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [DataSave](DataSave.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FundCheck](FundCheck.md), [FundLedger](FundLedger.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [GovernmentPlayer](GovernmentPlayer.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [HomeRailCheck](HomeRailCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [Inbox](Inbox.md), [KeptCheck](KeptCheck.md), [LandmassCheck](LandmassCheck.md), [LoanPackage](LoanPackage.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [OwnerCheck](OwnerCheck.md), [PackageCheck](PackageCheck.md), [PlanCheck](PlanCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [ScaleCheck](ScaleCheck.md), [SectorStatementCheck](SectorStatementCheck.md), [ShortSellingCheck](ShortSellingCheck.md), [SlopeCheck](SlopeCheck.md), [TreasuryCheck](TreasuryCheck.md), [Village1900Check](Village1900Check.md), [WholesaleFundingCheck](WholesaleFundingCheck.md), [YoungBankCheck](YoungBankCheck.md)
 
@@ -79,20 +79,20 @@
 | 271 | the hand |
 | 352 | the cost basis (0.7.39) |
 | 369 | the record |
-| 406 | the money |
-| 426 | money in: the dial |
-| 478 | the mix |
-| 505 | money out: the transfer |
-| 512 | · the withdrawal dial (0.7.48, C1) |
-| 559 | · the limit on the holding (RB1) |
-| 572 | · the idle cash (RB1) |
-| 742 | what it receives |
-| 855 | the rescue |
-| 876 | the preferred offer |
-| 905 | the hand |
-| 1029 | reading |
-| 1109 | the warrants' value |
-| 1173 | save and load |
+| 408 | the money |
+| 428 | money in: the dial |
+| 480 | the mix |
+| 507 | money out: the transfer |
+| 514 | · the withdrawal dial (0.7.48, C1) |
+| 561 | · the limit on the holding (RB1) |
+| 574 | · the idle cash (RB1) |
+| 744 | what it receives |
+| 879 | the rescue |
+| 900 | the preferred offer |
+| 929 | the hand |
+| 1055 | reading |
+| 1137 | the warrants' value |
+| 1201 | save and load |
 
 ## Enum constants
 
@@ -174,28 +174,29 @@
 | 397 | `private double packagesBought, packageInterest, packagePrincipal, packageLosses` | LP1: the loan packages it bought, and what they paid it, over its life and in the month (saved: the life's and the order at the end of State.life, the month's at the end of State.month; an older save reads 0). |
 | 398 | `private double monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses` |  |
 | 400 | `private double packageOrder` | The player's order for packages, in money, waiting for the month's packages (orderPackages()). |
-| 404 | `private double toRaise, transferPaidLate` | Over the default withdrawal (C1): what the month's cash could not cover, sold from the market book at the step and paid at the next month's top - carried, so not cleared with the month - and what that payment was. |
-| 1177 | `double cash, dial` |  |
-| 1179 | `Integer withdrawalSteps` | The withdrawal dial's steps (0.7.48, C1): null in an older save, which reads Norway's rule. |
-| 1181 | `String withdrawalRule` | The withdrawal's rule by name (UX22): null in an older save (format 68 before it), which reads the share of worth. |
-| 1182 | `String rescue` |  |
-| 1183 | `boolean offerPending` |  |
-| 1184 | `int offerMonth, declinedMonth, acceptedMonth, offersMade, offersAccepted, offersDeclined` |  |
-| 1185 | `double rescueCost` |  |
-| 1186 | `List<Resolution> resolutions` |  |
-| 1187 | `List<HandOrder> hand` |  |
-| 1189 | `List<HandOrder> posted` | The hand's orders resting on the books (0.7.39). |
-| 1191 | `FundLedger ledger` | What each holding cost, and the record (0.7.39): absent from an older save, which Game seeds. |
-| 1192 | `int lastPayInMonth, transferYear` |  |
-| 1193 | `double lastPayInYearSurplus, lastPayInFromSurplus, lastPayInFromCash, transfersThisYear, transferShortThisYear` |  |
-| 1194 | `double[] life` |  |
-| 1196 | `double[] month` | The month just closed: its transfer due and paid, and what came in and went out; slots 7 and 8 (0.7.48) what it sells for to pay next month, and what this month paid late; slot 9 the lending fees (LF1); slot 10 the pa... |
+| 402 | `private final double[] packageOrderBy` | LP4: the player's orders for packages of one kind, in money, by LoanPackage.Kind (insured, uninsured, cards), waiting for the month's packages of that kind (orderPackages(Kind, double)). |
+| 406 | `private double toRaise, transferPaidLate` | Over the default withdrawal (C1): what the month's cash could not cover, sold from the market book at the step and paid at the next month's top - carried, so not cleared with the month - and what that payment was. |
+| 1205 | `double cash, dial` |  |
+| 1207 | `Integer withdrawalSteps` | The withdrawal dial's steps (0.7.48, C1): null in an older save, which reads Norway's rule. |
+| 1209 | `String withdrawalRule` | The withdrawal's rule by name (UX22): null in an older save (format 68 before it), which reads the share of worth. |
+| 1210 | `String rescue` |  |
+| 1211 | `boolean offerPending` |  |
+| 1212 | `int offerMonth, declinedMonth, acceptedMonth, offersMade, offersAccepted, offersDeclined` |  |
+| 1213 | `double rescueCost` |  |
+| 1214 | `List<Resolution> resolutions` |  |
+| 1215 | `List<HandOrder> hand` |  |
+| 1217 | `List<HandOrder> posted` | The hand's orders resting on the books (0.7.39). |
+| 1219 | `FundLedger ledger` | What each holding cost, and the record (0.7.39): absent from an older save, which Game seeds. |
+| 1220 | `int lastPayInMonth, transferYear` |  |
+| 1221 | `double lastPayInYearSurplus, lastPayInFromSurplus, lastPayInFromCash, transfersThisYear, transferShortThisYear` |  |
+| 1222 | `double[] life` |  |
+| 1224 | `double[] month` | The month just closed: its transfer due and paid, and what came in and went out; slots 7 and 8 (0.7.48) what it sells for to pay next month, and what this month paid late; slot 9 the lending fees (LF1); slot 10 the pa... |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 126 | 1278 | **type** `public final class TreasuryFund` | The city's fund: the government's holding of its own city's companies and their bonds, bought on the order book by a rule and by the player's hand, and the bank it took over in a rescue (0.7.14). |
+| 126 | 1311 | **type** `public final class TreasuryFund` | The city's fund: the government's holding of its own city's companies and their bonds, bought on the order book by a rule and by the player's hand, and the bank it took over in a rescue (0.7.14). |
 
 ### the dials (lines 128-174)
 
@@ -263,223 +264,226 @@
 | 364 | 1 | `public boolean needsLedgerSeed()` | True while a save from before 0.7.39 waits for its ledger to be seeded. |
 | 367 | 1 | `void ledgerSeeded()` | The seed, done (Game.seedFundLedger()). |
 
-### the record (lines 369-405)
+### the record (lines 369-407)
 
-### the money (lines 406-425)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 409 | 1 | `public double getCash()` | Its cash: what waits for the book, and what the transfer is paid from. |
-| 412 | 1 | `void receive(double amount)` | Cash in: a dividend, a coupon, a sale, a pay-in. |
-| 415 | 1 | `void pay(double amount)` | Cash out: a purchase, the transfer, a draw-out. |
-| 418 | 1 | `public double getDial()` | The dial: a share of the year's budget surplus, 0 to MAX_DIAL. |
-| 421 | 1 | `public void setDial(double d)` | ...set by the player (the Finances tab), clamped to 0-MAX_DIAL. |
-| 423 | 1 | `public RescueMode getRescueMode()` |  |
-| 424 | 1 | `public void setRescueMode(RescueMode mode)` |  |
-
-### money in: the dial (lines 426-477)
+### the money (lines 408-427)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 439 | 9 | `public static double[] payIn(double dial, double yearSurplus, double unused, double cash, double floor)` | WHAT THE DIAL TAKES AT A YEAR END, from the year's budget surplus and from the treasury's cash: {from the surplus, from cash}. |
-| 456 | 4 | `public static double reservedFor(double dial, double surplusThisYearSoFar)` | WHAT THE ROLLOVER MUST LEAVE FOR THE FUND during a year: the dial's share of this calendar year's surplus so far, which the year-end pay-in will claim - so the dial's share is taken before the rollover nets (Jerus's e... |
-| 462 | 9 | `void notePayIn(int month, double yearSurplus, double fromSurplus, double fromCash)` | A year-end pay-in, booked: the surplus's part and the cash's, off the treasury into the fund (the caller moves the treasury's cash). |
-| 473 | 1 | `void notePaidInByHand(double amount)` | The player pays in by hand: the caller moves the treasury's cash. |
-| 476 | 1 | `void noteDrawnOutByHand(double amount)` | ...and draws out. |
+| 411 | 1 | `public double getCash()` | Its cash: what waits for the book, and what the transfer is paid from. |
+| 414 | 1 | `void receive(double amount)` | Cash in: a dividend, a coupon, a sale, a pay-in. |
+| 417 | 1 | `void pay(double amount)` | Cash out: a purchase, the transfer, a draw-out. |
+| 420 | 1 | `public double getDial()` | The dial: a share of the year's budget surplus, 0 to MAX_DIAL. |
+| 423 | 1 | `public void setDial(double d)` | ...set by the player (the Finances tab), clamped to 0-MAX_DIAL. |
+| 425 | 1 | `public RescueMode getRescueMode()` |  |
+| 426 | 1 | `public void setRescueMode(RescueMode mode)` |  |
 
-### the mix (lines 478-504)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 486 | 5 | `public static double sharesOver(double shares, double bonds, double cash)` | WHAT THE RULE SELLS OF ITS SHARES to rebalance, in money at its marks: the excess over EQUITY_WEIGHT of its market book and cash when its shares are more than REBALANCE_OVER of them; nothing otherwise. |
-| 499 | 5 | `public static double bondsOver(double shares, double bonds, double cash)` | ...AND OF ITS BONDS: the excess over the rest of the weight when its shares are more than REBALANCE_UNDER under EQUITY_WEIGHT and its bonds over theirs - the mandate's lower trigger. |
-
-### money out: the transfer (lines 505-511)
+### money in: the dial (lines 428-479)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 508 | 3 | `public static double transferOn(double value)` | A month's transfer on a fund of this value at Norway's rule, the default withdrawal: a twelfth of TRANSFER_RATE of it. |
+| 441 | 9 | `public static double[] payIn(double dial, double yearSurplus, double unused, double cash, double floor)` | WHAT THE DIAL TAKES AT A YEAR END, from the year's budget surplus and from the treasury's cash: {from the surplus, from cash}. |
+| 458 | 4 | `public static double reservedFor(double dial, double surplusThisYearSoFar)` | WHAT THE ROLLOVER MUST LEAVE FOR THE FUND during a year: the dial's share of this calendar year's surplus so far, which the year-end pay-in will claim - so the dial's share is taken before the rollover nets (Jerus's e... |
+| 464 | 9 | `void notePayIn(int month, double yearSurplus, double fromSurplus, double fromCash)` | A year-end pay-in, booked: the surplus's part and the cash's, off the treasury into the fund (the caller moves the treasury's cash). |
+| 475 | 1 | `void notePaidInByHand(double amount)` | The player pays in by hand: the caller moves the treasury's cash. |
+| 478 | 1 | `void noteDrawnOutByHand(double amount)` | ...and draws out. |
 
-### the withdrawal dial (0.7.48, C1) (lines 512-558)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 515 | 1 | `public double getWithdrawal()` | The withdrawal, a share of the fund's whole value a month: whole steps of WITHDRAWAL_STEP, 0 to MAX_WITHDRAWAL_STEPS of them; at the default the very double transferOn() multiplies by. |
-| 518 | 1 | `public int getWithdrawalSteps()` | ...in its steps. |
-| 521 | 1 | `public void setWithdrawal(double share)` | ...set by the player (Finances > The city's fund > Rules & cash): rounded to whole steps and held at 0-MAX_WITHDRAWAL_STEPS (stepsFor()); a share that is not a number leaves Norway's rule. |
-| 524 | 1 | `public WithdrawalRule getWithdrawalRule()` | The rule the transfer is struck by (UX22): the share of worth, the dial's steps, or what it earns. |
-| 527 | 1 | `public void setWithdrawalRule(WithdrawalRule rule)` | ...set by the player (Finances > The city's fund, its docked rules); null leaves the share of worth. |
-| 530 | 1 | `public boolean paysWhatItEarns()` | True under What it earns. |
-| 538 | 3 | `public double earnedOwed()` | What the treasury is owed of the fund's income and not yet paid (UX22), under What it earns: the closed month's dividends and coupons until the month's transfer pays them, and this month's as they come in, which the n... |
-| 543 | 5 | `public static int stepsFor(double share)` | The whole steps a share a month comes to, as the dial takes it: rounded, and held at 0-MAX_WITHDRAWAL_STEPS; a share that is not a number, the default. |
-| 550 | 3 | `public double withdrawalOn(double value)` | A month's withdrawal on a fund of this value at the dial in force: transferOn() at the default, to the bit. |
-| 555 | 3 | `public static double withdrawalAt(double share, double value)` | ...and at a share of the caller's, as the dial would take it (stepsFor()): withdrawalOn() at the dial in force, to the bit - the preview's (PolicyPreview.fundWithdrawalAt()). |
-
-### the limit on the holding (RB1) (lines 559-571)
+### the mix (lines 480-506)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 568 | 3 | `public static double limitSale(double held, double inIssue)` | What the rule offers of a market-book holding a month (RB1): a tenth (LIMIT_SALE_SHARE) of what `held` is over OWNERSHIP_LIMIT of the `inIssue` shares - the companies' buybacks retire shares under the fund and lift it... |
+| 488 | 5 | `public static double sharesOver(double shares, double bonds, double cash)` | WHAT THE RULE SELLS OF ITS SHARES to rebalance, in money at its marks: the excess over EQUITY_WEIGHT of its market book and cash when its shares are more than REBALANCE_OVER of them; nothing otherwise. |
+| 501 | 5 | `public static double bondsOver(double shares, double bonds, double cash)` | ...AND OF ITS BONDS: the excess over the rest of the weight when its shares are more than REBALANCE_UNDER under EQUITY_WEIGHT and its bonds over theirs - the mandate's lower trigger. |
 
-### the idle cash (RB1) (lines 572-741)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 575 | 3 | `private static double plus(double x)` | A figure that is a positive number, else 0: a NaN or a negative is nothing here. |
-| 595 | 5 | `public static double idleCash(double cash, double reserve, double shareRoom, double bondRoom)` | The fund's idle cash (RB1): the cash its caps leave no room for, which would otherwise pile up (the probe: past the 10% limit on every company the rule had nowhere to put it). |
-| 602 | 3 | `private static double idleIn(double value, double idle)` | The idle cash as the due reads it: held to 0 and the fund's value, a figure that is not a number nothing. |
-| 615 | 7 | `public static double dueAt(int steps, double value, double idle)` | A month's transfer on a fund of this value and this much idle cash at `steps` of the dial (RB1): the dial's share of what is invested, and the larger of the dial and IDLE_TRANSFER_SHARE of the idle cash. |
-| 624 | 5 | `public static double idlePartAt(int steps, double value, double idle)` | ...and the part of that due struck on the idle cash: 0 at a dial of nothing, or with none idle. |
-| 635 | 4 | `public double dueOn(double value, double idle)` | A month's transfer on a fund of this value and idle cash at the dial in force: dueAt(). |
-| 641 | 3 | `public double valueAfterToRaise(double value)` | The value left for a new withdrawal after reserving last month's positive toRaise (RB2): callers read gross value before that cash leaves. |
-| 646 | 1 | `public boolean sellsToPay()` | True while the dial is over Norway's rule: what its cash cannot cover is sold from the market book to pay, and the rule buys nothing (a fund drawn past its expected return is being spent). |
-| 649 | 1 | `public double getToRaise()` | What the month's cash could not cover over the default, which the step sells the market book for and the next month's top pays: 0 at or under the default. |
-| 652 | 1 | `public double getTransferPaidLate()` | What this month's top paid of last month's toRaise, from what it sold: 0 at or under the default. |
-| 674 | 47 | `double payTransfer(double value, double idle, int year)` | Pays the month's transfer on a fund worth `value`, `idle` of it cash its rule cannot invest (idleCash()), and returns what was paid. |
-| 723 | 3 | `double payTransfer(double value, int year)` | The same with no idle cash: the dial's share of the whole value (fixtures; the city's step passes the idle cash). |
-| 728 | 1 | `public double getTransferFromIdle()` | The part of what this month paid that is struck on the idle cash (RB1, RB1-R: paid, not due): 0 with none idle, or at a dial of nothing. |
-| 731 | 1 | `public double getTransfersFromIdle()` | ...and the part of what was paid, over the fund's life. |
-| 734 | 1 | `public double getTransferDue()` | This month's transfer as due, and as paid. |
-| 735 | 1 | `public double getTransferPaid()` |  |
-| 737 | 1 | `public double getTransferShort()` | ...and what the cash could not cover of it this month. |
-| 739 | 1 | `public double getTransfersThisYear()` | This calendar year's transfers, paid and unpaid. |
-| 740 | 1 | `public double getTransferShortThisYear()` |  |
-
-### what it receives (lines 742-854)
+### money out: the transfer (lines 507-513)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 745 | 8 | `void receiveDividend(double amount, double rescueShare)` | A dividend on its shares, split between its books by what each holds. |
-| 759 | 7 | `void receiveLendingFee(String company, double amount, int month)` | The lending fee the world pays the fund for the shares its market book lends (EM2, Exchange.strikeLending()): cash in, income from the world - and, since LF1, the fund's own income counters (the month's and the life's... |
-| 768 | 1 | `void receiveCoupon(double amount)` | A coupon on its bonds. |
-| 771 | 1 | `void receivePrincipal(double amount)` | A bond's principal at its maturity. |
-| 774 | 1 | `void noteBondLoss(double face)` | Face a default took off its bonds: a loss, no cash. |
-| 779 | 6 | `void buyPackages(double cost)` | The fund bought a package of the bank's loans: the cost out of its cash, in the month's and the life's tally. |
-| 787 | 6 | `void receivePackages(double interest, double principal, double losses)` | What its packages paid it this month: the interest net of the bank's servicing and the principal repaid in cash, and the losses they bore, which are no cash. |
-| 795 | 1 | `void orderPackages(double money)` | The player's order for packages, in money: held back from the rule's cash, spent on the next month's packages of any kind, and dropped with that month. |
-| 798 | 5 | `double takePackageOrder(double money)` | The hand takes up to this much of its order for a package, never more than the cash it has: what it may spend, the order less it. |
-| 805 | 1 | `void dropPackageOrder()` | The month's end for an order: what the packages did not take is dropped, and the cash it held is the rule's again. |
-| 808 | 3 | `void receivePreferredDividend(double amount)` | A preferred dividend the bank paid it. |
-| 813 | 4 | `void receiveRedemption(double par, double warrants)` | The bank redeemed preferred at par, and bought warrants back at their value. |
-| 819 | 1 | `void notePreferredBought(double par)` | The treasury bought preferred for the rescue book: its cost, for the record (the treasury paid). |
-| 822 | 1 | `void noteWarrantShares(double n)` | Warrants exercised at their expiry: new shares into the rescue book, for nothing. |
-| 825 | 6 | `void noteBought(double money, boolean bond)` | A trade on the book: shares or a bond bought or sold, and how much of a sale came out of the rescue book. |
-| 831 | 6 | `void noteSold(double money, boolean bond)` |  |
-| 839 | 5 | `void noteRescueSold(double sharesSoldFromRescue, double rescueHeldBefore, double money)` | The hand sold rescue-book shares: their cost comes off the book's cost in proportion, and the sale is counted. |
-| 846 | 8 | `void startMonth()` | Clears the month's working. |
+| 510 | 3 | `public static double transferOn(double value)` | A month's transfer on a fund of this value at Norway's rule, the default withdrawal: a twelfth of TRANSFER_RATE of it. |
 
-### the rescue (lines 855-875)
+### the withdrawal dial (0.7.48, C1) (lines 514-560)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 858 | 4 | `void noteResolution(Resolution r)` | A resolution happened: the shares are the rescue book's, at what the city paid. |
-| 864 | 5 | `static Resolution newResolution(int month)` | Builds a resolution's record; Game fills it. |
-| 871 | 1 | `public List<Resolution> getResolutions()` | Every resolution the city has made, oldest first. |
-| 874 | 1 | `public double getRescueCost()` | What the city paid for the rescue book's shares it still holds. |
+| 517 | 1 | `public double getWithdrawal()` | The withdrawal, a share of the fund's whole value a month: whole steps of WITHDRAWAL_STEP, 0 to MAX_WITHDRAWAL_STEPS of them; at the default the very double transferOn() multiplies by. |
+| 520 | 1 | `public int getWithdrawalSteps()` | ...in its steps. |
+| 523 | 1 | `public void setWithdrawal(double share)` | ...set by the player (Finances > The city's fund > Rules & cash): rounded to whole steps and held at 0-MAX_WITHDRAWAL_STEPS (stepsFor()); a share that is not a number leaves Norway's rule. |
+| 526 | 1 | `public WithdrawalRule getWithdrawalRule()` | The rule the transfer is struck by (UX22): the share of worth, the dial's steps, or what it earns. |
+| 529 | 1 | `public void setWithdrawalRule(WithdrawalRule rule)` | ...set by the player (Finances > The city's fund, its docked rules); null leaves the share of worth. |
+| 532 | 1 | `public boolean paysWhatItEarns()` | True under What it earns. |
+| 540 | 3 | `public double earnedOwed()` | What the treasury is owed of the fund's income and not yet paid (UX22), under What it earns: the closed month's dividends and coupons until the month's transfer pays them, and this month's as they come in, which the n... |
+| 545 | 5 | `public static int stepsFor(double share)` | The whole steps a share a month comes to, as the dial takes it: rounded, and held at 0-MAX_WITHDRAWAL_STEPS; a share that is not a number, the default. |
+| 552 | 3 | `public double withdrawalOn(double value)` | A month's withdrawal on a fund of this value at the dial in force: transferOn() at the default, to the bit. |
+| 557 | 3 | `public static double withdrawalAt(double share, double value)` | ...and at a share of the caller's, as the dial would take it (stepsFor()): withdrawalOn() at the dial in force, to the bit - the preview's (PolicyPreview.fundWithdrawalAt()). |
 
-### the preferred offer (lines 876-904)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 879 | 1 | `public boolean isOfferPending()` | True while the bank's offer waits for the player's answer. |
-| 881 | 1 | `public int getOfferMonth()` | The month it was made, or -1. |
-| 883 | 1 | `public int getDeclinedMonth()` | The month it was last declined, or -1. |
-| 885 | 1 | `public int getAcceptedMonth()` | The month one was last accepted, or -1. |
-| 888 | 4 | `public boolean mayOffer(int month)` | Whether the bank may ask again this month: nothing pending, and a quarter since the city last answered, either way. |
-| 893 | 1 | `void noteOffered(int month)` |  |
-| 894 | 3 | `void noteAccepted(int month, double par)` |  |
-| 897 | 1 | `void noteDeclined(int month)` |  |
-| 899 | 1 | `void noteLapsed()` | The bank's capital plan is over: the offer lapses, answered by nobody. |
-| 901 | 1 | `public int getOffersMade()` |  |
-| 902 | 1 | `public int getOffersAccepted()` |  |
-| 903 | 1 | `public int getOffersDeclined()` |  |
-
-### the hand (lines 905-1028)
+### the limit on the holding (RB1) (lines 561-573)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 908 | 1 | `void queue(HandOrder order)` | Queues one of the player's orders for the next step. |
-| 911 | 1 | `public List<HandOrder> getHandOrders()` | The orders waiting for the next step, oldest first. |
-| 914 | 1 | `public List<HandOrder> getPosted()` | The orders posted at the last step and resting until the next, oldest first (0.7.39). |
-| 917 | 4 | `HandOrder cancel(int i)` | Cancels the order waiting at this place, before the step posts it (0.7.39). |
-| 930 | 6 | `public double handReserve()` | WHAT THE HAND'S BUYS HOLD OF THE FUND'S CASH (0.7.39; the spec's B9): a waiting order's whole amount, and a posted one's units still to fill at its price. |
-| 938 | 7 | `double cashForTheRule()` | The fund's cash the rule may spend: its cash less the hand's reserve, never under nothing. |
-| 947 | 9 | `void notePosted(HandOrder o, String key, double units, double price, int month)` | A hand order posted at the step, `units` at `price` a unit: it rests until the next step, and the ledger opens its row. |
-| 958 | 3 | `void noteDropped(HandOrder o, String key, double units, double price, String why, int month)` | A hand order that could not be posted, and why: the ledger's row. |
-| 963 | 15 | `void handFilled(boolean bond, int which, boolean buy, double q, double cash)` | One of the hand's fills, on a company's book or a bond's: the posted orders on it, oldest first, take it. |
-| 980 | 17 | `void noteSplit(int company, double k, int month)` | A company's shares split by k (a consolidation under one): the player's orders in them, waiting or on the book, count in the new shares and price in them; the ledger's row (0.7.39). |
-| 999 | 10 | `void closePosted(boolean bond)` | The step withdrew every order on one market: the hand's posted there close, and what they did not fill lapses. |
-| 1011 | 3 | `List<HandOrder> takeHandOrders(boolean bonds)` | ...taken by the market that posts them: the share orders, or the bond orders. |
-| 1016 | 1 | `List<HandOrder> takeShareSales()` | Share sales post before their potential buyers decide (RS1); buys keep their place after the rule. |
-| 1019 | 9 | `private List<HandOrder> takeHandOrders(boolean bonds, boolean salesOnly)` | Removes just the requested orders, preserving the queue and reservations of the rest. |
+| 570 | 3 | `public static double limitSale(double held, double inIssue)` | What the rule offers of a market-book holding a month (RB1): a tenth (LIMIT_SALE_SHARE) of what `held` is over OWNERSHIP_LIMIT of the `inIssue` shares - the companies' buybacks retire shares under the fund and lift it... |
 
-### reading (lines 1029-1108)
+### the idle cash (RB1) (lines 574-743)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1031 | 1 | `public int getLastPayInMonth()` |  |
-| 1032 | 1 | `public double getLastPayInYearSurplus()` |  |
-| 1033 | 1 | `public double getLastPayInFromSurplus()` |  |
-| 1034 | 1 | `public double getLastPayInFromCash()` |  |
-| 1035 | 1 | `public double getPaidInFromSurplus()` |  |
-| 1036 | 1 | `public double getPaidInFromCash()` |  |
-| 1037 | 1 | `public double getHandPaidIn()` |  |
-| 1038 | 1 | `public double getHandDrawnOut()` |  |
-| 1039 | 1 | `public double getTransfersPaid()` |  |
-| 1040 | 1 | `public double getTransfersShort()` |  |
-| 1041 | 1 | `public double getDividendsMarket()` |  |
-| 1042 | 1 | `public double getDividendsRescue()` |  |
-| 1043 | 1 | `public double getCoupons()` |  |
-| 1044 | 1 | `public double getPrincipal()` |  |
-| 1045 | 1 | `public double getBondFaceLost()` |  |
-| 1046 | 1 | `public double getPreferredBought()` |  |
-| 1047 | 1 | `public double getPreferredDividends()` |  |
-| 1048 | 1 | `public double getPreferredRedeemed()` |  |
-| 1049 | 1 | `public double getWarrantsBoughtBack()` |  |
-| 1050 | 1 | `public double getWarrantSharesTaken()` |  |
-| 1051 | 1 | `public double getSharesBought()` |  |
-| 1052 | 1 | `public double getSharesSold()` |  |
-| 1053 | 1 | `public double getBondsBought()` |  |
-| 1054 | 1 | `public double getBondsSold()` |  |
-| 1055 | 1 | `public double getRescueSold()` |  |
-| 1056 | 1 | `public double getMonthDividends()` |  |
-| 1057 | 1 | `public double getMonthCoupons()` |  |
-| 1058 | 1 | `public double getMonthLendingFees()` |  |
-| 1059 | 1 | `public double getLendingFees()` |  |
-| 1060 | 1 | `public double getMonthPrincipal()` |  |
-| 1061 | 1 | `public double getMonthBought()` |  |
-| 1062 | 1 | `public double getMonthSold()` |  |
-| 1064 | 1 | `public double getPackagesBought()` | What it has paid for loan packages, over its life. |
-| 1066 | 1 | `public double getPackageInterest()` | The interest, net of the bank's servicing, its packages have paid it, over its life. |
-| 1068 | 1 | `public double getPackagePrincipal()` | The principal its packages have repaid it, over its life. |
-| 1070 | 1 | `public double getPackageLosses()` | The losses its packages' loans have cost it, over its life. |
-| 1072 | 1 | `public double getMonthPackagesBought()` | What it paid for loan packages this month. |
-| 1074 | 1 | `public double getMonthPackageInterest()` | The interest, net of servicing, its packages paid it this month. |
-| 1076 | 1 | `public double getMonthPackagePrincipal()` | The principal its packages repaid it this month. |
-| 1078 | 1 | `public double getMonthPackageLosses()` | The losses its packages' loans cost it this month. |
-| 1080 | 1 | `public double getPackageOrder()` | The money of the player's order for packages that is still to be spent. |
-| 1083 | 5 | `public double getRescuesPaid()` | What every resolution paid for the rescue book, over the fund's life (0.7.39). |
-| 1094 | 3 | `public double getPutIn()` | WHAT THE CITY HAS PUT INTO ITS FUND, over its life (0.7.39): the dial's pay-ins and the hand's, what the rescues paid, and the preferred the treasury bought - each money the city's own that became the fund's. |
-| 1099 | 3 | `public double getTakenOut()` | ...AND WHAT IT HAS TAKEN OUT: the transfers paid to the budget and the hand's draw-outs. |
-| 1104 | 4 | `public boolean isEmpty()` | True when it holds nothing and has never been asked for anything: a fund that has not begun. |
+| 577 | 3 | `private static double plus(double x)` | A figure that is a positive number, else 0: a NaN or a negative is nothing here. |
+| 597 | 5 | `public static double idleCash(double cash, double reserve, double shareRoom, double bondRoom)` | The fund's idle cash (RB1): the cash its caps leave no room for, which would otherwise pile up (the probe: past the 10% limit on every company the rule had nowhere to put it). |
+| 604 | 3 | `private static double idleIn(double value, double idle)` | The idle cash as the due reads it: held to 0 and the fund's value, a figure that is not a number nothing. |
+| 617 | 7 | `public static double dueAt(int steps, double value, double idle)` | A month's transfer on a fund of this value and this much idle cash at `steps` of the dial (RB1): the dial's share of what is invested, and the larger of the dial and IDLE_TRANSFER_SHARE of the idle cash. |
+| 626 | 5 | `public static double idlePartAt(int steps, double value, double idle)` | ...and the part of that due struck on the idle cash: 0 at a dial of nothing, or with none idle. |
+| 637 | 4 | `public double dueOn(double value, double idle)` | A month's transfer on a fund of this value and idle cash at the dial in force: dueAt(). |
+| 643 | 3 | `public double valueAfterToRaise(double value)` | The value left for a new withdrawal after reserving last month's positive toRaise (RB2): callers read gross value before that cash leaves. |
+| 648 | 1 | `public boolean sellsToPay()` | True while the dial is over Norway's rule: what its cash cannot cover is sold from the market book to pay, and the rule buys nothing (a fund drawn past its expected return is being spent). |
+| 651 | 1 | `public double getToRaise()` | What the month's cash could not cover over the default, which the step sells the market book for and the next month's top pays: 0 at or under the default. |
+| 654 | 1 | `public double getTransferPaidLate()` | What this month's top paid of last month's toRaise, from what it sold: 0 at or under the default. |
+| 676 | 47 | `double payTransfer(double value, double idle, int year)` | Pays the month's transfer on a fund worth `value`, `idle` of it cash its rule cannot invest (idleCash()), and returns what was paid. |
+| 725 | 3 | `double payTransfer(double value, int year)` | The same with no idle cash: the dial's share of the whole value (fixtures; the city's step passes the idle cash). |
+| 730 | 1 | `public double getTransferFromIdle()` | The part of what this month paid that is struck on the idle cash (RB1, RB1-R: paid, not due): 0 with none idle, or at a dial of nothing. |
+| 733 | 1 | `public double getTransfersFromIdle()` | ...and the part of what was paid, over the fund's life. |
+| 736 | 1 | `public double getTransferDue()` | This month's transfer as due, and as paid. |
+| 737 | 1 | `public double getTransferPaid()` |  |
+| 739 | 1 | `public double getTransferShort()` | ...and what the cash could not cover of it this month. |
+| 741 | 1 | `public double getTransfersThisYear()` | This calendar year's transfers, paid and unpaid. |
+| 742 | 1 | `public double getTransferShortThisYear()` |  |
 
-### the warrants' value (lines 1109-1172)
+### what it receives (lines 744-878)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1124 | 10 | `public static double callValue(double price, double strike, double rate, double sigma, double years)` | WHAT A CALL IS WORTH, Black and Scholes (1973): S N(d1) - K e^(-rT) N(d2), d1 = (ln(S/K) + (r + sigma^2/2) T) / (sigma sqrt T), d2 = d1 - sigma sqrt T. |
-| 1139 | 9 | `public static double normalCdf(double x)` | The standard normal distribution function: Zelen and Severo's approximation, Abramowitz and Stegun (1964) 26.2.17, to within 7.5e-8. |
-| 1155 | 17 | `public static double annualVolatility(double[] prices)` | A share's volatility, a year, from its monthly prices: the standard deviation of the last VOLATILITY_MONTHS monthly log returns, times the square root of twelve. |
+| 747 | 8 | `void receiveDividend(double amount, double rescueShare)` | A dividend on its shares, split between its books by what each holds. |
+| 761 | 7 | `void receiveLendingFee(String company, double amount, int month)` | The lending fee the world pays the fund for the shares its market book lends (EM2, Exchange.strikeLending()): cash in, income from the world - and, since LF1, the fund's own income counters (the month's and the life's... |
+| 770 | 1 | `void receiveCoupon(double amount)` | A coupon on its bonds. |
+| 773 | 1 | `void receivePrincipal(double amount)` | A bond's principal at its maturity. |
+| 776 | 1 | `void noteBondLoss(double face)` | Face a default took off its bonds: a loss, no cash. |
+| 781 | 6 | `void buyPackages(double cost)` | The fund bought a package of the bank's loans: the cost out of its cash, in the month's and the life's tally. |
+| 789 | 6 | `void receivePackages(double interest, double principal, double losses)` | What its packages paid it this month: the interest net of the bank's servicing and the principal repaid in cash, and the losses they bore, which are no cash. |
+| 797 | 1 | `void orderPackages(double money)` | The player's order for packages, in money: held back from the rule's cash, spent on the next month's packages of any kind, and dropped with that month. |
+| 803 | 1 | `void orderPackages(LoanPackage.Kind kind, double money)` | LP4: the player's order for packages of one kind, in money: held back from the rule's cash as the order of any kind is, spent on the next month's packages of that kind alone, and dropped with that month. |
+| 806 | 5 | `double cancelPackageOrder(LoanPackage.Kind kind)` | LP4: the player's order for packages of one kind withdrawn before the month's packages take it: its cash is the rule's again. |
+| 816 | 8 | `double takePackageOrder(LoanPackage.Kind kind, double money)` | The hand takes up to this much for a package of a kind, never more than the cash it has: the kind's own order first (LP4), then the order of any kind; what it may spend, each order less what it gave. |
+| 826 | 4 | `void dropPackageOrder()` | The month's end for an order: what the packages did not take is dropped, of any kind and of each (LP4), and the cash they held is the rule's again. |
+| 832 | 3 | `void receivePreferredDividend(double amount)` | A preferred dividend the bank paid it. |
+| 837 | 4 | `void receiveRedemption(double par, double warrants)` | The bank redeemed preferred at par, and bought warrants back at their value. |
+| 843 | 1 | `void notePreferredBought(double par)` | The treasury bought preferred for the rescue book: its cost, for the record (the treasury paid). |
+| 846 | 1 | `void noteWarrantShares(double n)` | Warrants exercised at their expiry: new shares into the rescue book, for nothing. |
+| 849 | 6 | `void noteBought(double money, boolean bond)` | A trade on the book: shares or a bond bought or sold, and how much of a sale came out of the rescue book. |
+| 855 | 6 | `void noteSold(double money, boolean bond)` |  |
+| 863 | 5 | `void noteRescueSold(double sharesSoldFromRescue, double rescueHeldBefore, double money)` | The hand sold rescue-book shares: their cost comes off the book's cost in proportion, and the sale is counted. |
+| 870 | 8 | `void startMonth()` | Clears the month's working. |
 
-### save and load (lines 1173-1403)
+### the rescue (lines 879-899)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1176 | 43 | **type** `public static final class State implements Cloneable` | Everything the fund carries from one month to the next, by name. |
-| 1204 | 14 | `State copy()` _(in TreasuryFund.State)_ | A copy that shares nothing with this state (UP1, 2026-10-22): toState() lists the fund's own resolutions and orders and holds a copy of its ledger. |
-| 1220 | 36 | `public State toState()` |  |
-| 1262 | 72 | `public void restore(State s)` | Puts a saved fund back. |
-| 1336 | 1 | `private static double savedSum(double v)` | A saved sum of money: itself, or 0 if it is not a number or is below zero. |
-| 1339 | 29 | `public void reset()` | A fund that has not begun: nothing held, the dial at 0, the withdrawal at Norway's rule, the rescue on the button. |
-| 1370 | 33 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. |
+| 882 | 4 | `void noteResolution(Resolution r)` | A resolution happened: the shares are the rescue book's, at what the city paid. |
+| 888 | 5 | `static Resolution newResolution(int month)` | Builds a resolution's record; Game fills it. |
+| 895 | 1 | `public List<Resolution> getResolutions()` | Every resolution the city has made, oldest first. |
+| 898 | 1 | `public double getRescueCost()` | What the city paid for the rescue book's shares it still holds. |
+
+### the preferred offer (lines 900-928)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 903 | 1 | `public boolean isOfferPending()` | True while the bank's offer waits for the player's answer. |
+| 905 | 1 | `public int getOfferMonth()` | The month it was made, or -1. |
+| 907 | 1 | `public int getDeclinedMonth()` | The month it was last declined, or -1. |
+| 909 | 1 | `public int getAcceptedMonth()` | The month one was last accepted, or -1. |
+| 912 | 4 | `public boolean mayOffer(int month)` | Whether the bank may ask again this month: nothing pending, and a quarter since the city last answered, either way. |
+| 917 | 1 | `void noteOffered(int month)` |  |
+| 918 | 3 | `void noteAccepted(int month, double par)` |  |
+| 921 | 1 | `void noteDeclined(int month)` |  |
+| 923 | 1 | `void noteLapsed()` | The bank's capital plan is over: the offer lapses, answered by nobody. |
+| 925 | 1 | `public int getOffersMade()` |  |
+| 926 | 1 | `public int getOffersAccepted()` |  |
+| 927 | 1 | `public int getOffersDeclined()` |  |
+
+### the hand (lines 929-1054)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 932 | 1 | `void queue(HandOrder order)` | Queues one of the player's orders for the next step. |
+| 935 | 1 | `public List<HandOrder> getHandOrders()` | The orders waiting for the next step, oldest first. |
+| 938 | 1 | `public List<HandOrder> getPosted()` | The orders posted at the last step and resting until the next, oldest first (0.7.39). |
+| 941 | 4 | `HandOrder cancel(int i)` | Cancels the order waiting at this place, before the step posts it (0.7.39). |
+| 954 | 8 | `public double handReserve()` | WHAT THE HAND'S BUYS HOLD OF THE FUND'S CASH (0.7.39; the spec's B9): a waiting order's whole amount, and a posted one's units still to fill at its price. |
+| 964 | 7 | `double cashForTheRule()` | The fund's cash the rule may spend: its cash less the hand's reserve, never under nothing. |
+| 973 | 9 | `void notePosted(HandOrder o, String key, double units, double price, int month)` | A hand order posted at the step, `units` at `price` a unit: it rests until the next step, and the ledger opens its row. |
+| 984 | 3 | `void noteDropped(HandOrder o, String key, double units, double price, String why, int month)` | A hand order that could not be posted, and why: the ledger's row. |
+| 989 | 15 | `void handFilled(boolean bond, int which, boolean buy, double q, double cash)` | One of the hand's fills, on a company's book or a bond's: the posted orders on it, oldest first, take it. |
+| 1006 | 17 | `void noteSplit(int company, double k, int month)` | A company's shares split by k (a consolidation under one): the player's orders in them, waiting or on the book, count in the new shares and price in them; the ledger's row (0.7.39). |
+| 1025 | 10 | `void closePosted(boolean bond)` | The step withdrew every order on one market: the hand's posted there close, and what they did not fill lapses. |
+| 1037 | 3 | `List<HandOrder> takeHandOrders(boolean bonds)` | ...taken by the market that posts them: the share orders, or the bond orders. |
+| 1042 | 1 | `List<HandOrder> takeShareSales()` | Share sales post before their potential buyers decide (RS1); buys keep their place after the rule. |
+| 1045 | 9 | `private List<HandOrder> takeHandOrders(boolean bonds, boolean salesOnly)` | Removes just the requested orders, preserving the queue and reservations of the rest. |
+
+### reading (lines 1055-1136)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1057 | 1 | `public int getLastPayInMonth()` |  |
+| 1058 | 1 | `public double getLastPayInYearSurplus()` |  |
+| 1059 | 1 | `public double getLastPayInFromSurplus()` |  |
+| 1060 | 1 | `public double getLastPayInFromCash()` |  |
+| 1061 | 1 | `public double getPaidInFromSurplus()` |  |
+| 1062 | 1 | `public double getPaidInFromCash()` |  |
+| 1063 | 1 | `public double getHandPaidIn()` |  |
+| 1064 | 1 | `public double getHandDrawnOut()` |  |
+| 1065 | 1 | `public double getTransfersPaid()` |  |
+| 1066 | 1 | `public double getTransfersShort()` |  |
+| 1067 | 1 | `public double getDividendsMarket()` |  |
+| 1068 | 1 | `public double getDividendsRescue()` |  |
+| 1069 | 1 | `public double getCoupons()` |  |
+| 1070 | 1 | `public double getPrincipal()` |  |
+| 1071 | 1 | `public double getBondFaceLost()` |  |
+| 1072 | 1 | `public double getPreferredBought()` |  |
+| 1073 | 1 | `public double getPreferredDividends()` |  |
+| 1074 | 1 | `public double getPreferredRedeemed()` |  |
+| 1075 | 1 | `public double getWarrantsBoughtBack()` |  |
+| 1076 | 1 | `public double getWarrantSharesTaken()` |  |
+| 1077 | 1 | `public double getSharesBought()` |  |
+| 1078 | 1 | `public double getSharesSold()` |  |
+| 1079 | 1 | `public double getBondsBought()` |  |
+| 1080 | 1 | `public double getBondsSold()` |  |
+| 1081 | 1 | `public double getRescueSold()` |  |
+| 1082 | 1 | `public double getMonthDividends()` |  |
+| 1083 | 1 | `public double getMonthCoupons()` |  |
+| 1084 | 1 | `public double getMonthLendingFees()` |  |
+| 1085 | 1 | `public double getLendingFees()` |  |
+| 1086 | 1 | `public double getMonthPrincipal()` |  |
+| 1087 | 1 | `public double getMonthBought()` |  |
+| 1088 | 1 | `public double getMonthSold()` |  |
+| 1090 | 1 | `public double getPackagesBought()` | What it has paid for loan packages, over its life. |
+| 1092 | 1 | `public double getPackageInterest()` | The interest, net of the bank's servicing, its packages have paid it, over its life. |
+| 1094 | 1 | `public double getPackagePrincipal()` | The principal its packages have repaid it, over its life. |
+| 1096 | 1 | `public double getPackageLosses()` | The losses its packages' loans have cost it, over its life. |
+| 1098 | 1 | `public double getMonthPackagesBought()` | What it paid for loan packages this month. |
+| 1100 | 1 | `public double getMonthPackageInterest()` | The interest, net of servicing, its packages paid it this month. |
+| 1102 | 1 | `public double getMonthPackagePrincipal()` | The principal its packages repaid it this month. |
+| 1104 | 1 | `public double getMonthPackageLosses()` | The losses its packages' loans cost it this month. |
+| 1106 | 1 | `public double getPackageOrder()` | The money of the player's order for packages that is still to be spent. |
+| 1108 | 1 | `public double getPackageOrder(LoanPackage.Kind kind)` | LP4: the money of the player's order for packages of one kind that is still to be spent. |
+| 1111 | 5 | `public double getRescuesPaid()` | What every resolution paid for the rescue book, over the fund's life (0.7.39). |
+| 1122 | 3 | `public double getPutIn()` | WHAT THE CITY HAS PUT INTO ITS FUND, over its life (0.7.39): the dial's pay-ins and the hand's, what the rescues paid, and the preferred the treasury bought - each money the city's own that became the fund's. |
+| 1127 | 3 | `public double getTakenOut()` | ...AND WHAT IT HAS TAKEN OUT: the transfers paid to the budget and the hand's draw-outs. |
+| 1132 | 4 | `public boolean isEmpty()` | True when it holds nothing and has never been asked for anything: a fund that has not begun. |
+
+### the warrants' value (lines 1137-1200)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1152 | 10 | `public static double callValue(double price, double strike, double rate, double sigma, double years)` | WHAT A CALL IS WORTH, Black and Scholes (1973): S N(d1) - K e^(-rT) N(d2), d1 = (ln(S/K) + (r + sigma^2/2) T) / (sigma sqrt T), d2 = d1 - sigma sqrt T. |
+| 1167 | 9 | `public static double normalCdf(double x)` | The standard normal distribution function: Zelen and Severo's approximation, Abramowitz and Stegun (1964) 26.2.17, to within 7.5e-8. |
+| 1183 | 17 | `public static double annualVolatility(double[] prices)` | A share's volatility, a year, from its monthly prices: the standard deviation of the last VOLATILITY_MONTHS monthly log returns, times the square root of twelve. |
+
+### save and load (lines 1201-1436)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1204 | 43 | **type** `public static final class State implements Cloneable` | Everything the fund carries from one month to the next, by name. |
+| 1232 | 14 | `State copy()` _(in TreasuryFund.State)_ | A copy that shares nothing with this state (UP1, 2026-10-22): toState() lists the fund's own resolutions and orders and holds a copy of its ledger. |
+| 1248 | 37 | `public State toState()` |  |
+| 1291 | 74 | `public void restore(State s)` | Puts a saved fund back. |
+| 1367 | 1 | `private static double savedSum(double v)` | A saved sum of money: itself, or 0 if it is not a number or is below zero. |
+| 1370 | 30 | `public void reset()` | A fund that has not begun: nothing held, the dial at 0, the withdrawal at Norway's rule, the rescue on the button. |
+| 1402 | 34 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM); share counts and the two dials do not move. |
 
