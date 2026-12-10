@@ -263,8 +263,9 @@ public final class FrameBench {
             });
             nativePulses(on, () -> {
                 double run = Frame.run(pane);
-                if (run < 128) throw new IllegalStateException("the native reorder needs 96 px of unclamped travel: " + run);
-                pane.setVvalue(Math.min(360, run / 4) / run);
+                double from = Math.min(360, (run - 96) / 2);
+                if (!(from > 0 && from + 96 < run)) throw new IllegalStateException("the native reorder needs 96 px of unclamped travel: " + run);
+                pane.setVvalue(from / run);
             });
             Object[] before = FollowBench.fx(() -> new Object[] {f.content.getHeight(), f.group.getHeight(), pane.getViewportBounds().getHeight(),
                     Frame.scrollPx(pane), f.y(pane), f.visible(), ham.citybuildersim.KeptScrollReading.take(pane)});

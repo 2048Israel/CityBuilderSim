@@ -807,6 +807,46 @@ in its `target/KAN1-Kept-final-950629`. Subsequent KeptSizes, KeptText,
 ChartFit, Toast, MoneyWords and Clock children all exit 0. The entire 47-check
 run continues, so keep source frozen and start no main control yet.
 
+The original picked run ends at 18:40:52. AllChecks' captured native exit is
+4; the two actual MSYS batch shells return Windows status 1024. Both shell
+handles are terminal by 18:41:51, as are both independent metadata observers.
+Keep the outer launcher's earlier exit 1 separate. Archive 58 fresh/input
+files and the actual process receipts under
+`target/KAN1-final-pick-950629-result` before the next check rewrites its
+marker. Kept, Frame, MoneyPages and Sankey are the four nonzero harnesses;
+MoneyPages and Sankey still need their own traced findings, not an inferred
+paint cause. No known-red exemption has been added.
+
+★11 — Make the new native constant-height control's starting position fit
+its actual scroll range. Helper turn 50 proves the original Frame red is a
+fixture premise: 1112 content minus 986.4 viewport gives run 125.6; run/4
+starts at 31.4 and a 96 px reorder needs 127.4, outside that range. Its guard
+throws before Places.of/hold/reorder and before the three new assertions.
+All preceding original section 13 foot/top/thumb/toast/window laws pass;
+later sections are not a pass from that aborted run.
+
+Choose `from = min(360, (run - 96) / 2)` and require both `from > 0` and
+`from + 96 < run`. This preserves the same content 1112, ancestor 128,
+reorder 96, actual shown viewport, unique visible witness, native public
+pulse order and 0.5 px word law. It supplies actual unclamped room rather
+than assuming the small benchmark viewport. At the recorded range the
+intended offsets are 14.8 to 110.8, with 14.8 room on each side; these
+calculated offsets are not substituted for the native assertion's result.
+
+Apply the reviewed three-line fixture correction only after all original
+check processes end. Where 8640 exits 0 at 53.2465% committed; Maps 18980
+exits 0 at 49.6657%. Root --fast then exits 0, Bash 4388 and Maven 37996
+recorded, starting at 49.5361% committed. Full original native FrameCheck
+also passes: AllChecks 31788 and FrameCheck 39160 both exit 0, followed by
+batch exit 0 at 19:01:33.565. Root PS 12420/Bash 34372 start at 51.0684%;
+marked validation JVMs 17580/39724/41928 also exit 0. The unused operational
+kan1.frame.run argument identifies those processes; it changes no fixture,
+model or check. Preserve `target/KAN1-frame-room-native.txt` and
+`target/KAN1-frame-room-processes.jsonl`. This completes the formerly aborted
+full native Frame acceptance; Kept's raster and the other two findings stay
+open for their controls. Production Kept and the timed KeptBench lifecycle
+remain byte-identical to the source of the final hard box verdict.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
