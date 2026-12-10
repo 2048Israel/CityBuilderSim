@@ -2207,18 +2207,17 @@ public class KeptCheck {
             for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) governmentPlaceNodes(child, nodes);
     }
 
-    /* ----- GSS1: a place at the foot is a pixel too (Kept.Places, "THE FOOT IS A PIXEL TOO") ----- */
+    /* ----- KAN1: GSS1's caused rows restated by the words in view, at middle and foot alike ----- */
 
     /** How much taller a fixture makes the head over a page's scroller, as a figure's note that wraps to another line makes it (Lending wide, 4 px at PW8's month 7384). */
     static final double GSS1_HEAD_PX = 9;
 
     /**
      * GSS1's caused coverage of KeptCheck's three scroll reds (Government in the panel, Spending, at months 5898 and 7117; Lending wide at
-     * 7384), through the real show paths. A place at the foot keeps its pixel when what grows lies above the window: the Revenue page in
-     * the panel, its Business tax row made to come above the window (governmentPlaceProof's row), and the head over the scroller made a
-     * line taller, there and on Lending wide. A middle place the page shrank to its foot is still a middle place when the row comes back
-     * in view. And from the other side: a page put at its foot by hand still follows that same row coming in view, and stays at its foot
-     * (governmentPlaceProof's bottom intent, FrameCheck 13). Each is held to KeptCheck's own law, 1.5 px (scrollLost).
+     * 7384), through the real show paths. A row above the window shifts the scroll by its height to hold the words; a changed head over
+     * the scroller changes the viewport but leaves the content offset alone. Growth below the anchor leaves its words at the same pixel,
+     * whether the player put the page at its foot or a prior shrink clamped it there. These are ordinary pages; a log's explicit end
+     * intent is proved separately. Each case keeps KeptCheck's 1.5 px tolerance (scrollLost).
      */
     static void footPlaceProof() throws Exception {
         System.out.println("\n--- KAN1: ordinary pages hold their words at middle and foot; the top stays the top ---");
@@ -2250,7 +2249,7 @@ public class KeptCheck {
                     + String.format("%.0f px", rowTop) + " down it", row != null && footRow(content) == null && grow >= 10);
             if (row == null || grow < 10) return null;
 
-            // 1. At the foot, the row comes ABOVE the window: the pixel holds (PW8's Lending row, 24 px above the place at month 630 of the probe).
+            // 1. A row ABOVE the window shifts the scroll to hold the words (PW8's Lending row, above the place at month 630 of the probe).
             double travel = rowTop + grow + 150;
             javafx.scene.Parent root = footTravel(scroll, travel);
             boolean roomy = Math.abs(farthest(scroll) - travel) < 1 && scroll.getViewportBounds().getHeight() >= 150;

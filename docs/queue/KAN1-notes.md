@@ -22,6 +22,8 @@ intent. Words identify the anchor because Kept reuses stock nodes for different 
 Ordinary pages use the same law at middle and foot; explicit logs/consoles follow their end.
 Repeated text in the matching band is ambiguous and must be skipped, never picked by nearest
 zero growth. No check tolerance changes.
+Leave CSS's editable-focus/find-in-page priority and scroll-snap constraints to browsers;
+these JavaFX pages use visible words and the existing player-input ownership guards.
 
 ## Starting checks
 
@@ -124,6 +126,14 @@ the seventeenth assertion alone is red, "newly repeated first mark is skipped
 after layout". Java PID 34120, `target/KAN1-ambiguity-run.log`; production files
 were untouched. This proves the post-layout ambiguity assertion detects the old
 choice, rather than merely passing the replacement implementation.
+
+Final `./batch-check.sh --fast`: exit 0, compile 16 s, maps unchanged, Stale
+0 firm (runner PID 35836, 56.2% committed before start). The final source pick
+is 40 of 319, review needed for UI-wide `ui/UserInterface.java`. The full serial
+laptop pick started at 01:15 with runner PID 5156 and 54.7% committed.
+The orchestrator placed hard box timing after the 02:30 nightly and will mail
+the go; no reservation or box JVM has been started. It explicitly asked for
+the provisional mends/review once the laptop pick is green, ahead of timing.
 
 ## For the manual
 

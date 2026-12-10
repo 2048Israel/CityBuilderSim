@@ -233,8 +233,8 @@ public final class FrameBench {
     }
 
     /**
-     * The first words in the page's window, at or under its top, and the page's height under them, px (GSS1: a place at the
-     * foot follows what grows under the words at the window's top, Kept.Places); null with no page or no words in view.
+     * The first unique words in the page's window and the page's height under them, px. KAN1's foot proof combines
+     * growth under these words with total growth to find movement above them; null with no unique words in view.
      */
     public Object[] wordsAtTop() throws Exception {
         return read(() -> {
@@ -256,7 +256,7 @@ public final class FrameBench {
         });
     }
 
-    /** The page's height under the visible words that say this, px, of those the nearest to `near` (GSS1); NaN where none say it. */
+    /** Height under an unambiguous surviving text in the matching band, px; NaN if absent or repeated (KAN1). */
     public double under(String said, double near) throws Exception {
         return read(() -> {
             ScrollPane sp = ui.frame.scroller();
