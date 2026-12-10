@@ -1,0 +1,216 @@
+"""XC1-S: serial, laptop-only LongPlaytest experiments; never patch this tree's src.
+
+python docs/studies/wealth/xc1.py run [--variants main pull level] [--seeds 0 1 2 3]
+python docs/studies/wealth/xc1.py report > docs/studies/wealth/out/xc1.txt
+
+The scratch checkout and resumable raw runs live in target/xc1-*. Each JVM
+launcher reads Windows Get-Counter first (under 80%), records its PID, and
+LongPlaytest's own admission reads it again before starting the harness.
+End only process trees you started, by their own process ids (capture the PID when you start it), never by image name, a name filter or pkill -f.
+"""
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[3]
+TREE = ROOT / 'target/xc1-tree'
+RUNS = ROOT / 'target/xc1-runs'
+BASH = 'C:/Program Files/Git/bin/bash.exe'
+JAVA = 'C:/Program Files/Java/jdk-21/bin/java.exe'
+MVN = 'C:/Documents/Maven/apache-maven-3.9.16/bin/mvn'
+DATA = 'C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data'
+PACKAGE = Path('src/main/java/ham/citybuildersim')
+
+TRACE = r'''package ham.citybuildersim;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+/** XC1 study observer: reads completed months, changes no model state. */
+final class XC1Trace {
+    static Game primary;
+    static PrintWriter rows, flows;
+    static void month(Game g) {
+        if (g != primary) return;
+        try {
+            if (rows == null) {
+                Path p = Path.of(System.getProperty("xc1.out"));
+                rows = new PrintWriter(Files.newBufferedWriter(p.resolve("months.csv")), true);
+                flows = new PrintWriter(Files.newBufferedWriter(p.resolve("flows.csv")), true);
+                rows.println("month,pop,gdp,fxParity,reached,target,trade,income,financial,overall,vaultInterest,remittance,fundTransfer,cash,fund,hhInterest,hhSent,hhHome,bizInterest,auditResidual,pid");
+                flows.println("month,label,amount");
+            }
+            MoneyAudit.Result a = g.getLastMoneyAudit();
+            ForeignAccounts f = g.getForeignAccounts();
+            NationalAccounts n = g.getEconomyManager().getNationalAccounts();
+            double[] v = { g.getMonth(), g.getPopulationManager().getPopulation(), n.getGdp(),
+                f.getRate()/f.getParity(), f.getBalanceReached(), f.balanceTarget(),
+                a.tradeBalance(), a.incomeBalance(), a.financialAccount(), a.foreignBalance(),
+                f.getVaultInterest(), n.getCentralBankRemittance(), n.getFundTransfer(),
+                g.getCash(), g.fundValue(), g.getHouseholdBalance().getForeignInterest(),
+                g.getHouseholdBalance().getSentAbroad(), g.getHouseholdBalance().getBroughtHome(),
+                g.getOutwardInvestment().getInterestThisMonth(), a.residual, ProcessHandle.current().pid() };
+            for (int i=0; i<v.length; i++) { if(i>0) rows.print(','); rows.printf(Locale.ROOT,"%.12g",v[i]); }
+            rows.println();
+            for (String line : a.detail.split("\n")) {
+                String s = line.trim();
+                if (!(s.startsWith("+") || s.startsWith("-"))) continue;
+                int cut = s.lastIndexOf(' ');
+                flows.println(g.getMonth()+","+s.substring(0,cut).trim().replace(',', ';')+","+s.substring(cut+1).replace(",",""));
+            }
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+}
+'''
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8', newline='\n')
+
+def committed():
+    p = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+        "(Get-Counter '\\Memory\\% Committed Bytes In Use').CounterSamples.CookedValue"],
+        check=True, capture_output=True, text=True)
+    return float(p.stdout.strip())
+
+def guard(command):
+    while True:
+        pct = committed()
+        if pct < 80:
+            break
+        print(f'XC1 admission waiting: {pct:.2f}% committed', flush=True)
+        time.sleep(15)
+    p = subprocess.Popen(command)
+    print(f'XC1 JVM launcher PID {p.pid}; committed {pct:.2f}%; {command[0]}', flush=True)
+    return p.wait()
+
+def prepare():
+    if not TREE.exists():
+        subprocess.run(['git', 'worktree', 'add', '--detach', str(TREE), 'HEAD'], cwd=ROOT, check=True)
+        for name in ('classes', 'maven-status'):
+            if (ROOT/'target'/name).exists():
+                shutil.copytree(ROOT/'target'/name, TREE/'target'/name, dirs_exist_ok=True)
+        shutil.copy2(ROOT/'target/classpath.txt', TREE/'target/classpath.txt')
+    java = (TREE/PACKAGE/'LongPlaytest.java').read_text(encoding='utf-8')
+    if 'XC1Trace.primary' not in java:
+        old = 'Game g = new Game(files, played(EARTH));'
+        assert java.count(old) == 1
+        java = java.replace(old, old+'\n        XC1Trace.primary = g;')
+        old = 'static void traceMonth(Game g) {'
+        assert java.count(old) == 1
+        java = java.replace(old, old+'\n        XC1Trace.month(g);')
+        write(TREE/PACKAGE/'LongPlaytest.java', java)
+    write(TREE/PACKAGE/'XC1Trace.java', TRACE)
+    # Stricter admission only in scratch; all assertions, saves and audits remain intact.
+    check = TREE/'tools/check-box.sh'
+    write(check, check.read_text(encoding='utf-8').replace('ROOM=85', 'ROOM=80'))
+    script = Path(__file__).resolve().as_posix()
+    python = Path(sys.executable).as_posix()
+    import shlex
+    for name, command in [('java', [JAVA]), ('mvn', [BASH, MVN])]:
+        words = [python, script, '_guard'] + command
+        write(TREE/'target/xc1-bin'/name, '#!/bin/sh\nexec '+ ' '.join(map(shlex.quote, words))+' "$@"\n')
+
+def patch(variant):
+    source = subprocess.check_output(['git','show','HEAD:'+str(PACKAGE/'ForeignAccounts.java').replace('\\','/')], cwd=TREE).decode('utf-8')
+    if variant == 'pull':
+        # Exactly the original make-fx.py's defaults, including its wide +/-4 guard.
+        source = source.replace('balanceReached += MARKET_SPEED * (balanceTarget() - balanceReached);',
+            'balanceReached = balanceReached * Math.pow(.5, 1 / 120.0)'
+            ' + .025 * (gdpTrailing > 0 ? -(currentTrailing + financialTrailing) / gdpTrailing : 0);'
+            '\n        balanceReached = Math.max(-4, Math.min(4, balanceReached));')
+    elif variant == 'level':
+        old = 'return Math.max(-BALANCE_CAP, Math.min(BALANCE_CAP, raw));'
+        assert source.count(old) == 1
+        source = source.replace(old, 'return raw;')
+    file = TREE/PACKAGE/'ForeignAccounts.java'
+    if file.read_text(encoding='utf-8') != source:
+        write(file, source)
+
+def run(variants, seeds):
+    prepare()
+    base = subprocess.check_output(['git','rev-parse','HEAD'], cwd=TREE, text=True).strip()
+    for variant in variants:
+        patch(variant)
+        for seed in seeds:
+            dest = RUNS/f'{variant}-{seed}'
+            dest.mkdir(parents=True, exist_ok=True)
+            if (dest/'result.json').exists():
+                print(f'RESUME skip {variant}-{seed}', flush=True)
+                continue
+            env = os.environ.copy()
+            env['PATH'] = str(TREE/'target/xc1-bin')+os.pathsep+env['PATH']
+            env['JDK_JAVA_OPTIONS'] = (f'-Dcbs.earth={DATA}/earth-2.bin -Dcbs.world={DATA}/world-1.bin '
+                f'-Dplaytest.seed={seed} -Dplaytest.months=2400 -Dplaytest.autopilot=true '
+                f'-Dxc1.out={dest.as_posix()} -Dcbs.parallel=1 -Dcbs.admit=C:/PROGRA~1/Git/bin/bash.exe')
+            started = time.time()
+            with (dest/'check.txt').open('w', encoding='utf-8') as log:
+                p = subprocess.Popen([BASH,'-c','./batch-check.sh --here LongPlaytest'], cwd=TREE, env=env, stdout=log, stderr=subprocess.STDOUT)
+                print(f'START {variant}-{seed} launcher PID {p.pid}', flush=True)
+                code = p.wait()
+            for file in ('LongPlaytest.log', 'suite.txt', 'compile.txt', 'known-reds.txt'):
+                src = TREE/'target/checks'/file
+                if src.exists(): shutil.copy2(src, dest/file)
+            rows = readrows(dest)
+            if not rows or rows[-1]['month'] < 2400:
+                raise RuntimeError(f'{variant}-{seed} incomplete: exit {code}; see {dest}')
+            result = dict(base=base, variant=variant, seed=seed, exit=code, months=rows[-1]['month'],
+                          seconds=round(time.time()-started, 1), pid=rows[0]['pid'])
+            write(dest/'result.json', json.dumps(result, indent=2)+'\n')
+            print('DONE '+json.dumps(result), flush=True)
+
+def readrows(dest):
+    file = dest/'months.csv'
+    if not file.exists(): return []
+    with file.open() as f: return [{k:float(v) for k,v in r.items()} for r in csv.DictReader(f)]
+
+def report():
+    print('XC1-S: current-main LongPlaytest; all values in model local-money thousands.')
+    print('main=capped level; pull=original make-fx defaults; level=only remove balanceTarget clamp.')
+    print('GDP shares use sums of the last 12 monthly GDPs, not an ending-month annualisation.')
+    for dest in sorted(RUNS.glob('*')):
+        if not (dest/'result.json').exists(): continue
+        result = json.loads((dest/'result.json').read_text())
+        rows = readrows(dest)
+        print('\nRUN '+json.dumps(result, sort_keys=True))
+        print('month pop fx/parity balance-reached NX/GDP income/GDP FA/GDP overall/GDP vaultInt/GDP remittance/GDP fundPay/GDP cash/GDP fund/GDP')
+        for m in (120,600,1200,1800,2400):
+            window = [r for r in rows if m-12 < r['month'] <= m]
+            if len(window) != 12: continue
+            r = window[-1]; gdp = sum(x['gdp'] for x in window)
+            vals = [r['pop'], r['fxParity'], r['reached']]+[sum(x[k] for x in window)/gdp for k in
+                ('trade','income','financial','overall','vaultInterest','remittance','fundTransfer')]+[r['cash']/gdp,r['fund']/gdp]
+            print(str(m)+' '+' '.join(f'{v:.9g}' for v in vals))
+        print('max |pool audit residual|', max(abs(r['auditResidual']) for r in rows))
+        # Fully measured monthly window: no interpolation or reconstruction from stocks.
+        if result['seed'] == 0:
+            print('MONTHLY m pop fx/parity reached NX income FA overall vaultInterest; all flows/GDP of that month')
+            for r in rows:
+                if 2389 <= r['month'] <= 2400:
+                    print(int(r['month']), int(r['pop']), *(f'{r[k]:.8g}' for k in ('fxParity','reached')),
+                        *(f'{r[k]/r["gdp"]:.8g}' for k in ('trade','income','financial','overall','vaultInterest')))
+        totals = {}
+        with (dest/'flows.csv').open() as f:
+            for row in csv.DictReader(f):
+                if 2388 < int(row['month']) <= 2400:
+                    label = row['label']; totals[label] = totals.get(label,0)+float(row['amount'])
+        print('AUDIT LINES last 12 months: largest foreign-linked and monetary/fund lines (local thousands)')
+        selected = [(k,v) for k,v in totals.items() if any(s in k.lower() for s in
+            ('abroad','foreign','world','vault','remittance','sent','brought','fund transfer','hotmoney','carry','leftwith','arrivedwith'))]
+        for k,v in sorted(selected, key=lambda kv: -abs(kv[1]))[:20]: print(f'{k}: {v:.9g}')
+
+if __name__ == '__main__':
+    if len(sys.argv)>1 and sys.argv[1]=='_guard':
+        sys.exit(guard(sys.argv[2:]))
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('action', choices=['run','report'])
+    ap.add_argument('--variants', nargs='+', choices=['main','pull','level'], default=['main','pull','level'])
+    ap.add_argument('--seeds', nargs='+', type=int, default=[0,1,2,3])
+    a=ap.parse_args()
+    run(a.variants,a.seeds) if a.action=='run' else report()
