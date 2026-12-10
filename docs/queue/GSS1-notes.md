@@ -214,3 +214,7 @@ it is, neither anchoring nor stick-to-bottom, a stopgap until KAN1 (★2, ★7);
 `grownUnder` and FrameBench's `under` named, KAN1's to harden (★3); and the ship file's "one cause" narrowed to two
 of three proven, 5898 by class. KAN1 (queued, 99eb65603) is the eye's law: KeptCheck's `scrollLost`, MA2's bottom
 intent, FrameCheck 13 and this batch's cases 1 and 4 restated together.
+
+Merged origin/main at 99eb65603 (LP1's 0.9.309 and the records, KAN1 queued): the three generated indexes
+conflicted and were regenerated; `--fast` exit 0, stale 0 firm; KeptCheck's GSS1 fixtures (`-Dkeptcheck.gss1Only=true`,
+governmentPlaceProof and footPlaceProof) on the merged tree on the laptop: "caused GSS1 fixtures ALL OK".
