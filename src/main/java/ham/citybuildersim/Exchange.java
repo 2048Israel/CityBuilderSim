@@ -2207,7 +2207,10 @@ public class Exchange {
                 if (FUND.equals(who)) return fund == null ? 0 : Math.min(fund.cashForTheRule() / price, ruleRoom(c));
                 if (FUND_HAND.equals(who)) return fund == null ? 0 : Math.max(0, fund.getCash()) / price;
                 if (companies == null || !who.equals(Equity.COMPANIES[c])) return 0;
-                return Math.max(0, Math.min(buybackBudget[c], companies.till(c))) / price;
+                // A resting bid can fill before the next step: commitments and
+                // spending since it was posted must still leave today's floor.
+                double free = companies.till(c) - cushion(c) - companies.reserved(c);
+                return Math.max(0, Math.min(buybackBudget[c], free)) / price;
             }
             if (DESK.equals(who)) return deskHolding(c);
             if (WORLD.equals(who)) return worldHolding(c);

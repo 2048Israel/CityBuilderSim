@@ -225,13 +225,71 @@ The corrected driver matches `PrizeCheck.main` initialization; no model or
 law was changed to repair the driver. The helper reports its tracked tree
 clean and no jobs running; MemWatch confirms its exit 0 at 02:45 on 12-10.
 
-## Provisional handoff
+## First provisional handoff (621e3741c)
 
 The provisional ship marker is retained for the required stranger's money
 review. The pick is ALL, so no `--pick` run is started: the dry run waits
 for that review and the orchestrator's explicit go. No dry run or ensemble
 has been run. The named checks and trace comparison above are the completed
 local evidence; the mends handoff is not a ready declaration.
+
+## Stranger review: 621e3741c returned NOT SHIP
+
+REV-R3b-R's two findings arrived through the orchestrator at 02:56 on
+2026-12-10. Both are accepted. The provisional marker stays in place.
+
+- P1: the posting limit alone did not protect a resting bid. Its old budget
+  survives `startMonth`, while new commitments or spending can use cash
+  before a sale fills it. ★ Every company fill now takes the lesser of the
+  remaining buyback budget and current till less the current operating
+  cushion and `Companies.reserved`, floored at zero. The fill brings no
+  extra money home. No saved state is added or reinterpreted.
+- The delayed fixture posts two native-qualified bids before the native
+  city orders its lab. That actual lab commitment changes the same Game
+  reserve getter; current costs are read from the new books. Other spending
+  leaves one till at the protected floor and another with half its old
+  budget free. The check calls `startMonth`, verifies both bids and budgets
+  were retained without another `takeMonth`, then submits sales through the
+  clearing path. It requires zero buyback from the reserve-only case and
+  an actual partial buyback of only the remaining free cash from the other.
+  It does not assign a regime, target or equity balance.
+- P2: the Sector and Fund fair-value explanations omitted the stake.
+  They now say it is held back beside the operating cushion and display
+  `Game.getCompanyReserved`, the same model computation, without rebuilding
+  the lab formula. These are the two localized UI edits requested by review;
+  no Portfolio behavior or loan-package code changes.
+
+The first PrizeCheck run of the review delta exited 1
+(`target/R3b-R-mend-prize.log`, owned Bash PID 274670). Its cause was
+traced by the verification helper before another change. The earlier
+eight-CSV proof names its original checkpoint; the per-fill revision needs
+a fresh comparison before its final ensemble decision.
+
+The helper reproduced all four new delayed assertions failing, with the
+existing immediate laws green. At m156 the prospective stake was only
+0.0000230928194271 (model thousands). `takeMonth`'s normal world-price sale
+filled the entire tiny initial budget of 0.000046185638837: its 10% premium
+bid exceeds the world's 5% selling band. Both bids were gone, budgets zero,
+and tills 277.410575, already under m157's new 277.656381 floor. This was
+a missing resting-order premise, not a failed fill-time protection law.
+Evidence: helper `target/fillverify/diagnosis/observer.log`, its output-only
+diff and quiescence report (all owned JVMs ended). A scratch printf format
+error was corrected and its failed log retained.
+
+★ The corrected fixture buys the native offering from the world through a
+real household trade, before the company posts. The owner uses the existing
+debt-free saver fixture; the company's cash comes from its native offering
+and retained profits as before. The world's holding is then zero, so its
+normal selling rule cannot consume the bid. Household orders are posted
+only at the later sale, attached without refreshing the company book.
+The model-quoted owner liquidity buffer funds the company instead of twice
+the tiny near-completed find's stake, so the new costs and stake are funded.
+The same four delayed assertions are retained. The partial-fill case also
+checks that the household's buyback proceeds equal the company payment.
+
+Corrected-fixture `./batch-check.sh --fast` exits 0, owned Bash PID 278467,
+log `target/R3b-R-mend-fast.log`. The code is checkpointed for the verifier's
+short delayed-law mutation, then named checks and fresh default trace.
 
 ## For the manual
 
@@ -240,3 +298,6 @@ beside its operating cushion before it buys back shares. This is derived
 from the labs and current research opportunities, not a new player control.
 The spare-money part of its displayed share valuation excludes that same
 committed stake.
+The protection is checked again whenever a resting buyback bid fills, so
+new lab commitments and other spending cannot make an earlier bid spend it.
+The Sector and Fund fair-value explanations name the retained stake.

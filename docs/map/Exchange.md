@@ -1,4 +1,4 @@
-# Exchange.java - 2,855 lines · 220 methods · 37 constants · model
+# Exchange.java - 2,858 lines · 220 methods · 37 constants · model
 
 `ham/citybuildersim/Exchange.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -93,9 +93,9 @@
 | 1942 | · the cap and the hand's orders (0.7.39) |
 | 2033 | A HOUSEHOLD SHORT OF MONEY SELLS, mid-month, in the waterfall |
 | 2090 | one order, settled |
-| 2383 | SPLITS |
-| 2421 | · reading |
-| 2575 | · saving |
+| 2386 | SPLITS |
+| 2424 | · reading |
+| 2578 | · saving |
 
 ## Constants
 
@@ -136,8 +136,8 @@
 | 440 | `Exchange.TAX_EMIGRANTS` | `"tax-emigrants"` | Persistent secured departures use a distinct fill identity, with the existing emigrant counter class (HT1). |
 | 1038 | `Exchange.BOUND_CAPITAL` | `0, BOUND_POSITION = 1, BOUND_BOOK = 2, BOUND_FLOAT = 3, BOUND_STABLE = 4` | Which of the desk's limits binds its bid: capital, position, book, float or stable cash. |
 | 2157 | `Exchange.BY_DESK` | `0, BY_WORLD = 1, BY_EMIGRANTS = 2, BY_HOUSEHOLDS = 3, BY_FUND = 4, BY_OWNERS = 5` | Who sells, by class: the desk, the world, the leavers, a household cell, since 0.7.14 the city's fund, and since BO1 the owner families (their own class: a cell that sells on a rule of its own and not the households')... |
-| 2578 | `Exchange.SLOTS_BEFORE_SPLITS` | `3` | Slots per company in the old dealer's array before the split factor joined (the exchange's first night): its quote, fair value and demand. |
-| 2580 | `Exchange.SLOTS` | `SLOTS_BEFORE_SPLITS + 1` | ...and after: the quote, fair value, demand and split factor, four a company - what a save from before 0.7.12 round 2 carries (restore(String[], double[])). |
+| 2581 | `Exchange.SLOTS_BEFORE_SPLITS` | `3` | Slots per company in the old dealer's array before the split factor joined (the exchange's first night): its quote, fair value and demand. |
+| 2583 | `Exchange.SLOTS` | `SLOTS_BEFORE_SPLITS + 1` | ...and after: the quote, fair value, demand and split factor, four a company - what a save from before 0.7.12 round 2 carries (restore(String[], double[])). |
 
 ## Fields (state)
 
@@ -208,22 +208,22 @@
 | 2172 | `private final double[] lifePostedSellBy` | Over the city's life, by seller class: what was offered for sale and what of it sold, both in shares at the company's price when it happened - so the ratio is a fill rate, as the book's own is, and not a comparison of... |
 | 2175 | `private final int[] lastDeskBound` | Company-months each of the desk's limits held its bid, in BOUND_ order: the last step's and the city's life (round 3). |
 | 2187 | `final int c` |  |
-| 2590 | `String[] keys` |  |
-| 2591 | `List<OrderBook> books` |  |
-| 2592 | `double[] fair, splitFactor, emigrantShares, buybackBudget` |  |
-| 2593 | `double[] taxEmigrantsGross, taxEmigrantsRetained` |  |
-| 2595 | `double[] spare, earnings, moneyIncome` | What fair value was struck on (EM1): each company's spare money, its net income over the last year and what its money earns it, totals. |
-| 2602 | `double[] shortShares, shortCollateral, lentCells, lentFund, feeToCells, feeToFund, shortPays` | The world's short and who lends it (EM2), per company in keys' order: the shares short, the collateral held against them (money), the shares the cells and the fund lend, and the month's lending fee each was paid (mone... |
-| 2604 | `double lifeShortSold, lifeShortSoldValue, lifeShortCovered, lifeShortCoveredValue, lifeLendingFees` | ...and over the city's life: shares sold short and their value, covered and their value, the fees paid, the company-months an ask was posted and a short stood open, the margin calls and the recalls. |
-| 2605 | `int lifeShortAsks, lifeShortMonths, lifeMarginCalls, lifeRecalls` |  |
-| 2606 | `double[] life` |  |
-| 2607 | `double[] last` |  |
+| 2593 | `String[] keys` |  |
+| 2594 | `List<OrderBook> books` |  |
+| 2595 | `double[] fair, splitFactor, emigrantShares, buybackBudget` |  |
+| 2596 | `double[] taxEmigrantsGross, taxEmigrantsRetained` |  |
+| 2598 | `double[] spare, earnings, moneyIncome` | What fair value was struck on (EM1): each company's spare money, its net income over the last year and what its money earns it, totals. |
+| 2605 | `double[] shortShares, shortCollateral, lentCells, lentFund, feeToCells, feeToFund, shortPays` | The world's short and who lends it (EM2), per company in keys' order: the shares short, the collateral held against them (money), the shares the cells and the fund lend, and the month's lending fee each was paid (mone... |
+| 2607 | `double lifeShortSold, lifeShortSoldValue, lifeShortCovered, lifeShortCoveredValue, lifeLendingFees` | ...and over the city's life: shares sold short and their value, covered and their value, the fees paid, the company-months an ask was posted and a short stood open, the margin calls and the recalls. |
+| 2608 | `int lifeShortAsks, lifeShortMonths, lifeMarginCalls, lifeRecalls` |  |
+| 2609 | `double[] life` |  |
+| 2610 | `double[] last` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 138 | 2718 | **type** `public class Exchange` | The stock exchange: one order book per company, where every share that changes hands meets its buyer, and the price is the quote: the middle of an uncrossed book (EM2, RS1). |
+| 138 | 2721 | **type** `public class Exchange` | The stock exchange: one order book per company, where every share that changes hands meets its buyer, and the price is the quote: the middle of an uncrossed book (EM2, RS1). |
 
 ### the dials (lines 140-177)
 
@@ -422,7 +422,7 @@
 |---:|---:|---|---|
 | 2049 | 36 | `double sellForHousehold(Equity register, Bank bank, HouseholdBalance households, Household cell, double needPer)` | A cell short of money asks, in each company it holds, the price at which the dividend it gives up yields its own borrowing rate - pro rata by what it holds at that price, for no more than it is short. |
 
-### one order, settled (lines 2090-2382)
+### one order, settled (lines 2090-2385)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -437,119 +437,119 @@
 | 2178 | 1 | `public double getLifePostedSellBy(int who)` |  |
 | 2179 | 1 | `public double getLifeFilledSellBy(int who)` |  |
 | 2181 | 3 | `private OrderBook.Clearing clearing(int c)` |  |
-| 2186 | 191 | **type** `private final class Settle implements OrderBook.Clearing` | Where each participant's money and shares are, for one company's book. |
+| 2186 | 194 | **type** `private final class Settle implements OrderBook.Clearing` | Where each participant's money and shares are, for one company's book. |
 | 2188 | 1 | `Settle(int c)` _(in Exchange.Settle)_ |  |
-| 2190 | 37 | `public double capacity(String who, OrderBook.Side side, double price)` _(in Exchange.Settle)_ |  |
-| 2236 | 6 | `public boolean mayTrade(String buyer, String seller)` _(in Exchange.Settle)_ | THE FUND NEVER BUYS A NEW ISSUE (0.7.14, Jerus's "new issues only"): the desk's asks in the bank's own shares are new shares the bank issues (deskHolding(), Bank.issuesOwnShares()), so they are passed over for the fun... |
-| 2243 | 133 | `public void settle(String buyer, String seller, double q, double price)` _(in Exchange.Settle)_ |  |
-| 2379 | 3 | `private Household cellOf(String who)` | The cell a participant's name is, or null. |
+| 2190 | 40 | `public double capacity(String who, OrderBook.Side side, double price)` _(in Exchange.Settle)_ |  |
+| 2239 | 6 | `public boolean mayTrade(String buyer, String seller)` _(in Exchange.Settle)_ | THE FUND NEVER BUYS A NEW ISSUE (0.7.14, Jerus's "new issues only"): the desk's asks in the bank's own shares are new shares the bank issues (deskHolding(), Bank.issuesOwnShares()), so they are passed over for the fun... |
+| 2246 | 133 | `public void settle(String buyer, String seller, double q, double price)` _(in Exchange.Settle)_ |  |
+| 2382 | 3 | `private Household cellOf(String who)` | The cell a participant's name is, or null. |
 
-### SPLITS (lines 2383-2420)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2393 | 27 | `private void splitWhatNeedsIt()` | A split or a consolidation, by a power of ten, outside the wage band. |
-
-### reading (lines 2421-2574)
+### SPLITS (lines 2386-2423)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2423 | 1 | `public double getSoldToHouseholds(int c)` |  |
-| 2424 | 1 | `public double getBoughtFromHouseholds(int c)` |  |
-| 2425 | 1 | `public double getSoldAbroad(int c)` |  |
-| 2426 | 1 | `public double getBoughtFromAbroad(int c)` |  |
-| 2427 | 1 | `public double getEmigrantsPaid(int c)` |  |
-| 2428 | 1 | `public double getBuybackToHouseholds(int c)` |  |
-| 2429 | 1 | `public double getBuybackToDesk(int c)` |  |
-| 2430 | 1 | `public double getBuybackAbroad(int c)` |  |
-| 2432 | 1 | `public double getHouseholdsBoughtAbroad(int c)` | The households' cells bought from the world or from leavers this month (0.7.12 round 2): their savings out, a financial outflow (MoneyAudit's pair since LF1b). |
-| 2434 | 1 | `public double getHouseholdsSoldAbroad(int c)` | ...and sold to the world: a financial inflow into their savings. |
-| 2436 | 1 | `public double getBetweenHouseholds(int c)` | What one cell paid another for shares this month: a transfer inside the households. |
-| 2437 | 1 | `public int getBetweenHouseholdsTrades(int c)` |  |
-| 2439 | 1 | `public double getVolume(int c)` | Shares that changed hands this month. |
-| 2440 | 1 | `public double getLifetimeVolume()` |  |
-| 2442 | 1 | `public double getSplit(int c)` | This month's split factor: 100 for a hundred-for-one, .01 for a consolidation, 0 for none. |
-| 2444 | 1 | `public double getSplitFactor(int c)` | Shares today for one share at the founding. |
-| 2452 | 3 | `static double carriedSplitFactor(double saved)` | A saved split factor as the load carries it (FC2): every positive factor as it was saved, however deep the consolidations went; 1e-12 only for none, a negative or a NaN - the floor the load always put under a factor, ... |
-| 2456 | 1 | `public double pricePerFoundingShare(int c)` | The price per FOUNDING share: continuous through every split. |
-| 2458 | 1 | `public double fairPerFoundingShare(int c)` | ...and the register's reckoning, the same way. |
-| 2460 | 1 | `public double getEmigrantShares(int c)` | This month's leavers' shares still offered. |
-| 2462 | 1 | `public double getBuybackBudget(int c)` | What a company's buyback bid may still spend this month. |
-| 2465 | 1 | `public double deskResting(int c, OrderBook.Side side)` | What the desk has resting, shares, on one side of one company's book. |
-| 2468 | 4 | `public double bestBidOf(int c, String who)` | The best price a participant has resting on a company's book, bid or ask - NaN with none. |
-| 2472 | 4 | `public double bestAskOf(int c, String who)` |  |
-| 2480 | 1 | `public double getLastPostedSellValue()` | At the last step, every book together: the value asked to sell (at the price), the value that filled, the sell orders posted and those that waited, and the trades. |
-| 2481 | 1 | `public double getLastFilledValue()` |  |
-| 2482 | 1 | `public int getLastSellsPosted()` |  |
-| 2483 | 1 | `public int getLastSellsWaited()` |  |
-| 2484 | 1 | `public int getLastTrades()` |  |
-| 2486 | 1 | `public double getLifePostedSellValue()` | ...and over the city's life. |
-| 2487 | 1 | `public double getLifeFilledValue()` |  |
-| 2488 | 1 | `public int getLifeSellsPosted()` |  |
-| 2489 | 1 | `public int getLifeSellsWaited()` |  |
-| 2490 | 1 | `public int getLifeTrades()` |  |
-| 2491 | 1 | `public double getLifeTurnover()` |  |
-| 2492 | 1 | `public double getLifeBetweenHouseholds()` |  |
-| 2494 | 1 | `public double getLifeEmigrantsOffered()` | What leavers offered on the way out, at their ask, and what they were paid, over the city's life. |
-| 2495 | 1 | `public double getLifeEmigrantsPaid()` |  |
-| 2496 | 1 | `public int getLifeBetweenHouseholdsTrades()` |  |
-| 2498 | 1 | `private double sum(double[] a)` |  |
-| 2499 | 1 | `public double getSoldToHouseholds()` |  |
-| 2500 | 1 | `public double getBoughtFromHouseholds()` |  |
-| 2501 | 1 | `public double getSoldAbroad()` |  |
-| 2502 | 1 | `public double getBoughtFromAbroad()` |  |
-| 2503 | 1 | `public double getEmigrantsPaid()` |  |
-| 2504 | 1 | `public double getBuybackToHouseholds()` |  |
-| 2505 | 1 | `public double getBuybackToDesk()` |  |
-| 2506 | 1 | `public double getHouseholdsBoughtAbroad()` |  |
-| 2507 | 1 | `public double getHouseholdsSoldAbroad()` |  |
-| 2508 | 1 | `public double getBetweenHouseholds()` |  |
-| 2509 | 1 | `public int getBetweenHouseholdsTrades()` |  |
-| 2516 | 1 | `public double deskSoldToHouseholds()` | The desk's trading in the city's shares, the bank's own left out (0.7.9): each total less the bank's line, because its own shares are capital since 0.7.8 (Bank.buyBackOwnShares()), not the desk's trading. |
-| 2518 | 1 | `public double deskSoldAbroad()` | ...sold abroad. |
-| 2520 | 1 | `public double deskBoughtFromHouseholds()` | ...bought from the households. |
-| 2522 | 1 | `public double deskBoughtFromAbroad()` | ...and bought from abroad. |
-| 2523 | 1 | `public double getBuybackAbroad()` |  |
-| 2524 | 1 | `public double getVolume()` |  |
-| 2527 | 1 | `public double getFundBoughtFromHouseholds()` | The city's fund with the cells and the world this month (0.7.14): what it paid them and what they paid it - MoneyAudit's four lines. |
-| 2528 | 1 | `public double getFundBoughtAbroad()` |  |
-| 2529 | 1 | `public double getFundSoldToHouseholds()` |  |
-| 2530 | 1 | `public double getFundSoldAbroad()` |  |
-| 2535 | 1 | `public boolean isShortSelling()` | Whether the world sells short at all. |
-| 2537 | 1 | `void setShortSelling(boolean on)` | Switches the world's short selling on or off: for the checks, and -Dplaytest.shorts=off, to see the market without it. |
-| 2539 | 1 | `public double shortShares(int c)` | Shares the world is short of one company, and the collateral held against them. |
-| 2540 | 1 | `public double shortCollateral(int c)` |  |
-| 2542 | 1 | `public double lentByCells(int c)` | ...of those, the shares the households' cells lend and the fund's market book lends: they add to the shares short (lent by none, with none to lend). |
-| 2543 | 1 | `public double lentByFund(int c)` |  |
-| 2545 | 4 | `public double shortInterest(int c)` | The shares the world is short of one company as a share of those outstanding, for the sector screen (EM2): 0 with none short. |
-| 2550 | 4 | `public double lendingRateOf(int c)` | The fee a year the lenders are paid on a company now: lendingRate() at the shares short over those lendable. |
-| 2555 | 1 | `public double lendingFeeToCells(int c)` | What the world paid the cells and the fund this month for the shares lent, money. |
-| 2556 | 1 | `public double lendingFeeToFund(int c)` |  |
-| 2557 | 1 | `public double lendingFeeThisMonth(int c)` |  |
-| 2559 | 1 | `public double getLendingFeeToFund()` | ...and in all companies, for MoneyAudit: the fund's part is cash in a pool, the cells' goes to their savings. |
-| 2560 | 1 | `public double getLendingFeeToCells()` |  |
-| 2562 | 1 | `public double getWorldSharesWiped()` | What a company with no shares in issue wiped of the world's shares this month, and the short it closed there for nothing, money at the quote: MoneyAudit's two valuation lines (LF1c). |
-| 2563 | 1 | `public double getShortClosedForNothing()` |  |
-| 2565 | 1 | `public double getLifeShortSold()` | Over the city's life: shares sold short and what they fetched, shares covered and what that cost, company-months an ask was posted and a short stood open, margin calls and recalls, and the fees paid. |
-| 2566 | 1 | `public double getLifeShortSoldValue()` |  |
-| 2567 | 1 | `public double getLifeShortCovered()` |  |
-| 2568 | 1 | `public double getLifeShortCoveredValue()` |  |
-| 2569 | 1 | `public int getLifeShortAsks()` |  |
-| 2570 | 1 | `public int getLifeShortMonths()` |  |
-| 2571 | 1 | `public int getLifeMarginCalls()` |  |
-| 2572 | 1 | `public int getLifeRecalls()` |  |
-| 2573 | 1 | `public double getLifeLendingFees()` |  |
+| 2396 | 27 | `private void splitWhatNeedsIt()` | A split or a consolidation, by a power of ten, outside the wage band. |
 
-### saving (lines 2575-2855)
+### reading (lines 2424-2577)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2589 | 56 | **type** `public static final class State implements Cloneable` | The market in a save (0.7.12, round 2), carried by Gson as it stands: every book with the orders resting on it - a cell's bid posted at the step is what the next month's waterfall sells into - fair value and the split... |
-| 2616 | 28 | `State copy()` _(in Exchange.State)_ | A copy that shares nothing with this state (UP1, 2026-10-22): toState() lists the exchange's own books, which the months go on trading into while the autosave is written. |
-| 2646 | 44 | `public State toState()` |  |
-| 2692 | 63 | `public boolean restore(State s)` |  |
-| 2764 | 19 | `public boolean restore(String[] keys, double[] saved)` | A save from before the book (0.7.12 round 1 and earlier): the dealer's array, SLOTS a company - its quote, fair value, the demand it carried and the split factor. |
-| 2785 | 4 | `public void reopen(Bank bank)` | After a load: whether the desk posts is the bank's to say, read off the bank as the next step will. |
-| 2790 | 33 | `public void reset()` |  |
-| 2825 | 30 | `public void redenominate(double scale)` | Prices and the month's cash in the new unit; share counts do not move. |
+| 2426 | 1 | `public double getSoldToHouseholds(int c)` |  |
+| 2427 | 1 | `public double getBoughtFromHouseholds(int c)` |  |
+| 2428 | 1 | `public double getSoldAbroad(int c)` |  |
+| 2429 | 1 | `public double getBoughtFromAbroad(int c)` |  |
+| 2430 | 1 | `public double getEmigrantsPaid(int c)` |  |
+| 2431 | 1 | `public double getBuybackToHouseholds(int c)` |  |
+| 2432 | 1 | `public double getBuybackToDesk(int c)` |  |
+| 2433 | 1 | `public double getBuybackAbroad(int c)` |  |
+| 2435 | 1 | `public double getHouseholdsBoughtAbroad(int c)` | The households' cells bought from the world or from leavers this month (0.7.12 round 2): their savings out, a financial outflow (MoneyAudit's pair since LF1b). |
+| 2437 | 1 | `public double getHouseholdsSoldAbroad(int c)` | ...and sold to the world: a financial inflow into their savings. |
+| 2439 | 1 | `public double getBetweenHouseholds(int c)` | What one cell paid another for shares this month: a transfer inside the households. |
+| 2440 | 1 | `public int getBetweenHouseholdsTrades(int c)` |  |
+| 2442 | 1 | `public double getVolume(int c)` | Shares that changed hands this month. |
+| 2443 | 1 | `public double getLifetimeVolume()` |  |
+| 2445 | 1 | `public double getSplit(int c)` | This month's split factor: 100 for a hundred-for-one, .01 for a consolidation, 0 for none. |
+| 2447 | 1 | `public double getSplitFactor(int c)` | Shares today for one share at the founding. |
+| 2455 | 3 | `static double carriedSplitFactor(double saved)` | A saved split factor as the load carries it (FC2): every positive factor as it was saved, however deep the consolidations went; 1e-12 only for none, a negative or a NaN - the floor the load always put under a factor, ... |
+| 2459 | 1 | `public double pricePerFoundingShare(int c)` | The price per FOUNDING share: continuous through every split. |
+| 2461 | 1 | `public double fairPerFoundingShare(int c)` | ...and the register's reckoning, the same way. |
+| 2463 | 1 | `public double getEmigrantShares(int c)` | This month's leavers' shares still offered. |
+| 2465 | 1 | `public double getBuybackBudget(int c)` | What a company's buyback bid may still spend this month. |
+| 2468 | 1 | `public double deskResting(int c, OrderBook.Side side)` | What the desk has resting, shares, on one side of one company's book. |
+| 2471 | 4 | `public double bestBidOf(int c, String who)` | The best price a participant has resting on a company's book, bid or ask - NaN with none. |
+| 2475 | 4 | `public double bestAskOf(int c, String who)` |  |
+| 2483 | 1 | `public double getLastPostedSellValue()` | At the last step, every book together: the value asked to sell (at the price), the value that filled, the sell orders posted and those that waited, and the trades. |
+| 2484 | 1 | `public double getLastFilledValue()` |  |
+| 2485 | 1 | `public int getLastSellsPosted()` |  |
+| 2486 | 1 | `public int getLastSellsWaited()` |  |
+| 2487 | 1 | `public int getLastTrades()` |  |
+| 2489 | 1 | `public double getLifePostedSellValue()` | ...and over the city's life. |
+| 2490 | 1 | `public double getLifeFilledValue()` |  |
+| 2491 | 1 | `public int getLifeSellsPosted()` |  |
+| 2492 | 1 | `public int getLifeSellsWaited()` |  |
+| 2493 | 1 | `public int getLifeTrades()` |  |
+| 2494 | 1 | `public double getLifeTurnover()` |  |
+| 2495 | 1 | `public double getLifeBetweenHouseholds()` |  |
+| 2497 | 1 | `public double getLifeEmigrantsOffered()` | What leavers offered on the way out, at their ask, and what they were paid, over the city's life. |
+| 2498 | 1 | `public double getLifeEmigrantsPaid()` |  |
+| 2499 | 1 | `public int getLifeBetweenHouseholdsTrades()` |  |
+| 2501 | 1 | `private double sum(double[] a)` |  |
+| 2502 | 1 | `public double getSoldToHouseholds()` |  |
+| 2503 | 1 | `public double getBoughtFromHouseholds()` |  |
+| 2504 | 1 | `public double getSoldAbroad()` |  |
+| 2505 | 1 | `public double getBoughtFromAbroad()` |  |
+| 2506 | 1 | `public double getEmigrantsPaid()` |  |
+| 2507 | 1 | `public double getBuybackToHouseholds()` |  |
+| 2508 | 1 | `public double getBuybackToDesk()` |  |
+| 2509 | 1 | `public double getHouseholdsBoughtAbroad()` |  |
+| 2510 | 1 | `public double getHouseholdsSoldAbroad()` |  |
+| 2511 | 1 | `public double getBetweenHouseholds()` |  |
+| 2512 | 1 | `public int getBetweenHouseholdsTrades()` |  |
+| 2519 | 1 | `public double deskSoldToHouseholds()` | The desk's trading in the city's shares, the bank's own left out (0.7.9): each total less the bank's line, because its own shares are capital since 0.7.8 (Bank.buyBackOwnShares()), not the desk's trading. |
+| 2521 | 1 | `public double deskSoldAbroad()` | ...sold abroad. |
+| 2523 | 1 | `public double deskBoughtFromHouseholds()` | ...bought from the households. |
+| 2525 | 1 | `public double deskBoughtFromAbroad()` | ...and bought from abroad. |
+| 2526 | 1 | `public double getBuybackAbroad()` |  |
+| 2527 | 1 | `public double getVolume()` |  |
+| 2530 | 1 | `public double getFundBoughtFromHouseholds()` | The city's fund with the cells and the world this month (0.7.14): what it paid them and what they paid it - MoneyAudit's four lines. |
+| 2531 | 1 | `public double getFundBoughtAbroad()` |  |
+| 2532 | 1 | `public double getFundSoldToHouseholds()` |  |
+| 2533 | 1 | `public double getFundSoldAbroad()` |  |
+| 2538 | 1 | `public boolean isShortSelling()` | Whether the world sells short at all. |
+| 2540 | 1 | `void setShortSelling(boolean on)` | Switches the world's short selling on or off: for the checks, and -Dplaytest.shorts=off, to see the market without it. |
+| 2542 | 1 | `public double shortShares(int c)` | Shares the world is short of one company, and the collateral held against them. |
+| 2543 | 1 | `public double shortCollateral(int c)` |  |
+| 2545 | 1 | `public double lentByCells(int c)` | ...of those, the shares the households' cells lend and the fund's market book lends: they add to the shares short (lent by none, with none to lend). |
+| 2546 | 1 | `public double lentByFund(int c)` |  |
+| 2548 | 4 | `public double shortInterest(int c)` | The shares the world is short of one company as a share of those outstanding, for the sector screen (EM2): 0 with none short. |
+| 2553 | 4 | `public double lendingRateOf(int c)` | The fee a year the lenders are paid on a company now: lendingRate() at the shares short over those lendable. |
+| 2558 | 1 | `public double lendingFeeToCells(int c)` | What the world paid the cells and the fund this month for the shares lent, money. |
+| 2559 | 1 | `public double lendingFeeToFund(int c)` |  |
+| 2560 | 1 | `public double lendingFeeThisMonth(int c)` |  |
+| 2562 | 1 | `public double getLendingFeeToFund()` | ...and in all companies, for MoneyAudit: the fund's part is cash in a pool, the cells' goes to their savings. |
+| 2563 | 1 | `public double getLendingFeeToCells()` |  |
+| 2565 | 1 | `public double getWorldSharesWiped()` | What a company with no shares in issue wiped of the world's shares this month, and the short it closed there for nothing, money at the quote: MoneyAudit's two valuation lines (LF1c). |
+| 2566 | 1 | `public double getShortClosedForNothing()` |  |
+| 2568 | 1 | `public double getLifeShortSold()` | Over the city's life: shares sold short and what they fetched, shares covered and what that cost, company-months an ask was posted and a short stood open, margin calls and recalls, and the fees paid. |
+| 2569 | 1 | `public double getLifeShortSoldValue()` |  |
+| 2570 | 1 | `public double getLifeShortCovered()` |  |
+| 2571 | 1 | `public double getLifeShortCoveredValue()` |  |
+| 2572 | 1 | `public int getLifeShortAsks()` |  |
+| 2573 | 1 | `public int getLifeShortMonths()` |  |
+| 2574 | 1 | `public int getLifeMarginCalls()` |  |
+| 2575 | 1 | `public int getLifeRecalls()` |  |
+| 2576 | 1 | `public double getLifeLendingFees()` |  |
+
+### saving (lines 2578-2858)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2592 | 56 | **type** `public static final class State implements Cloneable` | The market in a save (0.7.12, round 2), carried by Gson as it stands: every book with the orders resting on it - a cell's bid posted at the step is what the next month's waterfall sells into - fair value and the split... |
+| 2619 | 28 | `State copy()` _(in Exchange.State)_ | A copy that shares nothing with this state (UP1, 2026-10-22): toState() lists the exchange's own books, which the months go on trading into while the autosave is written. |
+| 2649 | 44 | `public State toState()` |  |
+| 2695 | 63 | `public boolean restore(State s)` |  |
+| 2767 | 19 | `public boolean restore(String[] keys, double[] saved)` | A save from before the book (0.7.12 round 1 and earlier): the dealer's array, SLOTS a company - its quote, fair value, the demand it carried and the split factor. |
+| 2788 | 4 | `public void reopen(Bank bank)` | After a load: whether the desk posts is the bank's to say, read off the bank as the next step will. |
+| 2793 | 33 | `public void reset()` |  |
+| 2828 | 30 | `public void redenominate(double scale)` | Prices and the month's cash in the new unit; share counts do not move. |
 

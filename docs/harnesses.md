@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,858 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,862 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -39081,7 +39081,7 @@ _(no printed sections or labelled assertions found)_
   - L1724 lanes.given
   - L1725 lanes.feed
 
-## PrizeCheck.java - 220 labelled assertions
+## PrizeCheck.java - 224 labelled assertions
 
 > A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts
 > (R4, slice A: Research; docs/studies/research-design.md 5.3, 1.5, 5.4).
@@ -39332,11 +39332,15 @@ _(no printed sections or labelled assertions found)_
   - L1987 ...and the prize paid that month stays 0: it came as arrears, not as a prize
 - **L1993 20. the stake the investors put up for a lab: in a village whose prize draws a lab the Exchange's buyback spends none of it before the find**
   - L2002 fixture: eligible owners receive the model-quoted lab liquidity buffer
-  - L2054 the Exchange's buyback spent nothing of it in any of the
-  - L2055 ...because it never qualified to bid: a record that is bad (
-  - L2057 ...and a qualified Business Services never lets the buyback take its till below the cushion plus the labs' reserve in any month
-  - L2060 the Exchange counts only money above the cushion and reserve as spare
-  - L2061 a qualified company with free cash still buys back shares while leaving the stake
+  - L2026 fixture: two qualified buyback bids rest before the native lab commitment
+  - L2108 the Exchange's buyback spent nothing of it in any of the
+  - L2109 ...because it never qualified to bid: a record that is bad (
+  - L2111 ...and a qualified Business Services never lets the buyback take its till below the cushion plus the labs' reserve in any month
+  - L2114 the Exchange counts only money above the cushion and reserve as spare
+  - L2115 a qualified company with free cash still buys back shares while leaving the stake
+  - L2116 fixture: a native lab commitment and spending precede sales into the unchanged resting bids
+  - L2118 a delayed sale into a resting buyback bid spends none of the newly committed lab stake
+  - L2120 a delayed sale buys only the cash still free and leaves the cushion plus the new reserve
 
 ## PromisesFlowCheck.java - 7 labelled assertions
 
