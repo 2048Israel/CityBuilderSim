@@ -451,6 +451,38 @@ ends owned stages before the reservation expires. Hard timing exits 3 at
 verdicts are recorded below once their complete logs return. This replaces
 neither a missing full Kept verdict nor the final native picture refresh.
 
+The final hard KeptTimingCheck exits 0 in 137.2 s: 34/34 TSV timing records
+are hard and pass (71 printed assertions in all). Its closest budgets are
+Household money 5.07751/8 ms, that page with the first cell open 4.0576/8 ms,
+Real Estate Operations 6.52744/15 ms and Retail Operations 6.23921/15 ms.
+The complete hard timing group is exit 3: 18 harnesses in 504 s, 15 pass and
+only the three existing known-red harnesses fail. SaveSlotCheck's median due
+month is 37.1/25 ms (FS3); MapCheck's 5B sidecar write/read is 368/543 ms and
+10B 582/929 ms against 500 ms (MSC1); PlanCheck's crescent case (g) retains
+PW2-B's one-plot Real Estate box at (11,168), district (7,-25), in the SHORE
+curve band (MPL1). The four used known-red rows already exist. There is no
+new exemption; ScaleCheck 1's path assertion is OBSERVED, not counted.
+Helper turn 27 reads these completed logs only.
+
+The repaired care diagnostics both pass at month 23, preserving the injected
+half-affordable General care state through the redraw. They capture only
+the explicit fixture Healthcare calls and no intervening month. This does
+not reproduce or explain the original month-35 failure. The unchanged native
+NeedsBarCheck then passes in the ordinary root run (exit 0, 11:40).
+Preserve the original failure in `target/KAN1-native-failures/NeedsBarCheck.log`;
+do not add a known-red waiver or claim the initiator was found.
+
+The full final-source box KeptCheck exits 4 at 11:41:55, with two actual
+assertions to mend, not known reds. Growing Letters still asserts the old
+clamped physical pixel (400 px before, 451 of 1199 after). Government Revenue
+with every fold open holds three of four monthly samples, but at month 7109
+stays at 1141 px where the independent words require 1748 px. Keep these
+failures and investigate the remaining old law and the anchor's lifetime.
+The first wrapper's tar ends with a directory-mtime warning because it writes
+the archive into the directory being archived; that SSH exit 1 does not turn
+Kept's real exit 4 into an archive-only failure. Complete stage logs are copied
+home; FrameCheck proceeds separately within the original reservation.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
