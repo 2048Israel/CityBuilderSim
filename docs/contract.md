@@ -37,6 +37,24 @@ own words, and it is the requirement.
   Pending, and only Jerus's review moves a row out of there, save one the
   orchestrator settles (section 6). A batch's name is never reused (childcare
   is CC1, because C1 became the build card's).
+- **The follow-up filter** (2026-12-09: "yes filter"). A batch, a review, a
+  nightly or a check queues a follow-up (a ship file's `## queued` row too)
+  only if a player would see it (a wrong figure, a broken screen, a visible
+  slowdown or misbehaviour), a check or the gate is red without it (a
+  known-reds row names it), or Jerus asked for it. Anything else (a minor, a
+  simplification, an "own the consequence" idea, a premise tidy-up on a green
+  check, a measurement curiosity) stays a line in its batch's notes or ship
+  file, the record, and never becomes a row.
+- **Combined rows** (2026-12-09: "yes small into one batch. see what that
+  does"): small sibling rows are one batch for one session, at its earliest
+  member's place, its brief `docs/queue/<ID>.md` listing each member's row and
+  brief; members that move the model are kept apart from check-only and
+  interface ones where they can be. A follow-up that passes the filter, in an
+  area with an open combined row, is added to that brief as a member (a branch
+  may edit it), never a row of its own; its known red names the combined id,
+  which retires it. WHY (QM1): 97 rows on 11-18, 148 on 12-09, 78 added since
+  12-02 against 51 off, 4 of the 78 his; the rows taken off are in
+  `docs/queue/filtered-2026-12-09.md`.
 - **One in, one out** (2026-10-27: "the beaurcracy has grown way too much"; the
   rules a session read went from 309 to 724 lines in four days): a batch that
   changes the process (the scripts, the checks' machinery, the rules a session
@@ -256,8 +274,9 @@ own words, and it is the requirement.
    needs its two em-dash separators (GG1: lost bytes reached the record).
    Only the record files and ensemble names take `{next}` (GG1: labels shipped
    with it unfilled). A queued row's first cell is the new batch's own id,
-   never the word NEW. `sh tools/known-reds.sh ID docs/queue/ID-ship.md`
-   checks the rows.
+   never the word NEW, and it passes the follow-up filter (section 1); one in
+   an open combined row's area goes in that row's brief instead.
+   `sh tools/known-reds.sh ID docs/queue/ID-ship.md` checks the rows.
 3. **A red caused outside the batch** (main's latent fault, a known class)
    passes by name: a `## known-reds` row naming its queued fix (in `## queued`
    or already on the queue) and its cause, traced in the notes (2026-11-04:

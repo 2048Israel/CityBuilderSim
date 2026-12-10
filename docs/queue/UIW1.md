@@ -1,0 +1,44 @@
+# UIW1: words and figures a page prints wrong
+
+A combined batch, folded at the queue's merge (QM1, 2026-12-09; Jerus, 12-09: "yes small into one batch. see what that
+does"). One batch for one session; each member's row stands below as QUEUE.md had it, and its own brief stays the detail.
+It ships as UIW1: `ship.sh` deletes the UIW1 row, and every known-reds row of a member names UIW1 now, so it retires
+with this batch. A follow-up in this area that passes the filter (`docs/contract.md`, section 1) is added to this brief
+as a member, not queued as a row of its own. The links in the rows below are QUEUE.md's, from the repository's root.
+
+- **What it is:** the interface and its checks: no model move, no ensemble (FC2-N sets a figure only a message reads; TXR1 adds getters).
+- **Order of work:** FC2-N, TXR1, NZF1 and BSK1, each with its check, then FRP1 (SectorPictureCheck pairs in the drawn view again).
+- **Known reds now UIW1's:** none.
+- **Members:** FC2-N, TXR1, NZF1, BSK1, FRP1.
+
+## The members
+
+### FC2-N
+
+Its brief: docs/queue/FC2-notes.md section 6
+
+> Main's bug, found by FC2 (identical at b34277adc): Game.Slices.passes() returns before judged() for a banned sector whose order borrows, so firstRate stays NaN and Game.consider() prints "at NaN%" in the refusal (CreditCheck's banned retailer). Set firstRate before the early return
+
+### TXR1
+
+Its brief: docs/queue/UX20-notes.md, "★ Findings and calls"
+
+> Government › Revenue shows no rate for the fuel duty, the port dues, the capital gains tax and the dividend tax, because `TaxPolicy` has no getter for them; add the getters and print each rate in its row as the other taxes do
+
+### NZF1
+
+Its brief: docs/queue/UX20-notes.md, "★ Findings and calls"
+
+> Real Estate's Investors statement printed "$0.00000000000000048", cut short, once (BooksPanelCheck section 6 run alone): a near-zero figure formatted in full. Find the line and its formatter, and print it as $0
+
+### BSK1
+
+Its brief: docs/queue/UX20-notes.md, "★ Findings and calls"
+
+> A share of a basket under one prints with its leading zero cut, and nothing at all as "got .00 of a basket" (`PolicyScreen.basketShare`): the young town's orphans alarm reads "2 orphans, fed .00 of a basket". Say "no basket" for nothing and keep the zero (or say it in words) for a share.
+
+### FRP1
+
+Its brief: [LP1 notes, "The mends' pick's reds"](docs/queue/LP1-notes.md)
+
+> A sector with crews and revenue but no building of its own gets no picture: `SectorView.View.drawn()` wants a building standing, so a Freight that crews the city's berths and bills the shippers millions (LP1's big city: 36.08M, 98 workers, no building in 2,411 months) is undrawn while the shippers' pictures show it billing. Count crews or revenue in `drawn()`, or say why not on the page; SectorPictureCheck then pairs in the drawn view again
