@@ -1,15 +1,16 @@
-"""XC1-S: serial, laptop-only LongPlaytest experiments; never patch this tree's src.
+"""XC1-S: laptop-only LongPlaytest experiments, serial per scratch lane; never patch this tree's src.
 
 python docs/studies/wealth/xc1.py run --base 98a7b0ab5 [--variants main pull level] [--seeds 0 1 2 3]
 python docs/studies/wealth/xc1.py report > docs/studies/wealth/out/xc1.txt
 
 The scratch checkout and resumable raw runs live in target/xc1-*. Each JVM
-launcher reads Windows Get-Counter first (under 80%), records its PID, and
+launcher reads Windows Get-Counter first (under 75%), records its PID, and
 LongPlaytest's own admission reads it again before starting the harness.
 End only process trees you started, by their own process ids (capture the PID when you start it), never by image name, a name filter or pkill -f.
 """
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -80,9 +81,16 @@ def committed():
     return float(p.stdout.strip())
 
 def guard(command):
+    # Freeze inputs across source/data shipments during a multi-hour study.
+    frozen = ROOT/'target/xc1-inputs'
+    if all((frozen/name).is_file() for name in ('earth-2.bin','world-1.bin')):
+        opts = os.environ.get('JDK_JAVA_OPTIONS','')
+        for kind, name in [('earth','earth-2.bin'),('world','world-1.bin')]:
+            opts = re.sub(r'-Dcbs\.'+kind+r'=\S+', '-Dcbs.'+kind+'='+(frozen/name).as_posix(), opts)
+        os.environ['JDK_JAVA_OPTIONS'] = opts
     while True:
         pct = committed()
-        if pct < 80:
+        if pct < 75:
             break
         print(f'XC1 admission waiting: {pct:.2f}% committed', flush=True)
         time.sleep(15)
@@ -91,6 +99,17 @@ def guard(command):
     return p.wait()
 
 def prepare(base):
+    frozen = ROOT/'target/xc1-inputs'
+    frozen.mkdir(parents=True, exist_ok=True)
+    expected = {
+        'earth-2.bin':'c897b2421d0b742899c034eeba84a4668f6534cae85e9c5500fa9a26172ae33b',
+        'world-1.bin':'fbd11a6a3b880ffeeae4e5c07e7a9d950b3d28f17f7c77656aea7a1071a6fcc1'}
+    for name, digest in expected.items():
+        file = frozen/name
+        if not file.exists(): shutil.copy2(Path(DATA)/name, file)
+        with file.open('rb') as f: actual = hashlib.file_digest(f,'sha256').hexdigest()
+        if actual != digest:
+            raise RuntimeError(f'{name}: data differs from the recorded XC1-S input ({actual})')
     if not TREE.exists():
         subprocess.run(['git', 'worktree', 'add', '--detach', str(TREE), base], cwd=ROOT, check=True)
         for name in ('classes', 'maven-status'):
@@ -111,9 +130,9 @@ def prepare(base):
         java = java.replace(old, old+'\n        XC1Trace.month(g);')
         write(TREE/PACKAGE/'LongPlaytest.java', java)
     write(TREE/PACKAGE/'XC1Trace.java', TRACE)
-    # Stricter admission only in scratch; all assertions, saves and audits remain intact.
+    # Orchestrator authorized two isolated study lanes below75%; assertions stay intact.
     check = TREE/'tools/check-box.sh'
-    write(check, check.read_text(encoding='utf-8').replace('ROOM=85', 'ROOM=80'))
+    write(check, check.read_text(encoding='utf-8').replace('ROOM=85', 'ROOM=75').replace('ROOM=80', 'ROOM=75'))
     script = Path(__file__).resolve().as_posix()
     python = Path(sys.executable).as_posix()
     import shlex
@@ -223,6 +242,10 @@ if __name__ == '__main__':
     ap.add_argument('action', choices=['run','report'])
     ap.add_argument('--variants', nargs='+', choices=['main','pull','level'], default=['main','pull','level'])
     ap.add_argument('--seeds', nargs='+', type=int, default=[0,1,2,3])
-    ap.add_argument('--base', default='HEAD', help='public source commit to reproduce; XC1-S used 98a7b0ab5')
+    ap.add_argument('--base', default='98a7b0ab5', help='public source commit to reproduce; default is XC1-S base')
+    ap.add_argument('--lane', default='tree', help='separate scratch checkout for an authorized concurrent run')
     a=ap.parse_args()
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+', a.lane):
+        ap.error('--lane must be a simple directory suffix')
+    TREE = ROOT / ('target/xc1-'+a.lane)
     run(a.variants,a.seeds,a.base) if a.action=='run' else report()

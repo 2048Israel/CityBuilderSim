@@ -82,6 +82,27 @@ The full first case took 44 minutes, so the brief's explicit exception was
 asked by bus once: "XC1-S box?" (20261210-052306-410-XC1-S-6cce).
 The laptop pair continues while that answer is pending; no box run is
 authorized or started by the request alone.
+The orchestrator's reply (20261210-052328-262-orchestrator-55e0) kept the
+study on the laptop, prioritized uncapped seeds 0 and 1, and explicitly
+allowed **two** study JVMs below **75%** committed memory. That resource
+authorization replaces the brief's one-at-a-time limit for these runs.
+Seed 1's historical pull started in its own scratch lane `target/xc1-one`
+under runner PID 40928, at 49.44% committed. Both lanes now guard every
+launcher and each LongPlaytest admission below 75%; assertions are unchanged.
+Frozen input copies under `target/xc1-inputs` were checked against both
+recorded SHA-256 values before the next variant starts. Guarded launchers
+rewrite the two data properties to these copies, so WD1 cannot change the
+dataset between cases; new preparations verify the hashes and refuse a
+different input. The original data files are only read, never changed.
+
+The source-only fixture audit found `WealthRun`'s "line for line" claim
+stale: it retains `founding()`'s modern fitted city, no automatic works or
+periodic ground look/childcare, no save/reload rounds, and direct retirement
+instead of the current household-title-aware demolition. ★ Keep the
+brief's full current LongPlaytest fixture for every controlled comparison;
+do not attribute differences from the old §2.5 absolute figures solely to
+HL1/RB1/GV1/household/wage prerequisites. The original currency patch itself
+is unchanged. This limitation is explicit in the study.
 
 ## For the manual
 

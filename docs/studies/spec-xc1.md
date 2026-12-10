@@ -47,6 +47,16 @@ player uses the 1900 founding, current default advisor/rhythm and the wealth
 study's 2% autopilot. The comparison uses the same seed and policy flags in
 each variant, not the old study's obsolete absolute figures.
 
+**Fixture limit:** the original currency patch is repeated faithfully, but
+the historical measuring driver is not silently treated as today's player.
+`WealthRun`'s "line for line" comment is stale: it calls `founding()` (a
+modern fitted city), whereas full LongPlaytest uses `played()` (the default
+1900 city); it also omits automatic works, periodic ground looks, childcare
+moves and save/reload rounds, and still retires houses directly. This study
+uses the full current LongPlaytest as the brief requires. Its paired
+comparisons are controlled; comparing its absolute figures with §2.5's old
+table does **not** isolate the effect of the spending-side prerequisites.
+
 Three variants separate the causes:
 
 | variant | only change to the model in scratch |
@@ -60,8 +70,10 @@ detailed lines. GDP shares use sums over twelve completed months; stocks
 at month 2,400 use that year's GDP. Rate/parity is an ending-month ratio,
 not the pure balance contribution. Raw resumable runs are under
 `target/xc1-runs/`; the portable measured record is
-[out/xc1.txt](wealth/out/xc1.txt). All runs are serial, on the laptop, with
-fresh committed-memory admission below 80%; none uses Jerus's save folder.
+[out/xc1.txt](wealth/out/xc1.txt). Runs are serial within each scratch
+checkout on the laptop. The orchestrator authorized two isolated study
+lanes below 75% committed memory after the first baseline; each launcher
+and harness has fresh admission. No run uses Jerus's save folder or the box.
 
 ## Which flows can keep pushing
 
