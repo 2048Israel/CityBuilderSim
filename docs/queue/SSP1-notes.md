@@ -242,6 +242,16 @@ builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback 
   thread runs, its reply handing in a job: the wait held to 1,845 ms, the page read with the job's word. With the
   count moved after the unlock and the pause between the two (a scratch overlay of the class), exactly its two lines
   go red (1,303 ms, the old word) and no other.
+- **The dry run's one red, mended: order, not the clock** (the box, pool 5, 12-10 10:21-11:03; TimingCheck 6a: no
+  `*Check` compares a figure with a `_MS` dial but through Timing). Section 15 compared each wait's ms with `HELD_MS`.
+  The early arrival is a matter of order (the wait ended before the reply), so each wait now has two lines: the
+  page's word as it ended, put only by the work's last reply, and that reply's tick before the wait's end, both
+  taken from one counter (`FrameBench.Wait`); the ms are said, not compared. On the laptop: FrameCheck all OK
+  (ticks 1<2, 3<4, 5<6; 1,002, 1,808 and 1,840 ms), TimingCheck all passed. Shown red again: the count taken down
+  on the worker turns exactly the chained case's two lines red (its reply at tick 0, not yet, when the wait ended at
+  tick 3, after 1,302 ms, the old word read), and MADE advanced after the unlock exactly the picture case's (the
+  same, the end at tick 5). One run of eight on the laptop today had section 12's W-held pan red (the view
+  unmoved), outside this batch's change; the next run, and the box's dry run, passed it.
 - **Measured on the laptop** (each wait counted by a scratch copy of the class, the world and the Earth named;
   every run 0 FAIL and the same lines as with the fixed wait):
 
