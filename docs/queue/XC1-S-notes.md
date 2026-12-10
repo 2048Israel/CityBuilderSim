@@ -104,6 +104,49 @@ do not attribute differences from the old §2.5 absolute figures solely to
 HL1/RB1/GV1/household/wage prerequisites. The original currency patch itself
 is unchanged. This limitation is explicit in the study.
 
+## Historical pull seed 0
+
+Historical pull seed 0 finished through 2,402, exit 4. Its sole new finding
+was PW8's median modern household-power share: 5.93% against the existing
+1–4% calibration band (no year exceeded its 8.71% country ceiling).
+Conservation and save/reload checks passed. ★ Keep that rejected prototype
+red; do not alter PW8 or queue a hypothetical fix for code that will not
+ship. The helper traced the ratio to constrained consumption versus a home
+bill in a stunted economy; a ratio over 4% is not physically impossible.
+
+At 2,400 the pull had 57,582 people, rate/parity .4956428, trade +.65875%,
+income −3.82166%, financial +12.11363%, overall +8.95071% of last-year GDP.
+Its current account was in deficit, not persistent surplus. Household
+principal coming home (+13.0519% of GDP) dominated the financial inflow;
+buybacks abroad (−3.8557%) partly offset it. It grew from 7,744 at 1,200 to
+57,582 at 2,400, its population peak through the horizon. Its deepest
+drawdown was 22.50%, from 6,027 at 194 to 4,671 at 345. `balanceReached`
+bottomed at −1.97115 at 351 and never reached the ±4 guard. This is a severe
+growth penalty beside main, not a terminal population collapse.
+
+Early pressure is financial too: months 109–120 had trade +32.726%, income
++2.830%, financial +120.484% of GDP, including households' repatriation
++89.748%. By 349–360, outward household investment of 190.836% of GDP helped
+turn financial flow to −215.805% and overall balance to −175.860%, despite
+trade +36.809%. The corrective outflow exists; the historical rule carries
+the earlier pressure for its ten-year half-life. These figures are from
+actual monthly flow sums, not inferred from ending wealth.
+
+## Historical pull seed 1
+
+Historical pull seed 1 passed the full harness, exit 0, through 2,405 in
+1,667.8 seconds. At exactly 2,400: population 184,519, rate/parity .4519396;
+last-year trade +29.4329%, income −8.6817%, financial +.1499%, overall
++20.9011% of GDP. Its population grew from 12,837 at 1,200 and was at its
+maximum at 2,400. Its largest earlier drawdown was 8.3071% (6,344 at 318
+to 5,817 at 339). The ±4 guard never bound; PW8's median was 3.20%, green.
+Source helper: no uninterrupted terminal spiral on either priority seed;
+seed 1's remaining pressure is trade, seed 0's is repatriated principal.
+
+The seed-1/2 main and level cases then start under runner PID 30672 in the
+same isolated `one` lane, at 50.90% committed; the `tree` lane continues
+level seed 0. Only two simulations are admitted at once.
+
 ## For the manual
 
 This study changes no player behaviour. XC1's proposed implementation should

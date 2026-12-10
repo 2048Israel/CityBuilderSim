@@ -75,6 +75,38 @@ checkout on the laptop. The orchestrator authorized two isolated study
 lanes below 75% committed memory after the first baseline; each launcher
 and harness has fresh admission. No run uses Jerus's save folder or the box.
 
+## What the priority reruns show
+
+The historical pull does **not** reproduce an uninterrupted terminal
+spiral on seeds 0 or 1. Both reach their population maximum at month 2,400.
+Seed 0 grows from 7,744 at 1,200 to 57,582 at 2,400; seed 1 grows from
+12,837 to 184,519. Their ending rate/parity ratios are .49564 and .45194.
+Neither touches the prototype's ±4 log guard. Earlier population drawdowns
+are real (22.50% and 8.31%), but they are followed by recovery. The severe
+growth penalty remains clear in paired seed 0: main reaches 4,430,535.
+
+The external balance also corrects, contrary to a story of permanent
+surplus in every month. In months 349–360 the overall balance is −175.86%
+and −197.81% of GDP; households' outward investment is 190.84% and 146.99%
+of GDP. Another outward-investment wave makes the overall balance negative
+in months 1,189–1,200 on both seeds. These are actual flow sums, not a
+balance inferred from ending foreign wealth.
+
+By the year ending 2,400, pull seed 0's net exports are only .659% of GDP
+and its current account is −3.163%. Its +8.951% overall surplus comes from
+financial inflow, chiefly households bringing foreign principal home
+(+13.052% of GDP), partly offset by buybacks abroad (−3.856%). Pull seed 1
+instead still has net exports +29.433%, income −8.682% and net financial
+flow +.150%: trade remains the main pressure there. There is no single
+treasury-income explanation to apply to both.
+
+Pull seed 1 passes the complete harness. Pull seed 0 has one finding:
+PW8's median household-power spending share is 5.93%, outside its existing
+1–4% calibration band; no year exceeds its 8.71% country ceiling. Its
+conservation and save/reload checks pass. The experiment remains red;
+neither the check nor the model is changed to admit this rejected prototype.
+The uncapped-level and remaining-seed comparisons complete the recommendation.
+
 ## Which flows can keep pushing
 
 `ForeignAccounts.takeMonth()` obtains the current and financial accounts

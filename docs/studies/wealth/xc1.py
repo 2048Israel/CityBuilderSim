@@ -195,6 +195,7 @@ def readrows(dest):
 
 def report():
     print('XC1-S: current-main LongPlaytest; all values in model local-money thousands.')
+    print('Model source: 98a7b0ab5 (0.9.310); scratch 07981aba1 differs only in docs/script; src tree: 2c185d45076a47bee3017a03d05da7420eddb182.')
     print('main=capped level; pull=original make-fx defaults; level=only remove balanceTarget clamp.')
     print('GDP shares use sums of the last 12 monthly GDPs, not an ending-month annualisation.')
     for dest in sorted(RUNS.glob('*')):
@@ -202,6 +203,10 @@ def report():
         result = json.loads((dest/'result.json').read_text())
         rows = readrows(dest)
         print('\nRUN '+json.dumps(result, sort_keys=True))
+        log = dest/'LongPlaytest.log'
+        if log.exists():
+            for line in log.read_text(encoding='utf-8', errors='replace').splitlines():
+                if re.search(r'\bFAIL\b',line): print('HARNESS '+line.strip())
         print('month pop fx/parity balance-reached NX/GDP income/GDP FA/GDP overall/GDP vaultInt/GDP remittance/GDP fundPay/GDP cash/GDP fund/GDP')
         for m in (120,360,600,1200,1800,2400):
             window = [r for r in rows if m-12 < r['month'] <= m]
