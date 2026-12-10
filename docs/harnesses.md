@@ -2,7 +2,7 @@
 
 Generated 2026-12-09 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,857 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,855 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -64,7 +64,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingsStacks](map/BuildingsStacks.md) | AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainPictureCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
-| [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, PolicyPagesCheck, RES5Check, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
+| [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, PolicyPagesCheck, RES5Check, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, GapOrderCheck, HaulageCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RES5Check, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, TownGridCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessLoan](map/BusinessLoan.md) | BankCheck, BankFailureCheck, BondCheck, CreditCheck, HomeMarketCheck, MortgageCheck |
 | [BusinessServices](map/BusinessServices.md) | AshbourneMendsCheck, BusinessServicesCheck, CardCheck, DistressBleedCheck, GdpCheck, LongPlaytest, PrizeCheck, SectorPictureCheck |
@@ -257,6 +257,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
 | [Kept](map/Kept.md) | **none** |
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FormatsCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
+| [KeptBondMarket](map/KeptBondMarket.md) | KeptCheck |
 | [KeptPaperFixture](map/KeptPaperFixture.md) | KeptCheck |
 | [KeptSizesBench](map/KeptSizesBench.md) | KeptSizesCheck |
 | [KeptTextBench](map/KeptTextBench.md) | KeptTextCheck |
@@ -310,7 +311,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
 | [Money](map/Money.md) | AlertsCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandClassCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
-| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, KeptCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
+| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
 | [MoneyBench](map/MoneyBench.md) | MoneyPagesCheck, PolicyPagesCheck |
 | [MonthOrder](map/MonthOrder.md) | **none** |
 | [Mortgage](map/Mortgage.md) | BankFailureCheck, BankRulesCheck, BooksCheck, BuildCardCheck, CreditCheck, CreditCrunchCheck, HomeMarketCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, LargeExposureCheck, LongPlaytest, MortgageCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, ScaleCheck |
@@ -26428,7 +26429,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2543 26e. ...joined to the plan's streets: one join listed, no longer than RAMP_JOIN_REACH, and from the ramp the streets run on past it to the grid
   - L2546 26f. ...where the same plan not given it, as before RR1, leaves the ramp with no street beneath and lists no join
 
-## KeptCheck.java - 801 labelled assertions
+## KeptCheck.java - 799 labelled assertions
 
 > The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each
 > month's redraw run over last month's nodes ends exactly where a page built new would, and costs
@@ -26770,584 +26771,582 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L6041 fixture:
   - L6065 fixture:
 - **L6111 The Finances tab (KP5)**
-- **L6169 60: the book, a line's page and Close it now**
-  - L6204 section 60's paper sold, the capital minimum is put back where the city had it (
-  - L6244 fixture: the panel's native Term and longest Linked remain live
-- **L6301 108: Alerts is kept (UX23): the Open tab and Letters, a month played keeps the rows' nodes and the scroll**
-  - L6326 the Open tab has alerts to show (
-  - L6329 ...and every one has a box on the page
-  - L6331 ...and the page runs past the window it is in (
-  - L6345 a month played keeps each Open row that still stands as the same node (
-  - L6349 ...and the Open tab's scroll where it was put, or the page's end where the month shortened it (
-  - L6361 the Letters tab is open
-  - L6369 ...and each letter raised is on the page (
-  - L6372 ...and the page runs past the window (
-  - L6395 a month played keeps each letter that stands as the same node (
-  - L6398 the month causes Letters to grow (
-  - L6401 ...and growing Letters keeps the clamped physical scroll pixel (
-  - L6405 ...and the page is still the Letters tab
-  - L6425 notice
-  - L6433 Letters read
-  - L6438 Letters' own header unfolds
-  - L6447 Letters removed
-  - L6458 Letters
+- **L6171 60: the book, a line's page and Close it now**
+  - L6206 section 60's paper sold, the capital minimum is put back where the city had it (
+  - L6246 fixture: the panel's native Term and longest Linked remain live
+- **L6303 108: Alerts is kept (UX23): the Open tab and Letters, a month played keeps the rows' nodes and the scroll**
+  - L6328 the Open tab has alerts to show (
+  - L6331 ...and every one has a box on the page
+  - L6333 ...and the page runs past the window it is in (
+  - L6347 a month played keeps each Open row that still stands as the same node (
+  - L6351 ...and the Open tab's scroll where it was put, or the page's end where the month shortened it (
+  - L6363 the Letters tab is open
+  - L6371 ...and each letter raised is on the page (
+  - L6374 ...and the page runs past the window (
+  - L6397 a month played keeps each letter that stands as the same node (
+  - L6400 the month causes Letters to grow (
+  - L6403 ...and growing Letters keeps the clamped physical scroll pixel (
+  - L6407 ...and the page is still the Letters tab
+  - L6427 notice
+  - L6435 Letters read
+  - L6440 Letters' own header unfolds
+  - L6449 Letters removed
   - L6460 Letters
-- **L6485 Finances in the panel (UX11)**
-  - L6505 fixture: the panel's longest native noncallable Term
-  - L6512 fixture: the panel's longest native noncallable Term and Linked have settled into paid holdings
-  - L6539 fixture: there are bonds to open in the panel (
-  - L6564 fixture: the city owes a line that lasts to open in the panel (
-  - L6589 fixture: the fund holds something to draw in the panel
-  - L6604 fixture: a security held and a bond in reach to open in the panel (
-  - L6633 fixture: Borrow's normal ask clears and its fortyfold ask is a real short sale
-- **L6712 60: the foreign default menu and the debt result menu**
-- **L6958 63: a split exposes old fund dust, never a new purchase**
-  - L6966 fixture: native offering lists
-  - L6978 fixture: one share is bought natively, with cash, world holding and ledger counterparts
-  - L6985 native consolidation hides a still-owned share below the screen's DUST
-  - L6991 native split exposes the same owned share above DUST
-  - L6992 the native splits preserve proportional ownership and record no purchase
-  - L6997 old dust exposed by a split has no unexplained normalized ownership increase
-  - L7004 fixture: the native ledger has dropped rows and is at its bounded length
-  - L7013 mutation fixture: a native buy fills into a previously unowned company
-  - L7016 appending at the bound leaves the ledger length unchanged while its sequence advances
-  - L7017 held watch records no new BUY activity, even when the bounded ledger drops a row
-  - L7019 held watch acquires no previously unowned security
-  - L7028 fixture: a native automatic buy creates its current-month row
-  - L7034 a second native buy aggregates into that SAME row without appending
-  - L7037 the cumulative purchase guard detects that native same-month fill
-  - L7043 mutation fixture: a THIRD native automatic buy fills the existing row without appending
-  - L7047 the final held watch records no BUY, including growth of an existing monthly row
-- **L7052 The city's fund (KP5)**
-  - L7082 the fund holds something to draw (
-  - L7098 holding the fund's rule preserves already-committed automatic bids
-  - L7103 fixture: the held month drains outstanding automatic fund buys before 63's watch (
-  - L7131 fixture: the fund holds a bond,
-  - L7133 fixture: no previously opened BUY can fill during the held watch
-  - L7238 fixture:
-  - L7246 the held watch observes every appended ledger row before it could be trimmed
-  - L7247 the held rule records no new BUY activity through 63's choices (
-  - L7248 fixture: the fund's rule held still through 63's choices, no security it did not already own (
-  - L7301 fixture: the held-again watch explicitly cancels automatic commitments (
-  - L7343 fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (
-  - L7346 fixture: the settled lot watched,
-  - L7348 fixture: the rule held again after its month, no lot but the ones it settled (
-  - L7350 fixture: the fund's cash stood over
-  - L7405 Search shows the first
-  - L7407 Search says exactly how many results are left, and its last page has no Show more
-  - L7438 the older year's fixture has profitable and loss-making sales, income and a contribution
-  - L7440 the year's net is its ledger's realized gains plus income, with contributions and principal excluded
-  - L7442 the year's count is its distinct recorded months
-  - L7443 Activity's latest twelve months include the boundary month and keep the preceding one behind a year fold
-  - L7448 every Activity line occurs in exactly one period, in its original order
-  - L7450 the Money chip's older years have zero realized-plus-income net
-  - L7528 fixture: Search's native issue funds a new normal-term contract and credits its actual proceeds once
-  - L7541 fixture: Search's issued holder face has the households', bank's, companies' and world's actual cash counterparts
-  - L7569 fixture: Search's fund is founded by the native treasury transfer, with both cash counterparts
-  - L7574 fixture: Search's normal minimum-size long-list issues leave the probe in its fixed opening month
-  - L7622 fixture: Search inventories every actual query hit and every matching live contract, including Luxury Retail
-  - L7623 fixture: every query-matching live contract matures strictly after the fixed three-month watch
-  - L7624 fixture: no watched query hit disappears and every tracked native contract keeps its issuer and future maturity
-- **L7636 63: Show more keeps the rows on show and makes only its own, month after month (RES3)**
-  - L7651 fixture: the deliberately lengthened Retail query is a longest issuer search
-  - L7653 fixture: the longest issuer's search runs past
-  - L7674 each Show more hands back every row on show, the same nodes (
-  - L7675 ...and adds only the next SEARCH_ROWS rows
-  - L7701 fixture: the caused native issue is still a live contract and visible by its own id in the watched issuer search
-  - L7705 fixture: Search lands exactly its fixed early three-month watch
-  - L7707 fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (
-  - L7708 a month's redraw shows the rows the presses showed, however long the issuer's search grows (
-  - L7709 ...the same row nodes month after month
-  - L7710 ...and the expanded search equals a page built new
-- **L7726 63: the fund's Search pages and Activity years (FP1)**
-  - L7730 fixture: the market lists more than two Search pages (
-  - L7737 the market still lists more than two Search pages
-  - L7768 a chip starts Search again from its first rows
-  - L7791 all of the issuer's matches can be reached and Show more goes away
-  - L7804 the replacement fixture has listed shares on show
-  - L7805 the replacement fixture presses the Bonds chip
-  - L7808 the same row positions now show different securities
-  - L7816 replacing shares with bonds keeps every common row node
-  - L7817 the replaced rows' fields equal a page built new
-  - L7822 a reused row opens its current bond
-  - L7826 the replacement fixture leaves the model in the same month
-  - L7836 fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (
-  - L7840 year
-  - L7841 year
-  - L7843 year
-  - L7846 year
-  - L7847 year
-  - L7848 year
-  - L7850 year
-  - L7852 year
-  - L7853 year
-- **L7879 63: a month's write-downs of one sector are one line that opens to its lots (FAR1)**
-  - L7909 fixture: the record has a write-down's row a lot,
-  - L7918 the month's write-downs of
-  - L7920 ...its realized figure is its lots' sum, a loss (
-  - L7926 ...each lot's own page keeps its own line (
-  - L7927 ...and the line opens to those, each once, and to no other sector's
-  - L7929 the other sector's month is a line of its own
-  - L7931 a sector's one lot and a company's shares gone stay plain lines (
-  - L7933 the record keeps its rows, and every one of the month's is on a line or inside one
-  - L7945 shut, the page shows the line and none of its lots
-  - L7946 a press opens it to every lot
-  - L7948 ...and the opened page equals a page built new
-  - L7954 fixture: the opened page is longer than its window (
-  - L7962 a month later it is open still, its line and its lots the same nodes
-  - L7965 ...and it equals a page built new
-  - L7972 a lot more written off in that month leaves the line open, with its new count
-  - L7973 a press shuts it again
-  - L8008 the warrant fixture gives the previous move multiple wrapped lines
-  - L8012 the warrants replace the preferred in the same row node
-  - L8013 the warrant's current move is empty
-  - L8014 a recycled warrant row clears its wrapped move and equals a page built new
-  - L8082 fixture:
-- **L8163 64: the pictures on the money screens are kept**
-  - L8198 a
-  - L8205 fixture: the paper for the
-  - L8234 fixture:
-  - L8366 fixture: the figures
-  - L8368 fixture: ...and the same month read twice moves none, so a move is a month's
-  - L8492 AU1
-  - L8500 AU1
-  - L8501 AU1
-  - L8502 AU1
-  - L8505 AU1 subpixel fixture moves the actual dot by more than zero and less than one pixel (
-  - L8506 AU1 subpixel fixture keeps all displayed label text identical
-  - L8510 AU1
-  - L8608 AU1 N2 fixture: the steady sale sells the whole face above fair, at a stop inside the yield axis
-  - L8611 AU1 N2 fixture: the dust moves the face by more than a million ulps of it
-  - L8618 AU1 N2 fixture: a band's top edge has vertices strictly between the foot and the top, a pixel clear of both
-  - L8626 AU1 N2 fixture: the heights the harness reads from the bids are the prepared drawing's own vertices, to a hundredth of a pixel
-  - L8639 AU1 N2 fixture: the dust moves the float projection of a mid-height band vertex
-  - L8644 AU1 N2 the chart's grid is the positions across a pixel Marlin places an edge at
-  - L8645 AU1 N2 the steady telling's shape coordinates stand on that grid, each exactly a float
-  - L8647 AU1 N2 the dusted telling's shape coordinates stand on that grid, each exactly a float
-- **L8654 AU1: AuctionChart's consumed figures, tooltip and resize**
-  - L8661 AU1 fixture: the actual auction fully sells the positive face above fair
-  - L8688 AU1 latest quiet raw inputs are retained for resize
-  - L8697 AU1 tooltip-only cover refreshes the same tooltip on the same dot to fresh displayed text
-  - L8709 AU1 resize to
-  - L8710 AU1 resize to
-  - L8713 AU1 telling after resize to
-- **L8721 SFP1: the actual power/work output rows and captions**
-  - L8742 SFP1
-  - L8744 SFP1
-- **L8893 65: the count-up only at 1x-10x (Bank and the fund)**
-  - L8917 a month landing starts
-  - L8967 an animation running when a month lands past COUNT_UP_TOP is stopped on
-- **L9103 66: the boxes keep the player's hand**
-  - L9113 the city has a piece of paper to close
-- **L9144 67: the hover is kept (Bank, Finances, the fund)**
-  - L9170 a
-  - L9340 fixture:
-  - L9343 restored
-  - L9349 the same release predicate rejects an actual fresh
-  - L9356 the same retired page releases when the deliberate strong root is dropped
-- **L9366 Government: native scrollbar histories at a derived wrapping boundary**
-  - L9371 fixture: real AS_NEEDED skins retain opposite bar states at the same derived wrap boundary
-  - L9372 Government boundary/short/tall retained and fresh graphs have exact signatures and dimensions
-  - L9373 Government boundary/short/tall retained and fresh graphs have exact pixels
-  - L9374 Government opposite histories retain all original nodes and make none
-  - L9375 Government unchanged native gutter draws keep exact signature/pixels/nodes without repair
-- **L9389 KPZ1: a waterfall's axis kept from a walk below zero, against the walk built new**
-  - L9397 KPZ1 fixture: a walk below zero stands its axis right of the bar's edge (translateX
-  - L9399 KPZ1 fixture: a walk that never goes below zero, and a zero range, built new stand the axis at the bar's edge (translateX
-  - L9402 KPZ1 fixture: a walk below zero by another low stands its axis at another place right of the edge (translateX
-  - L9408 KPZ1 control: an axis kept at another zero line parts from the walk built new: its signature
-  - L9409 KPZ1 control: an axis kept at another zero line parts from the walk built new: its bits
-  - L9410 KPZ1 control: an axis kept at another zero line parts from the walk built new: its pixels
-  - L9413 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its signature
-  - L9415 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its bits
-  - L9417 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its pixels
-- **L9519 FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back**
-  - L9531 FPA1 fixture: the ledger prices a GDP and a tax revenue after
-  - L9548 FPA1 fixture: the book is empty
-  - L9549 FPA1 fixture: the rate stands below the ceiling (
-  - L9550 FPA1 fixture: the treasury is in credit, and the ledger's advances are the central bank's (cash
-  - L9565 FPA1 fixture: the market prices
-  - L9570 FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (
-  - L9582 KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node
-  - L9597 FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (
-  - L9607 KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node
-  - L9613 FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (
-- **L9635 Sectors and Government in the panel (UX10)**
-  - L9639 the city has a plain business with a plant standing (
-- **L9697 The Government tab (KP6)**
-  - L9758 section 71's paper sold, the capital minimum is put back where the city had it (
-  - L9765 fixture: Spending's debt fold has a long-dated line to open
-  - L9801 the central bank's printing and the arrears owed cause the line they are meant to (central bank lines
-- **L9889 74b: Trade's warning past the bound reads the month's dealing and the regime (XI2)**
-  - L9892 fixture (74b): the city has a GDP to measure the bound against
-  - L9895 fixture (74b): each of two pieces (
-  - L9910 ...two pieces under the bound cross it together: the warning shows though the ask alone is under it
-  - L9912 ...its title is the month's dealing, 18% of a year
-  - L9913 ...and it says what is dealt already
-  - L9915 fixture: the piece on top of what is dealt and the piece alone read differently (
-  - L9916 ...the warning's figure is the piece on top (
-  - L9919 ...an ask past the bound alone warns
-  - L9921 ...its title is the ask, 11% of a year
-  - L9922 ...and nothing is said of what is dealt already
-  - L9923 ...its figure is the piece alone
-  - L9926 ...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it
-  - L9928 ...its title is the month's dealing, 15% of a year
-  - L9929 ...and the sale's move is a dearer D$ (÷)
-  - L9932 fixture: the regime is the peg
-  - L9933 ...the warning shows
-  - L9935 ...it says the rate stays at the peg and does not say the deal moves nothing
-  - L9936 ...it says the float's own rate behind the peg moves by the piece on top (
-  - L9938 ...and the model holds the deal at the peg
-  - L9941 fixture: the regime is the band
-  - L9942 ...the warning shows
-  - L9944 ...the model carries the move past the weak edge, so the band holds it there
-  - L9945 ...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top
-  - L9951 ...the warning shows
-  - L9953 ...the model keeps the move inside the edges, so the band holds nothing of it
-  - L9955 ...the warning says the rate stays inside the band and moves by the piece on top
-  - L9958 the city is as it was: the regime (
-- **L10072 Trade, the Bank and the central bank in the panel (UX12)**
-  - L10083 fixture: there is a nation's page to draw in the panel (
-- **L10142 The Trade tab (KP6)**
-  - L10151 the tab has its four pages (UX22; six until then) (
-  - L10158 the city trades with three nations, whose pages can be opened (
-  - L10211 the fold of the eight over the years holds its charts (
-  - L10219 ...each chart as wide as the card it sits in, on the kept draw and the month after
-  - L10220 ...and the card is not as wide as a chart made before it has a card (794 px and its padding): the width is the card's
-  - L10221 ...the page equal to a page built new
-- **L10296 The Policy tab (KP6)**
-  - L10510 People's page, with people short of food (
-  - L10739 a draw with nothing changed sets the reading's text and style no more (
-  - L10742 ...and the counter hears a text set by hand (
-  - L10743 a slider pressed is held
-  - L10744 a month landing on a held slider leaves the same slider node, still held
-  - L10745 ...its value still the thumb's (
-  - L10746 ...the reading the thumb's words (\"
-  - L10747 ...Ladder.shown() the thumb's value
-  - L10750 fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (
-  - L10752 ...the card's effects drawn at the thumb (
-  - L10754 ...the line under the dial followed the thumb while it was dragged (it says the held step's words)
-  - L10755 ...and a month landing under the hand leaves the held step's words under the thumb, not the city's step's
-  - L10758 ...and nothing staged before the release
-  - L10760 ...and nothing applied before the release (the model at
-  - L10762 a slider released is not held
-  - L10764 ...the change is staged at the thumb (
-  - L10766 ...the change is applied at once, the model at the thumb (
-  - L10769 ...and the page is the same slider, kept, equal to a page built new
-  - L10840 ...the held slider is the same node, still held, at the thumb (
-  - L10841 ...its reading the thumb's (\"
-  - L10842 ...and no dial in front of it carries its thumb
-  - L10843 ...released, the page is equal to a page built new
-  - L10845 ...the card taken away and the change dropped: the page is equal to a page built new
-- **L10851 78: a card comes in front of a held dial**
-  - L10866 a tax has two payers with a row and a dial of their own to open (
-- **L10883 78: the controls: HOW STRICT's chips, on The dials**
-  - L10905 HOW STRICT: the chip \"
-  - L10906 ...it applies at once (
-  - L10907 ...and stages nothing
-  - L10908 ...the line under the dial says what the rule would set at that step
-  - L10909 ...and the page is equal to a page built new
-  - L10911 ...the model put back: the page equal to a page built new
-  - L10941 a sector's ITS TAXES card has a
-  - L10995 fixture: both SOLD and BOUGHT prior saved-month words
-  - L11048 the no-count predicate rejects both actual counts started from changed saved-month words
-- **L11113 79: the count-up only at 1x-10x (Trade; Government and Policy have none)**
-  - L11137 a month landing starts
-  - L11186 a count running when a month lands past COUNT_UP_TOP is stopped on
-  - L11196 equal SOLD and BOUGHT saved-month words start no count at a slow clock
-  - L11199 equal SOLD and BOUGHT saved-month words start no count at a paused clock
-- **L11260 80: the hover is kept (Government, Trade, Policy)**
-  - L11290 fixture: a zone stands, for the ground's rows (
-- **L11304 80: the tooltips are kept (Government, Trade, Policy)**
-  - L11356 the
-  - L11453 the sentence for
-  - L11541 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology, and the founding faculty's row
-  - L11556 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
-  - L11557 the early page draws a card a field from the real model's reads: its name, how many problems are in reach and each one named
-  - L11559 ...and the prize and grant lines of engineering alone, whose problems are in reach (medicine, business and law wait on ideas nobody has, and set no lever)
-  - L11563 the early page on the kept page equals a page built new
-  - L11567 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
-- **L11600 99: in a city founded the default way the Research page is one quiet card, with no field's card and no dial, and the hub has a Research card**
-  - L11606 the Research area's first page is its one page, where a door to the area lands (
-  - L11611 ...and a door to the area (Policy's open(area, null)) lands on it:
-  - L11616 the page is the one card that says there is nothing to research (
-  - L11620 ...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (
-  - L11634 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
-  - L11638 fixture: ...and the posts the grant bought (
-  - L11639 the page, with a grant set, says what its posts are doing:
-  - L11642 ...and keeps the grant where it can be taken back: the field's card and its grant line
-  - L11644 ...the played city's researchers are the founding faculty (
-  - L11663 ...and with no researcher (a city founded without the founding faculty,
-  - L11686 a grant staged on Engineering in a default city shows the tray with its chip (
-  - L11688 ...the posts it buys, as the model counts them (
-  - L11691 ...and its prize line says there is nothing to find
-  - L11701 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
-  - L11705 the page then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
-  - L11711 the hub has a Research card: its title, the researchers at work (
-- **L11719 99: the Research page in a city founded the 1900 way, kept: three figures and a card a field**
-  - L11728 fixture: the town has researchers at work, a bill, and problems in reach in some field and none in others
-  - L11733 IN REACH is the problems open (
-  - L11735 AT WORK ON THEM is the people at work on a problem (
-  - L11738 FOUND HERE is the finds (
-  - L11753 the hub's Research card: its title,
-  - L11758 ...a door: a press on the card opens the Research area on its one page (
-- **L11765 100: the field cards' grant and prize dials, kept: a grant and a prize staged through Policy's set and tray**
-  - L11786 a prize and a grant line, a dial each, on each field with a problem in reach or a lever set (
-  - L11804 each field's card shows its name, its schools and finds, how many problems are in reach and each one named, and, where it draws its levers, the room and what...
-  - L11812 medicine's prize in force (
-  - L11820 fixture: engineering has a threshold for a lab (
-  - L11847 a grant staged three posts up on engineering: the tray with its chip (\"
-  - L11850 ...THE BUDGET is the balance with the posts' bill (
-  - L11853 ...the budget moves (
-  - L11855 ...the page equal to a page built new
-  - L11861 a grant past the room buys the room and no more (
-  - L11870 a prize under what a lab needs: the model reads it moved, the dial stands at it (
-  - L11898 Apply all through the tray's own path sets the engineering grant (
-  - L11902 ...each change logged as the promises are (
-  - L11933 an Engineering Research Lab standing (
-  - L11936 ...and AT WORK ON THEM counts the field's and the lab's (
-- **L11942 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
-  - L11960 fixture: the research bill is above nothing and is in the accounts' total expenses (
-  - L11962 the Spending list has a Research line (the last of
-  - L11966 ...the page names it with the accounts' figure (
-  - L11973 ...Policy lands that door on its one Research page (
-  - L11975 the prizes paid to the labs are in the Subsidies line, as the books strike them (
-  - L11981 the Research line opened shows who is paid: the posts' pay (
-  - L11989 the city's own payroll is the care, the schools and the research posts (
-  - L11993 Government's AGAINST THE ECONOMY names the research staff with the payroll (
-  - L12000 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
-  - L12004 ...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (
-- **L12035 95: in a city founded the default way the page is one quiet card**
-  - L12038 the Research area's one page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
-  - L12047 the default city's page is the one card that says nothing is to be researched or found (
-  - L12050 ...and City History draws no discovery flag there
-- **L12067 95: what the page shows, from the model's own reads**
-  - L12082 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
-  - L12084 FOUND HERE counts them:
-  - L12095 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
-  - L12111 what is in use is one line: the recipes run and the pieces fitted, the first piece not all fitted with the sector's verdict (\"
-  - L12114 the timeline is one pane, a row a field that has a find (
-  - L12125 laid out, there is a dot for each of the
-  - L12126 ...and no two dots stand on each other
-- **L12136 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
-  - L12139 the slot is the dot's width and its gap (
-  - L12142 two dots a pixel apart stack: the second stands one above the first
-  - L12144 two dots far apart share the floor
-  - L12147 exactly the slot apart they do not stack, one pixel less they do
-  - L12150 a bunch of three climbs, and a dot with room again goes back to the floor
-  - L12153 dots of one month stack one on another, no level past the count
-  - L12155 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
-  - L12158 and the same row at the same width stacks the same way twice
-  - L12170 the year ticks are Januaries inside the axis, at least
-  - L12172 a narrower plot has fewer ticks, a wider one more
-  - L12175 a flag's head counts its decisions and its discoveries apart, singular and plural right
-  - L12186 a discovery's flag has the research violet (
-  - L12194 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
-  - L12196 ...and only those in the window: 6 to 7 holds a discovery and no decision
-  - L12198 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
-  - L12205 the flags City History is handed carry each of the town's
-- **L12218 88: the clock never rebuilds a rail screen**
-  - L12225 a page drawn the old way twice under one name moves the in-place count by one (it moved
-  - L12226 ...and the next real screen shown, an arrival, does not move it (it moved
-  - L12287 the clock's redraw of
-  - L12288 ...and left its page's top nodes the same nodes (
-  - L12289 ...and the screen on show is still
-  - L12290 ...and the redraw ran over the screen's own nodes (
-- **L12309 Household money (KP7)**
-  - L12326 the grid has cells to open, family cells and rows below the rule (
-  - L12345 who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new
-  - L12363 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
-- **L12373 The Rankings tab (KP7)**
-  - L12424 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
-  - L12446 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
-- **L12535 89: the hover is kept (Household money, the Rankings tab)**
-  - L12556 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
-  - L12557 the Rankings tab: a table row was found on the page of this city, to put the pointer on
-- **L12562 89: the tooltips are kept (Household money, the Rankings tab)**
-  - L12588 fixture:
-  - L12598 the pages of
-- **L12632 91: a slider greyed while held lets go**
-  - L12679 a slider
-  - L12682 a slider
-  - L12683 ...released elsewhere while greyed it lets go (held
-  - L12684 ...ungreyed, a draw with another value staged puts the thumb on it (
-  - L12686 ...and the page is equal to a page built new
-  - L12688 ...the staged value dropped, the thumb is back at the city's (
-  - L12722 ...a draw with nothing changed sets no door card's style (
-  - L12724 ...and the counter hears a style set by hand (
-  - L12755 a second kept draw of
-- **L12834 92: a redraw with nothing new sets nothing**
-  - L12858 a style set to what it is moves no listener, and set to another and back moves it twice (
-  - L12866 a berth kind that goes to none is drawn as a row built new with none, bounds and all
-  - L12871 the city has a plain business and a materials industry with works to draw (
-  - L12887 the first note on
-  - L12933 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
-  - L12940 the fund lists a security (the fixture's premise for a security's page:
-  - L12946 the city trades with a nation (the fixture's premise for a nation's page:
-  - L12954 the window abroad is shut (the fixture's premise):
-  - L12970 the grid has a cell to open (the fixture's premise for Household money's open cells:
-- **L13043 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
-  - L13052 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
-  - L13060 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
-  - L13074 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
-- **L13151 The construction tab and the speed's reading (UP7)**
-  - L13157 the city has stacks enough to put three on site (
-  - L13167 the first draw made the tab's nodes (
-  - L13215 after the first, each of
-  - L13217 ...and the nodes are the same objects in the same box (
-  - L13218 the tab's count is the number of sites the city has, in every state (
-  - L13219 the kept tab's signature equals the new one's in every state (
-  - L13221 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
-  - L13241 the tab's count made wrong by hand (\"
-  - L13242 ...and its picture
-  - L13243 ...and the next kept draw sets it right again
-  - L13268 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
-  - L13269 ...and a draw after the count of sites moved does set the tab's count (
-  - L13292 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
-  - L13294 ...and drawn with the panel open it has that look with the pointer away
-  - L13311 the tab's tooltip is the same object across draws
-  - L13312 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
-  - L13315 ...and the delay is the tab's own 300 ms (
-  - L13335 the tab has its click handler after a kept draw, after one built new and after the kept draw again
-  - L13338 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
-- **L13374 98: the speed's reading is the speed reached, alone and in amber, in one width**
-  - L13406 the reading's one width is the widest text it can show, and never under 34 (
-  - L13442 at pace, at every rung, the reading is the rung's words in the header's colour (
-  - L13444 ...laid out at the one width (
-  - L13445 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
-  - L13447 ...and no reading's words are clipped (
-  - L13478 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
-  - L13480 ...in amber (WARN) and nothing else changed in its style (
-  - L13481 ...at the one width (
-  - L13482 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
-  - L13492 with the clock stopped the reading is the rung in the header's colour, though the pace was short
-  - L13519 the kept header's signature equals a header built new, at pace and short, at every rung (
-  - L13541 a second header draw at pace writes nothing on the reading (
-  - L13542 paintSpeed() with the reading unchanged writes nothing, at pace and short (
-  - L13544 a flip from pace to short sets the words once and the style once (
-  - L13545 ...and back sets them once each (
-  - L13546 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
-- **L13570 103: the geometry and retention repairs of FB2, each caused on its own**
-  - L13574 fixture:
-  - L13599 fixture: one holder's face moves its bar by
-  - L13601 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
-  - L13603 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
-  - L13613 fixture: the header tile shows its longest wording at some widths and hides it at others (
-  - L13624 the header tile told the same words at each width equals a tile built new at that width (
-  - L13634 fixture: the bar's dial tick is named in some states and not in others (
-  - L13645 the bar whose dial tick comes and goes equals a bar built new in each state (
-  - L13657 fixture: Partners' chart is drawn at the one size in every telling (
-  - L13658 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
-  - L13663 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
-  - L13674 Search's rows whose price, move and held words come and go equal rows built new in each state (
-  - L13680 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
-  - L13682 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
-  - L13684 ...and the lines away made none either (
-  - L13689 fixture: more one-off lines are parked than a scope can hold (
-  - L13690 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
-  - L13700 the page of lines that come and go equals a page built new in each state (
-  - L13714 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
-  - L13719 a held fixture UI releases its completed bench
-  - L13724 nothing in the rail retains a dropped fixture UI
-  - L13729 the cache release refuses the FX thread
-  - L13733 fixture: the real ScrollPane skin caches its viewport
-  - L13743 the real viewport owns a bitmap, and invalidate releases that bitmap
-  - L13747 fixture: invalidating the real viewport returned an image to the idle pool
-  - L13748 idle effect images release without changing the locked-image count
-  - L13753 the retained node graph has reconstructible bitmaps, and invalidation clears them
-  - L13754 a renderer-cache purge preserves the kept page's signature and every node identity
-  - L13756 bitmap invalidation changes no retained node's cached flag or hint
-  - L13758 a renderer-cache purge preserves the exact Canvas render targets
-  - L13759 a renderer-cache purge changes no Policy draw counter
-  - L13760 the kept page's exact picture survives bitmap invalidation
-  - L13761 the real viewport and its Canvas picture survive invalidation
-  - L13764 the viewport fixture really changes its picture
-  - L13766 the viewport's original state redraws the exact original pixels
-  - L13768 normal rendering recreates the viewport bitmap, which releases again
-  - L13770 the final heap sample starts with reconstructible bitmap and idle caches empty
-- **L13779 107: Build's pages wide, and every filter, sort and fold (UX7)**
-  - L13789 a city category, wide, has tiles to order from (
-- **L13826 102: unchanged state stays put, a press survives greying, retired pages are released**
-  - L13837 restored comparisons keep no saved page, boxes or pools (
-  - L13839 an unchanged greyed button and grid change no property or constraint identity
-  - L13840 the draw that omits optional state and constraints resets all of them
-  - L13841 the following draw resets nothing again
-  - L13842 a kept vitals cell from another maker receives the last cell's look on every draw
-  - L13844 the Rankings page starts with its four row handlers and hand cursor
-  - L13845 ...two kept redraws preserve all four handlers and the same row picture's hand
-  - L13846 History starts with its action button's hand cursor
-  - L13847 ...two kept redraws preserve that same action button's hand
-  - L13849 the strip starts with no sparkline in its figures (UX2)
-  - L13850 ...and two kept redraws make none
-  - L13851 Pieces.sparkline starts mouse-transparent when pooled directly
-  - L13852 ...two kept redraws preserve that same directly pooled sparkline's transparency
-  - L13854 an unchanged icon and HBox margin request no layout (
-  - L13855 the sweep counts an equal raw Region.setPrefSize (
-  - L13856 the sweep counts an equal raw HBox.setMargin (
-  - L13891 a real policy thumb holds through a greyed draw during its drag
-  - L13892 ...and through un-greying and a further draw in the same drag
-  - L13893 ...release commits the held value and ends the hold
-  - L13894 ...dropping the staged choice follows the city again
-  - L13900 fixture: soft-only renderer images have zero GC retention age
-  - L13909 the repaint counter does not keep a retired picture alive
-  - L13910 a no-stage chrome scene releases the fresh header after restore
-  - L13920 fixture: the canvases the kept screens hold are found and their render targets read (
-  - L13922 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
-- **L13932 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
-  - L14107 Household money
-  - L14110 Household money
-  - L14111 Household money
-  - L14113 Household money
-  - L14135 Lending
-  - L14145 Lending
-- **L14160 115: the households' homes are kept (HO5): THEIR HOMES on Household money and the families' two books on Lending, wide and in the panel, ...**
-  - L14166 fixture: the city has owners who owe on their homes
-  - L14167 fixture: ...and a mortgage book and a card book at the bank
-- **L14223 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the...**
-  - L14238 Who pays
-  - L14241 Promises >
-  - L14259 fixture: the city has a kind to pull down, its builders' yards for a buy-out (
-  - L14267 Pull down's picker
-  - L14268 ...and the find box is the same box with what was typed in it (
-  - L14272 Pull down's staging card (
-  - L14273 ...and the staging card's pick stands through the month
-  - L14293 ...a month played keeps every node of the dock as the one it had (
-  - L14297 ...and the dock's scroll is at its pixel (
-  - L14302 ...and it is still docked under its key
-- **L14307 The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113)**
-  - L14333 fixture: Sectors has three tabs, the list three orders and the chain a view (
-  - L14403 ITS SHARE is on
-- **L14457 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX2...**
-  - L14459 fixture: the city has a plain business with a plant standing (
-  - L14527 ...it is the same node at each of
-  - L14528 ...its Sankey is the month's, nodes and links, at each of them (
-  - L14529 fixture: the money's Sankey moved in the months watched (
-  - L14530 ...and the pane was painted again at each month it moved (
-  - L14578 fixture: the unfolded cash flows have lines of their own to read (
-  - L14579 ...every line of the model's cash flows is on the card at each month, so it is still unfolded (
-  - L14580 ...each line's figure is the month's, as the statement prints it (
-  - L14581 ...and each month's page equals a page built new (
-  - L14608 ...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)
-  - L14618 fixture: the old names are three doors (
-  - L14652 the door \"
-  - L14657 the door \"
-  - L14660 fixture: the page is longer than its window (
-  - L14663 ...and the next month's redraw leaves the scroller where the player put it, not landing again (put
-  - L14709 fixture: Infrastructure has four modes and no Books (
-  - L14742 fixture: the city cannot pay for the best plot, so its funding unfolds in its row (
-  - L14767 fixture: zones stand, so the ground's page has zones to list (
-- **L14804 1 and 2: the kept page, month after month, against a page built new**
-  - L14829 an unchanged People draw creates no node
-  - L14864 each month's redraw keeps the page it drew (the same top node,
-  - L14866 each month hands back nine in ten of the nodes it draws again, or more (
-  - L14877 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
-  - L14880 the kept page's signature equals the new page's at every month (
-- **L14882 3: and its pixels**
-  - L14884 the kept page and the new page are the same picture at
-  - L14904 one figure made wrong on the kept page (\"
-  - L14906 ...and its picture
-  - L14907 ...and the next kept draw sets it right again
-- **L14909 4: what reshapes the page**
+  - L6462 Letters
+- **L6487 Finances in the panel (UX11)**
+  - L6507 fixture: the panel's longest native noncallable Term
+  - L6514 fixture: the panel's longest native noncallable Term and Linked have settled into paid holdings
+  - L6543 fixture: there are bonds to open in the panel (
+  - L6568 fixture: the city owes a line that lasts to open in the panel (
+  - L6593 fixture: the fund holds something to draw in the panel
+  - L6608 fixture: a security held and a bond in reach to open in the panel (
+  - L6637 fixture: Borrow's normal ask clears and its fortyfold ask is a real short sale
+- **L6716 60: the foreign default menu and the debt result menu**
+- **L6980 63: a split exposes old fund dust, never a new purchase**
+  - L6988 fixture: native offering lists
+  - L7000 fixture: one share is bought natively, with cash, world holding and ledger counterparts
+  - L7007 native consolidation hides a still-owned share below the screen's DUST
+  - L7013 native split exposes the same owned share above DUST
+  - L7014 the native splits preserve proportional ownership and record no purchase
+  - L7019 old dust exposed by a split has no unexplained normalized ownership increase
+  - L7026 fixture: the native ledger has dropped rows and is at its bounded length
+  - L7035 mutation fixture: a native buy fills into a previously unowned company
+  - L7038 appending at the bound leaves the ledger length unchanged while its sequence advances
+  - L7039 held watch records no new BUY activity, even when the bounded ledger drops a row
+  - L7041 held watch acquires no previously unowned security
+  - L7050 fixture: a native automatic buy creates its current-month row
+  - L7056 a second native buy aggregates into that SAME row without appending
+  - L7059 the cumulative purchase guard detects that native same-month fill
+  - L7065 mutation fixture: a THIRD native automatic buy fills the existing row without appending
+  - L7069 the final held watch records no BUY, including growth of an existing monthly row
+- **L7074 The city's fund (KP5)**
+  - L7104 the fund holds something to draw (
+  - L7120 holding the fund's rule preserves already-committed automatic bids
+  - L7125 fixture: the held month drains outstanding automatic fund buys before 63's watch (
+  - L7168 fixture: the fund holds a bond,
+  - L7170 fixture: no previously opened BUY can fill during the held watch
+  - L7275 fixture:
+  - L7283 the held watch observes every appended ledger row before it could be trimmed
+  - L7284 the held rule records no new BUY activity through 63's choices (
+  - L7285 fixture: the fund's rule held still through 63's choices, no security it did not already own (
+  - L7340 fixture: the held-again watch explicitly cancels automatic commitments (
+  - L7382 fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it (
+  - L7385 fixture: the settled lot watched,
+  - L7387 fixture: the rule held again after its month, no lot but the ones it settled (
+  - L7389 fixture: the fund's cash stood over
+  - L7444 Search shows the first
+  - L7446 Search says exactly how many results are left, and its last page has no Show more
+  - L7477 the older year's fixture has profitable and loss-making sales, income and a contribution
+  - L7479 the year's net is its ledger's realized gains plus income, with contributions and principal excluded
+  - L7481 the year's count is its distinct recorded months
+  - L7482 Activity's latest twelve months include the boundary month and keep the preceding one behind a year fold
+  - L7487 every Activity line occurs in exactly one period, in its original order
+  - L7489 the Money chip's older years have zero realized-plus-income net
+  - L7549 fixture: Search's fund is founded by the native treasury transfer, with both cash counterparts
+  - L7554 fixture: Search's normal minimum-size long-list issues leave the probe in its fixed opening month
+  - L7602 fixture: Search inventories every actual query hit and every matching live contract, including Luxury Retail
+  - L7603 fixture: every query-matching live contract matures strictly after the fixed three-month watch
+  - L7604 fixture: no watched query hit disappears and every tracked native contract keeps its issuer and future maturity
+- **L7616 63: Show more keeps the rows on show and makes only its own, month after month (RES3)**
+  - L7631 fixture: the deliberately lengthened Retail query is a longest issuer search
+  - L7633 fixture: the longest issuer's search runs past
+  - L7654 each Show more hands back every row on show, the same nodes (
+  - L7655 ...and adds only the next SEARCH_ROWS rows
+  - L7681 fixture: the caused native issue is still a live contract and visible by its own id in the watched issuer search
+  - L7685 fixture: Search lands exactly its fixed early three-month watch
+  - L7687 fixture: the issuer's search grew over the SHOW_MORE_MONTHS months (
+  - L7688 a month's redraw shows the rows the presses showed, however long the issuer's search grows (
+  - L7689 ...the same row nodes month after month
+  - L7690 ...and the expanded search equals a page built new
+- **L7706 63: the fund's Search pages and Activity years (FP1)**
+  - L7710 fixture: the market lists more than two Search pages (
+  - L7717 the market still lists more than two Search pages
+  - L7748 a chip starts Search again from its first rows
+  - L7771 all of the issuer's matches can be reached and Show more goes away
+  - L7784 the replacement fixture has listed shares on show
+  - L7785 the replacement fixture presses the Bonds chip
+  - L7788 the same row positions now show different securities
+  - L7796 replacing shares with bonds keeps every common row node
+  - L7797 the replaced rows' fields equal a page built new
+  - L7802 a reused row opens its current bond
+  - L7806 the replacement fixture leaves the model in the same month
+  - L7816 fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (
+  - L7820 year
+  - L7821 year
+  - L7823 year
+  - L7826 year
+  - L7827 year
+  - L7828 year
+  - L7830 year
+  - L7832 year
+  - L7833 year
+- **L7859 63: a month's write-downs of one sector are one line that opens to its lots (FAR1)**
+  - L7889 fixture: the record has a write-down's row a lot,
+  - L7898 the month's write-downs of
+  - L7900 ...its realized figure is its lots' sum, a loss (
+  - L7906 ...each lot's own page keeps its own line (
+  - L7907 ...and the line opens to those, each once, and to no other sector's
+  - L7909 the other sector's month is a line of its own
+  - L7911 a sector's one lot and a company's shares gone stay plain lines (
+  - L7913 the record keeps its rows, and every one of the month's is on a line or inside one
+  - L7925 shut, the page shows the line and none of its lots
+  - L7926 a press opens it to every lot
+  - L7928 ...and the opened page equals a page built new
+  - L7934 fixture: the opened page is longer than its window (
+  - L7942 a month later it is open still, its line and its lots the same nodes
+  - L7945 ...and it equals a page built new
+  - L7952 a lot more written off in that month leaves the line open, with its new count
+  - L7953 a press shuts it again
+  - L7988 the warrant fixture gives the previous move multiple wrapped lines
+  - L7992 the warrants replace the preferred in the same row node
+  - L7993 the warrant's current move is empty
+  - L7994 a recycled warrant row clears its wrapped move and equals a page built new
+  - L8062 fixture:
+- **L8143 64: the pictures on the money screens are kept**
+  - L8178 a
+  - L8185 fixture: the paper for the
+  - L8214 fixture:
+  - L8346 fixture: the figures
+  - L8348 fixture: ...and the same month read twice moves none, so a move is a month's
+  - L8472 AU1
+  - L8480 AU1
+  - L8481 AU1
+  - L8482 AU1
+  - L8485 AU1 subpixel fixture moves the actual dot by more than zero and less than one pixel (
+  - L8486 AU1 subpixel fixture keeps all displayed label text identical
+  - L8490 AU1
+  - L8588 AU1 N2 fixture: the steady sale sells the whole face above fair, at a stop inside the yield axis
+  - L8591 AU1 N2 fixture: the dust moves the face by more than a million ulps of it
+  - L8598 AU1 N2 fixture: a band's top edge has vertices strictly between the foot and the top, a pixel clear of both
+  - L8606 AU1 N2 fixture: the heights the harness reads from the bids are the prepared drawing's own vertices, to a hundredth of a pixel
+  - L8619 AU1 N2 fixture: the dust moves the float projection of a mid-height band vertex
+  - L8624 AU1 N2 the chart's grid is the positions across a pixel Marlin places an edge at
+  - L8625 AU1 N2 the steady telling's shape coordinates stand on that grid, each exactly a float
+  - L8627 AU1 N2 the dusted telling's shape coordinates stand on that grid, each exactly a float
+- **L8634 AU1: AuctionChart's consumed figures, tooltip and resize**
+  - L8641 AU1 fixture: the actual auction fully sells the positive face above fair
+  - L8668 AU1 latest quiet raw inputs are retained for resize
+  - L8677 AU1 tooltip-only cover refreshes the same tooltip on the same dot to fresh displayed text
+  - L8689 AU1 resize to
+  - L8690 AU1 resize to
+  - L8693 AU1 telling after resize to
+- **L8701 SFP1: the actual power/work output rows and captions**
+  - L8722 SFP1
+  - L8724 SFP1
+- **L8873 65: the count-up only at 1x-10x (Bank and the fund)**
+  - L8897 a month landing starts
+  - L8947 an animation running when a month lands past COUNT_UP_TOP is stopped on
+- **L9083 66: the boxes keep the player's hand**
+  - L9093 the city has a piece of paper to close
+- **L9124 67: the hover is kept (Bank, Finances, the fund)**
+  - L9150 a
+  - L9320 fixture:
+  - L9323 restored
+  - L9329 the same release predicate rejects an actual fresh
+  - L9336 the same retired page releases when the deliberate strong root is dropped
+- **L9346 Government: native scrollbar histories at a derived wrapping boundary**
+  - L9351 fixture: real AS_NEEDED skins retain opposite bar states at the same derived wrap boundary
+  - L9352 Government boundary/short/tall retained and fresh graphs have exact signatures and dimensions
+  - L9353 Government boundary/short/tall retained and fresh graphs have exact pixels
+  - L9354 Government opposite histories retain all original nodes and make none
+  - L9355 Government unchanged native gutter draws keep exact signature/pixels/nodes without repair
+- **L9369 KPZ1: a waterfall's axis kept from a walk below zero, against the walk built new**
+  - L9377 KPZ1 fixture: a walk below zero stands its axis right of the bar's edge (translateX
+  - L9379 KPZ1 fixture: a walk that never goes below zero, and a zero range, built new stand the axis at the bar's edge (translateX
+  - L9382 KPZ1 fixture: a walk below zero by another low stands its axis at another place right of the edge (translateX
+  - L9388 KPZ1 control: an axis kept at another zero line parts from the walk built new: its signature
+  - L9389 KPZ1 control: an axis kept at another zero line parts from the walk built new: its bits
+  - L9390 KPZ1 control: an axis kept at another zero line parts from the walk built new: its pixels
+  - L9393 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its signature
+  - L9395 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its bits
+  - L9397 KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its pixels
+- **L9499 FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back**
+  - L9511 FPA1 fixture: the ledger prices a GDP and a tax revenue after
+  - L9528 FPA1 fixture: the book is empty
+  - L9529 FPA1 fixture: the rate stands below the ceiling (
+  - L9530 FPA1 fixture: the treasury is in credit, and the ledger's advances are the central bank's (cash
+  - L9545 FPA1 fixture: the market prices
+  - L9550 FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (
+  - L9562 KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node
+  - L9577 FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (
+  - L9587 KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node
+  - L9593 FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (
+- **L9615 Sectors and Government in the panel (UX10)**
+  - L9619 the city has a plain business with a plant standing (
+- **L9677 The Government tab (KP6)**
+  - L9738 section 71's paper sold, the capital minimum is put back where the city had it (
+  - L9745 fixture: Spending's debt fold has a long-dated line to open
+  - L9781 the central bank's printing and the arrears owed cause the line they are meant to (central bank lines
+- **L9869 74b: Trade's warning past the bound reads the month's dealing and the regime (XI2)**
+  - L9872 fixture (74b): the city has a GDP to measure the bound against
+  - L9875 fixture (74b): each of two pieces (
+  - L9890 ...two pieces under the bound cross it together: the warning shows though the ask alone is under it
+  - L9892 ...its title is the month's dealing, 18% of a year
+  - L9893 ...and it says what is dealt already
+  - L9895 fixture: the piece on top of what is dealt and the piece alone read differently (
+  - L9896 ...the warning's figure is the piece on top (
+  - L9899 ...an ask past the bound alone warns
+  - L9901 ...its title is the ask, 11% of a year
+  - L9902 ...and nothing is said of what is dealt already
+  - L9903 ...its figure is the piece alone
+  - L9906 ...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it
+  - L9908 ...its title is the month's dealing, 15% of a year
+  - L9909 ...and the sale's move is a dearer D$ (÷)
+  - L9912 fixture: the regime is the peg
+  - L9913 ...the warning shows
+  - L9915 ...it says the rate stays at the peg and does not say the deal moves nothing
+  - L9916 ...it says the float's own rate behind the peg moves by the piece on top (
+  - L9918 ...and the model holds the deal at the peg
+  - L9921 fixture: the regime is the band
+  - L9922 ...the warning shows
+  - L9924 ...the model carries the move past the weak edge, so the band holds it there
+  - L9925 ...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top
+  - L9931 ...the warning shows
+  - L9933 ...the model keeps the move inside the edges, so the band holds nothing of it
+  - L9935 ...the warning says the rate stays inside the band and moves by the piece on top
+  - L9938 the city is as it was: the regime (
+- **L10052 Trade, the Bank and the central bank in the panel (UX12)**
+  - L10063 fixture: there is a nation's page to draw in the panel (
+- **L10122 The Trade tab (KP6)**
+  - L10131 the tab has its four pages (UX22; six until then) (
+  - L10138 the city trades with three nations, whose pages can be opened (
+  - L10191 the fold of the eight over the years holds its charts (
+  - L10199 ...each chart as wide as the card it sits in, on the kept draw and the month after
+  - L10200 ...and the card is not as wide as a chart made before it has a card (794 px and its padding): the width is the card's
+  - L10201 ...the page equal to a page built new
+- **L10276 The Policy tab (KP6)**
+  - L10490 People's page, with people short of food (
+  - L10719 a draw with nothing changed sets the reading's text and style no more (
+  - L10722 ...and the counter hears a text set by hand (
+  - L10723 a slider pressed is held
+  - L10724 a month landing on a held slider leaves the same slider node, still held
+  - L10725 ...its value still the thumb's (
+  - L10726 ...the reading the thumb's words (\"
+  - L10727 ...Ladder.shown() the thumb's value
+  - L10730 fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (
+  - L10732 ...the card's effects drawn at the thumb (
+  - L10734 ...the line under the dial followed the thumb while it was dragged (it says the held step's words)
+  - L10735 ...and a month landing under the hand leaves the held step's words under the thumb, not the city's step's
+  - L10738 ...and nothing staged before the release
+  - L10740 ...and nothing applied before the release (the model at
+  - L10742 a slider released is not held
+  - L10744 ...the change is staged at the thumb (
+  - L10746 ...the change is applied at once, the model at the thumb (
+  - L10749 ...and the page is the same slider, kept, equal to a page built new
+  - L10820 ...the held slider is the same node, still held, at the thumb (
+  - L10821 ...its reading the thumb's (\"
+  - L10822 ...and no dial in front of it carries its thumb
+  - L10823 ...released, the page is equal to a page built new
+  - L10825 ...the card taken away and the change dropped: the page is equal to a page built new
+- **L10831 78: a card comes in front of a held dial**
+  - L10846 a tax has two payers with a row and a dial of their own to open (
+- **L10863 78: the controls: HOW STRICT's chips, on The dials**
+  - L10885 HOW STRICT: the chip \"
+  - L10886 ...it applies at once (
+  - L10887 ...and stages nothing
+  - L10888 ...the line under the dial says what the rule would set at that step
+  - L10889 ...and the page is equal to a page built new
+  - L10891 ...the model put back: the page equal to a page built new
+  - L10921 a sector's ITS TAXES card has a
+  - L10975 fixture: both SOLD and BOUGHT prior saved-month words
+  - L11028 the no-count predicate rejects both actual counts started from changed saved-month words
+- **L11093 79: the count-up only at 1x-10x (Trade; Government and Policy have none)**
+  - L11117 a month landing starts
+  - L11166 a count running when a month lands past COUNT_UP_TOP is stopped on
+  - L11176 equal SOLD and BOUGHT saved-month words start no count at a slow clock
+  - L11179 equal SOLD and BOUGHT saved-month words start no count at a paused clock
+- **L11240 80: the hover is kept (Government, Trade, Policy)**
+  - L11270 fixture: a zone stands, for the ground's rows (
+- **L11284 80: the tooltips are kept (Government, Trade, Policy)**
+  - L11336 the
+  - L11433 the sentence for
+  - L11521 fixture: the actual standing schools are two Universities, one Medical School and one Institute of Technology, and the founding faculty's row
+  - L11536 fixture: real month-one schools have room in every field, engineering open and medicine/business/law waiting (
+  - L11537 the early page draws a card a field from the real model's reads: its name, how many problems are in reach and each one named
+  - L11539 ...and the prize and grant lines of engineering alone, whose problems are in reach (medicine, business and law wait on ideas nobody has, and set no lever)
+  - L11543 the early page on the kept page equals a page built new
+  - L11547 the early Funding fixture leaves the formatters' money and PriceLevel.FACTOR unchanged
+- **L11580 99: in a city founded the default way the Research page is one quiet card, with no field's card and no dial, and the hub has a Research card**
+  - L11586 the Research area's first page is its one page, where a door to the area lands (
+  - L11591 ...and a door to the area (Policy's open(area, null)) lands on it:
+  - L11596 the page is the one card that says there is nothing to research (
+  - L11600 ...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (
+  - L11614 fixture: founded the default way, with a University, a grant that bought posts, researchers holding them and every one of them idle (
+  - L11618 fixture: ...and the posts the grant bought (
+  - L11619 the page, with a grant set, says what its posts are doing:
+  - L11622 ...and keeps the grant where it can be taken back: the field's card and its grant line
+  - L11624 ...the played city's researchers are the founding faculty (
+  - L11643 ...and with no researcher (a city founded without the founding faculty,
+  - L11666 a grant staged on Engineering in a default city shows the tray with its chip (
+  - L11668 ...the posts it buys, as the model counts them (
+  - L11671 ...and its prize line says there is nothing to find
+  - L11681 fixture: the grant taken away, a month on: no post is held, and the faculty are still at research (
+  - L11685 the page then says the researchers are the schools' own staff, and claims no post a grant bought and no cost
+  - L11691 the hub has a Research card: its title, the researchers at work (
+- **L11699 99: the Research page in a city founded the 1900 way, kept: three figures and a card a field**
+  - L11708 fixture: the town has researchers at work, a bill, and problems in reach in some field and none in others
+  - L11713 IN REACH is the problems open (
+  - L11715 AT WORK ON THEM is the people at work on a problem (
+  - L11718 FOUND HERE is the finds (
+  - L11733 the hub's Research card: its title,
+  - L11738 ...a door: a press on the card opens the Research area on its one page (
+- **L11745 100: the field cards' grant and prize dials, kept: a grant and a prize staged through Policy's set and tray**
+  - L11766 a prize and a grant line, a dial each, on each field with a problem in reach or a lever set (
+  - L11784 each field's card shows its name, its schools and finds, how many problems are in reach and each one named, and, where it draws its levers, the room and what...
+  - L11792 medicine's prize in force (
+  - L11800 fixture: engineering has a threshold for a lab (
+  - L11827 a grant staged three posts up on engineering: the tray with its chip (\"
+  - L11830 ...THE BUDGET is the balance with the posts' bill (
+  - L11833 ...the budget moves (
+  - L11835 ...the page equal to a page built new
+  - L11841 a grant past the room buys the room and no more (
+  - L11850 a prize under what a lab needs: the model reads it moved, the dial stands at it (
+  - L11878 Apply all through the tray's own path sets the engineering grant (
+  - L11882 ...each change logged as the promises are (
+  - L11913 an Engineering Research Lab standing (
+  - L11916 ...and AT WORK ON THEM counts the field's and the lab's (
+- **L11922 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
+  - L11940 fixture: the research bill is above nothing and is in the accounts' total expenses (
+  - L11942 the Spending list has a Research line (the last of
+  - L11946 ...the page names it with the accounts' figure (
+  - L11953 ...Policy lands that door on its one Research page (
+  - L11955 the prizes paid to the labs are in the Subsidies line, as the books strike them (
+  - L11961 the Research line opened shows who is paid: the posts' pay (
+  - L11969 the city's own payroll is the care, the schools and the research posts (
+  - L11973 Government's AGAINST THE ECONOMY names the research staff with the payroll (
+  - L11980 the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (
+  - L11984 ...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (
+- **L12015 95: in a city founded the default way the page is one quiet card**
+  - L12018 the Research area's one page is one of the fixed pages section 77's default bench walks (KeptBench.policyPages())
+  - L12027 the default city's page is the one card that says nothing is to be researched or found (
+  - L12030 ...and City History draws no discovery flag there
+- **L12047 95: what the page shows, from the model's own reads**
+  - L12062 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
+  - L12064 FOUND HERE counts them:
+  - L12075 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
+  - L12091 what is in use is one line: the recipes run and the pieces fitted, the first piece not all fitted with the sector's verdict (\"
+  - L12094 the timeline is one pane, a row a field that has a find (
+  - L12105 laid out, there is a dot for each of the
+  - L12106 ...and no two dots stand on each other
+- **L12116 95: the timeline's stacking, its year ticks and City History's flags, as pure helpers**
+  - L12119 the slot is the dot's width and its gap (
+  - L12122 two dots a pixel apart stack: the second stands one above the first
+  - L12124 two dots far apart share the floor
+  - L12127 exactly the slot apart they do not stack, one pixel less they do
+  - L12130 a bunch of three climbs, and a dot with room again goes back to the floor
+  - L12133 dots of one month stack one on another, no level past the count
+  - L12135 a wider plot parts dots that a narrow one stacked, and a narrower one stacks dots that were apart
+  - L12138 and the same row at the same width stacks the same way twice
+  - L12150 the year ticks are Januaries inside the axis, at least
+  - L12152 a narrower plot has fewer ticks, a wider one more
+  - L12155 a flag's head counts its decisions and its discoveries apart, singular and plural right
+  - L12166 a discovery's flag has the research violet (
+  - L12174 YOUR DECISIONS lists the decisions, newest first, and leaves the discoveries out
+  - L12176 ...and only those in the window: 6 to 7 holds a discovery and no decision
+  - L12178 a flag counts its decisions alone (a month of one decision and a find counts one; a find alone, none)
+  - L12185 the flags City History is handed carry each of the town's
+- **L12198 88: the clock never rebuilds a rail screen**
+  - L12205 a page drawn the old way twice under one name moves the in-place count by one (it moved
+  - L12206 ...and the next real screen shown, an arrival, does not move it (it moved
+  - L12267 the clock's redraw of
+  - L12268 ...and left its page's top nodes the same nodes (
+  - L12269 ...and the screen on show is still
+  - L12270 ...and the redraw ran over the screen's own nodes (
+- **L12289 Household money (KP7)**
+  - L12306 the grid has cells to open, family cells and rows below the rule (
+  - L12325 who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new
+  - L12343 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
+- **L12353 The Rankings tab (KP7)**
+  - L12404 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
+  - L12426 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
+- **L12515 89: the hover is kept (Household money, the Rankings tab)**
+  - L12536 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
+  - L12537 the Rankings tab: a table row was found on the page of this city, to put the pointer on
+- **L12542 89: the tooltips are kept (Household money, the Rankings tab)**
+  - L12568 fixture:
+  - L12578 the pages of
+- **L12612 91: a slider greyed while held lets go**
+  - L12659 a slider
+  - L12662 a slider
+  - L12663 ...released elsewhere while greyed it lets go (held
+  - L12664 ...ungreyed, a draw with another value staged puts the thumb on it (
+  - L12666 ...and the page is equal to a page built new
+  - L12668 ...the staged value dropped, the thumb is back at the city's (
+  - L12702 ...a draw with nothing changed sets no door card's style (
+  - L12704 ...and the counter hears a style set by hand (
+  - L12735 a second kept draw of
+- **L12814 92: a redraw with nothing new sets nothing**
+  - L12838 a style set to what it is moves no listener, and set to another and back moves it twice (
+  - L12846 a berth kind that goes to none is drawn as a row built new with none, bounds and all
+  - L12851 the city has a plain business and a materials industry with works to draw (
+  - L12867 the first note on
+  - L12913 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
+  - L12920 the fund lists a security (the fixture's premise for a security's page:
+  - L12926 the city trades with a nation (the fixture's premise for a nation's page:
+  - L12934 the window abroad is shut (the fixture's premise):
+  - L12950 the grid has a cell to open (the fixture's premise for Household money's open cells:
+- **L13023 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
+  - L13032 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
+  - L13040 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
+  - L13054 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
+- **L13131 The construction tab and the speed's reading (UP7)**
+  - L13137 the city has stacks enough to put three on site (
+  - L13147 the first draw made the tab's nodes (
+  - L13195 after the first, each of
+  - L13197 ...and the nodes are the same objects in the same box (
+  - L13198 the tab's count is the number of sites the city has, in every state (
+  - L13199 the kept tab's signature equals the new one's in every state (
+  - L13201 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
+  - L13221 the tab's count made wrong by hand (\"
+  - L13222 ...and its picture
+  - L13223 ...and the next kept draw sets it right again
+  - L13248 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
+  - L13249 ...and a draw after the count of sites moved does set the tab's count (
+  - L13272 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
+  - L13274 ...and drawn with the panel open it has that look with the pointer away
+  - L13291 the tab's tooltip is the same object across draws
+  - L13292 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
+  - L13295 ...and the delay is the tab's own 300 ms (
+  - L13315 the tab has its click handler after a kept draw, after one built new and after the kept draw again
+  - L13318 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
+- **L13354 98: the speed's reading is the speed reached, alone and in amber, in one width**
+  - L13386 the reading's one width is the widest text it can show, and never under 34 (
+  - L13422 at pace, at every rung, the reading is the rung's words in the header's colour (
+  - L13424 ...laid out at the one width (
+  - L13425 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
+  - L13427 ...and no reading's words are clipped (
+  - L13458 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
+  - L13460 ...in amber (WARN) and nothing else changed in its style (
+  - L13461 ...at the one width (
+  - L13462 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
+  - L13472 with the clock stopped the reading is the rung in the header's colour, though the pace was short
+  - L13499 the kept header's signature equals a header built new, at pace and short, at every rung (
+  - L13521 a second header draw at pace writes nothing on the reading (
+  - L13522 paintSpeed() with the reading unchanged writes nothing, at pace and short (
+  - L13524 a flip from pace to short sets the words once and the style once (
+  - L13525 ...and back sets them once each (
+  - L13526 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
+- **L13550 103: the geometry and retention repairs of FB2, each caused on its own**
+  - L13554 fixture:
+  - L13579 fixture: one holder's face moves its bar by
+  - L13581 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
+  - L13583 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
+  - L13593 fixture: the header tile shows its longest wording at some widths and hides it at others (
+  - L13604 the header tile told the same words at each width equals a tile built new at that width (
+  - L13614 fixture: the bar's dial tick is named in some states and not in others (
+  - L13625 the bar whose dial tick comes and goes equals a bar built new in each state (
+  - L13637 fixture: Partners' chart is drawn at the one size in every telling (
+  - L13638 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
+  - L13643 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
+  - L13654 Search's rows whose price, move and held words come and go equal rows built new in each state (
+  - L13660 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
+  - L13662 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
+  - L13664 ...and the lines away made none either (
+  - L13669 fixture: more one-off lines are parked than a scope can hold (
+  - L13670 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
+  - L13680 the page of lines that come and go equals a page built new in each state (
+  - L13694 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
+  - L13699 a held fixture UI releases its completed bench
+  - L13704 nothing in the rail retains a dropped fixture UI
+  - L13709 the cache release refuses the FX thread
+  - L13713 fixture: the real ScrollPane skin caches its viewport
+  - L13723 the real viewport owns a bitmap, and invalidate releases that bitmap
+  - L13727 fixture: invalidating the real viewport returned an image to the idle pool
+  - L13728 idle effect images release without changing the locked-image count
+  - L13733 the retained node graph has reconstructible bitmaps, and invalidation clears them
+  - L13734 a renderer-cache purge preserves the kept page's signature and every node identity
+  - L13736 bitmap invalidation changes no retained node's cached flag or hint
+  - L13738 a renderer-cache purge preserves the exact Canvas render targets
+  - L13739 a renderer-cache purge changes no Policy draw counter
+  - L13740 the kept page's exact picture survives bitmap invalidation
+  - L13741 the real viewport and its Canvas picture survive invalidation
+  - L13744 the viewport fixture really changes its picture
+  - L13746 the viewport's original state redraws the exact original pixels
+  - L13748 normal rendering recreates the viewport bitmap, which releases again
+  - L13750 the final heap sample starts with reconstructible bitmap and idle caches empty
+- **L13759 107: Build's pages wide, and every filter, sort and fold (UX7)**
+  - L13769 a city category, wide, has tiles to order from (
+- **L13806 102: unchanged state stays put, a press survives greying, retired pages are released**
+  - L13817 restored comparisons keep no saved page, boxes or pools (
+  - L13819 an unchanged greyed button and grid change no property or constraint identity
+  - L13820 the draw that omits optional state and constraints resets all of them
+  - L13821 the following draw resets nothing again
+  - L13822 a kept vitals cell from another maker receives the last cell's look on every draw
+  - L13824 the Rankings page starts with its four row handlers and hand cursor
+  - L13825 ...two kept redraws preserve all four handlers and the same row picture's hand
+  - L13826 History starts with its action button's hand cursor
+  - L13827 ...two kept redraws preserve that same action button's hand
+  - L13829 the strip starts with no sparkline in its figures (UX2)
+  - L13830 ...and two kept redraws make none
+  - L13831 Pieces.sparkline starts mouse-transparent when pooled directly
+  - L13832 ...two kept redraws preserve that same directly pooled sparkline's transparency
+  - L13834 an unchanged icon and HBox margin request no layout (
+  - L13835 the sweep counts an equal raw Region.setPrefSize (
+  - L13836 the sweep counts an equal raw HBox.setMargin (
+  - L13871 a real policy thumb holds through a greyed draw during its drag
+  - L13872 ...and through un-greying and a further draw in the same drag
+  - L13873 ...release commits the held value and ends the hold
+  - L13874 ...dropping the staged choice follows the city again
+  - L13880 fixture: soft-only renderer images have zero GC retention age
+  - L13889 the repaint counter does not keep a retired picture alive
+  - L13890 a no-stage chrome scene releases the fresh header after restore
+  - L13900 fixture: the canvases the kept screens hold are found and their render targets read (
+  - L13902 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
+- **L13912 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
+  - L14087 Household money
+  - L14090 Household money
+  - L14091 Household money
+  - L14093 Household money
+  - L14115 Lending
+  - L14125 Lending
+- **L14140 115: the households' homes are kept (HO5): THEIR HOMES on Household money and the families' two books on Lending, wide and in the panel, ...**
+  - L14146 fixture: the city has owners who owe on their homes
+  - L14147 fixture: ...and a mortgage book and a card book at the bank
+- **L14203 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the...**
+  - L14218 Who pays
+  - L14221 Promises >
+  - L14239 fixture: the city has a kind to pull down, its builders' yards for a buy-out (
+  - L14247 Pull down's picker
+  - L14248 ...and the find box is the same box with what was typed in it (
+  - L14252 Pull down's staging card (
+  - L14253 ...and the staging card's pick stands through the month
+  - L14273 ...a month played keeps every node of the dock as the one it had (
+  - L14277 ...and the dock's scroll is at its pixel (
+  - L14282 ...and it is still docked under its key
+- **L14287 The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113)**
+  - L14313 fixture: Sectors has three tabs, the list three orders and the chain a view (
+  - L14383 ITS SHARE is on
+- **L14437 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX2...**
+  - L14439 fixture: the city has a plain business with a plant standing (
+  - L14507 ...it is the same node at each of
+  - L14508 ...its Sankey is the month's, nodes and links, at each of them (
+  - L14509 fixture: the money's Sankey moved in the months watched (
+  - L14510 ...and the pane was painted again at each month it moved (
+  - L14558 fixture: the unfolded cash flows have lines of their own to read (
+  - L14559 ...every line of the model's cash flows is on the card at each month, so it is still unfolded (
+  - L14560 ...each line's figure is the month's, as the statement prints it (
+  - L14561 ...and each month's page equals a page built new (
+  - L14588 ...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)
+  - L14598 fixture: the old names are three doors (
+  - L14632 the door \"
+  - L14637 the door \"
+  - L14640 fixture: the page is longer than its window (
+  - L14643 ...and the next month's redraw leaves the scroller where the player put it, not landing again (put
+  - L14689 fixture: Infrastructure has four modes and no Books (
+  - L14722 fixture: the city cannot pay for the best plot, so its funding unfolds in its row (
+  - L14747 fixture: zones stand, so the ground's page has zones to list (
+- **L14784 1 and 2: the kept page, month after month, against a page built new**
+  - L14809 an unchanged People draw creates no node
+  - L14844 each month's redraw keeps the page it drew (the same top node,
+  - L14846 each month hands back nine in ten of the nodes it draws again, or more (
+  - L14857 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
+  - L14860 the kept page's signature equals the new page's at every month (
+- **L14862 3: and its pixels**
+  - L14864 the kept page and the new page are the same picture at
+  - L14884 one figure made wrong on the kept page (\"
+  - L14886 ...and its picture
+  - L14887 ...and the next kept draw sets it right again
+- **L14889 4: what reshapes the page**
 
 ## KeptSizesCheck.java - 14 labelled assertions
 

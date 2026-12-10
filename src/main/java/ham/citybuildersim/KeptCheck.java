@@ -6137,6 +6137,8 @@ public class KeptCheck {
         pageReshapedCaused(g, bench, tab, 60, pages);
 
         // The bond market: every bond a row of its table and a bond's levels opened (each has to add to the page), and the book of a bond, two of the largest.
+        // KBM1: the market caused, not found (MED4's path had no business bonds here): native issues until two bonds outlast the sections.
+        fx(() -> KeptBondMarket.cause(g, "section 60", KeptBondMarket.LASTING, false, 0));
         List<Integer> bonds = fx(bench::bondIdsLasting);
         System.out.println("  " + bonds.size() + " businesses' bonds outstanding; the book of the two that fall due last (they outlast the section), and every issue a row of the table");
         List<Choice> market = new ArrayList<>();
@@ -6535,6 +6537,8 @@ public class KeptCheck {
             pageReshapedCaused(g, bench, hub, 60, pages);
 
             // The bond market: the issues by due date, words asked of them, and a bond's book with its levels and its picker's words.
+            // KBM1: the market caused, not found (MED4's path had none in the panel at m5606).
+            fx(() -> KeptBondMarket.cause(g, "the panel's section 60", KeptBondMarket.LASTING, false, 0));
             List<Integer> bonds = fx(bench::bondIdsLasting);
             check("fixture: there are bonds to open in the panel (" + bonds.size() + ")", !bonds.isEmpty());
             List<Choice> market = new ArrayList<>();
@@ -6842,6 +6846,24 @@ public class KeptCheck {
         });
     }
 
+    /** The bond among `from` and not in `not` that runs the longest and that the world or the bank holds (none of the rescue's), or null: one a holder can sell into the fund's hand (KBM1, as KF63's). */
+    static String soldBond(Game g, List<String> from, List<String> not) throws Exception {
+        return fx(() -> {
+            String best = null;
+            int most = -1;
+            for (String key : from) {
+                if (!key.startsWith("B:") || key.contains(":rescue") || not.contains(key)) continue;
+                CorporateBond b = g.getBondMarket().bond(Integer.parseInt(key.substring(2)));
+                if (b == null || !(b.world() > FundLedger.DUST || b.bank() > FundLedger.DUST)) continue;
+                if (b.remainingMonths(g.getMonth()) > most) {
+                    most = b.remainingMonths(g.getMonth());
+                    best = key;
+                }
+            }
+            return best;
+        });
+    }
+
     /** How many months the bond under `key` runs from now, 0 when it is gone. */
     static int monthsLeft(Game g, String key) throws Exception {
         return fx(() -> {
@@ -7109,12 +7131,27 @@ public class KeptCheck {
         // run past the month after its second page (KF63).
         String bond = lastingBond(g, lots, List.of());
         if (bond == null || monthsLeft(g, bond) <= 2) {
+            // KBM1: where the fund holds none, a lasting bond in its reach for the buy below is the market's caused (on main's city the fund
+            // holds one, and nothing here runs).
+            fx(() -> KeptBondMarket.cause(g, "section 62", 1, true, 0));
             // FS5 (KP5-N): a bond held is caused, not found - on OP1's city the fund held no lot and the watch had no bond. The bond in the fund's
             // reach that runs the longest is bought through the model, as the ticket's button buys, and its month played with the rule held still.
-            String reachBond = lastingBond(g, fx(bench::fundSecurities), lots);
+            // KBM1: the one the world or the bank holds, bought at its model price for half of what that holder holds; when no seller came in
+            // its month the holder sells into the hand's bid on the bond's own book, as KF63's does (settleFundBid), so it fills whole; the
+            // next month's step withdraws the order and closes its row (TreasuryFund.closePosted), so no BUY is open for the held watch below.
+            String reachBond = soldBond(g, fx(bench::fundSecurities), lots);
             if (reachBond != null) {
                 fx(() -> quietly(() -> {
-                    g.fundBuyBond(Integer.parseInt(reachBond.substring(2)), g.fundCashFree() / 10, 0);
+                    int id = Integer.parseInt(reachBond.substring(2));
+                    CorporateBond cb = g.getBondMarket().bond(id);
+                    double price = g.getBondMarket().modelPrice(cb, g.getMonth());
+                    double holder = cb.world() > FundLedger.DUST ? cb.world() : cb.bank();
+                    if (price > 0) g.fundBuyBond(id, Math.min(g.fundCashFree() / 10, holder / 2 * price), price);
+                    else g.fundBuyBond(id, g.fundCashFree() / 10, 0);
+                    month(g);
+                    TreasuryFund.HandOrder bid = null;
+                    for (TreasuryFund.HandOrder o : g.getFund().getPosted()) if (o.bond() && o.buy() && o.bondId() == id) bid = o;
+                    if (bid != null && bid.filled() < bid.units()) settleFundBid(g.getBondMarket(), g.getBondMarket().bond(id), bid);
                     month(g);
                     return null;
                 }));
@@ -7248,6 +7285,8 @@ public class KeptCheck {
         check("fixture: the fund's rule held still through 63's choices, no security it did not already own (" + lots.size() + " lots, then "
                 + lotsAfter.size() + (bought.isEmpty() ? "" : "; new " + bought) + ")", bought.isEmpty());
 
+        // KBM1: the bond the hand bids for below, held by the world or the bank and not the fund, is the market's caused.
+        fx(() -> KeptBondMarket.cause(g, "KF63", 1, true, 0));
         // KF63 (PO1-notes: "a newly settled holding exposing book fields must receive deliberate coverage"; the 88.7% red was a lot settling
         // while its page was watched): the rule let go for one month, on Portfolio with every row that folds open, so that its buys settle
         // holdings the fund did not hold; then held again, and the months after it counted - Portfolio with the rows it settled, a settled
@@ -7457,32 +7496,12 @@ public class KeptCheck {
     /**
      * FB6 (LX1's two Search lines): the fund's Search list made longer than two of its pages. The list is the market, every listed share and
      * live bond (a held lot twice), and a played city can hold fewer: LX1's 600-month city had 61 against 2 x SEARCH_ROWS, and Show more never
-     * reached a third page. The fixture sells small bonds of the market's largest issuer through the market's own issue, at the highest coupon
-     * the market pays, the proceeds handed to the issuer's till as a bond's are, until the list is long enough. Returns how many it sold.
+     * reached a third page. KBM1: the city's own bond market sells minimum-size bonds of a sector at the market's quote for it, the proceeds
+     * handed to the issuer's till as a bond's are, the books closed around each, until the list is long enough (KeptBondMarket.cause; until
+     * KBM1 it copied an existing bond's issuer and coupon, so on MED4's empty market it sold nothing). Returns how many it sold.
      */
     static int searchPagesLong(Game g, int rows) throws Exception {
-        return fx(() -> {
-            BondMarket bm = g.getBondMarket();
-            int month = g.getMonth(), sold = 0;
-            CorporateBond largest = null;
-            double coupon = 0;
-            for (CorporateBond b : bm.getBonds()) {
-                if (b.isMatured(month) || !(b.face() > 0)) continue;
-                if (largest == null || b.face() > largest.face()) largest = b;
-                coupon = Math.max(coupon, b.coupon());
-            }
-            Sector issuer = largest == null ? null : g.getSectors().byKey(largest.issuer());
-            if (issuer == null) return 0;
-            double face = g.minimumIssueSize();
-            while (FundView.search(g, "", "All").size() <= rows * 2 && sold <= rows * 2) {
-                double proceeds = bm.issue(new BusinessDebtManager.Plan(issuer.key(), face, face, coupon, coupon, 0, coupon, coupon,
-                        bm.issueCost(face), coupon, 0, face, face), month);
-                if (!(proceeds > 0)) break;
-                issuer.addCash(proceeds);
-                sold++;
-            }
-            return sold;
-        });
+        return fx(() -> KeptBondMarket.cause(g, "Search", 1, false, rows * 2));
     }
 
     /**
@@ -7505,49 +7524,10 @@ public class KeptCheck {
     /** The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). */
     static final int SHOW_MORE_PRESSES = 2, SHOW_MORE_MONTHS = 3;
 
-    /** A normal minimum-size issue, paid by native bidders and credited once, as Game.sectorInvestor() credits its returned proceeds. */
+    /** A normal minimum-size issue, paid by native bidders and credited once, as Game.sectorInvestor() credits its returned proceeds (KeptBondMarket.issue, its books closed around it). */
     static CorporateBond searchIssue(Game g, String key) {
-        BondMarket market = g.getBondMarket();
-        Sector issuer = g.getSectors().byKey(key);
-        double face = g.minimumIssueSize(), coupon = market.quoteCoupon(key, face, 0);
-        if (!Double.isFinite(coupon)) throw new IllegalStateException("Search fixture has no funded minimum-size quote for " + key + " at m" + g.getMonth());
-        double before = issuer.getCash(), bankCash = g.getBank().getCash(), fundCash = g.getFund().getCash();
-        double savings = g.getHouseholdBalance().totalSavings();
-        double householdBought = market.getHouseholdsBought(), worldBought = market.getWorldBought();
-        double issued = market.getIssuedFace(), costs = market.getIssuedCosts(), raised = market.getProceeds(key);
-        Map<String, Double> companyCash = new LinkedHashMap<>();
-        for (String sector : Sectors.KEYS) companyCash.put(sector, g.getEconomyManager().getSectorCash(sector));
-        int bonds = market.getBonds().size();
-        double proceeds = market.issue(new BusinessDebtManager.Plan(key, face, face, coupon, coupon, 0, coupon, coupon,
-                market.issueCost(face), coupon, 0, face, face), g.getMonth());
-        if (!(proceeds > 0) || market.getBonds().size() != bonds + 1)
-            throw new IllegalStateException("Search fixture's quoted minimum-size issue raised no new contract/proceeds at m" + g.getMonth());
-        issuer.addCash(proceeds);
-        CorporateBond bond = market.getBonds().get(bonds);
-        double cost = market.issueCost(bond.face());
-        check("fixture: Search's native issue funds a new normal-term contract and credits its actual proceeds once",
-                market.bond(bond.id()) == bond && bond.issuer().equals(key) && bond.face() > 0 && bond.issued() == bond.face()
-                && Math.abs(bond.face() - face) <= Math.max(MoneyAudit.tolerance(FundLedger.DUST, face), face * MoneyAudit.RELATIVE_TOLERANCE)
-                && bond.issueMonth() == g.getMonth() && bond.remainingMonths(g.getMonth()) == CorporateBond.TERM_MONTHS
-                && proceeds == bond.face() - cost && issuer.getCash() == before + proceeds
-                && market.getIssuedFace() == issued + bond.face() && market.getIssuedCosts() == costs + cost
-                && market.getProceeds(key) == raised + proceeds);
-        boolean companiesPaid = true;
-        for (var entry : companyCash.entrySet()) {
-            double expected = entry.getValue() - bond.company(entry.getKey());
-            if (entry.getKey().equals(key)) expected += proceeds;
-            companiesPaid &= g.getEconomyManager().getSectorCash(entry.getKey()) == expected;
-        }
-        check("fixture: Search's issued holder face has the households', bank's, companies' and world's actual cash counterparts",
-                bond.held() == bond.face() && bond.city() == 0 && g.getFund().getCash() == fundCash
-                && market.getHouseholdsBought() == householdBought + bond.households()
-                && Math.abs(g.getHouseholdBalance().bondFaceHeld(bond.id()) - bond.households()) <= MoneyAudit.tolerance(FundLedger.DUST, bond.households())
-                && Math.abs(g.getHouseholdBalance().totalSavings() - (savings - bond.households())) <= MoneyAudit.tolerance(FundLedger.DUST, savings)
-                && g.getBank().getCash() == bankCash - bond.bank() + cost && bond.bankCost() == bond.bank()
-                && market.getWorldBought() == worldBought + bond.world() && companiesPaid);
-        System.out.println("  Search native issue B:" + bond.id() + " at m" + g.getMonth() + ": requested " + face + ", sold " + bond.face()
-                + ", proceeds " + proceeds + ", costs " + cost + ", due m" + bond.maturityMonth() + "; holders HH/bank/companies/world "
-                + bond.households() + "/" + bond.bank() + "/" + bond.companiesTotal() + "/" + bond.world());
+        CorporateBond bond = KeptBondMarket.issue(g, key, "Search");
+        if (bond == null) throw new IllegalStateException("Search fixture's quoted minimum-size issue raised no new contract/proceeds for " + key + " at m" + g.getMonth());
         return bond;
     }
 
