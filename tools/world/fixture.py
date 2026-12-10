@@ -1,4 +1,4 @@
-"""Cuts world-1's fixture and its expect file (batch WN0, slice G, 2026-10-28) from the baked world-1.bin:
+"""Cuts the current world's fixture and its expect file (WN0 format; WD1's world-2.bin):
 src/main/resources/world/world-1-fixture.bin, the file WorldDataCheck reads, and world-1-fixture.expect, what
 worldread.py read from the fixture and from the full file, for the Java reader to be held to.
 
@@ -87,8 +87,10 @@ def build_fixture(full, sha):
     if full.has('goods'):
         gh, grows = full.goods()
         ngoods = len(grows)
-    mrows = [['key', 'fields'], ['name', 'world-1-fixture'], ['made', wr.meta_value(meta, 'made') or '-'],
-             ['of', 'world-1:' + sha], ['base_year', wr.meta_value(meta, 'base_year') or str(common.BASE_YEAR)],
+    name = wr.meta_value(meta, 'name')
+    assert name, 'full world has no generation name'
+    mrows = [['key', 'fields'], ['name', name + '-fixture'], ['made', wr.meta_value(meta, 'made') or '-'],
+             ['of', name + ':' + sha], ['base_year', wr.meta_value(meta, 'base_year') or str(common.BASE_YEAR)],
              ['nations', str(len(twelve))], ['areas', '0'], ['moneys', str(len(mt['codes']) if mt else 0)],
              ['goods', str(ngoods)]]
     mrows += [r for r in meta if r[0] in ('dial', 'source')]
@@ -336,7 +338,7 @@ def read_baci(path):
 
 
 def main():
-    p = common.parser('Cuts the world-1 fixture and its expect file.')
+    p = common.parser('Cuts the current world fixture and its expect file.')
     p.add_argument('--full', default=None, help='the baked file, default <work>/out/world-2.bin')
     p.add_argument('--out-dir', default=None, help='default <repository>/src/main/resources/world')
     p.add_argument('--econ', default=None, help="E2's folder with baci-samples.tsv, default <work>/econ")

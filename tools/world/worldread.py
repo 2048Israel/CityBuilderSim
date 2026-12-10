@@ -21,7 +21,7 @@ NAN = float('nan')
 
 # ===================================================================== the container
 class WorldFile:
-    """A world-1.bin (or its fixture) read whole: the header, and each layer's payload, entries and tiles."""
+    """A world container (or its fixture) read whole: the header, and each layer's payload, entries and tiles."""
 
     def __init__(self, path):
         self.path = path
@@ -29,7 +29,7 @@ class WorldFile:
             self.data = f.read()
         d = self.data
         if d[:8] != common.MAGIC:
-            raise ValueError('not a world-1 file: ' + repr(d[:8]))
+            raise ValueError('not a WORLD-1 format container: ' + repr(d[:8]))
         self.version, n = struct.unpack_from('>ii', d, 8)
         o = 16
         self.layers = {}

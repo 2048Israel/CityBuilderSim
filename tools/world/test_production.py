@@ -67,6 +67,32 @@ class ProductionTest(unittest.TestCase):
         self.assertEqual(r['use'][1], 10.)
         self.assertFalse(any(p[0] == p[1] == 1 for p in r['pairs']))
 
+    def test_source_basket_smaller_than_exports_keeps_a_producers_domestic_floor(self):
+        n = common.NATIONS[0]
+        r = self.solve({n: 1., 'WORLD': 100.})
+        self.assertGreater(r['dom'][1], 0.)
+        self.assertAlmostEqual(r['dom'][1], trade.DOMESTIC_FLOOR * 10.)
+        self.assertIn(n, r['scope_gaps'])
+        self.assertNotIn(n, r['reexports'])
+        self.assertAlmostEqual(sum(r['make']), sum(r['use']))
+        self.assertEqual([(p[0], p[1], p[2], p[3]) for p in r['pairs'] if p[0] != p[1]], self.kept)
+        zero = self.solve({n: 0.})
+        self.assertEqual(zero['dom'][1], 0.)
+        self.assertNotIn(n, zero['scope_gaps'])
+        self.assertIn(n, zero['reexports'])
+
+    def test_audit_names_scope_and_reexport_separately_and_counts_zero_producers(self):
+        r = self.solve({common.NATIONS[0]: 1., common.NATIONS[1]: 0.})
+        r['gi'] = 0
+        path = self.root + '/audit.tsv'
+        production.audit(path, [self.good], [r], {'GRAINS': {common.NATIONS[0]: 1., common.NATIONS[1]: 0.}}, [])
+        with open(path, encoding='utf-8') as stream:
+            row = next(csv.DictReader(stream, delimiter='\t'))
+        self.assertEqual(row['zero_domestic_producers'], '0')
+        self.assertEqual(row['zero_domestic_nonproducers'], '1')
+        self.assertIn('scope gap for positive producers', row['reason'])
+        self.assertIn('re-export candidates', row['reason'])
+
     def test_missing_baci_weight_cannot_price_full_value_over_partial_weight(self):
         v = trade.seller_values([(1, 2, 1., 1.), (1, 3, 9., math.nan), (2, 3, 2., 1.)], 500.)
         self.assertEqual(v[1], 500.)

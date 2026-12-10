@@ -17,7 +17,8 @@ THE ORDER (a stage's inputs are the files named; the geography and the economy a
   baskets sum reported selected components (M means data cannot exist, not a zero row);
   no numeric component or a genuine unknown retains fallback. World baskets require all
   components. Where a world total is known, its residual bounds missing-country fallback.
-  Reexports/scope can exceed a nation's production: retain the trade and report the excess.
+  Trade/source scope gaps keep a positive producer's estimated domestic floor. Nonproducer
+  exports remain re-export candidates; retain the trade and audit these cases separately.
   Seller prices need complete export weights and the existing MAKER_FLOOR share of
   retained world exports; a tiny exceptional shipment cannot price a whole industry.
   PET supplies eight current USA product net-output proxies, including marketable coke;
@@ -64,3 +65,8 @@ CHOICES the contract leaves open (all in the docstrings too)
   owner    two owners in one cell: the lower number; a tile with one owner (any number of sea cells) is uniform.
   fixture  a mixed tile outside the window takes its plurality owner (0 when that is outside the twelve); make and use
            are summed in the pairs' order; the six window tiles are blobs even where the full file's are uniform.
+  production a positive reported producer whose export basket exceeds the source basket keeps DOMESTIC_FLOOR as an
+           estimated own flow (scope gap). An observed zero producer may re-export without an invented own flow.
+           The audit distinguishes these cases and counts zero domestic flows by positive, zero and missing source.
+           The world residual still bounds missing-country domestic estimates; every excess over the source's world
+           figure is reported, including the extra domestic floor, rather than erasing a producer's domestic use.

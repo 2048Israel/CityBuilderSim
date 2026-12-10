@@ -25,7 +25,9 @@ The cloud lock restricts runs to one JVM where it applies.
 A label keeps its first classes snapshot. Restarting it keeps completed CSVs
 and times, rerunning the rest. A changed data setting needs a fresh label.
 When `JDK_JAVA_OPTIONS` is empty, the runner discovers the main checkout's
-`data/earth-2.bin` and `data/world-1.bin`, each if present. Explicit `JAVA_OPTS`
+`data/earth-2.bin` and the current world named by `WorldData.DATA_FILE` (`data/world-2.bin`).
+The world must match its pinned SHA; missing source metadata or an unavailable verified
+world stops the run. The box reuses its persistent verified cache. Explicit `JAVA_OPTS`
 properties override discovered defaults. The baseline names the snapshot's
 data settings, including inherited options, or says none (EN2).
 

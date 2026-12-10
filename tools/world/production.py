@@ -225,7 +225,8 @@ def audit(path, goods, results, reported, maps):
     with open(path, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(('good', 'source', 'year', 'covered_nations', 'source_world_tonnes', 'mapped_source_tonnes',
-                    'file_world_tonnes', 'relative_difference', 'rounding_relative', 'within_rounding', 'reason'))
+                    'file_world_tonnes', 'relative_difference', 'rounding_relative', 'within_rounding',
+                    'zero_domestic', 'zero_domestic_producers', 'zero_domestic_nonproducers', 'zero_domestic_missing', 'reason'))
         for r in results:
             g = goods[r['gi']]['key']
             m = bygood.get(g)
@@ -241,8 +242,10 @@ def audit(path, goods, results, reported, maps):
                 reasons.append('%d nations use GDP/trade fallback' % (len(common.NATIONS) - covered))
                 if world and covered:
                     reasons.append('fallback domestic weights share the source-world residual after observed output and retained exports')
-            if r['adjustments']:
-                reasons.append('BACI exports exceed reported production (reexports/scope) in ' + ','.join(sorted(r['adjustments'])))
+            if r['scope_gaps']:
+                reasons.append('trade/source scope gap for positive producers; estimated domestic floor retained in ' + ','.join(sorted(r['scope_gaps'])))
+            if r['reexports']:
+                reasons.append('observed nonproducer exports (re-export candidates, not positive-producer scope gaps); no domestic production invented in ' + ','.join(sorted(r['reexports'])))
             if world and abs(source_sum / world - 1) > rounding:
                 reasons.append('source countries incomplete or outside 196; world aggregate retained independently')
             if m:
@@ -251,6 +254,10 @@ def audit(path, goods, results, reported, maps):
                 reasons.append('no suitable production series for this good; GDP/trade fallback')
             if m and m['source'] == 'EIA' and m['year'] < common.BASE_YEAR:
                 reasons.append('latest world observation is stale; base-year production unavailable, fallback retained')
+            zero = [common.NATIONS[j - 1] for j in range(1, len(common.NATIONS) + 1) if r['dom'][j] == 0]
+            zero_positive = sum(observed.get(n, 0) > 0 for n in zero)
+            zero_nonproducer = sum(n in observed and observed[n] == 0 for n in zero)
             w.writerow((g, m['source'] if m else 'fallback', m['year'] if m else '-', covered,
                         world if world is not None else '-', source_sum, model, delta if delta is not None else '-',
-                        rounding, abs(delta) <= rounding if delta is not None else 'no world observation', '; '.join(reasons)))
+                        rounding, abs(delta) <= rounding if delta is not None else 'no world observation',
+                        len(zero), zero_positive, zero_nonproducer, len(zero) - zero_positive - zero_nonproducer, '; '.join(reasons)))

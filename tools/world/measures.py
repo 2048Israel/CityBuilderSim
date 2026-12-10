@@ -3,7 +3,7 @@ figure for each of the 70 measures of tools/world/measures.tsv, for the 196 nati
 tools/world/regions.tsv, each figure with its year, mark and source. FORMAT-2025.txt is the file's contract.
 
 WHY: the Rankings set a city beside the world, and the game never fetches anything, so one script reads the downloads
-(the World Bank's WDI, the OECD, the BIS, the UN's WUP 2025, the EIA) and the nations' world file (world-1.bin) and
+(the World Bank's WDI, the OECD, the BIS, the UN's WUP 2025, the EIA) and the nations' world file (world-2.bin) and
 writes the one file the game reads. Every figure is its place's latest in 2015-2025, never carried from before, and a
 figure the sources do not publish is left out, never a 0 or a guess; an estimate carries its mark 1 and the rule that
 made it. A city region follows ONE boundary for all its figures (the OECD's functional urban area, else the UN's urban
@@ -74,7 +74,7 @@ def read_cpi_u(sources):
 # Bank converts the year's output at (LC1: the WDI's own exchange rate, PA.NUS.FCRF, is the IMF's figure, which a sold
 # game may not ship).
 WAGE_RATE = 'wdi:NY.GDP.MKTP.CN/NY.GDP.MKTP.CD'
-# The money the WDI's local-money series are in where it is not the nation's money in world-1.bin: Bulgaria's output is
+# The money the WDI's local-money series are in where it is not the nation's money in world-2.bin: Bulgaria's output is
 # in euros for every year (its GDP in local money over its GDP in US$ is 0.92 in 2024, a euro's rate, not a lev's
 # 1.81), as is the OECD's minimum wage for it; its average wage is in levs, a currency board at BGN_PER_EUR.
 WDI_LCU = {'BGR': 'EUR'}
@@ -84,7 +84,7 @@ BGN_PER_EUR = 1.95583
 # and rises 5.8% in 2021, tracking the WDI's real growth (-2.1, 6.2) and not the nominal (about -0.9, +10.7).
 FUA_GDP_CONSTANT_PRICES = True
 
-# The marks and their symbols (FORMAT-2025.txt): world-1.bin's marks, the same numbers.
+# The marks and their symbols (FORMAT-2025.txt): world-2.bin's marks, the same numbers.
 MARKS = {'3': {'symbol': '\u25cf', 'name': 'published'},
          '2': {'symbol': '\u25d0', 'name': 'a published projection'},
          '1': {'symbol': '\u25cb', 'name': "the game's estimate"}}
@@ -93,9 +93,9 @@ MARKS = {'3': {'symbol': '\u25cf', 'name': 'published'},
 MONEYS = [('gdp', 'gdp_pp', 'NY.GDP.MKTP.CD', 'NY.GDP.PCAP.CD', 'current US$'),
           ('gdp.k', 'gdp_pp.k', 'NY.GDP.MKTP.KD', 'NY.GDP.PCAP.KD', 'constant 2015 US$'),
           ('gdp.ppp', 'gdp_pp.ppp', 'NY.GDP.MKTP.PP.CD', 'NY.GDP.PCAP.PP.CD', 'current international $ (PPP)')]
-# Where world-1.bin's path series that fill GDP and people sit, by series name.
+# Where world-2.bin's path series that fill GDP and people sit, by series name.
 WORLD_SERIES = {'people': 'people', 'gdp': 'gdp_usd', 'gdp.k': 'gdp_2015usd'}
-# Measures whose nations' figures come from the nation series (WDI, else world-1, else the PPP rule) and not from
+# Measures whose nations' figures come from the nation series (WDI, else world-2, else the PPP rule) and not from
 # measures.tsv's spec read alone.
 MONEY_KEYS = ['people'] + [k for m in MONEYS for k in (m[0], m[1])]
 
@@ -106,7 +106,7 @@ WAGE_USD = (500, 300000)
 REGION_KEYS = ['gdp', 'gdp.k', 'gdp.ppp', 'gdp_pp', 'gdp_pp.k', 'gdp_pp.ppp', 'growth_real', 'people', 'pop_growth',
                'area', 'density']
 
-# The names the OECD's Affordable Housing Database workbooks use for a nation that world-1's name differs from.
+# The names the OECD's Affordable Housing Database workbooks use for a nation that world-2's name differs from.
 AHD_NAMES = {'Korea': 'KOR', 'Slovak Republic': 'SVK', 'T\u00fcrkiye': 'TUR', 'UK (England)': 'GBR'}
 
 # The 38 members of the OECD, whose own figures the filter members=OECD keeps (the Economic Outlook's and the health
@@ -165,10 +165,10 @@ SOURCE_ROWS = {
     'eia': ('US Energy Information Administration, International Energy Statistics (INTL bulk file, series updated '
             '2026-10-16)', 'https://www.eia.gov/opendata/bulk/INTL.zip',
             'public domain (a US government work); source: U.S. Energy Information Administration', DOWNLOADED),
-    'world-1': ("The game's nations' world file, world-1.bin (batch WN0): its 2025 path figures, made from the "
+    'world-2': ("The game's nations' world file, world-2.bin (batch WD1): its 2025 path figures, made from the "
                 "World Bank's WDI (CC BY 4.0), the UN's World Population Prospects 2024 (CC BY 3.0 IGO), the Penn "
                 "World Table 11.0 (CC BY 4.0) and the Maddison Project Database 2023 (CC BY 4.0)",
-                '-', 'CC BY 4.0 and CC BY 3.0 IGO, its sources\' own', '2026-10-28'),
+                '-', 'CC BY 4.0 and CC BY 3.0 IGO, its sources\' own', '2026-12-10'),
     'bls': ('US Bureau of Labor Statistics, CPI-U, US city average, all items (CUUR0000SA0), annual averages',
             'https://www.bls.gov/cpi/', 'public domain (a US government work)', DOWNLOADED),
 }
@@ -177,7 +177,7 @@ SOURCE_ROWS = {
 RULES = {
     'ppp-market': "A nation with no published figure at purchasing power parity takes its figure at market exchange "
                   "rates, the same value and year, as the best estimate there is.",
-    'world-1': "A nation the World Bank has no figure for in 2015-2025 takes the game's own estimate for 2025, made "
+    'world-2': "A nation the World Bank has no figure for in 2015-2025 takes the game's own estimate for 2025, made "
                "for the nations' world file from the Penn World Table, the Maddison Project and the UN's population "
                "estimates.",
     'share-people': "A city region the OECD publishes no share of its nation's output for takes its share of the "
@@ -309,13 +309,13 @@ class Wdi:
 
 # ===================================================================== the nations' world file
 class World:
-    """world-1.bin through the reference reader: the nations' names and money, and the 2025 path figures."""
+    """world-2.bin through the reference reader: the nations' names and money, and the 2025 path figures."""
 
     def __init__(self, path):
         wf = worldread.WorldFile(path)
         head, rows = wf.nations()
         by = {r[1]: dict(zip(head, r)) for r in rows if r[3] == 'nation'}
-        assert sorted(by) == common.NATIONS, 'world-1.bin nations differ from common.NATIONS'
+        assert sorted(by) == common.NATIONS, 'world-2.bin nations differ from common.NATIONS'
         self.nation = by
         p = wf.paths()
         self.names = [s[0] for s in p['series']]
@@ -328,25 +328,25 @@ class World:
         return self.nation[iso]['money']
 
     def fill(self, iso, series):
-        """{BOARD_YEAR: (value, mark, 'world-1', rule)} from a path series, or {} when world-1 has none (mark 0)."""
+        """{BOARD_YEAR: (value, mark, 'world-2', rule)} from a path series, or {} when world-2 has none (mark 0)."""
         s = self.names.index(series)
         i = common.NATIONS.index(iso) * self.years + self.offset
         v, m = self.value[s][i], self.mark[s][i]
         if m == 0 or not (v > 0) or not math.isfinite(v):
             return {}
-        return {BOARD_YEAR: (v, m, 'world-1', 'world-1' if m == 1 else None)}
+        return {BOARD_YEAR: (v, m, 'world-2', 'world-2' if m == 1 else None)}
 
 
 # ===================================================================== the nations' own money and people series
 def per_person(gdp, people):
-    """A per-person series from a GDP series and a people series: the lower mark, source world-1 when either is."""
+    """A per-person series from a GDP series and a people series: the lower mark, source world-2 when either is."""
     out = {}
     for y, (g, gm, gs, _) in gdp.items():
         if y in people:
             p, pm, ps, _ = people[y]
             m = min(gm, pm)
-            src = 'wdi' if gs == 'wdi' and ps == 'wdi' else 'world-1'
-            out[y] = (g / p, m, src, 'world-1' if m == 1 else None)
+            src = 'wdi' if gs == 'wdi' and ps == 'wdi' else 'world-2'
+            out[y] = (g / p, m, src, 'world-2' if m == 1 else None)
     return out
 
 
@@ -363,7 +363,7 @@ def market_as_ppp(series):
 
 def nation_series(wdi, world, iso):
     """A nation's series in each of the keys of MONEY_KEYS: {key: {year: (value, mark, source, rule)}}. WDI first;
-    world-1's 2025 figure for people, GDP and constant GDP where the WDI has none in the window; per person over
+    world-2's 2025 figure for people, GDP and constant GDP where the WDI has none in the window; per person over
     people in that case; the market figure for PPP where the WDI has none."""
     s = {}
     s['people'] = wdi_series(wdi, 'SP.POP.TOTL', iso) or world.fill(iso, WORLD_SERIES['people'])
@@ -559,7 +559,7 @@ class Folder:
         return out
 
     def ahd_names(self):
-        """The workbooks' country names to ISO3: world-1's names and AHD_NAMES."""
+        """The workbooks' country names to ISO3: world-2's names and AHD_NAMES."""
         m = {n['name']: iso for iso, n in self.world.nation.items()}
         m.update(AHD_NAMES)
         return m
@@ -986,7 +986,7 @@ def checks(places):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     p = common.parser('Builds world-2025.json, the Rankings\' measures file.')
-    p.add_argument('--world', default=WORLD_BIN, help="world-1.bin's path, default " + WORLD_BIN)
+    p.add_argument('--world', default=WORLD_BIN, help="world-2.bin's path, default " + WORLD_BIN)
     p.add_argument('--out', default=OUT, help='the file to write, default ' + OUT)
     p.add_argument('--made', default=None, help="meta's made date yyyy-mm-dd, default today")
     args = p.parse_args()

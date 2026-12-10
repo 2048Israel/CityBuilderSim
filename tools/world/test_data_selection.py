@@ -38,8 +38,8 @@ class SelectionTest(unittest.TestCase):
 
     def run_helper(self, options):
         env = dict(os.environ, JDK_JAVA_OPTIONS=options, PATH=str(self.bin) + os.pathsep + os.environ['PATH'])
-        return subprocess.run([BASH, '-c', '. "$1"; cbs_check_data "$2"; r=$?; printf "OPTIONS=%s\\n" "$JDK_JAVA_OPTIONS"; exit "$r"',
-                               'wd1-fixture', HELPER.as_posix(), self.main.as_posix()], cwd=self.root,
+        return subprocess.run([BASH, '-c', 'PATH="$(cd "$3" && pwd):$PATH"; export PATH; . "$1"; cbs_check_data "$2"; r=$?; printf "OPTIONS=%s\\n" "$JDK_JAVA_OPTIONS"; exit "$r"',
+                               'wd1-fixture', HELPER.as_posix(), self.main.as_posix(), self.bin.as_posix()], cwd=self.root,
                               env=env, capture_output=True, text=True)
 
     def test_inherited_old_default_resolves_new_and_preserves_old(self):
@@ -54,6 +54,34 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('custom-fixture.bin', result.stdout)
         self.assertNotIn(self.new.as_posix(), result.stdout)
+
+    def test_missing_or_unreadable_world_constant_fails_loudly(self):
+        source = self.root / 'src/main/java/ham/citybuildersim/WorldData.java'
+        for content in (None, '// no DATA_FILE constant\n'):
+            with self.subTest(content=content):
+                if content is None:
+                    source.unlink()
+                else:
+                    source.write_text(content)
+                result = self.run_helper('-Dcbs.world=custom-fixture.bin')
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('cannot read DATA_FILE', result.stderr)
+
+    def test_current_persistent_cache_is_verified_and_reused_from_a_clone(self):
+        cache = self.root / 'persistent cache with spaces/data/world-2.bin'
+        cache.parent.mkdir(parents=True)
+        cache.write_bytes(self.new.read_bytes())
+        self.new.unlink()
+        for options in ('-Dcbs.world="' + cache.as_posix() + '"', '"-Dcbs.world=' + cache.as_posix() + '"'):
+            with self.subTest(options=options):
+                result = self.run_helper(options)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn('-Dcbs.world="' + cache.as_posix() + '"', result.stdout)
+                self.assertFalse(self.new.exists(), 'the throwaway clone must not fetch its own copy')
+        cache.write_bytes(b'corrupt inherited cache')
+        result = self.run_helper('-Dcbs.world="' + cache.as_posix() + '"')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('cannot fetch verified world-2', result.stderr)
 
     def test_failed_download_stops_and_does_not_touch_legacy(self):
         self.new.unlink()

@@ -65,7 +65,7 @@ TOP_EXPORTERS = 10
 NEAREST_MAKERS = 10
 
 DIALS = [('MAKER_FLOOR', MAKER_FLOOR, 'A nation is a maker of a good when its exports of it are at least this share of the world\'s.'),
-         ('DOMESTIC_FLOOR', DOMESTIC_FLOOR, 'A nation\'s domestic flow is at least this share of the largest of its use, imports and exports.'),
+         ('DOMESTIC_FLOOR', DOMESTIC_FLOOR, 'GDP/trade fallback domestic floor; also retained for a positive producer when the export basket exceeds the source production basket.'),
          ('ELASTICITY_BULK', ELASTICITY_BULK, 'The trade elasticity of a bulk good, nearly identical from any seller (D18, est.).'),
          ('ELASTICITY_PROCESSED', ELASTICITY_PROCESSED, 'The trade elasticity of a processed good (D18: Head and Mayer\'s preferred estimate).'),
          ('ELASTICITY_MADE', ELASTICITY_MADE, 'The trade elasticity of a made good (D18: the Armington literature\'s median).'),
@@ -386,6 +386,7 @@ def solve_good(g, kept, gdp, sea, land, output=None):
     gdp_world = sum(gdp)
     dom = [0.0] * (N + 1)
     adjustments = {}
+    scope_gaps, reexports = {}, {}
     for j in range(1, N + 1):
         u = world_use * gdp[j] / gdp_world
         floor = DOMESTIC_FLOOR * max(u, imports[j], exports[j])
@@ -393,8 +394,17 @@ def solve_good(g, kept, gdp, sea, land, output=None):
         if output is not None and n in output:
             target = output[n] * seller_value[j] / 1000
             dom[j] = max(target - exports[j], 0.0)
+            if target > 0 and exports[j] >= target:
+                # The source basket and the trade basket need not cover the same
+                # products (oilseeds versus sugar/feed; coal grades). A reported
+                # producer still uses its own output: retain the existing floor
+                # as an estimate, rather than treating it as an entrepot.
+                dom[j] = floor
+                scope_gaps[n] = floor * 1000 / seller_value[j]
             if dom[j] + exports[j] > target:
                 adjustments[n] = (dom[j] + exports[j] - target) * 1000 / seller_value[j]
+                if target == 0:
+                    reexports[n] = adjustments[n]
         else:
             dom[j] = max(u - imports[j], floor)
     # A source's world row constrains the missing-country fallback as well.
@@ -458,7 +468,8 @@ def solve_good(g, kept, gdp, sea, land, output=None):
     cold = cold_sweeps(rows, pref, make, use) if COLD else None
     out = [(r[0], r[1], r[2], r[3], r[4], pf, r[5]) for r, pf in zip(rows, pref)]
     return dict(pairs=out, make=make, use=use, unit_value=unit_value, seller_value=seller_value,
-                adjustments=adjustments, sweeps=passes, reach=reach, cold=cold, worst=worst,
+                adjustments=adjustments, scope_gaps=scope_gaps, reexports=reexports,
+                sweeps=passes, reach=reach, cold=cold, worst=worst,
                 limited=limited, world_use=world_use, dom=dom)
 
 

@@ -1,4 +1,4 @@
-world-1.bin: the nations' world (spec-nations 3.3, batch WN0), read by WorldData. Written 2026-10-28.
+world-2.bin: the nations' world (spec-nations 3.3, batch WD1), read by WorldData. Written 2026-12-10.
 
 The container is earth-1.bin's (tools/earth/FORMAT.txt): big-endian throughout, as java.io.DataInputStream reads
 it; blobs are zlib streams as java.util.zip.Inflater reads by default; the same header, index and blob rules. Only
@@ -24,8 +24,8 @@ from: 3 = published (the leaderboard's filled dot), 2 = a published projection (
 (empty dot), 0 = no figure (the value is NaN).
 
 LAYERS
-  meta      kind 2, text: key<TAB>fields. Rows: name (world-1; a fixture: world-1-fixture), made (yyyy-mm-dd),
-            of (a fixture only: world-1:<the full file's SHA-256>), base_year (the trade's year), nations, areas,
+  meta      kind 2, text: key<TAB>fields. Rows: name (world-2; a fixture: world-2-fixture), made (yyyy-mm-dd),
+            of (a fixture only: world-2:<the full file's SHA-256>), base_year (the trade's year), nations, areas,
             moneys, goods; dial<TAB>NAME<TAB>value<TAB>one sentence (every constant the pipeline used);
             source<TAB>id<TAB>name and version<TAB>url<TAB>licence<TAB>downloaded (yyyy-mm-dd).
   nations   kind 2, text, a row a nation then a row an area, in number order. Columns:

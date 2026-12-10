@@ -1,5 +1,6 @@
 """EI1 regression fixtures exercise the scorer CLI and resumed runner without playing cities."""
 import csv
+import hashlib
 import importlib.util
 import json
 import os
@@ -11,6 +12,7 @@ import tempfile
 import unittest
 
 TOOLS = Path(__file__).resolve().parent
+BASH = shutil.which("bash") or ("C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else "bash")
 POLICIES = {"AUTO2": 2400, "ZERO_SLACK": 2040, "ZERO_HOT": 402, "SHOCK": 840, "HIGH": 720}
 # GB3: the gate box has no pandas, so the cases that score run where the scoring does, the laptop; the rest run on both.
 _PYLIB = os.environ.get("ENSEMBLE_PYLIB") or os.path.expanduser("~/.cache/cbs-ensemble/py")
@@ -64,6 +66,17 @@ class Scoring(unittest.TestCase):
         for name in ("ensemble.sh", "score.py"):
             shutil.copyfile(TOOLS / name, tools / name)
         shutil.copyfile(TOOLS.parent / "check-data.sh", tools.parent / "check-data.sh")
+        source = self.root / "src/main/java/ham/citybuildersim/WorldData.java"
+        source.parent.mkdir(parents=True)
+        source.write_text('public static final String DATA_FILE = "data/world-2.bin";\n', encoding="utf-8")
+        data = self.root / "data"
+        data.mkdir()
+        (data / "earth-2.bin").touch()
+        payload = b"WD1 runner fixture"
+        (data / "world-2.bin").write_bytes(payload)
+        (tools.parent / "world").mkdir()
+        (tools.parent / "world/world-2.sha256").write_text(hashlib.sha256(payload).hexdigest() + "  world-2.bin\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True, capture_output=True)
         for folder in ("classes", "logs", "times"):
             (self.run / folder).mkdir()
         (self.run / "deps.txt").write_text("unused\n", encoding="utf-8")
@@ -71,7 +84,7 @@ class Scoring(unittest.TestCase):
             (self.run / "times" / f"{policy}-0.txt").write_text(f"{policy} 0 {end} 1\n", encoding="utf-8")
         stub = self.root / "bin"
         stub.mkdir()
-        stubs = {"javac": "#!/bin/sh\nexit 0\n"}
+        stubs = {"javac": "#!/bin/sh\nexit 0\n", "curl": "#!/bin/sh\nexit 22\n"}
         if java:   # records its arguments and writes no CSV, so a run it plays is missing
             stubs["java"] = ('#!/bin/sh\nprintf "%s\\n" "$@" > "$ENS_TEST_ARGS"\n'
                              'echo "DONE AUTO2 seed 0 months 1 of 1 in 1s"\n')
@@ -87,7 +100,8 @@ class Scoring(unittest.TestCase):
         return tools, env
 
     def ensemble(self, tools, env, *args):
-        return subprocess.run(["bash", (tools / "ensemble.sh").as_posix(), *args], env=env,
+        return subprocess.run([BASH, "-c", 'PATH="$(cd "$1" && pwd):$PATH"; export PATH; shift; exec bash "$@"',
+                               "ensemble-fixture", (self.root / "bin").as_posix(), (tools / "ensemble.sh").as_posix(), *args], env=env,
                               capture_output=True, encoding="utf-8")
 
     @needs_pandas
@@ -140,9 +154,8 @@ class Scoring(unittest.TestCase):
         # EN2 exercises actual discovery in a checkout with spaces, plus inherited and absent data.
         subprocess.run(["git", "init", "-q", str(self.root)], check=True, capture_output=True)
         data = self.root / "data"
-        data.mkdir()
-        for name in ("earth-2.bin", "world-1.bin"):
-            (data / name).touch()
+        payload = (data / "world-2.bin").read_bytes()
+        (data / "world-1.bin").write_bytes(b"older immutable asset")
         (self.root / "target" / "classes" / "ham" / "citybuildersim").mkdir(parents=True)
         deps = self.root / "fixture-deps.txt"
         deps.write_text("unused\n", encoding="utf-8")
@@ -154,17 +167,21 @@ class Scoring(unittest.TestCase):
             if not files:
                 shutil.rmtree(data)
             result = self.ensemble(tools, env, "fixture")
-            self.assertEqual(result.returncode, 4, result.stdout + result.stderr)
+            self.assertEqual(result.returncode, 4 if files else 1, result.stdout + result.stderr)
+            if not files:
+                self.assertIn("cannot fetch verified world-2", result.stderr)
+                continue
             page = (self.run / "baseline.md").read_text(encoding="utf-8")
             if inherited:
                 self.assertIn(inherited, page)
                 self.assertNotIn("earth-2.bin", page)
             elif files:
                 self.assertIn((data / "earth-2.bin").as_posix(), page)
-                self.assertIn((data / "world-1.bin").as_posix(), page)
-            else:
-                self.assertIn("Data files named for this snapshot — `none`", page)
+                self.assertIn((data / "world-2.bin").as_posix(), page)
+                self.assertNotIn((data / "world-1.bin").as_posix(), page)
 
+        data.mkdir(exist_ok=True)
+        (data / "world-2.bin").write_bytes(payload)
         baselines = self.root / "docs" / "ensemble"   # the newest by version, not by name: 0.10.0 after 0.8.0
         baselines.mkdir(parents=True)
         for name in ("0.8.0.md", "0.10.0.md"):
@@ -184,6 +201,14 @@ class Scoring(unittest.TestCase):
         self.assertIn("run on gatebox, scored here", result.stdout)
         self.assertFalse((self.run / "classes").exists())
         self.assertIn('Run on gatebox, openjdk version "21.0.13".', (self.run / "baseline.md").read_text(encoding="utf-8"))
+
+    def test_runner_refuses_missing_world_source_before_playing(self):
+        tools, env = self.runner(java=True)
+        (self.root / "src/main/java/ham/citybuildersim/WorldData.java").unlink()
+        result = self.ensemble(tools, env, "fixture")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("cannot read DATA_FILE", result.stderr)
+        self.assertFalse(Path(env["ENS_TEST_ARGS"]).exists())
 
     def test_one_run_passes_each_path_whole_and_waits_out_a_yield(self):
         tools, env = self.runner(java=True)
@@ -211,7 +236,7 @@ class Scoring(unittest.TestCase):
         self.assertFalse((self.run / "score.md").exists())
         self.assertFalse((self.run / "baseline.md").exists())
         (self.run / "HIGH-0.csv").unlink()
-        (self.run / "snapshot.txt").write_text("data: none\n", encoding="utf-8")   # a resume keeps its data settings
+        self.assertIn("world-2.bin", (self.run / "snapshot.txt").read_text(encoding="utf-8"))  # a resume keeps its real data settings
         yielded = dict(env, ENS_YIELD=(self.root / "yield").as_posix())
         result = self.ensemble(tools, yielded, "fixture")
         self.assertEqual(result.returncode, 3, result.stdout + result.stderr)   # played, and no CSV: missing

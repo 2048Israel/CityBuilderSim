@@ -63,12 +63,9 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
         done
     fi
     [ ! -f "$HOME/cbs/gate.env" ] || . "$HOME/cbs/gate.env"
-    read -r COMMIT BASE BRANCH < commit; mapfile -t NAMES < names; M=$HOME/cbs/main; JDK=
-    for d in earth-2:earth world-1:world; do
-        [ ! -f "$M/data/${d%:*}.bin" ] || JDK="$JDK-Dcbs.${d#*:}=$M/data/${d%:*}.bin "
-    done
+    read -r COMMIT BASE BRANCH < commit; mapfile -t NAMES < names; M=$HOME/cbs/main
     # GB5's display, and a scratch folder that goes with the run
-    JDK_JAVA_OPTIONS="$JDK-Djava.io.tmpdir=$RUN/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw $(cat java)"
+    JDK_JAVA_OPTIONS="-Djava.io.tmpdir=$RUN/tmp -Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw $(cat java)"
     CBS_GATE_NIGHTLY=$(cat nightly)
     export CBS_GATE_NIGHTLY JDK_JAVA_OPTIONS CBS_GATE_ON_BOX=1 CBS_CHECK_PART=suite CBS_KNOWN_REDS="$RUN/known"
     echo "box       $(cat label) runs on $(uname -n)"
@@ -79,7 +76,7 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
           timeout --foreground -k 5 "$FETCH" git -C clone fetch -q "$(git -C "$M" remote get-url origin)" main; } &&
           git -C clone index-pack --fix-thin --stdin < pack > /dev/null && git -C clone checkout -q -B "$BRANCH" "$COMMIT" && : > made ||
           { echo "box       the box cannot make a clone of $COMMIT"; exit 1; }
-      cd clone && exec sh ./batch-check.sh "${NAMES[@]}" ) < /dev/null 2>&1 6>&- &
+      cd clone && . tools/check-data.sh && cbs_check_data "$M" && exec sh ./batch-check.sh "${NAMES[@]}" ) < /dev/null 2>&1 6>&- &
     P=$!; set +m; RUNNER=$P; LAST=$SECONDS
     while kill -0 "$RUNNER" 2> /dev/null; do
         IFS= read -t 2 -r _; R=$?   # a beat each two seconds; above 128 none came in time, else it is the caller's end

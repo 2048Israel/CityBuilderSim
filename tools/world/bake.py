@@ -139,7 +139,7 @@ def main():
     assert struct.unpack_from('>i', freight, 0)[0] == n_nations
 
     made = a.made or time.strftime('%Y-%m-%d')
-    mrows = [['key', 'fields'], ['name', 'world-1'], ['made', made], ['base_year', str(common.BASE_YEAR)],
+    mrows = [['key', 'fields'], ['name', 'world-2'], ['made', made], ['base_year', str(common.BASE_YEAR)],
              ['nations', str(n_nations)], ['areas', str(n_areas)], ['moneys', str(n_moneys)], ['goods', str(n_goods)]]
     seen = {}
     for r in meta_rows(work + '/geo') + meta_rows(econ):
