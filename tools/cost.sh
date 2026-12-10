@@ -1,17 +1,18 @@
 #!/bin/sh
 # A full gate's cost, recorded and judged (docs/contract.md 1, "A slower game is not allowed"; ship.sh calls it).
 #   sh tools/cost.sh CHECKS VERSION ID LEDGER SHIPFILE
-# Reads CHECKS' LongPlaytest.log (MONTH COST, MONTH IN YARDSTICKS), times.tsv (the nightly set left out) and suite.txt; prints one
-# line against LEDGER's last row from this machine (CBS_COST_MACHINE, else box under CBS_GATE_ON_BOX, else laptop), adds its row.
+# Reads CHECKS' LongPlaytest.log (MONTH COST, MONTH IN YARDSTICKS), times.tsv (the nightly set left out), suite.txt and
+# measured-on.txt, the machine AllChecks measured them on; prints one line against LEDGER's last row from that machine, adds its row.
 # Exit 0: within CBS_COST_MARGIN (5%) in yardsticks, over it with a measured '## cost' ('rise: N yardsticks', 'content: N
 # yardsticks', each with how; the proportion is the reviewer's), or this machine's first row (said); 5: over and unmeasured;
 # 4: a figure missing or not a number, nothing recorded; 2: usage. Yardsticks, not ms: under load the box's ms moved 7.8%, its
 # yardsticks 3.1%; seconds a harness are recorded, not judged (the box's spread -7% to +13%) (SSP1).
 # WHY (SSP1, 2026-12-09): the played month grew fourfold with its age and no gate said so; (REV-SSP1, 12-10) a gate with no
-# figures passed, an empty '## cost' let any slowdown through, and the month was judged against any machine's last row.
+# figures passed, an empty '## cost' let any slowdown through, and the month was judged against any machine's last row; (its
+# re-check) a box run reused on the laptop was recorded as the laptop's, the machine read where the gate published, not measured.
 [ "$#" = 5 ] || { echo "usage: sh tools/cost.sh CHECKS VERSION ID LEDGER SHIPFILE" >&2; exit 2; }
 D=$1; V=$2; ID=$3; L=$4; S=$5
-M=${CBS_COST_MACHINE:-laptop}; [ -n "${CBS_COST_MACHINE:-}" ] || [ -z "${CBS_GATE_ON_BOX:-}" ] || M=box
+M=$(head -1 "$D/measured-on.txt" 2>/dev/null | tr -d '[:cntrl:]')
 NIGHTLY=$(sed -n '/static final List<String> NIGHTLY =/,/);/p' src/main/java/ham/citybuildersim/AllChecks.java 2>/dev/null \
     | grep -o '"[A-Za-z0-9_]*"' | tr -d '"' | tr '\n' ' ')
 MONTH=$(grep -h 'MONTH COST ' "$D/LongPlaytest.log" 2>/dev/null | tail -1 \
@@ -29,7 +30,8 @@ pos "$MS" && pos "$PEOPLE" && pos "$SECTORS" && printf '%s\n' "$ROWS" | grep -q 
 pos "$STICKS" || NO="$NO, LongPlaytest.log's MONTH IN YARDSTICKS line"
 pos "$HN" && num "$SUMMED" || NO="$NO, times.tsv's seconds"
 pos "$WALL" || NO="$NO, suite.txt's wall"
-if [ -n "$NO" ]; then echo "cost not recorded on $M: no ${NO#, } in $D"; exit 4; fi
+echo "$M" | grep -q -x '[A-Za-z0-9_-][A-Za-z0-9_-]*' || NO="$NO, measured-on.txt's machine"
+if [ -n "$NO" ]; then echo "cost not recorded: no ${NO#, } in $D"; exit 4; fi
 ROW=$(printf '%s\t' "$(date +%Y-%m-%d)" "$V" "$ID" "$M" "$MS" "$STICKS" "$PEOPLE" "$SECTORS" "$ROWS" "$HN" "$SUMMED"; printf '%s' "$WALL")
 LAST=$([ -f "$L" ] && awk -F'\t' -v m="$M" '$4 == m && $6 ~ /^[0-9.]+$/ { r = $0 } END { print r }' "$L")
 # The ship file's '## cost', its measured rise and content (the lines up to the next heading).

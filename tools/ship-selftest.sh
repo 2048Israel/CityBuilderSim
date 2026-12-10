@@ -90,6 +90,7 @@ if [ "$MODE" != fast ]; then
     rm -f "$OUT/LongPlaytest.log"; [ -n "$STUB_NOBENCH" ] || printf '%s\n' \
         "  MONTH COST 100.0 ms a month (400 months timed, 100.0 ms of wall a month); at month 2405: 9000 people, 25 sectors, 900 rows of the home market" \
         "  MONTH IN YARDSTICKS 20.00 yardsticks a month (the yardstick 5.00 ms, 20 times in the window)" > "$OUT/LongPlaytest.log"   # SSP1: tools/cost.sh's figures
+    printf '%s\n' "${STUB_MACHINE:-laptop}" > "$OUT/measured-on.txt"   # REV-SSP1's re-check: AllChecks' seal of the machine it ran on
     awk -F ' [|] ' '
         { h=$1; text=substr($0,index($0," | ")+3); if (!(h in seen)) order[++n]=h; seen[h]=1
           if (text ~ /^exit /) code[h]=substr(text,6); else lines[h]=lines[h] "    " text "\n" }
@@ -426,16 +427,18 @@ LABEL="cost: a full gate says its cost"; ok said 'cost: on '
 LABEL="cost: a full gate without the month's figures does not publish (REV-SSP1 3)"
 STUB_NOBENCH=1 run --dry-run batch/HF; ok sh -c "[ $RC != 0 ] && grep -q -F 'cost not recorded' $TA/out.txt"
 mk batch/RF; shipf RF; jv RF SimulationEngine; fin RF batch/RF
-CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept.out" 2>&1; LRC=$?
+STUB_MACHINE=box CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept.out" 2>&1; LRC=$?
 LABEL="a launcher dry run seals checks and both commits"; ok sh -c "[ $LRC = 0 ] && test -f $TA/kept/checks.complete && test -s $TA/kept/branch.commit && test -s $TA/kept/main.commit"
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept" batch/RF
 LABEL="the same two commits reuse the kept run with no checks rerun"; ok sh -c "[ $RC = 0 ] && test ! -s $STUB_LOG && grep -q 'reused $TA/kept' $TA/out.txt"
+LABEL="...its cost the box's, where the kept run measured it, not this machine's (REV-SSP1's re-check)"; ok sh -c "grep -q -F 'cost: on box:' $TA/out.txt && ! grep -q -F 'cost: on laptop:' $TA/out.txt"
 echo 'Markdown-only advancement' > "$TA/main/docs/queue/reuse-fixture.md"; S git add docs/queue/reuse-fixture.md; S git commit -q -m fixture-docs; S git push -q origin main
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept" batch/RF
 LABEL="Markdown-only main advancement keeps evidence reusable"; ok sh -c "[ $RC = 0 ] && test ! -s $STUB_LOG"
 cp -R "$TA/kept" "$TA/unlaunched"; rm "$TA/unlaunched/launcher"
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/unlaunched" batch/RF
 LABEL="working-folder evidence is refused and checks run"; ok sh -c "[ $RC = 0 ] && test -s $STUB_LOG && grep -q 'kept run refused' $TA/out.txt"
+LABEL="...its cost the laptop's, where they ran"; ok said 'cost: on laptop:'
 W fetch -q origin; W checkout -q -B batch/RF origin/batch/RF; printf 'another file\n' > "$TA/work/docs/queue/RF-other.md"; W add docs/queue/RF-other.md; W commit -q -m moved; W push -q origin batch/RF
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept" batch/RF
 LABEL="another branch file changed after the run refuses reuse"; ok sh -c "[ $RC = 0 ] && test -s $STUB_LOG && grep -q 'kept run refused' $TA/out.txt"

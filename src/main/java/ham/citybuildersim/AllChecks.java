@@ -127,6 +127,15 @@ public class AllChecks {
     /** Where -q and -f write each harness's seconds and exit, a line each, longest first (GT1: no gate said where its forty minutes went). */
     static final Path TIMES = LOGS.resolve("times.tsv");
 
+    /** The machine that measured the run, written beside its seconds for tools/cost.sh, and kept with them when a run is reused (REV-SSP1's re-check: cost.sh named the machine that published, so a box run reused on the laptop was the laptop's). */
+    static final Path MEASURED_ON = LOGS.resolve("measured-on.txt");
+
+    /** The machine a run measures on, as tools/cost.sh records it: CBS_COST_MACHINE, else box where gate-box.sh sets BOX_ENV, else laptop. */
+    static String machine() {
+        String named = System.getenv("CBS_COST_MACHINE"), box = System.getenv(BOX_ENV);
+        return named != null && !named.isBlank() ? named.trim() : box != null && !box.isBlank() ? "box" : "laptop";
+    }
+
     /** A harness's section title, "--- what it proves ---". */
     static final Pattern SECTION = Pattern.compile("^\\s*---\\s.*\\s---\\s*$");
 
@@ -280,6 +289,7 @@ public class AllChecks {
         if (logged) {
             times.sort(Comparator.comparingDouble((String x) -> Double.parseDouble(x.substring(0, x.indexOf('	')))).reversed());
             Files.write(TIMES, times, StandardCharsets.UTF_8);
+            Files.writeString(MEASURED_ON, machine() + "\n", StandardCharsets.UTF_8);
         }
         System.out.println();
         System.out.println(summaryLine(ran, failed, (System.currentTimeMillis() - started) / 1000.0));
