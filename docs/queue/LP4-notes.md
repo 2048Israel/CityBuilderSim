@@ -23,11 +23,14 @@ of the insured mortgages (0.28002 in all, as with no order). The by-kind order i
 - **The hand before the rule, the rule before abroad**, as LP1 has it, and only where the bank sells at all to the
   fund: the fund's own price (the loans at the city's rates) at par or better, or under par when the capital rule
   binds. The bank sells as much either way: abroad takes the rest at its price (the world's rates).
-- ★ **What the hand buys counts against the rule's room.** `LoanPackage.Book.fundRoom(fundValue)` is
-  FUND_SHARE (10%) of the fund's worth less everything it holds, by any buyer path. The hand's insured purchase is
-  placed before the room is read, so an insured order within the room changes what the fund holds in total by
-  nothing: the rule buys that much less. Only uninsured and card orders, and insured past the room, add to it.
-  That is LP1's rule (a mandate's limit by asset class) and keeps one limit, not two.
+- ★ **One room for hand and rule; the hand is held to the cash, not to the room.** `LoanPackage.Book.fundRoom(fundValue)`
+  is FUND_SHARE (10%) of the fund's worth less everything it holds, by any buyer path. The hand's insured purchase
+  is placed before the room is read, so an insured order within the room changes what the fund holds in total by
+  nothing: the rule buys that much less (PackageCheck 10 plays it). The hand itself is capped by the fund's cash,
+  not by the room, as LP1's was (main's LoanPackage:728-730 and :769-771, through five review rounds), so an order
+  can take the fund past its share, across kinds, and the rule then buys none until the worth grows into the
+  holdings. REV-LP4 asked for the room to cap the hand; the orchestrator's call, kept: the rule is the managers'
+  mandate, the order is the owner's direction (Reality). The ticket says so (`loansPastTheRule`), and its (i).
 - **The cash is held from the moment the order is placed**: `TreasuryFund.handReserve()` adds the orders by kind
   to the any-kind order, so `Game.fundCashFree()` falls by each, and `Game.fundBuyPackages(kind, money)` caps a
   new order at the free cash (nothing with none). `Game.fundCancelPackages(kind)` withdraws one. Both write the
@@ -54,6 +57,10 @@ insured mortgages up to its rule's share, and its manager (the player) may buy o
 decision. Canada's Insured Mortgage Purchase Program (CMHC, 2008-10, and again in 2020) bought pools of insured
 mortgages only, through operations announced one at a time, each sized and priced at its own auction. The banks' sales went on whether the program bought or not: what it did not take went to private
 investors. So: one order per sale, by kind; the room by class; and abroad taking the rest.
+A mandate binds the managers' own buying, and the owner writes it and can change it: Norway's Ministry of Finance
+writes the management mandate of Norges Bank Investment Management, its limits by asset class included. The
+player's order is the owner's direction and the rule the managers', so the order is held to the fund's cash and
+not to the rule's room (REV-LP4's first P1, not mended by the orchestrator's call).
 
 ## What was built
 - `TreasuryFund`: the orders by kind (`orderPackages`, `cancelPackageOrder`, `takePackageOrder(kind, money)`,
@@ -75,6 +82,37 @@ Its diff was reviewed as a stranger's; one change: the sale's price is printed b
 `fundPrice() / 100`; the slice had its own format. My first mend passed the figure per 100 and printed
 "10232.00 per 100": FinancesPanelCheck 17 went red on 11 lines (target/fpc2.txt) and the mend is e6f846cbe. The
 check formats the expected price as `per100` does, in the default locale, so a comma locale reads alike on both.
+
+## The stranger's review: REV-LP4 (Codex, on 15c16b924), NOT SHIP, 2 P1 and 1 P2
+- **P1, the orders by kind buy with no room and can take the fund past FUND_SHARE** (LoanPackage:744 and :785).
+  Not mended, by the orchestrator's call: the ★ on the room above, and Reality. Added: the ticket's line
+  (`FundScreen.loansPastTheRule`: "Your order is held to the fund's free cash, not to the rule's room: it can take
+  the fund past 10% of its worth in loans, and the rule buys none while it is past") and the same in the (i);
+  FinancesPanelCheck 17 asserts the line on show in both forms. The room was on the card already
+  (`FundView.PackageDesk.room()`).
+- **P1, the room only by invented values; the cancel followed by new orders; no insured order by kind played**
+  (PackageCheck:2199, :2154, :2160). Mended: PackageCheck **section 10**, each condition caused by a month that
+  plays (selling twins as section 9's, the bank short of capital; `-Dpackage.only=10` runs it alone):
+  - (a) **one room.** Two twins drawn down alike (`roomOf`, the cash to the treasury) to a rule's room of half the
+    month's insured offer, each holding back the same money until the sale, of cards in one and of insured in the
+    other, so the month runs alike up to it. The room binds: with no insured order the rule buys 0.148004 of the
+    0.280020 offered and abroad the rest. The hand's 0.035002 cuts the rule's piece to 0.112921, that much less,
+    and by FUND_SHARE of what its buy over par took off the worth (8.120e-05, at 102.32), to 1e-12 of the offer.
+    **Red by mutation** (the room read before the hand's place): the rule took its whole 0.148004 after the hand,
+    and (c) went red with it (the rule bought on top of the order, 0.280020 in all): 2 failures.
+  - (b) **a cancel, nothing after it.** An order of each kind placed and withdrawn: the month that plays holds
+    nothing back, the uninsured mortgages and the cards go abroad whole, and the month is the month with no order
+    to the bit (the rule's insured, the fund's spend, its cash after, abroad's). **Red by mutation**
+    (`cancelPackageOrder` not zeroing): 3 failures (0.859549 still held; the fund bought 0.287202 uninsured and the
+    whole card offer).
+  - (c) **an insured order by kind.** An order for three quarters of the insured offer, past the room the rule
+    filled with none: it buys 0.210015, its spend 0.214887 to the cent, the rule none on top, and the fund ends
+    past its share (4.640 in loans of 46.04), the desk's room none. **Red by mutation** (`takePackageOrder`
+    ignoring the order of the kind, `own = 0`): 3 failures ((a) as well; the fund bought 0.148004, the rule's room,
+    and its room after was 0.025686).
+  Each mutation ran section 10 alone, was put back with `git checkout --`, and the classes were recompiled after.
+- **P2, an order under par is dropped and the card can only say "the fund bought none"** (FundScreen:3250). Not
+  mended here: LP5, queued in the ship file (a player sees an unfilled order, so it passes the filter).
 
 ## The checks
 All on the laptop through `./batch-check.sh --here` (the box was KBM1's, then GSS1's), under 60% committed.
@@ -103,6 +141,11 @@ All on the laptop through `./batch-check.sh --here` (the box was KBM1's, then GS
   on the merged tree are asked of the box with the dry run.
 - **At 0f7b8a6a3** (GSS1 merged, 0.9.310: Kept's scroll and FrameCheck; LP4's code unchanged by it): `--fast`
   was green, and FinancesPanelCheck and MoneyPagesCheck together were all OK.
+- **The review's mends** (PackageCheck 10, the ticket's line; on 15c16b924): `./batch-check.sh --here PackageCheck
+  FinancesPanelCheck` was green, its stale 0 firm: PackageCheck 0 failures (372 OK, section 10's 11 among them),
+  FinancesPanelCheck all OK, the new line on show 12 times (both forms, each state of the card). KeptCheck was not
+  run on the laptop again (the orchestrator, 12-10: it hit 7,200 s under the load); the ticket gains one muted
+  scope, `past`, and the fund's sections 60-63 on the merged tree go to the box with the dry run.
 - **Not run here:** KeptTimingCheck. The fund page's budget is judged hard only on the box (`--timing`), and laptop
   timing is load noise. The card adds one Kept card (four scopes and a ticket) to the page.
 
@@ -163,4 +206,5 @@ month's sale. The order buys ahead of the rule, at the fund's price (what the lo
 rates), and only where that price is at par or better, or under par when the bank is short of capital. Where the
 city's rates stand above the world's, investors abroad may take loans the fund will not. The order's cash is held
 until the sale; what the sale does not take is dropped. Insured mortgages bought by order count against the
-rule's room. An order can be cancelled before the month is played.
+rule's room. An order is held to the fund's free cash, not to the rule's room: it can take the fund past 10% of its
+worth in loans, and the rule then buys none. An order can be cancelled before the month is played.
