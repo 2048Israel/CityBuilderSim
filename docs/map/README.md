@@ -4,7 +4,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 825 files, 889,988 lines, 41,203 methods, 9,092 constants. `GameVersion.VERSION` is "0.9.312", `SAVE_FORMAT` 68.
+**The tree:** 825 files, 890,037 lines, 41,204 methods, 9,092 constants. `GameVersion.VERSION` is "0.9.312", `SAVE_FORMAT` 68.
 
 ## model (334 files)
 
@@ -444,7 +444,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [IslandChip.java](IslandChip.md) | 49 | 2 | The chip the map draws on a landmass no port links: its lines of amber mono caption on a dark rounded plate the width of the longer line (MT1, BK1-L). | 3 |
 | [Kept.java](Kept.md) | 1,556 | 127 | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the... | 77 |
 | [KeptAnchorBench.java](KeptAnchorBench.md) | 143 | 8 | Small caused scroll fixtures beside the real-page cases, without playing a city (KAN1). | 1 |
-| [KeptBench.java](KeptBench.md) | 7,824 | 791 | The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck. | 22 |
+| [KeptBench.java](KeptBench.md) | 7,873 | 792 | The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck. | 22 |
 | [KeptSizesBench.java](KeptSizesBench.md) | 309 | 18 | KMW1's pages: a node's sizes are its draw's, kept or not (KeptSizesCheck). | 2 |
 | [KeptTextBench.java](KeptTextBench.md) | 362 | 27 | KLB1's pages: a kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new is (KeptTextC... | 1 |
 | [Ladder.java](Ladder.md) | 455 | 32 | One dial, drawn the one way: a "−" worth one step, a slider that snaps to the step, a "+" worth one step, the reading, and a line under them saying... | 25 |

@@ -5124,12 +5124,64 @@ public final class KeptBench {
         ui.policyScreen.unstage(key);
     }
 
-    private static Method doCSSPass, doLayoutPass;
+    private static Method doCSSPass;
+    private static java.lang.reflect.Field scenePulseListener, registeredScenePulseListeners;
+
+    /**
+     * Dispatch this Scene's complete framework pulse through Toolkit, including its pre/CSS/layout/post phases,
+     * bounds and synchronization (OpenJFX 21, Scene.ScenePulseListener.pulse()). A stageless Scene's real framework
+     * listener is temporarily registered, not invoked here; an existing registration is retained. No production
+     * callback is selected. The toolkit dispatcher also pulses any already registered scenes in this JVM.
+     * All registration, repeated clean CSS, dispatch and sync are inside passes()'s layout stopwatch.
+     */
+    private static void scenePulse(Scene sc) throws ReflectiveOperationException {
+        com.sun.javafx.tk.Toolkit tk = com.sun.javafx.tk.Toolkit.getToolkit();
+        tk.checkFxUserThread();
+        if (scenePulseListener == null) {
+            java.lang.reflect.Field listener = Scene.class.getDeclaredField("scenePulseListener");
+            java.lang.reflect.Field registered = com.sun.javafx.tk.Toolkit.class.getDeclaredField("scenePulseListeners");
+            listener.setAccessible(true);
+            registered.setAccessible(true);
+            scenePulseListener = listener;
+            registeredScenePulseListeners = registered;
+        }
+        Object actual = scenePulseListener.get(sc);
+        if (!(actual instanceof com.sun.javafx.tk.TKPulseListener listener))
+            throw new IllegalStateException("Scene has no framework pulse listener");
+        boolean registered;
+        synchronized (tk) {
+            Object registrations = registeredScenePulseListeners.get(tk);
+            if (!(registrations instanceof java.util.Map<?, ?> map))
+                throw new IllegalStateException("Toolkit has no Scene pulse registry");
+            registered = map.containsKey(listener);
+        }
+        boolean ours = false;
+        Throwable failed = null;
+        try {
+            if (!registered) {
+                tk.addSceneTkPulseListener(listener);
+                ours = true;
+            }
+            tk.firePulse();
+        } catch (RuntimeException | Error e) {
+            failed = e;
+            throw e;
+        } finally {
+            if (ours) try {
+                tk.removeSceneTkPulseListener(listener);
+            } catch (RuntimeException | Error cleanup) {
+                if (failed != null) failed.addSuppressed(cleanup);
+                else throw cleanup;
+            }
+        }
+    }
 
     /**
      * The scene's CSS and layout, as a frame's pulse runs them (Scene.doCSSPass and doLayoutPass,
-     * which touch only what is dirty): {CSS ms, layout ms}. Where the toolkit will not open them,
-     * the public applyCss() and layout() instead, which restyle every node and so cost more.
+     * which touch only what is dirty), followed by its full Scene/Toolkit lifecycle: {CSS ms, layout ms}.
+     * The lifecycle replaces the separate layout call; its repeated CSS, pre/post listeners, bounds and sync,
+     * including dispatch/registration, are charged to layout. If the CSS method cannot open, applyCss() costs more;
+     * a framework lifecycle that cannot open fails rather than silently skipping its work.
      */
     public double[] passes() throws Exception {
         return passes(scene, column);
@@ -5141,9 +5193,7 @@ public final class KeptBench {
         try {
             if (doCSSPass == null) {
                 doCSSPass = Scene.class.getDeclaredMethod("doCSSPass");
-                doLayoutPass = Scene.class.getDeclaredMethod("doLayoutPass");
                 doCSSPass.setAccessible(true);
-                doLayoutPass.setAccessible(true);
             }
             pulse = true;
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -5152,8 +5202,7 @@ public final class KeptBench {
         if (pulse) doCSSPass.invoke(sc);
         else root.applyCss();
         long b = System.nanoTime();
-        if (pulse) doLayoutPass.invoke(sc);
-        else root.layout();
+        scenePulse(sc);
         long c = System.nanoTime();
         return new double[]{(b - a) / 1e6, (c - b) / 1e6};
     }

@@ -594,6 +594,52 @@ word assertion and 1.5 px tolerance while proving a faithful bench phase.
 The archive contains complete words, ancestor clips, ownership and put
 receipts, not only the reduced report. No known-red row is added.
 
+★10 — Complete the bench's framework lifecycle rather than changing production
+from the stageless failure. OpenJFX 21's actual Scene pulse supports a null
+peer and runs pre-listeners, CSS, layout, post-listeners, bounds and sync.
+Temporarily register the bench Scene's own framework listener with Toolkit
+and dispatch its complete pulse in place of the separate manual layout call.
+Preserve an existing registration; remove only a registration this call owns,
+including on failure. Fail visibly if the lifecycle cannot run. This chooses
+neither a production callback nor a direct Kept restoration. A shown Stage
+would introduce focus, window and asynchronous frame changes throughout the
+benchmark; keep that independent native path as a control instead.
+
+Sources: [OpenJFX 21 Scene](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.graphics/src/main/java/javafx/scene/Scene.java),
+[Toolkit dispatcher](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.graphics/src/main/java/com/sun/javafx/tk/Toolkit.java),
+and the public [post-layout listener contract](https://openjfx.io/javadoc/21/javafx.graphics/javafx/scene/Scene.html#addPostLayoutPulseListener(java.lang.Runnable)).
+The original CSS measurement remains; the complete pulse replaces layout,
+with repeated clean CSS, registration, dispatch, post-layout, bounds and sync
+all charged to measured layout time. No stopwatch exclusion or budget change.
+Dispatch may also pulse other registered Scenes in the same JVM; record that
+cost rather than silently omitting framework work.
+
+Helper turn 34 runs the isolated candidate and original pipeline on the same
+constant-height fixture. Content height 1112 and nested height 128 stay equal;
+the same unique, clip-visible label moves from content y384 to y480. Original
+passes leave scroll 360 and move screen y24 to y120: the existing independent
+1.5 px word law is red by 96 px. Corrected passes advance scroll to 456 and
+keep screen and actual viewport y24, with no loss. Both take the same three
+passes under the original ten-max/two-quiet rule. A shown offscreen native
+Stage with public requestNextPulse/post-layout barriers makes the same move,
+holds y24, and uses no manual layout or reflected dispatch after the reorder.
+Its viewport is 254.4 rather than the stageless arm's 254 under native scaling;
+each arm's viewport remains constant, and neither tolerance changes.
+
+All 32 driver assertions pass: native ancestor/clip visibility, PRE/layout/POST
+ordering, absent-registration cleanup, preservation of prior registration,
+propagation and cleanup on a thrown post listener, and deferred listener
+additions. Controlled post work of 3.0627 ms is inside measured layout
+3.2489 ms (CSS 0.0065 ms); these are timing-inclusion diagnostics, not hard
+performance acceptance. Captured javac PID 29780 exits 0 at 59.5423% committed;
+the single proof JVM 38260 exits 0 at 55.3028%, JavaFX 21+31 on native Windows.
+Both and their guard shells end, with zero owned Stages left. Receipts and
+invocation manifests are in helper `target/KAN1-pulse-lifecycle-6d013a027`.
+The reviewed one-file patch SHA256 is
+`a60238766073c1441b525e971c6ded6b4a25245157120b09582d0d0c5949e8a5`.
+Adopt it for root compilation; permanent controls, the full original Kept
+history and final hard timing still follow. Production Kept is unchanged.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
