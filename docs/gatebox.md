@@ -187,6 +187,24 @@ dependency at 90 s and was never retried. The box sat up but unreachable for
   stability question (EXPO memory or the BIOS), for Jerus. Count: 1
   (2026-12-10 06:57, under an 80).
 
+**The Wi-Fi watchdog** (since 2026-12-10 10:59; Jerus: "if 1h without wifi
+then it reboots"): `/usr/local/sbin/wifi-watchdog`, run by
+`wifi-watchdog.service`, enabled at boot. Its source and installer are in
+`~/wifi-watchdog` on the box, and its log is `journalctl -t wifi-watchdog`.
+It checks the router once a minute and, when the router stops answering:
+
+- at 5 min, and again at 15, restarts the Wi-Fi. If the card is missing, as on
+  12-10, it re-plugs it in software (removes PCIe port 0000:03:0b.0, then
+  rescans);
+- at 60 min, reboots, at most once an hour;
+- after 3 reboots in a row with no network, waits 6 h between reboots.
+
+What it means here: a router outage longer than an hour reboots the box and
+kills whatever ran there (a night, an ensemble, a gate). A box that comes back
+by itself after an hour has most likely been through it, and its log says
+which step worked. A card that does not come back even after the reboot still
+needs the 30 s unplug at the wall.
+
 ## Where the figures are
 
 They are on the box in `~/overnight`, not in the repository: `run.log`, `temps.log`,
