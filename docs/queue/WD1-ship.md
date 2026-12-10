@@ -13,4 +13,4 @@ PW4 still needs uranium's good, source/price and nuclear fuel chain on the rebak
 FM2 still follows EP1b: the spot's styled money, CLDR/pre-ISO table and starting-level twin check remain its work.
 
 ## known-reds
-PriceLevelCheck | --twin-town: the twins part only where rounding parts two cities of one level (month 65: 0 same-level pairs and 1 across) | CKT1 | 2026-12-10 | Existing PLT1 credit-buffer cancellation/onset-comparison class; unchanged credit methods, exact replay/reload; prior main trace in LP1-notes.
+PriceLevelCheck | --twin-town: the twins part only where rounding parts two cities of one level (month 65: 0 same-level pairs and 1 across) | CKT1 | 2026-12-10 | Existing PLT1 credit-buffer cancellation/onset-comparison class; unchanged credit methods, exact replay/reload; prior main trace in docs/queue/LP1-notes.md.
