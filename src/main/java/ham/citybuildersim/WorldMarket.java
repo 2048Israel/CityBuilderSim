@@ -1306,7 +1306,8 @@ public final class WorldMarket {
 
     /** One solve's scratch, sized for n nations: reused across goods, never kept. */
     static final class Work {
-        final double[] u, a, phi, h, x, g, lnMake;
+        final double[] u, a, phi, h, x, g, lnMake, clearing;
+        final boolean[] spendingFloor;
         final Accel accel;
         /** The plain step from the last pass whose error was a number, and whether there is one: what the guard puts back (see solve). */
         double[] good;
@@ -1320,6 +1321,8 @@ public final class WorldMarket {
             phi = new double[n];
             h = new double[n];
             lnMake = new double[n];
+            clearing = new double[n];
+            spendingFloor = new boolean[n];
             x = new double[n + 1];
             g = new double[n + 1];
             accel = new Accel(n + 1);
@@ -1403,6 +1406,7 @@ public final class WorldMarket {
                 double receipts = physicalCarve ? t.received(j, a, phat, 0) : 0;
                 double removal = c > 0 ? t.sellerValues ? c * t.d0[j] / receipts : c * exp(-rho * lp) : 0;
                 h[j] = c > 0 ? Math.max(e1 - removal, RESOLVE_FLOOR * e1) : e1;
+                work.spendingFloor[j] = c > 0 && e1 - removal <= RESOLVE_FLOOR * e1;
                 if (physicalCarve) { before[j] = e1; removed[j] = removal; received[j] = receipts; }
             }
             // every maker's sales over its supply (in logs), the others' sales held, and the step that clears it
@@ -1413,6 +1417,7 @@ public final class WorldMarket {
                 for (int q = t.sStart[i]; q < t.sStart[i + 1]; q++) rr += t.sX[q] * h[t.sBuyer[q]];
                 double own = t.ownX[i] * h[i], tot = rr + own;
                 double f0 = log(tot) - lnMake[k] - lnLambda - coef * u[i];
+                work.clearing[i] = f0;
                 fMax = Math.max(fMax, f0);
                 fMin = Math.min(fMin, f0);
                 // Newton on the maker's own log price: sales over supply falls with it by coef, less the part of its own sales that its own price lifts
@@ -1883,17 +1888,27 @@ public final class WorldMarket {
             return true;
         }
 
-        /** Follow the implicit physical clearing derivative through each buyer's actual cheapest supplier. */
-        double[][] routeJacobian(Fill f, SaleReply r, double x) {
+        /** Every maker's price derivative follows the same physical clearing equations. */
+        double[][] routeMakerJacobian(Fill f, SaleReply r, double x) {
             PhysicalSystem system = physicalSystem(t, r.phat, growth, r.tonnes);
-            int mk = t.makers.length; double[][] answer = new double[mk][f.ns]; int[] index = new int[n];
-            for (int k = 0; k < mk; k++) { index[t.makers[k]] = k;
+            int mk = t.makers.length; double[][] answer = new double[mk][f.ns];
+            for (int k = 0; k < mk; k++) {
                 for (int l = 0; l < f.ns; l++) answer[k][l] = x * system.tonnes[k][f.sBuyer[l]];
             }
             if (!routeLinear(system.price, answer)) return null;
+            for (int k = 0; k < mk; k++) { int i = t.makers[k];
+                for (int l = 0; l < f.ns; l++) answer[k][l] *= t.v[i] * r.phat[i];
+            }
+            return answer;
+        }
+
+        /** Follow the implicit physical clearing derivative through each buyer's actual cheapest supplier. */
+        double[][] routeJacobian(Fill f, SaleReply r, double x) {
+            double[][] answer = routeMakerJacobian(f, r, x); if (answer == null) return null;
+            int[] index = new int[n]; for (int k = 0; k < t.makers.length; k++) index[t.makers[k]] = k;
             double[][] result = new double[f.ns][f.ns];
             for (int k = 0; k < f.ns; k++) { int i = r.supplier[f.sBuyer[k]], row = index[i];
-                for (int l = 0; l < f.ns; l++) result[k][l] = t.v[i] * r.phat[i] * answer[row][l];
+                System.arraycopy(answer[row], 0, result[k], 0, f.ns);
             }
             return result;
         }
@@ -2771,7 +2786,9 @@ public final class WorldMarket {
     /* ----- the city's month: the fills and the band ----- */
 
     /** Raw independent physical perturbations for the harness's assembled route-Jacobian check. */
-    record RouteDirection(double[] analytic, double[] base, double[] plus, double[] minus, int[] supplier, int[] plusSupplier, int[] minusSupplier, int[] buyers, double h) { }
+    record RouteState(Traded traded, double[] growth, double[] supplyGrowth, double lambda, double[] tonnes, double[] phat, int first, int second) { }
+    record RouteDirection(double[] analytic, double[] base, double[] plus, double[] minus, int[] supplier, int[] plusSupplier, int[] minusSupplier, int[] buyers, double h,
+                          RouteState state, double[] plusPhat, double[] minusPhat, double[] makerSlope, double[] envelopePlus, double[] envelopeMinus, double[] envelopeErrorBound) { }
 
     RouteDirection routeDirection(int gi, double x) {
         refill(); Fill f = fills[gi]; SaleReply r = f.response(x); if (r == null) return null;
@@ -2783,11 +2800,40 @@ public final class WorldMarket {
         if (second < 0 || !(next > 0)) return null;
         double h = next * 1e-4; int i = f.sBuyer[first], k = f.sBuyer[second];
         double[] up = r.tonnes.clone(), down = r.tonnes.clone(); up[i] += h; up[k] -= h; down[i] -= h; down[k] += h;
-        SaleReply plus = f.kernel.solve(up), minus = f.kernel.solve(down); double[][] jacobian = f.kernel.routeJacobian(f, r, x);
+        SaleReply plus = f.kernel.solve(up), minus = f.kernel.solve(down); double[][] jacobian = f.kernel.routeMakerJacobian(f, r, x);
         if (jacobian == null) return null;
-        double[] analytic = new double[base.n];
-        for (int row = 0; row < f.ns; row++) analytic[f.sBuyer[row]] = (jacobian[row][first] - jacobian[row][second]) / x;
-        return new RouteDirection(analytic, r.buyer, plus.buyer, minus.buyer, r.supplier, plus.supplier, minus.supplier, f.sBuyer.clone(), h);
+        double[] analytic = new double[base.n], makerSlope = new double[base.n], envelopePlus = new double[base.n], envelopeMinus = new double[base.n], bound = new double[base.n];
+        for (int row = 0; row < f.kernel.t.makers.length; row++) makerSlope[f.kernel.t.makers[row]] = (jacobian[row][first] - jacobian[row][second]) / x;
+        for (int j : f.kernel.t.users) {
+            analytic[j] = makerSlope[r.supplier[j]]; double before = Double.POSITIVE_INFINITY, p = before, m = before, error = 0;
+            for (int supplier : f.kernel.t.makers) {
+                double offer = f.kernel.t.v[supplier] * r.phat[supplier] + f.kernel.phi * f.kernel.fp[supplier * base.n + j];
+                before = Math.min(before, offer); p = Math.min(p, offer + h * makerSlope[supplier]); m = Math.min(m, offer - h * makerSlope[supplier]);
+                error = Math.max(error, Math.abs(f.kernel.t.v[supplier] * (plus.phat[supplier] - r.phat[supplier]) - h * makerSlope[supplier]));
+                error = Math.max(error, Math.abs(f.kernel.t.v[supplier] * (minus.phat[supplier] - r.phat[supplier]) + h * makerSlope[supplier]));
+            }
+            envelopePlus[j] = p + (r.buyer[j] - before); envelopeMinus[j] = m + (r.buyer[j] - before); bound[j] = error;
+        }
+        return new RouteDirection(analytic, r.buyer, plus.buyer, minus.buyer, r.supplier, plus.supplier, minus.supplier, f.kernel.t.users.clone(), h,
+                new RouteState(f.kernel.t, f.kernel.growth.clone(), f.kernel.supplyGrowth == null ? null : f.kernel.supplyGrowth.clone(), f.kernel.lambda,
+                        r.tonnes.clone(), r.phat.clone(), i, k), plus.phat, minus.phat, makerSlope, envelopePlus, envelopeMinus, bound);
+    }
+
+    /** Compare the January-compressed candidates with every physical destination at exactly the same response. */
+    record RouteCoverage(int candidates, int users, int bestExcluded, double excludedBid, double leastServed, double bestAvailable, double subsetGap, double allGap) { }
+
+    RouteCoverage routeCoverage(int gi, double x) {
+        refill(); Fill f = fills[gi]; SaleReply r = f.response(x); if (r == null) return null;
+        SaleKernel k = f.kernel; boolean[] included = new boolean[base.n]; for (int j : f.sBuyer) included[j] = true;
+        int omitted = -1; double best = Double.NEGATIVE_INFINITY, low = Double.POSITIVE_INFINITY, available = Double.NEGATIVE_INFINITY, scale = 0;
+        double[] bid = new double[k.t.users.length], q = new double[bid.length], cap = new double[bid.length];
+        for (int row = 0; row < bid.length; row++) {
+            int j = k.t.users[row]; bid[row] = r.buyer[j] - k.phi * k.fc[j]; q[row] = r.tonnes[j]; cap[row] = k.demand[j];
+            if (!included[j] && cap[row] > q[row] && bid[row] > best) { best = bid[row]; omitted = j; }
+            if (included[j] && cap[row] > q[row]) available = Math.max(available, bid[row]);
+            if (q[row] > 0) low = Math.min(low, bid[row]); scale += q[row] / x * Math.abs(r.buyer[j]);
+        }
+        return new RouteCoverage(f.ns, k.t.users.length, omitted + 1, best, low, available, k.routingResidual(f, r, x), routingGap(bid, q, cap, x, scale));
     }
 
     /** The routing law for every modeled good, including ones without a public currency-scaled Curve. */

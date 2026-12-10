@@ -1265,27 +1265,104 @@ public class WorldMarketCheck {
 
     /** Check the assembled inverse, supplier selection and physical-quantity scaling against fresh kernel solves. */
     static void routeDirectionalDerivatives(Scope sc, WorldMarket m) {
-        Tally derivatives = new Tally(), mutations = new Tally();
+        Tally derivatives = new Tally(), makers = new Tally(), envelopes = new Tally(), bounds = new Tally(), mutations = new Tally(), omitted = new Tally();
         for (Good good : new Good[]{Good.SAWLOGS, Good.DAIRY_EGGS, Good.ACID}) for (double share : new double[]{.01, .1}) {
             int gi = m.indexOf(good); WorldMarket.RouteDirection d = m.routeDirection(gi, share * m.worldUse(gi));
             if (d == null) continue;
-            double error = 0, flipped = 0, norm = 0; int stable = 0;
-            for (int j : d.buyers()) if (Double.isFinite(d.base()[j])) {
-                double fd;
-                if (d.supplier()[j] == d.plusSupplier()[j] && d.supplier()[j] == d.minusSupplier()[j]) fd = (d.plus()[j] - d.minus()[j]) / (2*d.h());
-                else if (d.supplier()[j] == d.plusSupplier()[j]) fd = (d.plus()[j] - d.base()[j]) / d.h();
-                else if (d.supplier()[j] == d.minusSupplier()[j]) fd = (d.base()[j] - d.minus()[j]) / d.h();
-                else continue;
-                double a = d.analytic()[j]; error += (a-fd)*(a-fd); flipped += (a+fd)*(a+fd); norm += fd*fd; stable++;
+            if (share == .1 && good != Good.DAIRY_EGGS) currentPhysicalDerivatives(sc, m, good, gi, d);
+            double error = 0, flipped = 0, norm = 0, makerError = 0, makerNorm = 0, envelopeError = 0, envelopeNorm = 0, omittedError = 0; int switches = 0; boolean bounded = true, noncandidate = false;
+            WorldMarket.Traded t = d.state().traded();
+            boolean[] candidate = new boolean[t.n]; for (double[] row : m.sellSide(gi)) candidate[(int)row[0]-1] = true;
+            for (int i : t.makers) {
+                double fd = t.v[i] * (d.plusPhat()[i] - d.minusPhat()[i]) / (2*d.h()), a = d.makerSlope()[i];
+                makerError += (a-fd)*(a-fd); makerNorm += fd*fd;
             }
-            double relative = Math.sqrt(error / norm), mutant = Math.sqrt(flipped / norm); int count = stable;
-            derivatives.see(stable > 0 && norm > 0 && relative < 5e-4, () -> good + " " + share + " assembled dnet/dq relative error " + relative + " over " + count + " stable buyers");
+            for (int j : d.buyers()) {
+                int i = d.supplier()[j]; double fd = t.v[i] * (d.plusPhat()[i] - d.minusPhat()[i]) / (2*d.h());
+                double a = d.analytic()[j]; error += (a-fd)*(a-fd); flipped += (a+fd)*(a+fd); norm += fd*fd;
+                double missing = candidate[j] ? a : 0; omittedError += (missing-fd)*(missing-fd); noncandidate |= !candidate[j];
+                if (i != d.plusSupplier()[j] || i != d.minusSupplier()[j]) switches++;
+                double plus = (d.plus()[j]-d.base()[j])/d.h(), minus = (d.base()[j]-d.minus()[j])/d.h();
+                double pa = (d.envelopePlus()[j]-d.base()[j])/d.h(), ma = (d.base()[j]-d.envelopeMinus()[j])/d.h();
+                envelopeError += (pa-plus)*(pa-plus) + (ma-minus)*(ma-minus); envelopeNorm += plus*plus + minus*minus;
+                double roundoff = 64 * Math.ulp(Math.max(Math.abs(d.base()[j]), Math.max(Math.abs(d.plus()[j]), Math.abs(d.minus()[j]))));
+                bounded &= Math.abs(d.plus()[j]-d.envelopePlus()[j]) <= d.envelopeErrorBound()[j] + roundoff
+                        && Math.abs(d.minus()[j]-d.envelopeMinus()[j]) <= d.envelopeErrorBound()[j] + roundoff;
+            }
+            double relative = Math.sqrt(error / norm), makerRelative = Math.sqrt(makerError/makerNorm), envelopeRelative = Math.sqrt(envelopeError/envelopeNorm), mutant = Math.sqrt(flipped / norm);
+            derivatives.see(norm > 0 && relative < 5e-4, () -> good + " " + share + " same-supplier dnet/dq relative error " + relative);
+            makers.see(makerNorm > 0 && makerRelative < 5e-4, () -> good + " " + share + " all-maker price derivative relative error " + makerRelative);
+            envelopes.see(envelopeNorm > 0 && envelopeRelative < 5e-4, () -> good + " " + share + " min-envelope directional error " + envelopeRelative);
+            bounds.see(bounded, () -> good + " " + share + " minimum amplified the largest individual offer error");
             mutations.see(mutant > .1, () -> good + " " + share + " reversed-sign route derivative passed");
-            out.println("ROUTE_DERIVATIVE " + sc.name + " " + good + " " + share + " error=" + relative + " mutant=" + mutant + " stable=" + stable + " h=" + d.h());
+            if (noncandidate) { double missingRelative = Math.sqrt(omittedError/norm);
+                omitted.see(missingRelative > 5e-4, () -> good + " " + share + " missing noncandidate price derivatives passed at " + missingRelative);
+                out.println("OMITTED_ROUTE_ROWS " + sc.name + " " + good + " " + share + " error=" + missingRelative);
+            }
+            out.println("ROUTE_DERIVATIVE " + sc.name + " " + good + " " + share + " error=" + relative + " allMakers=" + makerRelative + " envelope=" + envelopeRelative
+                    + " mutant=" + mutant + " buyers=" + d.buyers().length + " switches=" + switches + " h=" + d.h());
         }
         assertTrue("assembled route-derivative checks exercise at least one interior pair", derivatives.n > 0);
-        tally("assembled current-source dnet/dq matches independent conserving physical perturbations", derivatives);
+        tally("assembled current-source dnet/dq matches the same supplier's independently perturbed quote for every buyer", derivatives);
+        tally("assembled prices of every maker match independent conserving physical perturbations", makers);
+        tally("all buyers' min-offer envelopes match affine offer directions, including supplier changes", envelopes);
+        tally("the min-offer envelope never amplifies the largest individual offer error", bounds);
         tally("reversed-sign assembled route-derivative mutations fail independent perturbations", mutations);
+        assertTrue("assembled derivative coverage includes buyers omitted by January's compression", omitted.n > 0);
+        tally("omitting noncandidate price derivatives fails the independent all-buyer proof", omitted);
+    }
+
+    /** Evaluate the exact production pass at a supplied state; the loose stop must leave that state uniterated. */
+    static WorldMarket.Work productionResidual(WorldMarket.RouteState state, double[] ph, double[] tonnes) {
+        WorldMarket.Traded t = state.traded(); double[] carve = new double[t.n];
+        for (int j : t.users) carve[j] = tonnes[j] / t.d0[j];
+        WorldMarket.Work work = new WorldMarket.Work(t.n);
+        int passes = WorldMarket.solve(t, state.growth(), state.supplyGrowth(), carve, false, 1, .25,
+                ph.clone(), new double[]{state.lambda()}, 0, work);
+        if (passes != 0) throw new IllegalStateException("residual probe iterated away from its supplied state");
+        return work;
+    }
+
+    /** Both Jacobian blocks are checked against the actual production pass at a routed state. */
+    static void currentPhysicalDerivatives(Scope sc, WorldMarket m, Good good, int gi, WorldMarket.RouteDirection first) {
+        WorldMarket.RouteState s = first.state(); WorldMarket.Traded t = s.traded();
+        WorldMarket.Work base = productionResidual(s, s.phat(), s.tonnes());
+        double residualError = 0; int duplicates = 0;
+        for (int j : t.users) { boolean[] seen = new boolean[t.n];
+            for (int k = t.bStart[j]; k < t.bStart[j+1]; k++) { if (seen[t.bMaker[k]]) duplicates++; seen[t.bMaker[k]] = true; }
+        }
+        for (int i : t.makers) {
+            double reconstructed = carvedResidual(sc.data, t, i, s.phat(), s.growth(), s.tonnes())
+                    - Math.log(t.make[i] * (s.supplyGrowth() == null ? s.growth()[i] : s.supplyGrowth()[i])) - Math.log(s.lambda());
+            residualError = Math.max(residualError, Math.abs(reconstructed - base.clearing[i]));
+        }
+        WorldMarket.PhysicalSystem system = WorldMarket.physicalSystem(t, s.phat(), s.growth(), s.tonnes());
+        double ae = 0, an = 0, be = 0, bn = 0, maxA = 0; int floorChanges = 0;
+        for (int col = 0; col < t.makers.length; col++) {
+            int k = t.makers[col]; double[] up = s.phat().clone(), down = s.phat().clone(); double h = 1e-6;
+            up[k] *= Math.exp(h); down[k] *= Math.exp(-h);
+            WorldMarket.Work u = productionResidual(s, up, s.tonnes()), d = productionResidual(s, down, s.tonnes());
+            for (int j : t.users) if (u.spendingFloor[j] != d.spendingFloor[j]) floorChanges++;
+            for (int row = 0; row < t.makers.length; row++) { int i = t.makers[row];
+                double fd = (u.clearing[i] - d.clearing[i]) / (2*h), a = system.price()[row][col];
+                ae += (a-fd)*(a-fd); an += fd*fd; maxA = Math.max(maxA, Math.abs(a-fd));
+            }
+        }
+        for (int j : new int[]{s.first(), s.second()}) {
+            double h = Math.min(s.tonnes()[j], m.demand(gi, j + 1) - s.tonnes()[j]) * 1e-5;
+            double[] up = s.tonnes().clone(), down = s.tonnes().clone(); up[j] += h; down[j] -= h;
+            WorldMarket.Work u = productionResidual(s, s.phat(), up), d = productionResidual(s, s.phat(), down);
+            for (int row = 0; row < t.makers.length; row++) { int i = t.makers[row];
+                double fd = (u.clearing[i] - d.clearing[i]) / (2*h), a = -system.tonnes()[row][j];
+                be += (a-fd)*(a-fd); bn += fd*fd;
+            }
+        }
+        out.println("PRODUCTION_JAC " + sc.name + " " + good + " residual=" + base.worst + " independentF=" + residualError
+                + " duplicatePairs=" + duplicates + " Arel=" + Math.sqrt(ae/an) + " Amax=" + maxA + " Brel=" + Math.sqrt(be/bn) + " floorFDchanges=" + floorChanges);
+        assertTrue("actual production solve clears at the derivative state: " + sc.name + " " + good, base.worst <= WorldMarket.SALE_SOLVE_TOL);
+        assertTrue("independent residual equals the actual production residual: " + sc.name + " " + good, residualError < 1e-11);
+        assertTrue("same-state physical A matches actual production residual differences: " + sc.name + " " + good, Math.sqrt(ae/an) < 2e-6 && floorChanges == 0);
+        assertTrue("same-state physical B matches actual production residual differences: " + sc.name + " " + good, Math.sqrt(be/bn) < 2e-6);
     }
 
     /** An independent two-buyer transfer formula exposes the old best-offer score's missing receiver capacity. */
@@ -1312,7 +1389,8 @@ public class WorldMarketCheck {
     }
 
     static void targetResponse(Scope sc) {
-        WorldMarket m = sc.market(Nations.Path.HISTORICAL, BASE_SEED); m.solveYear(2007); physicalCarveDerivatives(sc, m); competitiveGapLaw();
+        WorldMarket m = sc.market(Nations.Path.HISTORICAL, BASE_SEED); m.solveYear(2007);
+        physicalCarveDerivatives(sc, m); competitiveGapLaw();
         for (Good g : new Good[]{Good.IRON, Good.SAWLOGS, Good.DAIRY_EGGS, Good.ACID}) {
             WorldMarket.Curve c = m.curve(g); double prev = Double.POSITIVE_INFINITY;
             for (double share : new double[]{0, 1e-24, .0001, .001, .01, .1, .5}) {
@@ -1322,6 +1400,7 @@ public class WorldMarketCheck {
                 for (WorldMarket.Curve.Sink b : c.sinksAt(x)) if(q[b.buyer()-1]>0) {low=Math.min(low,b.netback()); high=Math.max(high,b.netback());}
                 out.println("TARGET " + sc.name + " " + g + " " + share + " floor " + f + " before " + c.netAt(x) + " actual " + c.levelAt(x) + " range " + low + ".." + high + " residual " + c.routingResidualAt(x) + " routePasses " + c.routingPassesAt(x) + " stalled " + c.routingStalledAt(x) + " allocated " + total + "/" + x);
                 if (x > 0 && x <= c.saleCapacityUnits()) {
+                    out.println("ROUTE_COVERAGE " + sc.name + " " + g + " " + share + " " + m.routeCoverage(m.indexOf(g), share * m.worldUse(m.indexOf(g))));
                     double best = Double.NEGATIVE_INFINITY, price = 0, old = 0;
                     for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) { double take = q[sink.buyer()-1]; price += take / x * Math.abs(sink.buyerPrice()); if (take < sink.capUnits() * (1-WorldMarket.SALE_ROUTE_TOL)) best = Math.max(best, sink.netback()); }
                     for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) old += q[sink.buyer()-1] / x * Math.max(0,best-sink.netback()) / price;
