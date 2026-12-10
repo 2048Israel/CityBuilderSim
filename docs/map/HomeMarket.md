@@ -1,6 +1,6 @@
 # HomeMarket.java - 3,049 lines · 210 methods · 32 constants · model
 
-`ham/citybuildersim/HomeMarket.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomeMarket.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
 
 > The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a
 > defaulter) list each month, at what price, to whom it closes, and who is paid what when it does. Every figure is an
