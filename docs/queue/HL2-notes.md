@@ -115,7 +115,41 @@ figures. LongPlaytest's own run passed on both (900 months, "All checks passed")
 
 ## The checks
 
-(filled at mends)
+- `./batch-check.sh --fast` green (compile, maps, Stale 0 firm).
+- Named, on the laptop (the gate box did not answer): BankCheck, HouseholdFlowCheck, CardCheck and
+  BuildCardCheck, SectorStatementCheck, SaveFileCheck, HousingMarketCheck, HousingChoiceCheck,
+  HousingDoorCheck, HomeMarketCheck, HouseholdStageCheck, OutsideCheck, BondCheck, CapitalGainsCheck,
+  DenominationCheck, StaleCheck, BankRulesCheck, BusinessServicesCheck, CarCheck, LargeExposureCheck,
+  PublicLicenceCheck, ScaleCheck, ShortSellingCheck, Forms1900Check, HoldersCheck, FundCheck,
+  ExchangeCheck and DebtExchangeCheck, ParkingCheck, EducationCheck, HomePowerCheck: green but two.
+  - **EducationCheck**, "the tiers' wages go to the rows that hold households, every cent of what the
+    tiers were owed" (TG2's stray wages): owed was the live fill, the public posts struck again, which
+    is HL1's `PublicWagesRestruck`, money made. Checked against reality: a payroll is paid as the
+    employer paid it, and a post filled after the pay run is paid at the next. Restated to "every cent
+    of what the payers paid them": the live fill with the public part as the last strike paid it
+    (`getHandOnPublicPay()`). Green; the row was handed 615.96 of the 729.79 the live fill read.
+  - **HomePowerCheck** 11 (i), "played to the month it opens, a House more stands": main's build
+    quote, exposed by HL2's path, passed by name (contract rule 3) with a known-reds row naming BTL1.
+    Traced by a helper on both trees: the trees part at month 3-5 (a 0.80 credit note on Retail, then
+    bankruptcies 0.1085 on main against 0.0014 on HL2 at m5, five to ten times fewer through 1930); by
+    1930 the village has 4,243 people to main's 2,063 and 622 Houses to 804, and its repairs take
+    729.8 of the builders' 730 points. The card quotes the House at one month on the crews at every
+    post (752 points for sites); the month's sites get today's crews less the repairs, none, and it
+    opens at m363. A fixture that waited for crews to spare (52 points at m369) did not hold: a
+    Boutique ordered the next month shared m370's 55 points by weight and the House opened at m371.
+    No House was removed on either tree. Filed in BTL1's brief, SW5's area (the quote and the opening
+    must agree); the fixture is unchanged.
+  - **ScaleCheck**'s known red queued to HL2 ("...savings: the copy is K times the city's within
+    0.0160") is green on HL2: worst 1.58e-3. Its cause was income and rent handed to cells too small to
+    settle, then bankruptcies at K = 10,000 and none at K = 10; on HL2 the copies agree (not traced further).
+- `LongPlaytest`: its own run to month 900 on seeds 0 and 1 passed whole ("All checks passed"), the
+  new assertions included (own nought, the chain, the bond records), on the model before the fuel
+  duty's carrier (nought at the default dial). Section 17's eight caused months: green (a driver
+  running `MoneyFixtures.causedMonths()`). The 2,400-month run is the dry run's.
+
+The early city moves most: HomePowerCheck's 1900 village has five to ten times fewer
+bankruptcies than main's through 1930, and twice its people by then. The brief's "nine in ten" was HL1's
+city; on today's long-run cities the covered share is a third to two fifths. The ensemble reads both.
 
 ## For the manual
 
