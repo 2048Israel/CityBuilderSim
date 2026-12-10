@@ -189,6 +189,38 @@ public final class FundView {
                 0, 0, "The city's bank", 0, -1);
     }
 
+    /* ----- the bank's loans for sale, and the player's hand on them (LP4) ----- */
+
+    /**
+     * One kind of the bank's loan packages as the Fund page's desk reads it: the month's sale (what the bank offered of its new loans, the balance the
+     * fund bought and the last price it paid per 100, 0 where it bought none, and the balance investors abroad bought), what the fund holds of the
+     * kind at par, and the player's order of the kind waiting for the next month's sale.
+     */
+    public record PackageKind(LoanPackage.Kind kind, double offered, double fundBought, double fundPrice, double abroadBought, double held, double order) {}
+
+    /**
+     * The desk (LP4): each kind in LoanPackage.Kind's order (insured, uninsured, cards); the room the rule has for insured packages
+     * (LoanPackage.Book.fundRoom()) on the fund's worth, the share of its worth the rule holds them to (LoanPackage.FUND_SHARE), and that worth;
+     * the order of any kind still waiting (LP1's, a harness's or an older save's); and the cash a new order may hold (Game.fundCashFree()).
+     */
+    public record PackageDesk(List<PackageKind> kinds, double room, double ruleShare, double worth, double anyOrder, double cashFree) {
+        /** The kind's row. */
+        public PackageKind of(LoanPackage.Kind kind) { return kinds.get(kind.ordinal()); }
+    }
+
+    /** The desk as the fund and the bank's book stand: every figure their own getters', none added up here but the rule's room, which the book works out. */
+    public static PackageDesk packageDesk(Game g) {
+        LoanPackage.Book b = g.getBank().packages();
+        TreasuryFund f = g.getFund();
+        List<PackageKind> kinds = new ArrayList<>();
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) {
+            kinds.add(new PackageKind(k, b.offered(k), b.soldTo(k, LoanPackage.Buyer.FUND), b.lastPrice(k, LoanPackage.Buyer.FUND),
+                    b.soldTo(k, LoanPackage.Buyer.ABROAD), b.heldBy(LoanPackage.Buyer.FUND, k), f.getPackageOrder(k)));
+        }
+        double worth = g.fundValue();
+        return new PackageDesk(List.copyOf(kinds), b.fundRoom(worth), LoanPackage.FUND_SHARE, worth, f.getPackageOrder(), g.fundCashFree());
+    }
+
     /** The par a failure cancelled, every resolution together. */
     static double preferredCancelled(TreasuryFund f) {
         double t = 0;
