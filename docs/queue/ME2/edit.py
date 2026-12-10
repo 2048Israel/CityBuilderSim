@@ -49,7 +49,7 @@ class Page(HTMLParser):
     def __init__(self, strict=False):
         super().__init__(convert_charrefs=False)
         self.strict = strict
-        self.stack, self.ids, self.links = [], [], []
+        self.stack, self.ids, self.links, self.resources = [], [], [], []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -57,6 +57,10 @@ class Page(HTMLParser):
             self.ids.append(attrs["id"])
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
+        for attr in ("href", "src"):
+            if tag != "a" and attr in attrs:
+                self.resources.append((tag, attr, attrs[attr]))
+        require(tag != "script", "scripts are not part of this edition")
         if self.strict and tag not in VOID:
             self.stack.append(tag)
 
@@ -87,6 +91,7 @@ def check(page, baseline, additions):
     require(not dead, f"dead internal links: {dead}")
     outside = lambda p: set(link for link in p.links if not link.startswith("#"))
     require(outside(parsed) == outside(before), "external links changed")
+    require(parsed.resources == before.resources, "external resources changed")
     require(set(page) <= set(baseline), f"new characters: {set(page) - set(baseline)}")
     require(set(html.unescape(page)) <= set(html.unescape(baseline)), "new decoded characters")
     sections = re.findall(r'<section id="([^"]+)">', page)
@@ -104,7 +109,8 @@ def check(page, baseline, additions):
     parse(page, strict=True)
     return {"sections": len(sections), "ids": len(parsed.ids),
             "internal_links": sum(link.startswith("#") for link in parsed.links),
-            "external_links": len(outside(parsed)), "added_fragments": len(additions)}
+            "external_links": len(outside(parsed)), "unchanged_resources": len(parsed.resources),
+            "added_fragments": len(additions)}
 
 
 def build(baseline):
@@ -172,7 +178,8 @@ def main():
     baseline = read(args.input)
     page, stats = build(baseline)
     if args.verify:
-        require(read(args.verify) == page, "page differs from the checked ME2 edition")
+        require(args.verify.read_bytes() == page.encode("utf-8"),
+                "page differs byte for byte from the checked ME2 edition")
         print("PASS byte-for-byte edition verification")
         return
     payload = published(page)
