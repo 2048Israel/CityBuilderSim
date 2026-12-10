@@ -120,7 +120,7 @@ bus gate "$ID" merge --run "$CBS_GATE_NUMBER" commit="$(cat "$RUN/branch.commit"
     machine="$(uname -n)" log="$WHERE" dry_run=$DRY pid="$(head -1 "$RUN/owners" 2>/dev/null || echo $$)" \
     started="$(date +%Y-%m-%dT%H:%M:%S%:z)" outcome= published= reused= skipped= timed_out= known_reds=
 [ "$DRY" = yes ] || bus state "$ID" gating
-. "$HERE/check-data.sh"; cbs_check_data "$MAIN"
+. "$HERE/check-data.sh"; cbs_check_data "$MAIN" || exit
 export CBS_GATE_RUN=$RUN
 export CBS_SHIP_HOME=$CLONE
 touch "$RUN/active"

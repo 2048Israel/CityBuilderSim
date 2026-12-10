@@ -92,6 +92,23 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(self.old.read_bytes(), b'LC3 original')
         self.assertEqual(list(self.new.parent.glob('*.download')), [])
 
+    def test_gate_stops_before_ship_on_failed_resolution(self):
+        (self.root / 'src/main/java/ham/citybuildersim/WorldData.java').unlink()
+        resolve = next(line for line in HELPER.with_name('gate.sh').read_text().splitlines()
+                       if line.startswith('. "$HERE/check-data.sh"; cbs_check_data '))
+        marker = self.root / 'ship-started'
+        def run(line):
+            return subprocess.run([BASH, '-c', 'HERE="$1"; MAIN="$2"\n' + line + '\nprintf started > "$3"',
+                                   'wd1-gate-fixture', HELPER.parent.as_posix(), self.main.as_posix(), marker.as_posix()],
+                                  cwd=self.root, env=dict(os.environ, JDK_JAVA_OPTIONS=''), capture_output=True, text=True)
+        result = run(resolve)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('cannot read DATA_FILE', result.stderr)
+        self.assertFalse(marker.exists(), 'the gate must stop before starting ship.sh')
+        mutant = run(resolve.removesuffix(' || exit'))
+        self.assertEqual(mutant.returncode, 0, mutant.stdout + mutant.stderr)
+        self.assertTrue(marker.exists(), 'the unguarded call must cause the rejected continuation')
+
     def test_wrong_existing_version_fails_verification_without_touching_legacy(self):
         self.new.write_bytes(b'corrupt WD1 fixture')
         result = self.run_helper('')
