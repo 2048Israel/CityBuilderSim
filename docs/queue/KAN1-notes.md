@@ -362,6 +362,26 @@ rather than choosing their contents by hand. Merged `--fast` exits 0: compile
 155 s, Stale 0 firm (258 soft). Memory 55.35% immediately before start; runner
 39312, shell 37184, Stale JVM 21944. Log: `target/KAN1-merged-fast.txt`.
 
+The merged source is pushed as `f84274e23`; its pick remains 40 of 319, with
+the review line `needed - threading: ui/UserInterface.java (UI-wide)`.
+At 08:25 ask “KAN1 box?” for 45 minutes on that exact commit, hard timing then
+full KeptCheck and FrameCheck in a scratch clone. The orchestrator's 08:25
+reply (`20261210-082535-549-orchestrator-215e`) reports the box off the network
+since 06:59: R3b-R's remaining two hours go first when it returns, then KAN1.
+Wait for its go; no probe, reservation or box run in the meantime. Its explicit
+instruction is to continue serial laptop checks under 80% and, when otherwise
+built, send “mends at” for the stranger's review while the box is down.
+The hard merged timing and full KeptCheck/FrameCheck remain pending.
+
+The first ten merged-source laptop calls all exit 0: PackageCheck,
+SaveFileCheck, FinancesPanelCheck (including LP4's new loan card), StepsCheck
+(including its two fund tickets), KeptSizesCheck, KeptTextCheck, ChartFitCheck,
+ToastCheck, MoneyWordsCheck and ClockCheck. These are one name per call,
+`--here`, serial, with a fresh committed-memory reading under 80% before each
+start. Runner 36428 records each owned Bash PID, source, memory and exit in
+`target/KAN1-remaining-results.jsonl`; individual wrappers are
+`target/KAN1-merged-<Harness>.txt`, with logs in `target/checks`.
+
 The old-base run's Government Overview picture at absolute month 2712 differs
 in eight pixels, a 4×2 patch at x440–443/y879–880. All 25 kept/new signatures
 match; the first two pictures match, and the adjacent Revenue and Spending
