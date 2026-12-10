@@ -257,11 +257,6 @@ public class WorldMarketCheck {
         WorldData fixture = WorldData.of(bytes);
         long t0 = System.nanoTime();
         Scope fx = new Scope("fixture", fixture, WorldMarket.Base.of(fixture), (System.nanoTime() - t0) / 1e6);
-        if (Boolean.getBoolean("cbs.wd1.r3target")) {
-            targetResponse(fx);
-            if (fullThere) try (WorldData full = WorldData.open(fullPath)) { targetResponse(new Scope("full", full, fullBase, fullMillis)); }
-            System.exit(fails == 0 ? 0 : 1);
-        }
         sections(fx);
         theRecipeTable();
         theSellerValues(bytes);
@@ -332,6 +327,7 @@ public class WorldMarketCheck {
         thePieces(sc);
         competitiveGapLaw();
         competitiveBarrierLaw();
+        smoothMinimumLaw();
         WorldMarket derivativeMarket = sc.market(Nations.Path.HISTORICAL, BASE_SEED); derivativeMarket.solveYear(2007);
         routeDirectionalDerivatives(sc, derivativeMarket);
         theTimings(sc);
@@ -1415,17 +1411,32 @@ public class WorldMarketCheck {
 
     /** Independent closed-form equilibria include a singular shared supplier and a min-offer kink. */
     static void competitiveBarrierLaw() {
-        double[][][] offers={{{1,100},{100,.5}},{{2,1}},{{1,100},{1.15,100},{100,1.2}}};
-        double[][][] jac={{{-2,0},{0,-1}},{{-.4,-.8}},{{-2,0},{-.5,0},{0,0}}};
-        double[][] caps={{1,1},{.6,1},{1,1}},expected={{2.0/3,1.0/3},{.6,.4},{.4,.6}};
+        double[][][] offers={{{1,100},{100,.5}},{{2,1}},{{1,100},{1.15,100},{100,1.2}},
+                {{1.74,100,100},{493.0/300,100,100},{100,293.0/150,100},{100,100,641.0/300}}};
+        double[][][] jac={{{-2,0},{0,-1}},{{-.4,-.8}},{{-2,0},{-.5,0},{0,0}},
+                {{-2,-.3,-.1},{-3,-.2,-.3},{-.1,-2,-.2},{-.2,-.1,-1}}};
+        double[][] caps={{1,1},{.6,1},{1,1},{1,1,.7}},expected={{2.0/3,1.0/3},{.6,.4},{.4,.6},{.2,.3,.5}};
         Tally roots=new Tally(),feasible=new Tally(),bounds=new Tally();
-        for(int c=0;c<offers.length;c++){
-            WorldMarket.BarrierRoute r=WorldMarket.routeBarrier(new double[]{.5,.5},caps[c],offers[c],jac[c],new double[2],WorldMarket.SALE_ROUTE_TOL/16);
-            int at=c;double error=Math.max(Math.abs(r.q()[0]-expected[c][0]),Math.abs(r.q()[1]-expected[c][1]));
-            roots.see(error<1e-8&&r.gap()<=WorldMarket.SALE_ROUTE_TOL/16,()->"case "+at+" root error "+error+" gap "+r.gap());
-            feasible.see(r.q()[0]>=0&&r.q()[1]>=0&&r.q()[0]<=caps[c][0]&&r.q()[1]<=caps[c][1]&&Math.abs(r.q()[0]+r.q()[1]-1)<1e-13,()->"case "+at+" leaves the capped conserved simplex");
+        for(int c=0;c<offers.length;c++)for(boolean near:new boolean[]{false,true}){
+            double[] initial=new double[caps[c].length];Arrays.fill(initial,1.0/initial.length);
+            double[][] shifted=new double[jac[c].length][];for(int k=0;k<shifted.length;k++)shifted[k]=offers[c][k].clone();
+            if(near){double[] original=initial.clone();initial=expected[c].clone();initial[0]-=1e-7;initial[1]+=1e-7;
+                for(int k=0;k<shifted.length;k++){double move=0;for(int j=0;j<initial.length;j++)move+=jac[c][k][j]*(initial[j]-original[j]);for(int j=0;j<initial.length;j++)shifted[k][j]+=move;}}
+            WorldMarket.BarrierRoute r=WorldMarket.routeBarrier(initial,caps[c],shifted,jac[c],new double[initial.length],WorldMarket.SALE_ROUTE_TOL/16);
+            int at=c;double error=0,total=0;boolean valid=true;
+            for(int j=0;j<initial.length;j++){error=Math.max(error,Math.abs(r.q()[j]-expected[c][j]));total+=r.q()[j];valid&=r.q()[j]>=0&&r.q()[j]<=caps[c][j];}
+            double rootError=error;
+            roots.see(rootError<1e-8&&r.gap()<=WorldMarket.SALE_ROUTE_TOL/16,()->"case "+at+" root error "+rootError+" gap "+r.gap());
+            feasible.see(valid&&Math.abs(total-1)<1e-13,()->"case "+at+" leaves the capped conserved simplex");
             bounds.see(r.gap()<=r.bound()+1e-14,()->"case "+at+" actual competitive gap exceeds barrier bound");
         }
+        double[] root={.2,.3,.5},up={.2001,.2999,.5},down={.1999,.3001,.5},initial={1.0/3,1.0/3,1.0/3};
+        int[] atRoot=new int[3],above=new int[3],below=new int[3];
+        double[] tied=WorldMarket.affineRouteBids(root,initial,offers[3],jac[3],atRoot);
+        WorldMarket.affineRouteBids(up,initial,offers[3],jac[3],above);
+        WorldMarket.affineRouteBids(down,initial,offers[3],jac[3],below);
+        assertTrue("independent three-destination root has equal bids at its supplier kink",Math.abs(tied[0]-2)<1e-14&&Math.abs(tied[1]-2)<1e-14&&Math.abs(tied[2]-2)<1e-14);
+        assertTrue("a conserving perturbation causes the supplier switch at the three-destination root",above[0]!=below[0]);
         tally("affine competitive VI matches independent interior, capped shared-source and supplier-kink equilibria",roots);
         tally("affine competitive continuation remains feasible without discarding any positive quantity",feasible);
         tally("the barrier's explicit original-game gap bound covers the actual LP gap",bounds);
@@ -1437,30 +1448,52 @@ public class WorldMarketCheck {
         }
     }
 
-    static void targetResponse(Scope sc) {
-        WorldMarket m = sc.market(Nations.Path.HISTORICAL, BASE_SEED); m.solveYear(2007);
-        physicalCarveDerivatives(sc, m); competitiveGapLaw(); competitiveBarrierLaw();
-        for (Good g : new Good[]{Good.IRON, Good.SAWLOGS, Good.DAIRY_EGGS, Good.ACID}) {
-            WorldMarket.Curve c = m.curve(g); double prev = Double.POSITIVE_INFINITY;
-            for (double share : new double[]{0, 1e-24, .0001, .001, .01, .1, .5}) {
-                double x = share * c.worldUseUnitsMonth(), f = c.floorAt(x,0), low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;
-                double[] q = c.buyersAt(x); double total = 0;
-                for (double v : q) total += v;
-                for (WorldMarket.Curve.Sink b : c.sinksAt(x)) if(q[b.buyer()-1]>0) {low=Math.min(low,b.netback()); high=Math.max(high,b.netback());}
-                out.println("TARGET " + sc.name + " " + g + " " + share + " floor " + f + " before " + c.netAt(x) + " actual " + c.levelAt(x) + " range " + low + ".." + high + " residual " + c.routingResidualAt(x) + " routePasses " + c.routingPassesAt(x) + " stalled " + c.routingStalledAt(x) + " allocated " + total + "/" + x);
-                if (x > 0 && x <= c.saleCapacityUnits()) {
-                    out.println("ROUTE_COVERAGE " + sc.name + " " + g + " " + share + " " + m.routeCoverage(m.indexOf(g), share * m.worldUse(m.indexOf(g))));
-                    double best = Double.NEGATIVE_INFINITY, price = 0, old = 0;
-                    for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) { double take = q[sink.buyer()-1]; price += take / x * Math.abs(sink.buyerPrice()); if (take < sink.capUnits() * (1-WorldMarket.SALE_ROUTE_TOL)) best = Math.max(best, sink.netback()); }
-                    for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) old += q[sink.buyer()-1] / x * Math.max(0,best-sink.netback()) / price;
-                    out.println("GAPCOMPARE " + sc.name + " " + g + " " + share + " old=" + old + " true=" + c.routingResidualAt(x));
-                    if (g == Good.DAIRY_EGGS || g == Good.ACID) for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) if (q[sink.buyer()-1] > 0) out.println("CAPSLACK " + sink.buyer() + " q=" + q[sink.buyer()-1] + " slack=" + (sink.capUnits()-q[sink.buyer()-1]));
-                }
-                assertTrue("target routing " + sc.name + " " + g + " " + share, c.routingResidualAt(x) <= WorldMarket.SALE_ROUTE_TOL);
-                assertTrue("target falls " + sc.name + " " + g + " " + share, Double.isFinite(f) && f <= prev * (1+1e-12)); prev=f;
+    /** The independent law's predicate is shared by production outputs and explicit negative controls. */
+    static boolean smoothLaw(double[] actual,double[] expected,double tolerance) {
+        if(actual.length!=expected.length)return false;
+        for(int j=0;j<actual.length;j++)if(!Double.isFinite(actual[j])||Math.abs(actual[j]-expected[j])>tolerance)return false;
+        return true;
+    }
+
+    /** Equal offers and the two-offer logistic law give levels and derivatives independently of the production sum. */
+    static void smoothMinimumLaw() {
+        double[] q={.4,.6};double[][] offers={{7,8},{7,9}},maker={{2,-1},{-4,3}};
+        Tally levels=new Tally(),derivatives=new Tally(),bounds=new Tally(),mutations=new Tally(),biasMutations=new Tally();
+        for(double tau:new double[]{.125,.5}){
+            WorldMarket.AffineRoute r=WorldMarket.smoothAffineRoute(q,q,offers,maker,tau,true);
+            double w=1/(1+Math.exp(-1/tau));double[] expected={7-tau*Math.log(2),8-tau*Math.log1p(Math.exp(-1/tau))};
+            double[] slope={-2,10*w-7},up={q[0]+1e-6,q[1]-1e-6},down={q[0]-1e-6,q[1]+1e-6};
+            double[] u=WorldMarket.smoothAffineRoute(up,q,offers,maker,tau,false).bids(),d=WorldMarket.smoothAffineRoute(down,q,offers,maker,tau,false).bids();
+            double[] actual=new double[2],fd=new double[2],selected=new double[2],reversed=new double[2];int[] source=new int[2];
+            WorldMarket.affineRouteBids(q,q,offers,maker,source);
+            for(int j=0;j<2;j++){int at=j;actual[j]=r.price()[j][0]-r.price()[j][1];fd[j]=(u[j]-d[j])/2e-6;
+                selected[j]=maker[source[j]][0]-maker[source[j]][1];reversed[j]=-actual[j];
+                double bias=r.exact()[j]-r.bids()[j];
+                bounds.see(bias>=0&&bias<=tau*Math.log(2)+1e-14,()->"soft-min bias "+bias+" at "+at);
+            }
+            levels.see(smoothLaw(r.bids(),expected,1e-14),()->"two-offer levels tau "+tau);
+            derivatives.see(smoothLaw(actual,slope,1e-13)&&smoothLaw(fd,slope,1e-7),()->"logistic/finite-difference derivatives tau "+tau);
+            mutations.see(!smoothLaw(r.exact(),expected,1e-14),()->"exact-min level escaped the same level law");
+            mutations.see(!smoothLaw(selected,slope,1e-13),()->"selected-maker derivative escaped the same derivative law");
+            mutations.see(!smoothLaw(reversed,slope,1e-13),()->"reversed production derivative escaped the same derivative law");
+            for(double mu:new double[]{1e-3,1e-7})for(double error:new double[]{0,1e-5}){
+                double[] cap={.6,1},quantity={.3,.7};
+                double b0=2+error+tau*Math.log(2),b1=2-mu/.7+mu/.3-error;
+                double scale=quantity[0]*b0+quantity[1]*b1;
+                double exact=Math.abs(b1-b0)*Math.min(b1>b0?quantity[0]:quantity[1],b1>b0?cap[1]-quantity[1]:cap[0]-quantity[0])/scale;
+                double bound=WorldMarket.barrierGapBound(2*mu*1.6,error,tau*Math.log(2),scale);
+                assertTrue("independent smoothing, barrier and stationarity gap bound "+tau+" "+mu+" "+error,exact<=bound);
+                biasMutations.see(!(exact<=WorldMarket.barrierGapBound(2*mu*1.6,error,scale)),()->"omitted smoothing bias escaped the same gap law");
             }
         }
-        routeDirectionalDerivatives(sc, m);
+        double[][] extreme={{10000,10000},{10000,1000000}};
+        WorldMarket.AffineRoute stable=WorldMarket.smoothAffineRoute(q,q,extreme,maker,.125,false);
+        assertTrue("smooth-min remains finite at large offer levels and separated suppliers",Double.isFinite(stable.bids()[0])&&stable.bids()[1]==10000);
+        tally("smooth-min levels match independent equal-offer and logistic formulas",levels);
+        tally("smooth-min weighted maker derivatives match analytic logistic and conserving finite differences",derivatives);
+        tally("smooth-min's exact-min bias is nonnegative and at most tau log makers",bounds);
+        tally("exact-min level, selected-maker derivative and reversed-derivative mutations fail the same independent laws",mutations);
+        tally("omitting smoothing bias fails the same independent original-game gap law",biasMutations);
     }
 
     /** Lumber at the four volumes, as the study's 4.4 table has it: the buyers, what the city nets this month, with the world's answer, re-solved, off. */

@@ -1718,34 +1718,85 @@ public final class WorldMarket {
         return bids;
     }
 
-    /** Nonnegative complementarity products plus stationarity bound the original capped competitive gap. */
-    static double barrierGapBound(double complementarity,double error,double priceScale) {return (complementarity+2*error)/priceScale;}
+    record AffineRoute(double[] bids, double[] exact, double[][] price) { }
 
-    /** Follow strictly interior log-barrier KKT roots; the returned certificate is the original capped LP gap. */
+    /** Stable soft minima are used only for the internal direction; their exact all-maker minima remain separate. */
+    static AffineRoute smoothAffineRoute(double[] q, double[] initial, double[][] offers, double[][] maker,
+                                         double tau, boolean derivatives) {
+        int len=q.length;double[] move=new double[maker.length],exact=new double[len],bids=new double[len];
+        double[][] price=derivatives?new double[len][len]:null;
+        Arrays.fill(exact,Double.POSITIVE_INFINITY);
+        for(int k=0;k<maker.length;k++){
+            for(int l=0;l<len;l++)move[k]+=maker[k][l]*(q[l]-initial[l]);
+            for(int j=0;j<len;j++)exact[j]=Math.min(exact[j],offers[k][j]+move[k]);
+        }
+        double[] weights=new double[maker.length];
+        for(int j=0;j<len;j++){
+            double total=0;
+            for(int k=0;k<maker.length;k++){weights[k]=Math.exp(-(offers[k][j]+move[k]-exact[j])/tau);total+=weights[k];}
+            bids[j]=exact[j]-tau*Math.log(total);
+            if(derivatives)for(int k=0;k<maker.length;k++){
+                double weight=weights[k]/total;
+                if(weight!=0)for(int l=0;l<len;l++)price[j][l]+=weight*maker[k][l];
+            }
+        }
+        return new AffineRoute(bids,exact,price);
+    }
+
+    /** Nonnegative complementarity products plus stationarity bound the original capped competitive gap. */
+    static double barrierGapBound(double complementarity,double error,double priceScale) {
+        return barrierGapBound(complementarity,error,0,priceScale);
+    }
+
+    /** A feasible conserved transfer has L1 distance at most two, so a uniform smoothing error adds at most twice its bias. */
+    static double barrierGapBound(double complementarity,double error,double smoothing,double priceScale) {
+        return (complementarity+2*error+2*smoothing)/priceScale;
+    }
+
+    /** Follow interior barrier and smooth-min roots; only the original exact capped LP gap can stop the direction solve. */
     static BarrierRoute routeBarrier(double[] initial,double[] cap,double[][] offers,double[][] maker,double[] freight,double tolerance) {
-        int len=cap.length,steps=0;double totalCap=Arrays.stream(cap).sum(),mu=1,lambda=0,bound=Double.POSITIVE_INFINITY,gap=bound;
+        double[] bids=affineRouteBids(initial,initial,offers,maker,new int[cap.length]);double scale=0,totalCap=Arrays.stream(cap).sum();
+        for(int j=0;j<cap.length;j++)scale+=initial[j]*Math.abs(bids[j]+freight[j]);
+        double gap=routingGap(bids,initial,cap,1,scale);
+        if(gap<=tolerance)return new BarrierRoute(initial.clone(),gap,gap,0);
+        // The current exact gap sets only a numerical interior start, never an economic price or the final certificate.
+        double mu=Math.min(1,gap*scale/(2*totalCap)),blend=Math.min(.5,gap/2);
+        BarrierRoute near=routeBarrierRun(initial,cap,offers,maker,freight,tolerance,mu,blend);
+        if(near.gap<=tolerance)return near;
+        BarrierRoute cold=routeBarrierRun(initial,cap,offers,maker,freight,tolerance,1,.5);
+        BarrierRoute best=near.gap<=cold.gap?near:cold;
+        return new BarrierRoute(best.q,best.gap,best.bound,near.steps+cold.steps);
+    }
+
+    /** A cold start remains the fallback when the adaptive numerical continuation misses its exact affine target. */
+    static BarrierRoute routeBarrierRun(double[] initial,double[] cap,double[][] offers,double[][] maker,double[] freight,
+                                        double tolerance,double mu,double blend) {
+        int len=cap.length,steps=0;double totalCap=Arrays.stream(cap).sum(),lambda=0,bound=Double.POSITIVE_INFINITY,gap=bound;
         if(totalCap<=1){double[] only=cap.clone(),bids=affineRouteBids(only,initial,offers,maker,new int[len]);double scale=0;
             for(int j=0;j<len;j++)scale+=only[j]*Math.abs(bids[j]+freight[j]);double onlyGap=routingGap(bids,only,cap,1,scale);
             return new BarrierRoute(only,onlyGap,onlyGap,0);
         }
         double[] p=new double[len],slack=new double[len],q=new double[len],best=initial.clone();double bestGap=Double.POSITIVE_INFINITY;
         // Store both positive distances: subtracting p from one loses sub-ulp Newton corrections near a cap.
-        for(int j=0;j<len;j++){p[j]=.5*(initial[j]/cap[j]+1/totalCap);slack[j]=1-p[j];q[j]=cap[j]*p[j];}
-        int[] supplier=new int[len];double[] bids=affineRouteBids(q,initial,offers,maker,supplier);
+        for(int j=0;j<len;j++){double fraction=initial[j]/cap[j];p[j]=(1-blend)*fraction+blend/totalCap;
+            slack[j]=(1-blend)*(1-fraction)+blend*(1-1/totalCap);q[j]=cap[j]*(p[j]<=slack[j]?p[j]:1-slack[j]);}
+        double logMakers=Math.log(maker.length);
+        double[] bids=smoothAffineRoute(q,initial,offers,maker,mu/Math.max(1,logMakers),false).bids;
         for(int j=0;j<len;j++)lambda+=q[j]*(bids[j]+mu/p[j]-mu/slack[j]);
         for(int stage=0;stage<24;stage++,mu/=8){
+            double tau=mu/Math.max(1,logMakers);
             for(int iteration=0;iteration<=2*len;iteration++,steps++){
-                bids=affineRouteBids(q,initial,offers,maker,supplier);
+                AffineRoute affine=smoothAffineRoute(q,initial,offers,maker,tau,true);bids=affine.bids;
                 double priceScale=0,error=0,merit=0,total=0,bias=0;double[] residual=new double[len];
-                for(int j=0;j<len;j++){total+=q[j];priceScale+=q[j]*Math.abs(bids[j]+freight[j]);residual[j]=bids[j]-lambda+mu/p[j]-mu/slack[j];error=Math.max(error,Math.abs(residual[j]));merit+=cap[j]*residual[j]*residual[j];bias+=mu*q[j]/p[j]+mu*(cap[j]-q[j])/slack[j];}
-                // Measured complementarity products keep this bound valid even when actual q rounds exactly to a cap.
-                gap=routingGap(bids,q,cap,1,priceScale);bound=barrierGapBound(bias,error,priceScale);
+                for(int j=0;j<len;j++){total+=q[j];priceScale+=q[j]*Math.abs(affine.exact[j]+freight[j]);residual[j]=bids[j]-lambda+mu/p[j]-mu/slack[j];error=Math.max(error,Math.abs(residual[j]));merit+=cap[j]*residual[j]*residual[j];bias+=mu*q[j]/p[j]+mu*(cap[j]-q[j])/slack[j];}
+                // Actual-q products cover rounded bounds; the smooth-min bias is explicit and never changes an economic quote.
+                gap=routingGap(affine.exact,q,cap,1,priceScale);bound=barrierGapBound(bias,error,tau*logMakers,priceScale);
                 if(gap<bestGap){bestGap=gap;best=q.clone();}
                 if(gap<=tolerance)return new BarrierRoute(q,gap,bound,steps);
                 if(error<=mu/4)break;
                 double[][] matrix=new double[len+1][len+1],rhs=new double[len+1][1];
                 for(int j=0;j<len;j++){
-                    for(int l=0;l<len;l++)matrix[j][l]=maker[supplier[j]][l]*cap[l];
+                    for(int l=0;l<len;l++)matrix[j][l]=affine.price[j][l]*cap[l];
                     matrix[j][j]-=mu*(1/(p[j]*p[j])+1/(slack[j]*slack[j]));matrix[j][len]=-1;rhs[j][0]=-residual[j];
                     double rowScale=0;for(int l=0;l<=len;l++)rowScale=Math.max(rowScale,Math.abs(matrix[j][l]));
                     for(int l=0;l<=len;l++)matrix[j][l]/=rowScale;rhs[j][0]/=rowScale;
@@ -1760,19 +1811,11 @@ public final class WorldMarket {
                     double[] trial=new double[len],tp=new double[len],ts=new double[len];boolean interior=true;
                     for(int j=0;j<len;j++){tp[j]=p[j]+damping*rhs[j][0];ts[j]=slack[j]-damping*rhs[j][0];interior&=tp[j]>0&&ts[j]>0;trial[j]=cap[j]*(tp[j]<=ts[j]?tp[j]:1-ts[j]);}
                     if(!interior)continue;
-                    double tl=lambda+damping*rhs[len][0],next=0;double[] tb=affineRouteBids(trial,initial,offers,maker,new int[len]);
+                    double tl=lambda+damping*rhs[len][0],next=0;double[] tb=smoothAffineRoute(trial,initial,offers,maker,tau,false).bids;
                     for(int j=0;j<len;j++){double r=tb[j]-tl+mu/tp[j]-mu/ts[j];next+=cap[j]*r*r;}
                     if(next<merit){p=tp;slack=ts;q=trial;lambda=tl;accepted=true;break;}
                 }
-                if(!accepted){
-                    if(Boolean.getBoolean("cbs.wd1.barrierDump")&&len>100&&gap>tolerance){
-                        String json="{\"initial\":"+Arrays.toString(initial)+",\"cap\":"+Arrays.toString(cap)+",\"offers\":"+Arrays.deepToString(offers)+",\"maker\":"+Arrays.deepToString(maker)+",\"freight\":"+Arrays.toString(freight)
-                                +",\"p\":"+Arrays.toString(p)+",\"q\":"+Arrays.toString(q)+",\"direction\":"+Arrays.deepToString(rhs)+",\"mu\":"+mu+",\"lambda\":"+lambda+",\"stage\":"+stage+",\"iteration\":"+iteration+",\"gap\":"+gap+",\"error\":"+error+",\"bound\":"+bound+"}";
-                        try{Files.writeString(Path.of("target/wd1-vi-failed.json"),json);}catch(IOException ex){throw new IllegalStateException(ex);}
-                        throw new IllegalStateException("focused barrier state dumped: gap="+gap+" mu="+mu+" stationarity="+error+" iteration="+iteration);
-                    }
-                    break;
-                }
+                if(!accepted)break;
             }
         }
         return new BarrierRoute(best,bestGap,bound,steps);
@@ -2031,8 +2074,9 @@ public final class WorldMarket {
             for(int k=0;k<t.makers.length;k++){int i=t.makers[k];
                 for(int l=0;l<len;l++){int j=t.users[l];offers[k][l]=(t.v[i]*base.phat[i]+phi*fp[i*n+j]+cityBuyer[j]-z.buyer[j]-phi*fc[j])/scale;maker[k][l]/=scale;}
             }
-            BarrierRoute answer=routeBarrier(initial,cap,offers,maker,freight,SALE_ROUTE_TOL/16);
-            if(Boolean.getBoolean("cbs.wd1.r3trace"))System.out.println("BARRIER "+n+" "+t.good+" x="+x+" iterations="+answer.steps+" gap="+answer.gap+" bound="+answer.bound);
+            // An inexact direction needs to reduce today's physical gap; only the outer exact physical certificate can finish a response.
+            double tolerance=Math.max(SALE_ROUTE_TOL/16,.1*routingResidual(f,base,x));
+            BarrierRoute answer=routeBarrier(initial,cap,offers,maker,freight,tolerance);
             double[] q=new double[n];for(int l=0;l<len;l++)q[t.users[l]]=answer.q[l];
             return project(f,x,q);
         }
@@ -2055,7 +2099,6 @@ public final class WorldMarket {
                         for (int j = 0; j < n; j++) next[j] = damping == 1 ? proposal[j] : r.tonnes[j] + damping*(proposal[j]-r.tonnes[j]);
                         SaleReply trial = solve(next);
                         if (routingResidual(f, trial, x) <= SALE_ROUTE_TOL || routingResidual(f, trial, x) + Math.sqrt(routeMerit(trial, routeTarget(f, trial, x, step, scale), x)) < merit) { accepted = trial;
-                            if (Boolean.getBoolean("cbs.wd1.r3trace")) System.out.println("ACCEPT " + n + " " + t.good + " direction=" + direction + " damping=" + damping);
                             break; }
                     }
                 }
@@ -2065,7 +2108,6 @@ public final class WorldMarket {
                     continue;
                 }
                 r = accepted; residual = routingResidual(f, r, x); passes++;
-                if (Boolean.getBoolean("cbs.wd1.r3trace")) System.out.println("ROUTE " + n + " " + t.good + " x=" + x + " pass=" + passes + " residual=" + residual + " step=" + step);
             }
             return new SaleReply(r.tonnes, r.floor, r.importMove, r.buyer, r.supplier, r.phat, passes, stalled);
         }
@@ -2911,25 +2953,6 @@ public final class WorldMarket {
         return new RouteDirection(analytic, r.buyer, plus.buyer, minus.buyer, r.supplier, plus.supplier, minus.supplier, f.kernel.t.users.clone(), h,
                 new RouteState(f.kernel.t, f.kernel.growth.clone(), f.kernel.supplyGrowth == null ? null : f.kernel.supplyGrowth.clone(), f.kernel.lambda,
                         r.tonnes.clone(), r.phat.clone(), i, k), plus.phat, minus.phat, makerSlope, envelopePlus, envelopeMinus, bound);
-    }
-
-    /** Compare the January-compressed candidates with every physical destination at exactly the same response. */
-    record RouteCoverage(int candidates, int users, int bestExcluded, double excludedBid, double leastServed, double bestAvailable, double subsetGap, double allGap) { }
-
-    RouteCoverage routeCoverage(int gi, double x) {
-        refill(); Fill f = fills[gi]; SaleReply r = f.response(x); if (r == null) return null;
-        SaleKernel k = f.kernel; boolean[] included = new boolean[base.n]; for (int j : f.sBuyer) included[j] = true;
-        int omitted = -1; double best = Double.NEGATIVE_INFINITY, low = Double.POSITIVE_INFINITY, available = Double.NEGATIVE_INFINITY, scale = 0;
-        double[] bid = new double[k.t.users.length], q = new double[bid.length], cap = new double[bid.length];
-        for (int row = 0; row < bid.length; row++) {
-            int j = k.t.users[row]; bid[row] = r.buyer[j] - k.phi * k.fc[j]; q[row] = r.tonnes[j]; cap[row] = k.demand[j];
-            if (!included[j] && cap[row] > q[row] && bid[row] > best) { best = bid[row]; omitted = j; }
-            if (included[j] && cap[row] > q[row]) available = Math.max(available, bid[row]);
-            if (q[row] > 0) low = Math.min(low, bid[row]); scale += q[row] / x * Math.abs(r.buyer[j]);
-        }
-        double[] oldBid = new double[f.ns], oldQ = new double[f.ns], oldCap = new double[f.ns]; double oldX = 0;
-        for (int row = 0; row < f.ns; row++) { int j = f.sBuyer[row]; oldBid[row] = r.buyer[j] - k.phi * k.fc[j]; oldQ[row] = r.tonnes[j]; oldCap[row] = k.demand[j]; oldX += oldQ[row]; }
-        return new RouteCoverage(f.ns, k.t.users.length, omitted + 1, best, low, available, routingGap(oldBid, oldQ, oldCap, oldX, scale), routingGap(bid, q, cap, x, scale));
     }
 
     /** The routing law for every modeled good, including ones without a public currency-scaled Curve. */
