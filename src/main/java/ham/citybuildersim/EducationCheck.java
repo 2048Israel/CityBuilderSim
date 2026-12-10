@@ -401,6 +401,10 @@ public class EducationCheck {
         double[] owed = g.getPopulationManager().getStaffedWagePerTier();
         double owedAll = 0;
         for (double x : owed) owedAll += x;
+        // HL2 (item 4): the public posts are paid as the last strike paid them (Game.keepHandOn()), not struck again on the live fill, so
+        // what the payers paid is the live fill with the public part as the strike read it: a public post filled after the strike is paid
+        // at the next one, as a payroll paid in arrears is.
+        double paidByPayers = owedAll + (Double.isFinite(g.getHandOnPublicPay()) ? g.getHandOnPublicPay() - MoneyAudit.publicWagesLive(g) : 0);
         quietly(() -> g.simulateMonths(1));
         HouseholdAccounts rows = g.getHouseholds();
         double paidAll = 0;
@@ -410,14 +414,14 @@ public class EducationCheck {
         MoneyAudit.Households books = g.getLastHouseholdsAudit();
         System.out.printf("   month %d opens with %.2f professional household(s) counted and the professional tier owed $%,.4f on the live fill"
                         + " (the month before: %.2f households, $%,.4f); its row paid $%,.4f; the tiers' wages $%,.4f owed, $%,.4f paid;"
-                        + " unsettled income $%,.4f%n",
-                lagMonth, counted, owed[prof], emptyBefore, paidBefore, rows.getRowWages(prof), owedAll, paidAll, unsettled);
+                        + " unsettled income $%,.4f; the payers paid $%,.4f (the public posts as the last strike paid them)%n",
+                lagMonth, counted, owed[prof], emptyBefore, paidBefore, rows.getRowWages(prof), owedAll, paidAll, unsettled, paidByPayers);
         assertTrue("fixture: with no university head and none let in, the census builds no professional household and the tier is paid nothing",
                 emptyBefore == 0 && paidBefore == 0 && seeded);
         assertTrue("fixture: the graduates fill professional posts after the next census, so a month opens owing the tier wages with none of its households counted",
                 g.getMonth() == lagMonth && counted == 0 && owed[prof] > MoneyAudit.CENT);
         assertTrue("that month the professional row is handed nothing", rows.getRowWages(prof) == 0 && rows.getRowTax(prof) == 0);
-        assertTrue("...the tiers' wages go to the rows that hold households, every cent of what the tiers were owed", Math.abs(paidAll - owedAll) <= MoneyAudit.CENT);
+        assertTrue("...the tiers' wages go to the rows that hold households, every cent of what the payers paid them", Math.abs(paidAll - paidByPayers) <= MoneyAudit.CENT);
         assertTrue("...so no income goes unsettled (HouseholdBalance's UnsettledIncome under a cent)", Math.abs(unsettled) <= MoneyAudit.CENT);
         assertTrue("...and the month's money audit and the households' books close",
                 audit != null && audit != MoneyAudit.Result.NONE && Math.abs(audit.residual) <= MoneyAudit.tolerance(audit.inflows + audit.outflows)
