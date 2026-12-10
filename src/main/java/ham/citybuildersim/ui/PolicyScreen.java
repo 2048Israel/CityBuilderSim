@@ -1881,6 +1881,9 @@ final class PolicyScreen {
         for (BankRules.Dial d : ON_BORROWERS) p.getChildren().add(Kept.scope("rule:" + d.name(), () -> ruleRow(bank, d)));
         CreditRules credit = bank.credit();
         for (CreditRules.Dial d : CreditRules.Dial.values()) {
+            // ...what the bank keeps of the loans it sells is its own line, after the home loan's terms (LP1).
+            if (d == CreditRules.Dial.RETENTION)
+                p.getChildren().add(Kept.scope("head:sold", () -> sectionHead("LOANS THE BANK SELLS", quiet("what it keeps of them · set at once"))));
             p.getChildren().add(Kept.scope("lending:" + d.name(), () -> lendingRow(credit, d)));
             if (d == CreditRules.Dial.CARD_MINIMUM) p.getChildren().add(Kept.scope("cardLine", () -> muted(CreditRulesPane.cardLine(ui.game))));
             if (d == CreditRules.Dial.AMORTIZATION) p.getChildren().add(Kept.scope("homeLine", () -> muted(CreditRulesPane.homeLine(ui.game))));
@@ -1965,8 +1968,9 @@ final class PolicyScreen {
         return c;
     }
 
-    /** The borrowers' rules' icons: the card's, then the home loan's. */
+    /** The borrowers' rules' icons: the card's, then the home loan's, then the loans the bank sells. */
     static String lendingIcon(CreditRules.Dial d) {
+        if (d == CreditRules.Dial.RETENTION) return Icons.HANDSHAKE;
         return d == CreditRules.Dial.CARD_RATE_CAP || d == CreditRules.Dial.CARD_MINIMUM ? Icons.BANKNOTE : Icons.HOMES;
     }
 

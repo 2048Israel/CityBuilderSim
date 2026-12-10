@@ -301,7 +301,7 @@ final class FinanceSheets {
             unrealized += gained(p);
             income += earned(p);
         }
-        for (String group : new String[] {FundScreen.SHARES, FundScreen.RESCUE, FundScreen.BONDS}) {
+        for (String group : new String[] {FundScreen.SHARES, FundScreen.RESCUE, FundScreen.BONDS, FundScreen.LOANS}) {
             List<FundScreen.Holding> held = new ArrayList<>();
             for (FundScreen.Holding h : FundScreen.holdings(g)) if (h.group().equals(group)) held.add(h);
             if (held.isEmpty()) continue;

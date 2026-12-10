@@ -93,6 +93,8 @@ public final class FundLedger {
     public static String bondKey(int id)           { return "B:" + id; }
     /** The preferred and the warrants, which are rows and not lots. */
     public static final String PREFERRED_KEY = "P:Bank", WARRANTS_KEY = "W:Bank";
+    /** The packages of the bank's loans the fund holds (LP1): a row and not a lot, as the preferred is, for no cost is kept of them. */
+    public static final String PACKAGES_KEY = "L:Bank";
 
     /* ============================== a lot ============================== */
 

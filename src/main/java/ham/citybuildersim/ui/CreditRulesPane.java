@@ -12,6 +12,7 @@ import javafx.scene.layout.VBox;
  * minimum payment, then the home loan's stress test, GDS, TDS, minimum down
  * payment and amortization, each set at once; under each group, what the
  * rules make of a card and of a first home today (PolicyPreview.creditAt()).
+ * Last, under its own heading, what the bank keeps of the loans it sells (LP1).
  * WHY (HO4): HC1 and HO1 built both on Canada's rules as constants the player
  * could not move. BankRulesPane's shape (CBK3): Kept keeps the nodes and
  * Ladder the player's thumb when a month redraws the page.
@@ -23,6 +24,10 @@ final class CreditRulesPane {
         page.getChildren().add(PolicyScreen.words("LENDING TO HOUSEHOLDS · set at once",
                 Palette.SIZE_LABEL + 2, Palette.TEXT));
         for (CreditRules.Dial dial : CreditRules.Dial.values()) {
+            // What the bank keeps of the loans it sells is its own line, after the home loan's terms and not one of them (LP1).
+            if (dial == CreditRules.Dial.RETENTION)
+                page.getChildren().add(Kept.scope("head:sold", () -> PolicyScreen.words("LOANS THE BANK SELLS · set at once",
+                        Palette.SIZE_LABEL + 2, Palette.TEXT)));
             page.getChildren().add(Kept.scope(dial, () -> {
                 Ladder ladder = Ladder.of(dial.min, dial.max, dial.step, v -> CreditRules.reading(dial, v))
                         .current(rules.get(dial))

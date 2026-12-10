@@ -643,19 +643,21 @@ public final class WholesaleFundingCheck {
                 before.getForeignFundingRate() == distinct[5] && before.getForeignQuote() == distinct[5] && before.getWholesaleRefused() == 0
                         && before.getForeignWholesale() == distinct[0] && before.foreignShare() == distinct[6]);
 
-        // The month's lines: the increment is the vector's last number.
+        // The month's lines: the increment is the vector's last number before LP1's four (HomeMarketCheck.LINES_AFTER_HOME counts it and them),
+        // and a vector from before it ends where it would stand.
         BankRulesCheck.WindowFixture f = BankRulesCheck.deferredWindow(false);
         f.bank().fundToCover(POLICY, f.window().getWindowDeferred(), f.window().getAdvancesToBank());
         double[] lines = f.bank().monthLinesToSave();
         Bank lineBack = new Bank();
         lineBack.restoreMonthLines(lines);
         Bank older = new Bank();
-        older.restoreMonthLines(Arrays.copyOf(lines, lines.length - 1));
+        int at = lines.length - HomeMarketCheck.LINES_AFTER_HOME;
+        older.restoreMonthLines(Arrays.copyOf(lines, at));
         Bank scaled = new Bank();
         scaled.restoreMonthLines(lines);
         scaled.redenominate(.5);
-        check("the increment is the month vector's last number and comes back to the bit; an older vector reads nothing for it",
-                f.bank().getWindowPastDueCost() > 0 && lines[lines.length - 1] == f.bank().getWindowPastDueCost()
+        check("the increment is the month vector's last number before LP1's four and comes back to the bit; an older vector reads nothing for it",
+                f.bank().getWindowPastDueCost() > 0 && lines[at] == f.bank().getWindowPastDueCost()
                         && lineBack.getWindowPastDueCost() == f.bank().getWindowPastDueCost()
                         && older.getWindowPastDueCost() == 0 && older.getWindowOwedCost() == f.bank().getWindowOwedCost());
         check("...and a redenomination scales it with the rest", scaled.getWindowPastDueCost() == f.bank().getWindowPastDueCost() * .5);

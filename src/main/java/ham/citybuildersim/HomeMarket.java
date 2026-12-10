@@ -172,6 +172,12 @@ public final class HomeMarket {
         public String dwelling;
         public boolean insured;
         public double homes, basis, balance, rateWeight, owedLoan, owedFee, owedTax, owedCost;
+        /**
+         * LP1: the late principal in balance (what the positions did not pay of the contracts' schedule, which the bank advanced to the packages' holders), the
+         * rate weight it bears, and the interest owed the bank first (what the arrears were owed when they came in, and what they have borne since, and, for an estate, leavers or spare homes taken in before the month's accrual, that month's interest on the contracts' part, which the bank advanced to the holders). A row of an
+         * old save has none: its arrears count as the contract's, as before.
+         */
+        public double lateLoan, lateRate, lateInterest;
         public int age;
         /** RES5: the ask per home (saved), which the row is keyed by: homes of a seller and class at another ask are another row. */
         public double ask;
@@ -188,6 +194,7 @@ public final class HomeMarket {
             c.kind = kind; c.cell = cell; c.recipe = recipe; c.dwelling = dwelling; c.insured = insured; c.age = age;
             c.homes = homes; c.basis = basis; c.balance = balance; c.rateWeight = rateWeight;
             c.owedLoan = owedLoan; c.owedFee = owedFee; c.owedTax = owedTax; c.owedCost = owedCost;
+            c.lateLoan = lateLoan; c.lateRate = lateRate; c.lateInterest = lateInterest;      // LP1
             c.ask = ask;
             return c;
         }
@@ -195,9 +202,11 @@ public final class HomeMarket {
         void scale(double f) {
             homes *= f; basis *= f; balance *= f; rateWeight *= f;
             owedLoan *= f; owedFee *= f; owedTax *= f; owedCost *= f;
+            lateLoan *= f; lateRate *= f; lateInterest *= f;                                  // LP1
         }
         void money(double s) {
             basis *= s; balance *= s; rateWeight *= s; owedLoan *= s; owedFee *= s; owedTax *= s; owedCost *= s; ask *= s;
+            lateLoan *= s; lateRate *= s; lateInterest *= s;                                  // LP1
         }
         /**
          * Takes another row of its seller and class at its ask in (rekey(): rows meet only at one ask): every total summed, the ask the rows'
@@ -210,6 +219,7 @@ public final class HomeMarket {
             age = monthsOf(homes, age, o.homes, o.age);
             homes += o.homes; basis += o.basis; balance += o.balance; rateWeight += o.rateWeight;
             owedLoan += o.owedLoan; owedFee += o.owedFee; owedTax += o.owedTax; owedCost += o.owedCost;
+            lateLoan += o.lateLoan; lateRate += o.lateRate; lateInterest += o.lateInterest;   // LP1
             return before - homes * Math.max(0, ask);
         }
         CohortKey cohortKey() { return new CohortKey(kind, cell, recipe, dwelling, insured, ask); }
@@ -399,6 +409,8 @@ public final class HomeMarket {
         private double move = Double.NaN;
         /** The city's lending rules as the month found them (HO4, CreditRules): one copy, so a search, its closings and their contracts are struck by the same rules. */
         final CreditRules rules;
+        /** What an uninsured loan's GDS and TDS are multiplied by this month: 1 + LAX_VOLUME for every unit of the share of such loans the bank has sold on (LP1); 1 where it sells none. */
+        final double widen;
         /**
          * What each buying cell may still put down in the one-by-one closings (closePurchases()): the savings it held as they began, less what it has put
          * down since, as closeBatch's CellLeft decides. WHY (RES5): close() read the cell's savings as each closing left them, so a cell that sold a
@@ -411,6 +423,7 @@ public final class HomeMarket {
         MonthContext(Game game, Map<Key, Info> infos, CreditRules rules) {
             this.game = game; this.infos = infos;
             this.rules = rules;
+            this.widen = 1 + LoanPackage.LAX_VOLUME * game.getBank().packages().lambda(LoanPackage.Kind.UNINSURED);
             resync();
         }
         /** Reads every class's titles from the inventory again, in one pass over its holdings. */
@@ -462,6 +475,13 @@ public final class HomeMarket {
     private final Map<CohortKey, Cohort> cohorts = new LinkedHashMap<>();
     private final Map<Integer, Account> accounts = new TreeMap<>();
     private Map<String, Double> flows = new TreeMap<>();
+    /**
+     * LP1: the month's tallies by kind of loan (uninsured 0, insured 1), for the pass-through to the bank's packages (LoanPackage.Book): the
+     * balance taken into the pool of loans for sale and the part of it that was a default, the interest its sales collected, and the loans
+     * written off (the uninsured shortfall and the loans no title was left to sell; an insured shortfall is the treasury's claim, not written off).
+     * Cleared with the month's flows; not saved, the Book reads them in the month they are made (a home destroyed between months hands its own to the Book, destroyed()).
+     */
+    private final double[] pkgIntake = new double[2], pkgDefaults = new double[2], pkgInterest = new double[2], pkgWrittenOff = new double[2];
     private boolean struck;
     /** Whether the households buy: off, the market still strikes its charges and runs its cohorts but no household closes (a fixture about something else, as ParkingCheck's; not saved). */
     private boolean householdBuying = startsBuying;
@@ -548,12 +568,31 @@ public final class HomeMarket {
 
     public ClassRow classRow(Key key) { ClassRow r = classes.get(key); return r == null ? null : r.copy(); }
     public double quote(Key key) { ClassRow r = classes.get(key); return r == null ? 0 : r.quote; }
-    /** What is still owed on the homes the seller cohorts hold, insured or not: the bank's, until each is sold (Game.refreshBank() reads it beside the households' own). */
+    /** What is still owed on the homes the seller cohorts hold, insured or not: the bank's, until each is sold (Game.refreshBank() reads it beside the households' own). The late principal is in it (LP1: contractLoans() is the contracts' part). */
     public double cohortLoans(boolean insured) {
         double s = 0;
         for (Cohort c : cohorts.values()) if (c.insured == insured) s += c.balance;
         return s;
     }
+
+    /**
+     * LP1: what is still owed on the contracts' loans among the seller cohorts, insured or not: cohortLoans() less the late principal each carries, which the bank
+     * advanced to the packages' holders on the schedule and which is the bank's alone. The packages' pool reads it (LoanPackage.Book.pool()).
+     */
+    double contractLoans(boolean insured) {
+        double s = 0;
+        for (Cohort c : cohorts.values()) if (c.insured == insured) s += Math.max(0, c.balance - c.lateLoan);
+        return s;
+    }
+
+    /** LP1: the month's balance of a kind of loan (insured or not) taken into the pool of loans for sale: estates, leavers, defaults, spare homes and trades. A position's late principal is not in it (the bank advanced it: contractLoans()). */
+    public double intake(boolean insured) { return pkgIntake[insured ? 1 : 0]; }
+    /** ...the part of it that was defaults. */
+    public double defaults(boolean insured) { return pkgDefaults[insured ? 1 : 0]; }
+    /** ...the interest the month's sales collected on the kind's loans, less what went to the bank first for its advances on the arrears (pay()). */
+    public double interestCollected(boolean insured) { return pkgInterest[insured ? 1 : 0]; }
+    /** ...and the kind's loans written off: the uninsured shortfall of the contracts' part (the arrears are paid first) and the loans with no title left (an insured shortfall is the treasury's claim). */
+    public double writtenOff(boolean insured) { return pkgWrittenOff[insured ? 1 : 0]; }
 
     public List<Cohort> cohorts() { List<Cohort> out = new ArrayList<>(); for (Cohort c : cohorts.values()) out.add(c.copy()); return out; }
     public Account account(int recipe) { Account a = accounts.get(recipe); return a == null ? null : a.copy(); }
@@ -1085,7 +1124,12 @@ public final class HomeMarket {
      * same opening position and what it could not pay is in its arrears already, so a new default's claims are exactly the arrears it
      * brought, and its cohort's first accrual is the next month's (REV-HO1 3: before, the sale's claims charged the default month twice).
      */
-    void intakeDefaults(Game game, HouseholdBalance balance) { takeIn(game, balance.takeDefaults(DEFAULT_RATE), Kind.DEFAULT); }
+    void intakeDefaults(Game game, HouseholdBalance balance) {
+        // ...an uninsured loan defaults more where the bank passes its risk on: by LAX_PD for every unit of the laxity ITS contract was made at, each contract's
+        // taken when it was lent (LP1; Keys et al. 2010), not the book's balance-weighted figure, at which a prudent vintage would default as a lax book does
+        // and every new prudent loan would lower the rate the old lax ones default at
+        takeIn(game, balance.takeDefaults(DEFAULT_RATE, DEFAULT_RATE, game.getBank().packages().laxTilt(balance.homeContracts())), Kind.DEFAULT);
+    }
 
     /**
      * Makes the flows' homes a cohort of the kind (coalesced by kind, source cell, class and insurance: a row is never made for a
@@ -1125,6 +1169,10 @@ public final class HomeMarket {
             HomeFlow f = in.get(i);
             HomePosition p = f.total();
             if (p == null) continue;
+            int insuredAt = f.key().insured() ? 1 : 0;
+            double contractPart = Math.max(0, p.balance - p.latePrincipal);        // LP1: the arrears were advanced to the holders on the schedule: they are the bank's, not the packages'
+            pkgIntake[insuredAt] += contractPart;                                  // LP1: the loans that left their contracts, for the packages' claims
+            if (kind == Kind.DEFAULT) pkgDefaults[insuredAt] += p.balance;
             if (f.key().lost()) {
                 Cohort c = owing(f, kind, p.lost);
                 settle(game, c, c.homes, f.cash(), onLost, monthRules(game));
@@ -1133,7 +1181,7 @@ public final class HomeMarket {
                 continue;
             }
             double homes = of[i] == null ? 0 : p.homes * of[i][1];
-            if (!(homes > 0)) { titleless += p.balance; continue; }
+            if (!(homes > 0)) { titleless += p.balance; pkgWrittenOff[insuredAt] += contractPart; continue; }
             String cell = kind == Kind.OUTBOUND ? null : f.cell();
             // RES5: fresh homes ask the class's quote read down to the ask grid, never under the tick (REV-RES5 4), and join a row of their
             // seller at that point or at most JOIN_STEPS under it (entering()), never one over it: no fresh homes lift a marked-down row's ask
@@ -1152,6 +1200,10 @@ public final class HomeMarket {
             c.homes += homes; c.basis += p.basis; c.balance += p.balance; c.rateWeight += p.rateWeight;
             add(COHORT_HOMES_IN, homes); add(COHORT_VALUE_IN, homes * c.ask);    // what came in at its ask, apart from the markdown (0 not struck: the listing books it)
             c.owedLoan += p.owedLoan; c.owedFee += p.owedFee; c.owedTax += p.owedTax; c.owedCost += p.owedCost;
+            c.lateLoan += p.latePrincipal; c.lateRate += p.lateRate; c.lateInterest += p.owedLoan;      // LP1: the arrears it brought: the bank's, paid back first (pay())
+            // LP1: a cohort taken in before the month's accrual (an estate, a leaver, a spare home: intakeFlows()) accrues the month on the contracts' part as well, and the packages' pass-through
+            // has paid the holders that month's interest on the schedule, the bank advancing it as it does for arrears: so that month's interest is the bank's first, and the holders are paid it once
+            if (kind == Kind.ESTATE || kind == Kind.OUTBOUND || kind == Kind.SPARE) c.lateInterest += Math.max(0, p.rateWeight - p.lateRate) / 12;
         }
         if (onLost.calls > 0) post(game, onLost);
         if (titleless > 0) { game.getBank().writeOffHomeMortgages(titleless); add(LOSS_UNINSURED, titleless); }
@@ -1165,6 +1217,7 @@ public final class HomeMarket {
         c.kind = kind; c.cell = f.cell(); c.recipe = f.key().recipe(); c.dwelling = f.key().dwelling(); c.insured = f.key().insured();
         c.homes = homes; c.basis = p.basis; c.balance = p.balance; c.rateWeight = p.rateWeight;
         c.owedLoan = p.owedLoan; c.owedFee = p.owedFee; c.owedTax = p.owedTax; c.owedCost = p.owedCost;
+        c.lateLoan = p.latePrincipal; c.lateRate = p.lateRate; c.lateInterest = p.owedLoan;      // LP1
         return c;
     }
 
@@ -1173,6 +1226,7 @@ public final class HomeMarket {
         for (Cohort c : cohorts.values()) {
             ClassRow r = classes.get(c.key());
             c.owedLoan += c.rateWeight / 12;
+            c.lateInterest += c.lateRate / 12;                                   // LP1: ...of which the arrears' own is the bank's, first
             if (r != null) {
                 c.owedTax += r.tax * c.homes;
                 c.owedFee += r.fee * c.homes;
@@ -1457,6 +1511,8 @@ public final class HomeMarket {
         /** Whether what is being settled is a home destroyed (destroyed()): its loan's shortfall is no default insurer's to pay. */
         boolean physical;
         double tax, interest, principal, costs, service, lossInsured, lossUninsured, lossOther, gain, outbound, fromSavings, owedStill;
+        /** LP1: lossUninsured by the kind of loan it was a loss on (uninsured 0, insured 1: a destroyed home's loan, whose insurer does not pay), the contracts' part of it alone (the arrears are paid first). */
+        final double[] lossUninsuredBy = new double[2];
         final Map<Integer, Double> fees = new TreeMap<>();
         final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>(), spare = new LinkedHashMap<>(), trade = new LinkedHashMap<>();
         /** What the sales of whole rows left of their titles, less than a rounding of each, by whose they are: Real Estate's, as what a remnant leaves is (settleRemnants()). */
@@ -1487,6 +1543,9 @@ public final class HomeMarket {
         double fees = Math.min(left, c.owedFee * f); left -= fees;
         double costs = Math.min(left, c.owedCost * f); left -= costs;
         p.tax += tax; p.interest += interest; p.principal += principal; p.costs += costs;
+        // LP1: the bank's advances on the arrears come back first, interest and principal both (the principal paid reimburses lateLoan x f before the contract's part:
+        // nothing to book for it, the packages read the fall in the contract's part, contractLoans()); only the interest past the arrears' own is the contract's, shared by the packages' claims.
+        pkgInterest[c.insured ? 1 : 0] += interest - Math.min(interest, c.lateInterest * f);
         ClassRow row = classes.get(c.key());
         if (row != null) p.service += row.service * costs;
         if (fees > 0) p.fees.merge(c.recipe, fees, Double::sum);
@@ -1500,7 +1559,11 @@ public final class HomeMarket {
         if (!(c.kind == Kind.SPARE || c.kind == Kind.TRADE) || !soldShort(game, c, f, q, gross, p, rules)) {      // a trader lives on in the city as a spare home's owners do
             Paid paid = pay(c, f, gross, p);
             double short1 = c.balance * f - paid.principal();
-            if (short1 > 0) { if (c.insured && !p.physical) p.lossInsured += short1; else p.lossUninsured += short1; }
+            if (short1 > 0) {
+                if (c.insured && !p.physical) p.lossInsured += short1;
+                // LP1: the arrears are paid first, so the contract's part is short first: the packages bear only that part of it
+                else { p.lossUninsured += short1; p.lossUninsuredBy[c.insured ? 1 : 0] += Math.min(short1, Math.max(0, c.balance - c.lateLoan) * f); }
+            }
             p.lossOther += (c.owedLoan * f - paid.interest()) + (c.owedTax * f - paid.tax()) + (c.owedFee * f - paid.fees()) + (c.owedCost * f - paid.costs());
             p.gain += gross - c.basis * f;
             net(game.getHouseholdBalance(), c, paid.left(), p);
@@ -1576,6 +1639,7 @@ public final class HomeMarket {
         if (p.lossUninsured > 0) {
             bank.writeOffHomeMortgages(p.lossUninsured);
             add(LOSS_UNINSURED, p.lossUninsured);
+            pkgWrittenOff[0] += p.lossUninsuredBy[0]; pkgWrittenOff[1] += p.lossUninsuredBy[1];
         }
         add(LOSS_OTHER, p.lossOther);
         add(GAIN_COHORTS, p.gain);
@@ -1644,9 +1708,15 @@ public final class HomeMarket {
      * their months, and what was behind (HouseholdBalance.oweOnLost()). An insurer does not pay for the damage to a house, and nobody forgives the loan on
      * it: the lender loses what a borrower does not pay, when it defaults (intakeDefaults()), leaves or dies with too little (intakeFlows()). A seller's row
      * has no borrower left to owe, so what its lot does not pay is lost now. Returns the owners' part of `land`.
+     *
+     * LP1: the packages' view of it. A home is destroyed between months, after the month's packages step and before the tallies they read are cleared, so what it
+     * settles for the pool is handed to the Book (LoanPackage.Book.destroyed()) for its next pool() and the tallies are put back as they were: the interest and the
+     * losses of the pool's own rows it burnt, and, for the households' positions, the contracts' loans their owners paid off (the part of the contract that left the
+     * city's positions, which the holders' claims rose by at the next passThrough, and which no cohort's fall would show).
      */
     double destroyed(Game game, BuildingsTemplate t, long structures, long exposed, double land) {
         if (t == null || t.getHousingRecipe() == null || structures <= 0 || exposed <= 0) return 0;
+        double[] tallied = pkgIntake.clone(), interestWas = pkgInterest.clone(), writtenWas = pkgWrittenOff.clone();
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         HouseholdBalance balance = game.getHouseholdBalance();
         double x = Math.min(1, (double) structures / exposed), plots = Math.max(0, land);
@@ -1675,9 +1745,13 @@ public final class HomeMarket {
             p.gain += plot - c.basis;                                        // their own money is no price of the home's
             net(balance, c, paid.left(), p);
             p.calls++;
-            if (!(owed - plot - own > owed * 1e-12)) continue;               // to the last cent the arithmetic holds
-            double still = c.balance > 0 ? Math.max(0, c.balance - paid.principal()) / c.balance : 0;
-            HomePosition left = o.scaled(still);
+            boolean paidAll = !(owed - plot - own > owed * 1e-12);           // to the last cent the arithmetic holds
+            // LP1: what the owners paid of the principal reimburses the bank's advance (latePrincipal) first, as a sale's does (pay()), and the contract's loans they paid off are what is past it,
+            // taken in as a pool's sale takes them: the loans left are the contract's less that and the late principal less what was paid of it, never both cut in one share
+            double contractPart = Math.max(0, o.balance - o.latePrincipal);
+            pkgIntake[c.insured ? 1 : 0] += paidAll ? contractPart : Math.min(contractPart, Math.max(0, paid.principal() - o.latePrincipal));
+            if (paidAll) continue;
+            HomePosition left = o.afterPrincipal(paid.principal());
             left.homes = left.basis = 0;
             left.lost = o.homes; left.behind = Math.min(o.homes, o.behind);
             left.owedLoan = Math.max(0, o.owedLoan - paid.interest()); left.owedTax = Math.max(0, o.owedTax - paid.tax());
@@ -1685,11 +1759,21 @@ public final class HomeMarket {
             owedStill += left.owed();
             balance.oweOnLost(f.cell(), f.key().destroyed(), left);
         }
-        if (!(lost > 0)) return 0;
+        if (!(lost > 0)) { handToPackages(game, tallied, interestWas, writtenWas); return 0; }
         inv.destroy(game.getBuildingManager().getStack(t), structures, exposed);
         post(game, p);
+        handToPackages(game, tallied, interestWas, writtenWas);
         add(HOMES_DESTROYED, lost); add(LAND_OF_DESTROYED, owners); add(PAID_FROM_SAVINGS, fromSavings); add(OWED_ON_LOST, owedStill);
         return owners;                                                       // the shares of what is common are the titles' once the structures are gone (physicalChanged())
+    }
+
+    /** LP1: gives the Book what the packages' tallies gained since the snapshot (a home destroyed, between months) and puts the tallies back, so none is counted twice. */
+    private void handToPackages(Game game, double[] intakeWas, double[] interestWas, double[] writtenWas) {
+        LoanPackage.Book book = game.getBank().packages();
+        for (int k = 0; k < 2; k++) {
+            book.destroyed(k == 1, pkgIntake[k] - intakeWas[k], pkgInterest[k] - interestWas[k], pkgWrittenOff[k] - writtenWas[k]);
+            pkgIntake[k] = intakeWas[k]; pkgInterest[k] = interestWas[k]; pkgWrittenOff[k] = writtenWas[k];
+        }
     }
 
     /* ===================== the month ===================== */
@@ -2081,7 +2165,7 @@ public final class HomeMarket {
         for (int oi = 0; oi < offs.length; oi++) {
             Offering o = offs[oi];
             o.door = doors.computeIfAbsent(o.key, k -> new Door(infos.get(k), chargeOf(k, live), doors.size()));
-            o.terms = new HomeLoan.Terms(o.price, rate, m.rules);
+            o.terms = new HomeLoan.Terms(o.price, rate, m.rules, m.widen);
             supply[oi] = o.supply;
             if (o.ownable) ownable.computeIfAbsent(o.key, k -> new ArrayList<>()).add(oi);
         }
@@ -2256,7 +2340,7 @@ public final class HomeMarket {
                 HomeLoan.Offer offer = new HomeLoan.Offer(classes.get(best.key).quote, new HomeLoan.Carry(ch.tax(), ch.fee(), ch.ownerCost(), ch.heat(),
                         parking.quote(best.key, best.stock.dwelling(), c.cars(), 1)));
                 double pass = 0;
-                for (HomeLoan.Region r : HomeLoan.regions(with, List.of(offer), rate, m.rules)) if ((r.mask() & 1L) != 0) pass += r.mass;
+                for (HomeLoan.Region r : HomeLoan.regions(with, List.of(offer), rate, m.rules, m.widen)) if ((r.mask() & 1L) != 0) pass += r.mass;
                 double traders = Math.min(k.getValue(), p.homes * c.households()) * pass * (1 - shut);
                 if (!(traders > 0)) continue;
                 add(TRADERS_SEEKING, traders);
@@ -2327,6 +2411,8 @@ public final class HomeMarket {
      */
     public void month(Game game) {
         flows = new TreeMap<>();
+        java.util.Arrays.fill(pkgIntake, 0); java.util.Arrays.fill(pkgDefaults, 0);
+        java.util.Arrays.fill(pkgInterest, 0); java.util.Arrays.fill(pkgWrittenOff, 0);
         monthRules = game.getBank().credit().copy();                              // HO4: the rules this month reads, once
         intakeFlows(game, game.getHouseholdBalance());                             // a: who left before the month was billed
         if (!struck) strikeCharges(game);
@@ -2891,6 +2977,7 @@ public final class HomeMarket {
                 finite(c.homes, "homes"); finite(c.basis, "basis"); finite(c.balance, "balance"); finite(c.rateWeight, "rate weight");
                 finite(c.owedLoan, "owed loan"); finite(c.owedFee, "owed fee");
                 finite(c.owedTax, "owed tax"); finite(c.owedCost, "owed cost");
+                finite(c.lateLoan, "late loan"); finite(c.lateRate, "late rate"); finite(c.lateInterest, "late interest");      // LP1
                 if (!(c.homes > 0) || (c.kind == Kind.OUTBOUND) != (c.cell == null)) throw new IllegalArgumentException("Invalid home market cohort");
                 finite(c.ask, "ask");
                 Cohort k = c.copy();                                             // RES5: keyed by its ask, as the month keys it

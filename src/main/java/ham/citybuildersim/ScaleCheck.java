@@ -1898,9 +1898,23 @@ public class ScaleCheck {
         if (d.has("homeMarket") && !d.get("homeMarket").isJsonNull()) {
             JsonObject homes = d.getAsJsonObject("homeMarket");
             named(homes.get("classes"), k, "tradeQuantity", "tradeValue", "listedVacant", "listedOccupied");
-            named(homes.get("cohorts"), k, "homes", "basis", "balance", "rateWeight", "owedLoan", "owedFee", "owedTax", "owedCost");
+            // ...and LP1's late principal in a row's balance, the rate weight it bears and the interest owed the bank first: money, K times.
+            named(homes.get("cohorts"), k, "homes", "basis", "balance", "rateWeight", "owedLoan", "owedFee", "owedTax", "owedCost",
+                    "lateLoan", "lateRate", "lateInterest");
             named(homes.get("accounts"), k, "cash", "callDue", "callService", "due", "received", "paid", "facility", "drawn");
             whole(homes, "flows", k);
+        }
+        // LP1: the bank's sold packages grow with the city, every sum LoanPackage.Book.redenominate() scales: a package's dollars lent, its
+        // contract's, its balance, its claim on the pool and what it has paid and been paid; the rings of loans lent and sold, the pool and
+        // the card book as the last step left them, what a destroyed home settled for the pool, and the month's tallies. A share, a price
+        // per 100, a coupon, a laxity, what a dollar first lent owes, a term and the default-rate ring stay. Unscaled, the copy's packages
+        // were one city's against K cities' loans, and its bank's equity moved by what the pass-through and the book's strike left apart.
+        if (d.has("loanPackages") && !d.get("loanPackages").isJsonNull()) {
+            JsonObject book = d.getAsJsonObject("loanPackages");
+            named(book.get("live"), k, "lent", "cityLent", "balance", "inMarket", "paid", "interest", "principal", "losses", "servicing");
+            for (String key : new String[] { "lentRing", "soldRing", "marketBefore", "pending", "cardBefore", "monthLent", "monthOffered",
+                    "monthProceeds", "monthGains", "monthSoldTo", "monthInterest", "monthServicing", "monthPrincipal", "monthLosses", "monthBought" })
+                whole(book, key, k);
         }
         // ...and what the households were billed for parking the month before (HouseholdBalance.getLastParkingBilled()): money, K times.
         scalar(d, "householdParkingBilled", k);
@@ -1969,6 +1983,8 @@ public class ScaleCheck {
             // shares, a flag, the driver's index and its move, which a copy keeps as they are.
             money.addAll(List.of(68, 70, 84, 86, 87, 88, 97, 138));
             for (int i = 105; i <= 112; i++) money.add(i);
+            // LP1: what buyers abroad hold of the bank's loan packages, money as the packages' own are (loanPackages, below).
+            money.add(ForeignAccounts.PACKAGES_HELD_SLOT);
             for (int i = 0; i < a.size(); i++) if (money.contains(i)) a.set(i, times(a.get(i), k));
         }
         // The unemployment's people (FR2, 2026-10-18; the batch's notes): its claimant cohorts, those off EI, the unhoused, the
