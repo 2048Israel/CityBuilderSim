@@ -7,5 +7,6 @@ whatever grew, so a row above the window or a taller head moved its pixel, and a
 clamped to the foot became a foot place. Now the foot keeps its pixel as the middle does, following only what grows
 under the words at the window's top (a row in view and the toasts' room still keep a page at its foot), and a clamped
 place stays a middle place until the player moves it. KeptCheck's Lending months redraw through the Bank's real show
-path, as Government's do; its new GSS1 section proves five cases, four of them red on main's Kept. At the foot, a row
-that comes above the window now slides the rows in view, as it always did at the middle (notes ★2).
+path, as Government's do; its new GSS1 section proves five cases, four of them red on main's Kept. FrameCheck 13's
+foot lines follow the same law (the city's own alert row above the window held). At the foot, a row that comes above
+the window now slides the rows in view, as it always did at the middle (notes ★2).

@@ -184,3 +184,9 @@ No trailer shot in these: a scroll that holds is a figure, not a picture; the pa
 
 Not this batch's. If a page's behaviour across months is written up: a page keeps its place, in pixels, when the
 month turns, at its top, its middle and its foot; at its foot it follows what grows in view, and a toast's room.
+- After ★7 (509ff0cc2): FrameCheck on the laptop all OK (the month's foot: 379.2 -> 619.2 of 619.2, 240 px under,
+  0 above; the late month's: 311.2 -> 551.2 of 619.2, 240 px under, 68 above). `--fast` exit 0, stale 0 firm. The pick
+  grew to 34 of 318 with FrameBench in the diff; its ten new names (AlertsCheck, ConstructionPageCheck,
+  DrawnEdgeCheck, FinancesPanelCheck, FundingPageCheck, MapHooksCheck, NeedsBarCheck, PanelPagesCheck,
+  PolicyPagesCheck, RankingsCheck), FrameBench's readers, which its two new methods do not change: laptop, one at a
+  time, "suite OK - 10 harnesses". FrameCheck and SankeyCheck not yet on the box (LP1's dry run held it).
