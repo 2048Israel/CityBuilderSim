@@ -913,15 +913,34 @@ public class WorldDataCheck {
                 assertTrue(s.label("the meta has the freight dials the kernel's cost is made with: " + e.getMessage()), false);
                 continue;
             }
-            Tally converged = new Tally(), flows = new Tally(), costs = new Tally();
+            Tally converged = new Tally(), flows = new Tally(), costs = new Tally(), sellerPrices = new Tally();
             boolean sellerValues = d.dials().stream().anyMatch(dial -> dial.name().equals("SELLER_UNIT_VALUES") && d.dial(dial.name()) == 1);
-            long sweeps = 0, pairs = 0, limited = 0;
+            long sweeps = 0, pairs = 0, limited = 0, completeSellers = 0, fallbackSellers = 0;
             int most = 0;
             String mostGood = "-";
             double worstFlow = 0, worstMargin = 0;
             for (int g = 1; g <= d.goodCount(); g++) {
                 WorldData.TradedGood good = d.good(g);
                 WorldData.Flows f = d.trade(g);
+                if (sellerValues && s.name.equals("full")) {
+                    // The cut fixture preserves the full baskets' prices: only the full scope can independently reconstruct them.
+                    double[] exportValue = new double[d.nationCount()], exportTonnes = new double[d.nationCount()];
+                    boolean[] complete = new boolean[d.nationCount()];
+                    Arrays.fill(complete, true);
+                    for (int p = 0; p < f.pairs(); p++) if (f.seller[p] != f.buyer[p]) {
+                        int seller = f.seller[p] - 1;
+                        exportValue[seller] += f.flow[p];
+                        if (f.tonnes[p] > 0 && Double.isFinite(f.tonnes[p])) exportTonnes[seller] += f.tonnes[p];
+                        else complete[seller] = false;
+                    }
+                    for (int i = 0; i < d.nationCount(); i++) {
+                        boolean observed = complete[i] && exportTonnes[i] > 0;
+                        double expected = observed ? exportValue[i] * 1000 / exportTonnes[i] : good.unitValue();
+                        if (observed) completeSellers++; else fallbackSellers++;
+                        sellerPrices.see(rel(good.sellerUnitValues()[i], expected) <= SUM_TOL, good.key() + " " + d.nation(i + 1).iso3()
+                                + " stored seller price " + good.sellerUnitValues()[i] + ", complete export mean/global fallback " + expected);
+                    }
+                }
                 Solved r = solve(f, d.nationCount());
                 sweeps += r.sweeps;
                 pairs += f.pairs();
@@ -949,6 +968,10 @@ public class WorldDataCheck {
             tally(s.label("every good's solve from a = b = 1 meets every margin to " + sci(MARGIN_TOL) + " within " + SWEEP_CAP + " passes"), converged);
             tally(s.label("it gives every pair's flow within " + sci(FLOW_TOL) + " relative, and a few ulps of the margin for a tiny flow"), flows);
             tally(s.label("every pair's cost is elasticity x ln(1 + freight a tonne / seller unit value) from the freight table, stored prices and dials"), costs);
+            if (sellerValues && s.name.equals("full")) {
+                tally(s.label("every stored seller price is the complete kept export value/tonnes mean, or global fallback, within " + sci(SUM_TOL)), sellerPrices);
+                out.println("  [full] seller prices: " + completeSellers + " complete export means; " + fallbackSellers + " incomplete/no-export global fallbacks");
+            }
 
             if (s.name.equals("fixture")) {
                 int[] dropped = { 0 };
