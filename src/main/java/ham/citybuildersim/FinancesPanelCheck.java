@@ -1600,6 +1600,9 @@ public class FinancesPanelCheck {
         check((desk.anyOrder() > 0 ? "an order of any kind, " + Money.money(desk.anyOrder()) + ", has its line" : "no order of any kind is written") + state + form,
                 desk.anyOrder() > 0 ? card.contains(wordOf("loansAnyOrder", g, desk.anyOrder())) : card.stream().noneMatch(w -> w.startsWith("An order of any kind")));
         check("the ticket says the free cash for an order, " + Money.money(desk.cashFree()) + state + form, card.contains(wordOf("loansFree", g, desk.cashFree())));
+        String past = wordOf("loansPastTheRule", desk);
+        check("the ticket says an order is held to the free cash, not to the rule's room, so it can take the fund past its share of its worth (REV-LP4)" + state + form,
+                card.contains(past) && past.contains("not to the rule's room") && past.contains("past " + Math.round(100 * LoanPackage.FUND_SHARE) + "%"), past);
     }
 
     static void loans() throws Exception {

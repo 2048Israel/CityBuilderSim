@@ -3199,7 +3199,9 @@ final class FundScreen {
             + "and joins next month's sale of that kind ahead of the rule, at the fund's price: what the loans are worth at the city's own "
             + "rates. The fund buys, by rule or by order, only where that price is at par or better, or under par when the bank is short of "
             + "capital; where the city's rates stand above the world's, its price is the lower, and investors abroad may take loans the fund "
-            + "will not. What you buy of insured mortgages counts against the rule's room. "
+            + "will not. Your order is held to the fund's cash, not to the rule's room: it can take the fund past "
+            + FinancesScreen.pc(LoanPackage.FUND_SHARE) + " of its worth in loans, as the fund's owner may, and what you buy of insured "
+            + "mortgages counts against the room, so the rule buys none while the fund is past its share. "
             + "The cash is held from the moment you place the order; what the sale does not take is dropped, and its cash is the rule's again. "
             + "Investors abroad take what the fund does not: the bank sells as much either way.";
 
@@ -3239,6 +3241,12 @@ final class FundScreen {
                     + " of the fund's worth, and the fund is worth nothing yet";
         return "No room under its rule for insured loans: it holds " + FinancesScreen.pc(desk.ruleShare())
                 + " of its worth or more in loans, so the rule buys none now";
+    }
+
+    /** LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. */
+    static String loansPastTheRule(FundView.PackageDesk desk) {
+        return "Your order is held to the fund's free cash, not to the rule's room: it can take the fund past " + FinancesScreen.pc(desk.ruleShare())
+                + " of its worth in loans, and the rule buys none while it is past";
     }
 
     /** What the fund holds of a kind, at par. */
@@ -3308,7 +3316,7 @@ final class FundScreen {
         return row;
     }
 
-    /** The ticket: the kind, the amount with its steps, the free cash, and the button that orders it for next month's sale. */
+    /** The ticket: the kind, the amount with its steps, the free cash, that an order is held to it and not to the rule's room, and the button that orders it for next month's sale. */
     VBox loansTicket(Game g, FundView.PackageDesk desk) {
         VBox box = Kept.column(6);
         LoanPackage.Kind[] kinds = LoanPackage.Kind.values();
@@ -3330,6 +3338,7 @@ final class FundScreen {
         down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { loansAmount = 0; redraw(); }, true)));
         box.getChildren().addAll(up, down);
         box.getChildren().add(Kept.scope("free", () -> muted(loansFree(g, desk.cashFree()))));
+        box.getChildren().add(Kept.scope("past", () -> muted(loansPastTheRule(desk))));
         Press press = loansPress(g, desk, loansKind, loansAmount);
         ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, press, () -> {
             // A ticket that cannot go ahead (nothing chosen, no free cash) does nothing, as the order ticket's HELD press does.
