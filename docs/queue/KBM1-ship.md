@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### KBM1 — KeptCheck causes its own bond market — 2026-12-09, ready, see docs/queue/KBM1-notes.md
 KeptCheck's bond pages (section 60, 62's held bond, KF63's let-go month, Search's pages and the panel's Finances) no longer depend on
