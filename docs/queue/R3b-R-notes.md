@@ -569,6 +569,41 @@ CSVs/logs/time records, and the preserved reboot evidence. The root launch
 is `target/R3b-R-ensemble.log`; the provisional score and interrupted launch
 logs remain separate as recorded above. This retires the owed ensemble.
 
+## Main merged before the dry-run request
+
+Merged origin/main **c73b3ca55** (0.9.312, SSP1 published), refreshed again
+before committing and still at that commit. The orchestrator accepted the
+80 on the preserved 0.9.311 snapshot because SSP1 changes suite/tools and
+performance without changing the model's behavior. The five R3b-R source
+files are byte-identical to ensemble-record commit **0debf01a2**. Only two
+generated indexes conflicted, `docs/harnesses.md` and `docs/map/README.md`;
+both were regenerated from the merged source. No new R3b-R source change,
+extra ensemble, or named-harness replay was needed; the ALL dry run is next.
+
+★ Guard every local `--fast` JVM with a fresh committed-memory reading
+below 80%, including Maven's launcher, and retain each owned PID. A private
+ignored wrapper needed three corrections before a trustworthy full run:
+explicit native Java rather than resolving its own shell script, retained
+process/exit handling rather than PowerShell's lost exit status, and
+concurrent stdout/stderr draining so the checks could read the child's
+actual output. Helpers traced each failure. No repository runner, check,
+law or model was changed to accommodate them. The first run started no
+JVM; the second's child exit was unknown; the third genuinely compiled and
+regenerated maps but did not capture Stale's report. These were not claimed
+as full green runs. Their launch evidence is retained at
+`target/R3b-R-SSP1-fast-{wrapper,exitstatus,stream}-failure.log`.
+
+The final guarded `./batch-check.sh --fast` finished **exit 0** at 14:47:35:
+compile 16 s, maps regenerated, **Stale 0 firm findings / 258 soft**. Both
+tools scanned 823 source files. Captured Java PIDs 28476, 11124 and 10552
+all ended; their pre-launch committed readings were 58.61%, 59.23% and
+59.59%. Each used the required main-checkout earth/world data paths. The
+kept log is `target/R3b-R-SSP1-fast.log`, with fresh compiler/maps/Stale
+output under `target/checks/`. The informational tree count was 58 changed,
+20 generated docs while this upstream merge was pending, not zero. The
+known-reds parser passes; the old PrizeCheck row is retired. The static
+picker requires **ALL**; `batch-check.sh --pick` was not run.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research

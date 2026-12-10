@@ -18,6 +18,27 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.312 — SSP1, The suite cut, and a slower game not allowed — 2026-12-10, ready, see docs/queue/SSP1-notes.md
+A bench reads a page once it is still, not after a fixed 600 or 1,500 ms (`ui/Arrival.java`): no job of
+the interface's workers out or its reply not yet on the page, no planet's picture being made, the map's
+view settled, then no animation and the window unmoved over two looks 40 ms apart; a page whose work never
+comes back fails at 30 seconds, naming what is out (FrameCheck 15). The gate box runs five harnesses at once
+(`AllChecks.BOX_PARALLEL`). Two lookups held, no figure moved (rents by cell, the asks' grid; LongPlaytest's eight
+traces byte-identical to main's). Every full gate records the month's cost (LongPlaytest's months 2,000-2,400,
+in ms and in yardsticks) and the suite's seconds a harness in `docs/notes/cost.tsv`, each against the rows of
+the machine that measured it; a month over main's by 5% in yardsticks stops the gate unless the ship file's `##
+cost` measures it as new simulation, and a gate without its figures does not publish (docs/contract.md 1). A
+long-played city's month still slows with its age through the home market's rows: WRS1.
+
+### XC1-S — the currency's balance pull, studied again — 2026-12-10, ready, see docs/queue/XC1-S-notes.md
+XC1's study reruns twelve matched 2,400-month cities and a paired power-cost
+control on a fixed source/data snapshot. The old pull has 8.68 times the
+existing level's steady response; it recovers but severely stunts growth.
+The study proposes unclamping the existing level, preserving its weight
+and speed, with the PWP1/HDY1 power-calibration and MPL1 map admission
+conditions kept explicit. Every monetary/quantity identity and reload
+passes; prototype calibration/map reds remain visible. No game code changes.
+
 ### 0.9.311 — LP4, The player's hand on loan packages — 2026-12-10, ready, see docs/queue/LP4-notes.md
 The fund's page has THE BANK'S LOANS: what the bank sold this month of each kind (insured mortgages, uninsured
 mortgages, card balances), what the fund bought at what price per 100 and what went abroad, what the fund holds of

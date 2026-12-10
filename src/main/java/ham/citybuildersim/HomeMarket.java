@@ -1346,7 +1346,34 @@ public final class HomeMarket {
      * again. On a grid, homes taken in join their seller's row a step or two under them (entering()), and each home's ask is fixed
      * against its own schedule at intake, once.
      */
-    double askAt(int n) { return n <= 0 ? tick : tick * StrictMath.pow(rise(), n); }
+    double askAt(int n) {
+        if (n <= 0) return tick;
+        if (n >= ASKS_HELD) return tick * StrictMath.pow(rise(), n);
+        Asks a = asks;
+        if (a == null || a.tick() != tick || a.markdown() != markdown || n >= a.at().length) asks = a = Asks.of(tick, markdown, a, n);
+        return a.at()[n];
+    }
+
+    /** The most grid points askAt() holds (SSP1): past them it works the point out each time, as it did. */
+    static final int ASKS_HELD = 1 << 16;
+
+    /**
+     * askAt()'s points for one tick and markdown (SSP1), each the same expression's value, worked out once. WHY: gridFloor() walks the
+     * grid a point at a time for every row the markdown cuts, and a StrictMath.pow a point was 2% of a month at 1,224.
+     */
+    private record Asks(double tick, double markdown, double[] at) {
+        static Asks of(double tick, double markdown, Asks was, int n) {
+            boolean same = was != null && was.tick() == tick && was.markdown() == markdown;
+            int from = same ? was.at().length : 0;
+            double[] at = new double[Math.min(ASKS_HELD, Math.max(n + 1, Math.max(64, 2 * from)))];
+            if (same) System.arraycopy(was.at(), 0, at, 0, from);
+            double rise = 1 / (1 - markdown);
+            for (int i = Math.max(1, from); i < at.length; i++) at[i] = tick * StrictMath.pow(rise, i);
+            at[0] = tick;
+            return new Asks(tick, markdown, at);
+        }
+    }
+    private Asks asks;
 
     /** ...an ask's point on the grid: the nearest step (an ask on the grid is its own). */
     int stepOf(double ask) { return ask > tick ? (int) Math.round(Math.log(ask / tick) / Math.log(rise())) : 0; }

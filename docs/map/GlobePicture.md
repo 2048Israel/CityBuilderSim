@@ -1,4 +1,4 @@
-# GlobePicture.java - 483 lines · 42 methods · 10 constants · model
+# GlobePicture.java - 513 lines · 45 methods · 11 constants · model
 
 `ham/citybuildersim/GlobePicture.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -53,7 +53,7 @@
 
 **Uses:** [World](World.md) (8), [EarthData](EarthData.md) (8), [EarthTerrain](EarthTerrain.md) (5), [TileRaster](TileRaster.md) (5), [EarthMemory](EarthMemory.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthProj](EarthProj.md) (2)
 
-**Used by (9):** [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [LandMap](LandMap.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [ReliefRenders](ReliefRenders.md)
+**Used by (11):** [Arrival](Arrival.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [FrameCheck](FrameCheck.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [LandMap](LandMap.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [ReliefRenders](ReliefRenders.md)
 
 ## Sections
 
@@ -79,6 +79,7 @@
 | 368 | `GlobePicture.SPACE` | `TileRaster.VOID` | Space round the globe: the map's own void (TileRaster.VOID), as the plane draws past the planet's rim. |
 | 403 | `GlobePicture.PLAY_CORES_SHARE` | `4` | The share of the cores a picture is made on once a city's clock may run (MWT1): one in 4, one at least - the screen, the month and the month's own threads have the rest. |
 | 416 | `GlobePicture.MAKING` | `new HashMap<>()` | The identities whose pictures are being made, and who to tell as each is kept. |
+| 455 | `GlobePicture.MADE` | `new AtomicInteger()` |  |
 
 ## Fields (state)
 
@@ -96,7 +97,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 420 | **type** `public final class GlobePicture` | The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the fores... |
+| 64 | 450 | **type** `public final class GlobePicture` | The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the fores... |
 | 76 | 1 | `public static double texelKm(int arcmin)` | A texel's height on the ground, km: its arc on the sphere (EarthTerrain.M_A_DEGREE). |
 | 87 | 3 | `static { ... }` |  |
 | 92 | 1 | `public static byte code(int cover, int relief)` | The code of a texel of World class `cover` and relief `relief`: relief x World.CLASSES + class (the class alone at FLAT). |
@@ -154,7 +155,7 @@
 | 361 | 5 | `public static int[] colours(boolean dimmed)` | The ground's colours as the globe draws them, by code (CODES of them: a class and its relief, TileRaster.codeColours(), whose FLAT row is TileRaster.GROUND), or (`dimmed`) the world off the city's land as the expanded... |
 | 379 | 17 | `public void view(GlobeFrame f, World.Key key, int[] colours, int space, int[] out)` | A view of the globe in its own tier, into out (a pixel an int, the view's width a row), on the calling thread and the pool - the founding screen's globe (0.7.135, spec-globe 3.8): in the PICTURE tier this picture's fr... |
 
-### made away from the screen (lines 397-483)
+### made away from the screen (lines 397-513)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -164,6 +165,9 @@
 | 425 | 7 | `public static GlobePicture best(EarthData d)` | The finest picture kept of the data: ARCMIN's once it is made, FIRST_ARCMIN's before, null before either. |
 | 434 | 4 | `public static boolean making(EarthData d)` | Whether the data's pictures are being made (prepare()). |
 | 440 | 4 | `static void forgetForTest()` | As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. |
-| 446 | 27 | `public static void prepare(EarthData d, Runnable kept)` | The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw be... |
-| 475 | 8 | `private static void tell(List<Runnable> told)` | Those who asked told, at normal priority: what they do may be behind a lock of the screen's. |
+| 446 | 3 | `public static boolean making()` | Whether a planet's picture is being made (prepare()), for a bench's wait for a page (Arrival, REV-SSP1). |
+| 451 | 3 | `public static int made()` | The pictures prepare() has finished, ever, each counted after those who asked were told: a bench's wait looks once more after one (Arrival, REV-SSP1's re-check). |
+| 458 | 9 | `public static void prepare(EarthData d, Runnable kept)` | The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw be... |
+| 475 | 28 | `static void prepare(String id, Runnable kept, java.util.function.BooleanSupplier isKept, java.util.function.Consumer<Runnable> ...` | prepare()'s making for any id: none begun while `isKept` says the pictures are kept (asked under the lock), else `make` run on a thread of its own, handed the step that tells every caller, and then, under the lock in ... |
+| 505 | 8 | `private static void tell(List<Runnable> told)` | Those who asked told, at normal priority: what they do may be behind a lock of the screen's. |
 

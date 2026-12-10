@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -306,9 +305,15 @@ final class MapView {
      * WHY: the camera tally and the load counted asks by getTaskCount(), which the JDK calls an approximation: a job the
      * thread has taken off its queue and not yet begun is counted nowhere, one just finished is counted twice for a moment.
      * Under load a loaded glide that asked nothing tallied asks -1 (CM1b's known red, GR2-R); ReplayCheck 5d causes that moment.
+     * Every worker of the interface is one since SSP1 (named()), and all of them count the jobs handed in and not yet done
+     * (open()), which a bench's wait for a page reads (Arrival). WHY (REV-SSP1, 2026-12-10): the wait took a worker for idle unless
+     * its thread was RUNNABLE, so a job waiting inside (EarthData's read, a lock) counted as no work, and a page could be read
+     * before its work came back.
      */
     static final class Worker extends ThreadPoolExecutor {
         private final java.util.concurrent.atomic.AtomicLong asked = new java.util.concurrent.atomic.AtomicLong();
+        /** The jobs handed to any Worker and not yet done: one comes in at execute(), and goes once its end has reached the FX thread (afterExecute()) or when shutdownNow() drops it unbegun. */
+        private static final java.util.concurrent.atomic.AtomicLong OPEN = new java.util.concurrent.atomic.AtomicLong();
 
         Worker(java.util.concurrent.BlockingQueue<Runnable> queue, java.util.concurrent.ThreadFactory threads) {
             super(1, 1, 0L, TimeUnit.MILLISECONDS, queue, threads);
@@ -318,8 +323,62 @@ final class MapView {
         @Override
         public void execute(Runnable job) {
             asked.incrementAndGet();
-            super.execute(job);
+            OPEN.incrementAndGet();
+            try {
+                super.execute(job);
+            } catch (RuntimeException refused) {
+                OPEN.decrementAndGet();
+                throw refused;
+            }
         }
+
+        /**
+         * A job is done once the replies it handed the toolkit have run: its count goes on the FX thread, queued behind them (runLater
+         * keeps its order), so a reply that hands in a further job (RankingsScreen.arrived()'s read asked again) counts it
+         * before this one goes. WHY (REV-SSP1's re-check, 2026-12-10): counted down here on the worker, a job went between a bench's
+         * look at the page and its read of the count, its reply still queued, and the wait could read the old page as arrived.
+         */
+        @Override
+        protected void afterExecute(Runnable job, Throwable thrown) {
+            try {
+                javafx.application.Platform.runLater(OPEN::decrementAndGet);
+            } catch (IllegalStateException noToolkit) {
+                OPEN.decrementAndGet();   // no toolkit: no reply to wait for
+            }
+        }
+
+        @Override
+        public List<Runnable> shutdownNow() {
+            List<Runnable> unbegun = super.shutdownNow();
+            OPEN.addAndGet(-unbegun.size());
+            return unbegun;
+        }
+
+        /** The jobs handed to the interface's workers and not yet done, all of them together (Arrival). */
+        static long open() {
+            return OPEN.get();
+        }
+
+        /**
+         * A worker of one daemon thread of that name and priority, as Executors.newSingleThreadExecutor() builds one; with idleEnds
+         * its thread ends when it has had no job for IDLE_S, for a worker made with a page and dropped with it (the founding globe's).
+         */
+        static Worker named(String name, int priority, boolean idleEnds) {
+            Worker w = new Worker(new LinkedBlockingQueue<>(), r -> {
+                Thread t = new Thread(r, name);
+                t.setDaemon(true);
+                t.setPriority(priority);
+                return t;
+            });
+            if (idleEnds) {
+                w.setKeepAliveTime(IDLE_S, TimeUnit.SECONDS);
+                w.allowCoreThreadTimeOut(true);
+            }
+            return w;
+        }
+
+        /** How long a page's own worker's thread outlives its last job (s): newSingleThreadExecutor() ended it with its page. */
+        static final int IDLE_S = 10;
 
         /** The jobs handed in since the worker was made; it never goes down, so a difference of two readings is the asks between them. */
         long asked() {
@@ -328,12 +387,7 @@ final class MapView {
     }
 
     /** The thread a hover's block is quoted on (WN5b): its own, not WORKER's, because one quote can take seconds at a big level near a foreign coast and would hold the map's own jobs (plans, nodes, the minimap) behind it. Low priority; it dies with the window. */
-    static final ExecutorService QUOTES = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "land-quote");
-        t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
-        return t;
-    });
+    static final ExecutorService QUOTES = Worker.named("land-quote", Thread.MIN_PRIORITY, false);
 
     private final UserInterface ui;
     private final Picker picker;
@@ -515,12 +569,7 @@ final class MapView {
     /* ----------------------------- buying from the map (0.7.137, batch M6) ----------------------------- */
 
     /** Pick measurements have their own queue: a slow hover cannot hold the clicked block behind it (WN5c). */
-    private static final ExecutorService DRAFTS = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "land-drafts");
-        t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
-        return t;
-    });
+    private static final ExecutorService DRAFTS = Worker.named("land-drafts", Thread.MIN_PRIORITY, false);
     /** The picks belong to this view; only the FX dispatcher installs measured ground and changes the card (WN5c). */
     private final LandMap.Picks picks = new LandMap.Picks(DRAFTS, Platform::runLater, () -> {
         showBuyCard();
@@ -6646,6 +6695,15 @@ final class MapView {
 
     /** The view as it stands lacks nothing, outside a move: loadSettled() with nothing passed (ReplayMoveProbe's and ReplayCheck's wait for a still view). */
     boolean viewSettled() { return loadSettled(NO_MOVE); }
+
+    /** Whether the map is in sight (Arrival, REV-SSP1): its pane on the ground, or the land office's hero, in a window that shows, it and every parent visible. */
+    boolean onShow() {
+        javafx.scene.Node n = expanded ? bigPane : smallBox;
+        javafx.scene.Scene s = n == null ? null : n.getScene();
+        if (s == null || s.getWindow() == null || !s.getWindow().isShowing()) return false;
+        for (javafx.scene.Node p = n; p != null; p = p.getParent()) if (!p.isVisible()) return false;
+        return true;
+    }
 
     /** A move with nothing passed and nothing kept, for viewSettled(). */
     private static final MoveLoad NO_MOVE = new MoveLoad(0, 0, false, null);

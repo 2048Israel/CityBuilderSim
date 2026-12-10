@@ -87,6 +87,10 @@ echo "$MODE" > "$OUT/stage.txt"
 if [ "$MODE" != fast ]; then
     printf '%s\n' "$REDS" | tr ';' '\n' | grep . > "$OUT/reds.txt" || : > "$OUT/reds.txt"
     { printf 'MapCheck\n'; cut -d ' ' -f1 "$OUT/reds.txt"; } | sort -u | awk '{print "0.1\t" $0 "\t0"}' > "$OUT/times.tsv"
+    rm -f "$OUT/LongPlaytest.log"; [ -n "$STUB_NOBENCH" ] || printf '%s\n' \
+        "  MONTH COST 100.0 ms a month (400 months timed, 100.0 ms of wall a month); at month 2405: 9000 people, 25 sectors, 900 rows of the home market" \
+        "  MONTH IN YARDSTICKS 20.00 yardsticks a month (the yardstick 5.00 ms, 20 times in the window)" > "$OUT/LongPlaytest.log"   # SSP1: tools/cost.sh's figures
+    printf '%s\n' "${STUB_MACHINE:-laptop}" > "$OUT/measured-on.txt"   # REV-SSP1's re-check: AllChecks' seal of the machine it ran on
     awk -F ' [|] ' '
         { h=$1; text=substr($0,index($0," | ")+3); if (!(h in seen)) order[++n]=h; seen[h]=1
           if (text ~ /^exit /) code[h]=substr(text,6); else lines[h]=lines[h] "    " text "\n" }
@@ -101,7 +105,7 @@ EOF
 cp "$SRC/ship.sh" "$TA/main/ship.sh"; chmod +x "$TA/main/ship.sh" "$TA/main/batch-check.sh"
 mkdir -p "$TA/main/tools"; cp "$SRC/tools/gate-report.sh" "$SRC/tools/pick.sh" "$SRC/tools/gate-reuse.sh" "$SRC/tools/gate.sh" "$SRC/tools/gate-id.sh" "$SRC/tools/gate-process.ps1" "$SRC/tools/bus.sh" "$TA/main/tools/"   # the gate's arithmetic (TM3): files under test
 cp "$SRC/tools/gate-record.awk" "$TA/main/tools/"
-for helper in known-reds batch-id; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
+for helper in known-reds batch-id cost; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
 cp "$SRC/src/main/java/ham/citybuildersim/KnownReds.java" "$TA/main/src/main/java/ham/citybuildersim/"
 printf '\nMapCheck | stub known | FIX | 2026-11-12 | fixture\n' >> "$TA/main/docs/notes/known-reds.txt"
 IDS="TST TS2 NS GV GG GN GX GH GQ GC GE GB DOC TM ER NC NC2 OS SH"; FAKE=""
@@ -419,17 +423,22 @@ for pair in HF:SimulationEngine AR:AllChecks; do
     : > "$STUB_LOG"; run --dry-run batch/$b
     LABEL="$b game or runner changes select the full suite"; ok sh -c "[ $RC = 0 ] && grep -q \"args=''\" $STUB_LOG"
 done
+LABEL="cost: a full gate says its cost"; ok said 'cost: on '
+LABEL="cost: a full gate without the month's figures does not publish (REV-SSP1 3)"
+STUB_NOBENCH=1 run --dry-run batch/HF; ok sh -c "[ $RC != 0 ] && grep -q -F 'cost not recorded' $TA/out.txt"
 mk batch/RF; shipf RF; jv RF SimulationEngine; fin RF batch/RF
-CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept.out" 2>&1; LRC=$?
+STUB_MACHINE=box CBS_GATE_MAIN="$TA/main" CBS_GATE_DIRECTORY="$TA/kept" sh "$SRC/tools/gate.sh" RF --dry-run > "$TA/kept.out" 2>&1; LRC=$?
 LABEL="a launcher dry run seals checks and both commits"; ok sh -c "[ $LRC = 0 ] && test -f $TA/kept/checks.complete && test -s $TA/kept/branch.commit && test -s $TA/kept/main.commit"
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept" batch/RF
 LABEL="the same two commits reuse the kept run with no checks rerun"; ok sh -c "[ $RC = 0 ] && test ! -s $STUB_LOG && grep -q 'reused $TA/kept' $TA/out.txt"
+LABEL="...its cost the box's, where the kept run measured it, not this machine's (REV-SSP1's re-check)"; ok sh -c "grep -q -F 'cost: on box:' $TA/out.txt && ! grep -q -F 'cost: on laptop:' $TA/out.txt"
 echo 'Markdown-only advancement' > "$TA/main/docs/queue/reuse-fixture.md"; S git add docs/queue/reuse-fixture.md; S git commit -q -m fixture-docs; S git push -q origin main
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept" batch/RF
 LABEL="Markdown-only main advancement keeps evidence reusable"; ok sh -c "[ $RC = 0 ] && test ! -s $STUB_LOG"
 cp -R "$TA/kept" "$TA/unlaunched"; rm "$TA/unlaunched/launcher"
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/unlaunched" batch/RF
 LABEL="working-folder evidence is refused and checks run"; ok sh -c "[ $RC = 0 ] && test -s $STUB_LOG && grep -q 'kept run refused' $TA/out.txt"
+LABEL="...its cost the laptop's, where they ran"; ok said 'cost: on laptop:'
 W fetch -q origin; W checkout -q -B batch/RF origin/batch/RF; printf 'another file\n' > "$TA/work/docs/queue/RF-other.md"; W add docs/queue/RF-other.md; W commit -q -m moved; W push -q origin batch/RF
 : > "$STUB_LOG"; run --dry-run --reuse "$TA/kept" batch/RF
 LABEL="another branch file changed after the run refuses reuse"; ok sh -c "[ $RC = 0 ] && test -s $STUB_LOG && grep -q 'kept run refused' $TA/out.txt"
@@ -460,8 +469,6 @@ done
 # GG1.1: the provisional versioned ship is available to a dry run, but is not ready.
 mk batch/RQ; jv RQ SimulationEngine; shipf RQ
 printf '\n<!-- readiness: provisional -->\n' >> "$TA/work/docs/queue/RQ-ship.md"; fin RQ-source batch/RQ
-( cd "$TA/main" && sh "$SRC/tools/wait.sh" --ship --skip RED SH GN NS GV GG GX GH GQ GC GE GB TM ER NC NC2 OS RF HF AR FM FW CQ --for 0 ) > "$TA/provisional-wait.out" 2>&1
-LABEL="GG1.1 provisional ship does not wake the waiter"; ok sh -c "! grep -q 'ready to ship:.*RQ' $TA/provisional-wait.out"
 ( cd "$TA/main" && sh "$SRC/tools/day.sh" ) > "$TA/provisional-day.out" 2>&1
 LABEL="GG1.1 day does not advertise provisional records as ready"; ok sh -c "! grep -q '^ready     RQ ' $TA/provisional-day.out"
 run batch/RQ

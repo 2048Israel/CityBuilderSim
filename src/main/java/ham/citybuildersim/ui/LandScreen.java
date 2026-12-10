@@ -2335,6 +2335,11 @@ final class LandScreen {
         return map;
     }
 
+    /** The map if it has been made, else null (Arrival: a bench's wait makes none). */
+    MapView madeMap() {
+        return map;
+    }
+
     /** The office is off the screen (UserInterface.clearMenu()): no offer stays lit for a row the pointer was on as its page was torn down, whose exit nobody hears. */
     void officeLeft() {
         if (map != null) map.light(-1, -1);

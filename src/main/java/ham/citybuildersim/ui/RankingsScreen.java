@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -181,12 +180,7 @@ final class RankingsScreen {
        ===================================================================== */
 
     /** The one thread the saved cities are read on, away from the screen; it dies with the window. */
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "rankings-saved-cities");
-        t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
-        return t;
-    });
+    private static final ExecutorService WORKER = MapView.Worker.named("rankings-saved-cities", Thread.MIN_PRIORITY, false);
 
     /** The saved cities as the last read found them; null until the first read has come back. Written on the FX thread, from the worker's answer. */
     volatile SavedCities saved;

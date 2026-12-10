@@ -1,0 +1,84 @@
+#!/bin/sh
+# tools/cost.sh against fixture logs: a month within the margin, over it, over it explained with figures and without, the ms up on
+# a loaded box alone, each figure missing, a machine judged only against its own rows, the machine the run's measured-on.txt names
+# whoever publishes it (both ways), no ledger. Run from the repository's root (cost.sh reads AllChecks' nightly list there). Exit 0
+# when every case holds.
+T=$(mktemp -d) || exit 1
+trap 'rm -rf "$T"' EXIT
+unset CBS_COST_MACHINE CBS_GATE_ON_BOX CBS_COST_MARGIN
+FAILS=0
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got [$2], want [$3]"; FAILS=$((FAILS + 1)); fi; }
+mkdir -p "$T/c"
+suite() { printf '100.0\tAlphaCheck\t0\n50.0\tBetaCheck\t0\n900.0\tKeptCheck\t0\n' > "$T/c/times.tsv"; echo "2 harnesses run in 60s: 2 passed, 0 failed" > "$T/c/suite.txt"
+    printf '%s\n' "${MACH:-box}" > "$T/c/measured-on.txt"; }
+log() { { echo "  MONTH COST $1 ms a month (400 months timed, $1 ms of wall a month); at month 2400: 9000 people, 46 sectors, 900 rows of the home market"
+          echo "  MONTH IN YARDSTICKS $2 yardsticks a month (the yardstick 5.00 ms, 20 times in the window)"; } > "$T/c/LongPlaytest.log"; suite; }
+H='date\tversion\tbatch\tmachine\tmonth_ms\tyardsticks\tpeople\tsectors\thome_market_rows\tharnesses\tsummed_s\twall_s\n'
+ledger() { printf "$H"'2026-12-10\t0.9.1\tAA1\tbox\t100.0\t20.00\t9000\t46\t900\t2\t150\t60\n2026-12-10\t0.9.1\tAA1\tlaptop\t300.0\t50.00\t9000\t46\t900\t2\t400\t200\n' > "$T/l.tsv"; }
+: > "$T/ship.md"
+printf '## changelog\n\ntext\n\n## cost\n\nrise: 1.20 yardsticks, LongPlaytest on the box, three runs.\ncontent: 1.10 yardsticks, the new port alone (its month by phase).\n\n## pending\n\nx\n' > "$T/explained.md"
+printf '## changelog\n\ntext\n\n## cost\n\n## pending\n\nrise: 1.20 yardsticks\ncontent: 1.10 yardsticks\n' > "$T/empty.md"
+printf '## changelog\n\ntext\n\n## cost\n\nThe new port is a sixth of the month.\n' > "$T/words.md"
+printf '## cost\n\nrise: 1.20 yardsticks\ncontent: 0 yardsticks, nothing new.\n' > "$T/nothing.md"
+run() { OUT=$(sh tools/cost.sh "$T/c" 0.9.2 BB1 "$T/l.tsv" "$1"); RC=$?; }
+
+log 104.0 20.80; ledger; run "$T/ship.md"
+check "within the margin: exit 0" "$RC" 0
+check "...the line against the box's last row" "$OUT" "on box: month 20.80 yardsticks (main 20.00, +4.0%), 104.0 ms (main 100.0, +4.0%), at 9000 people, 46 sectors, 900 home-market rows; 2 harnesses, 75.0 s a harness (main 75.0, +0.0%), 150 s summed, 60 s wall"
+check "...its row added, the machine named, the nightly set left out" "$(tail -1 "$T/l.tsv" | cut -f2-)" "$(printf '0.9.2\tBB1\tbox\t104.0\t20.80\t9000\t46\t900\t2\t150\t60')"
+
+log 106.0 21.20; ledger; run "$T/ship.md"
+check "over the margin, no ## cost: exit 5" "$RC" 5
+check "...said" "${OUT##*; }" "OVER THE MARGIN (5%)"
+
+log 112.0 20.40; ledger; run "$T/ship.md"
+check "the ms up 12% with the yardstick slower too (a loaded box), the yardsticks within: exit 0" "$RC" 0
+
+log 106.0 21.20; ledger; run "$T/explained.md"
+check "over the margin, ## cost measured (rise and content in yardsticks): exit 0" "$RC" 0
+check "...said, with its figures" "${OUT##*; }" "over the margin, explained under ## cost (rise 1.20 yardsticks, content 1.10 yardsticks)"
+ledger; run "$T/empty.md"
+check "...an empty ## cost (its figures under the next heading): exit 5" "$RC|${OUT##*; }" "5|OVER THE MARGIN (5%)"
+ledger; run "$T/words.md"
+check "...a ## cost of words, no figures: exit 5, said" "$RC|${OUT##*; }" "5|OVER THE MARGIN (5%), and ## cost measures nothing: it needs \"rise: N yardsticks\" and \"content: N yardsticks\""
+ledger; run "$T/nothing.md"
+check "...a content of 0 yardsticks: exit 5" "$RC" 5
+
+for gone in 'MONTH COST:LongPlaytest.log'"'"'s MONTH COST line' 'MONTH IN YARDSTICKS:LongPlaytest.log'"'"'s MONTH IN YARDSTICKS line'; do
+    log 104.0 20.80; ledger; grep -v "${gone%%:*}" "$T/c/LongPlaytest.log" > "$T/c/x"; mv "$T/c/x" "$T/c/LongPlaytest.log"; run "$T/ship.md"
+    check "no ${gone%%:*} line: exit 4, said, no row" "$RC|$OUT|$(wc -l < "$T/l.tsv" | tr -d ' ')" "4|cost not recorded: no ${gone#*:} in $T/c|3"
+done
+log 104.0 20.80; ledger; rm "$T/c/LongPlaytest.log"; run "$T/ship.md"
+check "no LongPlaytest.log: exit 4" "$RC|${OUT%% in *}" "4|cost not recorded: no LongPlaytest.log's MONTH COST line, LongPlaytest.log's MONTH IN YARDSTICKS line"
+log 0.0 0.00; ledger; run "$T/ship.md"
+check "a month of 0: exit 4" "$RC" 4
+log nan 20.80; ledger; run "$T/ship.md"
+check "a month not a number: exit 4" "$RC" 4
+log 104.0 20.80; ledger; rm "$T/c/times.tsv"; run "$T/ship.md"
+check "no times.tsv: exit 4" "$RC|${OUT%% in *}" "4|cost not recorded: no times.tsv's seconds"
+log 104.0 20.80; ledger; rm "$T/c/suite.txt"; run "$T/ship.md"
+check "no suite.txt: exit 4" "$RC|${OUT%% in *}" "4|cost not recorded: no suite.txt's wall"
+
+MACH=laptop; log 104.0 20.80; ledger; run "$T/ship.md"
+check "measured on the laptop: judged against the laptop's row, not the box's" "$RC|${OUT%%)*}" "0|on laptop: month 20.80 yardsticks (main 50.00, -58.4%"
+printf "$H"'2026-12-10\t0.9.1\tAA1\tbox\t100.0\t20.00\t9000\t46\t900\t2\t150\t60\n' > "$T/l.tsv"; log 300.0 60.00; run "$T/ship.md"
+check "a machine with no row: recorded, not judged, said" "$RC|${OUT##*; }|$(tail -1 "$T/l.tsv" | cut -f4,6)" "0|the first row of laptop: recorded, not judged|$(printf 'laptop\t60.00')"
+MACH=cloud; log 300.0 60.00; run "$T/ship.md"
+check "...the machine the run's measured-on.txt names (CBS_COST_MACHINE where it ran)" "${OUT%%:*}" "on cloud"
+MACH=laptop; log 61.0 60.10; run "$T/ship.md"
+check "...and the machine's next gate is judged against its first" "$RC|${OUT%%)*}" "0|on laptop: month 60.10 yardsticks (main 60.00, +0.2%"
+
+MACH=box; log 104.0 20.80; ledger; OUT=$(CBS_COST_MACHINE=laptop sh tools/cost.sh "$T/c" 0.9.2 BB1 "$T/l.tsv" "$T/ship.md"); RC=$?
+check "a box run reused on the laptop (measured-on.txt box, published off the box): the box's, against the box's row" "$RC|${OUT%%)*}|$(tail -1 "$T/l.tsv" | cut -f4)" "0|on box: month 20.80 yardsticks (main 20.00, +4.0%|box"
+MACH=laptop; log 104.0 20.80; ledger; OUT=$(CBS_GATE_ON_BOX=1 CBS_COST_MACHINE=box sh tools/cost.sh "$T/c" 0.9.2 BB1 "$T/l.tsv" "$T/ship.md"); RC=$?
+check "a laptop run published on the box (measured-on.txt laptop): the laptop's, against the laptop's row" "$RC|${OUT%%)*}|$(tail -1 "$T/l.tsv" | cut -f4)" "0|on laptop: month 20.80 yardsticks (main 50.00, -58.4%|laptop"
+MACH=box; log 104.0 20.80; ledger; rm "$T/c/measured-on.txt"; run "$T/ship.md"
+check "no measured-on.txt (a run kept before the seal): exit 4, said, no row" "$RC|${OUT%% in *}|$(wc -l < "$T/l.tsv" | tr -d ' ')" "4|cost not recorded: no measured-on.txt's machine|3"
+log 104.0 20.80; ledger; echo 'box laptop' > "$T/c/measured-on.txt"; run "$T/ship.md"
+check "a measured-on.txt not one name: exit 4" "$RC" 4
+
+MACH=box; rm "$T/l.tsv"; log 104.0 20.80; run "$T/ship.md"
+check "no ledger: exit 0, not judged, no file made" "$RC|${OUT##*; }|$([ -f "$T/l.tsv" ] && echo made)" "0|the first row of box: recorded, not judged|"
+
+echo "cost-selftest: $FAILS failed"
+[ "$FAILS" = 0 ]
