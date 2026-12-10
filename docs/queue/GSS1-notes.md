@@ -218,3 +218,7 @@ intent, FrameCheck 13 and this batch's cases 1 and 4 restated together.
 Merged origin/main at 99eb65603 (LP1's 0.9.309 and the records, KAN1 queued): the three generated indexes
 conflicted and were regenerated; `--fast` exit 0, stale 0 firm; KeptCheck's GSS1 fixtures (`-Dkeptcheck.gss1Only=true`,
 governmentPlaceProof and footPlaceProof) on the merged tree on the laptop: "caused GSS1 fixtures ALL OK".
+Merged origin/main again at d4fca9dc7 (KBM1, untagged; the queue merged and filtered): KeptCheck.java merged
+cleanly, the generated indexes regenerated; `--fast` exit 0, stale 0 firm; the GSS1 fixtures ALL OK on the merged
+tree. A first `--timing` (21:05) ran on the laptop, not the box (batch-check.sh gives `--timing` BUILDER=0 and so
+BOX=0): exit 4, load noise beside other builders, no verdict.
