@@ -166,6 +166,7 @@ The UI rework's own order (Jerus, 2026-11-27: "there are no queue for UI"): besi
 
 | batch | what | brief |
 |---|---|---|
+| KAN1 | A kept page holds the words in view, not its pixel: the eye's law (CSS scroll anchoring) at the top, the middle and the foot alike, so a row that comes above the window never slides the rows in view (GSS1 kept the pixel law, consistently, and its foot now slides by a row above and becomes a middle place at the first monthly alert, REV-GSS1 1). Restate together, by reality: KeptCheck.scrollLost and its pixel law, MA2's bottom intent, FrameCheck 13's foot lines, and GSS1's cases 1 and 4; a log or console sticks to its bottom (REV-GSS1 2). Marks skip a text repeated within the band (Kept.grownUnder and FrameBench's rule, REV-GSS1 3). No tolerance loosened; hard KeptTiming | [GSS1 notes](docs/queue/GSS1-notes.md) (star 2, star 7, "What a player sees"), REV-GSS1 |
 
 ## Pending
 
