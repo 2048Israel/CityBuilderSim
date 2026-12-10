@@ -26,7 +26,11 @@ import java.util.Map;
  *    share (a vintage destroyed that no package owns is the bank's whole, whatever the kind sold on other vintages); the laxity reads the twelve completed months;
  *    each uninsured contract defaults at the laxity it was made at, whatever is lent after it; a month of interest on loans that leave before the month is billed is paid
  *    the holders once (the contract's, never the pool's too); a home destroyed whose owners pay part of the principal reimburses the bank's advance first, then the pool;
- *    saves are SaveFileCheck's.
+ *    saves are SaveFileCheck's;
+ * 9. the player's hand by kind (LP4): an order of a kind is taken by that kind's packages first, then the order of any kind, never past the
+ *    fund's cash; an order of a kind buys that kind alone, the whole offer when it is more, and the bank offers and sells as much whether the
+ *    fund buys or not; what an order did not take is dropped at the month's end; the rule's room is FUND_SHARE of the fund's worth less what
+ *    it holds of every kind, never under nothing; FundView's desk reads those figures (-Dpackage.only=9 runs this section alone).
  */
 public final class PackageCheck {
     static int fails;
@@ -2036,7 +2040,193 @@ public final class PackageCheck {
         return new int[] {compared, moved, apart};
     }
 
+    /* ===== 9. the player's hand by kind (LP4) ===== */
+
+    /** A fund with this much cash and nothing else, for the hand's take alone. */
+    static TreasuryFund fundWith(double cash) {
+        TreasuryFund f = new TreasuryFund();
+        TreasuryFund.State s = f.toState();
+        s.cash = cash;
+        f.restore(s);
+        return f;
+    }
+
+    /** Whether two figures agree to the audit's cent, or to a part in 1e12 of the larger where that is more. */
+    static boolean same(double a, double b) {
+        return Math.abs(a - b) <= Math.max(MoneyAudit.CENT, 1e-12 * Math.max(Math.abs(a), Math.abs(b)));
+    }
+
+    static void handTake() {
+        System.out.println("--- 9. the player's hand by kind (LP4): the kind's own order first, then the order of any kind, never past the cash ---");
+        LoanPackage.Kind ins = LoanPackage.Kind.INSURED, uni = LoanPackage.Kind.UNINSURED, cards = LoanPackage.Kind.CARDS;
+        TreasuryFund f = fundWith(100);
+        f.orderPackages(cards, 5);
+        f.orderPackages(7);
+        check("fixture: a fund of 100 in cash orders 5 of card packages and 7 of any kind, and holds the 12 back from its rule (" + f.handReserve() + ")",
+                f.getPackageOrder(cards) == 5 && f.getPackageOrder() == 7 && f.getPackageOrder(ins) == 0 && f.getPackageOrder(uni) == 0 && f.handReserve() == 12);
+        double t = f.takePackageOrder(cards, 6);
+        check("a card package of 6 takes the cards' order of 5 first, then 1 of the order of any kind (took " + t + "; left " + f.getPackageOrder(cards) + " and " + f.getPackageOrder() + ")",
+                t == 6 && f.getPackageOrder(cards) == 0 && f.getPackageOrder() == 6);
+        t = f.takePackageOrder(uni, 4);
+        check("an uninsured package of 4, with no order of its kind, takes 4 of the order of any kind, as LP1's hand did (took " + t + ")", t == 4 && f.getPackageOrder() == 2 && f.getPackageOrder(uni) == 0);
+        t = f.takePackageOrder(ins, 10);
+        check("an insured package of 10 takes the 2 left of it, and no more (took " + t + ")", t == 2 && f.getPackageOrder() == 0 && f.handReserve() == 0);
+        TreasuryFund poor = fundWith(3);
+        poor.orderPackages(uni, 5);
+        poor.orderPackages(7);
+        t = poor.takePackageOrder(uni, 6);
+        check("a fund with 3 in cash, ordering 5 of uninsured and 7 of any kind, takes 3 for an uninsured package of 6: its kind's order first, never past its cash (took " + t + ")",
+                t == 3 && poor.getPackageOrder(uni) == 2 && poor.getPackageOrder() == 7);
+        TreasuryFund overdrawn = fundWith(-5);
+        overdrawn.orderPackages(cards, 5);
+        overdrawn.orderPackages(7);
+        t = overdrawn.takePackageOrder(cards, 6);
+        check("a fund overdrawn takes nothing for a package, and its orders stand (took " + t + ")", t == 0 && overdrawn.getPackageOrder(cards) == 5 && overdrawn.getPackageOrder() == 7);
+        poor.orderPackages(ins, 1);
+        poor.orderPackages(cards, 2);
+        check("the hand's reserve is every order, of each kind and of any (" + poor.handReserve() + ")", poor.handReserve() == 2 + 7 + 1 + 2);
+        double was = poor.cancelPackageOrder(uni);
+        check("an order of a kind cancelled is gone, and its money is the rule's again (" + was + "; reserve " + poor.handReserve() + ")", was == 2 && poor.getPackageOrder(uni) == 0 && poor.handReserve() == 10);
+        poor.redenominate(.5);
+        check("a reform scales each kind's order once (" + poor.getPackageOrder(ins) + ", " + poor.getPackageOrder(cards) + ")", poor.getPackageOrder(ins) == .5 && poor.getPackageOrder(cards) == 1 && poor.getPackageOrder() == 3.5);
+        poor.dropPackageOrder();
+        boolean none = poor.getPackageOrder() == 0 && poor.handReserve() == 0;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) none &= poor.getPackageOrder(k) == 0;
+        check("the month's end drops every order, of any kind and of each", none);
+    }
+
+    /**
+     * One month of a selling twin: the bank short of capital as SaveFileCheck.sellingCity() leaves it (its cash cut to the middle of its band, so it
+     * sells every kind, below par too, to lend on), the fund paid into as the selling city's months are, the player's orders placed; and what the
+     * sale did, read after it.
+     */
+    static final class Hand {
+        final double[] offered = new double[3], fund = new double[3], abroad = new double[3], proceeds = new double[3], fundPrice = new double[3], orderAfter = new double[3];
+        double cashBefore, reserveBefore, cashFreeBefore, spent, reserveAfter, cashFreeAfter, cashAfter, anyAfter;
+        int liveBefore;
+
+        Hand(Game g, double[] byKind, double any) {
+            TreasuryFund f = g.getFund();
+            Bank bank = g.getBank();
+            double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
+            bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));
+            SaveFileCheck.quietly(() -> {
+                g.fundPayIn(1e12);
+                for (LoanPackage.Kind k : LoanPackage.Kind.values()) if (byKind[k.ordinal()] > 0) g.fundBuyPackages(k, byKind[k.ordinal()]);
+                if (any > 0) g.fundBuyPackages(any);
+            });
+            cashBefore = f.getCash(); reserveBefore = f.handReserve(); cashFreeBefore = g.fundCashFree(); liveBefore = g.getBank().packages().live.size();
+            SaveFileCheck.quietly(() -> ParkingCheck.play(g, 0));
+            LoanPackage.Book b = g.getBank().packages();
+            for (LoanPackage.Kind k : LoanPackage.Kind.values()) {
+                int i = k.ordinal();
+                offered[i] = b.offered(k); fund[i] = b.soldTo(k, LoanPackage.Buyer.FUND); abroad[i] = b.soldTo(k, LoanPackage.Buyer.ABROAD);
+                proceeds[i] = b.proceeds(k); fundPrice[i] = b.lastPrice(k, LoanPackage.Buyer.FUND); orderAfter[i] = f.getPackageOrder(k);
+            }
+            spent = f.getMonthPackagesBought(); reserveAfter = f.handReserve(); cashFreeAfter = g.fundCashFree(); cashAfter = f.getCash(); anyAfter = f.getPackageOrder();
+            System.out.printf("   month %d: offered %s, the fund bought %s at %s, abroad %s, the sales brought %s; the fund spent %.6f, its orders left %s and %.6f%n", g.getMonth(),
+                    java.util.Arrays.toString(offered), java.util.Arrays.toString(fund), java.util.Arrays.toString(fundPrice), java.util.Arrays.toString(abroad),
+                    java.util.Arrays.toString(proceeds), spent, java.util.Arrays.toString(orderAfter), anyAfter);
+        }
+    }
+
+    static void handByKind() {
+        System.out.println("--- 9. the player's hand by kind (LP4): an order of a kind buys that kind alone, and the bank's sale goes on whether the fund buys or not ---");
+        LoanPackage.Kind ins = LoanPackage.Kind.INSURED, uni = LoanPackage.Kind.UNINSURED, cards = LoanPackage.Kind.CARDS;
+        Game none = SaveFileCheck.sellingCity("package-check-hand-none"), past = SaveFileCheck.sellingCity("package-check-hand-past"),
+                half = SaveFileCheck.sellingCity("package-check-hand-half"), anyKind = SaveFileCheck.sellingCity("package-check-hand-any");
+        boolean alike = true;
+        for (Game g : List.of(past, half, anyKind)) {
+            alike &= g.getFund().getCash() == none.getFund().getCash() && g.getBank().packages().live.size() == none.getBank().packages().live.size()
+                    && g.getBank().packages().heldBy(LoanPackage.Buyer.FUND) == none.getBank().packages().heldBy(LoanPackage.Buyer.FUND) && g.getCash() == none.getCash();
+        }
+        check("fixture: the four selling cities are built alike (the fund's cash " + none.getFund().getCash() + ", " + none.getBank().packages().live.size() + " live packages)", alike);
+
+        // The seam: an order past the free cash holds the free cash alone; a second has none to hold; a cancel frees it; a second cancel finds none.
+        TreasuryFund pf = past.getFund();
+        double free = past.fundCashFree();
+        SaveFileCheck.quietly(() -> past.fundBuyPackages(cards, 2 * free));
+        double held = pf.getPackageOrder(cards), freeAfter = past.fundCashFree();
+        SaveFileCheck.quietly(() -> past.fundBuyPackages(uni, 1));
+        check("Game.fundBuyPackages(kind) holds no more than the fund's free cash (" + free + " ordered twice over: " + held + "), and an order after it has none to hold",
+                free > 0 && held == free && freeAfter == 0 && pf.getPackageOrder(uni) == 0);
+        boolean[] cancelled = new boolean[2];
+        SaveFileCheck.quietly(() -> { cancelled[0] = past.fundCancelPackages(cards); cancelled[1] = past.fundCancelPackages(cards); });
+        check("Game.fundCancelPackages(kind) withdraws it and frees its cash (" + past.fundCashFree() + "), and finds none the second time",
+                cancelled[0] && !cancelled[1] && pf.getPackageOrder(cards) == 0 && past.fundCashFree() == free);
+
+        Hand b = new Hand(none, new double[3], 0);
+        double big = pf.getCash() / 4;
+        Hand c = new Hand(past, new double[] {0, big, big}, 0);
+        Hand a = new Hand(half, new double[] {0, c.proceeds[uni.ordinal()] / 2, c.proceeds[cards.ordinal()] / 2}, 0);
+        boolean sells = true;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) sells &= b.offered[k.ordinal()] > 0;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) sells &= b.fund[k.ordinal()] + b.abroad[k.ordinal()] > 0;
+        check("fixture: with no order the bank, short of capital, offers and sells loans of all three kinds (" + java.util.Arrays.toString(b.offered) + "), and the fund's rule buys insured ones (" + b.fund[0] + ")", sells && b.fund[0] > 0);
+        check("with no order of a kind the hand buys none of it, and the rule buys no uninsured mortgages or cards (" + b.fund[1] + ", " + b.fund[2] + ")", b.fund[1] == 0 && b.fund[2] == 0);
+        check("fixture: the orders past the offer are each more than the kind's whole sale brought (" + big + " against " + c.proceeds[1] + " and " + c.proceeds[2] + ")",
+                big > c.proceeds[1] && big > c.proceeds[2] && c.reserveBefore == 2 * big && same(c.cashFreeBefore, c.cashBefore - 2 * big));
+        for (LoanPackage.Kind k : new LoanPackage.Kind[] {uni, cards}) {
+            int i = k.ordinal();
+            check("an order of " + k + " past the offer takes the whole offer of its kind (" + c.fund[i] + " of " + c.offered[i] + "), and abroad none of it", same(c.fund[i], c.offered[i]) && c.abroad[i] == 0);
+        }
+        for (Hand h : List.of(c, a)) {
+            String which = h == c ? "past the offer" : "of half of it";
+            boolean offer = true, sold = true;
+            for (LoanPackage.Kind k : LoanPackage.Kind.values()) {
+                int i = k.ordinal();
+                offer &= same(h.offered[i], b.offered[i]);
+                sold &= same(h.fund[i] + h.abroad[i], b.fund[i] + b.abroad[i]);
+            }
+            check("the bank offers as much of each kind with orders " + which + " as with none, and sells as much: the fund's orders move who buys, not the sale", offer && sold);
+            check("...and orders of the other kinds leave the insured packages to the rule as it had them with none (" + h.fund[0] + ", " + b.fund[0] + ")", same(h.fund[0], b.fund[0]));
+            boolean dropped = h.anyAfter == 0 && h.reserveAfter == 0 && h.cashFreeAfter == Math.max(0, h.cashAfter);
+            for (double o : h.orderAfter) dropped &= o == 0;
+            check("...and at the month's end what the orders " + which + " did not take is dropped, and the cash they held is the rule's again (free " + h.cashFreeAfter + " of " + h.cashAfter + ")", dropped);
+        }
+        double orderU = c.proceeds[uni.ordinal()] / 2, orderC = c.proceeds[cards.ordinal()] / 2;
+        check("orders of half what each kind's whole sale brought share each kind with abroad (uninsured " + a.fund[1] + " and " + a.abroad[1] + ", cards " + a.fund[2] + " and " + a.abroad[2] + ")",
+                a.fund[1] > 0 && a.abroad[1] > 0 && a.fund[2] > 0 && a.abroad[2] > 0);
+        // What LP1 left the player (0.9.309, the order of any kind): an order of what the cards cost is taken by the month's first packages, the insured, so it buys no card.
+        Hand d = new Hand(anyKind, new double[3], orderC);
+        check("an order of any kind of what the cards' half cost (" + orderC + ") buys no card (" + d.fund[2] + "): the insured packages, sold first, take it, and the rule buys that much less of them ("
+                        + d.fund[0] + " insured in all, as with no order)", d.fund[2] == 0 && same(d.fund[0], b.fund[0]) && same(d.spent, b.spent));
+        double cardSpend = a.fund[2] * a.fundPrice[2] / 100;
+        check("the cards' order is spent on cards to the cent: their balance at the fund's price (" + cardSpend + "; ordered " + orderC + ")", same(cardSpend, orderC));
+        check("...and the uninsured order on uninsured mortgages: the fund spent its rule's insured and the two orders to the cent (" + (a.spent - b.spent) + " over the rule's; ordered " + (orderU + orderC) + ")",
+                same(a.spent - b.spent, orderU + orderC));
+
+        // The rule's room: FUND_SHARE of the fund's worth less what it holds of every kind, never under nothing; the desk reads it and the orders.
+        LoanPackage.Book book = none.getBank().packages();
+        double heldAll = book.heldBy(LoanPackage.Buyer.FUND), heldKinds = 0;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) heldKinds += book.heldBy(LoanPackage.Buyer.FUND, k);
+        check("fixture: the fund holds packages of the kinds its hand bought too (uninsured " + book.heldBy(LoanPackage.Buyer.FUND, uni) + ", cards " + book.heldBy(LoanPackage.Buyer.FUND, cards) + "), and its holdings by kind are its holdings",
+                book.heldBy(LoanPackage.Buyer.FUND, uni) + book.heldBy(LoanPackage.Buyer.FUND, cards) > 0 && same(heldKinds, heldAll));
+        double worth = none.fundValue(), room = book.fundRoom(worth);
+        System.out.printf("   the fund's worth %.6f, its packages %.6f, the rule's room %.6f (%.0f%% of its worth less what it holds)%n", worth, heldAll, room, 100 * LoanPackage.FUND_SHARE);
+        check("the rule's room is FUND_SHARE of the fund's worth less what it holds of every kind (" + room + ")", same(room, LoanPackage.FUND_SHARE * worth - heldAll) && room > 0);
+        check("...at a worth that puts twice its holdings in the share, the room is its holdings (" + book.fundRoom(2 * heldAll / LoanPackage.FUND_SHARE) + ")", same(book.fundRoom(2 * heldAll / LoanPackage.FUND_SHARE), heldAll));
+        check("...and at one that puts half of them in it, the room is nothing, never under it (" + book.fundRoom(heldAll / 2 / LoanPackage.FUND_SHARE) + ")", book.fundRoom(heldAll / 2 / LoanPackage.FUND_SHARE) == 0);
+        SaveFileCheck.quietly(() -> { none.fundBuyPackages(ins, 3); none.fundBuyPackages(cards, 5); none.fundBuyPackages(2); });
+        FundView.PackageDesk desk = FundView.packageDesk(none);
+        boolean reads = same(desk.room(), book.fundRoom(none.fundValue())) && desk.ruleShare() == LoanPackage.FUND_SHARE && desk.worth() == none.fundValue()
+                && desk.anyOrder() == none.getFund().getPackageOrder() && desk.cashFree() == none.fundCashFree() && desk.kinds().size() == 3;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) {
+            FundView.PackageKind r = desk.of(k);
+            reads &= r.kind() == k && r.offered() == book.offered(k) && r.fundBought() == book.soldTo(k, LoanPackage.Buyer.FUND) && r.fundPrice() == book.lastPrice(k, LoanPackage.Buyer.FUND)
+                    && r.abroadBought() == book.soldTo(k, LoanPackage.Buyer.ABROAD) && r.held() == book.heldBy(LoanPackage.Buyer.FUND, k) && r.order() == none.getFund().getPackageOrder(k);
+        }
+        check("FundView's desk reads the book's and the fund's own figures: the room, each kind's sale, holding and order (3 insured, 5 cards), the order of any kind (2) and the free cash", reads
+                && desk.of(ins).order() == 3 && desk.of(cards).order() == 5 && desk.of(uni).order() == 0 && desk.anyOrder() == 2);
+    }
+
     public static void main(String[] args) {
+        if ("9".equals(System.getProperty("package.only"))) {        // -Dpackage.only=9: the player's hand by kind alone (LP4)
+            handTake();
+            handByKind();
+            System.out.println("PackageCheck: " + fails + " failures");
+            System.exit(fails == 0 ? 0 : 1);
+        }
         prices();
         Game selling = SaveFileCheck.sellingCity("package-check-selling");
         List<Month> months = new ArrayList<>();
@@ -2061,6 +2251,8 @@ public final class PackageCheck {
         partialDestruction("package-check-partial-past", true);
         twelveMonths();
         laxByContract();
+        handTake();
+        handByKind();
         // saves are SaveFileCheck's (packagesCrossASave)
         System.out.println("PackageCheck: " + fails + " failures");
         System.exit(fails == 0 ? 0 : 1);
