@@ -62,23 +62,28 @@ package ham.citybuildersim;
  * transit goes INTO householdsHeld(): the pools pay or are credited in one
  * press, the households are handed or charged the same money at their next
  * monthly sync, so the public wages, the pensions, the wage tax, the pension
- * contributions and the EI and health premiums off the same payslips, the fares and
- * the clinic's and schools' fees, and the cars, boutiques and kitchens that are
+ * contributions and the EI and health premiums off the same payslips, the fares, the
+ * fuel duty and the clinic's and schools' fees, and the cars, boutiques and kitchens that are
  * paid out of the savings after the sectors' strike, are read live at the open
  * and at the strike (householdsInTransit()), and so are the households' old
  * steel and copper the yards have paid into their savings that the yards' books
- * strike a press later (oldMetalInTransit(), taken OFF what they hold). (O) The households' OWN lines are
- * money their own settling made or lost with no pool on the other side: the
- * bills they could not fund, the income, rent, fees and shopping handed to
- * cells too small to settle, savings the census left in a pool nobody is handed
- * or made on a growing cell, the principal and coupons paid on a bond's face
- * no cell holds (BondMarket.getOrphanedToHouseholds()), and the public payrolls
- * struck again. They are
- * open FAULTS of the model, NAMED and measured here and mended by HL2, not by
- * being measured; Households.detail prints each and Households.figure()
- * reads it. What the identity cannot see: a carrier revalued BETWEEN presses
- * (restrikeMoneyConstants re-strikes the pension before the window opens) is
- * outside the window.
+ * strike a press later (oldMetalInTransit(), taken OFF what they hold), and the
+ * sales the settlement found nobody paid, on the sellers' pending ledgers as a
+ * credit note until their next bank() (unpaidSalesInTransit(), HL2). (O) The
+ * households' OWN lines are money their own settling would make or lose with
+ * no pool on the other side. HL1 named nine; HL2 (2026-12-10) mended five: a
+ * bill nobody paid is a credit note on the sellers ("- sectors SalesUnpaid"),
+ * the census's two are gone (every cell weighs in the savings), the public pay,
+ * pensions and wage tax are handed on as the strike read them
+ * (Game.keepHandOn()), and a bond's record follows its cells
+ * (BondMarket.followCells()). Four stay as guards, which no measured city
+ * strikes: the income, rent and fees handed to a row with no cell to settle,
+ * and a bond's face no cell holds (BondMarket.getOrphanedToHouseholds()).
+ * LongPlaytest holds their sum at nought every month; Households.detail prints
+ * each and Households.figure() reads it. What a carrier revalued BETWEEN
+ * presses would do (restrikeMoneyConstants re-strikes the constants before the
+ * window opens) is held by the hand-on figures, which the restrike does not
+ * move, and LongPlaytest asserts each month's open is the last month's close.
  *
  * The city's upkeep was one of those bills: the care, schools, research,
  * safety and transit upkeep and the bank's operating cost left a pool and
@@ -414,6 +419,11 @@ public final class MoneyAudit {
                 // found in BondCheck's town, the one harness city with every lever open: its households' books missed by the
                 // month's change in the three, 0.01 to 0.5 a month, in 40 months of 40).
                 - e.getContributions() - e.getEiPremiums() - e.getHealthPremiums()
+                // ...and the fuel duty (0.7.103): struck at the pump at 6d (Motoring.drawFuel(), Retail.sellFuel()) and banked by the
+                // treasury at the strike, it is charged to the households with the fuel bill it is in at the next sync (setCommute(),
+                // last month's bill). HL2's caused month found it (item 6; nothing at the default dial, so no measured city had it):
+                // the households' books missed by the month's change in the duty, the payslips' signature.
+                - e.getFuelDuty()
                 // ...and the three counters paid out of the savings AFTER the sectors' strike (Game.startOfMonthUpdate():
                 // motoring.month() sells the cars on Automotive, luxuryCounter.shop() the boutiques' pieces on Luxury Retail,
                 // luxuryCounter.dine() the meals on Restaurants): the savings are down already, the sale is on the sector's pending
@@ -461,14 +471,15 @@ public final class MoneyAudit {
             "- bank Payroll", "- utilities UtilityPayroll", "- care Payroll", "- schools Payroll",
             "- research Payroll", "- safety Payroll", "- transit Wages" };
 
-    /** The households' own lines (HL1; HL2 mended five) by the label households() notes them under, in the order it adds them; the first character is the sign each enters the own sum with. */
+    /** The households' own lines (HL1's nine; HL2 mended five and keeps these four as guards, held at nought) by the label households() notes them under, in the order it adds them; the first character is the sign each enters the own sum with. */
     public static final String[] OWN_LINES = {
             "- households UnsettledIncome", "+ households UnsettledRent", "+ households UnsettledFees",
             "- households BondFaceOrphaned" };
 
     /**
      * Strikes the households' identity for the month: householdsHeld() now, against the opening figure, the sums the pools' strike
-     * recorded, and the households' OWN lines (HL1): faults of the model's, named and measured here and mended later (HL2).
+     * recorded, and the households' OWN lines (HL1): faults of the model's, named here; HL2 mended five and keeps four as guards, held
+     * at nought by LongPlaytest.
      */
     static Households households(Game g, double before, Result pools) {
         HouseholdBalance hb = g.getHouseholdBalance();
@@ -484,8 +495,9 @@ public final class MoneyAudit {
         // The treatment and tuition fees no settled cell was charged.
         own += ownLine(detail, figures, "+ households UnsettledFees", hb.getUnsettledFees(), 1);
         // Principal and coupons the issuers paid on the households' face that no cell holds, the bond's record less the cells' own
-        // (the census's orphans of the bond stock, BondMarket.getOrphanedToHouseholds()): the pools paid it, no household was given
-        // it. Signed, as the two records can drift either way.
+        // (BondMarket.getOrphanedToHouseholds()): the pools paid it, no household was given it. Signed. Since HL2 the record follows
+        // the cells at every census and at the record date (BondMarket.followCells()), so this is a guard: a coupon paid on a cell
+        // emptied between the record date and the payment.
         own += ownLine(detail, figures, "- households BondFaceOrphaned", g.getBondMarket().getOrphanedToHouseholds(), -1);
         // HL2 (item 4): the public wages are handed on as the strike read them (Game.keepHandOn()), no longer struck again live, so
         // HL1's PublicWagesRestruck is gone.

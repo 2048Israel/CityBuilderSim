@@ -11104,8 +11104,256 @@ public class LongPlaytest {
             assertTrue("...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part"
                     + " in ten million of what moved", !closes(slipWithout, slipMovedMostIn));
 
+            causedMonths();
+
             System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
 
+        }
+
+        /* ==================== 17. the lines no measured city exercised have a caused month (HL2) ==================== */
+
+        /**
+         * HL2 (item 6): a caused month, read press by press. A line of the pools' identity that no measured city struck is a line the households'
+         * identity was never read against in a month it was struck in, and HL1 found two such lines (what comes off the payslips, section 16)
+         * a press out of step the moment a fixture caused them. This reads one city press by press and notes, for each line watched, the first
+         * press its figure stood over its mark (the pools' audit's own figure, through MoneyAudit.Result.figure()), and in every press, fired or
+         * not, whether both identities closed: the pools' and the households', each by the test LongPlaytest.audit() judges a month by.
+         */
+        static final class CausedMonth {
+            /** The presses a caused month is waited for: three years, past any intake, post or loan the levers below set going. */
+            static final int BOUND = 36;
+
+            /** A line waited for: `line` in the pools' audit over `over`, noted under `name` (a line watched twice, over two marks, has two names). */
+            record Watch(String name, String line, double over) {
+                /** The line struck at all: over a cent. */
+                static Watch fires(String line) { return new Watch(line, line, MoneyAudit.CENT); }
+
+                /** The line read in the very next press, whatever it stands at (a mark under any figure): the month after a lever is put back, held to both identities. */
+                static Watch nextPress(String name, String line) { return new Watch(name, line, Double.NEGATIVE_INFINITY); }
+            }
+
+            /** The press a watch was first over its mark in: which press of the section, its figure, and the two audits that month. */
+            record Fired(int press, double figure, MoneyAudit.Households households, MoneyAudit.Result pools) {}
+
+            private final Game city;
+            private final java.util.List<Watch> watched = new java.util.ArrayList<>();
+            final java.util.Map<String, Fired> fired = new java.util.LinkedHashMap<>();
+            int presses = 0, householdBreaches = 0, poolBreaches = 0;
+            double worstHouseholds = 0, worstPools = 0;
+
+            CausedMonth(Game city) {
+                this.city = city;
+            }
+
+            /** The pools' identity closes by the test LongPlaytest.audit() judges a month by: a cent, or a part in ten million of what moved; a month never struck does not close. */
+            static boolean poolsClose(MoneyAudit.Result r) {
+                return r != MoneyAudit.Result.NONE && !(Math.abs(r.residual) > MoneyAudit.CENT && r.relative() > 1e-7);
+            }
+
+            /** What a watch's line stood at the press it fired in, or NaN where it has not (so a mark set over it is never passed). */
+            double figureOf(String name) {
+                Fired f = fired.get(name);
+                return f == null ? Double.NaN : f.figure();
+            }
+
+            /**
+             * Presses one month at a time, at most BOUND presses, until every one of `watches` has fired; each press is read, the ones before the
+             * lines fired and the ones after. True if all have fired. The watches are kept for finish().
+             */
+            boolean press(Watch... watches) {
+                java.util.Collections.addAll(watched, watches);
+                for (int i = 0; i < BOUND; i++) {
+                    quietly(() -> city.simulateMonths(1));
+                    presses++;
+                    MoneyAudit.Result pools = city.getLastMoneyAudit();
+                    MoneyAudit.Households hh = city.getLastHouseholdsAudit();
+                    if (hh == MoneyAudit.Households.NONE || !householdsClose(hh)) householdBreaches++;
+                    if (!poolsClose(pools)) poolBreaches++;
+                    worstHouseholds = Math.max(worstHouseholds, Math.abs(hh.residual));
+                    worstPools = Math.max(worstPools, Math.abs(pools.residual));
+                    boolean all = true;
+                    for (Watch w : watches) {
+                        if (fired.containsKey(w.name())) continue;
+                        double figure = pools.figure(w.line());
+                        if (figure > w.over()) fired.put(w.name(), new Fired(presses, figure, hh, pools));
+                        else all = false;
+                    }
+                    if (all) return true;
+                }
+                return false;
+            }
+
+            /** The mechanism's one line in the log, as section 16 prints its own, and its assertions: each line fired within the bound and its month closed, and every month pressed closed both identities. */
+            void finish(String what) {
+                StringBuilder line = new StringBuilder("   " + what + ":");
+                for (Watch w : watched) {
+                    Fired f = fired.get(w.name());
+                    if (f == null) line.append(String.format(" %s did not fire;", w.name()));
+                    else line.append(String.format(" %s m%d (press %d) %,.4f, households' residual %.3e;", w.name(), f.households().month, f.press(), f.figure(), f.households().residual));
+                }
+                line.append(String.format(" %d presses, worst households' residual %.3e, worst pools' %.3e", presses, worstHouseholds, worstPools));
+                System.out.println(line);
+                for (Watch w : watched) {
+                    Fired f = fired.get(w.name());
+                    assertTrue("fixture: " + what + ": " + w.name() + " fired within " + BOUND + " presses" + (f == null ? "" : " (m" + f.households().month + ")"), f != null);
+                    assertTrue("...and the households' books close in that month" + (f == null ? "" : String.format(" (residual %.3e)", f.households().residual)),
+                            f != null && householdsClose(f.households()));
+                }
+                assertTrue("...every one of the " + presses + (presses == 1 ? " month" : " months") + " pressed closed the households' books (" + householdBreaches + " did not)", householdBreaches == 0);
+                assertTrue("...and the pools' books closed in every one of them (" + poolBreaches + " did not)", poolBreaches == 0);
+            }
+        }
+
+        /**
+         * HL2 (item 6), the lines no measured city exercised, all eight mechanisms: the schools' fees and payroll, the research payroll, the
+         * student grants and loans, the food assistance, the fuel duty, the city's buyback of its own paper from the households, the central
+         * bank's buying of the households' paper, and the city fund's trades with the households. One scratch founding city (section 1's,
+         * rebuilt at its 121st month, foundingCity()) serves them in turn; each section pulls a lever the model owns (a building, a Research
+         * grant, a TaxPolicy dial, a bond sold, a buyback, the central bank's dial, the fund's pay-in and hand sale), presses until the line
+         * fires (CausedMonth.BOUND at most) and reads both identities in every press, the month after a dial is put back and the month a
+         * buyback between two presses is declared in among them. Nothing is set in a household's savings, and the figures are the audit's own.
+         * The fund comes before the two sections that sell the city's paper: run after them (once the households had bought two bonds), the
+         * hand sale at a fifth of fair value found no household buyer in 36 presses, so the sale to the households did not fire.
+         */
+        static void causedMonths() {
+            Game caused = foundingCity(GameFiles.scratch("moneycheck-caused"));
+            TaxPolicy tax = caused.getEconomyManager().getTaxPolicy();
+
+            /* the schools' fees and payroll: the city's own schools charge and pay, and a college built adds to both */
+            System.out.println("--- the schools' fees and payroll: struck in the months a city's schools are open (HL2) ---");
+            CausedMonth.Watch fees = CausedMonth.Watch.fires("+ schools Fees"), schoolPay = CausedMonth.Watch.fires("- schools Payroll");
+            CausedMonth schools = new CausedMonth(caused);
+            schools.press(fees, schoolPay);
+            // ...and the lever: the two schools that teach adults, who pay a fee, and whose staff are the faculty. The month a college's intake is charged
+            // and its staff are paid, the lines stand over what the schools the city had paid the month the first fired: by a part in a hundred, which is
+            // the college's and not a month's drift (the fees move by a part in a thousand a month, the pay by a half in a hundred, and downward).
+            final double collegeShare = .01;
+            double feesBefore = schools.figureOf(fees.name()), payBefore = schools.figureOf(schoolPay.name());
+            quietly(() -> {
+                caused.buildStack(t(caused, "Community College"), 1, false);
+                caused.buildStack(t(caused, "University"), 1, false);
+            });
+            CausedMonth.Watch collegeFees = new CausedMonth.Watch("a college built: + schools Fees", fees.line(), feesBefore * (1 + collegeShare));
+            CausedMonth.Watch collegePay = new CausedMonth.Watch("a college built: - schools Payroll", schoolPay.line(), payBefore * (1 + collegeShare));
+            schools.press(collegeFees, collegePay);
+            schools.finish("the schools");
+
+            /* research: a grant buys posts, and the posts' pay is the city's */
+            System.out.println("--- the research payroll: struck in the months a grant's posts are filled (HL2) ---");
+            double[] wages = caused.getPopulationManager().getWagesPerType();
+            final double postsBought = 5;   // each field's grant is this many posts' cost at today's wages; the schools' room buys the whole posts it has room for
+            for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) {
+                caused.getResearch().setGrant(f, postsBought * Research.postCost(f, wages));
+            }
+            CausedMonth research = new CausedMonth(caused);
+            research.press(CausedMonth.Watch.fires("- research Payroll"));
+            int posts = 0;
+            for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) posts += caused.getResearch().posts(f);
+            assertTrue("fixture: the grants bought posts in the fields (" + posts + ")", posts > 0);
+            research.finish("research");
+
+            /* the students' loans: with no grant the students borrow, and the graduates repay and, at a rate, pay interest */
+            System.out.println("--- the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2) ---");
+            assertTrue("fixture: no grant on tuition is set, so the students borrow", tax.getGrantBasis() != TaxPolicy.GrantBasis.TUITION_SHARE);
+            tax.setStudentLoanRate(.5 * TaxPolicy.MAX_STUDENT_LOAN_RATE);
+            CausedMonth loans = new CausedMonth(caused);
+            loans.press(CausedMonth.Watch.fires("- treasury StudentLoansLent"), CausedMonth.Watch.fires("+ treasury StudentLoansRepaid"),
+                    CausedMonth.Watch.fires("+ treasury StudentLoanInterest"));
+            loans.finish("the student loans");
+
+            /* the students' grants: a share of the tuition the student body is charged */
+            System.out.println("--- the student grants: struck in the months a grant on tuition is paid to the students (HL2) ---");
+            tax.setGrant(TaxPolicy.GrantBasis.TUITION_SHARE, .5 * TaxPolicy.MAX_TUITION_GRANT_SHARE);
+            CausedMonth grants = new CausedMonth(caused);
+            grants.press(CausedMonth.Watch.fires("- e StudentGrants"));
+            grants.finish("the student grants");
+
+            /* food assistance: the voucher is a share of the baskets an eligible household eats */
+            System.out.println("--- the food assistance: struck in the months the treasury pays a voucher (HL2) ---");
+            tax.setFoodAssistance(.5 * TaxPolicy.MAX_FOOD_ASSISTANCE);
+            CausedMonth food = new CausedMonth(caused);
+            food.press(CausedMonth.Watch.fires("- treasury FoodAssistance"));
+            tax.setFoodAssistance(TaxPolicy.DEFAULT_FOOD_ASSISTANCE);
+            food.finish("the food assistance");
+
+            /* fuel duty: the drivers' litres at the pump are charged it, into the treasury with the tax take */
+            System.out.println("--- the fuel duty: struck in the months the drivers' petrol is charged it (HL2) ---");
+            tax.setFuelDuty(tax.maxFuelDuty() / 2);
+            CausedMonth duty = new CausedMonth(caused);
+            duty.press(CausedMonth.Watch.fires("+ e FuelDuty"));
+            // ...and the dial put back is a move between presses too: the month after reads the duty gone, and its households' books are held to it
+            tax.setFuelDuty(TaxPolicy.DEFAULT_FUEL_DUTY);
+            duty.press(CausedMonth.Watch.nextPress("the dial put back: + e FuelDuty", "+ e FuelDuty"));
+            duty.finish("the fuel duty");
+
+            /* the city's fund and the households: the rule buys with the cash paid in, of the households who sell; a hand sale at a price they take is bought of the fund */
+            System.out.println("--- the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2) ---");
+            final double halfTheTreasury = .5;   // a pay-in the rule spends over the companies the exchange lists, the fixture's size
+            final double priceTheyTake = .2;     // the hand's ask, a fifth of fair value: low enough that the households' hurdle (Exchange.HOUSEHOLD_PREMIUM over the best alternative) is cleared, the fixture's size
+            final double[] paidIn = new double[1];
+            quietly(() -> paidIn[0] = caused.fundPayIn(halfTheTreasury * caused.getCash()));
+            assertTrue("fixture: the city paid cash into its fund (" + paidIn[0] + ")", paidIn[0] > 0);
+            CausedMonth fundTrades = new CausedMonth(caused);
+            fundTrades.press(CausedMonth.Watch.fires("- fund SharesBoughtFromHouseholds"));
+            int offered = 0;
+            for (int company = 0; company < Equity.COMPANIES.length; company++) {
+                double held = caused.getEquity().getCityMarketShares(company);
+                if (!(held > 0)) continue;
+                final int offering = company;
+                quietly(() -> caused.fundSellShares(offering, held, priceTheyTake * caused.getExchange().fair(offering)));
+                offered++;
+            }
+            assertTrue("fixture: the fund holds shares of the market to offer the households (" + offered + " companies)", offered > 0);
+            fundTrades.press(CausedMonth.Watch.fires("+ fund SharesSoldToHouseholds"));
+            fundTrades.finish("the fund's trades with the households");
+
+            /* the city's buyback of its own paper: the households' share of the price goes into their savings at the press of the button, between two presses */
+            System.out.println("--- the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2) ---");
+            DebtManager ledger = caused.getDebtManager();
+            sellTermPaper(caused);
+            CausedMonth buyback = new CausedMonth(caused);
+            buyback.press(CausedMonth.Watch.fires("+ households BoughtCityPaper"));
+            final Debt bond = heldByHouseholds(ledger);
+            assertTrue("fixture: the households hold a piece of the paper the treasury sold", bond != null && bond.householdPrincipal() > 0);
+            // The button, pressed between two presses (as the paper's own section 11 presses it): their share of the price is in their savings
+            // at once, and the treasury carries it (getBuybackToHouseholdsUnsettled()) until the next month's strike declares it leaving the pools.
+            final double[] bought = new double[1];
+            if (bond != null) quietly(() -> bought[0] = caused.repurchaseDebt(bond));
+            double paidHouseholds = caused.getBuybackToHouseholdsUnsettled();
+            assertTrue("fixture: the buyback paid the households something between the presses (" + bought[0] + " in all)", bought[0] > 0 && paidHouseholds > 0);
+            buyback.press(CausedMonth.Watch.fires("- city BuybackToHouseholds"));
+            assertTrue("the month after declares what the households were paid between the presses", Math.abs(buyback.figureOf("- city BuybackToHouseholds") - paidHouseholds) <= MoneyAudit.CENT);
+            buyback.finish("the city's buyback");
+
+            /* the central bank buying the households' paper: its dial at the whole of the paper, and the bank with none left to sell it */
+            System.out.println("--- the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2) ---");
+            CentralBank centralBank = caused.getCentralBank();
+            double holdingsDial = centralBank.getTargetShare();
+            sellTermPaper(caused);
+            CausedMonth qe = new CausedMonth(caused);
+            qe.press(CausedMonth.Watch.fires("+ households BoughtCityPaper"));
+            assertTrue("fixture: the households hold some of the city's term paper for the central bank to buy", ledger.householdPrincipal() > 0);
+            centralBank.setTargetShare(CentralBank.MAX_QE_SHARE);
+            qe.press(CausedMonth.Watch.fires("- centralbank BoughtFromHouseholds"));
+            centralBank.setTargetShare(holdingsDial);
+            qe.press(CausedMonth.Watch.nextPress("the dial put back: - centralbank BoughtFromHouseholds", "- centralbank BoughtFromHouseholds"));
+            qe.finish("the central bank's purchase");
+        }
+
+        /** The treasury sells a twenty-year bond the households bid for: HoldersCheck's size, a fifth of what they could pay (the bid itself is the model's rule). */
+        static void sellTermPaper(Game city) {
+            final double fifth = .2;
+            double ask = Math.max(100 * PriceLevel.FACTOR, fifth * city.getHouseholdBalance().spareForPaper());
+            quietly(() -> city.handleLongBondLogic(ask, 20, 100 * PriceLevel.FACTOR));
+        }
+
+        /** The piece of the city's term paper the households hold most of, or null where they hold none. */
+        static Debt heldByHouseholds(DebtManager ledger) {
+            Debt most = null;
+            for (Debt d : ledger.getDebt()) {
+                if (DebtManager.isTermPaper(d) && d.householdPrincipal() > (most == null ? 0 : most.householdPrincipal())) most = d;
+            }
+            return most;
         }
     }
 }

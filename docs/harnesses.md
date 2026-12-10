@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,939 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,960 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -392,8 +392,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ReplayGraphs](map/ReplayGraphs.md) | ReplayCheck |
 | [ReplayMode](map/ReplayMode.md) | **none** |
 | [ReplayMoveProbe](map/ReplayMoveProbe.md) | ReplayCheck |
-| [Research](map/Research.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, DiscoveryCheck, FoundingSchoolsCheck, KeptCheck, LandCheck, LicenceFeesCheck, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PrizeCheck, ResearchPreviewCheck, ResearchViewCheck |
-| [ResearchCatalog](map/ResearchCatalog.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CausesOfDeathCheck, DialysisCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HydrogenSteelCheck, KeptCheck, LicenceFeesCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PrizeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SubstationCheck, SulphideLeachCheck, WaterPowerCheck |
+| [Research](map/Research.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, DiscoveryCheck, FoundingSchoolsCheck, KeptCheck, LandCheck, LicenceFeesCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PrizeCheck, ResearchPreviewCheck, ResearchViewCheck |
+| [ResearchCatalog](map/ResearchCatalog.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CausesOfDeathCheck, DialysisCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HydrogenSteelCheck, KeptCheck, LicenceFeesCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PrizeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SubstationCheck, SulphideLeachCheck, WaterPowerCheck |
 | [ResearchPreview](map/ResearchPreview.md) | KeptCheck, ResearchPreviewCheck, ResearchViewCheck |
 | [ResearchScreen](map/ResearchScreen.md) | **none** |
 | [ResearchView](map/ResearchView.md) | BuildCardCheck, FB13Check, FoundingSchoolsCheck, HistoricalRecipeCheck, KeptCheck, MapHooksCheck, PolicyPagesCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck |
@@ -29616,7 +29616,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L545 DataSave and HistorySave JSON and the load restorers keep the paid flow
   - L546 repeated screen and planner reads keep the paid flow and every money pool still
 
-## LongPlaytest.java - 83 labelled assertions
+## LongPlaytest.java - 104 labelled assertions
 
 > A city played for 2,400 months at the gate and 4,000 once a night on main
 > (tools/nightly.sh), the way a person plays.
@@ -29748,6 +29748,37 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L11102 fixture: what comes off the payslips moved by over a cent in at least three presses
   - L11103 the households' books close in every one of the
   - L11104 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L11113 17. the lines no measured city exercised have a caused month (HL2)**
+  - L11198 fixture:
+  - L11199 ...and the households' books close in that month
+  - L11202 ...every one of the
+  - L11203 ...and the pools' books closed in every one of them (
+- **L11223 the schools' fees and payroll: struck in the months a city's schools are open (HL2)**
+  - L11239 the schools
+- **L11242 the research payroll: struck in the months a grant's posts are filled (HL2)**
+  - L11252 fixture: the grants bought posts in the fields (
+  - L11253 research
+- **L11256 the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2)**
+  - L11257 fixture: no grant on tuition is set, so the students borrow
+  - L11262 the student loans
+- **L11265 the student grants: struck in the months a grant on tuition is paid to the students (HL2)**
+  - L11269 the student grants
+- **L11272 the food assistance: struck in the months the treasury pays a voucher (HL2)**
+  - L11277 the food assistance
+- **L11280 the fuel duty: struck in the months the drivers' petrol is charged it (HL2)**
+  - L11287 the fuel duty
+- **L11290 the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2)**
+  - L11295 fixture: the city paid cash into its fund (
+  - L11306 fixture: the fund holds shares of the market to offer the households (
+  - L11308 the fund's trades with the households
+- **L11311 the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2)**
+  - L11317 fixture: the households hold a piece of the paper the treasury sold
+  - L11323 fixture: the buyback paid the households something between the presses (
+  - L11325 the month after declares what the households were paid between the presses
+  - L11326 the city's buyback
+- **L11329 the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2)**
+  - L11335 fixture: the households hold some of the city's term paper for the central bank to buy
+  - L11340 the central bank's purchase
 
 ## LuxuryRetailCheck.java - 14 labelled assertions
 

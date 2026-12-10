@@ -65,7 +65,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 42. **L15069** `salvageUsedThisMonth = 0;`
 43. **L15070** `householdBalance.beginTaxMonth();` → [HouseholdBalance.beginTaxMonth](map/HouseholdBalance.md) (L455)
 44. **L15071** `estateCustody.beginMonth();` → [EstateCustody.beginMonth](map/EstateCustody.md) (L39)
-45. **L15072** `double[] poolsBefore = MoneyAudit.pools(this);` → [MoneyAudit.pools](map/MoneyAudit.md) (L626)
+45. **L15072** `double[] poolsBefore = MoneyAudit.pools(this);` → [MoneyAudit.pools](map/MoneyAudit.md) (L631)
 46. **L15073** `double householdsBefore = MoneyAudit.householdsHeld(this);` → [MoneyAudit.householdsHeld](map/MoneyAudit.md) (L380)
 47. **L15074** `double pooledBefore = 0;`
 48. **L15075** `for (double p : poolsBefore) pooledBefore += p;`
@@ -232,9 +232,9 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 158. **L15660** `bank.strikePayoutStance();` → [Bank.strikePayoutStance](map/Bank.md) (L5383)  
    _BKH1: THE BANK'S CLOSE IS READ FOR ITS CAPITAL PLAN, and its offer follows it: after the late losses, the resolution and the hot money, whose deposits raise the minimum while they leave the equity ..._
 159. **L15661** `considerPreferredOffer();` → [Game.considerPreferredOffer](map/Game.md) (L5870)
-160. **L15663** `lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);` → [MoneyAudit.strike](map/MoneyAudit.md) (L817)
+160. **L15663** `lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);` → [MoneyAudit.strike](map/MoneyAudit.md) (L822)
 161. **L15664** `keepHandOn(lastMoneyAudit);` → [Game.keepHandOn](map/Game.md) (L21738)
-162. **L15665** `lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);` → [MoneyAudit.households](map/MoneyAudit.md) (L473)
+162. **L15665** `lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);` → [MoneyAudit.households](map/MoneyAudit.md) (L478)
 163. **L15674** `foreign.takeMonth(lastMoneyAudit, economyManager.getMonthGdp());` → [ForeignAccounts.takeMonth](map/ForeignAccounts.md) (L2662), [EconomyManager.getMonthGdp](map/EconomyManager.md) (L2852)  
    _...AND THE SAME MONTH, READ AS A BALANCE OF PAYMENTS._
 164. **L15706** `foreign.setParity(priceIndex.getParityLevel(), world.getPriceLevel(),` → [ForeignAccounts.setParity](map/ForeignAccounts.md) (L246), [PriceIndex.getParityLevel](map/PriceIndex.md) (L611), [WorldEconomy.getPriceLevel](map/WorldEconomy.md) (L315), [PriceIndex.inflation](map/PriceIndex.md) (L654), [WorldEconomy.realisedInflation](map/WorldEconomy.md) (L362)  
@@ -274,9 +274,9 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _at what the rule reads, the core (ASH2), on its path (ASH2-H)_
 186. **L15832** `centralBank.settleWindow(bank.windowFunding());` → [CentralBank.settleWindow](map/CentralBank.md) (L405), [Bank.windowFunding](map/Bank.md) (L3869)  
    _WM2: foreign repricing (and the index/rule it hands on) can lower the window's collateral after the settle the currency's audit read._
-187. **L15833** `lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);` → [MoneyAudit.strike](map/MoneyAudit.md) (L817)
+187. **L15833** `lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);` → [MoneyAudit.strike](map/MoneyAudit.md) (L822)
 188. **L15834** `keepHandOn(lastMoneyAudit);` → [Game.keepHandOn](map/Game.md) (L21738)
-189. **L15835** `lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);` → [MoneyAudit.households](map/MoneyAudit.md) (L473)
+189. **L15835** `lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);` → [MoneyAudit.households](map/MoneyAudit.md) (L478)
 190. **L15838** `ownersWipedAbroadThisMonth = 0;`  
    _Declared by BOTH strikes (0.7.14): retain the month's valuation until the final audit has read it, including a resolution before a press._
 191. **L15841** `rateHistory[month % 12] = foreign.getRate();` → [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
@@ -292,7 +292,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 200. **L15852** `dataSave.setCash(cash);` → [DataSave.setCash](map/DataSave.md) (L1025)
 201. **L15886** `postAuditDrift = 0;`  
    _================================================================= NOTHING AFTER THE AUDIT MAY MOVE A POOL._
-202. **L15887** `if (lastMoneyAudit != null && lastMoneyAudit.poolsAtClose != null) {` → [MoneyAudit.pools](map/MoneyAudit.md) (L626)
+202. **L15887** `if (lastMoneyAudit != null && lastMoneyAudit.poolsAtClose != null) {` → [MoneyAudit.pools](map/MoneyAudit.md) (L631)
 203. **L15906** `printEndOfTurn();` → [Game.printEndOfTurn](map/Game.md) (L21774)
 204. **L15908** `deferBorrowingCosts();` → [Game.deferBorrowingCosts](map/Game.md) (L3987)  
    _What each business's borrowing cost it up front this month, deferred to be expensed (0.7.102, A16)._
