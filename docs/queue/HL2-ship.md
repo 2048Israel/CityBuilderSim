@@ -2,10 +2,12 @@
 ## changelog
 ### {next} — HL2, the households' own faults mended — 2026-12-10, ready, see docs/queue/HL2-notes.md
 A family whose savings cover its card debt now repays it and is not declared bankrupt, shut out of
-credit or sent away: per household, bankruptcies and the families leaving over them fall by 36% and
-40% on two seeds. A sale nobody paid for is no longer a sale: what the households were billed and
-could not pay comes off Retail's sales as a credit note ("Sales nobody paid for" on its statement),
-where before it was money made from nothing. The public pay, pensions and wage tax reach the
+credit or sent away: per household, bankruptcies and the families leaving over them fall by 32% and
+38% on two seeds. A sale nobody paid for is no longer a sale: what the households were billed and
+could not pay goes back to whoever billed it, where before it was money made from nothing. The shops
+take back the shopping and the petrol, the landlords the rent and the parking ("Sales nobody paid
+for" on their statements), the bank the interest and fees, the utility the power, and the city its
+own fees and fuel duty; the tax comes back only on what was taxed. The public pay, pensions and wage tax reach the
 households as the month struck them, a bond's holders follow the families who hold it, and the fuel
 duty reaches the households' books in step. The households' own lines are held at nought every month
 of the long play, and the eight lines no measured city struck each have a caused month.

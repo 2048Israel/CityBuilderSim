@@ -35,11 +35,43 @@ cannot pay.
   it was never paid for, and books no revenue it does not expect to collect. The UK's VAT bad-debt
   relief (HMRC VAT Notice 700/18) and Canada's GST/HST bad-debt deduction (Excise Tax Act s. 231) give
   the seller back the tax on a supply written off as unpaid; IFRS 15 (para. 9(e)) recognises revenue
-  only where collection is probable. Measured: the credit note was 0.64% and 0.70% of GDP (seeds 0
-  and 1), and Retail's sales to the households covered it in every month (the worst month's note was
-  12.7% and 14.5% of them), so "Retail's first" never needed a second seller. Of it, 36% and 43% are
-  bills past each cell's shopping (`getUnfundedBeyondShopping()`, kept as the measure); they are
-  Retail's too, as the brief recommends.
+  only where collection is probable. Measured on the first build: the credit note was 0.64% and
+  0.70% of GDP (seeds 0 and 1). Retail's sales to the households covered it in every month, and the
+  worst month's note was 12.7% and 14.5% of them.
+
+  **Each bill back to its own seller (REV-HL2, P2).** The first build put the whole note on Retail and
+  said the fixed bills were "Retail's too". That was wrong: ★1 covered the shopping, but a rent, a
+  power bill or a card's interest nobody paid is the landlord's, the utility's or the bank's, not the
+  shop's. Now each seller takes back its own. A cell's shortfall (`unfunded`) is spread over its
+  month's bills pro rata (`HouseholdBalance.spreadUnfunded()`, the parts by `HouseholdBalance.Unpaid`,
+  every cent: the parts less the whole were under 3e-14 in every month). `Game.routeUnpaid()` hands
+  each part back:
+
+  - **the shopping**, and the board and anything past the bills, to Retail, as the first build did;
+  - **the rent** to Real Estate, booked exempt (`Sector.bookUnpaidSales(amount, true)`,
+    `Ledger.unpaidExempt`): the rent was never in the VAT base, so its note leaves the base alone
+    (`EconomyManager.settleSalesTax()` adds it back);
+  - **the parking** to Real Estate, as a taxed sale (its bays are other revenue, in the VAT base);
+  - **the row fees** split by each row's own mix: the healthcare, the tuition, the fares and the fuel
+    duty's share of the petrol are the city's, and the rest of the petrol is Retail's. The city's part
+    leaves the treasury with a journal row, "Fees, fares and fuel duty nobody paid"
+    (`Game.FEES_NOBODY_PAID`). The audit reads it as `- treasury FeesUnpaid` (DOMESTIC);
+  - **the account fees and the card interest** to the bank, which books what was paid
+    (`Bank` revenue less the unpaid parts); the customers it counts stay as billed;
+  - **the student instalment and interest** to the treasury: the instalment unpaid is written off with
+    the rest, and the interest booked is what was paid;
+  - **the power** to the utility, which books the paid bill (`getLastPowerPaid()`, the billed less the
+    unpaid, saved in `DataSave.householdPowerUnpaid`).
+
+  VAT comes back only where it was charged: Retail's part and the parking. The rent is exempt, and the
+  city's fees, the bank's and the utility's bills carry none. Of the shortfall over months 240-600
+  (3,310 and 3,455 in all), the shopping was 46% and 42%, the rent 30% and 31%, the row fees 15% and
+  20%, the card interest 5.3% and 4.4%, the student instalment 1.8% and 1.7%, the account fees 1.0%
+  and the power 0.6% and 0.5%. The board, the parking, the student interest and anything past the
+  bills came to nought on both seeds. Reality: the landlord writes off the rent
+  it was not paid, the bank the interest, the utility the bill; each owns its bad debt (IFRS 9's
+  expected credit losses are on the lender's own receivables). LongPlaytest checks the routing every
+  month ("every bill nobody paid went back to its own seller", `routedMonth()`).
 - ★2 **A household whose savings cover its debt repays it and is not discharged.** Taken as
   recommended (`Household.chargeOff`): a share whose savings cover the share's debt repays it in full
   and is neither bankrupt, shut out nor leaving; only one that cannot is discharged, its savings to the
@@ -68,15 +100,31 @@ cannot pay.
 
    | line | lever | fired | households' residual |
    |---|---|---|---|
-   | `+ schools Fees`, `- schools Payroll` | a Community College and a University built (each past its 1% mark) | m123, m126 | 1.5e-12, 2.8e-13 |
-   | `- research Payroll` | `Research.setGrant()` in the four fields | m127 | 6.7e-12 |
-   | `- treasury StudentLoansLent`, `Repaid`, `Interest` | `TaxPolicy.setStudentLoanRate()` | m128 | 2.9e-12 |
-   | `- e StudentGrants` | `TaxPolicy.setGrant(TUITION_SHARE, ...)` | m129 | 5.4e-12 |
-   | `- treasury FoodAssistance` | `TaxPolicy.setFoodAssistance()` | m130 | 5.8e-12 |
-   | `+ e FuelDuty` | `TaxPolicy.setFuelDuty()`, then put back | m131, m132 | 1.1e-11 (was 0.7569, see below) |
-   | `- fund SharesBoughtFromHouseholds`, `+ fund SharesSoldToHouseholds` | `fundPayIn()`, `fundSellShares()` | m133, m134 | 1.6e-12, 4.1e-12 |
-   | `- city BuybackToHouseholds` | a bond sold, `repurchaseDebt()` between presses | m136 | 7.3e-12 |
-   | `- centralbank BoughtFromHouseholds` | a bond sold, `CentralBank.setTargetShare(MAX_QE_SHARE)`, put back | m138, m139 | 1.6e-12 |
+   | `+ schools Fees`, `- schools Payroll` | a Community College and a University built (each past its 1% mark) | m123, m126 | 2.5e-12, 4.6e-12 |
+   | `- research Payroll` | `Research.setGrant()` in the four fields | m127 | 2.3e-13 |
+   | `- treasury StudentLoansLent`, `Repaid`, `Interest` | `TaxPolicy.setStudentLoanRate()` | m128 | 3.8e-12 |
+   | `- e StudentGrants` | `TaxPolicy.setGrant(TUITION_SHARE, ...)` | m129 | 8.0e-12 |
+   | `- treasury FoodAssistance` | `TaxPolicy.setFoodAssistance()` | m130 | 2.1e-12 |
+   | `+ e FuelDuty` | `TaxPolicy.setFuelDuty()`, then put back | m131, m132 | 6.8e-13 (was 0.7569, see below) |
+   | `- fund SharesBoughtFromHouseholds`, `+ fund SharesSoldToHouseholds` | `fundPayIn()`, `fundSellShares()` on a falling ask | m134, m137 | 4.7e-12, 5.6e-12 |
+   | `- city BuybackToHouseholds` | a bond sold, `buyBack()` between presses for what the cash covers | m139 | 9.0e-13 |
+   | `- centralbank BoughtFromHouseholds` | a bond sold, `CentralBank.setTargetShare(MAX_QE_SHARE)`, put back | m141, m142 | 1.3e-11 |
+
+   The figures are the run on the routing (REV-HL2's P2). Two fixtures were restated for it, because
+   the routing changes the founding city's path and two levers had relied on the old one:
+
+   - **The fund's sale.** The hand's ask was a fifth of fair value. On the new path, the fund's one
+     holding worth a cent (Materials) earned 5.85% at a fifth: under the households' hurdle
+     (`Exchange.HOUSEHOLD_PREMIUM` over their best alternative, `BAND` over that). At a twentieth, the
+     world bought it all in the month: it bids first in `Exchange.takeMonth()` and clears its own
+     hurdle sooner. The households buy only in the window between the two hurdles, and that window
+     moves with the city's rates. So the ask is now a ladder: from half of fair value down a step of
+     1.4 each press, offered again before every press (a hand's ask stands for its month,
+     `CausedMonth.press(Runnable, ...)`). The households took 49.44 at the fifth press.
+   - **The buyback.** `repurchaseDebt()` asks the whole piece, quoted 6,858 against a treasury of
+     6,435 (the fund's pay-in had taken half of it), and a buyback the cash does not cover buys
+     nothing (`Game.buyBack()`). The fixture now asks for the face the treasury's cash covers, the
+     cheapest slices first. The households were paid 5,911.76 of the price.
 
    **The fuel duty was a press out of step**, as HL1 found the payslips: the treasury banks it at the
    strike, and the households pay it with the fuel bill at the next sync (`setCommute()`, last month's
@@ -89,29 +137,50 @@ cannot pay.
    as a leaver's does (`getStrandedFace()`). `BondFaceOrphaned` stays as a guard (a coupon on a cell
    emptied between the record date and the payment). `LongPlaytest.audit()` compares the two records
    every month ("a bond's households' face is not its cells' own"); MoneyFixtures 15 restated to it.
+   Its cost (REV-HL2, P3), measured on seed 0's city, twice a month: a bond's cells are found by a
+   binary search, so a call costs about bonds times cells. At m317 there were 9 bonds over 141 cells,
+   14.8 us a call, 0.018% of a 166 ms month. At m617, 21 bonds, 60.3 us, 0.046% of 260 ms. At m917,
+   87 bonds, 464 us, 0.26% of 358 ms. It grows with the bonds the households hold, as the month
+   does, and stays a quarter of a percent of it.
 8. **The own lines held at nought.** HL1's table and bounds (`ownLinesOverTheRun()`, `OWN_BOUND_*`)
    replaced by "the households' own lines were not nought" in every month of `LongPlaytest.audit()`.
    Deleted with their accumulators: Unfunded, UnsettledShopping, CensusStranded, CensusCreated,
    PublicWagesRestruck. `HouseholdFlowCheck`'s census checks restated as the savings conserved.
+   REV-HL2 (P2) found `ownIsNought()` held the lines' signed sum, so two that offset (an income handed
+   to a row with nobody to settle, and the same rent charged to nobody) passed as nought. It holds
+   each line now, and the audit's flag names the worst. MoneyFixtures section 18 (`ownLinesEach()`)
+   makes a closed month whose two lines stand at 5 each with a nought sum: red under the old test
+   ("the own lines are not nought that month: each line is held, so the pair is caught", FAILS 1),
+   green under the new one.
+9. **The wage tax's split is a month off; its total is exact (REV-HL2, P3).** The households pay
+   the wage tax the treasury struck (item 4), last strike's figure to the cent. It is spread over the
+   tiers by `shiftedBy()` as this month's live wages would bear it. So a tier's share follows this
+   month's fill while the total is the strike's: the split can be a month off, the sum never. The
+   identity holds on the total. The comment on `Game.updateHouseholdAccounts()` said the tax was
+   computed from this month's wage bill; it says this now.
 
 ## After (the same window, seeds 0 and 1, on the batch's model)
 
 | | seed 0 | seed 1 |
 |---|---|---|
 | the own lines, every month | 0.00 (worst month 0.0000) | 0.00 |
-| the households' residual | worst 1.3e-13 of what moved, no breach | 4.9e-14, no breach |
+| the households' residual | worst 6.0e-14 of what moved, no breach | 4.6e-14, no breach |
 | the open chained to the last close | 661 of 661 months, worst gap 0 | 661 of 661, 0 |
 | a bond's record apart from its cells | 0 | 0 |
-| bankrupt household-months; savings covered | 44,864; 0 | 48,879; 0 |
-| per household-month (before) | 0.731% (1.140%): -36% | 0.656% (1.089%): -40% |
-| leavers on bankruptcy, per household-month (before) | 11,216, 0.183% (0.285%): -36% | 12,220, 0.164% (0.272%): -40% |
+| bills nobody paid, given back to their sellers | 79,809, 1.43% of GDP (523 months) | 26,973, 0.54% (661) |
+| bankrupt household-months; savings covered | 31,046; 0 | 37,608; 0 |
+| per household-month (before) | 0.772% (1.140%): -32% | 0.680% (1.089%): -38% |
+| leavers on bankruptcy, per household-month (before) | 7,761, 0.193% (0.285%): -32% | 9,402, 0.170% (0.272%): -38% |
 
-The counts are of different cities: the credit note changes Retail's cash, and from there the paths
-part (seed 0's GDP over the window 5.58M before, 6.53M after; seed 1's 1.41M before, 5.42M after;
-population at m900 49,214 -> 57,429 and 26,206 -> 77,083). Per household-month the bankruptcies and
-the leavers fall by the share main's covered families were, the brief's prediction on today's
-figures. LongPlaytest's own run passed on both (900 months, "All checks passed"). Probes:
-`target/hl2probe/` and `target/hl2rate/` in the worktree (not committed).
+The figures are the final model's, with each bill back to its own seller (REV-HL2's P2). The first
+build, with every unpaid bill on Retail, gave -36% and -40%: 0.731% and 0.656%, leavers 0.183% and
+0.164%. The counts are of different cities: the credit notes change the sellers' cash, and from there
+the paths part. Population at m900 was 49,214 on main, 57,429 on the first build and 42,860 on the
+final one (seed 0); 26,206, 77,083 and 74,824 (seed 1). Per household-month the bankruptcies and the
+leavers fall by about the share main's covered families were (33% and 41%), the brief's prediction on
+today's figures. LongPlaytest's own run passed whole on both seeds, 900 months on the final model
+("All checks passed"), the routing's month check included. Probes: `target/hl2probe/`,
+`target/hl2rate/` and `target/hl2lp/` in the worktree (not committed).
 
 ## The checks
 
@@ -142,10 +211,28 @@ figures. LongPlaytest's own run passed on both (900 months, "All checks passed")
   - **ScaleCheck**'s known red queued to HL2 ("...savings: the copy is K times the city's within
     0.0160") is green on HL2: worst 1.58e-3. Its cause was income and rent handed to cells too small to
     settle, then bankruptcies at K = 10,000 and none at K = 10; on HL2 the copies agree (not traced further).
-- `LongPlaytest`: its own run to month 900 on seeds 0 and 1 passed whole ("All checks passed"), the
-  new assertions included (own nought, the chain, the bond records), on the model before the fuel
-  duty's carrier (nought at the default dial). Section 17's eight caused months: green (a driver
-  running `MoneyFixtures.causedMonths()`). The 2,400-month run is the dry run's.
+- After REV-HL2's routing, three checks were red because of new behaviour. Each was checked against
+  reality and restated; none was hidden:
+  - **BankCheck (4)**, "what the households' books show they paid in account fees is what the bank
+    took" (0.0906 apart): the households' books show the fee charged, and the bank now books what
+    was collected. Restated to the charge less what no savings paid (`Unpaid.ACCOUNT_FEE`), as a
+    real bank books the fees it collected. Green.
+  - **PowerPriceCheck 5** and its July and April checks, "the revenue is what the sectors'
+    statements charged and the households' bills for their homes'" (94.30 against 46.08 and 89.27):
+    the town's Houses are set to draw a plant's worth of power between them (`town()`), past what
+    many families can pay, and the utility now books only what was paid (41.05 was not). Restated
+    to the bills less what no savings paid. Green.
+  - **MortgageCheck 12**, "a month whose income beat the principal its mortgages took": the town's
+    first tenants (133 people, 1.85 saved) did not pay their first rent in full (2.53 of it), and the
+    landlords took that back at the next strike. The fixture's "beat" month was that next month, so
+    its income was -1.04. The start is now the first month that earned and left no rent unpaid.
+    Green: 1.35 against 0.14 of principal.
+- `LongPlaytest`: its own run to month 900 on seeds 0 and 1 passed whole ("All checks passed") on the
+  final model, the new assertions included (own nought line by line, the chain, the bond records, the
+  routing). Section 17's caused months: green (a driver running `MoneyFixtures.causedMonths()`,
+  FAILS 0). In the industrial run's 240 months, each seller took back a share in some month: Real
+  Estate, the city, the bank and the utility in 239, Retail in 236, the student loans in 47. The
+  2,400-month run is the dry run's.
 
 The early city moves most: HomePowerCheck's 1900 village has five to ten times fewer
 bankruptcies than main's through 1930, and twice its people by then. The brief's "nine in ten" was HL1's
@@ -155,9 +242,14 @@ city; on today's long-run cities the covered share is a third to two fifths. The
 
 - The People page counts fewer bankruptcies and fewer families leaving over them: a family whose
   savings cover its card debt now pays it off and is not declared bankrupt.
-- Retail's statement can show a negative revenue line, "Sales nobody paid for": what the households
-  were billed and could not pay, taken back off Retail's sales (a credit note), as a real shop writes
-  off a sale it was never paid for.
+- A seller's statement can show a negative revenue line, "Sales nobody paid for": what the
+  households were billed and could not pay, taken back off its sales (a credit note), as a real
+  business writes off a sale it was never paid for. Retail's carries the shopping and the petrol;
+  Real Estate's the rent and the parking.
+- The treasury's journal can show "Fees, fares and fuel duty nobody paid": the city's own fees that
+  families could not pay, taken back.
+- The bank's interest and fee income, and the utility's power income, count only what the families
+  paid.
 
 ## What is left for Jerus
 
