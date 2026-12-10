@@ -4362,11 +4362,13 @@ public class Game {
      * people cannot be shown paying a different figure from the one the
      * landlords and shops were shown receiving.
      *
-     * The wage tax is computed here from this month's wage bill at the current
-     * rate, which is the identical formula EconomyManager uses. Reading its
-     * stored total instead would import a one-month lag: that field is assigned
-     * during the PREVIOUS month's finalUpdateEconomy(), so it would pair this
-     * month's wages with last month's tax.
+     * The wage tax the households are charged is the one the treasury struck
+     * (HL2, item 4): the last strike's figure, kept by keepHandOn() and handed
+     * on here with the public pay and the pensions it struck, so the households
+     * pay what the treasury banked and not a second strike of it at bands the
+     * restrike has moved. It is spread over the tiers as this month's live
+     * wages would bear it (shiftedBy()), so the total is the struck one to the
+     * cent and the split a month's fill off. Live before any strike has kept it.
      */
     private void updateHouseholdAccounts(){
         wireTypedStatements();

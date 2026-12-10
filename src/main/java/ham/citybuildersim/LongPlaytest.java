@@ -1398,9 +1398,22 @@ public class LongPlaytest {
        every month, within the residual's own tolerance. The table and its bounds are deleted.
        ================================================================== */
 
-    /** The households' own lines are nought (HL2): within a cent, or a part in ten million of what moved, as the residual is. */
+    /**
+     * The households' own lines are nought (HL2), each of them and not only their sum: within a cent, or a part in ten million of what
+     * moved, as the residual is. REV-HL2: the signed sum lets an income handed to nobody (- UnsettledIncome) and a rent or a fee
+     * charged to nobody (+ UnsettledRent, + UnsettledFees) cancel, which is how HL1's header said two of its nine hid; MoneyFixtures
+     * shows the sum blind to them (section 18).
+     */
     static boolean ownIsNought(MoneyAudit.Households hh) {
-        return Math.abs(hh.own) <= MoneyAudit.CENT || Math.abs(hh.own) / Math.max(1, hh.moved()) <= 1e-7;
+        for (String line : MoneyAudit.OWN_LINES) {
+            if (!isNought(Math.abs(hh.figure(line)), hh)) return false;
+        }
+        return isNought(Math.abs(hh.own), hh);
+    }
+
+    /** A figure of the households' identity within its tolerance: a cent, or a part in ten million of what moved. */
+    private static boolean isNought(double figure, MoneyAudit.Households hh) {
+        return figure <= MoneyAudit.CENT || figure / Math.max(1, hh.moved()) <= 1e-7;
     }
 
     /** The households' close the last audit() read, for the next month's open to be chained to it (HL2, item 5). */
@@ -2035,7 +2048,9 @@ public class LongPlaytest {
         }
         // ...and the own lines the residual is read after held at nought (HL2, item 8), and the open chained to the last close (item 5).
         if (hh != MoneyAudit.Households.NONE && !ownIsNought(hh)) {
-            flag(month, "the households' own lines were not nought", hh.toString() + "\n" + hh.detail, Math.abs(hh.own));
+            double worstLine = 0;
+            for (String line : MoneyAudit.OWN_LINES) worstLine = Math.max(worstLine, Math.abs(hh.figure(line)));
+            flag(month, "the households' own lines were not nought", hh.toString() + "\n" + hh.detail, Math.max(Math.abs(hh.own), worstLine));
         }
         chainOpen(month, hh);
         // ...and every bond's households' face is its cells' own (HL2, item 7), as the city's paper is its holders'.
@@ -11105,6 +11120,7 @@ public class LongPlaytest {
                     + " in ten million of what moved", !closes(slipWithout, slipMovedMostIn));
 
             causedMonths();
+            ownLinesEach();
 
             System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
 
@@ -11354,6 +11370,31 @@ public class LongPlaytest {
                 if (DebtManager.isTermPaper(d) && d.householdPrincipal() > (most == null ? 0 : most.householdPrincipal())) most = d;
             }
             return most;
+        }
+
+        /* ==================== 18. the own lines are held each at nought, not by their sum (HL2, REV-HL2) ==================== */
+
+        /**
+         * REV-HL2 (P2): LongPlaytest.ownIsNought() held the own lines' signed sum, so an income handed to a row with nobody to settle
+         * (- UnsettledIncome) and the same rent charged to nobody (+ UnsettledRent) cancel in it, as HL1's header warned two of its nine
+         * did. It holds each line now. The mutation: a month of the households' identity, closed, whose two lines offset to a nought sum.
+         */
+        static void ownLinesEach() {
+            System.out.println("--- the own lines are held each at nought, not by their sum: two that offset are caught (HL2) ---");
+            final double offset = 5;   // the size of the two offsetting lines, five hundred cents, far past the tolerance
+            java.util.Map<String, Double> offsetting = new java.util.LinkedHashMap<>();
+            offsetting.put("- households UnsettledIncome", offset);
+            offsetting.put("+ households UnsettledRent", offset);
+            // the identity's own sum, as MoneyAudit.households() adds the two (signed by the label's first character): nought
+            double own = -offset + offset;
+            MoneyAudit.Households month = new MoneyAudit.Households(1, 100, 100, 0, 0, own, "", offsetting);
+            assertTrue("fixture: the month closes and its own sum is nought (own " + month.own + ", residual " + month.residual + ")",
+                    month.own == 0 && month.residual == 0 && householdsClose(month));
+            assertTrue("...and the two lines stand at " + offset + " each, past a cent",
+                    month.figure("- households UnsettledIncome") == offset && month.figure("+ households UnsettledRent") == offset);
+            assertTrue("the own lines are not nought that month: each line is held, so the pair is caught", !LongPlaytest.ownIsNought(month));
+            MoneyAudit.Households quiet = new MoneyAudit.Households(1, 100, 100, 0, 0, 0, "", java.util.Map.of());
+            assertTrue("...and a month with every line at nought passes", LongPlaytest.ownIsNought(quiet));
         }
     }
 }
