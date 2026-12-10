@@ -54,8 +54,11 @@ cannot pay.
   - **the parking** to Real Estate, as a taxed sale (its bays are other revenue, in the VAT base);
   - **the row fees** split by each row's own mix: the healthcare, the tuition, the fares and the fuel
     duty's share of the petrol are the city's, and the rest of the petrol is Retail's. The city's part
-    leaves the treasury with a journal row, "Fees, fares and fuel duty nobody paid"
-    (`Game.FEES_NOBODY_PAID`). The audit reads it as `- treasury FeesUnpaid` (DOMESTIC);
+    leaves the treasury on a spending line of the budget's own, "Fees nobody paid"
+    (`NationalAccounts.getFeesUnpaid()`, the government block's 59th figure; a bad debt written off,
+    the revenue lines keeping what was charged), struck at the bottom of the month as HO1's home lines
+    are, so the cash bridge foots and a quiet city's journal stays empty (TreasuryCheck). The audit
+    reads it as `- treasury FeesUnpaid` (DOMESTIC);
   - **the account fees and the card interest** to the bank, which books what was paid
     (`Bank` revenue less the unpaid parts); the customers it counts stay as billed;
   - **the student instalment and interest** to the treasury: the instalment unpaid is written off with
@@ -211,8 +214,8 @@ today's figures. LongPlaytest's own run passed whole on both seeds, 900 months o
   - **ScaleCheck**'s known red queued to HL2 ("...savings: the copy is K times the city's within
     0.0160") is green on HL2: worst 1.58e-3. Its cause was income and rent handed to cells too small to
     settle, then bankruptcies at K = 10,000 and none at K = 10; on HL2 the copies agree (not traced further).
-- After REV-HL2's routing, three checks were red because of new behaviour. Each was checked against
-  reality and restated; none was hidden:
+- After REV-HL2's routing, seven checks were red because of new behaviour. Each was checked against
+  reality and restated or met in the model; none was hidden:
   - **BankCheck (4)**, "what the households' books show they paid in account fees is what the bank
     took" (0.0906 apart): the households' books show the fee charged, and the bank now books what
     was collected. Restated to the charge less what no savings paid (`Unpaid.ACCOUNT_FEE`), as a
@@ -227,6 +230,28 @@ today's figures. LongPlaytest's own run passed whole on both seeds, 900 months o
     landlords took that back at the next strike. The fixture's "beat" month was that next month, so
     its income was -1.04. The start is now the first month that earned and left no rent unpaid.
     Green: 1.35 against 0.14 of principal.
+  - **HomeMarketCheck 32**, Real Estate's VAT base is its other revenue less what it paid on for the
+    owners: the rent no savings paid now comes off its other revenue as a credit note, and since rent
+    is exempt the note takes no tax back. Restated to put that rent back in the expected base
+    (`Statement.unpaidExempt`), as a landlord's exempt rent written off leaves its VAT alone. Green.
+  - **BondCheck 5c**, the short a sector is set to borrow is a quarter of the desk's room: the room was
+    read on assets that included the cash the fixture then takes. On the routed path Retail, no longer
+    bearing the other sellers' unpaid bills, held 418 of its 701 in cash, so the room on 701 was 620
+    and the desk's at the month's end 121, and the short passed the ceiling (10.70 not lent). Restated
+    to read the room on the assets without the cash taken, as a lender sizes a loan on the balance
+    sheet it will see. Green.
+  - **HomePowerCheck** (four), the utility's electricity revenue is the sectors' charges and the homes'
+    bill, the grid twin's revenue over the lamp twin's, and the audit's `+ utilities HomePower` credit:
+    the utility now books what the households paid (`getLastPowerPaid()`), as PowerPriceCheck's town
+    does. Restated to the paid bill, the premise that the homes were billed kept. Green.
+  - **TreasuryCheck** (185 lines), "nothing the budget cannot explain" and "a city that did nothing has
+    an empty journal": the city's share of the fees nobody paid left the treasury as a journal entry
+    outside the budget. Met in the model, not the check: a budget line of its own, "Fees nobody paid"
+    (spending, `NationalAccounts.getFeesUnpaid()`), struck at the bottom of the month, saved as the
+    government block's 59th figure, listed in `BudgetLines` and walked from EARNED
+    (`getEarnedToBudget()`); no journal entry. A city that did nothing does have families who cannot
+    pay a fee (0.0021 in its third month), and that is now a budget line, not a journal one. Green, with
+    HomeMarketCheck's EARNED walk, SaveFileCheck and BooksPanelCheck.
 - `LongPlaytest`: its own run to month 900 on seeds 0 and 1 passed whole ("All checks passed") on the
   final model, the new assertions included (own nought line by line, the chain, the bond records, the
   routing). Section 17's caused months: green (a driver running `MoneyFixtures.causedMonths()`,
@@ -246,8 +271,8 @@ city; on today's long-run cities the covered share is a third to two fifths. The
   households were billed and could not pay, taken back off its sales (a credit note), as a real
   business writes off a sale it was never paid for. Retail's carries the shopping and the petrol;
   Real Estate's the rent and the parking.
-- The treasury's journal can show "Fees, fares and fuel duty nobody paid": the city's own fees that
-  families could not pay, taken back.
+- Government's Spending can show a line "Fees nobody paid": the city's own healthcare fees,
+  tuition, fares and fuel duty that families were charged and could not pay, written off.
 - The bank's interest and fee income, and the utility's power income, count only what the families
   paid.
 

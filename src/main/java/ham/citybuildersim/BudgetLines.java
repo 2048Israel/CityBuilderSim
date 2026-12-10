@@ -47,7 +47,7 @@ public final class BudgetLines {
             "Police and prisons", "Buildings", "Land bought", "Interest on the city's paper",
             "Interest to the central bank", "Subsidies", "Mortgage insurance claims", "Food assistance",
             "Transit", "Repairs", "Arrears paid down", "Crude for the reserve",
-            "Inflation uplift on linked bonds", "Patent licences", "Research");
+            "Inflation uplift on linked bonds", "Patent licences", "Research", "Fees nobody paid");
 
     /** Revenue's amounts, a line each in REVENUE's order: together NationalAccounts.getTotalRevenue(). */
     public static List<Double> revenueAmounts(NationalAccounts na) {
@@ -95,7 +95,8 @@ public final class BudgetLines {
                 na.getReserveCrudeBought(),
                 na.getInflationUplift(),
                 na.getPublicIpCharges(),
-                na.getResearchSpending());
+                na.getResearchSpending(),
+                na.getFeesUnpaid());
     }
 
     /** Revenue's lines, named and marked, in REVENUE's order. */

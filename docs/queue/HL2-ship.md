@@ -7,7 +7,7 @@ credit or sent away: per household, bankruptcies and the families leaving over t
 could not pay goes back to whoever billed it, where before it was money made from nothing. The shops
 take back the shopping and the petrol, the landlords the rent and the parking ("Sales nobody paid
 for" on their statements), the bank the interest and fees, the utility the power, and the city its
-own fees and fuel duty; the tax comes back only on what was taxed. The public pay, pensions and wage tax reach the
+own fees and fuel duty (a spending line of its own, "Fees nobody paid"); the tax comes back only on what was taxed. The public pay, pensions and wage tax reach the
 households as the month struck them, a bond's holders follow the families who hold it, and the fuel
 duty reaches the households' books in step. The households' own lines are held at nought every month
 of the long play, and the eight lines no measured city struck each have a caused month.

@@ -4951,7 +4951,7 @@ public class Game {
      * they were, the sales tax on them reversed with them. The rent to Real Estate, exempt as housing is, so the credit note
      * reverses no tax (Sector.bookUnpaidSales(amount, true)), and the bays let to it, taxed. The clinic's and the schools' fees, the
      * fares and the petrol's duty to the city, which banked them at its strike and pays them back here (feesUnpaidToCity, MoneyAudit's
-     * "- treasury FeesUnpaid"). The bank's account fee and card interest, the student loan's instalment and interest, and the homes'
+     * "- treasury FeesUnpaid"), written off on the budget's own line (NationalAccounts.getFeesUnpaid(), "Fees nobody paid"). The bank's account fee and card interest, the student loan's instalment and interest, and the homes'
      * power are booked after this, the paid part only (the sync's bank and student lines, HouseholdBalance.getLastPowerPaid()). The
      * board, owed households by households, and a hole deeper than every bill have no seller of their own and stay on Retail;
      * neither was struck in a measured month (HL2's notes).
@@ -4974,10 +4974,8 @@ public class Game {
             retailFees += unpaid - part;
         }
         feesUnpaidToCity = toCity;
-        if (toCity > 0) {
-            cash -= toCity;
-            treasuryJournal.record(FEES_NOBODY_PAID, -toCity);
-        }
+        // ...which the budget writes off on its own line, struck at the bottom of the month (NationalAccounts.getFeesUnpaid()): no journal entry.
+        if (toCity > 0) cash -= toCity;
         var homes = getSectors().realEstate();
         homes.bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.RENT), true);
         homes.bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.PARKING));
@@ -4985,9 +4983,6 @@ public class Game {
                 + hb.getUnpaid(HouseholdBalance.Unpaid.BOARD) + hb.getUnpaid(HouseholdBalance.Unpaid.PAST_THE_BILLS)
                 + hb.getUnsettledShopping());
     }
-
-    /** The treasury journal's line for the fees, fares and fuel duty the city gave back as nobody paid them (HL2, REV-HL2; routeUnpaid()). */
-    static final String FEES_NOBODY_PAID = "Fees, fares and fuel duty nobody paid";
 
     /** What the city gave back of the fees, fares and fuel duty it banked that no household could fund, at this month's settlement (HL2, REV-HL2; routeUnpaid()). */
     private double feesUnpaidToCity;
@@ -15900,6 +15895,8 @@ public class Game {
 
         economyManager.getNationalAccounts().setInvestmentTaxes(householdBalance.getCapitalGainsTax(), householdBalance.getDividendTax());
         strikeHomeLines();
+        // HL2 (REV-HL2): ...and the city's own charges no household could pay, written off on the budget's line.
+        economyManager.getNationalAccounts().setFeesUnpaid(feesUnpaidToCity);
         economyManager.getNationalAccounts().setCapitalTaxClaims(householdBalance.getCapitalTaxAssessed(),
                 householdBalance.getCapitalTaxOutstanding(), householdBalance.getCapitalTaxWrittenOff(), householdBalance.getCapitalTaxConsolidated());
         economyManager.getNationalAccounts().setEstateCustody(estateCustody);
@@ -21728,7 +21725,10 @@ public class Game {
                 new TreasuryJournal.Entry("Gain (loss) on debt retired", na.getRetiredGain()),
                 // ...and the exchange on the foreign debt (CD7): booked at the reprice in the budget's
                 // result, and no cash moves on it, so it is not in EARNED either.
-                new TreasuryJournal.Entry("Exchange gain (loss) on foreign debt", na.getDebtExchangeGain()));
+                new TreasuryJournal.Entry("Exchange gain (loss) on foreign debt", na.getDebtExchangeGain()),
+                // ...and the city's own charges no household could pay (HL2, REV-HL2): EARNED reads the fees, fares and duty as charged, and
+                // the budget writes off what never came in on its own line.
+                new TreasuryJournal.Entry("Fees nobody paid", -na.getFeesUnpaid()));
     }
 
     /** What the steps leave between EARNED and the budget: the dials moved since the month was struck, and nothing in a month nobody moved one. */

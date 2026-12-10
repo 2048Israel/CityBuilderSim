@@ -5785,7 +5785,7 @@ public class HomeMarketCheck {
         lines.setHomeLines(3, 5, 7, 11);
         double[] saved = lines.governmentToSave();
         older.setHomeLines(3, 5, 7, 11);
-        older.restoreGovernment(java.util.Arrays.copyOf(saved, saved.length - 4));
+        older.restoreGovernment(java.util.Arrays.copyOf(saved, 54)); // the length before HO1's four
         NationalAccounts again = new NationalAccounts();
         again.restoreGovernment(saved);
         check("the lines are saved and read back, and an older save's are nothing", again.getHomePropertyTax() == 3 && again.getHomeClosingTax() == 5 && again.getHomePremiums() == 7
