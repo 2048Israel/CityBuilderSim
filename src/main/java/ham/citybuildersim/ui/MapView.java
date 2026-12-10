@@ -312,7 +312,7 @@ final class MapView {
      */
     static final class Worker extends ThreadPoolExecutor {
         private final java.util.concurrent.atomic.AtomicLong asked = new java.util.concurrent.atomic.AtomicLong();
-        /** The jobs handed to any Worker and not yet done: one comes in at execute(), and goes at its end or when shutdownNow() drops it unbegun. */
+        /** The jobs handed to any Worker and not yet done: one comes in at execute(), and goes once its end has reached the FX thread (afterExecute()) or when shutdownNow() drops it unbegun. */
         private static final java.util.concurrent.atomic.AtomicLong OPEN = new java.util.concurrent.atomic.AtomicLong();
 
         Worker(java.util.concurrent.BlockingQueue<Runnable> queue, java.util.concurrent.ThreadFactory threads) {
@@ -332,9 +332,19 @@ final class MapView {
             }
         }
 
+        /**
+         * A job is done once the replies it handed the toolkit have run: its count goes on the FX thread, queued behind them (runLater
+         * keeps its order), so a reply that hands in a further job (RankingsScreen.arrived()'s read asked again) counts it
+         * before this one goes. WHY (REV-SSP1's re-check, 2026-12-10): counted down here on the worker, a job went between a bench's
+         * look at the page and its read of the count, its reply still queued, and the wait could read the old page as arrived.
+         */
         @Override
         protected void afterExecute(Runnable job, Throwable thrown) {
-            OPEN.decrementAndGet();
+            try {
+                javafx.application.Platform.runLater(OPEN::decrementAndGet);
+            } catch (IllegalStateException noToolkit) {
+                OPEN.decrementAndGet();   // no toolkit: no reply to wait for
+            }
         }
 
         @Override

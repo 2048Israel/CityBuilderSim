@@ -447,6 +447,13 @@ public final class GlobePicture {
         return locked(() -> !MAKING.isEmpty());
     }
 
+    /** The pictures prepare() has finished, ever, each counted after those who asked were told: a bench's wait looks once more after one (Arrival, REV-SSP1's re-check). */
+    public static int made() {
+        return MADE.get();
+    }
+
+    private static final AtomicInteger MADE = new AtomicInteger();
+
     /** The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw best() meanwhile. */
     public static void prepare(EarthData d, Runnable kept) {
         String id = d.identity();
@@ -469,6 +476,7 @@ public final class GlobePicture {
                 System.out.println("The planet's picture could not be made: " + e);
             } finally {
                 locked(() -> MAKING.remove(id));
+                MADE.incrementAndGet();
             }
         }, "globe-picture");
         t.setDaemon(true);

@@ -24,6 +24,10 @@ import javafx.stage.Stage;
  * job waiting inside one (EarthData's read waits) counted as no work; and a map whose frame count stood still passed while its view
  * still lacked pictures. A page was read before its work came back, which the fixed wait could not see either; now it is waited
  * for, and a page whose work never comes back fails its bench, never hangs it.
+ * WHY the work is read with the page, on the FX thread (REV-SSP1's re-check, 2026-12-10): read after it, a job that ended between
+ * the two reads was gone from the count while its reply, and any further job the reply hands in, still waited on the FX thread, and
+ * the old page was taken for arrived. A job now counts until its end has reached the FX thread (MapView.Worker.afterExecute()), and a
+ * planet's picture until a look after it was made (GlobePicture.made()), so a look with no work out has every reply on its page.
  */
 public final class Arrival {
 
@@ -54,8 +58,9 @@ public final class Arrival {
         while (true) {
             long waited = (System.nanoTime() - t0) / 1_000_000;
             Thread.sleep(LOOK_MS);
-            long[] now = FollowBench.fx(() -> new long[] { playing(), mapLacking(ui) ? 1 : 0, print(stage) });
-            String out = out(now[1] == 1);
+            long[] now = FollowBench.fx(() -> new long[] { playing(), mapLacking(ui) ? 1 : 0, print(stage), MapView.Worker.open(),
+                    ham.citybuildersim.GlobePicture.making() ? 1 : 0, ham.citybuildersim.GlobePicture.made() });
+            String out = out(now[3], now[4] == 1 || was != null && now[5] != was[5], now[1] == 1);
             boolean quiet = out == null && now[0] == 0 && was != null && now[2] == was[2];
             still = quiet ? still + 1 : 0;
             was = now;
@@ -65,11 +70,13 @@ public final class Arrival {
         }
     }
 
-    /** What of the page's work is not back, or null: the workers' jobs, a planet's picture, the map's view. */
-    static String out(boolean mapLacking) {
-        long jobs = MapView.Worker.open();
+    /**
+     * What of the page's work is not back, or null: the workers' jobs, a planet's picture (being made, or made since the last look:
+     * its end comes after the replies it told were queued, so the next look, queued after this one, runs behind them), the map's view.
+     */
+    static String out(long jobs, boolean picture, boolean mapLacking) {
         String out = jobs > 0 ? jobs + " job" + (jobs == 1 ? "" : "s") + " of the interface's workers" : null;
-        if (ham.citybuildersim.GlobePicture.making()) out = (out == null ? "" : out + ", ") + "a planet's picture";
+        if (picture) out = (out == null ? "" : out + ", ") + "a planet's picture";
         if (mapLacking) out = (out == null ? "" : out + ", ") + "the map's view";
         return out;
     }

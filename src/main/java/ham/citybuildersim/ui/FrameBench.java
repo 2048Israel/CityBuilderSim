@@ -473,20 +473,26 @@ public final class FrameBench {
     /** The wait for a page after a press: until it is still, at most ARRIVE_MS (Arrival, SSP1; it was a fixed ARRIVE_MS). */
     public void arrive() throws Exception { Arrival.await(ui, stage, ARRIVE_MS); }
 
-    /** Arrival's check (REV-SSP1 2): the ms the wait took, the word the page showed as it ended, and the failure of a wait whose work never came back (null if none). */
-    public record WorkHeld(long waitedMs, String word, String failed) { }
+    /**
+     * Arrival's check (REV-SSP1 2): the ms the wait took, the word the page showed as it ended, the failure of a wait whose work never
+     * came back (null if none), and the same two for a job whose reply hands in a second job (REV-SSP1's re-check).
+     */
+    public record WorkHeld(long waitedMs, String word, String failed, long chainedMs, String chainedWord) { }
 
     /**
      * A job handed to a worker of the interface waits for holdMs, its thread WAITING as EarthData's read waits, then puts its word on a
      * label of the page; Arrival's wait, mostMs at most once the work is back, is read: how long it took and what the label said as it
-     * ended. Then a job held past a limit of limitMs, which must fail the wait, not hang it. The label goes after.
+     * ended. Then a job held for holdMs whose reply, queued behind the FX thread busy for BUSY_FX_MS with the wait's look between them,
+     * hands in a second job, held holdMs / 2, whose own reply puts the word: the wait must read the page after that word. Then a job
+     * held past a limit of limitMs, which must fail the wait, not hang it. The label goes after.
      */
     public WorkHeld workHeld(long holdMs, int mostMs, int limitMs) throws Exception {
         MapView.Worker w = MapView.Worker.named("arrival-check", Thread.NORM_PRIORITY, false);
         Label word = new Label("before");
         javafx.scene.layout.Pane root = FollowBench.fx(() -> stage.getScene().getRoot() instanceof javafx.scene.layout.Pane p ? p : null);
         if (root != null) FollowBench.fx(() -> root.getChildren().add(word));
-        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1), never = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1), never = new java.util.concurrent.CountDownLatch(1),
+                goChained = new java.util.concurrent.CountDownLatch(1);
         try {
             w.execute(() -> {
                 try {
@@ -507,6 +513,29 @@ public final class FrameBench {
             long waited = Arrival.await(ui, stage, mostMs, limitMs);
             String seen = FollowBench.fx(word::getText);
             opener.join();
+            FollowBench.fx(() -> { word.setText("before"); return null; });
+            w.execute(() -> {
+                try {
+                    goChained.await();
+                    javafx.application.Platform.runLater(() -> pause(BUSY_FX_MS));   // the FX thread busy: the wait's next look queues behind it
+                    Thread.sleep(BUSY_FX_MS / 2);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                javafx.application.Platform.runLater(() -> w.execute(() -> {   // the reply, behind the look, hands in a second job
+                    pause(holdMs / 2);
+                    javafx.application.Platform.runLater(() -> word.setText("after"));
+                }));
+            });
+            Thread chainOpener = new Thread(() -> {
+                pause(holdMs);
+                goChained.countDown();
+            }, "arrival-check-opener");
+            chainOpener.setDaemon(true);
+            chainOpener.start();
+            long chained = Arrival.await(ui, stage, mostMs, limitMs);
+            String chainedWord = FollowBench.fx(word::getText);
+            chainOpener.join();
             w.execute(() -> {
                 try {
                     never.await();
@@ -520,13 +549,25 @@ public final class FrameBench {
             } catch (IllegalStateException e) {
                 failed = e.getMessage();
             }
-            return new WorkHeld(waited, seen, failed);
+            return new WorkHeld(waited, seen, failed, chained, chainedWord);
         } finally {
             go.countDown();
+            goChained.countDown();
             never.countDown();
             w.shutdown();
             w.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS);
             if (root != null) FollowBench.fx(() -> root.getChildren().remove(word));
+        }
+    }
+
+    /** How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. */
+    static final int BUSY_FX_MS = 300;
+
+    private static void pause(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
