@@ -3196,8 +3196,10 @@ final class FundScreen {
             + "and card balances - at a price per 100 of balance that follows what they will earn and what the buyers expect them to lose. "
             + "The fund's rule buys insured mortgages only, within " + FinancesScreen.pc(LoanPackage.FUND_SHARE) + " of its worth, what it holds "
             + "of every kind counted against that; it never buys uninsured mortgages or card balances. Your order names a kind and an amount, "
-            + "and joins next month's sale of that kind ahead of the rule, at the fund's price, and only where the bank sells at all: at par or "
-            + "better, or under par when it is short of capital. What you buy of insured mortgages counts against the rule's room. "
+            + "and joins next month's sale of that kind ahead of the rule, at the fund's price: what the loans are worth at the city's own "
+            + "rates. The fund buys, by rule or by order, only where that price is at par or better, or under par when the bank is short of "
+            + "capital; where the city's rates stand above the world's, its price is the lower, and investors abroad may take loans the fund "
+            + "will not. What you buy of insured mortgages counts against the rule's room. "
             + "The cash is held from the moment you place the order; what the sale does not take is dropped, and its cash is the rule's again. "
             + "Investors abroad take what the fund does not: the bank sells as much either way.";
 
