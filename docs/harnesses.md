@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,874 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,858 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -16542,7 +16542,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 142 labelled assertions
+## FrameCheck.java - 145 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -16714,6 +16714,10 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L968 the chip opens Alerts on its watch list in the panel (
   - L979 a wide page has the row in its path line,
   - L982 the game menu has no row
+- **L985 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2)**
+  - L987 a worker's job waiting
+  - L989 ...and the page read as it ended has the job's word, not the one before (
+  - L990 a job that never comes back fails the wait at its limit, saying so (
 
 ## FreightViewCheck.java - 98 labelled assertions
 
@@ -39643,7 +39647,7 @@ _(no printed sections or labelled assertions found)_
   - L653 a second line no spur ends at stays unrailed: its works' bits are 0 and none of the cells is its
   - L655 a work on no line of the shore has bits 0
 
-## RES5Check.java - 196 labelled assertions
+## RES5Check.java - 177 labelled assertions
 
 > Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing,
 > and an unsold row's ask falls a markdown a month, with nothing but a funded close moving a title, money or a price.
@@ -39680,181 +39684,162 @@ _(no printed sections or labelled assertions found)_
   - L128 20. a currency reform changes no market: a thirteenth row put up since the month's keying, then a redenomination
   - L130 21. a city at another price level asks on the same points of the grid, every ask its level times its twin's
   - L132 22. a save from before RES5 of a reformed city loads the tick its money gives: the twin's that kept it, to the bit
-  - L134 23. a seller keeps at most SELLER_ROWS rows of a class: past them its row of the fewest homes meets the row asking nearest it,
-  - L218 a landlord six months at a loss with its homes empty plans to sell some
-  - L235 the funnel took the decision: its structures count as shed, so the distress rule waits
-  - L236 ...its homes are put up as ordinary exits, each class its share of the structures
-  - L237 ...the structures stand: no home and no structure of the kind went
-  - L238 ...its ground is its own still and no steel came of it
-  - L239 ...no money moved: Real Estate's till and every money pool are as they were
-  - L240 ...and every title is Real Estate's still
-  - L241 its line says so
-  - L242 what it holds outside its sale fell by what it put up
-  - L244 ...and its own book's room with it: the rule sees the exit (
-  - L254 the month lists them: the exit's lots hold every home put up
-  - L255 ...with no ordinary lot of Real Estate's beside them
-  - L256 ...on the titles: Real Estate's listed homes are at least the exit's
-  - L270 a landlord overdrawn after two years of losses plans to sell some of its homes
-  - L278 its homes are put up as distressed exits, and none as ordinary
-  - L279 ...the structures stand, the ground is its own, no steel, no money moved
-  - L285 ...and the intent is the row's until it is sold, a restore included
-  - L294 fixture: a freehold class with vacant homes to sell
-  - L300 fixture: the exit's row is struck at the class's quote (
-  - L325 each month unsold the row asks MARKDOWN less, exactly, and counts the month listed
-  - L326 ...the quote's 10% rise in the fourth month did not lift it
-  - L327 ...what the month took off is the month's markdown flow, the homes x the cut
-  - L328 ...no sale was made or recorded, and Real Estate holds every title still
-  - L329 ...one row still, its eight months listed counted
-  - L336 an ask falls no lower than the tick, and stays there with its homes held (
-  - L338 ...the tick is today's cent at the founding's level (ASK_TICK)
-  - L346 fixture: a freehold class
-  - L354 fixture: an estate's three homes taken in, asking the class's quote (
-  - L355 ...what came in is its own flow: three homes at that ask
-  - L377 an estate's homes unsold ask MARKDOWN less each month, and the quote's rise did not lift them
-  - L378 ...the cut is the cohorts' markdown flow, and what they ask is what they asked, plus what came in, less sales and markdown
-  - L390 fixture: a freehold class
-  - L397 fixture: the first row has been listed three months, marked down from the ask it was struck at
-  - L410 the new homes are a row of their own, at the quote read down to the ask grid
-  - L411 ...the old row fell its markdown all the same, its homes apart
-  - L413 ...the class's mean ask rose, by composition
-  - L414 ...and the markdown is its own flow: the old row's cut, nothing of the inflow
-  - L415 what the exits ask is what they asked, plus the inflow, less the sales and the markdown
-  - L424 fixture: a freehold class
-  - L430 fixture: a working cell of a thousand households, and nobody in the city with savings
-  - L434 fixture: the exit is listed at the tick
-  - L439 a buyer who cannot pay the down payment and the tax buys nothing, at a cent a home
-  - L440 ...nothing moved: the title is Real Estate's, the money where it was
-  - L446 two months of a market where nobody can fund one: the row is there, every home unsold
-  - L448 ...held at the tick and maintained: no demolition, no salvage, no forced sale
-  - L455 the control: the same buyer with savings and the bank's room buys one at the ask
-  - L468 fixture: a freehold class
-  - L477 fixture: before the exit, Real Estate lists homes of the class at its pace
-  - L486 with the exit, the class lists the exit's homes and no ordinary lot
-  - L487 ...the titles listed are those homes, once
-  - L488 ...never more than Real Estate holds
-  - L491 ...and its classes it is not selling list as they did
-  - L499 fixture: a freehold class
-  - L513 the exit lists its vacant homes first, and the rest with their tenants
-  - L521 a tenant who cannot fund it refuses, and is a tenant still: the home let as it was
-  - L524 a tenant who can buys the home it lives in: let no more, lived in by its owner, the homes' count the same
-  - L529 a vacant home sold is its buyer's to live in: one vacancy fewer, one owner more at home
-  - L532 ...and both came off the exit's row
-  - L545 a class all let and all up for sale keeps its twin's quote, to the bit: its tenants are not the class's market
-  - L546 ...a class all empty and all up for sale leans its quote under its twin's, listing at its pace: an empty home for sale is anyone's
-  - L559 fixture: a freehold class
-  - L573 fixture: the exit lists its homes
-  - L578 a tenant's ask of its own exit home is not the class's demand; an ask of an empty one is
-  - L585 fixture: a freehold class
-  - L601 fixture (
-  - L610 fixture: a freehold class
-  - L628 the control: with no exit, Real Estate buys the estate's homes under its lender's value (
-  - L637 selling the class, Real Estate bids on none of it: no round trip
-  - L641 ...the kind is one it is selling, which its build planner skips (RealEstate.plan(): no round trip)
-  - L649 a household buys an exit's home at a fifth of the quote: an intentional exit accepts less
-  - L659 fixture: a freehold class
-  - L673 fixture: the exit is listed and its sale would release more debt than it fetches
-  - L674 a short sale Real Estate cannot fund the gap of is refused: nothing moved
-  - L684 with spare cash the short sale closes, and the debt its homes secured is prepaid in full
-  - L686 ...the gap from Real Estate's own till: it paid the debt less the price
-  - L687 ...no insurance claim and no loss for the bank: a landlord's markdown is not a default
-  - L695 fixture: a freehold class
-  - L708 a partial sale takes its homes off the row and leaves the rest at the ask
-  - L710 ...at the row's ask
-  - L712 the last sale takes the rest
-  - L714 ...and the row is gone: nothing left to mark down
-  - L715 the month's exit sales: every home, at the ask
-  - L716 ...with their months listed
-  - L727 fixture: the live village has vacant homes of Real Estate's
-  - L732 fixture: four months of marketing, an exit still listed
-  - L735 the loaded city holds the exits as saved: rows, asks and months
-  - L741 ...and the next month asks and closes the same, to the bit
-  - L763 fixture: the village leaves forms of Real Estate's unbuilt
-  - L764 a form never built holds no standing homes and puts none up, without a fault
-  - L778 fixture: a freehold class
-  - L783 a redenomination scales what the exits ask
-  - L784 ...and the tick with it: the least an ask falls to is the same money
-  - L787 ...an ask falls to the new tick, not the old
-  - L817 no two rows of a class and intent ever ask the same: rows at one ask are one
-  - L818 ...every ask a point of the grid, and a class and intent no more rows than the months it put homes up in, nor than the grid's points
-  - L835 fixture: more rows than classes and intents, each just above the tick
-  - L836 ...a month on, every row at the tick and a class and intent one row there: the rows meet where every unsold ask ends
-  - L841 fixture: a freehold class
-  - L846 a thousand structures' worth put up is as many rows as one's (
-  - L879 fixture: a freehold class
-  - L897 fixture: the class's let homes for sale are two offers, an older row at .6 of the quote and a fresh one at it (
-  - L909 tenants who can pay only the older row's ask buy their homes in it, all of them: it is an offer of theirs beside the fresh one
-  - L911 ...and ask nothing of the fresh row they cannot pay
-  - L926 fixture: a freehold class
-  - L940 fixture: the exit lists its let homes
-  - L951 fixture: the tenants' own homes for sale run out, every one bought, most of them left wanting
-  - L952 what they are left wanting is not the class's demand
-  - L953 ...and the class's quote is its twin's, whose tenants asked nothing, to the bit
-  - L987 fixture: a freehold class
-  - L990 fixture: a second freehold class, of another form
-  - L1022 fixture: three months of fresh homes, a leaver's through the month's intake and an exit's, each month at a quote 20% up
-  - L1023 a leaver's row asks its own ask less the markdown, exactly, when fresh, dearer homes come in a month and two after its first cut
-  - L1024 ...and an exit's row the same
-  - L1025 ...what the rows ask is what they asked, plus what came in, less sales and markdown
-  - L1031 fixture: a month and two months after the first homes were listed and marked down, fresh ones taken in by the month's intake
-  - L1032 ...are listed as a lot of their own at the quote they came in at (read down to the ask grid), never a marked-down row's ask, a leaver's and an exit's alike
-  - L1082 fixture: a freehold class
-  - L1088 fixture: the class is quoted under the tick (
-  - L1091 an exit put up there asks the tick, not the quote under it
-  - L1101 a leaver's homes taken in by the month ask the tick, and whatever of them sold, sold at it or above
-  - L1105 ...and the exit asks the tick still, a month listed
-  - L1119 the exit's homes close at the tick, never under it
-  - L1168 fixture: a freehold class
-  - L1181 fixture: the homes taken in at 100 ask their point two steps down, a leaver's and an exit's (98.01 less under a step)
-  - L1183 homes taken in at 120 ask their own point a step down after their first month listed (118.80 less under a step): a leaver's
-  - L1185 ...and an exit's
-  - L1191 fixture: a freehold class
-  - L1217 fixture: the ancient rows ask the tick still, a leaver's and an exit's, listed
-  - L1218 homes entering beside an ancient row at the tick ask their own point less a step a month, every month of
-  - L1220 ...and an exit's
-  - L1283 fixture: a freehold class
-  - L1361 fixture: nobody bought, and the exit put homes up
-  - L1362 fixture: the leaver's rows outgrew SELLER_ROWS (
-  - L1364 each month's homes entered at one point of the grid, joining a row or a row of their own; a leaver's past SELLER_ROWS a row of their
-  - L1366 ...and every month the seller's rows are where the rule and the bound put its homes, each intake its entry less a point a month listed,
-  - L1370 ...the leaver's rows SELLER_ROWS at most every month (SSP1, section 23)
-  - L1371 ...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask
-  - L1373 at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most
-  - L1375 ...and never more rows than points of the grid from the tick to its dearest entry (
-  - L1389 fixture: a freehold class
-  - L1407 homes joining a row bring their months in: one row of four tenths, listed its homes' mean months (1.25, counted 1), not its oldest's (2)
-  - L1421 fixture: a freehold class
-  - L1424 fixture: two working cells
-  - L1431 fixture:
-  - L1441 past SELLER_ROWS (
-  - L1443 ...its homes and every total of them in the row asking nearest it, the one over it, at that row's ask to the bit
-  - L1447 ...the value its homes gained at that ask is booked as value put up, and nothing as a markdown
-  - L1448 ......no markdown booked
-  - L1449 the market's homes, loans and their totals are what they were (
-  - L1450 its value is what it was and what the meeting booked: before + put up - marked down
-  - L1451 every ask a point of the grid
-  - L1455 another seller of the class under the bound, its 3 rows, is untouched
-  - L1460 fixture: one more intake, the dearest and the fewest homes, its own row:
-  - L1470 ...it meets the row under it, at its ask: SELLER_ROWS rows again
-  - L1472 ...the value its homes lost is booked as the month's markdown
-  - L1473 ......nothing as value put up
-  - L1474 ...homes, loans and value kept as before
-  - L1570 fixture: a freehold class
-  - L1593 fixture: a seller's thirteen exit rows of a class at thirteen asks, the thirteenth put up since the month (
-  - L1594 fixture: what the rows ask foots before the reform: the month's last, plus what came in since, less no markdown
-  - L1609 a redenomination keeps every row and its homes: no two meet, none is cut
-  - L1610 ...every ask scaled once, on the grid of the tick scaled with it
-  - L1611 ...every flow scaled once, and no markdown booked at the reform
-  - L1612 ...what the rows ask foots after the reform: the same sum in the new money
-  - L1697 the child at
-  - L1703 the child at
-  - L1706 the child at
-  - L1773 fixture: the live village has vacant homes of Real Estate's
-  - L1779 fixture: the city reforms its money
-  - L1782 fixture: a month on in the new money, an exit still listed on the new grid
-  - L1804 fixture: the same save with its market's tick taken out, as a save from before RES5 has none, loads at its month
-  - L1809 the old save's tick is the founding's cent in the city's money, the twin's that kept it, to the bit
-  - L1811 ...so the two hold one market: every row, ask and month the same
-  - L1814 ...and the next month asks and closes the same, to the bit
+  - L215 a landlord six months at a loss with its homes empty plans to sell some
+  - L232 the funnel took the decision: its structures count as shed, so the distress rule waits
+  - L233 ...its homes are put up as ordinary exits, each class its share of the structures
+  - L234 ...the structures stand: no home and no structure of the kind went
+  - L235 ...its ground is its own still and no steel came of it
+  - L236 ...no money moved: Real Estate's till and every money pool are as they were
+  - L237 ...and every title is Real Estate's still
+  - L238 its line says so
+  - L239 what it holds outside its sale fell by what it put up
+  - L241 ...and its own book's room with it: the rule sees the exit (
+  - L251 the month lists them: the exit's lots hold every home put up
+  - L252 ...with no ordinary lot of Real Estate's beside them
+  - L253 ...on the titles: Real Estate's listed homes are at least the exit's
+  - L267 a landlord overdrawn after two years of losses plans to sell some of its homes
+  - L275 its homes are put up as distressed exits, and none as ordinary
+  - L276 ...the structures stand, the ground is its own, no steel, no money moved
+  - L282 ...and the intent is the row's until it is sold, a restore included
+  - L291 fixture: a freehold class with vacant homes to sell
+  - L297 fixture: the exit's row is struck at the class's quote (
+  - L322 each month unsold the row asks MARKDOWN less, exactly, and counts the month listed
+  - L323 ...the quote's 10% rise in the fourth month did not lift it
+  - L324 ...what the month took off is the month's markdown flow, the homes x the cut
+  - L325 ...no sale was made or recorded, and Real Estate holds every title still
+  - L326 ...one row still, its eight months listed counted
+  - L333 an ask falls no lower than the tick, and stays there with its homes held (
+  - L335 ...the tick is today's cent at the founding's level (ASK_TICK)
+  - L343 fixture: a freehold class
+  - L351 fixture: an estate's three homes taken in, asking the class's quote (
+  - L352 ...what came in is its own flow: three homes at that ask
+  - L374 an estate's homes unsold ask MARKDOWN less each month, and the quote's rise did not lift them
+  - L375 ...the cut is the cohorts' markdown flow, and what they ask is what they asked, plus what came in, less sales and markdown
+  - L387 fixture: a freehold class
+  - L394 fixture: the first row has been listed three months, marked down from the ask it was struck at
+  - L407 the new homes are a row of their own, at the quote read down to the ask grid
+  - L408 ...the old row fell its markdown all the same, its homes apart
+  - L410 ...the class's mean ask rose, by composition
+  - L411 ...and the markdown is its own flow: the old row's cut, nothing of the inflow
+  - L412 what the exits ask is what they asked, plus the inflow, less the sales and the markdown
+  - L421 fixture: a freehold class
+  - L427 fixture: a working cell of a thousand households, and nobody in the city with savings
+  - L431 fixture: the exit is listed at the tick
+  - L436 a buyer who cannot pay the down payment and the tax buys nothing, at a cent a home
+  - L437 ...nothing moved: the title is Real Estate's, the money where it was
+  - L443 two months of a market where nobody can fund one: the row is there, every home unsold
+  - L445 ...held at the tick and maintained: no demolition, no salvage, no forced sale
+  - L452 the control: the same buyer with savings and the bank's room buys one at the ask
+  - L465 fixture: a freehold class
+  - L474 fixture: before the exit, Real Estate lists homes of the class at its pace
+  - L483 with the exit, the class lists the exit's homes and no ordinary lot
+  - L484 ...the titles listed are those homes, once
+  - L485 ...never more than Real Estate holds
+  - L488 ...and its classes it is not selling list as they did
+  - L496 fixture: a freehold class
+  - L510 the exit lists its vacant homes first, and the rest with their tenants
+  - L518 a tenant who cannot fund it refuses, and is a tenant still: the home let as it was
+  - L521 a tenant who can buys the home it lives in: let no more, lived in by its owner, the homes' count the same
+  - L526 a vacant home sold is its buyer's to live in: one vacancy fewer, one owner more at home
+  - L529 ...and both came off the exit's row
+  - L542 a class all let and all up for sale keeps its twin's quote, to the bit: its tenants are not the class's market
+  - L543 ...a class all empty and all up for sale leans its quote under its twin's, listing at its pace: an empty home for sale is anyone's
+  - L556 fixture: a freehold class
+  - L570 fixture: the exit lists its homes
+  - L575 a tenant's ask of its own exit home is not the class's demand; an ask of an empty one is
+  - L582 fixture: a freehold class
+  - L598 fixture (
+  - L607 fixture: a freehold class
+  - L625 the control: with no exit, Real Estate buys the estate's homes under its lender's value (
+  - L634 selling the class, Real Estate bids on none of it: no round trip
+  - L638 ...the kind is one it is selling, which its build planner skips (RealEstate.plan(): no round trip)
+  - L646 a household buys an exit's home at a fifth of the quote: an intentional exit accepts less
+  - L656 fixture: a freehold class
+  - L670 fixture: the exit is listed and its sale would release more debt than it fetches
+  - L671 a short sale Real Estate cannot fund the gap of is refused: nothing moved
+  - L681 with spare cash the short sale closes, and the debt its homes secured is prepaid in full
+  - L683 ...the gap from Real Estate's own till: it paid the debt less the price
+  - L684 ...no insurance claim and no loss for the bank: a landlord's markdown is not a default
+  - L692 fixture: a freehold class
+  - L705 a partial sale takes its homes off the row and leaves the rest at the ask
+  - L707 ...at the row's ask
+  - L709 the last sale takes the rest
+  - L711 ...and the row is gone: nothing left to mark down
+  - L712 the month's exit sales: every home, at the ask
+  - L713 ...with their months listed
+  - L724 fixture: the live village has vacant homes of Real Estate's
+  - L729 fixture: four months of marketing, an exit still listed
+  - L732 the loaded city holds the exits as saved: rows, asks and months
+  - L738 ...and the next month asks and closes the same, to the bit
+  - L760 fixture: the village leaves forms of Real Estate's unbuilt
+  - L761 a form never built holds no standing homes and puts none up, without a fault
+  - L775 fixture: a freehold class
+  - L780 a redenomination scales what the exits ask
+  - L781 ...and the tick with it: the least an ask falls to is the same money
+  - L784 ...an ask falls to the new tick, not the old
+  - L814 no two rows of a class and intent ever ask the same: rows at one ask are one
+  - L815 ...every ask a point of the grid, and a class and intent no more rows than the months it put homes up in, nor than the grid's points
+  - L832 fixture: more rows than classes and intents, each just above the tick
+  - L833 ...a month on, every row at the tick and a class and intent one row there: the rows meet where every unsold ask ends
+  - L838 fixture: a freehold class
+  - L843 a thousand structures' worth put up is as many rows as one's (
+  - L876 fixture: a freehold class
+  - L894 fixture: the class's let homes for sale are two offers, an older row at .6 of the quote and a fresh one at it (
+  - L906 tenants who can pay only the older row's ask buy their homes in it, all of them: it is an offer of theirs beside the fresh one
+  - L908 ...and ask nothing of the fresh row they cannot pay
+  - L923 fixture: a freehold class
+  - L937 fixture: the exit lists its let homes
+  - L948 fixture: the tenants' own homes for sale run out, every one bought, most of them left wanting
+  - L949 what they are left wanting is not the class's demand
+  - L950 ...and the class's quote is its twin's, whose tenants asked nothing, to the bit
+  - L984 fixture: a freehold class
+  - L987 fixture: a second freehold class, of another form
+  - L1019 fixture: three months of fresh homes, a leaver's through the month's intake and an exit's, each month at a quote 20% up
+  - L1020 a leaver's row asks its own ask less the markdown, exactly, when fresh, dearer homes come in a month and two after its first cut
+  - L1021 ...and an exit's row the same
+  - L1022 ...what the rows ask is what they asked, plus what came in, less sales and markdown
+  - L1028 fixture: a month and two months after the first homes were listed and marked down, fresh ones taken in by the month's intake
+  - L1029 ...are listed as a lot of their own at the quote they came in at (read down to the ask grid), never a marked-down row's ask, a leaver's and an exit's alike
+  - L1079 fixture: a freehold class
+  - L1085 fixture: the class is quoted under the tick (
+  - L1088 an exit put up there asks the tick, not the quote under it
+  - L1098 a leaver's homes taken in by the month ask the tick, and whatever of them sold, sold at it or above
+  - L1102 ...and the exit asks the tick still, a month listed
+  - L1116 the exit's homes close at the tick, never under it
+  - L1165 fixture: a freehold class
+  - L1178 fixture: the homes taken in at 100 ask their point two steps down, a leaver's and an exit's (98.01 less under a step)
+  - L1180 homes taken in at 120 ask their own point a step down after their first month listed (118.80 less under a step): a leaver's
+  - L1182 ...and an exit's
+  - L1188 fixture: a freehold class
+  - L1214 fixture: the ancient rows ask the tick still, a leaver's and an exit's, listed
+  - L1215 homes entering beside an ancient row at the tick ask their own point less a step a month, every month of
+  - L1217 ...and an exit's
+  - L1278 fixture: a freehold class
+  - L1335 fixture: nobody bought, and the exit put homes up
+  - L1336 each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own
+  - L1337 ...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, and no other
+  - L1341 ...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask
+  - L1343 at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most
+  - L1345 ...and never more rows than points of the grid from the tick to its dearest entry (
+  - L1359 fixture: a freehold class
+  - L1377 homes joining a row bring their months in: one row of four tenths, listed its homes' mean months (1.25, counted 1), not its oldest's (2)
+  - L1406 fixture: a freehold class
+  - L1429 fixture: a seller's thirteen exit rows of a class at thirteen asks, the thirteenth put up since the month (
+  - L1430 fixture: what the rows ask foots before the reform: the month's last, plus what came in since, less no markdown
+  - L1445 a redenomination keeps every row and its homes: no two meet, none is cut
+  - L1446 ...every ask scaled once, on the grid of the tick scaled with it
+  - L1447 ...every flow scaled once, and no markdown booked at the reform
+  - L1448 ...what the rows ask foots after the reform: the same sum in the new money
+  - L1533 the child at
+  - L1539 the child at
+  - L1542 the child at
+  - L1609 fixture: the live village has vacant homes of Real Estate's
+  - L1615 fixture: the city reforms its money
+  - L1618 fixture: a month on in the new money, an exit still listed on the new grid
+  - L1640 fixture: the same save with its market's tick taken out, as a save from before RES5 has none, loads at its month
+  - L1645 the old save's tick is the founding's cent in the city's money, the twin's that kept it, to the bit
+  - L1647 ...so the two hold one market: every row, ask and month the same
+  - L1650 ...and the next month asks and closes the same, to the bit
 
 ## RailCheck.java - 51 labelled assertions
 
