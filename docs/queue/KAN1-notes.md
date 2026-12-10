@@ -728,6 +728,26 @@ This makes the outer wrapper exit 1, while the retained actual SSH/batch exit
 is 3 and the full archive is complete. It causes no retry or duplicate JVM;
 record it as a launcher metadata error, not a failed harness or known-red row.
 
+The final pick's outer launcher reaches its two-hour operator guard at
+15:56:37. It ends only its original Bash wrapper tree (27228, 39436, 36656)
+and exits 1. The actual batch shells 7008/35384, driver 28256 and original
+Kept JVM 32132 survive unchanged. Keep observing that run; no duplicate JVM,
+fixture restart, harness budget change or completed-pick claim follows from
+the launcher exit. Before it expires, an independent read-only observer opens
+creation-verified shell/driver handles to retain their actual terminal codes.
+Its receipts are `target/KAN1-actual-run-exits.jsonl`; the child observer uses
+`target/KAN1-observed-exits.jsonl`. No manual suspension, termination or handoff
+is performed: helper turns 40/42 cannot prove a safe replacement supervisor,
+so their unrun conditional preparations are rejected.
+
+At 15:55 helper turn 43 retains 18 completed selected checks of the 44,
+with Kept active and 25 more not yet completed. AllChecks' substring selection
+also includes three alias extras: CentralBank already passes, BridgeMap and
+YoungBank remain pending. Thus nineteen completed passes among 47 actual
+harnesses are not nineteen of the named 44. The exact matrix is in helper
+`target/KAN1-final-pick-matrix-950629`. Current aggregate files remain
+unfinished/stale; preserve that distinction until real batch completion.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
