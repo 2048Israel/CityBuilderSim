@@ -73,6 +73,15 @@ class ProductionTest(unittest.TestCase):
         self.assertEqual(v[2], 2000.)
         self.assertEqual(v[3], 500.)
 
+    def test_tiny_trade_cannot_price_a_nation_but_a_material_complete_basket_can(self):
+        low = trade.MAKER_FLOOR * (1 - 1e-6)
+        high = trade.MAKER_FLOOR * (1 + 1e-6)
+        pairs = [(1, 3, low, low * 10), (2, 3, high, high * 10), (3, 1, 1 - low - high, 1.)]
+        v = trade.seller_values(pairs, 1000.)
+        self.assertEqual(v[1], 1000.)
+        self.assertAlmostEqual(v[2], 100.)
+        self.assertEqual(pairs[0][3], low * 10)  # the exceptional shipment stays in raw trade
+
     def test_suppression_and_nonfinite_are_missing_but_zero_is_observed(self):
         for x in ('W', 'NA', '', None, '-1', 'nan', 'inf'):
             self.assertIsNone(production.number(x))

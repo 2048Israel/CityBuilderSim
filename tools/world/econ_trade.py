@@ -349,7 +349,7 @@ def partner_rule(pairs, top20, order):
 # ----------------------------------------------------------------------------------------- make and use, kernel, solve
 
 def seller_values(kept, unit_value):
-    """BACI export unit values; incomplete seller tonnage keeps the world fallback."""
+    """BACI unit values for material export baskets; missing weights or a non-maker's tiny sample use global."""
     values = [0.0] * (N + 1)
     tonnes = [0.0] * (N + 1)
     complete = [True] * (N + 1)
@@ -359,7 +359,9 @@ def seller_values(kept, unit_value):
             tonnes[s] += t
         else:
             complete[s] = False
-    return [values[s] * 1000 / tonnes[s] if complete[s] and tonnes[s] > 0 else unit_value for s in range(N + 1)]
+    minimum = MAKER_FLOOR * math.fsum(values)
+    return [values[s] * 1000 / tonnes[s] if complete[s] and tonnes[s] > 0 and values[s] >= minimum
+            else unit_value for s in range(N + 1)]
 
 
 def solve_good(g, kept, gdp, sea, land, output=None):
@@ -781,7 +783,8 @@ def main():
         for name, value, sentence in DIALS:
             f.write('dial\t%s\t%s\t%s\n' % (name, repr(value), sentence))
         f.write('\t'.join(SOURCE_ROW) + '\n')
-        f.write('dial\tSELLER_UNIT_VALUES\t1\tBACI complete export tonnes set each seller base unit value; incomplete or absent quantities use the good world value.\n')
+        f.write('dial\tSELLER_UNIT_VALUES\t1\tBACI complete material export baskets set seller base unit values; incomplete, absent or tiny baskets use the good world value.\n')
+        f.write('dial\tSELLER_UNIT_VALUE_MIN_SHARE\t%s\tA seller-specific unit value needs at least the existing maker floor share of retained world exports, as well as complete positive weights.\n' % MAKER_FLOOR)
         f.write('dial\tCRUDE_BARRELS_TONNE\t%s\tCrude and lease condensate conversion, barrels a tonne (estimate).\n' % production.CRUDE_BARRELS_TONNE)
         f.write('dial\tBARREL_LITRES\t%s\tLitres in a petroleum barrel.\n' % production.BARREL_LITRES)
         f.write('dial\tCONCENTRATE_COPPER_SHARE\t0.25\tCopper concentrate copper content used to convert USGS contained metal to gross tonnes (estimate).\n')

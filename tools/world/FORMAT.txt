@@ -48,23 +48,29 @@ LAYERS
               gdp_usd       current US$                   WDI NY.GDP.MKTP.CD, 2000-2025
               gdp_ppp       international $ of 2021       WDI NY.GDP.MKTP.PP.KD, 2000-2025
               cpi           2015 = 100                    the nation's price level, 2000-2025, rebased: the BLS's
-                                                          CPI-U for the US, WDI NY.GDP.DEFL.ZS (the GDP deflator)
+                                                          CPI-U for the US, WDI household consumption deflator (NE.CON.PRVT.CN/KN), GDP deflator fallback
                                                           for the rest (LC3; WN0's FP.CPI.TOTL was the IMF's)
               rate          its money a US$, year average the mean of the nation's money's 12 months, 2000-2025
   goods     kind 2, text, a row a traded good. Columns: number, key (the Good constant's name), name, unit (the
             game's), class (bulk | processed | made), elasticity (the trade elasticity, D18), unit_value (base
             year, US$ a tonne: BACI's value over its tonnes on the kept pairs), units_per_tonne (the game's units
             in a tonne, mark 1), traded_share (the world's use crossing a border, a dial by class), hs6 (how many
-            HS 2022 subheadings map to it), kept_share (the share of BACI's value on pairs the partner rule keeps)
+            HS 2022 subheadings map to it), kept_share (the share of BACI's value on pairs the partner rule keeps).
+            WD1 adds optional seller_unit_values: comma-delimited positive finite US$/tonne values, one per
+            nation in file order. Complete material BACI export value/tonnes set each seller's value; otherwise global
+            unit_value. SELLER_UNIT_VALUES=1 opts into these values; older files retain the global value.
+            The fixture cuts this vector by nation number, preserving full-file values, not repricing cut trade.
+            SELLER_UNIT_VALUE_MIN_SHARE names the existing maker-floor share of retained world export value
+            needed to use a country's basket as its industry price; exceptional tiny shipments stay raw trade.
   trade     kind 2, binary: int N, int G, int base year; per good (number order): int K, then K pairs, sorted by
             seller then buyer, each: short seller, short buyer, double flow (thousand US$ of the base year),
             double tonnes (NaN when unknown), double cost, double pref, byte mark; then N x (double make,
             double use), thousand US$, nation order. A nation's own pair (seller = buyer) is its domestic trade,
-            always kept, mark 1; the others are BACI's, mark 3. For every nation and good:
+            kept when positive, mark 1; zero domestic output has no own pair; the others are BACI's, mark 3. For every nation and good:
               make = the sum of its row's flows (its own pair included); use = the sum of its column's.
             THE KERNEL (the smooth spatial equilibrium, spec 4.3, D18): the base year's flows solve
               x_ij = a_i * b_j * exp(pref_ij - cost_ij), sum_j x_ij = make_i, sum_i x_ij = use_j,
-            over the kept pairs, with cost_ij = elasticity * ln(1 + f_ij / unit_value), f_ij the reference freight
+            over the kept pairs, with cost_ij = elasticity * ln(1 + f_ij / seller_value_i), f_ij the reference freight
             a tonne (meta's dials: SEA_USD_TKM x sea km + LAND_USD_TKM x land km + HANDLING_USD_T; 0 on the own
             pair), and pref_ij = ln x_ij + cost_ij - r_i - s_j, the row and column means taken out (one sweep each
             way), so a solve from a = b = 1 must work to reach them.

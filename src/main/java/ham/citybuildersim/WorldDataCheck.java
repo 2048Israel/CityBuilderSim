@@ -933,8 +933,11 @@ public class WorldDataCheck {
                         if (f.tonnes[p] > 0 && Double.isFinite(f.tonnes[p])) exportTonnes[seller] += f.tonnes[p];
                         else complete[seller] = false;
                     }
+                    double minShare = d.dials().stream().anyMatch(dial -> dial.name().equals("SELLER_UNIT_VALUE_MIN_SHARE"))
+                            ? d.dial("SELLER_UNIT_VALUE_MIN_SHARE") : 0;
+                    double minimum = minShare * Arrays.stream(exportValue).sum();
                     for (int i = 0; i < d.nationCount(); i++) {
-                        boolean observed = complete[i] && exportTonnes[i] > 0;
+                        boolean observed = complete[i] && exportTonnes[i] > 0 && exportValue[i] >= minimum;
                         double expected = observed ? exportValue[i] * 1000 / exportTonnes[i] : good.unitValue();
                         if (observed) completeSellers++; else fallbackSellers++;
                         sellerPrices.see(rel(good.sellerUnitValues()[i], expected) <= SUM_TOL, good.key() + " " + d.nation(i + 1).iso3()
@@ -969,8 +972,8 @@ public class WorldDataCheck {
             tally(s.label("it gives every pair's flow within " + sci(FLOW_TOL) + " relative, and a few ulps of the margin for a tiny flow"), flows);
             tally(s.label("every pair's cost is elasticity x ln(1 + freight a tonne / seller unit value) from the freight table, stored prices and dials"), costs);
             if (sellerValues && s.name.equals("full")) {
-                tally(s.label("every stored seller price is the complete kept export value/tonnes mean, or global fallback, within " + sci(SUM_TOL)), sellerPrices);
-                out.println("  [full] seller prices: " + completeSellers + " complete export means; " + fallbackSellers + " incomplete/no-export global fallbacks");
+                tally(s.label("every stored seller price is the material complete kept export value/tonnes mean, or global fallback, within " + sci(SUM_TOL)), sellerPrices);
+                out.println("  [full] seller prices: " + completeSellers + " material complete export means; " + fallbackSellers + " incomplete/tiny/no-export global fallbacks");
             }
 
             if (s.name.equals("fixture")) {
