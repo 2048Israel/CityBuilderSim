@@ -93,7 +93,14 @@ All on the laptop through `./batch-check.sh --here` (the box was KBM1's, then GS
   KeptCheck and two picture JVMs were sharing the GPU then: the texture pool gave out, as in KCP1's 219.
 - **At 9b138a3f1** (KBM1 merged, its KeptCheck fixtures; LP4's code unchanged by it; the maps regenerated):
   `--fast` was green. MoneyPagesCheck run alone was all OK, with no renderer fault: its red was the shared GPU.
-  FinancesPanelCheck and KeptCheck again: MERGED_KEPT
+  FinancesPanelCheck was all OK again. KeptCheck timed out at AllChecks' 7,200 s at section 59, after 294
+  sections and before the fund's 60-63. Other sessions' LongPlaytest, KAN1's pick and SSP1's checks shared the
+  laptop from 01:18. Its one red was section 70 again, the same 8 pixels at month 2712.
+  ★ The three pixel lines are UX20's laptop class ("Prism keeps a small stroked shape's mask from where it was
+  first drawn", UX20-notes "Checks"; 70 and 83 red on the laptop and green on the box in three box runs; UX23 the
+  same). 108 is PX2's laptop line. LP4 changes neither the Government Overview, Household money, Sectors nor
+  the model's path (the trace). KeptCheck is AllChecks.NIGHTLY, so the ALL pick does not run it. Its fund sections
+  on the merged tree are asked of the box with the dry run.
 - **Not run here:** KeptTimingCheck. The fund page's budget is judged hard only on the box (`--timing`), and laptop
   timing is load noise. The card adds one Kept card (four scopes and a ticket) to the page.
 
