@@ -4,7 +4,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 822 files, 888,189 lines, 41,093 methods, 9,070 constants. `GameVersion.VERSION` is "0.9.310", `SAVE_FORMAT` 68.
+**The tree:** 822 files, 888,269 lines, 41,106 methods, 9,070 constants. `GameVersion.VERSION` is "0.9.310", `SAVE_FORMAT` 68.
 
 ## model (333 files)
 
@@ -105,7 +105,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [EquipmentForms.java](EquipmentForms.md) | 217 | 10 | Sets R0c's 1900 forms from the buildings still without the equipment that ends them: the steam share of each sector, the farms' horse share and the... | 1 |
 | [Equity.java](Equity.md) | 1,372 | 120 | The share register: who owns the city's companies, what they paid for them, and what the companies pay them back. | 74 |
 | [EstateCustody.java](EstateCustody.md) | 155 | 38 | The treasury's passive owner of assets for which an estate has no heir (HT1). | 7 |
-| [Exchange.java](Exchange.md) | 2,853 | 219 | The stock exchange: one order book per company, where every share that changes hands meets its buyer, and the price is the quote: the middle of an ... | 37 |
+| [Exchange.java](Exchange.md) | 2,855 | 220 | The stock exchange: one order book per company, where every share that changes hands meets its buyer, and the price is the quote: the middle of an ... | 37 |
 | [Expectations.java](Expectations.md) | 410 | 20 | What the city expects prices to do, and how far it believes the central bank. | 18 |
 | [FamilyModel.java](FamilyModel.md) | 3,363 | 170 | How the city's people are arranged into households, and what each earns. | 46 |
 | [FamilyStructure.java](FamilyStructure.md) | 119 | 7 | The shapes a household comes in. | 58 |
@@ -125,7 +125,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FuelSplit.java](FuelSplit.md) | 229 | 8 | FUEL, split into the PETROL and DIESEL it became: a save written before 0.7.76 converted once, on its load, before anything is restored (batch O1; ... | 2 |
 | [FundLedger.java](FundLedger.md) | 810 | 97 | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in incom... | 17 |
 | [FundView.java](FundView.md) | 983 | 44 | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, it... | 14 |
-| [Game.java](Game.md) | 25,144 | 1151 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 446 |
+| [Game.java](Game.md) | 25,159 | 1152 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 446 |
 | [GameFiles.java](GameFiles.md) | 559 | 46 | Where the game keeps its files, and how it writes them. | 275 |
 | [GameLog.java](GameLog.md) | 348 | 20 | Everything the game prints, written somewhere a player can find it. | 13 |
 | [GamePrefs.java](GamePrefs.md) | 336 | 41 | How the player likes the window, kept between runs. | 28 |
@@ -221,7 +221,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Offending.java](Offending.md) | 182 | 5 | Who is at risk of offending, sorted by reason, and the thefts handed to them. | 1 |
 | [OilView.java](OilView.md) | 1,349 | 73 | The oil industry on one page (0.7.96, batch O12; docs/studies/spec-oil.md 2.13): the city's wells by kind with what they would lift over the next t... | 7 |
 | [OldMetal.java](OldMetal.md) | 418 | 40 | The city's old steel: what it throws out each month that a Scrap Yard can buy and sort into scrap - its scrapped cars, its demolitions, its fabrica... | 27 |
-| [OrderBook.java](OrderBook.md) | 552 | 58 | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. | 28 |
+| [OrderBook.java](OrderBook.md) | 552 | 58 | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. | 29 |
 | [OreView.java](OreView.md) | 71 | 4 | The land office's Ore card as the model reads it (batch I13-L): for each ore the city's ground holds, its deposits, the tonnes still in the ground,... | 2 |
 | [OrphanHousehold.java](OrphanHousehold.md) | 42 | 10 | Children no family holds, by age band. | 5 |
 | [OutwardInvestment.java](OutwardInvestment.md) | 760 | 50 | Outward investment: what the city's businesses do with money the bank will not pay for. | 18 |
@@ -746,7 +746,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [PowerViewCheck.java](PowerViewCheck.md) | 377 | 14 | Power observations against native dispatch, including shortage, curtailment, fuel order, phase timing and saves. | 1 |
 | [PowerWiresCheck.java](PowerWiresCheck.md) | 2,336 | 110 | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). | 2 |
 | [PriceLevelCheck.java](PriceLevelCheck.md) | 1,739 | 65 | A city founded at 1900's prices is today's real economy with every dollar multiplied by one factor, and this is how we know (EP1, Jerus 2026-10-30:... | 14 |
-| [PrizeCheck.java](PrizeCheck.md) | 2,033 | 76 | A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts (R4, ... | 1 |
+| [PrizeCheck.java](PrizeCheck.md) | 2,096 | 87 | A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts (R4, ... | 1 |
 | [PromisesFlowCheck.java](PromisesFlowCheck.md) | 501 | 19 | The six promises' money as a flow (UX23, docs/queue/UX23.md 5, 15 and The guard): PromisesFlow's bands held to the getters the Promises pages print... | 0 |
 | [PublicLicenceCheck.java](PublicLicenceCheck.md) | 787 | 34 | The city's own patented works pay R2c's patent rent too: a utility whose upgrade came from abroad is billed the patent share of the service it deli... | 4 |
 | [QuarryingCheck.java](QuarryingCheck.md) | 639 | 13 | Quarrying, checked (0.7.131, batch I7; docs/studies/spec-materials.md 2.1, 2.3, 2.4, 2.10, 4 and 5's I7 row; the study's - materials-chains-researc... | 2 |

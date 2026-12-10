@@ -116,6 +116,17 @@ laws, with no OBSERVED skip. Compile 135 seconds; maps regenerated; Stale
 0 firm findings (258 soft). Kept harness output
 `target/R3b-R-prize-final.log`, runner `target/R3b-R-prize.log`.
 
+`./batch-check.sh --here ExchangeCheck`: exit 0; the name selects both
+ExchangeCheck and DebtExchangeCheck, both green. Compile 13 seconds;
+one CPU start hold resolved; maps regenerated and Stale 0 firm findings
+(258 soft). Runner `target/R3b-R-exchange.log`; harness logs remain in
+`target/checks/`.
+
+Final `./batch-check.sh --fast`: exit 0, compile 16 seconds, maps
+regenerated, Stale 0 firm findings (258 soft). Log
+`target/R3b-R-fast-final.log`. Final model/harness code is `32f303d08`;
+origin/main was refreshed before verification and remains `98a7b0ab5`.
+
 `sh tools/pick.sh origin/main HEAD` at checkpoint `e5722ae32` picks ALL
 319 harnesses (Game has 271 readers), so `--pick` is not run. Its automatic
 review line says not needed, but ★ this batch requires the stranger's money
