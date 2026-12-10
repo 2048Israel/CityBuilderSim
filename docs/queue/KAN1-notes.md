@@ -676,6 +676,58 @@ exits 0 at 53.5746%. Preserve the earlier 24-case log in
 `target/KAN1-final-anchor-run.log`. Native full Frame and full Kept acceptance
 still follow; the hard box timing must include the new lifecycle work.
 
+The final pre-review pick at `950629970` is 44 of 319, not ALL. Its review line
+names FrameBench's CompletableFuture/runLater, the benchmark's synchronization,
+and UserInterface's UI-wide change. Start it on the laptop at 13:56:37,
+56.8776% committed, explicit `cbs.parallel=1`, with source frozen. Root
+PS 35060, Bash 27228 and actual AllChecks driver 28256 are recorded separately
+because the MSYS process ancestry crosses a shim. Do not read old aggregate
+files as this run's verdict: its `.started` marker is 13:56:53.457 and final
+times/host seals are rewritten at completion. Bounded helper snapshots confirm
+11 completed passes through ShortSelling, whose 824-month audit has worst
+residual $0; the active CentralBankCheck is not a completion or failure.
+
+The orchestrator initially queues twenty minutes after R3b-R's 80, then gives
+an earlier explicit start go at 14:26:42. Run the final pushed `950629970` in
+scratch `/home/jerus/cbs/kan1-hard-OCczLU` with exactly
+`./batch-check.sh --timing --here`, Linux data paths, private temporary files,
+Monocle/software Prism and one harness at a time. Record the absolute deadline
+and owned process ancestry. Timing ends at 14:39:39; copy the entire archive
+home to `target/KAN1-hard-final-result` and release by 14:42, ahead of the next
+dry run. No further box check or reservation is started.
+
+**Final hard verdict: KeptTimingCheck exits 0 in 129.6 seconds; all 34 of 34
+hard timing records pass, zero fail.** Household money is closest at
+7.57966/8 ms, 94.74575% of its unchanged budget (0.42034 ms headroom).
+Opening cell 0:SINGLE_ADULT:YOUNG is 4.34168/8 ms; Real Estate Operations
+7.69804/15 ms, Retail Operations 6.09665/15 ms and construction 1.48442/4 ms.
+All complete Scene pulse work remains between the layout stopwatch's b and c.
+Use these measurements, not the earlier f842 timing, for this lifecycle change.
+
+The complete eighteen-harness timing run takes 494 seconds: fifteen pass,
+three have only four existing matched known-red rows, aggregate exit 3 and
+empty new-reds. SaveSlot's due-month median 35.6994/25 ms matches CLOCK_MS/FS3;
+every due month autosaves. Map's two SIDECAR_MS rows match MSC1: 5B write/read
+375.381/555.786 ms and 10B 581.702/924 ms against 500 ms. The latter read is
+printed in the log but short-circuited out of TSV after failed write; do not
+invent a fifth record. Plan's rim-city crescent, one band box among 408
+districts, is the existing MPL1 (PW2-B) cause. All three owners still have
+queue rows. Scale's one OBSERVED path is not a failure. Add no new waiver.
+
+The final source seal is `9506299709a3047c523dca239481cb82bfde3a7e`, clean tree;
+host gatebox, Ubuntu/Linux x86_64, Java 21.0.13.1, measured-on box. Host
+18:31:08 UTC, marker 14:31:20 and final 14:39:34/38 receipts agree. Captured
+driver 2152887 and Kept timing JVM 2197109 run under owned timeout 2149916.
+The executed remote controller SHA256 is
+`82b8e7a4f128a64e3370a68f1f6bfd7f3854129d24b29784fb860cfe0ac3c786`;
+returned archive SHA256
+`582cb0be4b078cd76d354aa457a2399c7d42f5bb06a1f0dd23fdd60bbf57106c`.
+The local wrapper prints a Get-FileHash sharing error because SSH owns its
+redirected input file; hashing is moved before launch for future calls.
+This makes the outer wrapper exit 1, while the retained actual SSH/batch exit
+is 3 and the full archive is complete. It causes no retry or duplicate JVM;
+record it as a launcher metadata error, not a failed harness or known-red row.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
