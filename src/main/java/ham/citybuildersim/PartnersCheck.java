@@ -934,7 +934,7 @@ public class PartnersCheck {
                     net += cargo[sink.buyer() - 1] * sink.netback();
                 }
                 freight = (net - gross) / x;
-                if (!c.sinks().isEmpty() && Math.abs(freight + c.sinks().get(0).freight()) > 1e-9) freightMixes++;
+                if (!c.sinks().isEmpty() && !same(freight, -c.sinks().get(0).freight())) freightMixes++;
             }
             moves.see(same(mv.own(), Double.isFinite(own) ? own : Double.NaN) && same(mv.world(), -c.worldAnswerAt(x, m))
                             && same(mv.freight(), freight),
