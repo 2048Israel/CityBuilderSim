@@ -3459,25 +3459,21 @@ public class UserInterface extends Application {
         Tooltip.install(version, new Tooltip(GameVersion.title() + "\n" + (GameLog.file() == null
                 ? "Logging is not running."
                 : "Its log: " + GameLog.file())));
-        /*
-         * SEND FEEDBACK (LN1), beside the version: on every main menu, a city open or not, and the
-         * words go to Jerus (LaunchNote.FEEDBACK_ADDRESS). Not a button in the column: in a city that
-         * is Continue, Save, Record and Replay over the five, and it fills a 864-high window already.
-         */
-        Button feedback = new Button("Send feedback");
-        String quiet = "-fx-font-size: 13px; -fx-background-color: transparent; -fx-padding: 0 0 0 0; -fx-cursor: hand;"
-                + " -fx-border-color: transparent; -fx-text-fill: ";
-        feedback.setStyle(quiet + Palette.ACCENT + ";");
-        Kept.give(feedback.onMouseEnteredProperty(), e -> feedback.setStyle(quiet + Palette.ACCENT + "; -fx-underline: true;"));
-        Kept.give(feedback.onMouseExitedProperty(), e -> feedback.setStyle(quiet + Palette.ACCENT + ";"));
-        Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
-        HBox foot = new HBox(18, version, feedback);
-        foot.setAlignment(Pos.BASELINE_LEFT);
-        foot.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        StackPane.setAlignment(foot, Pos.BOTTOM_LEFT);
-        StackPane.setMargin(foot, new javafx.geometry.Insets(0, 0, 36, MENU_LEFT));
+        StackPane.setAlignment(version, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, 36, MENU_LEFT));
 
-        layer.getChildren().addAll(column, foot);
+        /*
+         * SEND FEEDBACK (LN1), at the top right: on every main menu, a city open or not, and the words
+         * go to Jerus (LaunchNote.FEEDBACK_ADDRESS). Not in the column, nor at its foot: in a city the
+         * column is Continue, Save, Record and Replay over the five, and at 864 high it already reaches
+         * the version line; the top right has nothing in it at any size.
+         */
+        Button feedback = FeedbackScreen.quietButton("Send feedback");
+        Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
+        StackPane.setAlignment(feedback, Pos.TOP_RIGHT);
+        StackPane.setMargin(feedback, new javafx.geometry.Insets(32, 40, 0, 0));
+
+        layer.getChildren().addAll(column, version, feedback);
 
         // The column's distance from the top: the mockups' 110 on a tall
         // window, less on a short one, so the last button clears the foot.

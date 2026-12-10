@@ -196,6 +196,45 @@ public final class LaunchNoteBench {
         });
     }
 
+    /** The button with these words pressed on the screen's thread, not waited for: the press goes on while the caller reads. */
+    public void pressLater(String words) {
+        Platform.runLater(() -> {
+            Button b = find(words);
+            if (b != null) b.fire();
+        });
+    }
+
+    /**
+     * What the button with these words stands over: every other button whose face it overlaps, and every
+     * word outside it that it covers, and whether it is inside the window. The overlap rule in faults()
+     * reads words only, and a button's face is no word.
+     */
+    public List<String> over(String words) throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            Button me = find(words);
+            if (me == null) return List.of("no button \"" + words + "\"");
+            Bounds a = me.localToScene(me.getLayoutBounds());
+            Scene sc = stage.getScene();
+            if (a.getMinX() < 0 || a.getMinY() < 0 || a.getMaxX() > sc.getWidth() || a.getMaxY() > sc.getHeight()) out.add("past the window");
+            walk(page(), n -> {
+                if (!visible(n) || n == me || isIn(n, me) || isIn(me, n)) return;
+                boolean button = n instanceof Button, word = n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank() && !inTextBox(n);
+                if (!button && !word) return;
+                Bounds b = n.localToScene(n.getLayoutBounds());
+                double w = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
+                double h = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
+                if (w > 0 && h > 0) out.add(button ? "over the button \"" + buttonWords((Button) n) + "\"" : "over \"" + ((javafx.scene.text.Text) n).getText() + "\"");
+            });
+            return out;
+        });
+    }
+
+    private static boolean isIn(Node n, Node in) {
+        for (Node p = n.getParent(); p != null; p = p.getParent()) if (p == in) return true;
+        return false;
+    }
+
     /** Words typed into the box, as a paste puts them: through its limit. */
     public void type(String words) throws Exception { act(() -> { ui.feedbackScreen.area().clear(); ui.feedbackScreen.area().replaceSelection(words); }); }
     public void typeContact(String words) throws Exception { act(() -> { ui.feedbackScreen.contactField().clear(); ui.feedbackScreen.contactField().replaceSelection(words); }); }

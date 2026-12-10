@@ -143,6 +143,7 @@ public class LaunchNoteCheck {
             b.press("OK");
             check(at + ": OK goes to the main menu", b.screen().equals("showMainMenu"), b.screen());
             check(at + ": the main menu has Send feedback", b.hasButton("Send feedback"));
+            check(at + ": Send feedback stands inside the window, over no other button and no word", b.over("Send feedback").isEmpty(), b.over("Send feedback").toString());
             faults = b.faults();
             check(at + ": the main menu fits with it: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             b.opening(false);
@@ -205,8 +206,9 @@ public class LaunchNoteCheck {
         b.typeContact("  player@example.com ");
         site.answer(200, "{\"ok\": true}", HOLD_MS);
         int before = site.got.size();
-        b.press("Send");
-        boolean free = b.fxFree(200);
+        b.pressLater("Send");
+        Thread.sleep(HOLD_MS / 5);
+        boolean free = b.fxFree(HOLD_MS / 5);
         boolean waiting = b.sending() && "Sending...".equals(b.status());
         check("while the site holds its answer, the screen's thread is free", free);
         check("...and the box says it is sending, Send not to be pressed twice", waiting && !b.enabled("Send"), b.status());
@@ -339,6 +341,8 @@ public class LaunchNoteCheck {
         check("a city is open", b.cityOpen());
         b.menu();
         check("the main menu over the city has Send feedback", b.hasButton("Send feedback"));
+        check("Send feedback stands inside the window, over no other button and no word, beside the city's longest column",
+                b.over("Send feedback").isEmpty(), b.over("Send feedback").toString());
         List<String> faults = b.faults();
         check("it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
         b.press("Send feedback");
