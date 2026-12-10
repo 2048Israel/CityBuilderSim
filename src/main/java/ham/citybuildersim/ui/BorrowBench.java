@@ -72,14 +72,14 @@ public final class BorrowBench {
             }
             return null;
         });
-        Thread.sleep(FrameBench.ARRIVE_MS);
+        frame.arrive();
         settle();
     }
 
     /** Finances' hub. */
     public void hub() throws Exception {
         fx(() -> { ui.financesScreen.open(null, null, null); return null; });
-        Thread.sleep(FrameBench.ARRIVE_MS);
+        frame.arrive();
         settle();
     }
 

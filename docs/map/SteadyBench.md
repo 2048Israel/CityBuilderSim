@@ -14,7 +14,7 @@
 > <p>The window is the game's own (UserInterface.start), at 1920x1080, on a stage drawn transparent and off the
 > screen as FollowBench's is, so the suite shows nothing on the player's desktop.
 
-**Uses:** [FollowBench](FollowBench.md) (13), [PagePictures](PagePictures.md) (12), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [MapFrame](MapFrame.md) (1), [CityMap](CityMap.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (13), [PagePictures](PagePictures.md) (12), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [Arrival](Arrival.md) (1), [MapFrame](MapFrame.md) (1), [CityMap](CityMap.md) (1)
 
 **Used by (3):** [OpeningBench](OpeningBench.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [UiSteadyCheck](UiSteadyCheck.md)
 
@@ -30,7 +30,7 @@
 | line | constant | value | says |
 |---:|---|---|---|
 | 37 | `SteadyBench.STILL` | `0.5` | A node that moves less than this between two measures has not moved (px): a layout's rounding. |
-| 40 | `SteadyBench.ARRIVE_MS` | `1500` | How long a page is left after it opens before it is measured: its arrival's animations (a dial's arc, a waterfall's bars; the longest, 1.1 s) run their course (ms). |
+| 40 | `SteadyBench.ARRIVE_MS` | `1500` | The longest a page is left after it opens before it is measured: its arrival's animations (a dial's arc, a waterfall's bars; the longest, 1.1 s) run their course (ms); it is measured sooner once still (Arrival, SSP1). |
 | 43 | `SteadyBench.SCROLLS` | `40` | A page scroller holds more than its window when its content is this much taller (px), as the pictures take it. |
 | 152 | `SteadyBench.HOOKS` | `List.of("map-card", "map-lit", "map-panel")` | The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. |
 
