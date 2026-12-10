@@ -5338,9 +5338,9 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 37 | `Arrival.LOOK_MS` | `40` | How far apart the looks are (ms): two or three of the toolkit's pulses. |
-| 40 | `Arrival.ARRIVED_LOOKS` | `2` | The looks in a row that find the page still before it has arrived. |
-| 43 | `Arrival.LIMIT_MS` | `30_000` | The longest a page's work may take to come back after a press (ms) before the bench fails: over thirty times the longest any bench's work was out on the loaded laptop (904 ms, the map's view in Bor... |
+| 38 | `Arrival.LOOK_MS` | `40` | How far apart the looks are (ms): two or three of the toolkit's pulses. |
+| 41 | `Arrival.ARRIVED_LOOKS` | `2` | The looks in a row that find the page still before it has arrived. |
+| 44 | `Arrival.LIMIT_MS` | `30_000` | The longest a page's work may take to come back after a press (ms) before the bench fails: over thirty times the longest any bench's work was out on the loaded laptop (904 ms, the map's view in Bor... |
 
 ### BankScreen.java ([map](map/BankScreen.md))
 
@@ -5943,7 +5943,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 36 | `FrameBench.ARRIVE_MS` | `600` | The longest a page is left after a press before it is read (ms): its layout, and the map's first tiles; it is read sooner once still (Arrival, SSP1). |
-| 564 | `FrameBench.BUSY_FX_MS` | `300` | How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. |
+| 579 | `FrameBench.BUSY_FX_MS` | `300` | How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. |
 
 ### FundScreen.java ([map](map/FundScreen.md))
 
@@ -9310,7 +9310,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 846 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
 | 849 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
 | 852 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Kind.DEAD, A...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
-| 998 | `FrameCheck.HELD_MS` | `1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 5_000` | Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). |
+| 1003 | `FrameCheck.HELD_MS` | `1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 5_000` | Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). |
 
 ### FreightViewCheck.java ([map](map/FreightViewCheck.md))
 

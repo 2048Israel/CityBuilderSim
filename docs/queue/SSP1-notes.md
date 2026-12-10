@@ -234,6 +234,14 @@ builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback 
   hands in a second job (500 ms) holds the wait to 1,839 ms (at least 1,500), the page read with the second job's
   word; the limit case now 5,000 ms. With the count taken down on the worker (a scratch overlay of MapView's
   classes), exactly those two lines go red (the wait ended at 1,304 ms on the old word) and no other.
+- **Its third look mended: a picture's end is one step.** The maker took its id off MAKING, let go of the lock, and
+  only then counted the picture made, so a look queued ahead of the picture's reply could find nothing making and
+  the count unmoved. Now both happen under the lock in one step (`GlobePicture.prepare(id, ...)`, prepare()'s making
+  for any id, the Earth's path through it unchanged: MapWaitCheck all 329 OK, its real picture made). FrameCheck 15's
+  picture case makes one without the Earth, its maker paused 600 ms once done while a look queued behind a busy FX
+  thread runs, its reply handing in a job: the wait held to 1,845 ms, the page read with the job's word. With the
+  count moved after the unlock and the pause between the two (a scratch overlay of the class), exactly its two lines
+  go red (1,303 ms, the old word) and no other.
 - **Measured on the laptop** (each wait counted by a scratch copy of the class, the world and the Earth named;
   every run 0 FAIL and the same lines as with the fixed wait):
 
