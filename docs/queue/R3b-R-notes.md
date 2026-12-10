@@ -258,6 +258,9 @@ REV-R3b-R's two findings arrived through the orchestrator at 02:56 on
   `Game.getCompanyReserved`, the same model computation, without rebuilding
   the lab formula. These are the two localized UI edits requested by review;
   no Portfolio behavior or loan-package code changes.
+  For an eye check, read Business Services' Investors FAIR VALUE tooltip
+  and the fund security's FAIR VALUE fact while a lab is on site or standing;
+  both name the retained stake and show the model's formatted amount.
 
 The first PrizeCheck run of the review delta exited 1
 (`target/R3b-R-mend-prize.log`, owned Bash PID 274670). Its cause was
@@ -290,6 +293,119 @@ checks that the household's buyback proceeds equal the company payment.
 Corrected-fixture `./batch-check.sh --fast` exits 0, owned Bash PID 278467,
 log `target/R3b-R-mend-fast.log`. The code is checkpointed for the verifier's
 short delayed-law mutation, then named checks and fresh default trace.
+
+The corrected short proof passes on code checkpoint
+`ae04aba00654cb15a328ec056f88fa39405a1047`. The scratch mutant is **unchanged
+621e3741c Exchange**, blob `139190a7f67e333fc748b221ea37fcc040aaf017`, with
+no compatibility or instrumentation edit. Both initial-bid and actual
+commitment/spending premises pass on both versions. All immediate laws
+pass on both; **only the two delayed laws fail on 621** (exit 1, fails 2).
+The identical driver on final passes all 10 section-20 assertions (exit 0).
+
+On 621 the bid rested at m156 with budget **258.466155728269**, world
+holding 0 and no prior buyback. At m157 the reserve was **0.000023148827**
+and cushion **277.655272885680**, floor **277.655296034507** (all thousands).
+The reserve-only till fell **277.655296034507 -> 19.189140306237**, paying
+**258.466155728269**. The second till fell **406.888373898642 ->
+148.422218170372**, also paying the full old budget despite only
+**129.233077864135** being free.
+
+On final the bid's m156 budget was **258.467490334153**, with no prior
+buyback or world holding. At m157 reserve **0.000023148946** and cushion
+**277.656357452605** gave floor **277.656380601551**. The reserve-only
+till stayed at that floor and paid **0**. The partial case fell
+**406.890125768628 -> 277.656380601551**, paying **129.233745167077** to the
+household, exactly its free cash, leaving **129.233745167076** of the old
+budget unspent. These are each model's own amounts, not pinned expectations.
+
+Evidence: helper `target/fillverify/mutation/621-mutation.log`,
+`final-green.log`, `source-proof.txt`, `final-vs621.diff`, the output-only
+observer diff (four print statements) and class SHA256 manifest. Probe PIDs
+38636/40084 ended; fresh admissions 53.631%/53.880%, both under 80%.
+The helper confirms the parent's fast log: compile OK 95 seconds, maps
+green and Stale 0 firm, exit 0. A later named-check launcher initially
+failed before any assertion: its scratch wrapper suppressed Git Bash path
+conversion for Maven's Unix-form classpath. It retried with the previous
+working wrapper; that setup failure and logs are retained, with no model or
+fixture edit.
+
+Full corrected `./batch-check.sh --here PrizeCheck` on `ae04aba00` exits 0:
+**all 293 assertions pass**, one harness passed / zero failed (305 seconds).
+Both resting-bid/commitment premises and both delayed-sale laws pass, as do
+all native and immediate laws. Compile 116 seconds; maps regenerated,
+Stale 0 firm / 258 soft, tracked tree 0 changed. Kept helper evidence:
+`target/fillverify/prize/{run.log,exit.txt,checks/suite.txt,checks/PrizeCheck.log}`.
+The wrapper was restored to its prior verified behavior before this run;
+`target/fillverify/prize-launch-failure` retains the pre-assertion launch
+failure. No model or fixture edit was made for the retry. Runner PID 40268
+and harness PID 11164 ended; admission 55.321%, data paths and parallel=1.
+
+`./batch-check.sh --here ExchangeCheck` on `ae04aba00` also exits 0: it
+selects ExchangeCheck and DebtExchangeCheck, **2 passed / 0 failed** in 59
+seconds, 351 and 128 OK assertion lines respectively, no reds. Compile 23
+seconds, maps regenerated, Stale 0 firm / 258 soft, tree 0 changed.
+Kept helper `target/fillverify/exchange/{run.log,exit.txt,checks/suite.txt}`
+and both harness logs in `checks/`. Runner 32720 and sequential harnesses
+37044/38572 ended; fresh admissions 52.858%/53.075%, parallel=1.
+
+The fresh default LongPlaytest started at 03:56:35 on the same checkpoint,
+with main still `98a7b0ab5` and its preserved eight-file manifest validated.
+Its default seed and 2,400-month target are unchanged; only the trace output
+prefix is `fillverify/active/default`. Owned Bash 35700, runner 12828,
+harness 30648; admission 54.772%. The completed run and comparison follow.
+
+The static picker on `ae04aba00` remains **ALL 319**, Game's 271 readers,
+17 changed files. Its review line now reads `needed - money:
+ui/FundScreen.java`; the re-review also explicitly covers Exchange's
+fill-time money limit and the caused delayed laws. `--pick` is not run.
+The provisional ship file's known-reds validator exits 0 and still vetoes
+the retired R3b-R PrizeCheck row (`!`); its exit and tally follow that row.
+
+## Review-delta default trace: moved, ensemble owed
+
+Fresh `./batch-check.sh --here LongPlaytest` on final code checkpoint
+`ae04aba00654cb15a328ec056f88fa39405a1047` exits **0**, all checks passed,
+1 harness passed / 0 failed, 2,077 seconds. The default seed and 2,400-month
+target are unchanged (native end m2405); compile 20 seconds, maps green,
+Stale 0 firm, tracked tree 0 changed. The preserved main baseline remains
+`98a7b0ab5dd8316c90f68a2cdb1beae429156f45`, confirmed unchanged remotely
+before and after the run, its eight-file SHA manifest revalidated.
+
+**All eight raw CSVs differ:** bank, bonds, borrow, build, house, labour,
+month and pop. The first difference in `default-month.csv` is row/month
+313, column 39 `bankPaidForPaper`, main `-0.000` versus final `0.000`.
+This is a first difference, not a claim that all later movement is signed
+zero or formatting. No normalization or noise exemption is taken.
+
+The earlier `a8d882854` comparison really was byte-identical. Since that
+checkpoint, the only production model change is the reviewer-requested
+fill-time cash limit in Exchange; UI explanations and harness setup do not
+drive LongPlaytest. That limit protects the **current operating cushion as
+well as the lab reserve**, across company fills. The original expectation
+that Business Services' lack of qualification would leave the default city
+unchanged no longer describes this broader per-fill correction.
+
+★ The ensemble is now **owed against `docs/ensemble/0.9.307.md`**. Per the
+brief's final ordering, the same stranger rechecks the delta first; its
+SHIP is the ensemble go. The ensemble and its committed baseline precede
+the ALL dry run, which separately waits for the orchestrator's go. No
+ensemble, box run or dry run has been started in this turn.
+
+Kept full trace/verdict: helper `target/fillverify/branch/` (`run.log`,
+`exit.txt`, `checks/suite.txt`, `checks/LongPlaytest.log`, eight CSVs and
+their SHA manifest). `target/fillverify/comparison.txt` records all eight
+raw differences; the `first-difference` diff/rows/fields files preserve the
+first row and field. The main eight CSVs and manifest remain in
+`target/verify/main/`. The code commits of the paired comparison are the
+two full hashes above. All evidence stays in the helper worktree already
+named in these notes.
+
+The verifier finished with a clean tracked tree, no edits/commits/pushes,
+and no owned jobs or JVMs running. Its 34 admissions ranged
+45.592-55.321%, below 80%; `target/fillverify/quiescence.txt` records PID
+reuse by later unrelated processes, which it left alone. MemWatch confirms
+the helper ended exit 0. Both review findings are mended for the requested
+delta re-review; the provisional ship marker remains.
 
 ## For the manual
 
