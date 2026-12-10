@@ -2114,7 +2114,10 @@ public class BankCheck {
         assertTrue("fixture: so every book reads alike on a month and on a quarter, within a hundredth of the allowance",
                 readingsApart <= .01 * livedBank.getAllowance());
         BusinessDebtManager creditAtLoad = old077.getEconomyManager().getBusinessDebtManager();
-        double byRule = old077.getHouseholdBalance().lossAllowance();
+        // The families' cards are provided for on the share of the card book the bank still holds (LP1): the buyers of the cards it sold bear
+        // their share of the charge-offs, so the rule takes the households' allowance times what the bank kept of what they owe on cards.
+        double cardsSold = old077.getBank().packages().soldBalance(LoanPackage.Kind.CARDS), cardsOwed = old077.getHouseholdBalance().bookOwed();
+        double byRule = old077.getHouseholdBalance().lossAllowance() * (cardsSold > 0 && cardsOwed > 0 ? Math.max(0, 1 - cardsSold / cardsOwed) : 1);
         java.util.Map<String, double[]> livedBooks = livedBank.allowanceToSave(), openedBooks = opened.allowanceToSave();
         double worstFlat = 0;
         int flatBooks = 0;

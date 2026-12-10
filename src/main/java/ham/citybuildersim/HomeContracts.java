@@ -74,6 +74,20 @@ public final class HomeContracts {
 
     private static int kind(boolean insured) { return insured ? 1 : 0; }
 
+    /** A contract free() dropped while it still owed (LP1): its kind, id and month, and what a dollar first lent on it owed then. */
+    private record Freed(boolean insured, int id, int month, double owes) { }
+    /** The month's contracts free() dropped that still owed, for the packages sold on them (LP1): cleared by the next advance(), never saved (free() and the bank's packages run in one month). */
+    private final List<Freed> freed = new ArrayList<>();
+
+    /**
+     * What a dollar first lent owed on the contract of a kind, id and month when free() dropped it this month while it still owed (LP1), NaN when
+     * it was not freed this month: a contract freed is not a contract repaid, its loans went to the home market's pool (LoanPackage.Book.passThrough()).
+     */
+    double freedOwes(boolean insured, int id, int month) {
+        for (Freed f : freed) if (f.insured == insured && f.id == id && f.month == month) return f.owes;
+        return Double.NaN;
+    }
+
     /** The id a new contract of the kind would take: every live one's is below it. */
     public int next(boolean insured) { return first[kind(insured)] + live[kind(insured)].size(); }
 
@@ -118,6 +132,7 @@ public final class HomeContracts {
      * meets the day's rate (by kind; none keeps its own), its payment struck again over the months it has left. The repaid are dropped.
      */
     public void advance(ToDoubleFunction<Boolean> rateToday) {
+        freed.clear();                                   // LP1: the record of the contracts freed is each month's
         for (int k = 0; k < 2; k++) {
             List<Contract> of = live[k];
             for (Contract c : of) {
@@ -143,7 +158,11 @@ public final class HomeContracts {
     void free(boolean insured, int lowest) {
         int k = kind(insured);
         if (live[k].isEmpty() || first[k] >= lowest) return;
-        while (!live[k].isEmpty() && first[k] < lowest) { live[k].remove(0); first[k]++; }
+        while (!live[k].isEmpty() && first[k] < lowest) {
+            Contract c = live[k].remove(0);
+            first[k]++;
+            if (c.owes > 0) freed.add(new Freed(insured, c.id, c.month, c.owes));   // LP1: dropped while it owed: its loans are the market's pool's now, not repaid
+        }
         if (live[k].isEmpty()) first[k] = 0;
         strike(k);
     }
@@ -174,6 +193,7 @@ public final class HomeContracts {
             if (c.left < 0 || c.term < 0 || c.amortization < 1 || c.left > c.amortization) throw new IllegalArgumentException("Home loan contract " + c.id + " has " + c.left + " payments left of " + c.amortization);
             if (c.left == 0 ? c.owes > 0 || c.pays > 0 : !(c.owes > 0)) throw new IllegalArgumentException("Home loan contract " + c.id + " owes " + c.owes + " and has " + c.left + " payments left");
         }
+        freed.clear();
         for (int k = 0; k < 2; k++) { live[k].clear(); first[k] = from[k]; }
         for (Contract c : none) live[kind(c.insured)].add(c.copy());
         for (int k = 0; k < 2; k++) strike(k);

@@ -1015,10 +1015,17 @@ public class HouseholdBalance {
     /** The rules the card is read by. */
     public CreditRules creditRules() { return credit; }
 
-    /** Stamps the card's cap and minimum on a cell before it settles, restrikes or is quoted, as the student loan's rate is. */
+    /**
+     * Stamps the card's cap and minimum on a cell before it settles, restrikes or is quoted, as the student loan's rate is; and what the bank's sales of
+     * card loans do to them (LP1): the share it sold of the year's new card credit and the laxity of the card book, nothing where it has no book of sales.
+     */
     private void stampCredit(Household c) {
         c.cardRateCap = credit.cardRateCap();
         c.cardMinimum = credit.cardMinimum();
+        if (bank != null) {
+            c.cardSoldShare = bank.packages().lambda(LoanPackage.Kind.CARDS);
+            c.cardLaxity = bank.packages().bookLaxity(LoanPackage.Kind.CARDS);
+        }
     }
 
     /* ---------------------- the bank's account fee (0.7.7) ----------------------
@@ -6004,6 +6011,66 @@ public class HouseholdBalance {
         });
     }
 
+    /** What the households owe on the loans of one contract kind (LP1), the HomeKey's insured flag, lost homes' debts included: a loan stays on its contract's side when its home is destroyed, as the packages sold on it do. */
+    public double homeLoanBalance(boolean insured) {
+        return sum(c -> {
+            double t = 0;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet())
+                if (e.getKey().insured() == insured) t += e.getValue().balance;
+            return t * c.households();
+        });
+    }
+
+    /**
+     * What the bank holds of what is owed on lost homes of one contract kind (LP1): each lost position's balance less what the packages own of its loans on each contract
+     * (its dollars first lent there times what one owes times the contract's sold share, soldShares indexed from homeContracts().first(insured)), the late principal
+     * (the bank's advance, never sold) left whole, each position floored at nothing.
+     */
+    public double heldLostBalance(boolean insured, double[] soldShares) {
+        int first = homeContracts.first(insured);
+        double[] owes = homeContracts.owes(insured);
+        return sum(c -> {
+            double t = 0;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet()) {
+                if (!e.getKey().lost() || e.getKey().insured() != insured) continue;
+                Household.HomePosition p = e.getValue();
+                double sold = 0;
+                if (p.lent != null)
+                    for (int j = 0; j < p.lent.length; j++) {
+                        int at = p.from + j - first;
+                        if (p.lent[j] != 0 && at >= 0 && at < owes.length && at < soldShares.length) sold += p.lent[j] * p.unit * owes[at] * soldShares[at];
+                    }
+                t += Math.max(0, p.balance - sold);
+            }
+            return t * c.households();
+        });
+    }
+
+    /**
+     * The city's dollars first lent on each live contract of one kind (LP1), indexed from homeContracts().first(insured): every cell's
+     * positions of the kind (the HomeKey's insured flag, the contract's own kind) times the cell's households, as homeMortgageBalance()
+     * counts them. The sum of each times what a dollar first lent owes (homeContracts().owes), plus the principal that fell due unpaid
+     * (HomePosition.latePrincipal), is homeMortgageBalance(insured), less the debt on homes that are lost, which it counts as uninsured.
+     */
+    public double[] lentByContract(boolean insured) {
+        int first = homeContracts.first(insured), n = homeContracts.of(insured).size();
+        double[] out = new double[n];
+        for (Household c : cells) {
+            double households = c.households();
+            if (!(households > 0)) continue;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet()) {
+                if (e.getKey().insured() != insured) continue;
+                Household.HomePosition p = e.getValue();
+                if (p.lent == null) continue;
+                for (int j = 0; j < p.lent.length; j++) {
+                    int at = p.from + j - first;
+                    if (p.lent[j] != 0 && at >= 0 && at < n) out[at] += p.lent[j] * p.unit * households;
+                }
+            }
+        }
+        return out;
+    }
+
     /**
      * The census alone (HS1): the month's flows used up, the pool, the fold -
      * no month settled and nobody arriving with a buffer, so a harness reads
@@ -7503,9 +7570,37 @@ public class HouseholdBalance {
      * source cell, for the home market to sell or to write off.
      */
     public java.util.List<HomeFlow> takeDefaults(double rate) {
-        if (!Double.isFinite(rate) || rate < 0 || rate > 1) throw new IllegalArgumentException("A default rate is " + rate);
+        return takeDefaults(rate, rate);
+    }
+
+    /**
+     * ...at one rate for the positions on an insured mortgage (their HomeKey's insured flag) and another for the rest: a bank that passes
+     * on the risk of loans with no insurer makes worse ones (LP1, LoanPackage.LAX_PD).
+     */
+    public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate) {
+        return takeDefaults(insuredRate, uninsuredRate, null);
+    }
+
+    /**
+     * ...and, on an uninsured mortgage, a rate of each contract's own: `tilt` is what the uninsured rate is times, for the contract of each
+     * place from homeContracts().first(false) (LoanPackage.Book.laxTilt(), at the laxity it was made at: a prudent vintage does not default at
+     * a lax one's rate, nor a lax one at a prudent book's); null for none. A position whose contracts all have one tilt defaults as one at the
+     * uninsured rate times it. One whose contracts differ defaults at the rate of their mean tilt, weighed by what is owed on each, and each
+     * contract loses a share of its own loans (tilt over the mean, times the position's), so that the shares weighed by balance are the position's
+     * (LP1).
+     */
+    public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate, double[] tilt) {
+        for (double r : new double[] {insuredRate, uninsuredRate})
+            if (!Double.isFinite(r) || r < 0 || r > 1) throw new IllegalArgumentException("A default rate is " + r);
+        boolean flat = true;                                                              // no tilt, or every contract at one (a city that never sold: all 1)
+        if (tilt != null) for (double t : tilt) {
+            if (!Double.isFinite(t) || t < 0) throw new IllegalArgumentException("A default tilt is " + t);
+            flat &= t == 1;
+        }
+        if (flat) tilt = null;
         java.util.List<HomeFlow> out = new java.util.ArrayList<>();
-        if (rate == 0) return out;
+        if (insuredRate == 0 && uninsuredRate == 0) return out;
+        double[] shares = null;                                                           // each contract's share of its loans that goes, in a position whose tilts differ
         for (Household c : cells) {
             if (!(c.households > 0)) continue;
             double defaulted = 0;
@@ -7515,9 +7610,26 @@ public class HouseholdBalance {
                 Household.HomePosition p = e.getValue();
                 double held = e.getKey().lost() ? p.lost : p.homes;
                 if (!(p.behind > 0) || !(held > 0)) continue;
+                double rate = e.getKey().insured() ? insuredRate : uninsuredRate, mean = 1;
+                boolean mixed = false;
+                if (tilt != null && !e.getKey().insured()) {
+                    double[] t = p.tiltOf(homeContracts, false, tilt);                    // mean, lowest, highest
+                    mixed = t[2] > t[1];
+                    mean = mixed ? t[0] : t[1];
+                    rate = Math.min(1, uninsuredRate * mean);
+                }
                 double g = rate * p.behind, share = Math.min(1, g / held);
                 if (!(g * c.households > HOME_DUST)) continue;                    // a rounding of a home: it stays behind, and is cured or grows
-                Household.HomePosition gone = p.takeDefault(g, share, rate, e.getKey().lost());
+                Household.HomePosition gone;
+                if (mixed) {
+                    if (shares == null) shares = new double[tilt.length];
+                    int at = p.from - homeContracts.first(false);
+                    for (int i = 0; i < p.lent.length; i++) {
+                        int j = at + i;
+                        if (j >= 0 && j < tilt.length) shares[j] = share >= 1 ? 1 : Math.min(1, share * tilt[j] / mean);
+                    }
+                    gone = p.takeDefaultByContract(g, rate, e.getKey().lost(), homeContracts, false, shares);
+                } else gone = p.takeDefault(g, share, rate, e.getKey().lost());
                 if (p.isEmpty()) it.remove();
                 defaulted += g;
                 out.add(new HomeFlow(cell, e.getKey(), gone.blend(c.households, null, 0)));

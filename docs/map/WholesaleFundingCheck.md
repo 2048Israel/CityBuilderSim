@@ -1,6 +1,6 @@
-# WholesaleFundingCheck.java - 759 lines · 22 methods · 26 constants · harnesses
+# WholesaleFundingCheck.java - 761 lines · 22 methods · 26 constants · harnesses
 
-`ham/citybuildersim/WholesaleFundingCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WholesaleFundingCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
 > The bank's own wholesale spread, a twelve-month ladder and a market closed to an insolvent bank (BFW1), and the
 > increment on the window's overdue principal (BWP1).
@@ -32,7 +32,7 @@
 >   7. A played city: 120 months of the same seed, the money audit closes each month and each month's foreign bill is the
 >      closing stock at the closing locked rate over twelve; the ladder's figures are printed for the notes.
 
-**Uses:** [Bank](Bank.md) (47), [CentralBank](CentralBank.md) (19), [BankRulesCheck](BankRulesCheck.md) (15), [BankRules](BankRules.md) (9), [Game](Game.md) (7), [MoneyAudit](MoneyAudit.md) (3), [GameFiles](GameFiles.md) (3), [Founding](Founding.md) (1), [Nations](Nations.md) (1), [TreasuryFund](TreasuryFund.md) (1)
+**Uses:** [Bank](Bank.md) (47), [CentralBank](CentralBank.md) (19), [BankRulesCheck](BankRulesCheck.md) (15), [BankRules](BankRules.md) (9), [Game](Game.md) (7), [MoneyAudit](MoneyAudit.md) (3), [GameFiles](GameFiles.md) (3), [Founding](Founding.md) (1), [Nations](Nations.md) (1), [TreasuryFund](TreasuryFund.md) (1), [HomeMarketCheck](HomeMarketCheck.md) (1)
 
 ## Sections
 
@@ -44,7 +44,7 @@
 | 381 | · 4 |
 | 433 | · 5 |
 | 604 | · 6 |
-| 701 | · 7 |
+| 703 | · 7 |
 
 ## Constants
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 723 | **type** `public final class WholesaleFundingCheck` | The bank's own wholesale spread, a twelve-month ladder and a market closed to an insolvent bank (BFW1), and the increment on the window's overdue principal (BWP1). |
+| 37 | 725 | **type** `public final class WholesaleFundingCheck` | The bank's own wholesale spread, a twelve-month ladder and a market closed to an insolvent bank (BFW1), and the increment on the window's overdue principal (BWP1). |
 | 41 | 5 | `static void check(String label, boolean ok)` |  |
 | 98 | 1 | `static boolean near(double a, double b, double tolerance)` |  |
 | 101 | 6 | `static Bank thin(double shareOfTarget)` | A bare bank with a loan book and capital at the given share of its target, no deposits: it owes the rest. |
@@ -132,17 +132,17 @@
 | 456 | 5 | `static BankRulesCheck.WindowFixture overdue()` | The deferred-principal fixture with the window's collateral share at nothing, so no bill is refinanced into principal and what is not collected stays owed. |
 | 462 | 141 | `static void pastDue()` |  |
 
-### 6 (lines 604-700)
+### 6 (lines 604-702)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 606 | 6 | `static Game found(String label)` |  |
-| 613 | 87 | `static void saved() throws Exception` |  |
+| 613 | 89 | `static void saved() throws Exception` |  |
 
-### 7 (lines 701-759)
+### 7 (lines 703-761)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 703 | 43 | `static void played()` |  |
-| 747 | 12 | `public static void main(String[] args) throws Exception` |  |
+| 705 | 43 | `static void played()` |  |
+| 749 | 12 | `public static void main(String[] args) throws Exception` |  |
 

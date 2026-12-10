@@ -1521,8 +1521,10 @@ public class ForeignAccounts {
     public static final int CANADA_GOLD_EXIT_SLOT = 157;
     /** Saved slot of whether the last break was the gold's (FB14). */
     public static final int LAST_BREAK_GOLD_SLOT = 158;
-    /** Exact size of the foreign-account stock, through Canada's dated gold state and the last break's regime. */
-    public static final int SAVE_SLOTS = LAST_BREAK_GOLD_SLOT + 1;
+    /** Saved slot of what buyers abroad hold of the bank's loan packages (LP1); an older save has none and reads 0. */
+    public static final int PACKAGES_HELD_SLOT = 159;
+    /** Exact size of the foreign-account stock, through Canada's dated gold state, the last break's regime and the packages held abroad. */
+    public static final int SAVE_SLOTS = PACKAGES_HELD_SLOT + 1;
 
     /** The dated episode last heard, and whether this city's dollar left it (its vault ran out, or the player took it off); saved in slots 156-157. */
     private int canadaGoldPeriod;
@@ -2877,7 +2879,46 @@ public class ForeignAccounts {
     public void startMonth() {
         boughtThisMonth = 0;
         soldThisMonth = 0;
+        startPackageMonth();
     }
+
+    /* ---- the bank's loan packages held abroad (LP1) ---- */
+
+    /** The month's purchases of the bank's loan packages by buyers abroad, the interest net of servicing and the principal they were paid, and the losses they bore. */
+    private double packagesBought, packageInterest, packagePrincipal, packageLosses;
+    /** What buyers abroad hold of the bank's loan packages: bought, less the principal repaid and the losses borne (saved, slot PACKAGES_HELD_SLOT). */
+    private double packagesHeld;
+
+    /** Clears the month's tallies of the packages; their stock stays. */
+    public void startPackageMonth() {
+        packagesBought = packageInterest = packagePrincipal = packageLosses = 0;
+    }
+
+    /** A buyer abroad pays this much for a package of the bank's loans: money into the city, a financial inflow. */
+    public void buyPackages(double cost) {
+        if (!(cost > 0)) return;
+        packagesBought += cost;
+        packagesHeld += cost;
+    }
+
+    /** What the packages held abroad paid and cost this month: the interest net of servicing and the principal, which leave the city, and the losses their holders bore, no cash. */
+    public void receivePackages(double interest, double principal, double losses) {
+        packageInterest += interest;
+        packagePrincipal += principal;
+        if (losses > 0) packageLosses += losses;
+        packagesHeld = Math.max(0, packagesHeld - principal - Math.max(0, losses));
+    }
+
+    /** The month's purchases of the bank's packages by buyers abroad. */
+    public double getPackagesBought()   { return packagesBought; }
+    /** ...the interest paid them, net of the bank's servicing. */
+    public double getPackageInterest()  { return packageInterest; }
+    /** ...the principal repaid them. */
+    public double getPackagePrincipal() { return packagePrincipal; }
+    /** ...and the losses they bore. */
+    public double getPackageLosses()    { return packageLosses; }
+    /** What they hold of the bank's packages, at what they paid less what was repaid and lost. */
+    public double getPackagesHeld()     { return packagesHeld; }
 
     /**
      * Forgets what has been dealt since the last reprice: the founders'
@@ -3598,7 +3639,9 @@ public class ForeignAccounts {
                 mintPrice, mintRate, mintFollows ? 1 : 0, (double) goldEvent.ordinal(),
                 canadaGoldPeriod, canadaGoldLeft ? 1 : 0,
                 // FB14: whether the last break was the gold's (158).
-                lastBreakGold ? 1 : 0 };
+                lastBreakGold ? 1 : 0,
+                // LP1: what buyers abroad hold of the bank's loan packages (159); the month's tallies of them are cleared at its top and are not saved.
+                packagesHeld };
     }
 
     public void restore(double[] saved) {
@@ -3809,6 +3852,8 @@ public class ForeignAccounts {
         }
         // FB14's: an older save's last break reads a peg's.
         if (saved.length > LAST_BREAK_GOLD_SLOT) lastBreakGold = saved[LAST_BREAK_GOLD_SLOT] > .5;
+        // LP1's: an older save holds none of the bank's packages abroad.
+        if (saved.length > PACKAGES_HELD_SLOT && Double.isFinite(saved[PACKAGES_HELD_SLOT]) && saved[PACKAGES_HELD_SLOT] > 0) packagesHeld = saved[PACKAGES_HELD_SLOT];
     }
 
     /** A saved ordinal, or the fallback's when it is not a whole number inside 0 to length - 1. */
@@ -3918,6 +3963,9 @@ public class ForeignAccounts {
         mintPrice = mintRate = moneyBase = retirableBase = 0;
         mintFollows = false;
         goldEvent = GoldEvent.NONE;
+        // ...and the bank's loan packages held abroad (LP1): none, and the month's tallies of them cleared.
+        packagesHeld = 0;
+        startPackageMonth();
     }
 
     /**
@@ -3954,6 +4002,7 @@ public class ForeignAccounts {
         parityBase *= scale;
         parity   *= scale;
         lastVaultRate *= scale;
+        packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packagesHeld *= scale;
 
         cumulativeBalance *= scale;
         forgiven          *= scale;

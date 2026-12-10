@@ -5414,8 +5414,15 @@ public class Game {
          * book, M2 and the interest split below all read it.
          */
         // ...and the loans on homes an estate, a leaver or a lender has for sale (HO1): owed until the home sells, so the bank's still.
-        double homeInsured = householdBalance.homeMortgageBalance(true) + getSectors().realEstate().homeMarket().cohortLoans(true);
-        double homeUninsured = householdBalance.homeMortgageBalance(false) + getSectors().realEstate().homeMarket().cohortLoans(false);
+        // By the contract's kind (LP1), what is owed on a home destroyed with them: the loan stays on the contract it was made on, whose packages the buyers hold.
+        double grossInsured = householdBalance.homeLoanBalance(true) + getSectors().realEstate().homeMarket().cohortLoans(true);
+        double grossUninsured = householdBalance.homeLoanBalance(false) + getSectors().realEstate().homeMarket().cohortLoans(false);
+        // ...less what it sold as packages (LP1): the live packages' loans and their claims on the market's pool, the buyers' and no longer its own.
+        // Both are of the contracts' loans, so neither side is short of the other's; the floor at nothing is only a rounding guard.
+        double homeInsured = Math.max(0, grossInsured - bank.packages().soldBalance(LoanPackage.Kind.INSURED));
+        double homeUninsured = Math.max(0, grossUninsured - bank.packages().soldBalance(LoanPackage.Kind.UNINSURED));
+        // ...and the cards it sold (LP1): a share of the card book, the buyers' and no longer its own.
+        double families = Math.max(0, householdBalance.bookOwed() - bank.packages().soldBalance(LoanPackage.Kind.CARDS));
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
@@ -5431,7 +5438,7 @@ public class Game {
                 // on nobody's book until the settle (DebtManager.bankBook()).
                 debtManager.bankBook(),
                 // ...the families' cards and the home mortgages, the owners' and those on homes waiting for a buyer (HO1), all owed it.
-                householdBalance.bookOwed() + homeInsured + homeUninsured);
+                families + homeInsured + homeUninsured);
         // ...less the discount on it the bank has not yet earned (0.7.1),
         // re-derived with the book from the paper's own remainders.
         bank.setUnearnedDiscount(debtManager.bankUnearnedDiscount());
@@ -5482,12 +5489,15 @@ public class Game {
             // settle (Debt.bankPrincipalPaid(), bankBook()).
             cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
-        // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it), and their home mortgages at their own weights (HO1).
-        double homeLost = householdBalance.lostHomeBalance();
+        // ...the families' cards at RISK_HOUSEHOLD, with what they owe on homes that are gone (no property secures it, insured or not), and their home mortgages at their own weights (HO1).
+        // LP1: the bank holds only what it did not sell, and that is per contract, from what each package owns (Book.soldShares): a lost position's loans on a contract are the bank's less the packages' share of that contract,
+        // whatever the kind's average, so what is owed on lost homes and held is weighed at RISK_HOUSEHOLD, and the rest of the kind at the kind's weight.
+        double lostInsured = Math.min(homeInsured, householdBalance.heldLostBalance(true, bank.packages().soldShares(LoanPackage.Kind.INSURED, householdBalance.homeContracts())));
+        double lostUninsured = Math.min(homeUninsured, householdBalance.heldLostBalance(false, bank.packages().soldShares(LoanPackage.Kind.UNINSURED, householdBalance.homeContracts())));
         bank.setWeightedBook(businessWeighted, cityWeighted,
-                (householdBalance.bookOwed() + homeLost) * Bank.RISK_HOUSEHOLD
-                        + (homeUninsured - homeLost) * Bank.RISK_UNINSURED_MORTGAGE
-                        + homeInsured * Bank.RISK_INSURED_MORTGAGE);
+                (families + lostInsured + lostUninsured) * Bank.RISK_HOUSEHOLD
+                        + (homeUninsured - lostUninsured) * Bank.RISK_UNINSURED_MORTGAGE
+                        + (homeInsured - lostInsured) * Bank.RISK_INSURED_MORTGAGE);
         bank.setMortgageBook(mortgageFace, mortgageWeighted);
         bank.setHomeMortgageBook(homeInsured, homeUninsured);
         bank.setSectorLoans(loansBySector, interimBySector);
@@ -5593,8 +5603,17 @@ public class Game {
         for (java.util.Map.Entry<String, double[]> e : sectorPositions().entrySet()) {
             credit.recordStatement(e.getKey(), e.getValue()[0], e.getValue()[1]);
         }
-        bank.provide(bankReadings(), householdBalance.lossAllowance(),
+        bank.provide(bankReadings(), keptLossAllowance(),
                 householdBalance.debtInTrouble());
+    }
+
+    /**
+     * What the bank sets aside against the families' cards (LP1): the whole allowance, times the share of the card book it still holds. The buyers of
+     * the cards it sold bear their share of the charge-offs (LoanPackage.Book), so they are not provided for. All of it where it has sold none.
+     */
+    private double keptLossAllowance() {
+        double sold = bank.packages().soldBalance(LoanPackage.Kind.CARDS), owed = householdBalance.bookOwed();
+        return householdBalance.lossAllowance() * (sold > 0 && owed > 0 ? Math.max(0, 1 - sold / owed) : 1);
     }
 
     /**
@@ -5962,7 +5981,8 @@ public class Game {
     public double fundRescueValue()       { return fundRescueSharesValue() + fundPreferredValue() + fundWarrantsValue(); }
     /** Everything it holds, both books, and its cash: gross value, before a withdrawal reserves last month's toRaise (RB2). */
     public double fundValue() {
-        return fund.getCash() + fundSharesValue() + fundBondsValue() + fundPreferredValue() + fundWarrantsValue();
+        return fund.getCash() + fundSharesValue() + fundBondsValue() + fundPreferredValue() + fundWarrantsValue()
+                + bank.packages().heldBy(LoanPackage.Buyer.FUND);      // LP1: the bank's loans it holds in packages, at par
     }
     /** Its market book's equity share, 0-1, of its market book and cash: what its rebalancing band reads. */
     public double fundEquityShare() {
@@ -6269,6 +6289,14 @@ public class Game {
         fund.queue(new TreasuryFund.HandOrder(true, -1, bondId, true, spend, month, limit));
         if (spend > 0) decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of bond #" + bondId
                 + atLimit(limit, true));
+    }
+
+    /** Orders this much of the fund's cash spent on the bank's loan packages (LP1), of any kind, at the next month's sale at their price; what is not spent that month is dropped. */
+    public void fundBuyPackages(double money) {
+        double spend = Math.min(money, fundCashFree());
+        if (!(spend > 0)) return;
+        fund.orderPackages(spend);
+        decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of the bank's loan packages");
     }
 
     /** Sells this much face of a bond the fund holds, at its value, at the next step. */
@@ -16181,6 +16209,13 @@ public class Game {
         getSectors().realEstate().homeMarket().month(this);
 
         /*
+         * ...AND THE BANK PASSES ON WHAT ITS BUYERS ARE OWED, AND SELLS THE MONTH'S NEW LOANS (LP1): the packages' interest, principal and
+         * losses, and the loans' shares of the market's pool, read off the loans themselves, so after the market has taken in whoever left
+         * and closed what it closed. See LoanPackage.Book.month().
+         */
+        bank.packages().month(this);
+
+        /*
          * ...AND THEY SPEND THE REST OF IT ON SOMETHING THEY DO NOT NEED.
          * Straight after the cars and for the same reasons: the savings are
          * fresh, and a month of luxury sales is demand the investor below
@@ -19096,6 +19131,8 @@ public class Game {
         dataSave.setHomeMarket(getSectors().realEstate().homeMarket().snapshot());
         dataSave.setHomePositions(householdBalance.homePositionsForSave());
         dataSave.setHomeContracts(householdBalance.homeContracts().forSave());
+        // LP1: the loans the bank has sold as packages, whole (rings, pool, laxities and the month's tallies); a save from before has none.
+        dataSave.setLoanPackages(bank.packages().forSave());
         dataSave.setUsedCarTrade(motoring.usedTradeForSave());
         dataSave.setNewCarTrade(motoring.newTradeForSave());
         dataSave.setPetrolPrices(motoring.petrolPricesForSave());
@@ -23241,6 +23278,8 @@ public class Game {
             // HO1: the homes the households own, per household of each cell (their titles come back with the housing inventory below); a save
             // from before has none. Nothing trades on a load: the positions and the market stand as the save left them.
             householdBalance.restoreHomePositions(loaded.getHomePositions(), loaded.getHomeContracts());
+            // LP1: the bank's sold packages, as saved (the bank is there, and nothing has priced off its book yet); an old save has none and the book is empty, no bump.
+            bank.packages().restore(loaded.getLoanPackages());
             householdBalance.restoreHungerMeasured(loaded.getHungerMeasured());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
@@ -24669,7 +24708,7 @@ public class Game {
             // whole of what it owes. The next month re-strikes both at its top.
             economyManager.pushBalanceSheetInputs();
             economyManager.refreshCreditAssets();
-            bank.openAllowance(bankReadings(), householdBalance.lossAllowance(),
+            bank.openAllowance(bankReadings(), keptLossAllowance(),
                     householdBalance.debtInTrouble());
             bankAllowanceToOpen = false;
         }

@@ -1211,7 +1211,8 @@ public final class SectorStatements {
             { "On the families' accounts", Bank.Line.ACCOUNT_FEES },
             { "On the businesses' new loans", Bank.Line.LOAN_FEES_PAID },
             { "On the families' new borrowing", Bank.Line.LOAN_FEES_OWED },
-            { "Underwriting the businesses' bonds", Bank.Line.UNDERWRITING } };
+            { "Underwriting the businesses' bonds", Bank.Line.UNDERWRITING },
+            { "Servicing the loans it sold", Bank.Line.SERVICING } };
 
     /** A bank line's id on the statement. */
     public static String bankId(Bank.Line line) { return "b." + line.name(); }
@@ -1240,6 +1241,8 @@ public final class SectorStatements {
                 -then.applyAsDouble(Bank.Line.WINDOW), 0);
         b.line(bankId(Bank.Line.WHOLESALE_ABROAD), "Term wholesale borrowing abroad", -now.applyAsDouble(Bank.Line.WHOLESALE_ABROAD),
                 -then.applyAsDouble(Bank.Line.WHOLESALE_ABROAD), 0);
+        b.line(bankId(Bank.Line.PASSED_INTEREST), "Passed to the holders of the loans it sold", -now.applyAsDouble(Bank.Line.PASSED_INTEREST),
+                -then.applyAsDouble(Bank.Line.PASSED_INTEREST), 0);
         b.groupTotal(B_EXPENSE, "Interest expense");
         b.subtotal(B_NII, "NET INTEREST INCOME");
 
@@ -1255,6 +1258,8 @@ public final class SectorStatements {
                 then.applyAsDouble(Bank.Line.PAPER_GAINS), 0);
         b.line(bankId(Bank.Line.BOND_GAINS), "Gains on the businesses' bonds", now.applyAsDouble(Bank.Line.BOND_GAINS),
                 then.applyAsDouble(Bank.Line.BOND_GAINS), 0);
+        b.line(bankId(Bank.Line.PACKAGE_GAINS), "Gains on the loans it sold", now.applyAsDouble(Bank.Line.PACKAGE_GAINS),
+                then.applyAsDouble(Bank.Line.PACKAGE_GAINS), 0);
         b.subtotal(B_TOI, "TOTAL OPERATING INCOME");
         b.line(B_PROVISIONS, "Provisions for loans expected to go bad", -now.applyAsDouble(Bank.Line.PROVISIONS),
                 -then.applyAsDouble(Bank.Line.PROVISIONS), 0);

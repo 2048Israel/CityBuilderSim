@@ -299,6 +299,9 @@ public class DenominationCheck {
         assertTrue("it stops before a double runs out of digits",
                 big.getUnit() <= Denomination.MAX_UNIT && !big.canLop(1000));
 
+        // LP1: the worthless company's boundary is the floor, no wider (a reform's rounding onto it is HCT2's: section 2's desk lines).
+        floorBoundaryIsExact();
+
         /* ============ 2. IT IS THE SAME CITY ============
 
            The headline. One city, one reformed copy, and then a hundred months
@@ -1348,6 +1351,33 @@ public class DenominationCheck {
         assertTrue("unit-edge fixture keeps normal source households accounted for",booksKept);
     }
 
+
+    /**
+     * LP1: the floor's boundary is the floor and not a hair over it. An unreformed market's worthless company (a mature record of nothing
+     * earned) sits at the floor and the desk bids for none of it; the same company with a fair value the floor times (1 + 5e-13) is worth
+     * something to the market and trades, because nothing is rounded into the floor to widen it.
+     */
+    static void floorBoundaryIsExact() {
+        out.println("\n--- the floor's boundary is the floor, no wider ---");
+        int company = Equity.indexOf(Sectors.INDUSTRY);
+        HouseholdBalance holders = ExchangeCheck.savers(12, 4);
+        Equity reg = ExchangeCheck.equity();
+        reg.listIfUnlisted(company, 20_000, holders);
+        for (int m = 0; m < Equity.RECORD_MONTHS; m++) reg.recordMonth(company, 0, 0);
+        Exchange ex = ExchangeCheck.exchange();
+        Bank bank = ExchangeCheck.bankWith(100_000);
+        double[] book = new double[Equity.COMPANIES.length];
+        ExchangeCheck.step(ex, reg, holders, bank, new ExchangeCheck.Firms(), book, ExchangeCheck.W, 0, Equity.RECORD_MONTHS);
+        double floor = ex.valuationFloor();
+        assertTrue("fixture: a mature company that earned nothing is struck at the floor, and the desk has no room for it",
+                reg.valuedOnRecord(company) && ex.fair(company) == floor && ex.atFloor(company) && ex.deskCanBuy(reg, company) == 0);
+        ex.setFairForCheck(company, floor * (1 + 5e-13));
+        assertTrue("a fair value a hair over the floor (5e-13 of it) is not the floor", !ex.atFloor(company));
+        assertTrue("...so the desk has room for it, and it trades", ex.deskCanBuy(reg, company) > 0);
+        ex.setFairForCheck(company, floor);
+        assertTrue("...and the floor itself still is, and the desk has none",
+                ex.atFloor(company) && ex.deskCanBuy(reg, company) == 0);
+    }
 
     static void housingOrderUnits() {
         out.println("--- housing's served order is independent of its money unit (HCT1) ---");

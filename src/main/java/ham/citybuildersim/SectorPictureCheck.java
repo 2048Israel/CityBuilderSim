@@ -964,13 +964,16 @@ public class SectorPictureCheck {
                 Set<String> drawnBuyers = new LinkedHashSet<>();
                 int otherPictures = 0;
                 double unnamed = 0;
-                boolean billRow = false;
+                boolean billRow = false, freightDrawn = true;
                 StringBuilder bad = new StringBuilder();
                 for (View v : views(c)) {
-                    if (!v.drawn()) continue;
                     String key = who(v);
-                    drawnBuyers.add(key);
-                    for (Feed f : v.feeds()) {
+                    // Freight's billed rows are read from its view drawn or not (LP1): a city whose Freight crews the city's berths and bills the
+                    // shippers with no building of its own has no picture of it, and its rows must still be the shippers' to the cent
+                    if (!v.drawn() && !key.equals(Sectors.FREIGHT)) continue;
+                    if (!v.drawn()) freightDrawn = false;
+                    else drawnBuyers.add(key);
+                    for (Feed f : v.drawn() ? v.feeds() : List.<Feed>of()) {
                         if (f.good() != null || !f.name().equals(bill[0])) continue;
                         for (Part p : f.parts()) {
                             if (!Objects.equals(p.party(), Sectors.FREIGHT)) bad.append(" ").append(key).append("'s row has party ").append(p.party()).append(";");
@@ -1011,7 +1014,7 @@ public class SectorPictureCheck {
                     continue;
                 }
                 pairs.computeIfAbsent(bill[0], k -> new ArrayList<>()).add(c.name() + ": " + modelBought.size() + " shippers' rows, Freight's \"" + bill[1] + "\" to "
-                        + billed.size() + " named, " + String.format("%,.3f", unnamed) + " unnamed");
+                        + billed.size() + " named, " + String.format("%,.3f", unnamed) + " unnamed" + (freightDrawn ? "" : " (Freight not drawn: no building of its own)"));
                 if (!billRow) bad.append(" Freight has no \"").append(bill[1]).append("\" row;");
                 for (Map.Entry<String, Double> e : modelBought.entrySet()) {
                     Double there = billed.get(e.getKey());
