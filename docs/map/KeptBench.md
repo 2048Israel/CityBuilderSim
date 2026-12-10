@@ -1,4 +1,4 @@
-# KeptBench.java - 7,815 lines · 790 methods · 19 constants · interface
+# KeptBench.java - 7,824 lines · 791 methods · 19 constants · interface
 
 `ham/citybuildersim/ui/KeptBench.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -13,9 +13,9 @@
 > a snapshot all the same, so the bench lays the page out there, at the menu column's width.
 > The FX toolkit must be up and every call made on its thread; KeptCheck sees to both.
 
-**Uses:** [Kept](Kept.md) (181), [Pieces](Pieces.md) (64), [FinancesScreen](FinancesScreen.md) (50), [Game](Game.md) (44), [SankeyPane](SankeyPane.md) (44), [Palette](Palette.md) (41), [SectorScreen](SectorScreen.md) (40), [FundScreen](FundScreen.md) (37), [TimeChart](TimeChart.md) (33), [BuildingsTemplate](BuildingsTemplate.md) (32), [BuildScreen](BuildScreen.md) (31), [PeopleScreen](PeopleScreen.md) (29), [Sankey](Sankey.md) (24), [RankingsScreen](RankingsScreen.md) (23), [BuildAdvice](BuildAdvice.md) (22), [UserInterface](UserInterface.md) (19), [TradeScreen](TradeScreen.md) (19), [ResearchScreen](ResearchScreen.md) (19), [FreightView](FreightView.md) (17), [PolicyScreen](PolicyScreen.md) (16), [Auction](Auction.md) (15), [Rankings](Rankings.md) (15), [ServicesScreen](ServicesScreen.md) (13), [BankScreen](BankScreen.md) (12), [LandScreen](LandScreen.md) (12), [Buyback](Buyback.md) (12), [BuildPanel](BuildPanel.md) (11), [HistoryScreen](HistoryScreen.md) (10), [GovernmentScreen](GovernmentScreen.md) (10), [PartnersView](PartnersView.md) (9)... and 66 more
+**Uses:** [Kept](Kept.md) (181), [Pieces](Pieces.md) (64), [FinancesScreen](FinancesScreen.md) (50), [Game](Game.md) (44), [SankeyPane](SankeyPane.md) (44), [Palette](Palette.md) (41), [SectorScreen](SectorScreen.md) (40), [FundScreen](FundScreen.md) (38), [TimeChart](TimeChart.md) (33), [BuildingsTemplate](BuildingsTemplate.md) (32), [BuildScreen](BuildScreen.md) (31), [PeopleScreen](PeopleScreen.md) (29), [Sankey](Sankey.md) (24), [RankingsScreen](RankingsScreen.md) (23), [BuildAdvice](BuildAdvice.md) (22), [UserInterface](UserInterface.md) (19), [TradeScreen](TradeScreen.md) (19), [ResearchScreen](ResearchScreen.md) (19), [FreightView](FreightView.md) (17), [PolicyScreen](PolicyScreen.md) (16), [Auction](Auction.md) (15), [Rankings](Rankings.md) (15), [ServicesScreen](ServicesScreen.md) (13), [BankScreen](BankScreen.md) (12), [LandScreen](LandScreen.md) (12), [Buyback](Buyback.md) (12), [BuildPanel](BuildPanel.md) (11), [HistoryScreen](HistoryScreen.md) (10), [GovernmentScreen](GovernmentScreen.md) (10), [PartnersView](PartnersView.md) (9)... and 66 more
 
-**Used by (21):** [AlertsBench](AlertsBench.md), [BorrowBench](BorrowBench.md), [ConsoleBench](ConsoleBench.md), [CurrencyCheck](CurrencyCheck.md), [FormatsCheck](FormatsCheck.md), [HistoryCheck](HistoryCheck.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [KeptTimingCheck](KeptTimingCheck.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorPictureCheck](SectorPictureCheck.md), [ShortSellingCheck](ShortSellingCheck.md), [StepsCheck](StepsCheck.md)
+**Used by (22):** [AlertsBench](AlertsBench.md), [BorrowBench](BorrowBench.md), [ConsoleBench](ConsoleBench.md), [CurrencyCheck](CurrencyCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FormatsCheck](FormatsCheck.md), [HistoryCheck](HistoryCheck.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [KeptTimingCheck](KeptTimingCheck.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorPictureCheck](SectorPictureCheck.md), [ShortSellingCheck](ShortSellingCheck.md), [StepsCheck](StepsCheck.md)
 
 ## Sections
 
@@ -40,32 +40,32 @@
 | 3697 | FINANCES (KP5): the hub and the six areas' pages, kept and built new, the hands on what reshapes them (an area and a |
 | 3839 | · Borrow, the bond market's book, the city's fund (KP5, slice C) |
 | 3927 | · the fund's words, read without a window (LF1c): a harness reads them on a played city |
-| 4097 | · the foreign default menu and the debt result menu (KP5, slice C) |
-| 4140 | THE MONEY SCREENS' HANDS (KP5, slice D): what KeptCheck's sections 55 to 68 reach that the slices' hands did not - the |
-| 4176 | · the boxes, given the focus and pressed under |
-| 4282 | · the pictures, and how often they draw |
-| 4375 | · the animations a month starts |
-| 4497 | SECTORS (KP4): the list and a business's five pages, kept and built new, the hands on what reshapes them, the |
-| 4655 | · UX21 S8b: a business's The books |
-| 4707 | · the pictures |
-| 4750 | · UX25: a sector's picture's hands |
-| 4781 | · UX24: the Sankey drawer's hands |
-| 5001 | · the count-up and the sweep |
-| 5097 | · the controls (the two dials of the oil reserve) |
-| 5302 | TRADE & THE WORLD (KP6, slice B): the six pages and a nation's page behind Partners, kept and built new, the hands on |
-| 5464 | THE GOVERNMENT TAB (KP6, slice A): its four pages, kept and built new, the hands on what reshapes them (a page picked, a |
-| 5544 | UX20 (H-K2): SECTORS' THE ECONOMY, and the hands that hold the redone Government pages and The economy through a month |
-| 5600 | POLICY AND ZONING (KP6, slice C): the hub and every page of the five areas, kept and built new, the hands on what res... |
-| 5813 | THE RESEARCH AREA AND CITY HISTORY'S FLAGS (R5, slice B1): the pure helpers the Found page and the History flags are ... |
-| 5818 | · the Overview, Funding and the schools' lines (R3b, slice B) |
-| 5962 | THE HANDS THE KP6 HARNESS ADDS (KP6, slice D): what Trade counts up, and the width of its charts |
-| 6053 | THE CLOCK ON EVERY RAIL SCREEN (KP7, slice D): the window's count of screens rebuilt in place, what the clock does after |
-| 6362 | THE RANKINGS TAB (KP7, slice B): the tab as it opens, kept and built new, the hands on what reshapes it (a board, the... |
-| 6569 | HOUSEHOLD MONEY (KP7, slice A): People's second page, kept and built new, the hands on what reshapes it (the view, a ... |
-| 6688 | THEIR HOMES (HO5): what Household money's section and Lending's two cards of the families say of the city now, read a... |
-| 6733 | UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR ... |
-| 6913 | THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7) |
-| 7083 | FB2: THE CAUSAL FIXTURES OF THE REPAIRS (KL1, KS1-UI, BF1-K) |
+| 4106 | · the foreign default menu and the debt result menu (KP5, slice C) |
+| 4149 | THE MONEY SCREENS' HANDS (KP5, slice D): what KeptCheck's sections 55 to 68 reach that the slices' hands did not - the |
+| 4185 | · the boxes, given the focus and pressed under |
+| 4291 | · the pictures, and how often they draw |
+| 4384 | · the animations a month starts |
+| 4506 | SECTORS (KP4): the list and a business's five pages, kept and built new, the hands on what reshapes them, the |
+| 4664 | · UX21 S8b: a business's The books |
+| 4716 | · the pictures |
+| 4759 | · UX25: a sector's picture's hands |
+| 4790 | · UX24: the Sankey drawer's hands |
+| 5010 | · the count-up and the sweep |
+| 5106 | · the controls (the two dials of the oil reserve) |
+| 5311 | TRADE & THE WORLD (KP6, slice B): the six pages and a nation's page behind Partners, kept and built new, the hands on |
+| 5473 | THE GOVERNMENT TAB (KP6, slice A): its four pages, kept and built new, the hands on what reshapes them (a page picked, a |
+| 5553 | UX20 (H-K2): SECTORS' THE ECONOMY, and the hands that hold the redone Government pages and The economy through a month |
+| 5609 | POLICY AND ZONING (KP6, slice C): the hub and every page of the five areas, kept and built new, the hands on what res... |
+| 5822 | THE RESEARCH AREA AND CITY HISTORY'S FLAGS (R5, slice B1): the pure helpers the Found page and the History flags are ... |
+| 5827 | · the Overview, Funding and the schools' lines (R3b, slice B) |
+| 5971 | THE HANDS THE KP6 HARNESS ADDS (KP6, slice D): what Trade counts up, and the width of its charts |
+| 6062 | THE CLOCK ON EVERY RAIL SCREEN (KP7, slice D): the window's count of screens rebuilt in place, what the clock does after |
+| 6371 | THE RANKINGS TAB (KP7, slice B): the tab as it opens, kept and built new, the hands on what reshapes it (a board, the... |
+| 6578 | HOUSEHOLD MONEY (KP7, slice A): People's second page, kept and built new, the hands on what reshapes it (the view, a ... |
+| 6697 | THEIR HOMES (HO5): what Household money's section and Lending's two cards of the families say of the city now, read a... |
+| 6742 | UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR ... |
+| 6922 | THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7) |
+| 7092 | FB2: THE CAUSAL FIXTURES OF THE REPAIRS (KL1, KS1-UI, BF1-K) |
 
 ## Constants
 
@@ -84,12 +84,12 @@
 | 3320 | `KeptBench.FUNDING_CAP_TITLE` | `"THE HIGHEST YIELD YOU WILL TAKE"` | The title over the funding page's cap chips, as BuildScreen.shortAnswers() writes it. |
 | 3455 | `KeptBench.ABSENT` | `"absent"` | What hoverKept() says when the page has no node of the kind asked for. |
 | 3674 | `KeptBench.CENTRAL_DIALS` | `CentralBankScreen.DIALS` | The central bank's The dials page (UX22): the policy rate, the target, how strictly, the holdings, the advances, the currency and its reform - central(name, CENTRAL_DIALS) draws it. |
-| 5208 | `KeptBench.PRECISE` | `Boolean.getBoolean("keptbench.precise")` | Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). |
-| 5620 | `KeptBench.TAXES_UNLINKED` | `PolicyScreen.UNLINKED` | The line Taxes keeps open once its income rates are a dial each, not the one (PolicyScreen.UNLINKED): policy(...)'s `open`. |
-| 6743 | `KeptBench.PEOPLE_GROUPS` | `List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLD...` | People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. |
-| 7592 | `KeptBench.WALK_UNIT` | `100, WALK_FIGURE_ROOM = 100` | The money the walks of walkAxisProbe() are made of, and the width a page gives a figure beside the name and the bar. |
-| 7595 | `KeptBench.LOOK_PROPERTIES` | `{ "translateX", "translateY", "translateZ", "layoutX", "layoutY", "scaleX", "...` | The names of what bitDifference() compares: a node's look, a region's size beyond it, a node's bounds in its parent. |
-| 7750 | `KeptBench.RECURRING_LINES` | `{ "Raised by issuing paper", "Principal repaid", "Interest that was no cash",...` | KS1-Gov: the rows a scope parks are the ones last asked for. |
+| 5217 | `KeptBench.PRECISE` | `Boolean.getBoolean("keptbench.precise")` | Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). |
+| 5629 | `KeptBench.TAXES_UNLINKED` | `PolicyScreen.UNLINKED` | The line Taxes keeps open once its income rates are a dial each, not the one (PolicyScreen.UNLINKED): policy(...)'s `open`. |
+| 6752 | `KeptBench.PEOPLE_GROUPS` | `List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLD...` | People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. |
+| 7601 | `KeptBench.WALK_UNIT` | `100, WALK_FIGURE_ROOM = 100` | The money the walks of walkAxisProbe() are made of, and the width a page gives a figure beside the name and the bar. |
+| 7604 | `KeptBench.LOOK_PROPERTIES` | `{ "translateX", "translateY", "translateZ", "layoutX", "layoutY", "scaleX", "...` | The names of what bitDifference() compares: a node's look, a region's size beyond it, a node's bounds in its parent. |
+| 7759 | `KeptBench.RECURRING_LINES` | `{ "Raised by issuing paper", "Principal repaid", "Interest that was no cash",...` | KS1-Gov: the rows a scope parks are the ones last asked for. |
 
 ## Fields (state)
 
@@ -127,23 +127,23 @@
 | 1812 | `private List<Node> retainedComparisonControl` | An actual temporary page held deliberately by the release guard's negative control. |
 | 1879 | `private final WritableImage tiny` |  |
 | 1880 | `private final javafx.scene.SnapshotParameters tinyView` |  |
-| 4106 | `private ham.citybuildersim.DebtQuote bookedQuote` | What the last booking the bench made quoted and said: the receipt's two inputs. |
-| 4107 | `private String bookedSummary, bookedMoney` |  |
-| 4108 | `private boolean bookedForeign` |  |
-| 4314 | `private final java.util.Map<Pane, int[]> repaintCounts` | A picture owns its counter; observing one must not keep it and its retired page alive. |
-| 5118 | `private static Method doCSSPass, doLayoutPass` |  |
-| 5211 | `private static boolean preciseNow` | Whether a picture's signature is being written (KeptCheck 64): to four decimals, so that a bar that moved by a hair is told from one that did not. |
-| 7406 | `final Kept.Pool pool` |  |
-| 7407 | `VBox frame, page` |  |
-| 7408 | `Label label` |  |
-| 7409 | `Region filler` |  |
-| 7410 | `ScrollPane body` |  |
+| 4115 | `private ham.citybuildersim.DebtQuote bookedQuote` | What the last booking the bench made quoted and said: the receipt's two inputs. |
+| 4116 | `private String bookedSummary, bookedMoney` |  |
+| 4117 | `private boolean bookedForeign` |  |
+| 4323 | `private final java.util.Map<Pane, int[]> repaintCounts` | A picture owns its counter; observing one must not keep it and its retired page alive. |
+| 5127 | `private static Method doCSSPass, doLayoutPass` |  |
+| 5220 | `private static boolean preciseNow` | Whether a picture's signature is being written (KeptCheck 64): to four decimals, so that a bar that moved by a hair is told from one that did not. |
+| 7415 | `final Kept.Pool pool` |  |
+| 7416 | `VBox frame, page` |  |
+| 7417 | `Label label` |  |
+| 7418 | `Region filler` |  |
+| 7419 | `ScrollPane body` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 7755 | **type** `public final class KeptBench` | The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck. |
+| 61 | 7764 | **type** `public final class KeptBench` | The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck. |
 | 67 | 1 | `public static String moneyTick(double v, double step, double top)` | A gridline of money as City History's charts write it (UX8): its value, the step between two, its axis's largest (FormatsCheck, 7). |
 | 70 | 1 | `public static List<String> logMoneyTicks(List<Double> powers)` | ...and a log axis of them, given the powers of ten its gridlines are. |
 | 73 | 1 | `public static String historyFigure(String unit, double v)` | A reading of a City History series as its card and its pin write it: "rate", 1.2345. |
@@ -631,7 +631,7 @@
 | 3912 | 6 | `public void financesBondBook(int id)` | A bond's book opened on the Bank's bond market, as a click on its issuer's row would (the next draw shows it). |
 | 3920 | 6 | `public List<String> fundSecurities()` | The securities the fund's Search lists with nothing typed, by lot key (the shares by value, then the bonds): the pages it may open. |
 
-### the fund's words, read without a window (LF1c): a harness reads them on a played city (lines 3927-4096)
+### the fund's words, read without a window (LF1c): a harness reads them on a played city (lines 3927-4105)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -662,520 +662,521 @@
 | 4057 | 3 | `public static List<String> fundFolds()` | The keys of the fund's folds and opened rows that exist before anything is held: the closed lots' and the Rules & cash page's. |
 | 4062 | 3 | `public void fundAsk(double ask)` | What the fund's PAY IN, DRAW OUT asks for, as its steps would set it. |
 | 4067 | 3 | `public double fundAsk()` | The amount after a press on PAY IN, DRAW OUT's actual steps. |
-| 4072 | 8 | `public List<String> fundStepLabels()` | The positive cash-step labels on the fund page, as the player sees them. |
-| 4082 | 1 | `public static double fundMoneyStep()` | The order ticket's or PAY IN, DRAW OUT's least money step, in the model's thousands. |
-| 4088 | 3 | `public void fundOnShow(boolean here)` | Whether the fund's tab was on show before the next draw, as the show method tells it (FinancesScreen sets it): only then does the worth count on and a holding's payment pop when the month has moved, and (UserInterface... |
-| 4093 | 3 | `public List<String> fundOpenRows()` | What the fund has opened so far (folds, grouped lines, bond issuers), for the harness to open every one of them. |
+| 4072 | 9 | `public List<String> fundStepLabels()` | The positive cash-step labels of PAY IN, DRAW OUT on the fund page, as the player sees them. |
+| 4083 | 6 | `private static boolean inCard(Node n, String title)` | Whether a node stands in the card captioned with these words: a card's first row is its caption, its title the caption's first label (FinancesScreen.caption). |
+| 4091 | 1 | `public static double fundMoneyStep()` | The order ticket's or PAY IN, DRAW OUT's least money step, in the model's thousands. |
+| 4097 | 3 | `public void fundOnShow(boolean here)` | Whether the fund's tab was on show before the next draw, as the show method tells it (FinancesScreen sets it): only then does the worth count on and a holding's payment pop when the month has moved, and (UserInterface... |
+| 4102 | 3 | `public List<String> fundOpenRows()` | What the fund has opened so far (folds, grouped lines, bond issuers), for the harness to open every one of them. |
 
-### the foreign default menu and the debt result menu (KP5, slice C) (lines 4097-4139)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4100 | 4 | `public Page foreignDefault()` | The foreign default menu: the page that asks twice before the city walks away from what it owes abroad. |
-| 4115 | 9 | `public String financesBook(String kind, int term, double ask, boolean foreign, String money)` | Paper sold as the Borrow page's own button sells it, through the same calls (the quote struck on the city as it stands, then the booking the quote's card hands it to): the receipt's inputs are kept for the debt result... |
-| 4126 | 6 | `public void financesBookedNothing(String summary)` | The receipt for nothing issued: no quote, the booking's words only (null: the page's own "Nothing issued."). |
-| 4134 | 5 | `public Page debtResult()` | The debt result menu, drawn on what financesBook() last quoted and said. |
-
-### THE MONEY SCREENS' HANDS (KP5, slice D): what KeptCheck's sections 55 to 68 reach that the slices' hands did not - the (lines 4140-4175)
+### the foreign default menu and the debt result menu (KP5, slice C) (lines 4106-4148)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4147 | 4 | `public ScrollPane pageScroller()` | The page's scroller (a Bank, Finances or fund page is a frame over a scroller), or null. |
-| 4153 | 3 | `public void bankPick(String chip)` | A chip of the Bank tab picked, as a click on it would: "Overview" or one of the six pages, at its top (BankScreen.pick). |
-| 4158 | 3 | `public void bankPickView(boolean statement)` | The Bank's Summary \| Statement switch picked, as a click on it would (BankScreen.pickView). |
-| 4163 | 3 | `public void financesPick(String area, String page)` | A chip of the Finances tab picked, as a click on it would: the area's page at its top (FinancesScreen.open, no anchor). |
-| 4171 | 4 | `public String financesSell(String kind, int term, double ask, boolean callable)` | Paper sold at home as the Borrow page's own button sells it (Borrowing.issue() of the quote it struck, at the default highest yield): what the booking said. |
+| 4109 | 4 | `public Page foreignDefault()` | The foreign default menu: the page that asks twice before the city walks away from what it owes abroad. |
+| 4124 | 9 | `public String financesBook(String kind, int term, double ask, boolean foreign, String money)` | Paper sold as the Borrow page's own button sells it, through the same calls (the quote struck on the city as it stands, then the booking the quote's card hands it to): the receipt's inputs are kept for the debt result... |
+| 4135 | 6 | `public void financesBookedNothing(String summary)` | The receipt for nothing issued: no quote, the booking's words only (null: the page's own "Nothing issued."). |
+| 4143 | 5 | `public Page debtResult()` | The debt result menu, drawn on what financesBook() last quoted and said. |
 
-### the boxes, given the focus and pressed under (lines 4176-4281)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4179 | 7 | `public List<javafx.scene.control.TextField> textFields()` | Every text field on the page, in the page's order. |
-| 4188 | 3 | `public javafx.scene.control.TextField yieldBox()` | The yield box of a cap's chips ("type a yield, 4.5": the rollover's on the hub, Borrow's at home) on the page now, or null. |
-| 4196 | 15 | `public static String boxFocus(javafx.scene.control.TextField box, String text) throws ReflectiveOperationException` | Words typed into a box and the box given the focus (see historyFilterFocus()): how it got it - "requestFocus" when the scene took it, "setFocused by reflection" when this scene has no window to give it, or why it coul... |
-| 4213 | 5 | `public static void boxBlur(javafx.scene.control.TextField box) throws ReflectiveOperationException` | The focus taken off a box, as another click would. |
-| 4220 | 3 | `public static Object[] boxState(javafx.scene.control.TextField box)` | A box: the node, its text, its caret and whether it has the focus. |
-| 4225 | 4 | `public static String boxType(javafx.scene.control.TextField box, String text)` | Text typed into a box as keys would, its listener running (outside a draw); the text it holds after. |
-| 4231 | 4 | `public static String boxSet(javafx.scene.control.TextField box, String text)` | Kept.text on a box: the text it holds after. |
-| 4240 | 7 | `public boolean pressChip(String words)` | A chip pressed on the page, as the pointer would press it: the first button or label with exactly these words that can be pressed (a chip strip's Button is fired, a step chip's Label is clicked). |
-| 4249 | 5 | `public String chipWith(java.util.function.Predicate<String> test)` | The words of the first chip or step on the page that pass a test (its label), or null. |
-| 4256 | 4 | `private static javafx.scene.Node tableRow(javafx.scene.Node n)` | The row of a table that opens something and holds this, whose press is the row's (UX11); null for none. |
-| 4265 | 11 | `public int fundUnfold()` | Every foldable row of the fund's page clicked open, as the pointer would (a holding's bond issuer "▸ ...", the "and N more under ..." row, an activity line that groups): how many were opened. |
-| 4278 | 3 | `public void fundFoldsClosed()` | Every fold and row the fund has opened closed again (its page drawn on the next draw). |
-
-### the pictures, and how often they draw (lines 4282-4374)
+### THE MONEY SCREENS' HANDS (KP5, slice D): what KeptCheck's sections 55 to 68 reach that the slices' hands did not - the (lines 4149-4184)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4285 | 3 | `public static List<String> pictureKinds()` | The kinds of picture KeptCheck's section 64 watches. |
-| 4289 | 14 | `private static boolean isPicture(String kind, Node n)` |  |
-| 4305 | 7 | `public List<Pane> pictures(String kind)` | Every picture of a kind on the page now, in the page's order. |
-| 4322 | 18 | `public int repaints(Pane picture)` | How many times a picture has drawn itself since the bench first asked about it (0 at that first asking): a chart counts its frames (TimeChart.paints); a picture that clears its children and builds them again when it d... |
-| 4342 | 4 | `public static String figuresOf(Pane picture)` | What a bar was last told (RankBar): its figures, for comparing one month with the next; the picture's signature for any other. |
-| 4348 | 5 | `public static String layoutReason(Pane picture)` | Why a picture is waiting for a layout: itself, or which of its parts, and the figures it was last told. |
-| 4355 | 3 | `public static boolean layoutRequested(Pane picture)` | Whether a picture has asked to be laid out again (a bar told a figure that moved: RankBar.set). |
-| 4363 | 11 | `public static String pictureSignature(Node picture)` | What a picture and everything in it show now, a line a node: two pictures with the same lines draw the same. |
+| 4156 | 4 | `public ScrollPane pageScroller()` | The page's scroller (a Bank, Finances or fund page is a frame over a scroller), or null. |
+| 4162 | 3 | `public void bankPick(String chip)` | A chip of the Bank tab picked, as a click on it would: "Overview" or one of the six pages, at its top (BankScreen.pick). |
+| 4167 | 3 | `public void bankPickView(boolean statement)` | The Bank's Summary \| Statement switch picked, as a click on it would (BankScreen.pickView). |
+| 4172 | 3 | `public void financesPick(String area, String page)` | A chip of the Finances tab picked, as a click on it would: the area's page at its top (FinancesScreen.open, no anchor). |
+| 4180 | 4 | `public String financesSell(String kind, int term, double ask, boolean callable)` | Paper sold at home as the Borrow page's own button sells it (Borrowing.issue() of the quote it struck, at the default highest yield): what the booking said. |
 
-### the animations a month starts (lines 4375-4496)
+### the boxes, given the focus and pressed under (lines 4185-4290)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4378 | 8 | `public List<javafx.animation.Animation> pageAnimations()` | Every animation a kept draw has played (Kept.play) on a node of the page: the last on each node. |
-| 4388 | 4 | `public boolean animating()` | Whether any animation of the page is running. |
-| 4394 | 7 | `public int notAtRest()` | How many nodes of the page that were popped are not at rest (a scale other than 1). |
-| 4403 | 4 | `public Node bankProfitFigure()` | The PROFIT figure on the page (the Overview's scorecard, or a page's status strip): the node under the word, or null. |
-| 4408 | 5 | `private static boolean saysProfit(Node first)` |  |
-| 4415 | 5 | `public Pieces.SegmentBar bankGauge()` | The Overview's capital gauge: the bar in the card that opens "CAPITAL", or null. |
-| 4425 | 8 | `public boolean bankGaugeMoved()` | Whether the capital gauge would grow on the month that has just landed, by the screen's own reading: the measure that binds is the risk-weighted one, it is finite, and the ratio of the month before (the history's last... |
-| 4435 | 11 | `public double[] gaugeNumbers()` | The gauge's figure now, the risk-weighted ratio of the month before it (the history's second last), and the scale the bar is drawn on: for a failure to say what it saw. |
-| 4448 | 7 | `public List<Integer> bondIdsLasting()` | The numbers of the businesses' bonds outstanding, the ones that fall due last first (the largest first among those): books that outlast a long section. |
-| 4457 | 4 | `public String fundWorth()` | The fund's worth as the hero says it (the page's one 28-point figure), or null. |
-| 4463 | 3 | `public static String yieldText(Auction.Cap cap)` | The yield box's text for a cap, as a page built new shows it (CapChips.yieldText): 0.045 is "4.500" (KP2b). |
-| 4468 | 3 | `public static Auction.Cap yieldCapOf(String typed)` | The cap a typed yield names, as Enter in the yield box sets it (CapChips.fromWords, in per cent): "4.5" is the cap at 4.5% (KP2b). |
-| 4473 | 3 | `public Auction.Cap borrowCap()` | The highest yield Borrow's sale will take, as the page keeps it (KP2b). |
-| 4478 | 3 | `public void financesCapDefault()` | The highest yield the sale will take put back to what Borrow opens with (fair and the tail). |
-| 4483 | 7 | `public int paidLines()` | How many holdings the fund's page says paid something in the month just landed ("paid +D$26k this month"). |
-| 4492 | 4 | `public void forgetMoney()` | The Bank tab forgotten and the Finances tab forgotten, as another city opened would leave them. |
+| 4188 | 7 | `public List<javafx.scene.control.TextField> textFields()` | Every text field on the page, in the page's order. |
+| 4197 | 3 | `public javafx.scene.control.TextField yieldBox()` | The yield box of a cap's chips ("type a yield, 4.5": the rollover's on the hub, Borrow's at home) on the page now, or null. |
+| 4205 | 15 | `public static String boxFocus(javafx.scene.control.TextField box, String text) throws ReflectiveOperationException` | Words typed into a box and the box given the focus (see historyFilterFocus()): how it got it - "requestFocus" when the scene took it, "setFocused by reflection" when this scene has no window to give it, or why it coul... |
+| 4222 | 5 | `public static void boxBlur(javafx.scene.control.TextField box) throws ReflectiveOperationException` | The focus taken off a box, as another click would. |
+| 4229 | 3 | `public static Object[] boxState(javafx.scene.control.TextField box)` | A box: the node, its text, its caret and whether it has the focus. |
+| 4234 | 4 | `public static String boxType(javafx.scene.control.TextField box, String text)` | Text typed into a box as keys would, its listener running (outside a draw); the text it holds after. |
+| 4240 | 4 | `public static String boxSet(javafx.scene.control.TextField box, String text)` | Kept.text on a box: the text it holds after. |
+| 4249 | 7 | `public boolean pressChip(String words)` | A chip pressed on the page, as the pointer would press it: the first button or label with exactly these words that can be pressed (a chip strip's Button is fired, a step chip's Label is clicked). |
+| 4258 | 5 | `public String chipWith(java.util.function.Predicate<String> test)` | The words of the first chip or step on the page that pass a test (its label), or null. |
+| 4265 | 4 | `private static javafx.scene.Node tableRow(javafx.scene.Node n)` | The row of a table that opens something and holds this, whose press is the row's (UX11); null for none. |
+| 4274 | 11 | `public int fundUnfold()` | Every foldable row of the fund's page clicked open, as the pointer would (a holding's bond issuer "▸ ...", the "and N more under ..." row, an activity line that groups): how many were opened. |
+| 4287 | 3 | `public void fundFoldsClosed()` | Every fold and row the fund has opened closed again (its page drawn on the next draw). |
 
-### SECTORS (KP4): the list and a business's five pages, kept and built new, the hands on what reshapes them, the (lines 4497-4654)
+### the pictures, and how often they draw (lines 4291-4383)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4504 | 3 | `public Page sectors()` | The list the Sectors tab opens on: folded to its first row (Show more), nothing opened, the Summary view. |
-| 4512 | 14 | `public Page sectors(String name, String key, String page, boolean statement)` | The Sectors tab as a Page, as the screen draws it from its pool (the list when `key` is null, else the business and its page, in the Summary or the Statement view): it opens with nothing folded open or noted, the stat... |
-| 4528 | 3 | `public static List<String> sectorPages()` | The five pages of a business, in the strip's order. |
-| 4533 | 5 | `public static List<String> freightDivisions()` | Freight's divisions by the words on their chips: All, Haulage, Rail, Ports. |
-| 4540 | 6 | `public void sectorsOpen(String key, String page, boolean statement)` | The screen on the list (`key` null), or on a business's page in a view, as a card's click, a chip or the switch would put it (the next draw shows it). |
-| 4548 | 3 | `public void sectorsMore(boolean more)` | The list sorted by what the businesses kept (the old Show more: UX21 took the card's second row away) or by family (Show less). |
-| 4553 | 3 | `public void sectorsNothing(boolean open)` | The list sorted by what the businesses run at (the old open line for the businesses with nothing built: UX21 folds them by why) or by family. |
-| 4558 | 3 | `public static List<String> sectorsTops()` | The Sectors tab's three top pages by the words on their tabs (UX21 S8a): The economy, The list, The chain. |
-| 4563 | 3 | `public static List<String> sectorsOrders()` | The list's three orders by the words on their chips (UX21 S8a): By family, By what it kept, By what it runs at. |
-| 4568 | 3 | `public static List<String> sectorsChainViews()` | The chain's views by the words on their chips (UX21 S8a). |
-| 4573 | 3 | `public void sectorsShareBook(String key, boolean open)` | The order book behind the Investors page's ITS SHARE card (UX21 S5c: "Order book ▸") of a business unfolded or folded, as a click on its switch would; a business with no shares has none. |
-| 4578 | 4 | `public void sectorsTop(String top)` | The screen on a top page (by its tab's words), no business open, as a tab would put it; the next draw shows it. |
-| 4584 | 3 | `public void sectorsOrder(String word)` | The list in one of its orders (by the words on its chip: sectorsOrders()), as the chip would sort it. |
-| 4589 | 3 | `public void sectorsChainView(String view)` | The chain on one of its views (by the words on its chip: sectorsChainViews()). |
-| 4594 | 5 | `public void sectorsDivision(String label)` | Freight's Operations page on one of its divisions, by the words on its chip. |
-| 4604 | 9 | `public void sectorsFold(String kind, String key, boolean open)` | One of the pages' folds opened or closed: "every" (the fold of every line, on a business's Operations page), "foods" (the goods a column folds into one row, on the shops' and the kitchens'), "book" (the order book, on... |
-| 4615 | 6 | `public void sectorsNotes(String key, boolean open)` | Every note of a business's four statements opened or closed, as the toolbar's "open every note" would. |
-| 4623 | 3 | `public void sectorsNote(String key, String table, int note, boolean open)` | One note of one statement of a business opened or closed, as a click on its line would. |
-| 4633 | 15 | `public int sectorsNoteOf(String key)` | The first note of a business's income statement a click opens on lines this month, or 0 when none does: its line drawn (shown, and not nil in the statement's columns) and its note not empty, the statement's own test f... |
-| 4650 | 4 | `public void sectorsColumns(boolean change, boolean share)` | The statements' change and common-size columns on or off, as the toolbar's two chips would. |
+| 4294 | 3 | `public static List<String> pictureKinds()` | The kinds of picture KeptCheck's section 64 watches. |
+| 4298 | 14 | `private static boolean isPicture(String kind, Node n)` |  |
+| 4314 | 7 | `public List<Pane> pictures(String kind)` | Every picture of a kind on the page now, in the page's order. |
+| 4331 | 18 | `public int repaints(Pane picture)` | How many times a picture has drawn itself since the bench first asked about it (0 at that first asking): a chart counts its frames (TimeChart.paints); a picture that clears its children and builds them again when it d... |
+| 4351 | 4 | `public static String figuresOf(Pane picture)` | What a bar was last told (RankBar): its figures, for comparing one month with the next; the picture's signature for any other. |
+| 4357 | 5 | `public static String layoutReason(Pane picture)` | Why a picture is waiting for a layout: itself, or which of its parts, and the figures it was last told. |
+| 4364 | 3 | `public static boolean layoutRequested(Pane picture)` | Whether a picture has asked to be laid out again (a bar told a figure that moved: RankBar.set). |
+| 4372 | 11 | `public static String pictureSignature(Node picture)` | What a picture and everything in it show now, a line a node: two pictures with the same lines draw the same. |
 
-### UX21 S8b: a business's The books (lines 4655-4706)
+### the animations a month starts (lines 4384-4505)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4658 | 3 | `public void sectorsCashFold(String key, boolean open)` | A business's statement of cash flows unfolded from its bottom lines, or folded to them, as a click on its toggle would (the key SectorScreen.foldKey makes). |
-| 4663 | 4 | `public void sectorsDoor(String key, String name)` | A business's page opened by a name of today's five through the screen's real door (openSectorBooks): "Cash & debt" lands The books at its statement and its scroll lands there once the page is laid out. |
-| 4669 | 3 | `public String sectorsBooksAt()` | The statement a door landed The books at (null before one did), and the part of the page its scroll landed on (null before one has). |
-| 4673 | 3 | `public String sectorsBooksLanded()` |  |
-| 4678 | 3 | `public ScrollPane sectorsScroller()` | The open business's page scroller (null with none drawn). |
-| 4683 | 3 | `public Node sectorsBooksNode(String id)` | The node on the page with this id (a card of The books: "sector.books.cashflows"), or null. |
-| 4688 | 7 | `public static List<String> wordsUnder(Node root)` | Every word under a node, in the order it is laid out (a card's labels). |
-| 4697 | 4 | `public void showSectors()` | The Sectors tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 4703 | 3 | `public void forgetSectors()` | The Sectors tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+| 4387 | 8 | `public List<javafx.animation.Animation> pageAnimations()` | Every animation a kept draw has played (Kept.play) on a node of the page: the last on each node. |
+| 4397 | 4 | `public boolean animating()` | Whether any animation of the page is running. |
+| 4403 | 7 | `public int notAtRest()` | How many nodes of the page that were popped are not at rest (a scale other than 1). |
+| 4412 | 4 | `public Node bankProfitFigure()` | The PROFIT figure on the page (the Overview's scorecard, or a page's status strip): the node under the word, or null. |
+| 4417 | 5 | `private static boolean saysProfit(Node first)` |  |
+| 4424 | 5 | `public Pieces.SegmentBar bankGauge()` | The Overview's capital gauge: the bar in the card that opens "CAPITAL", or null. |
+| 4434 | 8 | `public boolean bankGaugeMoved()` | Whether the capital gauge would grow on the month that has just landed, by the screen's own reading: the measure that binds is the risk-weighted one, it is finite, and the ratio of the month before (the history's last... |
+| 4444 | 11 | `public double[] gaugeNumbers()` | The gauge's figure now, the risk-weighted ratio of the month before it (the history's second last), and the scale the bar is drawn on: for a failure to say what it saw. |
+| 4457 | 7 | `public List<Integer> bondIdsLasting()` | The numbers of the businesses' bonds outstanding, the ones that fall due last first (the largest first among those): books that outlast a long section. |
+| 4466 | 4 | `public String fundWorth()` | The fund's worth as the hero says it (the page's one 28-point figure), or null. |
+| 4472 | 3 | `public static String yieldText(Auction.Cap cap)` | The yield box's text for a cap, as a page built new shows it (CapChips.yieldText): 0.045 is "4.500" (KP2b). |
+| 4477 | 3 | `public static Auction.Cap yieldCapOf(String typed)` | The cap a typed yield names, as Enter in the yield box sets it (CapChips.fromWords, in per cent): "4.5" is the cap at 4.5% (KP2b). |
+| 4482 | 3 | `public Auction.Cap borrowCap()` | The highest yield Borrow's sale will take, as the page keeps it (KP2b). |
+| 4487 | 3 | `public void financesCapDefault()` | The highest yield the sale will take put back to what Borrow opens with (fair and the tail). |
+| 4492 | 7 | `public int paidLines()` | How many holdings the fund's page says paid something in the month just landed ("paid +D$26k this month"). |
+| 4501 | 4 | `public void forgetMoney()` | The Bank tab forgotten and the Finances tab forgotten, as another city opened would leave them. |
 
-### the pictures (lines 4707-4749)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4710 | 3 | `public Pane refineryPicture()` | The refinery's picture on the page, or null. |
-| 4715 | 3 | `public Pane industryPane()` | A materials industry's picture on the page, or null. |
-| 4720 | 3 | `public Pane housingPane()` | The landlords' homes picture on the page (REU1), or null. |
-| 4725 | 7 | `public List<Pane> legBars()` | Every leg's bar on the page. |
-| 4734 | 8 | `public static Object painted(Node picture)` | What a picture last painted, by identity (null before a first paint): another object only where the month's view moved or the width did. |
-| 4744 | 5 | `public static List<Node> partsOf(Pane picture)` | What a picture (or a bar) holds now, in its order. |
-
-### UX25: a sector's picture's hands (lines 4750-4780)
+### SECTORS (KP4): the list and a business's five pages, kept and built new, the hands on what reshapes them, the (lines 4506-4663)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4753 | 7 | `public List<Pane> sectorPanes()` | Every sector's picture on the page (SectorScreen.SectorPane: first on The month of a business with no other picture). |
-| 4762 | 3 | `public SankeyPane.Camera sectorCamera()` | The sector pictures' camera: the screen's one, on the business shown (UX24's Camera). |
-| 4767 | 3 | `public static ham.citybuildersim.IndustryPicture.Picture sectorPainted(Pane pane)` | What a sector's picture last painted (null before its first paint, or for another pane). |
-| 4772 | 3 | `public static double[] sectorView(Pane pane)` | A sector's picture's window, px: {width, height}. |
-| 4777 | 3 | `public static void sectorWheel(Pane pane, double x, double y, double factor)` | The wheel turned on a sector's picture at (x, y), zooming it by `factor`, as the pointer would. |
+| 4513 | 3 | `public Page sectors()` | The list the Sectors tab opens on: folded to its first row (Show more), nothing opened, the Summary view. |
+| 4521 | 14 | `public Page sectors(String name, String key, String page, boolean statement)` | The Sectors tab as a Page, as the screen draws it from its pool (the list when `key` is null, else the business and its page, in the Summary or the Statement view): it opens with nothing folded open or noted, the stat... |
+| 4537 | 3 | `public static List<String> sectorPages()` | The five pages of a business, in the strip's order. |
+| 4542 | 5 | `public static List<String> freightDivisions()` | Freight's divisions by the words on their chips: All, Haulage, Rail, Ports. |
+| 4549 | 6 | `public void sectorsOpen(String key, String page, boolean statement)` | The screen on the list (`key` null), or on a business's page in a view, as a card's click, a chip or the switch would put it (the next draw shows it). |
+| 4557 | 3 | `public void sectorsMore(boolean more)` | The list sorted by what the businesses kept (the old Show more: UX21 took the card's second row away) or by family (Show less). |
+| 4562 | 3 | `public void sectorsNothing(boolean open)` | The list sorted by what the businesses run at (the old open line for the businesses with nothing built: UX21 folds them by why) or by family. |
+| 4567 | 3 | `public static List<String> sectorsTops()` | The Sectors tab's three top pages by the words on their tabs (UX21 S8a): The economy, The list, The chain. |
+| 4572 | 3 | `public static List<String> sectorsOrders()` | The list's three orders by the words on their chips (UX21 S8a): By family, By what it kept, By what it runs at. |
+| 4577 | 3 | `public static List<String> sectorsChainViews()` | The chain's views by the words on their chips (UX21 S8a). |
+| 4582 | 3 | `public void sectorsShareBook(String key, boolean open)` | The order book behind the Investors page's ITS SHARE card (UX21 S5c: "Order book ▸") of a business unfolded or folded, as a click on its switch would; a business with no shares has none. |
+| 4587 | 4 | `public void sectorsTop(String top)` | The screen on a top page (by its tab's words), no business open, as a tab would put it; the next draw shows it. |
+| 4593 | 3 | `public void sectorsOrder(String word)` | The list in one of its orders (by the words on its chip: sectorsOrders()), as the chip would sort it. |
+| 4598 | 3 | `public void sectorsChainView(String view)` | The chain on one of its views (by the words on its chip: sectorsChainViews()). |
+| 4603 | 5 | `public void sectorsDivision(String label)` | Freight's Operations page on one of its divisions, by the words on its chip. |
+| 4613 | 9 | `public void sectorsFold(String kind, String key, boolean open)` | One of the pages' folds opened or closed: "every" (the fold of every line, on a business's Operations page), "foods" (the goods a column folds into one row, on the shops' and the kitchens'), "book" (the order book, on... |
+| 4624 | 6 | `public void sectorsNotes(String key, boolean open)` | Every note of a business's four statements opened or closed, as the toolbar's "open every note" would. |
+| 4632 | 3 | `public void sectorsNote(String key, String table, int note, boolean open)` | One note of one statement of a business opened or closed, as a click on its line would. |
+| 4642 | 15 | `public int sectorsNoteOf(String key)` | The first note of a business's income statement a click opens on lines this month, or 0 when none does: its line drawn (shown, and not nil in the statement's columns) and its note not empty, the statement's own test f... |
+| 4659 | 4 | `public void sectorsColumns(boolean change, boolean share)` | The statements' change and common-size columns on or off, as the toolbar's two chips would. |
 
-### UX24: the Sankey drawer's hands (lines 4781-5000)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4784 | 2 | **type** `public record SankeyTagOwnership(boolean condition, int[] graphics, int[] detached, boolean samePane, boole...` | An iconless first-column refund comes and goes while the sector icons stay put. |
-| 4787 | 33 | `public static SankeyTagOwnership sankeyTagOwnership() throws Exception` |  |
-| 4821 | 12 | `private static SankeyPane tagOwnershipPane(Kept.Pool pool, boolean returned)` |  |
-| 4834 | 8 | `private static boolean tagKeys(SankeyPane pane, boolean returned)` |  |
-| 4843 | 12 | `private static int[] tagGraphicOwners(Node node)` |  |
-| 4857 | 7 | `public List<Pane> sankeyPanes()` | Every Sankey drawn on the page (ui.SankeyPane: Trade's river, a business's Operations). |
-| 4866 | 9 | `public Page tradeRiverPage(String name)` | Trade's Overview with its month card on the river (UX22: The month is the Overview's card), as the card's chip would open it: at fit. |
-| 4877 | 4 | `public void tradeRiverChip()` | The river's chip on the Month page picked, as the pointer would (it fits the river, and the screen is shown again). |
-| 4883 | 3 | **type** `public record SankeyPresentation(int globes, int hatched, int unrelatedBoxes, int unrelatedLabels, int dimB...` | UX26's chain presentation must be opt-in on the shared drawer, including a pooled caller change. |
-| 4887 | 68 | `public static SankeyPresentation sankeyPresentation(Game game) throws Exception` |  |
-| 4956 | 13 | `private static SankeyPane presentationPlain(Kept.Pool pool, ham.citybuildersim.Sankey s, SankeyPane.Camera camera, java.util.fu...` |  |
-| 4970 | 8 | `private static boolean globePaint(SankeyPane pane, boolean hatch)` |  |
-| 4979 | 3 | `private static boolean allNodeOpacity(SankeyPane pane, double opacity)` |  |
-| 4983 | 11 | `private static boolean nodeLight(SankeyPane pane, java.util.Collection<ham.citybuildersim.Sankey.Link> links)` |  |
-| 4996 | 4 | `public static void sankeyClick(Pane sankey, String key, int clicks)` | A node's box on a Sankey clicked, once or twice, as the pointer would: a door opens, a double-click focuses. |
-
-### the count-up and the sweep (lines 5001-5096)
+### UX21 S8b: a business's The books (lines 4664-4715)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5004 | 5 | `public Label sectorsKept()` | The KEPT figure on the page now: the list's first cell, or the open business's. |
-| 5011 | 3 | `private static boolean isKept(Label l)` | Whether a label says KEPT, or "KEPT  ›" (the cell that is a door says its name and a chevron). |
-| 5016 | 4 | `private static boolean saysKept(Node first)` | Whether a cell's first node is its "KEPT" label, or the row that holds it beside an (i). |
-| 5022 | 11 | `public List<Label> sectorsCardFigures()` | The net income each card on the list shows, in the order the grid has them: its figure's label. |
-| 5039 | 17 | `public String[][] sectorsWords(String key)` | The words the figures read this month, from the model as the screen reads it, with last month's beside: {the list's KEPT, then the open business's KEPT}, each as {last month's, this month's}, and the cards' as {last, ... |
-| 5058 | 4 | `public static boolean counting(Node figure)` | Whether a count-up is running on a figure now (one was started and has not finished or been stopped). |
-| 5064 | 3 | `public static javafx.animation.Animation countOf(Node figure)` | The count-up last started on a figure: the animation object, or null. |
-| 5069 | 3 | `public boolean hasFall()` | Whether the page has an income waterfall. |
-| 5074 | 4 | `public javafx.animation.Animation fallGrowth()` | The growth last started on the page's income waterfall (a new month that animates starts one), or null. |
-| 5080 | 7 | `public javafx.animation.Animation ringSweep()` | The sweep last started on a ring of the page (the plant's), or null. |
-| 5089 | 7 | `public boolean hasRing()` | Whether the page has a ring with an arc to sweep (a plant that runs). |
+| 4667 | 3 | `public void sectorsCashFold(String key, boolean open)` | A business's statement of cash flows unfolded from its bottom lines, or folded to them, as a click on its toggle would (the key SectorScreen.foldKey makes). |
+| 4672 | 4 | `public void sectorsDoor(String key, String name)` | A business's page opened by a name of today's five through the screen's real door (openSectorBooks): "Cash & debt" lands The books at its statement and its scroll lands there once the page is laid out. |
+| 4678 | 3 | `public String sectorsBooksAt()` | The statement a door landed The books at (null before one did), and the part of the page its scroll landed on (null before one has). |
+| 4682 | 3 | `public String sectorsBooksLanded()` |  |
+| 4687 | 3 | `public ScrollPane sectorsScroller()` | The open business's page scroller (null with none drawn). |
+| 4692 | 3 | `public Node sectorsBooksNode(String id)` | The node on the page with this id (a card of The books: "sector.books.cashflows"), or null. |
+| 4697 | 7 | `public static List<String> wordsUnder(Node root)` | Every word under a node, in the order it is laid out (a card's labels). |
+| 4706 | 4 | `public void showSectors()` | The Sectors tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 4712 | 3 | `public void forgetSectors()` | The Sectors tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
 
-### the controls (the two dials of the oil reserve) (lines 5097-5301)
+### the pictures (lines 4716-4758)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5100 | 7 | `public List<javafx.scene.control.Slider> sliders()` | Every slider on the page, in the page's order: the oil reserve's FILL dial first, then its RELEASE dial. |
-| 5109 | 3 | `public double staged(String key)` | What a policy dial has staged under its key ("reserveFill", "reserveRelease"), or NaN when nothing is. |
-| 5114 | 3 | `public void unstage(String key)` | A policy dial's staged value dropped. |
-| 5125 | 3 | `public double[] passes() throws Exception` | The scene's CSS and layout, as a frame's pulse runs them (Scene.doCSSPass and doLayoutPass, which touch only what is dirty): {CSS ms, layout ms}. |
-| 5129 | 22 | `private static double[] passes(Scene sc, javafx.scene.Parent root) throws Exception` |  |
-| 5153 | 9 | `public int[] pixels()` | The page as pixels, ARGB, row by row: the menu column's snapshot, with its width and height first. |
-| 5169 | 5 | `public List<String> signature()` | The page as it is now, a line a node in the order its code made them: the node's class; its words; its inline style; the values code set on it (the styleable ones whose origin is code); whether it has a click, a hover... |
-| 5180 | 19 | `public List<String> shortRowsReshaped()` | WHO GOES SHORT's rows in the panel in the two shapes a month can draw them in - every kind at one share, a line each; the kinds parted, a bar each - kept from the one into the other and back, beside the same rows buil... |
-| 5201 | 5 | `public static List<String> signatureOf(Node root)` | Any node's signature as signature() writes a page's, a line a node, the node first (KMW1's pages, KeptSizesBench). |
-| 5213 | 3 | `private static void sign(Node n, String path, List<String> out)` |  |
-| 5222 | 30 | `private static void sign(Node n, String path, List<String> out, boolean unlaid)` | One node and what is under it. |
-| 5259 | 12 | `private static String codeSet(Styleable n)` | Every styleable value a node has now, by property, where it is not the property's initial value: what code set and what its style made of it, both pages styled and laid out alike. |
-| 5273 | 11 | `private static String shape(Node n)` | A shape's own geometry, which no style sets. |
-| 5286 | 15 | `private static String pathOf(javafx.scene.shape.Path p)` | A path's elements as figures: each element's kind and its end point (and a curve's controls). |
+| 4719 | 3 | `public Pane refineryPicture()` | The refinery's picture on the page, or null. |
+| 4724 | 3 | `public Pane industryPane()` | A materials industry's picture on the page, or null. |
+| 4729 | 3 | `public Pane housingPane()` | The landlords' homes picture on the page (REU1), or null. |
+| 4734 | 7 | `public List<Pane> legBars()` | Every leg's bar on the page. |
+| 4743 | 8 | `public static Object painted(Node picture)` | What a picture last painted, by identity (null before a first paint): another object only where the month's view moved or the width did. |
+| 4753 | 5 | `public static List<Node> partsOf(Pane picture)` | What a picture (or a bar) holds now, in its order. |
 
-### TRADE & THE WORLD (KP6, slice B): the six pages and a nation's page behind Partners, kept and built new, the hands on (lines 5302-5463)
+### UX25: a sector's picture's hands (lines 4759-4789)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5309 | 3 | `public Page trade()` | The Trade tab on its Overview: nothing folded open, the steps, goods rather than businesses, the exchange buying and asking nothing. |
-| 5317 | 16 | `public Page trade(String name, String page)` | The Trade tab as a Page, as the screen draws it from its pool: the page `page` names (one of tradePages()), and on Partners the nation tradeNationPick() names - it opens with nothing folded open, the steps, goods, the... |
-| 5335 | 8 | `public Page tradeNation(String name, int nation)` | A nation's page behind Partners (the number from 1: tradePartners() names some), as the table's link would open it. |
-| 5345 | 3 | `public static List<String> tradePages()` | The four pages, in the strip's order (UX22; six until then). |
-| 5350 | 9 | `public static List<String> tradeFolds(String page)` | The keys of the "details" folds and "more" lines a page of the tab has, outermost first (a fold inside a fold needs the one it is in open). |
-| 5361 | 3 | `public static String tradeNationFold(int nation)` | The key of the fold of the rest of a nation's goods on its page. |
-| 5366 | 6 | `public void tradeOpen(String page)` | The screen on a page, as a chip would put it (the next draw shows it): a nation's page only by tradeNationPick(). |
-| 5374 | 5 | `public void tradeNationPick(int nation)` | The screen on a nation's page behind Partners, as a row's link would put it (the next draw shows it); 0 is the table. |
-| 5381 | 6 | `public List<Integer> tradePartners(int limit)` | The nations the month's table ranks first, at most `limit`, by number: the ones a row, a strip card or a link opens. |
-| 5389 | 6 | `public List<ham.citybuildersim.Good> tradeGoods()` | The goods the Partners board offers, those the city sold first. |
-| 5397 | 3 | `public void tradeGood(ham.citybuildersim.Good good)` | The Partners board of a good, as its chip would pick it. |
-| 5402 | 3 | `public void tradeSpan(boolean year)` | The Partners table of the year so far or of the month, as its chip would pick it. |
-| 5407 | 3 | `public void tradeLine(String key, boolean open)` | A fold, or a "more" line, opened or closed by its key, as a click on it would. |
-| 5412 | 3 | `public void tradeRiver(boolean river)` | The Month page on the river or on the steps, as its chip would put it. |
-| 5417 | 3 | `public void tradeByBusiness(boolean business)` | What we trade by business or by good, as its chip would put it. |
-| 5422 | 8 | `public void tradeBuying(boolean buying)` | The exchange buying or selling, as its toggle would put it (an ask the other way cleared). |
-| 5432 | 3 | `public void tradeAsk(double thousands)` | The exchange asked for this much (thousands of the city's money; the card keeps it to what there is to deal). |
-| 5437 | 4 | `public String[] tradePastBound()` | The words of the exchange's warning past the bound for the ask now made - title, line, what is behind its (i) - or null under the bound (XI2; pure). |
-| 5443 | 3 | `public void tradeMoney(String code)` | The exchange dealing in one of the eight moneys by its code (null: the mix when buying, the largest holding when selling). |
-| 5448 | 4 | `public void tradeDoor(String page, String target)` | A door of the tab to a page and a card on it (TradeScreen.open(page, target)): the real open, which draws the screen through its show method. |
-| 5454 | 4 | `public void showTrade()` | The Trade tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 5460 | 3 | `public void forgetTrade()` | The Trade tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+| 4762 | 7 | `public List<Pane> sectorPanes()` | Every sector's picture on the page (SectorScreen.SectorPane: first on The month of a business with no other picture). |
+| 4771 | 3 | `public SankeyPane.Camera sectorCamera()` | The sector pictures' camera: the screen's one, on the business shown (UX24's Camera). |
+| 4776 | 3 | `public static ham.citybuildersim.IndustryPicture.Picture sectorPainted(Pane pane)` | What a sector's picture last painted (null before its first paint, or for another pane). |
+| 4781 | 3 | `public static double[] sectorView(Pane pane)` | A sector's picture's window, px: {width, height}. |
+| 4786 | 3 | `public static void sectorWheel(Pane pane, double x, double y, double factor)` | The wheel turned on a sector's picture at (x, y), zooming it by `factor`, as the pointer would. |
 
-### THE GOVERNMENT TAB (KP6, slice A): its four pages, kept and built new, the hands on what reshapes them (a page picked, a (lines 5464-5543)
+### UX24: the Sankey drawer's hands (lines 4790-5009)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5470 | 3 | `public Page government()` | The Government tab on its Overview: nothing folded open, no line opened. |
-| 5478 | 8 | `public Page government(String name, String page)` | The Government tab as a Page, as the screen draws it from its pool, on the page `page` names (its first page when null): it opens with nothing folded open and no line opened. |
-| 5488 | 3 | `public static List<String> governmentPages()` | The tab's four pages, in the chip strip's order. |
-| 5493 | 3 | `public static List<String> governmentFolds()` | The keys of the folds the pages hold: the treasury's month, the paper, the bridge's two columns' "N more", and (UX10) the claims and the three ways of giving back (UX20: the output's months recorded left with Output). |
-| 5498 | 9 | `public static List<String> governmentLines(String page)` | The lines of Revenue or Spending that open into who pays (the other pages have none). |
-| 5509 | 3 | `public void governmentOpen(String page)` | The screen on the page `page` names, as a chip would put it (the next draw shows it). |
-| 5514 | 3 | `public void governmentFold(String key, boolean open)` | A fold ("details" or a bridge column's "N more"), by its key, opened or closed, as a click on it would. |
-| 5519 | 3 | `public void governmentLine(String page, String line, boolean open)` | A line of Revenue or Spending opened or closed into who pays, by its name, as a click on its row would. |
-| 5524 | 3 | `public void governmentPick(String page)` | A chip of the Government tab picked, as a click on it would: the page, at its top (GovernmentScreen.open, no line). |
-| 5529 | 3 | `public void governmentDoor(String page, String line)` | A door of the tab used, as its click would: the page opened with `line` opened and scrolled to (a budget line's name, or the Overview's BRIDGE or BALANCE). |
-| 5534 | 4 | `public void showGovernment()` | The Government tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 5540 | 3 | `public void forgetGovernment()` | The Government tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+| 4793 | 2 | **type** `public record SankeyTagOwnership(boolean condition, int[] graphics, int[] detached, boolean samePane, boole...` | An iconless first-column refund comes and goes while the sector icons stay put. |
+| 4796 | 33 | `public static SankeyTagOwnership sankeyTagOwnership() throws Exception` |  |
+| 4830 | 12 | `private static SankeyPane tagOwnershipPane(Kept.Pool pool, boolean returned)` |  |
+| 4843 | 8 | `private static boolean tagKeys(SankeyPane pane, boolean returned)` |  |
+| 4852 | 12 | `private static int[] tagGraphicOwners(Node node)` |  |
+| 4866 | 7 | `public List<Pane> sankeyPanes()` | Every Sankey drawn on the page (ui.SankeyPane: Trade's river, a business's Operations). |
+| 4875 | 9 | `public Page tradeRiverPage(String name)` | Trade's Overview with its month card on the river (UX22: The month is the Overview's card), as the card's chip would open it: at fit. |
+| 4886 | 4 | `public void tradeRiverChip()` | The river's chip on the Month page picked, as the pointer would (it fits the river, and the screen is shown again). |
+| 4892 | 3 | **type** `public record SankeyPresentation(int globes, int hatched, int unrelatedBoxes, int unrelatedLabels, int dimB...` | UX26's chain presentation must be opt-in on the shared drawer, including a pooled caller change. |
+| 4896 | 68 | `public static SankeyPresentation sankeyPresentation(Game game) throws Exception` |  |
+| 4965 | 13 | `private static SankeyPane presentationPlain(Kept.Pool pool, ham.citybuildersim.Sankey s, SankeyPane.Camera camera, java.util.fu...` |  |
+| 4979 | 8 | `private static boolean globePaint(SankeyPane pane, boolean hatch)` |  |
+| 4988 | 3 | `private static boolean allNodeOpacity(SankeyPane pane, double opacity)` |  |
+| 4992 | 11 | `private static boolean nodeLight(SankeyPane pane, java.util.Collection<ham.citybuildersim.Sankey.Link> links)` |  |
+| 5005 | 4 | `public static void sankeyClick(Pane sankey, String key, int clicks)` | A node's box on a Sankey clicked, once or twice, as the pointer would: a door opens, a double-click focuses. |
 
-### UX20 (H-K2): SECTORS' THE ECONOMY, and the hands that hold the redone Government pages and The economy through a month (lines 5544-5599)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5553 | 15 | `public Page economy(String name)` | Sectors' The economy (UX20: it was Government's Output) as a Page, as the first chip of the Sectors row puts it: no business open, drawn from the Sectors screen's pool in the panel's form ("panel/economy") or Wide's (... |
-| 5570 | 5 | `public static List<String> governmentAllFolds()` | Every fold the three Government pages hold: governmentFolds() and the Overview's "the bridge, line by line" ("bridge lines"), which it leaves out. |
-| 5577 | 3 | `public ScrollPane shownScroller()` | The scroller of the page on show, whichever screen drew it (servicesScroller() reads the window's page, not Services'): Government's, Sectors' The economy, either form. |
-| 5582 | 3 | `public java.util.Map<String, Node> shownParts()` | The parts of the page on show, by name and in the page's order (servicesParts() reads the window's page, not Services'): what a card or group is called by its first words. |
-| 5587 | 7 | `public List<Node> shownCharts()` | The time charts on the page on show (the rolling year of The economy, wide only), in the page's order. |
-| 5596 | 3 | `public void governmentFlowFit()` | The Overview's flow looked at from fit (the camera is the screen's, held by a month; a page's first look starts there). |
-
-### POLICY AND ZONING (KP6, slice C): the hub and every page of the five areas, kept and built new, the hands on what res... (lines 5600-5812)
+### the count-up and the sweep (lines 5010-5105)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5606 | 3 | `public Page policy()` | The Policy tab on its hub: nothing opened, nothing staged. |
-| 5615 | 3 | `public Page policy(String name, String area, String page)` | The Policy tab as a Page, as the screen draws it from its pool (the hub when `area` is null, else the area and the page `page` names, or the area's first page when `page` is null; a zone's page of Zoning is "zone:" an... |
-| 5623 | 10 | `public Page policy(String name, String area, String page, String[] open)` | ...with the lines `open` opened after it (a fold, or Taxes' "taxes:unlinked", which draws a dial each for the three income rates). |
-| 5635 | 10 | `public static List<String[]> policyPages()` | Every fixed page of the five areas as {area, page}, in the tabs' order, then those of the old doors (Money's one: Zoning left for the land office with UX21, see landZoning()). |
-| 5647 | 3 | `public static String[] policyHomeOf(String area, String page)` | The area and page an old door's names stand for now (PolicyScreen.homeOf): Research's Funding is Research's one page. |
-| 5652 | 3 | `public static String policyZonePage(String sector)` | The page of the zone of a sector, as the area's tabs name it. |
-| 5657 | 3 | `public static List<String> policySectors()` | Every sector's key, in the registry's order: each has a zone's page, zoned or not. |
-| 5662 | 6 | `public void policyOpen(String area, String page)` | Policy on an area and page (`area` null: the hub), as a door or a tab would put it; the staged set dropped (the next draw shows it). |
-| 5670 | 5 | `public void policyPick(String area, String page)` | A door of the tab pressed (PolicyScreen.open): the area and page at their top, through the real show method. |
-| 5677 | 5 | `public void policyPickHub()` | The hub's door pressed (PolicyScreen.openHub). |
-| 5684 | 3 | `public void policyLine(String key, boolean open)` | A fold, a payer's own dial, a course's own price or the folded zero payers (by its key) opened or closed, as a click on it would. |
-| 5689 | 3 | `public java.util.Set<String> policyLines()` | The keys of the lines open now: what a page's folds hold. |
-| 5694 | 3 | `public void policyStage(String key, double value)` | A change staged under a lever's key, as a release on its dial stages it (the next draw shows it). |
-| 5699 | 3 | `public void policyUnstage(String key)` | A staged change taken back, as the tray's × does. |
-| 5704 | 3 | `public void policyDrop()` | Everything staged dropped, as "Discard" or "Leave it as it is" does. |
-| 5709 | 3 | `public java.util.Map<String, Double> policyStaged()` | What is staged now, by key, in the order it was staged. |
-| 5714 | 3 | `public List<String> policyLevers()` | The keys of the dials the page on show has registered, in the order drawn: what the tray can name and apply. |
-| 5719 | 4 | `public Node policyTray()` | The tray under the page, or null with nothing staged to show: the page's third top node. |
-| 5725 | 7 | `public List<javafx.scene.control.Slider> policySliders()` | Every slider on the page, in the page's order (the dials': the first is the first card's). |
-| 5734 | 7 | `public javafx.scene.control.Slider researchSlider(String leverKey)` | The slider of a research lever's line (a field's grant or prize, by the key it is staged under: researchGrantKey, researchPrizeKey), or null where the page draws none. |
-| 5743 | 7 | `public List<String> researchLeverLines()` | The research lever lines the page draws (a field's grant and prize), by the key each is staged under, in the order drawn: a field has them only where a problem is in reach or one is set. |
-| 5752 | 7 | `public int policyArrows()` | How many "→" arrows the page shows: one a dial card's effect that has moved, so a card drawn at its thumb shows its after. |
-| 5761 | 7 | `public List<VBox> policyDoors()` | The cards of the page that are doors - a card's ground, a hand and a click: the hub's area cards, a tax's card on Taxes (KP2b); not the vitals strip's cells (Pieces.limitCell), which have no ground. |
-| 5770 | 3 | `public static String strictLine(Game g, double thumb)` | What HOW STRICT's line says for a thumb at a place on the dial (KP2b): the words under the dial at that step, as the screen's own function makes them. |
-| 5775 | 3 | `public boolean pageSays(String words)` | Whether a label on the page says exactly these words (KP2b). |
-| 5780 | 3 | `public static String policyZoneTaxKey(ham.citybuildersim.Zoning.Tax tax, String sector)` | The key a zone's tax dial stages under, as Policy's Taxes rows have it: the same dial, the sector's own offset (KP2b). |
-| 5785 | 4 | `public boolean policyZone(String sector, double share)` | A sector zoned through the model (a share of the dry ground, at the going price), as the zone's page applies it; false while zoning is shut. |
-| 5791 | 3 | `public void policyUnzone(String sector)` | A zone taken off through the model. |
-| 5796 | 5 | `public List<String> policyZoned()` | The sectors with a zone now. |
-| 5803 | 4 | `public void showPolicy()` | The Policy tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 5809 | 3 | `public void forgetPolicy()` | The Policy tab forgotten, as another city opened would leave it: nothing kept. |
+| 5013 | 5 | `public Label sectorsKept()` | The KEPT figure on the page now: the list's first cell, or the open business's. |
+| 5020 | 3 | `private static boolean isKept(Label l)` | Whether a label says KEPT, or "KEPT  ›" (the cell that is a door says its name and a chevron). |
+| 5025 | 4 | `private static boolean saysKept(Node first)` | Whether a cell's first node is its "KEPT" label, or the row that holds it beside an (i). |
+| 5031 | 11 | `public List<Label> sectorsCardFigures()` | The net income each card on the list shows, in the order the grid has them: its figure's label. |
+| 5048 | 17 | `public String[][] sectorsWords(String key)` | The words the figures read this month, from the model as the screen reads it, with last month's beside: {the list's KEPT, then the open business's KEPT}, each as {last month's, this month's}, and the cards' as {last, ... |
+| 5067 | 4 | `public static boolean counting(Node figure)` | Whether a count-up is running on a figure now (one was started and has not finished or been stopped). |
+| 5073 | 3 | `public static javafx.animation.Animation countOf(Node figure)` | The count-up last started on a figure: the animation object, or null. |
+| 5078 | 3 | `public boolean hasFall()` | Whether the page has an income waterfall. |
+| 5083 | 4 | `public javafx.animation.Animation fallGrowth()` | The growth last started on the page's income waterfall (a new month that animates starts one), or null. |
+| 5089 | 7 | `public javafx.animation.Animation ringSweep()` | The sweep last started on a ring of the page (the plant's), or null. |
+| 5098 | 7 | `public boolean hasRing()` | Whether the page has a ring with an arc to sweep (a plant that runs). |
 
-### THE RESEARCH AREA AND CITY HISTORY'S FLAGS (R5, slice B1): the pure helpers the Found page and the History flags are ... (lines 5813-5817)
-
-### the Overview, Funding and the schools' lines (R3b, slice B) (lines 5818-5961)
+### the controls (the two dials of the oil reserve) (lines 5106-5310)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5821 | 3 | `public static String researchGrantKey(ham.citybuildersim.ResearchCatalog.Field f)` | The key a field's grant is staged under on Policy > Research > Funding. |
-| 5826 | 3 | `public static String researchPrizeKey(ham.citybuildersim.ResearchCatalog.Field f)` | ...and its prize. |
-| 5831 | 3 | `public static String researchPostsWords(List<ham.citybuildersim.ResearchView.SchoolPosts> posts)` | What a kind of school's card says of the research posts it carries (ResearchScreen.postsWords()), or null for none. |
-| 5836 | 3 | `public static String researchFindsWords(ham.citybuildersim.ResearchView.FieldReach r)` | What a field's head says of its finds under its schools (ResearchScreen.findsWords()): "2 found here, 8 from abroad". |
-| 5841 | 3 | `public static boolean researchDrawsLevers(ham.citybuildersim.ResearchView.FieldReach r, ham.citybuildersim.ResearchView.Funding...` | Whether the page draws a field's prize and grant lines (ResearchScreen.drawsLevers()): a problem in reach, or a lever set. |
-| 5846 | 3 | `public static String researchGrantSub(ham.citybuildersim.ResearchView.Funding fu)` | The line under a field's grant dial where a school hosts the field (ResearchScreen.grantSub()). |
-| 5851 | 3 | `public static String researchPrizeSub(ham.citybuildersim.ResearchView.Funding fu, boolean researching)` | The line under a field's prize dial where no lab's threshold is marked on it (ResearchScreen.prizeSub()). |
-| 5856 | 3 | `public static String researchSay(ham.citybuildersim.ResearchView.Card card)` | The sentence a Funding card ends in for this read of the field (ResearchScreen.sayWords()). |
-| 5861 | 9 | `public boolean policyDoorClick(String title)` | A door card of the page (policyDoors()) that has a label with these words, clicked as a press on it would: false if there is none. |
-| 5872 | 4 | `public String policyWhere()` | Where Policy is: the area and page the screen has open, "Research/Overview" (the hub: "/"). |
-| 5878 | 3 | `public void policyApplyStaged()` | Everything staged applied through the tray's own path (PolicyScreen.applyStaged()), as Apply does; the next draw shows it. |
-| 5883 | 5 | `public List<String> policyTrayWords()` | The tray's chips as the tray words them ("Engineering grant $1.2M → $1.4M"), in the order staged. |
-| 5890 | 3 | `public static List<String> governmentSpendingNames()` | The names of the lines of the Government tab's Spending list, in order (GovernmentScreen.spendingNames()). |
-| 5895 | 3 | `public List<Double> governmentSpendingAmounts()` | The amounts of those lines in this month's accounts, in the same order (GovernmentScreen.spendingAmounts()). |
-| 5900 | 3 | `public static String[] governmentPlace(String line)` | Where a budget line of the Government tab is decided on Policy, {area, page}, or null (GovernmentScreen.policyPlace()). |
-| 5905 | 3 | `public static int[] researchLevels(int[] months, int first, int last, double plotWidth)` | How high each dot of a timeline row stands (ResearchScreen.levels()) for the months given, at the width a plot is given: the dot and its gap are the screen's. |
-| 5910 | 3 | `public static double researchSlot()` | What two dots must be apart not to stack, in pixels (the dot and its gap). |
-| 5915 | 3 | `public static int[] researchTicks(int first, int last, double plotWidth)` | The months the timeline's year ticks stand at (ResearchScreen.yearTicks()), and the least width between two of them. |
-| 5920 | 3 | `public static double researchTickRoom()` | The least width between two year ticks of the timeline, in pixels. |
-| 5925 | 3 | `public static double researchX(int month, int first, int last, double plotWidth)` | Where a month stands across a plot (ResearchScreen.xOf()). |
-| 5930 | 11 | `public List<double[]> researchDots()` | Every dot of the Found page's timeline, in the order drawn: {its left, top, width and height in its pane, then the pane's width and height}. |
-| 5943 | 3 | `public static String flagCounts(int decisions, int discoveries)` | A flag's head counts, decisions and discoveries apart (TimeChart.flagCounts()). |
-| 5948 | 3 | `public static String flagColour(String kind)` | The colour a flag of this kind is drawn in (TimeChart.flagColour()). |
-| 5953 | 3 | `public static List<ham.citybuildersim.DecisionLog.Entry> decisionsInView(List<ham.citybuildersim.ChartModel.Flag> flags, int fr...` | The decisions of a window of flags, newest first, a discovery's left out (HistoryScreen.decisionsInView()). |
-| 5958 | 3 | `public static int decisionsIn(ham.citybuildersim.ChartModel.Flag flag)` | How many decisions a flag holds, its discoveries left out (HistoryScreen.decisionsIn()). |
+| 5109 | 7 | `public List<javafx.scene.control.Slider> sliders()` | Every slider on the page, in the page's order: the oil reserve's FILL dial first, then its RELEASE dial. |
+| 5118 | 3 | `public double staged(String key)` | What a policy dial has staged under its key ("reserveFill", "reserveRelease"), or NaN when nothing is. |
+| 5123 | 3 | `public void unstage(String key)` | A policy dial's staged value dropped. |
+| 5134 | 3 | `public double[] passes() throws Exception` | The scene's CSS and layout, as a frame's pulse runs them (Scene.doCSSPass and doLayoutPass, which touch only what is dirty): {CSS ms, layout ms}. |
+| 5138 | 22 | `private static double[] passes(Scene sc, javafx.scene.Parent root) throws Exception` |  |
+| 5162 | 9 | `public int[] pixels()` | The page as pixels, ARGB, row by row: the menu column's snapshot, with its width and height first. |
+| 5178 | 5 | `public List<String> signature()` | The page as it is now, a line a node in the order its code made them: the node's class; its words; its inline style; the values code set on it (the styleable ones whose origin is code); whether it has a click, a hover... |
+| 5189 | 19 | `public List<String> shortRowsReshaped()` | WHO GOES SHORT's rows in the panel in the two shapes a month can draw them in - every kind at one share, a line each; the kinds parted, a bar each - kept from the one into the other and back, beside the same rows buil... |
+| 5210 | 5 | `public static List<String> signatureOf(Node root)` | Any node's signature as signature() writes a page's, a line a node, the node first (KMW1's pages, KeptSizesBench). |
+| 5222 | 3 | `private static void sign(Node n, String path, List<String> out)` |  |
+| 5231 | 30 | `private static void sign(Node n, String path, List<String> out, boolean unlaid)` | One node and what is under it. |
+| 5268 | 12 | `private static String codeSet(Styleable n)` | Every styleable value a node has now, by property, where it is not the property's initial value: what code set and what its style made of it, both pages styled and laid out alike. |
+| 5282 | 11 | `private static String shape(Node n)` | A shape's own geometry, which no style sets. |
+| 5295 | 15 | `private static String pathOf(javafx.scene.shape.Path p)` | A path's elements as figures: each element's kind and its end point (and a curve's controls). |
 
-### THE HANDS THE KP6 HARNESS ADDS (KP6, slice D): what Trade counts up, and the width of its charts (lines 5962-6052)
+### TRADE & THE WORLD (KP6, slice B): the six pages and a nation's page behind Partners, kept and built new, the hands on (lines 5311-5472)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5967 | 7 | `private static String headOf(VBox cell)` | The head word of a limit cell (Pieces.limitCell): its first child's words, whether that is a label or a row that starts with one. |
-| 5976 | 8 | `public List<Label> tradeFigures()` | The two figures of Trade's strip that count up from last month's when a month lands: SOLD ABROAD's and BOUGHT ABROAD's, in that order (empty when the page has no such cells). |
-| 5989 | 13 | `public String[][] tradeWords()` | The words the strip's two counted figures read, from the model as the screen reads them (TradeScreen.countFrom): {SOLD ABROAD, BOUGHT ABROAD}, each {last month's, this month's}; last month's is null while History hold... |
-| 6004 | 7 | `public List<Pieces.MirrorRows> tradeBars()` | The mirror-row pictures on the page (the bars of what the city bought and sold abroad), in the page's order: the ones that grow out of their axis when a month lands. |
-| 6013 | 8 | `public java.util.Map<Node, Tooltip> tooltips()` | Every tooltip on the page by the node that carries it, by identity: Kept.tip keeps a node's own tooltip from draw to draw, Tooltip.install on a draw's node makes a new one each time. |
-| 6023 | 5 | `public java.util.Set<Node> nodesOnPage()` | Every node on the page, by identity. |
-| 6030 | 7 | `public List<String> policyPayers(String tax)` | The keys of a tax's payers that show a row with a dial of their own (a payer's fold is "payer:" and its key), in the ranking's order: the first is the row at the top. |
-| 6039 | 4 | `public String[] hunger()` | What WHO GOES WITHOUT (Pieces.whoGoesWithout) says now: {its figure's words, whether the door to the shops is "drawn" or "not drawn"}. |
-| 6045 | 7 | `public List<double[]> chartWidths()` | Every time chart on the page with the width of the box it sits in: {the chart's width, the box's width}, in the page's order. |
+| 5318 | 3 | `public Page trade()` | The Trade tab on its Overview: nothing folded open, the steps, goods rather than businesses, the exchange buying and asking nothing. |
+| 5326 | 16 | `public Page trade(String name, String page)` | The Trade tab as a Page, as the screen draws it from its pool: the page `page` names (one of tradePages()), and on Partners the nation tradeNationPick() names - it opens with nothing folded open, the steps, goods, the... |
+| 5344 | 8 | `public Page tradeNation(String name, int nation)` | A nation's page behind Partners (the number from 1: tradePartners() names some), as the table's link would open it. |
+| 5354 | 3 | `public static List<String> tradePages()` | The four pages, in the strip's order (UX22; six until then). |
+| 5359 | 9 | `public static List<String> tradeFolds(String page)` | The keys of the "details" folds and "more" lines a page of the tab has, outermost first (a fold inside a fold needs the one it is in open). |
+| 5370 | 3 | `public static String tradeNationFold(int nation)` | The key of the fold of the rest of a nation's goods on its page. |
+| 5375 | 6 | `public void tradeOpen(String page)` | The screen on a page, as a chip would put it (the next draw shows it): a nation's page only by tradeNationPick(). |
+| 5383 | 5 | `public void tradeNationPick(int nation)` | The screen on a nation's page behind Partners, as a row's link would put it (the next draw shows it); 0 is the table. |
+| 5390 | 6 | `public List<Integer> tradePartners(int limit)` | The nations the month's table ranks first, at most `limit`, by number: the ones a row, a strip card or a link opens. |
+| 5398 | 6 | `public List<ham.citybuildersim.Good> tradeGoods()` | The goods the Partners board offers, those the city sold first. |
+| 5406 | 3 | `public void tradeGood(ham.citybuildersim.Good good)` | The Partners board of a good, as its chip would pick it. |
+| 5411 | 3 | `public void tradeSpan(boolean year)` | The Partners table of the year so far or of the month, as its chip would pick it. |
+| 5416 | 3 | `public void tradeLine(String key, boolean open)` | A fold, or a "more" line, opened or closed by its key, as a click on it would. |
+| 5421 | 3 | `public void tradeRiver(boolean river)` | The Month page on the river or on the steps, as its chip would put it. |
+| 5426 | 3 | `public void tradeByBusiness(boolean business)` | What we trade by business or by good, as its chip would put it. |
+| 5431 | 8 | `public void tradeBuying(boolean buying)` | The exchange buying or selling, as its toggle would put it (an ask the other way cleared). |
+| 5441 | 3 | `public void tradeAsk(double thousands)` | The exchange asked for this much (thousands of the city's money; the card keeps it to what there is to deal). |
+| 5446 | 4 | `public String[] tradePastBound()` | The words of the exchange's warning past the bound for the ask now made - title, line, what is behind its (i) - or null under the bound (XI2; pure). |
+| 5452 | 3 | `public void tradeMoney(String code)` | The exchange dealing in one of the eight moneys by its code (null: the mix when buying, the largest holding when selling). |
+| 5457 | 4 | `public void tradeDoor(String page, String target)` | A door of the tab to a page and a card on it (TradeScreen.open(page, target)): the real open, which draws the screen through its show method. |
+| 5463 | 4 | `public void showTrade()` | The Trade tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 5469 | 3 | `public void forgetTrade()` | The Trade tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
 
-### THE CLOCK ON EVERY RAIL SCREEN (KP7, slice D): the window's count of screens rebuilt in place, what the clock does after (lines 6053-6361)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6059 | 3 | `public int rebuiltInPlace()` | How many draws rebuilt the screen on show in place - the same screen drawn again with its page emptied - since the window was made (UserInterface.rebuiltInPlace). |
-| 6064 | 3 | `public void clockRedraw()` | What the clock does after a month lands: the screen on show drawn again by its own redraw (UserInterface.redraw(), the call the clock's drawPaced() makes). |
-| 6069 | 3 | `public String screenShowing()` | The name the screen on show gives the window: the one its show method passes to clearMenu() or keepMenu(). |
-| 6078 | 11 | `public int[] rebuildProbe()` | The condition that moves rebuiltInPlace, caused: a page drawn the old way (clearMenu() and a page put in the menu column) twice under one name, then People shown through its real show method, an arrival from that name. |
-| 6091 | 20 | `private Kept.Pool poolOnShow()` | The pool of the screen on show, by the name it gives the window, or null for a screen this does not know (a page drawn the old way, a menu). |
-| 6116 | 4 | `public int[] drawnOnShow()` | The nodes the last kept draw of the screen on show made new and handed back: {made, kept}, or null where the screen on show draws through no pool this knows. |
-| 6122 | 4 | `public void showLand()` | The land office shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 6128 | 4 | `public void showServices()` | The Services tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 6134 | 6 | `public Page withHome(Page p, String name, Runnable more)` | The page `p` under a name of the harness's own, with `more` run after its home as well: the harness's state on top of what the page opens on (a cell open, the measures column unfolded). |
-| 6146 | 20 | `private String hoverLook(java.util.function.Supplier<Node> target, Runnable redraw) throws Exception` | The pointer put over the node `target` finds, the page drawn kept again (`redraw`), and the node looked at; then the pointer taken off and the page drawn again (the same as hoverKept(), for a node the kinds there do n... |
-| 6174 | 29 | `public int[] canvasPixels()` | The page's canvases as one picture, in the order the page holds them, one under another ({width, height, then the pixels}, KeptCheck.alike()'s form; the empty part of a narrower canvas's row is nought): what no signat... |
-| 6205 | 4 | `private Node rankingsLine()` | The first measure line on the Rankings tab's measures column that is not the one shown (the shown one is lit and has no hover): an HBox with a mouse-entered and a mouse-exited. |
-| 6211 | 3 | `public String hoverRankingsLine(Runnable redraw) throws Exception` | The Rankings tab's measure line under the pointer: hoverKept()'s test, on the first line that is not lit (see hoverLook()). |
-| 6216 | 3 | `private Pane rankingsRows()` | The table's picture (the rows are painted on canvases, with one region under them for the row the pointer is over), or null. |
-| 6226 | 29 | `public String hoverRankingsRows(Runnable redraw) throws Exception` | The pointer moved over the first row of the Rankings table that lights under it, the page drawn kept again (`redraw`): the picture is the same node and the same row is lit, with no mouse-moved sent (a pointer that has... |
-| 6261 | 22 | `public String rankingsRowsCursor(Runnable redraw) throws Exception` | The table's picture drawn kept once more, the city unchanged (KP2b): how many times its cursor was written by the draw, and the cursor after it. |
-| 6285 | 4 | `private ScrollPane rankingsScroller(Pane rows)` | The scroller the table's picture sits in, or null. |
-| 6298 | 51 | `public String hoverRankingsScroll(Runnable redraw) throws Exception` | The pointer over a row of the Rankings table while the page scrolls under it (KP2b): a wheel scrolls the page, the rows move under the pointer, and JavaFX sends the table no mouse-moved (it re-picks at a pulse and sen... |
-| 6351 | 10 | `private static String bandNow(Pane rows, Region lit, double sceneY, boolean[] lights, double before)` | The band against the row under a pointer at this place in the scene: null when it is lit on that row (or not lit, where that row does not light), else the difference. |
-
-### THE RANKINGS TAB (KP7, slice B): the tab as it opens, kept and built new, the hands on what reshapes it (a board, the... (lines 6362-6568)
+### THE GOVERNMENT TAB (KP6, slice A): its four pages, kept and built new, the hands on what reshapes them (a page picked, a (lines 5473-5552)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6373 | 15 | `public Page rankings()` | The Rankings tab as a Page, as the screen draws it from its pool: it opens on GDP and the full list, Real world 2025 in the real US dollar, per year and at this month's rate, the first six measures pinned, nothing fol... |
-| 6390 | 5 | `public static List<String> rankingsMeasures()` | The measures of the file, by their key, in the file's order: the ones the tab can show. |
-| 6397 | 4 | `public static boolean rankingsSourced(String key)` | Whether the measure ranks on Real world 2025 against real places (false: only the player's cities rank on it). |
-| 6403 | 3 | `public static List<String> rankingsBoards()` | The boards, by name: Real world 2025 and Your world. |
-| 6408 | 3 | `public static List<String> rankingsMoneys()` | The moneys, by name: the city's, the game's US dollar and the real one. |
-| 6413 | 3 | `public static List<String> rankingsPrices()` | The prices, by name: per year and static. |
-| 6418 | 3 | `public static List<String> rankingsConverts()` | The conversions, by name: this month's rate, constant 2015 and PPP. |
-| 6423 | 3 | `public static List<String> rankingsFilters()` | The filters of the table, by name: All, Nations, Cities, Your size and Your cities. |
-| 6427 | 5 | `private static List<String> enumNames(Enum<?>[] values)` |  |
-| 6434 | 3 | `public boolean rankingsHasNations()` | Whether the city has nations of its own, so that Your world is a board it can show (else the screen draws Real world 2025 in its place). |
-| 6439 | 3 | `public void rankingsMeasure(String key)` | The measure shown, by its key, as a line on the measures column or a pinned rank on the card would show it. |
-| 6444 | 4 | `public void rankingsBoard(String board)` | The board picked, by name, as its chip would (the money, the prices and the conversion as they are). |
-| 6450 | 4 | `public void rankingsMoney(String money)` | The money picked, by name, as its chip would. |
-| 6456 | 4 | `public void rankingsPrice(String prices)` | The prices picked, by name, as its chip would (they move only the saved cities' rows, and are locked in other cases). |
-| 6462 | 4 | `public void rankingsConvert(String convert)` | The conversion picked, by name, as its chip would. |
-| 6468 | 3 | `public void rankingsFilter(String filter)` | The filter picked, by name, as its chip would. |
-| 6473 | 3 | `public void rankingsAround(boolean around)` | Full list or Around you, as its chip would put it. |
-| 6478 | 3 | `public void rankingsAtAge(boolean atAge)` | Your cities at Now (false) or Your age (true), as its chip would put it. |
-| 6483 | 3 | `public void rankingsBrowseAll(boolean all)` | The measures column folded to the pinned and the group shown (false) or opened on every group (true), as "Browse all" would put it. |
-| 6488 | 4 | `public void rankingsPin(String key, boolean on)` | A measure pinned or unpinned, by its key, as the pin on its line would. |
-| 6494 | 3 | `public void rankingsDrawer(String place)` | A place's drawer opened, by its id (a nation's or a region's in the file, "city", or a saved city's "saved:" and its slot), as its row or a neighbour on the card would; null closes it. |
-| 6499 | 14 | `public List<String> rankingsDrawers()` | The ids a drawer can be opened on: the city, the file's first nation and first region, and the saved cities the screen has read. |
-| 6518 | 5 | `public boolean rankingsSaveSlot10()` | The city saved into slot 10 of the folder it plays in, so that the Your cities board has a row to read. |
-| 6525 | 3 | `public void rankingsRead()` | A read of the saved cities started on the screen's worker, as an entry to the tab starts one: its answer comes back through the FX thread (see rankingsReadLanded()). |
-| 6530 | 4 | `public boolean rankingsReadLanded()` | Whether a read has landed: none is on the worker and the screen holds a snapshot. |
-| 6536 | 4 | `public String rankingsSavedLeft()` | What the screen's snapshot left off the board, by why (SavedCities.left()), or "no snapshot" before a read has landed (FB6, KS1-Saved's trace). |
-| 6542 | 4 | `public String rankingsReadState()` | The read's state on the screen, for a read that has not landed: on the worker or not, and a snapshot held or none. |
-| 6548 | 4 | `public int rankingsSavedOnBoard()` | How many saved cities the screen's snapshot puts on the board (0 before the first read has landed). |
-| 6554 | 3 | `public void rankingsUnread()` | The snapshot of the saved cities let go, as a tab not yet entered has it ("Your cities (reading...)" and no saved row). |
-| 6559 | 4 | `public void showRankings()` | The Rankings tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 6565 | 3 | `public void forgetRankings()` | The Rankings tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+| 5479 | 3 | `public Page government()` | The Government tab on its Overview: nothing folded open, no line opened. |
+| 5487 | 8 | `public Page government(String name, String page)` | The Government tab as a Page, as the screen draws it from its pool, on the page `page` names (its first page when null): it opens with nothing folded open and no line opened. |
+| 5497 | 3 | `public static List<String> governmentPages()` | The tab's four pages, in the chip strip's order. |
+| 5502 | 3 | `public static List<String> governmentFolds()` | The keys of the folds the pages hold: the treasury's month, the paper, the bridge's two columns' "N more", and (UX10) the claims and the three ways of giving back (UX20: the output's months recorded left with Output). |
+| 5507 | 9 | `public static List<String> governmentLines(String page)` | The lines of Revenue or Spending that open into who pays (the other pages have none). |
+| 5518 | 3 | `public void governmentOpen(String page)` | The screen on the page `page` names, as a chip would put it (the next draw shows it). |
+| 5523 | 3 | `public void governmentFold(String key, boolean open)` | A fold ("details" or a bridge column's "N more"), by its key, opened or closed, as a click on it would. |
+| 5528 | 3 | `public void governmentLine(String page, String line, boolean open)` | A line of Revenue or Spending opened or closed into who pays, by its name, as a click on its row would. |
+| 5533 | 3 | `public void governmentPick(String page)` | A chip of the Government tab picked, as a click on it would: the page, at its top (GovernmentScreen.open, no line). |
+| 5538 | 3 | `public void governmentDoor(String page, String line)` | A door of the tab used, as its click would: the page opened with `line` opened and scrolled to (a budget line's name, or the Overview's BRIDGE or BALANCE). |
+| 5543 | 4 | `public void showGovernment()` | The Government tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 5549 | 3 | `public void forgetGovernment()` | The Government tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
 
-### HOUSEHOLD MONEY (KP7, slice A): People's second page, kept and built new, the hands on what reshapes it (the view, a ... (lines 6569-6687)
+### UX20 (H-K2): SECTORS' THE ECONOMY, and the hands that hold the redone Government pages and The economy through a month (lines 5553-5608)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6576 | 3 | `public Page householdMoney()` | Household money as it opens: no cell open, the matrix on Left over, the open books on The flow, the city's month's statement folded. |
-| 6581 | 14 | `public Page householdMoney(String name)` | ...under a name of the harness's own. |
-| 6597 | 3 | `public static List<String> householdViews()` | The matrix's two views, in the switch's order: Left over, Months of cover (UX20: they were One household and All of them before the matrix). |
-| 6602 | 3 | `public void householdView(String view)` | The view picked, as the switch's chip would put it (the next draw shows it). |
-| 6611 | 16 | `public List<String> householdCells()` | The cells of the grid that can be opened on the city as it is, by the key the grid opens them under, in the grid's order: a family's cell in each adult stage ("tier:SHAPE", the young append ":YOUNG"), then the rows be... |
-| 6629 | 4 | `public void householdCell(String key)` | A cell of the grid opened by its key (see householdCells()), or none ("" - the quiet books), as a click on it would (the next draw shows it). |
-| 6635 | 3 | `public String householdOpenCell()` | The cell the grid has open now: a draw closes one whose households have gone, so this is the answer after a draw. |
-| 6640 | 3 | `public void householdStatement(boolean open)` | The city's month's statement ("the month as a statement") opened or closed, as a click on its toggle would. |
-| 6645 | 7 | `public void householdDebt(String tier, String stage, boolean adult, boolean annual)` | HC2's visible debt-survey filters, with its comparison opened as its details chip does. |
-| 6657 | 4 | `public void householdColumnWidth(double width)` | The menu column laid out `width` wide (its side padding takes the rest of WIDTH) or, for 0 or less, at WIDTH again: the books sit beside the grid from PeopleScreen.BESIDE and stack under it below that. |
-| 6663 | 7 | `public Boolean householdBeside()` | Whether the open cell's books sit beside the grid on the page as laid out, or null when the page has no books pane. |
-| 6672 | 4 | `public void showHousehold()` | Household money shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 6678 | 3 | `public void forgetHousehold()` | Household money forgotten, as another city opened would leave it: nothing kept (People's page too, which shares the screen's forget()). |
-| 6683 | 4 | `public ScrollPane householdScroller()` | The window's scroller used by Household money's real redraw (HS3). |
+| 5562 | 15 | `public Page economy(String name)` | Sectors' The economy (UX20: it was Government's Output) as a Page, as the first chip of the Sectors row puts it: no business open, drawn from the Sectors screen's pool in the panel's form ("panel/economy") or Wide's (... |
+| 5579 | 5 | `public static List<String> governmentAllFolds()` | Every fold the three Government pages hold: governmentFolds() and the Overview's "the bridge, line by line" ("bridge lines"), which it leaves out. |
+| 5586 | 3 | `public ScrollPane shownScroller()` | The scroller of the page on show, whichever screen drew it (servicesScroller() reads the window's page, not Services'): Government's, Sectors' The economy, either form. |
+| 5591 | 3 | `public java.util.Map<String, Node> shownParts()` | The parts of the page on show, by name and in the page's order (servicesParts() reads the window's page, not Services'): what a card or group is called by its first words. |
+| 5596 | 7 | `public List<Node> shownCharts()` | The time charts on the page on show (the rolling year of The economy, wide only), in the page's order. |
+| 5605 | 3 | `public void governmentFlowFit()` | The Overview's flow looked at from fit (the camera is the screen's, held by a month; a page's first look starts there). |
 
-### THEIR HOMES (HO5): what Household money's section and Lending's two cards of the families say of the city now, read a... (lines 6688-6732)
+### POLICY AND ZONING (KP6, slice C): the hub and every page of the five areas, kept and built new, the hands on what res... (lines 5609-5821)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6693 | 5 | `public List<String[]> homeFigures()` | THEIR HOMES' four figures as the screen says them of the city now (PeopleScreen.homeFigures over HousingView.homes()): each one's label, value and note. |
-| 6700 | 7 | `public List<String[]> homeStageWords()` | THEIR HOMES' stage rows as the screen says them of the city now: each row's name and what it says at its right (PeopleScreen.stageWords). |
-| 6709 | 4 | `public List<String> homeSentences()` | THEIR HOMES' two sentences as the screen says them of the city now: the owners' book (PeopleScreen.ownersBook), then the month's movers (movingOn). |
-| 6715 | 8 | `public List<String> shownWords()` | Every word on the page on show, in the page's order (a Labeled's text, a Text's), as a reader of the page would meet them. |
-| 6725 | 7 | `public Node shownNode(String words)` | The first node on the page on show that says exactly these words, or null. |
+| 5615 | 3 | `public Page policy()` | The Policy tab on its hub: nothing opened, nothing staged. |
+| 5624 | 3 | `public Page policy(String name, String area, String page)` | The Policy tab as a Page, as the screen draws it from its pool (the hub when `area` is null, else the area and the page `page` names, or the area's first page when `page` is null; a zone's page of Zoning is "zone:" an... |
+| 5632 | 10 | `public Page policy(String name, String area, String page, String[] open)` | ...with the lines `open` opened after it (a fold, or Taxes' "taxes:unlinked", which draws a dial each for the three income rates). |
+| 5644 | 10 | `public static List<String[]> policyPages()` | Every fixed page of the five areas as {area, page}, in the tabs' order, then those of the old doors (Money's one: Zoning left for the land office with UX21, see landZoning()). |
+| 5656 | 3 | `public static String[] policyHomeOf(String area, String page)` | The area and page an old door's names stand for now (PolicyScreen.homeOf): Research's Funding is Research's one page. |
+| 5661 | 3 | `public static String policyZonePage(String sector)` | The page of the zone of a sector, as the area's tabs name it. |
+| 5666 | 3 | `public static List<String> policySectors()` | Every sector's key, in the registry's order: each has a zone's page, zoned or not. |
+| 5671 | 6 | `public void policyOpen(String area, String page)` | Policy on an area and page (`area` null: the hub), as a door or a tab would put it; the staged set dropped (the next draw shows it). |
+| 5679 | 5 | `public void policyPick(String area, String page)` | A door of the tab pressed (PolicyScreen.open): the area and page at their top, through the real show method. |
+| 5686 | 5 | `public void policyPickHub()` | The hub's door pressed (PolicyScreen.openHub). |
+| 5693 | 3 | `public void policyLine(String key, boolean open)` | A fold, a payer's own dial, a course's own price or the folded zero payers (by its key) opened or closed, as a click on it would. |
+| 5698 | 3 | `public java.util.Set<String> policyLines()` | The keys of the lines open now: what a page's folds hold. |
+| 5703 | 3 | `public void policyStage(String key, double value)` | A change staged under a lever's key, as a release on its dial stages it (the next draw shows it). |
+| 5708 | 3 | `public void policyUnstage(String key)` | A staged change taken back, as the tray's × does. |
+| 5713 | 3 | `public void policyDrop()` | Everything staged dropped, as "Discard" or "Leave it as it is" does. |
+| 5718 | 3 | `public java.util.Map<String, Double> policyStaged()` | What is staged now, by key, in the order it was staged. |
+| 5723 | 3 | `public List<String> policyLevers()` | The keys of the dials the page on show has registered, in the order drawn: what the tray can name and apply. |
+| 5728 | 4 | `public Node policyTray()` | The tray under the page, or null with nothing staged to show: the page's third top node. |
+| 5734 | 7 | `public List<javafx.scene.control.Slider> policySliders()` | Every slider on the page, in the page's order (the dials': the first is the first card's). |
+| 5743 | 7 | `public javafx.scene.control.Slider researchSlider(String leverKey)` | The slider of a research lever's line (a field's grant or prize, by the key it is staged under: researchGrantKey, researchPrizeKey), or null where the page draws none. |
+| 5752 | 7 | `public List<String> researchLeverLines()` | The research lever lines the page draws (a field's grant and prize), by the key each is staged under, in the order drawn: a field has them only where a problem is in reach or one is set. |
+| 5761 | 7 | `public int policyArrows()` | How many "→" arrows the page shows: one a dial card's effect that has moved, so a card drawn at its thumb shows its after. |
+| 5770 | 7 | `public List<VBox> policyDoors()` | The cards of the page that are doors - a card's ground, a hand and a click: the hub's area cards, a tax's card on Taxes (KP2b); not the vitals strip's cells (Pieces.limitCell), which have no ground. |
+| 5779 | 3 | `public static String strictLine(Game g, double thumb)` | What HOW STRICT's line says for a thumb at a place on the dial (KP2b): the words under the dial at that step, as the screen's own function makes them. |
+| 5784 | 3 | `public boolean pageSays(String words)` | Whether a label on the page says exactly these words (KP2b). |
+| 5789 | 3 | `public static String policyZoneTaxKey(ham.citybuildersim.Zoning.Tax tax, String sector)` | The key a zone's tax dial stages under, as Policy's Taxes rows have it: the same dial, the sector's own offset (KP2b). |
+| 5794 | 4 | `public boolean policyZone(String sector, double share)` | A sector zoned through the model (a share of the dry ground, at the going price), as the zone's page applies it; false while zoning is shut. |
+| 5800 | 3 | `public void policyUnzone(String sector)` | A zone taken off through the model. |
+| 5805 | 5 | `public List<String> policyZoned()` | The sectors with a zone now. |
+| 5812 | 4 | `public void showPolicy()` | The Policy tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 5818 | 3 | `public void forgetPolicy()` | The Policy tab forgotten, as another city opened would leave it: nothing kept. |
 
-### UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR ... (lines 6733-6912)
+### THE RESEARCH AREA AND CITY HISTORY'S FLAGS (R5, slice B1): the pure helpers the Found page and the History flags are ... (lines 5822-5826)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 6751 | 25 | `public java.util.Map<String, Node> peopleParts()` | People's kept parts as the page draws them now, by name and in the page's order: "head" (the head card), "alarm:KIND" for each alarm row the page draws (or "alarm:well" for its one line when nothing is wrong), then ea... |
-| 6778 | 1 | **type** `public record GridCell(int row, int column, int span, Node node, String words)` | One child of the matrix's grid: where it sits (and how many columns it spans: a band's head spans the row), the node, and the words on it and under it. |
-| 6781 | 10 | `private javafx.scene.layout.GridPane matrixGrid()` | The matrix grid ("every household" is its foot row's name), or null when the page has none drawn. |
-| 6793 | 16 | `public List<GridCell> householdMatrix()` | Every child of the matrix's grid in the grid's order (row, then column): heads, row names, cells and the foot; empty when the page has no matrix. |
-| 6814 | 20 | `public static java.util.Map<String, GridCell> householdMatrixByName(List<GridCell> cells)` | The matrix's children by what they are rather than where they sit: "band / row name / column", the band being the head that spans the row above them (rows come and go with the households, so a row's place moves while ... |
-| 6836 | 5 | `public List<javafx.scene.control.Button> chips(String...names)` | The chips of a two-way strip by their words, in the order asked; a chip the page does not show is null in its place. |
-| 6843 | 3 | `public List<javafx.scene.control.Button> householdSwitch()` | The matrix's switch: Left over, Months of cover. |
-| 6848 | 1 | `public static String leftViewName()` | The words of the matrix's two views and of the books' two halves, as the page's chips say them. |
-| 6850 | 1 | `public static String coverViewName()` |  |
-| 6852 | 1 | `public static String flowHalf()` |  |
-| 6854 | 1 | `public static String statementHalf()` |  |
-| 6857 | 3 | `public List<javafx.scene.control.Button> booksSwitch()` | The books' switch: The flow, The statement. |
-| 6862 | 11 | `public static String lit(List<javafx.scene.control.Button> chips)` | The words of the chip a strip lights (its chosen chip has the accent edge), or null when none is lit or a chip is missing. |
-| 6875 | 3 | `public boolean householdCoverView()` | Whether the matrix shows months of cover, as the screen holds it. |
-| 6880 | 3 | `public boolean householdStatementHalf()` | Whether the open books show the statement half, as the screen holds it. |
-| 6885 | 3 | `public void householdBooksHalf(String half)` | The books' half picked, as a click on its chip would put it (the next draw shows it): "The flow" or "The statement". |
-| 6890 | 8 | `public List<String> householdTiers()` | The keys a tier's books open under, one per tier with households ("tier:" and its row), as a click on a tier's head would open them. |
-| 6900 | 5 | `public VBox householdBooks()` | The open books' card: the column that holds the switch of the two halves, or null when no household's or tier's books are open on the page. |
-| 6907 | 5 | `public static List<Node> nodesUnder(Node root)` | A node and every node under it (the harness's own count of what a draw handed back). |
-
-### THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7) (lines 6913-7082)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6926 | 6 | `public double drawFrameKept(boolean inCity, boolean open)` | The tab drawn kept, from its pool (the first draw makes every node): the draw's own milliseconds. |
-| 6934 | 3 | `public boolean frameOpen()` | Whether the construction panel is open now, as the tab's click leaves it. |
-| 6939 | 3 | `public int[] frameCounts()` | The nodes the last draw made new and handed back: {made, kept}. |
-| 6944 | 3 | `public List<Node> frameKids()` | The tab's boxed nodes, in order: the same objects from one kept draw to the next. |
-| 6949 | 3 | `public Node tab()` | The construction tab, made once. |
-| 6954 | 3 | `public Label tabCount()` | The tab's count (the kinds of building on site). |
-| 6962 | 7 | `public void showFreshFrame(boolean inCity, boolean open) throws Exception` | The tab built new in place of the kept one - the pool swapped for an empty one, so every node is made again, as every redraw did before UP7 - and laid out. |
-| 6971 | 8 | `public void restoreKeptFrame() throws Exception` | The kept nodes and pool back where they were, and laid out. |
-| 6981 | 3 | `public double[] framePasses() throws Exception` | The scene's CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}. |
-| 6986 | 5 | `public List<String> frameSignature()` | The tab's signature, a line a node (see signature()); the box itself is signed too: its style, its tooltip, its handlers. |
-| 6993 | 3 | `public int[] framePixels()` | The tab's pixels, as pixels() gives them. |
-| 6998 | 3 | `public String spoilFrame()` | The tab's count made wrong by hand: the first label with a digit gets a "9" in front (see spoil()); what it said, or null. |
-| 7006 | 3 | `public Sets frameSets(boolean inCity, boolean open)` | A second draw of the tab, the city unchanged, with a listener on every node of it (redrawSets): what it wrote. |
-| 7011 | 3 | `public void pace(ClockPace pace)` | The header's pace swapped for this one: a ClockPace on a clock KeptCheck moves by hand puts the speed's reading in a known state. |
-| 7016 | 3 | `public static double[] speedRungs()` | The speed ladder's rungs, in times real speed, lowest first: the index speed(int) takes. |
-| 7021 | 3 | `public static String speedWords(int rung)` | A rung's words as the header writes them ("0.25×", "50×"). |
-| 7026 | 3 | `public Label speedLabel()` | The header's speed reading, kept: the same label from one draw to the next. |
-| 7031 | 3 | `public double speedWidth()` | The one width the reading holds, as the window measures it. |
-| 7036 | 3 | `public void paintSpeed()` | The reading repainted in place, as the clock does between redraws. |
-| 7041 | 3 | `public static double speedTextWidth(String text)` | A string's width in the reading's own font (the figures' face, 11 px), as the window measures the reading's widest text. |
-| 7046 | 4 | `public boolean speedClipped()` | Whether the reading's words are cut short: the text its skin draws is not the text it was given. |
-| 7055 | 12 | `public double[] speedOldWay(String text) throws Exception` | A label made as the reading was before UP7 - min width 34, the same style, this text - laid out alone on a scene of its own, as a row lays it out: {its width, its preferred height}. |
-| 7069 | 3 | `public double speedHeight()` | The reading's preferred height, as laid out. |
-| 7074 | 3 | `public Sets speedSets(Runnable draw)` | What the reading and the nodes round it wrote while `draw` ran, by redrawSets (the header's second draw, or paintSpeed()). |
-| 7079 | 3 | `public double headerChildX(int i)` | The x of the header's i-th child, as laid out. |
-
-### FB2: THE CAUSAL FIXTURES OF THE REPAIRS (KL1, KS1-UI, BF1-K) (lines 7083-7815)
+### the Overview, Funding and the schools' lines (R3b, slice B) (lines 5827-5970)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7094 | 6 | `private Pane probeHost(Node n, double w, double h)` | A node on a scene of its own, themed as the bench's pages are, so that its CSS and layout can be run. |
-| 7102 | 4 | `private Pane probeFixed(Region n, double w, double h)` | ...with the node left to be sized by hand: a plain Pane autosizes its managed children to their preferred sizes at every layout. |
-| 7107 | 5 | `private static List<String> signLines(Node n)` |  |
-| 7114 | 2 | **type** `public record BlankLabels(String name, List<List<String>> signatures, boolean rendered, boolean identities,...` | FS5H: actual native signatures through rendered words, empty words, an unchanged draw and raw CountUp text return. |
-| 7117 | 54 | `public List<BlankLabels> blankLabelsProbe() throws Exception` |  |
-| 7172 | 16 | `private static Node blankLabelNode(int kind, boolean blank, javafx.scene.text.Text graphic, java.lang.reflect.Method schedule)` |  |
-| 7189 | 10 | `private Pane blankLabelHost(Node node, boolean scroll)` |  |
-| 7200 | 3 | `private static void blankLabelPasses(Pane host) throws Exception` |  |
-| 7205 | 3 | `private static ham.citybuildersim.Buyback.Result ladderQuote(double scale, boolean taken)` | A quote of the buyback ladder: six slices of Buyback.Holder's four, their faces times `scale`, the face taken (when `taken`) too. |
-| 7210 | 10 | `private static ham.citybuildersim.Buyback.Result ladderQuote(double scale, boolean taken, int only, double add)` | ...with `add` more face on slice `only` (none: -1). |
-| 7228 | 29 | `public int[] ladderProbe() throws Exception` | KL1: a kept BuybackLadder told a quote and then the same quote with every face moved by 1.4e-8 of itself (what GW1's city moved them by in months 2 and 6 with nothing typed), with nothing taken and with part of it tak... |
-| 7263 | 21 | `public List<List<String>> headerTileProbe() throws Exception` | KS1-UI: a header tile told the same words at widths that make it show its longest wording, then the next, then the shortest, and back (the RATE tile's "D$1,000,000,000.00 per US$" at the rate's ceiling is the longest ... |
-| 7290 | 20 | `public List<List<String>> segmentBarProbe() throws Exception` | HW1's Your rate, mended under KS1-UI: a SegmentBar whose dial tick is named when the rate is away from the dial and not when it is near (FinancesScreen.realCard's `near ? |
-| 7316 | 43 | `public int[][] partnersChartProbe(int levels) throws Exception` | BF1-K: Partners' chart told where the next buyers join, then other places (a fraction of a pixel on), then the first again: for each telling, how the kept chart's picture and a chart built new's, told the last, part -... |
-| 7365 | 25 | `public List<List<String>> fundRowsProbe() throws Exception` | BF1-K: Fund Search's rows told securities whose price, move and held words come and go (a bond has a price and none held, a share held has both...) at the same places, as FP1's rows are kept in their place when the ma... |
-| 7391 | 9 | `private static Node foundRows(FundScreen fs, Game g, String[][] state)` |  |
-| 7402 | 2 | **type** `public record GutterProof(boolean controls, boolean dimensions, boolean pixels, boolean retained, boolean u...` | The independently caused native gutter boundary, including both prior scrollbar histories. |
-| 7405 | 7 | **type** `private static final class GutterGraph` |  |
-| 7413 | 2 | **type** `private record GutterShot(List<String> signature, int[] pixels, Bounds viewport, Bounds page, double conten...` |  |
-| 7417 | 75 | `public GutterProof governmentGutterProbe() throws Exception` | An isolated bench calls the real frameOver; controls alone replace its policy with AS_NEEDED. |
-| 7493 | 25 | `private void gutterDraw(GutterGraph graph, String text, double height, ScrollPane.ScrollBarPolicy control, Method frameOver, ja...` |  |
-| 7519 | 3 | `private static void gutterFill(Region filler, double height)` |  |
-| 7523 | 7 | `private GutterShot gutterShot(GutterGraph graph)` |  |
-| 7532 | 1 | **type** `public record RowsProbe(List<List<String>> signatures, int[] made, int[] madeAgain)` | KS1-Gov's probe: what each state's draw made new and what its unchanged redraw made, and the page's signature, kept beside built new. |
-| 7542 | 33 | `public RowsProbe governmentRowsProbe() throws Exception` | KS1-Gov: the pieces the Government Overview's lines come and go in - the ring's arcs and its key's rows (a slice a line), the bridge's steps (a step a line, the ones at nothing left out) and the treasury statement's r... |
-| 7582 | 2 | **type** `public record WalkAxisMove(double fromAxis, double keptAxis, double freshAxis, String signatureDifference, ...` | KPZ1's probe of one move: a waterfall's rows kept from one walk and handed another, beside the other walk built new - where the axis stood after the first walk, the kept axis's translateX and the fresh one's, the firs... |
-| 7586 | 1 | **type** `public record WalkAxisProbe(WalkAxisMove neverBelow, WalkAxisMove zeroRange, WalkAxisMove control, WalkAxis...` | KPZ1's probe: a walk below zero kept and handed one that never is and a zero range, each beside the walk built new, and the two controls that do part. |
-| 7589 | 1 | **type** `private record WalkSame(String signature, String bits, String bounds, boolean pixels)` | What one comparison of a kept waterfall page with one built new found: signature, bits, bounds, pixels. |
-| 7610 | 5 | `public WalkAxisProbe walkAxisProbe() throws Exception` | KPZ1: the Bank's Profit page draws a waterfall's rows (WalkRows) whose one-pixel axis stands at the walk's zero line. |
-| 7617 | 4 | `private static List<Pieces.Step> walkOf(double takings, double costs)` | A walk of the names every month has - takings, costs, the profit as a total - the takings and the costs in units of WALK_UNIT. |
-| 7622 | 3 | `private static Node walkPage(List<Pieces.Step> steps)` |  |
-| 7626 | 30 | `private WalkAxisMove walkAxisMove(List<Pieces.Step> from, List<Pieces.Step> to, List<Pieces.Step> built, boolean nudge) throws ...` |  |
-| 7657 | 4 | `private static WalkSame walkAgainst(Pane kept, Pane fresh)` |  |
-| 7663 | 6 | `private static String lineDifference(List<String> kept, List<String> fresh)` | The first line of a signature that parts from the other's, both told, or how many lines each has; null where the two are one. |
-| 7671 | 5 | `private static Region walkAxisOf(Node n)` | The one-pixel axis of a waterfall's first row: the first region under the node that is styled in the axis's edge colour. |
-| 7677 | 10 | `private static Region findWalkAxis(Node n)` |  |
-| 7692 | 19 | `private static String bitDifference(Node kept, Node fresh, String path, int at, boolean bounds)` | The first node, walked in one order through two trees, whose look and size (or, for bounds, its boundsInParent) parts from the other's by a bit of a double (-0.0 is not 0.0), as "path property kept against built new";... |
-| 7712 | 13 | `private static double[] bitsOf(Node n, boolean bounds)` |  |
-| 7726 | 16 | `private static Node governmentRows(String[] lines, String[] steps)` |  |
-| 7754 | 19 | `public int[] parkedCullProbe()` |  |
-| 7775 | 2 | **type** `public record LadderQuantum(double quantum, double tinyPx, double bigPx, boolean tinyKept, boolean tinyEqua...` | KL1's quantum probe: what a face's drift does to a bar, against the picture's own quantum. |
-| 7783 | 32 | `public LadderQuantum ladderQuantumProbe() throws Exception` | KL1: one holder's face moved so that its bar moves by a hundredth of a pixel (under FinancesScreen.BuybackLadder.PIXEL_QUANTUM: the ladder is the picture it was, the nodes it held) and by half a pixel (over it: it is ... |
+| 5830 | 3 | `public static String researchGrantKey(ham.citybuildersim.ResearchCatalog.Field f)` | The key a field's grant is staged under on Policy > Research > Funding. |
+| 5835 | 3 | `public static String researchPrizeKey(ham.citybuildersim.ResearchCatalog.Field f)` | ...and its prize. |
+| 5840 | 3 | `public static String researchPostsWords(List<ham.citybuildersim.ResearchView.SchoolPosts> posts)` | What a kind of school's card says of the research posts it carries (ResearchScreen.postsWords()), or null for none. |
+| 5845 | 3 | `public static String researchFindsWords(ham.citybuildersim.ResearchView.FieldReach r)` | What a field's head says of its finds under its schools (ResearchScreen.findsWords()): "2 found here, 8 from abroad". |
+| 5850 | 3 | `public static boolean researchDrawsLevers(ham.citybuildersim.ResearchView.FieldReach r, ham.citybuildersim.ResearchView.Funding...` | Whether the page draws a field's prize and grant lines (ResearchScreen.drawsLevers()): a problem in reach, or a lever set. |
+| 5855 | 3 | `public static String researchGrantSub(ham.citybuildersim.ResearchView.Funding fu)` | The line under a field's grant dial where a school hosts the field (ResearchScreen.grantSub()). |
+| 5860 | 3 | `public static String researchPrizeSub(ham.citybuildersim.ResearchView.Funding fu, boolean researching)` | The line under a field's prize dial where no lab's threshold is marked on it (ResearchScreen.prizeSub()). |
+| 5865 | 3 | `public static String researchSay(ham.citybuildersim.ResearchView.Card card)` | The sentence a Funding card ends in for this read of the field (ResearchScreen.sayWords()). |
+| 5870 | 9 | `public boolean policyDoorClick(String title)` | A door card of the page (policyDoors()) that has a label with these words, clicked as a press on it would: false if there is none. |
+| 5881 | 4 | `public String policyWhere()` | Where Policy is: the area and page the screen has open, "Research/Overview" (the hub: "/"). |
+| 5887 | 3 | `public void policyApplyStaged()` | Everything staged applied through the tray's own path (PolicyScreen.applyStaged()), as Apply does; the next draw shows it. |
+| 5892 | 5 | `public List<String> policyTrayWords()` | The tray's chips as the tray words them ("Engineering grant $1.2M → $1.4M"), in the order staged. |
+| 5899 | 3 | `public static List<String> governmentSpendingNames()` | The names of the lines of the Government tab's Spending list, in order (GovernmentScreen.spendingNames()). |
+| 5904 | 3 | `public List<Double> governmentSpendingAmounts()` | The amounts of those lines in this month's accounts, in the same order (GovernmentScreen.spendingAmounts()). |
+| 5909 | 3 | `public static String[] governmentPlace(String line)` | Where a budget line of the Government tab is decided on Policy, {area, page}, or null (GovernmentScreen.policyPlace()). |
+| 5914 | 3 | `public static int[] researchLevels(int[] months, int first, int last, double plotWidth)` | How high each dot of a timeline row stands (ResearchScreen.levels()) for the months given, at the width a plot is given: the dot and its gap are the screen's. |
+| 5919 | 3 | `public static double researchSlot()` | What two dots must be apart not to stack, in pixels (the dot and its gap). |
+| 5924 | 3 | `public static int[] researchTicks(int first, int last, double plotWidth)` | The months the timeline's year ticks stand at (ResearchScreen.yearTicks()), and the least width between two of them. |
+| 5929 | 3 | `public static double researchTickRoom()` | The least width between two year ticks of the timeline, in pixels. |
+| 5934 | 3 | `public static double researchX(int month, int first, int last, double plotWidth)` | Where a month stands across a plot (ResearchScreen.xOf()). |
+| 5939 | 11 | `public List<double[]> researchDots()` | Every dot of the Found page's timeline, in the order drawn: {its left, top, width and height in its pane, then the pane's width and height}. |
+| 5952 | 3 | `public static String flagCounts(int decisions, int discoveries)` | A flag's head counts, decisions and discoveries apart (TimeChart.flagCounts()). |
+| 5957 | 3 | `public static String flagColour(String kind)` | The colour a flag of this kind is drawn in (TimeChart.flagColour()). |
+| 5962 | 3 | `public static List<ham.citybuildersim.DecisionLog.Entry> decisionsInView(List<ham.citybuildersim.ChartModel.Flag> flags, int fr...` | The decisions of a window of flags, newest first, a discovery's left out (HistoryScreen.decisionsInView()). |
+| 5967 | 3 | `public static int decisionsIn(ham.citybuildersim.ChartModel.Flag flag)` | How many decisions a flag holds, its discoveries left out (HistoryScreen.decisionsIn()). |
+
+### THE HANDS THE KP6 HARNESS ADDS (KP6, slice D): what Trade counts up, and the width of its charts (lines 5971-6061)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5976 | 7 | `private static String headOf(VBox cell)` | The head word of a limit cell (Pieces.limitCell): its first child's words, whether that is a label or a row that starts with one. |
+| 5985 | 8 | `public List<Label> tradeFigures()` | The two figures of Trade's strip that count up from last month's when a month lands: SOLD ABROAD's and BOUGHT ABROAD's, in that order (empty when the page has no such cells). |
+| 5998 | 13 | `public String[][] tradeWords()` | The words the strip's two counted figures read, from the model as the screen reads them (TradeScreen.countFrom): {SOLD ABROAD, BOUGHT ABROAD}, each {last month's, this month's}; last month's is null while History hold... |
+| 6013 | 7 | `public List<Pieces.MirrorRows> tradeBars()` | The mirror-row pictures on the page (the bars of what the city bought and sold abroad), in the page's order: the ones that grow out of their axis when a month lands. |
+| 6022 | 8 | `public java.util.Map<Node, Tooltip> tooltips()` | Every tooltip on the page by the node that carries it, by identity: Kept.tip keeps a node's own tooltip from draw to draw, Tooltip.install on a draw's node makes a new one each time. |
+| 6032 | 5 | `public java.util.Set<Node> nodesOnPage()` | Every node on the page, by identity. |
+| 6039 | 7 | `public List<String> policyPayers(String tax)` | The keys of a tax's payers that show a row with a dial of their own (a payer's fold is "payer:" and its key), in the ranking's order: the first is the row at the top. |
+| 6048 | 4 | `public String[] hunger()` | What WHO GOES WITHOUT (Pieces.whoGoesWithout) says now: {its figure's words, whether the door to the shops is "drawn" or "not drawn"}. |
+| 6054 | 7 | `public List<double[]> chartWidths()` | Every time chart on the page with the width of the box it sits in: {the chart's width, the box's width}, in the page's order. |
+
+### THE CLOCK ON EVERY RAIL SCREEN (KP7, slice D): the window's count of screens rebuilt in place, what the clock does after (lines 6062-6370)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6068 | 3 | `public int rebuiltInPlace()` | How many draws rebuilt the screen on show in place - the same screen drawn again with its page emptied - since the window was made (UserInterface.rebuiltInPlace). |
+| 6073 | 3 | `public void clockRedraw()` | What the clock does after a month lands: the screen on show drawn again by its own redraw (UserInterface.redraw(), the call the clock's drawPaced() makes). |
+| 6078 | 3 | `public String screenShowing()` | The name the screen on show gives the window: the one its show method passes to clearMenu() or keepMenu(). |
+| 6087 | 11 | `public int[] rebuildProbe()` | The condition that moves rebuiltInPlace, caused: a page drawn the old way (clearMenu() and a page put in the menu column) twice under one name, then People shown through its real show method, an arrival from that name. |
+| 6100 | 20 | `private Kept.Pool poolOnShow()` | The pool of the screen on show, by the name it gives the window, or null for a screen this does not know (a page drawn the old way, a menu). |
+| 6125 | 4 | `public int[] drawnOnShow()` | The nodes the last kept draw of the screen on show made new and handed back: {made, kept}, or null where the screen on show draws through no pool this knows. |
+| 6131 | 4 | `public void showLand()` | The land office shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 6137 | 4 | `public void showServices()` | The Services tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 6143 | 6 | `public Page withHome(Page p, String name, Runnable more)` | The page `p` under a name of the harness's own, with `more` run after its home as well: the harness's state on top of what the page opens on (a cell open, the measures column unfolded). |
+| 6155 | 20 | `private String hoverLook(java.util.function.Supplier<Node> target, Runnable redraw) throws Exception` | The pointer put over the node `target` finds, the page drawn kept again (`redraw`), and the node looked at; then the pointer taken off and the page drawn again (the same as hoverKept(), for a node the kinds there do n... |
+| 6183 | 29 | `public int[] canvasPixels()` | The page's canvases as one picture, in the order the page holds them, one under another ({width, height, then the pixels}, KeptCheck.alike()'s form; the empty part of a narrower canvas's row is nought): what no signat... |
+| 6214 | 4 | `private Node rankingsLine()` | The first measure line on the Rankings tab's measures column that is not the one shown (the shown one is lit and has no hover): an HBox with a mouse-entered and a mouse-exited. |
+| 6220 | 3 | `public String hoverRankingsLine(Runnable redraw) throws Exception` | The Rankings tab's measure line under the pointer: hoverKept()'s test, on the first line that is not lit (see hoverLook()). |
+| 6225 | 3 | `private Pane rankingsRows()` | The table's picture (the rows are painted on canvases, with one region under them for the row the pointer is over), or null. |
+| 6235 | 29 | `public String hoverRankingsRows(Runnable redraw) throws Exception` | The pointer moved over the first row of the Rankings table that lights under it, the page drawn kept again (`redraw`): the picture is the same node and the same row is lit, with no mouse-moved sent (a pointer that has... |
+| 6270 | 22 | `public String rankingsRowsCursor(Runnable redraw) throws Exception` | The table's picture drawn kept once more, the city unchanged (KP2b): how many times its cursor was written by the draw, and the cursor after it. |
+| 6294 | 4 | `private ScrollPane rankingsScroller(Pane rows)` | The scroller the table's picture sits in, or null. |
+| 6307 | 51 | `public String hoverRankingsScroll(Runnable redraw) throws Exception` | The pointer over a row of the Rankings table while the page scrolls under it (KP2b): a wheel scrolls the page, the rows move under the pointer, and JavaFX sends the table no mouse-moved (it re-picks at a pulse and sen... |
+| 6360 | 10 | `private static String bandNow(Pane rows, Region lit, double sceneY, boolean[] lights, double before)` | The band against the row under a pointer at this place in the scene: null when it is lit on that row (or not lit, where that row does not light), else the difference. |
+
+### THE RANKINGS TAB (KP7, slice B): the tab as it opens, kept and built new, the hands on what reshapes it (a board, the... (lines 6371-6577)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6382 | 15 | `public Page rankings()` | The Rankings tab as a Page, as the screen draws it from its pool: it opens on GDP and the full list, Real world 2025 in the real US dollar, per year and at this month's rate, the first six measures pinned, nothing fol... |
+| 6399 | 5 | `public static List<String> rankingsMeasures()` | The measures of the file, by their key, in the file's order: the ones the tab can show. |
+| 6406 | 4 | `public static boolean rankingsSourced(String key)` | Whether the measure ranks on Real world 2025 against real places (false: only the player's cities rank on it). |
+| 6412 | 3 | `public static List<String> rankingsBoards()` | The boards, by name: Real world 2025 and Your world. |
+| 6417 | 3 | `public static List<String> rankingsMoneys()` | The moneys, by name: the city's, the game's US dollar and the real one. |
+| 6422 | 3 | `public static List<String> rankingsPrices()` | The prices, by name: per year and static. |
+| 6427 | 3 | `public static List<String> rankingsConverts()` | The conversions, by name: this month's rate, constant 2015 and PPP. |
+| 6432 | 3 | `public static List<String> rankingsFilters()` | The filters of the table, by name: All, Nations, Cities, Your size and Your cities. |
+| 6436 | 5 | `private static List<String> enumNames(Enum<?>[] values)` |  |
+| 6443 | 3 | `public boolean rankingsHasNations()` | Whether the city has nations of its own, so that Your world is a board it can show (else the screen draws Real world 2025 in its place). |
+| 6448 | 3 | `public void rankingsMeasure(String key)` | The measure shown, by its key, as a line on the measures column or a pinned rank on the card would show it. |
+| 6453 | 4 | `public void rankingsBoard(String board)` | The board picked, by name, as its chip would (the money, the prices and the conversion as they are). |
+| 6459 | 4 | `public void rankingsMoney(String money)` | The money picked, by name, as its chip would. |
+| 6465 | 4 | `public void rankingsPrice(String prices)` | The prices picked, by name, as its chip would (they move only the saved cities' rows, and are locked in other cases). |
+| 6471 | 4 | `public void rankingsConvert(String convert)` | The conversion picked, by name, as its chip would. |
+| 6477 | 3 | `public void rankingsFilter(String filter)` | The filter picked, by name, as its chip would. |
+| 6482 | 3 | `public void rankingsAround(boolean around)` | Full list or Around you, as its chip would put it. |
+| 6487 | 3 | `public void rankingsAtAge(boolean atAge)` | Your cities at Now (false) or Your age (true), as its chip would put it. |
+| 6492 | 3 | `public void rankingsBrowseAll(boolean all)` | The measures column folded to the pinned and the group shown (false) or opened on every group (true), as "Browse all" would put it. |
+| 6497 | 4 | `public void rankingsPin(String key, boolean on)` | A measure pinned or unpinned, by its key, as the pin on its line would. |
+| 6503 | 3 | `public void rankingsDrawer(String place)` | A place's drawer opened, by its id (a nation's or a region's in the file, "city", or a saved city's "saved:" and its slot), as its row or a neighbour on the card would; null closes it. |
+| 6508 | 14 | `public List<String> rankingsDrawers()` | The ids a drawer can be opened on: the city, the file's first nation and first region, and the saved cities the screen has read. |
+| 6527 | 5 | `public boolean rankingsSaveSlot10()` | The city saved into slot 10 of the folder it plays in, so that the Your cities board has a row to read. |
+| 6534 | 3 | `public void rankingsRead()` | A read of the saved cities started on the screen's worker, as an entry to the tab starts one: its answer comes back through the FX thread (see rankingsReadLanded()). |
+| 6539 | 4 | `public boolean rankingsReadLanded()` | Whether a read has landed: none is on the worker and the screen holds a snapshot. |
+| 6545 | 4 | `public String rankingsSavedLeft()` | What the screen's snapshot left off the board, by why (SavedCities.left()), or "no snapshot" before a read has landed (FB6, KS1-Saved's trace). |
+| 6551 | 4 | `public String rankingsReadState()` | The read's state on the screen, for a read that has not landed: on the worker or not, and a snapshot held or none. |
+| 6557 | 4 | `public int rankingsSavedOnBoard()` | How many saved cities the screen's snapshot puts on the board (0 before the first read has landed). |
+| 6563 | 3 | `public void rankingsUnread()` | The snapshot of the saved cities let go, as a tab not yet entered has it ("Your cities (reading...)" and no saved row). |
+| 6568 | 4 | `public void showRankings()` | The Rankings tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 6574 | 3 | `public void forgetRankings()` | The Rankings tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+
+### HOUSEHOLD MONEY (KP7, slice A): People's second page, kept and built new, the hands on what reshapes it (the view, a ... (lines 6578-6696)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6585 | 3 | `public Page householdMoney()` | Household money as it opens: no cell open, the matrix on Left over, the open books on The flow, the city's month's statement folded. |
+| 6590 | 14 | `public Page householdMoney(String name)` | ...under a name of the harness's own. |
+| 6606 | 3 | `public static List<String> householdViews()` | The matrix's two views, in the switch's order: Left over, Months of cover (UX20: they were One household and All of them before the matrix). |
+| 6611 | 3 | `public void householdView(String view)` | The view picked, as the switch's chip would put it (the next draw shows it). |
+| 6620 | 16 | `public List<String> householdCells()` | The cells of the grid that can be opened on the city as it is, by the key the grid opens them under, in the grid's order: a family's cell in each adult stage ("tier:SHAPE", the young append ":YOUNG"), then the rows be... |
+| 6638 | 4 | `public void householdCell(String key)` | A cell of the grid opened by its key (see householdCells()), or none ("" - the quiet books), as a click on it would (the next draw shows it). |
+| 6644 | 3 | `public String householdOpenCell()` | The cell the grid has open now: a draw closes one whose households have gone, so this is the answer after a draw. |
+| 6649 | 3 | `public void householdStatement(boolean open)` | The city's month's statement ("the month as a statement") opened or closed, as a click on its toggle would. |
+| 6654 | 7 | `public void householdDebt(String tier, String stage, boolean adult, boolean annual)` | HC2's visible debt-survey filters, with its comparison opened as its details chip does. |
+| 6666 | 4 | `public void householdColumnWidth(double width)` | The menu column laid out `width` wide (its side padding takes the rest of WIDTH) or, for 0 or less, at WIDTH again: the books sit beside the grid from PeopleScreen.BESIDE and stack under it below that. |
+| 6672 | 7 | `public Boolean householdBeside()` | Whether the open cell's books sit beside the grid on the page as laid out, or null when the page has no books pane. |
+| 6681 | 4 | `public void showHousehold()` | Household money shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 6687 | 3 | `public void forgetHousehold()` | Household money forgotten, as another city opened would leave it: nothing kept (People's page too, which shares the screen's forget()). |
+| 6692 | 4 | `public ScrollPane householdScroller()` | The window's scroller used by Household money's real redraw (HS3). |
+
+### THEIR HOMES (HO5): what Household money's section and Lending's two cards of the families say of the city now, read a... (lines 6697-6741)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6702 | 5 | `public List<String[]> homeFigures()` | THEIR HOMES' four figures as the screen says them of the city now (PeopleScreen.homeFigures over HousingView.homes()): each one's label, value and note. |
+| 6709 | 7 | `public List<String[]> homeStageWords()` | THEIR HOMES' stage rows as the screen says them of the city now: each row's name and what it says at its right (PeopleScreen.stageWords). |
+| 6718 | 4 | `public List<String> homeSentences()` | THEIR HOMES' two sentences as the screen says them of the city now: the owners' book (PeopleScreen.ownersBook), then the month's movers (movingOn). |
+| 6724 | 8 | `public List<String> shownWords()` | Every word on the page on show, in the page's order (a Labeled's text, a Text's), as a reader of the page would meet them. |
+| 6734 | 7 | `public Node shownNode(String words)` | The first node on the page on show that says exactly these words, or null. |
+
+### UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR ... (lines 6742-6921)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6760 | 25 | `public java.util.Map<String, Node> peopleParts()` | People's kept parts as the page draws them now, by name and in the page's order: "head" (the head card), "alarm:KIND" for each alarm row the page draws (or "alarm:well" for its one line when nothing is wrong), then ea... |
+| 6787 | 1 | **type** `public record GridCell(int row, int column, int span, Node node, String words)` | One child of the matrix's grid: where it sits (and how many columns it spans: a band's head spans the row), the node, and the words on it and under it. |
+| 6790 | 10 | `private javafx.scene.layout.GridPane matrixGrid()` | The matrix grid ("every household" is its foot row's name), or null when the page has none drawn. |
+| 6802 | 16 | `public List<GridCell> householdMatrix()` | Every child of the matrix's grid in the grid's order (row, then column): heads, row names, cells and the foot; empty when the page has no matrix. |
+| 6823 | 20 | `public static java.util.Map<String, GridCell> householdMatrixByName(List<GridCell> cells)` | The matrix's children by what they are rather than where they sit: "band / row name / column", the band being the head that spans the row above them (rows come and go with the households, so a row's place moves while ... |
+| 6845 | 5 | `public List<javafx.scene.control.Button> chips(String...names)` | The chips of a two-way strip by their words, in the order asked; a chip the page does not show is null in its place. |
+| 6852 | 3 | `public List<javafx.scene.control.Button> householdSwitch()` | The matrix's switch: Left over, Months of cover. |
+| 6857 | 1 | `public static String leftViewName()` | The words of the matrix's two views and of the books' two halves, as the page's chips say them. |
+| 6859 | 1 | `public static String coverViewName()` |  |
+| 6861 | 1 | `public static String flowHalf()` |  |
+| 6863 | 1 | `public static String statementHalf()` |  |
+| 6866 | 3 | `public List<javafx.scene.control.Button> booksSwitch()` | The books' switch: The flow, The statement. |
+| 6871 | 11 | `public static String lit(List<javafx.scene.control.Button> chips)` | The words of the chip a strip lights (its chosen chip has the accent edge), or null when none is lit or a chip is missing. |
+| 6884 | 3 | `public boolean householdCoverView()` | Whether the matrix shows months of cover, as the screen holds it. |
+| 6889 | 3 | `public boolean householdStatementHalf()` | Whether the open books show the statement half, as the screen holds it. |
+| 6894 | 3 | `public void householdBooksHalf(String half)` | The books' half picked, as a click on its chip would put it (the next draw shows it): "The flow" or "The statement". |
+| 6899 | 8 | `public List<String> householdTiers()` | The keys a tier's books open under, one per tier with households ("tier:" and its row), as a click on a tier's head would open them. |
+| 6909 | 5 | `public VBox householdBooks()` | The open books' card: the column that holds the switch of the two halves, or null when no household's or tier's books are open on the page. |
+| 6916 | 5 | `public static List<Node> nodesUnder(Node root)` | A node and every node under it (the harness's own count of what a draw handed back). |
+
+### THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7) (lines 6922-7091)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6935 | 6 | `public double drawFrameKept(boolean inCity, boolean open)` | The tab drawn kept, from its pool (the first draw makes every node): the draw's own milliseconds. |
+| 6943 | 3 | `public boolean frameOpen()` | Whether the construction panel is open now, as the tab's click leaves it. |
+| 6948 | 3 | `public int[] frameCounts()` | The nodes the last draw made new and handed back: {made, kept}. |
+| 6953 | 3 | `public List<Node> frameKids()` | The tab's boxed nodes, in order: the same objects from one kept draw to the next. |
+| 6958 | 3 | `public Node tab()` | The construction tab, made once. |
+| 6963 | 3 | `public Label tabCount()` | The tab's count (the kinds of building on site). |
+| 6971 | 7 | `public void showFreshFrame(boolean inCity, boolean open) throws Exception` | The tab built new in place of the kept one - the pool swapped for an empty one, so every node is made again, as every redraw did before UP7 - and laid out. |
+| 6980 | 8 | `public void restoreKeptFrame() throws Exception` | The kept nodes and pool back where they were, and laid out. |
+| 6990 | 3 | `public double[] framePasses() throws Exception` | The scene's CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}. |
+| 6995 | 5 | `public List<String> frameSignature()` | The tab's signature, a line a node (see signature()); the box itself is signed too: its style, its tooltip, its handlers. |
+| 7002 | 3 | `public int[] framePixels()` | The tab's pixels, as pixels() gives them. |
+| 7007 | 3 | `public String spoilFrame()` | The tab's count made wrong by hand: the first label with a digit gets a "9" in front (see spoil()); what it said, or null. |
+| 7015 | 3 | `public Sets frameSets(boolean inCity, boolean open)` | A second draw of the tab, the city unchanged, with a listener on every node of it (redrawSets): what it wrote. |
+| 7020 | 3 | `public void pace(ClockPace pace)` | The header's pace swapped for this one: a ClockPace on a clock KeptCheck moves by hand puts the speed's reading in a known state. |
+| 7025 | 3 | `public static double[] speedRungs()` | The speed ladder's rungs, in times real speed, lowest first: the index speed(int) takes. |
+| 7030 | 3 | `public static String speedWords(int rung)` | A rung's words as the header writes them ("0.25×", "50×"). |
+| 7035 | 3 | `public Label speedLabel()` | The header's speed reading, kept: the same label from one draw to the next. |
+| 7040 | 3 | `public double speedWidth()` | The one width the reading holds, as the window measures it. |
+| 7045 | 3 | `public void paintSpeed()` | The reading repainted in place, as the clock does between redraws. |
+| 7050 | 3 | `public static double speedTextWidth(String text)` | A string's width in the reading's own font (the figures' face, 11 px), as the window measures the reading's widest text. |
+| 7055 | 4 | `public boolean speedClipped()` | Whether the reading's words are cut short: the text its skin draws is not the text it was given. |
+| 7064 | 12 | `public double[] speedOldWay(String text) throws Exception` | A label made as the reading was before UP7 - min width 34, the same style, this text - laid out alone on a scene of its own, as a row lays it out: {its width, its preferred height}. |
+| 7078 | 3 | `public double speedHeight()` | The reading's preferred height, as laid out. |
+| 7083 | 3 | `public Sets speedSets(Runnable draw)` | What the reading and the nodes round it wrote while `draw` ran, by redrawSets (the header's second draw, or paintSpeed()). |
+| 7088 | 3 | `public double headerChildX(int i)` | The x of the header's i-th child, as laid out. |
+
+### FB2: THE CAUSAL FIXTURES OF THE REPAIRS (KL1, KS1-UI, BF1-K) (lines 7092-7824)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7103 | 6 | `private Pane probeHost(Node n, double w, double h)` | A node on a scene of its own, themed as the bench's pages are, so that its CSS and layout can be run. |
+| 7111 | 4 | `private Pane probeFixed(Region n, double w, double h)` | ...with the node left to be sized by hand: a plain Pane autosizes its managed children to their preferred sizes at every layout. |
+| 7116 | 5 | `private static List<String> signLines(Node n)` |  |
+| 7123 | 2 | **type** `public record BlankLabels(String name, List<List<String>> signatures, boolean rendered, boolean identities,...` | FS5H: actual native signatures through rendered words, empty words, an unchanged draw and raw CountUp text return. |
+| 7126 | 54 | `public List<BlankLabels> blankLabelsProbe() throws Exception` |  |
+| 7181 | 16 | `private static Node blankLabelNode(int kind, boolean blank, javafx.scene.text.Text graphic, java.lang.reflect.Method schedule)` |  |
+| 7198 | 10 | `private Pane blankLabelHost(Node node, boolean scroll)` |  |
+| 7209 | 3 | `private static void blankLabelPasses(Pane host) throws Exception` |  |
+| 7214 | 3 | `private static ham.citybuildersim.Buyback.Result ladderQuote(double scale, boolean taken)` | A quote of the buyback ladder: six slices of Buyback.Holder's four, their faces times `scale`, the face taken (when `taken`) too. |
+| 7219 | 10 | `private static ham.citybuildersim.Buyback.Result ladderQuote(double scale, boolean taken, int only, double add)` | ...with `add` more face on slice `only` (none: -1). |
+| 7237 | 29 | `public int[] ladderProbe() throws Exception` | KL1: a kept BuybackLadder told a quote and then the same quote with every face moved by 1.4e-8 of itself (what GW1's city moved them by in months 2 and 6 with nothing typed), with nothing taken and with part of it tak... |
+| 7272 | 21 | `public List<List<String>> headerTileProbe() throws Exception` | KS1-UI: a header tile told the same words at widths that make it show its longest wording, then the next, then the shortest, and back (the RATE tile's "D$1,000,000,000.00 per US$" at the rate's ceiling is the longest ... |
+| 7299 | 20 | `public List<List<String>> segmentBarProbe() throws Exception` | HW1's Your rate, mended under KS1-UI: a SegmentBar whose dial tick is named when the rate is away from the dial and not when it is near (FinancesScreen.realCard's `near ? |
+| 7325 | 43 | `public int[][] partnersChartProbe(int levels) throws Exception` | BF1-K: Partners' chart told where the next buyers join, then other places (a fraction of a pixel on), then the first again: for each telling, how the kept chart's picture and a chart built new's, told the last, part -... |
+| 7374 | 25 | `public List<List<String>> fundRowsProbe() throws Exception` | BF1-K: Fund Search's rows told securities whose price, move and held words come and go (a bond has a price and none held, a share held has both...) at the same places, as FP1's rows are kept in their place when the ma... |
+| 7400 | 9 | `private static Node foundRows(FundScreen fs, Game g, String[][] state)` |  |
+| 7411 | 2 | **type** `public record GutterProof(boolean controls, boolean dimensions, boolean pixels, boolean retained, boolean u...` | The independently caused native gutter boundary, including both prior scrollbar histories. |
+| 7414 | 7 | **type** `private static final class GutterGraph` |  |
+| 7422 | 2 | **type** `private record GutterShot(List<String> signature, int[] pixels, Bounds viewport, Bounds page, double conten...` |  |
+| 7426 | 75 | `public GutterProof governmentGutterProbe() throws Exception` | An isolated bench calls the real frameOver; controls alone replace its policy with AS_NEEDED. |
+| 7502 | 25 | `private void gutterDraw(GutterGraph graph, String text, double height, ScrollPane.ScrollBarPolicy control, Method frameOver, ja...` |  |
+| 7528 | 3 | `private static void gutterFill(Region filler, double height)` |  |
+| 7532 | 7 | `private GutterShot gutterShot(GutterGraph graph)` |  |
+| 7541 | 1 | **type** `public record RowsProbe(List<List<String>> signatures, int[] made, int[] madeAgain)` | KS1-Gov's probe: what each state's draw made new and what its unchanged redraw made, and the page's signature, kept beside built new. |
+| 7551 | 33 | `public RowsProbe governmentRowsProbe() throws Exception` | KS1-Gov: the pieces the Government Overview's lines come and go in - the ring's arcs and its key's rows (a slice a line), the bridge's steps (a step a line, the ones at nothing left out) and the treasury statement's r... |
+| 7591 | 2 | **type** `public record WalkAxisMove(double fromAxis, double keptAxis, double freshAxis, String signatureDifference, ...` | KPZ1's probe of one move: a waterfall's rows kept from one walk and handed another, beside the other walk built new - where the axis stood after the first walk, the kept axis's translateX and the fresh one's, the firs... |
+| 7595 | 1 | **type** `public record WalkAxisProbe(WalkAxisMove neverBelow, WalkAxisMove zeroRange, WalkAxisMove control, WalkAxis...` | KPZ1's probe: a walk below zero kept and handed one that never is and a zero range, each beside the walk built new, and the two controls that do part. |
+| 7598 | 1 | **type** `private record WalkSame(String signature, String bits, String bounds, boolean pixels)` | What one comparison of a kept waterfall page with one built new found: signature, bits, bounds, pixels. |
+| 7619 | 5 | `public WalkAxisProbe walkAxisProbe() throws Exception` | KPZ1: the Bank's Profit page draws a waterfall's rows (WalkRows) whose one-pixel axis stands at the walk's zero line. |
+| 7626 | 4 | `private static List<Pieces.Step> walkOf(double takings, double costs)` | A walk of the names every month has - takings, costs, the profit as a total - the takings and the costs in units of WALK_UNIT. |
+| 7631 | 3 | `private static Node walkPage(List<Pieces.Step> steps)` |  |
+| 7635 | 30 | `private WalkAxisMove walkAxisMove(List<Pieces.Step> from, List<Pieces.Step> to, List<Pieces.Step> built, boolean nudge) throws ...` |  |
+| 7666 | 4 | `private static WalkSame walkAgainst(Pane kept, Pane fresh)` |  |
+| 7672 | 6 | `private static String lineDifference(List<String> kept, List<String> fresh)` | The first line of a signature that parts from the other's, both told, or how many lines each has; null where the two are one. |
+| 7680 | 5 | `private static Region walkAxisOf(Node n)` | The one-pixel axis of a waterfall's first row: the first region under the node that is styled in the axis's edge colour. |
+| 7686 | 10 | `private static Region findWalkAxis(Node n)` |  |
+| 7701 | 19 | `private static String bitDifference(Node kept, Node fresh, String path, int at, boolean bounds)` | The first node, walked in one order through two trees, whose look and size (or, for bounds, its boundsInParent) parts from the other's by a bit of a double (-0.0 is not 0.0), as "path property kept against built new";... |
+| 7721 | 13 | `private static double[] bitsOf(Node n, boolean bounds)` |  |
+| 7735 | 16 | `private static Node governmentRows(String[] lines, String[] steps)` |  |
+| 7763 | 19 | `public int[] parkedCullProbe()` |  |
+| 7784 | 2 | **type** `public record LadderQuantum(double quantum, double tinyPx, double bigPx, boolean tinyKept, boolean tinyEqua...` | KL1's quantum probe: what a face's drift does to a bar, against the picture's own quantum. |
+| 7792 | 32 | `public LadderQuantum ladderQuantumProbe() throws Exception` | KL1: one holder's face moved so that its bar moves by a hundredth of a pixel (under FinancesScreen.BuybackLadder.PIXEL_QUANTUM: the ladder is the picture it was, the nodes it held) and by half a pixel (over it: it is ... |
 
