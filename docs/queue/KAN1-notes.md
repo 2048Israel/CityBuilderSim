@@ -85,6 +85,14 @@ the hard-times and decisions columns: retain that explicit intent for the whole 
 at its foot (its charts share that scroller), while its middle uses anchors. No new
 scroll containers or screen design. All three patch hunks accepted after this review.
 
+The final read-only ownership audit verifies the flag cannot leak through Frame:
+History marks the inner pane returned by `ui.scrolled`, never resident
+`menuScroller`. Each screen has its own Kept Pool; a screen/rail change forgets
+its root Scope, and stock nodes never migrate between pools or sibling scopes.
+`Frame.scroller` searches descendants without retaining/copying a pane. Build and
+demolition have separate sitesPool scopes; the console owns a separate resident
+`new ScrollPane(body)`. These four are the only production opt-ins.
+
 ★4 Toast clearance is an owned, temporary padding delta, not end-following page
 content. `Places.clearance` adds only that delta when the page is already at its foot,
 including into an existing owned hold; a taken/player-owned hold stays taken. The
