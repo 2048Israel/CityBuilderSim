@@ -11,8 +11,11 @@ Outcome: an untagged, test-only mend. On the box, at 2978501c0 (main
 and KeptCheck had 0 FAIL on main's path, the fixture doing nothing there.
 On MED4's empty-market tree KeptCheck with KBM1's files has all 15 rows
 green, and one red left: KLB1's "a plot bought", a known row on that
-tree. With the plan's bond room mutated to nothing, all 15 are red.
-`--fast` green, Stale 0 firm; the default CSVs unchanged by construction.
+tree; there they were red on MED4's own dry run, Sk65M83w. With the
+plan's bond room mutated to nothing, all 15 are red under KBM1's first
+fixture (the market not caused). `--fast` green, Stale 0 firm; the
+default CSVs unchanged by construction. REV-KBM1: SHIP, no P1; its
+finding 1, the hand settles at 62 and KF63 outside any window, is KSW1.
 
 ## Account against main
 
@@ -45,8 +48,11 @@ already there: main's path must stay main's.
     the market quotes a funded minimum-size coupon (`quoteCoupon` finite),
     else the largest with books; the coupon is `quoteCoupon(key, face, 0)`,
     the market's clearing yield for that issuer: neither is copied.
-  - Each issue is the `Plan` `Game.borrow` builds for a bond-only issue at
-    that coupon; the proceeds are credited to the issuer's till once, as
+  - Each issue is a `Plan` in the shape `BondMarket.plan` gives a
+    bond-only issue at that coupon, built directly (KeptBondMarket.issue):
+    plan()'s own tests, within the bank's limit and cheaper than the loan,
+    are not asked; the market's quote and its book decide that it fills
+    (REV-KBM1 finding 3). The proceeds are credited to the issuer's till once, as
     `Game.sectorInvestor` credits them; its contract, proceeds and each
     holder's cash counterpart are checked (searchIssue's two checks, kept).
   - Each issue closes in KPB1's between-month window
@@ -100,7 +106,12 @@ already there: main's path must stay main's.
   in its month is sold into by its holder on the bond's own book
   (`tradeForCheck`), so the lot, the cash, the ledger and the fill move as
   a trade moves them. The order's row closes at the next step, as a
-  player's would.
+  player's would. Neither this settle nor KF63's on main is closed in a
+  FundingWindow: the fund's cash goes to the world or the bank between
+  months with MoneyAudit and the households' identity not asserted across
+  it (REV-KBM1 finding 1). Queued as **KSW1** (062b5566c): each closed in
+  KeptPaperFixture's window at the original tolerances, red by a mutation
+  that leaks a cent.
 
 ## Checks
 
@@ -120,6 +131,15 @@ lines (a bank that never buys paper) and two picture lines. A first
 mutation, in `Game.borrow`, still left 162 bonds (the shortfall desk
 issues through `plan` too) and was stopped by its own PID. Log kept
 locally as target/kbm1-evidence/mutated-KeptCheck.log.
+
+What it proves and what not (REV-KBM1 finding 2): it ran at 45b5322dd,
+before `bankRoom` (7d4ce6cc0) and the per-page counts, and that fixture
+found no funded quote and caused nothing. So it shows the 15 rows red on
+an empty market with the market not caused, not the final fixture under
+the mutation. The final fixture's red-before on the empty-market tree
+itself is MED4's own dry run there, **Sk65M83w** (26e9c2edb: section 60
+with 0 bonds, 62's bond null), against which the port's runs below are
+the green after.
 
 ### Green after: MED4's empty-market tree (box)
 
@@ -199,6 +219,17 @@ KeptPaperFixture); no class the game or LongPlaytest's trace runs
 references any of them, and javac's output for every other class is the
 same source's. The eight default CSVs are unchanged by construction; no
 80 is owed (test-only, as the brief says).
+
+## Review
+
+REV-KBM1 (Claude, night/rev-KBM1-1.txt): **SHIP**, no P1. Its three
+findings, mended in these notes and the ship file only, no code:
+(1) 62's fallback settle and KF63's are outside any FundingWindow:
+queued as KSW1 (062b5566c), named under Calls; (2) the mutation ran at
+45b5322dd, before `bankRoom` and the per-page counts: said so under Red
+before, the empty-market red-before named as Sk65M83w; (3) the issue's
+`Plan` is built directly, so plan()'s tests are not asked: "the Plan
+Game.borrow builds" restated as plan()'s shape, not its tests.
 
 ## For the manual
 
