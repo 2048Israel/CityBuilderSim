@@ -442,11 +442,40 @@ public final class GlobePicture {
         played = false;
     }
 
+    /** Whether a planet's picture is being made (prepare()), for a bench's wait for a page (Arrival, REV-SSP1). */
+    public static boolean making() {
+        return locked(() -> !MAKING.isEmpty());
+    }
+
+    /** The pictures prepare() has finished, ever, each counted after those who asked were told: a bench's wait looks once more after one (Arrival, REV-SSP1's re-check). */
+    public static int made() {
+        return MADE.get();
+    }
+
+    private static final AtomicInteger MADE = new AtomicInteger();
+
     /** The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw best() meanwhile. */
     public static void prepare(EarthData d, Runnable kept) {
         String id = d.identity();
+        prepare(id, kept, () -> KEPT.containsKey(id + "@" + ARCMIN), told -> {
+            for (int arcmin : new int[] { FIRST_ARCMIN, ARCMIN }) {
+                of(d, arcmin, GlobePicture::threads);
+                told.run();
+            }
+        }, null);
+    }
+
+    /**
+     * prepare()'s making for any id: none begun while `isKept` says the pictures are kept (asked under the lock), else `make` run on
+     * a thread of its own, handed the step that tells every caller, and then, under the lock in one step, the id no longer making and
+     * the picture counted made, so no look between the two sees neither (REV-SSP1's re-check: a look that found nothing making and the
+     * count not yet moved took the page for arrived while the callers' replies still waited). `done`, Arrival's check's (FrameCheck
+     * 15, a making without the Earth), runs on the maker after it: null in the game.
+     */
+    static void prepare(String id, Runnable kept, java.util.function.BooleanSupplier isKept, java.util.function.Consumer<Runnable> make,
+            Runnable done) {
         boolean ours = locked(() -> {
-            if (KEPT.containsKey(id + "@" + ARCMIN)) return false;
+            if (isKept.getAsBoolean()) return false;
             List<Runnable> told = MAKING.get(id);
             boolean none = told == null;
             if (none) MAKING.put(id, told = new ArrayList<>());
@@ -456,14 +485,15 @@ public final class GlobePicture {
         if (!ours) return;
         Thread t = new Thread(() -> {
             try {
-                for (int arcmin : new int[] { FIRST_ARCMIN, ARCMIN }) {
-                    of(d, arcmin, GlobePicture::threads);
-                    tell(locked(() -> new ArrayList<>(MAKING.get(id))));
-                }
+                make.accept(() -> tell(locked(() -> new ArrayList<>(MAKING.get(id)))));
             } catch (RuntimeException e) {
                 System.out.println("The planet's picture could not be made: " + e);
             } finally {
-                locked(() -> MAKING.remove(id));
+                locked(() -> {
+                    MAKING.remove(id);
+                    return MADE.incrementAndGet();
+                });
+                if (done != null) done.run();
             }
         }, "globe-picture");
         t.setDaemon(true);
