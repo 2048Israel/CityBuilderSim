@@ -19,7 +19,7 @@ sessions may already have shipped. Never duplicate a live worker or erase mends.
 look into it"). No `rm`, `mv` or wildcard in any mailbox, ever: take each mail
 with `cbs-bus read <id>` (it prints the mail and moves it to `cur`) or
 `cbs-bus done <id>`. The inbox waiter only waits: it lists `new/` and exits
-when a file there is not a memwatch notice, and it is re-armed only after each
+when any file is there, and it is re-armed only after each
 file has been read by id, so a mail landing between the read and the next wait
 stays in `new/` and wakes it. WHY: from 11-27 the waiter's cleanup,
 `rm -f .../orchestrator/new/*`, ran 224 times and took unread mail with it:
@@ -27,6 +27,19 @@ UX1's brief eleven seconds after it landed, the UI lane's order, and a gate's
 own result (ASH3 resent it). Since that night the bus keeps a copy of every
 mail sent in the sender's `bus\<from>\sent\` (MemWatch fa48059), so a mail
 lost on the far side can be found and sent again.
+
+**MemWatch's routine notices go to a digest** (desk chat, 2026-12-09, Jerus:
+"Yes, cut the chatter"). Since 23:18 that night, a session's turn ended,
+resumed, started or stopped is a line in
+`C:\Users\Jerus\cbs\state\digest-orchestrator.txt` (MemWatch 26a8e1f, lines
+kept 24 hours); what still comes from memwatch as mail needs the orchestrator:
+a lane stuck three hours, and the heartbeat, one mail after 60 minutes
+without mail that sums up the digest and the lanes. So the waiter wakes on any file, and each wake reads
+the digest's last lines with the mail. A lane hears of a ship only when the
+two batches' files overlap (`cbs\state\batches\<ID>.txt`) or it must merge
+before its gate; otherwise it merges main at its own dry run. WHY: over the
+week to 12-09 the orchestrator took 625 turns on 1,652 mails, 1,133 of them
+notices, and 110 turns only read mail and went back to waiting.
 
 **A bundle's ids are each set shipped** (desk chat, 2026-12-01: Jerus's phone
 showed batches shipped in a bundle as open). At each publication run
