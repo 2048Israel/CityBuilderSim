@@ -304,6 +304,14 @@ worktree (not committed).
     long with the line last, read back, and a 58-long block reads none. Green.
   - KeptCheck's "the Spending list has a Research line (the last of 21)": "Fees nobody paid" follows
     Research now, so the check finds the line by its name. Restated, every other clause kept.
+  - KeptCheck's "Lending in the panel, the families' two books: ...the scroll is where it was put
+    after every month" (3 of 4, at the foot) is main's, filed for KAN1 in the ship file's known reds.
+    On HL2's path Retail's firms default at m7388 and its row comes into WHO OWES IT in Construction's
+    place, 57 px taller (the list's foot 719 -> 776 px), wholly above the window (2275-2990 of 2990).
+    The place went 2275 -> 2332, the new foot, every word in the window 57 px lower with it: the
+    slide KAN1's row names (REV-GSS1 1, a foot place slides by a row above the window), against
+    `Kept.Places`' own rule that what grows above the window leaves the pixel. Traced on the box with
+    the page's landmarks each month; the trace is not committed.
 - **LongPlaytest's chain** (item 5, HL2's own check), seed 1 to 2,400 months: the open was not the last
   close twice, at m1066 (7.98) and m2151 (45.74). A probe of every in-transit term at each close and
   the next open found the savings alone moved, by the land payment the owners of the homes lost take
