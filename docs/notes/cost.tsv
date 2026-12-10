@@ -1,1 +1,2 @@
-date	version	batch	month_ms	yardsticks	people	sectors	home_market_rows	harnesses	summed_s	wall_s
+date	version	batch	machine	month_ms	yardsticks	people	sectors	home_market_rows	harnesses	summed_s	wall_s
+2026-12-10	0.9.310	main	box	136.3	24.98	3854192	25	1582	304	9784	-

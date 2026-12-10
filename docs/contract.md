@@ -54,16 +54,14 @@ own words, and it is the requirement.
   `git diff --numstat origin/main` over those files, its notes and ship file
   left out. A rule it adds keeps a one-line WHY naming its incident.
 - **A slower game is not allowed** (2026-12-09): cost may grow with content,
-  never faster. Every full gate records (`tools/cost.sh`: the changelog block,
-  `docs/notes/gate.txt`, `docs/notes/cost.tsv`) the month's cost, LongPlaytest's
-  months 2000-2400 by the model thread's CPU and in yardsticks (a fixed piece
-  of work timed beside it, so the box's load cancels), with its city's size,
-  and the suite's seconds a harness. A month over main's by more than 5% in
-  yardsticks stops the gate
-  unless the ship file's `## cost` shows it real new simulation, about in
-  proportion (its figures in the notes); else fix it first. Seconds a harness
-  is the orchestrator's weekly trend (the box swings it -7% to +13% a run).
-  WHY (SSP1): the home market's rows grew with a city's age, the month fourfold.
+  never faster. Every full gate records (`tools/cost.sh`, `docs/notes/cost.tsv`)
+  the month's cost in yardsticks (LongPlaytest's months 2000-2400) and the
+  suite's seconds a harness, the orchestrator's weekly trend; a gate without
+  them does not publish. A month over main's on the same machine by more than
+  5% stops the gate unless the ship file's `## cost` measures it new simulation
+  in proportion (`rise: N yardsticks`, `content: N yardsticks`, how each was
+  measured). WHY (SSP1): the home market's rows grew with a city's age, the
+  month fourfold.
 - **A harness is the finding** (`README.md`, *The checks*): a fixture must
   cause the condition; assert against the model's own constants; count how
   often a mechanic fires in a real run; never move a harness's premise to let a

@@ -499,7 +499,11 @@ else
         if [ "$FULL" = 1 ] && [ "$#" = 0 ]; then   # SSP1: the game's speed and the suite's cost (docs/contract.md 1)
             COST=$(sh tools/cost.sh target/checks "$V" "$ID" docs/notes/cost.tsv "$T/ship-on-branch"); CRC=$?
             say "cost: $COST"
-            [ "$CRC" != 5 ] || die "the month's cost is over main's past the margin and $SHIPF has no '## cost': fix it, or explain it there"
+            case $CRC in   # REV-SSP1: any exit but 0 stops the gate
+                0) ;;
+                5) die "the month's cost is over main's past the margin and $SHIPF's '## cost' does not measure it: fix it, or explain it there ('rise: N yardsticks', 'content: N yardsticks', tools/cost.sh)" ;;
+                *) die "the gate's cost is not recorded (tools/cost.sh exit $CRC): a gate without its figures does not publish" ;;
+            esac
             [ ! -f docs/notes/cost.tsv ] || git add -- docs/notes/cost.tsv
         fi
 
