@@ -146,6 +146,17 @@ All on the laptop through `./batch-check.sh --here` (the box was KBM1's, then GS
   FinancesPanelCheck all OK, the new line on show 12 times (both forms, each state of the card). KeptCheck was not
   run on the laptop again (the orchestrator, 12-10: it hit 7,200 s under the load); the ticket gains one muted
   scope, `past`, and the fund's sections 60-63 on the merged tree go to the box with the dry run.
+- **The dry run, 12-10** (`/home/jerus/cbs/runs/cbs-gate-LP4-QA292Z4F`, on fa1c76bca; the suite 4,145 s):
+  one new red, LP4's own, StepsCheck: "the actual fund has exactly two positive magnitude steps" and "the fund
+  press moves a leading unit or its tenth". `KeptBench.fundStepLabels()` took every "+" chip on the fund page;
+  THE BANK'S LOANS' ticket steps an amount of its own there, so the bench found four and the ticket's presses
+  moved the loans' amount, not PAY IN, DRAW OUT's. I had not run StepsCheck. Mended in the bench (20f0f0837): the
+  card known by its caption, `FundScreen.LOANS_TITLE`, its chips left out. The page is right as it is: two
+  tickets, each stepping its own amount.
+- **On the box after the mend** (`./batch-check.sh StepsCheck KeptCheck`, 1,241 s): both all OK. StepsCheck's
+  fund steps are the two of PAY IN, DRAW OUT ($1.0T, $100B). KeptCheck, on the merged tree: 371 sections, ALL OK,
+  the fund's 61-63 wide and in the panel among them, and the laptop's pixel lines (70, 83, 108) green there, as
+  UX20 and PX2 found. `--fast` after was green (its Stale had found the title's javadoc set above the (i)'s).
 - **Not run here:** KeptTimingCheck. The fund page's budget is judged hard only on the box (`--timing`), and laptop
   timing is load noise. The card adds one Kept card (four scopes and a ticket) to the page.
 
@@ -160,8 +171,9 @@ SaveFileCheck call `fundBuyPackages`), and with no order by kind `takePackageOrd
 owed (docs/contract.md 4, "an unchanged trace is said in the notes").
 The SHA-256 prefixes, the same on both trees: bank ba62d2c81332, bonds efc168c9fd8b, borrow cc81341983e0, build b25ed3639037,
 house de5021b854ef, labour a5a9928849c5, month f5fe1a7f6bdc, pop 45611704218a.
-The commits after the traced one change no model or playtest code: FundScreen's words (e6f846cbe, d86ea55ea and
-the (i)), FinancesPanelCheck, the maps, and main's KBM1 (KeptCheck's own fixtures).
+The commits after the traced one change no model or playtest code: FundScreen's words and title (e6f846cbe,
+d86ea55ea, the (i), 93fb93f05, 20f0f0837), FinancesPanelCheck, PackageCheck 10, KeptBench's fund steps, the maps,
+and main's KBM1 (KeptCheck's own fixtures) and GSS1 (Kept's scroll, FrameCheck).
 
 ## Pictures (`Documents/Civic Ledger/trailer-pictures/LP4`)
 Drawn on the laptop at 1920x1080 (PagePictures' own pipeline), one JVM a tree, under 55% committed, on the same
