@@ -46,7 +46,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7372 | `GameVersion.VERSION` | `"0.9.310"` | Bump on release. |
+| 7372 | `GameVersion.VERSION` | `"0.9.311"` | Bump on release. |
 | 8403 | `GameVersion.SAVE_FORMAT` | `69` | WD1: world-2 changes base flows and each seller's unit value. |
 | 8474 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `69` | The oldest save format this build loads: a batch that bumps SAVE_FORMAT because an older save would load wrongly raises this to the new format in the same batch, so that save is refused cleanly (isNoLongerReadable()) ... |
 | 8482 | `GameVersion.NAME` | `"Civic Ledger"` | The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose Civic Ledger, the name itch.io and the releases already wore). |
