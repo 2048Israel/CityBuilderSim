@@ -229,7 +229,9 @@ builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback 
   No look found a planet's picture being made; the workers' jobs were out only in FrameCheck (74 looks, section 15's
   among them). The waits that run to the old one are an animation still playing (a dial's arc, a fade), which the
   read would have met there as before. `LIMIT_MS` is over thirty times the longest work out (904 ms). Left as they
-  were: `OpeningBench` (150 ms), `MapBench` (its timed windows), `PagePictures` (pictures, not the suite).
+  were: `OpeningBench` (150 ms), `MapBench` (its timed windows), `PagePictures` (pictures, not the suite), and the
+  label click LP4 added to `KeptBench` (a fixed `FrameBench.ARRIVE_MS`, merged with main 0.9.311: it waits as it
+  did, its harness KeptCheck's to time).
 
 ## Step 9: one in, one out (`git diff --numstat origin/main`, the process files)
 
