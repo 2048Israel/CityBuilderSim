@@ -101,6 +101,8 @@ All on the laptop through `./batch-check.sh --here` (the box was KBM1's, then GS
   same). 108 is PX2's laptop line. LP4 changes neither the Government Overview, Household money, Sectors nor
   the model's path (the trace). KeptCheck is AllChecks.NIGHTLY, so the ALL pick does not run it. Its fund sections
   on the merged tree are asked of the box with the dry run.
+- **At 0f7b8a6a3** (GSS1 merged, 0.9.310: Kept's scroll and FrameCheck; LP4's code unchanged by it): `--fast`
+  was green, and FinancesPanelCheck and MoneyPagesCheck together were all OK.
 - **Not run here:** KeptTimingCheck. The fund page's budget is judged hard only on the box (`--timing`), and laptop
   timing is load noise. The card adds one Kept card (four scopes and a ticket) to the page.
 
