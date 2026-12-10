@@ -635,6 +635,49 @@ starts no competing JVM. The other three harnesses remain under diagnosis
 until the probes establish their causes; no red has been named unrelated
 or covered with `--red-ok`.
 
+## Package red: a fully paid offer keeps its face
+
+The helper reproduced PackageCheck's **original section 9 fixture** on
+isolated exact snapshots **883629234** and **c73b3ca55**, same JDK 21.0.4
+and main-checkout earth/world data. Branch exit 1 matched the dry run to
+the bit; main exit 0. No full-prefix fallback or substitute fixture was
+needed. The original PackageCheck and LoanPackage source blobs are the
+same on both trees; the changed city path exposes the defect.
+
+Branch UNINSURED offer: **1.0324753359025758**, bid **99.76123385306738**,
+full cost **1.0300101343250114**. The accepted order spend equals that cost
+exactly (both bits `3ff07aebe8179784`). Converting the paid cost back to face
+returns **1.0324753359025756** instead of the offered face (bits ending
+`...0d03` rather than `...0d04`), and **2.220446049250313E-16** is actually
+sold abroad. Thus the strict zero-abroad law is correct: this is a wrong
+buyer for a remainder of a fully paid offer, not a harmless comparison.
+Main's native offer **1.0324753346199782**, bid **99.76123580626188**, and
+cost/spend **1.0300101532117278** round-trip exactly, so abroad receives 0.
+Both monthly audits close: branch residual −2.603428583825007E-11 and main
++2.290789780090563E-11 against native tolerance 0.0002588346384297842;
+offered minus fund minus abroad is exactly 0 in all four paired controls.
+
+★ Mend the model: compute the offered face's full cost once. If a positive
+accepted order spend covers it, place the original offered face with the
+fund. Otherwise retain the existing cash-limited conversion and cap. Apply
+the same rule to the mortgage and card order paths. Positive spend is
+required so a zero order never acquires a free lot even if cost underflows.
+No epsilon, assertion change, forced state or new saved field is involved.
+This is R3b-R's moved path to answer, not a queued-owner exemption.
+
+The guarded fast check and **full PackageCheck both passed, exit 0**, on
+the laptop; owned Bash phases 513073 and 513215 ended. Existing whole-offer,
+buyer, cash/reserve, denomination, save and conservation laws are unchanged.
+Kept root evidence: `target/R3b-R-mend-package-fast.log`,
+`target/R3b-R-mend-PackageCheck.log`, and `target/mend-package-evidence/`.
+Matched 17-digit/hex operands, audit/cash/equity records, source-only observer
+diffs and isolated classes are retained in the helper worktree
+`R3b-R-probe/target/matched/`, especially `package-pair.json` and
+`883/package-capture.log`, `c73/package-capture.log`. All helper probe PIDs
+ended before the parent tests; readings were 62.42–66.85%, all below 80%.
+The next dry run's default CSVs must still be compared with the original
+run to establish whether this hand-order repair moves the default trace.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
@@ -645,3 +688,5 @@ committed stake.
 The protection is checked again whenever a resting buyback bid fills, so
 new lab commitments and other spending cannot make an earlier bid spend it.
 The Sector and Fund fair-value explanations name the retained stake.
+When an order pays the whole cost of a loan-package offer, the fund receives
+that whole offer; no face is left for abroad by converting its cost back.
