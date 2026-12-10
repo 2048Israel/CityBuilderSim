@@ -81,6 +81,14 @@ import java.util.List;
  *      figures, its fair and the holders' asks are the quote's; its "what the cash pays" says Game.bookCashCovers() with the cash
  *      covering all of the close and part of it; Buy back does what Close it now did (Game.buyBack(), the treasury paying the price);
  *      a month keeps the ticket, its close box shuts it, and a door that opened a line's page or Close it now lands on the ticket.
+ *
+ *  17. THE BANK'S LOANS ARE A CARD OF THE FUND'S PAGE (LP4), in the panel and laid wide: the card stands after the month's card in the panel
+ *      and after WHAT IT HOLDS laid wide, and on the loans' own page under the position; each kind's row says what the fund holds of it and the
+ *      month's sale (what the bank offered, what the fund bought at what price, what went abroad) as FundView.packageDesk() has them, in the words
+ *      FundScreen's own methods write for them; the rule's room is said, and with none the card says its rule buys no insured loans now; the
+ *      ticket's kind chip, a step chip and the Order button place the fund's order of that kind and hold its cash, and Cancel withdraws it; an
+ *      order placed through the model shows on its kind's row alone, an order of any kind on a line of its own with no Cancel, a ticket with
+ *      nothing chosen or no free cash places nothing, and a month played takes every order away from the fund and from the card.
  */
 public class FinancesPanelCheck {
 
@@ -150,6 +158,7 @@ public class FinancesPanelCheck {
         book();
         sheet();
         oneFund();
+        loans();
     }
 
     /* =====================================================================
@@ -597,6 +606,11 @@ public class FinancesPanelCheck {
         for (boolean wide : new boolean[] {false, true}) {
             on("finances-the-city-s-fund-portfolio", wide);
             check("fixture: a town whose fund never had anything, and it says so" + (wide ? ", wide" : ", in the panel"), !Money.something(g.getFund().getPutIn()) && b.says(never));
+            // (17, LP4) The loans' card on a fund worth nothing: no room because there is no worth, never that it holds its share already.
+            FundView.PackageDesk desk = FundView.packageDesk(g);
+            check("the bank's loans on a fund worth nothing: its rule has no room because the fund is worth nothing, not because it holds its share" + (wide ? ", wide" : ", in the panel"),
+                    !(desk.worth() > 0) && desk.room() == 0 && b.says(wordOf("loansNoRoom", desk)) && b.says("worth nothing yet") && !b.says("of its worth or more in loans"),
+                    desk.worth() + " worth, " + desk.room() + " room");
         }
         int at = g.getMonth();
         quietly(() -> {
@@ -1423,5 +1437,299 @@ public class FinancesPanelCheck {
                 }
             }
         }
+    }
+
+    /* =====================================================================
+       17: THE BANK'S LOANS, A CARD OF THE FUND'S PAGE (LP4)
+       ===================================================================== */
+
+    /** The card's title, and the titles of the cards it stands after: the month's in the panel, what the fund holds laid wide. */
+    static final String LOANS_TITLE = "THE BANK'S LOANS", MONTH_TITLE = "ITS CASH LAST MONTH", HOLDS_TITLE = "WHAT IT HOLDS";
+
+    /** The month's sale the fixture gives the bank's book, in thousands: insured offered 800, of which the fund bought 300 at 102.32 and investors abroad 500; uninsured offered 400, all of it abroad; cards none. */
+    static final double OFFERED_INSURED = 800, FUND_INSURED = 300, ABROAD_INSURED = 500, PRICE_INSURED = 102.32, OFFERED_UNINSURED = 400;
+
+    /** What the fixture's fund holds of each kind (insured, uninsured, cards), a share of its worth. */
+    static final double[] HELD_SHARES = {.010, .005, .002};
+
+    /** One of FundScreen's own word methods, read through reflection (the class is the window's package's): the words the card writes for these figures. */
+    static String wordOf(String method, Object... args) throws Exception {
+        for (java.lang.reflect.Method m : Class.forName("ham.citybuildersim.ui.FundScreen").getDeclaredMethods()) {
+            if (!m.getName().equals(method) || m.getParameterCount() != args.length) continue;
+            m.setAccessible(true);
+            return String.valueOf(m.invoke(null, args));
+        }
+        throw new IllegalArgumentException("FundScreen has no " + method + " of " + args.length + " arguments");
+    }
+
+    /** The words of the loans' card on show, from its title to the page's foot; none while it is not drawn. */
+    static List<String> loansCard() throws Exception {
+        List<String> all = b.words();
+        int at = all.indexOf(LOANS_TITLE);
+        return at < 0 ? List.of() : new ArrayList<>(all.subList(at, all.size()));
+    }
+
+    /** One kind's row of the card: from its name to the next kind's, the order of any kind or the ticket's first option. */
+    static List<String> loansRow(List<String> card, LoanPackage.Kind kind) throws Exception {
+        int from = card.indexOf(wordOf("loansName", kind));
+        if (from < 0) return List.of();
+        int to = card.size();
+        for (int i = from + 1; i < card.size() && to == card.size(); i++) {
+            String w = card.get(i);
+            boolean next = w.startsWith("An order of any kind") || w.equals(wordOf("loansShort", LoanPackage.Kind.INSURED));
+            for (LoanPackage.Kind k : LoanPackage.Kind.values()) next |= w.equals(wordOf("loansName", k));
+            if (next) to = i;
+        }
+        return card.subList(from, to);
+    }
+
+    /** The ticket's figure: the word after the switch's last option. */
+    static String loansFigure(List<String> card) {
+        int at = card.indexOf("Cards");
+        return at < 0 || at + 1 >= card.size() ? null : card.get(at + 1);
+    }
+
+    /** Whether a row says an order of its kind waits. */
+    static boolean ordered(List<String> row) { return row.stream().anyMatch(w -> w.startsWith("Your order for next month")); }
+
+    /** What the fund has ordered of loans, of any kind and of each. */
+    static double orders(TreasuryFund fund) {
+        double sum = fund.getPackageOrder();
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) sum += fund.getPackageOrder(k);
+        return sum;
+    }
+
+    static void walkNodes(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each) {
+        each.accept(n);
+        if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node k : p.getChildrenUnmodifiable()) walkNodes(k, each);
+    }
+
+    static boolean visible(javafx.scene.Node n) {
+        for (javafx.scene.Node at = n; at != null; at = at.getParent()) if (!at.isVisible()) return false;
+        return true;
+    }
+
+    /** A label of the loans' card pressed as a click presses it, the first whose words are these (or start so); false while none is drawn. The window's own handlers do the rest. */
+    static boolean pressLoans(String words, boolean starts) throws Exception {
+        boolean[] done = {false};
+        FollowBench.fx(() -> {
+            javafx.scene.Parent[] card = {null};
+            for (javafx.stage.Window w : javafx.stage.Window.getWindows()) {
+                if (w.getScene() == null) continue;
+                walkNodes(w.getScene().getRoot(), n -> {
+                    if (card[0] == null && visible(n) && n instanceof javafx.scene.control.Labeled l && LOANS_TITLE.equals(l.getText())
+                            && l.getParent() != null && l.getParent().getParent() != null) card[0] = l.getParent().getParent();
+                });
+            }
+            if (card[0] == null) return null;
+            javafx.scene.control.Labeled[] at = {null};
+            walkNodes(card[0], n -> {
+                if (at[0] == null && visible(n) && n instanceof javafx.scene.control.Labeled l && l.getText() != null
+                        && (starts ? l.getText().startsWith(words) : l.getText().equals(words))) at[0] = l;
+            });
+            if (at[0] == null) return null;
+            javafx.event.Event.fireEvent(at[0], new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_CLICKED, 2, 2, 2, 2,
+                    javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false, false, false, false, true, false, true, null));
+            done[0] = true;
+            return null;
+        });
+        Thread.sleep(FrameBench.ARRIVE_MS);
+        return done[0];
+    }
+
+    /** The fund's free cash made at least six of the ticket's steps, from the treasury. */
+    static void loansCash(double step) throws Exception {
+        if (g.fundCashFree() >= 6 * step) return;
+        cash(Math.max(g.getCash(), 100 * step));
+        FollowBench.fx(() -> { g.fundPayIn(6 * step); return null; });
+    }
+
+    /** The bank's book with its month's sale as the fixture says it (OFFERED_INSURED...): a state the loans' card has to say, whatever the city's bank sold. */
+    static void sale(LoanPackage.Book book) {
+        int fund = LoanPackage.Buyer.FUND.ordinal(), abroad = LoanPackage.Buyer.ABROAD.ordinal();
+        int insured = LoanPackage.Kind.INSURED.ordinal(), uninsured = LoanPackage.Kind.UNINSURED.ordinal();
+        book.monthOffered[insured] = OFFERED_INSURED;
+        book.monthSoldTo[insured][fund] = FUND_INSURED;
+        book.monthSoldTo[insured][abroad] = ABROAD_INSURED;
+        book.monthPrice[insured][fund] = PRICE_INSURED;
+        book.monthOffered[uninsured] = OFFERED_UNINSURED;
+        book.monthSoldTo[uninsured][abroad] = OFFERED_UNINSURED;
+    }
+
+    /** A package of a kind the fund holds, at this balance. */
+    static void held(LoanPackage.Book book, LoanPackage.Kind kind, double balance) {
+        LoanPackage.Sold p = new LoanPackage.Sold();
+        p.id = book.nextId++;
+        p.kind = kind;
+        p.buyer = LoanPackage.Buyer.FUND;
+        p.balance = balance;
+        book.live.add(p);
+    }
+
+    /** The card on show says the desk's figures: the rule's room, a row a kind with its holding, its sale and its order, the order of any kind, and the free cash. */
+    static void loansSaid(String state, String form) throws Exception {
+        FundView.PackageDesk desk = FundView.packageDesk(g);
+        List<String> card = loansCard();
+        check("THE BANK'S LOANS is drawn" + state + form, !card.isEmpty());
+        close("the desk's room is the book's rule: " + Money.money(desk.room()) + state + form, desk.room(), g.getBank().packages().fundRoom(g.fundValue()));
+        check("the desk's share is the rule's, " + LoanPackage.FUND_SHARE + state + form, desk.ruleShare() == LoanPackage.FUND_SHARE);
+        if (desk.room() > 0) {
+            check("the rule's room is said, " + Money.money(desk.room()) + ", with what it is made of" + state + form, card.contains(wordOf("loansRoomTitle"))
+                    && card.contains(Money.money(desk.room())) && card.contains(wordOf("loansRoomNote", g, desk)) && !card.contains(wordOf("loansNoRoom", desk)),
+                    card.size() > 4 ? card.subList(0, 4).toString() : card.toString());
+        } else {
+            check("with no room the card says its rule buys no insured loans now" + state + form, card.contains(wordOf("loansNoRoom", desk))
+                    && !card.contains(wordOf("loansRoomTitle")), card.size() > 4 ? card.subList(0, 4).toString() : card.toString());
+        }
+        for (FundView.PackageKind k : desk.kinds()) {
+            List<String> row = loansRow(card, k.kind());
+            String name = wordOf("loansName", k.kind()), sale = wordOf("loansSale", g, k);
+            check(name + ": the row says what the fund holds, " + Money.money(k.held()) + state + form, !row.isEmpty() && row.contains(wordOf("loansHeld", g, k))
+                    && row.stream().anyMatch(w -> w.contains(Money.money(k.held()))), row.toString());
+            boolean sold = k.offered() > 0;
+            boolean says = row.contains(sale) && (sold
+                    ? sale.contains(Money.money(k.offered())) && sale.contains(Money.money(k.abroadBought()))
+                            && (k.fundBought() > 0 ? sale.contains(Money.money(k.fundBought())) && sale.contains(String.format("%.2f", k.fundPrice())) : sale.contains("none"))
+                    : !sale.contains(Money.money(k.abroadBought())) && !sale.contains("fund bought"));
+            check(name + ": the row says the month's sale, " + (sold ? "offered " + Money.money(k.offered()) + ", the fund " + (k.fundBought() > 0 ? "bought " + Money.money(k.fundBought())
+                    + " at " + String.format("%.2f", k.fundPrice()) : "bought none") + ", abroad " + Money.money(k.abroadBought()) : "none offered") + state + form, says, sale);
+            double order = k.order();
+            check(name + ": " + (order > 0 ? "the fund's order of " + Money.money(order) + " is written, with its Cancel" : "no order is written") + state + form,
+                    order > 0 ? row.contains(wordOf("loansOrder", g, order)) && row.stream().anyMatch(w -> w.startsWith("Cancel")) : !ordered(row), row.toString());
+        }
+        check((desk.anyOrder() > 0 ? "an order of any kind, " + Money.money(desk.anyOrder()) + ", has its line" : "no order of any kind is written") + state + form,
+                desk.anyOrder() > 0 ? card.contains(wordOf("loansAnyOrder", g, desk.anyOrder())) : card.stream().noneMatch(w -> w.startsWith("An order of any kind")));
+        check("the ticket says the free cash for an order, " + Money.money(desk.cashFree()) + state + form, card.contains(wordOf("loansFree", g, desk.cashFree())));
+        String past = wordOf("loansPastTheRule", desk);
+        check("the ticket says an order is held to the free cash, not to the rule's room, so it can take the fund past its share of its worth (REV-LP4)" + state + form,
+                card.contains(past) && past.contains("not to the rule's room") && past.contains("past " + Math.round(100 * LoanPackage.FUND_SHARE) + "%"), past);
+    }
+
+    static void loans() throws Exception {
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        out.println("\n--- 17: fixture ---");
+        TreasuryFund fund = g.getFund();
+        LoanPackage.Book book = g.getBank().packages();
+        double step = ham.citybuildersim.ui.KeptBench.fundMoneyStep();
+        check("fixture: the fund has no order for loans waiting, of a kind or of any", orders(fund) == 0, String.valueOf(orders(fund)));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", laid wide" : ", in the panel";
+            out.println("\n--- 17: the bank's loans, a card of the fund's page" + form + " ---");
+            loansCash(step);
+            LoanPackage.Book was = book.forSave();
+            List<FundView.PackageKind> asFound = FundView.packageDesk(g).kinds();
+            check("fixture: the fund has free cash for orders, three of the ticket's steps (" + Money.money(3 * step) + ") and more" + form, g.fundCashFree() >= 3 * step,
+                    String.valueOf(g.fundCashFree()));
+            b.fundSearchClear();
+            on(ONE_FUND, wide);
+
+            // Where it stands: after the month's card in the panel, after what the fund holds laid wide.
+            List<String> all = b.words();
+            int at = all.indexOf(LOANS_TITLE), after = all.indexOf(wide ? HOLDS_TITLE : MONTH_TITLE);
+            check("THE BANK'S LOANS stands on the one page, after " + (wide ? HOLDS_TITLE : MONTH_TITLE) + "'s card" + form, at >= 0 && after >= 0 && after < at, at + " after " + after);
+            if (wide) check("...and before the card of the kinds the fund has held, laid wide", at >= 0 && all.indexOf("SINCE IT BEGAN, BY KIND") > at, String.valueOf(all.indexOf("SINCE IT BEGAN, BY KIND")));
+            loansSaid(", as the city stands", form);
+
+            // The bank's month as the fixture gives it: every shape of sale, the fund holding some of each kind, and room under the rule.
+            b.frame.change(() -> {
+                book.reset();
+                double worth = g.fundValue();
+                for (LoanPackage.Kind k : LoanPackage.Kind.values()) held(book, k, worth * HELD_SHARES[k.ordinal()]);
+                sale(book);
+            });
+            FundView.PackageDesk room = FundView.packageDesk(g);
+            check("fixture: the bank offered insured loans and uninsured, the fund bought some of the first and none of the second, nothing was offered of cards, and the rule has room" + form,
+                    room.of(LoanPackage.Kind.INSURED).offered() > 0 && room.of(LoanPackage.Kind.INSURED).fundBought() > 0 && room.of(LoanPackage.Kind.UNINSURED).offered() > 0
+                            && room.of(LoanPackage.Kind.UNINSURED).fundBought() == 0 && room.of(LoanPackage.Kind.CARDS).offered() == 0 && room.room() > 0, room.toString());
+            loansSaid(", with a month of every shape of sale", form);
+            List<String> faults = b.faults();
+            check("fits: the card with its figures, nothing past the page's side, cut, over other words or under the least type" + form, faults.isEmpty(),
+                    faults.size() + ": " + String.join("; ", faults.subList(0, Math.min(3, faults.size()))));
+            loansOrders(form, step);
+
+            // The loans' own page: the card under the position, where a security has its ticket.
+            check("a block opens the loans' own page" + form, b.pressFundBlock(FundLedger.PACKAGES_KEY) && FundLedger.PACKAGES_KEY.equals(b.fundSecurity()), String.valueOf(b.fundSecurity()));
+            if (FundLedger.PACKAGES_KEY.equals(b.fundSecurity())) {
+                List<String> page = b.words();
+                int position = page.indexOf("YOUR POSITION"), card = page.indexOf(LOANS_TITLE);
+                check("...it has THE BANK'S LOANS in its right column, under the position card" + form, position >= 0 && card > position, card + " after " + position);
+                loansSaid(", on the loans' own page", form);
+                b.fundBack();
+                check("...and Back lands on the one page" + form, b.fundSecurity() == null && b.at().equals(FinancesBench.FUND + " › Portfolio"), b.at());
+            }
+
+            // The rule has no room once the fund holds more than its share of its worth in loans.
+            b.frame.change(() -> held(book, LoanPackage.Kind.INSURED, g.fundValue() * 2));
+            FundView.PackageDesk none = FundView.packageDesk(g);
+            check("fixture: the fund holds more of its worth in loans than the rule's share, so the rule has no room" + form,
+                    none.room() == 0 && none.worth() * LoanPackage.FUND_SHARE < g.getBank().packages().heldBy(LoanPackage.Buyer.FUND), none.toString());
+            loansSaid(", with the rule's room used", form);
+
+            // The city's own book back, and orders on it through the model, to a month played.
+            b.frame.change(() -> book.restore(was.forSave()));
+            check("the bank's book is put back as it was: each kind's sale and holding the city's own" + form, FundView.packageDesk(g).kinds().equals(asFound), FundView.packageDesk(g).kinds().toString());
+            loansAndMonth(form, step);
+        }
+    }
+
+    /** The ticket: a kind chip, a step chip and the Order button place the fund's order of that kind and hold its cash; Cancel withdraws it. */
+    static void loansOrders(String form, double step) throws Exception {
+        TreasuryFund fund = g.getFund();
+        LoanPackage.Kind cards = LoanPackage.Kind.CARDS;
+        String kindWords = wordOf("loansWords", cards);
+        check("the ticket's switch has the three kinds" + form, b.settings().containsAll(List.of("Insured", "Uninsured", "Cards")), b.settings().toString());
+        check("the ticket starts with nothing chosen: the figure is " + Money.money(0) + form, Money.money(0).equals(loansFigure(loansCard())), String.valueOf(loansFigure(loansCard())));
+        double free0 = g.fundCashFree(), order0 = fund.getPackageOrder(cards);
+        boolean nothing = pressLoans("Choose an amount", false);
+        check("with nothing chosen the button says so, and pressing it places no order" + form, nothing && orders(fund) == 0, "pressed " + nothing + ", " + orders(fund) + " ordered");
+        b.press("Cards");
+        boolean stepped = pressLoans("+", true);
+        List<String> card = loansCard();
+        check("a step chip puts its step in the figure, " + Money.money(step) + form, stepped && Money.money(step).equals(loansFigure(card)), String.valueOf(loansFigure(card)));
+        check("...and the button, with the Cards chip pressed, names the kind: Order " + Money.money(step) + " of " + kindWords + form,
+                card.stream().anyMatch(w -> w.startsWith("Order ") && w.contains(Money.money(step)) && w.endsWith(" of " + kindWords)), card.toString());
+        String shown = loansFigure(card);
+        boolean placed = pressLoans("Order ", true);
+        double rose = fund.getPackageOrder(cards) - order0;
+        check("pressing Order places the fund's order of cards by the amount the figure showed (" + shown + ")" + form, placed && rose > 0 && Money.money(rose).equals(shown) && same(rose, step),
+                rose + " against " + step);
+        close("...and the fund's free cash fell by it" + form, free0 - g.fundCashFree(), rose);
+        card = loansCard();
+        check("...the figure is back to nothing" + form, Money.money(0).equals(loansFigure(card)), String.valueOf(loansFigure(card)));
+        check("the card shows \"Your order for next month\" on the cards' row and on no other" + form, ordered(loansRow(card, cards))
+                && !ordered(loansRow(card, LoanPackage.Kind.INSURED)) && !ordered(loansRow(card, LoanPackage.Kind.UNINSURED)));
+        loansSaid(", with an order of cards", form);
+        boolean cancelled = pressLoans("Cancel", true);
+        check("Cancel withdraws it: the order is " + Money.money(0) + " and its line is gone" + form, cancelled && fund.getPackageOrder(cards) == 0 && !ordered(loansRow(loansCard(), cards)),
+                fund.getPackageOrder(cards) + " ordered");
+        close("...and its cash is free again" + form, g.fundCashFree(), free0);
+        b.press("Insured");
+    }
+
+    /** Orders placed through the model show on their kind's row and on a line of any kind's; a month played takes them all away. */
+    static void loansAndMonth(String form, double step) throws Exception {
+        TreasuryFund fund = g.getFund();
+        LoanPackage.Kind insured = LoanPackage.Kind.INSURED;
+        b.frame.change(() -> g.fundBuyPackages(insured, step));
+        List<String> card = loansCard();
+        check("an order placed through the model, " + Money.money(step) + " of insured mortgages, shows on the insured row and on no other" + form, same(fund.getPackageOrder(insured), step)
+                && ordered(loansRow(card, insured)) && !ordered(loansRow(card, LoanPackage.Kind.UNINSURED)) && !ordered(loansRow(card, LoanPackage.Kind.CARDS)), card.toString());
+        b.frame.change(() -> g.fundBuyPackages(step / 2));
+        card = loansCard();
+        FundView.PackageDesk desk = FundView.packageDesk(g);
+        check("an order of any kind, " + Money.money(desk.anyOrder()) + ", shows on a line of its own, and has no Cancel" + form, same(desk.anyOrder(), step / 2)
+                && card.contains(wordOf("loansAnyOrder", g, desk.anyOrder())) && card.stream().filter(w -> w.startsWith("Cancel")).count() == 1, card.toString());
+        // The rest of the free cash goes into an order of any kind, so that the ticket has none to place.
+        b.frame.change(() -> g.fundBuyPackages(g.fundCashFree()));
+        double before = orders(fund);
+        boolean held = pressLoans("The fund's free cash is", true) || pressLoans("Choose an amount", false);
+        check("with no free cash to order with the button holds, and pressing it places nothing" + form, held && same(orders(fund), before), orders(fund) + " against " + before);
+        if (!(g.fundCashFree() > 0)) check("...it says the fund's free cash is " + Money.money(0) + form, loansCard().stream().anyMatch(w -> w.startsWith("The fund's free cash is")));
+        quietly(() -> { b.frame.month(); return null; });
+        card = loansCard();
+        check("a month played takes every order from the fund, of any kind and of each" + form, orders(fund) == 0, String.valueOf(orders(fund)));
+        check("...and from the card: no row has its order, no line is any kind's, no Cancel stands" + form,
+                !card.isEmpty() && card.stream().noneMatch(w -> w.startsWith("Your order for next month") || w.startsWith("An order of any kind") || w.startsWith("Cancel")), card.toString());
+        loansSaid(", after a month's sale", form);
     }
 }

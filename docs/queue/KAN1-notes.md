@@ -322,9 +322,10 @@ scroll assertions and their observation point. The full selected suite follows.
 
 ### Main moved during the selected run
 
-★9 Finish the selected run of `e26d8f230` against main `98a7b0ab5`, then merge
-LP4 (`1c938305f`, 0.9.311). Do not relabel its compiled classes as a merged
-verdict. LP4 leaves Kept, Government and the scroll fixtures alone; its default
+★9 Preserve completed selected verdicts of `e26d8f230` against main `98a7b0ab5`,
+then complete the remaining and affected checks on merged LP4 (`1c938305f`,
+0.9.311). Do not relabel old compiled classes as a merged verdict.
+LP4 leaves Kept, Government and the scroll fixtures alone; its default
 package orders are zero and its recorded eight 2,400-month traces are identical.
 Its new fund card changes the rendered fund page and the saved order array.
 After merging, run fresh `--fast`, PackageCheck, SaveFileCheck,
@@ -333,6 +334,33 @@ selected verdicts with their source commit. Refresh the native pictures against
 that main and the hard box timing on the merged, pushed commit: the old fund
 timing does not measure LP4's enlarged page. A new box reservation requires a
 new “KAN1 box?” and go. Helper's source audit was read-only (turn 17).
+
+The original plan was to finish the old pick first. After KeptCheck exceeded
+its expected laptop duration and already had the outside raster failure below,
+that would spend another long run on source already requiring replacement.
+At 08:14 end only the verified own shell 39584 tree (created 04:53:21,
+absolute cl-KAN1 `--pick --here`): AllChecks 2296, KeptCheck 35600 and its child
+16396. Verify their disappearance before another JVM. The wrapper's `exit=0`
+after cancellation is **not a suite verdict**. The run is **INCOMPLETE**;
+`target/KAN1-old-base-incomplete/{checks,pick.txt}` preserves it. In particular,
+KeptCheck is neither green nor covered by a generic known-red exemption.
+
+Helper turn 20's footer/timestamp inventory retains these 12 complete,
+unaffected checks on the old source: NewGameCheck, RankingsCheck, LandCheck,
+ZoningViewCheck, BorrowScreenCheck, FundingPageCheck, BankCheck,
+CentralBankCheck, BondPremiumCheck, MapCheck, AlertsCheck and BuildMenuCheck.
+FinancesPanelCheck, StepsCheck and SaveFileCheck completed but are superseded
+by the LP4 rechecks. The 40 picker tokens expand to 43 actual harnesses
+(CentralBankCheck, BridgeMapCheck and YoungBankCheck are substring additions).
+Twenty-eight were unfinished. Add the three affected completed checks and
+PackageCheck: 32 names remain, subject to the merged pick. Do not repeat the
+69-minute unaffected CentralBankCheck merely through a broad BankCheck token.
+The full final KeptCheck remains required; use its existing image-output flag.
+
+LP4's source merged without conflict. Regenerate the three conflicting indexes,
+rather than choosing their contents by hand. Merged `--fast` exits 0: compile
+155 s, Stale 0 firm (258 soft). Memory 55.35% immediately before start; runner
+39312, shell 37184, Stale JVM 21944. Log: `target/KAN1-merged-fast.txt`.
 
 The old-base run's Government Overview picture at absolute month 2712 differs
 in eight pixels, a 4×2 patch at x440–443/y879–880. All 25 kept/new signatures

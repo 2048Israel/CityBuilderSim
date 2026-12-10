@@ -398,6 +398,8 @@ public final class TreasuryFund {
     private double monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses;
     /** The player's order for packages, in money, waiting for the month's packages (orderPackages()). */
     private double packageOrder;
+    /** LP4: the player's orders for packages of one kind, in money, by LoanPackage.Kind (insured, uninsured, cards), waiting for the month's packages of that kind (orderPackages(Kind, double)). */
+    private final double[] packageOrderBy = new double[LoanPackage.Kind.values().length];
     // Over the default withdrawal (C1): what the month's cash could not cover,
     // sold from the market book at the step and paid at the next month's top -
     // carried, so not cleared with the month - and what that payment was.
@@ -794,15 +796,37 @@ public final class TreasuryFund {
     /** The player's order for packages, in money: held back from the rule's cash, spent on the next month's packages of any kind, and dropped with that month. */
     void orderPackages(double money) { if (money > 0) packageOrder += money; }
 
-    /** The hand takes up to this much of its order for a package, never more than the cash it has: what it may spend, the order less it. */
-    double takePackageOrder(double money) {
-        double taken = Math.max(0, Math.min(money, Math.min(packageOrder, cash)));
-        packageOrder -= taken;
-        return taken;
+    /**
+     * LP4: the player's order for packages of one kind, in money: held back from the rule's cash as the order of any kind is, spent on the next
+     * month's packages of that kind alone, and dropped with that month.
+     */
+    void orderPackages(LoanPackage.Kind kind, double money) { if (money > 0) packageOrderBy[kind.ordinal()] += money; }
+
+    /** LP4: the player's order for packages of one kind withdrawn before the month's packages take it: its cash is the rule's again. @return what it was */
+    double cancelPackageOrder(LoanPackage.Kind kind) {
+        double was = packageOrderBy[kind.ordinal()];
+        packageOrderBy[kind.ordinal()] = 0;
+        return was;
     }
 
-    /** The month's end for an order: what the packages did not take is dropped, and the cash it held is the rule's again. */
-    void dropPackageOrder() { packageOrder = 0; }
+    /**
+     * The hand takes up to this much for a package of a kind, never more than the cash it has: the kind's own order first (LP4), then the order of
+     * any kind; what it may spend, each order less what it gave. With no order of the kind this is LP1's take to the bit (0.9.309's purchases).
+     */
+    double takePackageOrder(LoanPackage.Kind kind, double money) {
+        int k = kind.ordinal();
+        double own = Math.max(0, Math.min(money, Math.min(packageOrderBy[k], cash)));
+        packageOrderBy[k] -= own;
+        double any = Math.max(0, Math.min(money - own, Math.min(packageOrder, cash - own)));
+        packageOrder -= any;
+        return own + any;
+    }
+
+    /** The month's end for an order: what the packages did not take is dropped, of any kind and of each (LP4), and the cash they held is the rule's again. */
+    void dropPackageOrder() {
+        packageOrder = 0;
+        java.util.Arrays.fill(packageOrderBy, 0);
+    }
 
     /** A preferred dividend the bank paid it. */
     void receivePreferredDividend(double amount) {
@@ -931,7 +955,9 @@ public final class TreasuryFund {
         double t = 0;
         for (HandOrder o : hand) t += o.reserved();
         for (HandOrder o : posted) t += o.reserved();
-        return t + packageOrder;                                  // LP1: and the order for packages
+        t += packageOrder;                                        // LP1: and the order for packages
+        for (double o : packageOrderBy) t += o;                   // LP4: and the orders by kind
+        return t;
     }
 
     /** The fund's cash the rule may spend: its cash less the hand's reserve, never under nothing. */
@@ -1078,6 +1104,8 @@ public final class TreasuryFund {
     public double getMonthPackageLosses()     { return monthPackageLosses; }
     /** The money of the player's order for packages that is still to be spent. */
     public double getPackageOrder()           { return packageOrder; }
+    /** LP4: the money of the player's order for packages of one kind that is still to be spent. */
+    public double getPackageOrder(LoanPackage.Kind kind) { return packageOrderBy[kind.ordinal()]; }
 
     /** What every resolution paid for the rescue book, over the fund's life (0.7.39). */
     public double getRescuesPaid() {
@@ -1247,7 +1275,8 @@ public final class TreasuryFund {
                 transfersPaid, transfersShort, dividendsMarket, dividendsRescue, coupons, principal, bondFaceLost,
                 preferredBought, preferredDividends, preferredRedeemed, warrantsBoughtBack, warrantSharesTaken,
                 sharesBought, sharesSold, bondsBought, bondsSold, rescueSold, lendingFees, transfersFromIdle,
-                packagesBought, packageInterest, packagePrincipal, packageLosses, packageOrder };   // LP1: the packages' four sums, then the order
+                packagesBought, packageInterest, packagePrincipal, packageLosses, packageOrder,   // LP1: the packages' four sums, then the order
+                packageOrderBy[0], packageOrderBy[1], packageOrderBy[2] };   // LP4: then the orders by kind, insured, uninsured and cards
         s.month = new double[] { transferDue, transferPaid, monthDividends, monthCoupons, monthPrincipal,
                 monthBought, monthSold, toRaise, transferPaidLate, monthLendingFees, transferFromIdle,
                 monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses };   // LP1
@@ -1311,6 +1340,8 @@ public final class TreasuryFund {
                 packagesBought = savedSum(l[23]); packageInterest = savedSum(l[24]); packagePrincipal = savedSum(l[25]); packageLosses = savedSum(l[26]);
             }
             if (l.length >= 28) packageOrder = savedSum(l[27]);
+            // ...and the player's orders by kind (LP4): three more at the end, in LoanPackage.Kind's order, and an older save reads none.
+            for (int k = 0; k < packageOrderBy.length; k++) packageOrderBy[k] = l.length >= 29 + k ? savedSum(l[28 + k]) : 0;
         }
         double[] m = s.month;
         if (m != null && m.length >= 7) {
@@ -1363,6 +1394,7 @@ public final class TreasuryFund {
         preferredBought = preferredDividends = preferredRedeemed = warrantsBoughtBack = warrantSharesTaken = 0;
         sharesBought = sharesSold = bondsBought = bondsSold = rescueSold = lendingFees = 0;
         packagesBought = packageInterest = packagePrincipal = packageLosses = packageOrder = 0;   // LP1
+        java.util.Arrays.fill(packageOrderBy, 0);                                                // LP4
         startMonth();
     }
 
@@ -1398,6 +1430,7 @@ public final class TreasuryFund {
         lendingFees *= scale;
         // LP1: the packages' sums and the order, each scaled once (the review's P1-6: they were scaled here and again at the top, a reform by the square).
         packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packageOrder *= scale;
+        for (int k = 0; k < packageOrderBy.length; k++) packageOrderBy[k] *= scale;   // LP4: the orders by kind, once
         monthPackagesBought *= scale; monthPackageInterest *= scale; monthPackagePrincipal *= scale; monthPackageLosses *= scale;
     }
 }

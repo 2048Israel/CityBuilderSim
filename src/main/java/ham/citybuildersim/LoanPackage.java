@@ -462,6 +462,21 @@ public final class LoanPackage {
             return s;
         }
 
+        /** LP4: what a buyer holds of one kind, at par: those packages' balances and their claims on the market's pool. */
+        public double heldBy(Buyer buyer, Kind kind) {
+            double s = 0;
+            for (Sold p : live) if (p.buyer == buyer && p.kind == kind) s += p.balance + p.inMarket;
+            return s;
+        }
+
+        /**
+         * LP4: the room the fund's rule has for insured packages, given the fund's value: FUND_SHARE of it less what the fund holds of every kind
+         * (what its hand bought counts against it), never under nothing. The rule reads it at each contract's sale, and the Fund page reads it too.
+         */
+        public double fundRoom(double fundValue) {
+            return Math.max(0, FUND_SHARE * fundValue - heldBy(Buyer.FUND));
+        }
+
         /** The packages the bank still has a claim on, copies, oldest first. */
         public List<Sold> packages() {
             List<Sold> out = new ArrayList<>();
@@ -726,11 +741,11 @@ public final class LoanPackage {
                     double priceFund = bid(flows.cash(), city.zero(wal) + spread(kind)), priceAbroad = bid(flows.cash(), world.zero(wal) + spread(kind));
                     double left = offer;
                     if (priceFund > 0 && left > 0 && (priceFund >= 100 || binds)) {       // the fund's hand: the player's order, where the bank sells at all
-                        double spend = fund.takePackageOrder(left * priceFund / 100);
+                        double spend = fund.takePackageOrder(kind, left * priceFund / 100);
                         left -= place(g, kind, Buyer.FUND, c, lent, Math.min(left, spend * 100 / priceFund), priceFund, lax);
                     }
                     if (insured && priceFund > 0 && left > 0 && (priceFund >= 100 || binds)) {   // ...then its rule, within its share of its value and its cash
-                        double room = Math.max(0, FUND_SHARE * g.fundValue() - heldBy(Buyer.FUND));
+                        double room = fundRoom(g.fundValue());
                         double piece = Math.min(left, Math.min(room, fund.cashForTheRule() * 100 / priceFund));
                         left -= place(g, kind, Buyer.FUND, c, lent, piece, priceFund, lax);
                     }
@@ -767,7 +782,7 @@ public final class LoanPackage {
                     double priceFund = bid(flows.cash(), city.zero(wal) + SPREAD_CARDS), priceAbroad = bid(flows.cash(), world.zero(wal) + SPREAD_CARDS);
                     double left = offer;
                     if (priceFund > 0 && (priceFund >= 100 || binds)) {                   // the fund's hand only: the player's order
-                        double spend = fund.takePackageOrder(left * priceFund / 100);
+                        double spend = fund.takePackageOrder(Kind.CARDS, left * priceFund / 100);
                         left -= placeCards(g, Buyer.FUND, Math.min(left, spend * 100 / priceFund), priceFund, rate, lax);
                     }
                     if (priceAbroad > 0 && left > 0 && (priceAbroad >= 100 || binds))     // ...and abroad takes the rest

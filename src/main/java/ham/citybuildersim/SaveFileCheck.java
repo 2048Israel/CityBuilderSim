@@ -5886,13 +5886,27 @@ public class SaveFileCheck {
         return live;
     }
 
+    /** LP4: the orders of each kind the city that saves has standing (thousands), insured, uninsured and cards: each more than a month of its kind sells here. */
+    static final double[] BY_KIND = {3, 5, 7};
+
+    /** Whether a fund's orders by kind are these, to the bit. */
+    static boolean byKind(TreasuryFund f, double[] want) {
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) if (Double.compare(f.getPackageOrder(k), want[k.ordinal()]) != 0) return false;
+        return true;
+    }
+
     static void packagesCrossASave() throws Exception {
         System.out.println("--- LP1: the bank's sold packages ---");
         com.google.gson.Gson gson = new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create();
         Game live = sellingCity("savefile-packages");
         GameFiles files = live.getGameFiles();
         Bank bank = live.getBank();
-        quietly(() -> { live.fundPayIn(1e12); live.fundBuyPackages(1e12); });   // ...and an order stands, for the month after the save
+        // ...and orders stand, for the month after the save: one of each kind (LP4), and one of any kind, of the rest of the fund's free cash (LP1).
+        quietly(() -> {
+            live.fundPayIn(1e12);
+            for (LoanPackage.Kind k : LoanPackage.Kind.values()) live.fundBuyPackages(k, BY_KIND[k.ordinal()]);
+            live.fundBuyPackages(1e12);
+        });
         boolean[] kinds = packageKinds(live);
         LoanPackage.Book now = bank.packages();
         TreasuryFund lf = live.getFund();
@@ -5904,6 +5918,8 @@ public class SaveFileCheck {
                 sumOf(now.lentRing) > 0 && sumOf(now.soldRing) > 0 && now.cdrCount[0] + now.cdrCount[1] + now.cdrCount[2] > 0 && !now.laxity.isEmpty() && now.cardBefore > 0
                         && now.monthProceeds[0] + now.monthProceeds[1] + now.monthProceeds[2] > 0 && now.monthInterest[0] + now.monthInterest[1] > 0);
         assertTrue("(e) fixture: the player's order for packages stands (" + lf.getPackageOrder() + ")", lf.getPackageOrder() > 0);
+        assertTrue("(e) fixture: ...and an order of each kind (LP4: " + lf.getPackageOrder(LoanPackage.Kind.INSURED) + ", " + lf.getPackageOrder(LoanPackage.Kind.UNINSURED) + ", "
+                + lf.getPackageOrder(LoanPackage.Kind.CARDS) + ")", byKind(lf, BY_KIND));
         bank.packages().destroyed(false, 1.25, 0.0625, 0.03125); bank.packages().destroyed(true, 2.5, 0.125, 0.015625);   // LP1: what a home destroyed settled for the pool, waiting for the month after (HomeMarket.destroyed())
         int monthSaved = live.getMonth();
         assertTrue("(a) the city that sold them saves", quietlyGet(() -> live.saveGame(10, "sold packages")).ok);
@@ -5988,6 +6004,14 @@ public class SaveFileCheck {
                         && Double.compare(lf.getMonthPackageInterest(), bf.getMonthPackageInterest()) == 0 && Double.compare(lf.getMonthPackagePrincipal(), bf.getMonthPackagePrincipal()) == 0
                         && Double.compare(lf.getMonthPackageLosses(), bf.getMonthPackageLosses()) == 0);
         assertTrue("(e) what is held abroad (" + la.getPackagesHeld() + ") survives the load", Double.compare(la.getPackagesHeld(), ba.getPackagesHeld()) == 0 && ba.getPackagesHeld() > 0);
+        assertTrue("(e) LP4: the player's order of each kind survives the load (" + bf.getPackageOrder(LoanPackage.Kind.INSURED) + ", " + bf.getPackageOrder(LoanPackage.Kind.UNINSURED) + ", "
+                + bf.getPackageOrder(LoanPackage.Kind.CARDS) + "), beside the order of any kind", byKind(bf, BY_KIND) && Double.compare(lf.getPackageOrder(), bf.getPackageOrder()) == 0);
+        TreasuryFund.State lp1Fund = lf.toState();
+        lp1Fund.life = java.util.Arrays.copyOf(lp1Fund.life, 28);
+        TreasuryFund readLp1 = new TreasuryFund();
+        readLp1.restore(lp1Fund);
+        assertTrue("(e) LP4: a fund saved by 0.9.309 (28 sums, the last its order of any kind) reads that order (" + readLp1.getPackageOrder() + ") and none of any one kind",
+                Double.compare(readLp1.getPackageOrder(), lf.getPackageOrder()) == 0 && byKind(readLp1, new double[3]) && readLp1.handReserve() == lf.getPackageOrder());
         TreasuryFund.State olderFund = lf.toState();
         olderFund.life = java.util.Arrays.copyOf(olderFund.life, 23);
         olderFund.month = java.util.Arrays.copyOf(olderFund.month, 11);
@@ -6041,7 +6065,8 @@ public class SaveFileCheck {
                         && cents(bank.getServicingFees(), back.getBank().getServicingFees()) && cents(bank.getPassedLosses(), back.getBank().getPassedLosses()));
         assertTrue("(c) ...the fund's sums and abroad's stock after it, and the order spent",
                 cents(lf.getPackagesBought(), bf.getPackagesBought()) && cents(lf.getPackageInterest(), bf.getPackageInterest()) && cents(lf.getPackagePrincipal(), bf.getPackagePrincipal())
-                        && cents(lf.getPackageLosses(), bf.getPackageLosses()) && cents(la.getPackagesHeld(), ba.getPackagesHeld()) && lf.getPackageOrder() == 0 && bf.getPackageOrder() == 0);
+                        && cents(lf.getPackageLosses(), bf.getPackageLosses()) && cents(la.getPackagesHeld(), ba.getPackagesHeld()) && lf.getPackageOrder() == 0 && bf.getPackageOrder() == 0
+                        && byKind(lf, new double[3]) && byKind(bf, new double[3]));
         sameJson("(c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it", sa.forSave(), ba2.forSave());
         assertTrue("(c) ...and the bank's book, weighted book and equity after it", Double.compare(bank.getBook(), back.getBank().getBook()) == 0
                 && Double.compare(bank.getWeightedBook(), back.getBank().getWeightedBook()) == 0 && Double.compare(bank.equity(), back.getBank().equity()) == 0);
