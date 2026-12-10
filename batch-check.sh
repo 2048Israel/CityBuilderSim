@@ -57,7 +57,6 @@ else
     OUT=target/checks; SUITE="$OUT/suite.txt"
 fi
 mkdir -p "$OUT"
-KNOWN_FROM=docs/notes/gate.txt   # what a message says the record is
 FAILED=0
 quiet() { grep -v '^Picked up JAVA_TOOL_OPTIONS'; }   # the cloud's proxy settings, said by every JVM
 SUITE_EXIT=0   # 0 green or no suite, 3 only main's recorded reds, 4 reds not recorded (the exit status, if nothing else failed)
@@ -95,7 +94,6 @@ finish() { [ "$FAILED" = 0 ] || exit 1; exit "$SUITE_EXIT"; }
 
 # --- --judge LOG: the verdict on a saved log, nothing built, nothing run, no lock (FW7) ---
 if [ "$JUDGE" = 1 ]; then
-    [ -z "$CBS_KNOWN_REDS" ] || KNOWN_FROM="$CBS_KNOWN_REDS"
     record_reds > "$OUT/known-reds.txt" || exit 1
     suite_verdict
     finish

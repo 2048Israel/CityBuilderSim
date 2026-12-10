@@ -20,6 +20,7 @@ import javafx.stage.StageStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail
@@ -32,7 +33,7 @@ import java.util.concurrent.Callable;
  */
 public final class FrameBench {
 
-    /** How long a page is left after it opens before it is read (ms): its layout, and the map's first tiles. */
+    /** The longest a page is left after a press before it is read (ms): its layout, and the map's first tiles; it is read sooner once still (Arrival, SSP1). */
     public static final int ARRIVE_MS = 600;
 
     private final Game g;
@@ -466,8 +467,155 @@ public final class FrameBench {
 
     void act(Runnable r) throws Exception {
         FollowBench.fx(() -> { r.run(); return null; });
-        Thread.sleep(ARRIVE_MS);
+        arrive();
         settle();
+    }
+
+    /** The wait for a page after a press: until it is still, at most ARRIVE_MS (Arrival, SSP1; it was a fixed ARRIVE_MS). */
+    public void arrive() throws Exception { Arrival.await(ui, stage, ARRIVE_MS); }
+
+    /**
+     * One of Arrival's waits in its check: the ms it took (said, not judged: a clock's figure is Timing's), the word the page showed as
+     * it ended, and two ticks of one counter, the work's last reply's as it put that word (0 if it had not) and the wait's as it ended.
+     * The order, not the clock, says whether the wait outlasted the work (REV-SSP1's re-checks: the early arrival came before the reply).
+     */
+    public record Wait(long ms, String word, long replied, long arrived) { }
+
+    /** Arrival's check (REV-SSP1 2 and its re-checks): a held job's wait, a chained job's, a planet's picture's, and the failure of a wait whose work never came back (null if none). */
+    public record WorkHeld(Wait held, Wait chained, Wait pictured, String failed) { }
+
+    /** A planet's picture made for workHeld() without the Earth: `make` run as its making, `told` as those who asked are told after it, and `done` on its maker once it is done (FrameCheck's, through GlobePicture's making). */
+    public interface Picture {
+        void make(Runnable make, Runnable told, Runnable done);
+    }
+
+    /**
+     * A job handed to a worker of the interface waits for holdMs, its thread WAITING as EarthData's read waits, then puts its word on a
+     * label of the page; Arrival's wait, mostMs at most once the work is back, is read (Wait). Then a job held for holdMs whose reply,
+     * queued behind the FX thread busy for BUSY_FX_MS with the wait's look between them, hands in a second job, held holdMs / 2, whose
+     * own reply puts the word: the wait must end after that reply. Then the same of a planet's picture (`picture`), its maker paused
+     * 2 x BUSY_FX_MS once done, past the busy FX thread, so a look runs before the maker goes on. Then a job held past a limit of
+     * limitMs, which must fail the wait, not hang it. The label goes after.
+     */
+    public WorkHeld workHeld(long holdMs, int mostMs, int limitMs, Picture picture) throws Exception {
+        MapView.Worker w = MapView.Worker.named("arrival-check", Thread.NORM_PRIORITY, false);
+        Label word = new Label("before");
+        javafx.scene.layout.Pane root = FollowBench.fx(() -> stage.getScene().getRoot() instanceof javafx.scene.layout.Pane p ? p : null);
+        if (root != null) FollowBench.fx(() -> root.getChildren().add(word));
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1), never = new java.util.concurrent.CountDownLatch(1),
+                goChained = new java.util.concurrent.CountDownLatch(1);
+        AtomicLong tick = new AtomicLong();
+        AtomicLong[] replied = { new AtomicLong(), new AtomicLong(), new AtomicLong() };
+        try {
+            w.execute(() -> {
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                javafx.application.Platform.runLater(put(word, tick, replied[0]));
+            });
+            Thread opener = new Thread(() -> {
+                try {
+                    Thread.sleep(holdMs);
+                } catch (InterruptedException ignored) { }
+                go.countDown();
+            }, "arrival-check-opener");
+            opener.setDaemon(true);
+            opener.start();
+            Wait held = waitFor(word, tick, replied[0], mostMs, limitMs);
+            opener.join();
+            FollowBench.fx(() -> { word.setText("before"); return null; });
+            w.execute(() -> {
+                try {
+                    goChained.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                busyFx();
+                javafx.application.Platform.runLater(() -> chainedReply(w, holdMs, put(word, tick, replied[1])));
+            });
+            Thread chainOpener = new Thread(() -> {
+                pause(holdMs);
+                goChained.countDown();
+            }, "arrival-check-opener");
+            chainOpener.setDaemon(true);
+            chainOpener.start();
+            Wait chained = waitFor(word, tick, replied[1], mostMs, limitMs);
+            chainOpener.join();
+            FollowBench.fx(() -> { word.setText("before"); return null; });
+            java.util.concurrent.CountDownLatch pictureDone = new java.util.concurrent.CountDownLatch(1);
+            picture.make(() -> {
+                pause(holdMs);
+                busyFx();
+            }, () -> javafx.application.Platform.runLater(() -> chainedReply(w, holdMs, put(word, tick, replied[2]))), () -> {
+                pause(2L * BUSY_FX_MS);   // the maker paused once done: the look queued behind the busy FX thread runs meanwhile
+                pictureDone.countDown();
+            });
+            Wait pictured = waitFor(word, tick, replied[2], mostMs, limitMs);
+            pictureDone.await(limitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+            w.execute(() -> {
+                try {
+                    never.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            String failed = null;
+            try {
+                Arrival.await(ui, stage, mostMs, limitMs);
+            } catch (IllegalStateException e) {
+                failed = e.getMessage();
+            }
+            return new WorkHeld(held, chained, pictured, failed);
+        } finally {
+            go.countDown();
+            goChained.countDown();
+            never.countDown();
+            w.shutdown();
+            w.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS);
+            if (root != null) FollowBench.fx(() -> root.getChildren().remove(word));
+        }
+    }
+
+    /** How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. */
+    static final int BUSY_FX_MS = 300;
+
+    /** workHeld()'s work ending: the FX thread made busy for BUSY_FX_MS, and half that waited, so the wait's next look queues behind it and ahead of the reply. */
+    private static void busyFx() {
+        javafx.application.Platform.runLater(() -> pause(BUSY_FX_MS));
+        pause(BUSY_FX_MS / 2);
+    }
+
+    /** workHeld()'s reply, on the FX thread: it hands the worker a second job, held holdMs / 2, whose own reply is `put`. */
+    private static void chainedReply(MapView.Worker w, long holdMs, Runnable put) {
+        w.execute(() -> {
+            pause(holdMs / 2);
+            javafx.application.Platform.runLater(put);
+        });
+    }
+
+    /** workHeld()'s last reply, on the FX thread: the word put on the page, and the tick it was put at. */
+    private static Runnable put(Label word, AtomicLong tick, AtomicLong replied) {
+        return () -> {
+            word.setText("after");
+            replied.set(tick.incrementAndGet());
+        };
+    }
+
+    /** Arrival's wait as workHeld() reads it: its ms, the tick of its end taken as it returns, then the page's word. */
+    private Wait waitFor(Label word, AtomicLong tick, AtomicLong replied, int mostMs, int limitMs) throws Exception {
+        long ms = Arrival.await(ui, stage, mostMs, limitMs);
+        long arrived = tick.incrementAndGet();
+        return new Wait(ms, FollowBench.fx(word::getText), replied.get(), arrived);
+    }
+
+    private static void pause(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     /** A rail button pressed, as the player's click does (its page again closes it). */

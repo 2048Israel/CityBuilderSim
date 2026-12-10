@@ -53,6 +53,15 @@ own words, and it is the requirement.
   reads) removes about as many lines as it adds, and its notes give the count,
   `git diff --numstat origin/main` over those files, its notes and ship file
   left out. A rule it adds keeps a one-line WHY naming its incident.
+- **A slower game is not allowed** (2026-12-09): cost may grow with content,
+  never faster. Every full gate records (`tools/cost.sh`, `docs/notes/cost.tsv`)
+  the month's cost in yardsticks (LongPlaytest's months 2000-2400) and the
+  suite's seconds a harness, the orchestrator's weekly trend; a gate without
+  them does not publish. A month over main's on the same machine by more than
+  5% stops the gate unless the ship file's `## cost` measures it new simulation
+  in proportion (`rise: N yardsticks`, `content: N yardsticks`, how each was
+  measured). WHY (SSP1): the home market's rows grew with a city's age, the
+  month fourfold.
 - **A harness is the finding** (`README.md`, *The checks*): a fixture must
   cause the condition; assert against the model's own constants; count how
   often a mechanic fires in a real run; never move a harness's premise to let a
@@ -190,10 +199,10 @@ own words, and it is the requirement.
   sub-session through MemWatch, `cbs-bus start <ID>-<what> --as <ID> --cwd
   <its own worktree> --file <brief>`, started by the batch and reporting to it
   by bus (DX-RES3 for RES3, 2026-11-23); a Codex builder uses the sub-session.
-  Before starting one, read MemWatch's committed % (under
-  `AllChecks.COMMIT_PCT`); nesting stops three levels below a session. The
-  builder keeps the decisions, the diff review, the records and the commit,
-  and reads the helper's report, not what the helper read.
+  Before starting one, read MemWatch's committed %; nesting stops three
+  levels below a session. The builder keeps the decisions, the diff review,
+  the records and the commit, and reads the helper's report, not what the
+  helper read.
 - **Headless, a builder runs its subagents in the foreground** (`Agent
   run_in_background: false`) and never ends its turn while a subagent or a job
   it started runs: the process exits at the turn's end and kills them (SQ1,
@@ -333,8 +342,6 @@ own words, and it is the requirement.
   a run the launcher made in a fresh clone counts. Main's known reds are
   `docs/notes/known-reds.txt` and `docs/notes/gate.txt`, one judge for
   `AllChecks`, `batch-check.sh` and the gate (2026-11-11: "A file in the repo").
-  GF1, GR1 and GR2, the redesign's own, merged with no gate run, on a fresh
-  Opus session's review and the builder's dry run in a fresh clone.
 - **The pick** (`sh tools/pick.sh`) is ALL for a class with more than
   `CBS_PICK_FANOUT` (50) readers and for `pom.xml`, `AllChecks`, `Timing`,
   `KnownReds` or `batch-check.sh`; a changed harness picks itself, the

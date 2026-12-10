@@ -1143,7 +1143,9 @@ adds its line here, not in `CLAUDE.md`.
                                    line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
                                    0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
-                                   from outside), and MapCards.java (UX5: the clicked building's card and the lit set's legend over
+                                   from outside; since SSP1 a press waits on Arrival.java, the page read once it is still - no
+                                   animation playing, the map's and the interface's workers idle, its nodes unmoved - or at the
+                                   old fixed wait, whichever comes first), and MapCards.java (UX5: the clicked building's card and the lit set's legend over
                                    the ground, the pages' sets, "On the map") with MapLit.java (the set drawn over the map's own
                                    picture: outlines, tiles past 4,000 boxes, districts far out) and MapBench.java (the map clicked
                                    and read in FrameBench's window for MapHooksCheck, UiSteadyCheck and the pictures), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
@@ -1394,10 +1396,9 @@ adds its line here, not in `CLAUDE.md`.
                                          batch branch as ready, working, stuck or off-queue; --due only the
                                          ready and the stuck, for the hourly check-in (BP1, 2026-10-24)
     tools/wait.sh                        waits inside one command, so a session need not end its turn: until a
-                                         batch's row has left origin/main's queue (--row), a batch branch on
-                                         origin has its ship file (--ship, the orchestrator's: GP1, 2026-10-27),
-                                         or a line of a file matches (--line); --for MIN gives up after so long
-                                         (BP1, 2026-10-24)
+                                         batch's row has left origin/main's queue (--row), or a line of a file
+                                         matches (--line); --for MIN gives up after so long (BP1, 2026-10-24;
+                                         its --ship, GP1's, went in SSP1, unused since OB1)
     tools/check-box.sh                   batch-check.sh's suite, pick or names on the gate box while it is free: the tree
                                          as it stands goes there, the verdict and logs come home; a job that comes stops
                                          it; --reserve and --release keep new ones off (GB7, 2026-11-29); --status says what runs there (GB8)
@@ -1410,9 +1411,8 @@ adds its line here, not in `CLAUDE.md`.
     tools/ship-selftest.sh               ship.sh run against a throwaway local origin with a stub batch-check.sh, so
                                          no JVM: its stops and its records in about two minutes; run it after any
                                          change to ship.sh (BP1's review, 2026-10-25)
-    tools/wait-selftest.sh               wait.sh against a throwaway local origin, no JVM: --ship ends on a ship file
-                                         pushed, not on other pushes, a merged or deleted branch or --skip; --row once
-                                         its ids leave the Queued table; about 30 seconds;
+    tools/wait-selftest.sh               wait.sh against a throwaway local origin, no JVM: --row once its ids leave
+                                         the Queued table, day.sh, the nightly's due; about 30 seconds;
                                          run it after any change to wait.sh (GP1, 2026-10-27)
 
 `KnownReds` judges exact gate records and harness-scoped repository approvals for AllChecks, batch-check and ship (GR2).

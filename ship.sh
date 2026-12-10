@@ -185,8 +185,8 @@ if [ "$NEW" = 1 ]; then
     [ -z "$ADDED" ] || die "$BRANCH adds $ADDED: a batch commits its baseline as docs/ensemble/$ID.md, and ship.sh names it by the version"
     RECORDS=$(printf '%s\n' "$CHANGED" | grep -x -e QUEUE.md -e docs/notes/changelog.md | tr '\n' ' ' | sed 's/ *$//')
     [ -z "$RECORDS" ] || die "$BRANCH edits $RECORDS: records go in the ship file $SHIPF (docs/contract.md)"
-    BADH=$(grep '^## ' "$T/ship-on-branch" | grep -v -x -E '## (changelog|pending|queued|known-reds)' | head -3 | tr '\n' ' ')
-    [ -z "$BADH" ] || die "$SHIPF has a heading ship.sh does not know: $BADH- use changelog, pending, queued or known-reds"
+    BADH=$(grep '^## ' "$T/ship-on-branch" | grep -v -x -E '## (changelog|pending|queued|known-reds|cost)' | head -3 | tr '\n' ' ')
+    [ -z "$BADH" ] || die "$SHIPF has a heading ship.sh does not know: $BADH- use changelog, pending, queued, known-reds or cost"
     [ "$DRY" = 1 ] || ! grep -q -x '<!-- readiness: provisional -->' "$T/ship-on-branch" || die "$SHIPF is provisional: finish its dry run before readiness"
     if [ "$WANT" = 0 ] && git cat-file -e "$REF:docs/ensemble/$ID.md" 2>/dev/null; then
         die "docs/ensemble/$ID.md is a baseline and $SHIPF has no {next} to name it by"
@@ -430,7 +430,7 @@ if [ -n "$REUSE" ]; then
     if sh tools/gate-reuse.sh load "$REUSE" "$GATED" "$HEAD0" "$SELECTION"; then TAKEN=$REUSE
     else say "kept run refused: $REUSE; running checks"; fi
 fi
-GATE=""; SUMMARY=""; EARTH="named"
+GATE=""; SUMMARY=""; EARTH="named"; COST=""
 
 if [ "$DOCSONLY" = 1 ]; then
     say "docs only (every path the branch changed is a .md outside docs/ensemble/): batch-check.sh --fast alone, no suite, gate.txt untouched"
@@ -496,6 +496,16 @@ else
         say "gate: $GATE"
         grep -q 'no earth-2.bin here' "$T/suite.out" && EARTH="not named: the Earth harnesses' full-file sections did not run"
         SUMMARY=$(grep 'harness.* run in ' "$T/suite.txt" | tail -1)
+        if [ "$FULL" = 1 ] && [ "$#" = 0 ]; then   # SSP1: the game's speed and the suite's cost (docs/contract.md 1)
+            COST=$(sh tools/cost.sh target/checks "$V" "$ID" docs/notes/cost.tsv "$T/ship-on-branch"); CRC=$?
+            say "cost: $COST"
+            case $CRC in   # REV-SSP1: any exit but 0 stops the gate
+                0) ;;
+                5) die "the month's cost is over main's past the margin and $SHIPF's '## cost' does not measure it: fix it, or explain it there ('rise: N yardsticks', 'content: N yardsticks', tools/cost.sh)" ;;
+                *) die "the gate's cost is not recorded (tools/cost.sh exit $CRC): a gate without its figures does not publish" ;;
+            esac
+            [ ! -f docs/notes/cost.tsv ] || git add -- docs/notes/cost.tsv
+        fi
 
     fi
     # 10. Only a full gate replaces main's whole-suite record.
@@ -508,11 +518,18 @@ else
             NIGHTLY=$HOME/.cbs-nightly.txt   # tools/nightly.sh's last verdict (GT1)
             [ ! -f "$NIGHTLY" ] || echo "# nightly: $(head -n 1 "$NIGHTLY" | tr -d '\r')"
             echo "# suite: ${SUMMARY:-none}"
+            echo "# cost: ${COST:-not recorded}"
             if [ -s "$T/suite-new" ]; then sed "s/^/# suite red passed on Jerus's word ($REDOK): /" "$T/suite-new"; fi
             cat "$T/suite-reds.txt"
             awk -v earth="$EARTH" -f tools/gate-record.awk target/checks/times.tsv "$T/recorded"
         } | awk '/^#/ || (NF && !seen[$0]++)' > docs/notes/gate.txt
         git add -- docs/notes/gate.txt
+    fi
+    if [ -n "$COST" ] && [ "$BLOCK" = 1 ]; then   # SSP1: the cost closes the changelog's top block, the ship file's ## cost after it
+        WHY=$(sect cost "$T/ship-on-branch" | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//')
+        awk -v n="$(wc -l < "$T/block")" -v line="Cost at the gate: $COST.${WHY:+ $WHY}" '
+            { print } d == 1 && ++c == n { print line; d = 2 } !d && $0 == "---" { d = 1; c = -1 }' docs/notes/changelog.md > "$T/cl" \
+            && cat "$T/cl" > docs/notes/changelog.md && git add -- docs/notes/changelog.md || die "cannot add the cost to the changelog"
     fi
 fi
 
