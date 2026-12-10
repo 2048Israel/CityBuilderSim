@@ -251,7 +251,10 @@ builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback 
   on the worker turns exactly the chained case's two lines red (its reply at tick 0, not yet, when the wait ended at
   tick 3, after 1,302 ms, the old word read), and MADE advanced after the unlock exactly the picture case's (the
   same, the end at tick 5). One run of eight on the laptop today had section 12's W-held pan red (the view
-  unmoved), outside this batch's change; the next run, and the box's dry run, passed it.
+  unmoved). The red is older than SSP1: MapView lets go of the held keys whenever the window lacks focus
+  (`ui/MapView.java:3830`), and UX4's notes (line 109) and UX22's (line 68) record it. But `FrameBench.keyDown` goes
+  through `act()`, so through this batch's wait (Arrival), and SSP1 may expose it more or less often; the next run and
+  the box's dry run passing it do not prove the attribution either way.
 - **Measured on the laptop** (each wait counted by a scratch copy of the class, the world and the Earth named;
   every run 0 FAIL and the same lines as with the fixed wait):
 
