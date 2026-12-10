@@ -1,6 +1,6 @@
 """XC1-S: serial, laptop-only LongPlaytest experiments; never patch this tree's src.
 
-python docs/studies/wealth/xc1.py run [--variants main pull level] [--seeds 0 1 2 3]
+python docs/studies/wealth/xc1.py run --base 98a7b0ab5 [--variants main pull level] [--seeds 0 1 2 3]
 python docs/studies/wealth/xc1.py report > docs/studies/wealth/out/xc1.txt
 
 The scratch checkout and resumable raw runs live in target/xc1-*. Each JVM
@@ -90,13 +90,17 @@ def guard(command):
     print(f'XC1 JVM launcher PID {p.pid}; committed {pct:.2f}%; {command[0]}', flush=True)
     return p.wait()
 
-def prepare():
+def prepare(base):
     if not TREE.exists():
-        subprocess.run(['git', 'worktree', 'add', '--detach', str(TREE), 'HEAD'], cwd=ROOT, check=True)
+        subprocess.run(['git', 'worktree', 'add', '--detach', str(TREE), base], cwd=ROOT, check=True)
         for name in ('classes', 'maven-status'):
             if (ROOT/'target'/name).exists():
                 shutil.copytree(ROOT/'target'/name, TREE/'target'/name, dirs_exist_ok=True)
         shutil.copy2(ROOT/'target/classpath.txt', TREE/'target/classpath.txt')
+    wanted = subprocess.check_output(['git','rev-parse',base+':src'], cwd=ROOT, text=True).strip()
+    actual = subprocess.check_output(['git','rev-parse','HEAD:src'], cwd=TREE, text=True).strip()
+    if wanted != actual:
+        raise RuntimeError('Existing scratch has another source base; choose its --base or a fresh worktree.')
     java = (TREE/PACKAGE/'LongPlaytest.java').read_text(encoding='utf-8')
     if 'XC1Trace.primary' not in java:
         old = 'Game g = new Game(files, played(EARTH));'
@@ -133,8 +137,8 @@ def patch(variant):
     if file.read_text(encoding='utf-8') != source:
         write(file, source)
 
-def run(variants, seeds):
-    prepare()
+def run(variants, seeds, requested_base):
+    prepare(requested_base)
     base = subprocess.check_output(['git','rev-parse','HEAD'], cwd=TREE, text=True).strip()
     for variant in variants:
         patch(variant)
@@ -192,6 +196,9 @@ def report():
               '; range reached', min(r['reached'] for r in rows), max(r['reached'] for r in rows),
               '; months target at/past .20', sum(abs(r['target']) >= .20-1e-10 for r in rows),
               '; months reached at historical +/-4 guard', sum(abs(r['reached']) >= 4-1e-10 for r in rows))
+        peak = max((r for r in rows if r['month'] <= 2400), key=lambda r:r['pop'])
+        print('population peak through 2400', peak['pop'], 'at month', peak['month'],
+              '; ending/peak', next(r['pop'] for r in rows if r['month']==2400)/peak['pop'])
         # Fully measured monthly window: no interpolation or reconstruction from stocks.
         if result['seed'] == 0:
             print('MONTHLY m pop fx/parity reached NX income FA overall vaultInterest; all flows/GDP of that month')
@@ -216,5 +223,6 @@ if __name__ == '__main__':
     ap.add_argument('action', choices=['run','report'])
     ap.add_argument('--variants', nargs='+', choices=['main','pull','level'], default=['main','pull','level'])
     ap.add_argument('--seeds', nargs='+', type=int, default=[0,1,2,3])
+    ap.add_argument('--base', default='HEAD', help='public source commit to reproduce; XC1-S used 98a7b0ab5')
     a=ap.parse_args()
-    run(a.variants,a.seeds) if a.action=='run' else report()
+    run(a.variants,a.seeds,a.base) if a.action=='run' else report()

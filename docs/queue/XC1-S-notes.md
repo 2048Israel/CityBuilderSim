@@ -54,6 +54,35 @@ ensemble, gate dry run or real save slot is used.
 The only intended non-Markdown additions are
 `docs/studies/wealth/xc1.py` and `docs/studies/wealth/out/xc1.txt`.
 
+The main and branch `src` tree ids were both
+`2c185d45076a47bee3017a03d05da7420eddb182` before the experiments.
+Data SHA-256, checked while seed 0 ran:
+
+- `earth-2.bin`: `c897b2421d0b742899c034eeba84a4668f6534cae85e9c5500fa9a26172ae33b`
+- `world-1.bin`: `fbd11a6a3b880ffeeae4e5c07e7a9d950b3d28f17f7c77656aea7a1071a6fcc1`
+
+Baseline seed 0 completed all LongPlaytest checks, exit 0, in 2,623 seconds,
+through month 2,405. At exactly 2,400: population 4,430,535, rate/parity
+.8307841; the last twelve months had trade +44.1494%, income −18.2010%,
+financial +3.5768%, overall +29.5252% of GDP. Every monthly audit and reload
+passed. Main's late surplus is principally trade, with foreign dividends
+offsetting part of it, not treasury income abroad. Household repatriation
+was +29.9913% of GDP and buybacks abroad −25.3215%: net financial flow is a
+small difference between large flows.
+
+★ After that 44-minute baseline, take the two seed-0 counterfactuals before
+the other baseline seeds, to establish whether the candidate is viable
+early. The original runner PID 30300 and its tree were ended by their own
+PID; the incomplete main-1 case has no completion manifest and will be
+rerun. No completed case was discarded. The pair's runner PID is 32912;
+all JVM admission remains below 80% and serial. The runner now has an
+explicit `--base` option, so later reproduction can select the public
+source commit rather than depend on the amended docs-only scratch commit.
+The full first case took 44 minutes, so the brief's explicit exception was
+asked by bus once: "XC1-S box?" (20261210-052306-410-XC1-S-6cce).
+The laptop pair continues while that answer is pending; no box run is
+authorized or started by the request alone.
+
 ## For the manual
 
 This study changes no player behaviour. XC1's proposed implementation should

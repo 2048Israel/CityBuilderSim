@@ -39,6 +39,9 @@ the ±.20 limit does not itself require either that integrator or its gain.
 [xc1.py](wealth/xc1.py) prepares a detached scratch checkout and runs the
 complete current `LongPlaytest`, with its money, household, monthly and
 save/reload checks intact. Seeds 0 and 1 repeat the old study's seed choices;
+the reproducible model base is `98a7b0ab5` (0.9.310), selected by the
+runner's `--base 98a7b0ab5` option. It refuses to mix a different `src` tree
+into an existing scratch checkout.
 2 and 3 are the additional seeds. Each reaches at least month 2,400. The
 player uses the 1900 founding, current default advisor/rhythm and the wealth
 study's 2% autopilot. The comparison uses the same seed and policy flags in
