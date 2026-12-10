@@ -6,7 +6,13 @@ rows of docs/notes/known-reds.txt that name KBM1. Test-only: three harness
 files change (KeptCheck, the new KeptBondMarket, KeptPaperFixture's window
 made package-visible); no model, save or screen file. Untagged.
 
-Outcome: BOX_OUTCOME
+Outcome: an untagged, test-only mend. On the box, at 2978501c0 (main
+0.9.309 merged), the pick of 24 passed (27 with what the names pull in),
+and KeptCheck had 0 FAIL on main's path, the fixture doing nothing there.
+On MED4's empty-market tree KeptCheck with KBM1's files has all 15 rows
+green, and one red left: KLB1's "a plot bought", a known row on that
+tree. With the plan's bond room mutated to nothing, all 15 are red.
+`--fast` green, Stale 0 firm; the default CSVs unchanged by construction.
 
 ## Account against main
 
@@ -137,6 +143,9 @@ pushed), named `./batch-check.sh KeptCheck` on the box, three runs:
    hand bid for B:2149 settled 5.6e9 from the world, the settled lot runs 75
    months; the panel at m5746 2 issues. 352 household identities and every
    MoneyAudit pool closed at the original tolerances (0 FAIL among them).
+4. 568 s, exit 3, with 9c1e0585c's premise (each page asks only what it
+   uses) carried over: the same, line for line: 1 FAIL (KLB1's, a
+   known-reds row on 26e9c2edb), all 15 rows green, 8,660 OK.
 
 ### Main's path: the branch (box)
 
