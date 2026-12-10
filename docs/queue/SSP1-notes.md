@@ -187,7 +187,7 @@ with them) in 4,236 s; the harnesses' own seconds sum to 12,135 s (38.0 a harnes
   the gate stops (exit 4). cost-selftest 27 cases, both ways among them (a box seal published off the box is the
   box's; a laptop seal published under `CBS_GATE_ON_BOX` and `CBS_COST_MACHINE=box` is the laptop's), 19 red on
   e69bd6ff8's cost.sh. ship-selftest: a kept run measured as the box's and reused here says `cost: on box:` and not
-  the laptop's; refused and rerun, `cost: on laptop:`.
+  the laptop's; refused and rerun, `cost: on laptop:` (249 of 249 on the laptop, 12-10 07:41-09:10).
 
 ## Step 7: the box's pool at 5 (the orchestrator's yes, 12-10 01:45, on three conditions)
 
