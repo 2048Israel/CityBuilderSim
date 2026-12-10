@@ -172,6 +172,17 @@ true). SankeyCheck reads nothing KBM1 changed (only
 (509ff0cc2) and green on the box (LP1's, monocle): the laptop's Windows
 toolkit, not KBM1. Its verdict is the box's, with the rest.
 
+On the orchestrator's go, after merging origin/main (LP1, 0.9.309,
+b24b0ffd6) at 2978501c0, the 24 named on the box (`./batch-check.sh`,
+reserved KBM1): 1,504 s, **suite OK - 27 harnesses, 27 passed, 0 failed**
+(the 24 and what their names pull: CentralBankCheck, YoungBankCheck,
+BridgeMapCheck); Stale 0 firm. SankeyCheck green there. KeptCheck 8,728 OK
+and 0 FAIL on main's path: every cause call did nothing (60 at m2253: 90
+lasting bonds, 272 listed; Search at m2420: 121 and 267; KF63 at m2462:
+147 and 277; the panel at m5743: 78 and 337; 62's fallback not reached,
+the fund holding B:3247 for 96 months), section 111's plot fixture green
+(1 plot), and each of the 15 KBM1 rows green on its line.
+
 ### The default trace
 
 The diff is three harness files (KeptCheck, KeptBondMarket,
