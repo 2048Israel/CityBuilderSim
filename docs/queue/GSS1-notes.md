@@ -222,3 +222,11 @@ Merged origin/main again at d4fca9dc7 (KBM1, untagged; the queue merged and filt
 cleanly, the generated indexes regenerated; `--fast` exit 0, stale 0 firm; the GSS1 fixtures ALL OK on the merged
 tree. A first `--timing` (21:05) ran on the laptop, not the box (batch-check.sh gives `--timing` BUILDER=0 and so
 BOX=0): exit 4, load noise beside other builders, no verdict.
+
+The hard KeptTiming (the orchestrator's go, 2026-12-09): on the box, quiet, reserved GSS1, in a scratch clone at
+2e70050b1 (this branch merged with d4fca9dc7), `./batch-check.sh --timing --here` with check-box's Monocle options:
+exit 3, "known red only - 3 harnesses", SaveSlotCheck (the due month's median 37.0 ms against CLOCK_MS 25), MapCheck
+(SIDECAR_MS 500, twice) and PlanCheck ((g), the crescents), each `[known]`. KeptTimingCheck "ALL OK", 71 OK, 0 FAIL;
+the kept months nearest their budgets: Household money 5.0 of 8.0 ms (0.62), its cell 4.2 of 8.0 (0.53), Real
+Estate Operations 7.2 of 15.0 (0.48), the trade vault in its panel 3.7 of 10.0 (0.37), Retail Operations 5.4 of 15.0
+(0.36). The reservation released when it ended; the scratch clone and its logs deleted.
