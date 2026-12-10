@@ -29,6 +29,31 @@ zero growth. No check tolerance changes.
 Stale 0 firm findings, tree 0 changed. Memory 56% before initial compile.
 Diagnostic helper `KAN1-trace`: read-only separate worktree, report pending.
 
+Restated real-page fixtures against unchanged main Kept (native laptop, one JVM,
+`-Dkeptcheck.gss1Only=true ./batch-check.sh --here KeptCheck`): three assertions red.
+Revenue's hand-set bottom follows its row below the anchor, 37 → 88 px where the
+words require 37; GSS1 case 1 holds 315 px where words require 366; case 4 follows
+the foot to 61 where words require 10. All fixture premises pass. Captured logs:
+`target/KAN1-main-suite.txt`, `target/KAN1-main-red.txt`. Main is `98a7b0ab5`;
+the restatement commit is `0f9f40685`. Months 5898/7117/7384 in GSS1's historical
+findings remain historical: the caused Revenue row is 51 px, not an attempt to
+replay a moved city's precise month. Lending's 9 px head fixture remains green
+on main and branch: both anchor and pixel laws preserve its content offset.
+
+The anchor implementation then passes all the caused GSS1 and MA2 fixtures and
+16 direct insertion/removal assertions at top/middle/foot, including repeated
+`$0` words and an explicitly end-following log. `target/KAN1-anchor-green-KeptCheck.log`.
+The wrapper finds one firm Stale item; helper tracing it before the next check.
+
+★2 Every ordinary nonzero place takes word marks; there is no separate clamped-foot
+state. The anchor moves by total content growth minus growth below the marked words.
+Repeated marks are rejected before and after layout. No surviving mark means the
+old pixel, clamped to available travel. Hidden and nested scroll content cannot
+supply an anchor. Existing player-press, independent-scroll and late-layout guards
+remain. A log has explicit `Kept.followEnd` intent; its middle still anchors normally.
+KeptCheck edits are confined to its scroll oracle, MA2/GSS1 proofs, the new picture
+mode and callers of that oracle, separate from SSP1's fixture-cost work.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

@@ -2142,6 +2142,7 @@ public class KeptCheck {
      * 37 px of short-page travel is the original finding's measured room; adding the real
      * Business tax row gives 88 px. Nothing in the original city's sequence is changed. */
     static void governmentPlaceProof() throws Exception {
+        for (var result : fx(ham.citybuildersim.ui.KeptAnchorBench::run)) check(result.label(), result.ok());
         System.out.println("\n--- Government: a disappearing Revenue row keeps top, middle and bottom through the real show path ---");
         Game g = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kept-revenue-place"), null));
         for (int intent = 0; intent < 3; intent++) {
@@ -2220,7 +2221,7 @@ public class KeptCheck {
      * (governmentPlaceProof's bottom intent, FrameCheck 13). Each is held to KeptCheck's own law, 1.5 px (scrollLost).
      */
     static void footPlaceProof() throws Exception {
-        System.out.println("\n--- GSS1: a kept place at its foot holds its pixel against what grows above the window, a clamped middle place stays one, and a foot put by hand follows a row in view ---");
+        System.out.println("\n--- KAN1: ordinary pages hold their words at middle and foot; the top stays the top ---");
         Game g = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kept-foot-place"), null));
         fx(() -> {
             NationalAccounts na = g.getEconomyManager().getNationalAccounts();
@@ -2367,6 +2368,56 @@ public class KeptCheck {
     /** A node's top in its scroller's content, in px. */
     static double footTop(javafx.scene.Node content, javafx.scene.Node n) {
         return content.sceneToLocal(n.localToScene(0, 0)).getY();
+    }
+
+    /** Native laptop pictures of the two requested pages, one scratch city and one JVM per revision. */
+    static void kan1Pictures(String revision) throws Exception {
+        Game g = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kan1-pictures"), null));
+        Path directory = Path.of(System.getProperty("user.home"), "Documents", "Civic Ledger", "trailer-pictures", "KAN1", revision);
+        for (boolean government : new boolean[]{true, false}) {
+            for (double place : new double[]{.5, 1}) {
+                fx(() -> {
+                    KeptBench bench = new KeptBench(g);
+                    bench.clock(false, null);
+                    bench.speed(0);
+                    bench.narrow(government);
+                    KeptBench.Page page = government ? bench.government("KAN1 Spending", "Spending")
+                            : bench.bank("KAN1 Lending", "pages", "Lending", false);
+                    bench.home(page);
+                    if (government) {
+                        for (String fold : KeptBench.governmentAllFolds()) bench.governmentFold(fold, true);
+                        for (String line : KeptBench.governmentLines("Spending")) bench.governmentLine("Spending", line, true);
+                    }
+                    bench.drawKept(page);
+                    bench.passes();
+                    var scroll = bench.shownScroller();
+                    var root = footTravel(scroll, 420);
+                    scroll.setVvalue(place);
+                    footSettle(root);
+                    String name = (government ? "spending" : "lending") + (place == 1 ? "-foot" : "-middle");
+                    int month = g.getMonth();
+                    kan1Picture(scroll.getScene(), directory.resolve(name + "-1-month-" + month + ".png"));
+                    KeptScrollReading reading = KeptScrollReading.take(scroll);
+                    month(g);
+                    if (government) ux20GovernmentDraw(bench); else bankDraw(bench);
+                    footSettle(root);
+                    kan1Picture(scroll.getScene(), directory.resolve(name + "-2-month-" + g.getMonth() + ".png"));
+                    System.out.println("KAN1 picture " + name + " months " + month + " -> " + g.getMonth()
+                            + ": " + reading.lost(scroll, 1.5));
+                    return null;
+                });
+            }
+        }
+    }
+
+    static void kan1Picture(javafx.scene.Scene scene, Path file) throws Exception {
+        var image = scene.snapshot(null);
+        int width = (int) image.getWidth(), height = (int) image.getHeight();
+        int[] pixels = new int[2 + width * height];
+        pixels[0] = width;
+        pixels[1] = height;
+        image.getPixelReader().getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 2, width);
+        png(pixels, file);
     }
 
     /** The node over a scroller in the box that lays the two out, a page's head: the child before the scroller's branch, or null. */
@@ -13912,6 +13963,11 @@ public class KeptCheck {
         if (down != null) {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
+        }
+        if (System.getProperty("keptcheck.kan1Pictures") != null) {
+            kan1Pictures(System.getProperty("keptcheck.kan1Pictures"));
+            Platform.exit();
+            System.exit(fails);
         }
         if (Boolean.getBoolean("keptcheck.gss1Only")) {
             // GSS1's caused place fixtures alone, beside MA2's (whose bottom intent the foot rule keeps).

@@ -1113,7 +1113,7 @@ public final class Kept {
         if (!want.equals(f.getText())) f.setText(want);
     }
 
-    /* ----- THE PLACE: every scroller on a kept page held in pixels across its draw (UX2, F3, 2026-11-29) ----- */
+    /* ----- THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) ----- */
 
     /** A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. */
     static final double AT_END = 1e-9;
@@ -1124,6 +1124,9 @@ public final class Kept {
     /** The most frames a kept draw's hold lasts, settled or not (a second at sixty frames), so a page that never stops moving is let go. */
     static final int MAX_PULSES = 60;
 
+    /** Explicit end-following intent for a log: ordinary pages always hold the words being read (KAN1). */
+    static void followEnd(ScrollPane log) { log.getProperties().put("kept.followEnd", Boolean.TRUE); }
+
     /**
      * The places of the scrollers on a page, taken in pixels before a kept draw and put back as the draw's new content is
      * laid out.
@@ -1133,11 +1136,9 @@ public final class Kept {
      * then only to the pixel grid's step; a month that made a page's window shorter (a head above it that gained a line),
      * or grew a page left at its foot, kept the fraction, so the place moved by the fraction times the change.
      * UiSteadyCheck's build rows saw it, 0.6 to 0.8 px a month on the gate box, and the frame's width spread it. Kept's
-     * rule is that the scroll never moves, so the place is held as a pixel here, once, for the page's scroller and every
-     * scroller Kept made under it: the offset before the draw, put back each time the layout gives the scroller a new
-     * content height or window, until the layout has settled, and clamped to the new run. A scroller at its very top or
-     * foot is put back there, so a list that follows its end still follows it; a page that has come to fit its window
-     * stands at its top, the only place it has (KeptCheck 106, as ASH2 restates it).
+     * rule now holds the words being read (KAN1), compensating for movement above an anchor, clamped to the available
+     * travel. The top stays the top, as CSS scroll anchoring suppresses itself at zero. A log explicitly marked through
+     * followEnd() follows its foot while parked there; a page's foot uses the same anchor law as its middle.
      *
      * <p>THE LAYOUT IS THE PULSE'S. The place is put back from the layout the next frames do anyway (the scroller's own
      * size listeners, then the scene's post-layout pulse), not from a layout forced inside the draw: applyCss() on the
@@ -1163,15 +1164,11 @@ public final class Kept {
      * player's is left theirs, not armed again over them (REV-UX2 on 0df7c2f56). Each putting-back looks again for a held
      * bar too. The skin's own move as the content's height changes is the only move the hold overrides.
      *
-     * <p>THE FOOT IS A PIXEL TOO (GSS1, 2026-12-09). A place at the foot was put back at the foot, whatever grew: a head
-     * over the scroller a line taller (Lending wide, a wrapped note in its figures, 4 px), a row that came above the window
-     * (Lending, "Homes sold in default this month", 24 px) or a card in view on a page a month had shrunk under a place in
-     * its middle (Government's Spending, 51 px) each moved the place by what grew, KeptCheck's three known reds. Now a foot
-     * place keeps its pixel and follows only what grew under the words at the window's top (mark()): a row that comes in
-     * view or the room under the page (a toast's corner, FrameCheck 13) still keeps the page at its foot, as the player
-     * left it reading the end; what grows above the window, or a window that changes, leaves the pixel where it was, as it
-     * does for a place in the middle. And a foot this hold made itself, clamping a middle place as its page shrank under
-     * it, is still that middle place at the next kept draw (CLAMPED), until the scroller moves by another hand.
+     * <p>THE EYE'S LAW (KAN1, after GSS1). Pixel keeping slid the rows in view when a row came above them; GSS1's
+     * foot followed growth below the anchor instead. Mark unique visible words nearest the window's top and measure
+     * their movement after layout. Words identify a row even when the node handed back by Kept now draws another row.
+     * Skip ambiguous text in either band; if every marked word disappears, retain the pixel as the fallback. Nested
+     * scrollers supply their own anchors. A changed viewport alone does not move words away from its top.
      */
     static final class Places {
         /** The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the
@@ -1212,33 +1209,7 @@ public final class Kept {
             sp.addEventFilter(MouseEvent.MOUSE_PRESSED, GRIP);
         }
 
-        /** The key, in a scroller's properties, of a foot a hold made of a middle place (GSS1): set when put() clamps one there. */
-        private static final Object CLAMPED = new Object();
-
-        /** The key of the listener that forgets CLAMPED, put on a scroller once. */
-        private static final Object CLAMP_HEARD = new Object();
-
-        /** Whether a hold is setting a scroller's value now: the one move that does not forget a clamped foot. */
-        private static boolean clamping;
-
-        /** Forgets a clamped foot as soon as the scroller moves by any hand but a hold's: the wheel, the bar, the skin's own layout. */
-        private static final javafx.beans.value.ChangeListener<Number> UNCLAMP = (o, was, now) -> {
-            if (!clamping && o instanceof javafx.beans.property.ReadOnlyProperty<?> p && p.getBean() instanceof ScrollPane sp) {
-                sp.getProperties().remove(CLAMPED);
-            }
-        };
-
-        /** Notes whether the hold has just put a middle place at its scroller's foot because the page shrank under it. */
-        private static void clamped(ScrollPane sp, boolean at) {
-            if (!at) {
-                sp.getProperties().remove(CLAMPED);
-                return;
-            }
-            if (sp.getProperties().putIfAbsent(CLAMP_HEARD, Boolean.TRUE) == null) sp.vvalueProperty().addListener(UNCLAMP);
-            sp.getProperties().put(CLAMPED, Boolean.TRUE);
-        }
-
-        /** The most words a foot place marks its window's top by: the words shown nearest that top, the first found again telling. */
+        /** The most unique words a page marks its window's top by: the words shown nearest that top, the first found again telling. */
         static final int MARKS = 8;
 
         /**
@@ -1246,7 +1217,7 @@ public final class Kept {
          * down the content): a label's words, or a text's on its own (a label's text node is its label's), each with its top in px.
          */
         private static void words(Node n, double origin, double lo, double hi, List<String> words, List<Double> tops) {
-            if (!n.isVisible()) return;
+            if (!n.isVisible() || n instanceof ScrollPane) return;
             javafx.geometry.Bounds b = n.getLayoutBounds();
             double top = origin + b.getMinY();
             if (top > hi || origin + b.getMaxY() < lo) return;
@@ -1262,7 +1233,7 @@ public final class Kept {
         }
 
         /**
-         * A foot place's marks: the words in its window nearest the window's top, each with how far the content's foot lay under
+         * A page's marks: unique words in its window nearest the window's top, each with how far the content's foot lay under
          * it. Words, not nodes: a kept draw hands a box's nodes back in order, so the label at the window's top can be another
          * row's after the draw, where its words are where that row went (the Revenue page's rows, GSS1).
          */
@@ -1275,6 +1246,7 @@ public final class Kept {
             Integer[] order = new Integer[w.size()];
             for (int i = 0; i < order.length; i++) order[i] = i;
             java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(t::get));
+            order = java.util.Arrays.stream(order).filter(i -> java.util.Collections.frequency(w, w.get(i)) == 1).toArray(Integer[]::new);
             int n = Math.min(MARKS, order.length);
             p.marks = new String[n];
             p.under = new double[n];
@@ -1283,6 +1255,7 @@ public final class Kept {
                 p.under[i] = b.getMaxY() - t.get(order[i]);
             }
             p.foot = b.getMaxY();
+            p.markWindow = p.window;
         }
 
         /**
@@ -1292,20 +1265,21 @@ public final class Kept {
          */
         private static double grownUnder(Place p) {
             if (p.marks == null || p.marks.length == 0) return Double.NaN;
-            double foot = p.content.getLayoutBounds().getMaxY(), reach = 0;
-            for (double u : p.under) reach = Math.max(reach, u);
-            reach += Math.abs(foot - p.foot) + p.window + p.at.getViewportBounds().getHeight();
+            double foot = p.content.getLayoutBounds().getMaxY();
+            double reach = Math.abs(foot - p.foot) + p.markWindow + p.at.getViewportBounds().getHeight();
             List<String> w = new ArrayList<>();
             List<Double> t = new ArrayList<>();
-            words(p.content, 0, foot - reach, foot, w, t);
+            words(p.content, 0, p.px - reach, p.px + p.markWindow + reach, w, t);
             for (int i = 0; i < p.marks.length; i++) {
                 double grown = Double.NaN;
+                int matches = 0;
                 for (int j = 0; j < w.size(); j++) {
                     if (!w.get(j).equals(p.marks[i])) continue;
                     double g = foot - t.get(j) - p.under[i];
-                    if (Double.isNaN(grown) || Math.abs(g) < Math.abs(grown)) grown = g;
+                    grown = g;
+                    matches++;
                 }
-                if (!Double.isNaN(grown)) return grown;
+                if (matches == 1) return grown;
             }
             return Double.NaN;
         }
@@ -1326,8 +1300,6 @@ public final class Kept {
         private final Runnable pulse = this::pulsed;
         private Scene scene;
         private boolean closed;
-        /** Whether a kept draw took these places (of()), not a toast's hold (across()): only a draw reads a clamped foot as the middle place it was. */
-        private boolean draw;
         /** Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. */
         private boolean stirred;
         private int quiet, pulses;
@@ -1343,6 +1315,8 @@ public final class Kept {
             String[] marks;
             double[] under;
             double foot;
+            double markWindow;
+            final boolean followsEnd;
             boolean theirs, putting;
             javafx.beans.value.ChangeListener<Number> moved;
             /** Hears a foot place's content laid out: its words stand where the layout put them only then, after the size it was given. */
@@ -1355,6 +1329,7 @@ public final class Kept {
                 this.value = value;
                 this.px = px;
                 this.end = end;
+                this.followsEnd = end > 0 && Boolean.TRUE.equals(at.getProperties().get("kept.followEnd"));
                 this.tall = content.getLayoutBounds().getHeight();
                 this.window = at.getViewportBounds().getHeight();
             }
@@ -1405,7 +1380,6 @@ public final class Kept {
         static Places of(ScrollPane page, Node column) {
             letGo();
             Places p = new Places();
-            p.draw = true;
             if (page != null) p.take(page);
             if (column != null) {
                 for (ScrollPane sp : new ArrayList<>(KEPT)) if (under(sp, column)) p.take(sp);
@@ -1434,10 +1408,8 @@ public final class Kept {
             if (run <= 0 || span <= 0) return;
             double v = sp.getVvalue();
             int end = v <= sp.getVmin() + AT_END * span ? -1 : v >= sp.getVmax() - AT_END * span ? 1 : 0;
-            // A foot the last hold clamped a middle place to is that middle place still, for a kept draw (a toast's hold takes the foot it sees).
-            if (end > 0 && draw && sp.getProperties().containsKey(CLAMPED)) end = 0;
             Place p = new Place(sp, v, (v - sp.getVmin()) / span * run, end);
-            if (end > 0) mark(p);
+            if (end >= 0 && !p.followsEnd) mark(p);
             places.add(p);
         }
 
@@ -1493,26 +1465,21 @@ public final class Kept {
             double span = sp.getVmax() - sp.getVmin(), run = Math.max(0, p.tall - p.window);
             if (span <= 0) return;
             double to;
-            boolean clamp = false;
-            if (run <= 0 || p.end < 0) to = sp.getVmin();       // a page that now fits its window stands at its top (KeptCheck 106)
-            else if (p.end > 0) {
-                // The foot's pixel and what grew under the window's top; with no words there found again, the pixel alone.
-                double grown = grownUnder(p);
-                double at = p.px + (Double.isNaN(grown) ? 0 : grown);
-                to = at >= run * (1 - AT_END) ? sp.getVmax() : sp.getVmin() + Math.max(0, at) / run * span;
-            } else {
-                clamp = p.px >= run;
-                to = clamp ? sp.getVmax() : sp.getVmin() + p.px / run * span;
+            if (run <= 0 || p.end < 0) to = sp.getVmin();
+            else if (p.followsEnd) to = sp.getVmax();
+            else {
+                // KAN1: movement ABOVE a surviving word changes the pixel; movement below it does not.
+                double under = grownUnder(p);
+                double shift = Double.isNaN(under) ? 0 : p.content.getLayoutBounds().getMaxY() - p.foot - under;
+                double at = Math.max(0, Math.min(run, p.px + shift));
+                to = sp.getVmin() + at / run * span;
             }
-            clamped(sp, clamp);
             if (Math.abs(to - sp.getVvalue()) <= AT_END * span) return;
             p.putting = true;
-            clamping = true;
             try {
                 sp.setVvalue(to);
             } finally {
                 p.putting = false;
-                clamping = false;
             }
         }
 
