@@ -188,6 +188,10 @@ def report():
                 ('trade','income','financial','overall','vaultInterest','remittance','fundTransfer')]+[r['cash']/gdp,r['fund']/gdp]
             print(str(m)+' '+' '.join(f'{v:.9g}' for v in vals))
         print('max |pool audit residual|', max(abs(r['auditResidual']) for r in rows))
+        print('range fx/parity', min(r['fxParity'] for r in rows), max(r['fxParity'] for r in rows),
+              '; range reached', min(r['reached'] for r in rows), max(r['reached'] for r in rows),
+              '; months target at/past .20', sum(abs(r['target']) >= .20-1e-10 for r in rows),
+              '; months reached at historical +/-4 guard', sum(abs(r['reached']) >= 4-1e-10 for r in rows))
         # Fully measured monthly window: no interpolation or reconstruction from stocks.
         if result['seed'] == 0:
             print('MONTHLY m pop fx/parity reached NX income FA overall vaultInterest; all flows/GDP of that month')
