@@ -182,6 +182,8 @@ public final class SectorState {
         public double householdServices;
         /** Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. A save without it reads none. */
         public double parkingLet;
+        /** Sector.Ledger.unpaidSales (HL2): the sales the households' settlement found nobody paid for, given back at the next strike. A save without it reads none, which is what a city before HL2 had pending. */
+        public double unpaidSales;
         /** Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. An older save reads none. */
         public double paidToCity;
         /** Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. Unsaved until REV-FC2b, when a load struck the receipts into revenue with no line naming them. An older save reads none, which is what it had pending: no save before FC2 sold work abroad. */
@@ -207,6 +209,7 @@ public final class SectorState {
             s.upkeepAsAgent = l.upkeepAsAgent;
             s.householdServices = l.householdServices;
             s.parkingLet = l.parkingLet;
+            s.unpaidSales = l.unpaidSales;
             s.paidToCity = l.paidToCity;
             s.servicesSold = new LinkedHashMap<>(l.servicesSold);
             return s;
@@ -238,6 +241,7 @@ public final class SectorState {
             l.upkeepAsAgent = upkeepAsAgent;
             l.householdServices = householdServices;
             l.parkingLet = parkingLet;
+            l.unpaidSales = unpaidSales;
             l.paidToCity = paidToCity;
             if (servicesSold != null) l.servicesSold.putAll(servicesSold);
             return l;

@@ -1,4 +1,4 @@
-# MoneyAudit.java - 1,783 lines · 42 methods · 8 constants · model
+# MoneyAudit.java - 1,797 lines · 44 methods · 8 constants · model
 
 `ham/citybuildersim/MoneyAudit.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > press, the households are handed or charged the same money at their next
 > ... (30 more lines in the source)
 
-**Uses:** [Sector](Sector.md) (15), [Sectors](Sectors.md) (12), [HomeMarket](HomeMarket.md) (10), [Game](Game.md) (8), [Trade](Trade.md) (4), [EconomyManager](EconomyManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [SupplierCredit](SupplierCredit.md) (2), [Equity](Equity.md) (2), [OldMetal](OldMetal.md) (2), [PopulationManager](PopulationManager.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Healthcare](Healthcare.md) (1), [Education](Education.md) (1), [BondMarket](BondMarket.md) (1), [CentralBank](CentralBank.md) (1), [LicenceFees](LicenceFees.md) (1)
+**Uses:** [Sector](Sector.md) (18), [Sectors](Sectors.md) (14), [HomeMarket](HomeMarket.md) (10), [Game](Game.md) (8), [Trade](Trade.md) (4), [EconomyManager](EconomyManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [SupplierCredit](SupplierCredit.md) (2), [Equity](Equity.md) (2), [OldMetal](OldMetal.md) (2), [PopulationManager](PopulationManager.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Healthcare](Healthcare.md) (1), [Education](Education.md) (1), [BondMarket](BondMarket.md) (1), [CentralBank](CentralBank.md) (1), [LicenceFees](LicenceFees.md) (1)
 
 **Used by (130):** [AshbourneCheck](AshbourneCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [Bank](Bank.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankRulesCheck](BankRulesCheck.md), [BankStanceCheck](BankStanceCheck.md), [BondCheck](BondCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BorrowCheck](BorrowCheck.md), [BuildersFirstCheck](BuildersFirstCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CarCheck](CarCheck.md), [CardCheck](CardCheck.md), [CarryTradeCheck](CarryTradeCheck.md), [CausesOfDeathCheck](CausesOfDeathCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CentralBank](CentralBank.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankCostCheck](CentralBankCostCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionControlCheck](ConstructionControlCheck.md), [ConstructionTrapCheck](ConstructionTrapCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DenominationCheck](DenominationCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [ER1Check](ER1Check.md), [EconomyManager](EconomyManager.md), [EducationCheck](EducationCheck.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [FamilyModel](FamilyModel.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FittingCheck](FittingCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignAccounts](ForeignAccounts.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [ForestryCheck](ForestryCheck.md), [Forms1900Check](Forms1900Check.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [FoundingYardCheck](FoundingYardCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [GroceryCheck](GroceryCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoryCheck](HistoryCheck.md), [HoldersCheck](HoldersCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HungerCheck](HungerCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [InvestCheck](InvestCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptBondMarket](KeptBondMarket.md), [KeptPaperFixture](KeptPaperFixture.md), [LandCheck](LandCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LoanPackage](LoanPackage.md), [LongPlaytest](LongPlaytest.md), [LuxuryRetailCheck](LuxuryRetailCheck.md), [MaterialsCheck](MaterialsCheck.md), [MoneyDatesCheck](MoneyDatesCheck.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [OrderBook](OrderBook.md), [OrderBookCheck](OrderBookCheck.md), [OutsideCheck](OutsideCheck.md), [PackageCheck](PackageCheck.md), [ParkingCheck](ParkingCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PortCheck](PortCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PrizeCheck](PrizeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [QuarryingCheck](QuarryingCheck.md), [RES5Check](RES5Check.md), [RateRuleCheck](RateRuleCheck.md), [RealEstate](RealEstate.md), [RefineryCheck](RefineryCheck.md), [RoadCheck](RoadCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SectorsViewCheck](SectorsViewCheck.md), [ShortSellingCheck](ShortSellingCheck.md), [SkipReportCheck](SkipReportCheck.md), [SlopeCheck](SlopeCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [SupplierCreditCheck](SupplierCreditCheck.md), [TownGridCheck](TownGridCheck.md), [TreasuryCheck](TreasuryCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WholesaleFundingCheck](WholesaleFundingCheck.md), [WoodProductsCheck](WoodProductsCheck.md)
 
@@ -72,20 +72,20 @@
 
 | line | section |
 |---:|---|
-| 694 | HOW CLOSE IS CLOSE ENOUGH, AT ANY SIZE (0.7.54) |
+| 691 | HOW CLOSE IS CLOSE ENOUGH, AT ANY SIZE (0.7.54) |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 587 | `MoneyAudit.Scope.DOMESTIC` |  |
-| 587 | `MoneyAudit.Scope.TRADE` |  |
-| 587 | `MoneyAudit.Scope.INCOME` |  |
-| 587 | `MoneyAudit.Scope.FINANCIAL` |  |
-| 587 | `MoneyAudit.Scope.VALUATION` |  |
-| 587 | `MoneyAudit.Scope.RESERVE` |  |
-| 587 | `MoneyAudit.Scope.MONEY` |  |
-| 587 | `MoneyAudit.Scope.BOOK` |  |
+| 584 | `MoneyAudit.Scope.DOMESTIC` |  |
+| 584 | `MoneyAudit.Scope.TRADE` |  |
+| 584 | `MoneyAudit.Scope.INCOME` |  |
+| 584 | `MoneyAudit.Scope.FINANCIAL` |  |
+| 584 | `MoneyAudit.Scope.VALUATION` |  |
+| 584 | `MoneyAudit.Scope.RESERVE` |  |
+| 584 | `MoneyAudit.Scope.MONEY` |  |
+| 584 | `MoneyAudit.Scope.BOOK` |  |
 
 ## Constants
 
@@ -93,12 +93,12 @@
 |---:|---|---|---|
 | 99 | `MoneyAudit.Result.NONE` | `new Result(0, 0, 0, 0, 0, 0)` |  |
 | 310 | `MoneyAudit.Households.NONE` | `new Households(0, 0, 0, 0, 0, 0, "", null)` |  |
-| 440 | `MoneyAudit.PUBLIC_PAYROLLS` | `{ "- bank Payroll", "- utilities UtilityPayroll", "- care Payroll", "- school...` | The strike's own labels for the public payrolls, whose sum the live public wages are set against (households()). |
-| 445 | `MoneyAudit.OWN_LINES` | `{ "+ households Unfunded", "- households UnsettledIncome", "+ households Unse...` | The households' nine own lines (HL1) by the label households() notes them under, in the order it adds them; the first character is the sign each enters the own sum with. |
-| 602 | `MoneyAudit.POOL_NAMES` | `poolNames()` | The pools, by name: the city, every sector in the registry's order, the builders' order book, the bank, and since 0.7.14 the city's fund (on the end, so every other pool keeps its place). |
-| 751 | `MoneyAudit.CENT` | `.01 * PriceLevel.FACTOR` | A harness's cent: 0.01 of a unit of a thousand dollars at today's prices, times PriceLevel.FACTOR - the least a money comparison has allowed, priced at the founding's level (EP1, the ship gate's review: the cent staye... |
-| 754 | `MoneyAudit.RELATIVE_TOLERANCE` | `1e-12` | ...and the share of the figures compared that their own rounding is allowed past it: a part in a trillion. |
-| 767 | `MoneyAudit.ULP_STEPS` | `64` | ...and the least a floor allows, in a double's steps at the size of the figures compared (0.7.64; 8 in 0.7.63): the most an identity held to a floor under a cent was measured to miss by, in steps of the figures it is ... |
+| 444 | `MoneyAudit.PUBLIC_PAYROLLS` | `{ "- bank Payroll", "- utilities UtilityPayroll", "- care Payroll", "- school...` | The strike's own labels for the public payrolls, whose sum the live public wages are set against (households()). |
+| 449 | `MoneyAudit.OWN_LINES` | `{ "- households UnsettledIncome", "+ households UnsettledRent", "+ households...` | The households' own lines (HL1; HL2 mended four) by the label households() notes them under, in the order it adds them; the first character is the sign each enters the own sum with. |
+| 599 | `MoneyAudit.POOL_NAMES` | `poolNames()` | The pools, by name: the city, every sector in the registry's order, the builders' order book, the bank, and since 0.7.14 the city's fund (on the end, so every other pool keeps its place). |
+| 748 | `MoneyAudit.CENT` | `.01 * PriceLevel.FACTOR` | A harness's cent: 0.01 of a unit of a thousand dollars at today's prices, times PriceLevel.FACTOR - the least a money comparison has allowed, priced at the founding's level (EP1, the ship gate's review: the cent staye... |
+| 751 | `MoneyAudit.RELATIVE_TOLERANCE` | `1e-12` | ...and the share of the figures compared that their own rounding is allowed past it: a part in a trillion. |
+| 764 | `MoneyAudit.ULP_STEPS` | `64` | ...and the least a floor allows, in a double's steps at the size of the figures compared (0.7.64; 8 in 0.7.63): the most an identity held to a floor under a cent was measured to miss by, in steps of the figures it is ... |
 
 ## Fields (state)
 
@@ -142,7 +142,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 95 | 1689 | **type** `public final class MoneyAudit` | Where the money went this month, and whether it all went somewhere. |
+| 95 | 1703 | **type** `public final class MoneyAudit` | Where the money went this month, and whether it all went somewhere. |
 | 98 | 198 | **type** `public static final class Result` | One month's strike. |
 | 174 | 1 | `public double moneyMade()` _(in MoneyAudit.Result)_ | What the month did to M0, as the audit saw it cross the edge. |
 | 177 | 1 | `public double tradeBalance()` _(in MoneyAudit.Result)_ | Exports less imports. |
@@ -172,26 +172,28 @@
 | 360 | 3 | `public double relative()` _(in MoneyAudit.Households)_ | Residual as a share of what moved, as Result.relative() reads the pools' (what moved is held to at least 1, so a month nothing moved in reads 0, not noise). |
 | 364 | 4 | `public String toString()` _(in MoneyAudit.Households)_ |  |
 | 380 | 3 | `public static double householdsHeld(Game g)` | The households' savings, as the identity above reads them (HL1, 2026-11-11): HouseholdBalance's total LESS what a buyback between two presses has already paid them and the next month has not yet declared - the same ti... |
-| 394 | 37 | `static double householdsInTransit(Game g)` | What the pools have paid, or been paid, that the households' savings have not yet felt (HL1, 2026-11-11), signed as it adds to what they hold: the pools pay or are credited in ONE press, and the households are handed ... |
-| 433 | 5 | `private static double publicWages(Game g)` | The public wages as the households are handed them live: everyone's wages less the sectors' own payrolls, what is left being the bank's, utilities', care's, schools', research's, safety's and transit's. |
-| 454 | 31 | `static Households households(Game g, double before, Result pools)` | Strikes the households' identity for the month: householdsHeld() now, against the opening figure, the sums the pools' strike recorded, and the households' OWN lines (HL1): faults of the model's, named and measured her... |
-| 487 | 7 | `private static double ownLine(StringBuilder detail, java.util.Map<String, Double> figures, String label, double amount, int sign)` | One own line: noted as Result.detail's lines are when it is not zero, and its share of the own sum returned (sign 1 adds the amount, -1 takes it off). |
-| 495 | 1 | `private MoneyAudit()` |  |
-| 587 | 1 | **type** `public enum Scope` | WHICH SIDE OF WHICH BOUNDARY A FLOW CROSSES. |
-| 590 | 3 | **type** `private interface Tagged` | Label, amount and scope, for one line of the month. |
-| 591 | 1 | `double apply(String label, double amount, Scope scope)` _(in MoneyAudit.Tagged)_ |  |
-| 604 | 10 | `private static String[] poolNames()` |  |
-| 616 | 77 | `public static double[] pools(Game g)` | The pools, in POOL_NAMES order. |
+| 394 | 41 | `static double householdsInTransit(Game g)` | What the pools have paid, or been paid, that the households' savings have not yet felt (HL1, 2026-11-11), signed as it adds to what they hold: the pools pay or are credited in ONE press, and the households are handed ... |
+| 437 | 5 | `private static double publicWages(Game g)` | The public wages as the households are handed them live: everyone's wages less the sectors' own payrolls, what is left being the bank's, utilities', care's, schools', research's, safety's and transit's. |
+| 457 | 25 | `static Households households(Game g, double before, Result pools)` | Strikes the households' identity for the month: householdsHeld() now, against the opening figure, the sums the pools' strike recorded, and the households' OWN lines (HL1): faults of the model's, named and measured her... |
+| 484 | 7 | `private static double ownLine(StringBuilder detail, java.util.Map<String, Double> figures, String label, double amount, int sign)` | One own line: noted as Result.detail's lines are when it is not zero, and its share of the own sum returned (sign 1 adds the amount, -1 takes it off). |
+| 492 | 1 | `private MoneyAudit()` |  |
+| 584 | 1 | **type** `public enum Scope` | WHICH SIDE OF WHICH BOUNDARY A FLOW CROSSES. |
+| 587 | 3 | **type** `private interface Tagged` | Label, amount and scope, for one line of the month. |
+| 588 | 1 | `double apply(String label, double amount, Scope scope)` _(in MoneyAudit.Tagged)_ |  |
+| 601 | 10 | `private static String[] poolNames()` |  |
+| 613 | 77 | `public static double[] pools(Game g)` | The pools, in POOL_NAMES order. |
 
-### HOW CLOSE IS CLOSE ENOUGH, AT ANY SIZE (0.7.54) (lines 694-1783)
+### HOW CLOSE IS CLOSE ENOUGH, AT ANY SIZE (0.7.54) (lines 691-1797)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 770 | 3 | `public static double tolerance(double scale)` | How far two money figures of about this size may miss and still agree: CENT, or RELATIVE_TOLERANCE of the size, whichever is more. |
-| 781 | 6 | `public static double tolerance(double floor, double scale)` | ...for a comparison held to a floor of its own: the floor while RELATIVE_TOLERANCE of the size is under a cent, and past that the larger of the two - and since 0.7.63 the floor never under ULP_STEPS of a double's step... |
-| 793 | 5 | `public static double pooled(Game g)` | Every dollar in the pools: the city's, its businesses', the builders' order book, and the bank's - plus what it owes the window, less what it owes for the city's paper - and the city's fund's (0.7.14). |
-| 807 | 3 | `static Result strike(Game g, double before, double interestDue)` | Strikes the month. |
-| 812 | 954 | `static Result strike(Game g, double before, double[] poolsBefore, double interestDue)` | As above, and with the opening pools the result can say which pool moved unexplained. |
+| 767 | 3 | `public static double tolerance(double scale)` | How far two money figures of about this size may miss and still agree: CENT, or RELATIVE_TOLERANCE of the size, whichever is more. |
+| 778 | 6 | `public static double tolerance(double floor, double scale)` | ...for a comparison held to a floor of its own: the floor while RELATIVE_TOLERANCE of the size is under a cent, and past that the larger of the two - and since 0.7.63 the floor never under ULP_STEPS of a double's step... |
+| 790 | 5 | `public static double pooled(Game g)` | Every dollar in the pools: the city's, its businesses', the builders' order book, and the bank's - plus what it owes the window, less what it owes for the city's paper - and the city's fund's (0.7.14). |
+| 804 | 3 | `static Result strike(Game g, double before, double interestDue)` | Strikes the month. |
+| 809 | 957 | `static Result strike(Game g, double before, double[] poolsBefore, double interestDue)` | As above, and with the opening pools the result can say which pool moved unexplained. |
 | 1768 | 8 | `static double oldMetalBoughtOfHouseholds(Sectors sectors)` | What the Scrap Yards' struck statements bought of the households' old steel (0.7.123; OldMetal): their input billed by Trade.HOUSEHOLDS, which nothing else is. |
-| 1778 | 5 | `static double oldMetalInTransit(Sectors sectors)` | What the yards have bought of the households and paid into their savings (HouseholdBalance.creditScrappedCars()) that their books have not struck yet: in the savings, not yet out of the pools. |
+| 1778 | 5 | `static double unpaidSalesStruck(Sectors sectors)` | The sales nobody paid that the sellers' struck statements took off their revenue (HL2; Sector.UNPAID_SALES, a negative part), as a positive amount. |
+| 1785 | 5 | `static double unpaidSalesInTransit(Sectors sectors)` | ...and those booked on the sellers' pending ledgers that no strike has taken yet (HL2): in their tills, never in the savings. |
+| 1792 | 5 | `static double oldMetalInTransit(Sectors sectors)` | What the yards have bought of the households and paid into their savings (HouseholdBalance.creditScrappedCars()) that their books have not struck yet: in the savings, not yet out of the pools. |
 

@@ -86,9 +86,11 @@ import java.util.function.ToDoubleFunction;
  * that they are now written down, and that MoneyAudit.Households strikes a
  * second identity beside the pools': the change in what the households hold is
  * what the pools paid them less what they paid the pools. The lines of this
- * class that no pool answers (getUnfunded(), getUnsettledIncome() and the
- * rest, getCensusStranded(), getCensusCreated()) are that identity's OWN terms:
- * open faults the audit names and measures, and a later batch mends.
+ * class that no pool answered (getUnfunded(), getUnsettledIncome() and the
+ * rest) were that identity's OWN terms: open faults the audit named and
+ * measured. HL2 (2026-12-10) mended them: what nobody paid is a credit note on
+ * the sellers (getUnpaidSales()), the census makes and strands nothing, and
+ * the own lines left are held at nought.
  */
 public class HouseholdBalance {
 
@@ -1128,12 +1130,17 @@ public class HouseholdBalance {
     /** What the month's newcomers brought as their opening buffer (OPENING_BUFFER_MONTHS): money from abroad into the savings. Not saved (HL1). */
     private double lastArrivedWith;
     /*
-     * THE HOUSEHOLDS' OWN LINES (HL1, 2026-11-11): money the households' own settling made or lost with no pool on the other side. Each
-     * is a fault in the model that the households' identity (MoneyAudit.Households) NAMES and measures, and a later batch mends; none is
-     * mended by being measured. Reset with the month, scaled with the others, not saved.
+     * WHAT THE SETTLEMENT FOUND NOBODY PAID, OR NOBODY WAS HANDED (HL1, 2026-11-11; HL2, 2026-12-10). HL1 named these as the households'
+     * own lines, money their settling made or lost with no pool on the other side. HL2 mended them: what no household paid of what the
+     * sellers booked is a credit note on the sellers (getUnpaidSales(), Game.syncHouseholdAccounts()), and the census's two lines are
+     * gone, every cell weighing in the savings pool. The three "unsettled" figures left name a row handed money with no household in
+     * it to settle, which no measured city has had; MoneyAudit.households() notes them and LongPlaytest holds its own sum at nought.
+     * Reset with the month, scaled with the others, not saved.
      */
-    /** Bills the sellers booked in full and a household could not fund (Household.settle, unfunded), summed over the households: money the shops were paid that no savings held. */
+    /** Bills the sellers booked in full and a household could not fund (Household.settle, unfunded), summed over the households: since HL2 a credit note on the sellers (getUnpaidSales()). */
     private double lastUnfunded;
+    /** ...the part of it past each cell's shopping, the bills a cell could not fund once its shopping is counted unpaid first (HL2's measure of whether "Retail's first" ever spills). */
+    private double lastUnfundedBeyondShopping;
     /** Row take-home with no positive recipient weight: the row total less what actual households settled. */
     private double lastUnsettledIncome;
     /** ...the fees the row was billed for treatment and tuition that no settled cell was charged. */
@@ -1148,10 +1155,6 @@ public class HouseholdBalance {
     private double lastPowerBilled;
     /** ...and the same by the row, for the row's own statement (HouseholdAccounts.getRowPower()). */
     private final double[] lastPowerByRow = new double[ROWS];
-    /** Savings left in a pool nobody is handed: a shrinking cell with no grown-ups releases its savings to a stock group that has none to claim them (moveStock, the savings stock only). */
-    private double lastCensusStranded;
-    /** Savings a growing cell with no grown-ups keeps per household on more households: money made by the census (moveStock, the savings stock only). */
-    private double lastCensusCreated;
     private double graduating;
     private double lastGraduated;
     private double lastDepositInterest;
@@ -1534,6 +1537,7 @@ public class HouseholdBalance {
         lastTakenAway = 0;
         lastArrivedWith = 0;
         lastUnfunded = 0;
+        lastUnfundedBeyondShopping = 0;
         lastUnsettledIncome = 0;
         lastUnsettledFees = 0;
         lastUnsettledShopping = 0;
@@ -1541,8 +1545,6 @@ public class HouseholdBalance {
         lastParkingBilled = 0;
         lastPowerBilled = 0;
         java.util.Arrays.fill(lastPowerByRow, 0);
-        lastCensusStranded = 0;
-        lastCensusCreated = 0;
         clearOwnerMonth();
         // The month's flows and the estates (HS1), struck again by followThePeople().
         java.util.Arrays.fill(lastFlowHouseholds, 0);
@@ -1746,6 +1748,7 @@ public class HouseholdBalance {
             c.accountFee = accountDue;
             // HL1 (2026-11-11): the bills a household could not fund (the sellers booked them in full), and what this cell was handed of the rows' totals.
             lastUnfunded += c.unfunded * c.households;
+            lastUnfundedBeyondShopping += Math.max(0, c.unfunded - spentPer) * c.households;
             settledIncome += disposablePer[i] * c.households;
             settledFees += feesPer[i] * c.households;
             settledShopping += spentPer * c.households;
@@ -3446,8 +3449,8 @@ public class HouseholdBalance {
         for (int r = 0; r < Household.STOCK_GROUPS; r++) {
             double moved = Math.min(rowLoss[r], rowGain[r]);
             rowMoved[r] = moved;
-            // Non-zero only for the savings stock (HL1): a group that shrank with no grown-ups to release it leaves its savings in a pool nobody is handed.
-            if (arrival != null && rowLoss[r] <= 0) lastCensusStranded += rowPool[r];
+            // A group's pool is only ever filled by a cell that weighs (HL2: poolWeight() is positive for every cell of the savings
+            // stock, which is not notAChildsToClaim()), so a pool with savings in it always has a loss to hand it out by.
             if (rowLoss[r] > 0) {
                 double kept = Math.min(1, moved / rowLoss[r]);
                 cityPool += rowPool[r] * (1 - kept);
@@ -3468,8 +3471,8 @@ public class HouseholdBalance {
         for (int i = 0; i < n; i++) {
             Household c = cells[i];
             if (delta[i] <= 0 || poolWeight(c, stock) <= 0) {
-                // A growing cell with no weight claims nothing and keeps its per-household savings on more households (HL1: CensusCreated, the savings stock only; none since OH1, every cell weighs).
-                if (arrival != null && delta[i] > 0) lastCensusCreated += stock.get(c) * delta[i];
+                // A growing cell with no weight claims nothing: a debt, a loan or a car no child claims. Of the savings every cell
+                // weighs (OH1), so none keeps its per-household savings on more households (HL1's CensusCreated, deleted by HL2).
                 continue;
             }
             int r = c.stockGroup();
@@ -5863,8 +5866,18 @@ public class HouseholdBalance {
     /** What the month's newcomers brought as their opening buffer (OPENING_BUFFER_MONTHS): money from abroad into the savings. */
     public double getArrivedWith()     { return lastArrivedWith; }
 
-    /** Bills the sellers booked in full and the households could not fund, this month, summed over the households (HL1: an open fault, named for HL2). */
+    /** Bills the sellers booked in full and the households could not fund, this month, summed over the households (HL1; since HL2 in getUnpaidSales()). */
     public double getUnfunded()          { return lastUnfunded; }
+
+    /** ...the part of it past each cell's shopping (HL2): the bills, not the groceries, a cell could not fund. */
+    public double getUnfundedBeyondShopping() { return lastUnfundedBeyondShopping; }
+
+    /**
+     * What the month's settlement found nobody paid of what the sellers booked as sold to the households (HL2, call 1): the bills a
+     * household could not fund and the shopping no settled cell was there to pay. A sale nobody paid for was never a sale:
+     * Game.syncHouseholdAccounts() books it as a credit note on the sellers, Retail's first (Sector.bookUnpaidSales()).
+     */
+    public double getUnpaidSales()       { return lastUnfunded + lastUnsettledShopping; }
 
     /** Income the month's rows were handed with no positive recipient weight (HL1 reconciliation). */
     public double getUnsettledIncome()   { return lastUnsettledIncome; }
@@ -5872,7 +5885,7 @@ public class HouseholdBalance {
     /** Fees the month's rows were billed that no settled cell was charged (HL1: an open fault, named for HL2). */
     public double getUnsettledFees()     { return lastUnsettledFees; }
 
-    /** Shopping the month's rows were billed for that no settled cell paid (HL1: an open fault, named for HL2). */
+    /** Shopping the month's rows were billed for that no settled cell paid (HL1; since HL2 in getUnpaidSales()). */
     public double getUnsettledShopping() { return lastUnsettledShopping; }
 
     /** Rent booked without a positive household recipient (HL1 reconciliation). */
@@ -5919,12 +5932,6 @@ public class HouseholdBalance {
         }
         return out;
     }
-
-    /** Savings the census left in a pool nobody is handed (HL1: an open fault, named for HL2). */
-    public double getCensusStranded()    { return lastCensusStranded; }
-
-    /** Savings the census made, a growing cell with no grown-ups keeping its per-household savings on more households (HL1: an open fault, named for HL2). */
-    public double getCensusCreated()     { return lastCensusCreated; }
 
     /** Households discharged this month, and the share of them leaving the city. */
     public double getBankrupt(int row) { return sumRow(row, Household::bankrupt); }
@@ -6083,8 +6090,6 @@ public class HouseholdBalance {
         lastWrittenOff = 0;
         lastTakenAway = 0;
         lastArrivedWith = 0;
-        lastCensusStranded = 0;
-        lastCensusCreated = 0;
         java.util.Arrays.fill(lastFlowHouseholds, 0);
         java.util.Arrays.fill(lastFlowSavings, 0);
         lastEstateRepaid = 0;
@@ -7302,6 +7307,7 @@ public class HouseholdBalance {
         lastTakenAway *= scale;
         lastArrivedWith *= scale;
         lastUnfunded *= scale;
+        lastUnfundedBeyondShopping *= scale;
         lastUnsettledIncome *= scale;
         lastUnsettledFees *= scale;
         lastUnsettledShopping *= scale;
@@ -7309,8 +7315,6 @@ public class HouseholdBalance {
         lastParkingBilled *= scale;
         lastPowerBilled *= scale;
         for (int r = 0; r < lastPowerByRow.length; r++) lastPowerByRow[r] *= scale;
-        lastCensusStranded *= scale;
-        lastCensusCreated *= scale;
         scaleOwnerMonth(scale);
         // The flows' record and the estates are money; the households they counted are not (HS1).
         for (int k = 0; k < FLOW_KINDS; k++) lastFlowSavings[k] *= scale;

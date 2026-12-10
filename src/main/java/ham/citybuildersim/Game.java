@@ -4789,6 +4789,10 @@ public class Game {
             receiveHomeMarketCash(TreasuryJournal.HOME_PROPERTY_TAX, householdBalance.homeBillsTax());
             homes.homeMarket().settleCommon(this, householdBalance.homeBillsFees());
             homes.homeCostsRecovered(householdBalance.homeBillsCosts(), homes.homeMarket().serviceOf(householdBalance.homeBillsCostsByRecipe()));
+            // HL2 (call 1, 2026-12-10): what the settlement found no household paid of what the sellers booked - the bills a household
+            // could not fund, the shopping no settled cell was there to pay - was never a sale: a credit note on Retail, whose
+            // groceries are what the hunger measure reads, taken off its next statement's revenue (Sector.bookUnpaidSales()).
+            getSectors().retail().bookUnpaidSales(householdBalance.getUnpaidSales());
         } else {
             /*
              * The plan only. The savings and the debt came out of the save;

@@ -1240,16 +1240,26 @@ public class BankCheck {
             // City-level lastSeized is struck by advanceMonth; direct fixture reads the cell.
             seized = cell.seizedSavings * cell.households;
             double ended = (debtBefore - cell.debt) * cell.households;
-            assertTrue("fixture: the specified late share is charged off", cell.bankrupt > 0 && ended > 0);
+            double offShare = .2 / Bank.CARD_CHARGE_OFF_MONTHS;
+            assertTrue("fixture: the specified late share is charged off", ended > 0);
             assertTrue("...its savings repay the bank before anything is written off", seized > 0);
             close("...ended debt is exactly repayment and the bank's loss", ended, seized + wrote, 1e-9);
             close("...seized savings leave their owner exactly once", (savedBefore - cell.savings) * cell.households, seized, 1e-9);
             assertTrue("...repayment is in the bank's existing payment channel", owing.totalRepaid() >= seized);
             assertTrue("...the bankrupt share cannot repay more than it owed", seized <= ended * (1 + 1e-12) && cell.savings >= 0);
-            if (savingsOverDebt < 1) assertTrue("...insufficient savings leave a bank loss", wrote > 0);
-            else {
+            if (savingsOverDebt < 1) {
+                assertTrue("...insufficient savings leave a bank loss", wrote > 0);
+                // HL2: only a share that cannot repay is discharged: bankrupt, shut out of credit, a quarter of it leaving.
+                close("...and that share is discharged: bankrupt", cell.bankrupt, offShare * cell.households, 1e-9);
+                close("...shut out of credit", cell.shutOut, offShare, 1e-12);
+                close("...and leaving as the bankrupt do", cell.bankruptcyLeaving, offShare * HouseholdBalance.LEAVE_ON_BANKRUPTCY, 1e-12);
+            } else {
                 close("...sufficient savings cover the ended debt", wrote, 0, 1e-9);
                 assertTrue("...the unused savings remain with their owners", cell.savings > 0);
+                // HL2 (call 2): a family whose savings cover its debt has repaid it, and a real household that can pay is not bankrupt.
+                assertTrue("a family whose savings cover its debt repays it and is not discharged: none bankrupt (" + cell.bankrupt
+                        + "), none shut out (" + cell.shutOut + "), none leaving (" + cell.bankruptcyLeaving + ")",
+                        cell.bankrupt == 0 && cell.shutOut == 0 && cell.bankruptcyLeaving == 0);
             }
         }
 

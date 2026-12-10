@@ -426,7 +426,11 @@ public final class MoneyAudit {
                 // (HouseholdBalance.creditScrappedCars()), which the buyer's books strike a press later, where the line
                 // "- sectors OldMetalToHouseholds" reads it: in the savings, not yet out of the pools, so it comes OFF what
                 // they hold (HL1, 2026-11-11; the ensemble found it: no measuring city had a yard).
-                - oldMetalInTransit(sectors);
+                - oldMetalInTransit(sectors)
+                // ...and the sales the settlement found nobody paid (HL2, call 1): the strike counted them paid by the households,
+                // whose savings never held them, and the credit note on the seller's pending ledger takes the cash back at its next
+                // bank(), where "- sectors SalesUnpaid" reads it. Until then the till holds it and the households do not.
+                - unpaidSalesInTransit(sectors);
     }
 
     /** The public wages as the households are handed them live: everyone's wages less the sectors' own payrolls, what is left being the bank's, utilities', care's, schools', research's, safety's and transit's. */
@@ -441,10 +445,9 @@ public final class MoneyAudit {
             "- bank Payroll", "- utilities UtilityPayroll", "- care Payroll", "- schools Payroll",
             "- research Payroll", "- safety Payroll", "- transit Wages" };
 
-    /** The households' nine own lines (HL1) by the label households() notes them under, in the order it adds them; the first character is the sign each enters the own sum with. */
+    /** The households' own lines (HL1; HL2 mended four) by the label households() notes them under, in the order it adds them; the first character is the sign each enters the own sum with. */
     public static final String[] OWN_LINES = {
-            "+ households Unfunded", "- households UnsettledIncome", "+ households UnsettledRent", "+ households UnsettledFees",
-            "+ households UnsettledShopping", "- households CensusStranded", "+ households CensusCreated",
+            "- households UnsettledIncome", "+ households UnsettledRent", "+ households UnsettledFees",
             "- households BondFaceOrphaned", "+ households PublicWagesRestruck" };
 
     /**
@@ -456,20 +459,14 @@ public final class MoneyAudit {
         StringBuilder detail = new StringBuilder();
         java.util.Map<String, Double> figures = new java.util.LinkedHashMap<>();
         double own = 0;
-        // Bills the sellers booked in full and a household could not fund: money in the shops' till that no savings held.
-        own += ownLine(detail, figures, "+ households Unfunded", hb.getUnfunded(), 1);
+        // HL2: the bills a household could not fund and the shopping no settled cell paid are a credit note on the sellers since
+        // HL2 (householdsInTransit(), "- sectors SalesUnpaid"), no longer own lines; the census's two are gone, every cell weighing.
         // Income the rows were handed that went to a cell too small to settle: the pools paid it, no household was given it.
         own += ownLine(detail, figures, "- households UnsettledIncome", hb.getUnsettledIncome(), -1);
         // The rent of the cells too small to settle: the landlords booked it, no household was charged.
         own += ownLine(detail, figures, "+ households UnsettledRent", hb.getUnsettledRent(), 1);
         // The treatment and tuition fees no settled cell was charged.
         own += ownLine(detail, figures, "+ households UnsettledFees", hb.getUnsettledFees(), 1);
-        // The shopping no settled cell paid, which the shops booked.
-        own += ownLine(detail, figures, "+ households UnsettledShopping", hb.getUnsettledShopping(), 1);
-        // Savings the census left in a pool nobody is handed.
-        own += ownLine(detail, figures, "- households CensusStranded", hb.getCensusStranded(), -1);
-        // ...and savings the census made, a growing cell with no grown-ups keeping its per-household savings on more households.
-        own += ownLine(detail, figures, "+ households CensusCreated", hb.getCensusCreated(), 1);
         // Principal and coupons the issuers paid on the households' face that no cell holds, the bond's record less the cells' own
         // (the census's orphans of the bond stock, BondMarket.getOrphanedToHouseholds()): the pools paid it, no household was given
         // it. Signed, as the two records can drift either way.
@@ -1401,6 +1398,9 @@ public final class MoneyAudit {
          * bought of a sector's old steel is a pool paying a pool (below).
          */
         out += debit.apply("- sectors OldMetalToHouseholds", oldMetalBoughtOfHouseholds(sectors), Scope.DOMESTIC);
+        // HL2 (call 1): ...and the credit notes for the sales nobody paid, which the strike just took off the sellers' revenue: the
+        // till gives back to the households' side what their savings never paid (householdsInTransit() carried it until now).
+        out += debit.apply("- sectors SalesUnpaid", unpaidSalesStruck(sectors), Scope.DOMESTIC);
         // Lending to a family crosses the city's edge; lending to a sector or
         // to the treasury no longer does - see the pools above.
         out += debit.apply("- bank LentToHouseholds", g.getBank().getLentToHouseholds(), Scope.DOMESTIC);
@@ -1771,6 +1771,20 @@ public final class MoneyAudit {
             Double v = s.statement().purchasesBySupplier.get(Trade.HOUSEHOLDS);
             if (v != null) t += v;
         }
+        return t;
+    }
+
+    /** The sales nobody paid that the sellers' struck statements took off their revenue (HL2; Sector.UNPAID_SALES, a negative part), as a positive amount. */
+    static double unpaidSalesStruck(Sectors sectors) {
+        double t = 0;
+        for (Sector s : sectors.all()) t -= s.statement().otherParts.getOrDefault(Sector.UNPAID_SALES, 0.0);
+        return t;
+    }
+
+    /** ...and those booked on the sellers' pending ledgers that no strike has taken yet (HL2): in their tills, never in the savings. */
+    static double unpaidSalesInTransit(Sectors sectors) {
+        double t = 0;
+        for (Sector s : sectors.all()) t += s.pending().unpaidSales;
         return t;
     }
 

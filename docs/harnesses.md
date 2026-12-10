@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,934 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,933 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -22601,7 +22601,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1999 ...the band's row the same
   - L2001 ...while a working shape's cell reads its own tier's statement
 
-## HouseholdFlowCheck.java - 168 labelled assertions
+## HouseholdFlowCheck.java - 167 labelled assertions
 
 > Money follows people: the households' balance carries each month's own flows
 > - the retiring, the ageing on, the dead and the leavers - with the stocks
@@ -22723,77 +22723,76 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L628 fixture: every kind of flow moved households
   - L629 ...money left the city and an estate repaid the bank
   - L631 ...and the pool still had a reshuffle to net
-  - L632 no savings stranded by the census
-  - L633 ...and none made by it
-- **L635 7. the orphans weigh by their people**
-  - L648 the register is whole: the shares across the city are as they were
-  - L650 ...the shrinking orphans keep theirs, per household
-  - L651 ...and the households that grew hold the shares the orphans released
-  - L653 ...none left the city
-  - L654 the released savings reached them too
-  - L655 no savings are stranded in a pool nobody is handed
-  - L669 a growing orphan cell makes no savings
-  - L670 ...it claimed from the pool: the savings it gained are what the pool handed it
-  - L672 ...and it gained some
-  - L673 ...what it gained and what left the city are what the couples released
-  - L675 ...the shares likewise: the cell's gain and what left are what the couples released
-  - L678 the couples keep their savings a household
-  - L679 a growing orphan cell claims none of the couples' debt
-  - L680 ...none of their student loans
-  - L681 ...and none of their cars
-  - L682 ...the cars the couples released are kept or left the city, none made or lost
-- **L685 8. counted in a real run**
-  - L739 the retirements and the deaths moved households in the city's months
-  - L742 ...and moved savings with them
-- **L746 9. what a household remembers goes with it (PH1)**
-  - L758 fixture: the 103 are in the cell the dust went hungry in
-  - L759 ...fed at the last sale, they are not hungry
-  - L760 ...nor would they be at full shelves
-  - L769 households into a cell that went hungry: its own are the hungry
-  - L770 ...and at full shelves
-  - L778 households out of a cell that went hungry are hungry where they came to
-  - L779 ...and at full shelves
-  - L787 sixty couples new to the city bought nothing at its last sale
-  - L793 forty couples who left it are not hungry in it
-  - L802 fixture: twenty of the couples lost one
-  - L803 ...by the flow, and not the pool
-  - L804 a widow is counted for herself, at the meal the two of them had
-  - L820 fixture: twenty widows joined the
-  - L821 ...by the flow, and not the pool
-  - L822 the hungry are the hungry, and nobody beside them
-  - L823 ...and at full shelves
-  - L824 ...of everybody left, whom the sale measured
-  - L833 fixture: twenty hungry couples with a child are forty singles among forty fed
-  - L834 ...and there were more at their table than the forty
-  - L835 the forty are hungry, and the forty they joined are not
-  - L838 sixty couples nobody fed yet do not water the share down
-  - L839 ...nor is it struck on them
-  - L845 fixture: a thousand came into a cell that had nobody in it
-  - L846 an influx there is no food for yet: the ten who were here are fed, and that is the reading
-  - L848 ...of their own number, and the thousand are the ones it has none of
-  - L849 ......by name
-  - L854 FOOD calls only the ones measured fed, and shows how many are not
-  - L855 ...nor does the sidebar's circle call the city fed
-  - L856 GOING SHORT says it of them, and shows the rest
-  - L857 WHO GOES WITHOUT the same, the figure and the sentence
-  - L859 ...and no word says it of everybody here
-  - L864 ...and after their first sale, which had nothing for them, the thousand are hungry
-  - L865 ......of everybody the sale measured
-  - L866 ......for want of stock: at full shelves they would have eaten
-  - L867 ...everybody here is measured now, and the words show nobody missing
-  - L872 ...and once a sale fed them all, everybody is fed, with nobody left out of it
-  - L879 fixture: a hundred couples came to an empty town
-  - L880 a town of newcomers alone has no reading: no share, no hungry, and not a fed city
-  - L884 ...nor after a month with no sale in it
-  - L887 ...and has one from its first sale
-  - L896 a quiet month counts every cell at its own outcome
-  - L897 ...and at full shelves
-  - L910 the year's investment income comes with the household
-  - L911 ...as its savings do
-  - L912 ...and what it leaves behind is its cell's as it was
-  - L913 the most it may owe comes with it too
-  - L914 ...and neither is made nor lost, and no ceiling is under the debt it is struck on
-  - L923 with the rule off no household has a ceiling, before or after
+  - L633 no savings stranded by the census and none made by it: the savings held, and what left, are what was held
+- **L636 7. the orphans weigh by their people**
+  - L650 the register is whole: the shares across the city are as they were
+  - L652 ...the shrinking orphans keep theirs, per household
+  - L653 ...and the households that grew hold the shares the orphans released
+  - L655 ...none left the city
+  - L656 the released savings reached them too
+  - L657 no savings are stranded in a pool nobody is handed: the savings held, and what left, are what was held
+  - L673 a growing orphan cell makes no savings: the savings held, and what left, are what was held
+  - L675 ...it claimed from the pool: the savings it gained are what the pool handed it
+  - L677 ...and it gained some
+  - L678 ...what it gained and what left the city are what the couples released
+  - L680 ...the shares likewise: the cell's gain and what left are what the couples released
+  - L683 the couples keep their savings a household
+  - L684 a growing orphan cell claims none of the couples' debt
+  - L685 ...none of their student loans
+  - L686 ...and none of their cars
+  - L687 ...the cars the couples released are kept or left the city, none made or lost
+- **L690 8. counted in a real run**
+  - L744 the retirements and the deaths moved households in the city's months
+  - L747 ...and moved savings with them
+- **L751 9. what a household remembers goes with it (PH1)**
+  - L763 fixture: the 103 are in the cell the dust went hungry in
+  - L764 ...fed at the last sale, they are not hungry
+  - L765 ...nor would they be at full shelves
+  - L774 households into a cell that went hungry: its own are the hungry
+  - L775 ...and at full shelves
+  - L783 households out of a cell that went hungry are hungry where they came to
+  - L784 ...and at full shelves
+  - L792 sixty couples new to the city bought nothing at its last sale
+  - L798 forty couples who left it are not hungry in it
+  - L807 fixture: twenty of the couples lost one
+  - L808 ...by the flow, and not the pool
+  - L809 a widow is counted for herself, at the meal the two of them had
+  - L825 fixture: twenty widows joined the
+  - L826 ...by the flow, and not the pool
+  - L827 the hungry are the hungry, and nobody beside them
+  - L828 ...and at full shelves
+  - L829 ...of everybody left, whom the sale measured
+  - L838 fixture: twenty hungry couples with a child are forty singles among forty fed
+  - L839 ...and there were more at their table than the forty
+  - L840 the forty are hungry, and the forty they joined are not
+  - L843 sixty couples nobody fed yet do not water the share down
+  - L844 ...nor is it struck on them
+  - L850 fixture: a thousand came into a cell that had nobody in it
+  - L851 an influx there is no food for yet: the ten who were here are fed, and that is the reading
+  - L853 ...of their own number, and the thousand are the ones it has none of
+  - L854 ......by name
+  - L859 FOOD calls only the ones measured fed, and shows how many are not
+  - L860 ...nor does the sidebar's circle call the city fed
+  - L861 GOING SHORT says it of them, and shows the rest
+  - L862 WHO GOES WITHOUT the same, the figure and the sentence
+  - L864 ...and no word says it of everybody here
+  - L869 ...and after their first sale, which had nothing for them, the thousand are hungry
+  - L870 ......of everybody the sale measured
+  - L871 ......for want of stock: at full shelves they would have eaten
+  - L872 ...everybody here is measured now, and the words show nobody missing
+  - L877 ...and once a sale fed them all, everybody is fed, with nobody left out of it
+  - L884 fixture: a hundred couples came to an empty town
+  - L885 a town of newcomers alone has no reading: no share, no hungry, and not a fed city
+  - L889 ...nor after a month with no sale in it
+  - L892 ...and has one from its first sale
+  - L901 a quiet month counts every cell at its own outcome
+  - L902 ...and at full shelves
+  - L915 the year's investment income comes with the household
+  - L916 ...as its savings do
+  - L917 ...and what it leaves behind is its cell's as it was
+  - L918 the most it may owe comes with it too
+  - L919 ...and neither is made nor lost, and no ceiling is under the debt it is struck on
+  - L928 with the rule off no household has a ceiling, before or after
 
 ## HouseholdMemoryCheck.java - 41 labelled assertions
 
