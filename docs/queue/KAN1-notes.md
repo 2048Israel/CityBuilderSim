@@ -891,6 +891,44 @@ QUEUE and the LN1 brief, no application, harness or build source. A stays
 sealed to c73; the earlier native before/after pictures and hard timing keep
 their recorded source references and remain applicable to this code.
 
+Turn 53 traces the renderer symptom against the official OpenJFX 21
+[D3DTexture](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.graphics/src/main/java/com/sun/prism/d3d/D3DTexture.java)
+and [ManagedResource](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.graphics/src/main/java/com/sun/prism/impl/ManagedResource.java)
+sources. The managed Java payload is null during update/flushMask. Disposal
+can clear that payload, but this log records neither the clearing actor nor
+the owning texture or Scene. Do not turn that possible path into its cause.
+The relevant c73/950 hold, pulsed, close, Frame act/shut and Money openWide
+bodies are unchanged; take/put geometry differs. Neither the first-error
+location nor the later weak-window retirement pass proves callback ownership.
+Money's later model/identity checks pass, but their fresh-page comparisons
+default to signatures, not pixels. One exception already violates the
+cumulative zero-fault assertion; the same JVM's renderer is not restarted
+between sections. Sankey runs in another JVM, so no cross-process renderer
+contamination is inferred.
+
+The official [Toolkit](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.graphics/src/main/java/com/sun/javafx/tk/Toolkit.java),
+[QuantumToolkit](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.graphics/src/main/java/com/sun/javafx/tk/quantum/QuantumToolkit.java)
+and [GlassScene](https://github.com/openjdk/jfx/blob/jfx21/modules/javafx.graphics/src/main/java/com/sun/javafx/tk/quantum/GlassScene.java)
+sources distinguish the complete Scene listener dispatch from a complete
+scheduled native frame. Toolkit.firePulse dispatches all registered listeners;
+Quantum's outer pulse also manages animation/state and calls renderAll.
+Scene synchronization and GlassScene's own render-lock acquire/release remain:
+no missing outer lock has been demonstrated. Keep broader dispatch/bounds-sync
+as a hypothesis, not an explanation for the picture differences. The existing
+shown-Stage control proves the word law on its real pulse; it is not a claim
+that stageless dispatch reproduces every native-frame condition.
+
+Prepare two additional pristine c73 clones, one for the full original
+MoneyPagesCheck and one for the full original SankeyCheck. Separate controls
+preserve both outputs and prevent generated classes/maps from becoming an
+unrecorded source overlay. Keep the same native JDK/data, original fixtures,
+7200-second harness cap and sequential admission. Turn 54 prepares only the
+isolated controllers; no JVM or control starts beside A. Fresh committed
+memory is 53.3774% before resuming the helper. A main reproduction can establish
+that a failure class exists independently of KAN1; it cannot identify the
+resource-clearing actor, the differing Sankey transition, or a pixel cause by
+itself. No known-red or queued exemption follows automatically.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
