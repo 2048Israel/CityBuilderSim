@@ -2,7 +2,7 @@
 
 Started 2026-12-10 on batch/WD1, main 0.9.310. The requirement is QUEUE.md's WD1 row and docs/queue/WD1.md, including LC3-L and WN3-D.
 
-Frozen bake: world-2.bin, 8,747,754 bytes, SHA-256 `ff6d1c41e3ef6417644ab6588af46aad7eb60e858584b3d3003ad87e5ff79eca`, made 2026-12-10. The fixture is 259,644 bytes; its cut is checked against the full file, all equal. The rankings resource was regenerated. Release publication follows the named checks. LC3's world-1 SHA remains `fbd11a6a3b880ffeeae4e5c07e7a9d950b3d28f17f7c77656aea7a1071a6fcc1`.
+Frozen bake: [world-2.bin](https://github.com/2048Israel/CityBuilderSim/releases/download/world-2/world-2.bin), 8,747,754 bytes, SHA-256 `ff6d1c41e3ef6417644ab6588af46aad7eb60e858584b3d3003ad87e5ff79eca`, made 2026-12-10. The fixture is 259,644 bytes; its cut is checked against the full file, all equal. The rankings resource was regenerated. The separate release is published; LC3's world-1 SHA remains `fbd11a6a3b880ffeeae4e5c07e7a9d950b3d28f17f7c77656aea7a1071a6fcc1`.
 
 Independent reference-reader proof on the baked binary: all 60 physical world totals match WD1-production.tsv exactly (worst relative error 0). The main-file red witnesses now agree with FAO at roundoff: USA GRAINS 454,991,646.8899999 versus 454,991,646.89 tonnes, Canada 63,660,404.999999985 versus 63,660,405.00. Python -I reader PID 36228 exited 0; no JVM or source edits.
 
@@ -99,3 +99,9 @@ SaveFileCheck found one real fixture failure: its genuine CRL2 format-67/build-0
 The pick is ALL 319; its review line names SAVE_FORMAT and OLDEST_LOADABLE_FORMAT. Review must also verify the seller-price/physical-receipt arithmetic and that launch, build, checks and ensemble select world-2 for every city. No --pick run is started for ALL. After the stranger's SHIP, merge main and run the owed 80 on the box against the newest baseline on main; explicitly read HIGH's R2 again (LC3-L ★3), including its median and seed spread. Then ask for the ALL dry run, with --branch-gate because this branch changes the box's publisher admission filter. Those stages are pending at the provisional mends handoff.
 
 Final named verdicts are all exit 0: WorldDataCheck, WorldMarketCheck, WorldMoneysCheck, WorldMeasuresCheck, ReadPathCheck, SaveFileCheck, PriceLevelCheck and NationsCheck. The save recheck and remaining checks ran serially under launcher 18496, immediately preceding committed memory 55.21–58.11%; all native and synthetic refusal assertions passed. PriceLevelCheck's founding, built, played, ScaleCheck-town and 1900 child cases completed successfully. Main was fetched again and remains 1c938305f. Logs: target/wd1-final-*.log; target/wd1-final-checks.tsv records every start, including the mended save-fixture failure. No new known-red row is needed.
+
+## Published asset
+
+[world-2 release](https://github.com/2048Israel/CityBuilderSim/releases/tag/world-2) targets the pushed code/data commit `c4f95541d008b26cb2ef9b92dc06a2fe7cb29a01`. Its binary asset is `RA_kwDOUK-CX84zRSoK`; the matching world-2.sha256 and world-ATTRIBUTION.txt are uploaded beside it. It is marked latest=false. The initial create request used an abbreviated commit, which GitHub rejected (422); the full commit succeeded. Nothing was replaced.
+
+The old world-1 binary remains asset `RA_kwDOUK-CX84p56kF`, 8,712,947 bytes, at its existing URL. The normal resolver, with JDK_JAVA_OPTIONS cleared, downloaded world-2 into main's data folder and selected it by WorldData.DATA_FILE. Its actual cached SHA equals the published `ff6d…9eca`; the old cached world's SHA remains `fbd1…fcc1`. Both immutable versions coexist. The final --fast exits 0, compile 12s, maps regenerated and Stale 0 firm. Log: target/wd1-live-fast.log (launcher 30128, start memory 56.77%).
