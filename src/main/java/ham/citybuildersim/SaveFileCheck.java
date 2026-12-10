@@ -3514,8 +3514,9 @@ public class SaveFileCheck {
          * the loader refused no older format but the sectors' break, so a bump
          * alone refused nothing. The old city is now the genuine .188
          * format-60 save/history pair shared with HC1. A genuine format-67
-         * pair exercises exactly one below the current floor; separate header
-         * fixtures exercise the floor itself, a missing stamp and a future format.
+         * pair stays below the floor; an explicitly synthetic header exercises
+         * exactly one below the moving floor. Separate header fixtures exercise
+         * the floor itself, a missing stamp and a future format.
          */
         GameFiles oldest = new GameFiles(root.resolve("oldest"), root.resolve("no-legacy"));
         Files.createDirectories(oldest.saveFile(1).getParent());
@@ -3541,19 +3542,33 @@ public class SaveFileCheck {
                 Files.copy(full.getGameFiles().historyFile(1), oldest.historyFile(slot));
             }
         }
-        // The format-68 boundary is crl2-format67's real pair from shipped main 0.9.249,
-        // not today's schema with yesterday's format number pasted onto it.
-        byte[] boundaryBytes = nativeReservePolicyBoundaryBytes("save");
-        Files.write(oldest.saveFile(10), boundaryBytes);
+        // Preserve crl2-format67's genuine shipped pair; it remains format 67 when the floor moves.
+        byte[] nativeBoundaryBytes = nativeReservePolicyBoundaryBytes("save");
+        Files.write(oldest.saveFile(10), nativeBoundaryBytes);
         Files.write(oldest.historyFile(10), nativeReservePolicyBoundaryBytes("history"));
-        SaveHeader boundaryHeader = oldest.readHeader(10);
+        SaveHeader nativeBoundaryHeader = oldest.readHeader(10);
+        assertTrue("fixture: the genuine format67 pair remains an older, unloadable header below the floor",
+                nativeBoundaryHeader != null && nativeBoundaryHeader.getSaveFormat() == 67
+                        && nativeBoundaryHeader.getSaveFormat() < GameVersion.OLDEST_LOADABLE_FORMAT
+                        && nativeBoundaryHeader.isNoLongerReadable() && !nativeBoundaryHeader.isFromNewerBuild() && !oldest.slotIsLoadable(10));
+        Game nativeBoundaryRefused = new Game(oldest);
+        quietly(() -> nativeBoundaryRefused.loadGameSave(10));
+        assertTrue("the genuine format67 pair is refused without applying it or rewriting its bytes",
+                refusedAtTheFloor(oldest, 10, nativeBoundaryRefused, nativeBoundaryBytes));
+        // This scratch copy tests the header guard, not a claim about any older schema or the build that wrote it.
+        GameFiles boundaryFiles = new GameFiles(root.resolve("header-boundary"), root.resolve("no-legacy"));
+        Files.createDirectories(boundaryFiles.saveFile(10).getParent());
+        byte[] boundaryBytes = syntheticBoundaryHeaderBytes(citySaved);
+        Files.write(boundaryFiles.saveFile(10), boundaryBytes);
+        if (Files.isRegularFile(full.getGameFiles().historyFile(1))) Files.copy(full.getGameFiles().historyFile(1), boundaryFiles.historyFile(10));
+        SaveHeader boundaryHeader = boundaryFiles.readHeader(10);
         assertTrue("fixture: exactly one below the floor still reads as an older, unloadable header",
                 boundaryHeader != null && boundaryHeader.getSaveFormat() == GameVersion.OLDEST_LOADABLE_FORMAT - 1
-                        && boundaryHeader.isNoLongerReadable() && !boundaryHeader.isFromNewerBuild() && !oldest.slotIsLoadable(10));
-        Game boundaryRefused = new Game(oldest);
+                        && boundaryHeader.isNoLongerReadable() && !boundaryHeader.isFromNewerBuild() && !boundaryFiles.slotIsLoadable(10));
+        Game boundaryRefused = new Game(boundaryFiles);
         quietly(() -> boundaryRefused.loadGameSave(10));
         assertTrue("the exact one-below-floor boundary is refused without applying it or rewriting its bytes",
-                refusedAtTheFloor(oldest, 10, boundaryRefused, boundaryBytes));
+                refusedAtTheFloor(boundaryFiles, 10, boundaryRefused, boundaryBytes));
         java.util.Map<String, byte[]> folderBefore = folderBytes(root.resolve("oldest"));
         assertTrue("fixture: three saves and their histories in the folder",
                 folderBefore.size() >= 3 && Files.isRegularFile(oldest.saveFile(2)));
@@ -3793,6 +3808,14 @@ public class SaveFileCheck {
 
     static byte[] nativeReservePolicyBoundaryBytes(String name) throws IOException {
         return nativeFixtureBytes("crl2-format67", name);
+    }
+
+    /** Synthetic header guard fixture only: the scratch city's schema is never presented as a native older save. */
+    static byte[] syntheticBoundaryHeaderBytes(String citySaved) {
+        var header = com.google.gson.JsonParser.parseString(citySaved).getAsJsonObject();
+        header.addProperty("saveFormat", GameVersion.OLDEST_LOADABLE_FORMAT - 1);
+        header.addProperty("gameVersion", "synthetic-header-boundary");
+        return header.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     static boolean nativeHousingBoundaryRefusal(boolean readPaths) {
