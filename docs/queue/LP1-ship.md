@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-LP1-4wOzGQId -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — LP1, Banks selling loans — 2026-12-08, ready, see docs/queue/LP1-notes.md
 The bank sells packages of its new loans: half of each month's insured mortgages at par or better, and half of its
