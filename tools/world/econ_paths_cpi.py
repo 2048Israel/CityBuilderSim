@@ -1,7 +1,8 @@
 """The price index of the nations' paths, 2000-2025, 2015 = 100 (batch WN0, slice E1, 2026-10-28; LC3, 2026-11-02):
-the United States' consumer price index, the BLS's CPI-U, and every other nation's GDP deflator, the World Bank's
-NY.GDP.DEFL.ZS, rebased where the Bank has it (mark 3), and the game's estimate for the years and the nations it has
-not (mark 1). The series keeps the name cpi (FORMAT.txt): it is the nation's price level.
+the United States' consumer price index, the BLS's CPI-U, and the World Bank's household consumption deflator,
+NE.CON.PRVT.CN over NE.CON.PRVT.KN, where both are positive (mark 3). A missing consumption year follows the GDP
+deflator, NY.GDP.DEFL.ZS, or the existing monetary estimate (mark 1), aligned to the consumption observations.
+The series keeps the name cpi (FORMAT.txt): it is the nation's price level, rebased to 2015 = 100.
 
 WHY: WN0 took WDI's consumer price index, FP.CPI.TOTL, which is the IMF's figure (International Financial Statistics),
 and the IMF asks permission for any commercial reuse, so a sold game may not ship it (LC1, docs/studies/licences.md).
@@ -16,7 +17,8 @@ hyperinflation the way the exchange rate does; a micro-state that uses another's
 World Table's price level pl_c is not used for Taiwan: PWT estimates it from income across nations (Taiwan is not in
 the ICP), so it rises 25% against a flat exchange rate where Taiwan's prices rose less than America's. A GDP deflator
 carries the prices of what a nation sells abroad, so an oil exporter's swings with oil (Kuwait's, Brunei's) where its
-consumer prices did not.
+consumer prices did not. WD1 takes the consumption deflator instead (LC3-L, already licensed for LC2), keeping
+the GDP deflator as an estimated fallback and the US, issuer and NOT_OWN_MONEY choices below.
 """
 import math
 import os
@@ -54,7 +56,24 @@ def deflator(kd, cd, rate):
                 if y in cd and y in kd and kd[y] > 0 and cd[y] > 0 and rate[y - common.FIRST_YEAR] > 0)
 
 
-def _splice(iso3, pub, growth):
+def consumption_deflator(current, constant):
+    """{iso3: {year: level}} from positive, finite household consumption in current and constant local money."""
+    out = {}
+    for n, nominal in current.items():
+        real = constant.get(n, {})
+        vals = {}
+        for y, v in nominal.items():
+            k = real.get(y, 0.0)
+            if y in YEARS and v > 0 and k > 0 and math.isfinite(v) and math.isfinite(k):
+                ratio = v / k
+                if ratio > 0 and math.isfinite(ratio):
+                    vals[y] = ratio
+        if vals:
+            out[n] = vals
+    return out
+
+
+def _splice(iso3, pub, growth, record=True):
     """The raw index ({year: value}, {year: mark}) over YEARS from pub (published) and growth ({year: level}, where
     known). Inside the published range log-linear; outside it anchored to the nearest published year and moved by the
     growth, else by the mean of the series' last (first) five steps."""
@@ -66,7 +85,8 @@ def _splice(iso3, pub, growth):
         for y in YEARS:
             vals[y] = growth[y] / base * 100.0
             marks[y] = 1
-        gdp.note(iso3, 'cpi', YEARS, src)
+        if record:
+            gdp.note(iso3, 'cpi', YEARS, src)
         return vals, marks
     how = {}
     ys = sorted(vals)
@@ -94,8 +114,36 @@ def _splice(iso3, pub, growth):
             vals[y] = vals[y + 1] / math.exp(gdp.mean_step(vals, head))
             how.setdefault('mean growth', []).append(y)
         marks[y] = 1
-    for h, yy in how.items():
-        gdp.note(iso3, 'cpi', yy, h)
+    if record:
+        for h, yy in how.items():
+            gdp.note(iso3, 'cpi', yy, h)
+    return vals, marks
+
+
+def _consumption(iso3, pub, fallback):
+    """Keep consumption observations; fill gaps by the GDP fallback's growth, with its scale aligned to the
+    nearest observation outside the range and log-linear between both observations inside a gap. GDP and the
+    consumption ratio have unrelated base levels, so their raw levels must never be spliced together."""
+    if not pub:
+        gdp.note(iso3, 'cpi', YEARS, 'GDP deflator fallback (no consumption observations)')
+        return fallback, dict.fromkeys(YEARS, 1)
+    vals = dict(pub)
+    marks = dict.fromkeys(pub, 3)
+    ys = sorted(pub)
+    missing = []
+    for y in YEARS:
+        if y in pub:
+            continue
+        a = max((x for x in ys if x < y), default=ys[0])
+        b = min((x for x in ys if x > y), default=ys[-1])
+        scale = pub[a] / fallback[a]
+        if a != b:
+            scale *= math.exp(math.log((pub[b] / fallback[b]) / scale) * (y - a) / (b - a))
+        vals[y] = fallback[y] * scale
+        marks[y] = 1
+        missing.append(y)
+    if missing:
+        gdp.note(iso3, 'cpi', missing, 'GDP deflator fallback, aligned to consumption observations')
     return vals, marks
 
 
@@ -106,7 +154,8 @@ OWN_CPI = ('USA',)
 
 def published(n, deflators, us_cpi):
     """The published index {year: value} the nation's is built on: the US's CPI-U (us_cpi, 26 values) for OWN_CPI,
-    none for a nation on its issuer's index, the deflator but in its NOT_OWN_MONEY years for the rest."""
+    none for a nation on its issuer's index, the supplied consumption or GDP deflator except NOT_OWN_MONEY years
+    for the rest."""
     if n in OWN_CPI:
         return dict(zip(YEARS, us_cpi))
     if n in ISSUER:
@@ -115,9 +164,9 @@ def published(n, deflators, us_cpi):
     return dict((y, v) for y, v in deflators.get(n, {}).items() if y in YEARS and v > 0 and not a <= y <= b)
 
 
-def build_cpi(deflators, series, cont_rate, us_cpi):
-    """{iso3: ([26 floats], [26 marks])}, 2015 = 100. deflators is src.wdi('NY.GDP.DEFL.ZS'), series build_gdp's
-    output, cont_rate rates.continuous_rates', us_cpi src.bls_cpi_u's 26 values."""
+def build_cpi(deflators, series, cont_rate, us_cpi, consumption):
+    """{iso3: ([26 floats], [26 marks])}, 2015 = 100. consumption is consumption_deflator's preferred index;
+    deflators is NY.GDP.DEFL.ZS, an estimated fallback. Other inputs retain LC3's GDP, rates and BLS meanings."""
     assert len(us_cpi) == len(YEARS)
     for n, (a, b) in NOT_OWN_MONEY.items():   # an excluded run inside the published years would be bridged log-linear
         assert a == YEARS[0] or b == YEARS[-1], ('NOT_OWN_MONEY must reach an end of the years', n)
@@ -129,7 +178,11 @@ def build_cpi(deflators, series, cont_rate, us_cpi):
             growth = dict(raw[SPLICE_SOURCE[n]][0])
         else:
             growth = deflator(series['kd'][n][0], series['cd'][n][0], cont_rate[n])
-        raw[n] = _splice(n, published(n, deflators, us_cpi), growth)
+        if n in OWN_CPI or n in ISSUER:
+            raw[n] = _splice(n, published(n, deflators, us_cpi), growth)
+        else:
+            fallback, _ = _splice(n, published(n, deflators, us_cpi), growth, record=False)
+            raw[n] = _consumption(n, published(n, consumption, us_cpi), fallback)
     out = {}
     for n in common.NATIONS:
         vals, marks = raw[n]

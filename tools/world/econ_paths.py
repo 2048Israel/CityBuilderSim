@@ -7,8 +7,9 @@ WHY: the leaderboard and the trade's weights need every one of the 196 nations t
 level and an exchange rate in every year of 2000-2025, and WDI alone has holes for North Korea, Taiwan, Syria, Yemen and
 two dozen more; the holes are filled here, one way each, and every fill is written to fills-paths.txt so it can be
 reviewed. gdp-base.tsv is written as soon as the GDP series are filled, because econ_trade.py reads it. Since LC3
-(2026-11-02) nothing here is the IMF's: the prices are the BLS's CPI-U for the United States and the World Bank's GDP
-deflator for the rest, the annual rate where the BIS has no month PWT's xr or the Bank's GDP in local money over its
+(2026-11-02) nothing here is the IMF's: the prices are the BLS's CPI-U for the United States and (WD1, LC3-L) the World
+Bank's household consumption deflator, with GDP-deflator estimates where missing; the annual rate where the BIS has
+no month is PWT's xr or the Bank's GDP in local money over its
 GDP in US$, and the goods' prices are deflated by the CPI-U (docs/studies/licences.md).
 
 Run as:  python -I tools/world/econ_paths.py [--sources DIR] [--work DIR] [--gdp-only]    (about 10 seconds)
@@ -40,8 +41,8 @@ DIALS = [
     ('MEAN_GROWTH_STEPS', gdp.MEAN_GROWTH_STEPS, "How many of a series' latest (or earliest) yearly steps its mean growth is taken over, where no other source grows it."),
     ('TAIWAN_TREND_FIRST', gdp.TAIWAN_TREND_FIRST, "The first year of Taiwan's trend, which the years PWT does not reach (2024, 2025) grow by."),
     ('TAIWAN_TREND_LAST', gdp.TAIWAN_TREND_LAST, "The last year of Taiwan's trend, PWT's last year."),
-    ('PRICE_BASE_YEAR', gdp.PRICE_BASE_YEAR, "The base year of WDI's constant US dollars and of the price index (the cpi series: the US's CPI-U, the others' GDP deflator, rebased)."),
-    ('CPI_OWN', '+'.join(cpi.OWN_CPI), "The nations whose price index is their own consumer price index (the US's, the BLS's CPI-U), not the GDP deflator."),
+    ('PRICE_BASE_YEAR', gdp.PRICE_BASE_YEAR, "The base year of WDI's constant US dollars and of the price index (the cpi series: the US's CPI-U, otherwise household consumption deflator with estimated GDP fallback, rebased)."),
+    ('CPI_OWN', '+'.join(cpi.OWN_CPI), "The nations whose price index is their own consumer price index (the US's, the BLS's CPI-U), instead of the consumption deflator."),
     ('PRK_COMPARATORS', '+'.join(gdp.PRK_COMPARATORS), "North Korea's level is Maddison's times the median WDI-to-Maddison ratio of these nations, and its dollar prices follow their median (est.)."),
     ('PPP_FROM_MADDISON', ' '.join('%s:%s' % (k, '+'.join(v)) for k, v in gdp.PPP_FROM_MADDISON.items()), "Where WDI has no PPP GDP and its dollar GDP is at a rate that measures nothing, PPP GDP is Maddison's times the median PPP-to-Maddison ratio of these peers (est.)."),
     ('PPP_COMPARATORS', ' '.join('%s:%s' % (k, '+'.join(v)) for k, v in gdp.PPP_COMPARATORS.items()), "Where WDI and PWT have no PPP GDP, the ratio of 2015 US dollars to PPP dollars is the median of these nations' (est.)."),
@@ -49,8 +50,8 @@ DIALS = [
     ('SSD_PEER', gdp.SSD_PEER, "South Sudan grows with this nation (the Sudan it was part of) before PWT's 2008."),
     ('PWT_PPP_NATIONS', '+'.join(gdp.PWT_PPP_NATIONS), "Nations WDI lacks a PPP GDP for and PWT has sensibly: PPP GDP is PWT's rgdpna."),
     ('CPI_ISSUER', ' '.join('%s:%s' % kv for kv in sorted(cpi.ISSUER.items())), "The nations that use another's money, whose price index is the issuer's in every year (a micro-state's GDP deflator is its exports' prices)."),
-    ('CPI_NEIGHBOUR', ' '.join('%s:%s' % kv for kv in sorted(cpi.NEIGHBOUR.items())), "The nations whose price index, where the GDP deflator has a gap, grows with this neighbour's (their rate or real growth is no measure of prices)."),
-    ('CPI_NOT_OWN_MONEY', ' '.join('%s:%d-%d' % (k, a, b) for k, (a, b) in sorted(cpi.NOT_OWN_MONEY.items())), "The years of a nation's published GDP deflator that are not prices in its money, left to the deflator in its money (Zimbabwe's restated accounts, Liberia's in US dollars, Cuba's peso held at 1)."),
+    ('CPI_NEIGHBOUR', ' '.join('%s:%s' % kv for kv in sorted(cpi.NEIGHBOUR.items())), "The nations whose price index, where consumption and GDP deflators have a gap, grows with this neighbour's (their rate or real growth is no measure of prices)."),
+    ('CPI_NOT_OWN_MONEY', ' '.join('%s:%d-%d' % (k, a, b) for k, (a, b) in sorted(cpi.NOT_OWN_MONEY.items())), "The years of a nation's published deflators that are not prices in its money, left to the deflator in its money (Zimbabwe's restated accounts, Liberia's in US dollars, Cuba's peso held at 1)."),
     ('PRICE_RATIO_YEAR', prc.RATIO_YEAR, "Each good's real price path is a ratio to this year's, so it is 1 there."),
     ('BGN_PER_EUR', mon.BGN_PER_EUR, "Bulgaria's lev, a currency board at this many to the euro; BIS has Bulgaria in euros."),
     ('ZWG_PER_USD_AT_LAUNCH', mon.ZWG_PER_USD_AT_LAUNCH, 'Zimbabwe Gold a US dollar at its launch, 2024-04 (Reserve Bank of Zimbabwe).'),
@@ -147,6 +148,8 @@ def main(argv=None):
     wdi_cd = src.wdi('NY.GDP.MKTP.CD', args.sources)
     wdi_pp = src.wdi('NY.GDP.MKTP.PP.KD', args.sources)
     deflators = src.wdi('NY.GDP.DEFL.ZS', args.sources)
+    consumption = cpi.consumption_deflator(src.wdi('NE.CON.PRVT.CN', args.sources),
+                                         src.wdi('NE.CON.PRVT.KN', args.sources))
     pwt = src.pwt(args.sources)
     mad = src.maddison(args.sources)
     print('  %.1f s' % (time.time() - t0))
@@ -177,7 +180,7 @@ def main(argv=None):
     annual = rat.annual_rates(info, rates, marks)
     cont = rat.continuous_rates(info, rates)
     cpi_u = src.bls_cpi_u(args.sources)
-    prices = cpi.build_cpi(deflators, series, cont, cpi_u)
+    prices = cpi.build_cpi(deflators, series, cont, cpi_u, consumption)
     gaps = cpi.own_money_gaps(deflators, series, cont, cpi_u)
     print('the GDP deflator against the deflator in its money: %d of %d nations within 0.1 (log10 range); widest: %s'
           % (sum(1 for r, n in gaps if r < 0.1), len(gaps), ' '.join('%s %.2f' % (n, r) for r, n in gaps[:8])))

@@ -4,6 +4,15 @@
 
 *Every page below was read on 2026-10-31, on the provider's own site, by four research agents and checked by Opus (three pages, the IMF's, the OECD's and the BLS's, refuse plain downloads and were read through a fetch tool or a browser); LC3's rows were read on 2026-11-02. The terms are given in our words, not quoted; the URL is the page read. A study may still cite any source as evidence; only its figures may not reach the game.*
 
+## WD1 production and consumer prices (read 2026-12-10, before downloading)
+
+| source | terms read | may ship | attribution and limits |
+|---|---|---|---|
+| FAOSTAT, Crops and livestock products (QCL) and Forestry production and trade (FO) | https://www.fao.org/contact-us/terms/db-terms-of-use/en/ | yes, CC BY 4.0 for FAO database figures | FAO, dataset, year, access date and URL; identify the game's aggregation and unit conversions. No FAO endorsement or use of figures to promote the game; inspect metadata for third-party exceptions. |
+| USGS, Mineral Commodity Summaries, world production tables | https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits | yes, USGS-produced data are public domain | Credit U.S. Geological Survey, publication and year; do not copy third-party protected illustrations or use its logo. |
+| EIA, International Energy Statistics, production | https://www.eia.gov/about/copyrights_reuse.php | yes, public domain US government data | Source: U.S. Energy Information Administration, publication date; identify aggregation and conversion; no protected contributed material or logo. |
+| WDI NE.CON.PRVT.CN and NE.CON.PRVT.KN, household and NPISH final consumption in current and constant local currency | https://data.worldbank.org/indicator/NE.CON.PRVT.CN and https://data.worldbank.org/indicator/NE.CON.PRVT.KN | yes, CC BY 4.0, World Bank national accounts from national statistics and Bank estimates | Credit World Bank WDI; the game's consumption deflator is their ratio, rebased. These are not the IMF CPI series. |
+
 ## The rule
 
 - **Yes** means the provider's own terms allow use in a product that is sold. **No** means they forbid it, or ask for permission first. **Unclear** means no licence is stated, or the provider's pages disagree: it is treated as no until the provider says otherwise.
