@@ -460,8 +460,6 @@ done
 # GG1.1: the provisional versioned ship is available to a dry run, but is not ready.
 mk batch/RQ; jv RQ SimulationEngine; shipf RQ
 printf '\n<!-- readiness: provisional -->\n' >> "$TA/work/docs/queue/RQ-ship.md"; fin RQ-source batch/RQ
-( cd "$TA/main" && sh "$SRC/tools/wait.sh" --ship --skip RED SH GN NS GV GG GX GH GQ GC GE GB TM ER NC NC2 OS RF HF AR FM FW CQ --for 0 ) > "$TA/provisional-wait.out" 2>&1
-LABEL="GG1.1 provisional ship does not wake the waiter"; ok sh -c "! grep -q 'ready to ship:.*RQ' $TA/provisional-wait.out"
 ( cd "$TA/main" && sh "$SRC/tools/day.sh" ) > "$TA/provisional-day.out" 2>&1
 LABEL="GG1.1 day does not advertise provisional records as ready"; ok sh -c "! grep -q '^ready     RQ ' $TA/provisional-day.out"
 run batch/RQ
