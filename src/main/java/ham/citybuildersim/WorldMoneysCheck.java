@@ -948,29 +948,48 @@ public class WorldMoneysCheck {
             }
             tally("WorldMarket.lnTermsOfTrade in " + year + " is the log of the export price index over the import price index, recomputed from the file's pairs and the solved prices (all nations, 1e-9)", recomputed);
             if (year == baseYear) {
-                // CU2: the January is chained, and in the base year it no longer gives back the base year's prices: a root is anchored on its reference
-                // band (the band meets the path, not the makers' mean), and concentrate and anode carry the year's copper charge (on the Historical
-                // path 2024 is a peak of the swing, against the 5.4% the literals stand for; spec-world-prices.md 3.6, 3.8). Both move a good as one,
-                // the base year's flows unchanged, so what stands is that no nation's price moves against another's: each good is one number
-                // across every maker, and a nation's terms of trade moves only by its own mix of those numbers.
-                double spread = 0, widestGood = 0, worst = 0;
-                String spreadGood = "", widestName = "", worstWho = "";
+                // WD1: a root's anchor moves its makers as one in the base year. A nonmaker's saved placeholder is not a quote; a made good's
+                // landed inputs and additive local premium can move differently by nation. WorldMarketCheck independently proves that recipe
+                // and its strict pass-through; retain the observed made-good spreads here beside the exact terms-of-trade reconstruction above.
+                double spread = 0, widestGood = 0, worst = 0, madeSpread = 0;
+                String spreadGood = "", widestName = "", worstWho = "", madeName = "";
+                int roots = 0, rootMakers = 0, madeGoods = 0, madeMakers = 0, variedMade = 0, placeholders = 0;
+                boolean madePrices = true;
+                StringBuilder madeSpreads = new StringBuilder();
                 for (int g = 0; g < goods.size(); g++) {
+                    WorldMarket.Traded traded = sc.base.traded[g];
+                    boolean made = sc.base.chain.made(g);
                     double lo = Double.POSITIVE_INFINITY, hi = Double.NEGATIVE_INFINITY;
-                    for (int j = 0; j < n; j++) {
+                    for (int j : traded.makers) {
                         lo = Math.min(lo, prices[g * n + j]);
                         hi = Math.max(hi, prices[g * n + j]);
+                        if (made) madePrices &= prices[g * n + j] > 0 && Double.isFinite(prices[g * n + j]);
                     }
+                    placeholders += n - traded.makers.length;
                     double gap = lo > 0 ? Math.log(hi / lo) : Double.POSITIVE_INFINITY;
-                    if (!(gap <= spread)) { spread = gap; spreadGood = String.valueOf(goods.get(g)); }
+                    if (made) {
+                        madeGoods++; madeMakers += traded.makers.length;
+                        if (gap > EXACT) variedMade++;
+                        if (!(gap <= madeSpread)) { madeSpread = gap; madeName = String.valueOf(goods.get(g)); }
+                        if (madeSpreads.length() > 0) madeSpreads.append(", ");
+                        madeSpreads.append(goods.get(g)).append('=').append(String.format("%.3e", gap));
+                    } else {
+                        roots++; rootMakers += traded.makers.length;
+                        if (!(gap <= spread)) { spread = gap; spreadGood = String.valueOf(goods.get(g)); }
+                    }
                     double far = Math.max(Math.abs(Math.log(lo)), Math.abs(Math.log(hi)));
                     if (far > widestGood) { widestGood = far; widestName = String.valueOf(goods.get(g)); }
                 }
                 for (int i = 0; i < n; i++) if (Math.abs(ln[i]) > worst) { worst = Math.abs(ln[i]); worstWho = data.nation(i + 1).iso3(); }
-                out.printf("  finding: in the base year %d the chained January moves goods as one: the widest a good's price is off the base year's is %.4f in ln (%s), and the widest ln terms of trade %.4f (%s)%n",
+                out.printf("  finding: in the base year %d the widest maker's price is off the base year's by %.4f in ln (%s), and the widest ln terms of trade %.4f (%s)%n",
                         year, widestGood, widestName, worst, worstWho);
-                assertTrue(String.format("in the base year %d every good's price is one number across every maker to the solve's tolerance (the anchor and the year's copper charge move a good as one), so no nation's price moves against another's (the largest ln(high/low) %.2e%s)",
-                        year, spread, spread > 0 ? ", " + spreadGood : ""), spread < 10 * WorldMarket.SOLVE_TOL);
+                assertTrue(String.format("in the base year %d every root's price hat is one number across its actual makers, at the original tolerance (largest ln(high/low) %.2e%s; %d roots, %d makers)",
+                        year, spread, spread > 0 ? ", " + spreadGood : "", roots, rootMakers), roots > 0 && rootMakers > 0 && spread < 10 * WorldMarket.SOLVE_TOL);
+                assertTrue("manufactured prices are positive finite quotes at their actual makers (" + madeGoods + " goods, " + madeMakers + " makers)",
+                        madeGoods > 0 && madeMakers > 0 && madePrices);
+                out.printf("  finding: %d of %d manufactured goods have maker spreads above EXACT (%.1e); largest ln(high/low) %.3e (%s); %d nonmaker placeholders excluded%n",
+                        variedMade, madeGoods, EXACT, madeSpread, madeName, placeholders);
+                out.println("  manufactured maker ln(high/low): " + madeSpreads);
             } else {
                 double widest = 0;
                 String who = "";
