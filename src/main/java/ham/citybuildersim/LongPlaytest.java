@@ -10148,32 +10148,55 @@ public class LongPlaytest {
         }
         static HouseholdsRun lastRun = new HouseholdsRun();
 
-        /** The sellers a bill nobody paid goes back to (routedMonth()): Real Estate, Retail, the city, the bank, the treasury's loans, the utility. */
-        static final int ROUTED_SELLERS = 6;
+        /**
+         * The routes a bill nobody paid takes in the industrial city (routedMonth()): Real Estate, Retail, the city, the bank and the utility.
+         * The sixth, the treasury's (a student instalment back on the loan), is met only where a graduate's take-home falls short of its
+         * fixed bills, since the hole falls on the shopping first (REV-HL2 r2); this city meets none, and BankCheck 6b causes it.
+         */
+        static final java.util.List<String> ROUTES_IN_THE_CITY = java.util.List.of("Real Estate (rent, bays)", "Retail (shopping, fuel)",
+                "the city (fees, fares, duty)", "the bank (fee; interest on the card)", "the utility (power)");
 
         /**
          * HL2 (REV-HL2, P2): the month's bills nobody paid as each seller took its share back (Game.routeUnpaid()), against the whole the
          * settlement found (HouseholdBalance.getUnpaidSales()). Read after the month: the sectors' shares are on their pending ledgers
          * from the settlement to the next strike, the city's was paid out of its cash at the settlement, and the bank, the treasury's
-         * student loans and the utility booked the paid part. Each gap within a cent, or a part in a billion of the whole.
+         * student loans and the utility booked the paid part. The card's interest and the student instalment a cell could not fund stay
+         * owed (REV-HL2 r2): the bank booked the interest in full and lent the unpaid part on the cards, the treasury the instalments paid.
+         * Each gap within a cent, or a part in a billion of the whole.
          */
         static void routedMonth(Game g, HouseholdsRun run) {
             HouseholdBalance hb = g.getHouseholdBalance();
+            Bank bank = g.getBank();
             Sector.Ledger homes = g.getSectors().realEstate().pending(), shops = g.getSectors().retail().pending();
             double whole = hb.getUnpaidSales();
             double rent = hb.getUnpaid(HouseholdBalance.Unpaid.RENT), parking = hb.getUnpaid(HouseholdBalance.Unpaid.PARKING);
-            double accountFee = hb.getUnpaid(HouseholdBalance.Unpaid.ACCOUNT_FEE), cardInterest = hb.getUnpaid(HouseholdBalance.Unpaid.CARD_INTEREST);
-            double instalment = hb.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INSTALMENT), studentInterest = hb.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INTEREST);
+            double accountFee = hb.getUnpaid(HouseholdBalance.Unpaid.ACCOUNT_FEE), studentInterest = hb.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INTEREST);
+            double interestKept = hb.getCardInterestKept(), instalmentKept = hb.getInstalmentKept();
             double power = hb.getUnpaid(HouseholdBalance.Unpaid.POWER), city = g.getFeesUnpaidToCity();
-            double taken = homes.unpaidSales + shops.unpaidSales + city + accountFee + cardInterest + instalment + studentInterest + power;
+            double taken = homes.unpaidSales + shops.unpaidSales + city + accountFee + studentInterest + power;
             double tolerance = Math.max(MoneyAudit.CENT, 1e-9 * Math.abs(whole));
+            // The city's part of each row's unpaid fees, as the rows were billed: the clinic's, the schools', the fares and the duty in the fuel.
+            HouseholdAccounts rows = g.getHouseholds();
+            double fuelBill = g.getMotoring().getFuelBill();
+            double duty = fuelBill > 0 ? Math.max(0, Math.min(1, g.getSectors().retail().getFuelDuty() / fuelBill)) : 0;
+            double citys = 0;
+            for (int r = 0; r < Household.ROWS; r++) {
+                double unpaid = hb.getUnpaidRowFees(r), fees = g.getRowFeesSettled(r);
+                if (!(unpaid > 0) || !(fees > 0)) continue;
+                double part = rows.getRowHealthcare(r) + rows.getRowTuition(r) + rows.getRowFares(r) + rows.getRowFuel(r) * duty;
+                citys += Math.max(0, Math.min(unpaid, unpaid * part / fees));
+            }
             java.util.Map<String, Double> gaps = new java.util.LinkedHashMap<>();
             gaps.put("every cent of the whole went back to a seller", taken - whole);
             gaps.put("the landlords took back the rent and the bays", homes.unpaidSales - (rent + parking));
             gaps.put("...the rent exempt from the sales tax", homes.unpaidExempt - rent);
-            gaps.put("the city gave back no more than the row fees' share", Math.max(0, city - hb.getUnpaid(HouseholdBalance.Unpaid.ROW_FEES)));
-            gaps.put("the bank booked the account fees paid", g.getBank().getAccountFees() - Math.max(0, hb.totalAccountFees() - accountFee));
-            gaps.put("the treasury booked the instalments paid", g.getStudentLoansRepaid() - Math.max(0, hb.totalStudentRepaid() - instalment));
+            gaps.put("the city gave back its own part of the row fees, row by row", city - citys);
+            gaps.put("the budget wrote off what the city gave back", g.getEconomyManager().getNationalAccounts().getFeesUnpaid() - city);
+            gaps.put("the bank booked the account fees paid", bank.getAccountFees() - Math.max(0, hb.totalAccountFees() - accountFee));
+            gaps.put("the bank booked the cards' interest in full", bank.getInterestFromHouseholds() - bank.getHomeInterest() - hb.totalInterest());
+            gaps.put("...and lent the cards what the cells could not fund of it", bank.getLentToHouseholds() - hb.totalBorrowed());
+            gaps.put("the treasury booked the instalments paid", g.getStudentLoansRepaid() - hb.totalStudentRepaid());
+            gaps.put("...and wrote off no instalment it was owed", g.getStudentLoansWrittenOff() - hb.getStudentDebtTakenAway());
             // ...and the rent the last settlement gave back, struck exempt at this month's strike (from the run's second month, its first read).
             if (run.months > 1) gaps.put("last month's rent nobody paid struck exempt", g.getSectors().realEstate().statement().unpaidExempt - run.rentBooked);
             for (var e : gaps.entrySet()) {
@@ -10186,8 +10209,8 @@ public class LongPlaytest {
             if (rent + parking > MoneyAudit.CENT) run.routed.merge("Real Estate (rent, bays)", 1, Integer::sum);
             if (shops.unpaidSales > MoneyAudit.CENT) run.routed.merge("Retail (shopping, fuel)", 1, Integer::sum);
             if (city > MoneyAudit.CENT) run.routed.merge("the city (fees, fares, duty)", 1, Integer::sum);
-            if (accountFee + cardInterest > MoneyAudit.CENT) run.routed.merge("the bank (fee, card interest)", 1, Integer::sum);
-            if (instalment + studentInterest > MoneyAudit.CENT) run.routed.merge("the treasury (student loans)", 1, Integer::sum);
+            if (accountFee + interestKept > MoneyAudit.CENT) run.routed.merge("the bank (fee; interest on the card)", 1, Integer::sum);
+            if (instalmentKept + studentInterest > MoneyAudit.CENT) run.routed.merge("the treasury (instalment in arrears)", 1, Integer::sum);
             if (power > MoneyAudit.CENT) run.routed.merge("the utility (power)", 1, Integer::sum);
         }
 
@@ -11038,8 +11061,8 @@ public class LongPlaytest {
             assertTrue("every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month"
                     + (industrialRun.firstRouteBreach == null ? "" : " (first: " + industrialRun.firstRouteBreach + ")"),
                     industrialRun.routeBreaches == 0);
-            assertTrue("...and every seller took a share back in some month (" + industrialRun.routed.size() + " of " + ROUTED_SELLERS + "): no route lies unused",
-                    industrialRun.routed.size() == ROUTED_SELLERS);
+            assertTrue("...and every seller took a share back in some month (" + industrialRun.routed.keySet() + "): no route lies unused"
+                    + " but the student loans' arrears, which BankCheck 6b causes", industrialRun.routed.keySet().containsAll(ROUTES_IN_THE_CITY));
             // TG1 (2026-12-02): income went unsettled here in one month on 0.9.256, m137, the college's first intake paid its tuition grant with no
             // student yet counted (the row's 0.48). Its other doors, shut by TG2 (EDU3, 2026-12-02): a tier's wages paid on the live fill to a row
             // the last census left empty, which the 1900 city above met once on EDU3's course before it (m414, PROFESSIONAL, 0.35), go to the rows

@@ -1271,6 +1271,58 @@ public class BankCheck {
         lock.shutOut = 0;
         assertTrue("when exclusion ends the household can pass the card test", lock.creditRoom(1.2) > 0);
 
+        /* ================= 6b. what a family cannot fund, bill by bill (HL2, REV-HL2 r2) ================= */
+        out.println("\n--- what a family cannot fund falls on its shopping first, and its card's interest and student instalment stay owed (HL2) ---");
+        /*
+         * CAUSED, as section 6's is: a take-home short of the rent itself, so once the savings and the card are spent the month's hole
+         * is past the whole shopping and into the fixed bills. Household.settle() charges the fixed bills to the income first and funds
+         * only the gap past them, so the shops go unpaid first (the UK's "priority debts", the heat-or-eat studies); past the shopping the
+         * fixed bills share what is left, pro rata (HouseholdBalance.spreadUnfunded()). A lender does not forgive a missed payment: the
+         * card's unpaid interest goes on its balance and the student instalment back on the loan (Household.keepOwed()), neither a sale
+         * nobody paid. LongPlaytest's industrial city never meets the instalment's arrears (no graduate there falls short of its fixed
+         * bills), so this is their caused month.
+         */
+        HouseholdBalance shortOfRent = new HouseholdBalance();
+        double[][] couples = new double[FamilyStructure.values().length][PayTier.values().length];
+        couples[FamilyStructure.COUPLE.ordinal()][r] = 1000;
+        double[] srTake = new double[rows], srFees = new double[rows], srEats = new double[rows];
+        srTake[r] = 1000 * .8;                                          // $0.8k a household a month, under the $1k rent
+        srEats[r] = 2000 * foodPerHead;                                 // ...and its two people eat
+        double owedEach = .1 * Household.STUDENT_LOAN_MONTHS;          // a graduate's loan: a $0.1k instalment
+        int keptMonth = -1, srCells = 0;
+        double srShopUnpaid = 0, srRentUnpaid = 0, srInterestShare = 0, srInstalmentShare = 0, srUnfunded = 0, srParts = 0;
+        double srInterestKept = 0, srInstalmentKept = 0, srLent = 0;
+        for (int m = 1; m <= 120 && keptMonth < 0; m++) {
+            shortOfRent.advanceMonth((s, t) -> couples[s.ordinal()][t.ordinal()], srTake, rent, srFees, srEats, foodPerHead, .05, 1);
+            if (m == 1) for (Household c : shortOfRent.cells()) if (c.row() == r && c.households > 0) c.studentDebt = owedEach;
+            double interestKept = shortOfRent.getCardInterestKept(), instalmentKept = shortOfRent.getInstalmentKept();
+            if (!(interestKept > 0 && instalmentKept > 0)) continue;
+            keptMonth = m;
+            for (Household c : shortOfRent.cells()) if (c.row() == r && c.households > 0) srCells++;
+            srShopUnpaid = shortOfRent.getUnpaid(HouseholdBalance.Unpaid.SHOPPING);
+            srRentUnpaid = shortOfRent.getUnpaid(HouseholdBalance.Unpaid.RENT);
+            srInterestShare = interestKept / shortOfRent.totalInterest();
+            srInstalmentShare = instalmentKept / (shortOfRent.totalStudentRepaid() + instalmentKept);
+            srUnfunded = shortOfRent.getUnfunded();
+            for (HouseholdBalance.Unpaid part : HouseholdBalance.Unpaid.values()) srParts += shortOfRent.getUnpaid(part);
+            srInterestKept = interestKept;
+            srInstalmentKept = instalmentKept;
+            srLent = shortOfRent.totalBorrowed();
+        }
+        out.printf("   month %d: the shopping %,.4f, unpaid %,.4f; the rent unpaid %,.4f; kept owed: the card's interest %,.4f (%.4f of it), the instalment %,.4f (%.4f of it)%n",
+                keptMonth, srEats[r], srShopUnpaid, srRentUnpaid, srInterestKept, srInterestShare, srInstalmentKept, srInstalmentShare);
+        assertTrue("fixture: within ten years the family's take-home fell short of its fixed bills: rent unpaid (" + srRentUnpaid
+                + "), the card's interest and the instalment kept owed (month " + keptMonth + ")", keptMonth > 0 && srRentUnpaid > 0);
+        assertTrue("fixture: one cell settles the row, so its month is the row's (" + srCells + ")", srCells == 1);
+        close("the shopping went unpaid first, all of it, before any fixed bill", srShopUnpaid, srEats[r], 1e-9);
+        close("past it the fixed bills share the hole pro rata: the card's interest the same share as the instalment",
+                srInterestShare, srInstalmentShare, 1e-9);
+        assertTrue("...a share short of the whole (" + srInterestShare + "): the take-home paid part of the fixed bills",
+                srInterestShare > 0 && srInterestShare < 1);
+        close("the interest and the instalment kept owed are no sale nobody paid: the unfunded is the bills' parts alone", srUnfunded, srParts, 1e-9);
+        assertTrue("...the card's unpaid interest is on its balance, lent with the month's borrowing (" + srLent + " of it " + srInterestKept + ")",
+                srLent >= srInterestKept * (1 - 1e-12));
+
         /* ================= 7. and the city opens its own ================= */
         out.println("\n--- and a city with nobody watching opens one itself ---");
 

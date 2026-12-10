@@ -11946,8 +11946,10 @@ public class KeptCheck {
         for (double a : amounts) sum += a;
         check("fixture: the research bill is above nothing and is in the accounts' total expenses (" + na.getResearchSpending() + " of " + na.getTotalExpenses() + ")",
                 na.getResearchSpending() > 0 && na.getResearchSpending() == em.getResearchBill());
-        check("the Spending list has a Research line (the last of " + names.size() + "), and the lines still add up to the total paid out (" + sum + " of " + na.getTotalExpenses() + ")",
-                names.get(names.size() - 1).equals("Research") && amounts.size() == names.size() && amounts.get(amounts.size() - 1) == na.getResearchSpending()
+        // HL2: "Fees nobody paid" follows it now, so the line is found by its name, not as the last.
+        int researchAt = names.indexOf("Research");
+        check("the Spending list has a Research line (" + (researchAt + 1) + " of " + names.size() + "), and the lines still add up to the total paid out (" + sum + " of " + na.getTotalExpenses() + ")",
+                researchAt >= 0 && amounts.size() == names.size() && amounts.get(researchAt) == na.getResearchSpending()
                         && Math.abs(sum - na.getTotalExpenses()) <= 1e-6 * Math.max(1, Math.abs(sum)));
         List<String> spendSig = shownWith(bench, spending, null);
         check("...the page names it with the accounts' figure (" + Money.money(na.getResearchSpending()) + "), and its door is Policy > Research > Funding",

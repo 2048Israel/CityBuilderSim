@@ -1142,14 +1142,18 @@ public class HouseholdBalance {
     /** ...the part of it past each cell's shopping, the bills a cell could not fund once its shopping is counted unpaid first (HL2's measure of whether "Retail's first" ever spills). */
     private double lastUnfundedBeyondShopping;
 
-    /** The bills a cell's unfunded hole is spread over, each written off by its own seller (HL2, REV-HL2); PAST_THE_BILLS is a hole deeper than the bills, a take-home below nothing. */
-    public enum Unpaid { SHOPPING, RENT, BOARD, ROW_FEES, ACCOUNT_FEE, PARKING, POWER, CARD_INTEREST, STUDENT_INTEREST, STUDENT_INSTALMENT, PAST_THE_BILLS }
+    /**
+     * The bills a cell's unfunded hole falls on, each written off by its own seller (HL2, REV-HL2); PAST_THE_BILLS is a hole deeper than
+     * the bills, a take-home below nothing. The card's interest and the student loan's instalment are not among them: what a cell could
+     * not fund of those stays owed (getCardInterestKept(), getInstalmentKept()).
+     */
+    public enum Unpaid { SHOPPING, RENT, BOARD, ROW_FEES, ACCOUNT_FEE, PARKING, POWER, STUDENT_INTEREST, PAST_THE_BILLS }
 
     /**
      * ...the same hole bill by bill (HL2, REV-HL2: each seller writes off its own bad debt). A cell's unfunded, what is left of it once
-     * its owners' bills took theirs (payOwnerBills()), is spread pro rata over the bills settle() netted into its gap, one unpaid share
-     * for every bill (Household.settle() funds the gap as one sum, so no bill is paid before another); summed over the households,
-     * and the row fees by row too, for Game.routeUnpaid() to split among their sellers. The parts add up to getUnfunded().
+     * its owners' bills took theirs (payOwnerBills()), falls on its shopping first and on the fixed bills only past it (spreadUnfunded(),
+     * REV-HL2 r2); summed over the households, and the row fees by row too, for Game.routeUnpaid() to split among their sellers. The
+     * parts add up to getUnfunded().
      */
     private final double[] lastUnpaid = new double[Unpaid.values().length];
     private final double[] lastUnpaidRowFees = new double[ROWS];
@@ -1551,6 +1555,8 @@ public class HouseholdBalance {
         lastUnfunded = 0;
         lastUnfundedBeyondShopping = 0;
         java.util.Arrays.fill(lastUnpaid, 0);
+        lastCardInterestKept = 0;
+        lastInstalmentKept = 0;
         java.util.Arrays.fill(lastUnpaidRowFees, 0);
         lastUnsettledIncome = 0;
         lastUnsettledFees = 0;
@@ -1762,9 +1768,10 @@ public class HouseholdBalance {
             if (ownerDue > 0) payOwnerBills(c, ownerLines, ownerDue);
             c.accountFee = accountDue;
             // HL1 (2026-11-11): the bills a household could not fund (the sellers booked them in full), and what this cell was handed of the rows' totals.
-            lastUnfunded += c.unfunded * c.households;
-            lastUnfundedBeyondShopping += Math.max(0, c.unfunded - spentPer) * c.households;
-            spreadUnfunded(c, spentPer, rentOwn, boardOut, feesPer[i], accountDue, parkingDue, powerDue);
+            // ...less what of it stays owed, the card's interest and the student instalment (REV-HL2 r2): no seller's sale went unpaid.
+            double kept = spreadUnfunded(c, spentPer, rentOwn, boardOut, feesPer[i], accountDue, parkingDue, powerDue);
+            lastUnfunded += (c.unfunded - kept) * c.households;
+            lastUnfundedBeyondShopping += Math.max(0, c.unfunded - spentPer - kept) * c.households;
             settledIncome += disposablePer[i] * c.households;
             settledFees += feesPer[i] * c.households;
             settledShopping += spentPer * c.households;
@@ -5897,33 +5904,62 @@ public class HouseholdBalance {
     /** ...the row fees' part on one row (the care, tuition, fares and fuel a row is billed, Game.syncHouseholdAccounts()). */
     public double getUnpaidRowFees(int row)  { return row >= 0 && row < ROWS ? lastUnpaidRowFees[row] : 0; }
 
+    /** ...the card interest the cells could not fund, this month, summed over the households: kept on the cards' balance, the bank lending it (REV-HL2 r2). */
+    public double getCardInterestKept()  { return lastCardInterestKept; }
+
+    /** ...the student instalments the cells could not fund, this month, summed over the households: back on the loans as arrears (REV-HL2 r2). */
+    public double getInstalmentKept()    { return lastInstalmentKept; }
+
+    /** The card interest and the student instalments the month's cells could not fund and still owe (REV-HL2 r2). Reset with the month, scaled, not saved. */
+    private double lastCardInterestKept, lastInstalmentKept;
+
     /**
-     * Spreads a settled cell's unfunded hole over the bills it netted (HL2, REV-HL2), pro rata, one unpaid share for every bill, and adds
-     * the parts to the month's: the shopping, the rent and the board, the row's fees, the bank's account fee, the bays, the power, the
-     * card's interest and the student loan's interest and instalment, all per household, as settle() was handed them or struck them. A
-     * hole deeper than the bills (a take-home below nothing) is PAST_THE_BILLS.
+     * Lays a settled cell's unfunded hole on the bills it netted (HL2, REV-HL2; REV-HL2 r2), its shopping first, and adds the parts to the
+     * month's, per household as settle() was handed them or struck them; returns the part that stays owed, per household.
+     *
+     * THE SHOPPING FIRST. settle() charges the fixed bills to the income first (afterFixed) and funds only the gap past them, so a cell
+     * whose income covered its rent paid its rent: what it could not fund is the shopping, and only a take-home short of the fixed bills
+     * themselves leaves one of those unpaid. The pro-rata spread of the first build booked part of every hole as unpaid rent (30%) and
+     * gave the shops 42-46% where the first build had measured 57-64% of the hole inside the shopping, so landlords, the city and the
+     * bank wrote off bills that had been paid. Reality is settle()'s: a family in distress pays the rent and the power and goes without
+     * at the shops (the UK's "priority debts", the heat-or-eat studies, settle()'s "the household went without").
+     *
+     * PAST IT, PRO RATA over the fixed bills: the rent and the board, the row's fees, the bank's account fee, the bays, the power, the
+     * card's interest and the student loan's interest and instalment, which settle() charged together. A hole deeper than all of them is
+     * PAST_THE_BILLS.
+     *
+     * ...AND TWO OF THEM STAY OWED. A lender does not forgive a missed payment: the card's interest goes on the card's balance, the
+     * student instalment back on the loan as arrears (Household.keepOwed()), so neither is a write-off nor an unpaid sale. The student
+     * loan's interest is given up, as before: the treasury books what it was paid.
      */
-    private void spreadUnfunded(Household c, double shopping, double rent, double board, double rowFees, double accountFee, double parking, double power) {
+    private double spreadUnfunded(Household c, double shopping, double rent, double board, double rowFees, double accountFee, double parking, double power) {
         double hole = Math.max(0, c.unfunded);
-        if (!(hole > 0)) return;
+        if (!(hole > 0)) return 0;
+        double hh = c.households;
+        double toShops = Math.min(hole, Math.max(0, shopping));
+        lastUnpaid[Unpaid.SHOPPING.ordinal()] += toShops * hh;
+        double past = hole - toShops;
+        if (!(past > 0)) return 0;
         double[] bill = new double[Unpaid.values().length];
-        bill[Unpaid.SHOPPING.ordinal()] = Math.max(0, shopping);
         bill[Unpaid.RENT.ordinal()] = Math.max(0, rent);
         bill[Unpaid.BOARD.ordinal()] = Math.max(0, board);
         bill[Unpaid.ROW_FEES.ordinal()] = Math.max(0, rowFees);
         bill[Unpaid.ACCOUNT_FEE.ordinal()] = Math.max(0, accountFee);
         bill[Unpaid.PARKING.ordinal()] = Math.max(0, parking);
         bill[Unpaid.POWER.ordinal()] = Math.max(0, power);
-        bill[Unpaid.CARD_INTEREST.ordinal()] = Math.max(0, c.interest());
         bill[Unpaid.STUDENT_INTEREST.ordinal()] = Math.max(0, c.studentInterest());
-        bill[Unpaid.STUDENT_INSTALMENT.ordinal()] = Math.max(0, c.studentRepaid());
-        double bills = 0;
+        double cardInterest = Math.max(0, c.interest()), instalment = Math.max(0, c.studentRepaid());
+        double bills = cardInterest + instalment;
         for (double b : bill) bills += b;
-        double share = bills > 0 ? Math.min(1, hole / bills) : 0;
-        double hh = c.households;
+        double share = bills > 0 ? Math.min(1, past / bills) : 0;
         for (int k = 0; k < bill.length; k++) lastUnpaid[k] += bill[k] * share * hh;
-        lastUnpaid[Unpaid.PAST_THE_BILLS.ordinal()] += Math.max(0, hole - bills) * hh;
+        lastUnpaid[Unpaid.PAST_THE_BILLS.ordinal()] += Math.max(0, past - bills) * hh;
         lastUnpaidRowFees[c.row()] += bill[Unpaid.ROW_FEES.ordinal()] * share * hh;
+        double interestKept = cardInterest * share, instalmentKept = instalment * share;
+        c.keepOwed(interestKept, instalmentKept);
+        lastCardInterestKept += interestKept * hh;
+        lastInstalmentKept += instalmentKept * hh;
+        return interestKept + instalmentKept;
     }
 
     /**
@@ -7373,6 +7409,8 @@ public class HouseholdBalance {
         lastUnfunded *= scale;
         lastUnfundedBeyondShopping *= scale;
         for (int k = 0; k < lastUnpaid.length; k++) lastUnpaid[k] *= scale;
+        lastCardInterestKept *= scale;
+        lastInstalmentKept *= scale;
         for (int r = 0; r < ROWS; r++) lastUnpaidRowFees[r] *= scale;
         lastUnsettledIncome *= scale;
         lastUnsettledFees *= scale;

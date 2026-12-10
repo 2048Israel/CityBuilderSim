@@ -1937,6 +1937,20 @@ public abstract class Household {
         return cardWrittenOff * households;
     }
 
+    /**
+     * What this cell could not fund of its card's interest and its student instalment stays owed, per household (HL2, REV-HL2 r2): a
+     * lender does not forgive a missed payment. The interest goes on the card's balance, lent by the bank with the month's borrowing
+     * (borrowed, so Game's lendToHouseholds() moves it and the bank books the interest in full), and the instalment settle() took off
+     * the loan goes back on it as arrears, the treasury booking only what was paid.
+     */
+    void keepOwed(double cardInterest, double instalment) {
+        double onCard = Math.max(0, cardInterest), onLoan = Math.min(Math.max(0, instalment), studentRepaid);
+        debt += onCard;
+        borrowed += onCard;
+        studentDebt += onLoan;
+        studentRepaid -= onLoan;
+    }
+
     /** Nothing to strike: the working is blank, the position stands. */
     void clearWorking() {
         minimumPaid = emergencyBill = cardWrittenOff = minimumDue = depositIncome = 0;

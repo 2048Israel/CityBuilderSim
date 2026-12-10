@@ -1303,8 +1303,9 @@ public class MortgageCheck {
         java.util.List<LandlordMonth> months = new java.util.ArrayList<>();
         LandlordMonth start = null;
         // ...and left no rent for the next strike to take back (HL2: the landlords take back the rent no savings paid, Game.routeUnpaid()). The
-        // town's first tenants move in with next to nothing saved and do not pay their first month's rent in full (2.53 of it, REV-HL2's path),
-        // so the month after their first earns less than the principal a tenth of the first month's income would set.
+        // town's first tenants move in with next to nothing saved and do not pay their first month's rent in full: their take-home is short of
+        // the rent itself, since what a family cannot fund falls on its shopping first (REV-HL2 r2), so the month after their first earns less
+        // than the principal a tenth of the first month's income would set. Main's form of this fixture is red on that path.
         for (int i = 0; i < START_UP_MONTHS && (start == null || !(start.income > 0) || start.rentUnpaid > MoneyAudit.CENT); i++) {
             start = playLandlordMonth(g);
             months.add(start);

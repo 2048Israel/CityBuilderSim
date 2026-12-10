@@ -4886,10 +4886,10 @@ public class Game {
              * write-off is not among them: it costs the bank its BOOK, not its
              * cash, since the money went out the door in some earlier month.
              */
+            // HL2 (REV-HL2 r2): the card interest a cell could not fund is on its balance (Household.keepOwed()), lent with the borrowing
+            // and booked in full with the rest: the bank's income, the families' debt, never a write-off.
             bank.lendToHouseholds(householdBalance.totalBorrowed());
-            // HL2 (REV-HL2): ...the card's interest less the unfunded share of it, which the bank writes off as its own (routeUnpaid()).
-            bank.takeFromHouseholds(householdBalance.totalRepaid(),
-                    Math.max(0, householdBalance.totalInterest() - householdBalance.getUnpaid(HouseholdBalance.Unpaid.CARD_INTEREST)));
+            bank.takeFromHouseholds(householdBalance.totalRepaid(), householdBalance.totalInterest());
             bank.writeOffHouseholds(householdBalance.getWrittenOff());
             // ...and its fees (0.7.7): the account fees they paid, cash from
             // outside the pools and declared; and the fee on what they drew,
@@ -4916,10 +4916,9 @@ public class Game {
              */
             unemployment.noteEvicted(householdBalance.getEvicted());
             studentLoansLent = householdBalance.totalStudentBorrowed();
-            // HL2 (REV-HL2): the instalment a cell could not fund was taken off its debt and never paid: the treasury's loss, its book.
-            double instalmentUnpaid = householdBalance.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INSTALMENT);
-            studentLoansRepaid = Math.max(0, householdBalance.totalStudentRepaid() - instalmentUnpaid);
-            studentLoansWrittenOff = householdBalance.getStudentDebtTakenAway() + instalmentUnpaid;
+            // HL2 (REV-HL2 r2): the instalment a cell could not fund is back on its loan as arrears (Household.keepOwed()): only what was paid came back.
+            studentLoansRepaid = householdBalance.totalStudentRepaid();
+            studentLoansWrittenOff = householdBalance.getStudentDebtTakenAway();
             /*
              * ...AND THE INTEREST THE GRADUATES PAID ON THEM (2026-09-21),
              * Jerus's "you get the interest if there is any". Into the cash

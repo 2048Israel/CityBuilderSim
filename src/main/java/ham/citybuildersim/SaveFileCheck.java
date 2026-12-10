@@ -186,6 +186,7 @@ public class SaveFileCheck {
         homesCrossASave();
         packagesCrossASave();
         cityWeightCrossesASave();
+        feesUnpaidCrossesASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
         assertTrue("HO4 lending rules survive the save; a save from before them, or one dial short, reads the defaults", creditRulesSave());
         assertTrue("CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default", BankRulesCheck.windowInterestSaveChecks());
@@ -6112,6 +6113,25 @@ public class SaveFileCheck {
         double w = 0;
         for (Debt paper : g.getDebtManager().getDebt()) if (!paper.isForeign()) w += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         return w;
+    }
+
+    /**
+     * HL2 (REV-HL2 r2): the budget's line for the fees nobody paid (NationalAccounts.getFeesUnpaid()) is the government block's 59th entry.
+     * Saved and read back, and a save from before HL2, whose block is 58 long, reads none: the line was not struck then.
+     */
+    static void feesUnpaidCrossesASave() {
+        System.out.println("--- HL2: the fees nobody paid cross a save, and a save from before them reads none ---");
+        NationalAccounts lines = new NationalAccounts();
+        lines.setFeesUnpaid(13);
+        double[] saved = lines.governmentToSave();
+        NationalAccounts again = new NationalAccounts(), older = new NationalAccounts();
+        again.restoreGovernment(saved);
+        older.setFeesUnpaid(13);
+        older.restoreGovernment(java.util.Arrays.copyOf(saved, 58)); // the length before HL2's line
+        assertTrue("fixture: the government block is 59 long, the fees nobody paid its last (" + saved.length + ", " + saved[saved.length - 1] + ")",
+                saved.length == 59 && saved[58] == 13);
+        assertTrue("the fees nobody paid are saved and read back (" + again.getFeesUnpaid() + ")", again.getFeesUnpaid() == 13);
+        assertTrue("...and a save from before HL2, its block 58 long, reads none (" + older.getFeesUnpaid() + ")", older.getFeesUnpaid() == 0);
     }
 
     /**
