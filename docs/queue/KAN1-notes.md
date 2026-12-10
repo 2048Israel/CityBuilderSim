@@ -571,6 +571,29 @@ that scratch-only metadata finding from the actual original Kept verdict.
 Helper turn 32 reads the captured production/oracle geometry and ownership
 receipts. This is diagnosis, not a replacement final-source acceptance run.
 
+The retained Revenue trace reproduces exactly one Kept failure, with BEGIN
+7108 and END 7109. Production and oracle agree on all eight old marks. The
+first unique word is `$574,000T`, the same label before and after, fully inside
+the actual viewport clip with all twelve ancestors visible. Its old content
+y is 1216, scroll 1141, screen y75. Production accepts this hold and its sole
+put sees that same y1216, applying zero correction. At the existing settled
+observer the label is at content y1823, screen y682. Travel remains 2282,
+content height 3038 and window 756: no clamp, duplicate, invisible mark or
+different production anchor explains the missing 607 px correction.
+
+Only the shown ancestor Column's local origin changes, y904 to y1511, while
+its 524-by-537 bounds remain equal. No ownership loss or current-hold close
+occurs. The content's needsLayout-false listener fires before this descendant
+finishes layout; unchanged content/viewport sizes do not trigger another size
+listener. The real Scene post-layout correction is registered but never runs
+before the bench reads. KeptBench is deliberately stageless, and its manual
+passes dispatch CSS and layout only, omitting Scene's post-layout listeners.
+Helper turn 32 identifies this lifecycle gap; do not infer a production
+failure after a real native pulse from this trace. Preserve the original
+word assertion and 1.5 px tolerance while proving a faithful bench phase.
+The archive contains complete words, ancestor clips, ownership and put
+receipts, not only the reduced report. No known-red row is added.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
