@@ -36,6 +36,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import production
 import common
 import xlsx
 import econ_trade_countries
@@ -347,7 +348,21 @@ def partner_rule(pairs, top20, order):
 
 # ----------------------------------------------------------------------------------------- make and use, kernel, solve
 
-def solve_good(g, kept, gdp, sea, land):
+def seller_values(kept, unit_value):
+    """BACI export unit values; incomplete seller tonnage keeps the world fallback."""
+    values = [0.0] * (N + 1)
+    tonnes = [0.0] * (N + 1)
+    complete = [True] * (N + 1)
+    for s, b, v, t in kept:
+        values[s] += v
+        if math.isfinite(t) and t > 0:
+            tonnes[s] += t
+        else:
+            complete[s] = False
+    return [values[s] * 1000 / tonnes[s] if complete[s] and tonnes[s] > 0 else unit_value for s in range(N + 1)]
+
+
+def solve_good(g, kept, gdp, sea, land, output=None):
     """One good: the domestic flows, make and use, unit value, costs, preferences; then the solve from 1 that proves them.
 
     kept [(seller, buyer, value, tonnes)] with seller != buyer. Returns a dict: pairs [(s, b, flow, tonnes, cost, pref,
@@ -360,25 +375,35 @@ def solve_good(g, kept, gdp, sea, land):
         imports[b] += v
     kept_value = sum(exports)
     world_use = kept_value / g['traded_share']
+    tv = sum(v for s, b, v, t in kept if math.isfinite(t) and t > 0)
+    tt = sum(t for s, b, v, t in kept if math.isfinite(t) and t > 0)
+    assert tt > 0, g['key'] + ': no kept pair has tonnes'
+    unit_value = tv * 1000.0 / tt
+    seller_value = seller_values(kept, unit_value)
     gdp_world = sum(gdp)
     dom = [0.0] * (N + 1)
+    adjustments = {}
     for j in range(1, N + 1):
         u = world_use * gdp[j] / gdp_world
-        dom[j] = max(u - imports[j], DOMESTIC_FLOOR * max(u, imports[j], exports[j]))
+        floor = DOMESTIC_FLOOR * max(u, imports[j], exports[j])
+        n = common.NATIONS[j - 1]
+        if output is not None and n in output:
+            target = output[n] * seller_value[j] / 1000
+            dom[j] = max(target - exports[j], 0.0)
+            if dom[j] + exports[j] > target:
+                adjustments[n] = (dom[j] + exports[j] - target) * 1000 / seller_value[j]
+        else:
+            dom[j] = max(u - imports[j], floor)
     make_f = [dom[j] + exports[j] for j in range(N + 1)]
     use_f = [dom[j] + imports[j] for j in range(N + 1)]
     assert abs(sum(make_f) - sum(use_f)) <= CLOSE_TOL * sum(use_f), g['key'] + ': the world does not close'
 
-    tv = sum(v for s, b, v, t in kept if t == t and t > 0)
-    tt = sum(t for s, b, v, t in kept if t == t and t > 0)
-    assert tt > 0, g['key'] + ': no kept pair has tonnes'
-    unit_value = tv * 1000.0 / tt
     el = g['elasticity']
 
     rows = []
     for s, b, v, t in kept:
         f = common.SEA_USD_TKM * sea[(s - 1) * N + b - 1] + common.LAND_USD_TKM * land[(s - 1) * N + b - 1] + common.HANDLING_USD_T
-        rows.append([s, b, v, t, el * math.log1p(f / unit_value), 3])
+        rows.append([s, b, v, t, el * math.log1p(f / seller_value[s]), 3])
     for j in range(1, N + 1):
         if dom[j] > 0:
             rows.append([j, j, dom[j], NAN, 0.0, 1])
@@ -415,7 +440,9 @@ def solve_good(g, kept, gdp, sea, land):
     passes, worst, limited, reach = solve_exact(g['key'], rows, pref, make, use)
     cold = cold_sweeps(rows, pref, make, use) if COLD else None
     out = [(r[0], r[1], r[2], r[3], r[4], pf, r[5]) for r, pf in zip(rows, pref)]
-    return dict(pairs=out, make=make, use=use, unit_value=unit_value, sweeps=passes, reach=reach, cold=cold, worst=worst, limited=limited, world_use=world_use, dom=dom)
+    return dict(pairs=out, make=make, use=use, unit_value=unit_value, seller_value=seller_value,
+                adjustments=adjustments, sweeps=passes, reach=reach, cold=cold, worst=worst,
+                limited=limited, world_use=world_use, dom=dom)
 
 
 def pair_plans(rows, K):
@@ -591,6 +618,7 @@ def cold_sweeps(rows, pref, make, use, targets=COLD_TARGETS, cap=COLD_CAP):
 # --------------------------------------------------------------------------------------------------------------- main
 
 def main():
+    global COLD
     ap = argparse.ArgumentParser()
     ap.add_argument('--sources', default='C:/Users/Jerus/Documents/world-sources')
     ap.add_argument('--work', default=None)
@@ -598,7 +626,9 @@ def main():
     ap.add_argument('--no-samples', action='store_true')
     ap.add_argument('--cache', action='store_true', help='development: keep the aggregated BACI in WORK/econ/baci-agg.pkl')
     ap.add_argument('--only', default=None, help='development: comma-separated good keys to solve and write')
+    ap.add_argument('--no-cold', action='store_true', help='omit the plain-Sinkhorn timing report; exact margin/flow proofs still run')
     args = ap.parse_args()
+    COLD = not args.no_cold
     sources = args.sources
     work = args.work or sources + '/work'
     out_dir = work + '/econ'
@@ -680,6 +710,8 @@ def main():
     top20 = set(ranked[:TOP_ECONOMIES])
     log('the %d largest economies: %s' % (TOP_ECONOMIES, ' '.join(common.NATIONS[i - 1] for i in ranked[:TOP_ECONOMIES])))
     order = nearness(cost)
+    log('reported production: FAOSTAT, USGS, EIA')
+    reported, production_maps = production.load(sources, owners, {g['key']: g for g in goods})
 
     only = set(args.only.split(',')) if args.only else None
     results = []
@@ -691,7 +723,7 @@ def main():
         total_v = sum(p[2] for p in pairs)
         kept, nmake, ntop = partner_rule(pairs, top20, order)
         kept_v = sum(p[2] for p in kept)
-        r = solve_good(g, kept, gdp, sea, land)
+        r = solve_good(g, kept, gdp, sea, land, reported.get(g['key']))
         r['kept_share'] = kept_v / total_v
         r['gi'] = gi
         results.append(r)
@@ -734,6 +766,13 @@ def main():
         for name, value, sentence in DIALS:
             f.write('dial\t%s\t%s\t%s\n' % (name, repr(value), sentence))
         f.write('\t'.join(SOURCE_ROW) + '\n')
+        f.write('dial\tSELLER_UNIT_VALUES\t1\tBACI complete export tonnes set each seller base unit value; incomplete or absent quantities use the good world value.\n')
+        f.write('dial\tCRUDE_BARRELS_TONNE\t%s\tCrude and lease condensate conversion, barrels a tonne (estimate).\n' % production.CRUDE_BARRELS_TONNE)
+        f.write('dial\tBARREL_LITRES\t%s\tLitres in a petroleum barrel.\n' % production.BARREL_LITRES)
+        f.write('dial\tCONCENTRATE_COPPER_SHARE\t0.25\tCopper concentrate copper content used to convert USGS contained metal to gross tonnes (estimate).\n')
+        for row in production.SOURCE_ROWS:
+            f.write('\t'.join(row) + '\n')
+    production.audit(out_dir + '/production-audit.tsv', goods, results, reported, production_maps)
     log('wrote goods.tsv, trade.bin (%d bytes), meta-trade.tsv in %s' % (os.path.getsize(out_dir + '/trade.bin'), out_dir))
 
     if not args.no_samples:

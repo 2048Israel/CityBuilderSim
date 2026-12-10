@@ -199,10 +199,13 @@ public final class WorldMarket {
         final Good good;
         final String key, goodClass;
         final int number, n;
-        final double eps, v, unitsPerTonne;
+        final double eps, unitsPerTonne;
+        /** Each maker's base-year US$ a tonne; old files and incomplete export weights use the good's global value. */
+        final double[] v;
         final double[] make, use, ownX, ownPi;
         final int[] sStart, sBuyer, bStart, bMaker;
-        final double[] sX, sPi, bPi;
+        final double[] sX, sPi, bX, bPi;
+        final boolean sellerValues;
         final int[] makers, users;
         final double[] w, s0, d0;
         double sigma = Double.NaN, phi = Double.NaN;
@@ -218,7 +221,8 @@ public final class WorldMarket {
             this.number = number;
             this.n = n;
             this.eps = tg.elasticity();
-            this.v = tg.unitValue();
+            this.v = new double[n];
+            Arrays.fill(v, tg.unitValue());
             this.unitsPerTonne = tg.unitsPerTonne();
             WorldData.Flows f = data.trade(number);
             int k = f.pairs();
@@ -228,6 +232,11 @@ public final class WorldMarket {
             ownPi = new double[n];
             int[] sCount = new int[n + 1], bCount = new int[n + 1];
             boolean[] keep = new boolean[k];
+            sellerValues = data.dials().stream().anyMatch(d -> d.name().equals("SELLER_UNIT_VALUES")
+                    && data.dial(d.name()) == 1);
+            double[] exportValue = new double[n], exportTonnes = new double[n];
+            boolean[] complete = new boolean[n];
+            Arrays.fill(complete, true);
             for (int p = 0; p < k; p++) {
                 int s = f.seller[p] - 1, b = f.buyer[p] - 1;
                 double x = f.flow[p];
@@ -240,7 +249,16 @@ public final class WorldMarket {
                 } else {
                     sCount[s + 1]++;
                     bCount[b + 1]++;
+                    if (sellerValues) {
+                        exportValue[s] += x;
+                        if (f.tonnes[p] > 0 && Double.isFinite(f.tonnes[p])) exportTonnes[s] += f.tonnes[p];
+                        else complete[s] = false;
+                    }
                 }
+            }
+            if (sellerValues) for (int i = 0; i < n; i++) {
+                double value = exportValue[i] * 1000 / exportTonnes[i];
+                if (complete[i] && value > 0 && Double.isFinite(value)) v[i] = value;
             }
             for (int i = 0; i < n; i++) {
                 sCount[i + 1] += sCount[i];
@@ -253,6 +271,7 @@ public final class WorldMarket {
             sX = new double[m];
             sPi = new double[m];
             bMaker = new int[m];
+            bX = new double[m];
             bPi = new double[m];
             int[] sFill = Arrays.copyOf(sCount, n), bFill = Arrays.copyOf(bCount, n);
             for (int p = 0; p < k; p++) {
@@ -264,6 +283,7 @@ public final class WorldMarket {
                 sX[sFill[s]] = f.flow[p];
                 sPi[sFill[s]++] = pi;
                 bMaker[bFill[b]] = s;
+                bX[bFill[b]] = f.flow[p];
                 bPi[bFill[b]++] = pi;
             }
             int nm = 0, nu = 0;
@@ -284,13 +304,27 @@ public final class WorldMarket {
                 if (make[i] > 0) {
                     makers[nm++] = i;
                     w[i] = make[i] / total;
-                    s0[i] = make[i] * 1000 / v;
+                    s0[i] = make[i] * 1000 / v[i];
                 }
                 if (use[i] > 0) {
                     users[nu++] = i;
-                    d0[i] = use[i] * 1000 / v;
+                    // Keep the old file's arithmetic to the bit; new files' buyers receive each seller's own tonnes.
+                    if (!sellerValues) d0[i] = use[i] * 1000 / v[i];
                 }
             }
+            if (sellerValues) for (int p = 0; p < k; p++) if (keep[p]) {
+                d0[f.buyer[p] - 1] += f.flow[p] * 1000 / v[f.seller[p] - 1];
+            }
+        }
+
+        /** Tonnes buyer j receives for one unit of its exact-hat spending factor, at each seller's current mill price. */
+        double received(int j, double[] a, double[] phat, int from) {
+            double tonnes = ownX[j] * a[j] * 1000 / (v[j] * phat[from + j]);
+            for (int q = bStart[j]; q < bStart[j + 1]; q++) {
+                int i = bMaker[q];
+                tonnes += bX[q] * a[i] * 1000 / (v[i] * phat[from + i]);
+            }
+            return tonnes;
         }
 
         /** The good as the file has it, or null when it is not one the market models (a key that is no Good, a unit value or units a tonne that is no number above 0, no maker or no user). */
@@ -675,7 +709,7 @@ public final class WorldMarket {
                 lam[0] = 1;
                 solve(t, gHat, null, true, refLevel[gi], SOLVE_TOL, phat, lam, 0, work);
                 plain[gi] = phat.clone();
-                for (int i = 0; i < n; i++) p[i] = t.v * phat[i];
+                for (int i = 0; i < n; i++) p[i] = t.v[i] * phat[i];
                 fit(t, p);
                 kept[gi] = p.clone();
             }
@@ -709,7 +743,7 @@ public final class WorldMarket {
                     price(gi, slice, flat, cache, hist, REFERENCE_YEAR, true);
                 }
                 System.arraycopy(slice, 0, flat, gi * n, n);
-                for (int i = 0; i < n; i++) p[i] = t.v * slice[i];
+                for (int i = 0; i < n; i++) p[i] = t.v[i] * slice[i];
                 fit(t, p);
                 if (t.fit != Fit.CALIBRATED && t.fit != Fit.NONE && plainPhi[gi] > 0) t.phi = plainPhi[gi];
                 kept[gi] = p.clone();
@@ -848,8 +882,8 @@ public final class WorldMarket {
                 double now = Double.POSITIVE_INFINITY, then = Double.POSITIVE_INFINITY;
                 for (int m : t.makers) {
                     double f = phi * freight[m * n + i];
-                    now = Math.min(now, t.v * flat[at + m] + f);
-                    then = Math.min(then, t.v + f);
+                    now = Math.min(now, t.v[m] * flat[at + m] + f);
+                    then = Math.min(then, t.v[m] + f);
                 }
                 out[i] = now < Double.POSITIVE_INFINITY && then > 0 ? now / then : 1;
             }
@@ -931,7 +965,7 @@ public final class WorldMarket {
          */
         private double off(Traded t, double[] slice, double x, double[] p, double target, Legs legs) {
             double k = exp(x);
-            for (int i = 0; i < n; i++) p[i] = t.v * slice[i] * k;
+            for (int i = 0; i < n; i++) p[i] = t.v[i] * slice[i] * k;
             double[] fl = bandAt(t, p, t.phi, legs);
             if (t.fit == Fit.CALIBRATED) {
                 double f = t.sigma * fl[0] / t.refFloor, ce = t.sigma * fl[1] / t.refCeiling;
@@ -1230,7 +1264,10 @@ public final class WorldMarket {
                 double lp = log(s);
                 double e1 = gHat[j] * exp(-kap * lp);
                 double c = carve == null ? 0 : carve[j];
-                h[j] = c > 0 ? Math.max(e1 - c * exp(-rho * lp), RESOLVE_FLOOR * e1) : e1;
+                // WD1's tonnes are received physical goods, not a buyer's CES composite: remove the delivered
+                // tonnes from bilateral receipts at this iterate's seller prices, keeping the monetary kernel intact.
+                double removal = c > 0 ? t.sellerValues ? c * t.d0[j] / t.received(j, a, phat, 0) : c * exp(-rho * lp) : 0;
+                h[j] = c > 0 ? Math.max(e1 - removal, RESOLVE_FLOOR * e1) : e1;
             }
             // every maker's sales over its supply (in logs), the others' sales held, and the step that clears it
             double fMax = Double.NEGATIVE_INFINITY, fMin = Double.POSITIVE_INFINITY;
@@ -1966,13 +2003,16 @@ public final class WorldMarket {
                 double s = t.ownPi[j] * a[j];
                 for (int q = t.bStart[j]; q < t.bStart[j + 1]; q++) s += t.bPi[q] * a[t.bMaker[q]];
                 phi[j] = s;
-                demand[gi][j] = t.d0[j] * gHat[j] * exp(DEMAND_ELASTICITY / t.eps * log(s));
+                if (!t.sellerValues) demand[gi][j] = t.d0[j] * gHat[j] * exp(DEMAND_ELASTICITY / t.eps * log(s));
             }
             // each supplier's demand-side elasticity, the sum over its markets of the weight of the market in its sales times the elasticity of a CES
             // seller's quantity there, eps + 1 - (eps + 1 - ED) s, s its share of the market's index: the local derivative of its sales
             double kap = (t.eps + 1 - DEMAND_ELASTICITY) / t.eps;
             double[] spending = new double[n];
-            for (int j : t.users) spending[j] = gHat[j] * exp(-kap * log(phi[j]));
+            for (int j : t.users) {
+                spending[j] = gHat[j] * exp(-kap * log(phi[j]));
+                if (t.sellerValues) demand[gi][j] = spending[j] * t.received(j, a, phat, gi * n);
+            }
             for (int k : t.makers) {
                 double num = 0, den = 0;
                 if (t.ownX[k] > 0 && phi[k] > 0) {
@@ -1995,11 +2035,11 @@ public final class WorldMarket {
             boolean made = base.chain.made(gi);
             for (int i : t.makers) {
                 double ph = phat[gi * n + i];
-                price[gi][i] = t.v * ph;
+                price[gi][i] = t.v[i] * ph;
                 if (made) {
                     double sales = t.ownX[i] * spending[i];
                     for (int q = t.sStart[i]; q < t.sStart[i + 1]; q++) sales += t.sX[q] * spending[t.sBuyer[q]];
-                    supply[gi][i] = a[i] * sales * 1000 / (t.v * ph);
+                    supply[gi][i] = a[i] * sales * 1000 / (t.v[i] * ph);
                 } else {
                     supply[gi][i] = t.s0[i] * gHat[i] * lambda[gi] * exp(SUPPLY_ELASTICITY * log(ph));
                 }
@@ -2159,7 +2199,7 @@ public final class WorldMarket {
             heldMove[gi] = base.hold(gi, slice, view, ownLevelTarget(gi), legs);
             System.arraycopy(slice, 0, view, gi * n, n);
             double[] p = price[gi].clone();   // a nation that does not make the good keeps main's 0
-            for (int i : t.makers) p[i] = t.v * slice[i];
+            for (int i : t.makers) p[i] = t.v[i] * slice[i];
             met[gi] = p;
         }
         heldView = view;
@@ -2510,13 +2550,13 @@ public final class WorldMarket {
             growth = new double[n];
             for (int i : t.makers) {
                 double ph = phat[gi * n + i];
-                growth[i] = supply[gi][i] * t.v * ph / 1000 / (t.make[i] * exp((1 + SUPPLY_ELASTICITY) * log(ph)));
+                growth[i] = supply[gi][i] * t.v[i] * ph / 1000 / (t.make[i] * exp((1 + SUPPLY_ELASTICITY) * log(ph)));
             }
         }
         Work w = new Work(n);
         int sweeps = solve(t, gHat, growth, carve, false, 1, RESOLVE_TOL, start, lam1, 0, w);
         double[] p = new double[n];
-        for (int i = 0; i < n; i++) p[i] = t.v * start[i];
+        for (int i = 0; i < n; i++) p[i] = t.v[i] * start[i];
         double[] fc = legs.fc(), fp = legs.fp();
         double[] b = new double[n];
         Arrays.fill(b, Double.POSITIVE_INFINITY);

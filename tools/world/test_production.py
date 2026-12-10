@@ -1,0 +1,102 @@
+"""WD1's caused fixtures: reported makers, missing observations, source units and world totals.
+
+Run python -I tools/world/test_production.py. Tiny provider-shaped archives are
+scratch data, read through the production readers; no external downloads needed.
+"""
+import csv
+import io
+import json
+import math
+import os
+import sys
+import tempfile
+import unittest
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common
+import econ_trade as trade
+import production
+
+
+class ProductionTest(unittest.TestCase):
+    def setUp(self):
+        self.scratch = tempfile.TemporaryDirectory(prefix='wd1-production-')
+        self.root = self.scratch.name
+        self.old_cold = trade.COLD
+        trade.COLD = False
+        self.good = dict(key='GRAINS', traded_share=.2, elasticity=8, units_per_tonne=1000, number='1')
+        self.kept = [(1, 2, 10.0, 10.0), (2, 1, 10.0, 5.0)]
+        self.gdp = [0.] + [1.] * trade.N
+        self.km = [0.] * (trade.N * trade.N)
+
+    def tearDown(self):
+        trade.COLD = self.old_cold
+        self.scratch.cleanup()
+
+    def solve(self, output=None):
+        return trade.solve_good(self.good, self.kept, self.gdp, self.km, self.km, output)
+
+    def test_reported_makers_replace_gdp_and_conserve_money_and_tonnes(self):
+        output = {common.NATIONS[0]: 10000., common.NATIONS[1]: 20000.}
+        r = self.solve(output)
+        for j in (1, 2):
+            self.assertAlmostEqual(r['make'][j] * 1000 / r['seller_value'][j], output[common.NATIONS[j - 1]])
+        self.assertAlmostEqual(sum(r['make']), sum(r['use']))
+        self.assertEqual([(p[0], p[1], p[2], p[3]) for p in r['pairs'] if p[0] != p[1]], self.kept)
+        self.assertEqual(r['adjustments'], {})
+
+    def test_missing_source_keeps_fallback_and_zero_is_not_missing(self):
+        baseline = self.solve()
+        r = self.solve({common.NATIONS[0]: 0.})
+        self.assertEqual(r['make'][2:], baseline['make'][2:])
+        self.assertIn(common.NATIONS[0], r['adjustments'])
+        self.assertGreater(r['make'][1], 0)  # reexports/floor cannot be erased to force agreement
+
+    def test_missing_baci_weight_cannot_price_full_value_over_partial_weight(self):
+        v = trade.seller_values([(1, 2, 1., 1.), (1, 3, 9., math.nan), (2, 3, 2., 1.)], 500.)
+        self.assertEqual(v[1], 500.)
+        self.assertEqual(v[2], 2000.)
+        self.assertEqual(v[3], 500.)
+
+    def test_suppression_and_nonfinite_are_missing_but_zero_is_observed(self):
+        for x in ('W', 'NA', '', None, '-1', 'nan', 'inf'):
+            self.assertIsNone(production.number(x))
+        self.assertEqual(production.number('0'), 0)
+
+    def test_fao_volume_and_parent_country_are_not_double_counted(self):
+        os.mkdir(self.root + '/faostat-wd1')
+        data = io.StringIO()
+        w = csv.writer(data)
+        w.writerow(('Area Code (M49)', 'Area', 'Year', 'Element', 'Item Code', 'Unit', 'Value'))
+        for code, name, val in ((156, 'China; mainland', 90), (159, 'China', 120), (158, 'China; Taiwan Province of', 30), (1, 'World', 120)):
+            w.writerow((code, name, 2024, 'Production', 1868, 'm3', val))
+        with zipfile.ZipFile(self.root + '/faostat-wd1/FO.zip', 'w') as z:
+            z.writestr('Forestry_(Normalized).csv', data.getvalue())
+        out = production.fao(self.root, 'FO', [dict(source='FO', good='SAWLOGS', selector='1868')],
+                             {156: 'CHN', 158: 'TWN'}, {'SAWLOGS': dict(units_per_tonne=1 / .9)})['SAWLOGS']
+        self.assertAlmostEqual(out['WORLD'], 108)
+        self.assertAlmostEqual(out['CHN'] + out['TWN'], out['WORLD'])
+
+    def test_eia_same_year_difference_and_leap_year_barrels(self):
+        os.mkdir(self.root + '/eia-wd1')
+        rows = []
+        for n, geo in (('WORL', 'WLD'), ('USA', 'USA')):
+            for selector, values in (('7-1-MT', [['2024', 10], ['2023', 7]]),
+                                     ('130-1-MT', [['2023', 2]]),
+                                     ('57-1-TBPD', [['2024', 7.33]])):
+                p, a, u = selector.split('-')
+                rows.append(dict(series_id=f'INTL.{p}-{a}-{n}-{u}.A', geography=geo, data=values))
+        with zipfile.ZipFile(self.root + '/eia-wd1/INTL.zip', 'w') as z:
+            z.writestr('INTL.txt', '\n'.join(json.dumps(r) for r in rows))
+        maps = [dict(source='EIA', good='THERMAL_COAL', selector='7-1-MT,130-1-MT', factor='difference'),
+                dict(source='EIA', good='CRUDE', selector='57-1-TBPD', factor='barrels')]
+        out, years = production.eia(self.root, maps, {})
+        self.assertEqual(years['THERMAL_COAL'], 2023)
+        self.assertEqual(out['THERMAL_COAL'], {})  # a stale year cannot masquerade as base-year output
+        self.assertAlmostEqual(out['CRUDE']['WORLD'], 366000)
+        self.assertEqual(out['CRUDE']['WORLD'], out['CRUDE']['USA'])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

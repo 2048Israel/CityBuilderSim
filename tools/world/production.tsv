@@ -1,0 +1,33 @@
+# WD1: disjoint source baskets; output is converted to physical tonnes before trade valuation.
+# Factor converts the source unit to tonnes. Forestry m3 uses goods.tsv's units_per_tonne.
+source	good	selector	factor	note
+QCL	GRAINS	1717	1	Cereals primary, including paddy rice; grain-equivalent proxy for cereals and flour.
+QCL	CROPS	236,242,249,254,260,265,267,270,275,277,280,289,292,296,299,305,310,333,336,339,656,661,667	1	Oilseed and stimulant primary crops; unprocessed mass, excludes sugar cane and beet rather than calling them raw sugar.
+QCL	DAIRY_EGGS	1780,1783	1	Milk Total plus Eggs Primary (tonnes); raw milk equivalent, excludes derivative cheese/butter to avoid double counting.
+QCL	VEGETABLES	1735,1720,1726	1	Vegetables Primary, Roots and Tubers Total and Pulses Total; disjoint primary baskets.
+QCL	FRUIT	1738,1729	1	Fruit Primary plus Treenuts Total; excludes individual fruit already in aggregates.
+QCL	MEAT	1765	1	Meat Total; excludes individual meats already in aggregate, offal is outside this production proxy.
+FO	SAWLOGS	1868	volume	Sawlogs and veneer logs; m3 converted by the game's wood density.
+FO	PULPWOOD	2038	volume	Pulpwood round and split, production; no parent industrial-roundwood aggregate.
+FO	LUMBER	1872	volume	Sawnwood; no coniferous/non-coniferous children added again.
+FO	PANELS	1873,1634	volume	Wood-based panels plus veneer sheets (veneer is outside the panel aggregate).
+FO	RESIDUES	1695	volume	Wood chips, particles and residues aggregate only.
+FO	PULP	1875	1	Wood pulp aggregate; includes its chemical/mechanical children once.
+FO	PAPER	1876	1	Paper and paperboard aggregate only.
+FO	WOOD_PELLETS	1696	1	Wood pellets, briquettes and other agglomerates aggregate.
+USGS	IRON	Iron Ore|Mine production, usable ore	1	Usable ore, not contained iron; includes ore later pelletised, pellets retain fallback as no separate world series.
+USGS	STEEL	Iron and Steel|Raw steel	1	Raw steel equivalent, excluding pig iron input to avoid within-good double counting.
+USGS	PIG_IRON	Iron and Steel|Pig iron	1	Pig iron; direct-reduced iron outside this proxy.
+USGS	COPPER_CONC	Copper|Mine production, recoverable copper content	4	Contained copper converted to gross concentrate at assumed 25% copper (game estimate); not ore tonnage.
+USGS	COPPER	Copper|Refinery production, copper	1	Refined copper, excludes mine copper and intermediate anodes.
+USGS	CEMENT	Cement|Cement production, estimated	1	Cement production; excludes clinker capacity rows.
+USGS	LIME	Lime|Plant production, lime	1	Plant production of lime.
+EIA	CRUDE	57-1-TBPD	barrels	Crude including lease condensate; thousand barrels/day converted at 158.987294928 litres/barrel and estimated 7.33 barrels/tonne.
+EIA	COKING_COAL	130-1-MT	1000	Metallurgical coal, not metallurgical coke.
+EIA	THERMAL_COAL	7-1-MT,130-1-MT	difference	Total coal less metallurgical coal, same country/year; both 1000 metric tonnes, excludes coke.
+EIA	MET_COKE	21-1-MT	1000	Metallurgical coke production, excludes petroleum coke.
+EIA	LPG	67-1-TBPD	barrels	LPG product production only, excludes ethane and natural-gas liquids aggregate.
+EIA	PETROL	62-1-TBPD	barrels	Motor gasoline production.
+EIA	JET	63-1-TBPD	barrels	Jet fuel production, not non-jet kerosene.
+EIA	DIESEL	65-1-TBPD	barrels	Distillate fuel oil production proxy.
+EIA	FUEL_OIL	66-1-TBPD	barrels	Residual fuel oil production.

@@ -256,6 +256,7 @@ public class WorldMarketCheck {
         Scope fx = new Scope("fixture", fixture, WorldMarket.Base.of(fixture), (System.nanoTime() - t0) / 1e6);
         sections(fx);
         theRecipeTable();
+        theSellerValues(bytes);
 
         out.println("--- the full file, when it is named ---");
         if (named != null && !named.isBlank() && !fullThere) {
@@ -326,6 +327,156 @@ public class WorldMarketCheck {
         theGuard(sc);
         theCopperCharge(sc);
         theManufacturesHeld(sc);
+    }
+
+    /** Three exporters with at least two positive BACI pairs: the last one's partial weight must not price its full exports. */
+    static int[] sellerExporters(WorldData.Flows f, int n) {
+        int[] counts = new int[n], picked = new int[3];
+        for (int p = 0; p < f.pairs(); p++) if (f.seller[p] != f.buyer[p] && f.flow[p] > 0) counts[f.seller[p] - 1]++;
+        int at = 0;
+        for (int i = 0; i < n && at < picked.length; i++) if (counts[i] >= 2) picked[at++] = i;
+        if (at != picked.length) throw new IllegalStateException("seller-values fixture needs three exporters with two pairs");
+        return picked;
+    }
+
+    /** A private in-memory copy: uniform export unit values except two deliberately different crude makers and one incomplete maker. */
+    static WorldData sellerValuesFixture(byte[] bytes, boolean enabled) throws Exception {
+        WorldData data = WorldData.of(bytes);
+        boolean flag = false;
+        for (String[] row : data.metaRows()) if (row[0].equals("dial") && row[1].equals("SELLER_UNIT_VALUES")) {
+            if (enabled) row[2] = "1";
+            else row[1] = "SELLER_UNIT_VALUES_DISABLED";
+            flag = true;
+        }
+        if (enabled && !flag) {
+            // This copy needs no citations check; borrow one source row to exercise the real metadata accessor, with no file writes.
+            for (String[] row : data.metaRows()) if (row[0].equals("source")) {
+                row[0] = "dial"; row[1] = "SELLER_UNIT_VALUES"; row[2] = "1"; flag = true; break;
+            }
+            if (!flag) throw new IllegalStateException("seller-values fixture needs a metadata source row");
+        }
+        for (int g = 1; g <= data.goodCount(); g++) {
+            WorldData.Flows f = data.trade(g);
+            double value = data.good(g).unitValue();
+            int[] picked = data.good(g).key().equals(Good.CRUDE.name()) ? sellerExporters(f, data.nationCount()) : null;
+            boolean missing = false;
+            for (int p = 0; p < f.pairs(); p++) {
+                if (f.seller[p] == f.buyer[p]) {
+                    f.tonnes[p] = 1e30; // Domestic source tonnes must not contaminate BACI export prices.
+                    continue;
+                }
+                int seller = f.seller[p] - 1;
+                double sellerValue = picked == null ? value : seller == picked[0] ? value * .8 : seller == picked[1] ? value * 1.2 : value;
+                f.tonnes[p] = f.flow[p] * 1000 / sellerValue;
+                if (picked != null && seller == picked[2] && !missing) { f.tonnes[p] = Double.NaN; missing = true; }
+            }
+        }
+        return data;
+    }
+
+    /** Physical receipts recomputed independently from the file's monetary pairs at each seller's current mill price. */
+    static double[] receivedTonnes(WorldData data, WorldMarket.Traded t, double[] phat, double[] growth) {
+        WorldData.Flows f = data.trade(t.number);
+        double[] phi = new double[t.n], received = new double[t.n];
+        for (int p = 0; p < f.pairs(); p++) {
+            int s = f.seller[p] - 1, b = f.buyer[p] - 1;
+            phi[b] += f.flow[p] / t.use[b] * Math.pow(phat[s], -t.eps);
+        }
+        double kap = (t.eps + 1 - WorldMarket.DEMAND_ELASTICITY) / t.eps;
+        for (int p = 0; p < f.pairs(); p++) {
+            int s = f.seller[p] - 1, b = f.buyer[p] - 1;
+            double spending = growth[b] * Math.pow(phi[b], -kap);
+            received[b] += f.flow[p] * Math.pow(phat[s], -t.eps) * spending * 1000 / (t.v[s] * phat[s]);
+        }
+        return received;
+    }
+
+    /** WD1 / WN3-D: source tonnes cause two maker prices, an incomplete export basket falls back, and the resulting calibrated market obeys its laws. */
+    static void theSellerValues(byte[] bytes) throws Exception {
+        out.println("--- seller base prices from complete BACI export weights (WD1 / WN3-D) ---");
+        try (WorldData data = sellerValuesFixture(bytes, true); WorldData old = sellerValuesFixture(bytes, false)) {
+            int number = 0;
+            for (int g = 1; g <= data.goodCount(); g++) if (data.good(g).key().equals(Good.CRUDE.name())) number = g;
+            WorldData.Flows f = data.trade(number);
+            int n = data.nationCount();
+            int[] picked = sellerExporters(f, n);
+            double global = data.good(number).unitValue();
+            WorldMarket.Traded t = WorldMarket.Traded.of(data, number, n), legacy = WorldMarket.Traded.of(old, number, n);
+            assertTrue("the fixture causes two different complete seller unit values", near(t.v[picked[0]], global * .8, ARITHMETIC)
+                    && near(t.v[picked[1]], global * 1.2, ARITHMETIC) && t.v[picked[0]] != t.v[picked[1]]);
+            assertTrue("one missing export weight falls back to the global good value, ignoring domestic source tonnes", same(t.v[picked[2]], global));
+            boolean historical = true;
+            for (int i = 0; i < n; i++) historical &= same(legacy.v[i], global) && same(legacy.s0[i], legacy.make[i] * 1000 / global)
+                    && same(legacy.d0[i], legacy.use[i] * 1000 / global);
+            assertTrue("a file without SELLER_UNIT_VALUES keeps every historical base price and quantity to the bit", historical);
+            double[] supplied = new double[n], bought = new double[n];
+            for (int p = 0; p < f.pairs(); p++) {
+                int s = f.seller[p] - 1, b = f.buyer[p] - 1;
+                double tonnes = f.flow[p] * 1000 / t.v[s];
+                supplied[s] += tonnes;
+                bought[b] += tonnes;
+            }
+            boolean physical = true;
+            double supply = 0, demand = 0;
+            for (int i = 0; i < n; i++) {
+                physical &= near(t.s0[i], supplied[i], ARITHMETIC) && near(t.d0[i], bought[i], ARITHMETIC);
+                supply += t.s0[i]; demand += t.d0[i];
+            }
+            assertTrue("base supply and buyers' tonnes reproduce all monetary pairs at their sellers' prices and conserve world tonnes", physical && near(supply, demand, ARITHMETIC));
+            double[] ph = new double[n], growth = new double[n], lambda = {1};
+            Arrays.fill(ph, 1); Arrays.fill(growth, 1);
+            WorldMarket.solve(t, growth, null, true, 1, WorldMarket.SOLVE_TOL, ph, lambda, 0, new WorldMarket.Work(n));
+            boolean baseFlows = same(lambda[0], 1);
+            for (int i : t.makers) baseFlows &= same(ph[i], 1);
+            assertTrue("distinct seller prices leave the exact-hat base solution at one, reproducing every base monetary flow", baseFlows);
+            WorldMarket.Base base = WorldMarket.Base.of(data);
+            WorldMarket market = new WorldMarket(base, new Nations(data, Nations.Path.HISTORICAL, BASE_SEED));
+            market.solveYear(WorldMarket.REFERENCE_YEAR);
+            int gi = market.indexOf(Good.CRUDE);
+            assertTrue("the seller-price fixture builds a priced reference market", base.fit(Good.CRUDE) != WorldMarket.Fit.NONE);
+            assertTrue("its calibrated root still clears every maker and its reference band is anchored", residual(data, market, Good.CRUDE)[0] <= WorldMarket.SOLVE_TOL
+                    && Math.abs(Math.log(anchorRead(market, gi))) <= ANCHOR_CHECK_TOL);
+            Tally received = new Tally(), conserved = new Tally();
+            for (int year : new int[] {WorldData.FILE_FIRST_YEAR, WorldMarket.REFERENCE_YEAR, WorldMarket.REFERENCE_YEAR + 15}) {
+                market.solveYear(year);
+                for (Good g : base.goods()) {
+                    int index = market.indexOf(g);
+                    WorldMarket.Traded good = base.traded[index];
+                    double[] want = receivedTonnes(data, good, market.phat(index), market.gHat());
+                    double boughtTotal = 0, madeTotal = 0;
+                    for (int i = 0; i < n; i++) {
+                        int nation = i;
+                        received.see(near(market.demand(index, i + 1), want[i], ARITHMETIC),
+                                () -> g + " " + year + " " + data.nation(nation + 1).iso3() + ": demand differs from monetary-pair tonnes");
+                        boughtTotal += market.demand(index, i + 1);
+                        madeTotal += market.supply(index)[i];
+                    }
+                    double suppliedTotal = madeTotal, receivedTotal = boughtTotal;
+                    conserved.see(near(suppliedTotal, receivedTotal, WorldMarket.SOLVE_TOL),
+                            () -> g + " " + year + ": supply " + suppliedTotal + ", receipts " + receivedTotal);
+                }
+            }
+            tally("every buyer's physical demand is its monetary bilateral purchases divided by current seller prices, at three years", received);
+            tally("world physical receipts equal makers' supply to SOLVE_TOL, every good at three years", conserved);
+            t = base.traded[gi];
+            double[] carvedPrices = market.phat(gi), carvedScale = {market.lambda(gi)}, carve = new double[n];
+            int buyer = t.users[0];
+            double delivered = market.demand(gi, buyer + 1) * SHARES[3];
+            carve[buyer] = delivered / t.d0[buyer];
+            WorldMarket.solve(t, market.gHat(), carve, false, 1, WorldMarket.RESOLVE_TOL, carvedPrices, carvedScale, 0, new WorldMarket.Work(n));
+            double[] uncarvedReceipts = receivedTonnes(data, t, carvedPrices, market.gHat());
+            double carvedSupply = 0, carvedDemand = -delivered;
+            for (int i = 0; i < n; i++) {
+                carvedSupply += t.s0[i] * market.gHat()[i] * carvedScale[0] * Math.pow(carvedPrices[i], WorldMarket.SUPPLY_ELASTICITY);
+                carvedDemand += uncarvedReceipts[i];
+            }
+            assertTrue("the city's re-solve removes its delivered physical tonnes and still conserves world tonnes to RESOLVE_TOL",
+                    uncarvedReceipts[buyer] > delivered && near(carvedSupply, carvedDemand, WorldMarket.RESOLVE_TOL));
+            WorldMarket restored = new WorldMarket(base, new Nations(data, Nations.Path.HISTORICAL, BASE_SEED));
+            boolean saved = restored.restore(market.solvedYear(), market.savedPrices(), market.savedScales());
+            for (Good g : base.goods()) saved &= same(market.band(g, 0, 0), restored.band(g, 0, 0));
+            assertTrue("seller-price save restoration reproduces every solved band to the bit", saved);
+        }
     }
 
     /* =====================================================================
@@ -411,8 +562,8 @@ public class WorldMarketCheck {
             double now = Double.POSITIVE_INFINITY, then = Double.POSITIVE_INFINITY;
             for (int k : t.makers) {
                 double f = phi * base.freight[k * n + i];
-                now = Math.min(now, t.v * ph[k] + f);
-                then = Math.min(then, t.v + f);
+                now = Math.min(now, t.v[k] * ph[k] + f);
+                then = Math.min(then, t.v[k] + f);
             }
             cost[i] = now < Double.POSITIVE_INFINITY && then > 0 ? now / then : 1;
         }
@@ -448,7 +599,7 @@ public class WorldMarketCheck {
         WorldMarket.Base base = m.base();
         WorldMarket.Traded t = base.traded[gi];
         double[] ph = m.phat(gi), p = new double[ph.length];
-        for (int i = 0; i < p.length; i++) p[i] = t.v * ph[i];
+        for (int i = 0; i < p.length; i++) p[i] = t.v[i] * ph[i];
         double[] fl = base.referenceBand(t, p, t.phi);
         if (t.fit == WorldMarket.Fit.CALIBRATED) {
             double f = t.sigma * fl[0] / t.refFloor, c = t.sigma * fl[1] / t.refCeiling;
@@ -525,7 +676,7 @@ public class WorldMarketCheck {
                         }
                         double[] sup = m.supply(gi), sl = sales(sc.data, t, ph, gh);
                         double worst = 0;
-                        for (int i : t.makers) worst = Math.max(worst, Math.abs(sl[i] * 1000 / (t.v * ph[i]) / sup[i] - 1));
+                        for (int i : t.makers) worst = Math.max(worst, Math.abs(sl[i] * 1000 / (t.v[i] * ph[i]) / sup[i] - 1));
                         double clears = worst;
                         supplyMiss.see(clears, where);
                         clearing.see(clears <= tol, () -> where.get() + ": its makers' supply is off their sales at its price by " + clears);
@@ -627,7 +778,9 @@ public class WorldMarketCheck {
             WorldMarket.Traded t = base.traded[gi];
             double part = g == Good.COPPER_CONC ? 1 : WorldMarket.REFINING_PART;
             double literalCharge = part * WorldMarket.CHARGE_LITERAL * base.refCopper, yearCharge = m.charge(g), diff = yearCharge - literalCharge;
-            double room = base.sigma(g) * t.v * Math.abs(diff);
+            double value = 0;
+            for (int i : t.makers) value = Math.max(value, t.v[i]);
+            double room = base.sigma(g) * value * Math.abs(diff);
             double[] b = m.band(g, 0, 0), lit = {g.worldExportPrice(), g.worldImportPrice()};
             String[] side = {"floor", "ceiling"};
             double[] share = new double[2];
