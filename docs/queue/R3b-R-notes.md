@@ -432,6 +432,143 @@ an unrequested laptop fallback; it does not change repository tools or
 the remote build. The sole helper reads progress and scores, starting no
 JVM or competing box job.
 
+## Ensemble attempt: box transport interruption
+
+The authorized run started at 06:42:31 on pushed merge snapshot
+**33b6113fc9e45d18d2e411c384a453c41ddea153**, main **1c938305f** included.
+Owned local Bash PID 407519, launch `target/R3b-R-ensemble.log`.
+Read-only preflight showed the box answering with no job, check or
+reservation; source/host startup was then verified. It ran eight cities
+at once on `jerus@192.168.0.16`, JDK 21.0.13, using
+`/home/jerus/cbs/main/data/earth-2.bin` and `world-1.bin`. No laptop
+fallback occurred. Its exact retained remote directory is
+`/home/jerus/cbs/tools/33b6113fc9e45d18d2e411c384a453c41ddea153/target/ensemble/R3b-R`.
+
+At 06:56:56 a read-only progress check confirmed **14/80 DONE, 0 NO DONE**,
+all 14 completed AUTO2 cities at 2400/2400. This is the last verified count,
+not an all-80 or M1/F1 claim. The client then ended exit 1, before transfer
+or scoring, with `Connection reset by peer` and `gave no exit`. The helper's
+07:04 diagnostic SSH timed out on port 22. There is no score, baseline or
+summary copied locally, and remote live-process state is unobservable
+while the host is unreachable. The normal dead-caller TERM handling is
+present in the runner, but remote quiescence has not been verified.
+
+★ Preserve the same HEAD and label for resume: the box's directory is
+keyed by source commit. Once access returns, verify this owned run stopped
+and its snapshot/data stayed unchanged, then resume `R3b-R` with RESUME=1
+to keep valid CSV/time pairs. Do not start a competing label, change the
+model, run the 80 on the laptop, or claim a model/scoring failure from this
+transport exit. The orchestrator was sent the real block with the exact
+evidence and recovery path. All owned local launcher/helper/read processes
+ended; the remote state remains explicitly unknown. Dry-run scheduling
+waits for the actual completed-80 verdict.
+
+## Ensemble resume: original snapshot retained
+
+The orchestrator confirmed the box rebooted at 10:13, ending the old run,
+and authorized resume at 13:38 after the intervening gates finished. Resume
+started with owned Bash PID 505301, the same **33b6113fc** snapshot, label
+`R3b-R`, `RESUME=1`, data and `docs/ensemble/0.9.307.md` comparison. The
+interrupted launch log is retained as
+`target/R3b-R-ensemble-attempt1-disconnect.log`; the resumed launch uses
+`target/R3b-R-ensemble.log`.
+
+The helper verified at 13:46 that the runner kept its first snapshot and
+skipped **16 AUTO2 CSV/time paths**, leaving **64/80** to run,
+eight at a time. The reboot left NUL padding in `progress.txt`, whose last
+readable count was only 14: completed CSV/time pairs and the final score,
+not that interrupted progress file alone, establish completion. Snapshot
+version 0.9.311, JDK 21.0.13 and both box data paths were unchanged. No
+laptop fallback occurred. Main's subsequent 0.9.312 SSP1 changes are suite
+and tools only; the orchestrator explicitly accepted this model snapshot
+for the 80 and requires main merged before the dry run.
+
+At 13:57 the helper checked the actual files: **46 nonempty CSV/time
+pairs**, 14 AUTO2, 16 ZERO_SLACK and 16 ZERO_HOT, with SHOCK running and no
+NO DONE or obvious fatal matches. AUTO2 seeds **12 and 15** had been skipped
+because the runner tests time-file existence, but both time files were
+empty after the reboot. Their CSVs stopped at months 2386 and 2306. Thus
+the startup's 16 skipped paths were only 14 valid completed pairs; the
+earlier progress count was accurate for those complete cities.
+
+★ Treat these as incomplete artifacts, not a model verdict. After the
+current runner ends and is quiescent, preserve the two damaged results,
+invalidate only their completion markers, and resume the same label,
+snapshot and data for those two cities. Accept the score only after all
+80 actual results are complete; keep the interrupted evidence.
+
+The first resumed pass finished the other 64 cities, then its scorer
+returned **exit 4**, 22/26 active criteria and 9/10 hard criteria passing.
+AUTO2 M1 read `0 failed (2 unread)` because the two damaged final rows had
+only 29/30 fields instead of 81, omitting `audit_ok`; this was incomplete
+data, not a money-conservation failure. AUTO2 F1 and every other policy's
+M1/F1 passed. The helper audited every CSV's field widths, month continuity,
+endpoint and matching four-field time record: precisely 78 were valid.
+Expected endpoints are AUTO2 2400, ZERO_SLACK 2040, ZERO_HOT 402, SHOCK 840
+and HIGH 720. The runner's `-f` completion test had counted the two empty
+time markers as completed; the final endpoint audit remains required.
+
+At 14:05 the helper verified no owned remote serve/ensemble/JVM processes
+remained. The parent also checked the recorded remote parents had gone,
+then preserved the two CSVs, sidecars, logs, snapshot, progress file and
+empty markers under the run's `recovery-before-AUTO2-12-15/`. Only those
+two empty time markers were moved out of `times/`. Local provisional score,
+baseline, summary, snapshot and times are retained under
+`target/R3b-R-ensemble-provisional-score/`, with launch evidence at
+`target/R3b-R-ensemble-attempt2-incomplete.log`.
+
+The same `R3b-R` label resumed again on **33b6113fc**, all original seeds,
+policies and data, owned Bash PID 507640 (59.86% laptop committed at launch).
+This completes the same 80 after a reboot; it changes neither the model
+nor scorer and starts no control ensemble or laptop JVM.
+
+## Final ensemble: 80 complete, hard criteria green
+
+The recovery finished **exit 0** at 14:13. The helper independently audited
+all **80/80** final CSVs: 16 per policy, continuous integer months from 2
+through each policy's endpoint, 81 fields in every row, no NULs or gaps,
+and a matching nonempty positive four-field time record. `times.txt` has
+80 rows; final progress is 80 DONE / 0 NO DONE. Both repaired AUTO2 cities
+reach month 2400. At 14:19 the exact remote run had no remaining owned
+serve, ensemble or JVM processes; the helper's read processes also ended.
+
+The final score is **24/26 active criteria**, against **23/26** in
+`docs/ensemble/0.9.307.md`; **10/10 hard criteria pass on both**. In each
+of AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK and HIGH, M1 is **0 failures, 0 unread**
+and F1 is **0/16 findings**. No missing or short runs remain. One criterion
+is retired and none is vacuous. AUTO2 takeoffs remain 16/16. The only changed
+informative verdict is **SHOCK T2 FAIL to PASS**. AUTO2 A2 still fails
+(longest high-inflation spell median 19 months, range 12–43), and HIGH R2
+still fails (unemployment difference median 0.26 percentage points, range
+−0.72 to 3.84). These retain their informational scores under EI1.
+
+| Policy | R3b-R final population median | 0.9.307 median | Ratio |
+|---|---:|---:|---:|
+| AUTO2 | 4,946,555 | 4,401,560 | 1.123819 |
+| ZERO_SLACK | 2,951,035.5 | 2,692,049 | 1.096204 |
+| ZERO_HOT | 5,961.5 | 6,036.5 | 0.987576 |
+| SHOCK | 70,276 | 41,407.5 | 1.697180 |
+| HIGH | 25,166.5 | 21,759 | 1.156602 |
+
+★ No population control or mechanism hunt is warranted: AUTO2 does not
+lag; ZERO_HOT's 1.24% fall is small beside the baseline history (medians
+4,001.5–6,601). The helper read the lag guidance and 13 latest baseline
+histories before this call. No extra ensemble or selected-seed experiment
+was run.
+
+The committed baseline is `docs/ensemble/R3b-R.md`, the final generated
+baseline with only its heading and introductory model version changed to
+the publisher's `{next}` token. Its snapshot remains **33b6113fc**, main
+**1c938305f** included, reviewed source **26abfd49b**, label `R3b-R`, and
+the original snapshot time 2026-12-10T10:42Z. It names gatebox, JDK 21.0.13
+LTS, and `-Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin
+-Dcbs.world=/home/jerus/cbs/main/data/world-1.bin`. It compares with
+`docs/ensemble/0.9.307.md`. Final outputs are retained under
+`target/ensemble/R3b-R/`: `score.md`, `baseline.md`, `summary.json`, all
+CSVs/logs/time records, and the preserved reboot evidence. The root launch
+is `target/R3b-R-ensemble.log`; the provisional score and interrupted launch
+logs remain separate as recorded above. This retires the owed ensemble.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research

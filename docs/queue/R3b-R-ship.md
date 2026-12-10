@@ -11,5 +11,5 @@ qualified buyers through share issues and retained profits, proving both
 reserve protection and actual buybacks from extra cash. Its old six-months
 of costs known red is retired, with its derived exit and failed tally.
 Versioned: the existing share valuation shows the revised spare money.
-The per-fill correction moves the default traces; an ensemble is owed.
+The 80-city ensemble passes M1/F1 against 0.9.307 (24/26 active criteria).
 ## known-reds
