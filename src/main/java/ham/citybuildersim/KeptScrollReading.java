@@ -25,9 +25,10 @@ public final class KeptScrollReading {
         height = content == null ? 0 : content.getLayoutBounds().getHeight();
         window = pane == null ? 0 : pane.getViewportBounds().getHeight();
         List<Word> all = words(content);
+        java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+        for (Word word : all) if (word.y >= px && word.y <= px + window) counts.merge(word.text, 1, Integer::sum);
         marks = all.stream().filter(w -> w.y >= px && w.y <= px + window)
-                .filter(w -> all.stream().filter(v -> v.text.equals(w.text)
-                        && v.y >= px && v.y <= px + window).count() == 1)
+                .filter(w -> counts.get(w.text) == 1)
                 .sorted(Comparator.comparingDouble(Word::y)).limit(8).toList();
     }
 

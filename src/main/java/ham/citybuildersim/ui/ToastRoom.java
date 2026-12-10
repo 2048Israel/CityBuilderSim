@@ -126,12 +126,13 @@ public final class ToastRoom {
         double w = width > 0 ? width : -1;
         double offset = scroller.getVvalue() * Math.max(0, page.prefHeight(w) - view);
 
+        double delta = want - room;
         room = want;
         boolean foot = scroller.getVvalue() >= scroller.getVmax() - Kept.AT_END;
         Runnable give = () -> page.setPadding(new Insets(base.getTop(), base.getRight(), base.getBottom() + room, base.getLeft()));
         boolean held = false;
         if (rebuilding.getAsBoolean()) give.run();
-        else held = Kept.Places.across(scroller, give);
+        else held = Kept.Places.clearance(scroller, delta, give);
 
         if (view <= 0) return;   // nothing laid out yet: there is no place to keep
         double span = page.prefHeight(w) - view;

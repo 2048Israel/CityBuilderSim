@@ -22,8 +22,32 @@ public final class KeptAnchorBench {
         }
         fixture(results, .5, false, true, false);
         fixture(results, 1, true, false, true);
+        duplicateArrives(results);
         Kept.Places.letGo();
         return results;
+    }
+
+    private static void duplicateArrives(List<Result> results) {
+        VBox content = new VBox();
+        for (int i = 0; i < 24; i++) content.getChildren().add(row("Stable row " + i));
+        ScrollPane pane = new ScrollPane(content);
+        StackPane root = new StackPane(pane);
+        new Scene(root, 400, 160);
+        settle(root);
+        pane.setVvalue(.5);
+        settle(root);
+        int first = (int) Math.ceil(px(pane) / ROW);
+        String repeated = ((Label) content.getChildren().get(first)).getText();
+        double before = px(pane);
+        Kept.Places hold = Kept.Places.of(pane, null);
+        // Growth below the window leaves its words still. A later duplicate now lies one row
+        // closer to the foot: nearest zero growth would mistake it for the unmoved first mark.
+        content.getChildren().add(row("New row below"));
+        ((Label) content.getChildren().get(first + 1)).setText(repeated);
+        hold.hold(pane.getScene());
+        settle(root);
+        results.add(new Result("newly repeated first mark is skipped after layout", Math.abs(px(pane) - before) < .5));
+        Kept.Places.letGo();
     }
 
     private static Label row(String text) {

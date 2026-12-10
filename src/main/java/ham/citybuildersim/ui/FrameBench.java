@@ -223,6 +223,15 @@ public final class FrameBench {
         });
     }
 
+    /** Independent word-position oracle for a real month, whose alerts may also change (KAN1). */
+    public ham.citybuildersim.KeptScrollReading scrollReading() throws Exception {
+        return read(() -> ham.citybuildersim.KeptScrollReading.take(ui.frame.scroller()));
+    }
+
+    public boolean holdsWords(ham.citybuildersim.KeptScrollReading before, double tolerance) throws Exception {
+        return read(() -> before.lost(ui.frame.scroller(), tolerance) == null);
+    }
+
     /**
      * The first words in the page's window, at or under its top, and the page's height under them, px (GSS1: a place at the
      * foot follows what grows under the words at the window's top, Kept.Places); null with no page or no words in view.
@@ -241,7 +250,7 @@ public final class FrameBench {
                 double y = (Double) w[1];
                 if (candidates.stream().filter(v -> v[0].equals(w[0])
                         && (Double) v[1] >= top - 0.5 && (Double) v[1] <= bottom).count() != 1) continue;
-                if (y >= top - 0.5 && y < at) { at = y; words = (String) w[0]; }
+                if (y >= top - 0.5 && y <= bottom && y < at) { at = y; words = (String) w[0]; }
             }
             return words == null ? null : new Object[] {words, content.getLayoutBounds().getMaxY() - at};
         });

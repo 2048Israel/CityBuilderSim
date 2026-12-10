@@ -2391,7 +2391,13 @@ public class KeptCheck {
                     bench.drawKept(page);
                     bench.passes();
                     var scroll = bench.shownScroller();
-                    var root = footTravel(scroll, 420);
+                    var oldScene = scroll.getScene();
+                    var root = oldScene.getRoot();
+                    oldScene.setRoot(new javafx.scene.Group());
+                    var scene = new javafx.scene.Scene(root, 1456, 900);
+                    scene.getStylesheets().setAll(oldScene.getStylesheets());
+                    footSettle(root);
+                    if (farthest(scroll) <= 0) throw new IllegalStateException("KAN1 picture page must scroll");
                     scroll.setVvalue(place);
                     footSettle(root);
                     String name = (government ? "spending" : "lending") + (place == 1 ? "-foot" : "-middle");
@@ -13965,8 +13971,14 @@ public class KeptCheck {
             System.exit(0);
         }
         if (System.getProperty("keptcheck.kan1Pictures") != null) {
-            kan1Pictures(System.getProperty("keptcheck.kan1Pictures"));
-            Platform.exit();
+            try {
+                kan1Pictures(System.getProperty("keptcheck.kan1Pictures"));
+            } catch (Throwable failure) {
+                failure.printStackTrace();
+                fails++;
+            } finally {
+                Platform.exit();
+            }
             System.exit(fails);
         }
         if (Boolean.getBoolean("keptcheck.gss1Only")) {

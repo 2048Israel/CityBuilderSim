@@ -978,6 +978,8 @@ final class HistoryScreen implements TimeChart.Source {
         // bound to them is bound once - to the frame and the body they read - and again only if those
         // are not the ones it was bound to, never added on top month after month.
         javafx.scene.control.ScrollPane scroller = ui.scrolled(body, FRAME_CHROME, true);
+        // The hard-times and decisions logs share this page's scroller.
+        Kept.followEnd(scroller);
         if (scroller.getProperties().get(BOUND_TO_FRAME) != frame) {
             scroller.prefHeightProperty().unbind();
             scroller.prefHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(

@@ -1128,8 +1128,7 @@ public final class Kept {
     static void followEnd(ScrollPane log) { log.getProperties().put("kept.followEnd", Boolean.TRUE); }
 
     /**
-     * The places of the scrollers on a page, taken in pixels before a kept draw and put back as the draw's new content is
-     * laid out.
+     * The words in view before a kept draw, held as the draw's new content is laid out.
      *
      * <p>WHY (UX2, 2026-11-29, F3). A kept draw left each scroller's vvalue alone, and a vvalue is a fraction of how far
      * the page can travel. The ScrollPane's skin turns it back into pixels only when its content's height changes, and
@@ -1246,7 +1245,9 @@ public final class Kept {
             Integer[] order = new Integer[w.size()];
             for (int i = 0; i < order.length; i++) order[i] = i;
             java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(t::get));
-            order = java.util.Arrays.stream(order).filter(i -> java.util.Collections.frequency(w, w.get(i)) == 1).toArray(Integer[]::new);
+            Map<String, Integer> counts = new HashMap<>();
+            for (String text : w) counts.merge(text, 1, Integer::sum);
+            order = java.util.Arrays.stream(order).filter(i -> counts.get(w.get(i)) == 1).toArray(Integer[]::new);
             int n = Math.min(MARKS, order.length);
             p.marks = new String[n];
             p.under = new double[n];
@@ -1259,9 +1260,9 @@ public final class Kept {
         }
 
         /**
-         * What grew under a foot place's window top since it was taken: how much further the content's foot lies under its first
-         * mark shown again (the nearest, where its words show twice), or NaN when none is. Read across the bottom of the content
-         * only, as far up as the marks reached and anything since moved.
+         * What grew under the first unambiguous surviving mark, or NaN when none survives. Combined with total growth this
+         * gives movement above that mark. Search its old viewport band expanded by the size change and the two windows;
+         * two matches are ambiguous, even if one lies closer to zero growth (REV-GSS1 3).
          */
         private static double grownUnder(Place p) {
             if (p.marks == null || p.marks.length == 0) return Double.NaN;
@@ -1311,15 +1312,17 @@ public final class Kept {
             final double value, px;
             final int end;
             double tall, window;
-            /** A foot place's marks (mark()): the words nearest its window's top, how far the content's foot lay under each, and where that foot was. */
+            /** Unique visible words nearest the window's top, the distance to the old foot, and that foot's position. */
             String[] marks;
             double[] under;
             double foot;
             double markWindow;
             final boolean followsEnd;
+            /** Space a toast temporarily gives an already-at-foot reader, independent of content growth. */
+            double clearance;
             boolean theirs, putting;
             javafx.beans.value.ChangeListener<Number> moved;
-            /** Hears a foot place's content laid out: its words stand where the layout put them only then, after the size it was given. */
+            /** Hears the content laid out: words stand where layout put them only then, after the size it was given. */
             javafx.beans.value.ChangeListener<Boolean> laid;
             javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized;
 
@@ -1347,11 +1350,22 @@ public final class Kept {
          * player's, which it stays; with none waiting on the page the place is taken now. Says whether the place is held.
          */
         static boolean across(ScrollPane page, Runnable change) {
+            return across(page, change, 0);
+        }
+
+        /** A toast's temporary safe area: only its padding delta follows an already-at-foot place. */
+        static boolean clearance(ScrollPane page, double delta, Runnable change) {
+            return across(page, change, delta);
+        }
+
+        private static boolean across(ScrollPane page, Runnable change, double clearance) {
+            boolean foot = page.getVvalue() >= page.getVmax() - AT_END * (page.getVmax() - page.getVmin());
             for (Places p : PENDING) {
                 Place at = p.place(page);
                 if (at == null) continue;
                 boolean ours = at.moved != null && !at.theirs;
                 if (ours) {
+                    if (foot) at.clearance += clearance;
                     p.stirred = true;
                     p.pulses = 0;
                 }
@@ -1360,6 +1374,8 @@ public final class Kept {
             }
             Places p = new Places();
             p.take(page);
+            Place at = p.place(page);
+            if (foot && at != null) at.clearance += clearance;
             change.run();
             return p.hold(page.getScene());
         }
@@ -1471,7 +1487,7 @@ public final class Kept {
                 // KAN1: movement ABOVE a surviving word changes the pixel; movement below it does not.
                 double under = grownUnder(p);
                 double shift = Double.isNaN(under) ? 0 : p.content.getLayoutBounds().getMaxY() - p.foot - under;
-                double at = Math.max(0, Math.min(run, p.px + shift));
+                double at = Math.max(0, Math.min(run, p.px + shift + p.clearance));
                 to = sp.getVmin() + at / run * span;
             }
             if (Math.abs(to - sp.getVvalue()) <= AT_END * span) return;

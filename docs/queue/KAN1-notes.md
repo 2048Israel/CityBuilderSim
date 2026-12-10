@@ -54,6 +54,39 @@ remain. A log has explicit `Kept.followEnd` intent; its middle still anchors nor
 KeptCheck edits are confined to its scroll oracle, MA2/GSS1 proofs, the new picture
 mode and callers of that oracle, separate from SSP1's fixture-cost work.
 
+The next focus run adds a seventeenth assertion: a word that becomes repeated only
+after layout is skipped. It passes. Counts are built once per capture, not by a
+quadratic repeated-text scan. `--fast` after the frame restatement: exit 0, compile
+104 s, Stale 0 firm. CLAUDE's interface count becomes 117 for the new bench.
+
+Helper KAN1-trace traced the first FrameCheck red: 240 → 172 px, the 68 px Outbreak
+row disappearing above the window during a real month. The remaining six real-month
+growth/window comparisons now capture their own surviving words before EACH month;
+the viewport-height, growth/shrink, identity, half-pixel and player-ownership premises
+remain. Do not pin that city's incidental 172 px. The independent frame foot oracle
+rejects repeated text rather than choosing the nearest zero-growth match.
+
+★3 Logs explicitly follow their bottom. Reviewed the helper's five-line proposal:
+construction's build/demolition scrollers have separate log scopes; the console has
+its own resident scroller, with no main-page property leak. History's existing
+`ui.scrolled(..., true)` declares bottom intent for its chronological frame, including
+the hard-times and decisions columns: retain that explicit intent for the whole frame
+at its foot (its charts share that scroller), while its middle uses anchors. No new
+scroll containers or screen design. All three patch hunks accepted after this review.
+
+★4 Toast clearance is an owned, temporary padding delta, not end-following page
+content. `Places.clearance` adds only that delta when the page is already at its foot,
+including into an existing owned hold; a taken/player-owned hold stays taken. The
+ordinary month still anchors; no sticky menuScroller flag is set. ToastRoom uses
+this separate entry point. Its last-control-clearance checks keep their tolerance
+and their intent. This preserves the safe corner without GSS1's month-foot law.
+
+The native picture setup's first run failed before producing files; captured PID
+12116 alone was stopped because the FX thread survived the main exception. The
+picture mode now always exits FX on failure. Helper tracing its fixture setup.
+Native baseline FrameCheck (PID 16508) with main's exact Kept classes first on the
+classpath completes with four failed assertions; detailed figures pending helper.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

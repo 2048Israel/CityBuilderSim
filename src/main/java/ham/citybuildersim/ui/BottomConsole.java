@@ -183,6 +183,7 @@ final class BottomConsole {
         card.setEffect(new DropShadow(30, 0, 10, Color.rgb(0, 0, 0, .6)));
         card.setMinSize(0, 0);
         scroll.setFitToWidth(true);
+        Kept.followEnd(scroll);
         scroll.setMinSize(0, 0);
         VBox.setVgrow(scroll, Priority.ALWAYS);
         card.getChildren().add(scroll);

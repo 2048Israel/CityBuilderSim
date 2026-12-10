@@ -5462,6 +5462,7 @@ public class UserInterface extends Application {
         }
 
         javafx.scene.control.ScrollPane scroller = keptPanelScroller("demolition", list);
+        Kept.followEnd(scroller);
         scroller.setFitToWidth(true);
         scroller.setPrefHeight(Math.min(190, 62 * lost.size() + 8));
         scroller.setStyle("-fx-background-color:transparent; -fx-background:transparent;");
@@ -5525,6 +5526,7 @@ public class UserInterface extends Application {
         }
 
         javafx.scene.control.ScrollPane scroller = keptPanelScroller("build", list);
+        Kept.followEnd(scroller);
         scroller.setFitToWidth(true);
         scroller.setPrefHeight(Math.min(190, 44 * built.size() + 8));
         scroller.setStyle("-fx-background-color:transparent; -fx-background:transparent;");
