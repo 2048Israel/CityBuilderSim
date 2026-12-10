@@ -774,6 +774,39 @@ Helper evidence index: `target/KAN1-raster2712-evidence/evidence-index.tsv`.
 The later Letters and Revenue visible-word observers remain pending at that
 snapshot; their earlier picture checks do not substitute for those findings.
 
+The original final-source Kept JVM completes at 17:15:09, before its
+17:33:21 individual timeout, without restart. Creation-to-final-log elapsed
+is 6107.570 seconds (101m47.57s); this is wall time, not a final CPU sample.
+The read-only watcher retains actual child exit 3 at 17:15:10.6814004 and
+the log ends `3 FAILED`. This child code is not an AllChecks known-red
+aggregate exit. All three failures are picture comparisons with zero tree
+signature differences: Government Overview (line 5823), Household money
+(line 9145), and Sectors' chain picture (line 10878). Keep all three open.
+
+Government is the previously recorded m2712 eight-pixel patch. Household
+has m5262: 288 pixels at 984,319..1131,462 and m5275: 375 pixels at
+982,319..1131,462; one of three pictures matches. Sectors' chain has
+m6045: 1307 pixels at 161,274..1286,631 and m6058: 1198 pixels at
+570,275..1286,630; again one of three matches. These rectangles and equal
+signatures identify findings, not their paint cause or ownership.
+
+The full-history Letters observer does pass (line 10690): the same unique
+letter 22 stays at screen y9.6 as content y409.6 becomes y460.8, scroll 400
+becomes 451 (printed rounded), and run 1156 becomes 1207. All thirty surviving
+letter nodes remain, and 31 letters become 32. Revenue's word observers at
+12157/12164/12215/12222 all pass four of four months: panel/wide and folds
+closed/all-open. Their lines print no absolute month IDs, so attach no new
+7109 coordinate receipt. The complete pulse now lets those real settled word
+findings pass; unrelated raster comparisons are not waived by that success.
+
+Retain the closed native log and process receipts in root
+`target/KAN1-kept-final-950629`; log SHA256 is
+`fff0bf7707390569e075b775d4e949bbafdf76dd44b20f2fc85137b490a14326`.
+Helper turn 47 indexes the exact three failures and five passed word observers
+in its `target/KAN1-Kept-final-950629`. Subsequent KeptSizes, KeptText,
+ChartFit, Toast, MoneyWords and Clock children all exit 0. The entire 47-check
+run continues, so keep source frozen and start no main control yet.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
