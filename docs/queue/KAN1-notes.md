@@ -42,6 +42,15 @@ findings remain historical: the caused Revenue row is 51 px, not an attempt to
 replay a moved city's precise month. Lending's 9 px head fixture remains green
 on main and branch: both anchor and pixel laws preserve its content offset.
 
+The new Revenue/MA2 and GSS1 caused proofs are all at **month 19**, verified by
+the helper from source: `probeTodayCity` starts at founding month 1, then runs
+3+4+5+6 months (1→4→8→13→19). Tax fields and the head are changed and the real
+show paths redrawn without advancing the model. The historical GSS1 month IDs
+above are motivation, not these new fixtures. FrameCheck's exact saved-red month
+IDs were not logged and cannot be inferred safely: its earlier live-clock and
+lost-press cases allow variable turns. A scratch-only metadata replay is prepared
+to record them after the current pick; no assertion or tolerance will change.
+
 The anchor implementation then passes all the caused GSS1 and MA2 fixtures and
 16 direct insertion/removal assertions at top/middle/foot, including repeated
 `$0` words and an explicitly end-following log. `target/KAN1-anchor-green-KeptCheck.log`.
