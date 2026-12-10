@@ -230,7 +230,7 @@ complete harness verdicts are green. The three original findings remain:
 |---|---|---|
 | pull0 | PW8 median household-power share 5.93%, outside 1–4% | rejected historical treatment; kept red |
 | level2 | same PW8 median, 5.31%; no year over 8.714% | actual cost/basket context unresolved; PWP1 with HDY1 |
-| level3 | a building on the map moved, m1802: 77/17,797 boxes in district (−4,3), including 43 Houses, 8 Convenience Stores, 4 Low-Rise Apartments and 1 Large Childcare Centre | existing packed-map stability class, RIM1 |
+| level3 | a building on the map moved, m1802: 77/17,797 boxes in district (−4,3), including 43 Houses, 8 Convenience Stores, 4 Low-Rise Apartments and 1 Large Childcare Centre | unchanged-carry placement class, MPL1/BMV1 |
 
 Level2, exit 4: 1,719,419 people, rate/parity 1.0328716 at 2,400;
 last-year trade +51.1613%, income −15.4423%, financial −12.9902%, overall
@@ -241,7 +241,7 @@ ending at its population peak. Its largest earlier drawdown is 12.7694%
 months, range −2.76593 to +.49849; reached −2.06408 to +.49312. No numeric
 rate-guard finding. The power red is neither waived nor called noise.
 
-Level3, exit 4 solely for the RIM1 class: 6,240,540 people (92.8700% of
+Level3, exit 4 solely for the MPL1 class: 6,240,540 people (92.8700% of
 main3), rate/parity .6155098. Trade +69.1939%, income −13.0786%, financial
 −4.2277%, overall +51.8876%; treasury 1.0567 years. Target crosses the old
 bound in 236 months, reached −2.04045 to +.27895. PW8 median 2.29%, green.
@@ -257,7 +257,7 @@ in freed lane `one` at 57.21% committed; the seed-3 runner finished too.
 
 ★ Recommend only the direct unclamped level, without a new response curve
 or slower/stronger accumulation. Do **not** call it unconditionally
-ship-admitted: PWP1/HDY1 must settle the power context, and RIM1 owns the
+ship-admitted: PWP1/HDY1 must settle the power context, and MPL1 owns the
 map class. These are existing queued owners, not new duplicate rows. The
 implementation brief is concrete about those admission conditions and
 requires fresh validation on its build-time main. No decision waits on
@@ -314,12 +314,29 @@ also returned exit 0 (runner PID 39460, started at 55.97%): same 168 checks
 and unchanged fixture payload, verified byte-for-byte as a Python literal
 against the tested helper payload. Python compilation, CLI help and the
 explicit UTF-8/LF `report --output` path pass. There are no prototype
-assertion waivers. Final pick result follows before the ship handoff.
+assertion waivers. Final `./batch-check.sh --pick`: exit 0, NONE of 319
+harnesses selected, compile/maps green, Stale zero firm findings and no
+generated changes. Wrapper PID 35148 started at 51.40% committed. Review
+line: "not needed — no money, saves or threading in the diff". LF endings
+and `git diff --check` pass. Both final wrappers and every study/helper
+job have ended; no dry run or ensemble was requested or run for this study.
 
 For the publisher: retain the existing XC1 id; its build brief is now
 `docs/studies/spec-xc1.md#xc1s-implementation-brief`, also linked from its
 existing spec-wealth entry. Its stated admission owners are PWP1/HDY1 and
-RIM1. No new Queued rows are introduced; no row belongs after `### UI`.
+MPL1. No new Queued rows are introduced; no row belongs after `### UI`.
+
+## Final placement-owner correction
+
+The last owner audit corrected the helper's initially broad RIM1 attribution.
+The 77 level3 moves are outside spill districts with unchanged carry;
+`layoutCompare()` already excludes count reductions, new run/highway
+collisions and new mine-ground displacement. BMV1 documents the same
+district (−4,3) and recurring first pair of a layout window at 2,001→2,002.
+**MPL1's BMV1 member is the correct existing owner.** The placement root
+cause remains that owner's fixture work; no evidence ties this residual
+specifically to RIM1's packed-rim mechanism. The study/ship references use
+MPL1 and preserve the original red. No new queue row or waiver is added.
 
 ## For the manual
 

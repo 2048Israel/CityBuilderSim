@@ -12,7 +12,7 @@ four level runs grow substantially over the second century and every conservatio
 passes. Their populations are 33.6–98.9% of matched main, so this is not a
 promise of unchanged growth. Pure unclamping is **not yet ship-admitted**:
 seed 2 has an unresolved power-budget calibration finding, and seed 3
-exposes the existing RIM1 map-stability class. The final brief names those
+exposes the existing MPL1 map-stability class. The final brief names those
 admission conditions; no check is softened to conceal them.
 
 ## What the old experiment actually changed
@@ -110,7 +110,7 @@ are controlled; differences from §2.5's historical absolute figures do
 
 † PW8 power-budget median red: pull 0 is 5.93%, level 2 is 5.31%, against
 the unchanged 1–4% calibration band. Neither has a year above the existing
-8.714% country ceiling. ‡ RIM1 class: 77 of 17,797 standing map boxes move
+8.714% country ceiling. ‡ MPL1 class: 77 of 17,797 standing map boxes move
 in district (−4,3), month 1,801→1,802. Every other currency run is fully
 green; **all twelve** pass the monetary, household, goods/utility and
 reload identities. These prototype reds remain in
@@ -300,7 +300,7 @@ export-demand curve, forced foreign investment or household spending rule.
 Resolve the level-2 PW8 finding through **PWP1 with HDY1**, using the exact
 seed-2 fixture and component/basket controls above, before enabling this
 change for shipment. This study does not authorize weakening the check or
-silently taking those power mechanisms into XC1. **RIM1** owns the
+silently taking those power mechanisms into XC1. **MPL1** owns the
 level-3 moved-map class: fix it there, or name it as an independently
 traced main-class red under the contract; never relax standing-box stability.
 These are existing queued owners, not new duplicate follow-up rows.
