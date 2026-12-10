@@ -2480,6 +2480,11 @@ public abstract class Sector implements Shipper {
          */
         public double unpaidSales;
         /**
+         * ...the part of it on goods the sales tax never touches (HL2, REV-HL2: the landlords' rent; bookUnpaidSales(amount, true)): taken
+         * off otherRevenue with the rest, so settleSalesTax() adds it back, a credit note reversing no tax that was never charged.
+         */
+        public double unpaidExempt;
+        /**
          * What it pays the city this month for a service the city sells and
          * no business does (FR3, payTheCity()): the port dues. In inputs and
          * named in otherInputs, so the opened cost line adds up; in no
@@ -2504,6 +2509,7 @@ public abstract class Sector implements Shipper {
             householdServices = 0;
             parkingLet = 0;
             unpaidSales = 0;
+            unpaidExempt = 0;
             paidToCity = 0;
             purchasesBySupplier.clear();
             capitalBySupplier.clear();
@@ -2530,6 +2536,7 @@ public abstract class Sector implements Shipper {
             householdServices *= s;
             parkingLet *= s;
             unpaidSales *= s;
+            unpaidExempt *= s;
             paidToCity *= s;
             purchasesBySupplier.replaceAll((k, v) -> v * s);
             capitalBySupplier.replaceAll((k, v) -> v * s);
@@ -2914,12 +2921,22 @@ public abstract class Sector implements Shipper {
      * pay) was never paid: until HL2 it stayed in the till as money no savings had held, the households' "Unfunded" line, about
      * 1% of the 1900 city's GDP over months 240-900. Less revenue on the next statement, so less VAT and profit tax on it, and the
      * cash goes back out of the till at that bank(); MoneyAudit carries it until then (householdsInTransit()) and strikes it
-     * ("- sectors SalesUnpaid"). Game.syncHouseholdAccounts() books it on Retail, whose sales the groceries are.
+     * ("- sectors SalesUnpaid"). Game.syncHouseholdAccounts() books each bill's share on its own seller (REV-HL2): the shopping and
+     * the fuel on Retail, the rent and the bays on Real Estate.
      */
     public final void bookUnpaidSales(double amount) {
+        bookUnpaidSales(amount, false);
+    }
+
+    /**
+     * ...of goods the sales tax never touches when `exempt` (REV-HL2: the landlords' rent, Good.taxExempt()): the same credit note,
+     * and the part named apart (Ledger.unpaidExempt) so the tax adds it back, as it never charged it.
+     */
+    public final void bookUnpaidSales(double amount, boolean exempt) {
         if (!(amount > 0) || !Double.isFinite(amount)) return;
         pending.otherRevenue -= amount;
         pending.unpaidSales += amount;
+        if (exempt) pending.unpaidExempt += amount;
     }
 
     /**
@@ -3072,6 +3089,8 @@ public abstract class Sector implements Shipper {
         public Map<String, Double> otherParts = new LinkedHashMap<>();
         /** The part of the upkeep sold it paid on as an agent (HO1; Ledger.upkeepAsAgent): no sale of its own, so no sales tax of its own. */
         public double upkeepAsAgent;
+        /** The part of the sales nobody paid for (UNPAID_SALES) that was exempt from the sales tax (HL2, REV-HL2; Ledger.unpaidExempt): settleSalesTax() adds it back. */
+        public double unpaidExempt;
         /**
          * ...and the parts of the INPUT line that are not a good: haulage on
          * the shippers' books, fuel on the railway's. Copied from the ledger
@@ -3123,6 +3142,7 @@ public abstract class Sector implements Shipper {
             for (Split x : bought.values()) { x.atHome *= s; x.abroad *= s; }
             otherParts.replaceAll((k, v) -> v * s);
             upkeepAsAgent *= s;
+            unpaidExempt *= s;
             otherInputs.replaceAll((k, v) -> v * s);
             servicesSold.replaceAll((k, v) -> v * s);
         }
@@ -3181,8 +3201,9 @@ public abstract class Sector implements Shipper {
             if (pending.householdServices != 0) s.otherParts.merge(HOUSEHOLD_SERVICES, pending.householdServices, Double::sum);
             // RES4: the bays let, named apart as the household services are.
             if (pending.parkingLet != 0) s.otherParts.merge(PARKING_LET, pending.parkingLet, Double::sum);
-            // HL2: ...and the sales nobody paid for, a negative part.
+            // HL2: ...and the sales nobody paid for, a negative part, and of them the exempt (REV-HL2), which the sales tax adds back.
             if (pending.unpaidSales != 0) s.otherParts.merge(UNPAID_SALES, -pending.unpaidSales, Double::sum);
+            s.unpaidExempt = pending.unpaidExempt;
         } else {
             s.otherParts = nameOtherRevenue();
         }
@@ -3309,6 +3330,7 @@ public abstract class Sector implements Shipper {
         s.otherParts = saved.otherParts == null
                 ? new LinkedHashMap<>() : new LinkedHashMap<>(saved.otherParts);
         s.upkeepAsAgent = saved.upkeepAsAgent;
+        s.unpaidExempt = saved.unpaidExempt;
         s.otherInputs = saved.otherInputs == null
                 ? new LinkedHashMap<>() : new LinkedHashMap<>(saved.otherInputs);
         // ...a statement saved before FC2 named none (null): it sold none.

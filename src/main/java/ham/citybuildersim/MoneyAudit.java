@@ -72,7 +72,9 @@ package ham.citybuildersim;
  * credit note until their next bank() (unpaidSalesInTransit(), HL2). (O) The
  * households' OWN lines are money their own settling would make or lose with
  * no pool on the other side. HL1 named nine; HL2 (2026-12-10) mended five: a
- * bill nobody paid is a credit note on the sellers ("- sectors SalesUnpaid"),
+ * bill nobody paid goes back to its own seller, a credit note on the sectors
+ * ("- sectors SalesUnpaid") and the city's fees given back ("- treasury
+ * FeesUnpaid"), the bank, the utility and the student loans booking the paid part,
  * the census's two are gone (every cell weighs in the savings), the public pay,
  * pensions and wage tax are handed on as the strike read them
  * (Game.keepHandOn()), and a bond's record follows its cells
@@ -900,8 +902,9 @@ public final class MoneyAudit {
          */
         in += credit.apply("+ bank HomeMortgagePrincipal", g.getHouseholdBalance().homeBillsPrincipal(), Scope.DOMESTIC);
         in += credit.apply("+ treasury HomePropertyTax", g.getHouseholdBalance().homeBillsTax(), Scope.DOMESTIC);
-        // PW8: ...and the power of the homes the households live in, paid to the utility (HomePower), which books it in full with the sectors' bills.
-        in += credit.apply("+ utilities HomePower", g.getHouseholdBalance().getLastPowerBilled(), Scope.DOMESTIC);
+        // PW8: ...and the power of the homes the households live in, paid to the utility (HomePower), which books it with the sectors' bills;
+        // since REV-HL2 the paid part, the share a cell could not fund the utility's own write-off (HouseholdBalance.getLastPowerPaid()).
+        in += credit.apply("+ utilities HomePower", g.getHouseholdBalance().getLastPowerPaid(), Scope.DOMESTIC);
         in += credit.apply("+ " + sectors.realEstate().key() + " HomeFees", g.getHouseholdBalance().homeBillsFeesTotal(), Scope.DOMESTIC);
         in += credit.apply("+ " + sectors.realEstate().key() + " HomeCosts", g.getHouseholdBalance().homeBillsCosts(), Scope.DOMESTIC);
         /*
@@ -1426,6 +1429,9 @@ public final class MoneyAudit {
         // HL2 (call 1): ...and the credit notes for the sales nobody paid, which the strike just took off the sellers' revenue: the
         // till gives back to the households' side what their savings never paid (householdsInTransit() carried it until now).
         out += debit.apply("- sectors SalesUnpaid", unpaidSalesStruck(sectors), Scope.DOMESTIC);
+        // ...and the city's (REV-HL2): the clinic's and the schools' fees, the fares and the fuel duty it banked at its strike that no
+        // household could fund, given back out of its cash at the settlement (Game.routeUnpaid()), in the window, so nothing carries it.
+        out += debit.apply("- treasury FeesUnpaid", g.getFeesUnpaidToCity(), Scope.DOMESTIC);
         // Lending to a family crosses the city's edge; lending to a sector or
         // to the treasury no longer does - see the pools above.
         out += debit.apply("- bank LentToHouseholds", g.getBank().getLentToHouseholds(), Scope.DOMESTIC);
@@ -1735,7 +1741,7 @@ public final class MoneyAudit {
         note.accept("chk sectors bought from sectors", localPurchases);
         note.accept("chk utility revenue", utilities.getUtilityRevenue());
         // PW8: the utility's revenue is the sectors' bills and the households' power for their homes (HomePower).
-        note.accept("chk sector utility bills", bills + g.getHouseholdBalance().getLastPowerBilled());
+        note.accept("chk sector utility bills", bills + g.getHouseholdBalance().getLastPowerPaid());
         /*
          * ...AND THE POWER THE WORKS SELL THE GRID (0.7.112, batch I2; spec-
          * materials 2.8): what the sectors' statements booked as sold, and what

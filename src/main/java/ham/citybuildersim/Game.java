@@ -4454,6 +4454,7 @@ public class Game {
     }
 
     private void syncHouseholdAccounts(boolean accrue){
+        feesUnpaidToCity = 0;
 
         NationalAccounts na = economyManager.getNationalAccounts();
 
@@ -4819,9 +4820,9 @@ public class Game {
             homes.homeMarket().settleCommon(this, householdBalance.homeBillsFees());
             homes.homeCostsRecovered(householdBalance.homeBillsCosts(), homes.homeMarket().serviceOf(householdBalance.homeBillsCostsByRecipe()));
             // HL2 (call 1, 2026-12-10): what the settlement found no household paid of what the sellers booked - the bills a household
-            // could not fund, the shopping no settled cell was there to pay - was never a sale: a credit note on Retail, whose
-            // groceries are what the hunger measure reads, taken off its next statement's revenue (Sector.bookUnpaidSales()).
-            getSectors().retail().bookUnpaidSales(householdBalance.getUnpaidSales());
+            // could not fund, the shopping no settled cell was there to pay - was never a sale; since REV-HL2 each bill's share goes
+            // back to its own seller (routeUnpaid()).
+            routeUnpaid(fees);
         } else {
             /*
              * The plan only. The savings and the debt came out of the save;
@@ -4886,13 +4887,15 @@ public class Game {
              * cash, since the money went out the door in some earlier month.
              */
             bank.lendToHouseholds(householdBalance.totalBorrowed());
+            // HL2 (REV-HL2): ...the card's interest less the unfunded share of it, which the bank writes off as its own (routeUnpaid()).
             bank.takeFromHouseholds(householdBalance.totalRepaid(),
-                    householdBalance.totalInterest());
+                    Math.max(0, householdBalance.totalInterest() - householdBalance.getUnpaid(HouseholdBalance.Unpaid.CARD_INTEREST)));
             bank.writeOffHouseholds(householdBalance.getWrittenOff());
             // ...and its fees (0.7.7): the account fees they paid, cash from
             // outside the pools and declared; and the fee on what they drew,
             // added to what they owe, which moves no cash at all.
-            bank.takeAccountFees(householdBalance.totalAccountFees());
+            // ...the paid part (HL2, REV-HL2), what the cells could not fund of it the bank's own write-off; its customers are all it charged.
+            bank.takeAccountFees(Math.max(0, householdBalance.totalAccountFees() - householdBalance.getUnpaid(HouseholdBalance.Unpaid.ACCOUNT_FEE)));
             // ...and who paid them: the bank's customers, whom its branches
             // share (0.7.19, Bank's THE BRANCHES, BY THEIR CUSTOMERS) - the
             // fees over the month's fee, so customers x fee is the fees taken.
@@ -4913,8 +4916,10 @@ public class Game {
              */
             unemployment.noteEvicted(householdBalance.getEvicted());
             studentLoansLent = householdBalance.totalStudentBorrowed();
-            studentLoansRepaid = householdBalance.totalStudentRepaid();
-            studentLoansWrittenOff = householdBalance.getStudentDebtTakenAway();
+            // HL2 (REV-HL2): the instalment a cell could not fund was taken off its debt and never paid: the treasury's loss, its book.
+            double instalmentUnpaid = householdBalance.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INSTALMENT);
+            studentLoansRepaid = Math.max(0, householdBalance.totalStudentRepaid() - instalmentUnpaid);
+            studentLoansWrittenOff = householdBalance.getStudentDebtTakenAway() + instalmentUnpaid;
             /*
              * ...AND THE INTEREST THE GRADUATES PAID ON THEM (2026-09-21),
              * Jerus's "you get the interest if there is any". Into the cash
@@ -4924,7 +4929,7 @@ public class Game {
              * bridge's first row, and naming it twice would count it twice.
              * Nothing at the default rate, and x + 0.0 is x.
              */
-            studentLoanInterest = householdBalance.totalStudentInterest();
+            studentLoanInterest = Math.max(0, householdBalance.totalStudentInterest() - householdBalance.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INTEREST));
             cash += studentLoansRepaid + studentLoanInterest;
             // The loans themselves: lent at enrolment, a promise (0.7.0).
             treasuryPays(TreasuryLine.STUDENT_LOANS, studentLoansLent);
@@ -4937,6 +4942,56 @@ public class Game {
         }
     }
 
+
+    /**
+     * EACH BILL NOBODY PAID GOES BACK TO ITS OWN SELLER (HL2, REV-HL2 P2, 2026-12-10). What the settlement found no household could
+     * fund was never paid; until REV-HL2 all of it was a credit note on Retail, though 36-43% of it was bills Retail never sold. It
+     * is spread over the bills a cell netted (HouseholdBalance.Unpaid, pro rata, as settle() funds the gap as one sum), and each part
+     * goes back to who booked it. The shopping, the petrol less its duty and the homes' lamp oil and coal to Retail, whose sales
+     * they were, the sales tax on them reversed with them. The rent to Real Estate, exempt as housing is, so the credit note
+     * reverses no tax (Sector.bookUnpaidSales(amount, true)), and the bays let to it, taxed. The clinic's and the schools' fees, the
+     * fares and the petrol's duty to the city, which banked them at its strike and pays them back here (feesUnpaidToCity, MoneyAudit's
+     * "- treasury FeesUnpaid"). The bank's account fee and card interest, the student loan's instalment and interest, and the homes'
+     * power are booked after this, the paid part only (the sync's bank and student lines, HouseholdBalance.getLastPowerPaid()). The
+     * board, owed households by households, and a hole deeper than every bill have no seller of their own and stay on Retail;
+     * neither was struck in a measured month (HL2's notes).
+     */
+    private void routeUnpaid(double[] fees) {
+        HouseholdBalance hb = householdBalance;
+        double fuelBill = motoring.getFuelBill();
+        // The petrol's share that is the city's duty: of the sale the rows are charged, the one Retail struck it in (Retail.sellFuel()).
+        double dutyShare = fuelBill > 0 ? Math.max(0, Math.min(1, getSectors().retail().getFuelDuty() / fuelBill)) : 0;
+        double toCity = 0, retailFees = 0;
+        for (int r = 0; r < fees.length; r++) {
+            double unpaid = hb.getUnpaidRowFees(r);
+            if (!(unpaid > 0)) continue;
+            if (!(fees[r] > 0)) { retailFees += unpaid; continue; }
+            // The row's fees are split among its cells by head, so every cell's is the row's mix: the city's part of it, the rest Retail's.
+            double citys = households.getRowHealthcare(r) + households.getRowTuition(r) + households.getRowFares(r)
+                    + households.getRowFuel(r) * dutyShare;
+            double part = Math.max(0, Math.min(unpaid, unpaid * citys / fees[r]));
+            toCity += part;
+            retailFees += unpaid - part;
+        }
+        feesUnpaidToCity = toCity;
+        if (toCity > 0) {
+            cash -= toCity;
+            treasuryJournal.record(FEES_NOBODY_PAID, -toCity);
+        }
+        var homes = getSectors().realEstate();
+        homes.bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.RENT), true);
+        homes.bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.PARKING));
+        getSectors().retail().bookUnpaidSales(hb.getUnpaid(HouseholdBalance.Unpaid.SHOPPING) + retailFees
+                + hb.getUnpaid(HouseholdBalance.Unpaid.BOARD) + hb.getUnpaid(HouseholdBalance.Unpaid.PAST_THE_BILLS)
+                + hb.getUnsettledShopping());
+    }
+
+    /** The treasury journal's line for the fees, fares and fuel duty the city gave back as nobody paid them (HL2, REV-HL2; routeUnpaid()). */
+    static final String FEES_NOBODY_PAID = "Fees, fares and fuel duty nobody paid";
+
+    /** What the city gave back of the fees, fares and fuel duty it banked that no household could fund, at this month's settlement (HL2, REV-HL2; routeUnpaid()). */
+    private double feesUnpaidToCity;
+    public double getFeesUnpaidToCity() { return feesUnpaidToCity; }
 
     /* =====================================================================
        THE HOUSEHOLDS BUY CARS - its own class since 2026-09-18: Motoring.java.
@@ -16671,9 +16726,10 @@ public class Game {
                 + careOut + schoolsOut + researchOut + safetyOut + transitOut);
         // The utility books what its customers were charged - see
         // UtilitiesHandler.setBilledRevenue() - and since 0.7.112 what the
-        // works sold it of their own power, which it pays them.
+        // works sold it of their own power, which it pays them; of the homes' power,
+        // what the cells paid (HL2, REV-HL2: the unfunded share is its own write-off).
         servicesManager.getUtilitiesHandler().setBilledRevenue(
-                economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
+                economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerPaid(),
                 economyManager.getSectorWaterCharges(),
                 economyManager.getSectorPowerSold());
         economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -19293,6 +19349,7 @@ public class Game {
         // ...and the homes' power: the bills struck for the next settlement and the ones the last settled, and what the cells were billed of it, in all and by the row (PW8).
         dataSave.setHomePower(homePower.forSave());
         dataSave.setHouseholdPowerBilled(householdBalance.getLastPowerBilled());
+        dataSave.setHouseholdPowerUnpaid(householdBalance.getUnpaid(HouseholdBalance.Unpaid.POWER));
         double[] powerByRow = new double[Household.ROWS];
         for (int r = 0; r < powerByRow.length; r++) powerByRow[r] = householdBalance.getLastPowerByRow(r);
         dataSave.setHouseholdPowerByRow(powerByRow);
@@ -22998,7 +23055,7 @@ public class Game {
 
     // Utilities read $0 on the finances screen after every load.
     servicesManager.getUtilitiesHandler().setBilledRevenue(
-            economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
+            economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerPaid(),
             economyManager.getSectorWaterCharges(),
             economyManager.getSectorPowerSold());
     economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());
@@ -23379,6 +23436,7 @@ public class Game {
             // revenue and its plan restrike (refreshHouseholdAccounts()) read them; a save from before has none, and bills none this month.
             homePower.restore(loaded.getHomePower());
             householdBalance.restorePowerBilled(loaded.getHouseholdPowerBilled());
+            householdBalance.restorePowerUnpaid(loaded.getHouseholdPowerUnpaid());
             householdBalance.restorePowerByRow(loaded.getHouseholdPowerByRow());
             bank.setCash(loaded.getBankCash());
             bank.setBranchesCapitalised(loaded.getBankBranchesCapitalised());
@@ -24603,7 +24661,7 @@ public class Game {
             // by LongPlaytest as "utility income differs across a save" in
             // five months of four thousand - the months a ratio moved.
             servicesManager.getUtilitiesHandler().setBilledRevenue(
-                    economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerBilled(),
+                    economyManager.getSectorElectricityCharges() + householdBalance.getLastPowerPaid(),
                     economyManager.getSectorWaterCharges(),
                     economyManager.getSectorPowerSold());
             economyManager.setUtilityIncome(servicesManager.getServiceNetIncome());

@@ -2730,6 +2730,11 @@ public class DataSave implements Cloneable {
     public void setHouseholdPowerBilled(double v) { this.householdPowerBilled = v; }
     public double getHouseholdPowerBilled()       { return householdPowerBilled; }
 
+    /** HL2 (REV-HL2): the part of that bill the cells could not fund (HouseholdBalance.getUnpaid(POWER)), which the utility did not book. A save without it reads none. */
+    private double householdPowerUnpaid;
+    public void setHouseholdPowerUnpaid(double v) { this.householdPowerUnpaid = v; }
+    public double getHouseholdPowerUnpaid()       { return householdPowerUnpaid; }
+
     /** PW8: ...and the same by the row (HouseholdBalance.getLastPowerByRow()), for the row's own statement. */
     private double[] householdPowerByRow;
     public void setHouseholdPowerByRow(double[] v) { this.householdPowerByRow = v == null ? null : v.clone(); }
