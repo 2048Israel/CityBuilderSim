@@ -531,6 +531,46 @@ manifests and deadline recipe. At 12:11 the orchestrator queues a 25-minute
 slot after SSP1's dry run and gate, around 12:33; its explicit start go is
 still required before any reservation, probe or box run.
 
+The original Letters section, run as a short native diagnostic rather than a
+full Kept verdict, proves the restated law red on main and green on KAN1.
+At letter 22, content y409.6 becomes y460.8. Main keeps scroll 400, moving
+the words from screen y9.6 to y60.8; KAN1 advances to 451 and keeps y9.6.
+Letters grow 31 to 32, the run 1156 to 1207, and all 30 standing identities
+pass on both revisions. The only main failure is the new word law; Open and
+the tab premises pass. Logs: `target/KAN1-letters-{main,candidate}.log`.
+DrawnEdgeCheck also passes unchanged on this source, `cc8b33ace`.
+
+Refresh all 16 native photographs at 12:29 in the required trailer directory,
+one JVM per revision, with no save slot or real saves directory used. Inspect
+all eight distinct month/view images. Corresponding main/KAN1 image hashes
+are identical: these natural quiet month turns are negative controls, not
+photographic proof of the caused scroll defect. The figures change and the
+words stay in view. Preserve this source's images under
+`target/KAN1-pictures-cc8b` before a later source refresh.
+
+Merge SSP1's 0.9.312 main at `7c9cda732`. Java merges cleanly; regenerate the
+five conflicting generated maps. The combined Arrival and KeptAnchorBench
+additions require 118 interface classes, rather than either parent's 117.
+Correct that count in CLAUDE.md; the corrected merged `--fast` exits 0 with
+zero firm stale findings and 258 soft observations. Helper turn 31 confirms
+Kept, KeptCheck, the word oracle, NeedsBar and Healthcare remain unchanged.
+FrameBench, BorrowBench and SteadyBench now await Arrival rather than a fixed
+sleep; FrameCheck gains section 15 while its foot section 13 is unchanged.
+Refresh those affected checks on the final source. SSP1 does not establish
+the initiator of the preserved original NeedsBar month-35 failure.
+
+The orchestrator's explicit 12:37 go permits the queued 25-minute Revenue
+diagnostic. Reserve at 12:38:28, run the original full Kept history in scratch
+`/home/jerus/cbs/kan1-revenue-Rs0VKe`, pinned to `cc8b33ace`, and enforce an
+absolute 13:02:28 deadline. Conditional receipts cover only Revenue's
+7108-to-7109 transition; no months, assertion, layout or observer order change.
+The source manifest passes. The job ends at 13:00:04; copy its full archive
+to `target/KAN1-revenue-box-result` and release the box at 13:01 before
+analysis. Its diagnostic extra UI class affects Stale's class count; distinguish
+that scratch-only metadata finding from the actual original Kept verdict.
+Helper turn 32 reads the captured production/oracle geometry and ownership
+receipts. This is diagnosis, not a replacement final-source acceptance run.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
