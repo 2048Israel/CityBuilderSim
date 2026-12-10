@@ -1,0 +1,157 @@
+# LP4 - The player's hand on loan packages: notes
+
+The requirement: LP4's row in QUEUE.md, REV-LP1's P2-9 (docs/queue/LP1-notes.md, "The review's mends") and
+spec-credit-housing section 2.8. LP1 (0.9.309) built the bank's sale of its new loans and one order of any kind
+for the fund, placed only by harnesses (Game.fundBuyPackages(double)). LP4 gives the player the order, by kind,
+on the fund's page.
+
+## On main before the batch: the order of any kind buys insured first
+Main's only order is of any kind, and the month's sale takes it kind by kind in the order it sells: insured
+mortgages first, then uninsured, then cards. An order meant for cards is spent on insured mortgages that the
+fund's rule would have bought anyway. PackageCheck 9 shows it on the same twin city at month 30: an any-kind
+order of what the card balances cost (0.0025) bought no card balance (0.0), and the rule bought that much less
+of the insured mortgages (0.28002 in all, as with no order). The by-kind order is the mend.
+
+## The design (★ marks a call of mine)
+- ★ **An order lasts one month and names a kind**, as LP1's any-kind order does: it joins next month's sale of
+  that kind, and what the sale does not take is dropped (`TreasuryFund.dropPackageOrder`, at the end of the sale)
+  and its cash is the rule's again. A standing order was the other choice; one month matches a real purchase
+  programme's operations (below) and LP1's order, and needs no expiry rule.
+- ★ **The kind's own order first, then the any-kind order** (`TreasuryFund.takePackageOrder(kind, money)`). With
+  no order by kind the arithmetic is LP1's to the bit, so an older save's any-kind order and the harnesses that
+  place one buy exactly what they bought.
+- **The hand before the rule, the rule before abroad**, as LP1 has it, and only where the bank sells at all to the
+  fund: the fund's own price (the loans at the city's rates) at par or better, or under par when the capital rule
+  binds. The bank sells as much either way: abroad takes the rest at its price (the world's rates).
+- ★ **What the hand buys counts against the rule's room.** `LoanPackage.Book.fundRoom(fundValue)` is
+  FUND_SHARE (10%) of the fund's worth less everything it holds, by any buyer path. The hand's insured purchase is
+  placed before the room is read, so an insured order within the room changes what the fund holds in total by
+  nothing: the rule buys that much less. Only uninsured and card orders, and insured past the room, add to it.
+  That is LP1's rule (a mandate's limit by asset class) and keeps one limit, not two.
+- **The cash is held from the moment the order is placed**: `TreasuryFund.handReserve()` adds the orders by kind
+  to the any-kind order, so `Game.fundCashFree()` falls by each, and `Game.fundBuyPackages(kind, money)` caps a
+  new order at the free cash (nothing with none). `Game.fundCancelPackages(kind)` withdraws one. Both write the
+  fund's decision log.
+- **Saved beside the one order**: TreasuryFund.State's life array, slots 28-30 after LP1's 27. The State is
+  carried whole by DataSave, so DataSave is unchanged; an LP1 save (28 slots) reads no order by kind. No format
+  bump: an old save reads exactly what it held (SaveFileCheck).
+- ★ **The card is always drawn**, the bank selling or not: the room and the ticket are what a player plans with
+  before the first sale. A kind the bank sold none of says "The bank offered none this month".
+- ★ **Where it stands**: the fund's page in the panel after its month's card; wide after WHAT IT HOLDS; and on
+  the packages' own security page (FundLedger.PACKAGES_KEY), in the right column where the other securities have
+  their ticket.
+- ★ **No text field**: the amount is chosen by the order ticket's step chips (MagnitudeSteps), "all its free
+  cash" and "clear", because the benches take the page's first TextField (FinancesBench, KeptBench.filter).
+- ★ **The check reads the card's words through reflection** (`FinancesPanelCheck.wordOf`): the word methods are
+  FundScreen's package-private statics, as the page's WORDS section's are, and the check lives in the model's
+  package. A rename fails loudly (no such method). Making them public for one check was the other choice.
+- Nothing new in ui/Pieces or ui/Frame: the card uses FundScreen's own helpers (card, caption, line, door,
+  stepChip, actionButton) and Settings.cells.
+
+## Reality
+A real public fund's mandate sets its limits by asset class, not one cap over everything: the fund here may hold
+insured mortgages up to its rule's share, and its manager (the player) may buy other classes by an explicit
+decision. Canada's Insured Mortgage Purchase Program (CMHC, 2008-10, and again in 2020) bought pools of insured
+mortgages only, through operations announced one at a time, each sized and priced at its own auction. The banks' sales went on whether the program bought or not: what it did not take went to private
+investors. So: one order per sale, by kind; the room by class; and abroad taking the rest.
+
+## What was built
+- `TreasuryFund`: the orders by kind (`orderPackages`, `cancelPackageOrder`, `takePackageOrder(kind, money)`,
+  `getPackageOrder(kind)`), held from the free cash, dropped after the sale, saved, reset and redenominated.
+- `LoanPackage`: the sale takes the kind's order (`sell`, `sellCards`); `Book.heldBy(buyer, kind)`;
+  `Book.fundRoom(fundValue)`, the rule's room, read by the sale and the page alike.
+- `Game.fundBuyPackages(kind, money)`, `Game.fundCancelPackages(kind)`; `fundBuyPackages(double)` stays.
+- `FundView.packageDesk(g)`: the month's sale by kind (offered, the fund's and abroad's, the fund's price), what
+  the fund holds of each, each order, the room, the rule's share, the worth, the any-kind order and the free cash.
+- `ui/FundScreen`: THE BANK'S LOANS (banner "THE BANK'S LOANS (LP4)"), drawn through Kept, every figure from the
+  desk: the room (or no room), a row a kind (held; offered, the fund's at its price per 100, abroad's; the order
+  with its Cancel), the any-kind order's line, and the ticket by kind.
+- Checks: PackageCheck 9 (the hand by kind), SaveFileCheck's LP4 lines, FinancesPanelCheck 17 (the card).
+
+## The slice and its review
+The card and FinancesPanelCheck 17 were a Sonnet slice (brief kept at target/slice-screen.md during the batch).
+Its diff was reviewed as a stranger's; one change: the sale's price is printed by the page's own
+`price(g, true, p)` ("102.32 per 100", as a bond's), which takes the price as a fraction of par, so the card passes
+`fundPrice() / 100`; the slice had its own format. My first mend passed the figure per 100 and printed
+"10232.00 per 100": FinancesPanelCheck 17 went red on 11 lines (target/fpc2.txt) and the mend is e6f846cbe. The
+check formats the expected price as `per100` does, in the default locale, so a comma locale reads alike on both.
+
+## The checks
+All on the laptop through `./batch-check.sh --here` (the box was KBM1's, then GSS1's), under 60% committed.
+- **The default trace** (below): LongPlaytest on both trees, exit 0, all eight CSVs identical.
+- **At d86ea55ea** (before KBM1's merge; only the (i)'s words in FundScreen changed after): FundCheck,
+  FundLedgerCheck and SaveFileCheck passed all checks. PackageCheck had 0 failures (section 9: 33 OK).
+  FinancesPanelCheck was all OK, section 17 and section 5's empty-fund line included. In KeptCheck, the fund's
+  sections 61-63 were green, the kept Portfolio against a new one 3 of 3 months the same pixels. Three KeptCheck
+  lines were red, all pixels on pages LP4 does not touch, drawn by the laptop's renderer, each with its signature
+  equal:
+  - 83, Household money: 197 and 358 px in the flow's pictograms, UX20's laptop line.
+  - 108, Sectors' chain picture: PX2 found 83, 108 and 109 green on the box and red on the laptop.
+  - 70, the Government Overview: 8 px in a 4x2 patch at month 2712.
+  MoneyPagesCheck had one red, "Prism reports no renderer faults". From its section 8 (the bank's pages opened
+  wide) there were 41 `D3DTexture` NullPointerExceptions on the render thread, none with a frame of the game's.
+  KeptCheck and two picture JVMs were sharing the GPU then: the texture pool gave out, as in KCP1's 219.
+- **At 9b138a3f1** (KBM1 merged, its KeptCheck fixtures; LP4's code unchanged by it; the maps regenerated):
+  `--fast` was green. MoneyPagesCheck run alone was all OK, with no renderer fault: its red was the shared GPU.
+  FinancesPanelCheck and KeptCheck again: MERGED_KEPT
+- **Not run here:** KeptTimingCheck. The fund page's budget is judged hard only on the box (`--timing`), and laptop
+  timing is load noise. The card adds one Kept card (four scopes and a ticket) to the page.
+
+## The trace: the default order buys what 0.9.309 buys (no 80 owed)
+LongPlaytest, 2,400 months with `-Dplaytest.trace`, through `./batch-check.sh --here LongPlaytest` on the laptop,
+both trees side by side: main at 062b5566c (a spare worktree) and the branch at 100d7225d (main merged; the
+screen's price mend uncommitted then, UI only). Both exit 0. **All eight CSVs are byte-identical** (bank, bonds,
+borrow, build, house, labour, month, pop; 2,405 lines each but borrow's 28), SHA-256 in
+target/checks/LP4-trace/sha256.txt. Nothing in the default play places a package order (only PackageCheck and
+SaveFileCheck call `fundBuyPackages`), and with no order by kind `takePackageOrder` is LP1's arithmetic,
+`handReserve` adds 0.0 and `fundRoom` is LP1's expression moved into a method. The trace is unchanged, so no 80 is
+owed (docs/contract.md 4, "an unchanged trace is said in the notes").
+The SHA-256 prefixes, the same on both trees: bank ba62d2c81332, bonds efc168c9fd8b, borrow cc81341983e0, build b25ed3639037,
+house de5021b854ef, labour a5a9928849c5, month f5fe1a7f6bdc, pop 45611704218a.
+The commits after the traced one change no model or playtest code: FundScreen's words (e6f846cbe, d86ea55ea and
+the (i)), FinancesPanelCheck, the maps, and main's KBM1 (KeptCheck's own fixtures).
+
+## Pictures (`Documents/Civic Ledger/trailer-pictures/LP4`)
+Drawn on the laptop at 1920x1080 (PagePictures' own pipeline), one JVM a tree, under 55% committed, on the same
+main: main at 062b5566c from a spare worktree, and the branch at d86ea55ea (main merged). The city is the
+playtest's at month 360, PagePictures' `playtest 360 0`.
+- `before/`, `after/`: PagePictures' own walk of the fund's page (prefix `finances-the-city-s-fund`), in the panel
+  and wide. The playtest never pays into the fund, so the fund is empty on both trees. The after's panel shows the
+  card's empty state: no room because the fund is worth nothing yet (the words d86ea55ea mended; below), each kind's
+  sale, and the ticket. Wide, the card stands below the window.
+- `before-paid/`, `after-paid/`: a scratch driver over PagePictures' package-private walk (target/lp4pics, not
+  committed). The same city has half its treasury paid in at month 362 and two months played. On the branch it also
+  has an order of cards (2% of its free cash). Each form is shot as it opens, and again (`-scrolled`) at the card
+  above the loans' (in the panel ITS CASH LAST MONTH, wide the second WHAT IT HOLDS). The after shows a room of
+  $17.9k (10% of $179k), each kind's sale and the cards order of $2,864 with its Cancel. The strip says "$2,864
+  held for your orders" (LP1's line).
+
+**What the pictures found** (both mended or queued here):
+- **An empty fund was told it held its share.** With no worth the room is 0, and the card said "it holds 10% of
+  its worth or more in loans". d86ea55ea gives an empty fund its own words, and FinancesPanelCheck 5 asserts them on
+  its never-paid town, in both forms.
+- **The fund's price is under par in a high-rate city, so no order fills.** At month 364 the policy rate is 21%.
+  The fund prices the loans at the city's curve, under par, and abroad prices them at the world's curve, at par or
+  over. So abroad took the insured and uninsured mortgages and the fund bought none, although its rule had $17.9k
+  of room. The cards' price is under par on both sides and the bank was not short of capital, so nobody bought
+  them. That is LP1's pricing, right as a model: a fund valuing at its own rates pays no more than they say. But an
+  order placed there is dropped unfilled, and the card cannot say at what price, because the book keeps a price
+  only for a sale (`Book.monthPrice`). The (i) now says it: the fund's price is what the loans are worth at the
+  city's own rates, and where those stand above the world's, abroad may take loans the fund will not. ★ The fund's
+  bid on each row is queued as **LP5**. It is a new month figure in the book (saved or not is LP5's call), and the
+  model is not this UI batch's to change.
+
+## What is left for Jerus
+Nothing of his to decide. LP5 is queued in the ship file (the fund's bid on each row, so an order left unfilled
+says why).
+
+## For the manual
+(Not this batch's; for the next edition.) The fund's page has a card for the bank's loans. It shows what the bank
+sold this month of each kind (insured mortgages, uninsured mortgages, card balances), what the fund bought and at
+what price per 100, and what went abroad. It shows what the fund holds of each, and how much room its rule has
+left for insured mortgages (10% of its worth, less the loans it holds). The player can order a kind for next
+month's sale. The order buys ahead of the rule, at the fund's price (what the loans are worth at the city's own
+rates), and only where that price is at par or better, or under par when the bank is short of capital. Where the
+city's rates stand above the world's, investors abroad may take loans the fund will not. The order's cash is held
+until the sale; what the sale does not take is dropped. Insured mortgages bought by order count against the
+rule's room. An order can be cancelled before the month is played.
