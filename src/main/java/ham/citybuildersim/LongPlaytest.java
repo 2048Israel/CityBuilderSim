@@ -1388,128 +1388,41 @@ public class LongPlaytest {
     static int seaMonths = 0, seaIdleMonths = 0, seaSmallMonths = 0;
     static double seaShareLow = Double.POSITIVE_INFINITY;
 
-    /* ===== THE HOUSEHOLDS' OWN LINES, OVER THE RUN (HL1, 2026-11-11) =====
+    /* ===== THE HOUSEHOLDS' OWN LINES, HELD AT NOUGHT (HL2, 2026-12-10) =====
 
-       The households' identity (MoneyAudit.households()) is struck every month and audit() flags its residual, but the residual is
-       what is left AFTER nine own lines, each a fault of the model's that HL2 will mend, and it cannot see them. Two of the nine
-       cancel by construction: PublicWagesRestruck is the live public wages less the struck payrolls, and householdsInTransit() adds
-       the same live figure back; BondFaceOrphaned likewise for the bonds. However large either grows the residual stays at nought,
-       and nothing bounded any of the nine. So each is summed over the run, printed as a table, and held to a bound on its MEAN
-       MONTHLY SHARE: the month's absolute amount over what moved between the pools and the households that month (floored at 1,
-       as Households.relative() reads it), averaged over the months struck. Not the run's total over the run's total moved: what
-       moved is nominal and the last years' prices swamp the sum (5.3e14 in the nightly's 4,000 months against 5.7e11 in the gate's
-       2,400, so every line's total share read 1,000 times smaller), and a line could grow a hundredfold in the first thousand
-       months and stay under a bound set on the total. The mean weighs every month alike.
-
-       The rule for the bounds: three times the larger of the mean monthly shares the gate's run (2,400 months) and the nightly's
-       (4,000) measured on the city they play, rounded UP to one significant figure, and never past the bound that stood; a line
-       that fired in neither run is held to OWN_BOUND_UNFIRED, or to its own bound where that is the lower. A bound is never set
-       from a guess: it is the run's own figure with room for the months the run did not play.
-
-       SET AGAIN ON THE 1900 CITY (ARL1 for PB1, 2026-11-30; docs/queue/ARL1-notes.md). Until then they were today's city's of
-       2026-11-11, while the gate has played the 1900 city since R1g. There the fees a cell under half a household was billed ran
-       at 524 and 239 parts in a million of what moved in months 1-240 and 241-480, against 96 and 37 on today's: on a settlement
-       code that skipped the cells under HouseholdBalance.EMPTY_CELL. RES3 (0.9.216) settles every cell that holds anybody, so the
-       fees, the incomes and the rents the cells took with them, and the census's two, read nought in the 2,400 months and the
-       4,000 (both below a cent in every month). The measurements below are ARL1's own runs of the 1900 city: on 0.9.235's code
-       for the 4,000 and one of the 2,400s, on 0.9.239's for two more (the gate box's and the laptop's, which part).
-
-       HL2 takes the lines to nought and deletes all of this.
+       HL1 named nine faults of the model's as the households' own lines and bounded them here over the run (a table of the nine and
+       a bound on each, OWN_BOUND_*), because two of them cancelled by construction and the residual could not see them grow. HL2
+       mended them: what no household paid is a credit note on the sellers, the public wages, the pensions and the wage tax are
+       handed on as the strike read them, the census strands and makes nothing, and a bond's record follows its cells. What is left
+       of own names a row handed money with nobody in it to settle, which no measured city has had, and audit() holds it at nought
+       every month, within the residual's own tolerance. The table and its bounds are deleted.
        ================================================================== */
 
-    /** The part in ten million the identity itself allows (audit()'s 1e-7 of what moved), the bound of a line that fired in neither run it was set from. */
-    static final double OWN_BOUND_UNFIRED = 1e-7;
-    /** Unfunded: a mean monthly share of 6.18e-3 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the gate box, 5.24e-3 on the laptop, 4.49e-3 on 0.9.235's; 4.07e-3 in the nightly's 4,000 on 0.9.235's); three times the larger rounded up is 2e-2, so the bound that stood is kept. */
-    static final double OWN_BOUND_UNFUNDED = 9e-3;
-    /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). On EDU3's course before TG2 the laptop's 2,400 fired once, 8.13e-8 (m414, 0.35: a tier's wages paid on the live fill to a row the last census left empty); since TG2 those wages go to the rows the census counts (HouseholdAccounts.strayWages()) and it fired in none, 3.9e-17. */
-    static final double OWN_BOUND_UNSETTLED_INCOME = OWN_BOUND_UNFIRED;
-    /** UnsettledRent: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
-    static final double OWN_BOUND_UNSETTLED_RENT = OWN_BOUND_UNFIRED;
-    /** UnsettledFees: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 4.9e-18 of what moved in the gate's run of the 1900 city (2,400 months; 5.2e-18 in the nightly's 4,000). */
-    static final double OWN_BOUND_UNSETTLED_FEES = OWN_BOUND_UNFIRED;
-    /** UnsettledShopping: a mean monthly share of 2.18e-5 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the laptop, 2.08e-5 on the gate box, 1.75e-5 on 0.9.235's; 1.08e-5 in the nightly's 4,000 on 0.9.235's), three times the larger rounded up, the bound that stood. */
-    static final double OWN_BOUND_UNSETTLED_SHOPPING = 7e-5;
-    /** CensusStranded: fired in neither run, so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
-    static final double OWN_BOUND_CENSUS_STRANDED = OWN_BOUND_UNFIRED;
-    /** CensusCreated: fired in neither run (nought of what moved in the gate's run of the 1900 city, 2,400 months, and in the nightly's 4,000); its bound was already below OWN_BOUND_UNFIRED and is kept. */
-    static final double OWN_BOUND_CENSUS_CREATED = 7e-8;
-    /** BondFaceOrphaned: fired in neither run (no month over a cent in the gate's 2,400 months of the 1900 city or the nightly's 4,000; the mean monthly share 4.0e-17 and 4.3e-17), so held to OWN_BOUND_UNFIRED. */
-    static final double OWN_BOUND_BOND_FACE_ORPHANED = OWN_BOUND_UNFIRED;
-    /** PublicWagesRestruck: a mean monthly share of 1.22e-4 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.235's code, 8.01e-5 on 0.9.239's; 7.63e-5 in the nightly's 4,000), three times the larger rounded up, the bound that stood. */
-    static final double OWN_BOUND_PUBLIC_WAGES_RESTRUCK = 4e-4;
-    /** The nine bounds on the mean monthly share, in the order of MoneyAudit.OWN_LINES. */
-    static final double[] OWN_BOUNDS = {
-            OWN_BOUND_UNFUNDED, OWN_BOUND_UNSETTLED_INCOME, OWN_BOUND_UNSETTLED_RENT, OWN_BOUND_UNSETTLED_FEES,
-            OWN_BOUND_UNSETTLED_SHOPPING, OWN_BOUND_CENSUS_STRANDED, OWN_BOUND_CENSUS_CREATED,
-            OWN_BOUND_BOND_FACE_ORPHANED, OWN_BOUND_PUBLIC_WAGES_RESTRUCK };
-
-    /**
-     * Per own line, in MoneyAudit.OWN_LINES' order: the net sum as it enters own, the sum of absolute amounts, the sum over the months
-     * of the month's absolute amount over what moved that month (ownShare; over the months struck it is the mean monthly share the
-     * bound is set on), the months it fired, and its largest month.
-     */
-    static final double[] ownNet = new double[MoneyAudit.OWN_LINES.length], ownAbs = new double[MoneyAudit.OWN_LINES.length],
-            ownShare = new double[MoneyAudit.OWN_LINES.length], ownLargest = new double[MoneyAudit.OWN_LINES.length];
-    static final int[] ownFired = new int[MoneyAudit.OWN_LINES.length], ownLargestMonth = new int[MoneyAudit.OWN_LINES.length];
-    /** What moved between the pools and the households over the run (the sum of Households.moved()), and the months struck. */
-    static double ownMoved = 0;
-    static int ownMonths = 0;
-    /** The audit last summed, so a month audit() reads twice is summed once. */
-    static MoneyAudit.Households ownLast = MoneyAudit.Households.NONE;
-
-    /**
-     * Sums the month's nine own lines into the run's, and checks the nine are all of own: their signed figures add to hh.own to a
-     * cent or a part in a thousand million of what moved, else a tenth line was added to households() and not to OWN_LINES, and
-     * would escape every bound.
-     */
-    static void noteOwnLines(int month, MoneyAudit.Households hh) {
-        if (hh == MoneyAudit.Households.NONE || hh == ownLast) return;
-        ownLast = hh;
-        ownMonths++;
-        ownMoved += hh.moved();
-        double named = 0;
-        for (int i = 0; i < MoneyAudit.OWN_LINES.length; i++) {
-            String label = MoneyAudit.OWN_LINES[i];
-            double amount = hh.figure(label);
-            double signed = label.charAt(0) == '-' ? -amount : amount;
-            named += signed;
-            ownNet[i] += signed;
-            ownAbs[i] += Math.abs(amount);
-            ownShare[i] += Math.abs(amount) / Math.max(1, hh.moved());
-            if (Math.abs(amount) > MoneyAudit.CENT) ownFired[i]++;
-            if (Math.abs(amount) > Math.abs(ownLargest[i])) { ownLargest[i] = signed; ownLargestMonth[i] = month; }
-        }
-        double unnamed = hh.own - named;
-        if (Math.abs(unnamed) > Math.max(MoneyAudit.CENT, 1e-9 * hh.moved())) {
-            flag(month, "a households' own line the list does not name", hh.toString() + "\n" + hh.detail, Math.abs(unnamed));
-        }
+    /** The households' own lines are nought (HL2): within a cent, or a part in ten million of what moved, as the residual is. */
+    static boolean ownIsNought(MoneyAudit.Households hh) {
+        return Math.abs(hh.own) <= MoneyAudit.CENT || Math.abs(hh.own) / Math.max(1, hh.moved()) <= 1e-7;
     }
 
+    /** The households' close the last audit() read, for the next month's open to be chained to it (HL2, item 5). */
+    static MoneyAudit.Households chainLast = MoneyAudit.Households.NONE;
+
     /**
-     * The run's table of the households' own lines, one row each, and the finding for every line past its bound. Called once, at the
-     * end, before the findings are printed and counted; another driver can call it with its own stream.
+     * The households' open is their last close (HL2, item 5), within the residual's tolerance: between the strike that closed a
+     * month and the next press's open no money of theirs moves but what the player does, and a playtest does nothing between
+     * presses. Before HL2 the restrike between the two moved the pensions and the tax bands the open read, so the households were
+     * handed money nobody paid, in a gap no window saw. A month audit() reads twice is chained once; a month that does not follow
+     * the last read is not chained.
      */
-    static void ownLinesOverTheRun(PrintStream out, int endMonth) {
-        out.printf("  the households' own lines over the run (HL1): %,d month(s) struck, %,.0f moved between the pools and the households;"
-                + " net as it enters own, absolute sum, months fired, largest month, the absolute sum per million moved over the run,"
-                + " the mean monthly share per million (the month's amount over what moved that month, averaged over the months struck),"
-                + " and the bound on that mean per million:%n",
-                ownMonths, ownMoved);
-        if (OWN_BOUNDS.length != MoneyAudit.OWN_LINES.length) {
-            flag(endMonth, "the households' own lines and their bounds are not the same list",
-                    OWN_BOUNDS.length + " bounds for " + MoneyAudit.OWN_LINES.length + " lines");
-        }
-        for (int i = 0; i < MoneyAudit.OWN_LINES.length; i++) {
-            double total = ownMoved > 0 ? ownAbs[i] / ownMoved : 0;
-            double mean = ownMonths > 0 ? ownShare[i] / ownMonths : 0;
-            double bound = i < OWN_BOUNDS.length ? OWN_BOUNDS[i] : OWN_BOUND_UNFIRED;
-            String row = String.format("%-34s net %,16.2f  abs %,16.2f  fired %,5d of %,5d  largest %,16.2f (m%d)  run %9.3g ppm  mean month %9.3g ppm  bound %s ppm",
-                    MoneyAudit.OWN_LINES[i], ownNet[i], ownAbs[i], ownFired[i], ownMonths, ownLargest[i], ownLargestMonth[i],
-                    total * 1e6, mean * 1e6, bound >= Double.MAX_VALUE ? "none" : String.format("%.3g", bound * 1e6));
-            out.println("    " + row);
-            if (mean > bound) {
-                flag(endMonth, "the households' own line " + MoneyAudit.OWN_LINES[i] + " ran past its bound", row, mean / bound);
-            }
+    static void chainOpen(int month, MoneyAudit.Households hh) {
+        if (hh == MoneyAudit.Households.NONE || hh == chainLast) return;
+        MoneyAudit.Households last = chainLast;
+        chainLast = hh;
+        if (last == MoneyAudit.Households.NONE || hh.month != last.month + 1) return;
+        double gap = hh.before - last.after;
+        if (Math.abs(gap) > MoneyAudit.CENT && Math.abs(gap) / Math.max(1, hh.moved()) > 1e-7) {
+            flag(month, "the households' open is not their last close",
+                    String.format("month %d closed at %,.2f, month %d opened at %,.2f: %,.2f between", last.month, last.after,
+                            hh.month, hh.before, gap) + "\n" + hh.detail, Math.abs(gap));
         }
     }
 
@@ -2120,8 +2033,19 @@ public class LongPlaytest {
         if (Math.abs(hh.residual) > MoneyAudit.CENT && hh.relative() > 1e-7) {
             flag(month, "the households' money was not conserved", hh.toString() + "\n" + hh.detail);
         }
-        // ...and the nine own lines the residual is read after, summed over the run and checked to be all of own (HL1, 2026-11-11).
-        noteOwnLines(month, hh);
+        // ...and the own lines the residual is read after held at nought (HL2, item 8), and the open chained to the last close (item 5).
+        if (hh != MoneyAudit.Households.NONE && !ownIsNought(hh)) {
+            flag(month, "the households' own lines were not nought", hh.toString() + "\n" + hh.detail, Math.abs(hh.own));
+        }
+        chainOpen(month, hh);
+        // ...and every bond's households' face is its cells' own (HL2, item 7), as the city's paper is its holders'.
+        for (CorporateBond bond : g.getBondMarket().getBonds()) {
+            double cells = g.getHouseholdBalance().bondFaceHeld(bond.id), apart = bond.households() - cells;
+            if (Math.abs(apart) > Math.max(MoneyAudit.CENT, 1e-9 * Math.abs(bond.households()))) {
+                flag(month, "a bond's households' face is not its cells' own", String.format("bond %d (%s): the record %,.4f, the cells %,.4f",
+                        bond.id, bond.issuer(), bond.households(), cells), Math.abs(apart));
+            }
+        }
 
         /*
          * ...AND THE MONEY THE CENTRAL BANK MADE IS THE MONEY THE AUDIT SAW
@@ -9594,8 +9518,6 @@ public class LongPlaytest {
         out.printf("  the sea's water (PW1-W): delivered in %,d month(s); under SEA_MARGIN_SHARE of its output, its power spread over the water served,"
                         + " in %,d; under a tenth of the water served in %,d; its smallest share of the water served %s%n",
                 seaMonths, seaIdleMonths, seaSmallMonths, seaMonths > 0 ? String.format("%.4f", seaShareLow) : "none");
-        // The households' own lines over the run (HL1, 2026-11-11): flagged here, above the place the findings are printed and counted.
-        ownLinesOverTheRun(out, endMonth);
 
         /*
          * CREDIT, BY SECTOR. The bank's line above says what it holds; this
@@ -10104,6 +10026,8 @@ public class LongPlaytest {
 
         /** The households' own lines (HL1), by the label MoneyAudit.households() notes them under. */
         static final String[] OWN_LINES = MoneyAudit.OWN_LINES;
+        /** The pools' line for the credit notes on the sales nobody paid (HL2, call 1): what the households' Unfunded line was. */
+        static final String UNPAID_LINE = "- sectors SalesUnpaid";
 
         /** The households' identity (HL1) over one play(): the months struck, the worst, the ones that did not close, and how often each own line fired. */
         static final class HouseholdsRun {
@@ -10189,6 +10113,8 @@ public class LongPlaytest {
                 if (seizedNow > MoneyAudit.CENT) { run.seizedMonths++; run.seized += seizedNow; }
                 // Fired: more than a cent, so the rounding of a sum of sums is not counted as a mechanic.
                 for (String own : OWN_LINES) if (Math.abs(hh.figure(own)) > MoneyAudit.CENT) run.fired.merge(own, 1, Integer::sum);
+                // HL2: ...and the months the sellers' credit notes for the sales nobody paid were struck, the pools' line.
+                if (r.figure(UNPAID_LINE) > MoneyAudit.CENT) run.fired.merge(UNPAID_LINE, 1, Integer::sum);
                 if (verbose) System.out.println("   " + r);
                 if (r.relative() > worstRel) { worstRel = r.relative(); worst = r; }
                 if (Math.abs(g.getPostAuditDrift()) > Math.abs(worstDrift)) {
@@ -10947,8 +10873,11 @@ public class LongPlaytest {
             System.out.println("   the households' own lines fired:" + counts);
             System.out.printf("   a bankrupt's savings repaid the bank in %d of %d months, %,.2f in all (BankCheck causes one)%n",
                     industrialRun.seizedMonths, industrialRun.months, industrialRun.seized);
-            assertTrue("the books closed WITH their own lines, not for want of them: bills went unfunded in this run",
-                    industrialRun.fired.getOrDefault("+ households Unfunded", 0) > 0);
+            // HL2 (call 1): the bills a household could not fund are a credit note on the sellers now, a pools' line, not an own line.
+            System.out.printf("   the sellers' credit notes for sales nobody paid struck in %d of %d months%n",
+                    industrialRun.fired.getOrDefault(UNPAID_LINE, 0), industrialRun.months);
+            assertTrue("the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back",
+                    industrialRun.fired.getOrDefault(UNPAID_LINE, 0) > 0);
             // TG1 (2026-12-02): income went unsettled here in one month on 0.9.256, m137, the college's first intake paid its tuition grant with no
             // student yet counted (the row's 0.48). Its other doors, shut by TG2 (EDU3, 2026-12-02): a tier's wages paid on the live fill to a row
             // the last census left empty, which the 1900 city above met once on EDU3's course before it (m414, PROFESSIONAL, 0.35), go to the rows
@@ -11009,6 +10938,9 @@ public class LongPlaytest {
              * RES3c, 2026-11-26: ...and of an issuer with money in its till. On RES3's path the soonest so chosen was Industry's (due
              * m127), whose till was empty from before m121: its backstop wrote every Industry bond to nothing at m123, so the bond
              * never matured; every bond of an issuer with cash matured in its month (Construction's, Real Estate's, Restaurants').
+             * HL2 (item 7, 2026-12-10): THE RECORD NOW FOLLOWS ITS CELLS (BondMarket.followCells(), after the census and at the record
+             * date), so the same drift is held from abroad from the next record date, as a leaver's face is, and nothing is orphaned:
+             * the coupon on D goes abroad, the principal at maturity pays the cells their own, and the line never fires.
              */
             final String bondLine = "- households BondFaceOrphaned";
             Game bondTown = foundingCity(GameFiles.scratch("moneycheck-bonds"));
@@ -11056,20 +10988,23 @@ public class LongPlaytest {
                 assertTrue("fixture: ...and the coupon on D is over what the identity can tell from rounding", drift * monthlyCoupon > visible);
 
                 // The coupon month: one press.
+                final double worldBefore = soonest.world();
                 quietly(() -> bondTown.simulateMonths(1));
                 MoneyAudit.Households couponMonth = bondTown.getLastHouseholdsAudit();
                 double orphanedCoupon = bondMarket.getOrphanedToHouseholds();
-                System.out.printf("   the coupon month: orphaned %,.6f, the line %,.6f; %s; without the line %,.6f%n",
-                        orphanedCoupon, couponMonth.figure(bondLine), couponMonth, couponMonth.residual - orphanedCoupon);
-                assertTrue("the press that paid the coupon on D declares it orphaned: " + String.format("%.6f", orphanedCoupon)
-                                + " against the coupon on D " + String.format("%.6f", drift * monthlyCoupon),
-                        orphanedCoupon > MoneyAudit.CENT && orphanedCoupon >= .5 * drift * monthlyCoupon);
-                assertTrue("...and the own line fired with that figure", Math.abs(couponMonth.figure(bondLine) - orphanedCoupon) <= 1e-9);
-                assertTrue("...the households' books close", householdsClose(couponMonth));
-                // The pools paid the record and the cells were credited their own, so the households gained the line less than the pools paid:
-                // the residual is own's (-orphaned) taken off, and without the line it is the audit's residual less the orphaned.
-                assertTrue("...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved",
-                        !closes(couponMonth.residual - orphanedCoupon, couponMonth));
+                double apartAfter = soonest.households() - gBooks.bondFaceHeld(bondId);
+                System.out.printf("   the coupon month: the record %,.4f, the cells' own %,.4f, the world's face %,.4f from %,.4f (stranded %,.4f);"
+                                + " orphaned %,.6f, the line %,.6f; %s%n",
+                        soonest.households(), gBooks.bondFaceHeld(bondId), soonest.world(), worldBefore, bondMarket.getStrandedFace(),
+                        orphanedCoupon, couponMonth.figure(bondLine), couponMonth);
+                // HL2 (item 7): the record follows its cells, and what it held that no cell did is held from abroad, as a leaver's face is.
+                assertTrue("the press's record date made the bond's record its cells' own: " + String.format("%.9f", apartAfter) + " apart",
+                        Math.abs(apartAfter) <= Math.max(MoneyAudit.CENT, 1e-9 * soonest.households()));
+                assertTrue("...the face no cell held is held from abroad, as a leaver's is: stranded " + String.format("%.4f against D %.4f", bondMarket.getStrandedFace(), drift),
+                        bondMarket.getStrandedFace() >= drift * (1 - 1e-9));
+                assertTrue("...so no coupon is orphaned: " + String.format("%.9f", orphanedCoupon), Math.abs(orphanedCoupon) <= MoneyAudit.CENT);
+                assertTrue("...the own line is silent", Math.abs(couponMonth.figure(bondLine)) <= MoneyAudit.CENT);
+                assertTrue("...and the households' books close with nothing named", householdsClose(couponMonth));
 
                 // On to the maturity, every month struck.
                 int presses = 1, breaches = 0;
@@ -11099,10 +11034,12 @@ public class LongPlaytest {
                 assertTrue("the bond matured within its term (m" + soonest.maturityMonth() + ", " + presses + " presses on)",
                         matured && soonest.isMatured(maturityMonth.month));
                 assertTrue("...every month on the way closed its households' books", breaches == 0);
-                assertTrue("...the month it matured the line is at least the principal part of the drift, half of what it was the press before"
-                                + " (a default may have written both records down in between, so not equal)",
-                        maturityFigure >= .5 * driftBeforeMaturity);
-                assertTrue("...and the households' books close that month, the principal paid on a face no cell held",
+                // HL2: no drift is left to pay on: the record was the cells' own at every press's end, and the principal is theirs.
+                assertTrue("...no drift was left the press before it matured (" + String.format("%.9f", driftBeforeMaturity) + ")",
+                        Math.abs(driftBeforeMaturity) <= Math.max(MoneyAudit.CENT, 1e-9 * Math.max(1, soonest.face())));
+                assertTrue("...so the month it matured nothing is orphaned: the line " + String.format("%.9f", maturityFigure),
+                        Math.abs(maturityFigure) <= MoneyAudit.CENT);
+                assertTrue("...and the households' books close that month, the principal paid to the cells that hold it",
                         maturityMonth != null && householdsClose(maturityMonth));
             }
 

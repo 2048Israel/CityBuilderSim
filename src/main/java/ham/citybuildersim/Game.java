@@ -4436,6 +4436,21 @@ public class Game {
         }
     }
 
+    /**
+     * A copy of the tiers' figures moved by `by` in proportion to each (HL2, item 4): the rows take a handed-on figure's
+     * difference from the live one as they take the figure. The array itself when there is nothing to move it by.
+     */
+    private static double[] shiftedBy(double[] perTier, double by) {
+        if (perTier == null || by == 0 || !Double.isFinite(by)) return perTier;
+        double sum = 0;
+        for (double v : perTier) sum += v;
+        if (!(sum > 0)) return perTier;
+        double[] out = perTier.clone();
+        double f = Math.max(0, (sum + by) / sum);
+        for (int i = 0; i < out.length; i++) out[i] *= f;
+        return out;
+    }
+
     private void syncHouseholdAccounts(boolean accrue){
 
         NationalAccounts na = economyManager.getNationalAccounts();
@@ -4472,6 +4487,18 @@ public class Game {
          */
         double contributions = economyManager.getContributions();
         double pensions = economyManager.getPensionsPaid();
+        /*
+         * ...HANDED ON AS THE PAYERS PAID THEM (HL2, item 4, 2026-12-10). The settlement hands on the public payrolls, the
+         * pensions and the wage tax at the figures the last strike read (keepHandOn()), never struck again after the restrike;
+         * the sectors' own payrolls, struck by their own books in this press, stay live. The tiers' rows below take the
+         * difference. A load's refresh moves no money and reads the live figures, as before.
+         */
+        double liveWages = wages, liveWageTax = wageTax;
+        if (accrue) {
+            if (Double.isFinite(handOnPublicPay)) wages += handOnPublicPay - MoneyAudit.publicWagesLive(this);
+            if (Double.isFinite(handOnPensions)) pensions = handOnPensions;
+            if (Double.isFinite(handOnWageTax)) wageTax = handOnWageTax;
+        }
 
         /*
          * What the people paid the health service, taken from the SAME figure
@@ -4654,8 +4681,8 @@ public class Game {
         }
 
         /* ---- and the same month, split seven ways ---- */
-        double[] wagePerTier = populationManager.getStaffedWagePerTier();
-        double[] taxPerTier = tax.wageTaxPerTier(staffedPerType, null);
+        double[] wagePerTier = shiftedBy(populationManager.getStaffedWagePerTier(), wages - liveWages);
+        double[] taxPerTier = shiftedBy(tax.wageTaxPerTier(staffedPerType, null), wageTax - liveWageTax);
 
         double[] interestPerRow = new double[rowCount];
         for (int r = 0; r < rowCount; r++) {
@@ -15634,6 +15661,7 @@ public class Game {
         considerPreferredOffer();
 
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
+        keepHandOn(lastMoneyAudit);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
         /*
          * ...AND THE SAME MONTH, READ AS A BALANCE OF PAYMENTS.
@@ -15803,6 +15831,7 @@ public class Game {
         // refinancing: repayment destroys domestic money, crossing no city edge.
         centralBank.settleWindow(bank.windowFunding());
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
+        keepHandOn(lastMoneyAudit);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
         // Declared by BOTH strikes (0.7.14): retain the month's valuation
         // until the final audit has read it, including a resolution before a press.
@@ -19379,6 +19408,8 @@ public class Game {
         dataSave.setCarsPerHousehold(householdBalance.carsPerHousehold());
         // ...and the month's transit bill as 6d struck it (0.7.49). See carriedTransitBill.
         dataSave.setTransitBill(economyManager.getTransitBill());
+        // ...and what the next sync hands on as the payers paid it (HL2, item 4). See handOnPublicPay.
+        dataSave.setHandOn(handOnPublicPay, handOnPensions, handOnWageTax);
         // ...and the commute as 6d struck it, not re-read from the cells (0.7.49). See carriedCaptiveShare.
         dataSave.setCaptiveShare(getInfrastructureManager().getCaptiveShare());
         dataSave.setFuelPerJourney(getInfrastructureManager().getFuelPerJourney());
@@ -21683,6 +21714,34 @@ public class Game {
     /** Last month's households' identity, struck beside the pools' (HL1, 2026-11-11). See MoneyAudit.Households. */
     private MoneyAudit.Households lastHouseholdsAudit = MoneyAudit.Households.NONE;
 
+    /*
+     * WHAT THE PAYERS PAID, HANDED ON AS PAID (HL2, item 4, 2026-12-10). The public payrolls (the bank's, the utilities',
+     * care's, the schools', research's, safety's and transit's wages), the pensions and the wage tax are struck by their
+     * payers in the month, where MoneyAudit.strike() reads them, and reach the households' savings at the next press's sync.
+     * Until HL2 the sync struck them a second time, live: after the restrike had moved the pension and the tax bands to the new
+     * level and the census had moved the public posts' fill. The households were handed a figure nobody paid: the own line
+     * PublicWagesRestruck (1,246 over months 240-900 of the 1900 city, seed 0), and between the windows a gap no window saw.
+     * Kept from the final strike (keepHandOn()), saved, handed on by the sync, carried meanwhile by
+     * MoneyAudit.householdsInTransit(). NaN before any strike, in a new city or an older save: the sync then reads the live
+     * figures, as before.
+     */
+    private double handOnPublicPay = Double.NaN, handOnPensions = Double.NaN, handOnWageTax = Double.NaN;
+
+    /** The public payrolls the last strike debited, which the next sync hands the households (HL2); NaN before any strike. */
+    double getHandOnPublicPay() { return handOnPublicPay; }
+    /** ...the pensions the treasury paid. */
+    double getHandOnPensions()  { return handOnPensions; }
+    /** ...and the wage tax it struck, which the next sync charges. */
+    double getHandOnWageTax()   { return handOnWageTax; }
+
+    /** Keeps the three figures the households are handed on at the next sync from the strike that read them (HL2, item 4). */
+    private void keepHandOn(MoneyAudit.Result struck) {
+        if (struck == null || struck == MoneyAudit.Result.NONE) return;
+        handOnPublicPay = MoneyAudit.publicPayrollsStruck(struck);
+        handOnPensions = struck.figure(MoneyAudit.PENSIONS_PAID);
+        handOnWageTax = struck.figure(MoneyAudit.WAGE_TAX);
+    }
+
     /**
      * How much moved after the audit struck, which must be nothing.
      *
@@ -23548,6 +23607,9 @@ public class Game {
             labourMarket.setCostOfLiving(loaded.getCostOfLiving());
             carriedCarOwnership = loaded.getCarsPerHousehold();
             carriedTransitBill = loaded.getTransitBill();
+            handOnPublicPay = loaded.getHandOnPublicPay();
+            handOnPensions = loaded.getHandOnPensions();
+            handOnWageTax = loaded.getHandOnWageTax();
             carriedCaptiveShare = loaded.getCaptiveShare();
             carriedFuel = loaded.getFuelPerJourney();
             carriedFuelMonth = loaded.getHouseholdFuel();
@@ -25039,6 +25101,8 @@ public class Game {
         rollover.redenominate(scale);
         // ...and what automatic building's open asks have raised and still have to (CD2, D30).
         autoBuilder.redenominate(scale);
+        // ...and what the next sync hands on as the payers paid it (HL2; NaN stays NaN).
+        handOnPublicPay *= scale;  handOnPensions *= scale;  handOnWageTax *= scale;
         buildingManager.redenominate(scale);
         healthcare.redenominate(scale);
         education.redenominate(scale);

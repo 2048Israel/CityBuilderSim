@@ -2575,6 +2575,9 @@ public class HouseholdBalance {
         }
         // Clear only cells with no remaining owner; positive fractions retain their positions.
         foldEmptyCells(stocks, quote);
+        // HL2 (item 7): ...and each bond's households' face is the cells' own once they have moved: what the record holds that no
+        // cell does is held from abroad, as a leaver's is (BondMarket.followCells()). Never from a quote's detached ledger.
+        if (!quote && bondMarket != null) bondMarket.followCells();
     }
 
     /* =====================================================================
