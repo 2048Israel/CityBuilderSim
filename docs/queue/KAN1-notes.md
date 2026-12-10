@@ -320,6 +320,34 @@ Stale 0 firm (258 soft). Runner 35376, compiler 14144, 51.58% before start;
 source changed after the hard box timing verdict; these later edits correct the
 scroll assertions and their observation point. The full selected suite follows.
 
+### Main moved during the selected run
+
+★9 Finish the selected run of `e26d8f230` against main `98a7b0ab5`, then merge
+LP4 (`1c938305f`, 0.9.311). Do not relabel its compiled classes as a merged
+verdict. LP4 leaves Kept, Government and the scroll fixtures alone; its default
+package orders are zero and its recorded eight 2,400-month traces are identical.
+Its new fund card changes the rendered fund page and the saved order array.
+After merging, run fresh `--fast`, PackageCheck, SaveFileCheck,
+FinancesPanelCheck, StepsCheck, KeptCheck and FrameCheck. Retain the unaffected
+selected verdicts with their source commit. Refresh the native pictures against
+that main and the hard box timing on the merged, pushed commit: the old fund
+timing does not measure LP4's enlarged page. A new box reservation requires a
+new “KAN1 box?” and go. Helper's source audit was read-only (turn 17).
+
+The old-base run's Government Overview picture at absolute month 2712 differs
+in eight pixels, a 4×2 patch at x440–443/y879–880. All 25 kept/new signatures
+match; the first two pictures match, and the adjacent Revenue and Spending
+pictures match. This comparison snapshots the raw drawn column, outside the
+page's Places scroll hold. LP4's notes independently record this exact section
+70 / month 2712 / eight-pixel patch before KAN1, at `d86ea55ea` and `9b138a3f1`,
+and a later green box run. UX20's notes trace the related laptop class to Prism
+retaining a stroked shape's subpixel mask. This is evidence of an outside raster
+failure, not a new proof of the precise affected pictogram: the current run did
+not retain its ARGB pair. FS4/KRT1's bounds-signature class does not cover it,
+nor does any current KeptCheck known-red row. Keep the original hard pixel
+assertion; enable its existing image output on the already-required merged
+rerun. Helper turn 18 traced the log without starting a JVM or editing a file.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
