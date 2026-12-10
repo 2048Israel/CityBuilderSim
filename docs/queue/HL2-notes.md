@@ -263,6 +263,15 @@ today's figures. LongPlaytest's own run passed whole on both seeds, 900 months o
   had missed. The playtest now counts what the demolition handed the households (`chainActs`) and
   reads the gap without it, so the check still holds every press to the cent. Seed 1 to 2,400 months
   on the final tree: "All checks passed".
+- **KeptCheck** (nightly, run by name on the laptop) ran out of its 2 GB heap in section 63, the
+  fund's Activity years, opening and shutting every year of the record against a page built new. On
+  HL2's path the played city's fund has paid in since 2034, 42 years of record against main's 3, and
+  all the years ran in one FX call, so no pulse let any year's two fresh pages and their canvases'
+  pictures go: the live heap climbed about 30 MB a year to 2 GB at the 35th. Main's code, exposed by
+  HL2's path. Mended in the harness, every assertion kept: a year a call, a pulse asked for after
+  each, as every other section's choices run. All 42 years green (378 checks), peak live heap
+  1,043 MB. Its other red on the laptop, "the same picture at 3 months", is main's on the laptop too
+  (a control run of main beside it); the box is its judge.
 - `LongPlaytest`: its own run to month 900 on seeds 0 and 1 passed whole ("All checks passed") on the
   final model, the new assertions included (own nought line by line, the chain, the bond records, the
   routing). Section 17's caused months: green (a driver running `MoneyFixtures.causedMonths()`,

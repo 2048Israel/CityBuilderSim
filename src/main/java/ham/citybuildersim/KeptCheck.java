@@ -7807,15 +7807,21 @@ public class KeptCheck {
             return null;
         });
         int wrote = olderYears(g);
-        fx(() -> {
+        List<FundView.ActivityYear> recorded = fx(() -> {
             bench.fundPage("Activity");
             bench.fundActivity("All", fundDial("ACTIVITY_MONTHS"));
             bench.fundFoldsClosed();
             bench.drawKept(tab);
-            List<FundView.ActivityYear> years = FundView.activityRecord(g, "All", fundDial("ACTIVITY_MONTHS")).years();
-            check("fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (" + years.size() + " years"
-                    + (wrote > 0 ? ", " + wrote + " pay-in lines written in two of them" : "") + ")", years.size() > 1);
-            for (FundView.ActivityYear year : years) {
+            List<FundView.ActivityYear> record = FundView.activityRecord(g, "All", fundDial("ACTIVITY_MONTHS")).years();
+            check("fixture: the record folds lines older than ACTIVITY_MONTHS into more than one year (" + record.size() + " years"
+                    + (wrote > 0 ? ", " + wrote + " pay-in lines written in two of them" : "") + ")", record.size() > 1);
+            return record;
+        });
+        // A year a call, a pulse asked for after each (HL2): the pages built new to compare against are let go at the pulse, as every
+        // other section's choices are. All the years in one call held each year's two fresh pages and their canvases' pictures to the
+        // end; a played city whose fund had paid in since 2034 had 42 years of record, and the harness ran out of its 2 GB at the 35th.
+        for (FundView.ActivityYear year : recorded) {
+            fx(() -> {
                 String closed = "▸ " + year.year() + " · " + year.months() + (year.months() == 1 ? " month" : " months");
                 check("year " + year.year() + " starts shut with its recorded month count", bench.chipWith(closed::equals) != null);
                 check("year " + year.year() + " shows FundView's net in its fold line", has(bench.signature(), label("Net realized + income "
@@ -7831,9 +7837,10 @@ public class KeptCheck {
                 String opened = closed.replace('▸', '▾');
                 check("year " + year.year() + " can be shut by its own fold", bench.pressChip(opened));
                 check("year " + year.year() + " shut equals a page built new", againstNew(bench, tab, true) == null);
-            }
-            return null;
-        });
+                Platform.requestNextPulse();
+                return null;
+            });
+        }
         List<Choice> folds = new ArrayList<>();
         // At most the first two: a record of one older year fails the check above and still opens its one (LX1: it threw).
         for (FundView.ActivityYear year : fx(() -> {
