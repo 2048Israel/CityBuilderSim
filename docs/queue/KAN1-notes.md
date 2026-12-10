@@ -396,6 +396,61 @@ nor does any current KeptCheck known-red row. Keep the original hard pixel
 assertion; enable its existing image output on the already-required merged
 rerun. Helper turn 18 traced the log without starting a JVM or editing a file.
 
+## Final merged checks, 10 December
+
+Merge main's documentation records through `9116652d2` as `ce9e2c105`.
+There is no runtime source difference from the pushed `f84274e23`, the exact
+commit used for the final box scratch clone and serial native checks.
+
+The next fourteen native calls also exit 0: SectorPictureCheck,
+SectorsViewCheck, TimingCheck, LongPlaytest, BridgeMapCheck,
+ResearchViewCheck, HousingChoiceCheck, YoungBankCheck, NewUnitCheck,
+UiSteadyCheck, MapHooksCheck, BooksPanelCheck, PanelPagesCheck and
+MoneyPagesCheck. Together with the ten above these are 24 final-source
+native calls. TimingCheck's extra KeptTiming run is soft, not the hard box
+verdict. SectorPictureCheck's quiet startup plays its large fixture; helper
+turn 21 verified continuing owned-worker CPU progress, not a hung window.
+
+LongPlaytest exits 0 after 2,405 observed months (2,404 completed months and
+money audits, 2,404 matching reload footprints), in 1,318 s. Its final city
+has 3,439,258 people, $8T cash, monthly GDP $249.9B, no debt, unemployment
+11.4% and annual inflation -4.1%. These rounded figures are not the ensemble
+score. No new trace CSV was enabled: do not infer measured byte equality
+from this score or borrow LP4's trace comparisons. The production change is
+confined to UI scroll holds; no model trace move has been demonstrated.
+Helper turn 22 read this verdict without starting a JVM.
+
+Two native failures remain under investigation at this checkpoint; neither
+has a waiver. NeedsBarCheck's section 9 General care injection expects half
+the offered care to be served, but its failed run reports 1,200 staffed places
+for 575 people, zero priced out and a 198% green ring. A complete real month
+35 report intervenes between the section header and the first assertion.
+Healthcare's injection and the other production paths are unchanged from
+main; the initiator of that intervening month is not established by this log.
+Helpers 23–26 trace the state and initiating calls in exact-main/candidate
+scratch copies, preserving the original assertions and FX callbacks. The
+first diagnostic launch lost child stdout; its exit codes prove no care
+result. Repair the scratch launcher's explicit stdout/stderr forwarding
+before using any diagnostic receipts. No production or assertion change is
+made for this failure.
+
+SankeyCheck's model-free refund-tag transition reports the same pane, correct
+attached/detached tags and matching signatures, but unequal exact pixels.
+Helper turn 25 traces it through raw Kept.draw, outside Places. GSS1 and PW8
+record the same native case before KAN1, including PW8's green box control.
+That history does not waive this run, nor establish its precise raster cause:
+the native run retained no changed-pixel coordinates. Keep the original
+bit-identical assertion and seek an unchanged final-source box control.
+
+The orchestrator grants the new 45-minute box slot at 11:05. Reserve KAN1 at
+11:08, clone the pushed `f84274e23` into
+`/home/jerus/cbs/kan1-final-mpsCa5/clone`, and run hard timing, full KeptCheck
+and FrameCheck in that order, one JVM at a time. An absolute 11:52 deadline
+ends owned stages before the reservation expires. Hard timing exits 3 at
+11:21 (known reds only); the individual final timing figures and remaining
+verdicts are recorded below once their complete logs return. This replaces
+neither a missing full Kept verdict nor the final native picture refresh.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
