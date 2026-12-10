@@ -7125,9 +7125,48 @@ public class LongPlaytest {
         out.println("\n--- the month's cost: the model's CPU over months " + BENCH_FROM + " to " + BENCH_TO + " of this city (SSP1) ---\n");
         if (benchMonths == 0) { out.println("  not timed: the run ended before month " + BENCH_FROM); return; }
         int rows = g.getSectors().realEstate().homeMarket().cohorts().size();
+        double month = benchCpu / 1e6 / benchMonths, stick = yardCpu / 1e6 / Math.max(1, yardRuns);
         out.printf(Locale.ROOT, "  %s%.1f ms a month (%d months timed, %.1f ms of wall a month); at month %d: %d people, %d sectors, %d rows of the home market%n",
-                MONTH_COST_LINE, benchCpu / 1e6 / benchMonths, benchMonths, benchWall / 1e6 / benchMonths, g.getMonth(),
+                MONTH_COST_LINE, month, benchMonths, benchWall / 1e6 / benchMonths, g.getMonth(),
                 g.getEconomyManager().getPopulation(), Sectors.KEYS.length, rows);
+        out.printf(Locale.ROOT, "  %s%.2f yardsticks a month (the yardstick %.2f ms, %d times in the window)%n", YARDSTICK_LINE, month / stick, stick, yardRuns);
+    }
+
+    /** The line's opening words for the month in yardsticks, the figure a gate judges (the ms move with the box's load, this does not). */
+    static final String YARDSTICK_LINE = "MONTH IN YARDSTICKS ";
+
+    /** How often, in months, the yardstick is taken in the window, and five times before it, untimed, for its compiling. */
+    static final int YARDSTICK_EVERY = 20;
+
+    /** The yardstick's CPU, in nanoseconds, and how many were timed (yardstick()). */
+    static long yardCpu;
+    static int yardRuns;
+    static volatile double yardSink;
+
+    /**
+     * SSP1: the yardstick, a fixed piece of work of the month's kind (a hash map of boxed keys, arrays read at random past the caches,
+     * powers and logarithms), timed on the model's thread by the same clock between months of the window. WHY: the month alone on the
+     * gate box took 168.8 ms of CPU and 183.6-184.8 with two more like it at once (the cores' clock, the caches); a yardstick taken under
+     * the same load moves with it, so the month over the yardstick reads the game, not the box. Reads and writes nothing of the game's.
+     */
+    static void yardstick(boolean timed) {
+        long cpu0 = THREADS.getCurrentThreadCpuTime();
+        long seed = 42;
+        java.util.HashMap<Integer, double[]> m = new java.util.HashMap<>();
+        for (int i = 0; i < 60_000; i++) {
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            m.computeIfAbsent((int) (seed >>> 48), k -> new double[4])[i & 3] += i;
+        }
+        int[] big = new int[1 << 22];
+        for (int i = 0; i < big.length; i++) big[i] = i * 31;
+        double s = 0;
+        for (int r = 0; r < 2_000_000; r++) {
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            s += big[(int) (seed >>> 42)];
+        }
+        for (double[] v : m.values()) s += Math.log1p(v[0]) * StrictMath.pow(1.01, v[1] % 50);
+        yardSink = s;
+        if (timed) { yardCpu += THREADS.getCurrentThreadCpuTime() - cpu0; yardRuns++; }
     }
 
     static void countTheHolders(Game g) {
@@ -7242,6 +7281,7 @@ public class LongPlaytest {
             breadOpening = g.getSectors().industry().getStock(Good.BREAD);
             if (retirementWatch != null) retirementWatch.before(g);
             boolean timed = g.getMonth() >= BENCH_FROM && g.getMonth() < BENCH_TO;   // SSP1: the month-cost benchmark (monthCost())
+            if (g.getMonth() >= BENCH_FROM - 5 * YARDSTICK_EVERY && g.getMonth() < BENCH_TO && g.getMonth() % YARDSTICK_EVERY == 0) yardstick(timed);
             long cpu0 = timed ? THREADS.getCurrentThreadCpuTime() : 0, wall0 = timed ? System.nanoTime() : 0;
             int completed = g.simulateMonths(1);
             if (timed) { benchCpu += THREADS.getCurrentThreadCpuTime() - cpu0; benchWall += System.nanoTime() - wall0; benchMonths += completed; }
