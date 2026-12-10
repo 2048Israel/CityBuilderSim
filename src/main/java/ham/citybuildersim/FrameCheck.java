@@ -173,12 +173,12 @@ public class FrameCheck {
     static void footFollows(FrameBench b, String what, double[] f0, Object[] words, double[] f1) throws Exception {
         double under = words == null || f1 == null ? Double.NaN : b.under((String) words[0], (Double) words[1]) - (Double) words[1];
         double above = f0 == null || f1 == null ? Double.NaN : f1[1] - f0[1] - under;
-        double want = f0 == null || f1 == null ? Double.NaN : Math.min(f1[1], f0[0] + under);
-        check(what + ", it follows what grew under the words at the window's top (" + px(f0) + " of " + run(f0) + ", then " + px(f1) + " of " + run(f1)
+        double want = f0 == null || f1 == null ? Double.NaN : Math.max(0, Math.min(f1[1], f0[0] + above));
+        check(what + ", it holds the words at the window's top as content grows above and below (" + px(f0) + " of " + run(f0) + ", then " + px(f1) + " of " + run(f1)
                         + String.format("; %.1f px grew under them, %.1f px above", under, above) + ")",
                 f0 != null && f1 != null && near(f0[0], f0[1], STILL_PX) && under > FOOT_GROW_PX - STILL_PX && near(f1[0], want, STILL_PX));
-        check("...and where nothing grew above the window it stands at its foot (" + String.format("%.1f px above", above) + ")",
-                f1 != null && (Math.abs(above) > STILL_PX || near(f1[0], f1[1], STILL_PX)));
+        check("...and where nothing grew above the window its words keep their pixel (" + String.format("%.1f px above", above) + ")",
+                f1 != null && (Math.abs(above) > STILL_PX || near(f1[0], f0[0], STILL_PX)));
     }
 
     /** A month played, its report to the console kept out of the check's. */

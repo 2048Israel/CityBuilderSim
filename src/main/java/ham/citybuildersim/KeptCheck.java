@@ -2175,6 +2175,7 @@ public class KeptCheck {
                 root.layout();
                 for (boolean present : new boolean[]{true, false}) {
                     double before = offset(scroll), tall = content.getLayoutBounds().getHeight();
+                    KeptScrollReading reading = KeptScrollReading.take(scroll);
                     Map<String, javafx.scene.Node> parts = bench.shownParts();
                     business.setDouble(na, present ? 1_000_000 : 0);
                     ux20GovernmentDraw(bench);
@@ -2185,13 +2186,13 @@ public class KeptCheck {
                     boolean wrapped = nodes.stream().anyMatch(n -> n instanceof javafx.scene.control.Label l
                             && l.getText().startsWith("nothing this month:") && l.getHeight() > l.prefHeight(Double.MAX_VALUE) + 1);
                     boolean retained = bench.shownParts().entrySet().stream().allMatch(e -> !parts.containsKey(e.getKey()) || parts.get(e.getKey()) == e.getValue());
-                    double now = offset(scroll), expected = at == 0 ? 0 : at == 2 ? farthest(scroll) : before;
+                    double now = offset(scroll), expected = reading.expected(scroll);
                     String step = label + (present ? ", row appears" : ", row disappears");
                     check(step + ": real Business tax row and wrapped empty-lines sentence cause the height change",
                             row == present && wrapped && (present ? content.getLayoutBounds().getHeight() > tall : content.getLayoutBounds().getHeight() < tall));
                     check(step + ": scroller, content and all surviving parts are the same nodes",
                             bench.shownScroller() == scroll && scroll.getContent() == content && retained);
-                    check(step + ": place follows its original intent (" + before + " -> " + now + " px; expected " + expected + ")",
+                    check(step + ": place holds its visible words (" + before + " -> " + now + " px; expected " + expected + ")",
                             Math.abs(now - expected) < 1.5);
                 }
                 return null;
@@ -2262,8 +2263,8 @@ public class KeptCheck {
             double cameAt = came == null ? Double.NaN : footTop(content, came);
             check("fixture: at its foot (" + String.format("%.1f of %.1f px", before, travel) + ") the row comes " + String.format("%.0f px", cameAt)
                     + " down the page, above the window's top, and the page grows", roomy && came != null && cameAt + grow <= before && content.getLayoutBounds().getHeight() > tallWith - 1);
-            check("a place at its foot keeps its pixel when a row comes above the window (" + String.format("%.1f -> %.1f px", before, offset(scroll)) + ")",
-                    bench.shownScroller() == scroll && scroll.getContent() == content && Math.abs(offset(scroll) - before) < 1.5);
+            check("a place at its foot holds its words when a row comes above the window (" + String.format("%.1f -> %.1f px", before, offset(scroll)) + ")",
+                    bench.shownScroller() == scroll && scroll.getContent() == content && Math.abs(offset(scroll) - before - grow) < 1.5);
 
             // 2. At the foot, the head over the scroller a line taller: the window shrinks from its top and the pixel holds (Lending wide, month 7384).
             scroll.setVvalue(0);
@@ -2305,7 +2306,7 @@ public class KeptCheck {
             check("a middle place the page shrank to its foot keeps its pixel when the page grows back in view (" + String.format("%.1f -> %.1f px", clamped, offset(scroll)) + ")",
                     Math.abs(offset(scroll) - clamped) < 1.5);
 
-            // 4. From the other side: the same row coming in view at a foot put there by hand keeps the page at its foot.
+            // 4. A hand-put foot reads the same words as a middle place: growth below its anchor does not pull them away.
             business.setDouble(na, 0);
             ux20GovernmentDraw(bench);
             footSettle(root);
@@ -2313,6 +2314,7 @@ public class KeptCheck {
             scroll.setVvalue(1);
             footSettle(root);
             before = offset(scroll);
+            KeptScrollReading footReading = KeptScrollReading.take(scroll);
             business.setDouble(na, 1_000_000);
             ux20GovernmentDraw(bench);
             footSettle(root);
@@ -2320,8 +2322,8 @@ public class KeptCheck {
             cameAt = came == null ? Double.NaN : footTop(content, came);
             check("fixture: a page put at its foot by hand (" + String.format("%.1f px", before) + "), the row comes in view (" + String.format("%.0f px", cameAt) + " down it)",
                     came != null && cameAt > before && farthest(scroll) > before + 5);
-            check("...and the page stays at its foot (" + String.format("%.1f of %.1f px", offset(scroll), farthest(scroll)) + ")",
-                    scroll.getVvalue() == scroll.getVmax() && Math.abs(offset(scroll) - farthest(scroll)) < 1.5);
+            check("...and the page holds its words instead of following the foot (" + String.format("%.1f of %.1f px", offset(scroll), farthest(scroll)) + ")",
+                    footReading.lost(scroll, 1.5) == null);
             return null;
         });
 
@@ -2494,7 +2496,7 @@ public class KeptCheck {
                 Object[] r = fx(() -> {
                     javafx.scene.control.ScrollPane before = bench.shownScroller();
                     javafx.scene.Node content = before == null ? null : before.getContent();
-                    double v = offset(before);
+                    KeptScrollReading v = KeptScrollReading.take(before);
                     Map<String, javafx.scene.Node> was = bench.shownParts();
                     Ux20Toggles toggleWas = ux20Toggles(bench);
                     month(g);
@@ -2523,9 +2525,7 @@ public class KeptCheck {
                         same_ &= previous.node() == e.getValue().node() && previous.open() == e.getValue().open();
                     }
                     long open = toggles.byTitle().values().stream().filter(Ux20Toggle::open).count();
-                    String lost = before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
-                            : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
-                            ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
+                    String lost = scrollLost(before, content, v, now);
                     return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.count() : 0), againstNewHeld(bench, page, false), lost, shared, unique};
                 });
                 had += (int) r[0];
@@ -2546,7 +2546,7 @@ public class KeptCheck {
             check(label + ": the page has its parts (" + first.size() + ", the first " + names.subList(0, Math.min(5, names.size())) + ")", first.size() >= 2);
             check(label + ": ...each part on the page both months is the same node after every month (" + same + " of " + had + (remade.isEmpty() ? "" : "; made new " + remade) + ")",
                     had > 0 && same == had && had * 2 >= UX20_MONTHS * first.size());
-            check(label + ": ...its scroller and content are the same and the scroll is where it was put after every month (" + held + " of " + UX20_MONTHS
+            check(label + ": ...its scroller and content are the same and the visible words hold their place after every month (" + held + " of " + UX20_MONTHS
                     + (scrollable[0] ? ", scrolled to the middle" : ", the page fits the window") + (moves.isEmpty() ? "" : "; " + moves) + ")", held == UX20_MONTHS);
             if (scrollable[0] && held == UX20_MONTHS) scrolls[0]++;
             if (folds != null || toggles0 > 0) {
@@ -2758,7 +2758,7 @@ public class KeptCheck {
                 Object[] r = fx(() -> {
                     javafx.scene.control.ScrollPane before = bench.servicesScroller();
                     javafx.scene.Node content = before == null ? null : before.getContent();
-                    double v = offset(before);
+                    KeptScrollReading v = KeptScrollReading.take(before);
                     Map<String, javafx.scene.Node> was = bench.servicesParts();
                     List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
                     month(g);
@@ -2778,9 +2778,7 @@ public class KeptCheck {
                     boolean same_ = toggles.size() == toggleWas.size();
                     for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
                     long open = toggles.stream().filter(KeptBench::foldOpen).count();
-                    String lost = before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
-                            : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
-                            ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
+                    String lost = scrollLost(before, content, v, now);
                     return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.size() : 0), againstNewHeld(bench, services, false), lost};
                 });
                 had += (int) r[0];
@@ -2799,7 +2797,7 @@ public class KeptCheck {
             check(label + ": the page has its parts (" + first.size() + ", the first " + names.subList(0, Math.min(5, names.size())) + ")", first.size() >= 2);
             check(label + ": ...each part on the page both months is the same node after every month (" + same + " of " + had + (remade.isEmpty() ? "" : "; made new " + remade) + ")",
                     had > 0 && same == had && had * 2 >= UX20_MONTHS * first.size());
-            check(label + ": ...its scroller and content are the same and the scroll is where it was put after every month (" + held + " of " + UX20_MONTHS
+            check(label + ": ...its scroller and content are the same and the visible words hold their place after every month (" + held + " of " + UX20_MONTHS
                     + (scrollable[0] ? ", scrolled to the middle" : ", the page fits the window") + (moves.isEmpty() ? "" : "; " + moves) + ")", held == UX20_MONTHS);
             if (scrollable[0] && held == UX20_MONTHS) scrolls[0]++;
             if (!folds.isEmpty() || toggles0 > 0) {
@@ -14001,11 +13999,9 @@ public class KeptCheck {
         return near.contains(figure[1]) && near.contains(figure[2]);
     }
 
-    /** What a month's redraw did to a page's scroll: null when its scroller, the content and the place are as they were put, else what was lost. */
-    static String scrollLost(javafx.scene.control.ScrollPane before, javafx.scene.Node content, double v, javafx.scene.control.ScrollPane now) {
-        return before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
-                : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
-                ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
+    /** What a month did to the words in view: same scroller and content, with the surviving anchor held (KAN1). */
+    static String scrollLost(javafx.scene.control.ScrollPane before, javafx.scene.Node content, KeptScrollReading reading, javafx.scene.control.ScrollPane now) {
+        return reading.lost(now, 1.5);
     }
 
     /**
@@ -14042,7 +14038,7 @@ public class KeptCheck {
             Object[] r = fx(() -> {
                 javafx.scene.control.ScrollPane before = scroller.get();
                 javafx.scene.Node content = before == null ? null : before.getContent();
-                double v = offset(before);
+                KeptScrollReading v = KeptScrollReading.take(before);
                 List<javafx.scene.Node> nodes = new ArrayList<>();
                 for (String k : kept) nodes.add(bench.shownNode(k));
                 String viewWas = view.get();
@@ -14070,7 +14066,7 @@ public class KeptCheck {
         check(what + ": after each month's redraw the page says the view's words (" + said + " of " + UX20_MONTHS + "; the view " + (moved > 0 ? "moved in " + moved + " of them, and the page moved with it"
                 : "did not move in any of them, so the words stayed") + ")", said == UX20_MONTHS, String.join(" | ", wrong));
         check(what + ": ...the nodes that say " + kept + " are the same nodes after every month (" + same + " of " + UX20_MONTHS + ")", same == UX20_MONTHS, String.join(" | ", remade));
-        if (!none) check(what + ": ...the scroll is where it was put after every month (" + held + " of " + UX20_MONTHS + (tall ? ", at the foot" : ", the page fits the window") + ")", held == UX20_MONTHS, String.join(" | ", lost));
+        if (!none) check(what + ": ...the visible words hold their place after every month (" + held + " of " + UX20_MONTHS + (tall ? ", at the foot" : ", the page fits the window") + ")", held == UX20_MONTHS, String.join(" | ", lost));
         if (tall && held == UX20_MONTHS) scrolls[0]++;
         check(what + ": ...and the redraw and the next equal a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
     }

@@ -235,8 +235,12 @@ public final class FrameBench {
             double top = content.getLayoutBounds().getMinY() + Frame.scrollPx(sp);
             String words = null;
             double at = Double.POSITIVE_INFINITY;
-            for (Object[] w : wordTops(content)) {
+            List<Object[]> candidates = wordTops(content);
+            double bottom = top + sp.getViewportBounds().getHeight();
+            for (Object[] w : candidates) {
                 double y = (Double) w[1];
+                if (candidates.stream().filter(v -> v[0].equals(w[0])
+                        && (Double) v[1] >= top - 0.5 && (Double) v[1] <= bottom).count() != 1) continue;
                 if (y >= top - 0.5 && y < at) { at = y; words = (String) w[0]; }
             }
             return words == null ? null : new Object[] {words, content.getLayoutBounds().getMaxY() - at};
@@ -250,11 +254,15 @@ public final class FrameBench {
             if (sp == null || sp.getContent() == null) return Double.NaN;
             Node content = sp.getContent();
             double best = Double.NaN;
+            int matches = 0;
             for (Object[] w : wordTops(content)) {
                 double under = content.getLayoutBounds().getMaxY() - (Double) w[1];
-                if (w[0].equals(said) && (Double.isNaN(best) || Math.abs(under - near) < Math.abs(best - near))) best = under;
+                if (w[0].equals(said) && Math.abs(under - near) <= content.getLayoutBounds().getHeight()) {
+                    best = under;
+                    matches++;
+                }
             }
-            return best;
+            return matches == 1 ? best : Double.NaN;
         });
     }
 

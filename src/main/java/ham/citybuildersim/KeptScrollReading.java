@@ -1,0 +1,92 @@
+package ham.citybuildersim;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.text.Text;
+
+/** The words a player was reading, measured independently of Kept's scroll hold (KAN1).
+ * WHY: a pixel-only oracle blesses rows sliding when content above the window changes. */
+public final class KeptScrollReading {
+    private record Word(String text, double y) { }
+    private final ScrollPane pane;
+    private final Node content;
+    private final double px, height, window;
+    private final List<Word> marks;
+
+    private KeptScrollReading(ScrollPane pane) {
+        this.pane = pane;
+        content = pane == null ? null : pane.getContent();
+        px = offset(pane);
+        height = content == null ? 0 : content.getLayoutBounds().getHeight();
+        window = pane == null ? 0 : pane.getViewportBounds().getHeight();
+        List<Word> all = words(content);
+        marks = all.stream().filter(w -> w.y >= px && w.y <= px + window)
+                .filter(w -> all.stream().filter(v -> v.text.equals(w.text)
+                        && v.y >= px && v.y <= px + window).count() == 1)
+                .sorted(Comparator.comparingDouble(Word::y)).limit(8).toList();
+    }
+
+    public static KeptScrollReading take(ScrollPane pane) { return new KeptScrollReading(pane); }
+
+    /** Expected scroll from an independently measured surviving word, clamped to available travel. */
+    public double expected(ScrollPane now) {
+        double want = px;
+        if (px == 0) return 0;
+        List<Word> all = words(now == null ? null : now.getContent());
+        double reach = Math.abs((now == null || now.getContent() == null ? 0
+                : now.getContent().getLayoutBounds().getHeight()) - height) + window
+                + (now == null ? 0 : now.getViewportBounds().getHeight());
+        for (Word mark : marks) {
+            List<Word> matches = all.stream().filter(w -> w.text.equals(mark.text)
+                    && w.y >= px - reach && w.y <= px + window + reach).toList();
+            if (matches.size() != 1) continue;
+            want += matches.get(0).y - mark.y;
+            break;
+        }
+        return Math.max(0, Math.min(want, travel(now)));
+    }
+
+    public String lost(ScrollPane now, double tolerance) {
+        if (pane == null || now == null) return "no scroller";
+        if (now != pane) return "the scroller was replaced";
+        if (now.getContent() != content) return "its content was replaced";
+        double expected = expected(now), actual = offset(now);
+        return Math.abs(actual - expected) < tolerance ? null
+                : String.format("words moved: scroll %.1f -> %.1f px, anchor requires %.1f", px, actual, expected);
+    }
+
+    public static double offset(ScrollPane pane) {
+        if (pane == null || pane.getVmax() <= pane.getVmin()) return 0;
+        return (pane.getVvalue() - pane.getVmin()) / (pane.getVmax() - pane.getVmin()) * travel(pane);
+    }
+
+    private static double travel(ScrollPane pane) {
+        return pane == null || pane.getContent() == null ? 0
+                : Math.max(0, pane.getContent().getLayoutBounds().getHeight() - pane.getViewportBounds().getHeight());
+    }
+
+    private static List<Word> words(Node content) {
+        List<Word> result = new ArrayList<>();
+        if (content != null) collect(content, content, result);
+        return result;
+    }
+
+    private static void collect(Node content, Node node, List<Word> result) {
+        if (!node.isVisible() || node instanceof ScrollPane && node != content) return;
+        String text = node instanceof Labeled l ? l.getText()
+                : node instanceof Text t ? t.getText() : null;
+        if (text != null && !text.isBlank()) {
+            double y = content.sceneToLocal(node.localToScene(node.getLayoutBounds())).getMinY()
+                    - content.getLayoutBounds().getMinY();
+            result.add(new Word(text, y));
+        }
+        if (node instanceof Labeled) return; // its skin's Text repeats the label
+        if (node instanceof Parent parent)
+            for (Node child : parent.getChildrenUnmodifiable()) collect(content, child, result);
+    }
+}
