@@ -748,6 +748,32 @@ harnesses are not nineteen of the named 44. The exact matrix is in helper
 `target/KAN1-final-pick-matrix-950629`. Current aggregate files remain
 unfinished/stale; preserve that distinction until real batch completion.
 
+The running final Kept fixture records one asserted raster red by 16:15:
+Government Overview at month 2712, eight pixels in x440..443/y879..880,
+with equal tree signatures and two of three sampled pictures matching.
+This is not yet a full harness verdict. The printed `SHADE_LEVELS(2)` means
+two matching samples; the unchanged quantization law is SHADE_LEVELS = 64.
+Helper turn 44 initially overstates the historical evidence as an exact main
+control. Turn 45 corrects that: LP4 notes record the same month, eight pixels
+and 4-by-2 size on pre-KAN1 branches d86ea55ea/9b138a3f1, but give no x/y.
+Those commits precede shipped main 1c938305f, and pageShows/raw-column pixels
+methods have identical hashes across those sources and 950. They are not a
+sealed identical native runtime or an exact retained main failed-image pair.
+Related UX20 tiny-mask observations do not identify this patch's paint cause.
+
+Keep the raster red unresolved; no new known-red row, threshold change or
+outside-batch claim is justified yet. Current JVM options do not enable
+keptcheck.out, so the failed ARGB pair was not retained through its existing
+output route. After the actual driver releases the laptop, use the original
+full named KeptCheck on matching main with source/JDK/renderer receipts and
+that output property; preserve its prefix, months, assertions and 7200-second
+harness allowance. Compare captured images offline, then repeat candidate
+only if necessary. CKP1 is a nearby open check-only combined row, not an
+existing owner or permission to classify an unproved production paint defect.
+Helper evidence index: `target/KAN1-raster2712-evidence/evidence-index.tsv`.
+The later Letters and Revenue visible-word observers remain pending at that
+snapshot; their earlier picture checks do not substitute for those findings.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
