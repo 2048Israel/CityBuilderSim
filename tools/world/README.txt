@@ -13,9 +13,10 @@ the credits.
 THE ORDER (a stage's inputs are the files named; the geography and the economy are independent until the bake)
   WD1 sources: faostat-wd1/QCL.zip and FO.zip, usgs-wd1/World_Data_Release_MCS_2025.zip,
   eia-wd1/INTL.zip and PET.zip. production.tsv names every source basket and unit conversion;
-  production.py rejects missing/suppressed cells and stale energy years. A partial basket
-  is not a nation's complete observation. Countries with no complete observation keep
-  the GDP/trade fallback; where a world total is known, its residual bounds that fallback.
+  production.py rejects unknown/suppressed cells and stale energy years. FAO country
+  baskets sum reported selected components (M means data cannot exist, not a zero row);
+  no numeric component or a genuine unknown retains fallback. World baskets require all
+  components. Where a world total is known, its residual bounds missing-country fallback.
   Reexports/scope can exceed a nation's production: retain the trade and report the excess.
   Seller prices need complete export weights and the existing MAKER_FLOOR share of
   retained world exports; a tiny exceptional shipment cannot price a whole industry.
@@ -45,7 +46,7 @@ THE ORDER (a stage's inputs are the files named; the geography and the economy a
                             UNODC, UN WUP, EIA and BLS files (oecd/ bis/ unodc/ wup/ eia/ bls/); --force downloads again
                             a file that exists (never WN0's six WDI files). MEASURES-SOURCES.txt there, by hand, says
                             where each file is from, under what licence, and how measures.tsv's pointers read it.
-  7. measures.py (LB1)      reads measures.tsv, regions.tsv, those downloads and world-1.bin (--world PATH, via
+  7. measures.py (LB1)      reads measures.tsv, regions.tsv, those downloads and world-2.bin (--world PATH, via
                             worldread.py); writes src/main/resources/world/world-2025.json (--out PATH, --made DATE,
                             default today; the same inputs make the same bytes) and
                             <sources>/work/measures/coverage.tsv. FORMAT-2025.txt is the file's contract; a few seconds.

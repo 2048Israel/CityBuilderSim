@@ -92,6 +92,7 @@ def fao(sources, domain, maps, codes, goods):
     """2024 country baskets and independent world baskets; never sum a parent and its children."""
     path = sources + '/faostat-wd1/' + domain + '.zip'
     out = {}
+    unknown = set()
     selected = {m['good']: m['selector'].split(',') for m in maps if m['source'] == domain}
     parts = {p for pp in selected.values() for p in pp}
     with zipfile.ZipFile(path) as z:
@@ -102,14 +103,19 @@ def fao(sources, domain, maps, codes, goods):
             # FAO China 159 is the aggregate of mainland/Taiwan/Hong Kong/Macao.
             # Only the four separate country rows belong in the 196-nation sum.
             code = int(r['Area Code (M49)'].lstrip("'"))
+            if code == 159:
+                continue
             n = 'WORLD' if r['Area'] == 'World' else codes.get(code)
             if n is None:
                 continue
+            key = n, r['Item Code']
+            if r.get('Flag') == 'M':
+                continue  # FAO: data cannot exist; not a reported zero or an unknown cell.
             v = number(r['Value'])
-            if v is None:
+            if v is None or r.get('Flag') in ('O', 'Q'):
+                unknown.add(key)  # One unknown territory also makes its sovereign basket unknown.
                 continue
             assert r['Unit'] in ('t', 'm3'), (domain, r['Item'], r['Unit'])
-            key = n, r['Item Code']
             old, unit = out.get(key, (0, r['Unit']))
             assert unit == r['Unit'], ('mixed FAO units', key)
             out[key] = (old + v, unit)  # disjoint territories mapped to one sovereign add, never overwrite
@@ -117,10 +123,14 @@ def fao(sources, domain, maps, codes, goods):
     for g, pp in selected.items():
         result[g] = {}
         for n in set(n for n, _ in out):
-            # An incomplete basket is unknown, not a truncated nation's output.
-            if all((n, p) in out for p in pp):
-                result[g][n] = math.fsum(out[n, p][0] / goods[g]['units_per_tonne']
-                                        if out[n, p][1] == 'm3' else out[n, p][0] for p in pp)
+            present = [p for p in pp if (n, p) in out]
+            if not present or any((n, p) in unknown for p in pp):
+                continue
+            if n == 'WORLD' and len(present) != len(pp):
+                continue  # World remains an independent complete basket, never a country subtotal.
+            # A country need not grow every crop: retain its reported selected components.
+            result[g][n] = math.fsum(out[n, p][0] / goods[g]['units_per_tonne']
+                                    if out[n, p][1] == 'm3' else out[n, p][0] for p in present)
     return result
 
 

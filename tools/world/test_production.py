@@ -101,6 +101,56 @@ class ProductionTest(unittest.TestCase):
         self.assertAlmostEqual(out['WORLD'], 108)
         self.assertAlmostEqual(out['CHN'] + out['TWN'], out['WORLD'])
 
+    def fao_basket(self, rows, codes=None):
+        os.makedirs(self.root + '/faostat-wd1', exist_ok=True)
+        data = io.StringIO()
+        w = csv.writer(data)
+        w.writerow(('Area Code (M49)', 'Area', 'Year', 'Element', 'Item Code', 'Unit', 'Value', 'Flag'))
+        for code, name, item, value, flag in rows:
+            w.writerow((code, name, common.BASE_YEAR, 'Production', item, 't', value, flag))
+        with zipfile.ZipFile(self.root + '/faostat-wd1/QCL.zip', 'w') as z:
+            z.writestr('Production_(Normalized).csv', data.getvalue())
+        return production.fao(self.root, 'QCL', [dict(source='QCL', good='CROPS', selector='236,242')],
+                              codes or {840: 'USA', 124: 'CAN'}, {'CROPS': dict(units_per_tonne=1)})['CROPS']
+
+    def test_fao_sparse_national_baskets_keep_reported_components_and_zero(self):
+        out = self.fao_basket([(840, 'United States', 236, 10, 'A'), (124, 'Canada', 242, 0, 'A'),
+                               (1, 'World', 236, 90, 'E'), (1, 'World', 242, 110, 'E')])
+        self.assertEqual(out, {'USA': 10, 'CAN': 0, 'WORLD': 200})
+
+    def test_fao_not_applicable_rows_do_not_discard_reported_output_or_invent_zero(self):
+        out = self.fao_basket([(840, 'United States', 236, 10, 'A'),
+                               (840, 'United States', 242, '', 'M'), (124, 'Canada', 236, '', 'M'),
+                               (124, 'Canada', 242, '', 'M'), (1, 'World', 236, 90, 'E'),
+                               (1, 'World', 242, '', 'M')])
+        self.assertEqual(out, {'USA': 10})
+
+    def test_fao_unknown_or_nonfinite_components_invalidate_the_national_basket(self):
+        for value, flag in (('', 'O'), ('W', 'Q'), (0, 'O'), (0, 'Q'),
+                            (math.nan, 'A'), (math.inf, 'I'), (-1, 'A')):
+            with self.subTest(value=value, flag=flag):
+                out = self.fao_basket([(840, 'United States', 236, 10, 'A'),
+                                       (840, 'United States', 242, value, flag),
+                                       (1, 'World', 236, 90, 'E'), (1, 'World', 242, 110, 'E')])
+                self.assertEqual(out, {'WORLD': 200})
+
+    def test_fao_unknown_territory_invalidates_its_sovereign_even_with_numeric_same_item(self):
+        out = self.fao_basket([(250, 'France', 236, 10, 'A'), (250, 'France', 242, 20, 'A'),
+                               (312, 'Guadeloupe', 236, '', 'O'), (840, 'United States', 236, 5, 'A')],
+                              {250: 'FRA', 312: 'FRA', 840: 'USA'})
+        self.assertEqual(out, {'USA': 5})
+
+    def test_fao_world_requires_all_components_without_truncating_country_output(self):
+        rows = [(840, 'United States', 236, 10, 'A'), (1, 'World', 236, 90, 'E')]
+        self.assertEqual(self.fao_basket(rows), {'USA': 10})
+        self.assertEqual(self.fao_basket(rows + [(1, 'World', 242, 110, 'E')]), {'USA': 10, 'WORLD': 200})
+
+    def test_fao_china_aggregate_is_excluded_even_if_a_country_map_contains_it(self):
+        out = self.fao_basket([(156, 'China; mainland', 236, 6, 'A'), (159, 'China', 236, 99, 'A'),
+                               (158, 'China; Taiwan Province of', 236, 4, 'A')],
+                              {156: 'CHN', 159: 'CHN', 158: 'TWN'})
+        self.assertEqual(out, {'CHN': 6, 'TWN': 4})
+
     def test_eia_same_year_difference_and_leap_year_barrels(self):
         os.mkdir(self.root + '/eia-wd1')
         rows = []
