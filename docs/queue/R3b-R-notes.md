@@ -678,6 +678,129 @@ ended before the parent tests; readings were 62.42–66.85%, all below 80%.
 The next dry run's default CSVs must still be compared with the original
 run to establish whether this hand-order repair moves the default trace.
 
+## KPB1 matched diagnosis and rejected preparation trial
+
+The unchanged original `paperOnly` fixture was replayed on isolated exact
+883629234 and c73b3ca55 snapshots. Branch **exit 5** matched the dry run's
+m616→1555 preparation and every m1555→1558 loan/loss operand exactly;
+main **exit 0**. Both used JDK 21.0.4 and the same required earth/world
+files. These are fixture replays, not a substitute fresh-city example.
+
+Before the sequence, eligible uninsured RE principal less interim credit
+was 228,635.55631939773 on the branch and 549,202.6291777692 on main.
+At the model's .25 loss-given-default, available loss was 57,158.88907984943
+versus 137,300.6572944423. Both passed the old preparation criterion of
+`2 * (equity + allowance)`, but that early criterion did not establish
+the final closing condition after two further preparation losses.
+
+At the branch's final settle, all **44,714.34905644332** of available native
+loss was used (slice 1), while paid native bank shares raised
+**33,651.40211188759**. The completed month closed at equity
+**13,249.510324532981**, above the strict floor
+**9,815.008715542199** on weighted assets **245,375.21788855497**. Zero paper
+room did not prove the stricter floor. Native household means remained
+32,535.19365642913; lacks 53,204.24185435258 was less than three home offers
+112,180.07206199368. `scarceBankMonth` ignored the false closing result,
+then `buyNonbankShares` correctly refused to start without that result.
+The five new premise failures followed. This remains ours to mend, not an
+exception under a shipped KPB1 row.
+
+Main's final available loss was 134,734.52731264447; it needed only
+19,195.059729650744 (slice .14246578150758346). Paid bank capital was
+9,232.021759426998, and it closed at equity **1,561.772809211514**, below
+the strict floor **19,768.76100778104** and above zero. Its real Retail
+subscription then paid 3,712.557276084168 and reduced eligible means to
+2,602.4422472010474: three home offers 7,807.326741603142 were short of
+lacks 67,380.41744273374, with world room zero. All original assertions
+remain required. Raw phase tables and all 17-digit/hex operands are kept
+in `R3b-R-probe/target/matched/{883,c73}/kpb-{capture.log,phases.tsv}`.
+
+Reality check before any fixture restatement: paid-in common shares and
+share premium, together with retained profit or loss, form common equity
+under [BIS CAP10.6–10.7](https://www.bis.org/committees/bcbs/basel-framework/standard/cap/10/inforce/2019-12-15/published/2020-06-05)
+(checked 2026-12-10). Thus fresh subscriptions can legitimately offset a
+loss. The model's paid capital must remain active; no bank cash, equity,
+floor or subscriber capacity may be forced to obtain this test condition.
+
+★ An attempted bounded native retry honored `underFloorMonth`'s false
+return, re-prepared credit and repeated the same paid-offer/loss operation.
+It was not accepted: retry 1 closed at equity 14,317.181521309423 on
+weighted assets 219,862.6824205327, still above 4%, then spent a long
+CPU-active interval in native preparation without a completed outcome.
+The private JVM guard had also overwritten `JDK_JAVA_OPTIONS`, dropping
+the intended `keptcheck.paperOnly` flag; this was a full KeptCheck run.
+The parent verified and stopped only its owned tree: Bash 5604, guard
+6324, AllChecks 15332 and KeptCheck 8748. Outer session 95703 ended exit 1;
+no result from it was called green or a completed focused trial.
+Evidence and the candidate source are preserved under
+`target/mend-kpb-attempt1-incomplete/`. The unproven source retry and its
+map were reverted. The private guard now preserves requested JVM flags
+and appends the mandatory data settings. Further fixture work must qualify
+an uninjured native credit state for the complete sequence; no arbitrary
+new ratio or moved loss phase has been adopted.
+
+## Sector picture: the homes precede Real Estate's money
+
+The helper replayed both original sector fixtures, including young/big
+construction, sections 1–7 and the entire section 8 GOODS→MONEY cadence.
+Branch **218 OK / 1 FAIL**, 758.6 s, reproduced the single dry-run red;
+main **219 OK / 0 FAIL**, 687.7 s. All 26 branch native model, month, total
+and count rows match the gate digits. The laptop pane was 1376×524 versus
+1375×524 on the box, so 24 renderer geometry lines differ; this is not
+claimed as pixel-identical output. The wrong child-index finding is exact.
+
+The original advisor overshot the requested big-city stopping point to
+m2405 on the branch and m2411 on main. GOODS then advanced the branch to
+m2413 before MONEY selection, and main to m2419. Native money selection
+was **Real Estate 167,877,200.49970517** on the branch, ahead of Freight
+145,923,731.73227617; main selected **Construction 182,591,574.50277138**,
+ahead of Real Estate 45,254,659.051506214. No age or sector was forced.
+
+At the branch assertion, the page had seven children: **THE HOMES first**,
+with 54,133 homes, then **THE OFFICES THIS MONTH**, the money picture,
+at index 1. Main's Construction picture was at index 0. Both versions of
+`SectorScreen.monthPage` deliberately place the RE homes before its money
+picture; even the old harness's comment acknowledges the REU1 exception.
+Its unconditional picture-first assertion was incomplete. This is ours
+to restate to the existing UI contract, not to exempt with a queued row.
+
+★ Keep native selection and all pane, paint, scroll, camera and reuse laws.
+Require **homes first and money picture second** for Real Estate MONEY,
+with separate assertions for both; retain picture first for other sectors.
+Do not accept an arbitrary child index. The implementation checks the
+actual first card's homes heading and the actual picture's second position.
+The other printed zero-failure section summaries and exit/tally derive
+from the one real failure. Paired sources, captures, canonical rows and
+comparison are kept in `R3b-R-probe/target/matched/sector/` and
+`target/matched/{883,c73}/sector-*` in that worktree.
+
+The guarded fast check and **full SectorPictureCheck passed, exit 0**, on
+the laptop with the new order laws. Kept launches:
+`target/R3b-R-mend-sector-fast.log` and
+`target/R3b-R-mend-SectorPictureCheck.log`; compiler, suite and harness
+evidence is copied under `target/mend-sector-evidence/`. Both owned Bash
+phases (4138 and 4212) ended before handing the JVM slot to the next study.
+
+## Finance text: matched font, width and line count
+
+Original fresh/fixture/walk probes on 883629234 and c73b3ca55 produced
+**124 OK / 2 FAIL** and **126 OK / 0 FAIL** respectively. All 126 original
+branch judgment rows match the gate digits. Both are m88, security
+`S:Real Estate`, with IBM Plex Sans Regular 9 px in unchanged four-column
+grids. At 1920×1080 the paragraph wraps at 240.8 px; at 1536×864 at
+221.6 px. The longer branch note is 39 px / three lines; main's is 26 px /
+two. The existing law rejects three-line paragraphs below 11 px; neither
+that law, the font nor the geometry was changed. Both have fair spare 0
+and required return .05; the branch reserve getter returns 0, while the
+getter is absent on main and was explicitly recorded as absent.
+
+This confirms the sentence-length cause addressed by commit 116d3b7f1.
+The paired observer initially hit a nested FX call and a compile against
+main's absent new getter; those observer-only faults were corrected and
+retained, and neither was accepted as a case result. Sources and captures
+are in `R3b-R-probe/target/matched/finance/` and per-snapshot finance files.
+All paired compiler/JVM processes ended before the next parent check.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
