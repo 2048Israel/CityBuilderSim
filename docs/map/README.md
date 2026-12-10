@@ -4,7 +4,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 823 files, 890,408 lines, 41,219 methods, 9,086 constants. `GameVersion.VERSION` is "0.9.312", `SAVE_FORMAT` 68.
+**The tree:** 823 files, 890,557 lines, 41,223 methods, 9,086 constants. `GameVersion.VERSION` is "0.9.312", `SAVE_FORMAT` 68.
 
 ## model (333 files)
 
@@ -125,7 +125,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FuelSplit.java](FuelSplit.md) | 229 | 8 | FUEL, split into the PETROL and DIESEL it became: a save written before 0.7.76 converted once, on its load, before anything is restored (batch O1; ... | 2 |
 | [FundLedger.java](FundLedger.md) | 810 | 97 | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in incom... | 18 |
 | [FundView.java](FundView.md) | 1,015 | 46 | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, it... | 14 |
-| [Game.java](Game.md) | 25,297 | 1161 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 446 |
+| [Game.java](Game.md) | 25,296 | 1161 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 446 |
 | [GameFiles.java](GameFiles.md) | 559 | 46 | Where the game keeps its files, and how it writes them. | 275 |
 | [GameLog.java](GameLog.md) | 348 | 20 | Everything the game prints, written somewhere a player can find it. | 13 |
 | [GamePrefs.java](GamePrefs.md) | 336 | 41 | How the player likes the window, kept between runs. | 28 |
@@ -153,9 +153,9 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HomeLoan.java](HomeLoan.md) | 704 | 59 | The underwriting of a household mortgage, as pure arithmetic: what a cell's households need in savings and in income to buy one home at one price, ... | 10 |
 | [HomeMarket.java](HomeMarket.md) | 3,076 | 211 | The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a defaulter) list each month, a... | 16 |
 | [HomePower.java](HomePower.md) | 208 | 21 | What the households' homes pay the utility for their power (PW8): the kW the homes the households live in draw, cell by cell, the bill struck on it... | 5 |
-| [Household.java](Household.md) | 2,046 | 174 | Every household of one shape at one pay tier, as one ledger. | 82 |
-| [HouseholdAccounts.java](HouseholdAccounts.md) | 1,657 | 129 | The city's residents, treated as one household. | 34 |
-| [HouseholdBalance.java](HouseholdBalance.md) | 8,155 | 526 | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. | 105 |
+| [Household.java](Household.md) | 2,060 | 175 | Every household of one shape at one pay tier, as one ledger. | 82 |
+| [HouseholdAccounts.java](HouseholdAccounts.md) | 1,657 | 129 | The city's residents, treated as one household. | 35 |
+| [HouseholdBalance.java](HouseholdBalance.md) | 8,193 | 528 | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. | 105 |
 | [HouseholdFlow.java](HouseholdFlow.md) | 129 | 6 | A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out of work at its table (HF1) a... | 7 |
 | [HousingChoice.java](HousingChoice.md) | 510 | 38 | A bounded household-cell to dwelling-class allocation, retaining valid leases first. | 19 |
 | [HousingForms.java](HousingForms.md) | 112 | 11 | The fourteen fixed forms, geometry and capital partitions of the RES1 catalogue. | 14 |
@@ -516,7 +516,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [AskProceedsCheck.java](AskProceedsCheck.md) | 711 | 30 | The bond proceeds an open ask has raised pay its works, as a fenced fund pays them: the treasury holds them outside the operating reserve, the orde... | 2 |
 | [AuctionCheck.java](AuctionCheck.md) | 1,932 | 47 | The city's paper sold at auction: one clearing yield, and what it costs. | 2 |
 | [AutoBuildCheck.java](AutoBuildCheck.md) | 2,232 | 51 | Automatic building (0.7.73, batch N4): AutoBuilder's month held to its rules, in a city it builds for decades and in fixtures that cause each of th... | 3 |
-| [BankCheck.java](BankCheck.md) | 5,222 | 37 | The commercial bank, and the families it discharges. | 6 |
+| [BankCheck.java](BankCheck.md) | 5,274 | 37 | The commercial bank, and the families it discharges. | 6 |
 | [BankFailureCheck.java](BankFailureCheck.md) | 735 | 23 | The hands-off bank's failures, caused separately and counted across Random cities. | 0 |
 | [BankRulesCheck.java](BankRulesCheck.md) | 1,568 | 49 | The window against collateral and the bank's rules as the player's dials. | 5 |
 | [BankStanceCheck.java](BankStanceCheck.md) | 575 | 25 | The bank's stance holds across its minimum: a capital plan begins at the first close under it and ends after a year of closes in a row at or over i... | 2 |
@@ -673,7 +673,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [IslandRailCheck.java](IslandRailCheck.md) | 1,017 | 47 | The railway has a piece of its own on each piece of the city's ground the water parts, its track dealt by built weight and its yards on the islands... | 1 |
 | [IssueCapCheck.java](IssueCapCheck.md) | 956 | 32 | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; ... | 0 |
 | [JunctionCheck.java](JunctionCheck.md) | 2,549 | 98 | Proves that the junctions and interchanges of spec-freight 4.6 are drawn by rule from what crosses what, not as buildings (0.8.1, batch FR0; D19). | 5 |
-| [KeptCheck.java](KeptCheck.md) | 14,984 | 409 | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exact... | 14 |
+| [KeptCheck.java](KeptCheck.md) | 14,986 | 409 | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exact... | 14 |
 | [KeptSizesCheck.java](KeptSizesCheck.md) | 122 | 7 | A kept node's sizes are its draw's (KMW1): a node a kept draw hands to other code than set its min, preferred or max size, wide or high, comes out ... | 0 |
 | [KeptTextCheck.java](KeptTextCheck.md) | 127 | 8 | A kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new is (KLB1): the two states o... | 0 |
 | [KeptTimingCheck.java](KeptTimingCheck.md) | 740 | 21 | What the kept pages cost: KeptCheck's timed sections, each kept month on a page against the same month built new, within its budget through Timing. | 0 |
@@ -686,7 +686,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [LandmassCheck.java](LandmassCheck.md) | 3,516 | 102 | The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the Earth's data at every plot, ... | 9 |
 | [LargeExposureCheck.java](LargeExposureCheck.md) | 751 | 25 | The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door. | 0 |
 | [LicenceFeesCheck.java](LicenceFeesCheck.md) | 550 | 15 | Licence fees leave a running firm's money and enter this month's current account. | 4 |
-| [LongPlaytest.java](LongPlaytest.md) | 11,579 | 261 | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. | 118 |
+| [LongPlaytest.java](LongPlaytest.md) | 11,602 | 261 | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. | 118 |
 | [LuxuryRetailCheck.java](LuxuryRetailCheck.md) | 323 | 11 | What a luxury shop's post sells: its payroll over its margin at BEA's mark (LX1, 2026-11-17). | 0 |
 | [MainLineCheck.java](MainLineCheck.md) | 2,032 | 67 | The main line is the railway's run from its gateway to the freight station, the yard nearest the gate arm's end, and it is drawn double where the c... | 2 |
 | [ManufacturingCheck.java](ManufacturingCheck.md) | 903 | 13 | The ninth sector: what the city makes out of its own steel, and ships. | 1 |
@@ -706,7 +706,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MoneySignCheck.java](MoneySignCheck.md) | 411 | 10 | The money's sign is the city's to choose and place, and with the default it writes what it always wrote (FM1). | 0 |
 | [MoneyWordsCheck.java](MoneyWordsCheck.md) | 697 | 25 | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). | 0 |
 | [MonthPostsCheck.java](MonthPostsCheck.md) | 23 | 2 | Proves the labour figures held for a pass and across a month survive every writer, with the original walks compared as raw bits (AP5/AP6). | 0 |
-| [MortgageCheck.java](MortgageCheck.md) | 1,355 | 30 | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. | 1 |
+| [MortgageCheck.java](MortgageCheck.md) | 1,356 | 30 | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. | 1 |
 | [NationsCheck.java](NationsCheck.md) | 680 | 23 | The nations beyond the city and the path they are on (batch WN1; the project's spec-nations.md 7): Nations' year - output, people, prices and the r... | 0 |
 | [NeedsBarCheck.java](NeedsBarCheck.md) | 796 | 34 | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Bui... | 0 |
 | [NewGameCheck.java](NewGameCheck.md) | 1,861 | 33 | Does "Start New Game" actually start a new game? | 5 |
@@ -775,7 +775,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [RobustnessCheck.java](RobustnessCheck.md) | 432 | 5 | What the game does when something is already broken. | 0 |
 | [RunWorksCheck.java](RunWorksCheck.md) | 1,310 | 40 | Highways and rail on the slopes (ET4, slices A and B; docs/studies/spec-earth2-terrain.md 4.3, decision D10): a highway's or a railway line's groun... | 2 |
 | [SankeyCheck.java](SankeyCheck.md) | 975 | 31 | The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's books' money (the Operations flo... | 1 |
-| [SaveFileCheck.java](SaveFileCheck.md) | 7,058 | 105 | Verifies where saves go and how they are written. | 18 |
+| [SaveFileCheck.java](SaveFileCheck.md) | 7,078 | 106 | Verifies where saves go and how they are written. | 18 |
 | [SaveSlotCheck.java](SaveSlotCheck.md) | 2,011 | 53 | Verifies the slot system: ten saves plus an autosave, the version stamp, and the labels the menu is drawn from. | 1 |
 | [ScaleCheck.java](ScaleCheck.md) | 2,536 | 70 | A city past 2^31 people (0.7.53): its counts read back whole, its posts, doors and household places add up to the last one, and a save gives them a... | 3 |
 | [SchoolAttendanceCheck.java](SchoolAttendanceCheck.md) | 369 | 15 | Verifies who goes to school by year (EDU3, 2026-12-02; SchoolAttendance): a basic stage teaches the year's share of its age in a city founded the 1... | 0 |

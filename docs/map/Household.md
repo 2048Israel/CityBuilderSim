@@ -1,4 +1,4 @@
-# Household.java - 2,046 lines · 174 methods · 13 constants · model
+# Household.java - 2,060 lines · 175 methods · 13 constants · model
 
 `ham/citybuildersim/Household.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -185,7 +185,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 1988 | **type** `public abstract class Household` | Every household of one shape at one pay tier, as one ledger. |
+| 59 | 2002 | **type** `public abstract class Household` | Every household of one shape at one pay tier, as one ledger. |
 
 ### THE LOAN'S RATE (2026-09-21) (lines 110-146)
 
@@ -374,7 +374,7 @@
 | 1345 | 1 | `public double totalWant()` |  |
 | 1351 | 1 | `public double netWorth()` | Net worth of one of these households: what it has less what it owes. |
 
-### the month (lines 1353-2046)
+### the month (lines 1353-2060)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -398,8 +398,9 @@
 | 1887 | 1 | `public double studentInterestAt(double annualRate)` | What a month's interest on the loan would be at an annual rate - the same figure studentInterestDue() charges, for a screen previewing a rate the city has not set. |
 | 1890 | 6 | `public double creditRoom(double disposablePer)` | What the bank will still lend one of these: the ceiling less what is owed, or nothing. |
 | 1904 | 35 | `double chargeOff()` | A share of late balances charges off after allowing for monthly cures. |
-| 1941 | 13 | `void clearWorking()` | Nothing to strike: the working is blank, the position stands. |
-| 1956 | 15 | `void clearAll()` | The cell is empty: no position either. |
-| 1973 | 66 | `void redenominate(double scale)` | Everything in money, in the new unit. |
-| 2041 | 5 | `public String toString()` |  |
+| 1946 | 7 | `void keepOwed(double cardInterest, double instalment)` | What this cell could not fund of its card's interest and its student instalment stays owed, per household (HL2, REV-HL2 r2): a lender does not forgive a missed payment. |
+| 1955 | 13 | `void clearWorking()` | Nothing to strike: the working is blank, the position stands. |
+| 1970 | 15 | `void clearAll()` | The cell is empty: no position either. |
+| 1987 | 66 | `void redenominate(double scale)` | Everything in money, in the new unit. |
+| 2055 | 5 | `public String toString()` |  |
 

@@ -1,4 +1,4 @@
-# MortgageCheck.java - 1,355 lines · 30 methods · 5 constants · harnesses
+# MortgageCheck.java - 1,356 lines · 30 methods · 5 constants · harnesses
 
 `ham/citybuildersim/MortgageCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 92 | 1264 | **type** `public class MortgageCheck` | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. |
+| 92 | 1265 | **type** `public class MortgageCheck` | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. |
 | 98 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 103 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 109 | 6 | `static void same(String label, String actual, String expected)` |  |
@@ -191,7 +191,7 @@
 | 1107 | 6 | `static void closeAMonth(Bank b, double interest, double payroll)` | One closed month of a hand-built bank: this interest, these costs. |
 | 1114 | 99 | `static void branchesClose(Path root)` |  |
 
-### 12. PAYOUTS AFTER PRINCIPAL (round 2) (lines 1214-1355)
+### 12. PAYOUTS AFTER PRINCIPAL (round 2) (lines 1214-1356)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -200,5 +200,5 @@
 | 1239 | 14 | `static LandlordMonth playLandlordMonth(Game g)` | One month played, the till read where the dividend step finds it (the settle probe, after the month's investment and before the owners are paid): nothing in the month moves. |
 | 1255 | 3 | `static double rolled(LandlordMonth books, LandlordMonth paying)` | What the shortfall desk rolled of a month's principal, in the month that pays on it (Game.dividendDue(): never more than what fell due). |
 | 1265 | 13 | `static Mortgage borrowByHand(Game g, double firstMonthPrincipal)` | A mortgage written by hand on the landlords whose first month repays `firstMonthPrincipal` of principal: the annuity less its interest at PAYOUT_FIXTURE_RATE, per dollar of shortfall, from a bare lender's own mortgage... |
-| 1279 | 76 | `static void payoutsAfterPrincipal(Path root)` |  |
+| 1279 | 77 | `static void payoutsAfterPrincipal(Path root)` |  |
 
