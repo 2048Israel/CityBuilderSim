@@ -1,4 +1,4 @@
-# PartnersCheck.java - 1,064 lines · 25 methods · 7 constants · harnesses
+# PartnersCheck.java - 1,076 lines · 25 methods · 7 constants · harnesses
 
 `ham/citybuildersim/PartnersCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -40,7 +40,7 @@
 >      before's afterTheStrike in the month's money (a reform between them scales it); the timing fires, the two months do not foot as they stand, and the
 >      services and the city's own goods both count alike are counted. bridgeFails() is the law LongPlaytest keeps on the playtest's young town and its big city too.
 
-**Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (35), [Game](Game.md) (22), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [ForeignAccounts](ForeignAccounts.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (36), [Game](Game.md) (22), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [ForeignAccounts](ForeignAccounts.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
 
 **Used by (2):** [LongPlaytest](LongPlaytest.md), [PlantFreightCheck](PlantFreightCheck.md)
 
@@ -56,8 +56,8 @@
 | 741 | · 5 |
 | 830 | · 6 |
 | 900 | · 8 |
-| 974 | · 7 |
-| 1012 | · 9 |
+| 986 | · 7 |
+| 1024 | · 9 |
 
 ## Constants
 
@@ -93,7 +93,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 1009 | **type** `public class PartnersCheck` | The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8, boards 2 and 3, 9, D29): each good's curve at the city's site (Wor... |
+| 56 | 1021 | **type** `public class PartnersCheck` | The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8, boards 2 and 3, 9, D29): each good's curve at the city's site (Wor... |
 | 65 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 71 | 3 | `static void close(String label, double got, double want, double tol)` | A figure the arithmetic gives, judged to a tolerance (relative to the larger, with an absolute floor of the tolerance). |
 | 76 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
@@ -154,21 +154,21 @@
 |---:|---:|---|---|
 | 832 | 67 | `static void aPublishedCurveNeverChanges(Game city, Game back)` |  |
 
-### 8 (lines 900-973)
+### 8 (lines 900-985)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 902 | 71 | `static void aGoodsBoard(Game city)` |  |
+| 902 | 83 | `static void aGoodsBoard(Game city)` |  |
 
-### 7 (lines 974-1011)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 976 | 35 | `static void anEarthCity()` |  |
-
-### 9 (lines 1012-1064)
+### 7 (lines 986-1023)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1014 | 50 | `static void theMonthAndTheServices()` |  |
+| 988 | 35 | `static void anEarthCity()` |  |
+
+### 9 (lines 1024-1076)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1026 | 50 | `static void theMonthAndTheServices()` |  |
 

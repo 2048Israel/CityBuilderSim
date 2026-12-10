@@ -331,6 +331,7 @@ public class WorldMarketCheck {
         theStandIn(sc);
         thePieces(sc);
         competitiveGapLaw();
+        competitiveBarrierLaw();
         WorldMarket derivativeMarket = sc.market(Nations.Path.HISTORICAL, BASE_SEED); derivativeMarket.solveYear(2007);
         routeDirectionalDerivatives(sc, derivativeMarket);
         theTimings(sc);
@@ -1412,9 +1413,33 @@ public class WorldMarketCheck {
         tally("cap-violating and nonconserving allocation mutations fail the competitive law", infeasible);
     }
 
+    /** Independent closed-form equilibria include a singular shared supplier and a min-offer kink. */
+    static void competitiveBarrierLaw() {
+        double[][][] offers={{{1,100},{100,.5}},{{2,1}},{{1,100},{1.15,100},{100,1.2}}};
+        double[][][] jac={{{-2,0},{0,-1}},{{-.4,-.8}},{{-2,0},{-.5,0},{0,0}}};
+        double[][] caps={{1,1},{.6,1},{1,1}},expected={{2.0/3,1.0/3},{.6,.4},{.4,.6}};
+        Tally roots=new Tally(),feasible=new Tally(),bounds=new Tally();
+        for(int c=0;c<offers.length;c++){
+            WorldMarket.BarrierRoute r=WorldMarket.routeBarrier(new double[]{.5,.5},caps[c],offers[c],jac[c],new double[2],WorldMarket.SALE_ROUTE_TOL/16);
+            int at=c;double error=Math.max(Math.abs(r.q()[0]-expected[c][0]),Math.abs(r.q()[1]-expected[c][1]));
+            roots.see(error<1e-8&&r.gap()<=WorldMarket.SALE_ROUTE_TOL/16,()->"case "+at+" root error "+error+" gap "+r.gap());
+            feasible.see(r.q()[0]>=0&&r.q()[1]>=0&&r.q()[0]<=caps[c][0]&&r.q()[1]<=caps[c][1]&&Math.abs(r.q()[0]+r.q()[1]-1)<1e-13,()->"case "+at+" leaves the capped conserved simplex");
+            bounds.see(r.gap()<=r.bound()+1e-14,()->"case "+at+" actual competitive gap exceeds barrier bound");
+        }
+        tally("affine competitive VI matches independent interior, capped shared-source and supplier-kink equilibria",roots);
+        tally("affine competitive continuation remains feasible without discarding any positive quantity",feasible);
+        tally("the barrier's explicit original-game gap bound covers the actual LP gap",bounds);
+        for(double mu:new double[]{1e-3,1e-7})for(double error:new double[]{0,1e-5}){
+            double[] q={.3,.7},cap={.6,1};double[] bids={2+error,2-mu/.7+mu/.3-error};
+            double scale=q[0]*bids[0]+q[1]*bids[1];
+            double exact=Math.abs(bids[1]-bids[0])*Math.min(bids[1]>bids[0]?q[0]:q[1],bids[1]>bids[0]?cap[1]-q[1]:cap[0]-q[0])/scale;
+            assertTrue("independent barrier and stationarity bias bound "+mu+" "+error,exact<=WorldMarket.barrierGapBound(2*mu*1.6,error,scale));
+        }
+    }
+
     static void targetResponse(Scope sc) {
         WorldMarket m = sc.market(Nations.Path.HISTORICAL, BASE_SEED); m.solveYear(2007);
-        physicalCarveDerivatives(sc, m); competitiveGapLaw();
+        physicalCarveDerivatives(sc, m); competitiveGapLaw(); competitiveBarrierLaw();
         for (Good g : new Good[]{Good.IRON, Good.SAWLOGS, Good.DAIRY_EGGS, Good.ACID}) {
             WorldMarket.Curve c = m.curve(g); double prev = Double.POSITIVE_INFINITY;
             for (double share : new double[]{0, 1e-24, .0001, .001, .01, .1, .5}) {
