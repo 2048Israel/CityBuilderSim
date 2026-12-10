@@ -1,8 +1,8 @@
-# gate of Merge batch/LP4: the player's hand on loan packages (REV-LP1 P2-9; UI-first; needs LP1 on main; the orchestrator, 12-09: near the top, behind the rows in flight): the fund's package order by kind (insured, uninsured, cards), saved beside today's one order; the fund's room (LoanPackage.FUND_SHARE of its value less what it holds) as a getter; a FundScreen section for it drawn through Kept, reading getters; and its check. Game.fundBuyPackages stays the seam it calls. LP1 sized it at about 250 lines (model ~50, screen ~120, check ~80) and left it out to keep a money-and-saves batch's review small, 0.9.311
+# gate of Merge batch/SSP1: the suite back under 20 minutes on the box (Jerus, 12-09: "yes due what you recommended", at the top): a whole-suite run took 4,045 s on 12-09 against 636 s on 11-22 (312 harnesses against 225, CPU-bound); time every harness, find what grew (new heavy harnesses, a dearer model month), and cut the run without weakening an assertion (a shared played city, fewer months where the premise is caused, duplicate fixtures, model hot spots). MSC1, GB6 and HA1-CLOCK are harness run time it may absorb, 0.9.312
 # date: 2026-12-10
 # earth-2.bin: named
 # nightly: 2026-12-10 03:15 0.9.310 98a7b0ab5 4,000 months: OK in 729 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-10-98a7b0ab5-ektbHDDP
-# suite: 311 harnesses run in 4116s: 297 passed, 14 failed
+# suite: 314 harnesses run in 2599s: 300 passed, 14 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

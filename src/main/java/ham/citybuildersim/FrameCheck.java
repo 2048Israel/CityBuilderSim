@@ -981,7 +981,33 @@ public class FrameCheck {
         b.open("main-menu", null, null);
         check("the game menu has no row", b.markBoxes().stream().allMatch(m -> m == null));
         b.open("ground", null, null);
+
+        out.println("--- 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2) ---");
+        FrameBench.WorkHeld held = b.workHeld(HELD_MS, HELD_MOST_MS, HELD_LIMIT_MS, (make, told, done) ->
+                GlobePicture.prepare("arrival-check", told, () -> false, tell -> { make.run(); tell.run(); }, done));   // a making without the Earth
+        waited("a worker's job waiting " + HELD_MS + " ms (its thread WAITING, as EarthData's read) holds the wait past its old " + HELD_MOST_MS
+                + " ms until its reply", held.held());
+        waited("a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply", held.chained());
+        waited("a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds"
+                + " the wait until that job's reply", held.pictured());
+        check("a job that never comes back fails the wait at its limit, saying so (" + held.failed() + ")",
+                held.failed() != null && held.failed().contains("did not arrive in " + HELD_LIMIT_MS + " ms") && held.failed().contains(" of the interface's workers"));
     }
+
+    /**
+     * Section 15's two lines for one of Arrival's waits: the page's word as it ended, put there only by the work's last reply, and that
+     * reply's tick before the wait's end. Order, not the clock: the early arrival came before the reply, and a clock's figure is
+     * Timing's (TimingCheck 6), so the ms are said and not compared.
+     */
+    static void waited(String what, FrameBench.Wait w) {
+        check(what + ": the page read as the wait ended, after " + w.ms() + " ms, has the work's word, not the one before (" + w.word() + ")",
+                "after".equals(w.word()));
+        check("...and the work's last reply ran before the wait ended (the reply at tick " + w.replied() + ", the end at " + w.arrived() + ")",
+                w.replied() > 0 && w.replied() < w.arrived());
+    }
+
+    /** Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). */
+    static final int HELD_MS = 1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 5_000;
 
     /** A bench step whose own report is kept out of the check's. */
     interface Step { void run() throws Exception; }
