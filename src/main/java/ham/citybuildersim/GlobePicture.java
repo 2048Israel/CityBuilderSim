@@ -442,6 +442,11 @@ public final class GlobePicture {
         played = false;
     }
 
+    /** Whether a planet's picture is being made (prepare()), for a bench's wait for a page (Arrival, REV-SSP1). */
+    public static boolean making() {
+        return locked(() -> !MAKING.isEmpty());
+    }
+
     /** The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw best() meanwhile. */
     public static void prepare(EarthData d, Runnable kept) {
         String id = d.identity();

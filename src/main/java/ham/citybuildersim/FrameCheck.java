@@ -981,7 +981,18 @@ public class FrameCheck {
         b.open("main-menu", null, null);
         check("the game menu has no row", b.markBoxes().stream().allMatch(m -> m == null));
         b.open("ground", null, null);
+
+        out.println("--- 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2) ---");
+        FrameBench.WorkHeld held = b.workHeld(HELD_MS, HELD_MOST_MS, HELD_LIMIT_MS);
+        check("a worker's job waiting " + HELD_MS + " ms (its thread WAITING, as EarthData's read) holds the wait past its old " + HELD_MOST_MS
+                + " ms: it took " + held.waitedMs() + " ms", held.waitedMs() >= HELD_MS);
+        check("...and the page read as it ended has the job's word, not the one before (" + held.word() + ")", "after".equals(held.word()));
+        check("a job that never comes back fails the wait at its limit, saying so (" + held.failed() + ")",
+                held.failed() != null && held.failed().contains("did not arrive in " + HELD_LIMIT_MS + " ms") && held.failed().contains(" of the interface's workers"));
     }
+
+    /** Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to. */
+    static final int HELD_MS = 1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 2_000;
 
     /** A bench step whose own report is kept out of the check's. */
     interface Step { void run() throws Exception; }

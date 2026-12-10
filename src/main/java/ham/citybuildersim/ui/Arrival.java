@@ -9,17 +9,21 @@ import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
 /**
- * A bench's wait for a page to arrive after a press: until nothing is left to happen on it, or the bench's old fixed wait, whichever
- * comes first.
+ * A bench's wait for a page to arrive after a press: until its work is back and nothing moves on it, or, once its work is back, the
+ * bench's old fixed wait, whichever comes first; work not back by LIMIT_MS fails the bench, saying what is still out.
  *
  * WHY (SSP1, 2026-12-10). The benches slept a fixed time after every press and every page they opened (FrameBench.ARRIVE_MS, 600 ms;
  * SteadyBench.ARRIVE_MS, 1,500 ms): on the quiet gate box about 2,200 s of the gate's 9,784 s of harness time was a bench asleep,
- * while most pages are done in two pulses. A page has arrived when ARRIVED_LOOKS looks in a row, LOOK_MS apart, find all of:
- * no animation playing (the toolkit's pulse receivers, which every Timeline and Transition is while it plays: a dial's arc, a count,
- * a fade, a toast's life), none of the interface's own worker threads running (the map's, its quotes' and drafts', the founding
- * screen's, the globe's, the rankings'), the map lacking nothing of its view (or its frame count unmoved), and the window's nodes, their
- * bounds and their words as they were. Anything still to come keeps the wait to the old length, so a page reads no sooner than it settled, and never later than it
- * read before.
+ * while most pages are done in two pulses. A page's work is back when no job handed to the interface's workers is still to be done
+ * (MapView.Worker.open(): the map's, its quotes' and drafts', the founding screen's, the rankings'), no planet's picture is being made
+ * (GlobePicture.making()), and the map, if it is in sight, lacks nothing of its view (MapView.viewSettled()). The page has arrived
+ * when, its work back, ARRIVED_LOOKS looks in a row, LOOK_MS apart, find no animation playing (the toolkit's pulse receivers: every
+ * Timeline and Transition while it plays) and the window's nodes, their bounds and their words as they were. An animation that plays
+ * on (a caret's blink) keeps the wait to the old length, as the fixed wait read it.
+ * WHY the work is read, not the threads (REV-SSP1, 2026-12-10): the wait took a worker for idle unless its thread was RUNNABLE, so a
+ * job waiting inside one (EarthData's read waits) counted as no work; and a map whose frame count stood still passed while its view
+ * still lacked pictures. A page was read before its work came back, which the fixed wait could not see either; now it is waited
+ * for, and a page whose work never comes back fails its bench, never hangs it.
  */
 public final class Arrival {
 
@@ -31,27 +35,49 @@ public final class Arrival {
     /** The looks in a row that find the page still before it has arrived. */
     static final int ARRIVED_LOOKS = 2;
 
-    /** The interface's worker threads, by the start of their names: one running is work the page has still to show. */
-    static final String[] WORKERS = { "city-map", "land-quote", "land-drafts", "founding-", "globe-", "rankings-" };
+    /** The longest a page's work may take to come back after a press (ms) before the bench fails: over thirty times the longest any bench's work was out on the loaded laptop (904 ms, the map's view in BorrowScreenCheck; SSP1). */
+    static final int LIMIT_MS = 30_000;
 
     /**
-     * Waits, at most mostMs, for the page on the stage to arrive (above). Returns the ms it waited. The caller's own settle (its layout
-     * pulses) follows, as it followed the fixed wait.
+     * Waits for the page on the stage to arrive (above), at most mostMs once its work is back; returns the ms it waited. Throws when its
+     * work is not back in LIMIT_MS. The caller's own settle (its layout pulses) follows, as it followed the fixed wait.
      */
     public static long await(UserInterface ui, Stage stage, int mostMs) throws Exception {
+        return await(ui, stage, mostMs, LIMIT_MS);
+    }
+
+    /** ...with its own limit, for Arrival's check (FrameBench.workHeld()). */
+    static long await(UserInterface ui, Stage stage, int mostMs, int limitMs) throws Exception {
         long t0 = System.nanoTime();
         long[] was = null;
         int still = 0;
         while (true) {
             long waited = (System.nanoTime() - t0) / 1_000_000;
-            if (waited >= mostMs) return waited;
-            Thread.sleep(Math.min(LOOK_MS, mostMs - waited));
-            long[] now = FollowBench.fx(() -> new long[] { playing(), frames(ui), print(stage) });
-            boolean quiet = now[0] == 0 && !working() && was != null && now[1] == was[1] && now[2] == was[2];
+            Thread.sleep(LOOK_MS);
+            long[] now = FollowBench.fx(() -> new long[] { playing(), mapLacking(ui) ? 1 : 0, print(stage) });
+            String out = out(now[1] == 1);
+            boolean quiet = out == null && now[0] == 0 && was != null && now[2] == was[2];
             still = quiet ? still + 1 : 0;
             was = now;
-            if (still >= ARRIVED_LOOKS) return (System.nanoTime() - t0) / 1_000_000;
+            if (still >= ARRIVED_LOOKS || out == null && waited >= mostMs) return (System.nanoTime() - t0) / 1_000_000;
+            if (out != null && waited >= limitMs)
+                throw new IllegalStateException("the page did not arrive in " + limitMs + " ms: " + out + " still out");
         }
+    }
+
+    /** What of the page's work is not back, or null: the workers' jobs, a planet's picture, the map's view. */
+    static String out(boolean mapLacking) {
+        long jobs = MapView.Worker.open();
+        String out = jobs > 0 ? jobs + " job" + (jobs == 1 ? "" : "s") + " of the interface's workers" : null;
+        if (ham.citybuildersim.GlobePicture.making()) out = (out == null ? "" : out + ", ") + "a planet's picture";
+        if (mapLacking) out = (out == null ? "" : out + ", ") + "the map's view";
+        return out;
+    }
+
+    /** Whether the map is in sight and its view lacks something (MapView.viewSettled(), as MapWaitBench and ReplayMoveProbe wait on it). On the FX thread. */
+    static boolean mapLacking(UserInterface ui) {
+        MapView v = ui == null || ui.landScreen == null ? null : ui.landScreen.madeMap();
+        return v != null && v.onShow() && !v.viewSettled();
     }
 
     /** The animations playing: the primary timer's pulse receivers (javafx.graphics' AbstractPrimaryTimer.receiversLength); -1 unread, so never quiet. */
@@ -70,25 +96,6 @@ public final class Arrival {
     }
 
     private static Field RECEIVERS;
-
-    /** Whether one of the interface's workers is running a task (RUNNABLE; an idle one waits on its queue). */
-    static boolean working() {
-        for (Thread t : Thread.getAllStackTraces().keySet()) {
-            if (t.getState() != Thread.State.RUNNABLE) continue;
-            String n = t.getName();
-            for (String w : WORKERS) if (n.startsWith(w)) return true;
-        }
-        return false;
-    }
-
-    /** The map's frames drawn while its view lacks something (MapView.viewSettled(), as MapWaitBench and ReplayMoveProbe wait on it); SETTLED once it lacks nothing, its boats and trains moving on; -1 with no map. */
-    static long frames(UserInterface ui) {
-        MapView v = ui == null ? null : ui.landScreen.mapView();
-        return v == null ? -1 : v.viewSettled() ? SETTLED : v.framesDrawn();
-    }
-
-    /** frames()'s word for a map whose view lacks nothing. */
-    private static final long SETTLED = -2;
 
     /** The window's nodes as they stand: each node, its place and size, whether it shows, and its words, folded into one number. */
     static long print(Stage stage) {

@@ -473,6 +473,63 @@ public final class FrameBench {
     /** The wait for a page after a press: until it is still, at most ARRIVE_MS (Arrival, SSP1; it was a fixed ARRIVE_MS). */
     public void arrive() throws Exception { Arrival.await(ui, stage, ARRIVE_MS); }
 
+    /** Arrival's check (REV-SSP1 2): the ms the wait took, the word the page showed as it ended, and the failure of a wait whose work never came back (null if none). */
+    public record WorkHeld(long waitedMs, String word, String failed) { }
+
+    /**
+     * A job handed to a worker of the interface waits for holdMs, its thread WAITING as EarthData's read waits, then puts its word on a
+     * label of the page; Arrival's wait, mostMs at most once the work is back, is read: how long it took and what the label said as it
+     * ended. Then a job held past a limit of limitMs, which must fail the wait, not hang it. The label goes after.
+     */
+    public WorkHeld workHeld(long holdMs, int mostMs, int limitMs) throws Exception {
+        MapView.Worker w = MapView.Worker.named("arrival-check", Thread.NORM_PRIORITY, false);
+        Label word = new Label("before");
+        javafx.scene.layout.Pane root = FollowBench.fx(() -> stage.getScene().getRoot() instanceof javafx.scene.layout.Pane p ? p : null);
+        if (root != null) FollowBench.fx(() -> root.getChildren().add(word));
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1), never = new java.util.concurrent.CountDownLatch(1);
+        try {
+            w.execute(() -> {
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                javafx.application.Platform.runLater(() -> word.setText("after"));
+            });
+            Thread opener = new Thread(() -> {
+                try {
+                    Thread.sleep(holdMs);
+                } catch (InterruptedException ignored) { }
+                go.countDown();
+            }, "arrival-check-opener");
+            opener.setDaemon(true);
+            opener.start();
+            long waited = Arrival.await(ui, stage, mostMs, limitMs);
+            String seen = FollowBench.fx(word::getText);
+            opener.join();
+            w.execute(() -> {
+                try {
+                    never.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            String failed = null;
+            try {
+                Arrival.await(ui, stage, mostMs, limitMs);
+            } catch (IllegalStateException e) {
+                failed = e.getMessage();
+            }
+            return new WorkHeld(waited, seen, failed);
+        } finally {
+            go.countDown();
+            never.countDown();
+            w.shutdown();
+            w.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS);
+            if (root != null) FollowBench.fx(() -> root.getChildren().remove(word));
+        }
+    }
+
     /** A rail button pressed, as the player's click does (its page again closes it). */
     public void rail(String key) throws Exception { act(() -> ui.railPress(key)); }
 
