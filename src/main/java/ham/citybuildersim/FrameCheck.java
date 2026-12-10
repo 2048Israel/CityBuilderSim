@@ -983,13 +983,18 @@ public class FrameCheck {
         b.open("ground", null, null);
 
         out.println("--- 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2) ---");
-        FrameBench.WorkHeld held = b.workHeld(HELD_MS, HELD_MOST_MS, HELD_LIMIT_MS);
+        FrameBench.WorkHeld held = b.workHeld(HELD_MS, HELD_MOST_MS, HELD_LIMIT_MS, (make, told, done) ->
+                GlobePicture.prepare("arrival-check", told, () -> false, tell -> { make.run(); tell.run(); }, done));   // a making without the Earth
         check("a worker's job waiting " + HELD_MS + " ms (its thread WAITING, as EarthData's read) holds the wait past its old " + HELD_MOST_MS
                 + " ms: it took " + held.waitedMs() + " ms", held.waitedMs() >= HELD_MS);
         check("...and the page read as it ended has the job's word, not the one before (" + held.word() + ")", "after".equals(held.word()));
         check("a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply: it took "
                 + held.chainedMs() + " ms of at least " + (HELD_MS + HELD_MS / 2), held.chainedMs() >= HELD_MS + HELD_MS / 2);
         check("...and the page read as it ended has the second job's word (" + held.chainedWord() + ")", "after".equals(held.chainedWord()));
+        check("a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds the"
+                + " wait until that job's reply: it took " + held.picturedMs() + " ms of at least " + (HELD_MS + HELD_MS / 2),
+                held.picturedMs() >= HELD_MS + HELD_MS / 2);
+        check("...and the page read as it ended has that job's word (" + held.picturedWord() + ")", "after".equals(held.picturedWord()));
         check("a job that never comes back fails the wait at its limit, saying so (" + held.failed() + ")",
                 held.failed() != null && held.failed().contains("did not arrive in " + HELD_LIMIT_MS + " ms") && held.failed().contains(" of the interface's workers"));
     }

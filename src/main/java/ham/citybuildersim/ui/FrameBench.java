@@ -475,18 +475,25 @@ public final class FrameBench {
 
     /**
      * Arrival's check (REV-SSP1 2): the ms the wait took, the word the page showed as it ended, the failure of a wait whose work never
-     * came back (null if none), and the same two for a job whose reply hands in a second job (REV-SSP1's re-check).
+     * came back (null if none), and the same two for a job whose reply hands in a second job, and for a planet's picture whose reply
+     * does (REV-SSP1's re-checks).
      */
-    public record WorkHeld(long waitedMs, String word, String failed, long chainedMs, String chainedWord) { }
+    public record WorkHeld(long waitedMs, String word, String failed, long chainedMs, String chainedWord, long picturedMs, String picturedWord) { }
+
+    /** A planet's picture made for workHeld() without the Earth: `make` run as its making, `told` as those who asked are told after it, and `done` on its maker once it is done (FrameCheck's, through GlobePicture's making). */
+    public interface Picture {
+        void make(Runnable make, Runnable told, Runnable done);
+    }
 
     /**
      * A job handed to a worker of the interface waits for holdMs, its thread WAITING as EarthData's read waits, then puts its word on a
      * label of the page; Arrival's wait, mostMs at most once the work is back, is read: how long it took and what the label said as it
      * ended. Then a job held for holdMs whose reply, queued behind the FX thread busy for BUSY_FX_MS with the wait's look between them,
-     * hands in a second job, held holdMs / 2, whose own reply puts the word: the wait must read the page after that word. Then a job
-     * held past a limit of limitMs, which must fail the wait, not hang it. The label goes after.
+     * hands in a second job, held holdMs / 2, whose own reply puts the word: the wait must read the page after that word. Then the same
+     * of a planet's picture (`picture`), its maker paused 2 x BUSY_FX_MS once done, past the busy FX thread, so a look runs before the
+     * maker goes on. Then a job held past a limit of limitMs, which must fail the wait, not hang it. The label goes after.
      */
-    public WorkHeld workHeld(long holdMs, int mostMs, int limitMs) throws Exception {
+    public WorkHeld workHeld(long holdMs, int mostMs, int limitMs, Picture picture) throws Exception {
         MapView.Worker w = MapView.Worker.named("arrival-check", Thread.NORM_PRIORITY, false);
         Label word = new Label("before");
         javafx.scene.layout.Pane root = FollowBench.fx(() -> stage.getScene().getRoot() instanceof javafx.scene.layout.Pane p ? p : null);
@@ -517,15 +524,11 @@ public final class FrameBench {
             w.execute(() -> {
                 try {
                     goChained.await();
-                    javafx.application.Platform.runLater(() -> pause(BUSY_FX_MS));   // the FX thread busy: the wait's next look queues behind it
-                    Thread.sleep(BUSY_FX_MS / 2);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
-                javafx.application.Platform.runLater(() -> w.execute(() -> {   // the reply, behind the look, hands in a second job
-                    pause(holdMs / 2);
-                    javafx.application.Platform.runLater(() -> word.setText("after"));
-                }));
+                busyFx();
+                javafx.application.Platform.runLater(() -> chainedReply(w, word, holdMs));
             });
             Thread chainOpener = new Thread(() -> {
                 pause(holdMs);
@@ -536,6 +539,18 @@ public final class FrameBench {
             long chained = Arrival.await(ui, stage, mostMs, limitMs);
             String chainedWord = FollowBench.fx(word::getText);
             chainOpener.join();
+            FollowBench.fx(() -> { word.setText("before"); return null; });
+            java.util.concurrent.CountDownLatch pictureDone = new java.util.concurrent.CountDownLatch(1);
+            picture.make(() -> {
+                pause(holdMs);
+                busyFx();
+            }, () -> javafx.application.Platform.runLater(() -> chainedReply(w, word, holdMs)), () -> {
+                pause(2L * BUSY_FX_MS);   // the maker paused once done: the look queued behind the busy FX thread runs meanwhile
+                pictureDone.countDown();
+            });
+            long pictured = Arrival.await(ui, stage, mostMs, limitMs);
+            String picturedWord = FollowBench.fx(word::getText);
+            pictureDone.await(limitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
             w.execute(() -> {
                 try {
                     never.await();
@@ -549,7 +564,7 @@ public final class FrameBench {
             } catch (IllegalStateException e) {
                 failed = e.getMessage();
             }
-            return new WorkHeld(waited, seen, failed, chained, chainedWord);
+            return new WorkHeld(waited, seen, failed, chained, chainedWord, pictured, picturedWord);
         } finally {
             go.countDown();
             goChained.countDown();
@@ -562,6 +577,20 @@ public final class FrameBench {
 
     /** How long workHeld() keeps the FX thread busy before the first job's reply (ms): longer than a look, so one queues behind it. */
     static final int BUSY_FX_MS = 300;
+
+    /** workHeld()'s work ending: the FX thread made busy for BUSY_FX_MS, and half that waited, so the wait's next look queues behind it and ahead of the reply. */
+    private static void busyFx() {
+        javafx.application.Platform.runLater(() -> pause(BUSY_FX_MS));
+        pause(BUSY_FX_MS / 2);
+    }
+
+    /** workHeld()'s reply, on the FX thread: it hands the worker a second job, held holdMs / 2, whose own reply puts the word. */
+    private static void chainedReply(MapView.Worker w, Label word, long holdMs) {
+        w.execute(() -> {
+            pause(holdMs / 2);
+            javafx.application.Platform.runLater(() -> word.setText("after"));
+        });
+    }
 
     private static void pause(long ms) {
         try {

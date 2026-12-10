@@ -27,7 +27,8 @@ import javafx.stage.Stage;
  * WHY the work is read with the page, on the FX thread (REV-SSP1's re-check, 2026-12-10): read after it, a job that ended between
  * the two reads was gone from the count while its reply, and any further job the reply hands in, still waited on the FX thread, and
  * the old page was taken for arrived. A job now counts until its end has reached the FX thread (MapView.Worker.afterExecute()), and a
- * planet's picture until a look after it was made (GlobePicture.made()), so a look with no work out has every reply on its page.
+ * planet's picture until a look after it was made (GlobePicture.made(), counted in one locked step with its making's end, so no look
+ * finds neither), so a look with no work out has every reply on its page.
  */
 public final class Arrival {
 
