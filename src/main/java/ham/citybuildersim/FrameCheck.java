@@ -985,18 +985,25 @@ public class FrameCheck {
         out.println("--- 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2) ---");
         FrameBench.WorkHeld held = b.workHeld(HELD_MS, HELD_MOST_MS, HELD_LIMIT_MS, (make, told, done) ->
                 GlobePicture.prepare("arrival-check", told, () -> false, tell -> { make.run(); tell.run(); }, done));   // a making without the Earth
-        check("a worker's job waiting " + HELD_MS + " ms (its thread WAITING, as EarthData's read) holds the wait past its old " + HELD_MOST_MS
-                + " ms: it took " + held.waitedMs() + " ms", held.waitedMs() >= HELD_MS);
-        check("...and the page read as it ended has the job's word, not the one before (" + held.word() + ")", "after".equals(held.word()));
-        check("a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply: it took "
-                + held.chainedMs() + " ms of at least " + (HELD_MS + HELD_MS / 2), held.chainedMs() >= HELD_MS + HELD_MS / 2);
-        check("...and the page read as it ended has the second job's word (" + held.chainedWord() + ")", "after".equals(held.chainedWord()));
-        check("a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds the"
-                + " wait until that job's reply: it took " + held.picturedMs() + " ms of at least " + (HELD_MS + HELD_MS / 2),
-                held.picturedMs() >= HELD_MS + HELD_MS / 2);
-        check("...and the page read as it ended has that job's word (" + held.picturedWord() + ")", "after".equals(held.picturedWord()));
+        waited("a worker's job waiting " + HELD_MS + " ms (its thread WAITING, as EarthData's read) holds the wait past its old " + HELD_MOST_MS
+                + " ms until its reply", held.held());
+        waited("a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply", held.chained());
+        waited("a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds"
+                + " the wait until that job's reply", held.pictured());
         check("a job that never comes back fails the wait at its limit, saying so (" + held.failed() + ")",
                 held.failed() != null && held.failed().contains("did not arrive in " + HELD_LIMIT_MS + " ms") && held.failed().contains(" of the interface's workers"));
+    }
+
+    /**
+     * Section 15's two lines for one of Arrival's waits: the page's word as it ended, put there only by the work's last reply, and that
+     * reply's tick before the wait's end. Order, not the clock: the early arrival came before the reply, and a clock's figure is
+     * Timing's (TimingCheck 6), so the ms are said and not compared.
+     */
+    static void waited(String what, FrameBench.Wait w) {
+        check(what + ": the page read as the wait ended, after " + w.ms() + " ms, has the work's word, not the one before (" + w.word() + ")",
+                "after".equals(w.word()));
+        check("...and the work's last reply ran before the wait ended (the reply at tick " + w.replied() + ", the end at " + w.arrived() + ")",
+                w.replied() > 0 && w.replied() < w.arrived());
     }
 
     /** Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). */
