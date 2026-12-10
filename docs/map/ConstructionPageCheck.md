@@ -1,4 +1,4 @@
-# ConstructionPageCheck.java - 1,087 lines · 37 methods · 9 constants · harnesses
+# ConstructionPageCheck.java - 1,092 lines · 37 methods · 9 constants · harnesses
 
 `ham/citybuildersim/ConstructionPageCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -48,7 +48,7 @@
 > 
 > {@code -Dconstruction.only=1,3} runs the named sections alone.
 
-**Uses:** [ConstructionBench](ConstructionBench.md) (47), [FollowBench](FollowBench.md) (27), [BuildingManager](BuildingManager.md) (19), [BuildingsStacks](BuildingsStacks.md) (19), [Game](Game.md) (15), [BuildersShort](BuildersShort.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (10), [Sectors](Sectors.md) (7), [ConstructionControl](ConstructionControl.md) (4), [RendererBench](RendererBench.md) (3), [LongPlaytest](LongPlaytest.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1), [LandParcel](LandParcel.md) (1), [Money](Money.md) (1), [Sector](Sector.md) (1)
+**Uses:** [ConstructionBench](ConstructionBench.md) (47), [FollowBench](FollowBench.md) (27), [BuildingManager](BuildingManager.md) (19), [BuildingsStacks](BuildingsStacks.md) (19), [Game](Game.md) (15), [BuildersShort](BuildersShort.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (10), [Sectors](Sectors.md) (7), [ConstructionControl](ConstructionControl.md) (4), [RendererBench](RendererBench.md) (3), [LongPlaytest](LongPlaytest.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [KeptScrollReading](KeptScrollReading.md) (2), [FrameBench](FrameBench.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1), [LandParcel](LandParcel.md) (1), [Money](Money.md) (1), [Sector](Sector.md) (1)
 
 **Used by (1):** [KeptCheck](KeptCheck.md)
 
@@ -98,7 +98,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 1019 | **type** `public class ConstructionPageCheck` | The construction page holds in the window: the builders in four figures, the queue on a gauge with its two ticks, every site once in one list with its finish on one time line, whose a site is told by who pays for it, ... |
+| 69 | 1024 | **type** `public class ConstructionPageCheck` | The construction page holds in the window: the builders in four figures, the queue on a gauge with its two ticks, every site once in one list with its finish on one time line, whose a site is told by who pays for it, ... |
 | 75 | 1 | `static void check(String label, boolean ok)` |  |
 | 77 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 110 | 20 | `public static void main(String[] args) throws Exception` |  |
@@ -177,9 +177,9 @@
 |---:|---:|---|---|
 | 978 | 52 | `static void docked(String city) throws Exception` |  |
 
-### 7. kept (lines 1031-1087)
+### 7. kept (lines 1031-1092)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1033 | 54 | `static void kept(String city) throws Exception` |  |
+| 1033 | 59 | `static void kept(String city) throws Exception` |  |
 

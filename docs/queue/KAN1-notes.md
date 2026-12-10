@@ -483,6 +483,54 @@ the archive into the directory being archived; that SSH exit 1 does not turn
 Kept's real exit 4 into an archive-only failure. Complete stage logs are copied
 home; FrameCheck proceeds separately within the original reservation.
 
+FrameCheck exits 0 at 11:47:32; the unchanged SankeyCheck exits 0 at 11:47:52
+on the same box scratch. Preserve the native Sankey failure alongside that
+platform control; add no pixel exemption. Copy the complete stage archive
+home to `target/KAN1-box-final-result`, release KAN1 at 11:49 and report the
+verdict, including both own Kept failures, to the orchestrator. No box job is
+left running. The lease was not extended.
+
+Native PolicyPagesCheck passes all 1,280 assertions. ConstructionPageCheck
+then finds the same old law in Pull down: after a real month the physical
+offset grows 209 to 222 px; the fixed-pixel assertion fails while row identity
+and the find box pass. Helper turn 28 identifies both monthly fixed-pixel laws
+in `ConstructionPageCheck.kept`, the list and Pull down, for restatement.
+
+★9 — Complete the common law in `alertsKept` (Open and Letters) and
+Construction's list and Pull down, rather than making exceptions for these
+fixtures. Keep all original months, growth, row identity, tab and find-box
+premises, and their 2 px tolerances. Letters and Construction also require
+a real surviving unique word; print its old/new screen and content coordinates.
+The independent oracle's existing selection is factored unchanged to expose
+that witness; FrameBench reads loss and witness in one measurement callback.
+Open retains the original clamped fallback when the old words disappear.
+The production Kept remains byte-for-byte `f84274e23`; this is harness commit
+`cc8b33ace`, not a production repair of the still-unresolved Revenue finding.
+
+The restated Construction check is red on main's Kept and green on KAN1.
+On main, “SITES” moves from screen y99.6 to y112.4, content y308.8 to y321.6,
+while scroll stays 209.2 px; the independent law requires 222.0 px. It is the
+only failure among the original 179 assertions. On KAN1, content makes the
+same 12.8 px move, scroll advances to 222.0, and the word stays at screen
+y99.6; all 179 assertions pass. The same committed check and city sequence
+run natively and sequentially, with only the old-main Kept classpath overlay
+changed. Logs: `target/KAN1-native-failures/ConstructionPageCheck-main-word-law.log`
+and `target/KAN1-law-construction-{main,candidate}.txt`. The first wrapper was
+mistakenly under target, making batch-check change directory there; Maven's
+missing-POM exit is incomplete, not a red proof. Correct its location and
+retain the later actual assertion verdicts separately.
+
+Helper turn 29 prepares the exact Revenue7108→7109 trace at `cc8b33ace`,
+retaining the original full city's UI and model history. A model save alone
+would omit the kept pools, folds and layout history, so no invented replay or
+shortened city replaces this failure. The diagnostic adds conditional receipts
+for old/new words and geometry, production/oracle selection, ownership and
+close reasons; all original months, layouts, assertions and observer order
+remain. Its portable core leaves AllChecks unchanged. Root reviews the patch,
+manifests and deadline recipe. At 12:11 the orchestrator queues a 25-minute
+slot after SSP1's dry run and gate, around 12:33; its explicit start go is
+still required before any reservation, probe or box run.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
