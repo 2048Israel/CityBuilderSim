@@ -330,6 +330,9 @@ public class WorldMarketCheck {
         theSave(sc);
         theStandIn(sc);
         thePieces(sc);
+        competitiveGapLaw();
+        WorldMarket derivativeMarket = sc.market(Nations.Path.HISTORICAL, BASE_SEED); derivativeMarket.solveYear(2007);
+        routeDirectionalDerivatives(sc, derivativeMarket);
         theTimings(sc);
         theChainHolds(sc);
         theGuard(sc);
@@ -933,8 +936,7 @@ public class WorldMarketCheck {
             double lastFloor = Double.POSITIVE_INFINITY, lastCeiling = Double.NEGATIVE_INFINITY;
             for (double sx : SHARES) {
                 double[] sold = m.model(gi, sx * use, 0), bought = m.model(gi, 0, sx * use);
-                WorldMarket.Curve curve = m.curve(g);
-                double residual = curve.routingResidualAt(units(m, gi, sx * use));
+                double residual = m.routingResidual(gi, sx * use);
                 routes.see(residual <= WorldMarket.SALE_ROUTE_TOL, () -> where + " " + g + " at " + sx + ": routing residual " + residual);
                 if (!Double.isNaN(sold[0])) {
                     falls.see(sold[0] <= lastFloor * (1 + 1e-12) || lastFloor == Double.POSITIVE_INFINITY, () -> where + " " + g + ": the floor rose to " + sold[0] + " with exports " + sx + " of the world's use");
@@ -1013,7 +1015,8 @@ public class WorldMarketCheck {
         WorldMarket m = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
         m.solveYear(WorldMarket.REFERENCE_YEAR);
         Tally small = new Tally(), big = new Tally(), mutations = new Tally();
-        List<String> largeOver = new ArrayList<>(), bigMisses = new ArrayList<>();
+        List<String> largeOver = new ArrayList<>(), bigMisses = new ArrayList<>(), namedOrdinary = new ArrayList<>();
+        int rawOrdinary = 0;
         double worstSmall = 0, worstSmallNet = 0, worstLarge = 0, worstLargeNet = 0, leastBig = Double.POSITIVE_INFINITY, leastBigNet = Double.POSITIVE_INFINITY;
         String worstSmallGood = "-";
         int goods = 0;
@@ -1042,6 +1045,8 @@ public class WorldMarketCheck {
                 out.println("  named full PIG_IRON ordinary-city evidence: monthly " + pct(moveSmall) + ", independent exact " + pct(exactMove) + ", step error " + pct(stepError));
             }
             boolean ordinary = ordinarySmall(sc.name, g, moveSmall, exactMove, stepError);
+            if (moveSmall < SMALL_MOVE) rawOrdinary++;
+            else if (ordinary) namedOrdinary.add(g + " monthly " + pct(moveSmall) + ", exact " + pct(exactMove));
             small.see(ordinary, () -> g + ": " + pct(moveSmall) + " of the price");
             mutations.see(!ordinarySmall(sc.name, g, moveBig, exactMove, stepError),
                     () -> g + ": the actual 1000x physical shock passed the original smallness guard");
@@ -1049,7 +1054,8 @@ public class WorldMarketCheck {
             if (!(moveLarge < SMALL_MOVE)) largeOver.add(g + " " + pct(moveLarge));
             if (!(moveBig >= BIG_MOVE)) bigMisses.add(g + " " + pct(moveBig));
         }
-        tally("the 0.01%-world city meets the original " + pct(SMALL_MOVE) + " price-impact bar for every exportable good, allowing only independently confirmed full PIG_IRON (largest " + pct(worstSmall) + ", " + worstSmallGood + ")", small);
+        out.println("  raw ordinary-city results below " + pct(SMALL_MOVE) + ": " + rawOrdinary + "/" + goods + "; independently evidenced named allowances: " + namedOrdinary);
+        tally("every original good meets the ordinary-city bar or its evidenced named allowance; no unnamed miss (largest " + pct(worstSmall) + ", " + worstSmallGood + ")", small);
         assertTrue("the smallness mutation is checked for every original good", mutations.n == small.n);
         tally("every original smallness guard, including the named exact-model allowance, rejects a caused excessive price impact", mutations);
         tally("a city selling 10% of a good's world use moves its netback by at least " + pct(BIG_MOVE) + " of that price, every exportable good (least " + pct(leastBig) + ")", big);
@@ -1103,7 +1109,7 @@ public class WorldMarketCheck {
 
     /** Centre differences of actual clearing residuals test an interior carve, depletion, and the active spending floor. */
     static void physicalCarveDerivatives(Scope sc, WorldMarket m) {
-        Tally derivative = new Tally(), omission = new Tally();
+        Tally derivative = new Tally(), omission = new Tally(), cross = new Tally(), quantity = new Tally();
         int maker = sc.data.numberOf("CAN") - 1;
         for (Good g : new Good[]{Good.PIG_IRON, Good.MET_COKE}) {
             int gi = m.indexOf(g); if (gi < 0 || maker < 0) continue;
@@ -1113,6 +1119,23 @@ public class WorldMarketCheck {
                 tonnes[maker] = exposure * base.before[maker] * base.received[maker];
                 CarveTerms terms = carveTerms(sc.data, t, ph, growth, tonnes);
                 double actual = WorldMarket.physicalDiagonal(t, maker, ph, terms.a, terms.phi, terms.h, terms.before, terms.removed, terms.received);
+                WorldMarket.PhysicalSystem system = WorldMarket.physicalSystem(t, ph, growth, tonnes);
+                int row = -1; for (int k = 0; k < t.makers.length; k++) if (t.makers[k] == maker) row = k;
+                int other = row == 0 ? 1 : 0;
+                for (int k = 0; k < t.makers.length; k++) if (k != row && Math.abs(system.price()[row][k]) > Math.abs(system.price()[row][other])) other = k;
+                for (int col : new int[]{row, other}) {
+                    int supplier = t.makers[col]; double[] up = ph.clone(), down = ph.clone(); double eps = 1e-7;
+                    up[supplier] *= Math.exp(eps); down[supplier] *= Math.exp(-eps);
+                    double fd = (carvedResidual(sc.data, t, maker, up, growth, tonnes) - carvedResidual(sc.data, t, maker, down, growth, tonnes)) / (2 * eps);
+                    double analytic = system.price()[row][col];
+                    cross.see(Math.abs(fd - analytic) <= 2e-6 * Math.max(1, Math.abs(fd)), () -> g + " exposure " + exposure + " cross-price derivative " + analytic + " vs " + fd);
+                }
+                double[] qup = tonnes.clone(), qdown = tonnes.clone(); double dq = Math.max(1, tonnes[maker]) * 1e-6;
+                qup[maker] += dq; qdown[maker] -= dq;
+                double qfd = (carvedResidual(sc.data, t, maker, ph, growth, qup) - carvedResidual(sc.data, t, maker, ph, growth, qdown)) / (2 * dq);
+                double qa = -system.tonnes()[row][maker];
+                quantity.see(Math.abs(qfd - qa) <= 2e-6 * Math.max(1e-12, Math.abs(qfd)), () -> g + " exposure " + exposure + " delivered-quantity derivative " + qa + " vs " + qfd);
+
                 double delta = 1e-7; double[] plus = ph.clone(), minus = ph.clone();
                 plus[maker] *= Math.exp(delta); minus[maker] *= Math.exp(-delta);
                 double finite = (carvedResidual(sc.data, t, maker, plus, growth, tonnes) - carvedResidual(sc.data, t, maker, minus, growth, tonnes)) / (2 * delta);
@@ -1126,6 +1149,9 @@ public class WorldMarketCheck {
             }
         }
         assertTrue("physical-carve derivative coverage includes both goods and all three exposure/floor cases", derivative.n == 6 && omission.n == 4);
+        assertTrue("cross-price and delivered-quantity derivative coverage includes every exposure and active floor", cross.n == 12 && quantity.n == 6);
+        tally("physical clearing cross-price columns match independent real-residual differences, including the active floor", cross);
+        tally("physical clearing delivered-quantity columns match independent real-residual differences, including the active floor", quantity);
         tally("physical-carve log-price derivatives match independent residual differences, including the active floor", derivative);
         tally("omitting the physical removal derivative fails the independent interior/depletion differences", omission);
     }
@@ -1237,8 +1263,56 @@ public class WorldMarketCheck {
         tally("published coupled response snapshots survive a later site and year", frozen);
     }
 
+    /** Check the assembled inverse, supplier selection and physical-quantity scaling against fresh kernel solves. */
+    static void routeDirectionalDerivatives(Scope sc, WorldMarket m) {
+        Tally derivatives = new Tally(), mutations = new Tally();
+        for (Good good : new Good[]{Good.SAWLOGS, Good.DAIRY_EGGS, Good.ACID}) for (double share : new double[]{.01, .1}) {
+            int gi = m.indexOf(good); WorldMarket.RouteDirection d = m.routeDirection(gi, share * m.worldUse(gi));
+            if (d == null) continue;
+            double error = 0, flipped = 0, norm = 0; int stable = 0;
+            for (int j : d.buyers()) if (Double.isFinite(d.base()[j])) {
+                double fd;
+                if (d.supplier()[j] == d.plusSupplier()[j] && d.supplier()[j] == d.minusSupplier()[j]) fd = (d.plus()[j] - d.minus()[j]) / (2*d.h());
+                else if (d.supplier()[j] == d.plusSupplier()[j]) fd = (d.plus()[j] - d.base()[j]) / d.h();
+                else if (d.supplier()[j] == d.minusSupplier()[j]) fd = (d.base()[j] - d.minus()[j]) / d.h();
+                else continue;
+                double a = d.analytic()[j]; error += (a-fd)*(a-fd); flipped += (a+fd)*(a+fd); norm += fd*fd; stable++;
+            }
+            double relative = Math.sqrt(error / norm), mutant = Math.sqrt(flipped / norm); int count = stable;
+            derivatives.see(stable > 0 && norm > 0 && relative < 5e-4, () -> good + " " + share + " assembled dnet/dq relative error " + relative + " over " + count + " stable buyers");
+            mutations.see(mutant > .1, () -> good + " " + share + " reversed-sign route derivative passed");
+            out.println("ROUTE_DERIVATIVE " + sc.name + " " + good + " " + share + " error=" + relative + " mutant=" + mutant + " stable=" + stable + " h=" + d.h());
+        }
+        assertTrue("assembled route-derivative checks exercise at least one interior pair", derivatives.n > 0);
+        tally("assembled current-source dnet/dq matches independent conserving physical perturbations", derivatives);
+        tally("reversed-sign assembled route-derivative mutations fail independent perturbations", mutations);
+    }
+
+    /** An independent two-buyer transfer formula exposes the old best-offer score's missing receiver capacity. */
+    static void competitiveGapLaw() {
+        Tally gap = new Tally(), mutations = new Tally(), infeasible = new Tally();
+        for (double money : new double[]{1e-9, 1, 1e9}) for (double tonnes : new double[]{1e-12, 1, 1e12}) {
+            for (double slack : new double[]{0, 1e-12, .1, .5}) {
+                double x = tonnes, receiver = (.5 - slack) * tonnes, donor = x - receiver;
+                double[] bids = {3 * money, money}, q = {receiver, donor}, caps = {.5 * tonnes, tonnes};
+                double exact = Math.min(donor, caps[0] - receiver) * (bids[0] - bids[1]) / (x * 4 * money);
+                double actual = WorldMarket.routingGap(bids, q, caps, x, 4 * money);
+                infeasible.see(Double.isNaN(WorldMarket.routingGap(bids, new double[]{.6 * tonnes, .4 * tonnes}, caps, x, 4 * money))
+                        && Double.isNaN(WorldMarket.routingGap(bids, new double[]{receiver, donor * .9}, caps, x, 4 * money)), () -> "an infeasible route passed the competitive law");
+                gap.see(Math.abs(actual - exact) <= 1e-15, () -> "slack " + slack + " normalized LP gap " + actual + " vs independent transfer " + exact);
+                if (slack > 0 && slack < .5) {
+                    double old = donor * (bids[0] - bids[1]) / (x * 4 * money);
+                    mutations.see(Math.abs(old - exact) > 1e-3, () -> "capacity-omitting old score passed slack " + slack);
+                }
+            }
+        }
+        tally("competitive dual gap equals independent feasible transfer at and near caps in every quantity/price denomination", gap);
+        tally("the original capacity-omitting best-offer score fails the independent cap-transfer law", mutations);
+        tally("cap-violating and nonconserving allocation mutations fail the competitive law", infeasible);
+    }
+
     static void targetResponse(Scope sc) {
-        WorldMarket m = sc.market(Nations.Path.HISTORICAL, BASE_SEED); m.solveYear(2007);
+        WorldMarket m = sc.market(Nations.Path.HISTORICAL, BASE_SEED); m.solveYear(2007); physicalCarveDerivatives(sc, m); competitiveGapLaw();
         for (Good g : new Good[]{Good.IRON, Good.SAWLOGS, Good.DAIRY_EGGS, Good.ACID}) {
             WorldMarket.Curve c = m.curve(g); double prev = Double.POSITIVE_INFINITY;
             for (double share : new double[]{0, 1e-24, .0001, .001, .01, .1, .5}) {
@@ -1247,10 +1321,18 @@ public class WorldMarketCheck {
                 for (double v : q) total += v;
                 for (WorldMarket.Curve.Sink b : c.sinksAt(x)) if(q[b.buyer()-1]>0) {low=Math.min(low,b.netback()); high=Math.max(high,b.netback());}
                 out.println("TARGET " + sc.name + " " + g + " " + share + " floor " + f + " before " + c.netAt(x) + " actual " + c.levelAt(x) + " range " + low + ".." + high + " residual " + c.routingResidualAt(x) + " routePasses " + c.routingPassesAt(x) + " stalled " + c.routingStalledAt(x) + " allocated " + total + "/" + x);
+                if (x > 0 && x <= c.saleCapacityUnits()) {
+                    double best = Double.NEGATIVE_INFINITY, price = 0, old = 0;
+                    for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) { double take = q[sink.buyer()-1]; price += take / x * Math.abs(sink.buyerPrice()); if (take < sink.capUnits() * (1-WorldMarket.SALE_ROUTE_TOL)) best = Math.max(best, sink.netback()); }
+                    for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) old += q[sink.buyer()-1] / x * Math.max(0,best-sink.netback()) / price;
+                    out.println("GAPCOMPARE " + sc.name + " " + g + " " + share + " old=" + old + " true=" + c.routingResidualAt(x));
+                    if (g == Good.DAIRY_EGGS || g == Good.ACID) for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) if (q[sink.buyer()-1] > 0) out.println("CAPSLACK " + sink.buyer() + " q=" + q[sink.buyer()-1] + " slack=" + (sink.capUnits()-q[sink.buyer()-1]));
+                }
                 assertTrue("target routing " + sc.name + " " + g + " " + share, c.routingResidualAt(x) <= WorldMarket.SALE_ROUTE_TOL);
                 assertTrue("target falls " + sc.name + " " + g + " " + share, Double.isFinite(f) && f <= prev * (1+1e-12)); prev=f;
             }
         }
+        routeDirectionalDerivatives(sc, m);
     }
 
     /** Lumber at the four volumes, as the study's 4.4 table has it: the buyers, what the city nets this month, with the world's answer, re-solved, off. */
