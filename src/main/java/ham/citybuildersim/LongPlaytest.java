@@ -1573,7 +1573,8 @@ public class LongPlaytest {
             powerCharged += st.electricity;
             waterCharged += st.water;
         }
-        powerCharged += g.getHouseholdBalance().getLastPowerBilled();
+        // ...and the homes' power the cells paid (HL2, REV-HL2): the share a cell could not fund the utility never booked, its own write-off.
+        powerCharged += g.getHouseholdBalance().getLastPowerPaid();
         double powerGap = Math.abs(uh.getElectricityRevenue() - powerCharged);
         if (powerGap > .0001) {
             flag(month, POWER_BROKEN, String.format("revenue %,.6f, charged %,.6f",
@@ -10051,8 +10052,57 @@ public class LongPlaytest {
             double seized = 0;
             MoneyAudit.Households worst = MoneyAudit.Households.NONE, firstBreach = null;
             final java.util.Map<String, Integer> fired = new java.util.LinkedHashMap<>();
+            /** HL2 (REV-HL2): the months each seller took back its share of a bill nobody paid, the months a share went astray, and the first. */
+            final java.util.Map<String, Integer> routed = new java.util.LinkedHashMap<>();
+            int routeBreaches = 0;
+            String firstRouteBreach = null;
+            /** ...and the rent the landlords took back last month, which this month's strike names exempt (Sector.Statement.unpaidExempt). */
+            double rentBooked = 0;
         }
         static HouseholdsRun lastRun = new HouseholdsRun();
+
+        /** The sellers a bill nobody paid goes back to (routedMonth()): Real Estate, Retail, the city, the bank, the treasury's loans, the utility. */
+        static final int ROUTED_SELLERS = 6;
+
+        /**
+         * HL2 (REV-HL2, P2): the month's bills nobody paid as each seller took its share back (Game.routeUnpaid()), against the whole the
+         * settlement found (HouseholdBalance.getUnpaidSales()). Read after the month: the sectors' shares are on their pending ledgers
+         * from the settlement to the next strike, the city's was paid out of its cash at the settlement, and the bank, the treasury's
+         * student loans and the utility booked the paid part. Each gap within a cent, or a part in a billion of the whole.
+         */
+        static void routedMonth(Game g, HouseholdsRun run) {
+            HouseholdBalance hb = g.getHouseholdBalance();
+            Sector.Ledger homes = g.getSectors().realEstate().pending(), shops = g.getSectors().retail().pending();
+            double whole = hb.getUnpaidSales();
+            double rent = hb.getUnpaid(HouseholdBalance.Unpaid.RENT), parking = hb.getUnpaid(HouseholdBalance.Unpaid.PARKING);
+            double accountFee = hb.getUnpaid(HouseholdBalance.Unpaid.ACCOUNT_FEE), cardInterest = hb.getUnpaid(HouseholdBalance.Unpaid.CARD_INTEREST);
+            double instalment = hb.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INSTALMENT), studentInterest = hb.getUnpaid(HouseholdBalance.Unpaid.STUDENT_INTEREST);
+            double power = hb.getUnpaid(HouseholdBalance.Unpaid.POWER), city = g.getFeesUnpaidToCity();
+            double taken = homes.unpaidSales + shops.unpaidSales + city + accountFee + cardInterest + instalment + studentInterest + power;
+            double tolerance = Math.max(MoneyAudit.CENT, 1e-9 * Math.abs(whole));
+            java.util.Map<String, Double> gaps = new java.util.LinkedHashMap<>();
+            gaps.put("every cent of the whole went back to a seller", taken - whole);
+            gaps.put("the landlords took back the rent and the bays", homes.unpaidSales - (rent + parking));
+            gaps.put("...the rent exempt from the sales tax", homes.unpaidExempt - rent);
+            gaps.put("the city gave back no more than the row fees' share", Math.max(0, city - hb.getUnpaid(HouseholdBalance.Unpaid.ROW_FEES)));
+            gaps.put("the bank booked the account fees paid", g.getBank().getAccountFees() - Math.max(0, hb.totalAccountFees() - accountFee));
+            gaps.put("the treasury booked the instalments paid", g.getStudentLoansRepaid() - Math.max(0, hb.totalStudentRepaid() - instalment));
+            // ...and the rent the last settlement gave back, struck exempt at this month's strike (from the run's second month, its first read).
+            if (run.months > 1) gaps.put("last month's rent nobody paid struck exempt", g.getSectors().realEstate().statement().unpaidExempt - run.rentBooked);
+            for (var e : gaps.entrySet()) {
+                if (Math.abs(e.getValue()) > tolerance) {
+                    run.routeBreaches++;
+                    if (run.firstRouteBreach == null) run.firstRouteBreach = String.format("m%d %s: off by %,.6f of %,.2f", g.getMonth(), e.getKey(), e.getValue(), whole);
+                }
+            }
+            run.rentBooked = homes.unpaidExempt;
+            if (rent + parking > MoneyAudit.CENT) run.routed.merge("Real Estate (rent, bays)", 1, Integer::sum);
+            if (shops.unpaidSales > MoneyAudit.CENT) run.routed.merge("Retail (shopping, fuel)", 1, Integer::sum);
+            if (city > MoneyAudit.CENT) run.routed.merge("the city (fees, fares, duty)", 1, Integer::sum);
+            if (accountFee + cardInterest > MoneyAudit.CENT) run.routed.merge("the bank (fee, card interest)", 1, Integer::sum);
+            if (instalment + studentInterest > MoneyAudit.CENT) run.routed.merge("the treasury (student loans)", 1, Integer::sum);
+            if (power > MoneyAudit.CENT) run.routed.merge("the utility (power)", 1, Integer::sum);
+        }
 
         /** The households' identity closes by the test the pools' does (LongPlaytest.audit()): a cent, or a part in ten million of what moved. */
         static boolean householdsClose(MoneyAudit.Households h) {
@@ -10119,6 +10169,7 @@ public class LongPlaytest {
                 MoneyAudit.Result r = g.getLastMoneyAudit();
                 MoneyAudit.Households hh = g.getLastHouseholdsAudit();
                 run.months++;
+                routedMonth(g, run);
                 if (Math.abs(hh.residual) > Math.abs(run.worst.residual)) run.worst = hh;
                 if (!householdsClose(hh)) {
                     run.breaches++;
@@ -10893,6 +10944,15 @@ public class LongPlaytest {
                     industrialRun.fired.getOrDefault(UNPAID_LINE, 0), industrialRun.months);
             assertTrue("the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back",
                     industrialRun.fired.getOrDefault(UNPAID_LINE, 0) > 0);
+            // HL2 (REV-HL2, P2): ...each bill's share to its own seller, every month (routedMonth()).
+            StringBuilder routedCounts = new StringBuilder();
+            for (var e : industrialRun.routed.entrySet()) routedCounts.append(String.format("%n   %-36s %4d of %d months", e.getKey(), e.getValue(), industrialRun.months));
+            System.out.println("   the sellers that took back a share of a bill nobody paid:" + routedCounts);
+            assertTrue("every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month"
+                    + (industrialRun.firstRouteBreach == null ? "" : " (first: " + industrialRun.firstRouteBreach + ")"),
+                    industrialRun.routeBreaches == 0);
+            assertTrue("...and every seller took a share back in some month (" + industrialRun.routed.size() + " of " + ROUTED_SELLERS + "): no route lies unused",
+                    industrialRun.routed.size() == ROUTED_SELLERS);
             // TG1 (2026-12-02): income went unsettled here in one month on 0.9.256, m137, the college's first intake paid its tuition grant with no
             // student yet counted (the row's 0.48). Its other doors, shut by TG2 (EDU3, 2026-12-02): a tier's wages paid on the live fill to a row
             // the last census left empty, which the 1900 city above met once on EDU3's course before it (m414, PROFESSIONAL, 0.35), go to the rows
@@ -11177,8 +11237,14 @@ public class LongPlaytest {
              * lines fired and the ones after. True if all have fired. The watches are kept for finish().
              */
             boolean press(Watch... watches) {
+                return press(() -> { }, watches);
+            }
+
+            /** ...with `lever` pulled again before every press after the first (a hand order that stands for its month, offered until it is taken). */
+            boolean press(Runnable lever, Watch... watches) {
                 java.util.Collections.addAll(watched, watches);
                 for (int i = 0; i < BOUND; i++) {
+                    if (i > 0) lever.run();
                     quietly(() -> city.simulateMonths(1));
                     presses++;
                     MoneyAudit.Result pools = city.getLastMoneyAudit();
@@ -11305,22 +11371,35 @@ public class LongPlaytest {
             /* the city's fund and the households: the rule buys with the cash paid in, of the households who sell; a hand sale at a price they take is bought of the fund */
             System.out.println("--- the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2) ---");
             final double halfTheTreasury = .5;   // a pay-in the rule spends over the companies the exchange lists, the fixture's size
-            final double priceTheyTake = .2;     // the hand's ask, a fifth of fair value: low enough that the households' hurdle (Exchange.HOUSEHOLD_PREMIUM over the best alternative) is cleared, the fixture's size
+            // The hand's ask, a ladder: from half of fair value, a step of 1.4 down a press, twelve rungs, then again. A cell takes an ask whose return
+            // clears its hurdle (the best of its alternatives and Exchange.HOUSEHOLD_PREMIUM, BAND over), and the world, which bids first
+            // (Exchange.takeMonth()'s order), takes it once its return clears the world's (Equity.FOREIGN_PREMIUM over the world rate,
+            // FOREIGN_TOLERANCE over): the households buy in the window between, which moves with the city's rates. A fixed fifth found it on
+            // HL1's path; on REV-HL2's, Materials, the fund's one holding worth a cent, earned 5.85% at a fifth, under the households' hurdle, and at
+            // a twentieth the world took it all in the month.
+            final double ladderTop = .5, ladderStep = 1.4;
+            final int ladderRungs = 12;
             final double[] paidIn = new double[1];
             quietly(() -> paidIn[0] = caused.fundPayIn(halfTheTreasury * caused.getCash()));
             assertTrue("fixture: the city paid cash into its fund (" + paidIn[0] + ")", paidIn[0] > 0);
             CausedMonth fundTrades = new CausedMonth(caused);
             fundTrades.press(CausedMonth.Watch.fires("- fund SharesBoughtFromHouseholds"));
-            int offered = 0;
-            for (int company = 0; company < Equity.COMPANIES.length; company++) {
-                double held = caused.getEquity().getCityMarketShares(company);
-                if (!(held > 0)) continue;
-                final int offering = company;
-                quietly(() -> caused.fundSellShares(offering, held, priceTheyTake * caused.getExchange().fair(offering)));
-                offered++;
-            }
-            assertTrue("fixture: the fund holds shares of the market to offer the households (" + offered + " companies)", offered > 0);
-            fundTrades.press(CausedMonth.Watch.fires("+ fund SharesSoldToHouseholds"));
+            // ...offered again before every press, a rung lower, until a cell takes it: a hand's ask stands for its month.
+            int[] offered = new int[1], rung = new int[1];
+            Runnable offer = () -> {
+                offered[0] = 0;
+                double priceTheyTake = ladderTop / Math.pow(ladderStep, rung[0]++ % ladderRungs);
+                for (int company = 0; company < Equity.COMPANIES.length; company++) {
+                    double held = caused.getEquity().getCityMarketShares(company);
+                    if (!(held > 0)) continue;
+                    final int offering = company;
+                    quietly(() -> caused.fundSellShares(offering, held, priceTheyTake * caused.getExchange().fair(offering)));
+                    offered[0]++;
+                }
+            };
+            offer.run();
+            assertTrue("fixture: the fund holds shares of the market to offer the households (" + offered[0] + " companies)", offered[0] > 0);
+            fundTrades.press(offer, CausedMonth.Watch.fires("+ fund SharesSoldToHouseholds"));
             fundTrades.finish("the fund's trades with the households");
 
             /* the city's buyback of its own paper: the households' share of the price goes into their savings at the press of the button, between two presses */
@@ -11333,10 +11412,23 @@ public class LongPlaytest {
             assertTrue("fixture: the households hold a piece of the paper the treasury sold", bond != null && bond.householdPrincipal() > 0);
             // The button, pressed between two presses (as the paper's own section 11 presses it): their share of the price is in their savings
             // at once, and the treasury carries it (getBuybackToHouseholdsUnsettled()) until the next month's strike declares it leaving the pools.
+            // The face asked is what the treasury's cash covers: the whole piece where it can (the button's own ask), else a share of it, the
+            // cheapest slices first (Buyback). On REV-HL2's path the whole piece was quoted 6,858 against a treasury of 6,435 (the fund's pay-in
+            // had taken half of it), and a buyback the cash does not cover buys nothing (Game.buyBack()).
+            final double cashThen = caused.getCash(), withinTheCash = .95;
+            double face = bond == null ? 0 : caused.buybackOfferable(bond);
+            Buyback.Result quote = bond == null ? null : caused.quoteBuyback(bond, face, Double.NaN);
+            for (int shrink = 0; quote != null && quote.paid() > cashThen && shrink < 8; shrink++) {
+                face *= withinTheCash * cashThen / quote.paid();
+                quote = caused.quoteBuyback(bond, face, Double.NaN);
+            }
+            final double faceAsked = face;
             final double[] bought = new double[1];
-            if (bond != null) quietly(() -> bought[0] = caused.repurchaseDebt(bond));
+            if (bond != null) quietly(() -> bought[0] = caused.buyBack(bond, faceAsked, Double.NaN).paid());
             double paidHouseholds = caused.getBuybackToHouseholdsUnsettled();
-            assertTrue("fixture: the buyback paid the households something between the presses (" + bought[0] + " in all)", bought[0] > 0 && paidHouseholds > 0);
+            assertTrue("fixture: the buyback paid the households something between the presses (" + bought[0] + " in all, for " + faceAsked
+                    + " of face; the treasury's cash " + cashThen + ")",
+                    bought[0] > 0 && paidHouseholds > 0);
             buyback.press(CausedMonth.Watch.fires("- city BuybackToHouseholds"));
             assertTrue("the month after declares what the households were paid between the presses", Math.abs(buyback.figureOf("- city BuybackToHouseholds") - paidHouseholds) <= MoneyAudit.CENT);
             buyback.finish("the city's buyback");
