@@ -1,6 +1,6 @@
 # ExchangeCheck.java - 1,875 lines · 42 methods · 6 constants · harnesses
 
-`ham/citybuildersim/ExchangeCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ExchangeCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
 > Verifies the exchange on the order book (0.7.12 round 2): what the desk
 > posts and what it is not obliged to take, who trades with whom and at what
@@ -66,7 +66,7 @@
 
 **Uses:** [Exchange](Exchange.md) (195), [Equity](Equity.md) (134), [OrderBook](OrderBook.md) (76), [HouseholdBalance](HouseholdBalance.md) (56), [TreasuryFund](TreasuryFund.md) (35), [Bank](Bank.md) (28), [PayTier](PayTier.md) (26), [FamilyStructure](FamilyStructure.md) (17), [Sectors](Sectors.md) (16), [MoneyAudit](MoneyAudit.md) (15), [Household](Household.md) (11), [Game](Game.md) (4), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (1), [PriceLevel](PriceLevel.md) (1), [TaxPolicy](TaxPolicy.md) (1), [TempDirs](TempDirs.md) (1)
 
-**Used by (8):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OwnerCheck](OwnerCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
+**Used by (9):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DenominationCheck](DenominationCheck.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OwnerCheck](OwnerCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
 ## Sections
 

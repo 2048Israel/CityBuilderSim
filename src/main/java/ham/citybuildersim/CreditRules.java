@@ -36,7 +36,9 @@ public final class CreditRules {
         MIN_DOWN("Minimum down payment", HomeLoan.MIN_DOWN, HomeLoan.MIN_DOWN, HomeLoan.INSURED_BELOW, .05,
                 "The least a buyer puts down, as a share of the price. Under 20% the city insures the loan and the premium is added to it."),
         AMORTIZATION("Mortgage amortization", HomeLoan.AMORTIZATION_MONTHS, 180, 480, 12,
-                "The years a new home loan is repaid over: Canada allowed 40 from 2006 to 2008, 25 insured from 2012, 30 for a first buyer since December 2024. Loans already made keep theirs.");
+                "The years a new home loan is repaid over: Canada allowed 40 from 2006 to 2008, 25 insured from 2012, 30 for a first buyer since December 2024. Loans already made keep theirs."),
+        RETENTION("Retention on loans sold", 0.05, 0, 1, 0.05,
+                "The share of each loan it sells that the bank must keep: the US rule is 5% (Regulation RR); insured loans need none, the city bearing their losses.");
 
         public final String label, explanation;
         public final double initial, min, max, step;
@@ -106,6 +108,8 @@ public final class CreditRules {
     public double minDown() { return get(Dial.MIN_DOWN); }
     /** The months a new home loan is amortized over (HomeLoan.AMORTIZATION_MONTHS by default). */
     public int amortizationMonths() { return (int) Math.round(get(Dial.AMORTIZATION)); }
+    /** The share of each loan sold that the bank must keep (0.05 by default, the US Regulation RR). */
+    public double retention() { return get(Dial.RETENTION); }
 
     /**
      * The first HomeLoan.DOWN_TIERS step a buyer may put down: the first at or

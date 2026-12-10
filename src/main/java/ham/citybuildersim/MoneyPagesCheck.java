@@ -96,6 +96,11 @@ import javafx.scene.control.Labeled;
  *      HousingView's figure (the card's book and rate under its cap, what is late, set aside, drawn and repaid; the mortgages insured and not, owed by the owners and on homes for sale,
  *      their rate, and the month's lending on homes), a line of nothing is left out where the card leaves it out (the panel's, and a desk line's in both forms), and the page says each line once.
  *
+ *  18. THE LOANS THE BANK SOLD, ON LENDING (LP1): LOANS THE BANK SOLD is a card under the families' books, in the panel and wide, while the buyers are owed something or the month has a sale to
+ *      say, and none from a bank that has sold nothing; its big figure is what the buyers are owed in all (the three kinds' and the two buyers' sum) and each line says what the card writes for the
+ *      packages' book's figure (owed on each kind, held by the fund and abroad, the month's sales) or the bank's (gain, servicing, interest passed on, losses the buyers bore), a line of nothing left out in
+ *      the panel; and the line of words says the buyers of uninsured mortgages, or of cards, stay away exactly when their appetite is nothing and take less exactly when it is over nothing and under all.
+ *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
 public class MoneyPagesCheck {
@@ -170,6 +175,7 @@ public class MoneyPagesCheck {
         if (runs(15)) tradeOverviewAndVault();
         if (runs(16)) tradeByPartner();
         if (runs(17)) familiesBooks();
+        if (runs(18)) soldLoans();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -2415,7 +2421,7 @@ public class MoneyPagesCheck {
         check("Lending carries both titles, the cards' and the mortgages'" + state + form, page.contains(CARDS) && page.contains(MORTGAGES) && page.indexOf(CARDS) < page.indexOf(MORTGAGES),
                 page.contains(CARDS) + " " + page.contains(MORTGAGES));
         cardSaid("the families' cards", state, form, wide, page, cardWords(page, CARDS, MORTGAGES), CARDS_OWED, MoneyBench.money(k.cardBook()), cardSays(k));
-        List<String> mortgages = cardWords(page, MORTGAGES, "SET ASIDE", "WRITTEN OFF");
+        List<String> mortgages = cardWords(page, MORTGAGES, SOLD, "SET ASIDE", "WRITTEN OFF");
         cardSaid("the families' mortgages", state, form, wide, page, mortgages, MORTGAGES_OWED, MoneyBench.money(k.mortgageBook()), mortgageSays(k, h.owning()));
         mortgageLinesSaid(state, form, mortgages, h);
     }
@@ -2489,6 +2495,174 @@ public class MoneyPagesCheck {
                 bank.setHomeMortgageBook(insured, all - insured);
                 flows.clear();
                 flows.putAll(flowsWere);
+            });
+        }
+    }
+
+    /* ===== 18. the loans the bank sold, on Lending (LP1) ===== */
+
+    /** The card's title and the caption under its big figure (BankScreen.soldLoansCard()). */
+    static final String SOLD = "LOANS THE BANK SOLD", SOLD_OWED = "still owed to the buyers of what it sold";
+
+    /** What the card's line of words says of a kind of loan whose buyers stay away (appetite nothing), or take less (BankScreen.buyersSay()). */
+    static String away(String loans) { return "Buyers of " + loans + " are staying away: their defaults are running past half again what they are used to"; }
+
+    static String less(String loans) { return "Buyers of " + loans + " are taking less: their defaults are running above what they are used to"; }
+
+    /** What a state of the bank adds (thousands): a balance of each kind held by each buyer (the fund's, and half of it abroad's), and the month's sale, gain, servicing, interest passed on and losses borne. */
+    static final double SOLD_BALANCE = 40, SOLD_FOR = 25, SOLD_GAIN = 2, SOLD_SERVICING = 1, SOLD_PASSED = 3, SOLD_LOSSES = .5;
+
+    /** The card's lines as the bank's figures give them (the packages' book, and the bank's four lines of the month). */
+    static List<Say> soldSays(Bank bank) {
+        LoanPackage.Book s = bank.packages();
+        double insured = s.soldBalance(LoanPackage.Kind.INSURED), uninsured = s.soldBalance(LoanPackage.Kind.UNINSURED), cards = s.soldBalance(LoanPackage.Kind.CARDS);
+        double fund = s.heldBy(LoanPackage.Buyer.FUND), abroad = s.heldBy(LoanPackage.Buyer.ABROAD);
+        return List.of(
+                new Say("Owed on insured mortgages", MoneyBench.full(insured), Shows.MONEY, insured, true),
+                new Say("Owed on uninsured mortgages", MoneyBench.full(uninsured), Shows.MONEY, uninsured, true),
+                new Say("Owed on cards", MoneyBench.full(cards), Shows.MONEY, cards, true),
+                new Say("Held by the city's fund", MoneyBench.full(fund), Shows.MONEY, fund, true),
+                new Say("Held by investors abroad", MoneyBench.full(abroad), Shows.MONEY, abroad, true),
+                new Say("Sold this month, for", MoneyBench.full(s.proceedsAll()), Shows.MONEY, s.proceedsAll(), true),
+                new Say("Gain on this month's sales", MoneyBench.full(bank.getPackageGains()), Shows.MONEY, bank.getPackageGains(), true),
+                new Say("Servicing earned this month", MoneyBench.full(bank.getServicingFees()), Shows.MONEY, bank.getServicingFees(), true),
+                new Say("Interest passed on this month", MoneyBench.full(bank.getPassedInterest()), Shows.MONEY, bank.getPassedInterest(), true),
+                new Say("Losses the buyers bore this month", MoneyBench.full(bank.getPassedLosses()), Shows.MONEY, bank.getPassedLosses(), true));
+    }
+
+    /** The bank's month lines with LP1's four set: they are the last four of Bank.monthLinesToSave(), and a fixture line below says so if a later line moves them. */
+    static double[] withSold(double[] lines, double gain, double servicing, double passed, double losses) {
+        double[] v = lines.clone();
+        int at = v.length - 4;
+        v[at] = gain; v[at + 1] = servicing; v[at + 2] = passed; v[at + 3] = losses;
+        return v;
+    }
+
+    /** What the buyers of a kind have seen: its yearly default rate at `recent` for the last LEARN months and lower before them, so that what they expect is `ratio` times what they are used to. */
+    static void buyersSeen(LoanPackage.Book s, LoanPackage.Kind kind, double ratio) {
+        double recent = .1, learnt = (double) LoanPackage.LEARN / LoanPackage.REFERENCE;
+        double before = (recent / ratio - learnt * recent) / (1 - learnt);
+        int i = kind.ordinal();
+        s.cdrCount[i] = LoanPackage.REFERENCE;
+        for (int m = 1; m <= LoanPackage.REFERENCE; m++) s.cdrRing[i][Math.floorMod(s.cdrAt - m, LoanPackage.REFERENCE)] = m <= LoanPackage.LEARN ? recent : before;
+    }
+
+    /** What Lending says of the loans the bank sold now, against the bank's figures at this moment. */
+    static void soldSaid(String state, String form, boolean wide) throws Exception {
+        Bank bank = g.getBank();
+        LoanPackage.Book s = bank.packages();
+        List<String> page = b.words();
+        double most = Math.max(Math.max(s.soldBalanceAll(), s.proceedsAll()), Math.max(bank.getServicingFees(), Math.max(bank.getPassedInterest(), bank.getPassedLosses())));
+        boolean drawn = page.contains(SOLD);
+        if (most < SAME) {
+            check("Lending draws no card of the loans sold, from a bank that has sold none" + state + form, !drawn && !page.contains(SOLD_OWED) && page.stream().noneMatch(w -> w.startsWith("Buyers of ")),
+                    drawn + " " + most);
+            return;
+        }
+        if (most <= SOMETHING) {
+            out.println("  (the bank's sales are " + most + ", too near nothing to say whether the card is drawn" + state + form + ": it is " + (drawn ? "" : "not ") + "drawn)");
+            if (!drawn) return;
+        } else {
+            check("Lending draws the card of the loans the bank sold, which has something to say" + state + form, drawn, String.valueOf(most));
+        }
+        List<String> card = cardWords(page, SOLD, "SET ASIDE", "WRITTEN OFF");
+        out.println("  the card as drawn" + state + form + ": " + card);
+        int at = page.indexOf(SOLD);
+        check("...under the families' books and over what is set aside" + state + form, at > Math.max(page.indexOf(CARDS), page.indexOf(MORTGAGES)) && at < page.lastIndexOf("SET ASIDE"),
+                page.indexOf(CARDS) + " " + page.indexOf(MORTGAGES) + " " + at + " " + page.lastIndexOf("SET ASIDE"));
+        double kinds = 0, holders = 0, proceeds = 0;
+        for (LoanPackage.Kind k : LoanPackage.Kind.values()) { kinds += s.soldBalance(k); proceeds += s.proceeds(k); }
+        for (LoanPackage.Buyer who : LoanPackage.Buyer.values()) holders += s.heldBy(who);
+        check("the buyers' balance in all is the three kinds' and the two buyers'; the month's sales the three kinds'" + state + form,
+                Math.abs(s.soldBalanceAll() - kinds) < SAME * (1 + kinds) && Math.abs(s.soldBalanceAll() - holders) < SAME * (1 + holders) && Math.abs(s.proceedsAll() - proceeds) < SAME * (1 + proceeds),
+                s.soldBalanceAll() + " " + kinds + " " + holders + " " + s.proceedsAll() + " " + proceeds);
+        cardSaid("the loans sold", state, form, wide, page, card, SOLD_OWED, MoneyBench.money(s.soldBalanceAll()), soldSays(bank));
+        for (Object[] row : new Object[][] {{LoanPackage.Kind.UNINSURED, "uninsured mortgages"}, {LoanPackage.Kind.CARDS, "cards"}}) {
+            LoanPackage.Kind kind = (LoanPackage.Kind) row[0];
+            String loans = (String) row[1];
+            double appetite = s.appetite(kind);
+            check("the card says the buyers of " + loans + " stay away exactly when their appetite is nothing (" + appetite + ")" + state + form, card.contains(away(loans)) == (appetite <= 0),
+                    card.contains(away(loans)) + " " + appetite);
+            check("...and that they take less exactly when it is over nothing and under all of their usual offer" + state + form, card.contains(less(loans)) == (appetite > 0 && appetite < 1),
+                    card.contains(less(loans)) + " " + appetite);
+        }
+    }
+
+    static void soldLoans() throws Exception {
+        out.println("--- 18. the loans the bank sold, on Lending, carry the bank's figures (LP1) ---");
+        Bank bank = g.getBank();
+        LoanPackage.Book book = bank.packages();
+        double[] lines = bank.monthLinesToSave();
+        LoanPackage.Book was = book.forSave();
+        out.printf("  the city at month %d: the buyers are owed %s (insured %s, uninsured %s, cards %s), the fund holds %s and investors abroad %s; this month sold for %s, gain %s, servicing %s, interest passed on %s, losses borne %s; appetite of uninsured %.2f, of cards %.2f%n",
+                g.getMonth(), MoneyBench.full(book.soldBalanceAll()), MoneyBench.full(book.soldBalance(LoanPackage.Kind.INSURED)), MoneyBench.full(book.soldBalance(LoanPackage.Kind.UNINSURED)),
+                MoneyBench.full(book.soldBalance(LoanPackage.Kind.CARDS)), MoneyBench.full(book.heldBy(LoanPackage.Buyer.FUND)), MoneyBench.full(book.heldBy(LoanPackage.Buyer.ABROAD)),
+                MoneyBench.full(book.proceedsAll()), MoneyBench.full(bank.getPackageGains()), MoneyBench.full(bank.getServicingFees()), MoneyBench.full(bank.getPassedInterest()),
+                MoneyBench.full(bank.getPassedLosses()), book.appetite(LoanPackage.Kind.UNINSURED), book.appetite(LoanPackage.Kind.CARDS));
+        check("fixture: the played city's bank has sold loans (its cards sell from the first month), and the buyers are owed something", book.soldBalanceAll() > SOMETHING, String.valueOf(book.soldBalanceAll()));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            // The city as it is.
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            soldSaid(", as the city stands", form, wide);
+            // A bank that has sold nothing: no package, nothing sold this month, nothing passed on.
+            change(() -> {
+                book.reset();
+                bank.restoreMonthLines(withSold(lines, 0, 0, 0, 0));
+            });
+            check("fixture: the bank has sold nothing and has nothing to say of this month" + form, book.soldBalanceAll() == 0 && book.proceedsAll() == 0 && bank.getPackageGains() == 0 && bank.getServicingFees() == 0
+                    && bank.getPassedInterest() == 0 && bank.getPassedLosses() == 0, book.soldBalanceAll() + " " + book.proceedsAll());
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            soldSaid(", with nothing sold", form, wide);
+            // Every line with something to say: each kind held by each buyer, and a month of sales, gain, servicing, interest passed on and losses borne.
+            change(() -> {
+                for (LoanPackage.Kind k : LoanPackage.Kind.values()) {
+                    for (LoanPackage.Buyer who : LoanPackage.Buyer.values()) {
+                        LoanPackage.Sold p = new LoanPackage.Sold();
+                        p.id = book.nextId++;
+                        p.kind = k;
+                        p.buyer = who;
+                        p.balance = who == LoanPackage.Buyer.FUND ? SOLD_BALANCE : SOLD_BALANCE / 2;
+                        book.live.add(p);
+                    }
+                    book.monthProceeds[k.ordinal()] = SOLD_FOR;
+                }
+                bank.restoreMonthLines(withSold(lines, SOLD_GAIN, SOLD_SERVICING, SOLD_PASSED, SOLD_LOSSES));
+            });
+            check("fixture: every kind is held by both buyers, and the month's four lines are LP1's four of the bank's lines" + form, Math.abs(book.soldBalanceAll() - 3 * 1.5 * SOLD_BALANCE) < SAME
+                    && Math.abs(book.proceedsAll() - 3 * SOLD_FOR) < SAME && bank.getPackageGains() == SOLD_GAIN && bank.getServicingFees() == SOLD_SERVICING && bank.getPassedInterest() == SOLD_PASSED
+                    && bank.getPassedLosses() == SOLD_LOSSES, book.soldBalanceAll() + " " + book.proceedsAll() + " " + bank.getPackageGains() + " " + bank.getServicingFees());
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            soldSaid(", with a month of every line", form, wide);
+            // The buyers of uninsured mortgages and of cards have seen defaults run past STAY_AWAY times what they are used to: their appetite is nothing.
+            change(() -> {
+                buyersSeen(book, LoanPackage.Kind.UNINSURED, 2 * LoanPackage.STAY_AWAY);
+                buyersSeen(book, LoanPackage.Kind.CARDS, 2 * LoanPackage.STAY_AWAY);
+            });
+            check("fixture: the buyers of uninsured mortgages and of cards take none of what is offered" + form, book.appetite(LoanPackage.Kind.UNINSURED) == 0 && book.appetite(LoanPackage.Kind.CARDS) == 0,
+                    book.appetite(LoanPackage.Kind.UNINSURED) + " " + book.appetite(LoanPackage.Kind.CARDS));
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            soldSaid(", with the buyers staying away", form, wide);
+            // ...and the buyers of uninsured mortgages alone midway between PAY_LESS and STAY_AWAY: they take half of what they usually do.
+            change(() -> {
+                buyersSeen(book, LoanPackage.Kind.UNINSURED, (LoanPackage.PAY_LESS + LoanPackage.STAY_AWAY) / 2);
+                buyersSeen(book, LoanPackage.Kind.CARDS, 1);
+            });
+            check("fixture: the buyers of uninsured mortgages take less than they usually do and the buyers of cards all of it" + form,
+                    book.appetite(LoanPackage.Kind.UNINSURED) > 0 && book.appetite(LoanPackage.Kind.UNINSURED) < 1 && book.appetite(LoanPackage.Kind.CARDS) == 1,
+                    book.appetite(LoanPackage.Kind.UNINSURED) + " " + book.appetite(LoanPackage.Kind.CARDS));
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            soldSaid(", with the buyers of uninsured mortgages taking less", form, wide);
+            if (wide) b.panel();
+            // The city as it was, for the other form and for the sections after this one.
+            change(() -> {
+                book.restore(was.forSave());
+                bank.restoreMonthLines(lines);
             });
         }
     }

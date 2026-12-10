@@ -657,10 +657,14 @@ public class Exchange {
      * One floor for valuation and worthless-company classification (CBK3).
      * The register's real-price anchor can move above the venue's nominal
      * floor. A presentation epsilon must never trigger repeated consolidations.
+     * Package-private for the checks (LP1: DenominationCheck sets a fair value a hair over it and asks whether it is still the floor).
      */
-    private double valuationFloor() {
+    double valuationFloor() {
         return register == null ? minFair : Math.max(minFair, register.noValue());
     }
+
+    /** Sets a company's fair value as a step would have struck it, for the checks (LP1: DenominationCheck puts one a hair over the floor and asks whether it still trades). */
+    void setFairForCheck(int c, double value) { fair[c] = value; }
 
     /** A company's money past its cushion at the last step, total: its till, its dollars abroad and its bonds, less six months of its costs, never under nothing (EM1). */
     public double spareOf(int c)       { return spare[c]; }

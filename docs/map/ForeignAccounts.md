@@ -1,6 +1,6 @@
-# ForeignAccounts.java - 4,009 lines · 261 methods · 57 constants · model
+# ForeignAccounts.java - 4,058 lines · 269 methods · 58 constants · model
 
-`ham/citybuildersim/ForeignAccounts.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ForeignAccounts.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
 > The city's dealings with the rest of the world: the balance of payments, the
 > reserve position, and the exchange rate.
@@ -66,7 +66,7 @@
 
 **Uses:** [WorldMoneys](WorldMoneys.md) (11), [Currency](Currency.md) (2), [MoneyAudit](MoneyAudit.md) (2), [PriceLevel](PriceLevel.md) (1), [PolicyDates](PolicyDates.md) (1)
 
-**Used by (85):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AshbourneCheck](AshbourneCheck.md), [BankRulesCheck](BankRulesCheck.md), [BorrowScreen](BorrowScreen.md), [Borrowing](Borrowing.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CarryTradeCheck](CarryTradeCheck.md), [CentralDials](CentralDials.md), [CityBasket](CityBasket.md), [CreditsCheck](CreditsCheck.md), [Currency](Currency.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [Danger](Danger.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [ER1Check](ER1Check.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FB13Check](FB13Check.md), [FinancesScreen](FinancesScreen.md), [ForeignCheck](ForeignCheck.md), [ForeignCouponView](ForeignCouponView.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [Founding](Founding.md), [FoundingScreen](FoundingScreen.md), [Game](Game.md), [GoldMining](GoldMining.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [HoldersCheck](HoldersCheck.md), [HouseholdBalance](HouseholdBalance.md), [Inbox](Inbox.md), [InterestAbroadCheck](InterestAbroadCheck.md), [InterventionCheck](InterventionCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LandCheck](LandCheck.md), [LandManager](LandManager.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [MoneyBench](MoneyBench.md), [MoneyDatesCheck](MoneyDatesCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneySignCheck](MoneySignCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [OutwardInvestment](OutwardInvestment.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [PassThroughCheck](PassThroughCheck.md), [PegAnchorCheck](PegAnchorCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyScreen](PolicyScreen.md), [Rankings](Rankings.md), [RankingsCheck](RankingsCheck.md), [RateRuleCheck](RateRuleCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [Rollover](Rollover.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [SavedCities](SavedCities.md), [ShortSellingCheck](ShortSellingCheck.md), [SummaryScreen](SummaryScreen.md), [TradeFoot](TradeFoot.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultMoneysCheck](VaultMoneysCheck.md), [VaultTable](VaultTable.md), [VaultView](VaultView.md), [WorldMoneys](WorldMoneys.md), [WorldMoneysCheck](WorldMoneysCheck.md)
+**Used by (88):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AshbourneCheck](AshbourneCheck.md), [BankRulesCheck](BankRulesCheck.md), [BorrowScreen](BorrowScreen.md), [Borrowing](Borrowing.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CarryTradeCheck](CarryTradeCheck.md), [CentralDials](CentralDials.md), [CityBasket](CityBasket.md), [CreditsCheck](CreditsCheck.md), [Currency](Currency.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [Danger](Danger.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [ER1Check](ER1Check.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FB13Check](FB13Check.md), [FinancesScreen](FinancesScreen.md), [ForeignCheck](ForeignCheck.md), [ForeignCouponView](ForeignCouponView.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [Founding](Founding.md), [FoundingScreen](FoundingScreen.md), [Game](Game.md), [GoldMining](GoldMining.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [HoldersCheck](HoldersCheck.md), [HouseholdBalance](HouseholdBalance.md), [Inbox](Inbox.md), [InterestAbroadCheck](InterestAbroadCheck.md), [InterventionCheck](InterventionCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LabourCheck](LabourCheck.md), [LandCheck](LandCheck.md), [LandManager](LandManager.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [MoneyAudit](MoneyAudit.md), [MoneyBench](MoneyBench.md), [MoneyDatesCheck](MoneyDatesCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneySignCheck](MoneySignCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [OutwardInvestment](OutwardInvestment.md), [PackageCheck](PackageCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [PassThroughCheck](PassThroughCheck.md), [PegAnchorCheck](PegAnchorCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyScreen](PolicyScreen.md), [Rankings](Rankings.md), [RankingsCheck](RankingsCheck.md), [RateRuleCheck](RateRuleCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [Rollover](Rollover.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [SavedCities](SavedCities.md), [ScaleCheck](ScaleCheck.md), [ShortSellingCheck](ShortSellingCheck.md), [SummaryScreen](SummaryScreen.md), [TradeFoot](TradeFoot.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultMoneysCheck](VaultMoneysCheck.md), [VaultTable](VaultTable.md), [VaultView](VaultView.md), [WorldMoneys](WorldMoneys.md), [WorldMoneysCheck](WorldMoneysCheck.md)
 
 ## Sections
 
@@ -81,18 +81,18 @@
 | 768 | A RESERVE DEFENDS A CURRENCY |
 | 1267 | THE REGIMES (XR2, 2026-10-22) |
 | 1516 | MONEY ON CANADA'S DATES (R0f) |
-| 2060 | · the month's account |
-| 2068 | · the position |
-| 2070 | TWO NUMBERS THAT WERE ONE NUMBER |
-| 2123 | THE VAULT IN EIGHT (WN4, 2026-10-30; spec-nations 5.2-5.4) |
-| 2474 | · THE VAULT EARNS (XR4, 2026-10-31; spec-exchange-rates 3.8) |
-| 2723 | · reading |
-| 2725 | WHAT THE CITY OWES ABROAD |
-| 2853 | BUYING AND SELLING THE RESERVE |
-| 2989 | THE LAND OFFICE IS PAID IN DOLLARS (0.7.6) |
-| 3149 | · what the currency did to the vault |
-| 3237 | WHAT THE TRADE TAB READS (0.7.35) |
-| 3329 | · carrying |
+| 2062 | · the month's account |
+| 2070 | · the position |
+| 2072 | TWO NUMBERS THAT WERE ONE NUMBER |
+| 2125 | THE VAULT IN EIGHT (WN4, 2026-10-30; spec-nations 5.2-5.4) |
+| 2476 | · THE VAULT EARNS (XR4, 2026-10-31; spec-exchange-rates 3.8) |
+| 2725 | · reading |
+| 2727 | WHAT THE CITY OWES ABROAD |
+| 2855 | BUYING AND SELLING THE RESERVE |
+| 3030 | THE LAND OFFICE IS PAID IN DOLLARS (0.7.6) |
+| 3190 | · what the currency did to the vault |
+| 3278 | WHAT THE TRADE TAB READS (0.7.35) |
+| 3370 | · carrying |
 
 ## Enum constants
 
@@ -117,9 +117,9 @@
 | 1417 | `ForeignAccounts.GoldChoice.STAY` |  |
 | 1417 | `ForeignAccounts.GoldChoice.FOLLOW` |  |
 | 1417 | `ForeignAccounts.GoldChoice.LEAVE` |  |
-| 2216 | `ForeignAccounts.Mix.ALL_USD` |  |
-| 2216 | `ForeignAccounts.Mix.MATCH_TRADE` |  |
-| 2217 | `ForeignAccounts.Mix.CHOSEN` |  |
+| 2218 | `ForeignAccounts.Mix.ALL_USD` |  |
+| 2218 | `ForeignAccounts.Mix.MATCH_TRADE` |  |
+| 2219 | `ForeignAccounts.Mix.CHOSEN` |  |
 
 ## Constants
 
@@ -170,18 +170,19 @@
 | 1519 | `ForeignAccounts.CANADA_GOLD_PERIOD_SLOT` | `156` | Saved slot of the dated Canadian gold episode. |
 | 1521 | `ForeignAccounts.CANADA_GOLD_EXIT_SLOT` | `157` | Saved slot of the dated episode's exhausted flag. |
 | 1523 | `ForeignAccounts.LAST_BREAK_GOLD_SLOT` | `158` | Saved slot of whether the last break was the gold's (FB14). |
-| 1525 | `ForeignAccounts.SAVE_SLOTS` | `LAST_BREAK_GOLD_SLOT + 1` | Exact size of the foreign-account stock, through Canada's dated gold state and the last break's regime. |
-| 1899 | `ForeignAccounts.THIN_HOLD_MONTHS` | `24` | A vault that would hold a peg or a band for fewer months than this against a steady gap of BREAK_GAP is thin, and choosing one warns (XR5; Jerus, "Warn on a thin vault"): two years, the median peg's life among 125 cou... |
-| 2177 | `ForeignAccounts.MONEYS` | `9` | How many moneys the vault keeps a balance in: the eight and gold. |
-| 2180 | `ForeignAccounts.GOLD` | `8` | The index of gold, the ninth, after the eight (GD2): the vault's balance in thousands of troy ounces, its price in US$ an ounce. |
-| 2183 | `ForeignAccounts.CODES` | `java.util.stream.Stream.concat(WorldMoneys.EIGHT.stream(), java.util.stream.S...` | The nine codes in the vault's order: WorldMoneys.EIGHT, then "XAU" (ISO 4217's code for a troy ounce of gold). |
-| 2189 | `ForeignAccounts.MONEY_NAME` | `{ "the US dollar", "the euro", "the yen", "the pound", "the yuan", "the Canad...` | The money's name as a sentence has it ("the euro"), in CODES' order: the eight, then gold. |
-| 2192 | `ForeignAccounts.MONEY_PLURAL` | `{ "US dollars", "euros", "yen", "pounds", "yuan", "Canadian dollars", "Austra...` | ...and what a purchase of it is ("euros"), for a button's words. |
-| 2195 | `ForeignAccounts.MONEY_MARK` | `{ "US$", "€", "¥", "£", "CN¥", "C$", "A$", "CHF ", "XAU " }` | ...and the mark a figure in it is written with ("€"), in the vault's order: the same marks the trade screen prints (CD8: the decision log names the money a piece is sold in by it); gold's is ISO's code with a space, a... |
-| 2606 | `ForeignAccounts.COVER_WINDOW` | `12` | How many months the trailing figures are averaged over: the import bill the cover is measured against, and the balances the float reads. |
-| 3284 | `ForeignAccounts.PARITY_WATCH` | `.25` | How far from parity, either side, the rate reads as a watch - amber on the Trade tab, the drawer's THE CURRENCY row and the header's rate line, which until 0.7.35 judged one rate three ways (the spec's B9): the drawer... |
-| 3287 | `ForeignAccounts.PARITY_FAR` | `.50` | ...and how far reads as far: red on all four. |
-| 3303 | `ForeignAccounts.THIN_COVER` | `3` | Months of import cover under which the world prices a currency for a crisis rather than on its trade balance - the Trade tab's red line and its alert, three months by the usual rule of thumb - and since XR1 the cover ... |
+| 1525 | `ForeignAccounts.PACKAGES_HELD_SLOT` | `159` | Saved slot of what buyers abroad hold of the bank's loan packages (LP1); an older save has none and reads 0. |
+| 1527 | `ForeignAccounts.SAVE_SLOTS` | `PACKAGES_HELD_SLOT + 1` | Exact size of the foreign-account stock, through Canada's dated gold state, the last break's regime and the packages held abroad. |
+| 1901 | `ForeignAccounts.THIN_HOLD_MONTHS` | `24` | A vault that would hold a peg or a band for fewer months than this against a steady gap of BREAK_GAP is thin, and choosing one warns (XR5; Jerus, "Warn on a thin vault"): two years, the median peg's life among 125 cou... |
+| 2179 | `ForeignAccounts.MONEYS` | `9` | How many moneys the vault keeps a balance in: the eight and gold. |
+| 2182 | `ForeignAccounts.GOLD` | `8` | The index of gold, the ninth, after the eight (GD2): the vault's balance in thousands of troy ounces, its price in US$ an ounce. |
+| 2185 | `ForeignAccounts.CODES` | `java.util.stream.Stream.concat(WorldMoneys.EIGHT.stream(), java.util.stream.S...` | The nine codes in the vault's order: WorldMoneys.EIGHT, then "XAU" (ISO 4217's code for a troy ounce of gold). |
+| 2191 | `ForeignAccounts.MONEY_NAME` | `{ "the US dollar", "the euro", "the yen", "the pound", "the yuan", "the Canad...` | The money's name as a sentence has it ("the euro"), in CODES' order: the eight, then gold. |
+| 2194 | `ForeignAccounts.MONEY_PLURAL` | `{ "US dollars", "euros", "yen", "pounds", "yuan", "Canadian dollars", "Austra...` | ...and what a purchase of it is ("euros"), for a button's words. |
+| 2197 | `ForeignAccounts.MONEY_MARK` | `{ "US$", "€", "¥", "£", "CN¥", "C$", "A$", "CHF ", "XAU " }` | ...and the mark a figure in it is written with ("€"), in the vault's order: the same marks the trade screen prints (CD8: the decision log names the money a piece is sold in by it); gold's is ISO's code with a space, a... |
+| 2608 | `ForeignAccounts.COVER_WINDOW` | `12` | How many months the trailing figures are averaged over: the import bill the cover is measured against, and the balances the float reads. |
+| 3325 | `ForeignAccounts.PARITY_WATCH` | `.25` | How far from parity, either side, the rate reads as a watch - amber on the Trade tab, the drawer's THE CURRENCY row and the header's rate line, which until 0.7.35 judged one rate three ways (the spec's B9): the drawer... |
+| 3328 | `ForeignAccounts.PARITY_FAR` | `.50` | ...and how far reads as far: red on all four. |
+| 3344 | `ForeignAccounts.THIN_COVER` | `3` | Months of import cover under which the world prices a currency for a crisis rather than on its trade balance - the Trade tab's red line and its alert, three months by the usual rule of thumb - and since XR1 the cover ... |
 
 ## Fields (state)
 
@@ -247,61 +248,63 @@
 | 1510 | `private GoldEvent goldEvent` | The date of the US$'s gold history that is open for the city to answer, NONE when none is. |
 | 1512 | `private double moneyBase` | M0, in the game's thousands of D$ (CentralBank.m0()): NOT saved. |
 | 1514 | `private double retirableBase` | ...and how much of it a sale of gold can retire (CentralBank.goldRetirable(), the reserves past what is already due): NOT saved; M0 itself when a fixture hands M0 alone. |
-| 1528 | `private int canadaGoldPeriod` | The dated episode last heard, and whether this city's dollar left it (its vault ran out, or the player took it off); saved in slots 156-157. |
-| 1529 | `private boolean canadaGoldLeft` |  |
-| 2062 | `private double exports` |  |
-| 2063 | `private double imports` |  |
-| 2064 | `private double foreignInterest` |  |
-| 2065 | `private double financialIn` |  |
-| 2066 | `private double financialOut` |  |
-| 2219 | `public final String words, inWords` | The chip's words, and what a decision's line adds when a purchase went in by it ("" for the default). |
-| 2227 | `private final double[] vault` | What the vault holds of each money, in that money's own units. |
-| 2229 | `private final double[] usdPer` | US$ to the unit of each, as Game handed them (1 for the US$, 0 until handed), and whether this month has a rate for it. |
-| 2230 | `private final boolean[] rated` |  |
-| 2231 | `private Mix mix` |  |
-| 2233 | `private final double[] chosen` | The player's shares under CHOSEN (the eight and gold), and the city's trade by money under MATCH_TRADE (Game hands it once a month, gold 0): each sums to 1, the trade's to 0 when there is none. |
-| 2234 | `private final double[] tradeShares` |  |
-| 2236 | `private double crossUsd` | The month's move of the vault across the moneys in US$, whether revalueVault() has booked it, and the money that moved it most (its index, its move against the US$ as a fraction, the US$ it moved). |
-| 2237 | `private boolean crossBooked` |  |
-| 2238 | `private int crossDriver` |  |
-| 2239 | `private double crossDriverMove, crossDriverUsd` |  |
-| 2495 | `private double interestUsd, interestUsdLifetime` | What the vault earned this month and since founding, in US$ at the month's cross rates (negative where a bank's rate was below zero). |
-| 2497 | `private int interestDriver` | The money that earned (or lost) the most this month by US$ (an index, -1 for none) and the US$ it did so, signed. |
-| 2498 | `private double interestDriverUsd` |  |
-| 2500 | `private double interestBaseUsd` | The US$ the vault had in the moneys that earned this month (not gold), before the interest: what the month's yield is struck on. |
-| 2562 | `private double cumulativeBalance` | THE RECORD. |
-| 2563 | `private double forgiven` |  |
-| 2566 | `private double exportsTrailing` | Trailing means, for anything the rate is decided on. |
-| 2567 | `private double currentTrailing` |  |
-| 2574 | `private double financialTrailing` | The financial account, trailing, and the gross of it - what crossed in either direction - so the rate can be struck on the OVERALL balance, and gate() can tell a city that trades from one that does not. |
-| 2575 | `private double financialGrossTrailing` |  |
-| 2589 | `private double lifetimeExports` | SINCE FOUNDING. |
-| 2590 | `private double lifetimeImports` |  |
-| 2591 | `private double lifetimeInterest` |  |
-| 2592 | `private double lifetimeFinancial` |  |
-| 2593 | `private double importsTrailing` |  |
-| 2594 | `private int monthsOfHistory` |  |
-| 2656 | `private double openness` | How much of the economy actually crosses the border. |
-| 2756 | `private double foreignDebt` | local value of USD paper outstanding |
-| 2757 | `private double foreignDebtUsd` | local value of USD paper outstanding |
-| 2848 | `private double repudiated` |  |
-| 2867 | `private double boughtThisMonth` |  |
-| 2868 | `private double soldThisMonth` |  |
-| 3031 | `private double landUsdOpen, landVaultUsdOpen` | The month in progress: dollars paid for land, and the part of them that came out of the vault. |
-| 3038 | `private double landLocalOpen, landVaultLocalOpen` | ...and their local price on the day, all of it and the vault's part: the part of the budget's land line bought abroad (the rest of that line is plots bought back from businesses, in local money), and the part of it no... |
-| 3040 | `private double landUsd, landVaultUsd, landLocal, landVaultLocal` | The month struck - what the screens show between two presses. |
-| 3042 | `private double landUsdLifetime, landVaultUsdLifetime` | ...and since founding (slots 33-34). |
-| 3169 | `private double lastVaultRate` |  |
-| 3170 | `private double lastVaultRevaluation` |  |
-| 3228 | `private double lifetimeIntervention` | What has been bought into the vault less what has been taken out of it, since founding, in the local money each cost or fetched: the treasury's purchases and sales, the defence's sales (0.7.2), the land office's dolla... |
-| 3235 | `private double lastValuation` |  |
-| 3266 | `private boolean monthCounted` | Whether the month's flows are the month's: false only after a founding or a load of an older save. |
+| 1530 | `private int canadaGoldPeriod` | The dated episode last heard, and whether this city's dollar left it (its vault ran out, or the player took it off); saved in slots 156-157. |
+| 1531 | `private boolean canadaGoldLeft` |  |
+| 2064 | `private double exports` |  |
+| 2065 | `private double imports` |  |
+| 2066 | `private double foreignInterest` |  |
+| 2067 | `private double financialIn` |  |
+| 2068 | `private double financialOut` |  |
+| 2221 | `public final String words, inWords` | The chip's words, and what a decision's line adds when a purchase went in by it ("" for the default). |
+| 2229 | `private final double[] vault` | What the vault holds of each money, in that money's own units. |
+| 2231 | `private final double[] usdPer` | US$ to the unit of each, as Game handed them (1 for the US$, 0 until handed), and whether this month has a rate for it. |
+| 2232 | `private final boolean[] rated` |  |
+| 2233 | `private Mix mix` |  |
+| 2235 | `private final double[] chosen` | The player's shares under CHOSEN (the eight and gold), and the city's trade by money under MATCH_TRADE (Game hands it once a month, gold 0): each sums to 1, the trade's to 0 when there is none. |
+| 2236 | `private final double[] tradeShares` |  |
+| 2238 | `private double crossUsd` | The month's move of the vault across the moneys in US$, whether revalueVault() has booked it, and the money that moved it most (its index, its move against the US$ as a fraction, the US$ it moved). |
+| 2239 | `private boolean crossBooked` |  |
+| 2240 | `private int crossDriver` |  |
+| 2241 | `private double crossDriverMove, crossDriverUsd` |  |
+| 2497 | `private double interestUsd, interestUsdLifetime` | What the vault earned this month and since founding, in US$ at the month's cross rates (negative where a bank's rate was below zero). |
+| 2499 | `private int interestDriver` | The money that earned (or lost) the most this month by US$ (an index, -1 for none) and the US$ it did so, signed. |
+| 2500 | `private double interestDriverUsd` |  |
+| 2502 | `private double interestBaseUsd` | The US$ the vault had in the moneys that earned this month (not gold), before the interest: what the month's yield is struck on. |
+| 2564 | `private double cumulativeBalance` | THE RECORD. |
+| 2565 | `private double forgiven` |  |
+| 2568 | `private double exportsTrailing` | Trailing means, for anything the rate is decided on. |
+| 2569 | `private double currentTrailing` |  |
+| 2576 | `private double financialTrailing` | The financial account, trailing, and the gross of it - what crossed in either direction - so the rate can be struck on the OVERALL balance, and gate() can tell a city that trades from one that does not. |
+| 2577 | `private double financialGrossTrailing` |  |
+| 2591 | `private double lifetimeExports` | SINCE FOUNDING. |
+| 2592 | `private double lifetimeImports` |  |
+| 2593 | `private double lifetimeInterest` |  |
+| 2594 | `private double lifetimeFinancial` |  |
+| 2595 | `private double importsTrailing` |  |
+| 2596 | `private int monthsOfHistory` |  |
+| 2658 | `private double openness` | How much of the economy actually crosses the border. |
+| 2758 | `private double foreignDebt` | local value of USD paper outstanding |
+| 2759 | `private double foreignDebtUsd` | local value of USD paper outstanding |
+| 2850 | `private double repudiated` |  |
+| 2869 | `private double boughtThisMonth` |  |
+| 2870 | `private double soldThisMonth` |  |
+| 2888 | `private double packagesBought, packageInterest, packagePrincipal, packageLosses` | The month's purchases of the bank's loan packages by buyers abroad, the interest net of servicing and the principal they were paid, and the losses they bore. |
+| 2890 | `private double packagesHeld` | What buyers abroad hold of the bank's loan packages: bought, less the principal repaid and the losses borne (saved, slot PACKAGES_HELD_SLOT). |
+| 3072 | `private double landUsdOpen, landVaultUsdOpen` | The month in progress: dollars paid for land, and the part of them that came out of the vault. |
+| 3079 | `private double landLocalOpen, landVaultLocalOpen` | ...and their local price on the day, all of it and the vault's part: the part of the budget's land line bought abroad (the rest of that line is plots bought back from businesses, in local money), and the part of it no... |
+| 3081 | `private double landUsd, landVaultUsd, landLocal, landVaultLocal` | The month struck - what the screens show between two presses. |
+| 3083 | `private double landUsdLifetime, landVaultUsdLifetime` | ...and since founding (slots 33-34). |
+| 3210 | `private double lastVaultRate` |  |
+| 3211 | `private double lastVaultRevaluation` |  |
+| 3269 | `private double lifetimeIntervention` | What has been bought into the vault less what has been taken out of it, since founding, in the local money each cost or fetched: the treasury's purchases and sales, the defence's sales (0.7.2), the land office's dolla... |
+| 3276 | `private double lastValuation` |  |
+| 3307 | `private boolean monthCounted` | Whether the month's flows are the month's: false only after a founding or a load of an older save. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 98 | 3912 | **type** `public class ForeignAccounts` | The city's dealings with the rest of the world: the balance of payments, the reserve position, and the exchange rate. |
+| 98 | 3961 | **type** `public class ForeignAccounts` | The city's dealings with the rest of the world: the balance of payments, the reserve position, and the exchange rate. |
 
 ### the rate (lines 100-111)
 
@@ -416,244 +419,252 @@
 | 1419 | 1 | `GoldChoice(String words)` _(in ForeignAccounts.GoldChoice)_ |  |
 | 1459 | 3 | `public static double hazard(double gap)` | A peg's chance of breaking in a month by doubt, given the log of the shadow over the peg (pass it at least 0): BREAK_BASE, plus BREAK_SLOPE for each BREAK_GAP past BREAK_GAP. |
 
-### MONEY ON CANADA'S DATES (R0f) (lines 1516-2059)
+### MONEY ON CANADA'S DATES (R0f) (lines 1516-2061)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1532 | 3 | `public boolean isCanadaGold()` | Whether Canada's dated gold rule currently holds the dollar at par to the US$, using the whole vault. |
-| 1544 | 21 | `public void hearMoneyMonth(int month, double par)` | Hears the calendar (R0f) in a city founded the 1900 way (Game.moneyHearsTheMonth(); one founded the default way hears a month past every episode). |
-| 1567 | 3 | `private void leaveCanadaGold()` | The player's hand on the dollar while Canada's gold holds it (setRegime(), repeg(), setPegAnchor()): it leaves gold for the rest of the episode, as an exhausted vault does. |
-| 1585 | 28 | `public void setRegime(Regime r)` | Chooses the regime. |
-| 1619 | 3 | `public void setMoneyBase(double m0)` | Hands M0 (CentralBank.m0(), the game's thousands of D$), the base the gold's cover is measured against: Game hands it every month right before the reprice, and a fixture hands its own. |
-| 1628 | 4 | `public void setMoneyBase(double m0, double retirable)` | ...with how much of it a sale of gold can retire (FB14; REV-FB14): CentralBank.goldRetirable(), the reserves past what is due, so the cover test retires what the bank's books will (settleGoldRedeemed() retires no more... |
-| 1638 | 7 | `public void setMintPrice(double m)` | Sets the mint price under Gold, D$ a troy ounce (Britain's 1925 "old par"): nothing outside Gold, for a price that is not finite and above zero, or in a month gold has no price. |
-| 1650 | 4 | `public void openGoldEvent(GoldEvent e)` | Opens one of the US$'s gold dates for the city to answer: under Gold only, and not NONE (that closes nothing: answerGoldEvent() does). |
-| 1660 | 12 | `public void answerGoldEvent(GoldChoice c)` | Answers the open event: nothing outside Gold or with none open. |
-| 1678 | 5 | `public void repeg(double newPeg)` | A devaluation (a higher peg, a weaker D$) or a revaluation, under a peg; nothing under another regime. |
-| 1691 | 8 | `public void setPegAnchor(int k)` | Chooses the money the peg is kept in (WN4b): one of the eight, by its index in WorldMoneys.EIGHT. |
-| 1701 | 3 | `private double anchorUsd()` | The US$ price of the peg's anchor (WN4b): 1 for the US$; else the price Game last handed, 1 for a money with none, which cannot happen (setPegAnchor() and restore() never leave a non-US anchor without a rate). |
-| 1706 | 3 | `private double heldRate()` | The rate the peg holds this month, D$ per US$ (WN4b): the peg over its anchor's US$ price; the peg itself for the US$. |
-| 1711 | 5 | `public void setBand(double centre, double slopeAYear, double width)` | Sets the band: its centre (D$ per US$), the log a year it crawls and the share either side the edges sit, each inside its limits. |
-| 1718 | 3 | `public void setEdgePayer(EdgePayer p)` | Chooses who pays for the dollars the vault buys at the strong edge. |
-| 1722 | 1 | `public Regime getRegime()` |  |
-| 1723 | 1 | `public EdgePayer getEdgePayer()` |  |
-| 1725 | 1 | `public double getPegRate()` | The rate the peg holds this month, D$ per US$ (WN4b): the peg in its anchor's money over the anchor's US$ price; the peg itself for the US$. |
-| 1727 | 1 | `public int getPegAnchor()` | The money the peg is kept in, an index into WorldMoneys.EIGHT (0 is the US$; WN4b). |
-| 1729 | 1 | `public String getPegAnchorCode()` | ...and its code ("EUR"). |
-| 1731 | 1 | `public double getPegPerAnchor()` | The peg itself, D$ per unit of its anchor (D$ per US$ for the US$; WN4b): what a devaluation changes, and what does not move as the anchor does against the US$. |
-| 1733 | 1 | `public String regimeWords()` | The regime in words for a decision's line or a screen (WN4b): under a peg, whose ("Peg to the euro"); else the regime's own. |
-| 1734 | 1 | `public double getBandCentre()` |  |
-| 1736 | 1 | `public double getBandSlope()` | The log a year the band's centre crawls. |
-| 1738 | 1 | `public double getBandWidth()` | The share either side of the centre the edges sit. |
-| 1740 | 1 | `public double bandWeakEdge()` | The band's weak edge, D$ per US$ (a higher rate is a weaker D$): the centre and its width. |
-| 1742 | 1 | `public double bandStrongEdge()` | ...and its strong edge. |
-| 1745 | 1 | `public double mintAtToday()` | The mint price entering Gold strikes today, D$ an ounce: the day's rate times gold's price, so the D$ keeps its value; NaN where gold has no price (the regime is then refused). |
-| 1747 | 1 | `public double getMintPrice()` | The gold's mint price, D$ a troy ounce (0 until Gold is entered). |
-| 1749 | 1 | `public double getMintRate()` | The rate the mint price was struck at, D$ per US$ (0 until Gold is entered): the mint price over gold's US$ price that month. |
-| 1751 | 1 | `public boolean isMintFollowing()` | Whether the mint price moves with the dollar (GoldChoice.FOLLOW), re-struck every month. |
-| 1753 | 1 | `public GoldEvent getGoldEvent()` | The US$ gold date open for the city to answer; NONE when none is. |
-| 1756 | 1 | `public double goldCentre()` | The centre the gold holds the rate around, D$ per US$: the mint price over the last gold price handed (usdPer[GOLD]); NaN without one. |
-| 1758 | 1 | `public double goldWeakEdge()` | The gold's weak edge, D$ per US$ (a higher rate is a weaker D$): the centre and the gold points. |
-| 1760 | 1 | `public double goldStrongEdge()` | ...and its strong edge. |
-| 1763 | 1 | `public double goldAtMint()` | The vault's gold at the mint price, D$ in the game's thousands (as every other figure): its ounces times the mint price. |
-| 1769 | 3 | `public double goldCover(double m0)` | The gold cover: the vault's gold at the mint price over this M0 (D$, the game's thousands). |
-| 1774 | 4 | `public double goldCoverAt(double price, double m0)` | The cover the vault's gold would make at this mint price, D$ an ounce, over this M0: goldCover() at a par not yet struck (the par a city entering Gold has staged). |
-| 1780 | 4 | `private double coverOf(double ounces, double m0)` | The cover of this many thousands of ounces at the mint price over this M0: goldCover()'s rule for any weight. |
-| 1790 | 4 | `public double freeGoldUsd(double m0)` | The gold above what the law asks, in US$ at gold's price: the vault's ounces less COVER_RATIO of this M0 at the mint price, valued at the last gold price handed. |
-| 1800 | 3 | `public static double goldHazard(double gap, double cover)` | The chance the gold breaks by doubt in a month: the peg's chance for the shadow's log gap from the centre (hazard(), a gap under 0 counted as none) times how thin the cover is - none at a full cover (1), the peg's own... |
-| 1809 | 1 | `public double getShadowRate()` | Where the float's rule put the D$ at the last reprice, D$ per US$: the rate itself unless that reprice held the rate away from it (a peg in force, a band at an edge). |
-| 1812 | 1 | `public boolean isHeld()` | Whether the last reprice held the rate away from the shadow: a peg in force, a band that dealt at an edge and still feels it (XR5: its support fades, so inside the band the rate is the shadow plus holdFelt). |
-| 1815 | 1 | `public double getHoldFelt()` | What the hold's dealing still puts on the log rate, positive weaker (a sale negative); 0 under Lean and Float (XR5). |
-| 1824 | 6 | `public double currencyGap()` | How far the D$ sits past its target, a share, positive weaker: the shadow over the peg under a peg, over the band's centre under a band, over the gold centre under Gold, and nothing under Lean and Float, which have no... |
-| 1832 | 1 | `public double getLastHazard()` | A peg's chance of breaking by doubt at the last reprice (0 outside a peg). |
-| 1834 | 1 | `public double getLastPegGap()` | ...and the log of the shadow over the peg then. |
-| 1836 | 1 | `public double getDoubtShare()` | The share of the hot money that takes itself home in the coming month: the break chance the last reprice left, when the peg held with the shadow past it (Game hands it to CapitalFlows.setDoubt()). |
-| 1838 | 1 | `public boolean brokeThisMonth()` | Whether the last reprice broke a peg. |
-| 1840 | 1 | `public boolean lastBreakWasGold()` | Whether the last break was the gold's - GD3's Gold given way, by its cover or by doubt - and not a peg's (FB14). |
-| 1842 | 1 | `public int getBreaks()` | Pegs broken since founding. |
-| 1843 | 1 | `public BreakCause getLastBreakCause()` |  |
-| 1845 | 1 | `public double getLastBreakJump()` | The last break's jump in the rate, in logs, that month. |
-| 1847 | 1 | `public double getLastBreakShadow()` | ...and where the shadow stood then, D$ per US$. |
-| 1850 | 3 | `public double vaultFloorUsd()` | The dollars the hold must not let the vault fall under: VAULT_FLOOR months of the trailing import bill at the rate; nothing with no imports. |
-| 1855 | 9 | `public double breakLanding()` | Where a peg that broke now would land, D$ per US$: the shadow plus OVERSHOOT of its gap again, past it on whichever side it is (as the break itself does it); the rate itself outside a peg. |
-| 1873 | 3 | `public double monthsToFloor(double m0)` | How many months the vault lasts at the last reprice's sales (the hold's, XR5: what holding the rate took), to its floor, under a peg or a band that sold; infinity when it sold nothing. |
-| 1882 | 15 | `public double monthsToFloor(double m0, double retirable)` | ...with only so much of M0 retirable (FB14; REV-FB14: CentralBank.goldRetirable(), the reserves past what is due, as the cover test reads it): the free gold falls by (1 - COVER_RATIO) of each sale while the sales reti... |
-| 1915 | 10 | `public double monthsHoldingGap(double gap)` | How many months the vault, above its floor, would hold the rate against a steady gap this wide (a log, the shadow weaker than the rate held), entered with no support (XR5, THE HOLD PAYS THE PRESSURE): the first month ... |
-| 1927 | 3 | `public double dealEffect(double localPurchase)` | What a purchase of dollars for this much local money would put on the float's log rate (positive weaker; a sale the other way), at the real size: the interventions' channel, bounded past INTERVENTION_LINEAR of a year'... |
-| 1932 | 1 | `public double yearsOfOutput(double local)` | This much local money as years of the city's output (12 x gdpTrailing); 0 with no GDP. |
-| 1938 | 1 | `public double dealtYears()` | The net dealing since the last reprice as years of the city's output, a purchase positive: what the next reprice feels (THE FLOAT, step 5), and the sum the bound reads, not the deal in hand (XI2: several pieces each u... |
-| 1941 | 1 | `public double yearsOfOutputWith(double localPurchase)` | ...and what it would be with one more deal of this much local money (a purchase positive, a sale negative) on top of it (XI2). |
-| 1948 | 5 | `public double dealEffectOnTop(double localPurchase)` | What one more deal adds to the float's log rate on top of what has been dealt since the last reprice (XI2): the interventions' rule of the sum less the rule of what is dealt already, so a piece past the bound moves it... |
-| 1955 | 1 | `public double dealFactor(double localPurchase)` | The factor, 1 or more, that one more deal of this size moves the float's rate by, whichever way (dealEffectOnTop(), exponentiated; the sign says weaker or stronger). |
-| 1962 | 7 | `public double rateAfterDeal(double localPurchase)` | Where one more deal would leave the rate in its month, D$ per US$, the regime holding it (XI2): a peg stays at the peg (the float's rate behind it moves, and the vault deals to hold it - XR5), a band stops at its edge... |
-| 1971 | 7 | `public boolean regimeHoldsDeal(double localPurchase)` | Whether the regime keeps this deal's move off the rate (XI2): a peg, whatever the deal, and a band (or the gold, whose edges are the gold points) once the move would carry the rate past an edge. |
-| 1980 | 5 | `public static double interventionMove(double local, double annual)` | What dealing this much local money puts on the float's log rate against a year's GDP (annual), a purchase positive: INTERVENTION_IMPACT x local / annual up to INTERVENTION_LINEAR of the year, and past it INTERVENTION_... |
-| 1987 | 5 | `public static double interventionLocalFor(double lift, double annual)` | ...and its inverse: the local money that puts this lift (logs, either sign) on the rate against a year's GDP. |
-| 1994 | 1 | `public double getEdgeBoughtUsd()` | The dollars the strong edge bought at the last reprice, and their local price at the rate before it. |
-| 1995 | 1 | `public double getEdgeBoughtLocal()` |  |
-| 1997 | 1 | `public double getEdgeBoughtUsdLifetime()` | ...since founding, in dollars. |
-| 1999 | 1 | `public double getEdgeOwedLocal()` | The local price still owed for them, and by whom: settled at the top of the next month. |
-| 2000 | 1 | `public EdgePayer getEdgeOwedPayer()` |  |
-| 2008 | 11 | `private void edgeBuy(double usd)` | The vault takes these dollars at once, at the month's rate before the reprice moves it (as sellToDefend() sells, so revalueVault() stays clean), and the local price is owed to its payer at the top of the next month. |
-| 2025 | 5 | `public double takeEdgeOwed()` | Hands over what is owed for the dollars the edge bought, and clears it: called once, at the top of the month inside the audit's window. |
-| 2039 | 5 | `public void noteEdgePaidByTreasury(double local)` | The treasury paid this much of what the edge owed, out of its cash: a reserve purchase of its own, so it joins the month's purchases (and MoneyAudit's "- treasury BoughtReserves" declares it) and the lifetime dealing. |
-| 2055 | 4 | `public void noteEdgePaidByCentralBank(double local)` | The central bank paid this much of what the edge owed, in new money (CentralBank.buyDollarsForVault()): the lifetime dealing alone, the mirror of the defence's sales, which it has counted since 0.7.2 (FX8, 2026-10-22;... |
+| 1534 | 3 | `public boolean isCanadaGold()` | Whether Canada's dated gold rule currently holds the dollar at par to the US$, using the whole vault. |
+| 1546 | 21 | `public void hearMoneyMonth(int month, double par)` | Hears the calendar (R0f) in a city founded the 1900 way (Game.moneyHearsTheMonth(); one founded the default way hears a month past every episode). |
+| 1569 | 3 | `private void leaveCanadaGold()` | The player's hand on the dollar while Canada's gold holds it (setRegime(), repeg(), setPegAnchor()): it leaves gold for the rest of the episode, as an exhausted vault does. |
+| 1587 | 28 | `public void setRegime(Regime r)` | Chooses the regime. |
+| 1621 | 3 | `public void setMoneyBase(double m0)` | Hands M0 (CentralBank.m0(), the game's thousands of D$), the base the gold's cover is measured against: Game hands it every month right before the reprice, and a fixture hands its own. |
+| 1630 | 4 | `public void setMoneyBase(double m0, double retirable)` | ...with how much of it a sale of gold can retire (FB14; REV-FB14): CentralBank.goldRetirable(), the reserves past what is due, so the cover test retires what the bank's books will (settleGoldRedeemed() retires no more... |
+| 1640 | 7 | `public void setMintPrice(double m)` | Sets the mint price under Gold, D$ a troy ounce (Britain's 1925 "old par"): nothing outside Gold, for a price that is not finite and above zero, or in a month gold has no price. |
+| 1652 | 4 | `public void openGoldEvent(GoldEvent e)` | Opens one of the US$'s gold dates for the city to answer: under Gold only, and not NONE (that closes nothing: answerGoldEvent() does). |
+| 1662 | 12 | `public void answerGoldEvent(GoldChoice c)` | Answers the open event: nothing outside Gold or with none open. |
+| 1680 | 5 | `public void repeg(double newPeg)` | A devaluation (a higher peg, a weaker D$) or a revaluation, under a peg; nothing under another regime. |
+| 1693 | 8 | `public void setPegAnchor(int k)` | Chooses the money the peg is kept in (WN4b): one of the eight, by its index in WorldMoneys.EIGHT. |
+| 1703 | 3 | `private double anchorUsd()` | The US$ price of the peg's anchor (WN4b): 1 for the US$; else the price Game last handed, 1 for a money with none, which cannot happen (setPegAnchor() and restore() never leave a non-US anchor without a rate). |
+| 1708 | 3 | `private double heldRate()` | The rate the peg holds this month, D$ per US$ (WN4b): the peg over its anchor's US$ price; the peg itself for the US$. |
+| 1713 | 5 | `public void setBand(double centre, double slopeAYear, double width)` | Sets the band: its centre (D$ per US$), the log a year it crawls and the share either side the edges sit, each inside its limits. |
+| 1720 | 3 | `public void setEdgePayer(EdgePayer p)` | Chooses who pays for the dollars the vault buys at the strong edge. |
+| 1724 | 1 | `public Regime getRegime()` |  |
+| 1725 | 1 | `public EdgePayer getEdgePayer()` |  |
+| 1727 | 1 | `public double getPegRate()` | The rate the peg holds this month, D$ per US$ (WN4b): the peg in its anchor's money over the anchor's US$ price; the peg itself for the US$. |
+| 1729 | 1 | `public int getPegAnchor()` | The money the peg is kept in, an index into WorldMoneys.EIGHT (0 is the US$; WN4b). |
+| 1731 | 1 | `public String getPegAnchorCode()` | ...and its code ("EUR"). |
+| 1733 | 1 | `public double getPegPerAnchor()` | The peg itself, D$ per unit of its anchor (D$ per US$ for the US$; WN4b): what a devaluation changes, and what does not move as the anchor does against the US$. |
+| 1735 | 1 | `public String regimeWords()` | The regime in words for a decision's line or a screen (WN4b): under a peg, whose ("Peg to the euro"); else the regime's own. |
+| 1736 | 1 | `public double getBandCentre()` |  |
+| 1738 | 1 | `public double getBandSlope()` | The log a year the band's centre crawls. |
+| 1740 | 1 | `public double getBandWidth()` | The share either side of the centre the edges sit. |
+| 1742 | 1 | `public double bandWeakEdge()` | The band's weak edge, D$ per US$ (a higher rate is a weaker D$): the centre and its width. |
+| 1744 | 1 | `public double bandStrongEdge()` | ...and its strong edge. |
+| 1747 | 1 | `public double mintAtToday()` | The mint price entering Gold strikes today, D$ an ounce: the day's rate times gold's price, so the D$ keeps its value; NaN where gold has no price (the regime is then refused). |
+| 1749 | 1 | `public double getMintPrice()` | The gold's mint price, D$ a troy ounce (0 until Gold is entered). |
+| 1751 | 1 | `public double getMintRate()` | The rate the mint price was struck at, D$ per US$ (0 until Gold is entered): the mint price over gold's US$ price that month. |
+| 1753 | 1 | `public boolean isMintFollowing()` | Whether the mint price moves with the dollar (GoldChoice.FOLLOW), re-struck every month. |
+| 1755 | 1 | `public GoldEvent getGoldEvent()` | The US$ gold date open for the city to answer; NONE when none is. |
+| 1758 | 1 | `public double goldCentre()` | The centre the gold holds the rate around, D$ per US$: the mint price over the last gold price handed (usdPer[GOLD]); NaN without one. |
+| 1760 | 1 | `public double goldWeakEdge()` | The gold's weak edge, D$ per US$ (a higher rate is a weaker D$): the centre and the gold points. |
+| 1762 | 1 | `public double goldStrongEdge()` | ...and its strong edge. |
+| 1765 | 1 | `public double goldAtMint()` | The vault's gold at the mint price, D$ in the game's thousands (as every other figure): its ounces times the mint price. |
+| 1771 | 3 | `public double goldCover(double m0)` | The gold cover: the vault's gold at the mint price over this M0 (D$, the game's thousands). |
+| 1776 | 4 | `public double goldCoverAt(double price, double m0)` | The cover the vault's gold would make at this mint price, D$ an ounce, over this M0: goldCover() at a par not yet struck (the par a city entering Gold has staged). |
+| 1782 | 4 | `private double coverOf(double ounces, double m0)` | The cover of this many thousands of ounces at the mint price over this M0: goldCover()'s rule for any weight. |
+| 1792 | 4 | `public double freeGoldUsd(double m0)` | The gold above what the law asks, in US$ at gold's price: the vault's ounces less COVER_RATIO of this M0 at the mint price, valued at the last gold price handed. |
+| 1802 | 3 | `public static double goldHazard(double gap, double cover)` | The chance the gold breaks by doubt in a month: the peg's chance for the shadow's log gap from the centre (hazard(), a gap under 0 counted as none) times how thin the cover is - none at a full cover (1), the peg's own... |
+| 1811 | 1 | `public double getShadowRate()` | Where the float's rule put the D$ at the last reprice, D$ per US$: the rate itself unless that reprice held the rate away from it (a peg in force, a band at an edge). |
+| 1814 | 1 | `public boolean isHeld()` | Whether the last reprice held the rate away from the shadow: a peg in force, a band that dealt at an edge and still feels it (XR5: its support fades, so inside the band the rate is the shadow plus holdFelt). |
+| 1817 | 1 | `public double getHoldFelt()` | What the hold's dealing still puts on the log rate, positive weaker (a sale negative); 0 under Lean and Float (XR5). |
+| 1826 | 6 | `public double currencyGap()` | How far the D$ sits past its target, a share, positive weaker: the shadow over the peg under a peg, over the band's centre under a band, over the gold centre under Gold, and nothing under Lean and Float, which have no... |
+| 1834 | 1 | `public double getLastHazard()` | A peg's chance of breaking by doubt at the last reprice (0 outside a peg). |
+| 1836 | 1 | `public double getLastPegGap()` | ...and the log of the shadow over the peg then. |
+| 1838 | 1 | `public double getDoubtShare()` | The share of the hot money that takes itself home in the coming month: the break chance the last reprice left, when the peg held with the shadow past it (Game hands it to CapitalFlows.setDoubt()). |
+| 1840 | 1 | `public boolean brokeThisMonth()` | Whether the last reprice broke a peg. |
+| 1842 | 1 | `public boolean lastBreakWasGold()` | Whether the last break was the gold's - GD3's Gold given way, by its cover or by doubt - and not a peg's (FB14). |
+| 1844 | 1 | `public int getBreaks()` | Pegs broken since founding. |
+| 1845 | 1 | `public BreakCause getLastBreakCause()` |  |
+| 1847 | 1 | `public double getLastBreakJump()` | The last break's jump in the rate, in logs, that month. |
+| 1849 | 1 | `public double getLastBreakShadow()` | ...and where the shadow stood then, D$ per US$. |
+| 1852 | 3 | `public double vaultFloorUsd()` | The dollars the hold must not let the vault fall under: VAULT_FLOOR months of the trailing import bill at the rate; nothing with no imports. |
+| 1857 | 9 | `public double breakLanding()` | Where a peg that broke now would land, D$ per US$: the shadow plus OVERSHOOT of its gap again, past it on whichever side it is (as the break itself does it); the rate itself outside a peg. |
+| 1875 | 3 | `public double monthsToFloor(double m0)` | How many months the vault lasts at the last reprice's sales (the hold's, XR5: what holding the rate took), to its floor, under a peg or a band that sold; infinity when it sold nothing. |
+| 1884 | 15 | `public double monthsToFloor(double m0, double retirable)` | ...with only so much of M0 retirable (FB14; REV-FB14: CentralBank.goldRetirable(), the reserves past what is due, as the cover test reads it): the free gold falls by (1 - COVER_RATIO) of each sale while the sales reti... |
+| 1917 | 10 | `public double monthsHoldingGap(double gap)` | How many months the vault, above its floor, would hold the rate against a steady gap this wide (a log, the shadow weaker than the rate held), entered with no support (XR5, THE HOLD PAYS THE PRESSURE): the first month ... |
+| 1929 | 3 | `public double dealEffect(double localPurchase)` | What a purchase of dollars for this much local money would put on the float's log rate (positive weaker; a sale the other way), at the real size: the interventions' channel, bounded past INTERVENTION_LINEAR of a year'... |
+| 1934 | 1 | `public double yearsOfOutput(double local)` | This much local money as years of the city's output (12 x gdpTrailing); 0 with no GDP. |
+| 1940 | 1 | `public double dealtYears()` | The net dealing since the last reprice as years of the city's output, a purchase positive: what the next reprice feels (THE FLOAT, step 5), and the sum the bound reads, not the deal in hand (XI2: several pieces each u... |
+| 1943 | 1 | `public double yearsOfOutputWith(double localPurchase)` | ...and what it would be with one more deal of this much local money (a purchase positive, a sale negative) on top of it (XI2). |
+| 1950 | 5 | `public double dealEffectOnTop(double localPurchase)` | What one more deal adds to the float's log rate on top of what has been dealt since the last reprice (XI2): the interventions' rule of the sum less the rule of what is dealt already, so a piece past the bound moves it... |
+| 1957 | 1 | `public double dealFactor(double localPurchase)` | The factor, 1 or more, that one more deal of this size moves the float's rate by, whichever way (dealEffectOnTop(), exponentiated; the sign says weaker or stronger). |
+| 1964 | 7 | `public double rateAfterDeal(double localPurchase)` | Where one more deal would leave the rate in its month, D$ per US$, the regime holding it (XI2): a peg stays at the peg (the float's rate behind it moves, and the vault deals to hold it - XR5), a band stops at its edge... |
+| 1973 | 7 | `public boolean regimeHoldsDeal(double localPurchase)` | Whether the regime keeps this deal's move off the rate (XI2): a peg, whatever the deal, and a band (or the gold, whose edges are the gold points) once the move would carry the rate past an edge. |
+| 1982 | 5 | `public static double interventionMove(double local, double annual)` | What dealing this much local money puts on the float's log rate against a year's GDP (annual), a purchase positive: INTERVENTION_IMPACT x local / annual up to INTERVENTION_LINEAR of the year, and past it INTERVENTION_... |
+| 1989 | 5 | `public static double interventionLocalFor(double lift, double annual)` | ...and its inverse: the local money that puts this lift (logs, either sign) on the rate against a year's GDP. |
+| 1996 | 1 | `public double getEdgeBoughtUsd()` | The dollars the strong edge bought at the last reprice, and their local price at the rate before it. |
+| 1997 | 1 | `public double getEdgeBoughtLocal()` |  |
+| 1999 | 1 | `public double getEdgeBoughtUsdLifetime()` | ...since founding, in dollars. |
+| 2001 | 1 | `public double getEdgeOwedLocal()` | The local price still owed for them, and by whom: settled at the top of the next month. |
+| 2002 | 1 | `public EdgePayer getEdgeOwedPayer()` |  |
+| 2010 | 11 | `private void edgeBuy(double usd)` | The vault takes these dollars at once, at the month's rate before the reprice moves it (as sellToDefend() sells, so revalueVault() stays clean), and the local price is owed to its payer at the top of the next month. |
+| 2027 | 5 | `public double takeEdgeOwed()` | Hands over what is owed for the dollars the edge bought, and clears it: called once, at the top of the month inside the audit's window. |
+| 2041 | 5 | `public void noteEdgePaidByTreasury(double local)` | The treasury paid this much of what the edge owed, out of its cash: a reserve purchase of its own, so it joins the month's purchases (and MoneyAudit's "- treasury BoughtReserves" declares it) and the lifetime dealing. |
+| 2057 | 4 | `public void noteEdgePaidByCentralBank(double local)` | The central bank paid this much of what the edge owed, in new money (CentralBank.buyDollarsForVault()): the lifetime dealing alone, the mirror of the defence's sales, which it has counted since 0.7.2 (FX8, 2026-10-22;... |
 
-### the month's account (lines 2060-2067)
+### the month's account (lines 2062-2069)
 
-### the position (lines 2068-2069)
+### the position (lines 2070-2071)
 
-### TWO NUMBERS THAT WERE ONE NUMBER (lines 2070-2122)
+### TWO NUMBERS THAT WERE ONE NUMBER (lines 2072-2124)
 
-### THE VAULT IN EIGHT (WN4, 2026-10-30; spec-nations 5.2-5.4) (lines 2123-2473)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2186 | 1 | `public static String codeOf(int k)` | The code of the money at an index (0 to MONEYS - 1; "XAU" for GOLD); null for an index outside them. |
-| 2202 | 1 | `public static String markOf(int k)` | The mark a page writes money k with (UX8): MONEY_MARK's, unless that is the very sign the city writes its own money with (a Guilder signed "€"), when it is the money's code ("EUR 2.6M"), and its name where the sign is... |
-| 2205 | 5 | `public static String markOf(int k, Currency ours)` | ...as a city of this money writes it: what a line the city keeps is marked with, whichever city the window shows. |
-| 2212 | 1 | `public static int moneyIndex(String code)` | Which of the vault's moneys a code is (the eight, "XAU" the ninth), or -1 for a code that is none of them (or null). |
-| 2215 | 10 | **type** `public enum Mix` | Where a dollar that comes into the vault goes: ALL_USD, the default; MATCH_TRADE, the city's trade by money; CHOSEN, the player's shares (the eight and gold). |
-| 2220 | 4 | `Mix(String words, String inWords)` _(in ForeignAccounts.Mix)_ |  |
-| 2241 | 5 | `{ ... }` |  |
-| 2248 | 1 | `public double getHolding(int k)` | What the vault holds of one money, in its own units (gold's in thousands of ounces); 0 for an index that is none of the nine. |
-| 2251 | 4 | `public double getHoldingUsd(int k)` | ...and what that is in US$ at the day's cross rate (the last one handed for a money that has none this month). |
-| 2264 | 5 | `public double getReservesUsd()` | The reserve position in dollars - the stock itself: the eight balances and gold's at the day's rates, summed. |
-| 2271 | 1 | `public double getMoneyUsd(int k)` | US$ to the unit of a money as Game last handed it (for gold, an ounce); NaN for one it has not been handed (and for an index that is none of the nine). |
-| 2274 | 1 | `public boolean hasRate(int k)` | Whether the money has a rate this month, so a purchase can go into it: always the US$; the others once Game has handed a rate (a loaded city's are the rates it was saved with). |
-| 2277 | 30 | `public void setMoneyRates(double[] usdPerUnit)` | Hands the US$ per unit of the eight in WorldMoneys.EIGHT's order (the US$'s entry is read as 1) and, as a ninth entry, gold's US$ an ounce: the top of the month, right after the moneys step. |
-| 2309 | 1 | `public Mix getReserveMix()` | The mix a dollar coming into the vault goes in by. |
-| 2311 | 1 | `public void setReserveMix(Mix to)` |  |
-| 2314 | 1 | `public double[] getChosenShares()` | The player's shares under CHOSEN, the eight and gold (a copy; sums to 1). |
-| 2317 | 1 | `public void setChosenShares(double[] shares)` | Sets the shares under CHOSEN (the eight, then gold's), normalised to sum to 1: a negative or NaN share reads 0, and all zero means all US$. |
-| 2320 | 15 | `public void shiftChosen(int k, double points)` | Moves one money's chosen share by this many points (0.05 is five): the rest give or take it in proportion; with nothing else held, the freed points go to the US$ (to the euro when it is the US$ that was moved). |
-| 2337 | 1 | `public double[] getTradeShares()` | The city's trade by money, the eight's shares Game handed and gold 0 (a copy; sums to 1, or all 0 where the city has traded nothing). |
-| 2340 | 1 | `public void setTradeShares(double[] shares)` | Game's once a month, right after the moneys step: the city's trade by money under MATCH_TRADE, normalised; all zero reads all US$. |
-| 2343 | 14 | `private static void normaliseInto(double[] into, double[] source, boolean usdIfNone)` | Fills a share array from a source: finite positive entries kept, the rest 0, scaled to sum to 1; with none, all zero - or the US$ alone for the player's. |
-| 2359 | 22 | `public double[] mixShares()` | The shares a dollar coming in is split by now (sums to 1): the mix's, less the moneys with no rate this month, whose share goes to the US$; all US$ when nothing is left. |
-| 2383 | 8 | `private void vaultAdd(double usd)` | Puts these dollars into the vault by the mix. |
-| 2398 | 8 | `public double foundInGold(double usd)` | THE FOUNDERS' GOLD (FB14; GD3-F, the founding screen's "start on gold" box, Game.foundOnGold()): moves this many US$ of the vault's dollars into gold at gold's last handed price, and returns what it moved. |
-| 2408 | 9 | `private void vaultAddInto(double usd, String code)` | Puts these dollars into one money's balance; a code that is none of the eight goes by the mix, and a money with no rate this month goes to the US$. |
-| 2423 | 38 | `private void vaultRemove(double usd)` | Takes these dollars out of the vault from the largest holding by US$ worth, then the next (a tie leaves the one earlier in the eight's order first). |
-| 2463 | 1 | `public double getLastVaultCrossUsd()` | The month's move of the vault across the moneys, in US$: what it gained or lost because the eight moved against each other (the cross rates handed at the top of the month; a purchase after them adds nothing). |
-| 2466 | 1 | **type** `public record CrossDriver(String code, int index, double move)` | The money that moved it most, and how far it moved against the US$ in the month: a fraction of the US$ a unit costs, so -0.091 is a euro down 9.1% against the dollar. |
-| 2469 | 4 | `public CrossDriver getLastVaultCrossDriver()` | ...or null when nothing moved it. |
-
-### THE VAULT EARNS (XR4, 2026-10-31; spec-exchange-rates 3.8) (lines 2474-2722)
+### THE VAULT IN EIGHT (WN4, 2026-10-30; spec-nations 5.2-5.4) (lines 2125-2475)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2509 | 19 | `public void earnVaultInterest(double[] annualRates)` | The month's interest on the vault's eight balances, each at its central bank's rate (annual, a fraction; WorldMoneys.EIGHT's order): balance x rate / 12 in the money's own units, kept in the vault. |
-| 2529 | 4 | `private void clearInterest()` |  |
-| 2535 | 1 | `public double getVaultInterestUsd()` | What the vault earned this month, in US$ at the month's cross rates (0 in a month the world did not hand it). |
-| 2538 | 1 | `public double getVaultInterestUsdLifetime()` | ...and since founding. |
-| 2541 | 1 | `public double getVaultInterest()` | The month's interest in local money, at this month's rate as getReserves() converts. |
-| 2544 | 1 | `public int getVaultInterestDriver()` | The money that earned (or lost) the most this month by US$, as an index into WorldMoneys.EIGHT; -1 where nothing was earned. |
-| 2547 | 1 | `public double getVaultInterestDriverUsd()` | ...and the US$ it earned, signed (0 where there is no driver). |
-| 2550 | 1 | `public double getVaultYield()` | The vault's US$-weighted mean rate this month, a fraction a year: the month's interest times twelve over the US$ the earning balances were worth; 0 for an empty vault or a month nothing was earned. |
-| 2617 | 14 | `public double importCover()` | Months of imports the reserve would cover. |
-| 2633 | 1 | `public double monthlyImports()` | The trailing monthly import bill the cover is measured against. |
-| 2636 | 1 | `public double monthlyExports()` | ...and the trailing figures the rate is decided on. |
-| 2637 | 1 | `public double monthlyCurrentAccount()` |  |
-| 2639 | 1 | `public double monthlyFinancialAccount()` | The financial account, trailing: positive is money coming in. |
-| 2658 | 1 | `public double getOpenness()` |  |
-| 2660 | 3 | `public void takeMonth(MoneyAudit.Result month)` |  |
-| 2674 | 48 | `public void takeMonth(MoneyAudit.Result month, double monthlyGdp)` | Takes the month off the audit that has just been struck. |
+| 2188 | 1 | `public static String codeOf(int k)` | The code of the money at an index (0 to MONEYS - 1; "XAU" for GOLD); null for an index outside them. |
+| 2204 | 1 | `public static String markOf(int k)` | The mark a page writes money k with (UX8): MONEY_MARK's, unless that is the very sign the city writes its own money with (a Guilder signed "€"), when it is the money's code ("EUR 2.6M"), and its name where the sign is... |
+| 2207 | 5 | `public static String markOf(int k, Currency ours)` | ...as a city of this money writes it: what a line the city keeps is marked with, whichever city the window shows. |
+| 2214 | 1 | `public static int moneyIndex(String code)` | Which of the vault's moneys a code is (the eight, "XAU" the ninth), or -1 for a code that is none of them (or null). |
+| 2217 | 10 | **type** `public enum Mix` | Where a dollar that comes into the vault goes: ALL_USD, the default; MATCH_TRADE, the city's trade by money; CHOSEN, the player's shares (the eight and gold). |
+| 2222 | 4 | `Mix(String words, String inWords)` _(in ForeignAccounts.Mix)_ |  |
+| 2243 | 5 | `{ ... }` |  |
+| 2250 | 1 | `public double getHolding(int k)` | What the vault holds of one money, in its own units (gold's in thousands of ounces); 0 for an index that is none of the nine. |
+| 2253 | 4 | `public double getHoldingUsd(int k)` | ...and what that is in US$ at the day's cross rate (the last one handed for a money that has none this month). |
+| 2266 | 5 | `public double getReservesUsd()` | The reserve position in dollars - the stock itself: the eight balances and gold's at the day's rates, summed. |
+| 2273 | 1 | `public double getMoneyUsd(int k)` | US$ to the unit of a money as Game last handed it (for gold, an ounce); NaN for one it has not been handed (and for an index that is none of the nine). |
+| 2276 | 1 | `public boolean hasRate(int k)` | Whether the money has a rate this month, so a purchase can go into it: always the US$; the others once Game has handed a rate (a loaded city's are the rates it was saved with). |
+| 2279 | 30 | `public void setMoneyRates(double[] usdPerUnit)` | Hands the US$ per unit of the eight in WorldMoneys.EIGHT's order (the US$'s entry is read as 1) and, as a ninth entry, gold's US$ an ounce: the top of the month, right after the moneys step. |
+| 2311 | 1 | `public Mix getReserveMix()` | The mix a dollar coming into the vault goes in by. |
+| 2313 | 1 | `public void setReserveMix(Mix to)` |  |
+| 2316 | 1 | `public double[] getChosenShares()` | The player's shares under CHOSEN, the eight and gold (a copy; sums to 1). |
+| 2319 | 1 | `public void setChosenShares(double[] shares)` | Sets the shares under CHOSEN (the eight, then gold's), normalised to sum to 1: a negative or NaN share reads 0, and all zero means all US$. |
+| 2322 | 15 | `public void shiftChosen(int k, double points)` | Moves one money's chosen share by this many points (0.05 is five): the rest give or take it in proportion; with nothing else held, the freed points go to the US$ (to the euro when it is the US$ that was moved). |
+| 2339 | 1 | `public double[] getTradeShares()` | The city's trade by money, the eight's shares Game handed and gold 0 (a copy; sums to 1, or all 0 where the city has traded nothing). |
+| 2342 | 1 | `public void setTradeShares(double[] shares)` | Game's once a month, right after the moneys step: the city's trade by money under MATCH_TRADE, normalised; all zero reads all US$. |
+| 2345 | 14 | `private static void normaliseInto(double[] into, double[] source, boolean usdIfNone)` | Fills a share array from a source: finite positive entries kept, the rest 0, scaled to sum to 1; with none, all zero - or the US$ alone for the player's. |
+| 2361 | 22 | `public double[] mixShares()` | The shares a dollar coming in is split by now (sums to 1): the mix's, less the moneys with no rate this month, whose share goes to the US$; all US$ when nothing is left. |
+| 2385 | 8 | `private void vaultAdd(double usd)` | Puts these dollars into the vault by the mix. |
+| 2400 | 8 | `public double foundInGold(double usd)` | THE FOUNDERS' GOLD (FB14; GD3-F, the founding screen's "start on gold" box, Game.foundOnGold()): moves this many US$ of the vault's dollars into gold at gold's last handed price, and returns what it moved. |
+| 2410 | 9 | `private void vaultAddInto(double usd, String code)` | Puts these dollars into one money's balance; a code that is none of the eight goes by the mix, and a money with no rate this month goes to the US$. |
+| 2425 | 38 | `private void vaultRemove(double usd)` | Takes these dollars out of the vault from the largest holding by US$ worth, then the next (a tie leaves the one earlier in the eight's order first). |
+| 2465 | 1 | `public double getLastVaultCrossUsd()` | The month's move of the vault across the moneys, in US$: what it gained or lost because the eight moved against each other (the cross rates handed at the top of the month; a purchase after them adds nothing). |
+| 2468 | 1 | **type** `public record CrossDriver(String code, int index, double move)` | The money that moved it most, and how far it moved against the US$ in the month: a fraction of the US$ a unit costs, so -0.091 is a euro down 9.1% against the dollar. |
+| 2471 | 4 | `public CrossDriver getLastVaultCrossDriver()` | ...or null when nothing moved it. |
 
-### reading (lines 2723-2724)
-
-### WHAT THE CITY OWES ABROAD (lines 2725-2852)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2763 | 5 | `public void takeForeignDebt(double usdOutstanding, double rateNow)` |  |
-| 2770 | 1 | `public double getForeignDebt()` | What the city owes abroad, in local money at today's rate. |
-| 2771 | 1 | `public double getForeignDebtUsd()` |  |
-| 2781 | 1 | `public double netForeignPosition()` | Claims abroad less what is owed abroad: the city's net position. |
-| 2788 | 1 | `public double getExports()` | Goods and services sold abroad, the balance of payments' month: the audit's TRADE credits, off the sectors' statements struck at this month's start, so the trade booked since the last strike, most of it last month's. |
-| 2795 | 1 | `public double tradeImports()` | Goods and services bought abroad, interest excluded: the audit's TRADE debits, in getExports()' month. |
-| 2798 | 1 | `public double getForeignInterest()` | Interest paid to foreign creditors. |
-| 2801 | 1 | `public double tradeBalance()` | Exports less imports. |
-| 2804 | 1 | `public double currentAccount()` | ...less what was paid to foreign lenders. |
-| 2806 | 1 | `public double getFinancialIn()` |  |
-| 2807 | 1 | `public double getFinancialOut()` |  |
-| 2808 | 1 | `public double financialAccount()` |  |
-| 2811 | 1 | `public double balance()` | The month's change in the city's foreign position. |
-| 2817 | 1 | `public double getReserves()` | What the treasury holds in foreign money, and could spend today - in local money, at today's rate. |
-| 2820 | 1 | `public double getCumulativeBalance()` | Every month's balance of payments since founding, added up. |
-| 2830 | 1 | `public boolean inDeficit()` | Whether the city owes the world more than it holds there. |
-| 2833 | 1 | `public double getForgiven()` | Claims the world has written off, cumulatively. |
-| 2842 | 5 | `public void forgiveDebt(double localAmount)` | Debt the city refused to pay, and its creditors will not see again. |
-| 2851 | 1 | `public double getRepudiated()` | What the city has walked away from, since founding. |
-
-### BUYING AND SELLING THE RESERVE (lines 2853-2988)
+### THE VAULT EARNS (XR4, 2026-10-31; spec-exchange-rates 3.8) (lines 2476-2724)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2877 | 4 | `public void startMonth()` | Clears the month's intervention. |
-| 2888 | 1 | `public void forgetDealing()` | Forgets what has been dealt since the last reprice: the founders' dollars (Game.buildWorld()), an endowment the market never saw bought, and a fixture's vault, set up as a holding rather than a purchase under test. |
-| 2891 | 1 | `public double getDealtSinceReprice()` | What the treasury has dealt since the last reprice, local money, a purchase of dollars positive: what the next reprice feels (THE FLOAT, step 5). |
-| 2899 | 4 | `public void receiveMinedGold(double ounces)` | Receives fine ounces offered to the mint under Gold, at the next strike when their agreed payment reaches the miner. |
-| 2917 | 1 | `public void buyReserves(double localAmount)` | Local currency spent buying foreign money. |
-| 2923 | 7 | `public void buyReserves(double localAmount, String code)` | ...into one money of the eight, the player's named purchase (WN4, THE VAULT IN EIGHT): a code that is none of them, or null, goes by the mix; a money with no rate this month, to the US$. |
-| 2954 | 11 | `public double sellReserves(double localAmount)` | Foreign money sold for local currency. |
-| 2970 | 12 | `public double sellReserves(double localAmount, String code)` | ...out of one money of the eight, the player's named sale (WN4, THE VAULT IN EIGHT): the clamp is what that money alone holds at today's rate, and no other money gives up anything. |
-| 2984 | 1 | `public double sellableReserves()` | The most the treasury could sell right now, in local money at today's rate. |
-| 2987 | 1 | `public double sellableReserves(String code)` | ...of one money of the eight alone (0 for a code that is none of them). |
+| 2511 | 19 | `public void earnVaultInterest(double[] annualRates)` | The month's interest on the vault's eight balances, each at its central bank's rate (annual, a fraction; WorldMoneys.EIGHT's order): balance x rate / 12 in the money's own units, kept in the vault. |
+| 2531 | 4 | `private void clearInterest()` |  |
+| 2537 | 1 | `public double getVaultInterestUsd()` | What the vault earned this month, in US$ at the month's cross rates (0 in a month the world did not hand it). |
+| 2540 | 1 | `public double getVaultInterestUsdLifetime()` | ...and since founding. |
+| 2543 | 1 | `public double getVaultInterest()` | The month's interest in local money, at this month's rate as getReserves() converts. |
+| 2546 | 1 | `public int getVaultInterestDriver()` | The money that earned (or lost) the most this month by US$, as an index into WorldMoneys.EIGHT; -1 where nothing was earned. |
+| 2549 | 1 | `public double getVaultInterestDriverUsd()` | ...and the US$ it earned, signed (0 where there is no driver). |
+| 2552 | 1 | `public double getVaultYield()` | The vault's US$-weighted mean rate this month, a fraction a year: the month's interest times twelve over the US$ the earning balances were worth; 0 for an empty vault or a month nothing was earned. |
+| 2619 | 14 | `public double importCover()` | Months of imports the reserve would cover. |
+| 2635 | 1 | `public double monthlyImports()` | The trailing monthly import bill the cover is measured against. |
+| 2638 | 1 | `public double monthlyExports()` | ...and the trailing figures the rate is decided on. |
+| 2639 | 1 | `public double monthlyCurrentAccount()` |  |
+| 2641 | 1 | `public double monthlyFinancialAccount()` | The financial account, trailing: positive is money coming in. |
+| 2660 | 1 | `public double getOpenness()` |  |
+| 2662 | 3 | `public void takeMonth(MoneyAudit.Result month)` |  |
+| 2676 | 48 | `public void takeMonth(MoneyAudit.Result month, double monthlyGdp)` | Takes the month off the audit that has just been struck. |
 
-### THE LAND OFFICE IS PAID IN DOLLARS (0.7.6) (lines 2989-3148)
+### reading (lines 2725-2726)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 3052 | 7 | `public double buyAndSpendDollarsForLand(double usd)` | Buys exactly these dollars at today's rate and pays them to the land's seller, in one movement: the vault is untouched, and nothing a reserve purchase would leave behind is left (see THE LAND OFFICE IS PAID IN DOLLARS). |
-| 3067 | 14 | `public double spendReservesOnLand(double usd)` | Pays the land's seller out of the vault: at most what it holds, and everything it holds empties it exactly. |
-| 3090 | 22 | `public double spendReservesOnLand(double usd, String code)` | ...out of the money the seller is paid in first (WN5): a part of an offer sold by a nation whose money is one of the eight is paid from the vault's holding of that money, up to what it holds at today's rate, and the r... |
-| 3114 | 7 | `public void strikeLandMonth()` | Strikes the land's month where the government's books strike its local cost. |
-| 3123 | 1 | `double[] landMonthForSave()` | The month in progress, for the save (LPM1): a plot bought by hand before a press is struck after a load as it would have been. |
-| 3126 | 7 | `void restoreLandMonth(double[] saved)` | ...and back; a save from before it has no month in progress. |
-| 3135 | 1 | `public double getLandUsdThisMonth()` | Dollars paid for land in the month last struck, both ways. |
-| 3137 | 1 | `public double getLandUsdFromVaultThisMonth()` | ...of which out of the vault. |
-| 3139 | 1 | `public double getLandLocalThisMonth()` | What the month's land from abroad cost in local money on the day, both ways - the budget's land line less the buybacks. |
-| 3141 | 1 | `public double getLandLocalFromVaultThisMonth()` | ...and the vault's part of it - the part of the budget's land line no cash paid. |
-| 3143 | 1 | `public double getLandUsdLifetime()` | Dollars paid for land since founding, both ways. |
-| 3145 | 1 | `public double getLandUsdFromVaultLifetime()` | ...of which out of the vault. |
-| 3147 | 1 | `public double getLandUsdPending()` | Dollars paid for land since the last strike - the month in progress. |
-
-### what the currency did to the vault (lines 3149-3236)
+### WHAT THE CITY OWES ABROAD (lines 2727-2854)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3179 | 8 | `public void revalueVault()` | Values the vault at today's rate. |
-| 3189 | 1 | `public double getLastVaultRevaluation()` | What the currency did to the vault this month, in local money. |
-| 3191 | 1 | `public double getBoughtThisMonth()` |  |
-| 3192 | 1 | `public double getSoldThisMonth()` |  |
-| 3194 | 1 | `public double getLifetimeExports()` |  |
-| 3195 | 1 | `public double getLifetimeImports()` |  |
-| 3196 | 1 | `public double getLifetimeInterest()` |  |
-| 3197 | 1 | `public double getLifetimeFinancial()` |  |
-| 3209 | 3 | `public double balanceFromFlows()` | The cumulative balance, rebuilt from the flows that made it. |
-| 3230 | 1 | `public double getLifetimeIntervention()` |  |
-| 3233 | 1 | `public double valuationChange()` | This month's part of that. |
+| 2765 | 5 | `public void takeForeignDebt(double usdOutstanding, double rateNow)` |  |
+| 2772 | 1 | `public double getForeignDebt()` | What the city owes abroad, in local money at today's rate. |
+| 2773 | 1 | `public double getForeignDebtUsd()` |  |
+| 2783 | 1 | `public double netForeignPosition()` | Claims abroad less what is owed abroad: the city's net position. |
+| 2790 | 1 | `public double getExports()` | Goods and services sold abroad, the balance of payments' month: the audit's TRADE credits, off the sectors' statements struck at this month's start, so the trade booked since the last strike, most of it last month's. |
+| 2797 | 1 | `public double tradeImports()` | Goods and services bought abroad, interest excluded: the audit's TRADE debits, in getExports()' month. |
+| 2800 | 1 | `public double getForeignInterest()` | Interest paid to foreign creditors. |
+| 2803 | 1 | `public double tradeBalance()` | Exports less imports. |
+| 2806 | 1 | `public double currentAccount()` | ...less what was paid to foreign lenders. |
+| 2808 | 1 | `public double getFinancialIn()` |  |
+| 2809 | 1 | `public double getFinancialOut()` |  |
+| 2810 | 1 | `public double financialAccount()` |  |
+| 2813 | 1 | `public double balance()` | The month's change in the city's foreign position. |
+| 2819 | 1 | `public double getReserves()` | What the treasury holds in foreign money, and could spend today - in local money, at today's rate. |
+| 2822 | 1 | `public double getCumulativeBalance()` | Every month's balance of payments since founding, added up. |
+| 2832 | 1 | `public boolean inDeficit()` | Whether the city owes the world more than it holds there. |
+| 2835 | 1 | `public double getForgiven()` | Claims the world has written off, cumulatively. |
+| 2844 | 5 | `public void forgiveDebt(double localAmount)` | Debt the city refused to pay, and its creditors will not see again. |
+| 2853 | 1 | `public double getRepudiated()` | What the city has walked away from, since founding. |
 
-### WHAT THE TRADE TAB READS (0.7.35) (lines 3237-3328)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3269 | 1 | `public boolean isMonthCounted()` | True once the month's flows are the month's - a month taken since the founding, or a load of a save that carried them - and not nothing. |
-| 3272 | 1 | `void forgetMonth()` | No month has been counted: a city still in its founding month (HBS1), whatever flows its save wrote. |
-| 3275 | 1 | `public double getLifetimeTradeBalance()` | Exports less imports since founding: the record on trade alone, without the income or the capital. |
-| 3290 | 5 | `public static int parityLevel(double deviation)` | The verdict on a deviation from parity (deviationFromParity()), either side: 0 near, 1 at PARITY_WATCH or more, 2 at PARITY_FAR or more. |
-| 3306 | 4 | `public static int coverLevel(double months)` | The verdict on months of cover: 2 under THIN_COVER, 1 under COMFORTABLE_COVER, 0 at or over it. |
-| 3317 | 6 | `public double coverWith(double localChange)` | The cover the vault would give with this much local money's worth of dollars bought into it at today's rate (negative: sold out of it) - the Exchange card's "what it would do". |
-| 3325 | 3 | `public double toCover(double months)` | What it would cost in local money, at today's rate, to bring the vault up to this many months of the trailing import bill; nothing when it is there already. |
-
-### carrying (lines 3329-4009)
+### BUYING AND SELLING THE RESERVE (lines 2855-3029)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3341 | 262 | `public double[] toSaveArray()` | A STOCK, so it is saved. |
-| 3604 | 209 | `public void restore(double[] saved)` |  |
-| 3815 | 4 | `private static int ordinalOr(double saved, int length, int fallback)` | A saved ordinal, or the fallback's when it is not a whole number inside 0 to length - 1. |
-| 3820 | 102 | `public void reset()` |  |
-| 3949 | 59 | `public void redenominate(double scale)` | Every figure in the city's foreign accounts, in the new unit. |
+| 2879 | 5 | `public void startMonth()` | Clears the month's intervention. |
+| 2893 | 3 | `public void startPackageMonth()` | Clears the month's tallies of the packages; their stock stays. |
+| 2898 | 5 | `public void buyPackages(double cost)` | A buyer abroad pays this much for a package of the bank's loans: money into the city, a financial inflow. |
+| 2905 | 6 | `public void receivePackages(double interest, double principal, double losses)` | What the packages held abroad paid and cost this month: the interest net of servicing and the principal, which leave the city, and the losses their holders bore, no cash. |
+| 2913 | 1 | `public double getPackagesBought()` | The month's purchases of the bank's packages by buyers abroad. |
+| 2915 | 1 | `public double getPackageInterest()` | ...the interest paid them, net of the bank's servicing. |
+| 2917 | 1 | `public double getPackagePrincipal()` | ...the principal repaid them. |
+| 2919 | 1 | `public double getPackageLosses()` | ...and the losses they bore. |
+| 2921 | 1 | `public double getPackagesHeld()` | What they hold of the bank's packages, at what they paid less what was repaid and lost. |
+| 2929 | 1 | `public void forgetDealing()` | Forgets what has been dealt since the last reprice: the founders' dollars (Game.buildWorld()), an endowment the market never saw bought, and a fixture's vault, set up as a holding rather than a purchase under test. |
+| 2932 | 1 | `public double getDealtSinceReprice()` | What the treasury has dealt since the last reprice, local money, a purchase of dollars positive: what the next reprice feels (THE FLOAT, step 5). |
+| 2940 | 4 | `public void receiveMinedGold(double ounces)` | Receives fine ounces offered to the mint under Gold, at the next strike when their agreed payment reaches the miner. |
+| 2958 | 1 | `public void buyReserves(double localAmount)` | Local currency spent buying foreign money. |
+| 2964 | 7 | `public void buyReserves(double localAmount, String code)` | ...into one money of the eight, the player's named purchase (WN4, THE VAULT IN EIGHT): a code that is none of them, or null, goes by the mix; a money with no rate this month, to the US$. |
+| 2995 | 11 | `public double sellReserves(double localAmount)` | Foreign money sold for local currency. |
+| 3011 | 12 | `public double sellReserves(double localAmount, String code)` | ...out of one money of the eight, the player's named sale (WN4, THE VAULT IN EIGHT): the clamp is what that money alone holds at today's rate, and no other money gives up anything. |
+| 3025 | 1 | `public double sellableReserves()` | The most the treasury could sell right now, in local money at today's rate. |
+| 3028 | 1 | `public double sellableReserves(String code)` | ...of one money of the eight alone (0 for a code that is none of them). |
+
+### THE LAND OFFICE IS PAID IN DOLLARS (0.7.6) (lines 3030-3189)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3093 | 7 | `public double buyAndSpendDollarsForLand(double usd)` | Buys exactly these dollars at today's rate and pays them to the land's seller, in one movement: the vault is untouched, and nothing a reserve purchase would leave behind is left (see THE LAND OFFICE IS PAID IN DOLLARS). |
+| 3108 | 14 | `public double spendReservesOnLand(double usd)` | Pays the land's seller out of the vault: at most what it holds, and everything it holds empties it exactly. |
+| 3131 | 22 | `public double spendReservesOnLand(double usd, String code)` | ...out of the money the seller is paid in first (WN5): a part of an offer sold by a nation whose money is one of the eight is paid from the vault's holding of that money, up to what it holds at today's rate, and the r... |
+| 3155 | 7 | `public void strikeLandMonth()` | Strikes the land's month where the government's books strike its local cost. |
+| 3164 | 1 | `double[] landMonthForSave()` | The month in progress, for the save (LPM1): a plot bought by hand before a press is struck after a load as it would have been. |
+| 3167 | 7 | `void restoreLandMonth(double[] saved)` | ...and back; a save from before it has no month in progress. |
+| 3176 | 1 | `public double getLandUsdThisMonth()` | Dollars paid for land in the month last struck, both ways. |
+| 3178 | 1 | `public double getLandUsdFromVaultThisMonth()` | ...of which out of the vault. |
+| 3180 | 1 | `public double getLandLocalThisMonth()` | What the month's land from abroad cost in local money on the day, both ways - the budget's land line less the buybacks. |
+| 3182 | 1 | `public double getLandLocalFromVaultThisMonth()` | ...and the vault's part of it - the part of the budget's land line no cash paid. |
+| 3184 | 1 | `public double getLandUsdLifetime()` | Dollars paid for land since founding, both ways. |
+| 3186 | 1 | `public double getLandUsdFromVaultLifetime()` | ...of which out of the vault. |
+| 3188 | 1 | `public double getLandUsdPending()` | Dollars paid for land since the last strike - the month in progress. |
+
+### what the currency did to the vault (lines 3190-3277)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3220 | 8 | `public void revalueVault()` | Values the vault at today's rate. |
+| 3230 | 1 | `public double getLastVaultRevaluation()` | What the currency did to the vault this month, in local money. |
+| 3232 | 1 | `public double getBoughtThisMonth()` |  |
+| 3233 | 1 | `public double getSoldThisMonth()` |  |
+| 3235 | 1 | `public double getLifetimeExports()` |  |
+| 3236 | 1 | `public double getLifetimeImports()` |  |
+| 3237 | 1 | `public double getLifetimeInterest()` |  |
+| 3238 | 1 | `public double getLifetimeFinancial()` |  |
+| 3250 | 3 | `public double balanceFromFlows()` | The cumulative balance, rebuilt from the flows that made it. |
+| 3271 | 1 | `public double getLifetimeIntervention()` |  |
+| 3274 | 1 | `public double valuationChange()` | This month's part of that. |
+
+### WHAT THE TRADE TAB READS (0.7.35) (lines 3278-3369)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3310 | 1 | `public boolean isMonthCounted()` | True once the month's flows are the month's - a month taken since the founding, or a load of a save that carried them - and not nothing. |
+| 3313 | 1 | `void forgetMonth()` | No month has been counted: a city still in its founding month (HBS1), whatever flows its save wrote. |
+| 3316 | 1 | `public double getLifetimeTradeBalance()` | Exports less imports since founding: the record on trade alone, without the income or the capital. |
+| 3331 | 5 | `public static int parityLevel(double deviation)` | The verdict on a deviation from parity (deviationFromParity()), either side: 0 near, 1 at PARITY_WATCH or more, 2 at PARITY_FAR or more. |
+| 3347 | 4 | `public static int coverLevel(double months)` | The verdict on months of cover: 2 under THIN_COVER, 1 under COMFORTABLE_COVER, 0 at or over it. |
+| 3358 | 6 | `public double coverWith(double localChange)` | The cover the vault would give with this much local money's worth of dollars bought into it at today's rate (negative: sold out of it) - the Exchange card's "what it would do". |
+| 3366 | 3 | `public double toCover(double months)` | What it would cost in local money, at today's rate, to bring the vault up to this many months of the trailing import bill; nothing when it is there already. |
+
+### carrying (lines 3370-4058)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3382 | 264 | `public double[] toSaveArray()` | A STOCK, so it is saved. |
+| 3647 | 211 | `public void restore(double[] saved)` |  |
+| 3860 | 4 | `private static int ordinalOr(double saved, int length, int fallback)` | A saved ordinal, or the fallback's when it is not a whole number inside 0 to length - 1. |
+| 3865 | 105 | `public void reset()` |  |
+| 3997 | 60 | `public void redenominate(double scale)` | Every figure in the city's foreign accounts, in the new unit. |
 

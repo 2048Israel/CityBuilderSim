@@ -3527,6 +3527,8 @@ final class BankScreen {
             targets.put(HOUSEHOLD_BOOKS, books);
             page.getChildren().add(books);
         }
+        // LP1: the loans it sold, a card of its own under the families' books, while the buyers are owed something or the month has a sale to say.
+        if (soldLoansShow(bank)) page.getChildren().add(Kept.scope("sold loans", () -> soldLoansCard(bank)));
         VBox setAside = Kept.scope("set aside", () -> setAsideCard(bank));
         targets.put(SET_ASIDE, setAside);
         VBox writtenOff = Kept.scope("written off", () -> writtenOffCard(bank));
@@ -4243,6 +4245,56 @@ final class BankScreen {
             c.getChildren().add(Kept.scope("Homes sold in default this month", () -> cardLine("Homes sold in default this month", PeopleScreen.homeCount(k.defaultsSold()), null)));
         deskLine(c, "Lost on homes not insured", k.writtenOff(), mFull(k.writtenOff()), Palette.BAD);
         deskLine(c, "Claimed from the city's insurance", k.claimed(), mFull(k.claimed()), null);
+        return c;
+    }
+
+    /* ===== THE LOANS THE BANK SOLD (LP1; docs/studies/spec-credit-housing.md 2.5) =====
+       The bank sells shares of its new mortgages and card balances to the city's fund and to investors abroad (LoanPackage), and goes on servicing them
+       for a fee. One card on Lending, straight under the families' two books while it has something to say: what the buyers are still owed in all and
+       on each kind, who holds it, and the month's sales, gain, servicing, interest passed on and losses the buyers bore; and a line of words for the
+       kind of loan whose buyers have turned away or cut what they will take. Every figure is Bank.packages()'s (LoanPackage.Book) or one of the bank's
+       four lines of the month; written as the page writes money, in the panel a line of nothing is left out (UX12). */
+
+    /** The (i) of the card of the loans the bank sold: what selling is, what is passed on, and what it does to how it lends. */
+    static final String SOLD_LOANS_INFO = "The bank sells shares of its new mortgages and card balances to the city's fund and to investors abroad, and goes on "
+            + "servicing them for a fee. It passes on to the buyers what the borrowers pay and, on uninsured loans and cards, what they fail to pay. "
+            + "Selling lets it lend more on the same capital, and a bank that sells most of what it lends grows careless about whom it lends to.";
+
+    /** The card of the loans sold draws while the buyers are owed something, or the month has a sale, servicing, interest passed on or a loss the buyers bore (LP1). */
+    static boolean soldLoansShow(Bank bank) {
+        LoanPackage.Book sold = bank.packages();
+        return sold.soldBalanceAll() >= NOTHING || sold.proceedsAll() >= NOTHING || bank.getServicingFees() >= NOTHING
+                || bank.getPassedInterest() >= NOTHING || bank.getPassedLosses() >= NOTHING;
+    }
+
+    /** What the card says of a kind whose buyers stay away (appetite 0), or take less of what the bank offers (under 1); null where they take all. */
+    static String buyersSay(LoanPackage.Book sold, LoanPackage.Kind kind, String loans) {
+        double appetite = sold.appetite(kind);
+        if (appetite <= 0) return "Buyers of " + loans + " are staying away: their defaults are running past half again what they are used to";
+        if (appetite < 1) return "Buyers of " + loans + " are taking less: their defaults are running above what they are used to";
+        return null;
+    }
+
+    /** THE LOANS THE BANK SOLD: what the buyers are still owed, by kind and by buyer, and the month's sales, gain, servicing, interest passed on and losses borne. */
+    VBox soldLoansCard(Bank bank) {
+        LoanPackage.Book sold = bank.packages();
+        boolean narrow = ui.narrowNow();
+        VBox c = card(cardHead(Icons.BANKNOTE, Palette.MONEY, "LOANS THE BANK SOLD", SOLD_LOANS_INFO, null),
+                big(m(sold.soldBalanceAll()), Palette.TEXT_HEAD),
+                line("still owed to the buyers of what it sold"));
+        moneyLine(narrow, c, "Owed on insured mortgages", sold.soldBalance(LoanPackage.Kind.INSURED), null);
+        moneyLine(narrow, c, "Owed on uninsured mortgages", sold.soldBalance(LoanPackage.Kind.UNINSURED), null);
+        moneyLine(narrow, c, "Owed on cards", sold.soldBalance(LoanPackage.Kind.CARDS), null);
+        moneyLine(narrow, c, "Held by the city's fund", sold.heldBy(LoanPackage.Buyer.FUND), null);
+        moneyLine(narrow, c, "Held by investors abroad", sold.heldBy(LoanPackage.Buyer.ABROAD), null);
+        moneyLine(narrow, c, "Sold this month, for", sold.proceedsAll(), null);
+        moneyLine(narrow, c, "Gain on this month's sales", bank.getPackageGains(), bank.getPackageGains() < 0 ? Palette.BAD : null);
+        moneyLine(narrow, c, "Servicing earned this month", bank.getServicingFees(), null);
+        moneyLine(narrow, c, "Interest passed on this month", bank.getPassedInterest(), null);
+        moneyLine(narrow, c, "Losses the buyers bore this month", bank.getPassedLosses(), null);
+        String uninsured = buyersSay(sold, LoanPackage.Kind.UNINSURED, "uninsured mortgages"), cards = buyersSay(sold, LoanPackage.Kind.CARDS, "cards");
+        if (uninsured != null) c.getChildren().add(Kept.scope("buyers of uninsured mortgages", () -> words(uninsured, Palette.SIZE_LABEL + 1, Palette.WARN)));
+        if (cards != null) c.getChildren().add(Kept.scope("buyers of cards", () -> words(cards, Palette.SIZE_LABEL + 1, Palette.WARN)));
         return c;
     }
 

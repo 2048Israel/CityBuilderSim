@@ -669,8 +669,10 @@ public class ShortSellingCheck {
         close("...and the ledger has its rows, a LENDING_FEE a month, which add to it", rows, cityFund.getLendingFees(), 1e-9 * Math.max(1, fundMonths));
         assertTrue("...the fund's page files them under income, with its dividends and coupons", FundView.INCOME.equals(FundView.groupOf(FundLedger.LENDING_FEE)));
         FundView.Portfolio view = FundView.portfolio(city);
-        close("...its income last month holds the fee beside its dividends and coupons", view.incomeLastMonth(),
-                cityFund.getMonthDividends() + cityFund.getMonthCoupons() + cityFund.getMonthLendingFees(), 1e-9 * Math.max(1, view.incomeLastMonth()));
+        // LP1: the month's income holds the interest the fund's loan packages paid it too (FundView.portfolio()).
+        close("...its income last month holds the fee beside its dividends, coupons and packages' interest", view.incomeLastMonth(),
+                cityFund.getMonthDividends() + cityFund.getMonthCoupons() + cityFund.getMonthLendingFees() + cityFund.getMonthPackageInterest(),
+                1e-9 * Math.max(1, view.incomeLastMonth()));
         FundView.Kind shares = view.kinds().get(0);
         assertTrue("...and the company shares' income, since it began, holds it too: " + shares.name(),
                 shares.income() >= cityFund.getDividendsMarket() + cityFund.getLendingFees() - 1e-9);

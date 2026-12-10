@@ -18,6 +18,18 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.309 — LP1, Banks selling loans — 2026-12-08, ready, see docs/queue/LP1-notes.md
+The bank sells packages of its new loans: half of each month's insured mortgages at par or better, and half of its
+uninsured mortgages and card balances less what Policy's new "Retention on loans sold" makes it keep (5%), below par
+only when its capital rule binds. The city's fund (by a rule) and investors abroad buy, at part 1
+of the study's prices to the cent. The bank keeps servicing for a fee, passes on what the borrowers pay, and
+the buyers of uninsured loans and cards bear their share of losses (the treasury still pays insured ones). Laxity
+widens approvals, and each loan defaults at the laxity it was made at; buyers stop when defaults run half over
+what they are used to. A new card,
+LOANS THE BANK SOLD, sits on Lending; the fund's Portfolio holds LOANS FROM THE BANK; the bank's statement shows the
+sales' gains, the servicing and the interest passed on. Saved whole, no format bump. New PackageCheck; MoneyPagesCheck 18.
+Measured: 44% of insured and about 30% of uninsured loans and cards sold over 30 years, against 64% in US agency pools.
+
 ### 0.9.308 — NRG1, The nightly's ring at 4,000 months — 2026-12-09, ready, see docs/queue/NRG1-notes.md
 The playtest's ring watch, restated by reality. It flagged industry's mean distance from the founding site farther
 than the homes', a near tie whose sign followed the path: red on 0.9.306's night (MA3's city, 56.52 km against 54.80),

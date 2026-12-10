@@ -1,6 +1,6 @@
 # AshbourneMendsCheck.java - 962 lines · 30 methods · 28 constants · harnesses
 
-`ham/citybuildersim/AshbourneMendsCheck.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AshbourneMendsCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
 > Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6,
 > docs/queue/ASH-findings.md, and HG2, HG1's left-over).
@@ -50,7 +50,7 @@
 
 **Uses:** [Game](Game.md) (36), [BuildingsTemplate](BuildingsTemplate.md) (21), [Retail](Retail.md) (21), [BusinessInvestment](BusinessInvestment.md) (18), [OrderDoorCheck](OrderDoorCheck.md) (18), [BuildAdvice](BuildAdvice.md) (14), [CityNeeds](CityNeeds.md) (11), [HungerCheck](HungerCheck.md) (10), [TreasuryCheck](TreasuryCheck.md) (9), [BuybackCheck](BuybackCheck.md) (9), [Debt](Debt.md) (9), [JobType](JobType.md) (9), [Sector](Sector.md) (7), [DebtManager](DebtManager.md) (5), [Rollover](Rollover.md) (5), [Buyback](Buyback.md) (4), [WorksValue](WorksValue.md) (4), [Bank](Bank.md) (3), [PopulationManager](PopulationManager.md) (3), [Founding](Founding.md) (3), [CentralBank](CentralBank.md) (2), [WageBand](WageBand.md) (2), [EducationType](EducationType.md) (2), [EconomyManager](EconomyManager.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [SpreadPlanner](SpreadPlanner.md) (2), [HoldingsRules](HoldingsRules.md) (1), [BusinessServices](BusinessServices.md) (1), [BuildAdviceCheck](BuildAdviceCheck.md) (1), [AgeBand](AgeBand.md) (1)... and 3 more
 
-**Used by (2):** [HomeMarketCheck](HomeMarketCheck.md), [HousingViewCheck](HousingViewCheck.md)
+**Used by (3):** [HomeMarketCheck](HomeMarketCheck.md), [HousingViewCheck](HousingViewCheck.md), [PackageCheck](PackageCheck.md)
 
 ## Sections
 

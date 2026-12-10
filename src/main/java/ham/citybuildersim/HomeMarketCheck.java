@@ -2849,8 +2849,8 @@ public class HomeMarketCheck {
     static final double BANK_SAVINGS = 100_000_000;
     /** The month's loan, the owners' payment on principal and in interest, a loss, and the families' allowance the cards' loss draws on. */
     static final double HOME_LEND = 250_000, HOME_PRINCIPAL = 120_000, HOME_INTEREST = 7_000, HOME_LOSS = 40_000, CARD_ALLOWANCE = 100_000;
-    /** The bank's month lines appended after HO1's four: BWP1's window past-due increment. */
-    static final int LINES_AFTER_HOME = 1;
+    /** The bank's month lines appended after HO1's four: BWP1's window past-due increment, then LP1's four on the loans it sold. */
+    static final int LINES_AFTER_HOME = 5;
 
     /** Game.refreshBank()'s strike on a bank: its books, the families' weighed as it weighs them, and the home mortgages inside them. */
     static void strike(Bank bank, double sector, double cards, double insured, double uninsured, double savings) {
@@ -3104,11 +3104,14 @@ public class HomeMarketCheck {
         month.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
         month.writeOffHomeMortgages(HOME_LOSS);
         double[] lines = month.monthLinesToSave();
-        // The vector is append-only: HO1's four were its end until BWP1 appended the window's past-due increment after them.
+        // The vector is append-only: HO1's four were its end until BWP1 appended the window's past-due increment after them, and LP1 its
+        // four on the loans it sold (the gain on a sale, the servicing, the interest passed on, the losses the buyers bore) after that.
         int n = lines.length - LINES_AFTER_HOME;
-        check("the month's lines carry the four after the earlier lines, in the order lent, repaid, interest, written off, with only BWP1's increment after them",
+        check("the month's lines carry the four after the earlier lines, in the order lent, repaid, interest, written off, with BWP1's increment and LP1's four after them",
                 lines[n - 4] == HOME_LEND && lines[n - 3] == HOME_PRINCIPAL && lines[n - 2] == HOME_INTEREST && lines[n - 1] == HOME_LOSS
-                        && lines[n] == month.getWindowPastDueCost());
+                        && lines[n] == month.getWindowPastDueCost()
+                        && lines[n + 1] == month.getPackageGains() && lines[n + 2] == month.getServicingFees()
+                        && lines[n + 3] == month.getPassedInterest() && lines[n + 4] == month.getPassedLosses());
         Bank reloaded = new Bank();
         reloaded.restoreMonthLines(lines);
         check("...and a reloaded bank reads them back", reloaded.getHomeLent() == HOME_LEND && reloaded.getHomeRepaid() == HOME_PRINCIPAL
@@ -6112,7 +6115,19 @@ public class HomeMarketCheck {
         com.google.gson.JsonElement tree = com.google.gson.JsonParser.parseString(GSON.toJson(m));
         for (com.google.gson.JsonElement row : tree.getAsJsonObject().getAsJsonArray("positions"))   // a row's loans are saved as one string: read as the figures they are
             row.getAsJsonObject().add("lent", GSON.toJsonTree(GSON.fromJson(row, HomeRow.class).lent));
+        // ...a title row holding only dust is no row (LP1): the aggregate moves a title key's asks in one transfer and the one-by-one way each ask
+        // in turn, so one way can end a row at 1.7e-21 homes and the other at exactly 0, which the inventory drops; under differs()' own 1e-12 either is none
+        tree.getAsJsonObject().getAsJsonArray("titles").asList().removeIf(HomeMarketCheck::dust);
         return tree;
+    }
+
+    /** A saved title row (HousingInventory.Holding) whose every quantity is within differs()' 1e-12 of nothing; its recipe is a key, not a quantity. */
+    static boolean dust(com.google.gson.JsonElement row) {
+        for (String q : new String[] { "owned", "occupied", "listedVacant", "listedOccupied" }) {
+            com.google.gson.JsonElement v = row.getAsJsonObject().get(q);
+            if (v != null && Math.abs(v.getAsDouble()) > 1e-12) return false;
+        }
+        return true;
     }
 
     /** The first place two figure trees differ by more than a rounding (a billionth of the figure, a cent's worth at ten million), or null. */
@@ -8190,6 +8205,7 @@ public class HomeMarketCheck {
         rules.set(Dial.TDS, Dial.TDS.initial - 4 * Dial.TDS.step);
         rules.set(Dial.MIN_DOWN, minDown);
         rules.set(Dial.AMORTIZATION, HomeLoan.SURCHARGE_PAST_MONTHS);
+        rules.set(Dial.RETENTION, Dial.RETENTION.initial + Dial.RETENTION.step);      // LP1's: a bank that sells keeps a tenth of each loan
     }
 
     /**

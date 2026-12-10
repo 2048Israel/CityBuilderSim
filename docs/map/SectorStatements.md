@@ -1,6 +1,6 @@
-# SectorStatements.java - 1,367 lines · 80 methods · 30 constants · model
+# SectorStatements.java - 1,372 lines · 80 methods · 30 constants · model
 
-`ham/citybuildersim/SectorStatements.java` - generated 2026-12-09 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorStatements.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
 > A business's month as formal statements (0.7.74): the income statement
 > classified down through gross and operating profit, the balance sheet in
@@ -32,7 +32,7 @@
 > Pure: it reads SectorBooks (and the bank, and since 0.7.75 the register
 > for note 10) and changes nothing; nothing in the model reads it.
 
-**Uses:** [Bank](Bank.md) (106), [Sankey](Sankey.md) (53), [SectorBooks](SectorBooks.md) (41), [Debt](Debt.md) (11), [BusinessDebtManager](BusinessDebtManager.md) (8), [SectorFlow](SectorFlow.md) (7), [Formats](Formats.md) (5), [Equity](Equity.md) (3), [LandManager](LandManager.md) (2)
+**Uses:** [Bank](Bank.md) (113), [Sankey](Sankey.md) (53), [SectorBooks](SectorBooks.md) (41), [Debt](Debt.md) (11), [BusinessDebtManager](BusinessDebtManager.md) (8), [SectorFlow](SectorFlow.md) (7), [Formats](Formats.md) (5), [Equity](Equity.md) (3), [LandManager](LandManager.md) (2)
 
 **Used by (36):** [BankRulesCheck](BankRulesCheck.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BusinessServices](BusinessServices.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankCostCheck](CentralBankCostCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralBankStatements](CentralBankStatements.md), [Construction](Construction.md), [Freight](Freight.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandClassCheck](LandClassCheck.md), [LandClassRenders](LandClassRenders.md), [LandClassView](LandClassView.md), [LuxuryRetail](LuxuryRetail.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [RealEstate](RealEstate.md), [ReloadCheck](ReloadCheck.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [Sector](Sector.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorView](SectorView.md), [StatementView](StatementView.md)
 
@@ -100,7 +100,7 @@
 | 1192 | `SectorStatements.B_INCOME_HEAD` | `"b.incomeHead", B_OTHER_INTEREST = "b.otherInterest", B_INTEREST = "b.interes...` | The bank's statement of profit or loss's row ids, which the screens and SectorStatementCheck look a row up by. |
 | 1200 | `SectorStatements.BANK_INTEREST` | `{ { "From the businesses", Bank.Line.FROM_BUSINESSES }, { "On the businesses'...` | The interest income lines: {label, line}. |
 | 1210 | `SectorStatements.BANK_FEES` | `{ { "On the families' accounts", Bank.Line.ACCOUNT_FEES }, { "On the business...` | ...and the fees. |
-| 1277 | `SectorStatements.BS_ASSETS_HEAD` | `"bs.assetsHead", BS_LOANS_HEAD = "bs.loansHead", BS_GROSS = "bs.gross", BS_NE...` | The bank's balance sheet's row ids, which the screens and SectorStatementCheck look a row up by. |
+| 1282 | `SectorStatements.BS_ASSETS_HEAD` | `"bs.assetsHead", BS_LOANS_HEAD = "bs.loansHead", BS_GROSS = "bs.gross", BS_NE...` | The bank's balance sheet's row ids, which the screens and SectorStatementCheck look a row up by. |
 
 ## Fields (state)
 
@@ -121,7 +121,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 1328 | **type** `public final class SectorStatements` | A business's month as formal statements (0.7.74): the income statement classified down through gross and operating profit, the balance sheet in current and long-lived parts, the cash flow in three sections, the statem... |
+| 40 | 1333 | **type** `public final class SectorStatements` | A business's month as formal statements (0.7.74): the income statement classified down through gross and operating profit, the balance sheet in current and long-lived parts, the cash flow in three sections, the statem... |
 | 42 | 1 | `private SectorStatements()` |  |
 
 ### THE FORMATS (spec 4.6) (lines 44-81)
@@ -249,14 +249,14 @@
 | 1166 | 4 | `public static double daysOfCash(SectorBooks.SectorMonth m)` | Cash on hand in days of what trading costs it: its cash over a thirtieth of the month's operating costs, interest and tax. |
 | 1172 | 4 | `public static double debtYears(Table cash, SectorBooks.SectorMonth m)` | Debt over a year of trading cash: what it owes over twelve months of the operating section, NaN when that is nothing or less. |
 
-### THE BANK (spec 4.5): ITS OWN FORMAT, ON ITS OWN TAB (D9) (lines 1177-1367)
+### THE BANK (spec 4.5): ITS OWN FORMAT, ON ITS OWN TAB (D9) (lines 1177-1372)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1217 | 1 | `public static String bankId(Bank.Line line)` | A bank line's id on the statement. |
-| 1220 | 55 | `public static Table bankIncome(Bank bank)` | The bank's income statement, this month against last. |
-| 1285 | 1 | `public static String sheetId(Bank.Sheet line)` | A sheet line's id on the statement. |
-| 1288 | 67 | `public static Table bankSheet(Bank bank)` | The bank's balance sheet, this month against a year ago - the bank keeps a year of sheets, not last month's. |
-| 1356 | 5 | `private static void sheetLine(Builder b, String label, Bank.Sheet line, java.util.function.ToDoubleFunction<Bank.Sheet> now, ja...` |  |
-| 1363 | 4 | `public static double bankGrossLoans(Bank bank)` | The bank's loans and advances, gross: what its provisions and allowance are read against. |
+| 1218 | 1 | `public static String bankId(Bank.Line line)` | A bank line's id on the statement. |
+| 1221 | 59 | `public static Table bankIncome(Bank bank)` | The bank's income statement, this month against last. |
+| 1290 | 1 | `public static String sheetId(Bank.Sheet line)` | A sheet line's id on the statement. |
+| 1293 | 67 | `public static Table bankSheet(Bank bank)` | The bank's balance sheet, this month against a year ago - the bank keeps a year of sheets, not last month's. |
+| 1361 | 5 | `private static void sheetLine(Builder b, String label, Bank.Sheet line, java.util.function.ToDoubleFunction<Bank.Sheet> now, ja...` |  |
+| 1368 | 4 | `public static double bankGrossLoans(Bank bank)` | The bank's loans and advances, gross: what its provisions and allowance are read against. |
 

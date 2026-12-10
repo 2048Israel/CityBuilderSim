@@ -127,6 +127,10 @@ public class DataSave implements Cloneable {
     private java.util.List<HomeContracts.Contract> homeContracts;
     public void setHomeContracts(java.util.List<HomeContracts.Contract> contracts) { homeContracts = contracts; }
     public java.util.List<HomeContracts.Contract> getHomeContracts() { return homeContracts; }
+    /** LP1: the bank's book of sold packages, whole. A save from before has none, and loads with an empty book (no bump). */
+    private LoanPackage.Book loanPackages;
+    public void setLoanPackages(LoanPackage.Book book) { loanPackages = book; }
+    public LoanPackage.Book getLoanPackages() { return loanPackages; }
     private Motoring.UsedTrade usedCarTrade;
     public void setUsedCarTrade(Motoring.UsedTrade state) { usedCarTrade = state; }
     public Motoring.UsedTrade getUsedCarTrade() { return usedCarTrade; }

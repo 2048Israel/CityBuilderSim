@@ -996,6 +996,14 @@ public final class MoneyAudit {
         in += credit.apply("+ bonds HouseholdsBoughtAbroad (from their savings)", bm.getHouseholdsBoughtAbroad(), Scope.DOMESTIC);
         in += credit.apply("+ bonds WrittenOffAbroad", bm.getWorldWrittenOff(), Scope.VALUATION);
         /*
+         * THE BANK'S LOAN PACKAGES SOLD ABROAD (LP1): what a buyer abroad pays for one is money into the bank, a financial inflow; the loans'
+         * interest net of servicing and their principal go back out (below), and what its defaults cost its holder is a valuation with no
+         * cash in it, as the bonds' is. The fund's own purchases and receipts are inside the pools and need no line.
+         */
+        ForeignAccounts packagesAbroad = g.getForeignAccounts();
+        in += credit.apply("+ bank PackagesSoldAbroad", packagesAbroad.getPackagesBought(), Scope.FINANCIAL);
+        in += credit.apply("+ bank PackageLossesAbroad", packagesAbroad.getPackageLosses(), Scope.VALUATION);
+        /*
          * The shareholders' capital when a branch opens - money from outside the
          * city, and the only reason a bank can begin lending at all. A bailout
          * paid by the treasury is NOT here: that is the city's own money moving
@@ -1479,6 +1487,11 @@ public final class MoneyAudit {
         out += debit.apply("- bonds HouseholdsBoughtAbroad", bm.getHouseholdsBoughtAbroad(), Scope.FINANCIAL);
         // BOOK, not DOMESTIC (HL1, 2026-11-11): no household is paid, so the households' identity must not read it as one's.
         out += debit.apply("- bonds WrittenOffAbroad (no cash)", bm.getWorldWrittenOff(), Scope.BOOK);
+        // ...and the bank's packages held abroad (LP1): the interest and principal passed to their holders, and the losses they bore (no cash).
+        ForeignAccounts packagesPaidAbroad = g.getForeignAccounts();
+        out += debit.apply("- bank PackageInterestAbroad", packagesPaidAbroad.getPackageInterest(), Scope.INCOME);
+        out += debit.apply("- bank PackagePrincipalAbroad", packagesPaidAbroad.getPackagePrincipal(), Scope.FINANCIAL);
+        out += debit.apply("- bank PackageLossesAbroad (no cash)", packagesPaidAbroad.getPackageLosses(), Scope.BOOK);
         /*
          * WHAT THE BANK PAYS FOR MONEY IT DID NOT HAVE, since 2026-09-07.
          *
