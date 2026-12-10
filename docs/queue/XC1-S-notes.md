@@ -304,7 +304,7 @@ entry point after embedding; it retains every original assertion.
 The branch changes no game source relative to the publication main.
 `tools/pick.sh origin/main HEAD` reported NONE and "review not needed — no
 money, saves or threading in the diff". This is the study, not XC1's model
-change: no ensemble, box run or kept gate dry run is owed. The twelve
+change: no ensemble or box run is owed. The twelve
 currency runs and power control were laptop-only; the later dual-lane
 authorization and all fresh admission readings are recorded above.
 Final `./batch-check.sh --fast`: exit 0, compile OK, maps regenerated,
@@ -319,7 +319,8 @@ harnesses selected, compile/maps green, Stale zero firm findings and no
 generated changes. Wrapper PID 35148 started at 51.40% committed. Review
 line: "not needed — no money, saves or threading in the diff". LF endings
 and `git diff --check` pass. Both final wrappers and every study/helper
-job have ended; no dry run or ensemble was requested or run for this study.
+job had ended at the provisional handoff; no ensemble was requested or run.
+The orchestrator subsequently requested the laptop gate dry run recorded below.
 
 For the publisher: retain the existing XC1 id; its build brief is now
 `docs/studies/spec-xc1.md#xc1s-implementation-brief`, also linked from its
@@ -337,6 +338,39 @@ district (−4,3) and recurring first pair of a layout window at 2,001→2,002.
 cause remains that owner's fixture work; no evidence ties this residual
 specifically to RIM1's packed-rim mechanism. The study/ship references use
 MPL1 and preserve the original red. No new queue row or waiver is added.
+
+## Laptop gate dry run
+
+The orchestrator's 09:58 mail accepted `771408a55`, confirmed that the study
+needs no review, and explicitly requested a local fresh-clone dry run because the
+box was down. Ran `CBS_GATE_HOST= sh tools/gate.sh XC1-S --branch-gate
+--dry-run --no-tag` with a 7,200-second outer timeout. The empty host
+kept this run on the laptop without a box-unreachable mail. Wrapper PID
+11396 started at 46.98% committed; temporary Java/Maven wrappers read
+`Get-Counter` afresh before each start, admitted below 85%, and recorded
+their exact child PIDs in `target/xc1-gate-pids.jsonl`. The gate used
+main's ordinary Earth/world paths, preserving the study's frozen inputs
+as separate evidence.
+
+**Gate exit 0 at 10:14:51 AST on 2026-12-10.** The fast check returned 0
+in 171 seconds: compile OK in 98 seconds, maps regenerated, Stale zero
+firm findings (258 soft). The pick was NONE of 319 harnesses; review was
+not needed because no money, saves or threading changed. No harness
+suite, ensemble or box run was owed. The log's missing XC1-S Queued-row
+notice is informational: this study was started under the existing XC1
+requirement. No assertion was weakened or waived.
+
+Kept run:
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-XC1-S-DCgSaayN`, including
+`ship.log` and the completion evidence. It tested main
+`1c938305f3998b12306ad79d6b4e977747577a9d` and branch
+`771408a55cc8bfa4860eabc34b21720c747304c6`. The local wrapper log is
+`target/XC1-S-dry.txt`. Only this notes file and the ship file change after
+the dry run; the readiness marker is removed last in its own commit.
+The completion record says `fast 0`; `checks.complete` exists, unnamed
+reds are empty, and before/after HEAD and refs match. The wrapper, ship
+and all recorded Java/launcher PIDs have ended; the read-only verdict
+helper has ended too. The fresh clone was restored without publication.
 
 ## For the manual
 
