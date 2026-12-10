@@ -9,12 +9,12 @@
 > <p>
 > WHY. Jerus: "if canda only needs 10 tons of wood, more wood would have to be sold esle where say portugal, thus transportation costs are higher". The
 > model answered that in WN3 (a curve a good); nothing showed it. The page answers it for each good the city trades: the line of what the next unit nets as
-> the city sells more, the places on it where a farther buyer joins, and the buyers the city sells to now, all netting the same.
+> the city sells more, the places on it where a farther buyer joins, and the buyers the city sells to now, at their current netbacks.
 > <p>
 > WHAT SURVIVES THE REDRAW. TradeScreen redraws every month; the nation shown, the span, the good and the goods' fold are fields here (and the folds
 > TradeScreen's openLines), so a month landing leaves the page where the player left it.
 
-**Uses:** [Palette](Palette.md) (160), [Kept](Kept.md) (143), [PartnersView](PartnersView.md) (77), [Good](Good.md) (19), [Icons](Icons.md) (19), [WorldMarket](WorldMarket.md) (18), [PanelPieces](PanelPieces.md) (14), [Pieces](Pieces.md) (12), [Money](Money.md) (11), [TradeScreen](TradeScreen.md) (9), [NationsMap](NationsMap.md) (8), [Nations](Nations.md) (8), [PartnerTrade](PartnerTrade.md) (8), [UserInterface](UserInterface.md) (2), [WorldData](WorldData.md) (2), [Game](Game.md) (1), [TimeChart](TimeChart.md) (1)
+**Uses:** [Palette](Palette.md) (160), [Kept](Kept.md) (143), [PartnersView](PartnersView.md) (77), [Good](Good.md) (19), [Icons](Icons.md) (19), [WorldMarket](WorldMarket.md) (19), [PanelPieces](PanelPieces.md) (14), [Pieces](Pieces.md) (12), [Money](Money.md) (11), [TradeScreen](TradeScreen.md) (9), [NationsMap](NationsMap.md) (8), [Nations](Nations.md) (8), [PartnerTrade](PartnerTrade.md) (8), [UserInterface](UserInterface.md) (2), [WorldData](WorldData.md) (2), [Game](Game.md) (1), [TimeChart](TimeChart.md) (1)
 
 **Used by (3):** [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [TradeScreen](TradeScreen.md)
 
@@ -25,7 +25,7 @@
 | 102 | THE PAGE |
 | 135 | WHO WE TRADE WITH |
 | 369 | WHERE THE NEXT UNIT GOES |
-| 554 | · AT WHAT WE SELL NOW |
+| 553 | · AT WHAT WE SELL NOW |
 | 696 | · THE BAND THIS MONTH |
 | 738 | · WHAT MOVES IT |
 | 779 | OUR PARTNERS, DOCKED (UX22, mockup 14; the Overview's strip of five door cards until then) |
@@ -40,10 +40,10 @@
 | 93 | `PartnersPage.GOOD_CHIPS` | `5, LIST_ROWS = 6, GOODS_SHOWN = 10` | How many goods get a chip of their own before "every good", and how many buyers or sellers a list names. |
 | 127 | `PartnersPage.NONE_INFO` | `"This city's world has no nations in it: it was founded without the world fil...` |  |
 | 373 | `PartnersPage.NEXT_INFO` | `"Sell more of a good and the best buyers abroad each net a little less for th...` |  |
-| 378 | `PartnersPage.SELL_INFO` | `"The buyers that took what the city sold last month.The city sells where the ...` |  |
-| 382 | `PartnersPage.BUY_INFO` | `"The nations that sold what the city bought last month, cheapest landed cost ...` |  |
-| 385 | `PartnersPage.BAND_INFO` | `"The floor is what the world would net the city for the next unit at the volu...` |  |
-| 389 | `PartnersPage.MOVES_INFO` | `"Three things take from what the next unit nets.The city's own selling pushes...` |  |
+| 378 | `PartnersPage.SELL_INFO` | `"The buyers that took what the city sold last month, with each buyer's curren...` |  |
+| 381 | `PartnersPage.BUY_INFO` | `"The nations that sold what the city bought last month, cheapest landed cost ...` |  |
+| 384 | `PartnersPage.BAND_INFO` | `"The floor is what the world would net the city for the next unit at the volu...` |  |
+| 388 | `PartnersPage.MOVES_INFO` | `"Three things take from what the next unit nets.The city's own selling pushes...` |  |
 | 789 | `PartnersPage.STRIP_INFO` | `"The five nations the city traded most with in the month last counted, sold a...` |  |
 | 909 | `PartnersPage.FIGURES_INFO` | `"The nation's own measures for this year, from the world file the game was bu...` |  |
 | 917 | `PartnersPage.OURS_NOT_THE_ACCOUNTS` | `"This month's are the goods just traded; Trade's sold and bought abroad are t...` | The line that says the partners' month is not Trade's sold and bought abroad (TPF1): those are the balance of payments' month, the month before this one, with the services no nation is named for (ForeignAccounts.getEx... |
@@ -113,26 +113,26 @@
 | 354 | 4 | `static String tickWords(double share)` | A power of ten of the share of the world's use, as the chart's axis writes it: "10%", "1%", "0.1%", "0.001%". |
 | 360 | 8 | `static String shareWords(double share)` | A share of the world's use, to the places it needs: "12%", "2.1%", "0.04%", "0.0013%". |
 
-### WHERE THE NEXT UNIT GOES (lines 369-553)
+### WHERE THE NEXT UNIT GOES (lines 369-552)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 394 | 17 | `private void nextSection(VBox page)` | The second card and the three under it, for the good chosen. |
-| 413 | 49 | `private VBox nextCard(PartnersView.Goods goods, PartnersView.GoodBoard board)` | WHERE THE NEXT UNIT GOES: the good's chips, the chart, its key. |
-| 464 | 8 | `private Node panelKey(String sold, String joins)` | The chart's key in the panel (UX12): one entry a line, the words of the dot and of the ticks in theirs, each wrapping at the card's width. |
-| 473 | 10 | `private static HBox keyWords(String colour, String words)` |  |
-| 485 | 19 | `private Node goodChips(PartnersView.Goods goods, Good chosen)` | The chips: the goods the city sold abroad (the first few), the good chosen, and "every good" to open the rest. |
-| 505 | 10 | `private FlowPane goodStrip(List<Good> list, Good chosen, boolean leftAligned)` |  |
-| 517 | 6 | `private Node chartKey()` | The chart's key: the month's line, the world's, the dot and the ticks. |
-| 524 | 24 | `private static HBox lineKey(String colour, boolean dashed, String name)` |  |
-| 550 | 3 | `private VBox headed(String svg, String colour, String title, String info, Node right)` | A card whose head has `right` at its right on the wide page; in the panel the title has its line and `right` is under it (UX12). |
+| 393 | 17 | `private void nextSection(VBox page)` | The second card and the three under it, for the good chosen. |
+| 412 | 49 | `private VBox nextCard(PartnersView.Goods goods, PartnersView.GoodBoard board)` | WHERE THE NEXT UNIT GOES: the good's chips, the chart, its key. |
+| 463 | 8 | `private Node panelKey(String sold, String joins)` | The chart's key in the panel (UX12): one entry a line, the words of the dot and of the ticks in theirs, each wrapping at the card's width. |
+| 472 | 10 | `private static HBox keyWords(String colour, String words)` |  |
+| 484 | 19 | `private Node goodChips(PartnersView.Goods goods, Good chosen)` | The chips: the goods the city sold abroad (the first few), the good chosen, and "every good" to open the rest. |
+| 504 | 10 | `private FlowPane goodStrip(List<Good> list, Good chosen, boolean leftAligned)` |  |
+| 516 | 6 | `private Node chartKey()` | The chart's key: the month's line, the world's, the dot and the ticks. |
+| 523 | 24 | `private static HBox lineKey(String colour, boolean dashed, String name)` |  |
+| 549 | 3 | `private VBox headed(String svg, String colour, String title, String info, Node right)` | A card whose head has `right` at its right on the wide page; in the panel the title has its line and `right` is under it (UX12). |
 
-### AT WHAT WE SELL NOW (lines 554-695)
+### AT WHAT WE SELL NOW (lines 553-695)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 557 | 7 | `private VBox sellNowCard(PartnersView.GoodBoard b)` | AT WHAT WE SELL NOW (or, for a good the city only buys, WHO SELLS IT TO US). |
-| 566 | 44 | `private VBox buyersCard(PartnersView.GoodBoard b)` | AT WHAT WE SELL NOW, for a good the city can sell: the buyers that took what it sold, or the first it would find. |
+| 556 | 7 | `private VBox sellNowCard(PartnersView.GoodBoard b)` | AT WHAT WE SELL NOW (or, for a good the city only buys, WHO SELLS IT TO US). |
+| 565 | 45 | `private VBox buyersCard(PartnersView.GoodBoard b)` | AT WHAT WE SELL NOW, for a good the city can sell: the buyers that took what it sold, or the first it would find. |
 | 612 | 10 | `private String joinedWords(WorldMarket.Curve curve, int from, int count)` | "the first three sinks after k": "Cuba at 2.1% of the world's use, ..." for the buyers that would take it first. |
 | 624 | 4 | `static String volume(double units, Good g)` | A volume with its unit: "46 cubic metres", "1.5 tonnes", "0.40 vans". |
 | 630 | 5 | `static String shareOfSale(double share)` | A share of what the city sold: "89%", "7%", "0.4%". |

@@ -64,7 +64,7 @@ import static ham.citybuildersim.ui.TradeScreen.words;
  * <p>
  * WHY. Jerus: "if canda only needs 10 tons of wood, more wood would have to be sold esle where say portugal, thus transportation costs are higher". The
  * model answered that in WN3 (a curve a good); nothing showed it. The page answers it for each good the city trades: the line of what the next unit nets as
- * the city sells more, the places on it where a farther buyer joins, and the buyers the city sells to now, all netting the same.
+ * the city sells more, the places on it where a farther buyer joins, and the buyers the city sells to now, at their current netbacks.
  * <p>
  * WHAT SURVIVES THE REDRAW. TradeScreen redraws every month; the nation shown, the span, the good and the goods' fold are fields here (and the folds
  * TradeScreen's openLines), so a month landing leaves the page where the player left it.
@@ -375,9 +375,8 @@ final class PartnersPage {
             + "world's use a year across (a log scale: each tick is ten times the one before); the dashed one is the same once the world's own "
             + "prices have answered to that much more selling. The dot is where the city sold last month, and the ticks are where the next buyers join.";
 
-    static final String SELL_INFO = "The buyers that took what the city sold last month. The city sells where the next unit nets most, so each "
-            + "buyer takes until the next unit would net more somewhere else, and every buyer taking nets the same. A farther buyer joins when "
-            + "the city sells enough to bring that level down to what it would net there.";
+    static final String SELL_INFO = "The buyers that took what the city sold last month, with each buyer's current netback after freight. "
+            + "Prices and suppliers can change as the city sells more. Estimates for the next buyers follow their current offers.";
 
     static final String BUY_INFO = "The nations that sold what the city bought last month, cheapest landed cost first: the price at the nation's "
             + "mill, the freight to the city, and the same level for every seller taking. A dearer seller joins when the city buys enough to need it.";
@@ -578,12 +577,13 @@ final class PartnersPage {
             addBought(c, b);
             return c;
         }
-        WorldMarket.Curve.Level level = curve.levelAt(x);
         List<PartnersView.Part> taking = PartnersView.buyers(curve, x);
-        String nets = trade.unitD(b.inCityMoney(level.level()));
+        List<WorldMarket.Curve.Sink> quotes = curve.sinksAt(x);
         int shown = Math.min(LIST_ROWS, taking.size());
         for (int i = 0; i < shown; i++) {
             PartnersView.Part p = taking.get(i);
+            WorldMarket.Curve.Sink quote = quotes.stream().filter(sink -> sink.buyer() == p.nation()).findFirst().orElseThrow();
+            String nets = trade.unitD(b.inCityMoney(quote.netback()));
             // Kept (KP6): a row a buyer, a scope keyed by the nation.
             c.getChildren().add(Kept.scope("buyer:" + p.nation(), () -> cardLine(nations.name(p.nation()) + " · " + shareOfSale(p.share()), "nets " + nets, null)));
         }
@@ -591,13 +591,13 @@ final class PartnersPage {
             double rest = 0;
             for (PartnersView.Part p : taking.subList(shown, taking.size())) rest += p.share();
             final double restShare = rest;
-            c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " more buyers, " + shareOfSale(restShare) + " between them, netting the same.")));
+            c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " more buyers, " + shareOfSale(restShare) + " between them.")));
         }
         // UX12: in the panel what the (i) says, and the next buyers the chart's key names, are not said again here.
-        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("Every buyer nets the same: we sell to each until the next unit would net more somewhere else.", null)));
+        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("Each buyer's netback includes the freight to reach it.", null)));
         List<WorldMarket.Curve.Sink> next = curve.nextBuyers(x, 3);
         if (!next.isEmpty() && !ui.narrowNow()) {
-            StringBuilder s = new StringBuilder("Next to buy: ");
+            StringBuilder s = new StringBuilder("Estimated next buyers: ");
             for (int i = 0; i < next.size(); i++) {
                 if (i > 0) s.append(", ");
                 s.append(nations.name(next.get(i).buyer())).append(" at ").append(shareWords(next.get(i).joinsAtShare())).append(" of the world's use");

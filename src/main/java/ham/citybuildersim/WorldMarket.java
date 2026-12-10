@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -126,6 +127,17 @@ public final class WorldMarket {
 
     /** The least share of a buyer's demand a delivered city can leave to the nations in the re-solve (a floor, so spending stays above zero). */
     static final double RESOLVE_FLOOR = 1e-6;
+
+    /** Counterfactual prices converge more tightly than a January so nearly unaffected suppliers do not move with its residual error. */
+    static final double SALE_SOLVE_TOL = 1e-11;
+    /** A snapshot remembers at most this many coupled sale responses, including a screen's complete default grid. */
+    static final int SALE_RESPONSES_KEPT = 64;
+    /** At most this many accepted tangent updates seek a cap-aware competitive allocation; the residual remains independently inspectable. */
+    static final int SALE_ROUTE_PASSES = 32;
+    /** A routing line search halves a rejected tangent update by this factor. */
+    static final double SALE_ROUTE_DAMPING = .5;
+    /** The largest feasible netback gain, as a share of this sale's quoted value, allowed when routing converges. */
+    static final double SALE_ROUTE_TOL = 1e-10;
 
     /** The range the freight scale is looked for in, a multiple of the file's reference freight (the scan then bisects between two neighbours). */
     static final double RHO_MIN = 1e-5, RHO_MAX = 1e5;
@@ -392,6 +404,7 @@ public final class WorldMarket {
         final Legs reference;
         final long buildMillis;
         private final WorldData owners;
+        private final Map<Good, Double> exportLiterals;
         /** How many goods calibrated, and how many were one-sided, fell back to the class median, or have no side. */
         final int[] fits = new int[Fit.values().length];
         /** Each nation's commodity share of exports (commodityShare), worked on first use. */
@@ -423,6 +436,16 @@ public final class WorldMarket {
         }
 
         private Base(WorldData data, long t0) {
+            this(data, t0, Map.of());
+        }
+
+        /** A private calibration with one quoted literal changed; it never changes Good or enters either Base cache. */
+        static Base withExportLiteral(WorldData data, Good good, double literal) {
+            return new Base(data, System.nanoTime(), Map.of(good, literal));
+        }
+
+        private Base(WorldData data, long t0, Map<Good, Double> exportLiterals) {
+            this.exportLiterals = Map.copyOf(exportLiterals);
             this.owners = data;
             n = data.nationCount();
             iso = new String[n];
@@ -792,7 +815,8 @@ public final class WorldMarket {
                         if (chain.own[gi] == 0) feed[i] = 0;
                     }
                     double rho = t.phi * oldSigma / t.sigma, c = 1;
-                    double[] target = {t.good.worldExportPrice() / t.sigma, t.good.worldImportPrice() / t.sigma};
+                    double[] target = {exportLiterals.getOrDefault(t.good, t.good.worldExportPrice()) / t.sigma,
+                            t.good.worldImportPrice() / t.sigma};
                     if (t.good.importable() && t.good.exportable()) {
                         for (int pass = 0; pass < 100; pass++) {
                             for (int i : t.makers) p[i] = feed[i] + c * own[i];
@@ -1340,6 +1364,9 @@ public final class WorldMarket {
         final int[] makers = t.makers, users = t.users;
         final int mk = makers.length, dim = mk + (pin ? 1 : 0);
         final double[] u = work.u, a = work.a, phi = work.phi, h = work.h, x = work.x, g = work.g, lnMake = work.lnMake;
+        final boolean physicalCarve = carve != null && t.sellerValues;
+        final double[] before = physicalCarve ? new double[t.n] : null, removed = physicalCarve ? new double[t.n] : null,
+                received = physicalCarve ? new double[t.n] : null;
         final double fHigh = Math.log1p(tol), fLow = Math.log1p(-tol);
         Arrays.fill(a, 0);
         Arrays.fill(h, 0);
@@ -1373,8 +1400,10 @@ public final class WorldMarket {
                 double c = carve == null ? 0 : carve[j];
                 // WD1's tonnes are received physical goods, not a buyer's CES composite: remove the delivered
                 // tonnes from bilateral receipts at this iterate's seller prices, keeping the monetary kernel intact.
-                double removal = c > 0 ? t.sellerValues ? c * t.d0[j] / t.received(j, a, phat, 0) : c * exp(-rho * lp) : 0;
+                double receipts = physicalCarve ? t.received(j, a, phat, 0) : 0;
+                double removal = c > 0 ? t.sellerValues ? c * t.d0[j] / receipts : c * exp(-rho * lp) : 0;
                 h[j] = c > 0 ? Math.max(e1 - removal, RESOLVE_FLOOR * e1) : e1;
+                if (physicalCarve) { before[j] = e1; removed[j] = removal; received[j] = receipts; }
             }
             // every maker's sales over its supply (in logs), the others' sales held, and the step that clears it
             double fMax = Double.NEGATIVE_INFINITY, fMin = Double.POSITIVE_INFINITY;
@@ -1389,7 +1418,8 @@ public final class WorldMarket {
                 // Newton on the maker's own log price: sales over supply falls with it by coef, less the part of its own sales that its own price lifts
                 // through the index of its own market (the own pair's share of Phi, kappa eps times the share of its sales at home)
                 double df = -coef;
-                if (t.ownPi[i] > 0) df += kap * eps * (own / tot) * (t.ownPi[i] * a[i] / phi[i]);
+                if (physicalCarve) df = physicalDiagonal(t, i, phat, a, phi, h, before, removed, received);
+                else if (t.ownPi[i] > 0) df += kap * eps * (own / tot) * (t.ownPi[i] * a[i] / phi[i]);
                 if (!(df < -1e-3)) df = -coef;
                 double un = u[i] - Math.max(-MAX_STEP, Math.min(MAX_STEP, f0 / df));
                 g[k] = un;
@@ -1404,8 +1434,10 @@ public final class WorldMarket {
                 System.out.println("WorldMarket: " + t.key + " stopped at " + SOLVE_MAX_PASSES + " sweeps, clearing error " + worst + ", level error " + levelError);
                 break;
             }
-            double size = Math.max(worst, levelError);
-            if (!Double.isFinite(size)) {
+            // A negative log residual can grow without bound while its relative error rounds to one.
+            // Use its log magnitude when physical delivery approaches a buyer's remaining demand.
+            double size = physicalCarve ? Math.max(Math.max(Math.abs(fMax), Math.abs(fMin)), levelError) : Math.max(worst, levelError);
+            if (!Double.isFinite(size) || physicalCarve && work.have && size > ACCEL_BACK * lastWorst) {
                 if (work.have) System.arraycopy(work.good, 0, x, 0, dim);
                 else Arrays.fill(x, 0, dim, 0);
                 work.have = false;
@@ -1425,6 +1457,24 @@ public final class WorldMarket {
         }
         if (pin) lam[lamAt] = exp(x[mk]);
         return pass;
+    }
+
+    /** Derivative of a maker's log clearing residual with respect to its log price, including every physically carved buyer. */
+    static double physicalDiagonal(Traded t, int i, double[] phat, double[] a, double[] phi, double[] h,
+                                   double[] before, double[] removed, double[] received) {
+        double total = 0, change = 0, price = t.v[i] * phat[i];
+        for (int q = t.sStart[i] - 1; q < t.sStart[i + 1]; q++) {
+            boolean home = q < t.sStart[i]; int j = home ? i : t.sBuyer[q];
+            double pair = home ? t.ownX[i] : t.sX[q];
+            if (!(pair > 0)) continue;
+            double monetaryShare = pair / t.use[j] * a[i] / phi[j];
+            double physicalShare = pair * a[i] * 1000 / (price * received[j]);
+            double dh = h[j] <= RESOLVE_FLOOR * before[j]
+                    ? (t.eps + 1 - DEMAND_ELASTICITY) * monetaryShare * h[j]
+                    : (t.eps + 1 - DEMAND_ELASTICITY) * monetaryShare * before[j] - (t.eps + 1) * physicalShare * removed[j];
+            total += pair * h[j]; change += pair * dh;
+        }
+        return -(t.eps + 1 + SUPPLY_ELASTICITY) + change / total;
     }
 
     /** How many passes the solve's guard has put back, this process (see solve): 0 on a solve that never left the numbers. */
@@ -1633,10 +1683,155 @@ public final class WorldMarket {
         double joinAt(int k) { return evT[joinEvent[k]]; }
     }
 
-    /**
-     * The city's freight sides of one good at its site. The sale side is the binding suppliers as sinks (sNation the supplier, sBuyer its best buyer,
-     * whose netback and use are the sink's netback and cap); the purchase side is the makers by landed cost (bNation).
-     */
+    /** Physical destinations and their coupled supplier response; arrays are never exposed or changed after publication. */
+    private record SaleReply(double[] tonnes, double floor, double importMove, double[] buyer, int[] supplier, double[] phat, int routingPasses, boolean routingStalled) { }
+    private record SaleZero(double[] phat, double[] buyer, double imported) { }
+
+    /** The January state for a physical counterfactual, copied before its Curve is published. */
+    private static final class SaleKernel {
+        final Traded t;
+        final int n;
+        final double phi, lambda;
+        final double[] growth, supplyGrowth, start, demand, elastic, fc, fp, cityBuyer;
+        private SaleZero zero;
+
+        SaleKernel(Traded t, double phi, double lambda, double[] growth, double[] supplyGrowth, double[] start,
+                   double[] demand, double[] elastic, Legs legs, double[] cityBuyer) {
+            this.t = t; n = t.n; this.phi = phi; this.lambda = lambda;
+            this.growth = growth.clone(); this.supplyGrowth = supplyGrowth == null ? null : supplyGrowth.clone();
+            this.start = start.clone(); this.demand = demand.clone(); this.elastic = elastic.clone();
+            fc = legs.fc().clone(); fp = legs.fp().clone();
+            this.cityBuyer = cityBuyer.clone();
+        }
+
+        SaleReply solve(double[] tonnes) {
+            SaleZero z = zero();
+            double[] carve = new double[n];
+            for (int j : t.users) carve[j] = tonnes[j] / t.d0[j];
+            double[] ph = z.phat.clone();
+            WorldMarket.solve(t, growth, supplyGrowth, carve, false, 1, SALE_SOLVE_TOL, ph, new double[]{lambda}, 0, new Work(n));
+            double[] buyer = new double[n]; int[] supplier = new int[n];
+            Arrays.fill(buyer, Double.POSITIVE_INFINITY);
+            double imported = Double.POSITIVE_INFINITY;
+            for (int i : t.makers) {
+                double p = t.v[i] * ph[i];
+                imported = Math.min(imported, p + phi * fc[i]);
+                for (int j : t.users) {
+                    double landed = p + phi * fp[i * n + j];
+                    if (landed < buyer[j]) { buyer[j] = landed; supplier[j] = i; }
+                }
+            }
+            double value = 0, total = 0;
+            for (int j : t.users) {
+                // A held city's January basis remains; only the nations' counterfactual change moves it.
+                buyer[j] += cityBuyer[j] - z.buyer[j];
+                if (tonnes[j] > 0) { value += tonnes[j] * (buyer[j] - phi * fc[j]); total += tonnes[j]; }
+            }
+            return new SaleReply(tonnes, total > 0 ? value / total : Double.NaN, imported - z.imported, buyer, supplier, ph, 0, false);
+        }
+
+        /** Anchor a response to the same converged zero-shock world, preserving every quoted January level. */
+        synchronized SaleZero zero() {
+            if (zero != null) return zero;
+            double[] ph = start.clone(), buyer = new double[n];
+            WorldMarket.solve(t, growth, supplyGrowth, new double[n], false, 1, SALE_SOLVE_TOL, ph, new double[]{lambda}, 0, new Work(n));
+            Arrays.fill(buyer, Double.POSITIVE_INFINITY);
+            double imported = Double.POSITIVE_INFINITY;
+            for (int i : t.makers) {
+                double p = t.v[i] * ph[i]; imported = Math.min(imported, p + phi * fc[i]);
+                for (int j : t.users) buyer[j] = Math.min(buyer[j], p + phi * fp[i * n + j]);
+            }
+            zero = new SaleZero(ph, buyer, imported);
+            return zero;
+        }
+
+        /** Follow the new binder's physical share and supply, instead of the old binder's negligible receipt share. */
+        double slope(SaleReply r, int j) {
+            int i = r.supplier[j]; double ph = r.phat[i], price = t.v[i] * ph;
+            double[] a = new double[n];
+            for (int k : t.makers) a[k] = exp(-t.eps * log(r.phat[k]));
+            double pair = i == j ? t.ownX[j] : 0;
+            if (i != j) for (int k = t.bStart[j]; k < t.bStart[j + 1]; k++) if (t.bMaker[k] == i) { pair = t.bX[k]; break; }
+            double received = t.received(j, a, r.phat, 0);
+            double share = received > 0 ? pair * a[i] * 1000 / (price * received) : 0;
+            double supplied = t.s0[i] * (supplyGrowth == null ? growth[i] : supplyGrowth[i]) * lambda * exp(SUPPLY_ELASTICITY * log(ph));
+            return (elastic[i] + SUPPLY_ELASTICITY) * supplied / price / Math.max(SHARE_FLOOR, share);
+        }
+
+        /** Cap-aware complementarity: the largest value gain from moving a served tonne to an available better offer. */
+        double routingResidual(Fill f, SaleReply r, double x) {
+            double best = Double.NEGATIVE_INFINITY, scale = 0;
+            for (int k = 0; k < f.ns; k++) {
+                int j = f.sBuyer[k]; double net = r.buyer[j] - phi * fc[j];
+                scale += r.tonnes[j] / x * Math.abs(r.buyer[j]);
+                if (r.tonnes[j] < demand[j] * (1 - SALE_ROUTE_TOL)) best = Math.max(best, net);
+            }
+            if (!Double.isFinite(best) || !(scale > 0) || !(x > 0)) return 0;
+            double gain = 0;
+            for (int k = 0; k < f.ns; k++) {
+                int j = f.sBuyer[k];
+                gain += r.tonnes[j] / x * Math.max(0, best - (r.buyer[j] - phi * fc[j])) / scale;
+            }
+            return gain;
+        }
+
+        SaleReply response(Fill f, double x, double[] q) {
+            SaleReply r = solve(q);
+            double residual = routingResidual(f, r, x); int passes = 0; boolean stalled = false;
+            for (int pass = 0; pass < SALE_ROUTE_PASSES && residual > SALE_ROUTE_TOL; pass++) {
+                double[] net = new double[f.ns], mu = new double[f.ns], cap = new double[f.ns];
+                int[] order = new int[f.ns];
+                for (int k = 0; k < f.ns; k++) {
+                    int j = f.sBuyer[k]; order[k] = k; mu[k] = slope(r, j); cap[k] = demand[j];
+                    net[k] = r.buyer[j] - phi * fc[j] + q[j] / mu[k];
+                }
+                sortBy(order, f.ns, net, true);
+                double[] sortedNet = new double[f.ns], sortedMu = new double[f.ns], sortedCap = new double[f.ns];
+                for (int k = 0; k < f.ns; k++) { int i = order[k]; sortedNet[k] = net[i]; sortedMu[k] = mu[i]; sortedCap[k] = cap[i]; }
+                Levels envelope = new Levels(sortedNet, sortedMu, sortedCap, f.ns);
+                double level = envelope.level(x), total = 0;
+                double[] target = new double[n];
+                for (int k = 0; k < f.ns; k++) { int j = f.sBuyer[order[k]]; target[j] = envelope.take(k, level); total += target[j]; }
+                if (!(total > 0)) target[f.sBuyer[order[0]]] = x;
+                else for (int j = 0; j < n; j++) target[j] *= x / total;
+                SaleReply accepted = null; double nextResidual = residual;
+                for (double damping = 1; damping >= 1.0 / 128; damping *= SALE_ROUTE_DAMPING) {
+                    double[] next = new double[n];
+                    for (int j = 0; j < n; j++) next[j] = (1 - damping) * q[j] + damping * target[j];
+                    SaleReply trial = solve(next); double trialResidual = routingResidual(f, trial, x);
+                    if (trialResidual < residual) { accepted = trial; nextResidual = trialResidual; break; }
+                }
+                if (accepted == null) {
+                    // A supplier switch can make the diagonal tangent cease to be a descent direction.
+                    // Transfer only between a currently inferior served offer and the best available offer.
+                    int receiver = -1, donor = -1; double best = Double.NEGATIVE_INFINITY, loss = 0;
+                    for (int k = 0; k < f.ns; k++) {
+                        int j = f.sBuyer[k]; double offer = r.buyer[j] - phi * fc[j];
+                        if (q[j] < demand[j] * (1 - SALE_ROUTE_TOL) && offer > best) { best = offer; receiver = j; }
+                    }
+                    for (int k = 0; k < f.ns; k++) {
+                        int j = f.sBuyer[k]; double missed = q[j] * Math.max(0, best - (r.buyer[j] - phi * fc[j]));
+                        if (missed > loss) { loss = missed; donor = j; }
+                    }
+                    if (receiver >= 0 && donor >= 0) {
+                        double transfer = Math.min(q[donor], demand[receiver] - q[receiver]);
+                        for (double damping = 1; damping >= 1.0 / 1024; damping *= SALE_ROUTE_DAMPING) {
+                            double[] next = q.clone(); double move = damping * transfer;
+                            next[donor] -= move; next[receiver] += move;
+                            SaleReply trial = solve(next); double trialResidual = routingResidual(f, trial, x);
+                            if (trialResidual < residual) { accepted = trial; nextResidual = trialResidual; break; }
+                        }
+                    }
+                }
+                if (accepted == null) { stalled = true; break; }
+                r = accepted; q = r.tonnes; residual = nextResidual; passes++;
+            }
+            return new SaleReply(r.tonnes, r.floor, r.importMove, r.buyer, r.supplier, r.phat, passes, stalled);
+        }
+
+    }
+
+    /** The site's January tangents and a bounded memo of its coupled physical sale responses. */
     private static final class Fill {
         /** What the cheapest landed seller asks each buyer, as the city's fills read it; nationsBuyer the nations' own (the same but for a held good, MA2). */
         double[] buyerPrice, nationsBuyer;
@@ -1644,6 +1839,33 @@ public final class WorldMarket {
         int ns, nb;
         int[] sNation, sBuyer, bNation;
         Levels sell, buy;
+        SaleKernel kernel;
+        private final Map<Double, SaleReply> responses = new LinkedHashMap<>(16, .75f, true) {
+            @Override protected boolean removeEldestEntry(Map.Entry<Double, SaleReply> e) { return size() > SALE_RESPONSES_KEPT; }
+        };
+
+        double[] linearTonnes(double x) {
+            double[] q = new double[buyerPrice.length]; double level = sell.level(x);
+            double total = 0;
+            for (int k = 0; k < ns; k++) { q[sBuyer[k]] = sell.take(k, level); total += q[sBuyer[k]]; }
+            // A sub-ulp level change can round every take to zero; its physical limit is the best buyer.
+            if (x > 0 && x <= sell.capacity() && ns > 0) {
+                if (total == 0) q[sBuyer[0]] = x;
+                else for (int j = 0; j < q.length; j++) q[j] *= x / total;
+            }
+            return q;
+        }
+
+        synchronized SaleReply response(double x) {
+            if (kernel == null || !(x > 0) || x > sell.capacity()) return null;
+            SaleReply cached = responses.get(x);
+            if (cached != null) return cached;
+            SaleReply r = kernel.response(this, x, linearTonnes(x));
+            responses.put(x, r);
+            return r;
+        }
+
+        double[] saleTonnes(double x) { SaleReply r = response(x); return r == null ? linearTonnes(x) : r.tonnes; }
 
         /**
          * A good's floor and ceiling in US$ a tonne for x tonnes a year sold and m bought: the fills, less the world's answer within the year (x - m over
@@ -1652,6 +1874,18 @@ public final class WorldMarket {
          * The one formula: WorldMarket.band() and Curve.floorAt/ceilingAt both read it (WN6).
          */
         double[] model(double x, double m) {
+            double[] linear = linearModel(x, m);
+            SaleReply response = response(x);
+            if (response == null) return linear;
+            double shift = slope > 0 ? m / slope : 0;
+            double floor = Math.max(0, response.floor + shift);
+            double landed = nb > 0 ? -buy.level(m) : Double.NaN;
+            if (nb > 0 && !Double.isFinite(landed)) landed = SCARCITY_MULTIPLE * -buy.level(0);
+            return new double[]{floor, nb > 0 ? Math.max(floor, landed + response.importMove + shift) : Double.NaN};
+        }
+
+        /** The original production tangent path, also used for legacy worlds and beyond the sale capacity. */
+        double[] linearModel(double x, double m) {
             double shift = slope > 0 ? (x - m) / slope : 0;
             double floor = ns > 0 ? Math.max(0, sell.level(x) - shift) : Double.NaN;
             double landed = nb > 0 ? -buy.level(m) : Double.NaN;
@@ -1665,12 +1899,8 @@ public final class WorldMarket {
             double[] to = new double[n];
             double x = 12 * Math.max(0, exportUnits) / unitsPerTonne;
             if (x > 0 && ns > 0 && g.exportable()) {
-                double lam = sell.level(x), sum = 0;
-                for (int k = 0; k < ns && sell.net[k] > lam; k++) {
-                    double q = sell.take(k, lam);
-                    to[sBuyer[k]] = q;
-                    sum += q;
-                }
+                double sum = 0; double[] q = saleTonnes(x);
+                for (int j = 0; j < n; j++) { to[j] = q[j]; sum += q[j]; }
                 scale(to, sum, exportUnits);
             }
             return to;
@@ -1694,7 +1924,7 @@ public final class WorldMarket {
     }
 
     /** The result of a re-solve (see resolve): the month's step and the nations' answer with the city's tonnes delivered, and the price they were sold at (the served buyers' landed price before the sale, tonne-weighted), in US$ a tonne. */
-    record Resolved(double step, double realised, double price, int served, int passes, int firstBuyerSupplier) { }
+    record Resolved(double step, double realised, double price, int served, int passes) { }
 
     /** Who took this month's exports and who sold this month's imports, by nation (index nation - 1), in game units. */
     public record Allocation(double[] exportUnitsTo, double[] importUnitsFrom) { }
@@ -1734,11 +1964,9 @@ public final class WorldMarket {
                              double joinsAtUnits, double joinsAtShare) { }
 
         /**
-         * The level of one side at a volume, and the nation that sets it. On the sale side level is the netback every taking buyer is brought down to
-         * (levelAt), nation the buyer of the sink that joined last, supplier its binding supplier; on the purchase side level is the landed cost
-         * every taking seller is brought up to (costLevelAt), nation the seller that joined last, supplier the same. With nothing taking (a
-         * volume of 0) the level is the first sink's netback and nation names the first sink: the nation the next tonne goes to. taking is how many are
-         * taking; nation and supplier are 0 and level NaN on a side that has none. A level is -infinity (sale) or +infinity (purchase) past every cap.
+         * The sale side's actual weighted netback, weakest served buyer and its current supplier; at zero, January's best buyer.
+         * On the purchase side this is the straight fill's common landed cost and last taking seller. taking counts all actual positive allocations.
+         * The sale level is -infinity beyond the total sink capacity, and a side with no candidates has NaN and zero nation identifiers.
          */
         public record Level(double level, int nation, int supplier, int taking) { }
 
@@ -1807,7 +2035,7 @@ public final class WorldMarket {
         /** What the purchase side's sellers sell together, game units a month (past it the ceiling is the scarcity bound). */
         public double purchaseCapacityUnits() { return fill.buy.capacity() * unitsPerTonne / 12; }
 
-        /** The sale side's sinks, best netback first (the order they join). */
+        /** January's straight-tangent sinks, best netback first; sinksAt gives the actual current offers. */
         public List<Sink> sinks() { return sinks; }
 
         /** The purchase side's sellers, cheapest landed first (the order they join). */
@@ -1821,10 +2049,19 @@ public final class WorldMarket {
             return new double[] { good.exportable() ? sigma * b[0] : Double.NaN, good.importable() ? sigma * b[1] : Double.NaN };
         }
 
-        /** The month's line: what the fills alone net at this volume of exports (the level), before the world's answer; -infinity past every cap, NaN with no buyers. */
+        /** The actual destination basket valued at January's netbacks, before those same buyers' coupled price response. */
         public double netAt(double exportUnitsMonth) {
-            return good.exportable() && fill.ns > 0 ? sigma * fill.sell.level(tonnes(exportUnitsMonth)) : Double.NaN;
+            double x = tonnes(exportUnitsMonth); SaleReply r = fill.response(x);
+            if (r == null) return linearNetAt(exportUnitsMonth);
+            double value = 0, total = 0;
+            for (int j = 0; j < n; j++) if (r.tonnes[j] > 0) {
+                value += r.tonnes[j] * (fill.buyerPrice[j] - fill.kernel.phi * fill.kernel.fc[j]); total += r.tonnes[j];
+            }
+            return sigma * value / total;
         }
+
+        /** January's straight water-filling primitive, before any coupled price or source response. */
+        double linearNetAt(double exportUnitsMonth) { return good.exportable() && fill.ns > 0 ? sigma * fill.sell.level(tonnes(exportUnitsMonth)) : Double.NaN; }
 
         /** The band's floor at last month's exports and imports: exactly band()[0]. */
         public double floorAt(double exportUnitsMonth, double importUnitsMonth) { return band(exportUnitsMonth, importUnitsMonth)[0]; }
@@ -1832,10 +2069,58 @@ public final class WorldMarket {
         /** The band's ceiling at last month's exports and imports: exactly band()[1]. */
         public double ceilingAt(double exportUnitsMonth, double importUnitsMonth) { return band(exportUnitsMonth, importUnitsMonth)[1]; }
 
-        /** The world's answer within the year at these volumes, in the band's unit: what floorAt and ceilingAt are both lowered by, (sold - bought) over the world's slope. */
+        /** The same destination basket's January netback less its coupled netback, including the import offset; the sale side's world response. */
         public double worldAnswerAt(double exportUnitsMonth, double importUnitsMonth) {
+            SaleReply r = fill.response(tonnes(exportUnitsMonth));
+            if (r != null) return netAt(exportUnitsMonth) - sigma * (r.floor + (fill.slope > 0 ? tonnes(importUnitsMonth) / fill.slope : 0));
             return fill.slope > 0 ? sigma * (tonnes(exportUnitsMonth) - tonnes(importUnitsMonth)) / fill.slope : 0;
         }
+
+        /** The purchase side's world response, before the shared no-arbitrage floor is applied to its ceiling. */
+        public double purchaseWorldAnswerAt(double exportUnitsMonth, double importUnitsMonth) {
+            SaleReply r = fill.response(tonnes(exportUnitsMonth));
+            return r == null ? worldAnswerAt(exportUnitsMonth, importUnitsMonth)
+                    : -sigma * (r.importMove + (fill.slope > 0 ? tonnes(importUnitsMonth) / fill.slope : 0));
+        }
+
+        /** A maker's actual landed offer to a buyer at this sale, including the frozen city's January basis; NaN for a non-maker. */
+        public double sourceQuoteAt(double exportUnitsMonth, int supplier, int buyer) {
+            SaleKernel k = fill.kernel;
+            if (k == null || supplier < 1 || supplier > n || buyer < 1 || buyer > n) return Double.NaN;
+            int i = supplier - 1, j = buyer - 1; boolean maker = false;
+            for (int m : k.t.makers) maker |= m == i;
+            if (!maker) return Double.NaN;
+            SaleReply r = fill.response(tonnes(exportUnitsMonth)); SaleZero z = k.zero();
+            return sigma * (k.t.v[i] * (r == null ? z.phat[i] : r.phat[i]) + k.phi * k.fp[i * n + j] + k.cityBuyer[j] - z.buyer[j]);
+        }
+
+        /** Current buyer quotes and suppliers, highest netback first. Absent buyers' joins are local tangent forecasts from this sale. */
+        public List<Sink> sinksAt(double exportUnitsMonth) {
+            double x = tonnes(exportUnitsMonth); SaleReply r = fill.response(x);
+            if (r == null) return sinks;
+            SaleKernel kernel = fill.kernel; double perMonth = unitsPerTonne / 12, low = Double.POSITIVE_INFINITY;
+            for (int j = 0; j < n; j++) if (r.tonnes[j] > 0) low = Math.min(low, r.buyer[j] - kernel.phi * kernel.fc[j]);
+            List<Sink> current = new ArrayList<>(fill.ns);
+            for (int m = 0; m < fill.ns; m++) {
+                int j = fill.sBuyer[m]; double net = r.buyer[j] - kernel.phi * kernel.fc[j], mu = kernel.slope(r, j);
+                double join = r.tonnes[j] > 0 ? fill.sell.joinAt(m) : x + Math.max(0, low - net) * mu;
+                current.add(new Sink(r.supplier[j] + 1, j + 1, sigma * net, sigma * kernel.phi * kernel.fc[j], sigma * r.buyer[j],
+                        mu * perMonth / sigma, fill.sell.cap[m] * perMonth, join * perMonth, worldUse > 0 ? join / worldUse : Double.NaN));
+            }
+            current.sort(Comparator.comparingDouble(Sink::netback).reversed().thenComparingInt(Sink::buyer));
+            return List.copyOf(current);
+        }
+
+        /** Relative value still available from reallocating this sale to a better current buyer; zero on the straight primitive. */
+        public double routingResidualAt(double exportUnitsMonth) {
+            double x = tonnes(exportUnitsMonth); SaleReply r = fill.response(x);
+            return r == null ? 0 : fill.kernel.routingResidual(fill, r, x);
+        }
+
+        /** Accepted route updates in this immutable response, for the harness's convergence diagnostics. */
+        int routingPassesAt(double exportUnitsMonth) { SaleReply r = fill.response(tonnes(exportUnitsMonth)); return r == null ? 0 : r.routingPasses; }
+        /** Whether both independently checked routing directions failed to improve the complementarity residual. */
+        boolean routingStalledAt(double exportUnitsMonth) { SaleReply r = fill.response(tonnes(exportUnitsMonth)); return r != null && r.routingStalled; }
 
         /** Who takes this month's exports, game units by nation (index nation - 1): exactly allocate()'s exportUnitsTo. */
         public double[] buyersAt(double exportUnitsMonth) { return fill.buyers(good, unitsPerTonne, n, exportUnitsMonth); }
@@ -1843,19 +2128,27 @@ public final class WorldMarket {
         /** Who sells this month's imports, game units by nation (index nation - 1): exactly allocate()'s importUnitsFrom. */
         public double[] sellersAt(double importUnitsMonth) { return fill.sellers(good, unitsPerTonne, n, importUnitsMonth); }
 
-        /** How many sinks take at a volume of exports: the first ones in join order whose netback is above the level (the same test buyersAt makes). */
+        /** How many actual routed buyers take a positive quantity at this sale. */
         public int buyersTaking(double exportUnitsMonth) {
             double x = tonnes(exportUnitsMonth);
             if (!good.exportable() || !(x > 0) || fill.ns == 0) return 0;
-            double lam = fill.sell.level(x);
-            int k = 0;
-            while (k < fill.ns && fill.sell.net[k] > lam) k++;
-            return k;
+            int taking = 0;
+            for (double q : fill.saleTonnes(x)) if (q > 0) taking++;
+            return taking;
         }
 
-        /** The level every taking buyer nets at this volume of exports, and the buyer that joined last (what sets the floor). */
+        /** The actual weighted netback and the weakest served buyer's current supplier; January's best buyer when no units are sold. */
         public Level levelAt(double exportUnitsMonth) {
             if (!good.exportable() || fill.ns == 0) return new Level(Double.NaN, 0, 0, 0);
+            SaleReply r = fill.response(tonnes(exportUnitsMonth));
+            if (r != null) {
+                int weakest = -1; double low = Double.POSITIVE_INFINITY;
+                for (int j = 0; j < n; j++) if (r.tonnes[j] > 0) {
+                    double quote = r.buyer[j] - fill.kernel.phi * fill.kernel.fc[j];
+                    if (quote < low) { low = quote; weakest = j; }
+                }
+                return new Level(sigma * r.floor, weakest + 1, r.supplier[weakest] + 1, buyersTaking(exportUnitsMonth));
+            }
             int taking = buyersTaking(exportUnitsMonth), k = Math.max(0, taking - 1);
             return new Level(netAt(exportUnitsMonth), fill.sBuyer[k] + 1, fill.sNation[k] + 1, taking);
         }
@@ -1870,8 +2163,13 @@ public final class WorldMarket {
             return new Level(sigma * -lam, fill.bNation[k] + 1, fill.bNation[k] + 1, taking);
         }
 
-        /** The next k buyers not yet taking at this volume of exports, in the order they join, each with the volume (and share of the world's use) it joins at. */
+        /** Up to k absent buyers by current netback; coupled join volumes forecast the current local tangent, rather than January's old supplier. */
         public List<Sink> nextBuyers(double exportUnitsMonth, int k) {
+            if (fill.response(tonnes(exportUnitsMonth)) != null) {
+                double[] q = buyersAt(exportUnitsMonth); List<Sink> next = new ArrayList<>();
+                for (Sink s : sinksAt(exportUnitsMonth)) if (q[s.buyer - 1] == 0 && next.size() < Math.max(0, k)) next.add(s);
+                return List.copyOf(next);
+            }
             int from = buyersTaking(exportUnitsMonth);
             return sinks.subList(Math.min(from, sinks.size()), Math.min(sinks.size(), from + Math.max(0, k)));
         }
@@ -2161,6 +2459,17 @@ public final class WorldMarket {
             Fill f = fill(gi, met[gi], demand[gi], supply[gi]);
             // the nations' buyers meet the nations' prices: a held good's view is the city's alone
             f.nationsBuyer = met[gi] == price[gi] ? f.buyerPrice : fill(gi, price[gi], demand[gi], supply[gi]).buyerPrice;
+            Traded t = base.traded[gi];
+            if (t.sellerValues) {
+                double[] start = Arrays.copyOfRange(phat, gi * n, (gi + 1) * n), supplied = null;
+                double scale = lambda[gi];
+                if (base.chain.made(gi)) {
+                    supplied = new double[n]; scale = 1;
+                    for (int i : t.makers) supplied[i] = supply[gi][i] / (t.s0[i] * exp(SUPPLY_ELASTICITY * log(start[i])));
+                }
+                f.kernel = new SaleKernel(t, Double.isNaN(t.phi) ? PHI_FALLBACK : t.phi, scale, gHat, supplied, start,
+                        demand[gi], elastic[gi], legs, f.buyerPrice);
+            }
             fills[gi] = f;
         }
         // THE CURVES, from the fills just made: each is immutable (a fill and its levels are never written after fill() returns), and the array is
@@ -2540,6 +2849,20 @@ public final class WorldMarket {
     double[][] sellers(int gi, double x) {
         refill();
         Fill f = fills[gi];
+        SaleReply r = f.response(x);
+        if (r == null) return linearSellers(gi, x);
+        List<double[]> rows = new ArrayList<>();
+        for (int k = 0; k < f.ns; k++) {
+            int j = f.sBuyer[k];
+            if (r.tonnes[j] > 0) rows.add(new double[]{j + 1, r.tonnes[j], f.sell.net[k], r.floor, r.supplier[j] + 1});
+        }
+        return rows.toArray(double[][]::new);
+    }
+
+    /** The straight tangent alone, retained as an independently inspectable water-filling primitive. */
+    double[][] linearSellers(int gi, double x) {
+        refill();
+        Fill f = fills[gi];
         if (f.ns == 0) return new double[0][];
         double lam = f.sell.level(x);
         int last = 0;
@@ -2610,12 +2933,8 @@ public final class WorldMarket {
         refill();
         Fill f = fills[gi];
         if (f.ns == 0) return Double.NaN;
-        double lam = f.sell.level(x), num = 0, den = 0;
-        for (int k = 0; k < f.ns && (k == 0 || f.sell.net[k] > lam); k++) {
-            double q = f.sell.take(k, lam);
-            num += q * f.buyerPrice[f.sBuyer[k]];
-            den += q;
-        }
+        double num = 0, den = 0; double[] q = f.saleTonnes(x);
+        for (int j = 0; j < n; j++) { num += q[j] > 0 ? q[j] * f.buyerPrice[j] : 0; den += q[j]; }
         return den > 0 ? num / den : f.buyerPrice[f.sBuyer[0]];
     }
 
@@ -2631,20 +2950,25 @@ public final class WorldMarket {
      * The check's re-solve of the month's step: the fill at x tonnes a year sold, then the nations' solve again with the tonnes the fill delivers
      * taken out of their buyers' demand (their spending on the nations' goods P-hat (gHat P-hat^-ED - q / D0), floored above 0), the supply scale
      * held and the level free (the world's answer), and the city's realised netback, the buyers' new landed prices less the city's freight to them,
-     * weighted by the tonnes. step is the model's floor for x, the band's (the fill less x over the world's slope, clamped at 0).
+     * weighted by the tonnes. step is the model's floor for x, with the coupled response (or the legacy tangent) clamped at zero.
      */
     Resolved resolve(int gi, double x) {
+        return resolve(gi, x, false);
+    }
+
+    /** Independently deliver and re-solve the original production tangent's actual allocation. */
+    Resolved resolveStraight(int gi, double x) { return resolve(gi, x, true); }
+
+    private Resolved resolve(int gi, double x, boolean straight) {
         refill();
         Traded t = base.traded[gi];
         Fill f = fills[gi];
         double phi = Double.isNaN(t.phi) ? PHI_FALLBACK : t.phi;
-        double lam = f.sell.level(x);
-        double step = Math.max(0, lam - x / f.slope);
-        double[] carve = new double[n], q = new double[n];
+        double step = (straight ? f.linearModel(x, 0) : f.model(x, 0))[0];
+        double[] carve = new double[n], q = straight ? f.linearTonnes(x) : f.saleTonnes(x);
         double served = 0, priceNum = 0, priceDen = 0;
-        for (int k = 0; k < f.ns && (k == 0 || f.sell.net[k] > lam); k++) {
+        for (int k = 0; k < f.ns; k++) {
             int j = f.sBuyer[k];
-            q[j] = f.sell.take(k, lam);
             carve[j] = q[j] / t.d0[j];
             if (q[j] > 0) {
                 served++;
@@ -2671,11 +2995,10 @@ public final class WorldMarket {
         double[] fc = legs.fc(), fp = legs.fp();
         double[] b = new double[n];
         Arrays.fill(b, Double.POSITIVE_INFINITY);
-        int[] supplier = new int[n];
         for (int k : t.makers) {
             for (int j : t.users) {
                 double c = p[k] + phi * fp[k * n + j];
-                if (c < b[j]) { b[j] = c; supplier[j] = k + 1; }
+                if (c < b[j]) b[j] = c;
             }
         }
         double num = 0, den = 0;
@@ -2684,7 +3007,7 @@ public final class WorldMarket {
             num += q[j] * (b[j] - phi * fc[j]);
             den += q[j];
         }
-        return new Resolved(step, den > 0 ? num / den : Double.NaN, priceDen > 0 ? priceNum / priceDen : f.buyerPrice[f.sBuyer[0]], (int) served, sweeps, supplier[f.sBuyer[0]]);
+        return new Resolved(step, den > 0 ? num / den : Double.NaN, priceDen > 0 ? priceNum / priceDen : f.buyerPrice[f.sBuyer[0]], (int) served, sweeps);
     }
 
     /* =====================================================================

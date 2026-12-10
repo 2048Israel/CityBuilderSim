@@ -313,7 +313,7 @@ public class PartnersCheck {
         assertTrue("fixture: a city of " + MONTHS + " months has a world market, solved, and a record of its trade by partner", market != null && trade != null && market.solvedYear() > 0);
         if (market == null || trade == null) return;
         Tally floors = new Tally(), ceilings = new Tally(), buyers = new Tally(), sellers = new Tally(), taking = new Tally(), joins = new Tally(), next = new Tally(),
-                net = new Tally(), world = new Tally(), grid = new Tally(), summed = new Tally(), bands = new Tally();
+                net = new Tally(), world = new Tally(), sources = new Tally(), composition = new Tally(), grid = new Tally(), summed = new Tally(), bands = new Tally();
         int goods = 0, tradedGoods = 0, several = 0, withGrid = 0, gridPoints = 0, noCurve = 0;
         for (Good g : Good.values()) {
             WorldMarket.Curve c = market.curve(g);
@@ -339,32 +339,52 @@ public class PartnersCheck {
                 WorldMarket.Curve.Level level = c.levelAt(x);
                 int takes = c.buyersTaking(x);
                 if (g.exportable() && !c.sinks().isEmpty()) {
-                    boolean ok = takes == level.taking() && takes <= c.sinks().size();
-                    for (int k = 0; k < c.sinks().size() && ok; k++) {
-                        double netback = c.sinks().get(k).netback();
-                        double slack = 1e-12 * Math.max(1, Math.abs(netback));
-                        // a sink taking nets at least the level; one not taking is not above it (at 0 nobody is taking and the level is the first's)
-                        ok = k < takes ? netback - level.level() >= -slack : netback <= level.level() + slack;
-                    }
-                    int tk = takes;
-                    taking.see(ok, () -> g + " at " + x + ": " + tk + " taking at level " + level.level());
-                    if (takes >= 2) several++;
-                    if (x > 0 && !(level.level() == Double.NEGATIVE_INFINITY)) {
-                        double sum = 0;
-                        for (double u : c.buyersAt(x)) sum += u;
-                        double total = sum;
-                        summed.see(Math.abs(total - x) <= 1e-9 * x, () -> g + " buyers add to " + total + " for " + x);
-                    }
-                    // the buyer that sets the floor is a sink of the curve, the last one taking
-                    if (takes > 0) {
-                        WorldMarket.Curve.Sink last = c.sinks().get(takes - 1);
-                        taking.see(level.nation() == last.buyer() && level.supplier() == last.supplier(), () -> g + " the level's nation " + level.nation() + " against the last sink's " + last.buyer());
-                    }
-                    // the next buyers all join beyond this volume and none is taking
-                    List<WorldMarket.Curve.Sink> upcoming = c.nextBuyers(x, 3);
-                    boolean after = upcoming.size() == Math.min(3, c.sinks().size() - takes);
                     double[] by = c.buyersAt(x);
-                    for (WorldMarket.Curve.Sink s : upcoming) after &= s.joinsAtUnits() >= x * (1 - 1e-9) && by[s.buyer() - 1] == 0;
+                    List<WorldMarket.Curve.Sink> current = c.sinksAt(x);
+                    int count = 0; double total = 0, value = 0, before = 0, low = Double.POSITIVE_INFINITY;
+                    int weakest = 0, supplier = 0;
+                    boolean[] seen = new boolean[by.length]; boolean ordered = true; double previous = Double.POSITIVE_INFINITY;
+                    for (WorldMarket.Curve.Sink sink : current) {
+                        int j = sink.buyer() - 1;
+                        ordered &= !seen[j] && sink.netback() <= previous;
+                        seen[j] = true; previous = sink.netback();
+                        double minimum = Double.POSITIVE_INFINITY;
+                        for (WorldMarket.Curve.Seller maker : c.sellers()) {
+                            double offer = c.sourceQuoteAt(x, maker.nation(), sink.buyer());
+                            if (Double.isFinite(offer)) minimum = Math.min(minimum, offer);
+                        }
+                        if (Double.isFinite(minimum)) {
+                            double binding = c.sourceQuoteAt(x, sink.supplier(), sink.buyer());
+                            sources.see(Math.abs(minimum - sink.buyerPrice()) <= 1e-9 * Math.max(1, Math.abs(minimum))
+                                    && Math.abs(binding - minimum) <= 1e-9 * Math.max(1, Math.abs(minimum))
+                                    && same(sink.netback(), sink.buyerPrice() - sink.freight()),
+                                    () -> g + " buyer " + sink.buyer() + " at " + x + " source " + sink.supplier() + " quote " + sink.buyerPrice());
+                        }
+                        if (by[j] > 0) {
+                            count++; total += by[j]; value += by[j] * sink.netback();
+                            for (WorldMarket.Curve.Sink january : c.sinks()) if (january.buyer() == sink.buyer()) before += by[j] * january.netback();
+                            if (sink.netback() < low) {low = sink.netback(); weakest = sink.buyer(); supplier = sink.supplier();}
+                        }
+                    }
+                    for (int j = 0; j < by.length; j++) ordered &= by[j] == 0 || seen[j];
+                    int actual = count;
+                    taking.see(ordered && takes == count && takes == level.taking(), () -> g + " at " + x + ": " + takes + " reported, " + actual + " actual routed buyers");
+                    if (takes >= 2) several++;
+                    if (x > 0) {
+                        double sum = total;
+                        summed.see(Math.abs(sum - x) <= 1e-9 * x, () -> g + " buyers add to " + sum + " for " + x);
+                    }
+                    if (x > 0 && x <= c.saleCapacityUnits()) {
+                        double actualQuote = value / total, januaryQuote = before / total;
+                        boolean binds = level.nation() == weakest && level.supplier() == supplier;
+                        composition.see(binds && c.routingResidualAt(x) <= WorldMarket.SALE_ROUTE_TOL && same(level.level(), actualQuote) && same(c.netAt(x), januaryQuote)
+                                && same(c.floorAt(x,m), Math.max(0,c.netAt(x)-c.worldAnswerAt(x,m))),
+                                () -> g + " at " + x + " actual basket/source/quote " + level + " basket quote " + actualQuote);
+                    }
+                    List<WorldMarket.Curve.Sink> upcoming = c.nextBuyers(x, 3), expected = new ArrayList<>();
+                    for (WorldMarket.Curve.Sink sink : current) if (by[sink.buyer()-1] == 0 && expected.size() < 3) expected.add(sink);
+                    boolean after = upcoming.equals(expected);
+                    for (WorldMarket.Curve.Sink sink : upcoming) after &= sink.joinsAtUnits() >= x * (1 - 1e-9) && by[sink.buyer()-1] == 0;
                     boolean fine = after;
                     next.see(fine, () -> g + " the next buyers after " + x + ": " + upcoming);
                     // the month's line never rises with the volume (the volumes asked of are not in order: take the sale side's own, ascending)
@@ -389,7 +409,7 @@ public class PartnersCheck {
             double prevNet = Double.NaN;
             boolean falls = true;
             for (int k = 0; k < 24; k++) {
-                double nowNet = c.netAt(use * 1e-6 * Math.pow(10, 6.5 * k / 23));
+                double nowNet = c.linearNetAt(use * 1e-6 * Math.pow(10, 6.5 * k / 23));
                 if (Double.isNaN(nowNet)) continue;
                 if (!Double.isNaN(prevNet) && nowNet > prevNet) falls = false;
                 prevNet = nowNet;
@@ -422,12 +442,14 @@ public class PartnersCheck {
         tally("ceilingAt equals band()'s ceiling to the bit, likewise", ceilings);
         tally("buyersAt equals allocate()'s exports by nation to the bit", buyers);
         tally("sellersAt equals allocate()'s imports by nation to the bit", sellers);
-        tally("the buyers taking are the sinks above the level, each netting at least it, and the sellers likewise; the level's nation is the last one taking", taking);
+        tally("the sale count includes every actual routed buyer, ordered by current quote, and the purchase level binds its sellers", taking);
+        tally("current buyer quotes bind the cheapest actual supplier and subtract the actual route freight", sources);
+        tally("the actual routed basket binds its January value, coupled quote, response decomposition and weakest source", composition);
         assertTrue("...with several buyers taking at some volume, so the order is tested", several > 0);
         tally("the buyers added up are the volume sold (past the sinks' caps they are scaled up to it)", summed);
         tally("the joins ascend as the sinks' netbacks fall and the sellers' landed costs rise", joins);
-        tally("the next buyers all join beyond the volume, none is taking, and there are as many as are left up to three", next);
-        tally("the month's line never rises with the volume", net);
+        tally("the next buyers are exactly the best absent current quotes, with local tangent joins at or beyond the current sale", next);
+        tally("the independent January straight-tangent line never rises with the volume", net);
         tally("the grid is ascending shares up to the level's end, its lines the curve's own at the same volume", grid);
         assertTrue("grids were drawn: " + withGrid, withGrid > 0);
         tally("the world's line is never above the month's (nothing below nothing)", world);
