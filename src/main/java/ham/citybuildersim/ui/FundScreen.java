@@ -3242,7 +3242,7 @@ final class FundScreen {
     /** The month's sale of a kind: what the bank offered, what the fund took at what price per 100, and what went abroad. */
     static String loansSale(Game g, FundView.PackageKind k) {
         if (!(k.offered() > 0)) return "The bank offered none this month";
-        String fund = k.fundBought() > 0 ? "the fund bought " + d(g, k.fundBought()) + " at " + price(g, true, k.fundPrice()) : "the fund bought none";
+        String fund = k.fundBought() > 0 ? "the fund bought " + d(g, k.fundBought()) + " at " + price(g, true, k.fundPrice() / 100) : "the fund bought none";
         return "The bank offered " + d(g, k.offered()) + ": " + fund + ", abroad " + d(g, k.abroadBought());
     }
 

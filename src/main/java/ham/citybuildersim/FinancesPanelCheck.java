@@ -1584,10 +1584,10 @@ public class FinancesPanelCheck {
             boolean sold = k.offered() > 0;
             boolean says = row.contains(sale) && (sold
                     ? sale.contains(Money.money(k.offered())) && sale.contains(Money.money(k.abroadBought()))
-                            && (k.fundBought() > 0 ? sale.contains(Money.money(k.fundBought())) && sale.contains(String.format(java.util.Locale.ROOT, "%.2f", k.fundPrice())) : sale.contains("none"))
+                            && (k.fundBought() > 0 ? sale.contains(Money.money(k.fundBought())) && sale.contains(String.format("%.2f", k.fundPrice())) : sale.contains("none"))
                     : !sale.contains(Money.money(k.abroadBought())) && !sale.contains("fund bought"));
             check(name + ": the row says the month's sale, " + (sold ? "offered " + Money.money(k.offered()) + ", the fund " + (k.fundBought() > 0 ? "bought " + Money.money(k.fundBought())
-                    + " at " + String.format(java.util.Locale.ROOT, "%.2f", k.fundPrice()) : "bought none") + ", abroad " + Money.money(k.abroadBought()) : "none offered") + state + form, says, sale);
+                    + " at " + String.format("%.2f", k.fundPrice()) : "bought none") + ", abroad " + Money.money(k.abroadBought()) : "none offered") + state + form, says, sale);
             double order = k.order();
             check(name + ": " + (order > 0 ? "the fund's order of " + Money.money(order) + " is written, with its Cancel" : "no order is written") + state + form,
                     order > 0 ? row.contains(wordOf("loansOrder", g, order)) && row.stream().anyMatch(w -> w.startsWith("Cancel")) : !ordered(row), row.toString());
