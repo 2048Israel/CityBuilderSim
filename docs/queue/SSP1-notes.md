@@ -74,3 +74,201 @@ copied home and read (`target/ssp1/`, scratch).
   27,809 at 924, 64,817 at 1124 and 143,312 at 1224, holding 864 homes between them; 127,622 of them hold under a
   thousandth of a home. A cohort leaves the map only when its homes are exactly 0 (`removeIf(!(homes > 0) && ...)`),
   and its key carries its ask, so each markdown step can split a row. WASTE, superlinear: see below.
+
+## Step 3: the home market's rows, bounded by their sellers (`HomeMarket.boundRows`)
+
+- **Why the rows grew.** Rows meet only at one ask (RES5). The markdown moves a seller's rows down the grid in step,
+  JOIN_STEPS + 1 points apart at least, and a lot's sale takes a share of every row in it, so a row reaches 0 homes
+  never and the tick only after hundreds of months. A seller held one row for each spell of its homes unsold, and a
+  city's sellers kept adding them: superlinear in the city's age, not its homes (864 homes in 143,312 rows).
+- **The mend.** After the month's markdown and the keying (`rekey()`), a seller's rows of a class (kind, cell, class,
+  insurance) past `SELLER_ROWS` meet: the row of the fewest homes joins the row asking nearest it, at that row's ask.
+  The value its homes gained or lost there is booked as `merged()` books every meeting (a gain as `COHORT_VALUE_IN`, a
+  cut as `MARKDOWN_COHORTS`), then `absorb()` moves every total to the bit. Exits (Real Estate's own rows) are not
+  bounded: one seller, 57 rows at month 1224.
+- **Why 8.** The month costs the same at 4, 8 and 16 (KeptCheck's city, laptop, month 1224: 203, 223 and 218 ms a
+  month; main 491), so the bound is chosen by what a row means: at a steady quote a seller adds a row every
+  JOIN_STEPS + 1 = 3 months, so 8 rows keep two years of its unsold homes each at its own ask (RES5Check 19's 24 steady
+  months reach exactly 8) before any meet. Rows at month 1224: 1,994 (4), 10,502 (8), 11,146 (16), 143,312 (main).
+- **The month after it** (KeptCheck's city, laptop, `SspMonth`): 236 ms at month 1224 (main 534), 231.6 s for the
+  1,224 months (main 280.8 s); the city at 1224 holds 8,433 people (main 7,084): the trace moves.
+- **RES5Check 19 restated** (the orchestrator's call, 12-09, by the check-reality rule; the stranger's review judges
+  it). The law is unchanged: every intake enters at one point of the grid, joining a row at most JOIN_STEPS under its
+  own or a row of its own, every row is where the rule puts its intakes, every month, and no ask rises. Past
+  SELLER_ROWS a leaver's row of its own is met as the bound says, the check finding which (the fewest, any of equal
+  homes; the nearest, any as near) and following the met intakes at their meeting's ask from then; the schedule
+  (never over it, nor JOIN_STEPS + 1 markdowns under) holds for every intake never met. In the fixture the leaver
+  reaches 8 rows at month 24 and the bound meets a row 96 times in the 120 months; 24 leaver intakes and 27 months of
+  an exit's are never met. (A larger title gift, to run the exit all 120 months, takes the homes the exit sells:
+  `HomeMarket.exit` puts up Real Estate's own.)
+- **RES5Check 23 new**: an estate's homes of one cell and class taken in 9 times, 5% dearer each, the first the
+  fewest: the bound meets it with the row over it (value put up, no markdown, to 1e-12), then a tenth, dearest and
+  fewest, meets the row under it (a markdown, nothing put up); homes, basis, balance, every loan total and the RES5
+  value identity kept; every ask on the grid; another cell's three rows untouched.
+- **Red by mutation**: `boundRows()` not called: 19's fixture and bound lines and 8 of 23's lines red, 19's original
+  law lines green (the law itself is unchanged); the first `merged()` booking dropped: 23's bookings and the value
+  identity red (4 lines).
+
+## Step 4: the month after the bound, and two lookups mended
+
+- **By phase** (JFR, KeptCheck's city on the laptop, months 19 to 1,224, 12,494 samples; driver `SspMonth`): the
+  demographics 23.8% (`carryTheFlows` 10.3%, half of it the housing census's projection, a quote by design), the home
+  market 20.5% (`householdBuyers` 9.1, `intakeDefaults` 4.1, `markAsksDown` 2.8, `closeMonth` 2.2), the households'
+  accounts 15.0%, private investment 9.9%, the bond market 6.1%. By age: 197 ms a month to month 124, 238 to 724
+  (16,198 people), 264 to 1,224 (8,528). The month follows the city's size now, not its age.
+- **Waste mended, no figure moved** (the eight default traces compared below):
+  - `HousingMarket.rentFor` scanned every lease for every cell, three or four times a month: cells times leases,
+    4.5% of the month. It reads an index of the lease list now, built once per list (a list is never changed in
+    place), the same bills summed in the same order.
+  - `HomeMarket.askAt` worked out `StrictMath.pow` for every grid point `gridFloor()` walks: 2.2%. The points are
+    held for a tick and markdown now, each the same expression's value.
+- **The traces**: LongPlaytest's 2,400 months with `-Dplaytest.trace`, the bound alone against the bound and the two
+  lookups, both on the laptop (12-10): all eight CSVs (bank, bonds, borrow, build, house, labour, month, pop)
+  byte-identical.
+- **Real content, left**: `BondFaces` lookups (4.9%), a binary search for each holding a household reads, growing
+  with the bonds held times the cells; the housing census's projection.
+
+## Step 5: the quiet box, main 0.9.310's whole suite (12-10, 04:01-05:12 UTC)
+
+`AllChecks` on main 00f7c366a in a scratch clone on the gate box, nothing else running: 319 harnesses (the nightly 15
+with them) in 4,236 s; the harnesses' own seconds sum to 12,135 s (38.0 a harness), their JVMs' CPU to 23,784 s
+(a sampler reading `/proc` every 2 s; a JVM a harness starts counts as the harness's). The gate's set, the nightly
+15 left out: 304 harnesses, 9,784 s summed (32.2 a harness), the longest PanelPagesCheck's 818 s.
+
+- **The box is two-thirds idle.** vmstat every 5 s: user and system CPU 38% on average, 80% or more in 10% of the
+  samples, under 50% in 70%. `AllChecks`' CPU guard held a start 122 times (82-92% for a moment, a JVM's
+  start compiling). The pool is 3 (`PARALLEL`, no `-Dcbs.parallel` on the box).
+- **The display harnesses wait.** 55 harnesses used under one CPU over their wall: 4,500 s of wall, 1,833 s of
+  it on no CPU at all. PanelPagesCheck 818 s wall and 325 s CPU, UiSteadyCheck 524 and 224, FinancesPanelCheck 393
+  and 227, ConstructionPageCheck 200 and 122, FrameCheck 160 and 85, NeedsBarCheck 99 and 45. Their benches sleep a
+  fixed time on every page: `SteadyBench.ARRIVE_MS` 1,500 ms an opening, `PagePictures.SETTLE_MS` 400 ms a page and
+  `MAP_SETTLE_MS` 4,000 a map page, `FrameBench.ARRIVE_MS` 600.
+- **JVMs started for one harness**: PriceLevelCheck starts 42 of its own (a price-level door read once a JVM), 222 s
+  of wall and 1,091 s of CPU; CopperRefiningCheck a LongPlaytest (nightly).
+- **The table**, every harness's wall, CPU and where its CPU went: `docs/queue/SSP1-table.md`.
+- **Where the CPU went** (JFR on every harness, each harness's CPU shared out by its samples): playing model months
+  69% (16,456 s), the rest of the model 8%, founding cities 7%, Prism's drawing 5%, JavaFX layout 4%, the
+  interface's own code 4%, saves 2%, the map's canvas 2%. The gate's set: 12,738 s of CPU in months, spread over a
+  long tail of fixture cities (PriceLevelCheck 933 s in its 42 JVMs, CentralBankCheck 911, LongPlaytest 505,
+  SlopeCheck 382, ChainPictureCheck 326, SectorPictureCheck 316, MonetaryCheck 240, ReloadCheck 199...).
+- **What the waiting harnesses wait on** (JFR's sleeps and parks of the harness's own thread): `FrameBench.act`'s
+  `Thread.sleep(ARRIVE_MS)`, 600 ms after every press, is 626 s of PanelPagesCheck, 304 of FinancesPanelCheck, 280
+  of DrawnEdgeCheck, 169 of PolicyPagesCheck, 151 of ConstructionPageCheck, 112 of FrameCheck, 92 of AlertsCheck,
+  77 of NeedsBarCheck: 1,900 s over the suite. `FrameBench.settle`'s three 40 ms sleeps a press 400 s more;
+  `SteadyBench.open`'s 1,500 ms an opening 315 s and its settle 129; BorrowBench 166, OpeningBench 110, MapBench 101,
+  PolicyBench 59. About 3,000 s of the gate's 9,784 are a bench asleep.
+
+## Step 6: the month's cost, the gate's benchmark (`LongPlaytest`, months 2,000-2,400, the model thread's CPU)
+
+- **The box's noise** (the batch at dbc6b3f9d, 12-10): three at once 184.8, 183.8 and 183.6 ms a month (0.7% apart),
+  alone 168.8. Load alone moves the figure 9%: the cores' clock and caches, not the game.
+- **Main against the batch** (both at once, the same load): main 0.9.310 138.9 ms a month, its city at month 2,405
+  3,854,192 people, 1,582 home-market rows; the batch with the rent index and the held asks 165.5 ms, 4,429,078
+  people, 1,310 rows. LongPlaytest's city never ran away (main's 1,582 rows against KeptCheck's city's 143,312): the
+  bound moves its path instead, 15% more people at 2,405 for 19% more month.
+- **The yardstick** (`LongPlaytest.yardstick`, the batch with the lookups, 12-10 05:20-05:40 UTC): a fixed piece of
+  the month's kind of work (a hash map of boxed keys, an int array read at random past the caches, powers and
+  logarithms), timed by the same thread clock every 20th month of the window, its JIT warmed by five untimed before.
+  Three at once: 174.9, 171.0 and 172.1 ms a month, 30.90, 30.25 and 30.68 yardsticks; alone: 160.2 ms, 31.60
+  yardsticks. Load moved the ms 7.8% and the yardsticks 3.1% (the other way: the yardstick, all memory, slows a
+  little more than the month). So the gate records both and judges the yardsticks (`tools/cost.sh`), margin 5%:
+  past the 3% the load makes, under the 9% the ms alone would need. The ledger is the box's alone: a laptop's
+  yardsticks are not the box's.
+
+## Step 7: the box's pool at 5 (the orchestrator's yes, 12-10 01:45, on three conditions)
+
+`AllChecks.BOX_PARALLEL` = 5 wherever `tools/gate-box.sh` sets `CBS_GATE_ON_BOX` (its gates, nightlies and the
+builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback passes 1), the laptop keeps
+`PARALLEL` 3, and `parallel()`'s cap of half the cores (8 on the box) stands.
+
+1. **The timing harnesses do not judge under the pool's load.** A gate's suite runs timing soft
+   (`batch-check.sh`: `-Dcbs.timing=soft` on every run but `--timing`, "GR1: only --timing judges speed"): a timing
+   assertion past its margin prints `SOFT, not counted` and fails nothing. The hard run, `--timing` (the nightly's on
+   main), sets `parallel()` to 1 (`timingOnly`, and `!Timing.soft()`): one at a time, whatever the pool. No harness
+   times itself outside `Timing` (every `*Check` reading `nanoTime` or `currentTimeMillis` without `Timing.` read
+   for an assertion on it: none; they print their seconds). The month cost's own load is the yardstick's to cancel
+   (Step 6); at 5 it is measured in the dry run below.
+2. **The box's peak memory at 5**: (the dry run's, sampled every 5 s; to come).
+3. **The dry run at 5 carries main's reds and no new one**: (to come).
+
+## Step 8: the benches read a page once it is still (`ui/Arrival.java`)
+
+- **What it waits on.** After a press (`FrameBench.act`, `BorrowBench` through `FrameBench.arrive()`) or an opening
+  (`SteadyBench.open`), looks 40 ms apart until two in a row find: no animation playing (the toolkit's pulse
+  receivers: every Timeline and Transition while it plays), none of the interface's workers running (`city-map`,
+  `land-quote`, `land-drafts`, `founding-`, `globe-`, `rankings-`), the map's view lacking nothing
+  (`MapView.viewSettled()`, MapWaitBench's and ReplayMoveProbe's wait; else its frame count unmoved), and the
+  window's nodes, their places, sizes, shows and words as they were. Else the old wait, `ARRIVE_MS` (600 a press,
+  1,500 an opening), so a page is read no sooner than it settled and never later than before. The benches' own
+  settle (their layout pulses) follows as it did.
+- **Measured on the laptop** (each wait counted by a scratch copy of the class; every run 0 FAIL and the same lines
+  as with the fixed wait, the world and the Earth named):
+
+  | harness | waits | ended still | at, on average | to the old wait | wall |
+  |---|---:|---:|---:|---:|---:|
+  | FrameCheck | 187 | 155 | 184 ms (of 600) | 32 | 120 s (box, main: 160) |
+  | UiSteadyCheck | 254 | 254 | 154 ms (of 1,500 or 600) | 0 | 250 s (box, main: 524) |
+  | BorrowScreenCheck | 114 | 105 | 143 ms (of 600) | 9 | 183 s (box, main: 225) |
+  | NeedsBarCheck | - | - | - | - | 55 s against 116 with the fixed wait, the same laptop |
+
+  The waits that run to the end are an animation still playing (a dial's arc, a fade), which the read would have
+  met at 600 ms as before. Left as they were: `OpeningBench` (150 ms), `MapBench` (its timed windows),
+  `PagePictures` (pictures, not the suite).
+
+## Step 9: one in, one out (`git diff --numstat origin/main`, the process files)
+
+Added 148 (tools/cost.sh 38, tools/cost-selftest.sh 51, ship.sh 16, the contract 15, AllChecks 10, CLAUDE.md 1,
+wait-selftest 2, wait.sh 15 of a rewritten block); removed 107: wait.sh's `--ship`/`--skip` mode (44 lines) and its
+self-test cases (46, and 2 in ship-selftest), unused since OB1 took it out of the orchestrator's day (11-21);
+batch-check.sh's `KNOWN_FROM`, set and never read (2); the contract's GF1-GR2 ungated merge (2) and
+`AllChecks.COMMIT_PCT`, gone since 0a54961df (contract 1). A subagent's survey found 118 candidate lines; the rest
+were the same rule said twice across contract.md, orchestrator.md and CLAUDE.md, left for the orchestrator's own
+pass (orchestrator.md is its), and the cloud workbench's JVM lock in batch-check.sh and ensemble.sh, which a cloud
+session may still take. 148 in, 107 out.
+
+## Step 10: the 4.6x a harness, source by source
+
+WG3 (11-21) to LP1 (12-09), on the box: summed harness seconds 1,869 to 11,752 (8.3 to 37.7 a harness, 4.5x), the
+wall 636 to 4,045 s at three at once throughout.
+
+1. **88 new harnesses, 7,591 s: real new checking, with waste inside.** Nearly all display harnesses (Step 1), whose
+   benches slept a fixed time on every page: about 2,200 s of main 0.9.310's gate set (FrameBench's 600 ms a press,
+   SteadyBench's 1,500 an opening), and FrameBench's settle about 400 more. WASTE, mended by Arrival (Step 8): the
+   waits end at 140-190 ms where the page is still. The rest is the interface drawn and laid out (render, layout,
+   canvas, the interface's code: 19% of the suite's CPU), proportional to the screens checked.
+2. **The month dearer with a city's age: superlinear WASTE, mended.** The home market's rows (Steps 2-3): KeptCheck's
+   city at month 1,224 534 ms a month, 236 with the bound; 143,312 rows for 864 homes, 10,502 with it. Every played
+   fixture paid it in proportion to its age; KeptCheck (1,195 s, 72% months) most.
+3. **Two lookups: WASTE, mended** (Step 4): rents by cell (4.5% of a month) and the asks' grid (2.2%).
+4. **Old harnesses grew 2,292 s: mostly real content.** Their fixtures play the month, and the month carries what
+   came since (sectors, banks, the bond market, the housing census): CentralBankCheck 316 to 708, LongPlaytest 148
+   to 326, SlopeCheck 60 to 268. What could be measured of it: the month by phase (Step 4) is spread across the
+   systems, no one of them superlinear once the rows are bounded; `BondFaces` (4.9%) grows with bonds held times
+   cells, real. WG3's month was not recorded, so how much of the 2,292 s is the month's own growth and how much
+   longer fixtures cannot be split; from SSP1 the ledger records it.
+5. **The box two-thirds idle: the run's wall, not its cost.** At three at once the quiet box averaged 38% busy
+   (Step 5); five at once (Step 7) takes the idle, and the cost a harness is unchanged by it.
+
+## The calls I made
+
+- The benchmark city is LongPlaytest's own (months 2,000 to 2,400 of its default run), not a saved player's city
+  (the requirement's "ideally ... the AP13 slot-6 copy"): it is in the tree, seeded, played by every gate already,
+  needs no save the box does not have, and its city is large (3.85 million people on main at 2,405). Its cost is
+  the model thread's CPU, not the wall, and it is judged in yardsticks (Step 6).
+- The margin is 5%, in yardsticks: the load moved them 3.1%, the ms 7.8%.
+- Seconds a harness is recorded and never judged by the gate: the box swings a harness -7% to +13% run to run,
+  and the pool's size moves the summed seconds too. The orchestrator's weekly trend reads it.
+- The bound is 8 (Step 3), the ensemble owed (the bound moves LongPlaytest's path: 3.85 to 4.43 million people).
+
+## For the manual (not this batch's to publish; for the next edition)
+
+- **The home market keeps a seller's homes in at most eight rows of a class.** Each month an unsold row's ask is
+  marked down, and rows meet only at one ask, so a seller with homes unsold for years held a row for every spell of
+  them: a played city reached 143,312 rows for 864 homes by month 1,224, and its month slowed fourfold with its age.
+  Since SSP1, past eight rows of one kind, cell, class and insurance, the seller's row of the fewest homes joins the
+  row asking nearest it, at that row's ask, and the value gained or lost there is booked as any meeting is. Eight
+  rows hold about two years of a seller's homes, each at its own ask, before any meet (`HomeMarket.SELLER_ROWS`).
+- **The game's speed is a rule.** Every full gate records the month's cost of one fixed city (LongPlaytest's months
+  2,000 to 2,400) and the suite's seconds a harness, in `docs/notes/cost.tsv`; a month dearer than main's by more
+  than 5%, in yardsticks, stops the gate unless the batch shows it is new simulation in proportion (Jerus, 12-09:
+  "a slower game is not allowed").
