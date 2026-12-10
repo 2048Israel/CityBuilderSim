@@ -847,6 +847,50 @@ full native Frame acceptance; Kept's raster and the other two findings stay
 open for their controls. Production Kept and the timed KeptBench lifecycle
 remain byte-identical to the source of the final hard box verdict.
 
+The independent turn-52 audit accounts for all 47 TSV rows: the 44 picked
+names plus CentralBank, YoungBank and BridgeMap selected by substring aliases.
+There are 43 zero exits and the four recorded nonzero harnesses, in 17,037
+seconds. KeptTiming is among the zero exits but explicitly skips soft timing;
+it supplies no hard timing record. Its separate box run's 34/34 hard verdict
+is the timing evidence. The corrected full Frame run reports 194 checks OK:
+its native word stays at y369.2 while scroll moves 14.8 to 110.8, at viewport
+986.4. Both the new fast run and full Frame report Stale 0 firm, 258 soft.
+
+MoneyPages' failed assertion is `Prism reports no renderer faults`, at its
+line 3782. The log has 157 NPE headers: 52 detailed null
+`D3DTextureResource.getResource` faults and 105 bare headers. The first fault
+is at line 2213 in native section 8, Open wide, before its stageless
+KeptBench section 7 (line 3646). Disposal assertions pass. This location
+does not establish who invalidated the resource or assign an outside cause.
+Sankey's failure at line 133 is exact ARGB equality across refund
+removed/re-added/removed: four attached graphics, zero detached, the same pane
+and signatures, but unequal pixels. The old fixture is identical on c73 and
+950; raw Kept.draw is also identical and uses no Places. The changed benchmark
+pulse remains a candidate effect, so source identity is no waiver. Neither
+failure has an accepted known-red row; both need native main controls.
+
+Start pristine main control A at 19:17:49 on December 10. Root reviews the
+unprivileged controller and its exact generation checks before release.
+Controller 37936 has native creation FILETIME 134414182691653568; the fresh
+committed reading is 60.5942%. Root exec session 84867 waits without an
+operator kill deadline. Bash 42292 and Maven 38040 are captured by retained
+handles. The clone is detached, clean c73b3ca551e4603fd40ac4ce4c951acd4c38f167,
+with no reused classes, running the original full
+`./batch-check.sh --here KeptCheck`. Original harness timeout remains 7200;
+the controller observes beyond its collective threshold rather than killing.
+The native JDK is 21.0.4; no Monocle or Prism order override is introduced.
+The existing `keptcheck.out` option writes the same compared ARGB arrays,
+without a second render, to the private directory
+`cl-KAN1-trace/target/KAN1-raster-main-A/runs/20261210-191751-331/argb-pairs`.
+Prism verbose output records the pipeline; it is not a raster explanation.
+This full main control is running, not a verdict. No other own model JVM
+starts beside it. Turn 53 traces the remaining two findings read-only.
+
+Merge origin/main 82c03fa7b while A runs. Its delta from c73 contains only
+QUEUE and the LN1 brief, no application, harness or build source. A stays
+sealed to c73; the earlier native before/after pictures and hard timing keep
+their recorded source references and remain applicable to this code.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
