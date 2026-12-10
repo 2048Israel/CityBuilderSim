@@ -94,20 +94,23 @@ of appreciation:
 
 Switzerland provides a particularly close check. SNB research finds that
 the headline current-account balance is largely insensitive to the real
-exchange rate, while appreciation reduces GDP and profits in exposed
+exchange rate at business-cycle frequency, while appreciation reduces GDP and profits in exposed
 industries. A persistent surplus plus damaged domestic production is
 therefore possible; zero current account is not an appropriate harness law.
 [SNB Working Paper 14/2022](https://www.snb.ch/en/publications/research/working-papers/2022/working_paper_2022_14).
 The franc also reflects relative inflation, interest and demand for safety.
 [SNB, the Swiss franc](https://www.snb.ch/en/snb-explained/swiss-franc).
 
-China's 2025 current-account surplus of US$734.9 billion accompanied a
+China's preliminary 2025 current-account surplus of US$734.9 billion accompanied a
 US$760.2 billion capital-and-financial-account deficit: money also went out.
 [SAFE, 2025 balance of payments](https://www.safe.gov.cn/en/2026/0213/2389.html).
+That release includes reserve assets and its stated errors and omissions;
+its financial-account total is not identical to the model's non-reserve
+capital flow.
 The IMF describes real depreciation alongside the widening surplus, weak
 domestic prices and capital outflows. This is evidence against automatically
 turning each year's gross export surplus into another year's appreciation.
-[IMF, China Article IV 2026](https://www.elibrary.imf.org/view/journals/002/2026/044/article-A001-en.xml).
+[IMF, China Article IV 2026, Appendix II](https://www.imf.org/en/publications/cr/issues/2026/02/17/peoples-republic-of-china-2025-article-iv-consultation-press-release-staff-report-and-574028).
 
 Norway invests petroleum receipts abroad through its fund; spending the
 receipts domestically creates different pressure on the krone and the real
@@ -118,7 +121,7 @@ Japan's overseas retained earnings appear in primary income and matching
 outward direct investment, helping explain how its current-account surplus
 can persist despite a weaker goods balance. That is the distinction already
 present in the model's paired business-interest/reinvestment lines.
-[Bank of Japan, 7 November 2026 address](https://www.boj.or.jp/en/about/press/koen_2026/ko261107a.htm).
+[Bank of Japan, address delivered 6 November and published 7 November 2026](https://www.boj.or.jp/en/about/press/koen_2026/ko261107a.htm).
 
 These cases do not identify a universal exchange-rate coefficient. They
 support the narrower choice: keep real price and profit responses, include
@@ -132,3 +135,38 @@ The candidate is the smallest change: retain the existing balance level and
 its adjustment speed, remove its ±.20 clamp, and retire `BALANCE_CAP`'s code,
 comments and harness assumptions. No new trading mechanism, portfolio rule
 or player lever is part of that candidate.
+
+Expected implementation area: `ForeignAccounts.balanceTarget()`, the float's
+banner/dial prose, and `ExchangeRateCheck.theBalanceAndTheCover()`; follow
+references to `BALANCE_CAP` rather than the old study's line numbers. Keep
+`ui/TradeScreen`'s `BALANCE_INFO` and its general float explanation in scope
+for wording only: both currently promise the 20% limit. No screen redesign.
+Keep
+the existing `BALANCE_WEIGHT` and `MARKET_SPEED`. No save-array change is
+needed: `balanceReached` remains the same log-level stock, already saved;
+no existing value is reinterpreted. Confirm this against the source when
+building, under the standing old-saves rule.
+
+The harness must cause both signs beyond the old plateau, with the market,
+world and real gap quiet and adequate cover. Assert a year's deficit and
+surplus produce `+BALANCE_WEIGHT` and `-BALANCE_WEIGHT`, including the
+existing first-month `MARKET_SPEED` response. Prove continuity across the
+former boundary, and linear scaling of the target rather than a second
+hidden saturation. Run a constant 60%-of-GDP surplus for 2,400 months:
+after settling, another year must not add another year's appreciation.
+Reverse the balance and assert the level follows it, and retain the no-GDP,
+no-trade gate, rate guards, move attribution, regime, redenomination and
+save/reload checks. A current-account surplus offset by an equal financial
+outflow must leave the balance target at zero.
+
+Check `ExchangeRateCheck`, `ForeignCheck`, the regime/intervention checks
+picked by the final diff, `SaveFileCheck`/`ReloadCheck` as selected, and
+`LongPlaytest`; the pick decides the full suite. This changes the game's
+money rule, so **XC1's implementation requires a stranger's review and the
+ensemble on the final model**, followed by the authorized dry run when the
+pick is ALL. XC1-S itself changes no model trace and needs neither.
+
+No conservation or save assertion may be weakened. Do not assert zero net
+exports, zero current account, equality of populations, or a maximum real
+currency premium as a substitute for the removed cap. The reference runs
+measure a small set of played cities, not every possible economy.

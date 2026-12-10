@@ -206,7 +206,7 @@ def report():
                     label = row['label']; totals[label] = totals.get(label,0)+float(row['amount'])
         print('AUDIT LINES last 12 months: largest foreign-linked and monetary/fund lines (local thousands)')
         selected = [(k,v) for k,v in totals.items() if any(s in k.lower() for s in
-            ('abroad','foreign','world','vault','remittance','sent','brought','fund transfer','hotmoney','carry','leftwith','arrivedwith'))]
+            ('abroad','foreign','world','export','import','vault','remittance','sent','brought','fund transfer','hotmoney','carry','leftwith','arrivedwith'))]
         for k,v in sorted(selected, key=lambda kv: -abs(kv[1]))[:20]: print(f'{k}: {v:.9g}')
 
 if __name__ == '__main__':
