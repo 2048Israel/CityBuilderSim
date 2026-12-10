@@ -80,12 +80,12 @@ import java.util.function.Supplier;
  *  11. THE TIMINGS: the Base, the founding solve, a January, a month's bands.
  *  12. THE CHAIN HOLDS (full file; printed on the fixture): at the reference
  *      site and at a generated world's stand-in, every fifth January 1900-2200
- *      on the Historical path and on Random seeds 1, 5, 9 and 48213, rod stands
- *      on cathode (each good's floor over its literal export price, rod's over
- *      cathode's within ROD_ON_CATHODE of 1 every January), wire on rod and
- *      every works' feed over its sales on its literal (the median of all the
- *      Januaries within WIRE_ON_ROD_MEDIAN and WORKS_MEDIAN of 1: a single
- *      draw's January parts wider, printed with its path and year).
+ *      on the Historical path and on Random seeds 1, 5, 9 and 48213, halving
+ *      inputs with conversion and freight fixed lowers each uncharged recipe's
+ *      maker prices by no more than half. Rod's positive conversion causes its
+ *      ratio to its inputs to rise; rod and wire's city band ends cannot rise.
+ *      Their literal ratios and every works' feed/sales are printed; wire's
+ *      median remains within WIRE_ON_ROD_MEDIAN of its literal ratio.
  *  13. THE RECIPE TABLE IS buildings.json's: each WorldChain.RECIPE row's shares
  *      are the works' uses over its sales (all it makes) at the literals'
  *      mid-band prices, to RECIPE_TOL; wire's 0.70 rod (Jerus's call) is
@@ -162,13 +162,13 @@ public class WorldMarketCheck {
     /** The played 2025 band of concentrate or anode moves off its literal by the charge's whole difference, within this share of it: the worst measured is 6.0e-14 of it. */
     static final double CHARGE_ROOM = 1e-12;
 
-    /** Rod's floor over its literal export price stands within this of cathode's in every January read: the worst measured is 0.0933 (Random seed 9, the reference site, 1900), main's world stands 1.4 off (rod 2.41 and 2.68 over cathode, spec-world-prices 3.2). */
+    /** The former rod/cathode comparison, retained in the printed observations: fixed freight and conversion prevent a constant ratio when metal falls (WD1). */
     static final double ROD_ON_CATHODE = .10;
 
     /** The median over every January read of wire's floor over its literal export price, over rod's, stands within this of 1: the measured median is 1.038, main's world stands 0.12 to 0.18 off (0.82 and 0.88, 3.2); the worst January is 0.98 off (Random seed 9, 1900) since wire's 30% own part follows the manufactures index and rod the copper path, so it is the median that holds the study's claim. */
     static final double WIRE_ON_ROD_MEDIAN = .05;
 
-    /** A works' median feed over its sales, over every January read, stands within this share of its literal margin: the widest measured is 0.074 (Panel Mill and Pulp Mill), main's Rod Mill stands 0.55 off (0.46 for 1.03, 3.3); the worst single January is far wider (Fabrication Works 12.4 times its literal on Random seed 5 in 2145), the study's table being the drawn worlds' median. */
+    /** The former works-margin comparison, retained in the printed observations: feed and conversion costs can move separately (WD1). */
     static final double WORKS_MEDIAN = .10;
 
     /** A recipe row's share of an input is within this (absolute) of the works' uses and makes at the literals' mid-band prices: a few points, as the dial is rounded to the hundredth. */
@@ -1535,12 +1535,61 @@ public class WorldMarketCheck {
         return s.append("]").toString();
     }
 
+    /**
+     * Aurubis Annual Report 2022/23 p.128 prices copper products as metal plus cathode premium and a conversion surcharge. With that premium fixed,
+     * cheaper metal need not preserve a product/metal ratio. Intervene on the actual inputs through Base.price, freezing the actual own part recovered
+     * by theSolve's independent input read; assert ordering and a caused positive premium, without calculating Base.price's expected result again.
+     */
+    static void additivePassThrough(Scope sc, WorldMarket m, Nations nations, WorldMarket.Legs legs, String where,
+            Tally bounds, Tally response, Tally city, Tally premium) {
+        WorldMarket.Base base = sc.base;
+        int n = base.n;
+        double[] lowInputs = m.savedPrices();
+        for (int i = 0; i < lowInputs.length; i++) lowInputs[i] *= .5;
+        double[][] landed = new double[base.traded.length][], cache = new double[base.traded.length][];
+        boolean rodPremium = false;
+        for (int gi : base.chain.order) {
+            WorldMarket.Traded t = base.traded[gi];
+            if (!base.chain.made(gi) || m.charge(t.good) > 0) continue;
+            double[] high = m.phat(gi), in = inputsOf(m, gi, landed), low = new double[n];
+            double own = base.chain.own[gi];
+            boolean conversionPositive = own > 0;
+            Arrays.fill(low, 1);
+            for (int i : t.makers) if (own > 0) {
+                low[i] = (high[i] - in[i]) / own;
+                conversionPositive &= low[i] > 0 && Double.isFinite(low[i]);
+            }
+            base.price(gi, low, lowInputs, cache, nations, m.solvedYear(), false);
+            boolean responded = false;
+            for (int i : t.makers) {
+                double hi = high[i], lo = low[i], tol = ARITHMETIC * Math.max(1, Math.abs(hi));
+                boolean ok = Double.isFinite(lo) && lo >= .5 * hi - tol && lo <= hi + tol;
+                int maker = i;
+                bounds.see(ok, () -> where + ": " + t.good + " " + base.iso[maker] + ", halved inputs: " + lo + " from " + hi);
+                if (hi - lo > tol) responded = true;
+                if (t.good == Good.COPPER_ROD && conversionPositive && lo > .5 * hi + tol) rodPremium = true;
+            }
+            response.see(responded, () -> where + ": " + t.good + " ignored its halved input prices");
+            if (t.good != Good.COPPER_ROD && t.good != Good.WIRE_CABLE) continue;
+            double[] hp = new double[n], lp = new double[n];
+            for (int i : t.makers) { hp[i] = t.v[i] * high[i]; lp[i] = t.v[i] * low[i]; }
+            double[] bh = base.bandAt(t, hp, t.phi, legs), bl = base.bandAt(t, lp, t.phi, legs);
+            for (int side = 0; side < 2; side++) {
+                int end = side;
+                double tol = ARITHMETIC * Math.max(1, Math.abs(bh[side]));
+                city.see(Double.isFinite(bl[side]) && bl[side] <= bh[side] + tol,
+                        () -> where + ": " + t.good + " band end " + end + " rose after its inputs fell");
+            }
+        }
+        premium.see(rodPremium, () -> where + ": positive rod conversion did not raise its ratio to its halved inputs");
+    }
+
     static void theChainHolds(Scope sc) {
         if (!sc.name.equals("full")) {
-            out.println("--- the chain holds rod and wire on cathode, and every works near its literal margin: the full file's section, not run on the " + sc.name + " ---");
+            out.println("--- additive chain pass-through and the observed rod, wire and works ratios: the full file's section, not run on the " + sc.name + " ---");
             return;
         }
-        out.println("--- the chain holds rod and wire on cathode, and every works near its literal margin (" + sc.name + ") ---");
+        out.println("--- additive chain pass-through and the observed rod, wire and works ratios (" + sc.name + ") ---");
         long t0 = System.nanoTime();
         Map<String, BuildingsTemplate> byName = buildingsByName();
         if (byName == null) {
@@ -1557,6 +1606,7 @@ public class WorldMarketCheck {
             else works.add(new Works(name, b));
         }
         Tally rod = new Tally(), medians = new Tally();
+        Tally passThrough = new Tally(), inputResponse = new Tally(), bandOrder = new Tally(), premiumCause = new Tally();
         List<Double> wireRatios = new ArrayList<>(), rodRatios = new ArrayList<>();
         Worst rodWorst = new Worst(), wireWorst = new Worst();
         double[] rodWindow = new double[(CHAIN_LAST - Nations.FIRST_YEAR) / 50 + 1], wireWindow = new double[rodWindow.length];
@@ -1568,9 +1618,13 @@ public class WorldMarketCheck {
             for (int site = 0; site < 2; site++) {
                 WorldMarket m = sc.market(path, seed);
                 if (site == 1) m.setStandIn(CHAIN_GROUND, false);
+                Nations fixed = new Nations(sc.data, path, seed);
+                int host = sc.base.standIn(CHAIN_GROUND);
+                WorldMarket.Legs legs = site == 0 ? sc.base.reference : sc.base.legs(sc.base.lat[host - 1], sc.base.lon[host - 1], false, host);
                 for (int y = Nations.FIRST_YEAR; y <= CHAIN_LAST; y += CHAIN_EVERY) {
                     m.solveYear(y);
                     String where = path + (path == Nations.Path.RANDOM ? " seed " + seed : "") + ", the " + sites[site] + ", " + y;
+                    additivePassThrough(sc, m, fixed, legs, where, passThrough, inputResponse, bandOrder, premiumCause);
                     double cathode = floorOver(m, Good.COPPER), rodOver = floorOver(m, Good.COPPER_ROD), wireOver = floorOver(m, Good.WIRE_CABLE);
                     double onCathode = rodOver / cathode, onRod = wireOver / rodOver;
                     if (Double.isNaN(onCathode)) rodUnread++;
@@ -1608,7 +1662,12 @@ public class WorldMarketCheck {
                 }
             }
         }
-        tally("rod stands on cathode: rod's floor over its literal export price over cathode's, within ROD_ON_CATHODE (" + ROD_ON_CATHODE + ") of 1, every fifth January " + Nations.FIRST_YEAR + "-" + CHAIN_LAST + ", Historical and Random seeds 1, 5, 9, 48213, both sites", rod);
+        tally("halving inputs with conversion and freight fixed lowers each uncharged recipe's maker price by no more than half, every January and both sites", passThrough);
+        assertTrue("uncharged recipes' input response is exercised: " + inputResponse.n + " recipe/year/site cases", inputResponse.n > 0);
+        tally("every uncharged recipe responds to its halved inputs: at least one maker's price strictly falls, every January and both sites", inputResponse);
+        tally("rod and wire zero-volume city band ends never rise after their inputs fall, every January and both sites", bandOrder);
+        tally("positive rod conversion raises its product/input ratio when inputs halve, every January and both sites", premiumCause);
+        out.printf("observed rod/cathode literal ratio: %d of %d within the former ROD_ON_CATHODE (%s) comparison; first outside: %s%n", rod.n - rod.bad, rod.n, ROD_ON_CATHODE, rod.bad > 0 ? rod.first : "none");
         Collections.sort(wireRatios);
         Collections.sort(rodRatios);
         double wireMedian = wireRatios.get(wireRatios.size() / 2);
@@ -1633,7 +1692,7 @@ public class WorldMarketCheck {
                 medians.see(Math.abs(median - 1) <= WORKS_MEDIAN, () -> w.name + ": the median of its feed over its sales is " + median + " of what it is at the literals");
             }
         }
-        tally("every priced works' median feed over its sales (uses at the ceiling, makes at the floor), over all the Januaries read, is within WORKS_MEDIAN (" + WORKS_MEDIAN + ") of what it is at the literals", medians);
+        out.printf("observed works' median feed/sales over the literals: %d of %d within the former WORKS_MEDIAN (%s) comparison; first outside: %s%n", medians.n - medians.bad, medians.n, WORKS_MEDIAN, medians.bad > 0 ? medians.first : "none");
         out.printf(Locale.ROOT, "section 12 took %.1f s%n", (System.nanoTime() - t0) / 1e9);
     }
 
