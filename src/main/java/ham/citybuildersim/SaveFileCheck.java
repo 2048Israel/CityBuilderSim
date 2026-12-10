@@ -6933,7 +6933,7 @@ public class SaveFileCheck {
             System.out.printf("   after 1 load: %,.0f house capacity;  after 3: %,.0f%n",
                     first[0], third[0]);
             for (int i = 0; i < names.length; i++) {
-                check("  " + names[i] + " survives three loads unchanged",
+                check("Reload: " + names[i] + " survives three loads unchanged",
                         third[i], first[i], .0001);
             }
 
@@ -6965,7 +6965,7 @@ public class SaveFileCheck {
             double[] afterNew = snapshot(reused);
             double[] neverUsed = snapshot(virgin);
             for (int i = 0; i < names.length; i++) {
-                check("  " + names[i] + ": a new game on a used object matches a fresh one",
+                check("New game: " + names[i] + ": a new game on a used object matches a fresh one",
                         afterNew[i], neverUsed[i], .0001);
             }
             check("...and it is back at month one", reused.getMonth(), 1, 0);

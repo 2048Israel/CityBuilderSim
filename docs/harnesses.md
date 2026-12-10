@@ -43902,9 +43902,9 @@ _(no printed sections or labelled assertions found)_
   - L6755 a current-format save's changed land figure loads and redraws its actual ground
   - L6779 ...and the refused save is untouched
 - **L6904 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
-  - L6936 
+  - L6936 Reload:
   - L6942 ...and matches the city that was saved
-  - L6968 
+  - L6968 New game:
   - L6971 ...and it is back at month one
 - **L6973 5. WHAT A RELOAD MUST NOT FORGET**
   - L7012 the mine has a payroll at all after a load
