@@ -22,9 +22,11 @@ Initial ./batch-check.sh --fast on the original data: exit 0, compile/maps/Stale
 
 ## For the manual
 
-The world outside each city will use reported production where the sources cover the game's goods. Countries and goods without suitable production observations retain the marked estimate. Household prices follow consumption rather than export prices where available. Exact scope and release identity are recorded below when the bake is complete.
+The world outside each city uses reported production where the sources cover the game's goods. Countries and goods without suitable production observations retain the marked estimate. Household prices follow consumption rather than export prices where available. Exact source scope, exceptions and the final world-2 release identity are recorded below.
 
 This requires save format 69 (oldest loadable 69): old saved world prices cannot be restored against different production and seller prices. Earlier builds keep their world-1 asset and can still open their own older cities; new builds use the separate world-2 asset. The local launcher and packaged game both fetch/carry the verified new file.
+
+Trade > Partners describes the average netback for the volume's actual buyer mix, with January prices and the world's response shown separately. A buyer's netback includes its own route's freight; the freight summary is weighted by actual cargo. Buyer-entry marks are estimates. For the eye review, choose a good with several buyers and compare their netbacks and quantities with Average freight; it should no longer repeat the first buyer's haul for the whole sale.
 
 ## Production and seller prices (implementation)
 
