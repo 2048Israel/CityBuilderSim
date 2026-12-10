@@ -14,7 +14,7 @@ public final class KeptAnchorBench {
     public record Result(String label, boolean ok) { }
     private static final double ROW = 32;
 
-    public static List<Result> run() {
+    public static List<Result> run() throws Exception {
         List<Result> results = new ArrayList<>();
         for (double at : new double[]{0, .5, 1}) {
             fixture(results, at, false, false, false);
@@ -28,6 +28,8 @@ public final class KeptAnchorBench {
         clearanceDuringMonth(results);
         firstOverflow(results, true);
         firstOverflow(results, false);
+        descendantReorder(results);
+        pulseOwnership(results);
         Kept.Places.letGo();
         return results;
     }
@@ -134,6 +136,130 @@ public final class KeptAnchorBench {
         settle(root);
         results.add(new Result(label + ", removed again", Math.abs(px(pane) - before) < .5));
         Kept.Places.letGo();
+    }
+
+    /** A same-height descendant moves while the top content's bounds do not: the Revenue7109 missing-pulse case. */
+    private static void descendantReorder(List<Result> results) throws Exception {
+        ReorderFixture f = new ReorderFixture();
+        ScrollPane pane = new ScrollPane(f.content);
+        pane.setFitToWidth(true);
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 256);
+        Runnable pre = () -> f.order.add("pre"), post = () -> f.order.add("post");
+        scene.addPreLayoutPulseListener(pre);
+        scene.addPostLayoutPulseListener(post);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(360 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            double height = f.content.getHeight(), window = pane.getViewportBounds().getHeight(), before = f.y(pane) - px(pane);
+            var reading = ham.citybuildersim.KeptScrollReading.take(pane);
+            boolean visible = f.visible() && f.y(pane) == 384 && Math.abs(before - 24) < .5;
+            Kept.Places hold = Kept.Places.of(pane, null);
+            f.order.clear();
+            f.reorder();
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            String witness = reading.witness(pane);
+            results.add(new Result("a 1112 px page's 128 px ancestor reorders 96 px without changing content or window height",
+                    accepted && height == 1112 && f.content.getHeight() == height && f.group.getHeight() == 128
+                    && pane.getViewportBounds().getHeight() == window && f.y(pane) == 480));
+            results.add(new Result("the same unique clip-visible word stays 24 px down after descendant reorder (" + witness + ")",
+                    visible && f.visible() && witness != null && witness.contains("'unique visible anchor'")
+                    && reading.lost(pane, .5) == null && Math.abs(f.y(pane) - px(pane) - before) < .5
+                    && Math.abs(f.viewportY(pane) - before) < .5 && Math.abs(px(pane) - 456) < .5));
+            results.add(new Result("the benchmark runs the actual Scene pre/layout/post phases in order: " + f.order, f.ordered()));
+        } finally {
+            Kept.Places.letGo();
+            scene.removePreLayoutPulseListener(pre);
+            scene.removePostLayoutPulseListener(post);
+        }
+    }
+
+    /** Use the benchmark's measured lifecycle; the existing 24 fixtures retain their original settle unchanged. */
+    private static void benchmarkPasses(StackPane root) throws Exception {
+        for (int i = 0; i < 4; i++) KeptBench.passes(root.getScene(), root);
+    }
+
+    /** Shared geometry only; FrameBench drives this through a shown Frame's real native Scene pulses. */
+    static final class ReorderFixture {
+        final List<String> order = new ArrayList<>();
+        final Label word = new Label("unique visible anchor");
+        final VBox anchor = fixed(32, word);
+        final javafx.scene.layout.Region spacer = blank(96);
+        final VBox group = new VBox(anchor, spacer) {
+            @Override protected void layoutChildren() { order.add("layout"); super.layoutChildren(); }
+        };
+        final VBox content = new VBox(blank(384), group, blank(600));
+        void reorder() { group.getChildren().setAll(spacer, anchor); }
+        double y(ScrollPane pane) {
+            return content.sceneToLocal(word.localToScene(word.getLayoutBounds())).getMinY() - content.getLayoutBounds().getMinY();
+        }
+        double viewportY(ScrollPane pane) {
+            return pane.lookup(".viewport").sceneToLocal(word.localToScene(word.getLayoutBounds())).getMinY();
+        }
+        boolean visible() {
+            javafx.geometry.Bounds b = word.localToScene(word.getLayoutBounds());
+            for (javafx.scene.Node n = word; n != null; n = n.getParent()) {
+                if (!n.isVisible() || n.getClip() != null && !n.localToScene(n.getClip().getBoundsInParent()).contains(b)) return false;
+            }
+            return true;
+        }
+        boolean ordered() { return order.indexOf("pre") >= 0 && order.indexOf("pre") < order.indexOf("layout") && order.indexOf("layout") < order.indexOf("post"); }
+        private static VBox fixed(double height, javafx.scene.Node child) {
+            VBox box = new VBox(child);
+            box.setMinHeight(height); box.setPrefHeight(height); box.setMaxHeight(height);
+            return box;
+        }
+        private static javafx.scene.layout.Region blank(double height) {
+            var region = new javafx.scene.layout.Region();
+            region.setMinHeight(height); region.setPrefHeight(height); region.setMaxHeight(height);
+            return region;
+        }
+    }
+
+    /** Temporary registration, an existing registration, and the primary error when a post listener throws. */
+    private static void pulseOwnership(List<Result> results) throws Exception {
+        Scene scene = new Scene(new StackPane(), 100, 100);
+        var tk = com.sun.javafx.tk.Toolkit.getToolkit();
+        var own = Scene.class.getDeclaredField("scenePulseListener"); own.setAccessible(true);
+        var registry = com.sun.javafx.tk.Toolkit.class.getDeclaredField("scenePulseListeners"); registry.setAccessible(true);
+        var listener = (com.sun.javafx.tk.TKPulseListener) own.get(scene);
+        @SuppressWarnings("unchecked") var registered = (java.util.Map<Object, ?>) registry.get(tk);
+        List<String> order = new ArrayList<>();
+        Runnable later = () -> order.add("later"), second = () -> order.add("second");
+        Runnable first = () -> { order.add("first"); scene.addPostLayoutPulseListener(later); };
+        RuntimeException primary = new IllegalStateException("caused post-layout failure");
+        Runnable fail = () -> { throw primary; };
+        try {
+            boolean absent; synchronized (tk) { absent = !registered.containsKey(listener); }
+            scene.addPostLayoutPulseListener(first); scene.addPostLayoutPulseListener(second);
+            KeptBench.passes(scene, scene.getRoot());
+            boolean clean; synchronized (tk) { clean = !registered.containsKey(listener); }
+            results.add(new Result("a stageless pulse removes its registration; every post listener runs in order before a newly added one",
+                    absent && clean && order.equals(List.of("first", "second"))));
+            scene.removePostLayoutPulseListener(first); scene.removePostLayoutPulseListener(second); scene.removePostLayoutPulseListener(later);
+            tk.addSceneTkPulseListener(listener);
+            try {
+                KeptBench.passes(scene, scene.getRoot());
+                boolean kept; synchronized (tk) { kept = registered.containsKey(listener); }
+                results.add(new Result("a normal pulse retains a preexisting Scene registration", kept));
+            } finally { tk.removeSceneTkPulseListener(listener); }
+            scene.addPostLayoutPulseListener(fail);
+            for (boolean existing : new boolean[] {false, true}) {
+                if (existing) tk.addSceneTkPulseListener(listener);
+                try {
+                    RuntimeException caught = null;
+                    try { KeptBench.passes(scene, scene.getRoot()); } catch (RuntimeException e) { caught = e; }
+                    boolean kept; synchronized (tk) { kept = registered.containsKey(listener); }
+                    results.add(new Result("a thrown post listener preserves its primary error and " + (existing ? "preexisting" : "temporary") + " registration ownership",
+                            caught == primary && kept == existing));
+                } finally { if (existing) tk.removeSceneTkPulseListener(listener); }
+            }
+        } finally {
+            scene.removePostLayoutPulseListener(first); scene.removePostLayoutPulseListener(second); scene.removePostLayoutPulseListener(later); scene.removePostLayoutPulseListener(fail);
+            tk.removeSceneTkPulseListener(listener); // this fixture began unregistered and owns any registration left on failure
+        }
     }
 
     private static double px(ScrollPane pane) { return pane.getVvalue() * Kept.Places.run(pane); }

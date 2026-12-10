@@ -640,6 +640,42 @@ The reviewed one-file patch SHA256 is
 Adopt it for root compilation; permanent controls, the full original Kept
 history and final hard timing still follow. Production Kept is unchanged.
 
+The adopted lifecycle is commit `4422489b1`; root `--fast` passes, compile
+110 seconds, zero firm stale findings and 258 soft observations. BorrowScreenCheck
+then passes natively, as does UiSteadyCheck. Their single-job ledger is
+`target/KAN1-final-named-results.jsonl`; NeedsBar's merged-source refresh also
+passes at `6d013a027`, with its original unexplained failure still preserved.
+
+Refresh and inspect the sixteen required native pictures again on the shared
+0.9.312 main at 13:48. Before-main JVM 36920 starts at 54.4611% committed;
+after-KAN1 JVM 38408 at 55.5380%; both exit 0. Spending covers months 20/21
+at the middle and 21/22 at the foot, Lending 22/23 and 23/24. All eight
+cross-revision pairs have identical hashes; inspect all eight distinct images,
+which therefore also verifies their before-main counterparts. These remain
+quiet-month negative controls, with changing figures and stable rows. Keep
+the source/hash manifest in `target/KAN1-final-picture-manifest.json` and the
+earlier source's pictures separately; no artificial row or image edit is added.
+
+Keep a permanent constant-height finding beside the original KeptAnchorBench
+cases. It uses the same measured benchmark lifecycle, asserts fixed geometry,
+the same unique clip-visible word, actual viewport position, and PRE/layout/POST
+order. Add registration-ownership and thrown-primary-error controls. The
+original 24 cases and their four-pass layout remain unchanged. FrameCheck's
+section 13 adds a native version on its actual scroller, driven only by public
+Scene pulse barriers, with 0.5 px word tolerance and no model month. Finally
+restore the exact original content/value; preserve all existing section 13
+and SSP1 section 15 assertions. No new UI file or class-count adjustment.
+
+Root `--fast` with these controls passes (102 seconds compile, zero firm,
+258 soft). The permanent 31-result anchor probe then passes all original 24
+and seven new checks: content y384 to y480, scroll 360 to 456, screen y24
+unchanged. The phase receipt is `[pre, layout, post, pre, post, pre, post,
+pre, post]`. Captured javac 38552 exits 0 at 53.6476% committed; JVM 7016
+exits 0 at 53.5746%. Preserve the earlier 24-case log in
+`target/KAN1-anchor-24-proof` and the new log at
+`target/KAN1-final-anchor-run.log`. Native full Frame and full Kept acceptance
+still follow; the hard box timing must include the new lifecycle work.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

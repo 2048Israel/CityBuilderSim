@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,939 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,942 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -16581,7 +16581,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 147 labelled assertions
+## FrameCheck.java - 150 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -16720,45 +16720,48 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L807 a scroll the player makes between months is theirs:
   - L814 fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run
   - L828 ...and a page at its top stays at its top (
-  - L839 fixture: People in the panel (
-  - L841 a toast beside the panel leaves its page as it was: its place, its length and its window (
-- **L865 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
-  - L869 fixture: a city with no ground free has a red mark for it (
-  - L875 the marks are
-  - L880 the red marks are before the amber ones (
-  - L884 an unchanged redraw leaves every mark and all it holds as they were
-  - L902 a month that changes no alert changes no node of the row (the marks and the chip): the same nodes, their look and their place; a figure's words are the month...
-  - L903 ...and a mark that stays keeps its node through months that change others (
-  - L906 fixture: the ground's alert is a red mark again for the clicks (
-  - L911 a click on a mark opens its card in place, on the map: its title, its line, since when, the page and Dismiss (
-  - L915 ...inside the window under the row (
-  - L918 ...a redraw leaves it out with the same words
-  - L920 ...a second click puts it away
-  - L923 ...Esc puts it away and the map stays (
-  - L926 ...a press on the map puts it away
-  - L930 the right click puts the mark away at once (
-  - L933 ...with a short toast that says so and takes it back (
-  - L936 ...Undo puts the mark back and takes the toast away
-  - L940 the card's title opens the alert's own view
-  - L943 ...in the panel beside the rail,
-  - L945 ...at Alerts > its title (
-  - L946 ...with what is happening, its two years, what to do and how to put it away
-  - L949 ...the row stands beside the panel (
-  - L951 ...its own button puts it away too
-  - L953 Esc steps up to the list (
-  - L955 ...where the one put away is listed with when it is back (
-  - L958 ...and Esc twice, the dismissed and then the list, puts the panel away (
-  - L967 fixture: more alerts than the old row showed (
-  - L968 every red is a mark and the ambers are one chip, no +N (
-  - L973 the chip opens Alerts on its watch list in the panel (
-  - L984 a wide page has the row in its path line,
-  - L987 the game menu has no row
-- **L990 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2)**
-  - L993 a worker's job waiting
-  - L995 a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply
-  - L996 a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds
-  - L998 a job that never comes back fails the wait at its limit, saying so (
-  - L1010 ...and the work's last reply ran before the wait ended (the reply at tick
+  - L831 a native Frame's 1112 px page reorders a 128 px descendant by 96 px with content/window/month fixed
+  - L832 the same unique clip-visible word holds after actual Scene pulses, within 0.5 px (
+  - L834 the native reorder runs PRE/layout/POST in order and restores the original content and scroll
+  - L845 fixture: People in the panel (
+  - L847 a toast beside the panel leaves its page as it was: its place, its length and its window (
+- **L871 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
+  - L875 fixture: a city with no ground free has a red mark for it (
+  - L881 the marks are
+  - L886 the red marks are before the amber ones (
+  - L890 an unchanged redraw leaves every mark and all it holds as they were
+  - L908 a month that changes no alert changes no node of the row (the marks and the chip): the same nodes, their look and their place; a figure's words are the month...
+  - L909 ...and a mark that stays keeps its node through months that change others (
+  - L912 fixture: the ground's alert is a red mark again for the clicks (
+  - L917 a click on a mark opens its card in place, on the map: its title, its line, since when, the page and Dismiss (
+  - L921 ...inside the window under the row (
+  - L924 ...a redraw leaves it out with the same words
+  - L926 ...a second click puts it away
+  - L929 ...Esc puts it away and the map stays (
+  - L932 ...a press on the map puts it away
+  - L936 the right click puts the mark away at once (
+  - L939 ...with a short toast that says so and takes it back (
+  - L942 ...Undo puts the mark back and takes the toast away
+  - L946 the card's title opens the alert's own view
+  - L949 ...in the panel beside the rail,
+  - L951 ...at Alerts > its title (
+  - L952 ...with what is happening, its two years, what to do and how to put it away
+  - L955 ...the row stands beside the panel (
+  - L957 ...its own button puts it away too
+  - L959 Esc steps up to the list (
+  - L961 ...where the one put away is listed with when it is back (
+  - L964 ...and Esc twice, the dismissed and then the list, puts the panel away (
+  - L973 fixture: more alerts than the old row showed (
+  - L974 every red is a mark and the ambers are one chip, no +N (
+  - L979 the chip opens Alerts on its watch list in the panel (
+  - L990 a wide page has the row in its path line,
+  - L993 the game menu has no row
+- **L996 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2)**
+  - L999 a worker's job waiting
+  - L1001 a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply
+  - L1002 a planet's picture whose maker pauses once done, its reply behind a look queued on a busy FX thread and handing in a job, holds
+  - L1004 a job that never comes back fails the wait at its limit, saying so (
+  - L1016 ...and the work's last reply ran before the wait ended (the reply at tick
 
 ## FreightViewCheck.java - 98 labelled assertions
 

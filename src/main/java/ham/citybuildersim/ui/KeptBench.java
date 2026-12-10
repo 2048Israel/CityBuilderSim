@@ -5187,7 +5187,7 @@ public final class KeptBench {
         return passes(scene, column);
     }
 
-    private static double[] passes(Scene sc, javafx.scene.Parent root) throws Exception {
+    static double[] passes(Scene sc, javafx.scene.Parent root) throws Exception {
         long a = System.nanoTime();
         boolean pulse = false;
         try {

@@ -240,6 +240,86 @@ public final class FrameBench {
         return read(() -> new WordHold(before.lost(ui.frame.scroller(), tolerance), before.witness(ui.frame.scroller())));
     }
 
+    /** Native section 13 control: same-height descendant reorder on the actual Frame scroller, no model month. */
+    public record ReorderHold(boolean fixed, boolean visible, boolean held, boolean ordered, boolean restored, String words) { }
+
+    public ReorderHold descendantReorder() throws Exception {
+        Scene on = FollowBench.fx(stage::getScene);
+        ScrollPane pane = FollowBench.fx(() -> ui.frame.scroller());
+        if (pane == null) throw new IllegalStateException("the native reorder control needs the open page's scroller");
+        Node original = FollowBench.fx(pane::getContent);
+        double value = FollowBench.fx(pane::getVvalue);
+        int month = FollowBench.fx(g::getMonth);
+        var f = FollowBench.fx(KeptAnchorBench.ReorderFixture::new);
+        Runnable pre = () -> f.order.add("pre"), post = () -> f.order.add("post");
+        boolean fixed = false, visible = false, held = false, ordered = false;
+        String words = null;
+        Throwable failure = null;
+        try {
+            nativePulses(on, () -> {
+                if (ui.clockRunning || pane.getScene() != on) throw new IllegalStateException("the native reorder requires its paused, shown Frame");
+                on.addPreLayoutPulseListener(pre); on.addPostLayoutPulseListener(post);
+                pane.setContent(f.content);
+            });
+            nativePulses(on, () -> {
+                double run = Frame.run(pane);
+                if (run < 128) throw new IllegalStateException("the native reorder needs 96 px of unclamped travel: " + run);
+                pane.setVvalue(Math.min(360, run / 4) / run);
+            });
+            Object[] before = FollowBench.fx(() -> new Object[] {f.content.getHeight(), f.group.getHeight(), pane.getViewportBounds().getHeight(),
+                    Frame.scrollPx(pane), f.y(pane), f.visible(), ham.citybuildersim.KeptScrollReading.take(pane)});
+            nativePulses(on, () -> {
+                Kept.Places hold = Kept.Places.of(pane, null);
+                f.order.clear(); f.reorder();
+                if (!hold.hold(on)) throw new IllegalStateException("the native reorder did not obtain its ordinary page hold");
+            });
+            ReorderHold measured = FollowBench.fx(() -> {
+                var reading = (ham.citybuildersim.KeptScrollReading) before[6];
+                double screen = (double) before[4] - (double) before[3];
+                String witness = reading.witness(pane);
+                return new ReorderHold((double) before[0] == 1112 && (double) before[1] == 128 && f.content.getHeight() == (double) before[0]
+                        && f.group.getHeight() == 128 && pane.getViewportBounds().getHeight() == (double) before[2] && f.y(pane) - (double) before[4] == 96
+                        && g.getMonth() == month, (boolean) before[5] && f.visible(), witness != null && witness.contains("'unique visible anchor'")
+                        && reading.lost(pane, .5) == null && Math.abs(f.viewportY(pane) - screen) < .5, f.ordered(), false,
+                        witness + "; scroll " + before[3] + " -> " + Frame.scrollPx(pane) + "; window " + before[2] + "; phases " + f.order);
+            });
+            fixed = measured.fixed(); visible = measured.visible(); held = measured.held(); ordered = measured.ordered(); words = measured.words();
+        } catch (Exception | Error e) {
+            failure = e;
+            throw e;
+        } finally {
+            try {
+                nativePulses(on, () -> {
+                    Kept.Places.letGo();
+                    on.removePreLayoutPulseListener(pre); on.removePostLayoutPulseListener(post);
+                    pane.setContent(original); pane.setVvalue(value);
+                });
+            } catch (Exception | Error cleanup) {
+                if (failure != null) failure.addSuppressed(cleanup);
+                else throw cleanup;
+            }
+        }
+        boolean restored = FollowBench.fx(() -> pane.getContent() == original && pane.getVvalue() == value && g.getMonth() == month);
+        return new ReorderHold(fixed, visible, held, ordered, restored, words);
+    }
+
+    /** Two actual shown-Scene post-layout pulses, not the stageless benchmark or manual layout. */
+    private void nativePulses(Scene on, Runnable change) throws Exception {
+        var done = new java.util.concurrent.CompletableFuture<Void>();
+        int[] seen = {0}; Runnable[] barrier = {null};
+        barrier[0] = () -> {
+            if (++seen[0] < 2) javafx.application.Platform.requestNextPulse();
+            else if (seen[0] == 2) javafx.application.Platform.runLater(() -> done.complete(null));
+        };
+        try {
+            FollowBench.fx(() -> {
+                change.run(); // hold is registered first, so the completion barrier follows its actual post-layout work
+                on.addPostLayoutPulseListener(barrier[0]); javafx.application.Platform.requestNextPulse(); return null;
+            });
+            done.get(30, java.util.concurrent.TimeUnit.SECONDS);
+        } finally { FollowBench.fx(() -> { on.removePostLayoutPulseListener(barrier[0]); return null; }); }
+    }
+
     /**
      * The first unique words in the page's window and the page's height under them, px. KAN1's foot proof combines
      * growth under these words with total growth to find movement above them; null with no unique words in view.

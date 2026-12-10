@@ -827,6 +827,12 @@ public class FrameCheck {
         double[] top1 = b.scroll();
         check("...and a page at its top stays at its top (" + px(top1) + ")", top1 != null && top1[0] < STILL_PX);
         quietly(() -> b.monthGrowing(0));
+        FrameBench.ReorderHold reordered = b.descendantReorder();
+        check("a native Frame's 1112 px page reorders a 128 px descendant by 96 px with content/window/month fixed", reordered.fixed());
+        check("the same unique clip-visible word holds after actual Scene pulses, within 0.5 px (" + reordered.words() + ")",
+                reordered.visible() && reordered.held());
+        check("the native reorder runs PRE/layout/POST in order and restores the original content and scroll",
+                reordered.ordered() && reordered.restored());
         b.open("ground", null, null);
         b.narrow(population, true);
 
