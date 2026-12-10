@@ -18,6 +18,15 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### XC1-S — the currency's balance pull, studied again — 2026-12-10, ready, see docs/queue/XC1-S-notes.md
+XC1's study reruns twelve matched 2,400-month cities and a paired power-cost
+control on a fixed source/data snapshot. The old pull has 8.68 times the
+existing level's steady response; it recovers but severely stunts growth.
+The study proposes unclamping the existing level, preserving its weight
+and speed, with the PWP1/HDY1 power-calibration and MPL1 map admission
+conditions kept explicit. Every monetary/quantity identity and reload
+passes; prototype calibration/map reds remain visible. No game code changes.
+
 ### 0.9.311 — LP4, The player's hand on loan packages — 2026-12-10, ready, see docs/queue/LP4-notes.md
 The fund's page has THE BANK'S LOANS: what the bank sold this month of each kind (insured mortgages, uninsured
 mortgages, card balances), what the fund bought at what price per 100 and what went abroad, what the fund holds of

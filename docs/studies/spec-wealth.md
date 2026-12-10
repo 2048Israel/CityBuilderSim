@@ -99,6 +99,13 @@ The audit's own comment names the shape: "an outflow to a household and an outfl
 The shops do match the households: luxury 508,353 against 507,983, meals 263,092 against 262,897 (measured, months 240-900), and dividends and deposit interest to the cent.
 
 ### 2.5 Why the currency does not stop it, and why a dearer one would not
+
+**XC1-S update, 2026-12-10:** the current controlled rerun, its source and
+fixture limits, and XC1's implementation brief are in
+[spec-xc1.md](spec-xc1.md). The measurements below remain the original
+wealth-study experiment; the new study separates removing the cap from
+adding the historical prototype's stronger, longer-lived pull.
+
 The float (`ForeignAccounts`, THE FLOAT, XR1) sets ln rate = parity's trend + the gate × (gap + balance + cover + market). The balance part is `balanceTarget()`: -0.5 × (current + financial account) ÷ GDP, **capped at ±0.20**, and it is a level, reached at `MARKET_SPEED`. So a surplus of 60% of GDP for four centuries makes the D$ 20% dearer and no more. In the runs, fx/parity sits at 0.66-1.13 for 7,800 months.
 
 **The prototype** ([`fx-prototype/`](wealth/fx-prototype/)) replaced that level with a pull that builds by 0.3% a year per point of GDP of balance, fading over a ten-year half-life. The rate's ★est. is set between the Swiss franc's and the yuan's appreciation under their surpluses. Seeds 0 and 1, to month 2,400:

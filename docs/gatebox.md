@@ -161,6 +161,50 @@ A job is counted as `heavy()` counts it, so the shell that is fetching before it
 word taken for an id opened a run on the box, which counts as a gate to every check and ensemble
 (`--help`, `status`, `--status`, four times on 2026-11-30). `--help` on the three prints the usage.
 
+## When it drops off
+
+2026-12-10, from its journal (desk-chat): at 06:57:07, under an ensemble's
+load, the CPU reset itself. The next boot says "Previous system reset reason
+[0x00800800]: internal CPU shutdown event occurred". There was no shutdown in
+the log and no saved machine-check; it was the first in 20 days of uptime, and
+the box rebooted by itself 25 s later. The Wi-Fi card (Qualcomm ath12k, PCI
+0b:00.0) did not come back: that boot found no card on the PCIe bus ("pci
+0000:03:00.0: retraining failed"), so netplan-wpa-wlp11s0 failed on its
+dependency at 90 s and was never retried. The box sat up but unreachable for
+3 h 15 m, and R3b-R's 80 died at 14 of 80.
+
+- **After a crash, unplug it at the wall for 30 s.** The power button is not
+  enough: a restart by the button left the card off the bus again.
+- The BIOS is said to power the box on when power returns (Jerus; not verified,
+  which needs a screen).
+- From the laptop it looks like this: ssh to port 22 times out, and ping says
+  "Destination host unreachable" while the laptop's internet works. The
+  orchestrator phone-mails Jerus once and keeps the lanes building. A gate or
+  dry run that cannot wait falls back to the laptop (`tools/gate-box.sh`); set
+  `CBS_GATE_HOST=` to run it here without the urgent "cannot be reached" mail.
+  An ensemble does not fall back: it resumes on the box under the same label.
+- **Count the recurrences.** A second "internal CPU shutdown" makes it a
+  stability question (EXPO memory or the BIOS), for Jerus. Count: 1
+  (2026-12-10 06:57, under an 80).
+
+**The Wi-Fi watchdog** (since 2026-12-10 10:59; Jerus: "if 1h without wifi
+then it reboots"): `/usr/local/sbin/wifi-watchdog`, run by
+`wifi-watchdog.service`, enabled at boot. Its source and installer are in
+`~/wifi-watchdog` on the box, and its log is `journalctl -t wifi-watchdog`.
+It checks the router once a minute and, when the router stops answering:
+
+- at 5 min, and again at 15, restarts the Wi-Fi. If the card is missing, as on
+  12-10, it re-plugs it in software (removes PCIe port 0000:03:0b.0, then
+  rescans);
+- at 60 min, reboots, at most once an hour;
+- after 3 reboots in a row with no network, waits 6 h between reboots.
+
+What it means here: a router outage longer than an hour reboots the box and
+kills whatever ran there (a night, an ensemble, a gate). A box that comes back
+by itself after an hour has most likely been through it, and its log says
+which step worked. A card that does not come back even after the reboot still
+needs the 30 s unplug at the wall.
+
 ## Where the figures are
 
 They are on the box in `~/overnight`, not in the repository: `run.log`, `temps.log`,
