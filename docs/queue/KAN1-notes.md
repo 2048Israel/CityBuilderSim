@@ -135,6 +135,34 @@ The orchestrator placed hard box timing after the 02:30 nightly and will mail
 the go; no reservation or box JVM has been started. It explicitly asked for
 the provisional mends/review once the laptop pick is green, ahead of timing.
 
+★5 The read-only end-follow trace found a required edge beyond the initial bench:
+fresh construction logs, History and console all start at zero, and a fitting
+pane was omitted by `Places.take`. Its first overflow therefore stayed at top.
+The new direct assertion is red both on candidate `36e9249b5` and main's Places
+(`target/KAN1-fit-candidate.log`, `target/KAN1-fit-main.log`). Opted-in fitting
+logs now take an end hold; fitting ordinary pages are still omitted. Added
+controls for an overflowing log deliberately at top/middle and a fitting ordinary
+page's first overflow. No tolerance or player-input guard changed.
+
+Stopped the first pick at 01:41 to validate this production correction; completed
+NewGame, Rankings, Land, Zoning, Borrow, Funding, Finances and Bank were green;
+CentralBank was interrupted. Logs are kept in `target/KAN1-pick-before-fit`.
+Windows launcher termination initially missed JVM descendants: verified own
+AllChecks 17144→29684→16596 (and its child 16420) and terminated that PID tree
+at 01:45. Also ended old failed-picture JVM 7488 (child of captured 12116), which
+had survived its launcher. No other builder's JVM was ended. Native proofs and
+future launches use explicit JDK executables, with descendant verification on
+any forced stop. Candidate fit proof runner 18316; compile 35916, Java 34836
+(real JVM 35384); main proof 36796. Memory remained below 80% before each start.
+
+After ★5, `--fast` exits 0: compile 220 s, maps regenerated, Stale 0 firm.
+Runner 33412, compiler JVM 33728, 58.1% committed before start. The independent
+short native anchor probe calls the same bench as KeptCheck: all 24 assertions
+pass, including first overflow, log top/middle and the fitting ordinary page.
+Runner 24100, javac 12116, Java 37616; memory 58.0/57.9% before those starts;
+`target/KAN1-final-anchor-run.log`. (PID 12116 here was newly allocated after
+the older picture launcher ended.) The full picked run will restart after timing.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.

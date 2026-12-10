@@ -1420,10 +1420,11 @@ public final class Kept {
             if (place(sp) != null) return;
             watch(sp);
             double run = run(sp), span = sp.getVmax() - sp.getVmin();
-            // A page that fits its window has no place to hold: its vvalue is left as it is (KeptCheck's hand-set value).
-            if (run <= 0 || span <= 0) return;
+            // A fitting ordinary page has no place to hold. A log still owns its end when its first entries overflow.
+            boolean log = Boolean.TRUE.equals(sp.getProperties().get("kept.followEnd"));
+            if (span <= 0 || run <= 0 && !log) return;
             double v = sp.getVvalue();
-            int end = v <= sp.getVmin() + AT_END * span ? -1 : v >= sp.getVmax() - AT_END * span ? 1 : 0;
+            int end = run <= 0 ? 1 : v <= sp.getVmin() + AT_END * span ? -1 : v >= sp.getVmax() - AT_END * span ? 1 : 0;
             Place p = new Place(sp, v, (v - sp.getVmin()) / span * run, end);
             if (end >= 0 && !p.followsEnd) mark(p);
             places.add(p);

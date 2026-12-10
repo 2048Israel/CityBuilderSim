@@ -107,8 +107,8 @@
 | 219 | 6 | `public double[] scroll() throws Exception` | The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top, its run and its window's height, {px, run, window}; null with none. |
 | 227 | 3 | `public ham.citybuildersim.KeptScrollReading scrollReading() throws Exception` | Independent word-position oracle for a real month, whose alerts may also change (KAN1). |
 | 231 | 3 | `public boolean holdsWords(ham.citybuildersim.KeptScrollReading before, double tolerance) throws Exception` |  |
-| 239 | 19 | `public Object[] wordsAtTop() throws Exception` | The first words in the page's window, at or under its top, and the page's height under them, px (GSS1: a place at the foot follows what grows under the words at the window's top, Kept.Places); null with no page or no ... |
-| 260 | 17 | `public double under(String said, double near) throws Exception` | The page's height under the visible words that say this, px, of those the nearest to `near` (GSS1); NaN where none say it. |
+| 239 | 19 | `public Object[] wordsAtTop() throws Exception` | The first unique words in the page's window and the page's height under them, px. |
+| 260 | 17 | `public double under(String said, double near) throws Exception` | Height under an unambiguous surviving text in the matching band, px; NaN if absent or repeated (KAN1). |
 | 279 | 13 | `private static List<Object[]> wordTops(Node content)` | Every visible label's and lone text's words on the page, with its top in the page, {words, y}. |
 | 294 | 9 | `public void scrollTo(double px) throws Exception` | The page's scroller put at this many pixels from its top. |
 | 305 | 15 | `public List<String[]> figures() throws Exception` | The strip's six figures: each one's words (its label first), whether it has a click, and its tooltip's text. |

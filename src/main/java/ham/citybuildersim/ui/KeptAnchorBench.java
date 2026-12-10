@@ -22,10 +22,32 @@ public final class KeptAnchorBench {
         }
         fixture(results, .5, false, true, false);
         fixture(results, 1, true, false, true);
+        fixture(results, .5, true, false, true);
+        fixture(results, 0, false, false, true);
         duplicateArrives(results);
         clearanceDuringMonth(results);
+        firstOverflow(results, true);
+        firstOverflow(results, false);
         Kept.Places.letGo();
         return results;
+    }
+
+    private static void firstOverflow(List<Result> results, boolean log) {
+        VBox content = new VBox(row("A fresh log"));
+        ScrollPane pane = new ScrollPane(content);
+        if (log) Kept.followEnd(pane);
+        StackPane root = new StackPane(pane);
+        new Scene(root, 400, 160);
+        settle(root);
+        boolean fits = Kept.Places.run(pane) == 0 && pane.getVvalue() == 0;
+        Kept.Places hold = Kept.Places.of(pane, null);
+        for (int i = 0; i < 24; i++) content.getChildren().add(row("Fresh entry " + i));
+        hold.hold(pane.getScene());
+        settle(root);
+        double expected = log ? Kept.Places.run(pane) : 0;
+        results.add(new Result("a fresh fitting " + (log ? "log follows its first overflow" : "page stays at its top"),
+                fits && Kept.Places.run(pane) > ROW && Math.abs(px(pane) - expected) < .5));
+        Kept.Places.letGo();
     }
 
     private static void clearanceDuringMonth(List<Result> results) {
@@ -100,7 +122,7 @@ public final class KeptAnchorBench {
         content.getChildren().add(below ? content.getChildren().size() : 0, row("Arrived this month"));
         hold.hold(pane.getScene());
         settle(root);
-        double expected = log ? Kept.Places.run(pane) : at == 0 || below ? before : before + ROW;
+        double expected = log && at == 1 ? Kept.Places.run(pane) : at == 0 || below ? before : before + ROW;
         String label = (log ? "log" : "page") + " at " + at + (repeated ? ", repeated $0 skipped" : "")
                 + (below ? ", grows below" : ", grows above") + ": " + before + " -> " + px(pane) + ", expected " + expected;
         results.add(new Result(label, run > ROW && Math.abs(px(pane) - expected) < .5));
