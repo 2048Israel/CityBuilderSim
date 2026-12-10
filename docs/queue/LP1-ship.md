@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-LP1-4wOzGQId -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — LP1, Banks selling loans — 2026-12-08, ready, see docs/queue/LP1-notes.md

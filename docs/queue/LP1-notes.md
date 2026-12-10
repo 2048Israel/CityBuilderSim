@@ -291,6 +291,13 @@ On the merged tree (0.9.307, the same set and SectorPictureCheck, the laptop): g
   CAUSES the room for the stated loss with `setCashForTest` where there is none, as that hook's fixtures do; the law
   is unchanged. Green on both trees with the world (6 of 6, 3 of 3, 3 of 3).
 
+## The ALL dry run, again (e4bd1569d on 0.9.308, the box, run cbs-gate-LP1-4wOzGQId): green
+Gate exit 0, the suite in 4,070 s, no unnamed line. Known red only, all main's: CausesOfDeathCheck,
+ChainPictureCheck, CopperRefiningCheck, DenominationCheck, GroundSkipCheck, MonetaryCheck, OilCheck, OrderDoorCheck,
+PlanCheck, PowerPlanCheck, PriceLevelCheck (PLT1, the ship file's row), RailDrawCheck, RoadCheck, SectorStatementCheck.
+LongPlaytest is green there; its row under BMV1 stays for the laptop's one move at m2394, BMV1's class.
+The four restated harnesses are green. REV-LP1 said SHIP on delta 4 (e4bd1569d).
+
 ## Premises restated (each a layout or a rule LP1 changes, not a weakened check)
 - **HomeMarketCheck:** the bank's month lines after HO1's four are BWP1's increment and LP1's four (LINES_AFTER_HOME 5),
   and "every rule moved" moves RETENTION too.
