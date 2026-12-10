@@ -71,6 +71,22 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(self.old.read_bytes(), b'LC3 original')
         self.assertEqual(self.new.read_bytes(), b'corrupt WD1 fixture')
 
+    @unittest.skipUnless(os.name == 'nt', 'native packaging verifier runs on Windows')
+    def test_native_packaging_verifies_each_version_without_replacing_another(self):
+        (self.root / 'data').mkdir()
+        (self.root / 'tools/earth').mkdir()
+        for tag in ('earth-1', 'earth-2', 'world-1', 'world-2'):
+            payload = tag.encode()
+            (self.root / f'data/{tag}.bin').write_bytes(payload)
+            (self.root / f'tools/{tag.split("-")[0]}/{tag}.sha256').write_text(hashlib.sha256(payload).hexdigest())
+        verifier = HELPER.parent / 'earth/get-data.ps1'
+        for tag in ('earth-1', 'earth-2', 'world-1', 'world-2'):
+            result = subprocess.run(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(verifier)],
+                                    cwd=self.root, env=dict(os.environ, CBS_DATA_TAG=tag), capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for tag in ('earth-1', 'earth-2', 'world-1', 'world-2'):
+            self.assertEqual((self.root / f'data/{tag}.bin').read_bytes(), tag.encode())
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

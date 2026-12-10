@@ -52,6 +52,14 @@ if errorlevel 1 (
 )
 echo.
 
+rem WD1: every played city needs its versioned production world, including source checkouts.
+call "tools\earth\get-earth.bat" nopause world-2
+if errorlevel 1 (
+    echo   No verified world-2 data: start stopped.
+    pause
+    exit /b 1
+)
+
 echo Starting CityBuilderSim...
 echo.
 
