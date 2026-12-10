@@ -1821,9 +1821,9 @@ public final class WorldMarket {
 
         /** The competitive dual gap: a counterfactual feasible reallocation at the CURRENT offers, not future revenue. */
         double routingResidual(Fill f, SaleReply r, double x) {
-            double[] net = new double[f.ns], q = new double[f.ns], cap = new double[f.ns]; double scale = 0;
-            for (int k = 0; k < f.ns; k++) {
-                int j = f.sBuyer[k]; net[k] = r.buyer[j] - phi * fc[j]; q[k] = r.tonnes[j]; cap[k] = demand[j];
+            double[] net = new double[t.users.length], q = new double[t.users.length], cap = new double[t.users.length]; double scale = 0;
+            for (int k = 0; k < t.users.length; k++) {
+                int j = t.users[k]; net[k] = r.buyer[j] - phi * fc[j]; q[k] = r.tonnes[j]; cap[k] = demand[j];
                 scale += q[k] / x * Math.abs(r.buyer[j]);
             }
             return routingGap(net, q, cap, x, scale);
@@ -1831,32 +1831,29 @@ public final class WorldMarket {
 
         /** Euclidean projection onto the physical destination caps and the conserved sale. */
         double[] project(Fill f, double x, double[] candidate) {
-            int[] order = new int[f.ns]; double[] key = new double[f.ns];
-            for (int k = 0; k < f.ns; k++) { order[k] = k; key[k] = candidate[f.sBuyer[k]]; }
-            sortBy(order, f.ns, key, true);
-            double[] net = new double[f.ns], mu = new double[f.ns], cap = new double[f.ns];
-            for (int k = 0; k < f.ns; k++) { int j = f.sBuyer[order[k]]; net[k] = candidate[j]; mu[k] = 1; cap[k] = demand[j] / x; }
-            Levels projection = new Levels(net, mu, cap, f.ns); double level = projection.level(1), total = 0;
+            int[] order = new int[t.users.length]; double[] key = new double[t.users.length];
+            for (int k = 0; k < t.users.length; k++) { order[k] = k; key[k] = candidate[t.users[k]]; }
+            sortBy(order, t.users.length, key, true);
+            double[] net = new double[t.users.length], mu = new double[t.users.length], cap = new double[t.users.length];
+            for (int k = 0; k < t.users.length; k++) { int j = t.users[order[k]]; net[k] = candidate[j]; mu[k] = 1; cap[k] = demand[j] / x; }
+            Levels projection = new Levels(net, mu, cap, t.users.length); double level = projection.level(1), total = 0;
             double[] q = new double[n];
-            for (int k = 0; k < f.ns; k++) { int j = f.sBuyer[order[k]]; double take = projection.take(k, level); q[j] = take == cap[k] ? demand[j] : x * take; total += q[j]; }
+            for (int k = 0; k < t.users.length; k++) { int j = t.users[order[k]]; double take = projection.take(k, level); q[j] = take == cap[k] ? demand[j] : x * take; total += q[j]; }
             // Correct rounding through feasible capacity, rather than scaling a capped buyer beyond its cap.
             double left = x - total;
-            for (int k = 0; k < f.ns && left != 0; k++) {
-                int j = f.sBuyer[order[k]]; double move = Math.max(-q[j], Math.min(demand[j] - q[j], left));
+            for (int k = 0; k < t.users.length && left != 0; k++) {
+                int j = t.users[order[k]]; double move = Math.max(-q[j], Math.min(demand[j] - q[j], left));
                 q[j] += move; left -= move;
             }
             return q;
         }
 
         /** A competitive fixed point: a projected price-taking transfer, with one price scale for every buyer. */
-        double[] routeTarget(Fill f, SaleReply r, double x, double step) {
-            double best = Double.NEGATIVE_INFINITY, scale = 0;
-            for (int k = 0; k < f.ns; k++) {
-                int j = f.sBuyer[k]; best = Math.max(best, r.buyer[j] - phi * fc[j]);
-                scale += r.tonnes[j] / x * Math.abs(r.buyer[j]);
-            }
+        double[] routeTarget(Fill f, SaleReply r, double x, double step, double scale) {
+            double best = Double.NEGATIVE_INFINITY;
+            for (int j : t.users) best = Math.max(best, r.buyer[j] - phi * fc[j]);
             double[] candidate = new double[n];
-            for (int k = 0; k < f.ns; k++) { int j = f.sBuyer[k]; candidate[j] = r.tonnes[j] / x + step * (r.buyer[j] - phi * fc[j] - best) / scale; }
+            for (int j : t.users) candidate[j] = r.tonnes[j] / x + step * (r.buyer[j] - phi * fc[j] - best) / scale;
             return project(f, x, candidate);
         }
 
@@ -1891,86 +1888,184 @@ public final class WorldMarket {
         /** Every maker's price derivative follows the same physical clearing equations. */
         double[][] routeMakerJacobian(Fill f, SaleReply r, double x) {
             PhysicalSystem system = physicalSystem(t, r.phat, growth, r.tonnes);
-            int mk = t.makers.length; double[][] answer = new double[mk][f.ns];
+            int mk = t.makers.length; double[][] answer = new double[mk][t.users.length];
             for (int k = 0; k < mk; k++) {
-                for (int l = 0; l < f.ns; l++) answer[k][l] = x * system.tonnes[k][f.sBuyer[l]];
+                for (int l = 0; l < t.users.length; l++) answer[k][l] = x * system.tonnes[k][t.users[l]];
             }
             if (!routeLinear(system.price, answer)) return null;
             for (int k = 0; k < mk; k++) { int i = t.makers[k];
-                for (int l = 0; l < f.ns; l++) answer[k][l] *= t.v[i] * r.phat[i];
+                for (int l = 0; l < t.users.length; l++) answer[k][l] *= t.v[i] * r.phat[i];
             }
             return answer;
         }
 
         /** Follow the implicit physical clearing derivative through each buyer's actual cheapest supplier. */
         double[][] routeJacobian(Fill f, SaleReply r, double x) {
-            double[][] answer = routeMakerJacobian(f, r, x); if (answer == null) return null;
+            double[][] maker = routeMakerJacobian(f,r,x);
+            return maker == null ? null : routeBuyerJacobian(r,maker);
+        }
+
+        double[][] routeBuyerJacobian(SaleReply r, double[][] maker) {
             int[] index = new int[n]; for (int k = 0; k < t.makers.length; k++) index[t.makers[k]] = k;
-            double[][] result = new double[f.ns][f.ns];
-            for (int k = 0; k < f.ns; k++) { int i = r.supplier[f.sBuyer[k]], row = index[i];
-                System.arraycopy(answer[row], 0, result[k], 0, f.ns);
-            }
+            double[][] result = new double[t.users.length][t.users.length];
+            for (int k = 0; k < t.users.length; k++) System.arraycopy(maker[index[r.supplier[t.users[k]]]],0,result[k],0,t.users.length);
             return result;
         }
 
-        /** Newton's direction for the projected competitive equations, with the sale-total equation replacing its redundant row. */
-        double[] routeNewton(Fill f, SaleReply r, double x, double step, double[] target) {
-            double[][] price = routeJacobian(f, r, x); if (price == null) return null;
-            int len = f.ns, count = 0, pivot = -1; boolean[] free = new boolean[len]; double scale = 0;
-            for (int k = 0; k < len; k++) { int j = f.sBuyer[k];
-                free[k] = target[j] > 0 && target[j] < Math.nextDown(demand[j]); if (free[k]) { count++; pivot = k; }
-                scale += r.tonnes[j] / x * Math.abs(r.buyer[j]);
+        /** Newton's direction for a fixed coupled-price Jacobian; bound rows are eliminated exactly. */
+        double[] routeNewton(Fill f, SaleReply r, double x, double step, double scale, double[] target, double[][] price) {
+            int len = t.users.length, count = 0; boolean[] free = new boolean[len];
+            int[] row = new int[len]; double[] delta = new double[len];
+            for (int k = 0; k < len; k++) { int j = t.users[k];
+                free[k] = target[j] > 0 && target[j] < Math.nextDown(demand[j]);
+                if (free[k]) row[count++] = k; else delta[k] = (target[j]-r.tonnes[j])/x;
             }
-            if (count == 0) return null;
-            double[] ds = new double[len], mean = new double[len]; double[][] mapped = new double[len][len];
-            for (int l = 0; l < len; l++) { ds[l] = r.buyer[f.sBuyer[l]];
-                for (int k = 0; k < len; k++) ds[l] += r.tonnes[f.sBuyer[k]] / x * price[k][l];
+            if (count == 0) return target;
+            // A semismooth equation may ask a zero/capped variable to leave the feasible tangent cone.
+            // Hold that bound and rebuild the reduced system instead of letting a zero step block every buyer.
+            for (int active = 0; active <= len; active++) {
+                count = 0; for (int k = 0; k < len; k++) if (free[k]) row[count++] = k;
+                if (count == 0) return routeBound(f,r,x,target);
+                double[] mean = new double[len];
+                for (int l = 0; l < len; l++) for (int at = 0; at < count; at++) {
+                    int k = row[at]; mean[l] += ((k == l ? 1 : 0) + step*price[k][l]/scale)/count;
+                }
+                double[][] matrix = new double[count][count], rhs = new double[count][1];
+                for (int at = 0; at < count; at++) {
+                    int k = row[at], j = t.users[k]; rhs[at][0] = (r.tonnes[j]-target[j])/x;
+                    for (int l = 0; l < len; l++) {
+                        double entry = step*price[k][l]/scale - mean[l] - (k == l ? 1e-12 : 0);
+                        if (!free[l]) rhs[at][0] -= entry*delta[l];
+                    }
+                    for (int bt = 0; bt < count; bt++) { int l = row[bt]; matrix[at][bt] = step*price[k][l]/scale - mean[l] - (k == l ? 1e-12 : 0); }
+                }
+                Arrays.fill(matrix[count-1], 1); rhs[count-1][0] = 0;
+                for (int k = 0; k < len; k++) if (!free[k]) rhs[count-1][0] -= delta[k];
+                if (!routeLinear(matrix, rhs)) return null;
+                boolean blocked = false;
+                for (int at = 0; at < count; at++) {
+                    int k = row[at], j = t.users[k]; delta[k] = rhs[at][0];
+                    if (r.tonnes[j] == 0 && delta[k] < 0 || r.tonnes[j] == demand[j] && delta[k] > 0) {
+                        free[k] = false; delta[k] = 0; blocked = true;
+                    }
+                }
+                if (!blocked) break;
             }
-            for (int k = 0; k < len; k++) for (int l = 0; l < len; l++) {
-                double net = r.buyer[f.sBuyer[k]] - phi * fc[f.sBuyer[k]];
-                mapped[k][l] = (k == l ? 1 : 0) + step * (price[k][l] / scale - net * ds[l] / (scale * scale));
-                if (free[k]) mean[l] += mapped[k][l] / count;
-            }
-            double[][] matrix = new double[len][len], rhs = new double[len][1];
-            for (int k = 0; k < len; k++) {
-                int j = f.sBuyer[k]; rhs[k][0] = (r.tonnes[j] - target[j]) / x;
-                for (int l = 0; l < len; l++) matrix[k][l] = (free[k] ? mapped[k][l] - mean[l] : 0) - (k == l ? 1 + 1e-12 : 0);
-            }
-            Arrays.fill(matrix[pivot], 1); rhs[pivot][0] = 0;
-            if (!routeLinear(matrix, rhs)) return null;
-            // Follow the Newton direction only as far as its first physical bound; projecting a large
-            // direction across several bounds can destroy descent in nearly singular equal-source modes.
             double fraction = 1; int hit = -1;
             for (int k = 0; k < len; k++) {
-                int j = f.sBuyer[k]; double d = rhs[k][0], bound = Double.POSITIVE_INFINITY;
+                int j = t.users[k]; double d = delta[k], bound = Double.POSITIVE_INFINITY;
                 if (!Double.isFinite(d)) return null;
-                if (d < 0) bound = -r.tonnes[j] / x / d;
-                else if (d > 0) bound = (demand[j] - r.tonnes[j]) / x / d;
+                if (d < 0) bound = -r.tonnes[j]/x/d;
+                else if (d > 0) bound = (demand[j]-r.tonnes[j])/x/d;
                 if (bound < fraction) { fraction = bound; hit = k; }
             }
             if (!(fraction > 0)) return null;
             double[] proposal = new double[n];
-            for (int k = 0; k < len; k++) { int j = f.sBuyer[k]; proposal[j] = r.tonnes[j] / x + fraction * rhs[k][0]; }
-            if (hit >= 0) { int j = f.sBuyer[hit]; proposal[j] = rhs[hit][0] < 0 ? 0 : demand[j] / x; }
-            if (Boolean.getBoolean("cbs.wd1.r3trace") && n == 12 && t.good == Good.DAIRY_EGGS)
-                System.out.println("NEWTON " + t.good + " x=" + x + " fraction=" + fraction + " hit=" + hit + " delta=" + Arrays.deepToString(rhs));
+            for (int k = 0; k < len; k++) { int j = t.users[k]; proposal[j] = r.tonnes[j]/x + fraction*delta[k]; }
+            if (hit >= 0) { int j = t.users[hit]; proposal[j] = delta[hit] < 0 ? 0 : demand[j]/x; }
             return project(f, x, proposal);
+        }
+
+        /** Follow the natural-residual ray to its first physical bound, including a step longer than one. */
+        double[] routeBound(Fill f, SaleReply r, double x, double[] target) {
+            double fraction = Double.POSITIVE_INFINITY;
+            for (int j : t.users) { double d = target[j]-r.tonnes[j];
+                if (d < 0) fraction = Math.min(fraction, -r.tonnes[j]/d);
+                else if (d > 0) fraction = Math.min(fraction, (demand[j]-r.tonnes[j])/d);
+            }
+            if (!Double.isFinite(fraction) || !(fraction > 0)) return target;
+            double[] proposal = new double[n];
+            for (int j : t.users) proposal[j] = r.tonnes[j]/x + fraction*(target[j]-r.tonnes[j])/x;
+            return project(f, x, proposal);
+        }
+
+        /** A competitive pair transfer: the largest feasible current-bid gain, stopped by a cap or equal affine bids. */
+        double[] routePair(SaleReply r, double x, double[][] price) {
+            if (price == null) return null;
+            int receiver = -1, donor = -1; double gain = 0, bound = 0;
+            for (int k = 0; k < t.users.length; k++) {
+                int j = t.users[k]; double room = demand[j]-r.tonnes[j]; if (!(room > 0)) continue;
+                double bid = r.buyer[j]-phi*fc[j];
+                for (int l = 0; l < t.users.length; l++) {
+                    int other = t.users[l]; double take = Math.min(room,r.tonnes[other]);
+                    double value = take*(bid-r.buyer[other]+phi*fc[other]);
+                    if (value > gain) { gain = value; receiver = k; donor = l; bound = take; }
+                }
+            }
+            if (receiver < 0) return null;
+            int to = t.users[receiver], from = t.users[donor];
+            double gap = r.buyer[to]-phi*fc[to]-r.buyer[from]+phi*fc[from];
+            double derivative = price[receiver][receiver]-price[receiver][donor]-price[donor][receiver]+price[donor][donor];
+            double take = derivative < 0 ? Math.min(bound,-gap*x/derivative) : bound;
+            double[] q = r.tonnes.clone(); q[to] += take; q[from] -= take;
+            if (take == bound) {
+                if (bound == r.tonnes[from]) q[from] = 0;
+                if (bound == demand[to]-r.tonnes[to]) q[to] = demand[to];
+            }
+            return q;
+        }
+
+        /** Only an internal linear forecast; every published quote still comes from a fresh physical re-solve. */
+        SaleReply routeAffine(SaleReply base, double[][] maker, double[] q, double x) {
+            double[] buyer = new double[n]; int[] supplier = new int[n]; Arrays.fill(buyer,Double.POSITIVE_INFINITY);
+            SaleZero z = zero();
+            for (int k = 0; k < t.makers.length; k++) {
+                int i = t.makers[k]; double price = t.v[i]*base.phat[i];
+                for (int l = 0; l < t.users.length; l++) price += maker[k][l]*(q[t.users[l]]-base.tonnes[t.users[l]])/x;
+                for (int j : t.users) {
+                    double offer = price+phi*fp[i*n+j]+cityBuyer[j]-z.buyer[j];
+                    if (offer < buyer[j]) { buyer[j] = offer; supplier[j] = i; }
+                }
+            }
+            return new SaleReply(q,Double.NaN,Double.NaN,buyer,supplier,base.phat,0,false);
+        }
+
+        /** Resolve the linear VI's active set before spending another of the bounded physical attempts. */
+        double[] routeTangent(Fill f, SaleReply base, double x, double step, double scale) {
+            double[][] maker = routeMakerJacobian(f,base,x); if (maker == null) return null;
+            SaleReply r = base; int inner = 0; String reason = "guard";
+            for (; inner <= 2*t.users.length; inner++) {
+                double residual = routingResidual(f,r,x); if (residual <= SALE_ROUTE_TOL) { reason = "converged"; break; }
+                double[] target = routeTarget(f,r,x,step,scale);
+                double merit = residual + Math.sqrt(routeMerit(r,target,x));
+                double[][] price = routeBuyerJacobian(r,maker);
+                double[] proposal = routeNewton(f,r,x,step,scale,target,price); SaleReply accepted = null;
+                for (int direction = 0; direction < 3 && accepted == null; direction++) {
+                    if (direction == 1) proposal = routeBound(f,r,x,target);
+                    if (direction == 2) proposal = routePair(r,x,price);
+                    if (proposal == null) continue;
+                    for (double damping = 1; damping >= 1.0/1024; damping *= SALE_ROUTE_DAMPING) {
+                        double[] q = new double[n]; for (int j : t.users) q[j] = damping == 1 ? proposal[j] : r.tonnes[j] + damping*(proposal[j]-r.tonnes[j]);
+                        SaleReply trial = routeAffine(base,maker,q,x);
+                        double gap = routingResidual(f,trial,x);
+                        if (gap <= SALE_ROUTE_TOL || gap+Math.sqrt(routeMerit(trial,routeTarget(f,trial,x,step,scale),x)) < merit) { accepted = trial; break; }
+                    }
+                }
+                if (accepted == null) { reason = "line-search"; break; }
+                r = accepted;
+            }
+            if (Boolean.getBoolean("cbs.wd1.r3trace")) System.out.println("TANGENT " + n + " " + t.good + " x=" + x + " inner=" + inner + " reason=" + reason + " gap=" + routingResidual(f,r,x));
+            return r.tonnes;
         }
 
         SaleReply response(Fill f, double x, double[] q) {
             double[] initial = new double[n]; for (int j = 0; j < n; j++) initial[j] = q[j] / x;
-            SaleReply r = solve(project(f, x, initial)); double residual = routingResidual(f, r, x), step = 1;
+            SaleReply r = solve(project(f, x, initial)); double residual = routingResidual(f, r, x), step = 1, scale = 0;
+            // A numerical reference is frozen for this query and every trial; actual physical quotes remain free.
+            for (int j : t.users) scale += r.tonnes[j] / x * Math.abs(cityBuyer[j]);
             int passes = 0; boolean stalled = false;
             for (int pass = 0; pass < SALE_ROUTE_PASSES && residual > SALE_ROUTE_TOL; pass++) {
-                double[] target = routeTarget(f, r, x, step); double merit = residual + Math.sqrt(routeMerit(r, target, x));
-                double[] proposal = routeNewton(f, r, x, step, target); SaleReply accepted = null;
-                for (int direction = 0; direction < 2 && accepted == null; direction++) {
-                    if (direction == 1) proposal = target; if (proposal == null) continue;
+                double[] target = routeTarget(f, r, x, step, scale); double merit = residual + Math.sqrt(routeMerit(r, target, x));
+                double[] proposal = routeTangent(f, r, x, step, scale); SaleReply accepted = null;
+                for (int direction = 0; direction < 3 && accepted == null; direction++) {
+                    if (direction == 1) proposal = routeBound(f,r,x,target);
+                    if (direction == 2) proposal = routePair(r,x,routeJacobian(f,r,x));
+                    if (proposal == null) continue;
                     for (double damping = 1; damping >= 1.0 / 1024; damping *= SALE_ROUTE_DAMPING) {
                         double[] next = new double[n];
-                        for (int j = 0; j < n; j++) next[j] = (1 - damping) * r.tonnes[j] + damping * proposal[j];
+                        for (int j = 0; j < n; j++) next[j] = damping == 1 ? proposal[j] : r.tonnes[j] + damping*(proposal[j]-r.tonnes[j]);
                         SaleReply trial = solve(next);
-                        if (routingResidual(f, trial, x) <= SALE_ROUTE_TOL || routingResidual(f, trial, x) + Math.sqrt(routeMerit(trial, routeTarget(f, trial, x, step), x)) < merit) { accepted = trial;
+                        if (routingResidual(f, trial, x) <= SALE_ROUTE_TOL || routingResidual(f, trial, x) + Math.sqrt(routeMerit(trial, routeTarget(f, trial, x, step, scale), x)) < merit) { accepted = trial;
                             if (Boolean.getBoolean("cbs.wd1.r3trace")) System.out.println("ACCEPT " + n + " " + t.good + " direction=" + direction + " damping=" + damping);
                             break; }
                     }
@@ -2013,8 +2108,14 @@ public final class WorldMarket {
             return q;
         }
 
+        double saleCapacity() {
+            if (kernel == null) return sell.capacity();
+            double total = 0; for (int j : kernel.t.users) total += kernel.demand[j];
+            return total;
+        }
+
         synchronized SaleReply response(double x) {
-            if (kernel == null || !(x > 0) || x > sell.capacity()) return null;
+            if (kernel == null || !(x > 0) || x > saleCapacity()) return null;
             SaleReply cached = responses.get(x);
             if (cached != null) return cached;
             SaleReply r = kernel.response(this, x, linearTonnes(x));
@@ -2187,7 +2288,7 @@ public final class WorldMarket {
         public double shareOfWorldUse(double unitsMonth) { return worldUse > 0 ? 12 * unitsMonth / unitsPerTonne / worldUse : Double.NaN; }
 
         /** What the sale side's sinks take together, game units a month (past it the floor is 0). */
-        public double saleCapacityUnits() { return fill.sell.capacity() * unitsPerTonne / 12; }
+        public double saleCapacityUnits() { return fill.saleCapacity() * unitsPerTonne / 12; }
 
         /** What the purchase side's sellers sell together, game units a month (past it the ceiling is the scarcity bound). */
         public double purchaseCapacityUnits() { return fill.buy.capacity() * unitsPerTonne / 12; }
@@ -2252,18 +2353,21 @@ public final class WorldMarket {
             return sigma * (k.t.v[i] * (r == null ? z.phat[i] : r.phat[i]) + k.phi * k.fp[i * n + j] + k.cityBuyer[j] - z.buyer[j]);
         }
 
-        /** Current buyer quotes and suppliers, highest netback first. Absent buyers' joins are local tangent forecasts from this sale. */
+        /** Every physical buyer's current offer, highest netback first. Joins are local estimates: served by this sale, forecast from its marginal offer otherwise. */
         public List<Sink> sinksAt(double exportUnitsMonth) {
             double x = tonnes(exportUnitsMonth); SaleReply r = fill.response(x);
-            if (r == null) return sinks;
-            SaleKernel kernel = fill.kernel; double perMonth = unitsPerTonne / 12, low = Double.POSITIVE_INFINITY;
-            for (int j = 0; j < n; j++) if (r.tonnes[j] > 0) low = Math.min(low, r.buyer[j] - kernel.phi * kernel.fc[j]);
-            List<Sink> current = new ArrayList<>(fill.ns);
-            for (int m = 0; m < fill.ns; m++) {
-                int j = fill.sBuyer[m]; double net = r.buyer[j] - kernel.phi * kernel.fc[j], mu = kernel.slope(r, j);
-                double join = r.tonnes[j] > 0 ? fill.sell.joinAt(m) : x + Math.max(0, low - net) * mu;
+            if (r == null && (fill.kernel == null || x > fill.saleCapacity())) return sinks;
+            SaleKernel kernel = fill.kernel;
+            if (r == null) r = kernel.solve(new double[n]);
+            double perMonth = unitsPerTonne / 12, low = Double.POSITIVE_INFINITY;
+            for (int j : kernel.t.users) if (r.tonnes[j] > 0) low = Math.min(low, r.buyer[j] - kernel.phi * kernel.fc[j]);
+            if (x == 0) { low = Double.NEGATIVE_INFINITY; for (int j : kernel.t.users) low = Math.max(low, r.buyer[j] - kernel.phi * kernel.fc[j]); }
+            List<Sink> current = new ArrayList<>(kernel.t.users.length);
+            for (int j : kernel.t.users) {
+                double net = r.buyer[j] - kernel.phi * kernel.fc[j], mu = kernel.slope(r, j);
+                double join = x + Math.max(0, low - net) * mu;
                 current.add(new Sink(r.supplier[j] + 1, j + 1, sigma * net, sigma * kernel.phi * kernel.fc[j], sigma * r.buyer[j],
-                        mu * perMonth / sigma, fill.sell.cap[m] * perMonth, join * perMonth, worldUse > 0 ? join / worldUse : Double.NaN));
+                        mu * perMonth / sigma, kernel.demand[j] * perMonth, join * perMonth, worldUse > 0 ? join / worldUse : Double.NaN));
             }
             current.sort(Comparator.comparingDouble(Sink::netback).reversed().thenComparingInt(Sink::buyer));
             return List.copyOf(current);
@@ -2277,7 +2381,7 @@ public final class WorldMarket {
 
         /** Accepted route updates in this immutable response, for the harness's convergence diagnostics. */
         int routingPassesAt(double exportUnitsMonth) { SaleReply r = fill.response(tonnes(exportUnitsMonth)); return r == null ? 0 : r.routingPasses; }
-        /** Whether both routing directions failed to improve the combined competitive and natural merit at every supported step. */
+        /** Whether every routing direction failed to improve the combined competitive and natural merit at every supported step. */
         boolean routingStalledAt(double exportUnitsMonth) { SaleReply r = fill.response(tonnes(exportUnitsMonth)); return r != null && r.routingStalled; }
 
         /** Who takes this month's exports, game units by nation (index nation - 1): exactly allocate()'s exportUnitsTo. */
@@ -2323,7 +2427,7 @@ public final class WorldMarket {
 
         /** Up to k absent buyers by current netback; coupled join volumes forecast the current local tangent, rather than January's old supplier. */
         public List<Sink> nextBuyers(double exportUnitsMonth, int k) {
-            if (fill.response(tonnes(exportUnitsMonth)) != null) {
+            if (fill.kernel != null && tonnes(exportUnitsMonth) <= fill.saleCapacity()) {
                 double[] q = buyersAt(exportUnitsMonth); List<Sink> next = new ArrayList<>();
                 for (Sink s : sinksAt(exportUnitsMonth)) if (q[s.buyer - 1] == 0 && next.size() < Math.max(0, k)) next.add(s);
                 return List.copyOf(next);
@@ -2704,6 +2808,7 @@ public final class WorldMarket {
         // THE SINKS OF A SALE are the binding suppliers: each buyer's cheapest landed quote has one supplier. The city's tonnes displace its sales
         // and its mills resell across their whole market, so what falls is its mill price. A supplier's
         // buyers fall in step with its best and never catch up: its sink takes the tonnes at its best buyer's netback, and no more than that buyer uses.
+        // This is January's compressed straight tangent only; the physical response lets every user compete when quotes move.
         // The slope is the supplier's own, mu_k = (its sales' demand-side elasticity + ES) S_k / p_k, the same the purchase fill uses for buying from it,
         // so selling into k's market and buying from k move k's price at one slope. A tonne sold into j comes out of j's whole composite, each supplier
         // losing its received-tonne share (the legacy composite share on old files), so k loses that share of each tonne: the sink's effective slope is
@@ -2793,12 +2898,12 @@ public final class WorldMarket {
     RouteDirection routeDirection(int gi, double x) {
         refill(); Fill f = fills[gi]; SaleReply r = f.response(x); if (r == null) return null;
         int first = -1, second = -1; double top = 0, next = 0;
-        for (int k = 0; k < f.ns; k++) { int j = f.sBuyer[k]; double room = Math.min(r.tonnes[j], f.kernel.demand[j] - r.tonnes[j]);
+        for (int k = 0; k < f.kernel.t.users.length; k++) { int j = f.kernel.t.users[k]; double room = Math.min(r.tonnes[j], f.kernel.demand[j] - r.tonnes[j]);
             if (room > top) { second = first; next = top; first = k; top = room; }
             else if (room > next) { second = k; next = room; }
         }
         if (second < 0 || !(next > 0)) return null;
-        double h = next * 1e-4; int i = f.sBuyer[first], k = f.sBuyer[second];
+        double h = next * 1e-4; int i = f.kernel.t.users[first], k = f.kernel.t.users[second];
         double[] up = r.tonnes.clone(), down = r.tonnes.clone(); up[i] += h; up[k] -= h; down[i] -= h; down[k] += h;
         SaleReply plus = f.kernel.solve(up), minus = f.kernel.solve(down); double[][] jacobian = f.kernel.routeMakerJacobian(f, r, x);
         if (jacobian == null) return null;
@@ -2833,7 +2938,9 @@ public final class WorldMarket {
             if (included[j] && cap[row] > q[row]) available = Math.max(available, bid[row]);
             if (q[row] > 0) low = Math.min(low, bid[row]); scale += q[row] / x * Math.abs(r.buyer[j]);
         }
-        return new RouteCoverage(f.ns, k.t.users.length, omitted + 1, best, low, available, k.routingResidual(f, r, x), routingGap(bid, q, cap, x, scale));
+        double[] oldBid = new double[f.ns], oldQ = new double[f.ns], oldCap = new double[f.ns]; double oldX = 0;
+        for (int row = 0; row < f.ns; row++) { int j = f.sBuyer[row]; oldBid[row] = r.buyer[j] - k.phi * k.fc[j]; oldQ[row] = r.tonnes[j]; oldCap[row] = k.demand[j]; oldX += oldQ[row]; }
+        return new RouteCoverage(f.ns, k.t.users.length, omitted + 1, best, low, available, routingGap(oldBid, oldQ, oldCap, oldX, scale), routingGap(bid, q, cap, x, scale));
     }
 
     /** The routing law for every modeled good, including ones without a public currency-scaled Curve. */
@@ -3067,9 +3174,8 @@ public final class WorldMarket {
         SaleReply r = f.response(x);
         if (r == null) return linearSellers(gi, x);
         List<double[]> rows = new ArrayList<>();
-        for (int k = 0; k < f.ns; k++) {
-            int j = f.sBuyer[k];
-            if (r.tonnes[j] > 0) rows.add(new double[]{j + 1, r.tonnes[j], f.sell.net[k], r.floor, r.supplier[j] + 1});
+        for (int j : f.kernel.t.users) {
+            if (r.tonnes[j] > 0) rows.add(new double[]{j + 1, r.tonnes[j], f.buyerPrice[j] - f.kernel.phi * f.kernel.fc[j], r.floor, r.supplier[j] + 1});
         }
         return rows.toArray(double[][]::new);
     }
@@ -3109,7 +3215,7 @@ public final class WorldMarket {
     double[] capacities(int gi) {
         refill();
         Fill f = fills[gi];
-        return new double[] { f.sell.capacity(), f.buy.capacity() };
+        return new double[] { f.saleCapacity(), f.buy.capacity() };
     }
 
     /** Forgets the solved years every market shares, so the next solve is a fresh one (a harness proves a solve repeats itself, not that the cache does). */
@@ -3182,8 +3288,7 @@ public final class WorldMarket {
         double step = (straight ? f.linearModel(x, 0) : f.model(x, 0))[0];
         double[] carve = new double[n], q = straight ? f.linearTonnes(x) : f.saleTonnes(x);
         double served = 0, priceNum = 0, priceDen = 0;
-        for (int k = 0; k < f.ns; k++) {
-            int j = f.sBuyer[k];
+        for (int j : t.users) {
             carve[j] = q[j] / t.d0[j];
             if (q[j] > 0) {
                 served++;

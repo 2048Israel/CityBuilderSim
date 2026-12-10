@@ -340,7 +340,7 @@ public class PartnersCheck {
                 int takes = c.buyersTaking(x);
                 if (g.exportable() && !c.sinks().isEmpty()) {
                     double[] by = c.buyersAt(x);
-                    List<WorldMarket.Curve.Sink> current = c.sinksAt(x);
+                    List<WorldMarket.Curve.Sink> current = c.sinksAt(x), januaryQuotes = c.sinksAt(0);
                     int count = 0; double total = 0, value = 0, before = 0, low = Double.POSITIVE_INFINITY;
                     int weakest = 0, supplier = 0;
                     boolean[] seen = new boolean[by.length]; boolean ordered = true; double previous = Double.POSITIVE_INFINITY;
@@ -362,7 +362,9 @@ public class PartnersCheck {
                         }
                         if (by[j] > 0) {
                             count++; total += by[j]; value += by[j] * sink.netback();
-                            for (WorldMarket.Curve.Sink january : c.sinks()) if (january.buyer() == sink.buyer()) before += by[j] * january.netback();
+                            boolean januarySeen = false;
+                            for (WorldMarket.Curve.Sink january : januaryQuotes) if (january.buyer() == sink.buyer()) { before += by[j] * january.netback(); januarySeen = true; }
+                            ordered &= januarySeen;
                             if (sink.netback() < low) {low = sink.netback(); weakest = sink.buyer(); supplier = sink.supplier();}
                         }
                     }

@@ -1263,8 +1263,32 @@ public class WorldMarketCheck {
         tally("published coupled response snapshots survive a later site and year", frozen);
     }
 
+    /** The physical universe is every file user, while January's compressed tangent remains a separate primitive. */
+    static void physicalDestinationUniverse(Scope sc, WorldMarket m) {
+        Tally users = new Tally(), anchors = new Tally(), capacities = new Tally();
+        for (Good g : sc.base.goods()) {
+            int gi = m.indexOf(g); WorldMarket.Traded t = sc.base.traded[gi]; WorldMarket.Curve c = m.curve(g);
+            if (!t.sellerValues || c == null || !g.exportable()) continue;
+            List<WorldMarket.Curve.Sink> quotes = c.sinksAt(0); boolean[] seen = new boolean[t.n];
+            boolean complete = quotes.size() == t.users.length; double maximum = Double.NEGATIVE_INFINITY, capacity = 0;
+            for (WorldMarket.Curve.Sink q : quotes) { int j = q.buyer()-1; complete &= !seen[j]; seen[j] = true; maximum = Math.max(maximum, q.netback()); capacity += q.capUnits(); }
+            for (int j : t.users) complete &= seen[j];
+            users.see(complete, () -> g + ": physical quotes omit or duplicate a file user");
+            double january = c.floorAt(0,0), best = maximum;
+            anchors.see(Math.abs(maximum-january) <= 1e-12*Math.max(1,Math.abs(january)), () -> g + ": global zero maximum " + best + " vs January " + january);
+            double total = capacity;
+            capacities.see(Math.abs(capacity-c.saleCapacityUnits()) <= 1e-12*c.saleCapacityUnits()
+                    && Math.abs(c.saleCapacityUnits()-c.worldUseUnitsMonth()) <= 1e-12*c.worldUseUnitsMonth(),
+                    () -> g + ": physical capacities " + total + "/" + c.saleCapacityUnits() + " vs all demand " + c.worldUseUnitsMonth());
+        }
+        tally("physical destination quotes include every file user exactly once", users);
+        tally("the global zero-sale maximum preserves the old January anchor", anchors);
+        tally("physical sale capacity includes every user's original demand cap", capacities);
+    }
+
     /** Check the assembled inverse, supplier selection and physical-quantity scaling against fresh kernel solves. */
     static void routeDirectionalDerivatives(Scope sc, WorldMarket m) {
+        physicalDestinationUniverse(sc, m);
         Tally derivatives = new Tally(), makers = new Tally(), envelopes = new Tally(), bounds = new Tally(), mutations = new Tally(), omitted = new Tally();
         for (Good good : new Good[]{Good.SAWLOGS, Good.DAIRY_EGGS, Good.ACID}) for (double share : new double[]{.01, .1}) {
             int gi = m.indexOf(good); WorldMarket.RouteDirection d = m.routeDirection(gi, share * m.worldUse(gi));
@@ -1659,7 +1683,7 @@ public class WorldMarketCheck {
                     if (x > sold) beyond++;
                     sell.see(near(got, expect, 1e-9), () -> g + " at " + share + ": the buyers take " + got + " of " + x + " (they can take " + sold + ")");
                     double floor = m.model(gi, x, 0)[0];
-                    sell.see(x <= sold || floor == 0, () -> g + " at " + share + ": past every cap the floor is " + floor);
+                    sell.see(x <= m.capacities(gi)[0] || floor == 0, () -> g + " at " + share + ": past every cap the floor is " + floor);
                 }
                 if (makers.length > 0 && x > 0) {
                     double[] mb = m.model(gi, 0, x);
@@ -1676,7 +1700,7 @@ public class WorldMarketCheck {
                 boolean selling = x > 0 && g.exportable() && side.length > 0, buying = x > 0 && g.importable() && makers.length > 0;
                 toTally.see(selling ? near(sumTo, ux, 1e-9) : sumTo == 0, () -> g + " at " + share + ": exports allocated " + sumTo + " of " + ux);
                 fromTally.see(buying ? near(sumFrom, ux, 1e-9) : sumFrom == 0, () -> g + " at " + share + ": imports allocated " + sumFrom + " of " + ux);
-                if (selling && x <= sold * (1 - 1e-9)) {
+                if (selling && x <= m.capacities(gi)[0] * (1 - 1e-9)) {
                     for (int nation = 1; nation <= m.nationCount(); nation++) {
                         int nn = nation;
                         caps.see(al.exportUnitsTo()[nation - 1] <= units(m, gi, m.demand(gi, nation)) * (1 + 1e-9), () -> g + " at " + share + ": " + m.iso3(nn) + " is allotted " + al.exportUnitsTo()[nn - 1]);

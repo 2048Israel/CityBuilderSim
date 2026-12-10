@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 40,010 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 40,015 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -36363,117 +36363,117 @@ _(no printed sections or labelled assertions found)_
 
 - **L310 1. the curve is the band: floors and ceilings and allocations to the bit, the joins in order**
   - L313 fixture: a city of
-  - L439 goods were tested:
-  - L440 a good with no curve has a band of nothing
-  - L441 floorAt equals band()'s floor to the bit, at last month's volumes and at shares of the world's use up to all of it
-  - L442 ceilingAt equals band()'s ceiling to the bit, likewise
-  - L443 buyersAt equals allocate()'s exports by nation to the bit
-  - L444 sellersAt equals allocate()'s imports by nation to the bit
-  - L445 the sale count includes every actual routed buyer, ordered by current quote, and the purchase level binds its sellers
-  - L446 current buyer quotes bind the cheapest actual supplier and subtract the actual route freight
-  - L447 the actual routed basket binds its January value, coupled quote, response decomposition and weakest source
-  - L448 ...with several buyers taking at some volume, so the order is tested
-  - L449 the buyers added up are the volume sold (past the sinks' caps they are scaled up to it)
-  - L450 the joins ascend as the sinks' netbacks fall and the sellers' landed costs rise
-  - L451 the next buyers are exactly the best absent current quotes, with local tangent joins at or beyond the current sale
-  - L452 the independent January straight-tangent line never rises with the volume
-  - L453 the grid is ascending shares up to the level's end, its lines the curve's own at the same volume
-  - L454 grids were drawn:
-  - L455 the world's line is never above the month's (nothing below nothing)
-  - L460 a market that has solved no year has no curve for any good
-  - L468 ...and a good the market does not model has none (
-- **L474 2. a loaded city has its curves before its first month, the original's to the bit**
-  - L477 saved to its scratch folder
-  - L481 the loaded city has its market, solved in the year it was saved in, and no month played since
-  - L501 curves were compared:
-  - L502 every good has a curve in the loaded city exactly where it has one in the original
-  - L503 ...with the same sinks and sellers, world use and slope, to the bit
-  - L504 ...the same grid
-  - L505 ...and the same floor and ceiling at every volume asked, which are the loaded band's
-- **L512 3. the partners table foots, both spans**
-  - L519 fixture: the city has traded this month (
-  - L526 fixture: the city stands somewhere (
-  - L529 a city with no market built has no table and no page
-  - L566 month: the no-partner remainders are the snapshot's (
-  - L568 month: the rows plus the remainders are the month's trade with the nations plus what no partner took
-  - L571 year: the tally keeps no remainder for the year, and the totals say so (NaN)
-  - L610 the year to date is at least the month, nation by nation
-- **L616 4. a nation's page: its goods foot, its years are the history's, its ranks the card's, its land Game's**
-  - L625 fixture: the world file has
-  - L631 the page of the biggest partner,
-  - L643 its goods' value out adds to the year's sold to it, thousands
-  - L644 ...and value in to the year's bought of it
-  - L645 ...with
-  - L646 its month and year figures are the snapshot's
-  - L651 fixture: the history holds
-  - L663 its finished years are the history's, oldest first (
-  - L673 its ranks (
-  - L675 its figures are the nations' for the year
-  - L683 the page's rows are the map card's rows, word for word, ranks and all (
-  - L685 ...so the page's ranks are the card's:
-  - L696 ...for every seventh nation of the
-  - L698 the world file would not open for the map:
-  - L701 its land is what Game tallied: 12.5 km2 for US$3.4M
-  - L706 its land factor now (
-  - L709 the city has no land sellers, and the page says so (NaN, no mark)
-  - L712 ...and the table's row of it says the same
-  - L715 the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is
-  - L721 fixture: Germany is on the euro, the vault's second money
-  - L726 fixture: the city holds euros (
-  - L729 Germany's page holds the vault's euros, in euros and in US$, as the vault has them
-  - L730 ...and what the city owes in euros (CD8), in euros and in US$ at the vault's rate
-  - L734 a nation on a money that is none of the eight (
-  - L736 a number that is no nation has no page
-- **L742 5. the vault in eight: the worths add to the vault, the move is the history's**
-  - L747 nine rows (ForeignAccounts.MONEYS): the eight in the eight's order, then gold, named and marked as the vault names them
-  - L751 ...each row's code, name and mark the vault's, and gold's row is the last, XAU
-  - L752 the worths add to getReservesUsd() to the bit, and the D$ worth is getReserves()
-  - L757 fixture: the vault holds US$, euros and yen now
-  - L767 each row holds what the vault holds of the money, in its own units, in US$ and in D$ at the rate
-  - L768 the worths add to the vault's US$ worth
-  - L769 ...to the bit, the total being the vault's
-  - L770 the D$ worths add to the vault's D$ worth
-  - L771 the shares add to 1
-  - L773 a vault of three moneys shows all three, their shares as their worths over the vault's (
-  - L783 what the city owes in each is DebtManager's (CD8), in its own units and in US$ (the euro bond:
-  - L784 each row's policy rate is its central bank's, and gold's, which no bank pays, is no number
-  - L808 this month's move is the history's units a US$ of last month over this month's, less one (the US$ itself 0; gold's the price's, this month's over last month'...
-  - L809 ...and every one of the seven, and gold, has one
-  - L811 the month's cross revaluation (
-  - L815 the driver's move against the US$ (
-  - L819 saved after the month
-  - L825 a loaded city shows the same month's move for each money, and holds the same balances
-- **L831 6. a published curve never changes: a curve read before a solve is the same after, and a reader sees only whole curves**
-  - L841 fixture: a good with a curve of several buyers to watch (
-  - L886 the market solved
-  - L888 the curve read before the solves is the same after them: its floor
-  - L893 the years' floors differ (
-  - L894 a thread reading all the while (
-- **L901 8. a good's board: the volumes are the tally's month, the band the curve's at them, the conversion the market's own, the parts the alloca...**
-  - L910 a good with no curve (
-  - L952 each board's volumes are the tally's month (the snapshot's and the live record's agree)
-  - L953 ...its floor and ceiling the curve's at them, the rate and the prices the market's own, the nations the curve's
-  - L954 ...what moves it the curve's own selling, the world's answer and the first sink's freight
-  - L955 ...the parts of a sale or a purchase the allocation's, largest first, adding to what was sold or bought
-  - L964 the board offers every good with a curve once (
-  - L966 ...the sold ones those the books sold abroad, largest first
-  - L968 Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output
-- **L975 7. an Earth city: distances from its own spot, land factors from the land sellers**
-  - L985 fixture: the city stands on the real Earth at Halifax and its ground is sold by nations
-  - L999 each row's distance is the great circle from Halifax's own spot to the nation's node
-  - L1000 ...and its land factor and mark are the land sellers' for the month
-  - L1003 the host nation's (
-  - L1006 ...and a distance of its node from the spot that is not nothing and not the world's width (
-- **L1013 9. the partners' month against the balance of payments' (TPF1): another month and the services, bridged to the cent, on the young town**
-  - L1031 the law was asked of at least
-  - L1033 the bridge held in every month it was asked, each side to the cent, and each month's lastMonthsLate was the month before's afterTheStrike (
-  - L1035 the timing fired: in
-  - L1036 the two months do not foot as they stand: in
-  - L1037 services fired in
-  - L1038 the city's own goods, in both alike, fired in
-  - L1052 fixture: the city's money was divided by
-  - L1059 across a reform the bridge holds, last month's afterTheStrike in this month's money being this month's lastMonthsLate
-  - L1060 ...and with the money's change left out the law fails: it reads the unit, and the reform moved the figures
+  - L441 goods were tested:
+  - L442 a good with no curve has a band of nothing
+  - L443 floorAt equals band()'s floor to the bit, at last month's volumes and at shares of the world's use up to all of it
+  - L444 ceilingAt equals band()'s ceiling to the bit, likewise
+  - L445 buyersAt equals allocate()'s exports by nation to the bit
+  - L446 sellersAt equals allocate()'s imports by nation to the bit
+  - L447 the sale count includes every actual routed buyer, ordered by current quote, and the purchase level binds its sellers
+  - L448 current buyer quotes bind the cheapest actual supplier and subtract the actual route freight
+  - L449 the actual routed basket binds its January value, coupled quote, response decomposition and weakest source
+  - L450 ...with several buyers taking at some volume, so the order is tested
+  - L451 the buyers added up are the volume sold (past the sinks' caps they are scaled up to it)
+  - L452 the joins ascend as the sinks' netbacks fall and the sellers' landed costs rise
+  - L453 the next buyers are exactly the best absent current quotes, with local tangent joins at or beyond the current sale
+  - L454 the independent January straight-tangent line never rises with the volume
+  - L455 the grid is ascending shares up to the level's end, its lines the curve's own at the same volume
+  - L456 grids were drawn:
+  - L457 the world's line is never above the month's (nothing below nothing)
+  - L462 a market that has solved no year has no curve for any good
+  - L470 ...and a good the market does not model has none (
+- **L476 2. a loaded city has its curves before its first month, the original's to the bit**
+  - L479 saved to its scratch folder
+  - L483 the loaded city has its market, solved in the year it was saved in, and no month played since
+  - L503 curves were compared:
+  - L504 every good has a curve in the loaded city exactly where it has one in the original
+  - L505 ...with the same sinks and sellers, world use and slope, to the bit
+  - L506 ...the same grid
+  - L507 ...and the same floor and ceiling at every volume asked, which are the loaded band's
+- **L514 3. the partners table foots, both spans**
+  - L521 fixture: the city has traded this month (
+  - L528 fixture: the city stands somewhere (
+  - L531 a city with no market built has no table and no page
+  - L568 month: the no-partner remainders are the snapshot's (
+  - L570 month: the rows plus the remainders are the month's trade with the nations plus what no partner took
+  - L573 year: the tally keeps no remainder for the year, and the totals say so (NaN)
+  - L612 the year to date is at least the month, nation by nation
+- **L618 4. a nation's page: its goods foot, its years are the history's, its ranks the card's, its land Game's**
+  - L627 fixture: the world file has
+  - L633 the page of the biggest partner,
+  - L645 its goods' value out adds to the year's sold to it, thousands
+  - L646 ...and value in to the year's bought of it
+  - L647 ...with
+  - L648 its month and year figures are the snapshot's
+  - L653 fixture: the history holds
+  - L665 its finished years are the history's, oldest first (
+  - L675 its ranks (
+  - L677 its figures are the nations' for the year
+  - L685 the page's rows are the map card's rows, word for word, ranks and all (
+  - L687 ...so the page's ranks are the card's:
+  - L698 ...for every seventh nation of the
+  - L700 the world file would not open for the map:
+  - L703 its land is what Game tallied: 12.5 km2 for US$3.4M
+  - L708 its land factor now (
+  - L711 the city has no land sellers, and the page says so (NaN, no mark)
+  - L714 ...and the table's row of it says the same
+  - L717 the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is
+  - L723 fixture: Germany is on the euro, the vault's second money
+  - L728 fixture: the city holds euros (
+  - L731 Germany's page holds the vault's euros, in euros and in US$, as the vault has them
+  - L732 ...and what the city owes in euros (CD8), in euros and in US$ at the vault's rate
+  - L736 a nation on a money that is none of the eight (
+  - L738 a number that is no nation has no page
+- **L744 5. the vault in eight: the worths add to the vault, the move is the history's**
+  - L749 nine rows (ForeignAccounts.MONEYS): the eight in the eight's order, then gold, named and marked as the vault names them
+  - L753 ...each row's code, name and mark the vault's, and gold's row is the last, XAU
+  - L754 the worths add to getReservesUsd() to the bit, and the D$ worth is getReserves()
+  - L759 fixture: the vault holds US$, euros and yen now
+  - L769 each row holds what the vault holds of the money, in its own units, in US$ and in D$ at the rate
+  - L770 the worths add to the vault's US$ worth
+  - L771 ...to the bit, the total being the vault's
+  - L772 the D$ worths add to the vault's D$ worth
+  - L773 the shares add to 1
+  - L775 a vault of three moneys shows all three, their shares as their worths over the vault's (
+  - L785 what the city owes in each is DebtManager's (CD8), in its own units and in US$ (the euro bond:
+  - L786 each row's policy rate is its central bank's, and gold's, which no bank pays, is no number
+  - L810 this month's move is the history's units a US$ of last month over this month's, less one (the US$ itself 0; gold's the price's, this month's over last month'...
+  - L811 ...and every one of the seven, and gold, has one
+  - L813 the month's cross revaluation (
+  - L817 the driver's move against the US$ (
+  - L821 saved after the month
+  - L827 a loaded city shows the same month's move for each money, and holds the same balances
+- **L833 6. a published curve never changes: a curve read before a solve is the same after, and a reader sees only whole curves**
+  - L843 fixture: a good with a curve of several buyers to watch (
+  - L888 the market solved
+  - L890 the curve read before the solves is the same after them: its floor
+  - L895 the years' floors differ (
+  - L896 a thread reading all the while (
+- **L903 8. a good's board: the volumes are the tally's month, the band the curve's at them, the conversion the market's own, the parts the alloca...**
+  - L912 a good with no curve (
+  - L954 each board's volumes are the tally's month (the snapshot's and the live record's agree)
+  - L955 ...its floor and ceiling the curve's at them, the rate and the prices the market's own, the nations the curve's
+  - L956 ...what moves it the curve's own selling, the world's answer and the first sink's freight
+  - L957 ...the parts of a sale or a purchase the allocation's, largest first, adding to what was sold or bought
+  - L966 the board offers every good with a curve once (
+  - L968 ...the sold ones those the books sold abroad, largest first
+  - L970 Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output
+- **L977 7. an Earth city: distances from its own spot, land factors from the land sellers**
+  - L987 fixture: the city stands on the real Earth at Halifax and its ground is sold by nations
+  - L1001 each row's distance is the great circle from Halifax's own spot to the nation's node
+  - L1002 ...and its land factor and mark are the land sellers' for the month
+  - L1005 the host nation's (
+  - L1008 ...and a distance of its node from the spot that is not nothing and not the world's width (
+- **L1015 9. the partners' month against the balance of payments' (TPF1): another month and the services, bridged to the cent, on the young town**
+  - L1033 the law was asked of at least
+  - L1035 the bridge held in every month it was asked, each side to the cent, and each month's lastMonthsLate was the month before's afterTheStrike (
+  - L1037 the timing fired: in
+  - L1038 the two months do not foot as they stand: in
+  - L1039 services fired in
+  - L1040 the city's own goods, in both alike, fired in
+  - L1054 fixture: the city's money was divided by
+  - L1061 across a reform the bridge holds, last month's afterTheStrike in this month's money being this month's lastMonthsLate
+  - L1062 ...and with the money's change left out the law fails: it reads the unit, and the reform moved the figures
 
 ## PassThroughCheck.java - 67 labelled assertions
 
@@ -48576,7 +48576,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L1000 7. a nation for every land cell inside every border tile**
 - **L1055 8. the moneys and paths are whole**
 
-## WorldMarketCheck.java - 141 labelled assertions
+## WorldMarketCheck.java - 146 labelled assertions
 
 > The world market (batch WN3; the project's spec-nations.md 4): the nations'
 > January solve held to the equations it solves, the calibration held to the
@@ -48658,84 +48658,89 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1245 every exportable good has a finite January price limit and conserves a 1e-24-world sale
   - L1262 coupled response quotes and allocations are independent of cache query order
   - L1263 published coupled response snapshots survive a later site and year
-  - L1299 assembled route-derivative checks exercise at least one interior pair
-  - L1300 assembled current-source dnet/dq matches the same supplier's independently perturbed quote for every buyer
-  - L1301 assembled prices of every maker match independent conserving physical perturbations
-  - L1302 all buyers' min-offer envelopes match affine offer directions, including supplier changes
-  - L1303 the min-offer envelope never amplifies the largest individual offer error
-  - L1304 reversed-sign assembled route-derivative mutations fail independent perturbations
-  - L1354 actual production solve clears at the derivative state:
-  - L1355 independent residual equals the actual production residual:
-  - L1356 same-state physical A matches actual production residual differences:
-  - L1357 same-state physical B matches actual production residual differences:
-  - L1378 competitive dual gap equals independent feasible transfer at and near caps in every quantity/price denomination
-  - L1379 the original capacity-omitting best-offer score fails the independent cap-transfer law
-  - L1380 cap-violating and nonconserving allocation mutations fail the competitive law
-  - L1402 target routing
-  - L1403 target falls
-  - L1456 Random on seeds 1 and 2: some good's band in 2010 differs
-  - L1479 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
-  - L1480 a third, answered from the solved years the first two left, has them too
-  - L1487 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
-  - L1502 a market that has solved nothing saves nothing
-  - L1508 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
-  - L1509 the right prices and scales are taken
-  - L1525 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
-  - L1526 and its allocations, who took the exports and who sold the imports
-  - L1531 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
-  - L1551 the same seed gives the same nation, and it is never landlocked, over
-  - L1566 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
-  - L1571 setStandIn puts the city in the nation the seed draws (
-  - L1691 the straight sale tangent equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
-  - L1692 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
-  - L1693 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
-  - L1694 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
-  - L1695 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
-  - L1696 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
-  - L1722 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
-  - L1723 a berth never makes a nation's buyer price dearer than the same city's without one
-  - L1724 setBerth gives the legs setSite with the berth gives, to the bit
-  - L1725 a market that is not told where the city stands stands at the reference site
-  - L1788 the Base on the
-  - L1812 the founding solve (
-  - L1814 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
-  - L1831 a month's bands for every good take under BAND_MONTH_US, the median of
-  - L2028 buildings.json is read
-  - L2037 the works
-  - L2165 halving inputs with conversion and freight fixed lowers each uncharged recipe's maker price by no more than half, every January and both sites
-  - L2166 uncharged recipes' input response is exercised:
-  - L2167 every uncharged recipe responds to its halved inputs: at least one maker's price strictly falls, every January and both sites
-  - L2168 rod and wire zero-volume city band ends never rise after their inputs fall, every January and both sites
-  - L2169 positive rod conversion raises its product/input ratio when inputs halve, every January and both sites
-  - L2171 rod's world floor pays its catalogue feed plus literal conversion and its actual source's netback route; residual within ROD_ON_CATHODE of conversion
-  - L2173 rod level and original-defect mutations are caused in every case
-  - L2174 the rod level guard rejects the original unlinked 2.41 and 2.68 price defects with the same inputs, conversion and route
-  - L2175 legacy rod stands on cathode within ROD_ON_CATHODE
-  - L2211 independent budgets read every priced works at every original year/site (
-  - L2214 every priced works' original literal-centered median feed/sales stays within unchanged WORKS_MEDIAN
-  - L2215 every priced works' median world sales meets its independent catalogue quantity/conversion and actual-route budget within WORKS_MEDIAN
-- **L2232 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
-  - L2235 buildings.json is read
-  - L2293 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
-  - L2333 ...and the solve ended in
-  - L2334 ...and its answer clears (sales over supply off by
-  - L2359 no good's solve reached SOLVE_MAX_PASSES (
-  - L2388 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
-  - L2409 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
-  - L2411 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
-  - L2412 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
-  - L2415 two Random seeds (1 and 5) swing differently
-  - L2441 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
-  - L2442 ...and anode REFINING_PART of it, to 1e-12
-  - L2443 ...and no other good a charge
-  - L2494 the full file models and prices all
-  - L2563 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
-  - L2565 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
-  - L2566 ...and a city whose berth stands in
-  - L2567 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
-  - L2568 ...and every good not held has its band there of before MA2, bit for bit
-  - L2569 ...and the held goods' band is not that one (
-  - L2570 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
+  - L1284 physical destination quotes include every file user exactly once
+  - L1285 the global zero-sale maximum preserves the old January anchor
+  - L1286 physical sale capacity includes every user's original demand cap
+  - L1329 assembled route-derivative checks exercise at least one interior pair
+  - L1330 assembled current-source dnet/dq matches the same supplier's independently perturbed quote for every buyer
+  - L1331 assembled prices of every maker match independent conserving physical perturbations
+  - L1332 all buyers' min-offer envelopes match affine offer directions, including supplier changes
+  - L1333 the min-offer envelope never amplifies the largest individual offer error
+  - L1334 reversed-sign assembled route-derivative mutations fail independent perturbations
+  - L1335 assembled derivative coverage includes buyers omitted by January's compression
+  - L1336 omitting noncandidate price derivatives fails the independent all-buyer proof
+  - L1386 actual production solve clears at the derivative state:
+  - L1387 independent residual equals the actual production residual:
+  - L1388 same-state physical A matches actual production residual differences:
+  - L1389 same-state physical B matches actual production residual differences:
+  - L1410 competitive dual gap equals independent feasible transfer at and near caps in every quantity/price denomination
+  - L1411 the original capacity-omitting best-offer score fails the independent cap-transfer law
+  - L1412 cap-violating and nonconserving allocation mutations fail the competitive law
+  - L1434 target routing
+  - L1435 target falls
+  - L1488 Random on seeds 1 and 2: some good's band in 2010 differs
+  - L1511 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
+  - L1512 a third, answered from the solved years the first two left, has them too
+  - L1519 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
+  - L1534 a market that has solved nothing saves nothing
+  - L1540 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
+  - L1541 the right prices and scales are taken
+  - L1557 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
+  - L1558 and its allocations, who took the exports and who sold the imports
+  - L1563 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
+  - L1583 the same seed gives the same nation, and it is never landlocked, over
+  - L1598 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
+  - L1603 setStandIn puts the city in the nation the seed draws (
+  - L1723 the straight sale tangent equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
+  - L1724 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
+  - L1725 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
+  - L1726 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
+  - L1727 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
+  - L1728 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
+  - L1754 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
+  - L1755 a berth never makes a nation's buyer price dearer than the same city's without one
+  - L1756 setBerth gives the legs setSite with the berth gives, to the bit
+  - L1757 a market that is not told where the city stands stands at the reference site
+  - L1820 the Base on the
+  - L1844 the founding solve (
+  - L1846 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
+  - L1863 a month's bands for every good take under BAND_MONTH_US, the median of
+  - L2060 buildings.json is read
+  - L2069 the works
+  - L2197 halving inputs with conversion and freight fixed lowers each uncharged recipe's maker price by no more than half, every January and both sites
+  - L2198 uncharged recipes' input response is exercised:
+  - L2199 every uncharged recipe responds to its halved inputs: at least one maker's price strictly falls, every January and both sites
+  - L2200 rod and wire zero-volume city band ends never rise after their inputs fall, every January and both sites
+  - L2201 positive rod conversion raises its product/input ratio when inputs halve, every January and both sites
+  - L2203 rod's world floor pays its catalogue feed plus literal conversion and its actual source's netback route; residual within ROD_ON_CATHODE of conversion
+  - L2205 rod level and original-defect mutations are caused in every case
+  - L2206 the rod level guard rejects the original unlinked 2.41 and 2.68 price defects with the same inputs, conversion and route
+  - L2207 legacy rod stands on cathode within ROD_ON_CATHODE
+  - L2243 independent budgets read every priced works at every original year/site (
+  - L2246 every priced works' original literal-centered median feed/sales stays within unchanged WORKS_MEDIAN
+  - L2247 every priced works' median world sales meets its independent catalogue quantity/conversion and actual-route budget within WORKS_MEDIAN
+- **L2264 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
+  - L2267 buildings.json is read
+  - L2325 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
+  - L2365 ...and the solve ended in
+  - L2366 ...and its answer clears (sales over supply off by
+  - L2391 no good's solve reached SOLVE_MAX_PASSES (
+  - L2420 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
+  - L2441 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
+  - L2443 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
+  - L2444 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
+  - L2447 two Random seeds (1 and 5) swing differently
+  - L2473 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
+  - L2474 ...and anode REFINING_PART of it, to 1e-12
+  - L2475 ...and no other good a charge
+  - L2526 the full file models and prices all
+  - L2595 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
+  - L2597 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
+  - L2598 ...and a city whose berth stands in
+  - L2599 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
+  - L2600 ...and every good not held has its band there of before MA2, bit for bit
+  - L2601 ...and the held goods' band is not that one (
+  - L2602 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
 
 ## WorldMeasuresCheck.java - 91 labelled assertions
 
