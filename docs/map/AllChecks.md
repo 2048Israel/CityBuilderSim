@@ -1,4 +1,4 @@
-# AllChecks.java - 643 lines · 31 methods · 31 constants · harnesses
+# AllChecks.java - 653 lines · 32 methods · 32 constants · harnesses
 
 `ham/citybuildersim/AllChecks.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -39,59 +39,61 @@
 | 119 | `AllChecks.NIGHTLY` | `List.of("KeptCheck", "GlobeCheck", "ShortSellingCheck", "LandmassCheck", "Edu...` | Runs nightly, and at the gate only when a direct pick names it (HA1). |
 | 125 | `AllChecks.LOGS` | `Paths.get("target", "checks")` | Where -q and -f keep each harness's whole output. |
 | 128 | `AllChecks.TIMES` | `LOGS.resolve("times.tsv")` | Where -q and -f write each harness's seconds and exit, a line each, longest first (GT1: no gate said where its forty minutes went). |
-| 131 | `AllChecks.SECTION` | `Pattern.compile("^\\s*---\\s.*\\s---\\s*$")` | A harness's section title, "--- what it proves ---". |
-| 134 | `AllChecks.SUMMARY` | `Pattern.compile("^\\s*\\d+ FAILED\\s*$")` | A harness's closing count, "N FAILED": printed, but not under the last section's title. |
-| 137 | `AllChecks.FAILING` | `Pattern.compile("\\bFAIL(ED)?\\b\|Exception\|^\\S*Error\\b\|^Caused by\|Terminati...` | A line that says something failed: an assertion's FAIL, the "N FAILED" summary, an exception, the JVM's last words out of memory (KTO1: else a known red printed before them covers the exit). |
-| 140 | `AllChecks.IN_ALL` | `Pattern.compile("^\\.\\.\\.[0-9]+ failing lines in all: ")` | The line failingLines prints when it left failing lines out: "... |
-| 143 | `AllChecks.GATE` | `Paths.get("docs", "notes", "gate.txt")` | Main's recorded reds, one line each after the "#" lines: what ship.sh writes at every gate. |
-| 146 | `AllChecks.KNOWN_PROPERTY` | `"cbs.knownReds"` | The system property that names the record when it is not GATE; batch-check.sh gives it the record it judges against. |
-| 149 | `AllChecks.NO_FAIL_LINE` | `"(no FAIL line; its last lines:)"` | The line a log says before the last lines of a harness that died with no failing line of its own. |
-| 152 | `AllChecks.KNOWN_TAG` | `"[known] "` | The tag -f puts before a failing line that is in the record; the same width as NEW_TAG. |
-| 155 | `AllChecks.NEW_TAG` | `"[NEW] "` | The tag -f puts before a failing line that is not in the record. |
+| 131 | `AllChecks.MEASURED_ON` | `LOGS.resolve("measured-on.txt")` | The machine that measured the run, written beside its seconds for tools/cost.sh, and kept with them when a run is reused (REV-SSP1's re-check: cost.sh named the machine that published, so a box run reused on the lapto... |
+| 140 | `AllChecks.SECTION` | `Pattern.compile("^\\s*---\\s.*\\s---\\s*$")` | A harness's section title, "--- what it proves ---". |
+| 143 | `AllChecks.SUMMARY` | `Pattern.compile("^\\s*\\d+ FAILED\\s*$")` | A harness's closing count, "N FAILED": printed, but not under the last section's title. |
+| 146 | `AllChecks.FAILING` | `Pattern.compile("\\bFAIL(ED)?\\b\|Exception\|^\\S*Error\\b\|^Caused by\|Terminati...` | A line that says something failed: an assertion's FAIL, the "N FAILED" summary, an exception, the JVM's last words out of memory (KTO1: else a known red printed before them covers the exit). |
+| 149 | `AllChecks.IN_ALL` | `Pattern.compile("^\\.\\.\\.[0-9]+ failing lines in all: ")` | The line failingLines prints when it left failing lines out: "... |
+| 152 | `AllChecks.GATE` | `Paths.get("docs", "notes", "gate.txt")` | Main's recorded reds, one line each after the "#" lines: what ship.sh writes at every gate. |
+| 155 | `AllChecks.KNOWN_PROPERTY` | `"cbs.knownReds"` | The system property that names the record when it is not GATE; batch-check.sh gives it the record it judges against. |
+| 158 | `AllChecks.NO_FAIL_LINE` | `"(no FAIL line; its last lines:)"` | The line a log says before the last lines of a harness that died with no failing line of its own. |
+| 161 | `AllChecks.KNOWN_TAG` | `"[known] "` | The tag -f puts before a failing line that is in the record; the same width as NEW_TAG. |
+| 164 | `AllChecks.NEW_TAG` | `"[NEW] "` | The tag -f puts before a failing line that is not in the record. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 409 | `final double[] samples` |  |
-| 410 | `int count` |  |
+| 419 | `final double[] samples` |  |
+| 420 | `int count` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 607 | **type** `public class AllChecks` | Runs every harness, one JVM each, and says which failed. |
-| 157 | 142 | `public static void main(String[] args) throws Exception` |  |
-| 301 | 6 | `static boolean selected(String name, boolean timing, boolean gate, boolean nightly, List<String> only)` | Gate defaults exclude the nightly tier; only exact direct picks add its members. |
-| 309 | 18 | `static Comparator<String> longestFirst(Path local, Path gate)` | Previous local seconds, else the last gate's; malformed rows cannot stop a suite. |
-| 329 | 1 | `static int harnessSeconds()` | A gate's limit, or the longer one LIMIT_PROPERTY names (GB7). |
-| 332 | 8 | `static int waitForHarness(Process process, int seconds, Path log) throws InterruptedException, IOException` | Waits at most the harness's limit, recording a timeout as a failing assertion (GF1). |
-| 342 | 7 | `static void endTree(Process process)` | Ends the descendants while their parent still owns them, then the harness itself (GF1, KD1 item 1). |
-| 351 | 10 | `static void admit(String name, List<String> ask, long pause) throws IOException, InterruptedException` | Waits until the command says yes by exit 0; exit 1 is no, its output why, and any other end is an error, so a run that cannot ask starts nothing. |
-| 368 | 11 | `static int parallel(boolean logged, boolean timingOnly)` | How many harnesses this run runs at once (SP1): one when its output is not logged (plain mode inherits it, and would interleave), for --timing, and when timing is hard; else the property, BOX_PARALLEL on the gate box ... |
-| 381 | 8 | **type** `record Resources(double freeCommit, double availableRam, double cpu, double[] held)` | Injectable machine readings in GiB and percent, with each running child's private commitment. |
-| 382 | 6 | `double needed()` _(in AllChecks.Resources)_ |  |
-| 391 | 7 | `static int startBlock(Resources r)` | MG1's pure admission rule holds extra starts on unknown readings and always lets an empty run progress. |
-| 399 | 7 | `static String holdLine(Resources r, int block)` |  |
-| 408 | 14 | **type** `static class CpuWindow` | A rolling window holds extra starts until its first complete CPU window. |
-| 411 | 1 | `synchronized void add(double value)` _(in AllChecks.CpuWindow)_ |  |
-| 412 | 9 | `synchronized double average()` _(in AllChecks.CpuWindow)_ |  |
-| 423 | 4 | `static double systemCpu()` |  |
-| 429 | 4 | `static Resources readResources(Supplier<Resources> memory, DoubleSupplier cpu)` | Read CPU last so a slow memory probe cannot admit a child using an earlier CPU window (REV-KD1-1). |
-| 435 | 43 | `static Resources resources(Set<Process> live)` | Windows exposes available commitment as swap space, Linux names its limit and charge in meminfo. |
-| 480 | 3 | `static String header(String name, int code, double seconds)` | The first line of a harness's entry: its name, its verdict as a number or OK, and how long it took. |
-| 485 | 4 | `static String summaryLine(int ran, int failed, double seconds)` | The line under the last harness: how many ran and how they ended. |
-| 491 | 5 | `static String displayLine(String display, List<String> started)` | GB5: under the summary where -Dcbs.display names a display: the display harnesses the run started, none of which skips there. |
-| 498 | 4 | `static Path recordFile()` | The named combined record, or the default gate and repository parts. |
-| 504 | 11 | `static Set<String> knownReds(Path file) throws IOException` | Reads the record and adds repository parts when the default gate was requested. |
-| 517 | 6 | `private static String trimBlanks(String s)` | How a red line is cut of its blanks: batch-check.sh's reds_of strips spaces and tabs from the front and spaces, tabs and returns from the back. |
-| 525 | 14 | `private static String[] redOf(String name, List<String> printed)` | Maps printed lines to reds, preserving section and diagnostic-tail boundaries. |
-| 541 | 6 | `static List<String> redLines(String name, int code, List<String> printed)` | The exit and failing lines of one harness, in public-log order. |
-| 549 | 3 | `static int newCount(List<String> red, Set<String> known)` | How many of the red lines are not in the record. |
-| 554 | 19 | `static List<String> report(String name, int code, double seconds, List<String> printed, boolean lines, Set<String> known)` | The quiet verdict and optional tagged lines, judged by KnownReds. |
-| 575 | 9 | `static String againstLine(Path record, Set<String> known, List<String> knownOnly, List<String> newRed)` | Lists known and new reds without resembling the suite summary used by shell callers. |
-| 586 | 15 | `static List<String> command(String java, String classpath, String name, boolean logged)` | Starts a heap-bounded harness with forwarded properties and UTF-8 logged output (SP1, TM3). |
-| 603 | 8 | `static List<String> observationLines(Path log)` | PO1: legacy console bytes are replaced, as in softLines and failingLines. |
-| 613 | 10 | `static int softLines(Path log)` | How many of a log's assertion lines went SOFT (Timing.SOFT_LINE); a log that cannot be read has none. |
-| 625 | 18 | `static List<String> failingLines(Path log) throws IOException` | Keeps each failing section and assertion, or the last ten lines after an unlabelled death, replacing invalid UTF-8. |
+| 37 | 617 | **type** `public class AllChecks` | Runs every harness, one JVM each, and says which failed. |
+| 134 | 4 | `static String machine()` | The machine a run measures on, as tools/cost.sh records it: CBS_COST_MACHINE, else box where gate-box.sh sets BOX_ENV, else laptop. |
+| 166 | 143 | `public static void main(String[] args) throws Exception` |  |
+| 311 | 6 | `static boolean selected(String name, boolean timing, boolean gate, boolean nightly, List<String> only)` | Gate defaults exclude the nightly tier; only exact direct picks add its members. |
+| 319 | 18 | `static Comparator<String> longestFirst(Path local, Path gate)` | Previous local seconds, else the last gate's; malformed rows cannot stop a suite. |
+| 339 | 1 | `static int harnessSeconds()` | A gate's limit, or the longer one LIMIT_PROPERTY names (GB7). |
+| 342 | 8 | `static int waitForHarness(Process process, int seconds, Path log) throws InterruptedException, IOException` | Waits at most the harness's limit, recording a timeout as a failing assertion (GF1). |
+| 352 | 7 | `static void endTree(Process process)` | Ends the descendants while their parent still owns them, then the harness itself (GF1, KD1 item 1). |
+| 361 | 10 | `static void admit(String name, List<String> ask, long pause) throws IOException, InterruptedException` | Waits until the command says yes by exit 0; exit 1 is no, its output why, and any other end is an error, so a run that cannot ask starts nothing. |
+| 378 | 11 | `static int parallel(boolean logged, boolean timingOnly)` | How many harnesses this run runs at once (SP1): one when its output is not logged (plain mode inherits it, and would interleave), for --timing, and when timing is hard; else the property, BOX_PARALLEL on the gate box ... |
+| 391 | 8 | **type** `record Resources(double freeCommit, double availableRam, double cpu, double[] held)` | Injectable machine readings in GiB and percent, with each running child's private commitment. |
+| 392 | 6 | `double needed()` _(in AllChecks.Resources)_ |  |
+| 401 | 7 | `static int startBlock(Resources r)` | MG1's pure admission rule holds extra starts on unknown readings and always lets an empty run progress. |
+| 409 | 7 | `static String holdLine(Resources r, int block)` |  |
+| 418 | 14 | **type** `static class CpuWindow` | A rolling window holds extra starts until its first complete CPU window. |
+| 421 | 1 | `synchronized void add(double value)` _(in AllChecks.CpuWindow)_ |  |
+| 422 | 9 | `synchronized double average()` _(in AllChecks.CpuWindow)_ |  |
+| 433 | 4 | `static double systemCpu()` |  |
+| 439 | 4 | `static Resources readResources(Supplier<Resources> memory, DoubleSupplier cpu)` | Read CPU last so a slow memory probe cannot admit a child using an earlier CPU window (REV-KD1-1). |
+| 445 | 43 | `static Resources resources(Set<Process> live)` | Windows exposes available commitment as swap space, Linux names its limit and charge in meminfo. |
+| 490 | 3 | `static String header(String name, int code, double seconds)` | The first line of a harness's entry: its name, its verdict as a number or OK, and how long it took. |
+| 495 | 4 | `static String summaryLine(int ran, int failed, double seconds)` | The line under the last harness: how many ran and how they ended. |
+| 501 | 5 | `static String displayLine(String display, List<String> started)` | GB5: under the summary where -Dcbs.display names a display: the display harnesses the run started, none of which skips there. |
+| 508 | 4 | `static Path recordFile()` | The named combined record, or the default gate and repository parts. |
+| 514 | 11 | `static Set<String> knownReds(Path file) throws IOException` | Reads the record and adds repository parts when the default gate was requested. |
+| 527 | 6 | `private static String trimBlanks(String s)` | How a red line is cut of its blanks: batch-check.sh's reds_of strips spaces and tabs from the front and spaces, tabs and returns from the back. |
+| 535 | 14 | `private static String[] redOf(String name, List<String> printed)` | Maps printed lines to reds, preserving section and diagnostic-tail boundaries. |
+| 551 | 6 | `static List<String> redLines(String name, int code, List<String> printed)` | The exit and failing lines of one harness, in public-log order. |
+| 559 | 3 | `static int newCount(List<String> red, Set<String> known)` | How many of the red lines are not in the record. |
+| 564 | 19 | `static List<String> report(String name, int code, double seconds, List<String> printed, boolean lines, Set<String> known)` | The quiet verdict and optional tagged lines, judged by KnownReds. |
+| 585 | 9 | `static String againstLine(Path record, Set<String> known, List<String> knownOnly, List<String> newRed)` | Lists known and new reds without resembling the suite summary used by shell callers. |
+| 596 | 15 | `static List<String> command(String java, String classpath, String name, boolean logged)` | Starts a heap-bounded harness with forwarded properties and UTF-8 logged output (SP1, TM3). |
+| 613 | 8 | `static List<String> observationLines(Path log)` | PO1: legacy console bytes are replaced, as in softLines and failingLines. |
+| 623 | 10 | `static int softLines(Path log)` | How many of a log's assertion lines went SOFT (Timing.SOFT_LINE); a log that cannot be read has none. |
+| 635 | 18 | `static List<String> failingLines(Path log) throws IOException` | Keeps each failing section and assertion, or the last ten lines after an unlabelled death, replacing invalid UTF-8. |
 

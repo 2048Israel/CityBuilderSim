@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,937 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,939 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -16579,7 +16579,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 145 labelled assertions
+## FrameCheck.java - 147 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -16754,7 +16754,9 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L985 15. a page has arrived only once its work is back (Arrival, REV-SSP1 2)**
   - L987 a worker's job waiting
   - L989 ...and the page read as it ended has the job's word, not the one before (
-  - L990 a job that never comes back fails the wait at its limit, saying so (
+  - L990 a job whose reply, queued behind a busy FX thread, hands in a second job holds the wait until the second's reply: it took
+  - L992 ...and the page read as it ended has the second job's word (
+  - L993 a job that never comes back fails the wait at its limit, saying so (
 
 ## FreightViewCheck.java - 98 labelled assertions
 

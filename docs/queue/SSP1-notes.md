@@ -177,9 +177,17 @@ with them) in 4,236 s; the harnesses' own seconds sum to 12,135 s (38.0 a harnes
   0: `tools/ship-selftest.sh`'s stub prints the figures, a full gate says its cost, and one without them stops,
   247 of 247); a `## cost` must carry
   `rise: N yardsticks` and `content: N yardsticks`, the content over 0 (an empty one or words alone exempt
-  nothing); and each row names its machine (`box` where gate-box.sh sets `CBS_GATE_ON_BOX`, else `laptop`, or
-  `CBS_COST_MACHINE`), judged only against that machine's last row, a machine's first row recorded and not judged,
-  said so.
+  nothing); and each row names its machine, judged only against that machine's last row, a machine's first row
+  recorded and not judged, said so.
+- **Its re-check mended: the machine is sealed where the run is measured.** cost.sh read the machine where the gate
+  published, so a box run copied to the laptop (gate-box.sh) and reused there (gate-reuse.sh) would have been
+  recorded, and judged, as the laptop's. Now AllChecks writes `target/checks/measured-on.txt` beside times.tsv
+  (`CBS_COST_MACHINE`, else `box` where gate-box.sh sets `CBS_GATE_ON_BOX`, else `laptop`); it travels with the
+  kept checks (gate-reuse.sh copies the folder, hash-bound), and cost.sh reads only it: none, or not one name, and
+  the gate stops (exit 4). cost-selftest 27 cases, both ways among them (a box seal published off the box is the
+  box's; a laptop seal published under `CBS_GATE_ON_BOX` and `CBS_COST_MACHINE=box` is the laptop's), 19 red on
+  e69bd6ff8's cost.sh. ship-selftest: a kept run measured as the box's and reused here says `cost: on box:` and not
+  the laptop's; refused and rerun, `cost: on laptop:`.
 
 ## Step 7: the box's pool at 5 (the orchestrator's yes, 12-10 01:45, on three conditions)
 
@@ -216,6 +224,16 @@ builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback 
   the job's word, not the one before; a job that never comes back fails the wait at a 2,000 ms limit, saying "1 job
   of the interface's workers still out". With `Arrival.out()` blind to the jobs (`long jobs = 0`, a scratch overlay
   of the class), the section's three lines go red and no other (the wait ended at 123 ms on the old word; no throw).
+- **Its re-check mended: a job counts until its reply is on the page.** The count went down on the worker as the job
+  ended, while its reply (and any job the reply hands in: RankingsScreen's read asked again, FoundingScreen's) still
+  waited on the FX thread; and the wait read the count after its look at the page, so a job ending between the two
+  left the old page taken for arrived. Now `MapView.Worker.afterExecute()` counts the job down on the FX thread,
+  queued behind its replies (runLater keeps its order), and the wait reads the count, the planet's picture and the
+  page in one FX snapshot; a picture counts until a look after it was made (`GlobePicture.made()`, a counter: the
+  model takes no JavaFX). FrameCheck 15's new case: a job whose reply, queued behind a busy FX thread (300 ms),
+  hands in a second job (500 ms) holds the wait to 1,839 ms (at least 1,500), the page read with the second job's
+  word; the limit case now 5,000 ms. With the count taken down on the worker (a scratch overlay of MapView's
+  classes), exactly those two lines go red (the wait ended at 1,304 ms on the old word) and no other.
 - **Measured on the laptop** (each wait counted by a scratch copy of the class, the world and the Earth named;
   every run 0 FAIL and the same lines as with the fixed wait):
 
@@ -235,17 +253,18 @@ builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback 
 
 ## Step 9: one in, one out (`git diff --numstat origin/main`, the process files)
 
-Added 198 (tools/cost.sh 56, tools/cost-selftest.sh 74, ship.sh 20, the contract 13, AllChecks 10, ship-selftest 7,
-CLAUDE.md 1, wait-selftest 2, wait.sh 15 of a rewritten block); removed 108: wait.sh's `--ship`/`--skip` mode (44
+Added 224 (tools/cost.sh 58, tools/cost-selftest.sh 84, ship.sh 20, AllChecks 20, the contract 13, ship-selftest 11,
+CLAUDE.md 1, wait-selftest 2, wait.sh 15 of a rewritten block); removed 109: wait.sh's `--ship`/`--skip` mode (44
 lines) and its self-test cases (46, and 3 in ship-selftest), unused since OB1 took it out of the orchestrator's day
 (11-21); batch-check.sh's `KNOWN_FROM`, set and never read (2); the contract's GF1-GR2 ungated merge (2) and
 `AllChecks.COMMIT_PCT`, gone since 0a54961df (contract 1). Before the review it stood 148 in; REV-SSP1 3-5's mends
 (no figures, no gate; a `## cost` that measures; a baseline per machine) and their 23 proofs are most of the 90 past
-even, with the contract's cost rule and cost.sh's header each cut to say it once (13 fewer). A subagent's survey found 118 candidate lines;
+even, with the contract's cost rule and cost.sh's header each cut to say it once (13 fewer); its re-check's seal of
+the measuring machine (AllChecks 8, cost.sh 2, its 4 new cases and ship-selftest's 3) is most of the 26 since. A subagent's survey found 118 candidate lines;
 the rest were the same rule said twice across contract.md, orchestrator.md and CLAUDE.md, left for the orchestrator's
 own pass (orchestrator.md is its), and the cloud workbench's JVM lock in batch-check.sh and ensemble.sh, which a cloud
 session may still take. Counting what names each script and double-click finds no other unused one but
-`Trace scroll.bat`, Jerus's own. 198 in, 108 out: the orchestrator's call.
+`Trace scroll.bat`, Jerus's own. 224 in, 109 out: the orchestrator's call.
 
 ## Step 10: the 4.6x a harness, source by source
 
