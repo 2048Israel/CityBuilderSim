@@ -2,7 +2,7 @@
 
 Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**319 harness files, 39,855 labelled assertions.** AllChecks runs 319 of them.
+**319 harness files, 39,874 labelled assertions.** AllChecks runs 319 of them.
 
 ## Which harnesses read which class
 
@@ -18,6 +18,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Alerts](map/Alerts.md) | AlertsCheck, FrameCheck, InboxCheck, KeptCheck, PanelPagesCheck, SaveSlotCheck, WaterStaffCheck |
 | [AlertsBench](map/AlertsBench.md) | AlertsCheck, KeptCheck |
 | [AlertsScreen](map/AlertsScreen.md) | **none** |
+| [Arrival](map/Arrival.md) | **none** |
 | [ArrivalMix](map/ArrivalMix.md) | ArrivalMixCheck, BasketYearCheck, FoundingSchoolsCheck, HomePowerCheck, SchoolAttendanceCheck, StaffingDrawCheck, Village1900Check |
 | [Auction](map/Auction.md) | AskProceedsCheck, AuctionCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, FundingPageCheck, GapFundingCheck, HeldQuotesCheck, HoldersCheck, IssueCapCheck, KeptCheck, NewGameCheck, SaveFileCheck, StepsCheck, WorksFinanceCheck |
 | [AuctionTally](map/AuctionTally.md) | AuctionCheck, IssueCapCheck, LongPlaytest, SaveFileCheck |
@@ -29592,120 +29593,120 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L1761 TPF1, MTI1 and CCB1: the partners' month and the investors' count, and the sectors' goods against the trade record, on the young town and...**
-- **L2195 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
-- **L4193 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
-- **L4248 AND EVERYTHING THAT IS A PURCHASE.**
-- **L4632 AND THE BEST OF THEM WINS.**
-- **L7957 founding: a few months at a time, by hand**
-- **L8054 then the real rhythm**
-- **L8191 the report**
-- **L8214 ==**
-- **L8312 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
-- **L9633 what the advisor tried, and what happened**
-- **L9639 findings**
-- **L9659 HA1 money audit fixtures**
-- **L10276 1. a city that prospers**
-  - L10302 a founding city conserves money to within 0.01% of what moved
-- **L10321 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
-  - L10358 an industrial city conserves money to within 0.01% of what moved
-  - L10360 ...and it really did carry passengers, so the fare was really charged
-  - L10377 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
-- **L10386 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
-- **L10396 land bought out of the vault: nothing moves the audit cannot see**
-  - L10406 fixture: the vault paid for a parcel and the treasury's cash did not move
-  - L10410 a city that paid for land out of the vault conserves money
-  - L10412 ...and nothing moved a pool after any month's audit
-- **L10415 2. a city under stress**
-  - L10442 a stressed city conserves money to within 0.01% of what moved
-  - L10473 fixture: retail went under whole, and was restructured
-  - L10475 a restructure moves no cash the audit cannot see
-- **L10478 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
-- **L10496 a city paying over the world: the money that arrives is audited**
-  - L10517 fixture: the rate actually brought money in
-  - L10519 ...and the audit saw it cross the border
-  - L10522 a city conserves money with hot money flowing
-  - L10525 ...and nothing moved after the audit struck
-- **L10527 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
-- **L10541 a works making its own power and buying consumables abroad: still nothing leaks**
-  - L10571 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
-  - L10574 ...and bought consumables abroad, inside their imports
-  - L10576 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
-  - L10578 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
-- **L10582 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
-- **L10594 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
-  - L10632 fixture: the yard bought old steel from the households and from a sector
-  - L10634 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
-  - L10636 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10640 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
-  - L10651 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
-  - L10653 the households' books close in every one of the yard's months (worst residual
-  - L10655 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
-- **L10658 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
-- **L10669 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
-  - L10700 fixture: the refinery bought old copper from the households and from a sector
-  - L10702 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
-  - L10704 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10714 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
-  - L10716 the households' books close in every one of the refinery's months (worst residual
-  - L10718 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
-- **L10721 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
-- **L10750 the city's paper on its books: the amortisation is no money, and the audit closes**
-  - L10776 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
-  - L10822 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
-  - L10823 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
-  - L10825 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
-  - L10827 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
-  - L10829 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
-  - L10831 ...and nothing moved a pool after any month's audit struck
-  - L10832 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
-  - L10834 ...and it is the cash coupons the budget calls its cash interest
-- **L10836 12. the services' upkeep is bought of Business Services**
-  - L10857 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
-  - L10860 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
-  - L10862 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
-  - L10873 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
-  - L10885 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
-  - L10887 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
-  - L10890 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
-  - L10893 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
-  - L10898 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-  - L10901 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
-  - L10906 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
-  - L10919 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
-  - L10923 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
-  - L10928 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-- **L10930 13. the households' books close**
-  - L10939 fixture: the longest city this file plays gave at least 24 months to read
-  - L10941 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
-  - L10950 the books closed WITH their own lines, not for want of them: bills went unfunded in this run
-  - L10958 fixture: the city's college took students under the tuition grant, and the grant was paid them
-  - L10960 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
-- **L10963 14. a cent that vanishes from a household is seen**
-  - L10975 fixture: the city holds savings enough that 1% of them is a hundred cents or more
-  - L10980 the theft took what it was meant to: the savings fell by X, to the cent
-  - L10986 the game's own strike, whose opening figure was read after the theft, closes
-  - L10987 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
-- **L10990 15. a bond's face that no cell holds is named**
-  - L11028 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
-  - L11037 fixture: the bond town has real wires for its billed and closing peaks
-  - L11055 fixture: the bond's record now exceeds the cells' own by D, over a cent
-  - L11056 fixture: ...and the coupon on D is over what the identity can tell from rounding
-  - L11064 the press that paid the coupon on D declares it orphaned:
-  - L11067 ...and the own line fired with that figure
-  - L11068 ...the households' books close
-  - L11071 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
-  - L11099 the bond matured within its term (m
-  - L11101 ...every month on the way closed its households' books
-  - L11102 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
-  - L11105 ...and the households' books close that month, the principal paid on a face no cell held
-- **L11109 16. what comes off the payslips is in transit a press**
-  - L11129 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
-  - L11151 fixture: the treasury banked all three that press
-  - L11154 ...by the lines the pools' identity reads
-  - L11165 fixture: what comes off the payslips moved by over a cent in at least three presses
-  - L11166 the households' books close in every one of the
-  - L11167 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L1774 TPF1, MTI1 and CCB1: the partners' month and the investors' count, and the sectors' goods against the trade record, on the young town and...**
+- **L2208 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
+- **L4206 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
+- **L4261 AND EVERYTHING THAT IS A PURCHASE.**
+- **L4645 AND THE BEST OF THEM WINS.**
+- **L8032 founding: a few months at a time, by hand**
+- **L8129 then the real rhythm**
+- **L8266 the report**
+- **L8289 ==**
+- **L8387 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
+- **L9708 what the advisor tried, and what happened**
+- **L9716 findings**
+- **L9736 HA1 money audit fixtures**
+- **L10353 1. a city that prospers**
+  - L10379 a founding city conserves money to within 0.01% of what moved
+- **L10398 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
+  - L10435 an industrial city conserves money to within 0.01% of what moved
+  - L10437 ...and it really did carry passengers, so the fare was really charged
+  - L10454 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
+- **L10463 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
+- **L10473 land bought out of the vault: nothing moves the audit cannot see**
+  - L10483 fixture: the vault paid for a parcel and the treasury's cash did not move
+  - L10487 a city that paid for land out of the vault conserves money
+  - L10489 ...and nothing moved a pool after any month's audit
+- **L10492 2. a city under stress**
+  - L10519 a stressed city conserves money to within 0.01% of what moved
+  - L10550 fixture: retail went under whole, and was restructured
+  - L10552 a restructure moves no cash the audit cannot see
+- **L10555 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
+- **L10573 a city paying over the world: the money that arrives is audited**
+  - L10594 fixture: the rate actually brought money in
+  - L10596 ...and the audit saw it cross the border
+  - L10599 a city conserves money with hot money flowing
+  - L10602 ...and nothing moved after the audit struck
+- **L10604 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
+- **L10618 a works making its own power and buying consumables abroad: still nothing leaks**
+  - L10648 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
+  - L10651 ...and bought consumables abroad, inside their imports
+  - L10653 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
+  - L10655 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
+- **L10659 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
+- **L10671 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
+  - L10709 fixture: the yard bought old steel from the households and from a sector
+  - L10711 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
+  - L10713 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10717 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
+  - L10728 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
+  - L10730 the households' books close in every one of the yard's months (worst residual
+  - L10732 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
+- **L10735 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
+- **L10746 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
+  - L10777 fixture: the refinery bought old copper from the households and from a sector
+  - L10779 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
+  - L10781 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10791 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
+  - L10793 the households' books close in every one of the refinery's months (worst residual
+  - L10795 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
+- **L10798 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
+- **L10827 the city's paper on its books: the amortisation is no money, and the audit closes**
+  - L10853 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
+  - L10899 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
+  - L10900 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
+  - L10902 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
+  - L10904 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
+  - L10906 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
+  - L10908 ...and nothing moved a pool after any month's audit struck
+  - L10909 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
+  - L10911 ...and it is the cash coupons the budget calls its cash interest
+- **L10913 12. the services' upkeep is bought of Business Services**
+  - L10934 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
+  - L10937 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
+  - L10939 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
+  - L10950 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
+  - L10962 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
+  - L10964 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
+  - L10967 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
+  - L10970 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
+  - L10975 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+  - L10978 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
+  - L10983 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
+  - L10996 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
+  - L11000 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
+  - L11005 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+- **L11007 13. the households' books close**
+  - L11016 fixture: the longest city this file plays gave at least 24 months to read
+  - L11018 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
+  - L11027 the books closed WITH their own lines, not for want of them: bills went unfunded in this run
+  - L11035 fixture: the city's college took students under the tuition grant, and the grant was paid them
+  - L11037 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
+- **L11040 14. a cent that vanishes from a household is seen**
+  - L11052 fixture: the city holds savings enough that 1% of them is a hundred cents or more
+  - L11057 the theft took what it was meant to: the savings fell by X, to the cent
+  - L11063 the game's own strike, whose opening figure was read after the theft, closes
+  - L11064 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
+- **L11067 15. a bond's face that no cell holds is named**
+  - L11105 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
+  - L11114 fixture: the bond town has real wires for its billed and closing peaks
+  - L11132 fixture: the bond's record now exceeds the cells' own by D, over a cent
+  - L11133 fixture: ...and the coupon on D is over what the identity can tell from rounding
+  - L11141 the press that paid the coupon on D declares it orphaned:
+  - L11144 ...and the own line fired with that figure
+  - L11145 ...the households' books close
+  - L11148 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
+  - L11176 the bond matured within its term (m
+  - L11178 ...every month on the way closed its households' books
+  - L11179 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
+  - L11182 ...and the households' books close that month, the principal paid on a face no cell held
+- **L11186 16. what comes off the payslips is in transit a press**
+  - L11206 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
+  - L11228 fixture: the treasury banked all three that press
+  - L11231 ...by the lines the pools' identity reads
+  - L11242 fixture: what comes off the payslips moved by over a cent in at least three presses
+  - L11243 the households' books close in every one of the
+  - L11244 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
 
 ## LuxuryRetailCheck.java - 14 labelled assertions
 
@@ -39642,7 +39643,7 @@ _(no printed sections or labelled assertions found)_
   - L653 a second line no spur ends at stays unrailed: its works' bits are 0 and none of the cells is its
   - L655 a work on no line of the shore has bits 0
 
-## RES5Check.java - 177 labelled assertions
+## RES5Check.java - 196 labelled assertions
 
 > Standing-home disposal and declining unsold asks (RES5): a landlord's ordinary or distressed exit lists its homes standing,
 > and an unsold row's ask falls a markdown a month, with nothing but a funded close moving a title, money or a price.
@@ -39679,162 +39680,181 @@ _(no printed sections or labelled assertions found)_
   - L128 20. a currency reform changes no market: a thirteenth row put up since the month's keying, then a redenomination
   - L130 21. a city at another price level asks on the same points of the grid, every ask its level times its twin's
   - L132 22. a save from before RES5 of a reformed city loads the tick its money gives: the twin's that kept it, to the bit
-  - L215 a landlord six months at a loss with its homes empty plans to sell some
-  - L232 the funnel took the decision: its structures count as shed, so the distress rule waits
-  - L233 ...its homes are put up as ordinary exits, each class its share of the structures
-  - L234 ...the structures stand: no home and no structure of the kind went
-  - L235 ...its ground is its own still and no steel came of it
-  - L236 ...no money moved: Real Estate's till and every money pool are as they were
-  - L237 ...and every title is Real Estate's still
-  - L238 its line says so
-  - L239 what it holds outside its sale fell by what it put up
-  - L241 ...and its own book's room with it: the rule sees the exit (
-  - L251 the month lists them: the exit's lots hold every home put up
-  - L252 ...with no ordinary lot of Real Estate's beside them
-  - L253 ...on the titles: Real Estate's listed homes are at least the exit's
-  - L267 a landlord overdrawn after two years of losses plans to sell some of its homes
-  - L275 its homes are put up as distressed exits, and none as ordinary
-  - L276 ...the structures stand, the ground is its own, no steel, no money moved
-  - L282 ...and the intent is the row's until it is sold, a restore included
-  - L291 fixture: a freehold class with vacant homes to sell
-  - L297 fixture: the exit's row is struck at the class's quote (
-  - L322 each month unsold the row asks MARKDOWN less, exactly, and counts the month listed
-  - L323 ...the quote's 10% rise in the fourth month did not lift it
-  - L324 ...what the month took off is the month's markdown flow, the homes x the cut
-  - L325 ...no sale was made or recorded, and Real Estate holds every title still
-  - L326 ...one row still, its eight months listed counted
-  - L333 an ask falls no lower than the tick, and stays there with its homes held (
-  - L335 ...the tick is today's cent at the founding's level (ASK_TICK)
-  - L343 fixture: a freehold class
-  - L351 fixture: an estate's three homes taken in, asking the class's quote (
-  - L352 ...what came in is its own flow: three homes at that ask
-  - L374 an estate's homes unsold ask MARKDOWN less each month, and the quote's rise did not lift them
-  - L375 ...the cut is the cohorts' markdown flow, and what they ask is what they asked, plus what came in, less sales and markdown
-  - L387 fixture: a freehold class
-  - L394 fixture: the first row has been listed three months, marked down from the ask it was struck at
-  - L407 the new homes are a row of their own, at the quote read down to the ask grid
-  - L408 ...the old row fell its markdown all the same, its homes apart
-  - L410 ...the class's mean ask rose, by composition
-  - L411 ...and the markdown is its own flow: the old row's cut, nothing of the inflow
-  - L412 what the exits ask is what they asked, plus the inflow, less the sales and the markdown
-  - L421 fixture: a freehold class
-  - L427 fixture: a working cell of a thousand households, and nobody in the city with savings
-  - L431 fixture: the exit is listed at the tick
-  - L436 a buyer who cannot pay the down payment and the tax buys nothing, at a cent a home
-  - L437 ...nothing moved: the title is Real Estate's, the money where it was
-  - L443 two months of a market where nobody can fund one: the row is there, every home unsold
-  - L445 ...held at the tick and maintained: no demolition, no salvage, no forced sale
-  - L452 the control: the same buyer with savings and the bank's room buys one at the ask
-  - L465 fixture: a freehold class
-  - L474 fixture: before the exit, Real Estate lists homes of the class at its pace
-  - L483 with the exit, the class lists the exit's homes and no ordinary lot
-  - L484 ...the titles listed are those homes, once
-  - L485 ...never more than Real Estate holds
-  - L488 ...and its classes it is not selling list as they did
-  - L496 fixture: a freehold class
-  - L510 the exit lists its vacant homes first, and the rest with their tenants
-  - L518 a tenant who cannot fund it refuses, and is a tenant still: the home let as it was
-  - L521 a tenant who can buys the home it lives in: let no more, lived in by its owner, the homes' count the same
-  - L526 a vacant home sold is its buyer's to live in: one vacancy fewer, one owner more at home
-  - L529 ...and both came off the exit's row
-  - L542 a class all let and all up for sale keeps its twin's quote, to the bit: its tenants are not the class's market
-  - L543 ...a class all empty and all up for sale leans its quote under its twin's, listing at its pace: an empty home for sale is anyone's
-  - L556 fixture: a freehold class
-  - L570 fixture: the exit lists its homes
-  - L575 a tenant's ask of its own exit home is not the class's demand; an ask of an empty one is
-  - L582 fixture: a freehold class
-  - L598 fixture (
-  - L607 fixture: a freehold class
-  - L625 the control: with no exit, Real Estate buys the estate's homes under its lender's value (
-  - L634 selling the class, Real Estate bids on none of it: no round trip
-  - L638 ...the kind is one it is selling, which its build planner skips (RealEstate.plan(): no round trip)
-  - L646 a household buys an exit's home at a fifth of the quote: an intentional exit accepts less
-  - L656 fixture: a freehold class
-  - L670 fixture: the exit is listed and its sale would release more debt than it fetches
-  - L671 a short sale Real Estate cannot fund the gap of is refused: nothing moved
-  - L681 with spare cash the short sale closes, and the debt its homes secured is prepaid in full
-  - L683 ...the gap from Real Estate's own till: it paid the debt less the price
-  - L684 ...no insurance claim and no loss for the bank: a landlord's markdown is not a default
-  - L692 fixture: a freehold class
-  - L705 a partial sale takes its homes off the row and leaves the rest at the ask
-  - L707 ...at the row's ask
-  - L709 the last sale takes the rest
-  - L711 ...and the row is gone: nothing left to mark down
-  - L712 the month's exit sales: every home, at the ask
-  - L713 ...with their months listed
-  - L724 fixture: the live village has vacant homes of Real Estate's
-  - L729 fixture: four months of marketing, an exit still listed
-  - L732 the loaded city holds the exits as saved: rows, asks and months
-  - L738 ...and the next month asks and closes the same, to the bit
-  - L760 fixture: the village leaves forms of Real Estate's unbuilt
-  - L761 a form never built holds no standing homes and puts none up, without a fault
-  - L775 fixture: a freehold class
-  - L780 a redenomination scales what the exits ask
-  - L781 ...and the tick with it: the least an ask falls to is the same money
-  - L784 ...an ask falls to the new tick, not the old
-  - L814 no two rows of a class and intent ever ask the same: rows at one ask are one
-  - L815 ...every ask a point of the grid, and a class and intent no more rows than the months it put homes up in, nor than the grid's points
-  - L832 fixture: more rows than classes and intents, each just above the tick
-  - L833 ...a month on, every row at the tick and a class and intent one row there: the rows meet where every unsold ask ends
-  - L838 fixture: a freehold class
-  - L843 a thousand structures' worth put up is as many rows as one's (
-  - L876 fixture: a freehold class
-  - L894 fixture: the class's let homes for sale are two offers, an older row at .6 of the quote and a fresh one at it (
-  - L906 tenants who can pay only the older row's ask buy their homes in it, all of them: it is an offer of theirs beside the fresh one
-  - L908 ...and ask nothing of the fresh row they cannot pay
-  - L923 fixture: a freehold class
-  - L937 fixture: the exit lists its let homes
-  - L948 fixture: the tenants' own homes for sale run out, every one bought, most of them left wanting
-  - L949 what they are left wanting is not the class's demand
-  - L950 ...and the class's quote is its twin's, whose tenants asked nothing, to the bit
-  - L984 fixture: a freehold class
-  - L987 fixture: a second freehold class, of another form
-  - L1019 fixture: three months of fresh homes, a leaver's through the month's intake and an exit's, each month at a quote 20% up
-  - L1020 a leaver's row asks its own ask less the markdown, exactly, when fresh, dearer homes come in a month and two after its first cut
-  - L1021 ...and an exit's row the same
-  - L1022 ...what the rows ask is what they asked, plus what came in, less sales and markdown
-  - L1028 fixture: a month and two months after the first homes were listed and marked down, fresh ones taken in by the month's intake
-  - L1029 ...are listed as a lot of their own at the quote they came in at (read down to the ask grid), never a marked-down row's ask, a leaver's and an exit's alike
-  - L1079 fixture: a freehold class
-  - L1085 fixture: the class is quoted under the tick (
-  - L1088 an exit put up there asks the tick, not the quote under it
-  - L1098 a leaver's homes taken in by the month ask the tick, and whatever of them sold, sold at it or above
-  - L1102 ...and the exit asks the tick still, a month listed
-  - L1116 the exit's homes close at the tick, never under it
-  - L1165 fixture: a freehold class
-  - L1178 fixture: the homes taken in at 100 ask their point two steps down, a leaver's and an exit's (98.01 less under a step)
-  - L1180 homes taken in at 120 ask their own point a step down after their first month listed (118.80 less under a step): a leaver's
-  - L1182 ...and an exit's
-  - L1188 fixture: a freehold class
-  - L1214 fixture: the ancient rows ask the tick still, a leaver's and an exit's, listed
-  - L1215 homes entering beside an ancient row at the tick ask their own point less a step a month, every month of
-  - L1217 ...and an exit's
-  - L1278 fixture: a freehold class
-  - L1335 fixture: nobody bought, and the exit put homes up
-  - L1336 each month's homes, a leaver's and an exit's, entered at one point of the grid, joining a row or a row of their own
-  - L1337 ...and every month the seller's rows are where the rule puts its homes, each intake its entry less a point a month listed, and no other
-  - L1341 ...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask
-  - L1343 at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most
-  - L1345 ...and never more rows than points of the grid from the tick to its dearest entry (
-  - L1359 fixture: a freehold class
-  - L1377 homes joining a row bring their months in: one row of four tenths, listed its homes' mean months (1.25, counted 1), not its oldest's (2)
-  - L1406 fixture: a freehold class
-  - L1429 fixture: a seller's thirteen exit rows of a class at thirteen asks, the thirteenth put up since the month (
-  - L1430 fixture: what the rows ask foots before the reform: the month's last, plus what came in since, less no markdown
-  - L1445 a redenomination keeps every row and its homes: no two meet, none is cut
-  - L1446 ...every ask scaled once, on the grid of the tick scaled with it
-  - L1447 ...every flow scaled once, and no markdown booked at the reform
-  - L1448 ...what the rows ask foots after the reform: the same sum in the new money
-  - L1533 the child at
-  - L1539 the child at
-  - L1542 the child at
-  - L1609 fixture: the live village has vacant homes of Real Estate's
-  - L1615 fixture: the city reforms its money
-  - L1618 fixture: a month on in the new money, an exit still listed on the new grid
-  - L1640 fixture: the same save with its market's tick taken out, as a save from before RES5 has none, loads at its month
-  - L1645 the old save's tick is the founding's cent in the city's money, the twin's that kept it, to the bit
-  - L1647 ...so the two hold one market: every row, ask and month the same
-  - L1650 ...and the next month asks and closes the same, to the bit
+  - L134 23. a seller keeps at most SELLER_ROWS rows of a class: past them its row of the fewest homes meets the row asking nearest it,
+  - L218 a landlord six months at a loss with its homes empty plans to sell some
+  - L235 the funnel took the decision: its structures count as shed, so the distress rule waits
+  - L236 ...its homes are put up as ordinary exits, each class its share of the structures
+  - L237 ...the structures stand: no home and no structure of the kind went
+  - L238 ...its ground is its own still and no steel came of it
+  - L239 ...no money moved: Real Estate's till and every money pool are as they were
+  - L240 ...and every title is Real Estate's still
+  - L241 its line says so
+  - L242 what it holds outside its sale fell by what it put up
+  - L244 ...and its own book's room with it: the rule sees the exit (
+  - L254 the month lists them: the exit's lots hold every home put up
+  - L255 ...with no ordinary lot of Real Estate's beside them
+  - L256 ...on the titles: Real Estate's listed homes are at least the exit's
+  - L270 a landlord overdrawn after two years of losses plans to sell some of its homes
+  - L278 its homes are put up as distressed exits, and none as ordinary
+  - L279 ...the structures stand, the ground is its own, no steel, no money moved
+  - L285 ...and the intent is the row's until it is sold, a restore included
+  - L294 fixture: a freehold class with vacant homes to sell
+  - L300 fixture: the exit's row is struck at the class's quote (
+  - L325 each month unsold the row asks MARKDOWN less, exactly, and counts the month listed
+  - L326 ...the quote's 10% rise in the fourth month did not lift it
+  - L327 ...what the month took off is the month's markdown flow, the homes x the cut
+  - L328 ...no sale was made or recorded, and Real Estate holds every title still
+  - L329 ...one row still, its eight months listed counted
+  - L336 an ask falls no lower than the tick, and stays there with its homes held (
+  - L338 ...the tick is today's cent at the founding's level (ASK_TICK)
+  - L346 fixture: a freehold class
+  - L354 fixture: an estate's three homes taken in, asking the class's quote (
+  - L355 ...what came in is its own flow: three homes at that ask
+  - L377 an estate's homes unsold ask MARKDOWN less each month, and the quote's rise did not lift them
+  - L378 ...the cut is the cohorts' markdown flow, and what they ask is what they asked, plus what came in, less sales and markdown
+  - L390 fixture: a freehold class
+  - L397 fixture: the first row has been listed three months, marked down from the ask it was struck at
+  - L410 the new homes are a row of their own, at the quote read down to the ask grid
+  - L411 ...the old row fell its markdown all the same, its homes apart
+  - L413 ...the class's mean ask rose, by composition
+  - L414 ...and the markdown is its own flow: the old row's cut, nothing of the inflow
+  - L415 what the exits ask is what they asked, plus the inflow, less the sales and the markdown
+  - L424 fixture: a freehold class
+  - L430 fixture: a working cell of a thousand households, and nobody in the city with savings
+  - L434 fixture: the exit is listed at the tick
+  - L439 a buyer who cannot pay the down payment and the tax buys nothing, at a cent a home
+  - L440 ...nothing moved: the title is Real Estate's, the money where it was
+  - L446 two months of a market where nobody can fund one: the row is there, every home unsold
+  - L448 ...held at the tick and maintained: no demolition, no salvage, no forced sale
+  - L455 the control: the same buyer with savings and the bank's room buys one at the ask
+  - L468 fixture: a freehold class
+  - L477 fixture: before the exit, Real Estate lists homes of the class at its pace
+  - L486 with the exit, the class lists the exit's homes and no ordinary lot
+  - L487 ...the titles listed are those homes, once
+  - L488 ...never more than Real Estate holds
+  - L491 ...and its classes it is not selling list as they did
+  - L499 fixture: a freehold class
+  - L513 the exit lists its vacant homes first, and the rest with their tenants
+  - L521 a tenant who cannot fund it refuses, and is a tenant still: the home let as it was
+  - L524 a tenant who can buys the home it lives in: let no more, lived in by its owner, the homes' count the same
+  - L529 a vacant home sold is its buyer's to live in: one vacancy fewer, one owner more at home
+  - L532 ...and both came off the exit's row
+  - L545 a class all let and all up for sale keeps its twin's quote, to the bit: its tenants are not the class's market
+  - L546 ...a class all empty and all up for sale leans its quote under its twin's, listing at its pace: an empty home for sale is anyone's
+  - L559 fixture: a freehold class
+  - L573 fixture: the exit lists its homes
+  - L578 a tenant's ask of its own exit home is not the class's demand; an ask of an empty one is
+  - L585 fixture: a freehold class
+  - L601 fixture (
+  - L610 fixture: a freehold class
+  - L628 the control: with no exit, Real Estate buys the estate's homes under its lender's value (
+  - L637 selling the class, Real Estate bids on none of it: no round trip
+  - L641 ...the kind is one it is selling, which its build planner skips (RealEstate.plan(): no round trip)
+  - L649 a household buys an exit's home at a fifth of the quote: an intentional exit accepts less
+  - L659 fixture: a freehold class
+  - L673 fixture: the exit is listed and its sale would release more debt than it fetches
+  - L674 a short sale Real Estate cannot fund the gap of is refused: nothing moved
+  - L684 with spare cash the short sale closes, and the debt its homes secured is prepaid in full
+  - L686 ...the gap from Real Estate's own till: it paid the debt less the price
+  - L687 ...no insurance claim and no loss for the bank: a landlord's markdown is not a default
+  - L695 fixture: a freehold class
+  - L708 a partial sale takes its homes off the row and leaves the rest at the ask
+  - L710 ...at the row's ask
+  - L712 the last sale takes the rest
+  - L714 ...and the row is gone: nothing left to mark down
+  - L715 the month's exit sales: every home, at the ask
+  - L716 ...with their months listed
+  - L727 fixture: the live village has vacant homes of Real Estate's
+  - L732 fixture: four months of marketing, an exit still listed
+  - L735 the loaded city holds the exits as saved: rows, asks and months
+  - L741 ...and the next month asks and closes the same, to the bit
+  - L763 fixture: the village leaves forms of Real Estate's unbuilt
+  - L764 a form never built holds no standing homes and puts none up, without a fault
+  - L778 fixture: a freehold class
+  - L783 a redenomination scales what the exits ask
+  - L784 ...and the tick with it: the least an ask falls to is the same money
+  - L787 ...an ask falls to the new tick, not the old
+  - L817 no two rows of a class and intent ever ask the same: rows at one ask are one
+  - L818 ...every ask a point of the grid, and a class and intent no more rows than the months it put homes up in, nor than the grid's points
+  - L835 fixture: more rows than classes and intents, each just above the tick
+  - L836 ...a month on, every row at the tick and a class and intent one row there: the rows meet where every unsold ask ends
+  - L841 fixture: a freehold class
+  - L846 a thousand structures' worth put up is as many rows as one's (
+  - L879 fixture: a freehold class
+  - L897 fixture: the class's let homes for sale are two offers, an older row at .6 of the quote and a fresh one at it (
+  - L909 tenants who can pay only the older row's ask buy their homes in it, all of them: it is an offer of theirs beside the fresh one
+  - L911 ...and ask nothing of the fresh row they cannot pay
+  - L926 fixture: a freehold class
+  - L940 fixture: the exit lists its let homes
+  - L951 fixture: the tenants' own homes for sale run out, every one bought, most of them left wanting
+  - L952 what they are left wanting is not the class's demand
+  - L953 ...and the class's quote is its twin's, whose tenants asked nothing, to the bit
+  - L987 fixture: a freehold class
+  - L990 fixture: a second freehold class, of another form
+  - L1022 fixture: three months of fresh homes, a leaver's through the month's intake and an exit's, each month at a quote 20% up
+  - L1023 a leaver's row asks its own ask less the markdown, exactly, when fresh, dearer homes come in a month and two after its first cut
+  - L1024 ...and an exit's row the same
+  - L1025 ...what the rows ask is what they asked, plus what came in, less sales and markdown
+  - L1031 fixture: a month and two months after the first homes were listed and marked down, fresh ones taken in by the month's intake
+  - L1032 ...are listed as a lot of their own at the quote they came in at (read down to the ask grid), never a marked-down row's ask, a leaver's and an exit's alike
+  - L1082 fixture: a freehold class
+  - L1088 fixture: the class is quoted under the tick (
+  - L1091 an exit put up there asks the tick, not the quote under it
+  - L1101 a leaver's homes taken in by the month ask the tick, and whatever of them sold, sold at it or above
+  - L1105 ...and the exit asks the tick still, a month listed
+  - L1119 the exit's homes close at the tick, never under it
+  - L1168 fixture: a freehold class
+  - L1181 fixture: the homes taken in at 100 ask their point two steps down, a leaver's and an exit's (98.01 less under a step)
+  - L1183 homes taken in at 120 ask their own point a step down after their first month listed (118.80 less under a step): a leaver's
+  - L1185 ...and an exit's
+  - L1191 fixture: a freehold class
+  - L1217 fixture: the ancient rows ask the tick still, a leaver's and an exit's, listed
+  - L1218 homes entering beside an ancient row at the tick ask their own point less a step a month, every month of
+  - L1220 ...and an exit's
+  - L1283 fixture: a freehold class
+  - L1361 fixture: nobody bought, and the exit put homes up
+  - L1362 fixture: the leaver's rows outgrew SELLER_ROWS (
+  - L1364 each month's homes entered at one point of the grid, joining a row or a row of their own; a leaver's past SELLER_ROWS a row of their
+  - L1366 ...and every month the seller's rows are where the rule and the bound put its homes, each intake its entry less a point a month listed,
+  - L1370 ...the leaver's rows SELLER_ROWS at most every month (SSP1, section 23)
+  - L1371 ...no row's ask rose: the seller's dearest point a month on is under its dearest before, or the month's fresh ask
+  - L1373 at a steady quote a seller adds a row at most every JOIN_STEPS + 1 months: at most
+  - L1375 ...and never more rows than points of the grid from the tick to its dearest entry (
+  - L1389 fixture: a freehold class
+  - L1407 homes joining a row bring their months in: one row of four tenths, listed its homes' mean months (1.25, counted 1), not its oldest's (2)
+  - L1421 fixture: a freehold class
+  - L1424 fixture: two working cells
+  - L1431 fixture:
+  - L1441 past SELLER_ROWS (
+  - L1443 ...its homes and every total of them in the row asking nearest it, the one over it, at that row's ask to the bit
+  - L1447 ...the value its homes gained at that ask is booked as value put up, and nothing as a markdown
+  - L1448 ......no markdown booked
+  - L1449 the market's homes, loans and their totals are what they were (
+  - L1450 its value is what it was and what the meeting booked: before + put up - marked down
+  - L1451 every ask a point of the grid
+  - L1455 another seller of the class under the bound, its 3 rows, is untouched
+  - L1460 fixture: one more intake, the dearest and the fewest homes, its own row:
+  - L1470 ...it meets the row under it, at its ask: SELLER_ROWS rows again
+  - L1472 ...the value its homes lost is booked as the month's markdown
+  - L1473 ......nothing as value put up
+  - L1474 ...homes, loans and value kept as before
+  - L1570 fixture: a freehold class
+  - L1593 fixture: a seller's thirteen exit rows of a class at thirteen asks, the thirteenth put up since the month (
+  - L1594 fixture: what the rows ask foots before the reform: the month's last, plus what came in since, less no markdown
+  - L1609 a redenomination keeps every row and its homes: no two meet, none is cut
+  - L1610 ...every ask scaled once, on the grid of the tick scaled with it
+  - L1611 ...every flow scaled once, and no markdown booked at the reform
+  - L1612 ...what the rows ask foots after the reform: the same sum in the new money
+  - L1697 the child at
+  - L1703 the child at
+  - L1706 the child at
+  - L1773 fixture: the live village has vacant homes of Real Estate's
+  - L1779 fixture: the city reforms its money
+  - L1782 fixture: a month on in the new money, an exit still listed on the new grid
+  - L1804 fixture: the same save with its market's tick taken out, as a save from before RES5 has none, loads at its month
+  - L1809 the old save's tick is the founding's cent in the city's money, the twin's that kept it, to the bit
+  - L1811 ...so the two hold one market: every row, ask and month the same
+  - L1814 ...and the next month asks and closes the same, to the bit
 
 ## RailCheck.java - 51 labelled assertions
 

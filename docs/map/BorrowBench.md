@@ -10,7 +10,7 @@
 > that finds a word and clicks what it stands on, and the words a quote must be written with, made from a quote the harness strikes
 > itself.
 
-**Uses:** [BorrowScreen](BorrowScreen.md) (22), [FrameBench](FrameBench.md) (17), [Borrowing](Borrowing.md) (11), [PagePictures](PagePictures.md) (8), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [FinancesScreen](FinancesScreen.md) (5), [UserInterface](UserInterface.md) (4), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [Auction](Auction.md) (1), [KeptBench](KeptBench.md) (1)
+**Uses:** [BorrowScreen](BorrowScreen.md) (22), [FrameBench](FrameBench.md) (15), [Borrowing](Borrowing.md) (11), [PagePictures](PagePictures.md) (8), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [FinancesScreen](FinancesScreen.md) (5), [UserInterface](UserInterface.md) (4), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [Auction](Auction.md) (1), [KeptBench](KeptBench.md) (1)
 
 **Used by (3):** [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [SingleEdgesBench](SingleEdgesBench.md)
 

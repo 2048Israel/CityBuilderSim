@@ -32,7 +32,7 @@ import java.util.concurrent.Callable;
  */
 public final class FrameBench {
 
-    /** How long a page is left after it opens before it is read (ms): its layout, and the map's first tiles. */
+    /** The longest a page is left after a press before it is read (ms): its layout, and the map's first tiles; it is read sooner once still (Arrival, SSP1). */
     public static final int ARRIVE_MS = 600;
 
     private final Game g;
@@ -466,9 +466,12 @@ public final class FrameBench {
 
     void act(Runnable r) throws Exception {
         FollowBench.fx(() -> { r.run(); return null; });
-        Thread.sleep(ARRIVE_MS);
+        arrive();
         settle();
     }
+
+    /** The wait for a page after a press: until it is still, at most ARRIVE_MS (Arrival, SSP1; it was a fixed ARRIVE_MS). */
+    public void arrive() throws Exception { Arrival.await(ui, stage, ARRIVE_MS); }
 
     /** A rail button pressed, as the player's click does (its page again closes it). */
     public void rail(String key) throws Exception { act(() -> ui.railPress(key)); }
