@@ -358,7 +358,10 @@ public class WorldMarketCheck {
         for (int g = 1; g <= data.goodCount(); g++) {
             WorldData.Flows f = data.trade(g);
             double value = data.good(g).unitValue();
+            double[] storedValues = data.good(g).sellerUnitValues();
+            Arrays.fill(storedValues, value);
             int[] picked = data.good(g).key().equals(Good.CRUDE.name()) ? sellerExporters(f, data.nationCount()) : null;
+            if (picked != null) { storedValues[picked[0]] = value * .8; storedValues[picked[1]] = value * 1.2; }
             boolean missing = false;
             for (int p = 0; p < f.pairs(); p++) {
                 if (f.seller[p] == f.buyer[p]) {
@@ -404,7 +407,22 @@ public class WorldMarketCheck {
             WorldMarket.Traded t = WorldMarket.Traded.of(data, number, n), legacy = WorldMarket.Traded.of(old, number, n);
             assertTrue("the fixture causes two different complete seller unit values", near(t.v[picked[0]], global * .8, ARITHMETIC)
                     && near(t.v[picked[1]], global * 1.2, ARITHMETIC) && t.v[picked[0]] != t.v[picked[1]]);
+            boolean completeMeans = true;
+            for (int i = 0; i < 2; i++) {
+                double value = 0, tonnes = 0;
+                for (int p = 0; p < f.pairs(); p++) if (f.seller[p] == picked[i] + 1 && f.seller[p] != f.buyer[p]) {
+                    value += f.flow[p]; tonnes += f.tonnes[p];
+                }
+                completeMeans &= near(t.v[picked[i]], value * 1000 / tonnes, ARITHMETIC);
+            }
+            assertTrue("the two stored fixture prices are actual complete BACI export value/weight means", completeMeans);
             assertTrue("one missing export weight falls back to the global good value, ignoring domestic source tonnes", same(t.v[picked[2]], global));
+            for (int p = 0; p < f.pairs(); p++) if (f.seller[p] == picked[0] + 1 && f.seller[p] != f.buyer[p]) {
+                f.tonnes[p] *= 2;
+                break;
+            }
+            assertTrue("a changed retained export basket does not reprice the full-world seller vector", same(t.v,
+                    WorldMarket.Traded.of(data, number, n).v));
             boolean historical = true;
             for (int i = 0; i < n; i++) historical &= same(legacy.v[i], global) && same(legacy.s0[i], legacy.make[i] * 1000 / global)
                     && same(legacy.d0[i], legacy.use[i] * 1000 / global);

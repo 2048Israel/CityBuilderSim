@@ -394,6 +394,20 @@ def solve_good(g, kept, gdp, sea, land, output=None):
                 adjustments[n] = (dom[j] + exports[j] - target) * 1000 / seller_value[j]
         else:
             dom[j] = max(u - imports[j], floor)
+    # A source's world row constrains the missing-country fallback as well.
+    # Keep each observed nation's output; reserve missing nations' exports,
+    # then distribute only the remaining domestic tonnes by fallback weights.
+    # Reexports/scope can make those lower bounds exceed the source world:
+    # retain the observed trade and name that discrepancy in the audit.
+    if output and output.get('WORLD', 0) > 0 and any(n in output for n in common.NATIONS):
+        missing = [j for j in range(1, N + 1) if common.NATIONS[j - 1] not in output]
+        known = math.fsum((dom[j] + exports[j]) * 1000 / seller_value[j]
+                          for j in range(1, N + 1) if j not in missing)
+        exported = math.fsum(exports[j] * 1000 / seller_value[j] for j in missing)
+        room = max(0.0, output['WORLD'] - known - exported)
+        weights = math.fsum(dom[j] * 1000 / seller_value[j] for j in missing)
+        for j in missing:
+            dom[j] = dom[j] * room / weights if weights else 0.0
     make_f = [dom[j] + exports[j] for j in range(N + 1)]
     use_f = [dom[j] + imports[j] for j in range(N + 1)]
     assert abs(sum(make_f) - sum(use_f)) <= CLOSE_TOL * sum(use_f), g['key'] + ': the world does not close'
@@ -749,11 +763,12 @@ def main():
 
     # write
     with open(out_dir + '/goods.tsv', 'w', encoding='utf-8', newline='\n') as f:
-        f.write('number\tkey\tname\tunit\tclass\telasticity\tunit_value\tunits_per_tonne\ttraded_share\ths6\tkept_share\n')
+        f.write('number\tkey\tname\tunit\tclass\telasticity\tunit_value\tunits_per_tonne\ttraded_share\ths6\tkept_share\tseller_unit_values\n')
         for r in results:
             g = goods[r['gi']]
             f.write('\t'.join([g['number'], g['key'], g['name'], g['unit'], g['class'], repr(g['elasticity']), repr(r['unit_value']),
-                               repr(g['units_per_tonne']), repr(g['traded_share']), str(hs_count[r['gi']]), repr(r['kept_share'])]) + '\n')
+                               repr(g['units_per_tonne']), repr(g['traded_share']), str(hs_count[r['gi']]), repr(r['kept_share']),
+                               ','.join(repr(v) for v in r['seller_value'][1:])]) + '\n')
     with open(out_dir + '/trade.bin', 'wb') as f:
         f.write(struct.pack('>iii', N, len(results), common.BASE_YEAR))
         for r in results:

@@ -228,6 +228,8 @@ def audit(path, goods, results, reported, maps):
             reasons = []
             if covered < len(common.NATIONS):
                 reasons.append('%d nations use GDP/trade fallback' % (len(common.NATIONS) - covered))
+                if world and covered:
+                    reasons.append('fallback domestic weights share the source-world residual after observed output and retained exports')
             if r['adjustments']:
                 reasons.append('BACI exports exceed reported production (reexports/scope) in ' + ','.join(sorted(r['adjustments'])))
             if world and abs(source_sum / world - 1) > rounding:

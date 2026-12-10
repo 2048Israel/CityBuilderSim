@@ -71,9 +71,9 @@ import java.util.zip.DataFormatException;
 public final class WorldData implements AutoCloseable {
 
     /**
-     * Where the game looks for the file, from the folder it runs in: beside the game, not in the repository (data/ is git-ignored). It is the asset of the GitHub release world-1, which tools/earth/get-earth.bat fetches with "world-1" as its second argument, against tools/world/world-1.sha256. The nations' map (WN2) and the world market (WN3) read it; without it the game plays on the literals.
+     * Where the game looks for the file, from the folder it runs in: beside the game, not in the repository (data/ is git-ignored). WD1 uses the immutable GitHub release world-2 (world-1 remains LC3's). tools/earth/get-earth.bat fetches it with "world-2", against tools/world/world-2.sha256. The nations' map (WN2) and the world market (WN3) read it; without it the game plays on the literals.
      */
-    public static final String DATA_FILE = "data/world-1.bin";
+    public static final String DATA_FILE = "data/world-2.bin";
 
     /** The system property that names the file instead (-Dcbs.world=<path>), as the harness's run on the full file takes it. */
     public static final String PROPERTY = "cbs.world";
@@ -160,9 +160,11 @@ public final class WorldData implements AutoCloseable {
     /** A money of the moneys layer, numbered 1..M in the layer's order. */
     public record Money(int number, String code, String name) { }
 
-    /** A traded good of the goods layer, numbered 1..G; goodClass is bulk, processed or made (the file's "class"). */
+    /** A traded good of the goods layer, numbered 1..G; goodClass is bulk, processed or made (the file's "class").
+     * sellerUnitValues preserves the full export baskets' base prices through a fixture cut; absent in older files, it defaults to unitValue per nation. */
     public record TradedGood(int number, String key, String name, String unit, String goodClass, double elasticity,
-                             double unitValue, double unitsPerTonne, double tradedShare, int hs6, double keptShare) { }
+                             double unitValue, double unitsPerTonne, double tradedShare, int hs6, double keptShare,
+                             double[] sellerUnitValues) { }
 
     /** A dial the pipeline used: its name, value as written, and the sentence that says what it is. */
     public record Dial(String name, String value, String sentence) { }
@@ -949,14 +951,27 @@ public final class WorldData implements AutoCloseable {
         int cNumber = t.col("number", GOODS), cKey = t.col("key", GOODS), cName = t.col("name", GOODS), cUnit = t.col("unit", GOODS),
                 cClass = t.col("class", GOODS), cElasticity = t.col("elasticity", GOODS), cValue = t.col("unit_value", GOODS),
                 cPerTonne = t.col("units_per_tonne", GOODS), cShare = t.col("traded_share", GOODS), cHs6 = t.col("hs6", GOODS),
-                cKept = t.col("kept_share", GOODS);
+                cKept = t.col("kept_share", GOODS), cSeller = t.has("seller_unit_values") ? t.col("seller_unit_values", GOODS) : -1;
         List<TradedGood> list = new ArrayList<>();
         Map<String, Integer> byKey = new HashMap<>();
         for (String[] f : t.rows) {
             int number = Integer.parseInt(f[cNumber]);
             if (number != list.size() + 1) throw new IOException("world data: goods row " + (list.size() + 1) + " is numbered " + number);
+            double value = number(f[cValue]);
+            double[] sellerValues = new double[nationCount()];
+            Arrays.fill(sellerValues, value);
+            if (cSeller >= 0) {
+                String[] values = f[cSeller].split(",", -1);
+                if (values.length != sellerValues.length) throw new IOException("world data: " + f[cKey] + " seller_unit_values has "
+                        + values.length + " nations, expected " + sellerValues.length);
+                for (int i = 0; i < values.length; i++) {
+                    sellerValues[i] = number(values[i]);
+                    if (!(sellerValues[i] > 0) || !Double.isFinite(sellerValues[i])) throw new IOException("world data: " + f[cKey]
+                            + " seller_unit_values has an invalid price for nation " + (i + 1));
+                }
+            }
             list.add(new TradedGood(number, f[cKey], f[cName], f[cUnit], f[cClass], number(f[cElasticity]), number(f[cValue]),
-                    number(f[cPerTonne]), number(f[cShare]), integer(f[cHs6]), number(f[cKept])));
+                    number(f[cPerTonne]), number(f[cShare]), integer(f[cHs6]), number(f[cKept]), sellerValues));
             byKey.put(f[cKey], number);
         }
         goods = Collections.unmodifiableList(list);

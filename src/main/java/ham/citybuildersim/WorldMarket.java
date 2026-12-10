@@ -234,9 +234,7 @@ public final class WorldMarket {
             boolean[] keep = new boolean[k];
             sellerValues = data.dials().stream().anyMatch(d -> d.name().equals("SELLER_UNIT_VALUES")
                     && data.dial(d.name()) == 1);
-            double[] exportValue = new double[n], exportTonnes = new double[n];
-            boolean[] complete = new boolean[n];
-            Arrays.fill(complete, true);
+            if (sellerValues) System.arraycopy(tg.sellerUnitValues(), 0, v, 0, n);
             for (int p = 0; p < k; p++) {
                 int s = f.seller[p] - 1, b = f.buyer[p] - 1;
                 double x = f.flow[p];
@@ -249,16 +247,7 @@ public final class WorldMarket {
                 } else {
                     sCount[s + 1]++;
                     bCount[b + 1]++;
-                    if (sellerValues) {
-                        exportValue[s] += x;
-                        if (f.tonnes[p] > 0 && Double.isFinite(f.tonnes[p])) exportTonnes[s] += f.tonnes[p];
-                        else complete[s] = false;
-                    }
                 }
-            }
-            if (sellerValues) for (int i = 0; i < n; i++) {
-                double value = exportValue[i] * 1000 / exportTonnes[i];
-                if (complete[i] && value > 0 && Double.isFinite(value)) v[i] = value;
             }
             for (int i = 0; i < n; i++) {
                 sCount[i + 1] += sCount[i];

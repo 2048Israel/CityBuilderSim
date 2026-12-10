@@ -53,6 +53,20 @@ class ProductionTest(unittest.TestCase):
         self.assertIn(common.NATIONS[0], r['adjustments'])
         self.assertGreater(r['make'][1], 0)  # reexports/floor cannot be erased to force agreement
 
+    def test_world_total_bounds_missing_country_fallback_without_changing_observations(self):
+        output = {common.NATIONS[0]: 10000., 'WORLD': 30000.}
+        r = self.solve(output)
+        tonnes = sum(r['make'][j] * 1000 / r['seller_value'][j] for j in range(1, trade.N + 1))
+        self.assertAlmostEqual(tonnes, output['WORLD'])
+        self.assertAlmostEqual(r['make'][1] * 1000 / r['seller_value'][1], output[common.NATIONS[0]])
+
+    def test_observed_nonproducer_can_import_without_an_invented_own_pair(self):
+        self.kept = [(2, 1, 10., 5.)]
+        r = self.solve({common.NATIONS[0]: 0.})
+        self.assertEqual(r['make'][1], 0.)
+        self.assertEqual(r['use'][1], 10.)
+        self.assertFalse(any(p[0] == p[1] == 1 for p in r['pairs']))
+
     def test_missing_baci_weight_cannot_price_full_value_over_partial_weight(self):
         v = trade.seller_values([(1, 2, 1., 1.), (1, 3, 9., math.nan), (2, 3, 2., 1.)], 500.)
         self.assertEqual(v[1], 500.)

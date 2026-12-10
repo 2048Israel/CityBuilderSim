@@ -8395,12 +8395,12 @@ public final class GameVersion {
      * after load or reform (the sites' raw claims are R1g's abroadClaimById,
      * at 66). Refuse the old pair; no conversion.
      */
-    /* CRL2: removing the unlicensed world-reserve preset changes Mix's saved
-     * ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become
-     * ALL_USD. Refuse format 67 and older rather than reinterpret a city's
-     * reserve policy. No conversion.
+    /* WD1: world-2 changes base flows and each seller's unit value. Saved
+     * world-market pHat/scales have no asset identity, so format 68 would
+     * reinterpret old prices on a different world. Refuse it; world-1 and
+     * the older builds that read it remain available. No conversion.
      */
-    public static final int SAVE_FORMAT = 68;
+    public static final int SAVE_FORMAT = 69;
 
     /**
      * The oldest save format this build loads: a batch that bumps SAVE_FORMAT
@@ -8471,7 +8471,7 @@ public final class GameVersion {
      * land, the old world's ground, the derived paid-in) is past the floor
      * now, and stays for the day old saves must load again.
      */
-    public static final int OLDEST_LOADABLE_FORMAT = 68;
+    public static final int OLDEST_LOADABLE_FORMAT = 69;
 
     /**
      * The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose

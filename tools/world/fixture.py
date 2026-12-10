@@ -115,7 +115,8 @@ def build_fixture(full, sha):
     else:
         notes.append('paths')
     if full.has('goods'):
-        layers.append(common.Layer('goods', 2, payload=full.payload('goods')))
+        cut_header, cut_rows = wr.cut_goods(gh, grows, [num[c] - 1 for c in twelve], int(wr.meta_value(meta, 'nations')))
+        layers.append(common.Layer('goods', 2, payload=wr.encode_table(cut_header, cut_rows)))
     else:
         notes.append('goods')
     if full.has('trade'):
@@ -386,6 +387,16 @@ def verify(fx, fv):
     """Checks the cut against the full file, number by number."""
     ok = True
     twelve = common.FIXTURE_NATIONS
+    if fx.wf.has('goods') and fv.wf.has('goods'):
+        fh, frows = fx.get('goods')
+        bh, brows = fv.get('goods')
+        n = int(wr.meta_value(fv.wf.meta(), 'nations'))
+        for gi, (frow, brow) in enumerate(zip(frows, brows)):
+            full_values = wr.seller_unit_values(bh, brow, n)
+            wanted = [full_values[fv.number[c] - 1] for c in twelve]
+            if wr.seller_unit_values(fh, frow, len(twelve)) != wanted:
+                ok = False
+                print('  FAIL seller unit values of good', gi)
     if fx.wf.has('freight') and fv.wf.has('freight'):
         a, b = fx.get('freight'), fv.get('freight')
         n = b['n']

@@ -50,7 +50,8 @@ import java.util.regex.Pattern;
  *      are its twelve.
  *   4. THE WORLD'S SUMS CLOSE: for every good and nation, make is its row's
  *      flows and use its column's; the world's make is its use; every flow is
- *      above 0; every nation has its own pair.
+ *      above 0; an own pair is positive domestic output, and without it make
+ *      is exports and use is imports, including a nonproducer that imports.
  *   5. THE FREIGHT TABLE KEEPS THE TRIANGLE RULE: cost(a, c) is never more than
  *      cost(a, b) + cost(b, c), 0 on the diagonal, symmetric, every entry
  *      finite; the closure of the edges is the stored table.
@@ -596,15 +597,16 @@ public class WorldDataCheck {
 
     static void theSums(List<Scope> scopes) {
         out.println("--- 4. the world's sums close ---");
+        theZeroImporter();
         for (Scope s : scopes) {
             WorldData d = s.data;
             int n = d.nationCount();
             Tally make = new Tally(), use = new Tally(), world = new Tally(), positive = new Tally(), own = new Tally(), marks = new Tally(), order = new Tally();
-            long pairs = 0;
+            long pairs = 0, withoutOwn = 0, pureImporters = 0;
             for (int g = 1; g <= d.goodCount(); g++) {
                 WorldData.Flows f = d.trade(g);
                 String key = d.good(g).key();
-                double[] row = new double[n], col = new double[n];
+                double[] row = new double[n], col = new double[n], exports = new double[n], imports = new double[n];
                 for (int p = 0; p < f.pairs(); p++) {
                     int a = f.seller[p], b = f.buyer[p];
                     boolean inRange = a >= 1 && a <= n && b >= 1 && b <= n;
@@ -614,6 +616,7 @@ public class WorldDataCheck {
                     if (inRange) {
                         row[a - 1] += f.flow[p];
                         col[b - 1] += f.flow[p];
+                        if (a != b) { exports[a - 1] += f.flow[p]; imports[b - 1] += f.flow[p]; }
                     }
                     pairs++;
                 }
@@ -621,21 +624,57 @@ public class WorldDataCheck {
                 for (int i = 1; i <= n; i++) {
                     make.see(rel(f.make[i - 1], row[i - 1]) <= SUM_TOL, key + " nation " + i + " make " + f.make[i - 1] + " against its row's " + row[i - 1]);
                     use.see(rel(f.use[i - 1], col[i - 1]) <= SUM_TOL, key + " nation " + i + " use " + f.use[i - 1] + " against its column's " + col[i - 1]);
-                    own.see(f.find(i, i) >= 0, key + " nation " + i + " has no own pair");
+                    own.see(domesticBalance(f, i, exports[i - 1], imports[i - 1]), key + " nation " + i + " domestic pair does not reconcile make/exports and use/imports");
+                    if (f.find(i, i) < 0) {
+                        withoutOwn++;
+                        if (f.make[i - 1] == 0 && imports[i - 1] > 0) pureImporters++;
+                    }
                     makeAll += f.make[i - 1];
                     useAll += f.use[i - 1];
                 }
                 world.see(rel(makeAll, useAll) <= SUM_TOL, key + " the world's make " + makeAll + " against its use " + useAll);
             }
             out.println("  [" + s.name + "] " + d.goodCount() + " goods, " + pairs + " pairs kept");
+            out.println("  [" + s.name + "] " + withoutOwn + " nation/good rows have no domestic pair; " + pureImporters + " are zero-production importers");
             tally(s.label("every nation's make in every good is the sum of its row's flows (" + sci(SUM_TOL) + " relative)"), make);
             tally(s.label("and its use is the sum of its column's"), use);
             tally(s.label("the world's make in every good is the world's use"), world);
             tally(s.label("every flow is above 0 and finite"), positive);
-            tally(s.label("every nation has its own pair in every good"), own);
+            tally(s.label("an own pair is positive domestic output; without it make is exports and use is imports"), own);
             tally(s.label("every pair is marked 1 if the nation's own, else 3 (BACI's)"), marks);
             tally(s.label("every good's pairs are sorted by seller then buyer, none twice, all among the nations"), order);
         }
+    }
+
+    /** Domestic output is the same positive own flow in both margins; its absence leaves only external trade. */
+    static boolean domesticBalance(WorldData.Flows f, int nation, double exports, double imports) {
+        int p = f.find(nation, nation);
+        double domestic = p < 0 ? 0 : f.flow[p];
+        return (p < 0 || domestic > 0 && Double.isFinite(domestic))
+                && rel(f.make[nation - 1], exports + domestic) <= SUM_TOL
+                && rel(f.use[nation - 1], imports + domestic) <= SUM_TOL;
+    }
+
+    /** WD1's absent diagonal, caused independently of which nations happen to appear in the baked fixture. */
+    static void theZeroImporter() {
+        WorldData.Flows f = new WorldData.Flows(1, new int[] {1, 1}, new int[] {1, 2}, new double[] {50, 100},
+                new double[] {50, 100}, new double[] {0, 0}, new double[] {Math.log(50), Math.log(100)},
+                new byte[] {WorldData.MARK_ESTIMATE, WorldData.MARK_PUBLISHED}, new double[] {150, 0, 0}, new double[] {50, 100, 0});
+        assertTrue("[caused] a zero producer imports a positive flow with no own pair: make=exports=0 and use=imports", f.find(2, 2) < 0
+                && f.make[1] == 0 && f.use[1] > 0 && domesticBalance(f, 2, 0, 100));
+        assertTrue("[caused] the producing nation reconciles its positive domestic pair, and an inactive nation has no pair", domesticBalance(f, 1, 100, 0)
+                && f.find(3, 3) < 0 && domesticBalance(f, 3, 0, 0));
+        f.make[1] = 1;
+        assertTrue("[caused] a missing own pair cannot conceal domestic output in make", !domesticBalance(f, 2, 0, 100));
+        f.make[1] = 0;
+        f.flow[0] = 0;
+        assertTrue("[caused] a present own pair cannot have zero domestic flow", !domesticBalance(f, 1, 100, 0));
+        f.flow[0] = 50;
+        Solved result = solve(f, 3);
+        boolean flows = result.margin <= MARGIN_TOL;
+        for (int p = 0; p < f.pairs(); p++) flows &= f.flow[p] > 0 && rel(result.x[p], f.flow[p]) <= FLOW_TOL;
+        assertTrue("[caused] the pure importer and absent diagonals still conserve make/use and reproduce every positive flow through the exact kernel",
+                flows && rel(Arrays.stream(f.make).sum(), Arrays.stream(f.use).sum()) <= SUM_TOL);
     }
 
     /* =====================================================================
@@ -875,6 +914,7 @@ public class WorldDataCheck {
                 continue;
             }
             Tally converged = new Tally(), flows = new Tally(), costs = new Tally();
+            boolean sellerValues = d.dials().stream().anyMatch(dial -> dial.name().equals("SELLER_UNIT_VALUES") && d.dial(dial.name()) == 1);
             long sweeps = 0, pairs = 0, limited = 0;
             int most = 0;
             String mostGood = "-";
@@ -899,7 +939,8 @@ public class WorldDataCheck {
                     flows.see(err <= allow, good.key() + " " + f.seller[p] + " to " + f.buyer[p] + " solved " + r.x[p] + ", file " + f.flow[p] + ", off by " + err + " of an allowed " + allow);
                     double freight = f.seller[p] == f.buyer[p] ? 0
                             : seaUsd * d.freight().sea(f.seller[p], f.buyer[p]) + landUsd * d.freight().land(f.seller[p], f.buyer[p]) + handling;
-                    double cost = good.elasticity() * Math.log(1 + freight / good.unitValue());
+                    double value = sellerValues ? good.sellerUnitValues()[f.seller[p] - 1] : good.unitValue();
+                    double cost = good.elasticity() * Math.log(1 + freight / value);
                     costs.see(rel(cost, f.cost[p]) <= COST_TOL, good.key() + " " + f.seller[p] + " to " + f.buyer[p] + " cost " + f.cost[p] + ", elasticity x ln(1 + freight / unit value) " + cost);
                 }
             }
@@ -907,7 +948,7 @@ public class WorldDataCheck {
                     s.name, sweeps, d.goodCount(), pairs, most, mostGood, worstMargin, worstFlow, limited, (System.nanoTime() - t0) / 1e9);
             tally(s.label("every good's solve from a = b = 1 meets every margin to " + sci(MARGIN_TOL) + " within " + SWEEP_CAP + " passes"), converged);
             tally(s.label("it gives every pair's flow within " + sci(FLOW_TOL) + " relative, and a few ulps of the margin for a tiny flow"), flows);
-            tally(s.label("every pair's cost is elasticity x ln(1 + freight a tonne / unit value) from the freight table and the dials"), costs);
+            tally(s.label("every pair's cost is elasticity x ln(1 + freight a tonne / seller unit value) from the freight table, stored prices and dials"), costs);
 
             if (s.name.equals("fixture")) {
                 int[] dropped = { 0 };

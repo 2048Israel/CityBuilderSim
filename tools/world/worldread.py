@@ -103,7 +103,11 @@ class WorldFile:
         return parse_paths(self.payload('paths'))
 
     def goods(self):
-        return parse_table(self.payload('goods'))
+        header, rows = parse_table(self.payload('goods'))
+        n = int(meta_value(self.meta(), 'nations'))
+        for row in rows:
+            seller_unit_values(header, row, n)
+        return header, rows
 
     def trade(self):
         return parse_trade(self.payload('trade'))
@@ -137,6 +141,27 @@ def parse_table(payload):
 def encode_table(header, rows):
     """A text layer's bytes: the column names, then the rows (LF)."""
     return ('\n'.join('\t'.join(r) for r in [header] + list(rows)) + '\n').encode('utf-8')
+
+
+def seller_unit_values(header, row, nations):
+    """Each nation's full-export-basket base price; the optional column defaults to the global value in old files."""
+    if 'seller_unit_values' not in header:
+        return [float(row[header.index('unit_value')])] * nations
+    values = [float(v) for v in row[header.index('seller_unit_values')].split(',')]
+    if len(values) != nations or any(not math.isfinite(v) or v <= 0 for v in values):
+        raise ValueError('goods seller_unit_values must have one positive finite price per nation')
+    return values
+
+
+def cut_goods(header, rows, indices, nations):
+    """Copy goods and remap only the stored seller prices, so a cut retains its full world's base prices."""
+    cut = [list(row) for row in rows]
+    if 'seller_unit_values' in header:
+        at = header.index('seller_unit_values')
+        for original, row in zip(rows, cut):
+            values = seller_unit_values(header, original, nations)
+            row[at] = ','.join(repr(values[i]) for i in indices)
+    return list(header), cut
 
 
 def parse_meta(payload):
