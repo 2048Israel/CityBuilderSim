@@ -3230,8 +3230,11 @@ final class FundScreen {
         return FinancesScreen.pc(desk.ruleShare()) + " of its worth, " + d(g, desk.worth()) + ", less the loans it holds";
     }
 
-    /** What the card says with no room: the rule buys no insured loans now. */
+    /** What the card says with no room: the rule buys no insured loans now, because the fund is worth nothing or holds its share already. */
     static String loansNoRoom(FundView.PackageDesk desk) {
+        if (!(desk.worth() > 0))
+            return "No room under its rule for insured loans: it buys within " + FinancesScreen.pc(desk.ruleShare())
+                    + " of the fund's worth, and the fund is worth nothing yet";
         return "No room under its rule for insured loans: it holds " + FinancesScreen.pc(desk.ruleShare())
                 + " of its worth or more in loans, so the rule buys none now";
     }

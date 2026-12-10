@@ -606,6 +606,11 @@ public class FinancesPanelCheck {
         for (boolean wide : new boolean[] {false, true}) {
             on("finances-the-city-s-fund-portfolio", wide);
             check("fixture: a town whose fund never had anything, and it says so" + (wide ? ", wide" : ", in the panel"), !Money.something(g.getFund().getPutIn()) && b.says(never));
+            // (17, LP4) The loans' card on a fund worth nothing: no room because there is no worth, never that it holds its share already.
+            FundView.PackageDesk desk = FundView.packageDesk(g);
+            check("the bank's loans on a fund worth nothing: its rule has no room because the fund is worth nothing, not because it holds its share" + (wide ? ", wide" : ", in the panel"),
+                    !(desk.worth() > 0) && desk.room() == 0 && b.says(wordOf("loansNoRoom", desk)) && b.says("worth nothing yet") && !b.says("of its worth or more in loans"),
+                    desk.worth() + " worth, " + desk.room() + " room");
         }
         int at = g.getMonth();
         quietly(() -> {
