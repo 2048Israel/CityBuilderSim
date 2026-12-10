@@ -1,0 +1,13 @@
+<!-- readiness: provisional -->
+## changelog
+### {next} — HL2, the households' own faults mended — 2026-12-10, ready, see docs/queue/HL2-notes.md
+A family whose savings cover its card debt now repays it and is not declared bankrupt, shut out of
+credit or sent away: per household, bankruptcies and the families leaving over them fall by 36% and
+40% on two seeds. A sale nobody paid for is no longer a sale: what the households were billed and
+could not pay comes off Retail's sales as a credit note ("Sales nobody paid for" on its statement),
+where before it was money made from nothing. The public pay, pensions and wage tax reach the
+households as the month struck them, a bond's holders follow the families who hold it, and the fuel
+duty reaches the households' books in step. The households' own lines are held at nought every month
+of the long play, and the eight lines no measured city struck each have a caused month.
+## known-reds
+HomePowerCheck | premise (i): played to the month it opens, a House more stands | BTL1 | 2026-12-10 | Main's build quote, not HL2's code (traced in HL2's notes): on HL2's path the 1930 village has 4,243 people to main's 2,063 (solvent families no longer leave) and its repairs take 729.8 of the builders' 730 points at m361; the card quotes the House at one month on the crews at every post (752 points for sites), the month's sites get today's crews less the repairs (none), and it opens at m363; played on to 52 points spare at m369, a Boutique ordered the next month shares m370's 55 by weight and it opens at m371. Filed in BTL1's brief (SW5's area)
