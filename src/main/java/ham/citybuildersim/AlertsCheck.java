@@ -1555,6 +1555,7 @@ public class AlertsCheck {
         double put = at == null ? 0 : Math.min(at[1] / 2, 400);
         if (at != null && at[1] > 0) bench.scrollTo(put);
         double[] stood = bench.scroll();
+        KeptScrollReading reading = bench.frame.scrollReading();
         int[] keeps = bench.monthKeeps();
         List<Alerts.Alert> then = city.getAlerts().view(city).row();
         int stayed = 0;
@@ -1568,8 +1569,10 @@ public class AlertsCheck {
         }
         report("a month passing keeps each row that is still open: the same node, drawn again", stayed > 0 && same, stayed + " rows stayed; " + keeps[1] + " of " + keeps[0] + " nodes of the page");
         double[] scrolled = bench.scroll();
-        if (at != null && at[1] > 0 && stood != null && scrolled != null && scrolled[1] >= stood[0]) {
-            report("...and where the page was scrolled to (" + String.format("%.0f", stood[0]) + " px before, " + String.format("%.0f", scrolled[0]) + " after)", Math.abs(scrolled[0] - stood[0]) <= 2, String.valueOf(scrolled[0]));
+        if (at != null && at[1] > 0 && stood != null) {
+            String positionAfter = scrolled == null ? "no scroller" : String.format("%.0f px", scrolled[0]);
+            report("...and the visible words hold their place (" + String.format("%.0f", stood[0]) + " px before, " + positionAfter + " after)",
+                    bench.frame.holdsWords(reading, 2), String.valueOf(scrolled == null ? null : scrolled[0]));
         } else {
             out.println("  (the page is no taller than its window here: no scroll to keep)");
         }

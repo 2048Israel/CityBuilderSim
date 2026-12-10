@@ -1450,9 +1450,15 @@ public class KeptCheck {
      * Content differences stay hard and receive diagnostic retries only. No kept redraw or month occurs.
      */
     static String againstNewHeld(KeptBench bench, KeptBench.Page page, boolean pixels) throws Exception {
+        return againstNewHeld(bench, page, pixels, null);
+    }
+
+    /** Read the held page after its existing settle, before a fresh draw can affect it (KAN1). */
+    static String againstNewHeld(KeptBench bench, KeptBench.Page page, boolean pixels, Runnable readHeld) throws Exception {
         bench.passes();
         bench.finishPageAnimations();
         bench.settle();
+        if (readHeld != null) readHeld.run();
         List<String> kept = bench.signature();
         int[] keptPx = pixels ? bench.canvasPixels() : null;
         bench.showFresh(page);
@@ -2563,7 +2569,6 @@ public class KeptCheck {
                     if (government) ux20GovernmentDraw(bench);
                     else bench.drawKept(page);
                     bench.passes();
-                    javafx.scene.control.ScrollPane now = bench.shownScroller();
                     int h = 0, s = 0;
                     List<String> made = new ArrayList<>();
                     for (Map.Entry<String, javafx.scene.Node> e : bench.shownParts().entrySet()) {
@@ -2585,8 +2590,10 @@ public class KeptCheck {
                         same_ &= previous.node() == e.getValue().node() && previous.open() == e.getValue().open();
                     }
                     long open = toggles.byTitle().values().stream().filter(Ux20Toggle::open).count();
-                    String lost = scrollLost(before, content, v, now);
-                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.count() : 0), againstNewHeld(bench, page, false), lost, shared, unique};
+                    String[] lost = {null};
+                    String difference = againstNewHeld(bench, page, false,
+                            () -> lost[0] = scrollLost(before, content, v, bench.shownScroller()));
+                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique};
                 });
                 had += (int) r[0];
                 same += (int) r[1];
@@ -2824,7 +2831,6 @@ public class KeptCheck {
                     month(g);
                     bench.drawKept(services);
                     bench.passes();
-                    javafx.scene.control.ScrollPane now = bench.servicesScroller();
                     int h = 0, s = 0;
                     List<String> made = new ArrayList<>();
                     for (Map.Entry<String, javafx.scene.Node> e : bench.servicesParts().entrySet()) {
@@ -2838,8 +2844,10 @@ public class KeptCheck {
                     boolean same_ = toggles.size() == toggleWas.size();
                     for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
                     long open = toggles.stream().filter(KeptBench::foldOpen).count();
-                    String lost = scrollLost(before, content, v, now);
-                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.size() : 0), againstNewHeld(bench, services, false), lost};
+                    String[] lost = {null};
+                    String difference = againstNewHeld(bench, services, false,
+                            () -> lost[0] = scrollLost(before, content, v, bench.servicesScroller()));
+                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.size() : 0), difference, lost[0]};
                 });
                 had += (int) r[0];
                 same += (int) r[1];
@@ -14120,7 +14128,11 @@ public class KeptCheck {
                 List<String> shown = bench.shownWords();
                 List<String> made = new ArrayList<>();
                 for (int i = 0; i < kept.size(); i++) if (nodes.get(i) == null || nodes.get(i) != bench.shownNode(kept.get(i))) made.add(kept.get(i));
-                return new Object[]{fault.apply(shown), !viewWas.equals(viewNow), made, none ? null : scrollLost(before, content, v, scroller.get()), againstNewHeld(bench, page, false)};
+                String faultNow = fault.apply(shown);
+                String[] scrollLoss = {null};
+                String difference = againstNewHeld(bench, page, false,
+                        () -> scrollLoss[0] = none ? null : scrollLost(before, content, v, scroller.get()));
+                return new Object[]{faultNow, !viewWas.equals(viewNow), made, scrollLoss[0], difference};
             });
             if (r[0] == null) said++;
             else if (wrong.size() < 3) wrong.add("month " + g.getMonth() + ": " + r[0]);

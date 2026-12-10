@@ -29,7 +29,7 @@ these JavaFX pages use visible words and the existing player-input ownership gua
 
 `./batch-check.sh --fast`: exit 0 on starting main; compile OK, maps regenerated,
 Stale 0 firm findings, tree 0 changed. Memory 56% before initial compile.
-Diagnostic helper `KAN1-trace`: separate worktree; all diagnostic work complete.
+Diagnostic helper `KAN1-trace`: separate worktree; logs and mechanism traces delegated there.
 
 Restated real-page fixtures against unchanged main Kept (native laptop, one JVM,
 `-Dkeptcheck.gss1Only=true ./batch-check.sh --here KeptCheck`): three assertions red.
@@ -48,8 +48,8 @@ the helper from source: `probeTodayCity` starts at founding month 1, then runs
 show paths redrawn without advancing the model. The historical GSS1 month IDs
 above are motivation, not these new fixtures. FrameCheck's exact saved-red month
 IDs were not logged and cannot be inferred safely: its earlier live-clock and
-lost-press cases allow variable turns. A scratch-only metadata replay is prepared
-to record them after the current pick; no assertion or tolerance will change.
+lost-press cases allow variable turns. The scratch-only metadata replay below
+records the actual replayed months without changing an assertion or tolerance.
 
 The anchor implementation then passes all the caused GSS1 and MA2 fixtures and
 16 direct insertion/removal assertions at top/middle/foot, including repeated
@@ -144,8 +144,8 @@ after layout". Java PID 34120, `target/KAN1-ambiguity-run.log`; production files
 were untouched. This proves the post-layout ambiguity assertion detects the old
 choice, rather than merely passing the replacement implementation.
 
-Final `./batch-check.sh --fast`: exit 0, compile 16 s, maps unchanged, Stale
-0 firm (runner PID 35836, 56.2% committed before start). The final source pick
+Pre-fit `./batch-check.sh --fast`: exit 0, compile 16 s, maps unchanged, Stale
+0 firm (runner PID 35836, 56.2% committed before start). The source pick then
 is 40 of 319, review needed for UI-wide `ui/UserInterface.java`. The full serial
 laptop pick started at 01:15 with runner PID 5156 and 54.7% committed.
 The orchestrator placed hard box timing after the 02:30 nightly and will mail
@@ -211,6 +211,114 @@ one harness on each machine: laptop runner 6724, 60.5% committed before start;
 compile 285 s, AllChecks PID 35596 from 02:02:21. Explicit JDK 21 executables;
 `-Dcbs.parallel=1 -Dcbs.harness.seconds=7200` permits the documented long laptop
 harnesses without changing a timing budget. No production change after `07d85a6f1`.
+
+## Full-pick findings and the settled reading
+
+Stopped the second laptop pick at 04:05 after it found four caused Government
+word-hold failures and one Alerts pixel-law failure. Preserved its logs in
+`target/KAN1-pick-before-red-trace/checks`. CentralBank's 24 shapes and the other
+completed model checks through Map passed; BuildMenu passed. An initial broad-log
+scan wrongly attributed Alerts' one failure to BuildMenu. This run is incomplete,
+not green: the shell printed exit 0 after its child was killed. Verified own
+shell 26008 and its AllChecks 35596 / KeptCheck 34252 tree were ended by PID only.
+
+The Government-only scratch trace reproduces the same four aggregates at months
+20–34. Ten initial readings fail, but **all 16 hold their words at the existing
+settle before the fresh draw**. Production and the independent reader choose the
+same ordinary labels, with identical transformed coordinates; no Sankey label,
+ambiguous duplicate, skipped hold or player ownership explains these failures.
+Revenue moves 474→357 at month 20 (−117 px), and 357→474 at 22 (+117).
+Mortgage insurance premiums move +44/−23/−24 at 24/26/27. The wide page's
+FROM EARNED TO BANKED moves −69/+69 at 28/30, and mortgage premiums
++71/−48/−23 at 32/33/34. The first manual layout reads the old positions; the
+next hold sees the new positions and applies exactly those shifts.
+
+★7 Read every `scrollLost` caller at the same already-existing settled kept
+frame that supplies its kept/fresh comparison, **before** drawing the fresh page.
+`againstNewHeld` has an optional observer at that point; Government/general pages,
+services and homes use it. No month, layout call, retry, threshold or ownership
+rule is added. A single `passes()` does not run the scene's post-layout pulse
+listeners, where the real frame applies its hold. Keeping the reading before
+that completed layout tests an intermediate geometry the player never sees.
+
+The exact same settled Government fixture now exits 0 with candidate Kept and
+4 with main Kept. Native one-JVM-at-a-time runs: javac 6040, candidate 36060,
+main 28496; committed 47.90/47.87% before the two Java starts. Logs retained in
+`target/KAN1-gov-settled-proof`. The earlier observer trace is retained in
+`target/KAN1-red-trace-proof`. The first trace runner's async `GetResult()`
+return values polluted its PowerShell exit array; discarded those void results
+and reran. Compilation had passed; no proof JVM started on that failed wrapper.
+The settled-observer `--fast` passed (120 s compile, Stale 0; runner 28580,
+compiler 16448, 47.93% before start). Later caller alignment awaits the final build.
+All production source is still exactly the boxed `07d85a6f1` code.
+
+The no-diagnostics settled main proof records its own path, where main never
+compensates the middle pixel: panel shut remains 377.5 at month 20 (requires
+260.5) and 22 (requires 494.5); panel open remains 716.5 at 24/26/27 (requires
+760.5/693.5/692.5). Wide shut remains 445.5 at 28/30 (requires 376.5/514.5);
+wide open remains 629.5 at 32/34 (requires 700.5/606.5). These required offsets
+differ from the earlier candidate trace because the preceding held positions
+differ. All shared-node, fold-state and fresh-page comparisons still pass.
+The aligned services/homes callers also compile in isolation (javac 37284,
+51.69% committed, `target/KAN1-settled-types.err`, exit 0).
+
+The metadata-only main Frame replay (javac 38108, Java 38296, 47.92/47.84%)
+again has four reds. Window restoration 26→27 retains 240 px while the window
+goes 956→986.4 and travel 425.6→395.2; the word oracle rejects it. The late
+layout red is 27→28, still 240 px, window 986.4→956, travel 395.2→341.6.
+Restoration 28→29 passes; it is not a fifth red. Foot 36→37 goes 379.2→551.2,
+with +240 below and −68 above its mark, requiring 311.2. Late foot 38→39 goes
+311.2→551.2 of 619.2, with +240 below and +68 above, requiring 379.2.
+Window marks' numeric required offsets were not printed in this replay; do not
+infer them just from total travel. Logs: `target/KAN1-frame-months-run.log/.err`.
+
+Refreshed all 16 native picture files at 04:22, after the earlier orphan was
+cleared, strictly one JVM at a time: main 32552 then candidate 33980,
+47.94/47.90% committed before each. Same main, months and geometry as above.
+`target/KAN1-final-picture-{before-main,after-kan1}.log` records every pair's
+null word loss. Each candidate PNG is byte-identical to its matching main PNG;
+inspected all eight distinct images (therefore all 16 files). Both revisions
+hold on these natural turns; the caused proofs expose the difference.
+
+The first Alerts-only scratch attempt was incomplete: its diagnostic logger
+called `AlertsBench.nodeOf` inside an FX callback, which queues another FX call
+and waits. Own JVM 30588 stalled, proved by the JDK thread dump; ended only its
+captured parent 25088 tree. Main had not started. Preserved records:
+`target/KAN1-alerts-before-runner-fix`, `target/KAN1-alerts-thread-dump.log`.
+The helper repaired the logger to resolve nodes on the driver first; no
+production, original assertion, model turn, layout or tolerance changed.
+
+★8 Restate AlertsCheck's monthly Open-list assertion by the same word law;
+the old pixel assertion blesses the defect. In the native city-of-millions
+fixture, month 20→21 at 1536×864, HOMES / People want a home disappears above
+the window: 55.2 px of row and 3.2 px of gap. FOOD moves 255.2→196.8.
+The first hunger-detail text changes, so the reader skips it and follows the
+same surviving Services label at content Y 343.200012→284.799988 (−58.400024).
+The label is inside every ancestor clip in both frames. Candidate holds its
+scene Y at 158.4 by changing offset 277.6→219.1999908 (required 219.1999756).
+Main preserves 277.6 px and moves Services on screen 158.4→100.0. Independent
+word diagnostics are true on candidate and false on main at the existing 2 px;
+the original pixel assertion is red on candidate and green on main.
+Both retain the same 11 rows and 352 of 415 page nodes. Diagnostic Java PIDs
+40424 and 38516, committed 51.79/51.34%; records in `target/KAN1-alerts-trace`.
+
+Keep the real month and node assertions. Capture the independent words before
+the month, assert them after it, with the unchanged 2 px threshold. Also assert
+when the new travel clamps the old offset or its scroller is missing, rather
+than the old skip when travel is shorter. This is owned and mended by KAN1;
+it is not an outside red or a known-reds exemption.
+
+The actual revised Alerts assertion also has its red proof: candidate exits 0
+and main exits 1 on this same fixture. Native sequential PIDs 34504 / 36928,
+committed 48.06/48.20%; javac 32740. Candidate says word hold OK at 219.1999908,
+main says FAIL at 277.6; the same 11 surviving nodes still pass. Logs and the
+route-only overlay are retained in `target/KAN1-alerts-final-proof`.
+
+Final `--fast` after all source edits exits 0: compile 125 s, maps regenerated,
+Stale 0 firm (258 soft). Runner 35376, compiler 14144, 51.58% before start;
+`target/KAN1-final-fast.txt`. All changed files have LF line endings. No production
+source changed after the hard box timing verdict; these later edits correct the
+scroll assertions and their observation point. The full selected suite follows.
 
 ## For the manual
 
