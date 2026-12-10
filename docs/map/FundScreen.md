@@ -1,4 +1,4 @@
-# FundScreen.java - 3,354 lines · 154 methods · 42 constants · interface
+# FundScreen.java - 3,357 lines · 154 methods · 43 constants · interface
 
 `ham/citybuildersim/ui/FundScreen.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -114,7 +114,8 @@
 | 2932 | `FundScreen.WITHDRAWAL_CAVEAT_INFO` | `"Next month's withdrawal is struck on what the fund is worth at the top of " ...` | ...and the sentence behind it, its (i). |
 | 3055 | `FundScreen.RESCUE_BOOK_INFO` | `"What the city holds from rescuing its bank: the shares it took when it " + "...` | The rescue book's (i). |
 | 3094 | `FundScreen.MOVE_INFO` | `"A transfer between the treasury and its own fund: not revenue and " + "not s...` | PAY IN, DRAW OUT's (i): what a transfer to and from the fund is, and what can be drawn. |
-| 3195 | `FundScreen.LOANS_INFO` | `"Each month the bank sells part of the loans it has just made - insured mortg...` | THE BANK'S LOANS' (i). |
+| 3195 | `FundScreen.LOANS_TITLE` | `"THE BANK'S LOANS"` | THE BANK'S LOANS' caption (LP4): KeptBench knows the card by it. |
+| 3198 | `FundScreen.LOANS_INFO` | `"Each month the bank sells part of the loans it has just made - insured mortg...` | THE BANK'S LOANS' (i). |
 
 ## Fields (state)
 
@@ -158,7 +159,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 73 | 3282 | **type** `final class FundScreen` | The city's fund on the Finances tab, as a brokerage (0.7.39), one page since UX22: a verdict, its worth over the years, what it holds as a treemap with a Search box, its cash last month as a waterfall and its rules do... |
+| 73 | 3285 | **type** `final class FundScreen` | The city's fund on the Finances tab, as a brokerage (0.7.39), one page since UX22: a verdict, its worth over the years, what it holds as a treemap with a Search box, its cash last month as a waterfall and its rules do... |
 | 79 | 4 | `FundScreen(UserInterface ui, FinancesScreen fin)` |  |
 
 ### THE PAGES (lines 84-125)
@@ -403,25 +404,25 @@
 | 3154 | 12 | `static String capRule()` | THE RULE's sentence on the cap. |
 | 3168 | 14 | `VBox ruleCard(Game g)` | THE RULE: the shares against the aim, the cap in words, and the treasury's rescue setting. |
 
-### THE BANK'S LOANS (LP4) - what does the bank sell, what does the fund take of it, and what will it order? (lines 3183-3354)
+### THE BANK'S LOANS (LP4) - what does the bank sell, what does the fund take of it, and what will it order? (lines 3183-3357)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3209 | 7 | `static String loansName(LoanPackage.Kind kind)` | A kind's name on its row. |
-| 3218 | 1 | `static String loansWords(LoanPackage.Kind kind)` | ...in a sentence, as the order button names it. |
-| 3221 | 7 | `static String loansShort(LoanPackage.Kind kind)` | ...short, as the ticket's switch names it. |
-| 3230 | 1 | `static String loansRoomTitle()` | The rule's room, named. |
-| 3233 | 3 | `static String loansRoomNote(Game g, FundView.PackageDesk desk)` | ...and what it is: the rule's share of the fund's worth, less what the fund holds (each row shows its own kind's holding). |
-| 3238 | 7 | `static String loansNoRoom(FundView.PackageDesk desk)` | What the card says with no room: the rule buys no insured loans now, because the fund is worth nothing or holds its share already. |
-| 3247 | 4 | `static String loansPastTheRule(FundView.PackageDesk desk)` | LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. |
-| 3253 | 1 | `static String loansHeld(Game g, FundView.PackageKind k)` | What the fund holds of a kind, at par. |
-| 3256 | 5 | `static String loansSale(Game g, FundView.PackageKind k)` | The month's sale of a kind: what the bank offered, what the fund took at what price per 100, and what went abroad. |
-| 3263 | 1 | `static String loansOrder(Game g, double order)` | The player's order of a kind, waiting for next month's sale. |
-| 3266 | 1 | `static String loansAnyOrder(Game g, double order)` | An order of any kind (only a harness or an older save places one): there is no Cancel for it here. |
-| 3269 | 1 | `static String loansFree(Game g, double free)` | What the fund has free to hold for a new order. |
-| 3272 | 5 | `static Press loansPress(Game g, FundView.PackageDesk desk, LoanPackage.Kind kind, double amount)` | The order button: held with no free cash, to choose with no amount, else to place (an amount past the free cash is placed as the free cash, as Game does). |
-| 3282 | 10 | `VBox loansCard(Game g)` | THE BANK'S LOANS: the rule's room for insured loans, a row a kind (what the fund holds, the month's sale, and the player's order with its Cancel), an order of any kind where one waits, and the ticket that orders a kin... |
-| 3294 | 10 | `VBox loansRoom(Game g, FundView.PackageDesk desk)` | The rule's room for insured loans, or that it has none. |
-| 3306 | 12 | `VBox loansRow(Game g, FundView.PackageKind k)` | One kind: its name with what the fund holds of it, the month's sale, and the player's order with its Cancel while one waits. |
-| 3320 | 34 | `VBox loansTicket(Game g, FundView.PackageDesk desk)` | The ticket: the kind, the amount with its steps, the free cash, that an order is held to it and not to the rule's room, and the button that orders it for next month's sale. |
+| 3212 | 7 | `static String loansName(LoanPackage.Kind kind)` | A kind's name on its row. |
+| 3221 | 1 | `static String loansWords(LoanPackage.Kind kind)` | ...in a sentence, as the order button names it. |
+| 3224 | 7 | `static String loansShort(LoanPackage.Kind kind)` | ...short, as the ticket's switch names it. |
+| 3233 | 1 | `static String loansRoomTitle()` | The rule's room, named. |
+| 3236 | 3 | `static String loansRoomNote(Game g, FundView.PackageDesk desk)` | ...and what it is: the rule's share of the fund's worth, less what the fund holds (each row shows its own kind's holding). |
+| 3241 | 7 | `static String loansNoRoom(FundView.PackageDesk desk)` | What the card says with no room: the rule buys no insured loans now, because the fund is worth nothing or holds its share already. |
+| 3250 | 4 | `static String loansPastTheRule(FundView.PackageDesk desk)` | LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. |
+| 3256 | 1 | `static String loansHeld(Game g, FundView.PackageKind k)` | What the fund holds of a kind, at par. |
+| 3259 | 5 | `static String loansSale(Game g, FundView.PackageKind k)` | The month's sale of a kind: what the bank offered, what the fund took at what price per 100, and what went abroad. |
+| 3266 | 1 | `static String loansOrder(Game g, double order)` | The player's order of a kind, waiting for next month's sale. |
+| 3269 | 1 | `static String loansAnyOrder(Game g, double order)` | An order of any kind (only a harness or an older save places one): there is no Cancel for it here. |
+| 3272 | 1 | `static String loansFree(Game g, double free)` | What the fund has free to hold for a new order. |
+| 3275 | 5 | `static Press loansPress(Game g, FundView.PackageDesk desk, LoanPackage.Kind kind, double amount)` | The order button: held with no free cash, to choose with no amount, else to place (an amount past the free cash is placed as the free cash, as Game does). |
+| 3285 | 10 | `VBox loansCard(Game g)` | THE BANK'S LOANS: the rule's room for insured loans, a row a kind (what the fund holds, the month's sale, and the player's order with its Cancel), an order of any kind where one waits, and the ticket that orders a kin... |
+| 3297 | 10 | `VBox loansRoom(Game g, FundView.PackageDesk desk)` | The rule's room for insured loans, or that it has none. |
+| 3309 | 12 | `VBox loansRow(Game g, FundView.PackageKind k)` | One kind: its name with what the fund holds of it, the month's sale, and the player's order with its Cancel while one waits. |
+| 3323 | 34 | `VBox loansTicket(Game g, FundView.PackageDesk desk)` | The ticket: the kind, the amount with its steps, the free cash, that an order is held to it and not to the rule's room, and the button that orders it for next month's sale. |
 

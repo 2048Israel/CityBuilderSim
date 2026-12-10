@@ -3191,6 +3191,9 @@ final class FundScreen {
     LoanPackage.Kind loansKind = LoanPackage.Kind.INSURED;
     double loansAmount = 0;
 
+    /** THE BANK'S LOANS' caption (LP4): KeptBench knows the card by it. */
+    static final String LOANS_TITLE = "THE BANK'S LOANS";
+
     /** THE BANK'S LOANS' (i). */
     static final String LOANS_INFO = "Each month the bank sells part of the loans it has just made - insured mortgages, uninsured mortgages "
             + "and card balances - at a price per 100 of balance that follows what they will earn and what the buyers expect them to lose. "
@@ -3281,7 +3284,7 @@ final class FundScreen {
      */
     VBox loansCard(Game g) {
         FundView.PackageDesk desk = FundView.packageDesk(g);
-        VBox card = card(caption("THE BANK'S LOANS", LOANS_INFO));
+        VBox card = card(caption(LOANS_TITLE, LOANS_INFO));
         // Kept: the room, a row a kind, the order of any kind and the ticket are scopes of their own, and what a part has only sometimes is a scope within it.
         card.getChildren().add(Kept.scope("room", () -> loansRoom(g, desk)));
         for (FundView.PackageKind k : desk.kinds()) card.getChildren().add(Kept.scope(k.kind().name(), () -> loansRow(g, k)));
