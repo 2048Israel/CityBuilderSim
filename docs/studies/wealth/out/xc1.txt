@@ -2,7 +2,8 @@ XC1-S: current-main LongPlaytest; all values in model local-money thousands.
 Model source: 98a7b0ab5 (0.9.310); scratch 07981aba1 differs only in docs/script; src tree: 2c185d45076a47bee3017a03d05da7420eddb182.
 main=capped level; pull=original make-fx defaults; level=only remove balanceTarget clamp.
 GDP shares use sums of the last 12 monthly GDPs, not an ending-month annualisation.
-All observation statistics stop at month2400; manifests give the full harness horizon.
+All observation statistics stop at month 2400; manifests give the full harness horizon.
+For pull, target is the original capped diagnostic, unused by its recurrence; reached is the actual pressure.
 
 RUN {"base": "07981aba1a3892cab1bf92720c5231d6a3cd2b28", "exit": 0, "months": 2405.0, "pid": 27532.0, "seconds": 1960.6, "seed": 0, "variant": "level"}
 month pop fx/parity balance-reached NX/GDP income/GDP FA/GDP overall/GDP vaultInt/GDP remittance/GDP fundPay/GDP cash/GDP fund/GDP
@@ -169,6 +170,108 @@ AUDIT LINES last 12 months: largest foreign-linked and monetary/fund lines (loca
 + Materials Exports: 8948812.68
 - city ForeignPrincipalRepaid: 6790857.69
 + Manufacturing Exports: 6066639.06
+
+RUN {"base": "98a7b0ab5dd8316c90f68a2cdb1beae429156f45", "exit": 0, "months": 2405.0, "pid": 31324.0, "seconds": 2242.8, "seed": 1, "variant": "main"}
+month pop fx/parity balance-reached NX/GDP income/GDP FA/GDP overall/GDP vaultInt/GDP remittance/GDP fundPay/GDP cash/GDP fund/GDP
+120 2202 1.30036223 -0.199956875 0.513978535 0.00236863756 0.814725514 1.33107269 0.0274139741 0 0.00393948035 0.273455736 0.00968549399
+360 3655 1.42013519 0.17820847 0.445715644 -0.0634065005 -1.45770427 -1.07539512 0.387626739 0 0.0322108079 1.07327975 0.939004571
+600 7366 0.887225254 -0.199859856 0.28573535 0.00409870025 0.545190895 0.835024945 0.200335209 0 0.0045357342 1.22042244 0.20237737
+1200 114964 0.922287849 -0.0300778059 0.41113842 -0.156748733 -0.145318934 0.109070753 0.02808373 0 0.011366343 0.778989971 0.3242978
+1800 1094953 0.750617918 -0.125525923 0.459698022 -0.0610106093 -0.0925157161 0.306171697 0.00553322695 0 0.0105454589 0.0311873643 0.38505044
+2400 4260074 0.912596736 -0.139131404 0.367543219 -0.144407798 -0.0378254232 0.185309997 0.000243848266 0 0.0109041996 1.59818392 0.348851491
+max |pool audit residual| 1.61528587341e-05
+range fx/parity 0.582468772304 2.24608135526 ; range reached -0.2 0.199999998701 ; months target at/past .20 424 ; months reached at historical +/-4 guard 0
+population peak through 2400 4260074.0 at month 2400.0 ; ending/peak 1.0
+largest population drawdown 0.10684785504929395 ; peak month 197.0 ; trough month 265.0
+AUDIT LINES last 12 months: largest foreign-linked and monetary/fund lines (local thousands)
++ Heavy Industry Exports: 648874107
+- Heavy Industry Imports: 625818314
++ Automotive Exports: 341204263
++ Wood Products Exports: 154922878
+- equity BuybackAbroad: 150029135
++ households BroughtHome: 146542892
+- households BroughtHomeSaved: 146542892
+- Automotive Imports: 124003539
++ Business Services Exports: 101236384
+- equity DividendsAbroad: 94389391.3
++ Cement & Concrete Exports: 87086290.8
+- Wood Products Imports: 84262987.5
+- Construction Imports: 69221226.7
+- Cement & Concrete Imports: 55318172.6
+- Luxury Retail Imports: 45690875.4
+- Retail Imports: 29124667.6
+- Manufacturing Imports: 26253653.6
++ Manufacturing Exports: 25868916
+- Copper Refining Imports: 16758528.9
+- desk SharesBoughtFromAbroad: 16532836.3
+
+RUN {"base": "98a7b0ab5dd8316c90f68a2cdb1beae429156f45", "exit": 0, "months": 2405.0, "pid": 34592.0, "seconds": 2274.6, "seed": 2, "variant": "main"}
+month pop fx/parity balance-reached NX/GDP income/GDP FA/GDP overall/GDP vaultInt/GDP remittance/GDP fundPay/GDP cash/GDP fund/GDP
+120 3190 1.24135783 -0.199994589 0.0562882772 0.0101276311 1.59660658 1.66302249 0 0 0.12988135 0.345345057 2.4971887
+360 6994 1.07547298 0.19322939 0.273755357 -0.026960148 -1.21425713 -0.967461926 0.0124143169 0 0.0945272533 0.46166278 1.79243997
+600 29985 0.842811565 -0.170773892 0.244336688 0.013886816 0.00795532076 0.266178825 0.00350695165 0 4.14170846e-05 0.385223886 0.0362300093
+1200 341340 1.1024804 0.0231813578 0.276683381 -0.141136686 -0.163111782 -0.0275650871 0.0015930769 0 0.0105614519 0.352921674 0.348168691
+1800 1945351 1.16878696 -0.0266430185 0.543772686 -0.092514822 -0.379743415 0.0715144495 0.00193639179 0 0.0195066618 1.45680816 0.508508213
+2400 5122595 1.06979652 -0.199999997 0.511695391 -0.192531834 0.101121107 0.420284664 0.000177617126 0 0.00255726043 1.57130222 0.0608330575
+max |pool audit residual| 1.7523765564e-05
+range fx/parity 0.693306145384 2.52940366103 ; range reached -0.2 0.2 ; months target at/past .20 403 ; months reached at historical +/-4 guard 0
+population peak through 2400 5129408.0 at month 2399.0 ; ending/peak 0.9986717765480929
+largest population drawdown 0.13589987756767785 ; peak month 194.0 ; trough month 277.0
+AUDIT LINES last 12 months: largest foreign-linked and monetary/fund lines (local thousands)
++ Heavy Industry Exports: 656498281
+- Heavy Industry Imports: 556864057
++ Automotive Exports: 424822187
++ households BroughtHome: 325424059
+- households BroughtHomeSaved: 325424059
+- equity BuybackAbroad: 225290082
+- equity DividendsAbroad: 154881268
++ Wood Products Exports: 153417313
+- Automotive Imports: 150571325
++ Business Services Exports: 105355589
+- Wood Products Imports: 89898336.1
++ Cement & Concrete Exports: 88492925.6
+- Cement & Concrete Imports: 59591900.8
+- Luxury Retail Imports: 48743645.9
+- Manufacturing Imports: 37253860.1
++ Manufacturing Exports: 29175874
+- Construction Imports: 29159763.2
+- Retail Imports: 29111675.8
+- city ForeignPrincipalRepaid: 16548704
+- Business Services Imports: 13931348.2
+
+RUN {"base": "07981aba1a3892cab1bf92720c5231d6a3cd2b28", "exit": 0, "months": 2405.0, "pid": 26660.0, "seconds": 3198.5, "seed": 3, "variant": "main"}
+month pop fx/parity balance-reached NX/GDP income/GDP FA/GDP overall/GDP vaultInt/GDP remittance/GDP fundPay/GDP cash/GDP fund/GDP
+120 2768 1.25876141 0.027794002 0.0992163397 -0.0549088661 -0.248888052 -0.204580578 0.0340670317 0 0.00935943077 0.2944005 0.0114349466
+360 5133 1.22375413 0.168726884 0.417947145 -0.0394351528 -1.15298712 -0.774475132 0.000149368596 0 0.00886720616 0.117876648 66453410
+600 18039 1.0039722 0.0240397411 0.02875701 -0.105879834 0.0235725498 -0.0535502743 0.000358168059 0 0.00559826253 0.14007557 0.307287062
+1200 554939 0.999807211 -0.0339591188 0.431679022 -0.141923119 -0.237050587 0.052705316 0.00109310252 0 8.78961366e-05 1.19198484 0.136597284
+1800 3032999 0.92933972 -0.0706694014 0.679125605 -0.143664588 -0.325305107 0.21015591 0.000417427244 0 0.00489196463 1.02968551 0.208786703
+2400 6719648 0.699984394 -0.199999946 0.653934527 -0.184453906 -0.0492517684 0.420228853 0.000228758708 0 0.0051424845 0.749305651 0.104074078
+max |pool audit residual| 1.68085098267e-05
+range fx/parity 0.641613594872 1.9484456358 ; range reached -0.199999999725 0.199625889252 ; months target at/past .20 194 ; months reached at historical +/-4 guard 0
+population peak through 2400 6764499.0 at month 2391.0 ; ending/peak 0.9933696494004951
+largest population drawdown 0.07770817202787361 ; peak month 1839.0 ; trough month 1868.0
+AUDIT LINES last 12 months: largest foreign-linked and monetary/fund lines (local thousands)
++ Automotive Exports: 1.31845067e+09
++ Heavy Industry Exports: 1.28377673e+09
+- Heavy Industry Imports: 1.08095566e+09
+- equity BuybackAbroad: 760038716
++ Copper Refining Exports: 705328337
++ households BroughtHome: 686756409
+- households BroughtHomeSaved: 686756409
+- Copper Refining Imports: 659624777
++ Construction Exports: 578118484
++ Wood Products Exports: 567366409
+- equity DividendsAbroad: 536758744
+- Automotive Imports: 489257224
+- Wood Products Imports: 336850288
++ Cement & Concrete Exports: 238373012
++ Business Services Exports: 209967553
+- Cement & Concrete Imports: 165359422
+- Luxury Retail Imports: 156693240
++ Materials Exports: 132275957
++ Manufacturing Exports: 93496977.3
+- Manufacturing Imports: 88105797.5
 
 RUN {"base": "07981aba1a3892cab1bf92720c5231d6a3cd2b28", "exit": 4, "months": 2402.0, "pid": 13660.0, "seconds": 1171.9, "seed": 0, "variant": "pull"}
 HARNESS FAIL the median modern year's homes' power is outside its band of the households' spending (PW8)     1 time(s), months 2402-2402

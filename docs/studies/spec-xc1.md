@@ -81,11 +81,15 @@ On completed seed 0, removing only the level's cap passes the full harness
 and preserves the city's scale. All money audits and save/reload rounds
 pass; PW8's median power share is 2.09%, inside its unchanged band.
 
-| seed 0 at month 2,400 | rate/parity | population | net exports / last-year GDP | treasury / last-year GDP |
-|---|---:|---:|---:|---:|
-| main, capped level | .83078 | 4,430,535 | 44.149% | 1.674 |
-| historical pull | .49564 | 57,582 | .659% | .213 |
-| uncapped level | .74268 | 4,265,634 | 52.936% | 1.485 |
+| seed | rule at month 2,400 | rate/parity | population | net exports / last-year GDP | treasury / last-year GDP |
+|---|---|---:|---:|---:|---:|
+| 0 | main, capped level | .83078 | 4,430,535 | 44.149% | 1.674 |
+| 0 | historical pull | .49564 | 57,582 | .659% | .213 |
+| 0 | uncapped level | .74268 | 4,265,634 | 52.936% | 1.485 |
+| 1 | main, capped level | .91260 | 4,260,074 | 36.754% | 1.598 |
+| 1 | historical pull | .45194 | 184,519 | 29.433% | 1.110 |
+| 2 | main, capped level | 1.06980 | 5,122,595 | 51.170% | 1.571 |
+| 3 | main, capped level | .69998 | 6,719,648 | 65.393% | .749 |
 
 The unclamped target actually passes the former ±.20 boundary in 307
 months through 2,400: its range is −2.83620 to +.50084, and reached pressure
@@ -94,6 +98,11 @@ can move sharply and then recover; a level reached halfway each month does not
 carry an earlier pulse for the historical prototype's ten-year half-life.
 End population is 3.72% below paired main, against the pull's 98.70% deficit.
 The other matched seeds are needed before generalizing this result.
+Seed 1's pull is also much smaller than its own main comparison (95.67%
+below it), despite both runs passing all checks.
+This comparison does not separately identify the historical pull's larger
+gain and longer memory; it shows that adding neither is necessary to remove
+the level's cap.
 
 The level's last-year overall surplus remains +40.243% of GDP (trade
 +52.936%, income −12.121%, financial −.572%). Thus an external surplus
@@ -232,7 +241,9 @@ outflow must leave the balance target at zero.
 
 Check `ExchangeRateCheck`, `ForeignCheck`, the regime/intervention checks
 picked by the final diff, `SaveFileCheck`/`ReloadCheck` as selected, and
-`LongPlaytest`; the pick decides the full suite. This changes the game's
+`LongPlaytest`. The implementation should also cause the uncapped rule on a
+modern fitted founding, the old driver's coverage, alongside the current
+1900 fixture. The pick decides the full suite. This changes the game's
 money rule, so **XC1's implementation requires a stranger's review and the
 ensemble on the final model**, followed by the authorized dry run when the
 pick is ALL. XC1-S itself changes no model trace and needs neither.

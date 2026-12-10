@@ -164,6 +164,31 @@ Runner PID 36380 then takes main/pull/level seed 3 in the `tree` lane,
 starting at 52.29% committed. After its trio, that lane still owes pull
 seed 2; the `one` lane owns main and level seeds 1 and 2.
 
+## Main seed 1
+
+Passed the full harness, exit 0, through 2,405 in 2,242.8 seconds; PW8
+median 2.00%. Every audit and reload passed. At exactly 2,400: population
+4,260,074, rate/parity .9125967; last-year trade +36.7543%, income
+−14.4408%, financial −3.7825%, overall +18.5310% of GDP; treasury 1.5982
+years of GDP. Pull1 ends 95.6686% smaller and with rate/parity 50.4776%
+lower. Its smaller trade surplus does not imply a smaller overall balance:
+income and financial outflows offset less in the pull run.
+The `one` lane has moved to main seed 2 without starting a third simulation.
+
+## Main seeds 2 and 3
+
+Both passed the full harness, exit 0, through 2,405: no findings, every
+monthly audit and reload green. PW8 medians were 2.29% and 3.69%, with no
+year over the 8.71% ceiling. Main2 took 2,274.6 seconds; main3 3,198.5.
+
+At exactly 2,400, main2: population 5,122,595, rate/parity 1.0697965;
+last-year trade +51.1695%, income −19.2532%, financial +10.1121%, overall
++42.0285% of GDP; treasury 1.5713 years of GDP.
+Main3: population 6,719,648, rate/parity .6999844; trade +65.3935%, income
+−18.4454%, financial −4.9252%, overall +42.0229%; treasury .7493 years.
+Thus every matched baseline is green; residual prototype findings can be
+compared with their own seed rather than assigned to a different city.
+
 ## For the manual
 
 This study changes no player behaviour. XC1's proposed implementation should
