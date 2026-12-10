@@ -50,6 +50,19 @@ public class LongPlaytest {
     /** The run's length: 2,400 months at the gate, 4,000 nightly (GT1, 2026-11-02: what 2026-11-01 found showed between months 1,100 and 1,800), or -Dplaytest.months=N for a look at one mechanic (a trace of its own, not the baseline). */
     static final int TARGET_MONTHS = Integer.getInteger("playtest.months", 2400);
 
+    /** The month-cost benchmark's first month (SSP1; Jerus 2026-12-09, "a slower game is not allowed"): the model's CPU is timed from here to BENCH_TO, the same months of this city at every gate and every nightly, and printed as MONTH_COST_LINE for the gate's record (docs/contract.md). */
+    static final int BENCH_FROM = 2000;
+
+    /** The benchmark's last month: the gate's last (TARGET_MONTHS at the gate), so a gate's 2,400 months and a nightly's 4,000 time the same 400. */
+    static final int BENCH_TO = 2400;
+
+    /** The line's opening words, which ship.sh finds in this harness's log: the figure follows them, ms of the model thread's CPU a month. */
+    static final String MONTH_COST_LINE = "MONTH COST ";
+
+    /** The benchmark's model CPU and wall, in nanoseconds, and the months they cover (run()). */
+    static long benchCpu, benchWall;
+    static int benchMonths;
+
     /** The industrial city's students' grant, a share of the course's tuition: half, under TaxPolicy's TUITION_SHARE ceiling. */
     static final double INDUSTRIAL_TUITION_GRANT = 0.5;
 
@@ -7098,6 +7111,25 @@ public class LongPlaytest {
         if (re.glutWaivesLift(true)) monthsFamilyLiftWaived++;
     }
 
+    /** The model's thread, whose CPU the benchmark reads (the model runs on the thread that calls simulateMonths). */
+    static final java.lang.management.ThreadMXBean THREADS = java.lang.management.ManagementFactory.getThreadMXBean();
+
+    /**
+     * SSP1: the month's cost, the benchmark the gate records: the model thread's CPU over months BENCH_FROM to BENCH_TO of this city, a
+     * month, and what the city holds at the end, its size beside its cost. A record, not a verdict: the gate compares it with main's
+     * (docs/contract.md), and no load on the box can turn it red. WHY (SSP1, 2026-12-09): the month in KeptCheck's city went from 124 ms
+     * to 534 ms as the city aged while its people halved (the home market's rows, 143,312 at month 1224), and nothing recorded the
+     * game's speed, so nobody saw it until the suite took four times as long.
+     */
+    static void monthCost(Game g) {
+        out.println("\n--- the month's cost: the model's CPU over months " + BENCH_FROM + " to " + BENCH_TO + " of this city (SSP1) ---\n");
+        if (benchMonths == 0) { out.println("  not timed: the run ended before month " + BENCH_FROM); return; }
+        int rows = g.getSectors().realEstate().homeMarket().cohorts().size();
+        out.printf(Locale.ROOT, "  %s%.1f ms a month (%d months timed, %.1f ms of wall a month); at month %d: %d people, %d sectors, %d rows of the home market%n",
+                MONTH_COST_LINE, benchCpu / 1e6 / benchMonths, benchMonths, benchWall / 1e6 / benchMonths, g.getMonth(),
+                g.getEconomyManager().getPopulation(), Sectors.KEYS.length, rows);
+    }
+
     static void countTheHolders(Game g) {
         double bought = g.getHouseholdsBoughtPaper();
         if (bought > 0) { monthsHouseholdsBought++; householdsBoughtRun += bought; }
@@ -7209,7 +7241,10 @@ public class LongPlaytest {
             // The food law's opening stock (GT1): taken here, after the player's move and before the month runs.
             breadOpening = g.getSectors().industry().getStock(Good.BREAD);
             if (retirementWatch != null) retirementWatch.before(g);
+            boolean timed = g.getMonth() >= BENCH_FROM && g.getMonth() < BENCH_TO;   // SSP1: the month-cost benchmark (monthCost())
+            long cpu0 = timed ? THREADS.getCurrentThreadCpuTime() : 0, wall0 = timed ? System.nanoTime() : 0;
             int completed = g.simulateMonths(1);
+            if (timed) { benchCpu += THREADS.getCurrentThreadCpuTime() - cpu0; benchWall += System.nanoTime() - wall0; benchMonths += completed; }
             if (completed > 0) {
                 bankFundingCompletedMonths += completed;
                 auditBankFunding(g);
@@ -9635,6 +9670,8 @@ public class LongPlaytest {
                 .sorted((x, y) -> y.getValue() - x.getValue())
                 .limit(24)
                 .forEach(en -> out.printf("  %-46s %6d%n", en.getKey(), en.getValue()));
+
+        monthCost(g);
 
         out.println("\n--- findings ---\n");
         if (findings.isEmpty()) {

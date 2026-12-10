@@ -1408,7 +1408,6 @@ public class RES5Check {
                 rows == 1 && Math.abs(homes[0] - .4) <= 1e-9 && ages[0] == 1);
     }
 
-    /** A seller's dearest point a month on is under its dearest before, or at most the month's fresh ask's point: no row's ask rose. */
     /**
      * Section 23 (SSP1). An estate's homes of one cell and class taken in SELLER_ROWS + 1 times, at a quote 5% dearer each time (five points of
      * the grid: each its own row), the first the fewest, with a mortgage behind them; a second cell's estate in three rows beside. The market's
@@ -1543,6 +1542,7 @@ public class RES5Check {
         return null;
     }
 
+    /** A seller's dearest point a month on is under its dearest before, or at most the month's fresh ask's point: no row's ask rose. */
     static boolean noRise(Map<Integer, Double> before, Map<Integer, Double> after, int fresh) {
         if (after == null || after.isEmpty() || before.isEmpty()) return true;
         int now = java.util.Collections.max(after.keySet()), was = java.util.Collections.max(before.keySet());
