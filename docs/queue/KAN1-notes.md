@@ -161,7 +161,39 @@ short native anchor probe calls the same bench as KeptCheck: all 24 assertions
 pass, including first overflow, log top/middle and the fitting ordinary page.
 Runner 24100, javac 12116, Java 37616; memory 58.0/57.9% before those starts;
 `target/KAN1-final-anchor-run.log`. (PID 12116 here was newly allocated after
-the older picture launcher ended.) The full picked run will restart after timing.
+the older picture launcher ended.)
+
+★6 Took the orchestrator's newly free pre-nightly slot after the fit fix passed.
+Pushed `07d85a6f1`; reserved KAN1 for 25 minutes only after a fresh status showed
+no check or heavy run. Hard timing ran 01:56–02:05 on the box in a scratch clone
+of that exact commit (base main `98a7b0ab5`), `./batch-check.sh --timing --here`,
+Monocle and one harness at a time. A 22-minute process-group timeout protected the
+02:25 handoff limit; it did not fire. Remote runner 2862608, SSH connection 263756,
+local runner 27356. KeptTimingCheck ALL OK; overall exit 3, three recorded-red
+harnesses only. Copied logs to `target/KAN1-box-result`, deleted the verified own
+scratch `/home/jerus/cbs/kan1-timing-Lym14J`, released the reservation by 02:05.
+
+Helper's saved-log review: 18 harnesses, 15 pass, 3 known-red, no new reds.
+KeptTimingCheck exits 0 in 136.8 s: 34 hard timing assertions, 70 OK assertions
+excluding the final ALL OK. Closest budgets: Household money 5.07063/8 ms (0.634),
+its open cell 4.42342/8 (0.553), Real Estate Operations 7.90279/15 (0.527);
+Retail Operations 5.64119/15 and trade vault panel 3.54483/10. No budget changed.
+
+The box's existing named reds, traced to their recorded owners (source untouched):
+SaveSlotCheck's median due month 36.8 ms exceeds CLOCK_MS 25 (FS3: every measured
+due month writes its native autosave; recorded quiet main/branch medians already
+34.408/34.1655). MapCheck's two SIDECAR_MS 500 rows (MSC1): 5B write/read 367/554 ms,
+10B 578/908; byte round trips pass, unchanged serialization exceeds the time budget.
+PlanCheck (g), MPL1: a one-plot Real Estate box (11,168), district (7,-25), lies on
+a SHORE curve; PW2's coal plant moved the sampled dense-city districts, not
+DistrictPlan. These are the existing `checks/used-reds.txt` owners and causes;
+no new row or tolerance. ScaleCheck's path assertion is OBSERVED, not counted.
+
+Restarted the full laptop pick in parallel with the separate machine's timing,
+one harness on each machine: laptop runner 6724, 60.5% committed before start;
+compile 285 s, AllChecks PID 35596 from 02:02:21. Explicit JDK 21 executables;
+`-Dcbs.parallel=1 -Dcbs.harness.seconds=7200` permits the documented long laptop
+harnesses without changing a timing budget. No production change after `07d85a6f1`.
 
 ## For the manual
 
