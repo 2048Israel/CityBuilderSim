@@ -203,7 +203,7 @@ def report():
         rows = readrows(dest)
         print('\nRUN '+json.dumps(result, sort_keys=True))
         print('month pop fx/parity balance-reached NX/GDP income/GDP FA/GDP overall/GDP vaultInt/GDP remittance/GDP fundPay/GDP cash/GDP fund/GDP')
-        for m in (120,600,1200,1800,2400):
+        for m in (120,360,600,1200,1800,2400):
             window = [r for r in rows if m-12 < r['month'] <= m]
             if len(window) != 12: continue
             r = window[-1]; gdp = sum(x['gdp'] for x in window)
@@ -218,11 +218,18 @@ def report():
         peak = max((r for r in rows if r['month'] <= 2400), key=lambda r:r['pop'])
         print('population peak through 2400', peak['pop'], 'at month', peak['month'],
               '; ending/peak', next(r['pop'] for r in rows if r['month']==2400)/peak['pop'])
+        high = rows[0]; worst = (1, high, high)
+        for r in rows:
+            if r['month']>2400: break
+            if r['pop']>high['pop']: high=r
+            if r['pop']/high['pop']<worst[0]: worst=(r['pop']/high['pop'],high,r)
+        print('largest population drawdown',1-worst[0],'; peak month',worst[1]['month'],
+              '; trough month',worst[2]['month'])
         # Fully measured monthly window: no interpolation or reconstruction from stocks.
         if result['seed'] == 0:
             print('MONTHLY m pop fx/parity reached NX income FA overall vaultInterest; all flows/GDP of that month')
             for r in rows:
-                if 2389 <= r['month'] <= 2400:
+                if any(m-12 < r['month'] <= m for m in (120,360,1200,2400)):
                     print(int(r['month']), int(r['pop']), *(f'{r[k]:.8g}' for k in ('fxParity','reached')),
                         *(f'{r[k]/r["gdp"]:.8g}' for k in ('trade','income','financial','overall','vaultInterest')))
         totals = {}
