@@ -62,6 +62,66 @@ Its review also strengthened the qualified fixture: positive foreign
 shares and GOOD/headroom are required before the Exchange step, and the
 free-cash case must actually reduce outstanding shares as well as pay cash.
 
+Current main's exact isolated section 20 also misses that premise: 586
+raised, stake at order about 340, and 10 of 36 stake months, so the old
+cushion-only assertion is skipped there too (`R3b-R-probe/target/probe2/section20.log`,
+PID 36456, committed memory 50.35%). The older brief's red has become an
+inert exemption on this played city; this batch must cause its premise
+again before claiming a mend. The reserve change did not cause this miss.
+
+★ The new reserve law requires the native lab premise as part of its
+assertion, rather than being skipped when that premise is only OBSERVED.
+The original active-lab and no-buyback laws are retained. An absent lab or
+insufficient stake window therefore cannot make this regression pass.
+
+The monthly observer finds a different city from FB10's old calibration:
+ordered m84, standing m88, shed m94, and no lab at m116. Both main and the
+compiled model have 10 stake months (m84-93), no qualification or buyback,
+and 586.489060651626 raised. The native idle rule, not reserve subtraction,
+retires the standing lab. Renewing the minimum prize still retires it;
+a generous engineering purse also exhausts the chase and leaves no lab.
+Neither experiment is adopted (`target/probe2/monthly.csv` and
+`renew-monthly.csv` in the helper worktree). The fixture must sustain
+native demand, rather than bypass lab retirement or lower its threshold.
+
+★ Adopt the verified `medical-renew` scenario: local Field.MEDICINE,
+`labCityWithAMarket` at its native first-lab month, the existing section 12
+owner-liquidity buffer quoted from lab cost and stake, `playHandedMore`,
+and renew the prize with `justWantsALab` before each month. No calendar,
+regime, equity, target or retirement state is set by hand. The first
+unrenewed medical candidate had only 11 stake months and was rejected.
+The adopted case preserves the original 36-month exposure, >=12 stake
+months, exactly-one-lab premise and original no-buyback/qualification laws.
+
+On main `98a7b0ab5`, the working fixture plays m157-192: 25 stake months
+(157-158, 170-192), never more than one lab, exactly one at the end,
+4,061.4180766466 raised, BAD throughout, qualification and buyback both 0.
+**The old third law is red in 28 of 36 months**, reproducing the finding on
+current main with a caused premise: maximum cash 2,533.55301238393,
+minimum cushion 277.65527288568. At m192 cash is 1,148.373775080170,
+cushion 550.768301596778 and reserve 78.497884391989. Evidence is
+`../R3b-R-probe/target/probe2/medical-renew-monthly.csv`, scratch source
+`StakeBaselineProbe.java`, and `launches.log` (working PID 15636, 55.596%
+committed at launch). The helper finished with no JVM or job running.
+
+★ Cash can legitimately exceed cushion plus reserve while Business Services
+is BAD. The new law tests what a **qualified buyback** leaves, through the
+two boundary fixtures, rather than imposing an upper bound on native cash.
+The free-cash twin gets the larger of stake and operating cushion as extra
+cash, so its required actual retirement has a meaningful cash budget.
+
+Final `./batch-check.sh --here PrizeCheck`: exit 0; all **289** assertions
+pass, including the required native premise and qualified reserve/free-cash
+laws, with no OBSERVED skip. Compile 135 seconds; maps regenerated; Stale
+0 firm findings (258 soft). Kept harness output
+`target/R3b-R-prize-final.log`, runner `target/R3b-R-prize.log`.
+
+`sh tools/pick.sh origin/main HEAD` at checkpoint `e5722ae32` picks ALL
+319 harnesses (Game has 271 readers), so `--pick` is not run. Its automatic
+review line says not needed, but ★ this batch requires the stranger's money
+review explicitly: it changes Exchange valuation and buyback cash, as the
+brief and contract require. The review request will name that scope.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
