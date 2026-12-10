@@ -337,14 +337,14 @@ def read_baci(path):
 
 def main():
     p = common.parser('Cuts the world-1 fixture and its expect file.')
-    p.add_argument('--full', default=None, help='the baked file, default <work>/out/world-1.bin')
+    p.add_argument('--full', default=None, help='the baked file, default <work>/out/world-2.bin')
     p.add_argument('--out-dir', default=None, help='default <repository>/src/main/resources/world')
     p.add_argument('--econ', default=None, help="E2's folder with baci-samples.tsv, default <work>/econ")
     a = p.parse_args()
     work = common.work_dir(a)
     here = os.path.dirname(os.path.abspath(__file__))
     out_dir = a.out_dir or os.path.normpath(os.path.join(here, '..', '..', 'src', 'main', 'resources', 'world'))
-    full_path = a.full or work + '/out/world-1.bin'
+    full_path = a.full or work + '/out/world-2.bin'
     econ = a.econ or work + '/econ'
     full = wr.WorldFile(full_path)
     sha = common.sha256_file(full_path)

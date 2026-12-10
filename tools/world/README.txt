@@ -31,7 +31,7 @@ THE ORDER (a stage's inputs are the files named; the geography and the economy a
   3. econ_trade.py (E2)     reads owners.tsv and freight.bin; writes work/econ/: goods.tsv trade.bin baci-samples.tsv
                             (prices.bin, the prices layer, from whichever stage makes it)
                             On a fresh work folder, rerun econ_paths.py after E2: its price layer needs goods.tsv.
-  4. bake.py                work/out/world-1.bin from the layers in FORMAT.txt's order, and tools/world/world-1.sha256.
+  4. bake.py                work/out/world-2.bin from the layers in FORMAT.txt's order, and tools/world/world-2.sha256.
                             --partial leaves out a missing economic layer (a trial; no sha file); --econ DIR, --out PATH,
                             --made DATE (default today; the SHA changes with it).
                             WD1: --out <work>/out-wd1/world-2.bin, then record its SHA in

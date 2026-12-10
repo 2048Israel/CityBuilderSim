@@ -1,4 +1,4 @@
-"""Bakes world-1.bin (batch WN0, slice G, 2026-10-28): the layers the stages left in the work folder, joined and
+"""Bakes world-2.bin (WD1; WN0 container format): the layers the stages left in the work folder, joined and
 written in FORMAT.txt's order (meta, nations, moneys, paths, goods, trade, freight, owner, lines).
 
 WHY: each stage writes its own piece (geo.py the geography, econ_paths.py the moneys and paths, econ_trade.py the
@@ -8,7 +8,7 @@ economic layer out (a trial bake), without it a missing piece stops the bake.
 Reads (work = <sources>/work):
   geo/nations-geo.tsv geo/freight.bin geo/owner.index geo/owner.blobs geo/lines.bin geo/meta-*.tsv
   econ/nations-money.tsv econ/moneys.bin econ/paths.bin econ/goods.tsv econ/trade.bin econ/meta-*.tsv
-Writes work/out/world-1.bin, and (not with --partial) tools/world/world-1.sha256.
+Writes work/out/world-2.bin, and (not with --partial) tools/world/world-2.sha256. Older release hashes stay untouched.
 """
 import sys
 import os
@@ -86,15 +86,15 @@ def build_nations(work, econ, sources, partial, missing):
 
 
 def main():
-    p = common.parser('Bakes world-1.bin from the stages\' files.')
+    p = common.parser('Bakes world-2.bin from the stages\' files.')
     p.add_argument('--partial', action='store_true', help='leave a missing economic layer out (a trial bake)')
     p.add_argument('--econ', default=None, help="the economic stages' folder, default <work>/econ")
-    p.add_argument('--out', default=None, help='the file to write, default <work>/out/world-1.bin')
+    p.add_argument('--out', default=None, help='the file to write, default <work>/out/world-2.bin')
     p.add_argument('--made', default=None, help="meta's made date yyyy-mm-dd, default today")
     a = p.parse_args()
     work = common.work_dir(a)
     econ = a.econ or work + '/econ'
-    out = a.out or work + '/out/world-1.bin'
+    out = a.out or work + '/out/world-2.bin'
     missing = []
 
     def need(path, what):
@@ -172,10 +172,10 @@ def main():
     if missing:
         print('  PARTIAL: left out or filled with "-": ' + '; '.join(missing))
     elif a.out is None:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'world-1.sha256'), 'w',
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'world-2.sha256'), 'w',
                   newline='\n') as f:
-            f.write('%s  world-1.bin\n' % sha)
-        common.log('wrote tools/world/world-1.sha256')
+            f.write('%s  world-2.bin\n' % sha)
+        common.log('wrote tools/world/world-2.sha256')
 
 
 if __name__ == '__main__':

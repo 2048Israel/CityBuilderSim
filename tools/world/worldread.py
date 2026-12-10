@@ -442,4 +442,4 @@ if __name__ == '__main__':
     args = common.parser('Prints a summary of a world-1.bin.')
     args.add_argument('path', nargs='?', default=None)
     a = args.parse_args()
-    summary(a.path or common.work_dir(a) + '/out/world-1.bin')
+    summary(a.path or common.work_dir(a) + '/out/world-2.bin')

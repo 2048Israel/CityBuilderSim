@@ -34,7 +34,7 @@ import xlsx
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # The nations' world file, whose 2025 path figures fill a nation the WDI has no figure for.
-WORLD_BIN = 'C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-1.bin'
+WORLD_BIN = 'C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/data/world-2.bin'
 # The file this script writes: the resources' copy, which the game reads.
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'src', 'main', 'resources', 'world', 'world-2025.json'))
 
