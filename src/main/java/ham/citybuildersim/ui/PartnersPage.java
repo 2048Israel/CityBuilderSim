@@ -736,16 +736,16 @@ final class PartnersPage {
 
     /* ----- WHAT MOVES IT ----- */
 
-    /** WHAT MOVES IT: our own selling, the world's answer, the freight to the first buyer, each a small diverging line in D$ a unit. */
+    /** WHAT MOVES IT: the buyer mix, the world's answer and average freight, each a small diverging line in D$ a unit. */
     private VBox movesCard(PartnersView.GoodBoard b) {
         Good g = b.good();
-        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " off what the next one nets"));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " in the average netback"));
         PartnersView.Moves m = b.moves();
         List<Pieces.Force> rows = new ArrayList<>();
         double scale = 0;
-        scale = add(rows, scale, "Our own selling", b.inCityMoney(m.own()), "the month's line at what we sell, against at none");
-        scale = add(rows, scale, "The world's answer", b.inCityMoney(m.world()), "how far its prices answer by January to what we sell, less what we buy");
-        scale = add(rows, scale, "Freight to the first buyer", b.inCityMoney(m.freight()), "the haul to " + firstBuyer(b) + ", paid on every unit");
+        scale = add(rows, scale, "The buyer mix", b.inCityMoney(m.own()), "this sale's buyers at January prices, against the best buyer at no sale");
+        scale = add(rows, scale, "The world's answer", b.inCityMoney(m.world()), "the change from January prices for these buyers, including what we buy");
+        scale = add(rows, scale, "Average freight", b.inCityMoney(m.freight()), "the haul weighted by the units sent to each buyer");
         if (rows.isEmpty()) {
             c.getChildren().add(Kept.scope("nothing moves", () -> muted("Nothing moves it: the world has no buyer for this from the city.")));
             return c;
@@ -754,10 +754,6 @@ final class PartnersPage {
         c.getChildren().add(Kept.scope("bars", () -> divergingBars(rows, barScale * 1.05, 150, 82, Palette.BUSINESS_LIGHT, Palette.BUSINESS,
                 "‹ takes off", "adds ›", this::signedUnit)));
         return c;
-    }
-
-    private String firstBuyer(PartnersView.GoodBoard b) {
-        return b.curve().sinks().isEmpty() ? "the first buyer" : game().getNations().name(b.curve().sinks().get(0).buyer());
     }
 
     private double add(List<Pieces.Force> rows, double scale, String name, double value, String sentence) {

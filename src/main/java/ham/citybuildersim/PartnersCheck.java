@@ -905,7 +905,7 @@ public class PartnersCheck {
         PartnerTrade trade = city.partnerTradeForTest();
         PartnerTrade.Snapshot snap = city.getPartnerTrade();
         Tally units = new Tally(), band = new Tally(), parts = new Tally(), moves = new Tally();
-        int boards = 0, withCurve = 0;
+        int boards = 0, withCurve = 0, freightMixes = 0;
         for (Good g : Good.values()) {
             WorldMarket.Curve c = market.curve(g);
             if (c == null) {
@@ -925,9 +925,20 @@ public class PartnersCheck {
                     () -> g + ": the board's band is not the curve's at the month's volumes, at the market's rate");
             double own = c.netAt(x) - c.netAt(0);
             PartnersView.Moves mv = b.moves();
+            double freight = c.sinks().isEmpty() || !g.exportable() ? Double.NaN : -c.sinks().get(0).freight();
+            if (x > 0 && g.exportable()) {
+                double[] cargo = c.buyersAt(x);
+                double gross = 0, net = 0;
+                for (WorldMarket.Curve.Sink sink : c.sinksAt(x)) {
+                    gross += cargo[sink.buyer() - 1] * sink.buyerPrice();
+                    net += cargo[sink.buyer() - 1] * sink.netback();
+                }
+                freight = (net - gross) / x;
+                if (!c.sinks().isEmpty() && Math.abs(freight + c.sinks().get(0).freight()) > 1e-9) freightMixes++;
+            }
             moves.see(same(mv.own(), Double.isFinite(own) ? own : Double.NaN) && same(mv.world(), -c.worldAnswerAt(x, m))
-                            && same(mv.freight(), c.sinks().isEmpty() || !g.exportable() ? Double.NaN : -c.sinks().get(0).freight()),
-                    () -> g + ": what moves it is not the curve's own selling, world's answer and first sink's freight");
+                            && same(mv.freight(), freight),
+                    () -> g + ": what moves it is not the buyer mix, world's answer and the sale's gross-to-net freight");
             if (x > 0 && g.exportable()) {
                 List<PartnersView.Part> buyers = PartnersView.buyers(c, x);
                 double[] to = c.buyersAt(x);
@@ -953,7 +964,8 @@ public class PartnersCheck {
         out.printf("   %d goods have a curve and a board%n", boards);
         tally("each board's volumes are the tally's month (the snapshot's and the live record's agree)", units);
         tally("...its floor and ceiling the curve's at them, the rate and the prices the market's own, the nations the curve's", band);
-        tally("...what moves it the curve's own selling, the world's answer and the first sink's freight", moves);
+        tally("...what moves it the buyer mix, the world's answer and average freight from gross less net", moves);
+        assertTrue("...the fixture causes actual freight to differ from the first buyer's (" + freightMixes + " goods)", freightMixes > 0);
         tally("...the parts of a sale or a purchase the allocation's, largest first, adding to what was sold or bought", parts);
         PartnersView.Goods goods = PartnersView.goods(city);
         java.util.Map<Good, Sectors.GoodTrade> books = city.getTradeByGood().goods();
