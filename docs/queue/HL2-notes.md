@@ -251,7 +251,18 @@ today's figures. LongPlaytest's own run passed whole on both seeds, 900 months o
     government block's 59th figure, listed in `BudgetLines` and walked from EARNED
     (`getEarnedToBudget()`); no journal entry. A city that did nothing does have families who cannot
     pay a fee (0.0021 in its third month), and that is now a budget line, not a journal one. Green, with
-    HomeMarketCheck's EARNED walk, SaveFileCheck and BooksPanelCheck.
+    HomeMarketCheck's EARNED walk, SaveFileCheck and BooksPanelCheck. The line is spending, so what
+    reads the balance or the running spend (CityNeeds, `AutoBuilder.costs()`) reads the fees nobody
+    paid with it; the before and after above were measured on the routed model before the line, and
+    the 80 reads the whole.
+- **LongPlaytest's chain** (item 5, HL2's own check), seed 1 to 2,400 months: the open was not the last
+  close twice, at m1066 (7.98) and m2151 (45.74). A probe of every in-transit term at each close and
+  the next open found the savings alone moved, by the land payment the owners of the homes lost take
+  when the playtest demolishes ten Houses every nineteenth stop (`HomeMarket.destroyed()`): a
+  player's act between months, which the check's premise ("a playtest does nothing between presses")
+  had missed. The playtest now counts what the demolition handed the households (`chainActs`) and
+  reads the gap without it, so the check still holds every press to the cent. Seed 1 to 2,400 months
+  on the final tree: "All checks passed".
 - `LongPlaytest`: its own run to month 900 on seeds 0 and 1 passed whole ("All checks passed") on the
   final model, the new assertions included (own nought line by line, the chain, the bond records, the
   routing). Section 17's caused months: green (a driver running `MoneyFixtures.causedMonths()`,

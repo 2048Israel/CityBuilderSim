@@ -203,7 +203,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 314 | 9 | `public void setAccountFees(double[] byRow)` | What each row's households pay the bank in account fees this month. |
-| 325 | 1 | `public double getAccountFees()` | What the people paid the bank in account fees this month. |
+| 325 | 1 | `public double getAccountFees()` | What the people were charged in account fees this month; what no savings paid of it the bank takes back (HouseholdBalance.Unpaid.ACCOUNT_FEE, HL2). |
 | 326 | 1 | `public double getRowAccountFees(int row)` |  |
 | 344 | 4 | `public void update(double wages, double wageTax, double rent, double shopping, long population, long workforce, long jobsFilled)` | Feed it the month. |
 | 349 | 6 | `public void update(double wages, double wageTax, double rent, double shopping, double contributions, double pensions, long popu...` |  |

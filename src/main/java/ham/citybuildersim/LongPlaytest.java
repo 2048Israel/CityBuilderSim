@@ -1432,19 +1432,26 @@ public class LongPlaytest {
     /** The households' close the last audit() read, for the next month's open to be chained to it (HL2, item 5). */
     static MoneyAudit.Households chainLast = MoneyAudit.Households.NONE;
 
+    /** What the playtest's own acts handed the households since the last close: a demolition's land payment to the owners (HL2, chainOpen()). */
+    static double chainActs = 0;
+
     /**
      * The households' open is their last close (HL2, item 5), within the residual's tolerance: between the strike that closed a
-     * month and the next press's open no money of theirs moves but what the player does, and a playtest does nothing between
-     * presses. Before HL2 the restrike between the two moved the pensions and the tax bands the open read, so the households were
-     * handed money nobody paid, in a gap no window saw. A month audit() reads twice is chained once; a month that does not follow
-     * the last read is not chained.
+     * month and the next press's open no money of theirs moves but what the player does. The one act of the playtest's that
+     * moves it is the demolition every nineteenth stop, whose land payment reaches the owners of the homes lost
+     * (HomeMarket.destroyed()); run() counts what it handed them (chainActs) and the gap is read without it. Before HL2 the
+     * restrike between the two moved the pensions and the tax bands the open read, so the households were handed money nobody
+     * paid, in a gap no window saw. A month audit() reads twice is chained once; a month that does not follow the last read is
+     * not chained.
      */
     static void chainOpen(int month, MoneyAudit.Households hh) {
         if (hh == MoneyAudit.Households.NONE || hh == chainLast) return;
         MoneyAudit.Households last = chainLast;
         chainLast = hh;
+        double acts = chainActs;
+        chainActs = 0;
         if (last == MoneyAudit.Households.NONE || hh.month != last.month + 1) return;
-        double gap = hh.before - last.after;
+        double gap = hh.before - last.after - acts;
         if (Math.abs(gap) > MoneyAudit.CENT && Math.abs(gap) / Math.max(1, hh.moved()) > 1e-7) {
             flag(month, "the households' open is not their last close",
                     String.format("month %d closed at %,.2f, month %d opened at %,.2f: %,.2f between", last.month, last.after,
@@ -8164,7 +8171,10 @@ public class LongPlaytest {
                 if (stop % 19 == 0) {
                     BuildingsTemplate house = template(g, "House");
                     if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60) {
+                        double held = MoneyAudit.householdsHeld(g);
                         g.homesDestroyed(house, 10);   // HO1: lost where they stand, whoever owned them - a home with a family's title is nobody's to retire
+                        // HL2: ...and the land's payment the owners took is the player's, between months: the chain reads the gap without it.
+                        chainActs += MoneyAudit.householdsHeld(g) - held;
                     }
                 }
 
