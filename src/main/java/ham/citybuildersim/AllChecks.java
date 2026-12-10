@@ -67,6 +67,12 @@ public class AllChecks {
     /** The property that sets it for one run: -Dcbs.parallel=1 runs them one at a time (given on the java command line or in JDK_JAVA_OPTIONS). */
     static final String PARALLEL_PROPERTY = "cbs.parallel";
 
+    /** How many a run on the gate box runs at once, wherever tools/gate-box.sh sets BOX_ENV (its gates, nightlies and builders' checks) (SSP1): at PARALLEL the quiet box stood 62% idle through main 0.9.310's whole suite, and its 16 threads and 32 GB hold five harnesses' 2.5 GB each with room; the laptop keeps PARALLEL, and only --timing judges speed, one at a time. */
+    static final int BOX_PARALLEL = 5;
+
+    /** The environment variable tools/gate-box.sh sets on everything it runs on the box. */
+    static final String BOX_ENV = "CBS_GATE_ON_BOX";
+
     /** The most heap a harness JVM may take, its -Xmx (SP1): measured 2026-10-27 under a 4 GB ceiling, no harness committed more than 1.5 GB (SaveSlotCheck) or kept more than 0.6 GB after a collection (MapCheck), so 2 GB changes no harness's run and stops one taking the 8 GB a JVM was allowed. */
     static final int HEAP_MB = 2048;
 
@@ -356,12 +362,13 @@ public class AllChecks {
     /**
      * How many harnesses this run runs at once (SP1): one when its output is
      * not logged (plain mode inherits it, and would interleave), for --timing,
-     * and when timing is hard; else the property or PARALLEL, at most half the
-     * cores and at least one.
+     * and when timing is hard; else the property, BOX_PARALLEL on the gate box
+     * or PARALLEL, at most half the cores and at least one.
      */
     static int parallel(boolean logged, boolean timingOnly) {
         if (!logged || timingOnly || !Timing.soft()) return 1;
-        int n = PARALLEL;
+        String box = System.getenv(BOX_ENV);
+        int n = box == null || box.isBlank() ? PARALLEL : BOX_PARALLEL;
         try {
             int named = Integer.parseInt(System.getProperty(PARALLEL_PROPERTY, "").strip());
             if (named > 0) n = named;
