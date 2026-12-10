@@ -24,7 +24,7 @@
 
 **Uses:** [FundLedger](FundLedger.md) (66), [Equity](Equity.md) (21), [Game](Game.md) (20), [HistorySave](HistorySave.md) (14), [Exchange](Exchange.md) (11), [BondMarket](BondMarket.md) (10), [TreasuryFund](TreasuryFund.md) (10), [OrderBook](OrderBook.md) (10), [ChartModel](ChartModel.md) (9), [CorporateBond](CorporateBond.md) (7), [DecisionLog](DecisionLog.md) (7), [CityCalendar](CityCalendar.md) (4), [Bank](Bank.md) (3), [PriceLevel](PriceLevel.md) (2), [LoanPackage](LoanPackage.md) (2)
 
-**Used by (13):** [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PackageCheck](PackageCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [ReadPathCheck](ReadPathCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
+**Used by (14):** [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [KeptBondMarket](KeptBondMarket.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PackageCheck](PackageCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [ReadPathCheck](ReadPathCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
 ## Sections
 
