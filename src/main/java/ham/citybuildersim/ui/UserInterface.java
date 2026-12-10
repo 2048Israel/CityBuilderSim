@@ -79,6 +79,8 @@ public class UserInterface extends Application {
     final SummaryScreen    summaryScreen    = new SummaryScreen(this);   // the left panel's content, not a tab
     final FoundingScreen   foundingScreen   = new FoundingScreen(this);  // New city's screen (0.7.10; Start New Game's until 0.7.21)
     final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
+    final LaunchNoteScreen launchNoteScreen = new LaunchNoteScreen(this); // the launch note (LN1): a player's window opens on it while LaunchNote.SHOWN
+    final FeedbackScreen   feedbackScreen   = new FeedbackScreen(this);   // Send feedback's box (LN1), from the note and the main menu
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -176,12 +178,26 @@ public class UserInterface extends Application {
      * game behind it. Rather than a setter that exists only for the test, the
      * dependency is stated: this window shows THAT city.
      */
-    public UserInterface() { }
+    public UserInterface() {
+        this.launched = true;       // JavaFX's own, at a player's launch (CityBuilderSim.main): the one that opens on the launch note (LN1)
+    }
 
     public UserInterface(Game game) {
+        this(game, false);
+    }
+
+    /** A window on this city, made as a player's launch makes it if launched: LaunchNoteBench's, to see the note on a scratch city (LN1). */
+    UserInterface(Game game, boolean launched) {
         this.game = game;
+        this.launched = launched;
         if (game != null) Currency.use(game.getCurrency());   // FM1: the static formatters write this city's sign
     }
+
+    /**
+     * Whether JavaFX made this window at a player's launch (LN1). Only that window opens on the launch note:
+     * every harness, bench and PagePictures makes its own with its city, so none of them ever sees the note.
+     */
+    private final boolean launched;
 
     private Stage stage;
     VBox rootMenu;
@@ -1153,10 +1169,19 @@ public class UserInterface extends Application {
         holdPresses();
 
         // button actions
-        showMainMenu();
+        opening(LaunchNote.SHOWN);
         startReplayAndRecording();      // (TR1) the replay's mode and the input recorder, on this scene
 
 
+    }
+
+    /**
+     * The window's first screen: the launch note when the switch is on and a player's launch made this
+     * window (LaunchNote.shows), else the main menu (LN1). The switch is given, not read, so
+     * LaunchNoteCheck can open a window both ways in one build.
+     */
+    void opening(boolean noteOn) {
+        if (LaunchNote.shows(noteOn, launched)) launchNoteScreen.show(); else showMainMenu();
     }
 
     /**
@@ -1499,7 +1524,8 @@ public class UserInterface extends Application {
 
     /** The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). */
     static final List<String> GAME_MENUS = List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm",
-            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST);
+            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST,
+            LaunchNoteScreen.SCREEN, FeedbackScreen.SCREEN);
 
     /**
      * Where a scroller inside the CURRENT screen was left, by name.
@@ -3175,6 +3201,7 @@ public class UserInterface extends Application {
         switch (screen) {
             case "showSettingsMenu": case "showCreditsMenu": case "showLoadMenu": case "loadSlot":
             case "showSavingMenu": case "showSaveSlotConfirm": case "showSaveResult": case ReplayMode.LIST:
+            case LaunchNoteScreen.SCREEN: case FeedbackScreen.SCREEN:
                 return true;
             default:
                 return false;
@@ -3182,7 +3209,7 @@ public class UserInterface extends Application {
     }
 
     /** Where one of those screens draws: the middle column in a city; a panel over the backdrop, centred and scrolling if it must, when none is open. */
-    private VBox menuPage() {
+    VBox menuPage() {     // package-private since LN1: the launch note and the feedback box draw on it
         if (cityOpen || titleContent == null || titleLayer == null
                 || !windowStack.getChildren().contains(titleLayer)) {
             return rootMenu;
@@ -3432,10 +3459,25 @@ public class UserInterface extends Application {
         Tooltip.install(version, new Tooltip(GameVersion.title() + "\n" + (GameLog.file() == null
                 ? "Logging is not running."
                 : "Its log: " + GameLog.file())));
-        StackPane.setAlignment(version, Pos.BOTTOM_LEFT);
-        StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, 36, MENU_LEFT));
+        /*
+         * SEND FEEDBACK (LN1), beside the version: on every main menu, a city open or not, and the
+         * words go to Jerus (LaunchNote.FEEDBACK_ADDRESS). Not a button in the column: in a city that
+         * is Continue, Save, Record and Replay over the five, and it fills a 864-high window already.
+         */
+        Button feedback = new Button("Send feedback");
+        String quiet = "-fx-font-size: 13px; -fx-background-color: transparent; -fx-padding: 0 0 0 0; -fx-cursor: hand;"
+                + " -fx-border-color: transparent; -fx-text-fill: ";
+        feedback.setStyle(quiet + Palette.ACCENT + ";");
+        Kept.give(feedback.onMouseEnteredProperty(), e -> feedback.setStyle(quiet + Palette.ACCENT + "; -fx-underline: true;"));
+        Kept.give(feedback.onMouseExitedProperty(), e -> feedback.setStyle(quiet + Palette.ACCENT + ";"));
+        Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
+        HBox foot = new HBox(18, version, feedback);
+        foot.setAlignment(Pos.BASELINE_LEFT);
+        foot.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        StackPane.setAlignment(foot, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(foot, new javafx.geometry.Insets(0, 0, 36, MENU_LEFT));
 
-        layer.getChildren().addAll(column, version);
+        layer.getChildren().addAll(column, foot);
 
         // The column's distance from the top: the mockups' 110 on a tall
         // window, less on a short one, so the last button clears the foot.
