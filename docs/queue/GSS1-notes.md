@@ -35,8 +35,11 @@ of KeptCheck's own Danzik, a trial a month, on main's tree, and recorded every f
   show path (`KeptBench.showBank`, `UserInterface.keepMenu`) does hold, as Government's months already did since
   MA2 (`ux20GovernmentDraw`).
 
-So the cause is one shared cause in Kept (the foot rule, and a clamped middle place becoming a foot place), plus
-the harness's Lending path. Mended once, in `Kept.Places`, as the brief's "one shared cause" branch asks.
+So two of the three are proven to one shared cause in Kept (the foot rule, and a clamped middle place becoming a
+foot place), plus the harness's Lending path: Lending wide's head (month 607, PW8's 7384) and Spending's card on a
+clamped place (month 2027, PW8's 7117). The third, 5898, was never reproduced: it is this cause by class only, and
+its line is green on today's box city only because the page there fits its window (REV-GSS1). Mended once, in
+`Kept.Places`, as the brief's "one shared cause" branch asks.
 
 ## What changed
 
@@ -86,17 +89,24 @@ the harness's Lending path. Mended once, in `Kept.Places`, as the brief's "one s
   pixel, as the middle always has, and follows only what grows under the words in view. **What the eye sees
   changes, and not only for the better** (see "What a player sees"): at the foot a row that comes above the window
   now slides the rows in view down by its height, as it always did at the middle; before, at the foot, they stood
-  still. The eye's law would be anchoring at the top, the middle and the foot alike; it needs KeptCheck's scroll
-  law and FrameCheck 13's restated, which is not this batch's: a call for the orchestrator (a queued study, if
-  wanted). Recommendation taken: the law as it stands, consistently. Against reality (the browser's scroll
-  anchoring): a head that grows over the scroller and a clamped place whose page grows back in view keep the pixel
-  in a browser too (cases 2, 3 and 5: the ways of the three named reds), so there this mend is what the world does;
-  a row that comes above the window at the foot (case 1, the probe's Lending month 630) a browser follows, keeping
-  the rows in view still, as main's foot rule did and as Kept has never done at the middle.
+  still. **And the cost lasts** (REV-GSS1): once a row has grown above the window, the place is no longer at the
+  foot (vmax), so from the next month it is a middle place: it no longer follows a row that comes in view, nor the
+  toasts' room, and a page the player parked at its foot leaves it at the first monthly alert that comes above the
+  window (People's "Outbreak", 68 px, ★7), which main's never did. The eye's law would be anchoring at the top, the
+  middle and the foot alike; it needs KeptCheck's scroll law (`scrollLost`), MA2's bottom intent, FrameCheck 13 and
+  cases 1 and 4 here restated together: that is **KAN1**, queued by the orchestrator (99eb65603, the UI table), not
+  this batch's. The orchestrator's call (2026-12-09): keep KeptCheck's pixel law at the foot as built, consistent
+  with the middle. Against reality: this foot law (follow what grows under the words at the window's top, hold
+  against what grows above them) is neither a browser's scroll anchoring, which is the reverse (it follows what grows
+  above the anchor and holds against what grows under it), nor a log's stick-to-bottom, which was main's. It is a
+  stopgap that greens the reds under the law as it stands, until KAN1.
 - ★3 **Words, not nodes, as the marks.** The first mend marked the node at the window's top and measured it after
   the draw; case 1 stayed red (315 -> 366 px), because Kept hands last month's nodes back by position within a
   scope, so the node at the window's top can be showing another row after the draw. Text with its distance from
   the foot is what the player reads, and survives that. Eight words, matched in order, the nearest of equal text.
+  A known weakness (REV-GSS1): of the words that match a mark, `grownUnder` (`Kept.java:1306`) and FrameBench's
+  `under` (`FrameBench.java:255`) take the one nearest no growth, so a mark repeated within a row's height under it
+  (a "$0", a dash) can under-follow a row that grows in view. Its hardening is KAN1's.
 - ★4 **The clamped mark is for kept draws only.** A toast's `across` hold is not a month: a page clamped to its
   foot and then given the toast's room should follow its foot (ToastCheck asks vvalue == 1 exactly).
 - ★5 **Lending's months through the real show path.** On `drawKept(Page)` no hold is armed, so the line on main
@@ -116,7 +126,7 @@ the harness's Lending path. Mended once, in `Kept.Places`, as the brief's "one s
   (FrameBench's new `wordsAtTop` and `under`, measured apart from Kept's marks), to `STILL_PX`; the growth under
   them is at least `FOOT_GROW_PX`; and where nothing grew above the window, the page stands at its foot, as before.
   No tolerance moved; the law changed only where something grew above the window. This is the eye's loss of ★2 made
-  concrete, and the line to restate back if the orchestrator takes the eye's law.
+  concrete: a stopgap law, neither anchoring nor main's stick-to-bottom, which KAN1 restates with the eye's law.
 
 ## The checks
 
@@ -157,12 +167,16 @@ the harness's Lending path. Mended once, in `Kept.Places`, as the brief's "one s
   new foot): it stands at the foot, as before; the month after, when the page grows back in view, the place stays
   where it was, and the row comes in under it. Before, the place had become a foot place and the page followed the
   foot: the rows in view jumped up by what came back.
-- A page at its foot when something in view grows, or a toast takes its room: it stays at its foot, as before.
+- A page at its foot when something in view grows, or a toast takes its room: it stays at its foot, as before, but
+  only until the first month that grows something above the window (the last point).
 - A page at its foot when the head over it grows a line (a note that wraps): the page keeps its pixel and the last
   line of the page goes under the window's foot; before, the page followed the foot and the head ate its top.
 - A page at its foot when a row comes ABOVE the window (Lending's "Homes sold in default this month"): the rows in
   view slide down by the row's height, as they always did at the middle; before, they stood still at the foot.
-  This is the one way the eye loses (★2).
+  And the page is no longer at its foot, so from the next month it keeps its place as a middle place: a row coming
+  in view or a toast's room no longer carries it to the foot. A page parked at its foot leaves it at the first
+  monthly alert that comes above the window (People's "Outbreak", 68 px), which main's never did. This is where the
+  eye loses, and it lasts (★2); KAN1 is its mend.
 
 ## The pictures
 
@@ -190,3 +204,13 @@ month turns, at its top, its middle and its foot; at its foot it follows what gr
   DrawnEdgeCheck, FinancesPanelCheck, FundingPageCheck, MapHooksCheck, NeedsBarCheck, PanelPagesCheck,
   PolicyPagesCheck, RankingsCheck), FrameBench's readers, which its two new methods do not change: laptop, one at a
   time, "suite OK - 10 harnesses". FrameCheck and SankeyCheck not yet on the box (LP1's dry run held it).
+
+## The review
+
+REV-GSS1 (Claude, a stranger's review, 2026-12-09; its text is the orchestrator's `night/rev-GSS1-1.txt`): SHIP, no
+P1. Four mends, all in the notes and the ship file, no code: the eye's cost stated in full, that a foot place a row
+above the window has moved is a middle place from the next month (★2, "What a player sees"); the foot law called what
+it is, neither anchoring nor stick-to-bottom, a stopgap until KAN1 (★2, ★7); the repeated-mark weakness of
+`grownUnder` and FrameBench's `under` named, KAN1's to harden (★3); and the ship file's "one cause" narrowed to two
+of three proven, 5898 by class. KAN1 (queued, 99eb65603) is the eye's law: KeptCheck's `scrollLost`, MA2's bottom
+intent, FrameCheck 13 and this batch's cases 1 and 4 restated together.
