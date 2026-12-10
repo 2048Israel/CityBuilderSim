@@ -6362,7 +6362,7 @@ public class KeptCheck {
 
     /**
      * Section 108: Alerts is kept (UX23). The page on its Open tab and on Letters, in a window short enough that each runs past it: a month
-     * played keeps every row that still stands as the same node, and the scroll where it was put (the shape of ConstructionPageCheck's
+     * played keeps every row that still stands as the same node, and the words being read (the shape of ConstructionPageCheck's
      * section 7). The city is the probe town of 14 months with alerts caused on it (AlertsCheck's), its own, so the long city's sections stay as they were.
      */
     static void alertsKept() throws Exception {
@@ -6400,6 +6400,7 @@ public class KeptCheck {
             double put = at == null ? 0 : Math.min(at[1] / 2, 400);
             a.scrollTo(put);
             double[] stood = a.scroll();
+            KeptScrollReading openWords = a.frame.scrollReading();
             int[] keeps = quietly(a::monthKeeps);
             List<Alerts.Alert> then = town.getAlerts().view(town).row();
             int stayed = 0, same = 0;
@@ -6413,10 +6414,10 @@ public class KeptCheck {
             check("a month played keeps each Open row that still stands as the same node (" + same + " of the " + stayed + " that stand; " + keeps[1] + " of "
                     + keeps[0] + " nodes of the page)", stayed > 0 && same == stayed);
             double[] after = a.scroll();
-            // The month put right most of what was caused, so the page may be shorter than where it was put: then its end is where it stays.
-            check("...and the Open tab's scroll where it was put, or the page's end where the month shortened it (" + (stood == null ? "none" : String.format("%.0f", stood[0]))
+            // The month may remove the words being read or leave less travel; the independent law retains its clamped fallback.
+            check("...and the Open tab holds the words left in view when the month shortens it (" + (stood == null ? "none" : String.format("%.0f", stood[0]))
                     + " px before, " + (after == null ? "none" : String.format("%.0f of %.0f", after[0], after[1])) + " after)",
-                    stood != null && after != null && Math.abs(after[0] - Math.max(0, Math.min(stood[0], after[1]))) <= 2);
+                    stood != null && after != null && a.frame.holdsWords(openWords, 2));
 
             // Letters: more letters than the window holds, each unread, so each row's title is "[!]  " and its words.
             final int letters = 30;
@@ -6440,6 +6441,7 @@ public class KeptCheck {
             check("...and the page runs past the window (" + (lAt == null ? "no scroller" : String.format("%.0f px of run", lAt[1])) + ")", lAt != null && lAt[1] > 0);
             a.scrollTo(lAt == null ? 0 : Math.min(lAt[1] / 2, 400));
             double[] lStood = a.scroll();
+            KeptScrollReading lWords = a.frame.scrollReading();
             int lettersBefore = town.getInbox().lettersNewestFirst().size();
             List<javafx.scene.Node> beforeMonth = KeptBench.lettersNodes(a);
             Notice monthLetter = new Notice("keptcheck-108-month", "Kept check month letter", List.of("Raised as the month lands."), town.getMonth() + 1);
@@ -6466,10 +6468,12 @@ public class KeptCheck {
             check("the month causes Letters to grow (" + lettersBefore + " to " + lettersAfter + " letters, "
                     + (lStood == null || lAfter == null ? "no scroller" : String.format("%.0f to %.0f px of run", lStood[1], lAfter[1])) + ")",
                     lettersAfter > lettersBefore && a.has("[!]  " + monthLetter.getTitle()) && lStood != null && lAfter != null && lAfter[1] > lStood[1]);
-            check("...and growing Letters keeps the clamped physical scroll pixel (" + (lStood == null ? "none" : String.format("%.0f", lStood[0])) + " px before, "
+            var lHeld = a.frame.wordsHeld(lWords, 2);
+            check("...and growing Letters keeps a surviving unique word in view (" + lHeld.witness() + "; "
+                    + (lStood == null ? "none" : String.format("%.0f", lStood[0])) + " px before, "
                     + (lAfter == null ? "none" : String.format("%.0f of %.0f", lAfter[0], lAfter[1])) + " after)",
                     lStood != null && lAfter != null && lStood[0] > 0 && lStood[0] < lStood[1]
-                            && Math.abs(lAfter[0] - Math.max(0, Math.min(lStood[0], lAfter[1]))) <= 2);
+                            && lHeld.witness() != null && lHeld.lost() == null);
             check("...and the page is still the Letters tab", AlertsBench.LETTERS.equals(a.tab()));
         } finally {
             a.frame.shut();

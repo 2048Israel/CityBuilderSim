@@ -13,6 +13,7 @@ import javafx.scene.text.Text;
  * WHY: a pixel-only oracle blesses rows sliding when content above the window changes. */
 public final class KeptScrollReading {
     private record Word(String text, double y) { }
+    private record Anchor(Word before, Word after) { }
     private final ScrollPane pane;
     private final Node content;
     private final double px, height, window;
@@ -38,6 +39,20 @@ public final class KeptScrollReading {
     public double expected(ScrollPane now) {
         double want = px;
         if (px == 0) return 0;
+        Anchor anchor = anchor(now);
+        if (anchor != null) want += anchor.after.y - anchor.before.y;
+        return Math.max(0, Math.min(want, travel(now)));
+    }
+
+    /** A surviving unique word and its measured screen coordinates; null when the pixel fallback is all we have. */
+    public String witness(ScrollPane now) {
+        Anchor anchor = anchor(now);
+        return anchor == null ? null : String.format("'%s': screen %.1f -> %.1f px, content %.1f -> %.1f px",
+                anchor.before.text.replace('\n', ' '), anchor.before.y - px, anchor.after.y - offset(now),
+                anchor.before.y, anchor.after.y);
+    }
+
+    private Anchor anchor(ScrollPane now) {
         List<Word> all = words(now == null ? null : now.getContent());
         double reach = Math.abs((now == null || now.getContent() == null ? 0
                 : now.getContent().getLayoutBounds().getHeight()) - height) + window
@@ -46,10 +61,9 @@ public final class KeptScrollReading {
             List<Word> matches = all.stream().filter(w -> w.text.equals(mark.text)
                     && w.y >= px - reach && w.y <= px + window + reach).toList();
             if (matches.size() != 1) continue;
-            want += matches.get(0).y - mark.y;
-            break;
+            return new Anchor(mark, matches.get(0));
         }
-        return Math.max(0, Math.min(want, travel(now)));
+        return null;
     }
 
     public String lost(ScrollPane now, double tolerance) {

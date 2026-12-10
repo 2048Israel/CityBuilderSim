@@ -1041,6 +1041,7 @@ public class ConstructionPageCheck {
         double put = at == null ? 0 : Math.min(at[1] / 2, 400);
         if (at != null && at[1] > 0) b.scrollTo(put);
         double[] stood = b.scroll();
+        KeptScrollReading listWords = b.frame.scrollReading();
         quietly(() -> b.month());
         List<String> nowKeys = b.rows().stream().map(RowView::key).toList();
         int same = 0, stayed = 0;
@@ -1052,12 +1053,13 @@ public class ConstructionPageCheck {
         check(city + ": a month played keeps the list's rows as the same nodes (" + same + " of the " + stayed + " that stand)", stayed == same, same + " of " + stayed);
         double[] after = b.scroll();
         if (at != null && at[1] > 0 && stood != null && after != null && after[1] >= stood[0]) {
-            check(city + ": ...and the list's scroll where it was put (" + String.format("%.0f", stood[0]) + " px before, " + String.format("%.0f", after[0]) + " after)", near(after[0], stood[0], 2),
-                    String.valueOf(after[0]));
+            var held = b.frame.wordsHeld(listWords, 2);
+            check(city + ": ...and the list holds a surviving unique word after the month (" + held.witness() + ")",
+                    held.witness() != null && held.lost() == null, held.lost());
         } else {
             out.println("  (the list does not reach where it was scrolled to after the month in this city: its sites finish within it; Pull down's scroll is held below)");
         }
-        // Pull down's list is the same however many months pass: scrolled down, a month keeps it where it was (in the laptop's window, where the list is taller than the page).
+        // A month may change the rows above the window; keep the words being read in the laptop's taller list.
         b.size(1536, 864);
         b.openTab("Pull down");
         double[] list = b.scroll();
@@ -1065,10 +1067,13 @@ public class ConstructionPageCheck {
             double to = Math.min(list[1] / 2, 400);
             b.scrollTo(to);
             double[] left = b.scroll();
+            KeptScrollReading pullWords = b.frame.scrollReading();
             quietly(() -> b.month());
             double[] now = b.scroll();
-            check(city + ": Pull down's scroll is where it was put after a month (" + String.format("%.0f", left[0]) + " px before, " + (now == null ? "none" : String.format("%.0f", now[0])) + " after)",
-                    now != null && near(now[0], left[0], 2), String.valueOf(now == null ? null : now[0]));
+            var held = b.frame.wordsHeld(pullWords, 2);
+            check(city + ": Pull down holds a surviving unique word after a month (" + held.witness() + "; "
+                            + String.format("%.0f", left[0]) + " px before, " + (now == null ? "none" : String.format("%.0f", now[0])) + " after)",
+                    now != null && held.witness() != null && held.lost() == null, held.lost());
         } else {
             out.println("  (Pull down does not scroll in this city at 1536 x 864: no scroll to keep)");
         }

@@ -232,6 +232,13 @@ public final class FrameBench {
         return read(() -> before.lost(ui.frame.scroller(), tolerance) == null);
     }
 
+    /** The same independent law, with a surviving word required by a caused monthly fixture. */
+    public record WordHold(String lost, String witness) { }
+
+    public WordHold wordsHeld(ham.citybuildersim.KeptScrollReading before, double tolerance) throws Exception {
+        return read(() -> new WordHold(before.lost(ui.frame.scroller(), tolerance), before.witness(ui.frame.scroller())));
+    }
+
     /**
      * The first unique words in the page's window and the page's height under them, px. KAN1's foot proof combines
      * growth under these words with total growth to find movement above them; null with no unique words in view.
