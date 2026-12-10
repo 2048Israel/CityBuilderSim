@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — LP4, The player's hand on loan packages — 2026-12-10, ready, see docs/queue/LP4-notes.md
 The fund's page has THE BANK'S LOANS: what the bank sold this month of each kind (insured mortgages, uninsured
