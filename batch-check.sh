@@ -102,7 +102,7 @@ if [ "$JUDGE" = 1 ]; then
 fi
 
 . ./tools/check-data.sh
-cbs_check_data
+cbs_check_data || exit 1
 
 # --- compile ---------------------------------------------------------------
 t=$(date +%s)

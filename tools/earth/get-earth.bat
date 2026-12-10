@@ -1,30 +1,14 @@
 @echo off
-rem get-earth.bat - makes sure data\earth-2.bin, the real Earth's data, is in
-rem place and whole. Written 2026-10-11; earth-2 instead of earth-1 since ET1.
+rem Verified immutable data releases for Civic Ledger: earth-2 by default.
+rem Second argument earth-1 fetches the old bake input, world-1 the LC3
+rem nations, world-2 WD1's production world. Older assets remain available.
+rem Each version has its own data file, SHA and GitHub release tag.
+rem Play CityBuilderSim.bat asks for Earth; Build EXE.bat also asks for world-2.
 rem
-rem The game reads the Earth from data\earth-2.bin in the folder it runs in
-rem (EarthData.DATA_FILE). The file is about 282 MB, too large for the
-rem repository, so git leaves data\ out and the auto pull never brings it.
-rem It is the asset of the GitHub release "earth-2", and this fetches it from
-rem there when it is missing or does not match tools\earth\earth-2.sha256.
-rem
-rem "earth-1" or "world-1" as the second argument fetches that file instead:
-rem data\earth-1.bin (the bake's input, bake-earth-2.bat) or data\world-1.bin
-rem (the nations' world, WorldData.DATA_FILE, batch WN0; against
-rem tools\world\world-1.sha256). Build EXE.bat asks for world-1.bin too since
-rem LC3 (2026-11-02), which baked it without the IMF's figures, and puts it
-rem beside the exe; Play CityBuilderSim.bat does not ask for it.
-rem
-rem Play CityBuilderSim.bat and Build EXE.bat call it before they start; it
-rem can be double-clicked too. With nothing to fetch it only checks the
-rem file's SHA-256, which takes under a second. Exit code 0 when the file is
-rem in place and whole, 1 when it is not: the game still runs then, on the
-rem generated world, but Build EXE.bat stops, because a release must carry it.
-rem
-rem     call "tools\earth\get-earth.bat" nopause      from another script
-rem
-rem A new Earth is a new file, a new hash file and a new release: change the
-rem three names below together with EarthData.DATA_FILE.
+rem Run from another script: call "tools\earth\get-earth.bat" nopause world-2
+rem With no download needed, only the SHA-256 is checked. Exit 0 means verified
+rem data, 1 failure: packaging stops without its data. Downloads use a partial
+rem file and are checked before replacing the requested local version.
 setlocal
 pushd "%~dp0..\.."
 if not exist "tools\earth\get-earth.bat" (
@@ -52,6 +36,14 @@ if /i "%~2"=="world-1" (
     set "URL=https://github.com/2048Israel/CityBuilderSim/releases/download/world-1/world-1.bin"
     set "TAG=world-1"
     set "SIZE=the nations' world"
+)
+rem WD1 uses a new immutable release; the world-1 option above still fetches LC3.
+if /i "%~2"=="world-2" (
+    set "FILE=data\world-2.bin"
+    set "HASHFILE=tools\world\world-2.sha256"
+    set "URL=https://github.com/2048Israel/CityBuilderSim/releases/download/world-2/world-2.bin"
+    set "TAG=world-2"
+    set "SIZE=the nations world"
 )
 set "PART=%FILE%.download"
 set "RC=1"

@@ -179,7 +179,7 @@ JAVA=   # what the caller's JVM options say beyond main's data files, which the 
 for o in ${JDK_JAVA_OPTIONS:-}; do
     o=$(printf '%s' "$o" | tr -d "\"'")
     case $o in
-        -Dcbs.earth=*/earth-2.bin|-Dcbs.world=*/world-1.bin) ;;
+        -Dcbs.earth=*/earth-2.bin|-Dcbs.world=*/world-[12].bin) ;;
         -D*[!A-Za-z0-9._,=-]*|[!-]*|-[!D]*) here "JDK_JAVA_OPTIONS holds $o, which the box does not take" ;;
         *) JAVA="$JAVA$o " ;;
     esac

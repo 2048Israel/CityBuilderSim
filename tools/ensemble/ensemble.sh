@@ -95,13 +95,7 @@ RESUME=${RESUME:-1}
 JAVA_OPTS=${JAVA_OPTS:-}
 ENS_EARTH=; ENS_WORLD=; DATA_SHOWN=
 # WHY (EN2): a worktree has no data folder, so the old ensemble scored a generated world.
-if [ -z "${JDK_JAVA_OPTIONS:-}" ]; then
-    MAIN=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
-    [ ! -f "$MAIN/data/earth-2.bin" ] || ENS_EARTH=$(native "$MAIN/data/earth-2.bin")
-    [ ! -f "$MAIN/data/world-1.bin" ] || ENS_WORLD=$(native "$MAIN/data/world-1.bin")
-    [ -z "$ENS_EARTH" ] || DATA_SHOWN="-Dcbs.earth=$ENS_EARTH"
-    [ -z "$ENS_WORLD" ] || DATA_SHOWN="${ENS_EARTH:+$DATA_SHOWN }-Dcbs.world=$ENS_WORLD"
-fi
+case "${JDK_JAVA_OPTIONS:-}" in ''|*/data/world-[0-9]*.bin*) . tools/check-data.sh; cbs_check_data || exit 1 ;; esac
 case "$JAVA_OPTS ${JDK_JAVA_OPTIONS:-}" in
     *-Dcbs.earth=*|*-Dcbs.world=*) DATA_SHOWN="${DATA_SHOWN:+$DATA_SHOWN; }JAVA_OPTS=$JAVA_OPTS; JDK_JAVA_OPTIONS=${JDK_JAVA_OPTIONS:-}" ;;
 esac

@@ -125,7 +125,7 @@ if [ "$P" = ensemble.sh ]; then   # GB3: the box runs the pushed commit, so that
     here() { echo "ensemble: $1; $LABEL runs on this laptop"; mvn -q -B compile || exit 1; exec env CBS_GATE_HOST= bash tools/ensemble/ensemble.sh "$LABEL"; }
     [ -z "$(git status --porcelain -- src pom.xml tools/ensemble)" ] || { echo "ensemble: the box runs the pushed commit, and src, pom.xml or tools/ensemble holds changes not committed: commit and push them (CBS_GATE_HOST= runs this working tree here)"; exit 1; }
     git fetch -q origin 2> /dev/null; [ -n "$(git branch -r --contains HEAD 2> /dev/null)" ] || { echo "ensemble: $(git rev-parse --short HEAD) is not on origin, and the box runs the pushed commit: push it (CBS_GATE_HOST= runs it here)"; exit 1; }
-    for o in ${JDK_JAVA_OPTIONS:-}; do case $o in -Dcbs.earth=*/earth-2.bin|-Dcbs.world=*/world-1.bin) ;; *) here "JDK_JAVA_OPTIONS holds $o, which the box does not take" ;; esac; done
+    for o in ${JDK_JAVA_OPTIONS:-}; do case $o in -Dcbs.earth=*/earth-2.bin|-Dcbs.world=*/world-[12].bin) ;; *) here "JDK_JAVA_OPTIONS holds $o, which the box does not take" ;; esac; done
     case " ${JAVA_OPTS:-}" in *" -Dcbs.earth="*|*" -Dcbs.world="*) here "JAVA_OPTS names data files, where the box has its own copies of main's" ;; esac
 fi
 SSH=${CBS_GATE_SSH:-ssh}; OPTS='-o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=30 -o ServerAliveCountMax=6'

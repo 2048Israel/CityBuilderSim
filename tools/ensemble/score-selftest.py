@@ -63,6 +63,7 @@ class Scoring(unittest.TestCase):
         tools.mkdir(parents=True)
         for name in ("ensemble.sh", "score.py"):
             shutil.copyfile(TOOLS / name, tools / name)
+        shutil.copyfile(TOOLS.parent / "check-data.sh", tools.parent / "check-data.sh")
         for folder in ("classes", "logs", "times"):
             (self.run / folder).mkdir()
         (self.run / "deps.txt").write_text("unused\n", encoding="utf-8")

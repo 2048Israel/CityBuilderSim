@@ -157,14 +157,14 @@ if not "%ERRORLEVEL%"=="0" (
 echo.
 
 rem ----------------------------- the nations -----------------------------
-rem  The nations' world, data\world-1.bin (about 9 MB), is not in git either.
+rem  The nations' world, data\world-2.bin (about 9 MB), is not in git either.
 rem  Since LC3 (2026-11-02) it holds no figure a sold game may not ship, so a
 rem  build carries it: without it the game has no nations, no world market
 rem  and no partners (IR1: 0.9.0 went out so). Fetched as the Earth is.
-call "tools\earth\get-earth.bat" nopause world-1
+call "tools\earth\get-earth.bat" nopause world-2
 if not "%ERRORLEVEL%"=="0" (
     echo.
-    echo   No good data\world-1.bin, so no build: without it the game would
+    echo   No good data\world-2.bin, so no build: without it the game would
     echo   have no nations. The reason is above.
     echo.
     %PAUSE%
@@ -287,7 +287,7 @@ copy /y "data\earth-2.bin" "dist\%APPNAME%\data\" >nul
 copy /y "tools\earth\ATTRIBUTION-2.txt" "dist\%APPNAME%\data\earth-2-ATTRIBUTION.txt" >nul
 rem  The nations' world goes beside it (LC3); its credits cover the Rankings' figures (world-2025.json) and the
 rem  world fixture in the jar too (LC1).
-copy /y "data\world-1.bin" "dist\%APPNAME%\data\" >nul
+copy /y "data\world-2.bin" "dist\%APPNAME%\data\" >nul
 copy /y "tools\world\ATTRIBUTION.txt" "dist\%APPNAME%\data\world-ATTRIBUTION.txt" >nul
 if not exist "dist\%APPNAME%\data\earth-2.bin" (
     echo.
@@ -295,13 +295,13 @@ if not exist "dist\%APPNAME%\data\earth-2.bin" (
     echo   rather than leave a build without the Earth.
     goto unfit
 )
-if not exist "dist\%APPNAME%\data\world-1.bin" (
+if not exist "dist\%APPNAME%\data\world-2.bin" (
     echo.
-    echo   Could not copy data\world-1.bin into dist\%APPNAME%\data - stopping
+    echo   Could not copy data\world-2.bin into dist\%APPNAME%\data - stopping
     echo   rather than leave a build without the nations.
     goto unfit
 )
-echo  Copied data\earth-2.bin and data\world-1.bin next to the exe, with their credits.
+echo  Copied data\earth-2.bin and data\world-2.bin next to the exe, with their credits.
 
 rem ----------------------- the source and the notices beside the exe -----------------------
 rem  CR1-J: the source archives and their README go in source\, the
