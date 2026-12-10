@@ -650,8 +650,8 @@ final class FundScreen {
             double div = reg.dividendPerShareAnnual(c);
             facts.add(new String[] {"PRICE", price(g, false, p), "the quote: " + ex.quoteWords(c)});
             facts.add(new String[] {"FAIR VALUE", price(g, false, ex.fair(c)), reg.valuedOnRecord(c)
-                    ? String.format("its money past the operating cushion and committed lab stake (%s held back), at face (%s a share), and a year's net income at %.0f%%",
-                            d(g, g.getCompanyReserved(c)), price(g, false, ex.fairSpare(c)), Equity.requiredReturn(DebtManager.WORLD_BASE_RATE) * 100)
+                    ? String.format("spare cash (%s a share), after its cost cushion and %s lab stake, plus yearly net income at %.0f%%",
+                            price(g, false, ex.fairSpare(c)), d(g, g.getCompanyReserved(c)), Equity.requiredReturn(DebtManager.WORLD_BASE_RATE) * 100)
                     : "on its prospects in its first year: book, or its dividend capitalised"});
             facts.add(new String[] {"MARKET VALUE", d(g, ex.marketCap(reg, c)), "every share in owners' hands, at the price"});
             facts.add(new String[] {"DIVIDEND", div > 0 ? price(g, false, div) + " a share a year" : "none this year",

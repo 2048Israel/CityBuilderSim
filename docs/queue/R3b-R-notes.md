@@ -604,6 +604,37 @@ output under `target/checks/`. The informational tree count was 58 changed,
 known-reds parser passes; the old PrizeCheck row is retired. The static
 picker requires **ALL**; `batch-check.sh --pick` was not run.
 
+## First ALL dry run: four harnesses to mend or trace
+
+The orchestrator ran **883629234** against main **c73b3ca55** on the box,
+14:54–15:33, pool 5. Kept run:
+`/home/jerus/cbs/runs/cbs-gate-R3b-R-GZgWneoF`, copied to
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-R3b-R-GZgWneoF`.
+Its `ship.log`, `unnamed.txt` and `checks/*.log` retain the evidence.
+It stopped with 36 unnamed lines across FinancesPanelCheck, PackageCheck,
+KeptCheck and SectorPictureCheck, including exits/tallies and the sector
+check's printed zero-failure section summaries. This run is not a green
+reuse candidate. The orchestrator explicitly authorized source mends,
+matched fixture probes against main c73b3ca55, four final laptop harnesses,
+then a stranger's delta review and a fresh dry run.
+
+The finance failures were ours: the added fair-value explanation became a
+three-line 9 px paragraph at both 1920×1080 and 1536×864. ★ Shorten that
+sentence, preserving its cost cushion, the model's `getCompanyReserved(c)`
+amount, spare cash per share, and capitalized annual income explanation.
+Keep the existing font, layout and harness laws. The new text says
+“spare cash … after its cost cushion and … lab stake, plus yearly net
+income …”. It changes neither the reserve computation nor any money flow.
+
+The guarded fast check passed, followed by **full FinancesPanelCheck exit
+0 on the laptop**, owned Bash PID 512095, all jobs ended. Kept launches:
+`target/R3b-R-mend-finance-fast.log` and
+`target/R3b-R-mend-FinancesPanelCheck.log`. The sole helper then received
+the laptop JVM slot for matched branch/main fixture probes; the parent
+starts no competing JVM. The other three harnesses remain under diagnosis
+until the probes establish their causes; no red has been named unrelated
+or covered with `--red-ok`.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
