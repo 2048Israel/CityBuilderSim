@@ -223,6 +223,56 @@ public final class FrameBench {
         });
     }
 
+    /**
+     * The first words in the page's window, at or under its top, and the page's height under them, px (GSS1: a place at the
+     * foot follows what grows under the words at the window's top, Kept.Places); null with no page or no words in view.
+     */
+    public Object[] wordsAtTop() throws Exception {
+        return read(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            if (sp == null || sp.getContent() == null) return null;
+            Node content = sp.getContent();
+            double top = content.getLayoutBounds().getMinY() + Frame.scrollPx(sp);
+            String words = null;
+            double at = Double.POSITIVE_INFINITY;
+            for (Object[] w : wordTops(content)) {
+                double y = (Double) w[1];
+                if (y >= top - 0.5 && y < at) { at = y; words = (String) w[0]; }
+            }
+            return words == null ? null : new Object[] {words, content.getLayoutBounds().getMaxY() - at};
+        });
+    }
+
+    /** The page's height under the visible words that say this, px, of those the nearest to `near` (GSS1); NaN where none say it. */
+    public double under(String said, double near) throws Exception {
+        return read(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            if (sp == null || sp.getContent() == null) return Double.NaN;
+            Node content = sp.getContent();
+            double best = Double.NaN;
+            for (Object[] w : wordTops(content)) {
+                double under = content.getLayoutBounds().getMaxY() - (Double) w[1];
+                if (w[0].equals(said) && (Double.isNaN(best) || Math.abs(under - near) < Math.abs(best - near))) best = under;
+            }
+            return best;
+        });
+    }
+
+    /** Every visible label's and lone text's words on the page, with its top in the page, {words, y}. */
+    private static List<Object[]> wordTops(Node content) {
+        List<Object[]> out = new ArrayList<>();
+        java.util.ArrayDeque<Node> todo = new java.util.ArrayDeque<>(List.of(content));
+        while (!todo.isEmpty()) {
+            Node n = todo.pop();
+            if (!n.isVisible()) continue;
+            String said = n instanceof javafx.scene.control.Labeled l ? l.getText()
+                    : n instanceof javafx.scene.text.Text t && !(t.getParent() instanceof javafx.scene.control.Labeled) ? t.getText() : null;
+            if (said != null && !said.isBlank()) out.add(new Object[] {said, content.sceneToLocal(n.localToScene(0, n.getLayoutBounds().getMinY())).getY()});
+            if (n instanceof javafx.scene.Parent p) todo.addAll(p.getChildrenUnmodifiable());
+        }
+        return out;
+    }
+
     /** The page's scroller put at this many pixels from its top. */
     public void scrollTo(double px) throws Exception {
         FollowBench.fx(() -> {

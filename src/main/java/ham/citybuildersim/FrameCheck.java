@@ -164,6 +164,23 @@ public class FrameCheck {
         System.exit(fails == 0 ? 0 : 1);
     }
 
+    /**
+     * GSS1: a page at its foot that a month grows FOOT_GROW_PX under: the place follows what grew under the words at the window's top
+     * and holds against what grew above them (Kept.Places, "THE FOOT IS A PIXEL TOO"; KeptCheck's pixel law), so where nothing grew
+     * above the window it stands at the new foot. The city's own month can bring an alert row near the page's top (People's
+     * "Outbreak", 68 px, on the laptop at the late month), above the window: until GSS1 this section asked the foot of that too.
+     */
+    static void footFollows(FrameBench b, String what, double[] f0, Object[] words, double[] f1) throws Exception {
+        double under = words == null || f1 == null ? Double.NaN : b.under((String) words[0], (Double) words[1]) - (Double) words[1];
+        double above = f0 == null || f1 == null ? Double.NaN : f1[1] - f0[1] - under;
+        double want = f0 == null || f1 == null ? Double.NaN : Math.min(f1[1], f0[0] + under);
+        check(what + ", it follows what grew under the words at the window's top (" + px(f0) + " of " + run(f0) + ", then " + px(f1) + " of " + run(f1)
+                        + String.format("; %.1f px grew under them, %.1f px above", under, above) + ")",
+                f0 != null && f1 != null && near(f0[0], f0[1], STILL_PX) && under > FOOT_GROW_PX - STILL_PX && near(f1[0], want, STILL_PX));
+        check("...and where nothing grew above the window it stands at its foot (" + String.format("%.1f px above", above) + ")",
+                f1 != null && (Math.abs(above) > STILL_PX || near(f1[0], f1[1], STILL_PX)));
+    }
+
     /** A month played, its report to the console kept out of the check's. */
     static void month(FrameBench b) throws Exception {
         PrintStream real = System.out;
@@ -786,20 +803,19 @@ public class FrameCheck {
                 moved != null && later != null && near(moved[0], SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
         b.scrollTo(Double.MAX_VALUE);
         double[] foot0 = b.scroll();
+        Object[] footWords = b.wordsAtTop();
         quietly(() -> b.monthGrowing(FOOT_GROW_PX));
         double[] foot1 = b.scroll();
         check("fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run " + run(foot0) + ", then " + run(foot1) + ")",
                 foot0 != null && foot1 != null && foot1[1] > foot0[1] + STILL_PX);
-        check("a page at its foot stays at its foot as a month grows it (" + px(foot0) + " of " + run(foot0) + ", then " + px(foot1) + " of " + run(foot1) + ")",
-                foot0 != null && foot1 != null && near(foot0[0], foot0[1], STILL_PX) && foot1[1] > foot0[1] + STILL_PX && near(foot1[0], foot1[1], STILL_PX));
+        footFollows(b, "a page at its foot as a month grows it", foot0, footWords, foot1);
         quietly(() -> b.monthGrowing(0));
         b.scrollTo(Double.MAX_VALUE);
         double[] lateFoot0 = b.scroll();
+        Object[] lateWords = b.wordsAtTop();
         quietly(() -> b.monthGrowingLate(FOOT_GROW_PX));
         double[] lateFoot1 = b.scroll();
-        check("...and when the month grows it a frame after its draw (" + px(lateFoot0) + " of " + run(lateFoot0) + ", then " + px(lateFoot1) + " of " + run(lateFoot1) + ")",
-                lateFoot0 != null && lateFoot1 != null && near(lateFoot0[0], lateFoot0[1], STILL_PX) && lateFoot1[1] > lateFoot0[1] + STILL_PX
-                        && near(lateFoot1[0], lateFoot1[1], STILL_PX));
+        footFollows(b, "...and when the month grows it a frame after its draw", lateFoot0, lateWords, lateFoot1);
         quietly(() -> b.monthGrowingLate(0));
         b.scrollTo(0);
         quietly(() -> b.monthGrowing(GROW_PX));
