@@ -60,8 +60,6 @@ public final class HomeMarket {
     public static final double ASK_TICK = PriceLevel.atFounding(.01);
     /** The most markdown steps under their own struck ask that homes taken in go to join a row their seller already asks of the class (RES5, entering()): a home asks under its own schedule by less than three months' markdown, 1 - .99^3 = 2.9701% at 1% (the struck ask's rounding and two steps), once, at intake, and a seller adds a row at most every three months at a steady quote. */
     public static final int JOIN_STEPS = 2;
-    /** The most rows a seller keeps of a class (kind, cell, class, insurance), each at its own ask (SSP1, boundRows()): past it the row with the fewest homes joins the row asking nearest it, at that row's ask, so a seller's rows are as many as this, not as the months its homes stayed unsold. */
-    public static final int SELLER_ROWS = 8;
     /** The rounding a price is read on the ask grid with (gridFloor()): an ask marked down a step lands on the grid point under it, not the one below that. */
     static final double GRID_EPS = 1e-12;
     /** The months of its operating outgoings Real Estate keeps before it spends its cash on a cohort's homes (estimated). */
@@ -1281,9 +1279,8 @@ public final class HomeMarket {
     /**
      * RES5, the month's last step: every row the month offered that is still unsold asks `markdown` less next month, never under the tick
      * (an ask at it stays there: the home is held, never given away), and what that took off the asks is the month's markdown flow, kept
-     * apart from what came in and what sold. A row counts the month listed. Then the rows are keyed by their asks again, and a seller's
-     * rows past SELLER_ROWS meet (boundRows()). A row's ask moves nowhere else: the quote, inflation and other sellers' homes neither lift it
-     * nor cut it.
+     * apart from what came in and what sold. A row counts the month listed. Then the rows are keyed by their asks again. A row's ask
+     * moves nowhere else: the quote, inflation and other sellers' homes neither lift it nor cut it.
      */
     void markAsksDown() {
         double cut = 1 - markdown;
@@ -1311,45 +1308,6 @@ public final class HomeMarket {
         }
         exits.values().removeIf(e -> !(e.homes > DUST));
         rekey();
-        boundRows();
-    }
-
-    /** A seller's class: the row's key but its ask (boundRows()). */
-    private record SellerClass(Kind kind, String cell, int recipe, String dwelling, boolean insured) { }
-
-    /**
-     * SSP1: a seller's rows of a class past SELLER_ROWS meet, once keyed (rekey(): rows at one ask are one), the row with the fewest homes
-     * (the first in the map's order on a tie) joining the struck row asking nearest it (the lower on a tie) at that row's ask: its value at
-     * the new ask booked as merged() books a meeting (a cut as the month's markdown, a gain as what came in), then absorbed there to the
-     * bit, so homes, loans and every total stay whole and every ask stays a point of the grid. A row not struck (ask 0) never meets.
-     * WHY (SSP1, 2026-12-09): the markdown moves a seller's rows down the grid in step, at least JOIN_STEPS + 1 points apart, and a lot's sale
-     * takes a share of each row in it, so no row reached 0 and none met before the tick: in KeptCheck's city the rows went from 120 at month
-     * 124 to 143,312 at month 1224, holding 864 homes, 127,622 of them under a thousandth of a home, and HomeMarket.month from 15% of a month
-     * to 48% (docs/queue/SSP1-notes.md). Its rows are now bounded by its sellers, as the city is.
-     */
-    private void boundRows() {
-        Map<SellerClass, List<Cohort>> by = new LinkedHashMap<>();
-        for (Cohort c : cohorts.values())
-            if (c.ask > 0) by.computeIfAbsent(new SellerClass(c.kind, c.cell, c.recipe, c.dwelling, c.insured), k -> new ArrayList<>()).add(c);
-        java.util.Set<Cohort> met = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        for (List<Cohort> rows : by.values()) {
-            while (rows.size() > SELLER_ROWS) {
-                Cohort least = rows.get(0);
-                for (Cohort c : rows) if (c.homes < least.homes) least = c;
-                Cohort to = null;
-                for (Cohort c : rows) {
-                    if (c == least) continue;
-                    double d = Math.abs(c.ask - least.ask);
-                    if (to == null || d < Math.abs(to.ask - least.ask) || d == Math.abs(to.ask - least.ask) && c.ask < to.ask) to = c;
-                }
-                merged(least.homes * (least.ask - to.ask), MARKDOWN_COHORTS, COHORT_VALUE_IN);
-                least.ask = to.ask;
-                merged(to.absorb(least), MARKDOWN_COHORTS, COHORT_VALUE_IN);
-                rows.remove(least);
-                met.add(least);
-            }
-        }
-        if (!met.isEmpty()) cohorts.values().removeIf(met::contains);
     }
 
     /**
