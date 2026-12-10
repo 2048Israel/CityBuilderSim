@@ -66,3 +66,43 @@ him. Leave room for one line.
 - After it ships, the new version goes to the Steam demo (app 5801390) and
   itch.io as usual. Setting a Steam build live stays Jerus's (his texted
   code). Uploading is not this batch's job.
+
+## Feedback that reaches Jerus (added 2026-12-10 18:28, same batch)
+
+Jerus, from the desk chat: feedback should reach him automatically,
+"comments inside get sent to me directly", and "Build it". One batch, one
+ship.
+
+- **A "Send feedback" button** on the launch note, and somewhere always
+  reachable: the main menu, and in a city where a menu or help corner already
+  is. It opens a box with a text area (up to 4,000 characters), an optional
+  "contact (optional, if you want a reply)" field (up to 200), and Send. One
+  line in the box says what goes: "Sends only what you type, the game version
+  and your Windows version."
+- **Send** posts, off the FX thread with a 10 s timeout, to:
+
+      POST https://beyond-compounding.com/api/feedback
+      Content-Type: application/json
+      X-Civic-Ledger: 1
+      {"text": "...", "contact": "...", "version": GameVersion.VERSION,
+       "os": System.getProperty("os.name") + " " + System.getProperty("os.version")}
+
+  A 200 with {"ok": true} means stored: say "Sent - thank you" and clear the
+  box. Anything else, or no network: say it could not send, and keep the text
+  so it can be retried or copied. No cookies, no account, and nothing else
+  sent: no save, no machine name, no user name.
+- **The address** is one static final beside the launch note's switch, with
+  its sentence. The button may outlive the note: it goes when the note's
+  switch goes only if Jerus says so.
+- **The site's side** is being built by a separate session in the site's own
+  repository (Cloudflare Pages). Until it is live the address answers 404 or
+  405, and the game must treat that as "could not send", so this batch does
+  not wait on it.
+- **The harness fakes the server:** a local HttpServer, with a test-only
+  address override. A 200 clears and thanks; a 429, a 500 and a refused
+  connection keep the text and say so; the body has exactly those four
+  fields; nothing is sent on the FX thread.
+- **The launch note's text gains:** "Use Send feedback in the menu - it comes
+  straight to me." (the builder may tighten it).
+- The review now also judges the network call: its thread, its timeout, what
+  it sends and what it never sends.
