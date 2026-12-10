@@ -374,12 +374,18 @@ public final class WorldMarket {
         final WorldChain chain;
         /** The manufactures index's good (machinery) among the modelled, -1 if it is not modelled: a made good's own part follows its price path. */
         final int muv;
+        /** Seller-valued files price a recipe in one currency; the legacy file keeps its original index arithmetic. */
+        final boolean costChain;
+        /** Reference conversion (or a series good's quality factor), calibrated with its actual freight, never a seller's export unit value. */
+        final double[] conversion;
+        /** A one-sided reference quote's delivery/netback basis, in calibrated money: fixed freight is not conversion and does not follow MUV. */
+        final double[] quoteBasis;
         /**
          * What the calibration leaves for the January's anchor and charge: each good's Historical price level in REFERENCE_YEAR over the base year (the
          * level the literals stand on), the same for copper and for the manufactures index (1 if not modelled), and the freight scale the plain pass gave
          * each good and the fit it gave it (for the check). Set by calibrate.
          */
-        double[] refLevel, plainPhi;
+        double[] refLevel, plainPhi, plainSigma;
         Fit[] plainFit;
         double refCopper = 1, refMuv = 1;
         final int refHost;
@@ -471,6 +477,10 @@ public final class WorldMarket {
             traded = list.toArray(new Traded[0]);
             chain = new WorldChain(traded, indexOf);
             muv = indexOf[Good.MACHINERY.ordinal()];
+            costChain = Arrays.stream(traded).anyMatch(t -> t.sellerValues);
+            conversion = new double[traded.length];
+            quoteBasis = new double[traded.length];
+            Arrays.fill(conversion, 1);
             refHost = hostOf(REFERENCE_LAT, REFERENCE_LON);
             reference = legs(REFERENCE_LAT, REFERENCE_LON, false, refHost);
             calibrate(data);
@@ -704,10 +714,16 @@ public final class WorldMarket {
             }
             scale(kept);
             plainPhi = new double[traded.length];
+            plainSigma = new double[traded.length];
             plainFit = new Fit[traded.length];
             for (int gi = 0; gi < traded.length; gi++) {
                 plainPhi[gi] = traded[gi].phi;
+                plainSigma[gi] = traded[gi].sigma;
                 plainFit[gi] = traded[gi].fit;
+            }
+            if (costChain) {
+                calibrateCosts(hist, gHat, plain, work);
+                return;
             }
             for (Traded t : traded) {
                 t.phi = t.sigma = t.refFloor = t.refCeiling = Double.NaN;
@@ -739,6 +755,104 @@ public final class WorldMarket {
             }
             scale(kept);
             for (Traded t : traded) fits[t.fit.ordinal()]++;
+        }
+
+        private static double middle(Good g) {
+            return g.importable() && g.exportable() ? .5 * (g.worldImportPrice() + g.worldExportPrice())
+                    : g.importable() ? g.worldImportPrice() : g.worldExportPrice();
+        }
+
+        /** Calibrate the conversion and freight, with the recipe's physical input bill already in the upstream goods' calibrated money. */
+        private void calibrateCosts(Nations hist, double[] growth, double[][] plain, Work work) {
+            double[] flat = new double[traded.length * n];
+            Arrays.fill(flat, 1);
+            double[][] cache = new double[traded.length][];
+            for (int gi : chain.order) {
+                Traded t = traded[gi];
+                double[] slice = plain[gi].clone();
+                if (chain.made(gi)) {
+                    if (chain.own[gi] > 0) {
+                        Arrays.fill(slice, 1);
+                        solve(t, growth, null, true, refLevel[ownLevelGood(gi)], SOLVE_TOL, slice, new double[]{1}, 0, work);
+                    }
+                    double oldSigma = t.sigma;
+                    // A dollar a tonne has the same value in every recipe. unitsPerTonne converts to the good's game unit.
+                    t.sigma = PriceLevel.FACTOR / (1000 * t.unitsPerTonne);
+                    double[] feed = new double[n], own = new double[n], p = new double[n];
+                    for (int k = 0; k < chain.parent[gi].length; k++) {
+                        int pg = chain.parent[gi][k];
+                        if (cache[pg] == null) cache[pg] = seen(pg, flat);
+                        for (int i : t.makers) feed[i] += chain.share[gi][k] * cache[pg][i];
+                    }
+                    double chi = charge(t.good, hist, REFERENCE_YEAR, true) / refCopper;
+                    for (int i : t.makers) {
+                        double in = chi > 0 ? Math.max(CHARGE_LEAVES * feed[i], feed[i] - chi) : feed[i];
+                        feed[i] = middle(t.good) * in / t.sigma;
+                        own[i] = chain.own[gi] > 0 ? middle(t.good) * chain.own[gi] * slice[i] / refMuv / t.sigma : feed[i];
+                        if (chain.own[gi] == 0) feed[i] = 0;
+                    }
+                    double rho = t.phi * oldSigma / t.sigma, c = 1;
+                    double[] target = {t.good.worldExportPrice() / t.sigma, t.good.worldImportPrice() / t.sigma};
+                    if (t.good.importable() && t.good.exportable()) {
+                        for (int pass = 0; pass < 100; pass++) {
+                            for (int i : t.makers) p[i] = feed[i] + c * own[i];
+                            int[] ends = setting(t, p, rho, reference);
+                            int f = ends[0], buyer = ends[1], e = ends[2];
+                            double a = own[f], b = reference.fp[f * n + buyer] - reference.fc[buyer];
+                            double d = own[e], z = reference.fc[e], det = a * z - b * d;
+                            double cc = ((target[0] - feed[f]) * z - b * (target[1] - feed[e])) / det;
+                            double rr = (a * (target[1] - feed[e]) - (target[0] - feed[f]) * d) / det;
+                            if (!(cc > 0) || !(rr > 0) || !Double.isFinite(cc + rr)) throw new IllegalStateException("recipe calibration: " + t.good + " has no positive conversion/freight");
+                            double miss = Math.max(Math.abs(cc / c - 1), Math.abs(rr / rho - 1));
+                            c = cc; rho = rr;
+                            if (miss < 1e-11) break;
+                            if (pass == 99) throw new IllegalStateException("recipe calibration did not settle: " + t.good);
+                        }
+                        t.fit = Fit.CALIBRATED;
+                    } else {
+                        // One quote cannot identify both conversion and freight. Keep the literal conversion and the existing freight;
+                        // pin the remaining delivery/netback basis once, rather than turning freight into a conversion that grows with MUV.
+                        double basis = 0;
+                        for (int pass = 0; pass < 100; pass++) {
+                            for (int i : t.makers) p[i] = feed[i] + own[i] + basis;
+                            int[] ends = setting(t, p, rho, reference);
+                            int maker = t.good.importable() ? ends[2] : ends[0];
+                            double leg = t.good.importable() ? reference.fc[maker] : reference.fp[maker * n + ends[1]] - reference.fc[ends[1]];
+                            double next = (t.good.importable() ? target[1] : target[0]) - feed[maker] - own[maker] - rho * leg;
+                            if (!Double.isFinite(next) || !(feed[maker] + own[maker] + next > 0)) throw new IllegalStateException("recipe calibration: " + t.good + " has no positive quoted factory price");
+                            double miss = Math.abs(next - basis) / Math.max(1, Math.abs(next)); basis = next;
+                            if (miss < 1e-11) break;
+                            if (pass == 99) throw new IllegalStateException("recipe calibration did not settle: " + t.good);
+                        }
+                        quoteBasis[gi] = basis * t.sigma;
+                        t.fit = t.good.importable() || t.good.exportable() ? Fit.ONE_SIDED : Fit.NONE;
+                    }
+                    conversion[gi] = c;
+                    t.phi = rho;
+                    price(gi, slice, flat, cache, hist, REFERENCE_YEAR, true);
+                    for (int i : t.makers) p[i] = t.v[i] * slice[i];
+                    double[] band = referenceBand(t, p, rho);
+                    t.refFloor = t.sigma * Math.max(0, band[0]);
+                    t.refCeiling = t.sigma * Math.max(Math.max(0, band[0]), band[1]);
+                }
+                System.arraycopy(slice, 0, flat, gi * n, n);
+            }
+            Arrays.fill(fits, 0);
+            for (Traded t : traded) fits[t.fit.ordinal()]++;
+        }
+
+        /** The makers setting a zero-volume floor and ceiling, and the floor's buyer. */
+        private int[] setting(Traded t, double[] p, double rho, Legs legs) {
+            double floor = Double.NEGATIVE_INFINITY, ceiling = Double.POSITIVE_INFINITY;
+            int fm = -1, buyer = -1, cm = -1;
+            for (int i : t.makers) if (p[i] + rho * legs.fc[i] < ceiling) { ceiling = p[i] + rho * legs.fc[i]; cm = i; }
+            for (int j : t.users) {
+                double low = Double.POSITIVE_INFINITY; int maker = -1;
+                for (int i : t.makers) if (p[i] + rho * legs.fp[i * n + j] < low) { low = p[i] + rho * legs.fp[i * n + j]; maker = i; }
+                double net = low - rho * legs.fc[j];
+                if (net > floor) { floor = net; fm = maker; buyer = j; }
+            }
+            return new int[]{fm, buyer, cm};
         }
 
         /** One good's fit on its reference prices p (US$ a tonne): both sides calibrate its freight scale, one side leaves it to the class's median, none leaves it nothing. */
@@ -858,9 +972,9 @@ public final class WorldMarket {
         }
 
         /**
-         * What good pg costs each nation over what it cost it in the base year, from the good's finished prices in flat (goods x nations, as phat): the
-         * cheapest maker's mill price landed there, over the same at base-year prices (the good as one commodity with one price and a freight: what the
-         * city itself pays). 1 where no maker reaches the nation. The freight scale is the good's, PHI_FALLBACK where it has none.
+         * What good pg costs each nation from its finished prices in flat (goods x nations, as phat): on seller-valued files its cheapest landed
+         * quote in calibrated money over the literal mid-band price. Legacy files retain the index over that nation's base-year landed cost.
+         * 1 where no maker reaches the nation. The freight scale is the good's, PHI_FALLBACK where it has none.
          */
         double[] seen(int pg, double[] flat) {
             Traded t = traded[pg];
@@ -874,7 +988,7 @@ public final class WorldMarket {
                     now = Math.min(now, t.v[m] * flat[at + m] + f);
                     then = Math.min(then, t.v[m] + f);
                 }
-                out[i] = now < Double.POSITIVE_INFINITY && then > 0 ? now / then : 1;
+                out[i] = now < Double.POSITIVE_INFINITY && then > 0 ? costChain ? now * t.sigma / middle(t.good) : now / then : 1;
             }
             return out;
         }
@@ -910,7 +1024,9 @@ public final class WorldMarket {
          * Makes a made good's price in slice (its makers' mill prices over the base year's; its own solved part on entry, its price on leaving): in each
          * maker's nation the sum of each input's share times what the input costs there (seen, kept in cache for the year: a parent is finished before a
          * child asks, the chain's order sees to it), less the charge where the good carries one (never below CHARGE_LEAVES of its inputs' cost), plus its
-         * own share of its own part. A price is floored above zero. flat is every good's finished prices (goods x nations).
+         * own share of its own part. On seller-valued files these are literal recipe quantities in shared calibrated money; only then is the price
+         * divided by this maker's base value to form its saved hat. A one-sided fixed quotation basis is added without MUV growth.
+         * A price is floored above zero. flat is every good's finished prices (goods x nations).
          */
         void price(int gi, double[] slice, double[] flat, double[][] cache, Nations nations, int year, boolean calibrating) {
             Traded t = traded[gi];
@@ -921,9 +1037,11 @@ public final class WorldMarket {
                 for (int i : t.makers) cost[i] += chain.share[gi][k] * cache[pg][i];
             }
             double chi = charge(t.good, nations, year, calibrating), own = chain.own[gi];
+            if (costChain) chi /= refCopper;
             for (int i : t.makers) {
                 double in = chi > 0 ? Math.max(CHARGE_LEAVES * cost[i], cost[i] - chi) : cost[i];
-                double v = in + (own > 0 ? own * slice[i] : 0);
+                double v = costChain ? (middle(t.good) * (own > 0 ? in + own * conversion[gi] * slice[i] / refMuv : in * conversion[gi]) + quoteBasis[gi]) / (t.sigma * t.v[i])
+                        : in + (own > 0 ? own * slice[i] : 0);
                 slice[i] = v > PRICE_FLOOR && Double.isFinite(v) ? v : PRICE_FLOOR;
             }
         }
@@ -1576,7 +1694,7 @@ public final class WorldMarket {
     }
 
     /** The result of a re-solve (see resolve): the month's step and the nations' answer with the city's tonnes delivered, and the price they were sold at (the served buyers' landed price before the sale, tonne-weighted), in US$ a tonne. */
-    record Resolved(double step, double realised, double price, int served, int passes) { }
+    record Resolved(double step, double realised, double price, int served, int passes, int firstBuyerSupplier) { }
 
     /** Who took this month's exports and who sold this month's imports, by nation (index nation - 1), in game units. */
     public record Allocation(double[] exportUnitsTo, double[] importUnitsFrom) { }
@@ -2058,7 +2176,7 @@ public final class WorldMarket {
         fillsFresh = true;
     }
 
-    /** The share a supplier k has of buyer j's composite in the solved state (its flow over the buyer's spending on the nations), 0 where the file keeps no pair. */
+    /** The supplier's share of what a buyer receives: physical tonnes for seller-valued files, the legacy composite share otherwise. */
     private double pairShare(int gi, Traded t, int k, int j) {
         double pi = 0;
         if (k == j) {
@@ -2072,6 +2190,10 @@ public final class WorldMarket {
             }
         }
         double phi = phiSolved[gi][j];
+        if (t.sellerValues) {
+            double received = t.received(j, aSolved[gi], phat, gi * n), p = price[gi][k];
+            return received > 0 && p > 0 ? pi * t.use[j] * aSolved[gi][k] * 1000 / (p * received) : 0;
+        }
         return phi > 0 ? pi * aSolved[gi][k] / phi : 0;
     }
 
@@ -2112,12 +2234,12 @@ public final class WorldMarket {
                 bestNet[k] = nj;
             }
         }
-        // THE SINKS OF A SALE are the binding suppliers (in this file every maker's base price is one unit value, so one supplier sets each buyer's
-        // price): the city's tonnes displace its sales and its mills resell across their whole market, so what falls is its mill price. A supplier's
+        // THE SINKS OF A SALE are the binding suppliers: each buyer's cheapest landed quote has one supplier. The city's tonnes displace its sales
+        // and its mills resell across their whole market, so what falls is its mill price. A supplier's
         // buyers fall in step with its best and never catch up: its sink takes the tonnes at its best buyer's netback, and no more than that buyer uses.
         // The slope is the supplier's own, mu_k = (its sales' demand-side elasticity + ES) S_k / p_k, the same the purchase fill uses for buying from it,
         // so selling into k's market and buying from k move k's price at one slope. A tonne sold into j comes out of j's whole composite, each supplier
-        // losing its share pi_kj of it, so k loses only pi_kj of each tonne and its price falls by q pi_kj / mu_k: the sink's effective slope is
+        // losing its received-tonne share (the legacy composite share on old files), so k loses that share of each tonne: the sink's effective slope is
         // mu_k / pi_kj (the share from the solved state, floored at SHARE_FLOOR).
         int ns = 0;
         for (int k : t.makers) if (bestBuyer[k] >= 0 && p[k] > 0 && s[k] > 0) order[ns++] = k;
@@ -2549,10 +2671,11 @@ public final class WorldMarket {
         double[] fc = legs.fc(), fp = legs.fp();
         double[] b = new double[n];
         Arrays.fill(b, Double.POSITIVE_INFINITY);
+        int[] supplier = new int[n];
         for (int k : t.makers) {
             for (int j : t.users) {
                 double c = p[k] + phi * fp[k * n + j];
-                if (c < b[j]) b[j] = c;
+                if (c < b[j]) { b[j] = c; supplier[j] = k + 1; }
             }
         }
         double num = 0, den = 0;
@@ -2561,7 +2684,7 @@ public final class WorldMarket {
             num += q[j] * (b[j] - phi * fc[j]);
             den += q[j];
         }
-        return new Resolved(step, den > 0 ? num / den : Double.NaN, priceDen > 0 ? priceNum / priceDen : f.buyerPrice[f.sBuyer[0]], (int) served, sweeps);
+        return new Resolved(step, den > 0 ? num / den : Double.NaN, priceDen > 0 ? priceNum / priceDen : f.buyerPrice[f.sBuyer[0]], (int) served, sweeps, supplier[f.sBuyer[0]]);
     }
 
     /* =====================================================================

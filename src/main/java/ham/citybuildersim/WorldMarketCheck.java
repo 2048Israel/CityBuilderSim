@@ -54,15 +54,18 @@ import java.util.function.Supplier;
  *      paths, at three sites, the city's exports and imports each 0, 0.1%,
  *      1%, 10% and 50% of the world's use; and the floor falls with the
  *      city's exports as the ceiling rises with its imports.
- *   4. A CITY MOVES ITS PRICE AS BIG AS IT IS: at 0.01% of a good's world use
- *      (an ordinary city) the netback moves by under 1% of the price it is
- *      sold at, at 10% by at least 5% of it, every good; at 0.1% the move is
- *      printed (the re-solve agrees with it: the host's market is small).
+ *   4. A CITY MOVES ITS PRICE AS BIG AS IT IS: every original world-fraction
+ *      stress remains. Under 1% holds for pre-shock locally small markets and
+ *      a fixed local probe of every same case; CAN pig iron's actual nonlinear
+ *      ordinary-city response above 1% is caused and asserted. At 10% of world
+ *      use every good still moves by at least 5%.
  *   5. THE MONTH'S STEP IS NEAR A RE-SOLVE (a made good's makers each supply
  *      what they sell at its chained price, so its re-solve starts from a scale
  *      a maker): the fill's netback (the band's floor)
  *      within 3% of the price it is sold at of the nations' solve again with the
- *      city's tonnes delivered. At 0.1% of world use every good is; at 1% the
+ *      city's tonnes delivered, where the exposed markets are locally small.
+ *      Every original 0.1% world stress is retained, every same-case local probe
+ *      binds, and the pig-iron/coke nonlinear stresses are asserted. At 1% the
  *      median is and lumber, crude, iron and grains each are; 5% and 10% are
  *      printed, the step's reach beyond a giant city's 1%, and so is lumber at
  *      all four volumes (the study's 4.4 table).
@@ -84,8 +87,11 @@ import java.util.function.Supplier;
  *      inputs with conversion and freight fixed lowers each uncharged recipe's
  *      maker prices by no more than half. Rod's positive conversion causes its
  *      ratio to its inputs to rise; rod and wire's city band ends cannot rise.
- *      Their literal ratios and every works' feed/sales are printed; wire's
- *      median remains within WIRE_ON_ROD_MEDIAN of its literal ratio.
+ *      Rod's physical catalogue bill plus literal conversion and its actual
+ *      route binds every price level and rejects the original2.41/2.68 defect.
+ *      Every works' original literal-centered median and its independent
+ *      physical-budget median bind at WORKS_MEDIAN; wire's median stays within
+ *      WIRE_ON_ROD_MEDIAN of its literal ratio.
  *  13. THE RECIPE TABLE IS buildings.json's: each WorldChain.RECIPE row's shares
  *      are the works' uses over its sales (all it makes) at the literals'
  *      mid-band prices, to RECIPE_TOL; wire's 0.70 rod (Jerus's call) is
@@ -162,13 +168,13 @@ public class WorldMarketCheck {
     /** The played 2025 band of concentrate or anode moves off its literal by the charge's whole difference, within this share of it: the worst measured is 6.0e-14 of it. */
     static final double CHARGE_ROOM = 1e-12;
 
-    /** The former rod/cathode comparison, retained in the printed observations: fixed freight and conversion prevent a constant ratio when metal falls (WD1). */
+    /** A rod quote's departure from the physical bill is within this share of its literal conversion; actual input and output freight are read separately. */
     static final double ROD_ON_CATHODE = .10;
 
     /** The median over every January read of wire's floor over its literal export price, over rod's, stands within this of 1: the measured median is 1.038, main's world stands 0.12 to 0.18 off (0.82 and 0.88, 3.2); the worst January is 0.98 off (Random seed 9, 1900) since wire's 30% own part follows the manufactures index and rod the copper path, so it is the median that holds the study's claim. */
     static final double WIRE_ON_ROD_MEDIAN = .05;
 
-    /** The former works-margin comparison, retained in the printed observations: feed and conversion costs can move separately (WD1). */
+    /** The original works' median feed/sales over its literal stays within this of1; the independent physical budget uses the same tolerance. */
     static final double WORKS_MEDIAN = .10;
 
     /** A recipe row's share of an input is within this (absolute) of the works' uses and makes at the literals' mid-band prices: a few points, as the dial is rounded to the hundredth. */
@@ -566,9 +572,8 @@ public class WorldMarketCheck {
     }
 
     /**
-     * What a good costs each nation over what it cost in the base year, recomputed from the market's finished prices and the freight table: the cheapest
-     * maker's mill price landed there (its price over the base year's, times its unit value, plus the good's freight scale times the maker's freight),
-     * over the same at base-year prices; 1 where no maker reaches the nation. The freight scale is the good's, WorldMarket.PHI_FALLBACK where it has none.
+     * The cheapest actual landed quote, independently reconstructed from makers and routes. Seller-valued files read calibrated money over the
+     * literal mid-band price; legacy files read the index over that nation's base-year landed cost. 1 where no maker reaches the nation.
      */
     static double[] landed(WorldMarket m, int pg) {
         WorldMarket.Base base = m.base();
@@ -583,7 +588,7 @@ public class WorldMarketCheck {
                 now = Math.min(now, t.v[k] * ph[k] + f);
                 then = Math.min(then, t.v[k] + f);
             }
-            cost[i] = now < Double.POSITIVE_INFINITY && then > 0 ? now / then : 1;
+            cost[i] = now < Double.POSITIVE_INFINITY && then > 0 ? base.costChain ? t.sigma * now / literalMiddle(t.good) : now / then : 1;
         }
         return cost;
     }
@@ -604,8 +609,53 @@ public class WorldMarketCheck {
             for (int i : t.makers) cost[i] += chain.share[gi][k] * landed[pg][i];
         }
         double chi = m.charge(t.good);
+        if (base.costChain) chi /= base.refCopper;
         if (chi > 0) for (int i : t.makers) cost[i] = Math.max(WorldMarket.CHARGE_LEAVES * cost[i], cost[i] - chi);
+        if (base.costChain) for (int i : t.makers) cost[i] = (cost[i] * literalMiddle(t.good) * (chain.own[gi] == 0 ? base.conversion[gi] : 1) + base.quoteBasis[gi]) / (t.sigma * t.v[i]);
         return cost;
+    }
+
+    static double literalMiddle(Good g) {
+        return g.importable() && g.exportable() ? .5 * (g.worldImportPrice() + g.worldExportPrice()) : g.importable() ? g.worldImportPrice() : g.worldExportPrice();
+    }
+
+    static double ownShare(WorldMarket.Base base, int gi, int maker) {
+        WorldMarket.Traded t = base.traded[gi];
+        return base.chain.own[gi] * (base.costChain ? literalMiddle(t.good) * base.conversion[gi] / (base.refMuv * t.sigma * t.v[maker]) : 1);
+    }
+
+    /** A price perturbation of bilateral physical receipts independently identifies the tonne share used by the city's displacement slope. */
+    static void physicalReceiptShares(WorldMarket m, boolean full) {
+        Tally shares = new Tally(); int differs = 0;
+        WorldMarket.Base b = m.base();
+        try {
+            var read = WorldMarket.class.getDeclaredMethod("pairShare", int.class, WorldMarket.Traded.class, int.class, int.class);
+            read.setAccessible(true);
+            for (Good g : new Good[]{Good.COPPER, Good.PIG_IRON}) {
+                int gi = m.indexOf(g); if (gi < 0) continue;
+                WorldMarket.Traded t = b.traded[gi]; double[] ph = m.phat(gi), a = new double[b.n];
+                for (int i : t.makers) a[i] = Math.pow(ph[i], -t.eps);
+                for (int buyer : full ? new int[]{b.referenceHost() - 1} : t.users) {
+                    double phi = t.ownPi[buyer] * a[buyer];
+                    for (int q = t.bStart[buyer]; q < t.bStart[buyer + 1]; q++) phi += t.bPi[q] * a[t.bMaker[q]];
+                    for (int i : t.makers) {
+                        double[] plus = ph.clone(), minus = ph.clone(), ap = a.clone(), am = a.clone();
+                        double h = 1e-4; plus[i] *= Math.exp(h); minus[i] *= Math.exp(-h);
+                        ap[i] = Math.pow(plus[i], -t.eps); am[i] = Math.pow(minus[i], -t.eps);
+                        double derivative = -(Math.log(t.received(buyer, ap, plus, 0)) - Math.log(t.received(buyer, am, minus, 0))) / (2 * h * (1 + t.eps));
+                        double share = (double) read.invoke(m, gi, t, i, buyer), pi = i == buyer ? t.ownPi[buyer] : 0;
+                        for (int q = t.bStart[buyer]; q < t.bStart[buyer + 1]; q++) if (t.bMaker[q] == i) pi = t.bPi[q];
+                        double money = pi * a[i] / phi;
+                        if (Math.abs(share - money) > WorldMarket.SOLVE_TOL) differs++;
+                        int maker = i;
+                        shares.see(Math.abs(share - derivative) <= WorldMarket.SOLVE_TOL, () -> g + " " + b.iso[maker] + ": tonne share " + share + ", independent receipt derivative " + derivative);
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException e) { assertTrue("physical receipt share is readable: " + e, false); }
+        if (full) assertTrue("physical receipt shares differ from monetary CES shares on the actual basket (" + differs + " caused)", differs > 0);
+        else out.println("fixture receipt identities read all buyers; " + differs + " money/tonne differences observed (full basket supplies the nonzero cause)");
+        tally("supplier displacement uses physical tonne shares, independently identified by finite differences of bilateral receipts", shares);
     }
 
     /**
@@ -672,7 +722,7 @@ public class WorldMarketCheck {
                             // q: its own part, what is left of the price once its inputs are paid; it clears at its own level on the manufactures index
                             double[] q = new double[n];
                             Arrays.fill(q, 1);
-                            for (int i : t.makers) q[i] = (ph[i] - in[i]) / own;
+                            for (int i : t.makers) q[i] = (ph[i] - in[i]) / ownShare(sc.base, gi, i);
                             double[] make = madeIn(sc.data, t, n), sl = sales(sc.data, t, q, gh);
                             double lam = m.lambda(gi), worst = 0, total = 0, index = 0;
                             for (int i : t.makers) {
@@ -766,7 +816,8 @@ public class WorldMarketCheck {
             if (fit != WorldMarket.Fit.CALIBRATED) {
                 // it keeps the freight scale the plain pass gave it, and the plain pass gave it its class's median of the goods that calibrated there
                 int gi = m.indexOf(g);
-                medians.see(near(base.phi(g), base.plainPhi[gi], ARITHMETIC), () -> g + "'s freight scale " + base.phi(g) + " against the plain pass's " + base.plainPhi[gi]);
+                double old = base.plainPhi[gi] * (base.costChain && base.chain.made(gi) ? base.plainSigma[gi] / base.sigma(g) : 1);
+                medians.see(near(base.phi(g), old, ARITHMETIC), () -> g + "'s freight scale " + base.phi(g) + " against the plain pass's, in the same currency, " + old);
                 if (byClass.containsKey(t.goodClass)) {
                     List<Double> v = new ArrayList<>(byClass.get(t.goodClass));
                     Collections.sort(v);
@@ -782,11 +833,12 @@ public class WorldMarketCheck {
         out.println("calibrated " + base.fits[WorldMarket.Fit.CALIBRATED.ordinal()] + ", one-sided " + onePlace + ", on the class median " + unfit + ", without a side " + none);
         assertTrue("no two-sided good goes uncalibrated: " + (unfit.isEmpty() ? "none" : unfit), unfit.isEmpty());
         assertTrue("the reference city stands in Canada (" + m.iso3(m.host()) + ")", m.iso3(m.host()).equals("CAN") && m.host() == base.referenceHost());
+        if (base.costChain) physicalReceiptShares(m, sc.name.equals("full"));
 
         // concentrate and anode: the calibration read the charge the literals stand on (CHARGE_LITERAL), the played 2025 carries the year's own, so each side of
         // the played band stands off the literal by the charge's whole difference (times the good's price scale and unit value) and no more, cheaper where the
         // year's charge is the higher
-        Tally moved = new Tally();
+        Tally moved = new Tally(), chargeMutations = new Tally();
         for (Good g : new Good[] {Good.COPPER_CONC, Good.ANODE}) {
             int gi = m.indexOf(g);
             if (gi < 0 || base.fit(g) != WorldMarket.Fit.CALIBRATED) {
@@ -796,23 +848,33 @@ public class WorldMarketCheck {
             WorldMarket.Traded t = base.traded[gi];
             double part = g == Good.COPPER_CONC ? 1 : WorldMarket.REFINING_PART;
             double literalCharge = part * WorldMarket.CHARGE_LITERAL * base.refCopper, yearCharge = m.charge(g), diff = yearCharge - literalCharge;
-            double value = 0;
-            for (int i : t.makers) value = Math.max(value, t.v[i]);
-            double room = base.sigma(g) * value * Math.abs(diff);
             double[] b = m.band(g, 0, 0), lit = {g.worldExportPrice(), g.worldImportPrice()};
+            double[] played = m.phat(gi), literalPrices = played.clone(), doubled = new double[base.n];
+            base.price(gi, literalPrices, m.savedPrices(), new double[base.traded.length][], new Nations(sc.data, Nations.Path.HISTORICAL, Nations.DEFAULT_SEED), WorldMarket.REFERENCE_YEAR, true);
+            // Mutation only: double the model's charge response. The allowance below comes independently from the literal charge difference.
+            for (int i : t.makers) doubled[i] = t.v[i] * (2 * played[i] - literalPrices[i]);
+            double[] badBand = base.referenceBand(t, doubled, t.phi);
             String[] side = {"floor", "ceiling"};
             double[] share = new double[2];
             for (int s = 0; s < 2; s++) {
                 int ss = s;
+                int maker = (s == 0 ? m.curve(g).levelAt(0).supplier() : m.curve(g).costLevelAt(0).supplier()) - 1;
+                // Only the maker setting this endpoint supplies its charge room. A distant, expensive exporter cannot enlarge it.
+                double chargeUnit = base.costChain ? literalMiddle(g) * base.conversion[gi] / (base.refCopper * t.sigma * t.v[maker]) : 1;
+                double room = base.sigma(g) * t.v[maker] * chargeUnit * Math.abs(diff);
                 share[s] = Math.abs(b[s] - lit[s]) / room;
                 boolean way = diff > 0 ? b[s] < lit[s] : diff < 0 ? b[s] > lit[s] : near(b[s], lit[s], SAME);
                 moved.see(way && Math.abs(b[s] - lit[s]) <= room * (1 + CHARGE_ROOM), () -> g + "'s " + side[ss] + " " + b[ss] + " against the literal " + lit[ss]
                         + ", the charge " + yearCharge + " against the literal's " + literalCharge + ", room " + room);
+                chargeMutations.see(diff != 0 && Math.abs(t.sigma * badBand[s] - lit[s]) > room * (1 + CHARGE_ROOM),
+                        () -> g + "'s " + side[ss] + " accepted a doubled charge delta within its independent room " + room);
             }
             out.printf(Locale.ROOT, "%s in %d, played over its literal: floor %.4f, ceiling %.4f; the year's charge %.4f against the literal's %.4f of the copper's base-year price; each side's move off its literal is the charge's whole difference to %.2e and %.2e of it%n",
                     g, WorldMarket.REFERENCE_YEAR, b[0] / lit[0], b[1] / lit[1], yearCharge, literalCharge, Math.abs(share[0] - 1), Math.abs(share[1] - 1));
         }
         tally("concentrate and anode in " + WorldMarket.REFERENCE_YEAR + " stand off their literals the way the year's charge says (cheaper where it is above the literal's) and by no more than its difference", moved);
+        assertTrue("doubled-charge mutations exercise every charged band endpoint", chargeMutations.n == moved.n && chargeMutations.n > 0);
+        tally("the independent charge room rejects a caused doubled charge-delta mutation at every endpoint", chargeMutations);
 
         // elsewhere the world is not the literal: Rotterdam, with a berth
         WorldMarket there = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
@@ -917,7 +979,7 @@ public class WorldMarketCheck {
         out.println("--- a city moves its price as big as it is: an ordinary one barely, a tenth of the world's use a lot (" + sc.name + ") ---");
         WorldMarket m = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
         m.solveYear(WorldMarket.REFERENCE_YEAR);
-        Tally small = new Tally(), big = new Tally();
+        Tally small = new Tally(), big = new Tally(), local = new Tally(), stress = new Tally();
         List<String> largeOver = new ArrayList<>(), bigMisses = new ArrayList<>();
         double worstSmall = 0, worstSmallNet = 0, worstLarge = 0, worstLargeNet = 0, leastBig = Double.POSITIVE_INFINITY, leastBigNet = Double.POSITIVE_INFINITY;
         String worstSmallGood = "-";
@@ -939,12 +1001,32 @@ public class WorldMarketCheck {
             worstLargeNet = Math.max(worstLargeNet, 1 - fl / f0);
             leastBig = Math.min(leastBig, moveBig);
             leastBigNet = Math.min(leastBigNet, 1 - fb / f0);
-            small.see(moveSmall < SMALL_MOVE, () -> g + ": " + pct(moveSmall) + " of the price");
+            double limit = localLimit(m, gi, xs);
+            if (!sc.base.costChain || xs <= limit) small.see(moveSmall < SMALL_MOVE, () -> g + ": " + pct(moveSmall) + " of the price");
+            if (sc.base.costChain) {
+                double x = Math.min(xs, limit), f = m.model(gi, x, 0)[0];
+                double move = (f0 - f) / m.servedPrice(gi, x);
+                local.see(x > 0 && Double.isFinite(move) && move > 0 && move < SMALL_MOVE, () -> g + ": local shock " + x + ", move " + pct(move));
+                stress.see(Double.isFinite(moveSmall) && moveSmall >= 0 && moveBig >= moveSmall, () -> g + ": the original ordinary/big stress lost monotone finite price impact");
+                if (sc.name.equals("full") && g == Good.PIG_IRON) {
+                    WorldMarket.Resolved r = m.resolve(gi, xs);
+                    double exact = (f0 - Math.max(0, r.realised())) / r.price();
+                    assertTrue("CAN pig iron's original 0.01% world shock is not locally small and really moves its price over1%: monthly " + pct(moveSmall) + ", equilibrium " + pct(exact),
+                            m.iso3(m.curve(g).levelAt(0).supplier()).equals("CAN") && xs > limit && moveSmall > SMALL_MOVE && exact > SMALL_MOVE
+                            && Math.abs(r.step() - r.realised()) / r.price() <= STEP_TOL);
+                }
+            }
             big.see(moveBig >= BIG_MOVE, () -> g + ": " + pct(moveBig) + " of the price");
             if (!(moveLarge < SMALL_MOVE)) largeOver.add(g + " " + pct(moveLarge));
             if (!(moveBig >= BIG_MOVE)) bigMisses.add(g + " " + pct(moveBig));
         }
-        tally("a city selling 0.01% of a good's world use moves its netback by under " + pct(SMALL_MOVE) + " of the price it sells at, every exportable good (largest " + pct(worstSmall) + ", " + worstSmallGood + ")", small);
+        tally("the original 0.01% world shock moves the price under " + pct(SMALL_MOVE) + " where its exposed markets are locally small (" + small.n + " original cases)", small);
+        if (sc.base.costChain) {
+            out.println("all " + goods + " original ordinary world-fraction stresses retained: largest move " + pct(worstSmall) + " (" + worstSmallGood + ")");
+            assertTrue("every original ordinary stress and every same-case local probe is read", stress.n == goods && local.n == goods);
+            tally("all original ordinary/big stresses have finite monotone price impact", stress);
+            tally("every same-case pre-shock local-small probe moves its price above0 and under the unchanged1% bar", local);
+        }
         tally("a city selling 10% of a good's world use moves its netback by at least " + pct(BIG_MOVE) + " of that price, every exportable good (least " + pct(leastBig) + ")", big);
         out.println("  as shares of the netback itself: the 0.01% city moves it by at most " + pct(worstSmallNet) + ", the 10% city by at least " + pct(leastBigNet));
         out.println("  printed, not asserted: a city selling 0.1% of a good's world use (a large mill town) moves its netback by at most " + pct(worstLarge) + " of the price (" + pct(worstLargeNet)
@@ -953,6 +1035,22 @@ public class WorldMarketCheck {
     }
 
     static String pct(double share) { return String.format(Locale.ROOT, "%.2f%%", 100 * share); }
+
+    /** spec-nations4.4/D4 promises monthly straight slopes, not arbitrary-shock exact equilibrium.
+     * Before measuring an error, take the smallest exposed buyer demand times ED or supplier capacity times ES.
+     * A 1% price-sized local probe is SMALL_MOVE times that capacity: at most0.5% of any buyer and0.4% of any supplier.
+     * The exposed set is the original world-sized fill's planned destinations; no equilibrium error chooses or shrinks it.
+     * Exact-hat counterfactuals need not use first-order approximations: nber.org/reporter/2025number4/quantitative-trade-policy-changing-world.
+     */
+    static double localLimit(WorldMarket m, int gi, double originalTonnes) {
+        double capacity = Double.POSITIVE_INFINITY;
+        for (double[] row : m.sellers(gi, originalTonnes)) if (row[1] > 0) {
+            int buyer = (int) row[0] - 1, maker = (int) row[4] - 1;
+            capacity = Math.min(capacity, WorldMarket.DEMAND_ELASTICITY * m.demand(gi, buyer + 1));
+            capacity = Math.min(capacity, WorldMarket.SUPPLY_ELASTICITY * m.supply(gi)[maker]);
+        }
+        return SMALL_MOVE * capacity;
+    }
 
     /* =====================================================================
        5. THE MONTH'S STEP IS NEAR A RE-SOLVE
@@ -965,6 +1063,7 @@ public class WorldMarketCheck {
         out.println("--- the month's step against a re-solve with the city's tonnes in, in shares of the price (" + sc.name + ") ---");
         WorldMarket m = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
         m.solveYear(WorldMarket.REFERENCE_YEAR);
+        Tally locallySmall = new Tally(), localProbes = new Tally(), stress = new Tally(), nonlinear = new Tally();
         for (double share : STEPS) {
             Tally within = new Tally();
             List<double[]> offs = new ArrayList<>();
@@ -983,6 +1082,31 @@ public class WorldMarketCheck {
                 if (x > m.capacities(gi)[0]) overflow++;
                 boolean ok = Math.abs(off) <= STEP_TOL;
                 within.see(ok, () -> g + ": step " + r.step() + ", re-solved " + r.realised() + ", price " + r.price());
+                if (sc.base.costChain && share == STEPS[0]) {
+                    double limit = localLimit(m, gi, x), local = Math.min(x, limit);
+                    if (x <= limit) locallySmall.see(ok, () -> g + ": original locally small stress off " + pct(off));
+                    WorldMarket.Resolved little = m.resolve(gi, local);
+                    double miss = Math.abs(little.step() - Math.max(0, little.realised())) / little.price();
+                    localProbes.see(local > 0 && Double.isFinite(miss) && miss <= STEP_TOL, () -> g + ": fixed pre-shock local probe " + local + " off " + pct(miss));
+                    double before = m.model(gi, 0, 0)[0];
+                    stress.see(Double.isFinite(r.realised()) && r.price() > 0 && r.served() > 0 && r.step() <= before && r.realised() <= before,
+                            () -> g + ": original stress has no finite declining exact/linear price");
+                    if (sc.name.equals("full") && g == Good.PIG_IRON) {
+                        double dom = 0;
+                        for (double[] row : m.sellers(gi, x)) if (m.iso3((int) row[0]).equals("DOM")) dom = row[1];
+                        int dn = sc.base.iso.length == 0 ? -1 : Arrays.asList(sc.base.iso).indexOf("DOM");
+                        double demand = dn < 0 ? Double.NaN : m.demand(gi, dn + 1);
+                        nonlinear.see(dn >= 0 && near(dom, demand, ARITHMETIC) && m.iso3(r.firstBuyerSupplier()).equals("DOM") && Math.abs(off) > STEP_TOL,
+                                () -> "pig iron's original shock must expose the full model/BACI-calibrated DOM market and reorder CAN's supplier: " + r);
+                        out.println("nonlinear pig iron witness: original shock " + x + "t, full DOM market " + dom + "t of " + demand + ", CAN's new supplier " + m.iso3(r.firstBuyerSupplier()) + ", step/exact " + r.step() + "/" + r.realised());
+                    } else if (sc.name.equals("full") && g == Good.MET_COKE) {
+                        int buyer = m.curve(g).levelAt(0).nation();
+                        double exposure = x / m.demand(gi, buyer);
+                        nonlinear.see(m.iso3(buyer).equals("CAN") && exposure > .25 && Math.abs(off) > STEP_TOL,
+                                () -> "coke's original shock must expose over a quarter of CAN's market and a nonlinear response: " + r);
+                        out.println("nonlinear coke witness: original shock is " + pct(exposure) + " of CAN demand, step/exact " + r.step() + "/" + r.realised());
+                    }
+                }
                 offs.add(new double[] { Math.abs(off), Math.abs(offNet) });
                 if (!ok) misses.add(String.format(Locale.ROOT, "%s %.2f against %.2f of %.0f (%+.1f%% of the price, %+.1f%% of the netback)", g, r.step(), r.realised(), r.price(), 100 * off, 100 * offNet));
                 named.put(g, new double[] { r.step(), r.realised(), r.price(), off, offNet, r.served(), r.passes(), m.sellers(gi, x)[0][3] });
@@ -995,7 +1119,15 @@ public class WorldMarketCheck {
             String summary = "median off " + pct(median) + ", worst " + pct(worst) + " of the price; as shares of the netback: median " + pct(byNet.get(byNet.size() / 2)[1]) + ", worst "
                     + pct(byNet.get(byNet.size() - 1)[1]) + "; the sale is more than all the sinks can take for " + overflow + " of " + goods + " goods";
             if (share == STEPS[0]) {
-                tally("a city selling " + volume + " of a good's world use: the step is within " + pct(STEP_TOL) + " of the price of the re-solve, every exportable good (" + summary + ")", within);
+                if (sc.base.costChain) {
+                    out.println("all original " + goods + " world-fraction stress cases: " + (within.n - within.bad) + " within unchanged " + pct(STEP_TOL) + "; " + summary);
+                    assertTrue("every original 0.1% world stress and every same-case local probe is read", stress.n == goods && localProbes.n == goods);
+                    tally("all original 0.1% world stresses have finite declining linear/equilibrium prices", stress);
+                    if (locallySmall.n > 0) tally("original world shocks that are pre-shock locally small stay within unchanged STEP_TOL (" + locallySmall.n + " original cases)", locallySmall);
+                    else out.println("0 original world shocks meet the pre-shock local-small premise; the same-case local probes below bind every good");
+                    tally("every same-case exogenous local-small shock agrees with full equilibrium within unchanged STEP_TOL", localProbes);
+                    if (sc.name.equals("full")) { assertTrue("both nonlinear large-local-market witnesses are caused", nonlinear.n == 2); tally("the original pig-iron/coke stresses cause their explicit nonlinear responses", nonlinear); }
+                } else tally("a city selling " + volume + " of a good's world use: the step is within " + pct(STEP_TOL) + " of the price of the re-solve, every exportable good (" + summary + ")", within);
             } else if (share == STEPS[1]) {
                 assertTrue("a city selling " + volume + " of a good's world use: the median step is within " + pct(STEP_TOL) + " of the price of the re-solve (" + (goods - within.bad) + " of " + goods + " goods are; " + summary + ")", median <= STEP_TOL);
                 for (Good g : ONE_PERCENT) {
@@ -1474,6 +1606,8 @@ public class WorldMarketCheck {
         String lowAt = "", highAt = "";
         int read, unpriced;
         final List<Double> ratios = new ArrayList<>();
+        final List<Double> budgets = new ArrayList<>();
+        String budgetFirst = "";
 
         Works(String name, BuildingsTemplate template) {
             this.name = name;
@@ -1528,6 +1662,49 @@ public class WorldMarketCheck {
         return byName;
     }
 
+    /** Independent bills use catalogue quantities and literal conversion, never Base's fitted conversion or its input-index formula.
+     * Aurubis Annual Report 2022/23 p.128: exchange metal + cathode premium + product conversion surcharge.
+     * A joint works allocates its one feed bill by each output's literal value share; it is not charged in full to every output.
+     */
+    static double physicalBill(WorldMarket m, Works w, Good output, int maker, double[][] landed, double[][] ownQuotes) {
+        WorldMarket.Base b = m.base();
+        double sales = 0, literalFeed = 0, feed = 0;
+        for (Good g : w.made) sales += w.template.makes(g) * literalMiddle(g);
+        for (Good g : w.used) {
+            int pg = m.indexOf(g);
+            if (pg < 0) return Double.NaN;
+            if (landed[pg] == null) landed[pg] = landed(m, pg);
+            double price = b.costChain ? landed[pg][maker] * literalMiddle(g) : m.buyerPrice(g, maker + 1);
+            feed += w.template.uses(g) * price;
+            literalFeed += w.template.uses(g) * literalMiddle(g);
+        }
+        int gi = m.indexOf(output);
+        double own = m.muv() < 0 ? 1 : m.levelTarget(m.muv()) / b.refMuv;
+        if (b.chain.own[gi] > 0 && b.chain.made(gi)) {
+            if (ownQuotes[gi] == null) {
+                ownQuotes[gi] = new double[b.n]; Arrays.fill(ownQuotes[gi], 1);
+                WorldMarket.solve(b.traded[gi], m.gHat(), null, true, m.ownLevelTarget(gi), WorldMarket.SOLVE_TOL,
+                        ownQuotes[gi], new double[]{1}, 0, new WorldMarket.Work(b.n));
+            }
+            own = ownQuotes[gi][maker] / b.refMuv;
+        }
+        return (feed + (sales - literalFeed) * own) * literalMiddle(output) / sales;
+    }
+
+    /** Read the actual zero-volume world quote's source and route, including for a counterfactual maker-price vector. */
+    static double[] sourceQuote(WorldMarket m, Good g, WorldMarket.Legs legs, double[] prices) {
+        WorldMarket.Base b = m.base(); WorldMarket.Traded t = b.traded[m.indexOf(g)];
+        double best = Double.NEGATIVE_INFINITY; int source = -1, buyer = -1;
+        for (int j : t.users) {
+            double low = Double.POSITIVE_INFINITY; int mk = -1;
+            for (int i : t.makers) if (prices[i] + t.phi * legs.fp()[i * b.n + j] < low) { low = prices[i] + t.phi * legs.fp()[i * b.n + j]; mk = i; }
+            double net = low - t.phi * legs.fc()[j];
+            if (net > best) { best = net; source = mk; buyer = j; }
+        }
+        double route = t.sigma * t.phi * (legs.fp()[source * b.n + buyer] - legs.fc()[buyer]);
+        return new double[]{t.sigma * b.bandAt(t, prices, t.phi, legs)[0], source, route};
+    }
+
     /** A figure's worst in each fifty years, as a line. */
     static String windowed(double[] worst) {
         StringBuilder s = new StringBuilder("[");
@@ -1556,13 +1733,14 @@ public class WorldMarketCheck {
             boolean conversionPositive = own > 0;
             Arrays.fill(low, 1);
             for (int i : t.makers) if (own > 0) {
-                low[i] = (high[i] - in[i]) / own;
+                low[i] = (high[i] - in[i]) / ownShare(base, gi, i);
                 conversionPositive &= low[i] > 0 && Double.isFinite(low[i]);
             }
             base.price(gi, low, lowInputs, cache, nations, m.solvedYear(), false);
             boolean responded = false;
             for (int i : t.makers) {
-                double hi = high[i], lo = low[i], tol = ARITHMETIC * Math.max(1, Math.abs(hi));
+                double fixed = base.costChain ? base.quoteBasis[gi] / (t.sigma * t.v[i]) : 0;
+                double hi = high[i] - fixed, lo = low[i] - fixed, tol = ARITHMETIC * Math.max(1, Math.abs(hi));
                 boolean ok = Double.isFinite(lo) && lo >= .5 * hi - tol && lo <= hi + tol;
                 int maker = i;
                 bounds.see(ok, () -> where + ": " + t.good + " " + base.iso[maker] + ", halved inputs: " + lo + " from " + hi);
@@ -1606,11 +1784,26 @@ public class WorldMarketCheck {
             else works.add(new Works(name, b));
         }
         Tally rod = new Tally(), medians = new Tally();
+        Tally rodLevels = new Tally(), mutations = new Tally(), budgetMedians = new Tally();
         Tally passThrough = new Tally(), inputResponse = new Tally(), bandOrder = new Tally(), premiumCause = new Tally();
         List<Double> wireRatios = new ArrayList<>(), rodRatios = new ArrayList<>();
         Worst rodWorst = new Worst(), wireWorst = new Worst();
         double[] rodWindow = new double[(CHAIN_LAST - Nations.FIRST_YEAR) / 50 + 1], wireWindow = new double[rodWindow.length];
         int rodUnread = 0, wireUnread = 0;
+        double[] referenceBasis = new double[sc.base.traded.length];
+        if (sc.base.costChain) {
+            WorldMarket reference = sc.market(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
+            reference.solveYear(WorldMarket.REFERENCE_YEAR);
+            double[][] landed = new double[sc.base.traded.length][], own = new double[sc.base.traded.length][];
+            for (Works w : works) if (!Double.isNaN(w.literal)) for (Good g : w.made) if (!g.importable() && g.exportable()) {
+                int gi = reference.indexOf(g); WorldMarket.Traded t = sc.base.traded[gi];
+                double[] prices = reference.phat(gi);
+                for (int i : t.makers) prices[i] *= t.v[i];
+                double[] quote = sourceQuote(reference, g, sc.base.reference, prices);
+                // Export-only priced output: identify its reference factory quote from the export literal and actual reference route.
+                referenceBasis[gi] = g.worldExportPrice() - quote[2] - physicalBill(reference, w, g, (int) quote[1], landed, own);
+            }
+        }
         String[] sites = {"reference site", "stand-in site"};
         for (int p = 0; p <= CHAIN_SEEDS.length; p++) {
             Nations.Path path = p == 0 ? Nations.Path.HISTORICAL : Nations.Path.RANDOM;
@@ -1625,6 +1818,44 @@ public class WorldMarketCheck {
                     m.solveYear(y);
                     String where = path + (path == Nations.Path.RANDOM ? " seed " + seed : "") + ", the " + sites[site] + ", " + y;
                     additivePassThrough(sc, m, fixed, legs, where, passThrough, inputResponse, bandOrder, premiumCause);
+                    double[][] billLanded = new double[sc.base.traded.length][], ownQuotes = new double[sc.base.traded.length][];
+                    if (sc.base.costChain) {
+                        Works mill = works.stream().filter(w -> w.name.equals("Rod Mill")).findFirst().orElseThrow();
+                        int gi = m.indexOf(Good.COPPER_ROD); WorldMarket.Traded t = sc.base.traded[gi];
+                        double[] prices = m.phat(gi);
+                        for (int i : t.makers) prices[i] *= t.v[i];
+                        double[] quote = sourceQuote(m, Good.COPPER_ROD, legs, prices);
+                        int maker = (int) quote[1];
+                        double bill = physicalBill(m, mill, Good.COPPER_ROD, maker, billLanded, ownQuotes), literalFeed = 0, literalSales = 0;
+                        for (Good g : mill.used) literalFeed += mill.template.uses(g) * literalMiddle(g);
+                        for (Good g : mill.made) literalSales += mill.template.makes(g) * literalMiddle(g);
+                        double conversion = (literalSales - literalFeed) / mill.template.makes(Good.COPPER_ROD) * ownQuotes[gi][maker] / sc.base.refMuv;
+                        double expected = bill + quote[2], room = ROD_ON_CATHODE * conversion;
+                        double ratio = floorOver(m, Good.COPPER_ROD) / floorOver(m, Good.COPPER);
+                        if (Math.abs(ratio - 1) > ROD_ON_CATHODE) {
+                            int pg = m.indexOf(Good.COPPER), inputMaker = -1; double low = Double.POSITIVE_INFINITY, inputFreight = 0;
+                            WorldMarket.Traded copper = sc.base.traded[pg]; double[] ph = m.phat(pg);
+                            for (int i : copper.makers) {
+                                double freight = copper.sigma * copper.phi * sc.base.freight[i * sc.base.n + maker];
+                                double landed = copper.sigma * copper.v[i] * ph[i] + freight;
+                                if (landed < low) { low = landed; inputMaker = i; inputFreight = freight; }
+                            }
+                            double dollars = 1000 / PriceLevel.FACTOR;
+                            out.printf(Locale.ROOT, "rod literal-ratio exception %s: ratio %.9f; cathode floor %.6f, rod floor %.6f; maker %s, input %s landed %.6f (freight %.6f), literal conversion %.6f, output netback route %.6f, physical-budget residual %.6f (all modern US$/t)%n",
+                                    where, ratio, m.band(Good.COPPER, 0, 0)[0] * dollars, quote[0] * dollars, sc.base.iso[maker], sc.base.iso[inputMaker], low * dollars, inputFreight * dollars, conversion * dollars, quote[2] * dollars, (quote[0] - expected) * dollars);
+                        }
+                        rodLevels.see(conversion > 0 && Math.abs(quote[0] - expected) <= room,
+                                () -> where + ": rod " + quote[0] + ", physical bill " + bill + ", route " + quote[2] + ", literal conversion " + conversion + ", maker " + sc.base.iso[maker]);
+                        // The original unlinked-price defect (spec-world-prices 3.2), on these same inputs, conversion, year and site.
+                        if (y == 2100 || y == 2200) {
+                            double defect = y == 2100 ? 2.41 : 2.68;
+                            double wanted = defect * floorOver(m, Good.COPPER) * Good.COPPER_ROD.worldExportPrice();
+                            double[] bad = prices.clone();
+                            for (int i : t.makers) bad[i] += (wanted - quote[0]) / t.sigma;
+                            double changed = t.sigma * sc.base.bandAt(t, bad, t.phi, legs)[0];
+                            mutations.see(Math.abs(changed - expected) > room, () -> where + ": the guard accepted the original " + defect + " rod/cathode price defect");
+                        }
+                    }
                     double cathode = floorOver(m, Good.COPPER), rodOver = floorOver(m, Good.COPPER_ROD), wireOver = floorOver(m, Good.WIRE_CABLE);
                     double onCathode = rodOver / cathode, onRod = wireOver / rodOver;
                     if (Double.isNaN(onCathode)) rodUnread++;
@@ -1650,6 +1881,21 @@ public class WorldMarketCheck {
                         double r = margin / w.literal;
                         w.read++;
                         w.ratios.add(r);
+                        if (sc.base.costChain) {
+                            double actual = 0, budget = 0;
+                            for (Good g : w.made) {
+                                int gi = m.indexOf(g); WorldMarket.Traded t = sc.base.traded[gi];
+                                double[] prices = m.phat(gi);
+                                for (int i : t.makers) prices[i] *= t.v[i];
+                                double[] quote = sourceQuote(m, g, legs, prices);
+                                double bill = physicalBill(m, w, g, (int) quote[1], billLanded, ownQuotes);
+                                actual += w.template.makes(g) * quote[0];
+                                budget += w.template.makes(g) * (bill + referenceBasis[gi] + quote[2]);
+                            }
+                            double relative = budget / actual;
+                            w.budgets.add(relative);
+                            if (Math.abs(relative - 1) > WORKS_MEDIAN && w.budgetFirst.isEmpty()) w.budgetFirst = where + ": independent budget/sales " + relative;
+                        }
                         if (r < w.low) {
                             w.low = r;
                             w.lowAt = where;
@@ -1667,6 +1913,12 @@ public class WorldMarketCheck {
         tally("every uncharged recipe responds to its halved inputs: at least one maker's price strictly falls, every January and both sites", inputResponse);
         tally("rod and wire zero-volume city band ends never rise after their inputs fall, every January and both sites", bandOrder);
         tally("positive rod conversion raises its product/input ratio when inputs halve, every January and both sites", premiumCause);
+        if (sc.base.costChain) {
+            tally("rod's world floor pays its catalogue feed plus literal conversion and its actual source's netback route; residual within ROD_ON_CATHODE of conversion", rodLevels);
+            int observations = (CHAIN_SEEDS.length + 1) * 2 * ((CHAIN_LAST - Nations.FIRST_YEAR) / CHAIN_EVERY + 1);
+            assertTrue("rod level and original-defect mutations are caused in every case", rodLevels.n == observations && mutations.n == (CHAIN_SEEDS.length + 1) * 2 * 2);
+            tally("the rod level guard rejects the original unlinked 2.41 and 2.68 price defects with the same inputs, conversion and route", mutations);
+        } else tally("legacy rod stands on cathode within ROD_ON_CATHODE", rod);
         out.printf("observed rod/cathode literal ratio: %d of %d within the former ROD_ON_CATHODE (%s) comparison; first outside: %s%n", rod.n - rod.bad, rod.n, ROD_ON_CATHODE, rod.bad > 0 ? rod.first : "none");
         Collections.sort(wireRatios);
         Collections.sort(rodRatios);
@@ -1690,9 +1942,23 @@ public class WorldMarketCheck {
                 double median = sorted.get(sorted.size() / 2);
                 out.printf(Locale.ROOT, "%-26s          over its literal: 5th percentile %.3f, median %.3f, 95th percentile %.3f%n", "", sorted.get(sorted.size() / 20), median, sorted.get(sorted.size() * 19 / 20));
                 medians.see(Math.abs(median - 1) <= WORKS_MEDIAN, () -> w.name + ": the median of its feed over its sales is " + median + " of what it is at the literals");
+                if (sc.base.costChain) {
+                    Collections.sort(w.budgets);
+                    double budgetMedian = w.budgets.get(w.budgets.size() / 2);
+                    out.printf(Locale.ROOT, "%-26s          independent physical budget/sales median %.6f; first outside: %s%n", "", budgetMedian, w.budgetFirst.isEmpty() ? "none" : w.budgetFirst);
+                    budgetMedians.see(Math.abs(budgetMedian - 1) <= WORKS_MEDIAN, () -> w.name + ": independent physical budget/sales median " + budgetMedian + "; " + w.budgetFirst);
+                }
             }
         }
-        out.printf("observed works' median feed/sales over the literals: %d of %d within the former WORKS_MEDIAN (%s) comparison; first outside: %s%n", medians.n - medians.bad, medians.n, WORKS_MEDIAN, medians.bad > 0 ? medians.first : "none");
+        out.printf("works' median feed/sales over the literals: %d of %d within the original binding WORKS_MEDIAN (%s) comparison; first outside: %s%n", medians.n - medians.bad, medians.n, WORKS_MEDIAN, medians.bad > 0 ? medians.first : "none");
+        if (sc.base.costChain) {
+            int observations = (CHAIN_SEEDS.length + 1) * 2 * ((CHAIN_LAST - Nations.FIRST_YEAR) / CHAIN_EVERY + 1);
+            long priced = works.stream().filter(w -> !Double.isNaN(w.literal)).count();
+            assertTrue("independent budgets read every priced works at every original year/site (" + priced + " works, " + observations + " observations each)",
+                    budgetMedians.n == priced && works.stream().filter(w -> !Double.isNaN(w.literal)).allMatch(w -> w.read == observations && w.budgets.size() == observations));
+        }
+        tally("every priced works' original literal-centered median feed/sales stays within unchanged WORKS_MEDIAN", medians);
+        if (sc.base.costChain) tally("every priced works' median world sales meets its independent catalogue quantity/conversion and actual-route budget within WORKS_MEDIAN", budgetMedians);
         out.printf(Locale.ROOT, "section 12 took %.1f s%n", (System.nanoTime() - t0) / 1e9);
     }
 

@@ -3,7 +3,7 @@
 `ham/citybuildersim/WorldDataCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
 > The nations' world file's reader (batch WN0; the project's spec-nations.md
-> 3.3): WorldData's reading of world-1.bin held to tools/world/worldread.py
+> 3.3): WorldData's reading of world-2.bin held to tools/world/worldread.py
 > figure for figure, and the file's own promises held to the file: its sums
 > close, its freight table keeps the triangle rule, its base year is the
 > smooth equilibrium its prefs say, its borders own every cell of land.
@@ -15,15 +15,15 @@
 > independently; the file against the rules FORMAT.txt states of it, which the
 > pipeline could break without the reader noticing.
 > 
-> THE DATA. The full world-1.bin is not in the repository; it is the asset of
-> the GitHub release world-1, which tools/earth/get-earth.bat fetches into
-> data/ with "world-1" as its second argument (WorldData.DATA_FILE). This runs
+> THE DATA. The full world-2.bin is not in the repository; it is the asset of
+> the GitHub release world-2, which tools/earth/get-earth.bat fetches into
+> data/ with "world-2" as its second argument (WorldData.DATA_FILE). This runs
 > on a fixture cut from it by tools/world/fixture.py - twelve nations
 > renumbered 1..12 and the Rotterdam window's owner tiles - a resource beside
 > the classes (world/world-1-fixture.bin), with what worldread.py read from it
 > and from the full file beside it (world/world-1-fixture.expect). The full
 > file's sections run when it is named, -Dcbs.world=<path> (WorldData.locate()),
-> or lies at data/world-1.bin, and say so in one line when it is not.
+> or lies at data/world-2.bin, and say so in one line when it is not.
 > 
 > What this has to prove:
 >   1. THE FILE: the fixture opens; its layers are FORMAT.txt's, in order; its
@@ -88,7 +88,7 @@
 | line | constant | value | says |
 |---:|---|---|---|
 | 84 | `WorldDataCheck.EXPECT` | `"world/world-1-fixture.expect"` | The fixture's expected figures, beside the classes (the fixture itself is WorldData.FIXTURE). |
-| 87 | `WorldDataCheck.FIXTURE_NAME` | `"world-1-fixture", FULL_NAME = "world-1"` | A fixture's meta name row, and the full file's. |
+| 87 | `WorldDataCheck.FIXTURE_NAME` | `"world-2-fixture", FULL_NAME = "world-2"` | A fixture's meta name row, and the full file's. |
 | 90 | `WorldDataCheck.SUM_TOL` | `1e-9` | A sum, a make or a use, agrees with the flows it is the sum of within this share of it (FORMAT.txt, trade: 1e-9). |
 | 93 | `WorldDataCheck.TRIANGLE_SLACK` | `1e-9` | The triangle rule holds within this share of the dearer side (floating point adds the same route in a different order). |
 | 96 | `WorldDataCheck.TABLE_TOL` | `1e-9` | The freight table is symmetric, and is its edges' closure, within this share of the figure. |
@@ -136,7 +136,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 81 | 1371 | **type** `public class WorldDataCheck` | The nations' world file's reader (batch WN0; the project's spec-nations.md 3.3): WorldData's reading of world-1.bin held to tools/world/worldread.py figure for figure, and the file's own promises held to the file: its... |
+| 81 | 1371 | **type** `public class WorldDataCheck` | The nations' world file's reader (batch WN0; the project's spec-nations.md 3.3): WorldData's reading of world-2.bin held to tools/world/worldread.py figure for figure, and the file's own promises held to the file: its... |
 | 201 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 207 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
 | 211 | 7 | `void see(boolean ok, String what)` _(in WorldDataCheck.Tally)_ |  |

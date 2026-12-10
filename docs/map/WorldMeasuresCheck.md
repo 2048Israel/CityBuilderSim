@@ -17,7 +17,7 @@
 > the place and key; the real file has none, and for each kind a copy of the
 > real JSON changed in one place has exactly that one.
 > 
-> THE DATA. world-2025.json in the resources, always. The full world-1.bin
+> THE DATA. world-2025.json in the resources, always. The full world-2.bin
 > (-Dcbs.world=<path>, WorldData.locate()) is not in the repository; where it
 > is named, section 2 also holds the file to every one of its nations, and a
 > line says when it is not.
@@ -26,11 +26,11 @@
 >   1. THE FILE: it loads; its name, year and window; under 1 MB; 70 measures
 >      with unique keys in ten groups; 13 for city regions, 4 only the player's
 >      cities rank, 10 on Your world; problems() of the real file is empty.
->   2. EVERY NATION OF world-1.bin IS THERE ONCE: 196 nations in ISO3 order,
+>   2. EVERY NATION OF world-2.bin IS THERE ONCE: 196 nations in ISO3 order,
 >      no region with a nation's id, the fixture's twelve, and on the full file
 >      every nation it has, with its name, and none it lacks.
 >   3. A MISSING FIGURE IS ABSENT, NEVER 0: Taiwan carries no WDI figure but
->      world-1's; no place has a figure of a measure nothing publishes or only
+>      world-2's; no place has a figure of a measure nothing publishes or only
 >      the player's cities rank; a region has only city-region measures; every
 >      value is finite, and a measure that cannot be 0 is over it.
 >   4. EVERY MARK AND SOURCE RESOLVES, AND EVERY SOURCE NAMES ITS LICENCE: marks
@@ -68,7 +68,7 @@
 | line | constant | value | says |
 |---:|---|---|---|
 | 75 | `WorldMeasuresCheck.out` | `System.out` | Where the harness prints: the console. |
-| 78 | `WorldMeasuresCheck.NATIONS` | `196` | The nations of world-1.bin (the 193 UN members, Taiwan, Hong Kong and Macau). |
+| 78 | `WorldMeasuresCheck.NATIONS` | `196` | The nations of world-2.bin (the 193 UN members, Taiwan, Hong Kong and Macau). |
 | 81 | `WorldMeasuresCheck.MAX_BYTES` | `1_000_000` | The most the file may weigh: it is a resource inside the jar, and it is read whole. |
 | 84 | `WorldMeasuresCheck.CPI_U_2015` | `237.017` | The CPI-U's annual average of 2015, all urban consumers, US city average, all items, not seasonally adjusted (BLS series CUUR0000SA0). |
 | 87 | `WorldMeasuresCheck.CPI_U_2025` | `321.943` | The CPI-U's annual average of 2025 (BLS series CUUR0000SA0). |
@@ -157,7 +157,7 @@
 | 344 | 26 | `public static void main(String[] args) throws Exception` |  |
 | 372 | 35 | `static void theFile(WorldMeasures w, byte[] bytes, List<String> real)` | 1. |
 | 409 | 26 | `static void theNations(WorldMeasures w) throws Exception` | 2. |
-| 437 | 19 | `static void presence(WorldMeasures w, String of, WorldData data, boolean full)` | Every nation of a world-1 file is in the measures file once, with its name; for the full file, none is there that the file lacks. |
+| 437 | 19 | `static void presence(WorldMeasures w, String of, WorldData data, boolean full)` | Every nation of a world-2 file is in the measures file once, with its name; for the full file, none is there that the file lacks. |
 | 458 | 34 | `static void theMissing(WorldMeasures w, String json, List<String> real)` | 3. |
 | 494 | 41 | `static void theMarksAndSources(WorldMeasures w, String json, List<String> real)` | 4. |
 | 537 | 19 | `static void theShares(WorldMeasures w, String json, List<String> real)` | 5. |
