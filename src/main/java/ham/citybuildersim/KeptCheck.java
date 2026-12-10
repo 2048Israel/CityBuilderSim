@@ -2373,6 +2373,7 @@ public class KeptCheck {
     /** Native laptop pictures of the two requested pages, one scratch city and one JVM per revision. */
     static void kan1Pictures(String revision) throws Exception {
         Game g = fx(() -> LongPlaytest.probeTodayCity(GameFiles.scratch("kan1-pictures"), null));
+        fx(() -> { month(g); return null; }); // Real spending accounts before choosing a reading place.
         Path directory = Path.of(System.getProperty("user.home"), "Documents", "Civic Ledger", "trailer-pictures", "KAN1", revision);
         for (boolean government : new boolean[]{true, false}) {
             for (double place : new double[]{.5, 1}) {
@@ -2392,16 +2393,19 @@ public class KeptCheck {
                     bench.passes();
                     var scroll = bench.shownScroller();
                     var oldScene = scroll.getScene();
-                    var root = oldScene.getRoot();
+                    javafx.scene.Parent root = oldScene.getRoot();
                     oldScene.setRoot(new javafx.scene.Group());
                     var scene = new javafx.scene.Scene(root, 1456, 900);
                     scene.getStylesheets().setAll(oldScene.getStylesheets());
                     footSettle(root);
+                    if (farthest(scroll) <= 0) root = footTravel(scroll, 120);
                     if (farthest(scroll) <= 0) throw new IllegalStateException("KAN1 picture page must scroll");
                     scroll.setVvalue(place);
                     footSettle(root);
                     String name = (government ? "spending" : "lending") + (place == 1 ? "-foot" : "-middle");
                     int month = g.getMonth();
+                    System.out.println("KAN1 picture geometry " + name + ": scene " + scroll.getScene().getWidth() + "x" + scroll.getScene().getHeight()
+                            + ", content " + scroll.getContent().getLayoutBounds().getHeight() + ", viewport " + scroll.getViewportBounds().getHeight());
                     kan1Picture(scroll.getScene(), directory.resolve(name + "-1-month-" + month + ".png"));
                     KeptScrollReading reading = KeptScrollReading.take(scroll);
                     month(g);

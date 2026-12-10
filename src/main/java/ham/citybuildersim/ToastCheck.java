@@ -46,8 +46,9 @@ import java.util.regex.Pattern;
  *   3. THE PIXEL OFFSET IS KEPT. A page scrolled to a third and to two thirds of the way down, and to the top,
  *      is at the same pixel offset (within a pixel) after a toast comes, after a second and a third come, and
  *      after each of them goes; and the window is told the fraction the page ends at, which is what it
- *      restores the player's place from after a rebuild. A page at its foot follows its foot (FrameCheck 13
- *      holds the place to a tenth of a pixel, in the window's own page).
+ *      restores the player's place from after a rebuild. A page at its foot follows the toast's temporary
+ *      padding delta for clearance; ordinary monthly content instead anchors its words (KAN1). FrameCheck 13
+ *      holds the place to a tenth of a pixel, in the window's own page.
  *   4. IT IS GIVEN BACK. When the last toast goes the page's padding is its own again and the page is as
  *      tall as it was; with two of three gone the padding is that of the one left.
  *   5. A STACK THAT IS NOT ON SHOW GIVES NOTHING. Hidden (a game menu) or taken out of the window (cinematic

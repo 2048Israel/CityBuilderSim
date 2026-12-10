@@ -23,8 +23,29 @@ public final class KeptAnchorBench {
         fixture(results, .5, false, true, false);
         fixture(results, 1, true, false, true);
         duplicateArrives(results);
+        clearanceDuringMonth(results);
         Kept.Places.letGo();
         return results;
+    }
+
+    private static void clearanceDuringMonth(List<Result> results) {
+        VBox content = new VBox();
+        for (int i = 0; i < 24; i++) content.getChildren().add(row("Clearance row " + i));
+        ScrollPane pane = new ScrollPane(content);
+        StackPane root = new StackPane(pane);
+        new Scene(root, 400, 160);
+        settle(root);
+        pane.setVvalue(1);
+        settle(root);
+        double before = px(pane);
+        Kept.Places hold = Kept.Places.of(pane, null);
+        content.getChildren().add(row("Month adds below the anchor"));
+        hold.hold(pane.getScene());
+        Kept.Places.clearance(pane, ROW, () -> content.setPadding(new javafx.geometry.Insets(0, 0, ROW, 0)));
+        settle(root);
+        results.add(new Result("pending month anchors content and follows only toast clearance", Math.abs(px(pane) - before - ROW) < .5
+                && Math.abs(Kept.Places.run(pane) - before - 2 * ROW) < .5));
+        Kept.Places.letGo();
     }
 
     private static void duplicateArrives(List<Result> results) {

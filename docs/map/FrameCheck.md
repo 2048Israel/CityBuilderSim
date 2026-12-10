@@ -1,4 +1,4 @@
-# FrameCheck.java - 1,016 lines · 21 methods · 18 constants · harnesses
+# FrameCheck.java - 1,021 lines · 21 methods · 18 constants · harnesses
 
 `ham/citybuildersim/FrameCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
 
@@ -55,16 +55,16 @@
 >      its own page alone, not on a page opened in the same turn before it ran; and another city forgets the last
 >      one's scrolls.
 > 
->  13. A MONTH KEEPS THE PAGE'S PLACE IN PIXELS (F3, mended in UX2 at the orchestrator's word, 2026-11-29): People a part
->      down, a month that makes its page taller, then one that makes it shorter, and a month that makes its window
->      shorter, then one that gives it back, leave the place where it was to half a pixel; a scroll the player makes
->      between months stays theirs; a page at its foot stays at its foot as it grows, and one at its top at its top.
+>  13. A MONTH KEEPS THE WORDS IN VIEW (KAN1, restating F3/UX2): People a part down, a month that makes its page taller
+>      or shorter, and one that changes its window, hold the visible anchor to half a pixel, clamped to available travel.
+>      A page at its foot uses the same law; growth below its anchor does not pull the words away. The top stays the top.
+>      A scroll the player makes between months stays theirs.
 >      The same holds when the month's change lands a frame after its draw, the window and the foot (the second dry
 >      run: a toast has the page give its corner up after that frame, the vehicles build page on the gate box).
 >      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
 > ... (17 more lines in the source)
 
-**Uses:** [FrameBench](FrameBench.md) (60), [GamePrefs](GamePrefs.md) (52), [Alerts](Alerts.md) (22), [Game](Game.md) (7), [GameFiles](GameFiles.md) (5), [AlertsCheck](AlertsCheck.md) (3), [FinancesBench](FinancesBench.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (60), [GamePrefs](GamePrefs.md) (52), [Alerts](Alerts.md) (22), [Game](Game.md) (7), [KeptScrollReading](KeptScrollReading.md) (6), [GameFiles](GameFiles.md) (5), [AlertsCheck](AlertsCheck.md) (3), [FinancesBench](FinancesBench.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
 
 **Used by (1):** [MapHooksCheck](MapHooksCheck.md)
 
@@ -87,9 +87,9 @@
 | 143 | `FrameCheck.TOAST_STEP` | `2.125` | How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. |
 | 146 | `FrameCheck.TOAST_PX` | `0.1` | How far a toast may leave the place from where it was (px): the hold puts the pixel back, and the skin's own step is off by up to 0.8. |
 | 149 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
-| 846 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
-| 849 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
-| 852 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Ki...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
+| 851 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
+| 854 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
+| 857 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Ki...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
 
 ## Fields (state)
 
@@ -102,27 +102,27 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 91 | 926 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
+| 91 | 931 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
 | 96 | 4 | `static void check(String label, boolean ok)` |  |
 | 101 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 151 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 173 | 10 | `static void footFollows(FrameBench b, String what, double[] f0, Object[] words, double[] f1) throws Exception` | GSS1: a page at its foot that a month grows FOOT_GROW_PX under: the place follows what grew under the words at the window's top and holds against what grew above them (Kept.Places, "THE FOOT IS A PIXEL TOO"; KeptCheck... |
-| 185 | 9 | `static void month(FrameBench b) throws Exception` | A month played, its report to the console kept out of the check's. |
-| 196 | 5 | `static boolean within(double[] a, double[] b, double by)` | Two boxes the same to this much (px) in each of their four numbers. |
-| 202 | 1 | `static boolean near(double a, double b, double by)` |  |
-| 204 | 3 | `static String box(double[] b)` |  |
-| 208 | 5 | `static boolean same(double[] a, double[] b)` |  |
-| 215 | 82 | `static void consolePreferences(Game city) throws Exception` | The console is a way to read the city, never something the city saves (UX14). |
-| 302 | 31 | `static void economyPath(FrameBench b) throws Exception` | UX20 (H-K2): Sectors' The economy on the path line. |
-| 334 | 510 | `static void run() throws Exception` |  |
-| 855 | 3 | `static List<String> kinds(List<String> marks)` |  |
-| 859 | 126 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
-| 987 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
-| 987 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
-| 989 | 9 | `static void quietly(Step step) throws Exception` |  |
-| 999 | 1 | `static String px(double[] at)` |  |
-| 1002 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
-| 1011 | 1 | `static String at(double[] at)` |  |
-| 1013 | 1 | `static String run(double[] at)` |  |
-| 1015 | 1 | `static String view(double[] at)` |  |
+| 172 | 10 | `static void footFollows(FrameBench b, String what, double[] f0, Object[] words, double[] f1) throws Exception` | KAN1: a page at its foot holds the words in view while a month adds FOOT_GROW_PX below them. |
+| 184 | 9 | `static void month(FrameBench b) throws Exception` | A month played, its report to the console kept out of the check's. |
+| 195 | 5 | `static boolean within(double[] a, double[] b, double by)` | Two boxes the same to this much (px) in each of their four numbers. |
+| 201 | 1 | `static boolean near(double a, double b, double by)` |  |
+| 203 | 3 | `static String box(double[] b)` |  |
+| 207 | 5 | `static boolean same(double[] a, double[] b)` |  |
+| 214 | 82 | `static void consolePreferences(Game city) throws Exception` | The console is a way to read the city, never something the city saves (UX14). |
+| 301 | 31 | `static void economyPath(FrameBench b) throws Exception` | UX20 (H-K2): Sectors' The economy on the path line. |
+| 333 | 516 | `static void run() throws Exception` |  |
+| 860 | 3 | `static List<String> kinds(List<String> marks)` |  |
+| 864 | 126 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
+| 992 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
+| 992 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
+| 994 | 9 | `static void quietly(Step step) throws Exception` |  |
+| 1004 | 1 | `static String px(double[] at)` |  |
+| 1007 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
+| 1016 | 1 | `static String at(double[] at)` |  |
+| 1018 | 1 | `static String run(double[] at)` |  |
+| 1020 | 1 | `static String view(double[] at)` |  |
 
