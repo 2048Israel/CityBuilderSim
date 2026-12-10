@@ -189,6 +189,138 @@ Main3: population 6,719,648, rate/parity .6999844; trade +65.3935%, income
 Thus every matched baseline is green; residual prototype findings can be
 compared with their own seed rather than assigned to a different city.
 
+## Main moved while the study ran
+
+Fetched and merged `origin/main` again at 07:25, including LP4's
+`1c938305f` (0.9.311), merge `07d1620bf`. ★ Keep every experiment on the
+same recorded 0.9.310 source and hashed inputs instead of mixing releases
+within a comparison. The publication branch includes shipped main; the
+scratch checkouts remain at their controlled source base. XC1's actual
+implementation must revalidate on its own build-time main. This study
+changes no game source relative to the main it publishes onto.
+
+## Historical pull seed 3 and uncapped level seed 1
+
+Both passed every unchanged check, exit 0, through 2,405, with every audit
+and reload matching. Pull3 took 1,905.4 seconds, PW8 median 1.62%; level1
+took 2,215.2 seconds, median 2.45%. Neither had a numerical-rate-guard
+finding; pull3's ±4 guard bound zero times.
+
+At 2,400 pull3: population 1,943,893 (28.9285% of main3), rate/parity
+.3101096; last-year trade +37.8191%, income −10.0328%, financial −1.8843%,
+overall +25.9020% of GDP; treasury 2.2245 years. Population grew from
+106,439 at 1,200 to 427,406 at 1,800 and its peak at 2,400.
+
+Level1: population 4,212,568 (98.8849% of main1), rate/parity .9668979;
+trade +11.7009%, income −15.3209%, financial −8.8831%, overall −12.5031%;
+treasury .4710 years. Its population grows from 110,255 at 1,200 through
+1,014,827 at 1,800 to its peak at 2,400. Its reached pressure ranges from
+−2.08899 to +.49412; it has no ±4 balance clamp. The final currency is
+slightly weaker than main1's, consistent with the changed overall flow.
+The three remaining cases are level2, level3 and the unscheduled pull2;
+the first lane to become free takes that last pull.
+
+## Final cases and admission conditions
+
+All twelve currency cases reached the requested horizon. **Every money,
+household, goods/utility and reload identity passed in every case.** Nine
+complete harness verdicts are green. The three original findings remain:
+
+| case | exact finding | owner/status |
+|---|---|---|
+| pull0 | PW8 median household-power share 5.93%, outside 1–4% | rejected historical treatment; kept red |
+| level2 | same PW8 median, 5.31%; no year over 8.714% | actual cost/basket context unresolved; PWP1 with HDY1 |
+| level3 | a building on the map moved, m1802: 77/17,797 boxes in district (−4,3), including 43 Houses, 8 Convenience Stores, 4 Low-Rise Apartments and 1 Large Childcare Centre | existing packed-map stability class, RIM1 |
+
+Level2, exit 4: 1,719,419 people, rate/parity 1.0328716 at 2,400;
+last-year trade +51.1613%, income −15.4423%, financial −12.9902%, overall
++22.7289% of GDP; treasury 1.0306 years. It is 33.5654% of main2, a material
+growth lag. Yet it grows 55,905→290,172→1,719,419 at 1,200/1,800/2,400,
+ending at its population peak. Its largest earlier drawdown is 12.7694%
+(2,459 at 86 to 2,145 at 107). Raw target crosses the former ±.20 in 283
+months, range −2.76593 to +.49849; reached −2.06408 to +.49312. No numeric
+rate-guard finding. The power red is neither waived nor called noise.
+
+Level3, exit 4 solely for the RIM1 class: 6,240,540 people (92.8700% of
+main3), rate/parity .6155098. Trade +69.1939%, income −13.0786%, financial
+−4.2277%, overall +51.8876%; treasury 1.0567 years. Target crosses the old
+bound in 236 months, reached −2.04045 to +.27895. PW8 median 2.29%, green.
+This layout finding cannot be mended by changing an FX coefficient or
+relaxing standing-box stability; its source area is unchanged by the prototype.
+
+Pull2, exit 0 through 2,405 in 2,090.6 seconds: 652,677 people at 2,400,
+rate/parity .4947430, trade +35.7582%, income −6.0029%, financial +2.4661%,
+overall +32.2214%; treasury 2.0095 years. It is 12.7411% of main2, but grows
+43,106→144,631→652,677 at 1,200/1,800/2,400, its peak. The ±4 guard never
+binds. PW8 median 2.03%, every original check green. Runner 28804 started
+in freed lane `one` at 57.21% committed; the seed-3 runner finished too.
+
+★ Recommend only the direct unclamped level, without a new response curve
+or slower/stronger accumulation. Do **not** call it unconditionally
+ship-admitted: PWP1/HDY1 must settle the power context, and RIM1 owns the
+map class. These are existing queued owners, not new duplicate rows. The
+implementation brief is concrete about those admission conditions and
+requires fresh validation on its build-time main. No decision waits on
+Jerus and no check weakening was requested or performed.
+
+## Power control and the corrected source reading
+
+The helper corrected its early wording: the log's Diesel label is the
+dearest plant that actually generated, not the tariff setter. The tariff
+is annual kWh-weighted actual service cost, including both wires and
+used/useful capital and repairs. No duplicate charge was demonstrated;
+tariff divided by kept cost is not a valid independent ordinary-price
+control. Do not qualify a city solely by that label or markup.
+
+The separate scratch `HomePowerCheck` retains all 159 original assertions
+and adds nine matched coal/diesel controls; **168/168 passed, batch-check
+exit 0**. Both serve 100 MW mean / 187.519730 MW peak-plus-reserve demand,
+full staffing, common wires/free 10 MW, their own fuel quotes and independent
+catalog capital/repairs sums. At EIA's 899.25 kWh/home/month and the archived
+BLS 2023 US$77,280 annual CU budget, model-CPI adjusted to 2025:
+
+| fleet | tariff US$/kWh | bill/home/month | share of common US$6,804.395508 budget |
+|---|---:|---:|---:|
+| coal | .172469481 | 155.093181 | 2.27931% |
+| diesel | .300119599 | 269.882550 | 3.96630% |
+
+This positively proves higher diesel cost/bill/burden and holds billing,
+settlement and saved-tariff equalities. The existing live-town cash,
+utility receipts, conservation and reload assertions also ran. The pair
+is a dispatch/billing control, not dynamically matched cities; the BLS
+budget is broader than the played city's endogenous consumption. It does
+**not** reproduce >4%, validate 5.31%, or remove level2's red. DOE rural
+Alaska full-cost/subsidy evidence supports investigating context, not an
+automatic exception. Sources and caveats are in the study.
+
+The tested helper payload is embedded in `xc1.py` as `power-control`, with
+no extra tracked non-Markdown file. Full control log:
+`target/xc1-power-control.txt`; the measured extract is appended to
+`docs/studies/wealth/out/xc1.txt`. An integrated CLI replay validates that
+entry point after embedding; it retains every original assertion.
+
+## Publication checks
+
+The branch changes no game source relative to the publication main.
+`tools/pick.sh origin/main HEAD` reported NONE and "review not needed — no
+money, saves or threading in the diff". This is the study, not XC1's model
+change: no ensemble, box run or kept gate dry run is owed. The twelve
+currency runs and power control were laptop-only; the later dual-lane
+authorization and all fresh admission readings are recorded above.
+Final `./batch-check.sh --fast`: exit 0, compile OK, maps regenerated,
+Stale zero firm findings. The guarded final wrapper PID was 38084,
+started at 47.97% committed. The integrated `power-control` CLI replay
+also returned exit 0 (runner PID 39460, started at 55.97%): same 168 checks
+and unchanged fixture payload, verified byte-for-byte as a Python literal
+against the tested helper payload. Python compilation, CLI help and the
+explicit UTF-8/LF `report --output` path pass. There are no prototype
+assertion waivers. Final pick result follows before the ship handoff.
+
+For the publisher: retain the existing XC1 id; its build brief is now
+`docs/studies/spec-xc1.md#xc1s-implementation-brief`, also linked from its
+existing spec-wealth entry. Its stated admission owners are PWP1/HDY1 and
+RIM1. No new Queued rows are introduced; no row belongs after `### UI`.
+
 ## For the manual
 
 This study changes no player behaviour. XC1's proposed implementation should
