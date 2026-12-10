@@ -34,7 +34,7 @@ import java.util.function.Consumer;
  * the place and key; the real file has none, and for each kind a copy of the
  * real JSON changed in one place has exactly that one.
  *
- * THE DATA. world-2025.json in the resources, always. The full world-1.bin
+ * THE DATA. world-2025.json in the resources, always. The full world-2.bin
  * (-Dcbs.world=<path>, WorldData.locate()) is not in the repository; where it
  * is named, section 2 also holds the file to every one of its nations, and a
  * line says when it is not.
@@ -43,11 +43,11 @@ import java.util.function.Consumer;
  *   1. THE FILE: it loads; its name, year and window; under 1 MB; 70 measures
  *      with unique keys in ten groups; 13 for city regions, 4 only the player's
  *      cities rank, 10 on Your world; problems() of the real file is empty.
- *   2. EVERY NATION OF world-1.bin IS THERE ONCE: 196 nations in ISO3 order,
+ *   2. EVERY NATION OF world-2.bin IS THERE ONCE: 196 nations in ISO3 order,
  *      no region with a nation's id, the fixture's twelve, and on the full file
  *      every nation it has, with its name, and none it lacks.
  *   3. A MISSING FIGURE IS ABSENT, NEVER 0: Taiwan carries no WDI figure but
- *      world-1's; no place has a figure of a measure nothing publishes or only
+ *      world-2's; no place has a figure of a measure nothing publishes or only
  *      the player's cities rank; a region has only city-region measures; every
  *      value is finite, and a measure that cannot be 0 is over it.
  *   4. EVERY MARK AND SOURCE RESOLVES, AND EVERY SOURCE NAMES ITS LICENCE: marks
@@ -74,7 +74,7 @@ public class WorldMeasuresCheck {
     /** Where the harness prints: the console. */
     static final PrintStream out = System.out;
 
-    /** The nations of world-1.bin (the 193 UN members, Taiwan, Hong Kong and Macau). */
+    /** The nations of world-2.bin (the 193 UN members, Taiwan, Hong Kong and Macau). */
     static final int NATIONS = 196;
 
     /** The most the file may weigh: it is a resource inside the jar, and it is read whole. */
@@ -405,9 +405,9 @@ public class WorldMeasuresCheck {
         for (int i = 0; i < Math.min(5, real.size()); i++) out.println("      " + real.get(i));
     }
 
-    /** 2. Every nation of world-1.bin is there once, with its name. */
+    /** 2. Every nation of world-2.bin is there once, with its name. */
     static void theNations(WorldMeasures w) throws Exception {
-        out.println("--- 2. every nation of world-1.bin is present once ---");
+        out.println("--- 2. every nation of world-2.bin is present once ---");
         List<WorldMeasures.Place> nations = w.nations();
         List<String> ids = nations.stream().map(WorldMeasures.Place::id).toList();
         check("there are " + NATIONS + " nation places (" + nations.size() + ")", nations.size() == NATIONS);
@@ -424,7 +424,7 @@ public class WorldMeasuresCheck {
         if (named != null && !named.isBlank() && !Files.isRegularFile(full)) {
             check("the file -D" + WorldData.PROPERTY + " names is there (" + named + ")", false);
         } else if (full == null) {
-            out.println("world-1.bin not named (-D" + WorldData.PROPERTY + "=<path>) nor at " + WorldData.DATA_FILE + ": the full file's nations were not compared");
+            out.println("world-2.bin not named (-D" + WorldData.PROPERTY + "=<path>) nor at " + WorldData.DATA_FILE + ": the full file's nations were not compared");
         } else {
             out.println("reading " + full.toAbsolutePath());
             try (WorldData data = WorldData.open(full)) {
@@ -433,7 +433,7 @@ public class WorldMeasuresCheck {
         }
     }
 
-    /** Every nation of a world-1 file is in the measures file once, with its name; for the full file, none is there that the file lacks. */
+    /** Every nation of a world-2 file is in the measures file once, with its name; for the full file, none is there that the file lacks. */
     static void presence(WorldMeasures w, String of, WorldData data, boolean full) {
         List<String> bad = new ArrayList<>();
         int counted = 0;
@@ -445,12 +445,12 @@ public class WorldMeasuresCheck {
             long times = w.nations().stream().filter(p -> p.id().equals(n.iso3())).count();
             WorldMeasures.Place p = w.place(n.iso3());
             if (times != 1) bad.add(n.iso3() + " is there " + times + " times");
-            else if (!n.name().equals(p.name())) bad.add(n.iso3() + " is " + p.name() + ", world-1's " + n.name());
+            else if (!n.name().equals(p.name())) bad.add(n.iso3() + " is " + p.name() + ", world-2's " + n.name());
         }
-        all(of + " nations are each there once with world-1's name", counted, bad);
+        all(of + " nations are each there once with world-2's name", counted, bad);
         if (full) {
             List<String> extra = w.nations().stream().map(WorldMeasures.Place::id).filter(id -> !theirs.contains(id)).toList();
-            check("and none is there that world-1.bin lacks (" + extra.size() + " extra, " + theirs.size() + " in the file)", extra.isEmpty() && theirs.size() == w.nations().size());
+            check("and none is there that world-2.bin lacks (" + extra.size() + " extra, " + theirs.size() + " in the file)", extra.isEmpty() && theirs.size() == w.nations().size());
         }
     }
 
@@ -460,11 +460,11 @@ public class WorldMeasuresCheck {
         WorldMeasures.Place twn = w.place("TWN");
         check("Taiwan (the WDI does not cover it) is a nation place and carries no figure from the WDI",
                 twn != null && twn.kind() == WorldMeasures.Kind.NATION && twn.figures().values().stream().noneMatch(f -> "wdi".equals(f.source())));
-        boolean world1 = twn != null;
+        boolean fromWorld = twn != null;
         for (String key : List.of("gdp", "gdp.k", "gdp.ppp", "gdp_pp", "gdp_pp.k", "gdp_pp.ppp", "people")) {
-            world1 &= twn != null && twn.figure(key) != null && "world-1".equals(twn.figure(key).source());
+            fromWorld &= twn != null && twn.figure(key) != null && "world-2".equals(twn.figure(key).source());
         }
-        check("but its GDP (each money), its GDP per person (each) and its people are there, from world-1", world1);
+        check("but its GDP (each money), its GDP per person (each) and its people are there, from world-2", fromWorld);
         check("its PPP figures are its market ones (rule ppp-market)", twn != null && twn.figure("gdp.ppp") != null && twn.figure("gdp_pp.ppp") != null
                 && "ppp-market".equals(twn.figure("gdp.ppp").rule()) && "ppp-market".equals(twn.figure("gdp_pp.ppp").rule()));
 
@@ -508,7 +508,7 @@ public class WorldMeasuresCheck {
 
         caught("doctored: a figure of source imf is caught", doctored(json, r -> figureOf(r, DOCTORED_NATION, "gdp").set(3, new JsonPrimitive("imf"))), DOCTORED_NATION + " gdp", "imf", P_SOURCE);
         caught("doctored: a mark 1 figure with its rule removed is caught", doctored(json, r -> figureOf(r, "TWN", "gdp").remove(4)), "TWN gdp", P_RULE_MISSING);
-        caught("doctored: a mark 3 figure that carries a rule is caught", doctored(json, r -> figureOf(r, DOCTORED_NATION, "gdp").add("world-1")), DOCTORED_NATION + " gdp", P_RULE_SPARE);
+        caught("doctored: a mark 3 figure that carries a rule is caught", doctored(json, r -> figureOf(r, DOCTORED_NATION, "gdp").add("world-2")), DOCTORED_NATION + " gdp", P_RULE_SPARE);
         caught("doctored: a mark 1 figure whose rule is not in the meta is caught", doctored(json, r -> figureOf(r, "TWN", "gdp").set(4, new JsonPrimitive("zzz"))), "TWN gdp", "zzz", P_RULE_UNKNOWN);
         caught("doctored: mark 4 is caught", doctored(json, r -> figureOf(r, DOCTORED_NATION, "gdp").set(2, new JsonPrimitive(4))), DOCTORED_NATION + " gdp", "mark 4", P_MARK);
         caught("doctored: a source's licence blanked is caught", doctored(json, r -> meta(r).getAsJsonObject("sources").getAsJsonObject("wdi").addProperty("licence", "  ")), "source wdi", P_LICENCE);

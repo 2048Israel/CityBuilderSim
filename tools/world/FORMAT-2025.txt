@@ -11,7 +11,7 @@ META
   year        2025, the board's year: each figure is its place's latest in the window
   window      [2015, 2025]: a figure older than the window's first year is left out (absent), never carried
   marks       {"3": {"symbol": "●", "name": "published"}, "2": {"symbol": "◐", "name": "a published projection"},
-               "1": {"symbol": "○", "name": "the game's estimate"}}: world-1.bin's marks, the same numbers
+               "1": {"symbol": "○", "name": "the game's estimate"}}: world-2.bin's marks, the same numbers
   us_prices_2015_over_2025   the US's consumer prices of 2015 over 2025's: the CPI-U's annual averages divided,
                unrounded, so a real 2025 dollar becomes a 2015 dollar by this factor (the Rankings' real US$, D1/D29)
   cpi_u       {"2015": 237.017, "2016": ..., "2025": 321.943, "series": "CUUR0000SA0", "source": "bls"}: the CPI-U's
@@ -32,10 +32,10 @@ META
                members (a region's two shares are not counted), E those of them marked 1; the (i) prints them
 
 PLACES, an array: the 196 nations in ISO 3166 alpha-3 order, then the city regions in tools/world/regions.tsv's order.
-  id          a nation: its ISO3 (world-1.bin's); a city region: regions.tsv's three-letter id, which is never a
+  id          a nation: its ISO3 (world-2.bin's); a city region: regions.tsv's three-letter id, which is never a
                nation's ISO3
   kind        "nation" | "region"
-  name        a nation: world-1.bin's name; a city region: regions.tsv's
+  name        a nation: world-2.bin's name; a city region: regions.tsv's
   band        the size band: the number of digits in the place's people less one (Halifax, 4xx,xxx: 5); absent
                when it has no people figure
   nation      a city region only: its nation's id
@@ -57,8 +57,8 @@ A FIGURE is a JSON array: [value, year, mark, source] or [value, year, mark, sou
 
 THE RULES the builder writes (ids), and where each applies
   ppp-market      D13: a nation with no published PPP figure takes its market figure (gdp.ppp, gdp_pp.ppp), mark 1.
-  world-1         a nation with no WDI figure in the window for GDP (each money) or people takes world-1.bin's 2025
-                  path figure (WN0's own fills: the Penn World Table, Maddison, the UN), with world-1's mark; mark 1
+  world-2         a nation with no WDI figure in the window for GDP (each money) or people takes world-2.bin's 2025
+                  path figure (WN0's own fills: the Penn World Table, Maddison, the UN), with world-2's mark; mark 1
                   carries this rule.
   share-people    a city region with no published output share takes its share of the nation's people.
   region-output   a city region's GDP in each money is its output share times its nation's figure of the share's

@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 /**
  * The nations' world file's reader (batch WN0; the project's spec-nations.md
- * 3.3): WorldData's reading of world-1.bin held to tools/world/worldread.py
+ * 3.3): WorldData's reading of world-2.bin held to tools/world/worldread.py
  * figure for figure, and the file's own promises held to the file: its sums
  * close, its freight table keeps the triangle rule, its base year is the
  * smooth equilibrium its prefs say, its borders own every cell of land.
@@ -28,15 +28,15 @@ import java.util.regex.Pattern;
  * independently; the file against the rules FORMAT.txt states of it, which the
  * pipeline could break without the reader noticing.
  *
- * THE DATA. The full world-1.bin is not in the repository; it is the asset of
- * the GitHub release world-1, which tools/earth/get-earth.bat fetches into
- * data/ with "world-1" as its second argument (WorldData.DATA_FILE). This runs
+ * THE DATA. The full world-2.bin is not in the repository; it is the asset of
+ * the GitHub release world-2, which tools/earth/get-earth.bat fetches into
+ * data/ with "world-2" as its second argument (WorldData.DATA_FILE). This runs
  * on a fixture cut from it by tools/world/fixture.py - twelve nations
  * renumbered 1..12 and the Rotterdam window's owner tiles - a resource beside
  * the classes (world/world-1-fixture.bin), with what worldread.py read from it
  * and from the full file beside it (world/world-1-fixture.expect). The full
  * file's sections run when it is named, -Dcbs.world=<path> (WorldData.locate()),
- * or lies at data/world-1.bin, and say so in one line when it is not.
+ * or lies at data/world-2.bin, and say so in one line when it is not.
  *
  * What this has to prove:
  *   1. THE FILE: the fixture opens; its layers are FORMAT.txt's, in order; its
@@ -84,7 +84,7 @@ public class WorldDataCheck {
     static final String EXPECT = "world/world-1-fixture.expect";
 
     /** A fixture's meta name row, and the full file's. */
-    static final String FIXTURE_NAME = "world-1-fixture", FULL_NAME = "world-1";
+    static final String FIXTURE_NAME = "world-2-fixture", FULL_NAME = "world-2";
 
     /** A sum, a make or a use, agrees with the flows it is the sum of within this share of it (FORMAT.txt, trade: 1e-9). */
     static final double SUM_TOL = 1e-9;
@@ -263,7 +263,7 @@ public class WorldDataCheck {
         if (named != null && !named.isBlank() && !Files.isRegularFile(fullPath)) {
             assertTrue("the file -D" + WorldData.PROPERTY + " names is there (" + named + ")", false);
         } else if (fullPath == null) {
-            out.println("world-1.bin not named (-D" + WorldData.PROPERTY + "=<path>) nor at " + WorldData.DATA_FILE + ": its sections did not run");
+            out.println("world-2.bin not named (-D" + WorldData.PROPERTY + "=<path>) nor at " + WorldData.DATA_FILE + ": its sections did not run");
         } else {
             out.println("reading " + fullPath.toAbsolutePath());
             opened = WorldData.open(fullPath);

@@ -3,7 +3,7 @@
 cbs_check_data() {
     cbs_data_main=${1:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")}
     cbs_data_report=
-    cbs_world=$(sed -n 's/.*DATA_FILE = "data\/\(world-[0-9][0-9]*\)\.bin";.*/\1/p' src/main/java/ham/citybuildersim/WorldData.java 2>/dev/null)
+    cbs_world=$(sed -n 's/.*DATA_FILE = "data\/\(world-[0-9][0-9]*\)\.bin";.*/\1/p' src/main/java/ham/citybuildersim/WorldData.java 2>/dev/null) || cbs_world=
     [ -n "$cbs_world" ] && [ "$(printf '%s\n' "$cbs_world" | wc -l)" = 1 ] || {
         echo 'data      cannot read DATA_FILE from src/main/java/ham/citybuildersim/WorldData.java (run from the checkout root)' >&2; return 1;
     }

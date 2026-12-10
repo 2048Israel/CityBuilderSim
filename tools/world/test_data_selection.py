@@ -38,7 +38,7 @@ class SelectionTest(unittest.TestCase):
 
     def run_helper(self, options):
         env = dict(os.environ, JDK_JAVA_OPTIONS=options, PATH=str(self.bin) + os.pathsep + os.environ['PATH'])
-        return subprocess.run([BASH, '-c', 'PATH="$(cd "$3" && pwd):$PATH"; export PATH; . "$1"; cbs_check_data "$2"; r=$?; printf "OPTIONS=%s\\n" "$JDK_JAVA_OPTIONS"; exit "$r"',
+        return subprocess.run([BASH, '-c', 'set -e; PATH="$(cd "$3" && pwd):$PATH"; export PATH; . "$1"; cbs_check_data "$2"; printf "OPTIONS=%s\\n" "$JDK_JAVA_OPTIONS"',
                                'wd1-fixture', HELPER.as_posix(), self.main.as_posix(), self.bin.as_posix()], cwd=self.root,
                               env=env, capture_output=True, text=True)
 
