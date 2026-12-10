@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — SSP1, The suite cut, and a slower game not allowed — 2026-12-10, ready, see docs/queue/SSP1-notes.md
 A bench reads a page once it is still, not after a fixed 600 or 1,500 ms (`ui/Arrival.java`): no job of
