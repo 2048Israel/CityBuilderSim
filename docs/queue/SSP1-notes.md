@@ -174,7 +174,8 @@ with them) in 4,236 s; the harnesses' own seconds sum to 12,135 s (38.0 a harnes
   suite's with the nightly set, not a gate's, so it is left out).
 - **The stranger's review mended** (REV-SSP1 3-5; `tools/cost-selftest.sh` 23 cases, 20 of them red on the reviewed
   cost.sh): every figure must be there and a number, or the gate stops (exit 4, and ship.sh stops on any exit but
-  0, its self-test's stub now printing the figures and one case without them); a `## cost` must carry
+  0: `tools/ship-selftest.sh`'s stub prints the figures, a full gate says its cost, and one without them stops,
+  247 of 247); a `## cost` must carry
   `rise: N yardsticks` and `content: N yardsticks`, the content over 0 (an empty one or words alone exempt
   nothing); and each row names its machine (`box` where gate-box.sh sets `CBS_GATE_ON_BOX`, else `laptop`, or
   `CBS_COST_MACHINE`), judged only against that machine's last row, a machine's first row recorded and not judged,
@@ -232,17 +233,17 @@ builders' checks it runs); a `-Dcbs.parallel` still wins (the laptop's fallback 
 
 ## Step 9: one in, one out (`git diff --numstat origin/main`, the process files)
 
-Added 195 (tools/cost.sh 55, tools/cost-selftest.sh 74, ship.sh 20, the contract 13, AllChecks 10, ship-selftest 5,
-CLAUDE.md 1, wait-selftest 2, wait.sh 15 of a rewritten block); removed 107: wait.sh's `--ship`/`--skip` mode (44
-lines) and its self-test cases (46, and 2 in ship-selftest), unused since OB1 took it out of the orchestrator's day
+Added 198 (tools/cost.sh 56, tools/cost-selftest.sh 74, ship.sh 20, the contract 13, AllChecks 10, ship-selftest 7,
+CLAUDE.md 1, wait-selftest 2, wait.sh 15 of a rewritten block); removed 108: wait.sh's `--ship`/`--skip` mode (44
+lines) and its self-test cases (46, and 3 in ship-selftest), unused since OB1 took it out of the orchestrator's day
 (11-21); batch-check.sh's `KNOWN_FROM`, set and never read (2); the contract's GF1-GR2 ungated merge (2) and
 `AllChecks.COMMIT_PCT`, gone since 0a54961df (contract 1). Before the review it stood 148 in; REV-SSP1 3-5's mends
-(no figures, no gate; a `## cost` that measures; a baseline per machine) and their 23 proofs are most of the 88 past
+(no figures, no gate; a `## cost` that measures; a baseline per machine) and their 23 proofs are most of the 90 past
 even, with the contract's cost rule and cost.sh's header each cut to say it once (13 fewer). A subagent's survey found 118 candidate lines;
 the rest were the same rule said twice across contract.md, orchestrator.md and CLAUDE.md, left for the orchestrator's
 own pass (orchestrator.md is its), and the cloud workbench's JVM lock in batch-check.sh and ensemble.sh, which a cloud
 session may still take. Counting what names each script and double-click finds no other unused one but
-`Trace scroll.bat`, Jerus's own. 195 in, 107 out: the orchestrator's call.
+`Trace scroll.bat`, Jerus's own. 198 in, 108 out: the orchestrator's call.
 
 ## Step 10: the 4.6x a harness, source by source
 
