@@ -1684,9 +1684,13 @@ public class BankCheck {
                  * are their share: what the households' books show they paid
                  * is what the bank took; a business's fee is LOAN_FEE of what
                  * it was lent; and the month's money audit closes with both
-                 * crossing it.
+                 * crossing it. What they paid is the fee charged less the part
+                 * no savings paid (HL2, REV-HL2: the bank takes back its own
+                 * share of a bill nobody paid, Game.routeUnpaid()), as a real
+                 * bank books the fees it collected.
                  */
-                double shownPaid = books.getHouseholds().getAccountFees();
+                double shownPaid = Math.max(0, books.getHouseholds().getAccountFees()
+                        - books.getHouseholdBalance().getUnpaid(HouseholdBalance.Unpaid.ACCOUNT_FEE));
                 if (kept.getAccountFees() > 0) feeMonths++;
                 worstAccountFee = Math.max(worstAccountFee, Math.abs(kept.getAccountFees() - shownPaid));
                 double lentNow = books.getEconomyManager().getBusinessDebtManager().getLentThisMonth();
