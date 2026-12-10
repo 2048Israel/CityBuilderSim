@@ -97,6 +97,10 @@ class Scoring(unittest.TestCase):
                    ENS_TEST_ARGS=(self.root / "java-args.txt").as_posix())
         for name in ("CBS_GATE_ON_BOX", "ENS_PART", "ENS_YIELD", "JDK_JAVA_OPTIONS", "JAVA_OPTS", "ENSEMBLE_DEPS"):
             env.pop(name, None)
+        settings = subprocess.run([BASH, "-c", 'PATH="$(cd "$1" && pwd):$PATH"; export PATH; . tools/check-data.sh; cbs_check_data "$PWD" >&2 || exit; printf "data: JAVA_OPTS=; JDK_JAVA_OPTIONS=%s\\n" "$JDK_JAVA_OPTIONS"',
+                                   "snapshot-fixture", stub.as_posix()], cwd=self.root, env=env,
+                                  capture_output=True, encoding="utf-8", check=True)
+        (self.run / "snapshot.txt").write_text(settings.stdout, encoding="utf-8")
         return tools, env
 
     def ensemble(self, tools, env, *args):
