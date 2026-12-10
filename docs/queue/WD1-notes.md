@@ -26,7 +26,7 @@ The world outside each city uses reported production where the sources cover the
 
 This requires save format 69 (oldest loadable 69): old saved world prices cannot be restored against different production and seller prices. Earlier builds keep their world-1 asset and can still open their own older cities; new builds use the separate world-2 asset. The local launcher and packaged game both fetch/carry the verified new file.
 
-Trade > Partners describes the average netback for the volume's actual buyer mix, with January prices and the world's response shown separately. A buyer's netback includes its own route's freight; the freight summary is weighted by actual cargo. Buyer-entry marks are estimates. For the eye review, choose a good with several buyers and compare their netbacks and quantities with Average freight; it should no longer repeat the first buyer's haul for the whole sale.
+Trade > Partners describes what the next unit nets. The final monthly response and its screen wording are still under the price-step mend recorded below; no within-month global routing or average-sale-price design is adopted.
 
 ## Production and seller prices (implementation)
 
@@ -249,3 +249,5 @@ All 8,735 January buyer responses in the fixture and full world have positive ow
 The final data-selection selftest again passes all eight tests in 14.927s (`python -I`, owned PID 42776, handle 2476; `target/wd1-final-data-selection.err`). It tests the actual gate resolve line, missing/unreadable constants, inherited old defaults, persistent-cache SHA verification, failure handling and packaging both versions without replacement. Local full-file SHA verification again matches world-2 `852e2d0b…` and untouched world-1 `fbd11a6a…`. No data or release asset changes are needed by the current response diagnosis.
 
 The first total-diagonal January-index target passes the unchanged 3% step bar for all 56 export goods on both files; its worst full-world error is lime, 0.688235% of price. The unchanged ordinary bar passes 56/56 fixture and 55/56 full. The sole full miss is pig iron, predicted 1.35038% against an independent actual-index re-solve of 1.3218436%. No exception is adopted merely to accept that result. This is a bounded diagnostic, not production: the all-good full matrix setup takes 1.790s and its bisection queries 42.27ms for both requested volumes of every good. An explicit treatment of coupled world pressure, the original monotonic/cap grids, annual/monthly cost and final named checks is still owed.
+
+The withdrawn average-price design's three Partners files are restored to their reviewed r2 versions. This preserves their preexisting checks and next-tonne contract; the added average-price bookkeeping laws belonged to the withdrawn design. Source and harness cleanup remains unready until the price-step mend is complete. No original r2 assertion is removed by this restoration.

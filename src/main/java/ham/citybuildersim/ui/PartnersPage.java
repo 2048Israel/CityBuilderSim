@@ -58,13 +58,13 @@ import static ham.citybuildersim.ui.TradeScreen.words;
 
 /**
  * Trade &gt; Partners (WN6; docs/studies/spec-nations.md 8, board 2) and a nation's page behind it: who the city trades with, nation by nation; for a
- * chosen good, where it sells and the average netback; the good's band this month and what moves it; and, for one nation, its figures, our trade
+ * chosen good, where the next unit goes and what it nets there; the good's band this month and what moves it; and, for one nation, its figures, our trade
  * with it, its money, its land and the city beside it. Every figure is PartnersView's (the snapshot, the curve and the page are immutable and safe from the
  * screen's thread); this only draws them, in TradeScreen's cards.
  * <p>
  * WHY. Jerus: "if canda only needs 10 tons of wood, more wood would have to be sold esle where say portugal, thus transportation costs are higher". The
- * model answered that in WN3 (a curve a good); nothing showed it. The page answers it for each good the city trades: the average netback as
- * the city sells more, the places on it where a farther buyer joins, and the buyers the city sells to now, at their current netbacks.
+ * model answered that in WN3 (a curve a good); nothing showed it. The page answers it for each good the city trades: the line of what the next unit nets as
+ * the city sells more, the places on it where a farther buyer joins, and the buyers the city sells to now, all netting the same.
  * <p>
  * WHAT SURVIVES THE REDRAW. TradeScreen redraws every month; the nation shown, the span, the good and the goods' fold are fields here (and the folds
  * TradeScreen's openLines), so a month landing leaves the page where the player left it.
@@ -370,23 +370,25 @@ final class PartnersPage {
        WHERE THE NEXT UNIT GOES
        ===================================================================== */
 
-    static final String NEXT_INFO = "Selling more can lower the city's netback and bring other buyers into reach. The violet line shows the "
-            + "average netback for that volume's buyers at the year's starting prices; the dashed line includes the world's response. Across is "
-            + "the share of the world's use a year, on a log scale: each tick is ten times the one before. The dot marks last month's sale volume; "
-            + "the buyer marks estimate where more buyers would join.";
+    static final String NEXT_INFO = "Sell more of a good and the best buyers abroad each net a little less for the next one; at some volume a "
+            + "farther buyer is worth the freight and joins in. The violet line is what the next unit nets here at each volume, the share of the "
+            + "world's use a year across (a log scale: each tick is ten times the one before); the dashed one is the same once the world's own "
+            + "prices have answered to that much more selling. The dot is where the city sold last month, and the ticks are where the next buyers join.";
 
-    static final String SELL_INFO = "The buyers that took what the city sold last month, with each buyer's current netback after freight. "
-            + "Prices and suppliers can change as the city sells more. Estimates for the next buyers follow their current offers.";
+    static final String SELL_INFO = "The buyers that took what the city sold last month. The city sells where the next unit nets most, so each "
+            + "buyer takes until the next unit would net more somewhere else, and every buyer taking nets the same. A farther buyer joins when "
+            + "the city sells enough to bring that level down to what it would net there.";
 
     static final String BUY_INFO = "The nations that sold what the city bought last month, cheapest landed cost first: the price at the nation's "
             + "mill, the freight to the city, and the same level for every seller taking. A dearer seller joins when the city buys enough to need it.";
 
-    static final String BAND_INFO = "The floor is the average netback after freight and the world's response, at the volume the city sold last month. "
-            + "The ceiling is what the world would "
+    static final String BAND_INFO = "The floor is what the world would net the city for the next unit at the volume it sold last month: the best "
+            + "buyer's price less the haul, and less what the world's own prices have answered to the selling. The ceiling is what the world would "
             + "charge to bring one in at the volume it bought. The city's market sits between them, with the railway's freight moving both ends.";
 
-    static final String MOVES_INFO = "The buyers' prices, freight and the world's response determine the city's netback. Each route has its own "
-            + "freight; the figures use the sale volume and buyers shown here.";
+    static final String MOVES_INFO = "Three things take from what the next unit nets. The city's own selling pushes the nearest buyers' prices "
+            + "down as they take more; the world's answer is how far its prices have fallen (or risen) to the city selling more than it buys; "
+            + "and the freight is the haul to the first buyer, which every unit pays.";
 
     /** The second card and the three under it, for the good chosen. */
     private void nextSection(VBox page) {
@@ -576,13 +578,12 @@ final class PartnersPage {
             addBought(c, b);
             return c;
         }
+        WorldMarket.Curve.Level level = curve.levelAt(x);
         List<PartnersView.Part> taking = PartnersView.buyers(curve, x);
-        List<WorldMarket.Curve.Sink> quotes = curve.sinksAt(x);
+        String nets = trade.unitD(b.inCityMoney(level.level()));
         int shown = Math.min(LIST_ROWS, taking.size());
         for (int i = 0; i < shown; i++) {
             PartnersView.Part p = taking.get(i);
-            WorldMarket.Curve.Sink quote = quotes.stream().filter(sink -> sink.buyer() == p.nation()).findFirst().orElseThrow();
-            String nets = trade.unitD(b.inCityMoney(quote.netback()));
             // Kept (KP6): a row a buyer, a scope keyed by the nation.
             c.getChildren().add(Kept.scope("buyer:" + p.nation(), () -> cardLine(nations.name(p.nation()) + " · " + shareOfSale(p.share()), "nets " + nets, null)));
         }
@@ -590,13 +591,13 @@ final class PartnersPage {
             double rest = 0;
             for (PartnersView.Part p : taking.subList(shown, taking.size())) rest += p.share();
             final double restShare = rest;
-            c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " more buyers, " + shareOfSale(restShare) + " between them.")));
+            c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " more buyers, " + shareOfSale(restShare) + " between them, netting the same.")));
         }
         // UX12: in the panel what the (i) says, and the next buyers the chart's key names, are not said again here.
-        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("Netbacks are after freight.", null)));
+        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("Every buyer nets the same: we sell to each until the next unit would net more somewhere else.", null)));
         List<WorldMarket.Curve.Sink> next = curve.nextBuyers(x, 3);
         if (!next.isEmpty() && !ui.narrowNow()) {
-            StringBuilder s = new StringBuilder("Estimated next buyers: ");
+            StringBuilder s = new StringBuilder("Next to buy: ");
             for (int i = 0; i < next.size(); i++) {
                 if (i > 0) s.append(", ");
                 s.append(nations.name(next.get(i).buyer())).append(" at ").append(shareWords(next.get(i).joinsAtShare())).append(" of the world's use");
@@ -736,16 +737,16 @@ final class PartnersPage {
 
     /* ----- WHAT MOVES IT ----- */
 
-    /** WHAT MOVES IT: the buyer mix, the world's answer and average freight, each a small diverging line in D$ a unit. */
+    /** WHAT MOVES IT: our own selling, the world's answer, the freight to the first buyer, each a small diverging line in D$ a unit. */
     private VBox movesCard(PartnersView.GoodBoard b) {
         Good g = b.good();
-        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " in the average netback"));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " off what the next one nets"));
         PartnersView.Moves m = b.moves();
         List<Pieces.Force> rows = new ArrayList<>();
         double scale = 0;
-        scale = add(rows, scale, "The buyer mix", b.inCityMoney(m.own()), "this sale's buyers at January prices, against the best buyer at no sale");
-        scale = add(rows, scale, "The world's answer", b.inCityMoney(m.world()), "the change from January prices for these buyers, including what we buy");
-        scale = add(rows, scale, "Average freight", b.inCityMoney(m.freight()), "the haul weighted by the units sent to each buyer");
+        scale = add(rows, scale, "Our own selling", b.inCityMoney(m.own()), "the month's line at what we sell, against at none");
+        scale = add(rows, scale, "The world's answer", b.inCityMoney(m.world()), "how far its prices answer by January to what we sell, less what we buy");
+        scale = add(rows, scale, "Freight to the first buyer", b.inCityMoney(m.freight()), "the haul to " + firstBuyer(b) + ", paid on every unit");
         if (rows.isEmpty()) {
             c.getChildren().add(Kept.scope("nothing moves", () -> muted("Nothing moves it: the world has no buyer for this from the city.")));
             return c;
@@ -754,6 +755,10 @@ final class PartnersPage {
         c.getChildren().add(Kept.scope("bars", () -> divergingBars(rows, barScale * 1.05, 150, 82, Palette.BUSINESS_LIGHT, Palette.BUSINESS,
                 "‹ takes off", "adds ›", this::signedUnit)));
         return c;
+    }
+
+    private String firstBuyer(PartnersView.GoodBoard b) {
+        return b.curve().sinks().isEmpty() ? "the first buyer" : game().getNations().name(b.curve().sinks().get(0).buyer());
     }
 
     private double add(List<Pieces.Force> rows, double scale, String name, double value, String sentence) {
@@ -1266,7 +1271,7 @@ final class PartnersPage {
        ===================================================================== */
 
     /**
-     * The average netback (up, D$ a unit) against how much the city sells (across, the share of the world's use a year, on a log scale): the
+     * What the next unit nets (up, D$ a unit) against how much the city sells (across, the share of the world's use a year, on a log scale): the
      * month's line solid in the export violet, the world's dashed, a dot where the city sold last month, and ticks where the next buyers join, the first
      * three named. It is handed arrays and laid out at whatever width it is given; the shapes are made once and only moved.
      *
