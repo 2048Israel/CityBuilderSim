@@ -57,7 +57,7 @@ The first named PrizeCheck run exited green but is **not accepted as
 section 20 coverage**: its unchanged active-lab premise was OBSERVED/not
 reached (stake in 10 rather than at least 12 of 36 months; 586 raised,
 stake at order about 340). It consequently skipped the old and new laws.
-The helper is tracing this against current main before a fixture decision.
+The helper traced this against current main before the fixture decision below.
 Its review also strengthened the qualified fixture: positive foreign
 shares and GOOD/headroom are required before the Exchange step, and the
 free-cash case must actually reduce outstanding shares as well as pay cash.
@@ -92,6 +92,9 @@ regime, equity, target or retirement state is set by hand. The first
 unrenewed medical candidate had only 11 stake months and was rejected.
 The adopted case preserves the original 36-month exposure, >=12 stake
 months, exactly-one-lab premise and original no-buyback/qualification laws.
+The pre-order `Research.labStake` call quotes a prospective lab's funding;
+once a lab exists, every reserve assertion reads `Game.getCompanyReserved`
+and never rebuilds the reserve formula.
 
 On main `98a7b0ab5`, the working fixture plays m157-192: 25 stake months
 (157-158, 170-192), never more than one lab, exactly one at the end,
@@ -127,14 +130,113 @@ regenerated, Stale 0 firm findings (258 soft). Log
 `target/R3b-R-fast-final.log`. Final model/harness code is `32f303d08`;
 origin/main was refreshed before verification and remains `98a7b0ab5`.
 
-`sh tools/pick.sh origin/main HEAD` at checkpoint `e5722ae32` picks ALL
+`sh tools/pick.sh origin/main HEAD` at checkpoint `a8d882854` picks ALL
 319 harnesses (Game has 271 readers), so `--pick` is not run. Its automatic
 review line says not needed, but ★ this batch requires the stranger's money
 review explicitly: it changes Exchange valuation and buyback cash, as the
 brief and contract require. The review request will name that scope.
+
+The ship file's empty `## known-reds` retires R3b-R's existing PrizeCheck
+row, `never stood above the six months of costs it keeps`. Its derived
+nonzero exit and `PrizeCheck: 1 FAILED` tally retire with that row, rather
+than being carried as separate exceptions. No conservation or save law is
+changed, and no new exception or follow-up row is needed for this mend.
+`sh tools/known-reds.sh R3b-R docs/queue/R3b-R-ship.md` exits 0 and emits
+that row with `!`, confirming that it is retired rather than accepted.
+
+★ Versioned, even if the default trace is unchanged: the existing Bank,
+Fund and Sector screens display `Exchange.fairSpare`, whose spare-money
+component now excludes a held lab stake. A player with that city sees the
+valuation change. No new screen or control is needed. The paired trace
+decides whether an ensemble is owed; it does not erase this visible change.
+
+The verification helper's fresh main run, `./batch-check.sh --here
+LongPlaytest` on `98a7b0ab5`, exits 0: suite OK 1, all checks passed,
+maps green, Stale 0, tree 0. The default 2,400-month target ends at its
+native chunk boundary m2405. Its eight CSVs, SHA256 manifest and full
+verdict are preserved at `../R3b-R-probe/target/verify/main`. The helper
+ended that job before checking out `a8d882854` for the identical branch run.
+
+The paired default trace is complete. Both named LongPlaytest runs exit 0,
+suite 1 passed / 0 failed, with maps, Stale and tree green. The command and
+options are byte-identical on the same laptop, default seed and 2,400-month
+target (native end m2405). **All eight raw CSVs are byte-identical.** The
+compared commits are main `98a7b0ab5dd8316c90f68a2cdb1beae429156f45` and
+branch `a8d882854b1d2ff327d4cc73ff50fa3c57ac6e1b` (final code `32f303d08`).
+★ No ensemble is owed: the default played-city trace did not move. This
+does not change the versioned decision for the existing valuation display.
+
+Kept evidence is in the helper worktree's `target/verify/main/` and
+`target/verify/branch/`: CSVs, `run.log`, `exit.txt`, `checks/suite.txt`, full
+verdicts and `manifest.sha256`; `target/verify/comparison.txt` records the
+eight byte matches. The helper worktree is
+`C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\R3b-R-probe`.
+`target/verify/launches.log` records owned PIDs and committed-memory reads;
+the branch harness was PID 29608 / runner 3136, admitted at 56.662%.
+The common SHA256 manifest is:
+
+```text
+ba62d2c81332ae0ff4e25f946ef6649ae900cde9880ef9c36931311e7ad49c39  default-bank.csv
+efc168c9fd8b99daa30f2f6ea9e37eb7d5d29bc1dd011d147b8bc7c75c04dc08  default-bonds.csv
+cc81341983e085fba0bf2aff317a7585a0cc4fb16bd3847cd67323fcaa3e613a  default-borrow.csv
+b25ed3639037e27a9bf606de3dcfb9b6228c1c549b4b8b291bddd8ad53596f75  default-build.csv
+de5021b854ef3cacb5260502ea7a1ba8b76416bc03bf38dd52c2726b1c5182fc  default-house.csv
+a5a9928849c549d5b965cb9aa8090a556db926514bf97968069cf050f26b926e  default-labour.csv
+f5fe1a7f6bdc821f26810c42933667bfe174552b37af6705f3b174a783ed9c78  default-month.csv
+45611704218a23ffb03b4a39be7373f9257b21a0c136274b5d6d6831afd5df09  default-pop.csv
+```
+
+## Mutation proof and player-visible value
+
+The helper compiled main's `Exchange.java` from `98a7b0ab5` in scratch,
+adding **only** the `Companies.reserved` default declaration for interface
+compatibility. Both main cash calculations remain cushion-only. Its classes
+precede final classes on the short section 20 driver's classpath; tracked
+source and `target/classes` are untouched. `source-proof.txt` records that
+diff and the observer's three output-only print statements.
+
+**Red on main's Exchange:** exit 1, two failures: the new third reserve law
+and spare-money law. There are 25 reserve-only and 25 free-cash qualifying
+months; `reserve left false`. **Green on final:** the same driver exits 0,
+no failures. The actual-buyback positive control passes on both models.
+The native fixture remains 36 months, 25 with stake, one funded lab at the
+end, BAD, no native qualifying months and no native buybacks. Thus the red
+comes from the qualified buyer taking the reserve, not an absent premise.
+
+At m170, amounts in the model's thousands: reserve **2,473.942127**, cushion
+**474.176621**, protected floor **2,948.118748**. Main's reserve-only buyer
+pays **196.099443** and ends with **2,752.019305**, below that floor. Final
+pays **0** and leaves **2,948.118748**. Final's free-cash twin still buys
+**343.357903** and leaves **5,078.702972**, above the floor, with spare
+**2,473.942127**. Holding the reserve does not suppress a funded buyback.
+
+The native city's m170 spare is **1,881.589287** on the mutation versus
+**0** on final. Its per-share spare is **0.019034819899526215** versus **0**;
+the UI's actual `Money.unitPrice` formats these **$19.03** and **$0**.
+The qualified reserve-only twin likewise shows **$43.81** versus **$0**.
+This confirms the versioned decision with a real native-city display value,
+even though the default city trace is unchanged.
+
+Kept under the helper worktree's `target/verify/mutation/`:
+`main-mutation.log` (red), `final-green.log` (green), `source-proof.txt`, and
+`quiescence.txt`. The first scratch driver attempts lacked PrizeCheck's
+quiet-stream bootstrap; `bootstrap-*-failure.log` keeps those setup failures.
+The corrected driver matches `PrizeCheck.main` initialization; no model or
+law was changed to repair the driver. The helper reports its tracked tree
+clean and no jobs running; MemWatch confirms its exit 0 at 02:45 on 12-10.
+
+## Provisional handoff
+
+The provisional ship marker is retained for the required stranger's money
+review. The pick is ALL, so no `--pick` run is started: the dry run waits
+for that review and the orchestrator's explicit go. No dry run or ensemble
+has been run. The named checks and trace comparison above are the completed
+local evidence; the mends handoff is not a ready declaration.
 
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
 beside its operating cushion before it buys back shares. This is derived
 from the labs and current research opportunities, not a new player control.
+The spare-money part of its displayed share valuation excludes that same
+committed stake.

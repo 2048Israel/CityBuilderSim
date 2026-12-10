@@ -1,0 +1,13 @@
+<!-- readiness: provisional -->
+## changelog
+### {next} — R3b-R, The labs' stake reserved from the Exchange's buyback — 2026-12-10, ready, see docs/queue/R3b-R-notes.md
+The Exchange leaves Business Services' committed lab stake beside its
+operating cushion before buying back shares. The reserve comes from labs
+on site and standing, and is also excluded from spare money in share fair
+value. PrizeCheck preserves its active-lab and no-buyback laws and causes
+qualified buyers through share issues and retained profits, proving both
+reserve protection and actual buybacks from extra cash. Its old six-months
+of costs known red is retired, with its derived exit and failed tally.
+Versioned: the existing share valuation shows the revised spare money.
+The eight default traces are byte-identical; no ensemble is owed.
+## known-reds
