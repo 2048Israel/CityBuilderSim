@@ -31,3 +31,11 @@ EIA	PETROL	62-1-TBPD	barrels	Motor gasoline production.
 EIA	JET	63-1-TBPD	barrels	Jet fuel production, not non-jet kerosene.
 EIA	DIESEL	65-1-TBPD	barrels	Distillate fuel oil production proxy.
 EIA	FUEL_OIL	66-1-TBPD	barrels	Residual fuel oil production.
+EIA-PET	NAPHTHA	PET.MNFRPUS1.A,PET.MNSRPUS1.A	liquid	USA 2024 refinery/blender net production of petrochemical-feedstock and special naphthas, disjoint categories; not all petrochemical feedstocks.
+EIA-PET	PETROL	PET.MGFRPUS1.A	liquid	USA 2024 refinery/blender net production of finished motor gasoline, not consumption.
+EIA-PET	JET	PET.MKJRPUS1.A	liquid	USA 2024 refinery/blender net production of kerosene-type jet fuel.
+EIA-PET	DIESEL	PET.MDIRPUS1.A	liquid	USA 2024 refinery/blender net production of distillate fuel oil.
+EIA-PET	LUBRICANTS	PET.MLURPUS1.A	liquid	USA 2024 refinery/blender net production of lubricants.
+EIA-PET	FUEL_OIL	PET.MRERPUS1.A	liquid	USA 2024 refinery/blender net production of residual fuel oil.
+EIA-PET	BITUMEN	PET.MAPRPUS1.A	asphalt	USA 2024 asphalt and road-oil net-production proxy; 5.5 barrels/short ton, then 0.90718474 tonnes/short ton.
+EIA-PET	COKE	PET.MCMRPUS1.A	coke	USA 2024 marketable green/calcined petroleum-coke net-production proxy; excludes catalyst coke burned internally; 5 barrels/short ton.

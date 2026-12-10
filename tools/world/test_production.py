@@ -120,6 +120,17 @@ class ProductionTest(unittest.TestCase):
         self.assertAlmostEqual(out['CRUDE']['WORLD'], 366000)
         self.assertEqual(out['CRUDE']['WORLD'], out['CRUDE']['USA'])
 
+    def test_country_base_year_is_used_even_without_a_current_world_aggregate(self):
+        os.mkdir(self.root + '/eia-wd1')
+        rows = [dict(series_id='INTL.57-1-WORL-TBPD.A', geography='WLD', data=[['2023', 7.33]]),
+                dict(series_id='INTL.57-1-USA-TBPD.A', geography='USA', data=[['2024', 7.33]])]
+        with zipfile.ZipFile(self.root + '/eia-wd1/INTL.zip', 'w') as z:
+            z.writestr('INTL.txt', '\n'.join(json.dumps(r) for r in rows))
+        out, years = production.eia(self.root, [dict(source='EIA', good='CRUDE', selector='57-1-TBPD', factor='barrels')], {})
+        self.assertEqual(years['CRUDE'], 2024)
+        self.assertEqual(set(out['CRUDE']), {'USA'})
+        self.assertAlmostEqual(out['CRUDE']['USA'], 366000)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -1,6 +1,34 @@
 The nations and the game's statistical calibrations (Civic Ledger)
 
-world-1.bin, and its fixture world-1-fixture.bin in the game's jar, are derived from the data sets below: their
+Production added by WD1 (accessed 10 December 2026)
+  FAO. 2024. FAOSTAT, Crops and livestock products (QCL) and Forestry Production and Trade (FO).
+  https://www.fao.org/faostat/en/#data/QCL and https://www.fao.org/faostat/en/#data/FO
+  Licence: CC-BY-4.0, https://www.fao.org/contact-us/terms/db-terms-of-use/en/
+  The game combines disjoint commodity baskets, maps territories to their sovereign,
+  converts wood volumes with game densities, and estimates missing production. FAO does
+  not endorse this game; these figures must not be used to promote it.
+  Credit: U.S. Geological Survey, Mineral Commodity Summaries 2025, world data (2024 estimates),
+  https://doi.org/10.5066/P13XCP3R. Public domain US government work.
+  The game selects production rather than capacity/reserves, converts source units,
+  and estimates gross copper concentrate at 25% copper; that grade is the game's estimate.
+  Source: U.S. Energy Information Administration, International Energy Statistics,
+  downloaded 10 December 2026, https://www.eia.gov/opendata/bulk/INTL.zip.
+  Public domain, https://www.eia.gov/about/copyrights_reuse.php. The game converts daily
+  crude output to annual tonnes at 7.33 barrels/tonne, separates coal from coke and
+  thermal from metallurgical coal, and leaves discontinued product series out.
+  Source: U.S. Energy Information Administration, US Petroleum Supply, annual 2024
+  refinery and blender net production (updated 30 November 2026, accessed 10 December 2026),
+  https://www.eia.gov/opendata/bulk/PET.zip. Public domain under the EIA policy above.
+  These are net-output proxies: same-product inputs are subtracted, not gross refinery yields.
+  Naphtha combines disjoint petrochemical-feedstock and special naphthas; bitumen uses asphalt
+  and road oil; coke uses marketable coke, excluding catalyst coke burned in the refinery.
+  EIA's 5.5 barrels/short ton for asphalt and 5 for coke are converted at 0.90718474 tonnes/short ton.
+  Other liquids use the game's densities. Definitions: https://www.eia.gov/dnav/pet/TblDefs/pet_pnp_refp_tbldef2.asp
+  Household consumption prices: World Bank WDI NE.CON.PRVT.CN / NE.CON.PRVT.KN,
+  downloaded 8 November 2026 (LC2), CC BY 4.0, https://data.worldbank.org/indicator/NE.CON.PRVT.CN.
+  The game rebases their ratio and estimates gaps; the United States retain BLS CPI-U.
+
+world-2.bin (WD1), and its fixture world-1-fixture.bin in the game's jar, are derived from the data sets below: their
 figures selected, converted and combined by the game, not as published. Their credits follow, each in the form its
 publisher asks for; docs/studies/licences.md has each licence as read on 2026-10-31 (LC1) and, for the sources LC3
 added, 2026-11-02. This file ships beside the exe as data/world-ATTRIBUTION.txt, and the game shows it in full

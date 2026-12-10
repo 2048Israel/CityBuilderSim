@@ -29,6 +29,8 @@ SOURCE_ROWS = [
      'https://doi.org/10.5066/P13XCP3R', 'public domain (US government work)', DOWNLOADED),
     ('source', 'eia-production', 'EIA, International Energy Statistics, annual production, downloaded 2026-12-10',
      'https://www.eia.gov/opendata/bulk/INTL.zip', 'public domain (US government work)', DOWNLOADED),
+    ('source', 'eia-us-production', 'EIA, US Petroleum Supply, 2024 annual refinery/blender net production, updated 2026-11-30',
+     'https://www.eia.gov/opendata/bulk/PET.zip', 'public domain (US government work)', DOWNLOADED),
 ]
 
 
@@ -169,16 +171,11 @@ def eia(sources, maps, goods):
     result, years = {}, {}
     for g, m in selected.items():
         pp = m['selector'].split(',')
-        # One published world year for every nation's comparison, not mixed vintages.
+        # Every used country observation is the base year. A missing world
+        # aggregate is no reason to throw away a country's available figure.
         world_years = set.intersection(*(set(y for y, v in series.get((p, 'WORLD'), {}).items() if v is not None) for p in pp))
-        if not world_years:
-            result[g] = {}
-            continue
-        y = max(world_years)
-        years[g] = y
+        y = common.BASE_YEAR
         result[g] = {}
-        if y != common.BASE_YEAR:
-            continue  # discontinued 2014 petroleum rows are not 2024 production observations
         for n in common.NATIONS + ['WORLD']:
             vv = [series.get((p, n), {}).get(y) for p in pp]
             if any(v is None for v in vv):
@@ -190,6 +187,7 @@ def eia(sources, maps, goods):
                 days = 366 if calendar.isleap(y) else 365
                 factor = 1000 * days / CRUDE_BARRELS_TONNE if g == 'CRUDE' else 1000 * days * BARREL_LITRES / goods[g]['units_per_tonne']
             result[g][n] = max(0, v) * factor
+        years[g] = y if result[g] else max(world_years, default=y)
     return result, years
 
 
@@ -203,6 +201,9 @@ def load(sources, owners, goods):
     out.update(usgs(sources, maps, names))
     energy, years = eia(sources, maps, goods)
     out.update(energy)
+    import production_pet
+    for good, countries in production_pet.load(sources, goods).items():
+        out.setdefault(good, {}).update(countries)
     for m in maps:
         m['year'] = years.get(m['good'], common.BASE_YEAR) if m['source'] == 'EIA' else common.BASE_YEAR
     return out, maps

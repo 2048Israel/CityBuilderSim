@@ -12,13 +12,16 @@ the credits.
 
 THE ORDER (a stage's inputs are the files named; the geography and the economy are independent until the bake)
   WD1 sources: faostat-wd1/QCL.zip and FO.zip, usgs-wd1/World_Data_Release_MCS_2025.zip,
-  eia-wd1/INTL.zip. production.tsv names every source basket and unit conversion;
+  eia-wd1/INTL.zip and PET.zip. production.tsv names every source basket and unit conversion;
   production.py rejects missing/suppressed cells and stale energy years. A partial basket
   is not a nation's complete observation. Countries with no complete observation keep
   the GDP/trade fallback; where a world total is known, its residual bounds that fallback.
   Reexports/scope can exceed a nation's production: retain the trade and report the excess.
   Seller prices need complete export weights and the existing MAKER_FLOOR share of
   retained world exports; a tiny exceptional shipment cannot price a whole industry.
+  PET supplies eight current USA product net-output proxies, including marketable coke;
+  negative or incomplete observations remain missing. LPG stays fallback: the current
+  strict whole-product basket cannot be separated from olefins/partial gas-plant data.
   production-audit.tsv compares all file totals with independently read source world rows.
   WD1 uses the consumption deflator (NE.CON.PRVT.CN/KN) with estimated GDP gaps, except
   the US BLS anchor and existing currency exceptions. Old releases remain unchanged.

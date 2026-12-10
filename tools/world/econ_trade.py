@@ -37,6 +37,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import production
+import production_pet
 import common
 import xlsx
 import econ_trade_countries
@@ -787,6 +788,9 @@ def main():
         f.write('dial\tSELLER_UNIT_VALUE_MIN_SHARE\t%s\tA seller-specific unit value needs at least the existing maker floor share of retained world exports, as well as complete positive weights.\n' % MAKER_FLOOR)
         f.write('dial\tCRUDE_BARRELS_TONNE\t%s\tCrude and lease condensate conversion, barrels a tonne (estimate).\n' % production.CRUDE_BARRELS_TONNE)
         f.write('dial\tBARREL_LITRES\t%s\tLitres in a petroleum barrel.\n' % production.BARREL_LITRES)
+        f.write('dial\tSHORT_TON_TONNE\t%s\tMetric tonnes in a US short ton.\n' % production_pet.SHORT_TON_TONNE)
+        f.write('dial\tASPHALT_BARRELS_SHORT_TON\t%s\tEIA asphalt and road oil conversion, barrels per short ton.\n' % production_pet.ASPHALT_BARRELS_SHORT_TON)
+        f.write('dial\tCOKE_BARRELS_SHORT_TON\t%s\tEIA marketable petroleum coke conversion, barrels per short ton.\n' % production_pet.COKE_BARRELS_SHORT_TON)
         f.write('dial\tCONCENTRATE_COPPER_SHARE\t0.25\tCopper concentrate copper content used to convert USGS contained metal to gross tonnes (estimate).\n')
         for row in production.SOURCE_ROWS:
             f.write('\t'.join(row) + '\n')
