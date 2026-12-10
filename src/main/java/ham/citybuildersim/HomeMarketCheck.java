@@ -6677,8 +6677,10 @@ public class HomeMarketCheck {
             Sector.Statement st = g.getSectors().realEstate().statement();
             double upkeep = st.otherParts.getOrDefault(Sector.UPKEEP_SOLD, 0.0), other = st.otherRevenue;
             recovered += upkeep > MoneyAudit.CENT ? 1 : 0;
-            // ...what it lets and sells besides is taxed as it was, and what its own people did for the owners with it; what it paid on for them is not
-            if (!(Math.abs(em.getSalesTaxLedger().getTaxableSales(re) - Math.max(0, other - st.upkeepAsAgent)) <= 1e-9 * Math.max(1, Math.abs(other)))
+            // ...what it lets and sells besides is taxed as it was, and what its own people did for the owners with it; what it paid on for them is not.
+            // HL2 (REV-HL2): the rent no savings paid comes off its other revenue as a credit note (Game.routeUnpaid()), and since the rent was never
+            // taxed, the note takes no tax back: the base has it put back (Statement.unpaidExempt), as a real landlord's exempt rent written off.
+            if (!(Math.abs(em.getSalesTaxLedger().getTaxableSales(re) - Math.max(0, other + st.unpaidExempt - st.upkeepAsAgent)) <= 1e-9 * Math.max(1, Math.abs(other)))
                     || st.upkeepAsAgent > upkeep * (1 + 1e-12)) taxedOff++;
             passedOn += st.upkeepAsAgent > MoneyAudit.CENT ? 1 : 0;
         }

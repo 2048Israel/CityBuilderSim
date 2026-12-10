@@ -921,7 +921,12 @@ public class BondCheck {
         if (!fixture("fixture: the played city has a healthy loss-making shortfall borrower", z != null)) return;
         final String Z = z;
         double zShort = .01 * credit.getAssets(Z);
-        double zCover = .25 * Math.max(0, credit.getAssets(Z) * BusinessDebtManager.MAX_LOAN_TO_ASSETS - credit.getPrincipal(Z) - zShort);
+        // ...the room read on the assets the desk will see once the till is set short: without the cash the fixture takes (HL2). The assets
+        // the desk lends on are the month's balance sheet, the till's cash gone from them; read with it, the room was the cash's own. On
+        // REV-HL2's path Retail, no longer bearing the other sellers' unpaid bills, held 418 of its 701 in cash: the room on the 701 was 620,
+        // the desk's at the month's end 121, and the short sized on the first passed the second (CEILING, 10.70 not lent).
+        double zAssetsWithoutCash = Math.max(0, credit.getAssets(Z) - Math.max(0, em.getSectorCash(Z)));
+        double zCover = .25 * Math.max(0, zAssetsWithoutCash * BusinessDebtManager.MAX_LOAN_TO_ASSETS - credit.getPrincipal(Z) - zShort);
         em.setSectorCash(Z, -(zShort + zCover));
         // The bank short of capital: its equity taken, between months, to
         // halfway between its minimum and its target - rationing.
