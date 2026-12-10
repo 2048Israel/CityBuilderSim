@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — GSS1, A kept page's scroll holds when a month turns — 2026-12-09, ready, see docs/queue/GSS1-notes.md
 KeptCheck's three scroll reds (Government's Spending page at months 5898 and 7117, Lending wide at 7384): two of
