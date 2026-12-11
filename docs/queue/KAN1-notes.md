@@ -1725,6 +1725,44 @@ only FrameBench and FrameCheck, and the same patch applies to main c73 and
 497 without a shim. It remains uncompiled and unrun. Helper 88 is asked to
 prepare its exact guarded named main run, but may not start it until root
 has reconciled and archived whole arm 82.
+### Whole traversal arm 82 closes; the main boundary probe starts
+
+Arm 82 finishes with the actual native KeptCheck exit 2 in 5653.8 seconds,
+driver exit 1 and original batch exit 4. Both Maven processes and the three
+original utilities also have actual terminal receipts. The final source
+hash remains `013ce887fa1404e9b2911ba04f3abd0d0c4c3fb459a7356854d57257a679a4fb`.
+The untouched archive is `target/KAN1-words82-final-result`; its final log
+SHA-256 is `6c41d3b3f7ed0b5c120b0567f5d017c17eea45a47078f2143f053574f007659d`.
+
+The controller exits 1 with the same single metadata warning as 74,
+`Unexpected direct driver JVM PID=32864`. The warning's triggering CIM
+creation/command-line row was not retained; its exact cause remains unknown.
+The original incomplete flag is preserved. All seven actual native terminal
+receipts, the actual batch exit and fresh final seals remain available.
+Root's 08:04:27 scoped CIM read finds neither an 82 Java process nor an
+occupant of its nine captured PIDs. A separate qualified runtime receipt
+releases the lane, without declaring the tests green or erasing the warning.
+Helper 89 is assigned the full frozen verdict and the residual Government
+and Sectors comparison; the Household arrays need no repeat read.
+
+After reviewing 88's exact delta from 82, root starts the prepared main-only
+native fitting boundary probe at 08:09:01, at 36.4227% committed memory.
+Its controller is PID 13036, native birth 134414645413400706. The clone is
+fresh c73 with exactly the reviewed 86 two-file Frame fixture patch;
+production Kept and the original KeptCheck remain unchanged. The named
+`./batch-check.sh --here FrameCheck` selects only the appended boundary
+case through `framecheck.fittingOnly=true`. The reviewed controller hash is
+`51ab3953fddcac563eaa390f8eb7ce1a257fb5734025ca580c511938b1287598`.
+No boundary outcome or production repair is assumed before its result.
+
+Probe 88 then closes at 08:12:42: native FrameCheck exit 1, driver exit 1,
+batch/controller exit 4. All seven native JVM terminal receipts and final
+seals are complete, without metadata uncertainties. Root freezes
+`target/KAN1-fitting88-main-result` and finds no scoped live Java process.
+The runtime lane is released; whether this is a failed premise or a real
+physical-top counterexample is assigned to the next helper, without
+calling the probe a production defect in advance.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
