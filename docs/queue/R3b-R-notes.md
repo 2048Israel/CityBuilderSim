@@ -801,6 +801,14 @@ retained, and neither was accepted as a case result. Sources and captures
 are in `R3b-R-probe/target/matched/finance/` and per-snapshot finance files.
 All paired compiler/JVM processes ended before the next parent check.
 
+After the loan-package model fix and final bank-fixture source, the guarded
+**full FinancesPanelCheck passed 1,231 OK / 0 FAIL**, with no exception,
+234 s, named exit 0. The final fast check also passed: compile, regenerated
+maps, Stale 0 firm / 258 soft and tree 0. Retained evidence is
+`target/mend-finance-final-evidence/`. Actual recorded admission counters
+were 52.6413177728283% and 52.4221699108421%; all owned runs ended before
+handing the laptop slot to the helper's full main KeptCheck replay.
+
 ## Bank fixture: disposable replay and bounded preparation
 
 Before using a saved candidate, the helper measured the existing scratch
