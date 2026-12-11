@@ -5,26 +5,25 @@ Requirement: QUEUE's UI row and GSS1 notes ★2, ★7, What a player sees, REV-G
 
 ## Current verdict: Household blocks shipping
 
-Candidate b7/Kept `ca0d05b0…` is not green. Its complete native KeptCheck
-finishes with 8766/8769 assertions passing: all 31 anchor/pulse laws pass,
-but Household money has a new strict shade failure. The Government Overview
-and Sectors chain failures are the two independently main-proven KPI1
-residuals; their complete saved pairs still match main exactly. Household
-has no exemption. The provisional ship file remains untracked.
+Both b7's eager traversal and 3f050's on-demand positive memoization fail
+Household's original strict shade law. All four saved Household PNG/ARGB
+arrays from 3f050 exactly match b7's failed arrays. The 3f050 run is stopped
+after the complete section-83 counterexample; it is not a full-run verdict.
+The source cause remains unproven, and Household has no exemption.
 
-The linear traversal plus fitting-top candidate therefore does not repeat
-the successful recursive traversal arm 82's Household result. The inner
-cause and which intervening change matters remain unmeasured. Helper 98
-is assigned a source/operation-order diagnosis and one controlled next
-recommendation; no automatic fix or runtime arm is authorized.
+The completed b7 run passed all 31 anchor/pulse laws and 8766/8769 assertions.
+Its other two failures are independently main-proven Government/Sectors KPI1
+residuals, with exact complete image comparisons. The latest candidate fast
+check passed, but neither candidate is ready. The provisional ship file
+remains untracked. A separate diagnostic clone will restore the exact arm-82
+recursive traversal while retaining the fitting-top repair, to isolate the
+differences. That potentially quadratic predicate is not shippable.
 
-Fast and full native FrameCheck passed earlier. Native full KeptCheck
-is now closed and archived. Fresh final hard timing and the 44-check pick
-remain owed. The attempted box timing was cancelled because it overlapped
-a higher-priority dry run and supplies no performance verdict. Root has
-yielded the next box slot rather than time a known-red candidate. Eight
-b7 AFTER pictures captured in one native JVM with exit 0 are preserved
-privately; publication is held until a repaired candidate is final.
+Fresh final hard timing and the 44-check pick remain owed. The overlapping
+box timing was cancelled and supplies no performance verdict; the pending
+slot was yielded to HL2. Eight b7 AFTER images captured in one native JVM
+are audited and visually inspected, but held privately. Final recapture and
+publication wait for a repaired accepted candidate.
 ## Reality and the calls
 
 ★1 Read [CSS Scroll Anchoring 1](https://drafts.csswg.org/css-scroll-anchoring-1/),
@@ -2174,6 +2173,46 @@ Evidence: `target/KAN1-photos-audit101-evidence/index.tsv`, SHA-256
 `e1970679bc0ca9d27e00f868d74df17098a28f65a433fbfeeace85603c2e488e`,
 with full eight-image SHA-256 results in `eight-image-results.tsv`.
 The BEFORE compiled-overlay limitation remains unchanged.
+## On-demand candidate: complete Household counterexample, then stopped
+
+At 12:37:36 helper 102 reads the active log exactly once, 1,112,601 stable
+bytes, SHA-256 `25a24af7e3a8e848b090a66e1e271f3310b3c957899c8b37924c0f26369448f5`.
+Section 83 is complete and bounded by 84. Household again passes five laws
+and fails the original shade law: signatures zero different; raw-same 1/3,
+alike 1/3; spoil 91.4% detected in signature and picture, repair passes,
+all 73 grid cells open. The raw-same month's name is not printed; no
+absent-file equality is invented.
+
+The full 1456×3406 pairs at 5262/5275 have precisely b7's 387/474 differing
+pixels and 109/109/102 or 114/114/107 maximum RGB differences. The original
+64-channel law fails and .001 share allowance 4959.136 passes. All four
+current complete PNG/WHARGB hashes exactly match the frozen b7 records.
+At 5275 the fresh image is exactly B, and kept differs from B by the same
+388 pixels, max 102/99/93. No crop, mask, changed tolerance or HH waiver.
+Index `target/KAN1-HH-ondemand102-evidence/index.tsv`, SHA-256
+`6c94076e1e44b50395f46b495fda8ceff0b65c2de560f6dc32ba0bce59d02c95`.
+
+★ The complete negative witness is sufficient to reject this candidate;
+root ends this failed experiment rather than claim a full verdict. At
+12:44:58 root retains the native handle of owned model 7272, verifies birth
+134414758101319669, and kills only that process. The retained handle records
+actual exit -1. The benchmark remainder is unassessed. The batch then exits
+4, archives its checks and confirms source unchanged. A corrected closure
+sidecar at 12:51:38 finds all five captured controller/Bash/driver/model/
+console generations absent and no Java with the exact run marker. The first
+sidecar serialization failed on integer dictionary keys; its failure is
+preserved, and `root-runtime-closure-2.json` carries the qualified result.
+No unrelated process is signalled and no unknown native exit is inferred.
+
+★ Both linear traversal variants produce identical failed Household arrays.
+Do not treat their eager/on-demand distinction as the established cause.
+Helper 103 is assigned one private source/controller preparation only: exact
+successful-82 recursive words predicate plus unchanged 3f050 fitting-top and
+all other bytes. This isolates another difference; it is not a production
+fix and its potentially quadratic work forbids shipping it. All harness
+months, draws, pulses, assertions and tolerances remain original. No second
+arm, extra getter, diagnostic mutation, runtime launch or acceptance is
+part of the preparation. Root reviews before any separate launch.
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
