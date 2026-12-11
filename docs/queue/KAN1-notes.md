@@ -1142,6 +1142,42 @@ The original full main KeptCheck fixture now runs with only byte-exact
 950 KeptBench substituted. Compile takes 95 seconds; model 14256 is the
 captured direct child of driver 13184. No other own JVM starts beside it.
 
+### Sankey is an independent main pictogram failure
+
+Turn 62 decodes every stored PNG with CRC and IEND validation. All six
+corresponding complete PNG files and width/height/ARGB arrays are
+byte-identical between the main and 950 arms: zero cross-revision pixel
+differences. In all six kept/fresh comparisons the same 257 positions
+and old/new ARGB values differ. Their map SHA-256 is
+`1da3baecc735ea1dbea54534bd86f893e7d3df45bc4fba46546c673fa4701914`.
+Maximum RGBA differences are 82/83/82/0; all alpha values are 255.
+
+The pixels belong to three stroked Icons.SECTOR graphics: 83 pixels in
+558,136..568,145, 91 in 770,136..781,145, and 83 in
+1026,136..1036,145. Label text, bounds and local-to-scene TSVs are
+byte-equal within pairs and across both arms. Ownership traces through
+KeptBench.tagOwnershipPane, SankeyPane.tag, Pieces.icon/makeIcon and
+Icons.SECTOR, whose production source blobs are unchanged. This is a
+localized pre-existing kept/fresh pictogram discrepancy, not an extra
+candidate transition hidden by an already failed aggregate. The inner
+SVG geometry/property/rendering mechanism remains unknown. In
+particular, no GPU, cache, antialiasing or resource-disposal explanation
+has been established. No share/shade tolerance applies to this exact
+Sankey assertion, and none is proposed.
+
+★13 Queue KPI1 for that independently reproduced pictogram law. Its
+original main fixture completes and causes all transitions, so it does
+not belong to CKP1's uncaused-premise work. The named check is red without
+it, satisfying the follow-up filter. `sh tools/batch-id.sh KPI1` passes;
+the publisher's queued row will land before `### UI`. Its brief preserves
+all five original assertions and requires tracing and mending the
+actual cause. It does not authorize a backend change or pixel exclusion.
+This classification does not cover Household, Government or Sectors'
+separate KeptCheck assertions. Turn 63 traces those existing pictures
+read-only while B runs. Turn 62's index is in the helper worktree's
+`target/KAN1-Sankey-pixels62`, SHA-256
+`2a0a0ebdb3d62328c8c528c466c8f100dbb93ecbe27b2a7d2bafdc37a7036afc`.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
