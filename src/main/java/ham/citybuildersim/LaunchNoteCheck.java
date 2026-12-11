@@ -53,7 +53,8 @@ import java.util.stream.Stream;
  *      and every ending, an Error too, is told.
  *   7. No harness reaches the site: the address is the brief's, the override package-private, every post this run
  *      made went to this machine and was had by the loopback servers, and outside a player's game (which only
- *      CityBuilderSim.main marks) a send with the override cleared is refused before any connection.
+ *      CityBuilderSim.main marks, and no source runs in-process) a send aimed off this machine is refused before any
+ *      connection: aimed at feedback.invalid, which never resolves, so a broken rule fails and nothing leaves.
  *   8. The exe's runtime can make the post: its modules carry the handshake's curves.
  *   9. In a city: the main menu's Send feedback opens the box in the middle column, and both fit.
  *  10. A recorded city's input log keeps no key pressed in the box, and keeps the menu's.
@@ -77,6 +78,13 @@ public class LaunchNoteCheck {
 
     /** How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. */
     static final long PAST_DIAL = 5_000;
+
+    /**
+     * Where 4's and 7's proofs of the machine rule aim: off this machine, and a name that never resolves
+     * (RFC 2606), so a broken rule fails there on DNS and nothing leaves (REV-LN1 r2: aimed at the live
+     * address, a broken rule would have sent every run's words to the site).
+     */
+    static final URI NOWHERE = URI.create("http://feedback.invalid/api/feedback");
 
     public static void main(String[] args) throws Exception {
         // Drawn in software, as the other window harnesses are.
@@ -283,14 +291,14 @@ public class LaunchNoteCheck {
         b.sendAndWait(LaunchNote.FEEDBACK_TIMEOUT_MS + 2_000);
         check("...and the words kept send when the site answers", b.status() != null && b.status().contains("thank you") && b.typed().isEmpty(), b.status());
 
-        // REV-LN1: a check that forgets its server and presses Send reaches nothing (7 holds the rest).
-        Feedback.sendTo(null);
+        // REV-LN1: outside a player's game, Send aimed off this machine reaches nothing (7 holds the rest).
+        Feedback.sendTo(NOWHERE);
         int made = Feedback.posted.size();
-        b.type("A check that forgot its server.");
+        b.type("A check aimed off this machine.");
         b.sendAndWait(LaunchNote.FEEDBACK_TIMEOUT_MS + 2_000);
         Feedback.sendTo(site.uri());
-        check("a check that forgets its server and presses Send is refused, no connection opened, the words kept",
-                Feedback.posted.size() == made && b.status() != null && b.status().contains("only a player's game") && b.typed().equals("A check that forgot its server."),
+        check("outside a player's game, Send aimed off this machine (" + NOWHERE.getHost() + ") is refused, no connection opened, the words kept",
+                Feedback.posted.size() == made && b.status() != null && b.status().contains("only a player's game") && b.typed().equals("A check aimed off this machine."),
                 (Feedback.posted.size() - made) + " posts, " + b.status());
         b.close();
     }
@@ -385,22 +393,27 @@ public class LaunchNoteCheck {
         int had = site.got.size() + silent.got.size() + slow.got.size() + trickle.got.size();
         check("...and the loopback servers had every one made to them: " + toFakes + " made, " + had + " had", toFakes == had && had > 0);
         check("this run is no player's game", !Feedback.isPlayersGame());
-        List<String> markers = new ArrayList<>();
-        String marks = "Feedback." + "playersGame()";       // in two, so this file is not one of them
+        List<String> markers = new ArrayList<>(), launchers = new ArrayList<>();
+        String marks = "Feedback." + "playersGame()", launches = "CityBuilderSim." + "main(", refers = "CityBuilderSim::" + "main";   // in two, so this file is not one of them
         try (Stream<Path> all = Files.walk(Path.of("src", "main", "java"))) {
-            for (Path f : all.filter(q -> q.toString().endsWith(".java")).toList())
-                if (Files.readString(f).contains(marks)) markers.add(f.getFileName().toString());
+            for (Path f : all.filter(q -> q.toString().endsWith(".java")).toList()) {
+                String src = Files.readString(f);
+                if (src.contains(marks)) markers.add(f.getFileName().toString());
+                if (src.contains(launches) || src.contains(refers)) launchers.add(f.getFileName().toString());
+            }
         }
-        check("...for only CityBuilderSim.main, a player's launch, marks one: no harness, bench or probe can", markers.equals(List.of("CityBuilderSim.java")), markers.toString());
+        check("...for only CityBuilderSim.main, a player's launch, marks one", markers.equals(List.of("CityBuilderSim.java")), markers.toString());
+        check("...and no source runs that main in its own JVM: no harness, bench or probe launches the game in-process", launchers.isEmpty(), launchers.toString());
         var mark = Feedback.class.getDeclaredMethod("playersGame");
         check("...and the mark is package-private, read from no property or file", !Modifier.isPublic(mark.getModifiers()) && !Modifier.isProtected(mark.getModifiers()));
         Feedback.sendTo(null);
-        check("put back, the post goes to the address", Feedback.to().toString().equals(LaunchNote.FEEDBACK_ADDRESS));
+        check("put back, the post goes to the address (nothing sent)", Feedback.to().toString().equals(LaunchNote.FEEDBACK_ADDRESS));
+        Feedback.sendTo(NOWHERE);
         int before = Feedback.posted.size();
-        Feedback.Answer refused = Feedback.send("A check that forgot its server.", "");
-        check("with the override cleared, outside a player's game a send is refused and opens no connection",
-                !refused.sent() && Feedback.posted.size() == before && refused.words().contains("only a player's game"), refused.words());
+        Feedback.Answer refused = Feedback.send("A check aimed off this machine.", "");
         Feedback.sendTo(site.uri());
+        check("outside a player's game a send aimed off this machine (" + NOWHERE.getHost() + ", as the address is) is refused and opens no connection",
+                !refused.sent() && Feedback.posted.size() == before && refused.words().contains("only a player's game"), refused.words());
     }
 
     /* ----- 8 ----- */
