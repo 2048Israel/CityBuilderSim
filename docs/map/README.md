@@ -4,7 +4,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 823 files, 889,784 lines, 41,191 methods, 9,094 constants. `GameVersion.VERSION` is "0.9.312", `SAVE_FORMAT` 68.
+**The tree:** 823 files, 889,863 lines, 41,194 methods, 9,094 constants. `GameVersion.VERSION` is "0.9.312", `SAVE_FORMAT` 68.
 
 ## model (333 files)
 
@@ -177,7 +177,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Investor.java](Investor.md) | 44 | 6 | Whoever is paying for a building. | 13 |
 | [JobType.java](JobType.md) | 20 | 0 |  | 138 |
 | [KeptBondMarket.java](KeptBondMarket.md) | 225 | 11 | KeptCheck's own bond market: native business bonds sold through BondMarket.issue, by a sector of the city at the market's clearing coupon for it, u... | 1 |
-| [KeptPaperFixture.java](KeptPaperFixture.md) | 621 | 26 | Native buyer liquidity for KeptCheck's paper, and a completed RE-loss month that tests it (KPB1). | 2 |
+| [KeptPaperFixture.java](KeptPaperFixture.md) | 700 | 29 | Native buyer liquidity for KeptCheck's paper, and a completed RE-loss month that tests it (KPB1). | 2 |
 | [KidneyPool.java](KidneyPool.md) | 453 | 29 | The people living with kidney failure, band by band: who enters it each month, whom dialysis serves, and who dies of it unserved (MED5, docs/studie... | 7 |
 | [KnownReds.java](KnownReds.md) | 130 | 8 | The common red-line judge for the suite, batch checks and publisher. | 2 |
 | [LabourMarket.java](LabourMarket.md) | 1,130 | 68 | What labour costs, and why it costs that. | 31 |
@@ -271,7 +271,7 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SankeyPaneSections.java](SankeyPaneSections.md) | 337 | 15 | SankeyCheck's sections 4 and 5: ui.SankeyPane on the page, kept across the clock's redraw, and its camera. | 1 |
 | [SaveCopy.java](SaveCopy.md) | 54 | 5 | The small copies a save's snapshot is made of: a list or map copied, with each element copied too where the elements can change. | 9 |
 | [SaveHeader.java](SaveHeader.md) | 119 | 20 | Just enough of a save to label it on the slot list. | 11 |
-| [SaveWriter.java](SaveWriter.md) | 294 | 20 | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history ... | 9 |
+| [SaveWriter.java](SaveWriter.md) | 294 | 20 | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history ... | 10 |
 | [SavedCities.java](SavedCities.md) | 327 | 24 | The player's other saved cities as the Rankings board reads them (spec-leaderboards 5, LB3): slots 1 to GameFiles.SLOT_COUNT of a GameFiles, read o... | 6 |
 | [SchoolAttendance.java](SchoolAttendance.md) | 143 | 5 | Who goes to school by year: the share of a basic stage's age who would take a seat there, in a city founded the 1900 way. | 3 |
 | [SchoolingLadder.java](SchoolingLadder.md) | 173 | 15 | What each qualification pays after its course's cost, as a level monthly wage. | 8 |

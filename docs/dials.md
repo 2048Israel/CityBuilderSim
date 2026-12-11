@@ -2722,8 +2722,8 @@ Generated 2026-12-10 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 15 | `KeptPaperFixture.ISSUER_CASH` | `40_000_000` | The issuer endowment: the selector must budget the same eight asks before this cash is actually granted. |
-| 16 | `KeptPaperFixture.PANEL_SALES` | `KeptCheck.PAPER.length + 2` |  |
+| 17 | `KeptPaperFixture.ISSUER_CASH` | `40_000_000` | The issuer endowment: the selector must budget the same eight asks before this cash is actually granted. |
+| 18 | `KeptPaperFixture.PANEL_SALES` | `KeptCheck.PAPER.length + 2` |  |
 
 ### KidneyPool.java ([map](map/KidneyPool.md))
 

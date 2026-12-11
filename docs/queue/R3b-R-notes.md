@@ -801,6 +801,74 @@ retained, and neither was accepted as a case result. Sources and captures
 are in `R3b-R-probe/target/matched/finance/` and per-snapshot finance files.
 All paired compiler/JVM processes ended before the next parent check.
 
+## Bank fixture: disposable replay and bounded preparation
+
+Before using a saved candidate, the helper measured the existing scratch
+save/load path on the exact original 883629234 paper fixture. Preparing and
+writing the slot-10 checkpoint changed none of 265 observed opening fields.
+The whole save, history and map were retained and hashed. A separate replay
+then completed the original three loss/paid-paper/paid-capital settlements.
+After the first completed month every recorded non-counter field matched
+the live run to the bit, including loan contracts, capital, allowances,
+losses and household means. All ten observed audit/loss rows matched.
+
+This is not a claim that loading makes a bit-identical game. The study kept
+55 differences: counters and audit history, `hasMonthRun`, and two cached
+Real Estate asset/cash values which converged at the first settlement.
+Both original and replay ended above the floor and failed the same premise.
+Evidence is retained in the helper worktree under
+`target/matched/fidelity/runs/R3b-R-fidelity-883-a1/`, including checkpoint
+payloads, hashes, original/replay observations and every difference.
+
+★ Test a disposable copy of each uninjured native candidate with the
+original three-settlement sequence. Keep playing the live city when that
+candidate does not finish below the floor; the selected live city must
+still pass every original paid-paper, paid-capital, floor, scarcity and
+money-audit assertion. Use scratch slot 10 only. The trial's audit callback
+reads the trial city, and the original callback and play cadence are
+restored afterward. No failed assertion or audit counter is reset.
+
+The first qualification attempt reproduced and rejected the original m1555
+candidate, then exceeded the existing ten-minute FX dispatch wait during
+native preparation. It was not accepted as a proof; its raw evidence and
+source are retained in `target/mend-kpb-qualifier-a1/`. The processes ended
+naturally: both attempted ownership checks refused to terminate an already
+ended tree. Native preparation had reached m2493 after starting at m1660.
+The next implementation gives each original 100-month preparation window
+its own FX dispatch, retaining the original credit criterion, 6000-month
+bound, loss rules and ten-minute wait.
+
+The guarded focused named run then passed **390 OK / 0 FAIL**, 2438 s,
+with **72 detailed pool/household audits OK** and no exception. Native
+uninjured preparation advanced 616→1555, 1660→2490 and 2595→2700. The
+first two disposable closes, m1558 and m2493, failed qualification. The
+m2700 candidate qualified; its actual live m2703 close matched all 18
+recorded fields of the disposable replay exactly. Final equity was
+434,492.7247669399 on weighted assets 137,465,134.11909184, below the
+5,498,605.364763674 floor, with zero bank paper room.
+
+Paid bank capital **8,935,530.074789368** and bank write-off
+**10,626,567.672535816** remain native. Five paid Retail subscriptions
+reduced household offering means from 2,612,514.131050544 to
+448,626.0015951572 after the completed floor. Actual paper lacks
+1,592,112.0607835557 exceed the three home offers 1,345,878.0047854716;
+the native world offer is zero. All original nonbank, floor, three-home,
+eight-ask, issuer, panel and completed loss/settlement audit laws passed,
+as did the high-scale treasury-payer controls. The 0→51 probe cadence was
+restored to 0. Evidence is copied to `target/mend-kpb-evidence/`; macro
+launch is `target/R3b-R-mend-KeptCheck.log` and fast launch is
+`target/R3b-R-mend-kpb-fast.log` (Stale 0 firm / 258 soft).
+
+The helper's static review confirmed all 35 original assertion sites and
+the original loss/floor methods are retained. Its two failure-path mends
+were taken: guard the first candidate at the same 6000-month bound as later
+candidates, and stop this already-failed fixture if preparation exhausts
+the bound, before any unqualified destructive proof. A new assertion makes
+the observed 18-field replay/live equality a standing law. These final
+edits are included in the following full named check, rather than claiming
+the focused run executed them. This focused proof does not stand in for
+the full KeptCheck replay or the remaining Lending scroll diagnosis.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
