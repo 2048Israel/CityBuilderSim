@@ -1,6 +1,6 @@
 # HouseholdFlowCheck.java - 939 lines · 25 methods · 5 constants · harnesses
 
-`ham/citybuildersim/HouseholdFlowCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdFlowCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Money follows people: the households' balance carries each month's own flows
 > - the retiring, the ageing on, the dead and the leavers - with the stocks

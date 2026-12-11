@@ -1,6 +1,6 @@
 # TradeFlow.java - 153 lines · 11 methods · 7 constants · model
 
-`ham/citybuildersim/TradeFlow.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TradeFlow.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > What the city trades across its edge, by good and by partner, as a Sankey (UX22, docs/queue/UX22.md 14; mockup 19):
 > from the nations it bought from, through the goods it bought, the city and the goods it sold, to the nations it sold

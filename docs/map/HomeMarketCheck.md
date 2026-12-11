@@ -1,6 +1,6 @@
 # HomeMarketCheck.java - 8,276 lines · 260 methods · 29 constants · harnesses
 
-`ham/citybuildersim/HomeMarketCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomeMarketCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Owning a home: the underwriting of a household mortgage, and the sharing of a
 > market's homes among the households that can afford more than one (HO1).

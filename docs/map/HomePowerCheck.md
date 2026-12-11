@@ -1,6 +1,6 @@
 # HomePowerCheck.java - 1,573 lines · 44 methods · 9 constants · harnesses
 
-`ham/citybuildersim/HomePowerCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomePowerCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The homes pay for their power (PW8, 2026-12-08): HomePower measures the kW the homes the households live in draw, cell by cell; the
 > month's end strikes a bill on the electrified share of it at the residential tariff (RateCase: the cost of service and the wires, heard

@@ -1,6 +1,6 @@
 # MapBuildings.java - 280 lines · 27 methods · 0 constants · model
 
-`ham/citybuildersim/MapBuildings.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MapBuildings.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > What the map says of a building and which buildings a page lights on it (UX5): the card's figures and the lit sets, read
 > off the model's getters and holding nothing of their own.

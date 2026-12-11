@@ -1,6 +1,6 @@
 # BorrowTicket.java - 328 lines · 22 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/BorrowTicket.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BorrowTicket.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The borrow ticket (UX15): one strip over the map - the amount and its presets, the kind as icons, at home or abroad, the term, the
 > quote and the button - that the console's Borrow opens.

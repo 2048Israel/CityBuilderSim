@@ -1,6 +1,6 @@
 # BudgetLines.java - 142 lines · 8 methods · 4 constants · model
 
-`ham/citybuildersim/BudgetLines.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BudgetLines.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The budget's lines as Government's Revenue and Spending list them (UX20, docs/queue/UX20.md 4 and 8): every
 > line a figure NationalAccounts keeps, in the order the pages have always drawn them, and which of what came in

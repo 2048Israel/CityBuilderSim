@@ -1,6 +1,6 @@
 # RefineryView.java - 1,618 lines · 83 methods · 43 constants · model
 
-`ham/citybuildersim/RefineryView.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RefineryView.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The refinery's month as a picture (0.7.95, batch O11;
 > docs/studies/spec-oil.md 2.12): the crude it ran and where that came from,

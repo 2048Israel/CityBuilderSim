@@ -1,6 +1,6 @@
 # CarCheck.java - 1,513 lines · 13 methods · 8 constants · harnesses
 
-`ham/citybuildersim/CarCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CarCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The cars: who buys one, what it costs them, and what it does to the road.
 > 

@@ -1,6 +1,6 @@
 # IssueCapCheck.java - 956 lines · 32 methods · 6 constants · harnesses
 
-`ham/citybuildersim/IssueCapCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/IssueCapCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus,
 > 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md).

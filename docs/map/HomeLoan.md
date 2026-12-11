@@ -1,6 +1,6 @@
 # HomeLoan.java - 704 lines · 59 methods · 22 constants · model
 
-`ham/citybuildersim/HomeLoan.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomeLoan.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The underwriting of a household mortgage, as pure arithmetic: what a cell's
 > households need in savings and in income to buy one home at one price, and

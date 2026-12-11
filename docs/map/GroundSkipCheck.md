@@ -1,6 +1,6 @@
 # GroundSkipCheck.java - 352 lines · 13 methods · 6 constants · harnesses
 
-`ham/citybuildersim/GroundSkipCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GroundSkipCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The test player's ground across its long skips (LP-G1): a growing town whose ground holds the look's
 > BuildAdvice.HORIZON months but not the skip after it, skipped as the player skipped until LP-G1 and as it skips now

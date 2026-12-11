@@ -1,6 +1,6 @@
 # DialysisCheck.java - 841 lines · 29 methods · 6 constants · harnesses
 
-`ham/citybuildersim/DialysisCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DialysisCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Proves kidney failure's pool (MED5, KidneyPool): its incidence by band is USRDS's, M4's ramp serves it at general care's coverage
 > from history's month or the city's find, and the new patients it does not serve are kidney failure's dead in the fourth risk.

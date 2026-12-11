@@ -1,6 +1,6 @@
 # BondCheck.java - 2,190 lines · 60 methods · 1 constants · harnesses
 
-`ham/citybuildersim/BondCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BondCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it
 > over the bank, who loses what in a default, what the bank charges for

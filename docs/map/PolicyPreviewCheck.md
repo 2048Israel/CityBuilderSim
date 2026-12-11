@@ -1,6 +1,6 @@
 # PolicyPreviewCheck.java - 1,540 lines · 30 methods · 12 constants · harnesses
 
-`ham/citybuildersim/PolicyPreviewCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyPreviewCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The Policy tab's previews (0.7.36): PolicyPreview and the reads it is made
 > of, held to the month's own books in a played city.

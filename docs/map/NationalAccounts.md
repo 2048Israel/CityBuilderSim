@@ -1,6 +1,6 @@
 # NationalAccounts.java - 1,739 lines · 151 methods · 6 constants · model
 
-`ham/citybuildersim/NationalAccounts.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NationalAccounts.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The city's GDP, measured properly, plus the government's own books.
 > 

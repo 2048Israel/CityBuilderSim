@@ -1,6 +1,6 @@
 # Shipper.java - 28 lines · 5 methods · 0 constants · model
 
-`ham/citybuildersim/Shipper.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Shipper.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > A party whose month of trade the freight bills: a sector, or the power plants' fuel (PFR1).
 > 

@@ -1,6 +1,6 @@
 # MoneyPagesCheck.java - 3,100 lines · 114 methods · 18 constants · harnesses
 
-`ham/citybuildersim/MoneyPagesCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyPagesCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other,
 > and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDials, ui/Danger, ui/TradePanel).
