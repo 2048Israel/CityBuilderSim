@@ -1039,6 +1039,49 @@ matches and its c73 clone is clean. Run directory is the helper's
 in 96 seconds; the full original native check is still running. No other
 own model JVM starts beside it.
 
+### Native main Money and Sankey controls, 10 December, 21:35
+
+Pristine c73's full native MoneyPagesCheck finishes with 2258 actual
+assertions OK and none failed. Its renderer counter is zero, first error
+null; all 13 Openwide fixtures and 27 native assertions pass before the
+stageless section. The log SHA-256 is
+`7947854a0b6f724bff89f28dc68107ccc6da8f2a111d45d1d4bcde46a51b9cc7`.
+Actual model 37436, driver 37124, two Maven JVMs and three closing tools
+all exit zero. The 21:11:40 seal records complete coverage and no identity
+uncertainties. Root archives it at `target/KAN1-main-Money-final-result`.
+
+The original candidate's sole Money failure remains unresolved. Its first
+native D3D payload-null stack precedes that check's stageless KeptBench
+phase; neither the texture's owner nor the disposal actor was recorded.
+One clean main run does not prove candidate causation or grant an
+exemption. Turn 59's bounded comparison recommends a fresh full named
+MoneyPagesCheck of the same final candidate, with the native backend,
+fixture, prefix, flags and tolerances retained. No resource explanation
+or known-red row is inferred. Its evidence index is in the helper's
+`target/KAN1-Money-control-audit59`.
+
+After Money's complete archive and lane release, pristine c73's original
+SankeyCheck starts at 21:16:30 with 50.0518% committed memory. Controller
+20396 has native birth 134414253905636721; its run is the helper's
+`target/KAN1-main-Sankey-control/runs/20261210-211632-035`. The original
+pixel assertion fails, while attached graphics, detachment, same-pane and
+signatures pass. AllChecks reports exit 1 and KnownReds exit 4. This is
+current main evidence of the assertion class, not yet proof of identical
+candidate transitions or a paint cause.
+
+The controller has not sealed: its captured model generation 37444 has
+no exit record despite later tools finishing. Root preserves that
+observer uncertainty separately from the printed test verdict and starts
+no other JVM. Turn 60 traces the exact controller, shell and captured
+generations read-only. No process action, rerun or lane release has been
+taken while that discrepancy remains unresolved.
+
+The three prepared diagnostic controllers have been reviewed, including
+their exact source allowlists, byte hashes, preflight and original-check
+entry points. The benchmark-only B arm and both Sankey ARGB arms remain
+unrun. They retain the original thresholds; they cannot count as pristine
+main or as gate acceptance.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
