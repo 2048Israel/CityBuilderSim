@@ -2244,6 +2244,10 @@ Helper106 read the archived103 log once: 21,433bytes/211lines, stable SHA256 01b
 
 ★ The measured cause is the combined FX future exceeding its wait, not a diagnosed deadlock, recursive-getter contribution or raster defect. Main405's independently shipped paper fixture now separates worldControl and gives each100month native window the same original FX wait. That is already merged; KAN1 does not raise a timeout or alter a fixture to claim success. Diagnostic103 stays an unanswered old-model experiment. Root's qualified runtime closure remains13:37:59; unobserved model native handle exits are not invented. Helper106 index: `target/KAN1-diagnostic106-evidence/index.tsv`, SHA256 75a301bda0cf80e8e7fca4792894eb5cbd50c2349426f6897627c394b91a332e. No helper jobs remain.
 
+## Fast check of the merged branch
+
+Merged source `d3800eb75` passed literal `./batch-check.sh --here --fast`, actual exit0, Kept553bf4 unchanged. Start13:54:18, admission59.7385%; controller20360/native birth134414852535948315, Bash33020/native birth134414852584304516. Captured Maven26456/native birth134414852654079952; root session89441 closed0. Artifact `target/KAN1-final-fast-20261211-135417-289` retains original checks and controller receipts. At13:58:05 captured generations and the exact Java run marker were absent; runtime closure is qualified, without inventing unobserved child native exits. No Household result follows from a fast check. The regenerated map tree totals agreed with the resolved index; the harness index's combined count changed39,946 to39,953 and is retained. Only the two date-only map changes and two empty-label trailing spaces were restored after diff review. Helper107's closed R3b-R/Household comparison remains independent and pending; there is no other own JVM or box reservation.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
