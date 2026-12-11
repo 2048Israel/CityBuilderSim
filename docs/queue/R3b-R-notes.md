@@ -1082,6 +1082,25 @@ transient memory remain inside the native timing and heap laws. The fresh
 isolated compilation and one full named diagnostic use a separate label;
 the first run's source, classes and evidence remain preserved.
 
+The focused original883 full diagnostic completed in **4714.2 s**, with
+the same **8646 printed OK / 9 FAIL**, native exit 9, AllChecks exit 1 and
+named exit 4. Startup verified the 58 isolated observer classes and all
+3469 model classes; root independently checked that all five compiled
+observer source hashes match the approved preparation. Compiler and model
+admissions were below 40%. All recorded processes and handles ended.
+
+All nine pairs exported, with no eviction, writer error or outstanding
+retained bytes; peak estimated capture retention was 44,965,266 bytes.
+All 18 priority frames fit their SVG, ancestor/clip, stored-input and
+discovery quotas. Unsupported operands still need checking individually.
+Government and Household reproduce the original printed months, counts
+and bounds. Chain remains red but differs: 1185/1252 changed pixels against
+the first capture's 818/937, with its left bound now 570 rather than 793.
+This mismatch is retained, not forced into agreement. Exact raw hashes,
+affected-node coverage and parameter/source comparisons remain the next
+offline step; no further model run is authorised. Evidence is under
+`R3b-R-probe/target/matched/original883-priority/runs/R3b-R-original883-PriorityPixels-full-a1/`.
+
 ## For the manual
 
 Business Services keeps the remaining stake for its labs' unfinished research
