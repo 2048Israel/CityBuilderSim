@@ -30,6 +30,7 @@ public final class KeptAnchorBench {
         firstOverflow(results, false);
         descendantReorder(results);
         pulseOwnership(results);
+        clippedWord(results);
         Kept.Places.letGo();
         return results;
     }
@@ -173,6 +174,59 @@ public final class KeptAnchorBench {
             Kept.Places.letGo();
             scene.removePreLayoutPulseListener(pre);
             scene.removePostLayoutPulseListener(post);
+        }
+    }
+
+    /** A clipped descendant must not become the reading anchor while its Region is above the window. */
+    private static void clippedWord(List<Result> results) throws Exception {
+        Label ghost = row("clipped offscreen ghost"), word = row("unique actual visible word");
+        ghost.setManaged(false);
+        ghost.resizeRelocate(16, 700, 320, ROW);
+        word.setManaged(false);
+        word.resizeRelocate(16, 780, 320, ROW);
+        var clipped = new javafx.scene.layout.Pane(ghost);
+        clipped.setManaged(false);
+        clipped.resizeRelocate(0, 0, 380, 50);
+        clipped.setClip(new javafx.scene.shape.Rectangle(380, 50));
+        var content = new javafx.scene.layout.Pane(clipped, word);
+        content.setMinHeight(1800); content.setPrefHeight(1800); content.setMaxHeight(1800);
+        content.setPrefWidth(380);
+        ScrollPane pane = new ScrollPane(content);
+        pane.setFitToWidth(true);
+        StackPane root = new StackPane(pane);
+        Scene scene = new Scene(root, 400, 517);
+        try {
+            benchmarkPasses(root);
+            pane.setVvalue(625 / Kept.Places.run(pane));
+            benchmarkPasses(root);
+            var viewport = pane.lookup(".viewport");
+            var window = viewport.localToScene(viewport.getLayoutBounds());
+            var ghostBefore = ghost.localToScene(ghost.getLayoutBounds());
+            var wordBefore = word.localToScene(word.getLayoutBounds());
+            var clipBefore = clipped.localToScene(clipped.getClip().getBoundsInParent());
+            double height = content.getHeight(), windowHeight = pane.getViewportBounds().getHeight();
+            double before = wordBefore.getMinY() - window.getMinY();
+            boolean premise = ghost.isVisible() && word.isVisible() && clipped.getHeight() == 50
+                    && clipped.localToScene(clipped.getLayoutBounds()).getMaxY() < window.getMinY()
+                    && window.contains(ghostBefore) && !clipBefore.intersects(ghostBefore)
+                    && window.contains(wordBefore) && Math.abs(px(pane) - 625) < .5;
+            Kept.Places hold = Kept.Places.of(pane, null);
+            ghost.setLayoutY(730); // The only content mutation: the real visible word and the clip stay still.
+            boolean accepted = hold.hold(scene);
+            benchmarkPasses(root);
+            var afterWindow = viewport.localToScene(viewport.getLayoutBounds());
+            var wordAfter = word.localToScene(word.getLayoutBounds());
+            var ghostAfter = ghost.localToScene(ghost.getLayoutBounds());
+            var clipAfter = clipped.localToScene(clipped.getClip().getBoundsInParent());
+            double after = wordAfter.getMinY() - afterWindow.getMinY();
+            results.add(new Result("moving only a clipped ghost 30 px keeps the actual unique visible word (premise=" + premise
+                    + ", screen=" + before + "->" + after + ", scroll=" + px(pane) + ")",
+                    premise && accepted && content.getHeight() == height && clipped.getHeight() == 50
+                    && pane.getViewportBounds().getHeight() == windowHeight && ghost.getLayoutY() == 730
+                    && word.getLayoutY() == 780 && word.isVisible() && afterWindow.contains(wordAfter)
+                    && !clipAfter.intersects(ghostAfter) && Math.abs(after - before) < .5));
+        } finally {
+            Kept.Places.letGo();
         }
     }
 
