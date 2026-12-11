@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — LN2, the launch note's late-January dates — 2026-12-11, ready, see docs/queue/LN2-notes.md
 The launch note no longer says March: its first paragraph is now "This demo is
