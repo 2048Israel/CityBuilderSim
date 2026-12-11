@@ -1275,6 +1275,40 @@ the reviewed proposal is `target/KAN1-picture-label-proposal66`, patch
 SHA-256 `aee82ad29e3b1132eb25319bd802549c334196ca1c475238b01b2c0a13969192`,
 index `e7ec03e9b6b09187f2a4fab3aa744d8348070c39a6ec630ebe3af479d161babf`.
 
+### Household's extra candidate failure remains open
+
+Turn 67 confirms A section 83 line 9871 and B line 9960 both pass all
+three picture comparisons, with zero signature differences and passing
+deliberate spoil and mend controls. Both m5275 complete PNGs and ARGB
+arrays are byte-identical across A/B. Within each pair the same 313
+pictogram pixels differ, maximum RGBA 36/34/33/0; both original limits
+pass. The other two shots are raw-equal within their own arms by the
+original exact counter; no unsaved cross-arm raw identity is claimed.
+
+The actual direct page path is kp7Household, pageShows83,
+KeptBench.drawKept/showFresh, timed, then unchanged raw Kept.draw and
+PeopleScreen.drawHousehold. It starts no Places hold or word observer.
+Those source bodies and PeopleScreen/Pieces/SankeyPane/Game blobs are
+unchanged. Existing registered Scenes could still receive a pulse;
+their pending hold ownership was not logged, so that is not ruled out.
+
+The remaining pre-city prefix differs: the candidate runs the 31 Anchor
+controls (24 plus seven) and government/foot word proofs before the
+shared played city. These seven controls are stageless; FrameCheck 13's
+native control is separate, not a KeptCheck warmup. No observer runs in
+Household 83 itself. Thus B disproves benchmark-only sufficiency in this
+prefix but does not exonerate every candidate change.
+
+Keep the old candidate's extra m5262/m5275 failures open. Its raw arrays
+were not retained, so do not assign them to KPI1 from their rectangles
+alone. Next take the owed unchanged full candidate named repeat with
+the existing out-pair capture enabled. If it recurs, the smallest source
+counterfactual proposed is B plus only candidate production Kept, still
+with the full original main fixture. Turn 68 prepares the actual current
+candidate control only, without starting it. Evidence index is helper
+`target/KAN1-Household-AB67`, SHA-256
+`7e1c42877e22cc38bf33dcd79d2cad3bb56e571e9fd663809cb6ac5c54fd35ff`.
+
 ## For the manual
 
 A kept page holds the words being read when a month adds or removes rows above the window.
