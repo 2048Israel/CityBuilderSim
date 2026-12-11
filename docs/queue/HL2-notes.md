@@ -81,11 +81,12 @@ cannot pay.
 
   VAT comes back only where it was charged: Retail's part and the parking. The rent is exempt, and the
   city's fees, the bank's and the utility's bills carry none. Of the shortfall over months 240-600
-  (3,654 and 2,234 in all, seeds 0 and 1), the shopping was 79% and 95%, the rent 18% and 4.6%, the
-  row fees 1.2% and 0.4%, the account fees 0.3% and 0.1%, the power 0.2% and 0.05%; kept owed, the
-  card interest 1.0% and 0.25% and the student instalment 0.17% and 0.04%. The board, the parking,
-  the student interest and anything past the bills came to nought on both seeds. (Pro rata over every
-  bill it had been 46% and 42% shopping, 30% and 31% rent.) Reality: the landlord writes off the rent
+  (1,810 and 2,589 in all, seeds 0 and 1, on the final model), the shopping was 98% and 76%, the rent
+  1.9% and 19%, the row fees 0.26% and 2.3%, the account fees 0.04% and 0.5%, the power 0.03% and
+  0.36%; kept owed, the card interest 0.15% and 1.4% and the student instalment 0.02% and 0.003%.
+  The board, the parking, the student interest and anything past the bills came to nought on both
+  seeds. (Pro rata over every bill it had been 46% and 42% shopping, 30% and 31% rent; the seeds'
+  cities differ from build to build, so the shares are of different cities.) Reality: the landlord writes off the rent
   it was not paid, the bank its fee, the utility the bill; each owns its bad debt (IFRS 9's expected
   credit losses are on the lender's own receivables). LongPlaytest checks the routing every month
   ("every bill nobody paid went back to its own seller", `routedMonth()`), each seller's share to
@@ -190,25 +191,27 @@ cannot pay.
 | | seed 0 | seed 1 |
 |---|---|---|
 | the own lines, every month | 0.00 (worst month 0.0000) | 0.00 |
-| the households' residual | worst 6.7e-14 of what moved, no breach | 4.6e-14, no breach |
+| the households' residual | worst 7.9e-14 of what moved, no breach | 2.5e-14, no breach |
 | the open chained to the last close | 661 of 661 months, worst gap 0 | 661 of 661, 0 |
 | a bond's record apart from its cells | 0 | 0 |
-| bills nobody paid, given back to their sellers | 103,496, 1.33% of GDP (503 months) | 17,046, 0.84% (647) |
-| bankrupt household-months; savings covered | 37,014; 0 | 37,567; 0 |
-| per household-month (before) | 0.731% (1.140%): -36% | 0.842% (1.089%): -23% |
-| leavers on bankruptcy, per household-month (before) | 9,253, 0.183% (0.285%): -36% | 9,392, 0.211% (0.272%): -23% |
+| bills nobody paid, given back to their sellers | 28,004, 0.88% of GDP (640 months) | 20,242, 0.30% (641) |
+| bankrupt household-months; savings covered | 21,971; 0 | 34,875; 0 |
+| per household-month (before) | 0.751% (1.140%): -34% | 0.543% (1.089%): -50% |
+| leavers on bankruptcy, per household-month (before) | 5,493, 0.188% (0.285%): -34% | 8,719, 0.136% (0.272%): -50% |
 
-The figures are the final model's (REV-HL2 r2): each bill back to its own seller, the hole on the
-shopping first, the card's interest and the student instalment kept owed. The earlier builds gave:
-every unpaid bill on Retail -36% and -40% (0.731% and 0.656%, leavers 0.183% and 0.164%); pro rata
-over every bill -32% and -38% (0.772% and 0.680%, leavers 0.193% and 0.170%). The counts are of
-different cities: the credit notes change the sellers' cash, and from there the paths part.
-Population at m900 was 49,214 on main, 57,429 on the first build, 42,860 on the pro-rata one and
-60,551 on the final one (seed 0); 26,206, 77,083, 74,824 and 41,049 (seed 1). Per household-month
-the bankruptcies and the leavers fall by about the share main's covered families were on seed 0
-(33%), and by less on seed 1 (41% covered, -23%); its final city, 41,049 at m900, is the nearest of
-the four builds to main's 26,206. LongPlaytest's own run passed whole on both seeds, 900 months on the final
-model ("All checks passed"), the routing's month check and section 17's caused months included.
+The figures are the final model's (REV-HL2 r3): each bill back to its own seller, the hole on the
+shopping first for renters and owners alike, the card's interest and the student instalment kept
+owed, the interest late on the card. The earlier builds gave: every unpaid bill on Retail -36% and
+-40% (0.731% and 0.656%, leavers 0.183% and 0.164%); pro rata over every bill -32% and -38% (0.772%
+and 0.680%, leavers 0.193% and 0.170%); the owners' bills before the shopping (r2) -36% and -23%
+(0.731% and 0.842%, leavers 0.183% and 0.211%). The counts are of different cities: the credit notes
+change the sellers' cash, and from there the paths part. Population at m900 was 49,214 on main,
+57,429 on the first build, 42,860 on the pro-rata one, 60,551 on r2 and 32,538 on the final one
+(seed 0); 26,206, 77,083, 74,824, 41,049 and 108,082 (seed 1). Per household-month the bankruptcies
+and the leavers fall by at least the share main's covered families were (33% and 41%), the brief's
+prediction: -34% and -50% on the final model, seed 1's city past four times main's by m900.
+LongPlaytest's own run passed whole on both seeds, 900 months on the final model ("All checks
+passed", 170 s and 180 s), the routing's month check and section 17's caused months included.
 Probes: `target/hl2probe/`, `target/hl2rate/`, `target/hl2parts/` and `target/hl2lp/` in the
 worktree (not committed).
 
@@ -318,7 +321,39 @@ worktree (not committed).
     The place went 2275 -> 2332, the new foot, every word in the window 57 px lower with it: the
     slide KAN1's row names (REV-GSS1 1, a foot place slides by a row above the window), against
     `Kept.Places`' own rule that what grows above the window leaves the pixel. Traced on the box with
-    the page's landmarks each month; the trace is not committed.
+    the page's landmarks each month; the trace is not committed. On the final path (REV-HL2 r3) the
+    panel slides at m7383 (2401 -> 2432 px) and the wide page at m7389 (1769 -> 1841 px), both filed
+    for KAN1; the wide one was not traced apart.
+  - KeptCheck's KPB1, three lines on one premise ("nonbank subscriptions start after a completed
+    solvent below-floor loss"), are red on the final path and green on r2's: `KeptPaperFixture`'s
+    third RE loss month (m1132 -> 1133) is sized to leave the bank solvent under CAPITAL_MINIMUM's
+    floor, but that month's own settlement raised bank capital at home (46,838, none the month
+    before) and the bank closed at 4.70% of its weighted book against the 4% floor. Households buying
+    a bank's new shares is reality, so the fixture must cause its shortfall in its own month: filed
+    for CKP1 (KeptCheck's premises caused in their own fixtures) in the ship file's known reds.
+- **REV-HL2 r3's mends, and their checks** (SHIP with no P1; one P2 outside the diff and two P3s,
+  folded in so the 80 judges the households' final flows once).
+  - An owner's hole on the shopping first (P2): `payOwnerBills()` takes the owners' share of the hole
+    past the cell's shopping (`spentPer`). HomeMarketCheck causes it on HO1's own fixture (a fifth of
+    a cell owing on a lost home, `settleOwners(c, hole, shopping)`): a hole as deep as the month's
+    shopping leaves the home's bill paid, nobody behind and the whole hole the shops'; half a payment
+    past it leaves half the owing households' bill unpaid, and they go behind toward that share. Red
+    by mutation (main's line): 322.09 owed and 0.067 behind where nothing should be, four lines red.
+    Green.
+  - The kept card interest is late (P3): `keepOwed()` adds it to `lateDebt` with the balance, so
+    `chargeOff()` ends or cures it. BankCheck 6b: kept on the fixture's cell, the late balance and the
+    balance rise by it alike. Red by mutation (0 against 0.0096). Green.
+  - The kept part off the cell's unfunded (P3): `spreadUnfunded()` takes the interest and the
+    instalment kept off `c.unfunded`, which the eviction and `isCutOff()` read; `getUnfunded()` is
+    unchanged. BankCheck 6b: the cell's own unfunded is the bills' parts alone (646.93). Red by
+    mutation (670.26). Green.
+  - Main's forms of the restated checks, rerun against the final flow, are each still red, so each
+    restatement stays: MortgageCheck 12 (the landlords' till against the dividend, -0.47),
+    PowerPriceCheck 5 (95.64 billed against 46.22 and 89.18, 3 of 98) and HomeMarketCheck's landlord's
+    taxable sales without the exempt rent put back (1 of 1,723).
+  - On the box: BankCheck, CentralBankCheck, YoungBankCheck, MortgageCheck, PowerPriceCheck,
+    HomePowerCheck, TreasuryCheck, SaveFileCheck, HouseholdFlowCheck, MoneyPagesCheck and
+    HomeMarketCheck, 11 of 11 green. LongPlaytest, seeds 0 and 1 to 900 months: all checks passed.
 - **LongPlaytest's chain** (item 5, HL2's own check), seed 1 to 2,400 months: the open was not the last
   close twice, at m1066 (7.98) and m2151 (45.74). A probe of every in-transit term at each close and
   the next open found the savings alone moved, by the land payment the owners of the homes lost take
@@ -359,8 +394,10 @@ city; on today's long-run cities the covered share is a third to two fifths. The
 - Government's Spending can show a line "Fees nobody paid": the city's own healthcare fees,
   tuition, fares and fuel duty that families were charged and could not pay, written off.
 - The bank's fee income and the utility's power income count only what the families paid. A
-  family's card interest it could not pay is added to its card balance, and a student instalment it
-  could not pay stays on its loan.
+  family's card interest it could not pay is added to its card balance, as a late payment, and a
+  student instalment it could not pay stays on its loan.
+- A family short of money cuts its shopping before it misses its rent or its mortgage: a homeowner
+  whose income covers the mortgage is no longer counted behind on it.
 
 ## What is left for Jerus
 
