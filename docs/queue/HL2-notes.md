@@ -405,6 +405,48 @@ runs of 16 against 33 in 15. The other four end as large or larger (ZERO_SLACK 3
 too (23, 18, 18, 17 against 25, 22, 21, 21). Inflation holds:
 AUTO2 A1 2.69% a year from m240 (2.68% on the baseline); SHOCK, HIGH and ZERO_SLACK pass as before.
 
+## The ALL dry run on 67606461e (the box, 12-11) and its mends
+
+It stopped on 29 unnamed lines in eight harnesses. Each is mended, restated or named:
+
+- **LandmassCheck: HL2's own, mended.** UnsettledFees stood at 1.63 in m1178 of the Rotterdam city's
+  1,200: row 3 was billed fees with no household left in it to charge, so no cell settled them and they
+  fell on the households' own line. `HouseholdBalance` now gives such a row's fees back to their seller
+  as that row's unpaid fees (`getUnpaidRowFees`), in what nobody paid (`getUnpaidSales`, with
+  `getFeesToNobody()`), which `Game.routeUnpaid` already returns. BankCheck 6b's fixture bills an empty
+  row (green; red by mutation, the three lines 1.63 against nought). A flow change in that rare case
+  only. LongPlaytest's city never meets it: its own-line audit held nought through the dry run, and the
+  80's F1 was 0 of 16 in every policy under that audit. So the trace is unmoved and the 80 is not owed.
+- **EducationCheck and OutsideCheck: fixture premises, restated.** The graduates' month put a rent of .1
+  against an unskilled pay of 0.0896. Since r2, a cell short of its instalment keeps the rest owed, as a
+  real borrower does, so the instalment the check reads came in short. The fixtures now ask a rent of
+  .05 and assert that nothing went unfunded.
+- **HealthCheck WN3: restated (check reality).** A shut lender still charges its interest, and since
+  HL2 the card interest a cell cannot fund stays owed on its balance (arrears, not new credit). The
+  closed card's draws are now counted net of `getCardInterestKept()`, which the line prints.
+- **SubstationCheck PW5-F1: restated.** Its "trade" leg compared all crossed tonnes. The omitted
+  town carries a pulp mill's ~34,000 t on both trees, and that mill's trade swung the total (main:
+  54,435 omitted against 70,249 with the wires; HL2: 70,365 against 65,723). The steel chain the
+  squeeze is about is ~24,000 t without the wires and 55,000-56,000 t with them on both trees. The leg
+  now reads the heavy-industry and manufacturing tonnes.
+- **ReloadCheck: fixture, mended.** The caused House order was refused "no money" at m1202 on HL2's
+  path, with 64,709 against a quote of 72,803. The ground the order buys brings its foothill's
+  preparation into the sticker, so the quote taken before the ground is not the one the order meets.
+  When refused, the fixture puts up twice the quote on the bought ground and places the order again.
+- **ChainPictureCheck 7: restated.** All 1,257 pixels that differed were on one hatched closing
+  ribbon of the steel city at m29, each one level apart in a colour channel along the curve's
+  anti-aliased edge. JavaFX's renderer rasterizes a shape directly the first time it paints it, and
+  from its cached mask after. The kept redraw and a page built new agree to the pixel. A probe that
+  draws that city first in a JVM shows the same 1,256 pixels on main's tree, so main passed on the
+  order its suite draws in. `ChainPaneCheck` now paints the page, and the page built new, once before
+  taking their pixels, and the line prints the counts. On the laptop's suite order with the first paint
+  alone, the page built new kept 111 pixels on their first rasterization.
+- **CausesOfDeathCheck 1951 adults, seniors and elders: named under HDT1.** These come from the
+  default city's path. By 1951 HL2's city is smaller and poorer than main's: 2,697 people against
+  3,998, its treasury below nought, senior care 3.3% against 15%, general care 0.65 against 0.80, and
+  its dead unburied at the 0.15 cap from 1949 where main's are from 1947. That is the care and the
+  unburied dead that ELDERS_1951_ABOVE's note names, HDT1's class (the rows in the ship file).
+
 ## For the manual
 
 - The People page counts fewer bankruptcies and fewer families leaving over them: a family whose
