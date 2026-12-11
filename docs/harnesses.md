@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-10 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-11 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **319 harness files, 39,946 labelled assertions.** AllChecks runs 319 of them.
 

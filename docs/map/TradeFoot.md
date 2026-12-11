@@ -1,6 +1,6 @@
 # TradeFoot.java - 104 lines · 3 methods · 0 constants · model
 
-`ham/citybuildersim/TradeFoot.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TradeFoot.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The partners' month against the balance of payments' month, and the bridge between them, each side to the cent
 > (batch TPF1, built in MTI1, 2026-12-02): what PartnerTrade counts that ForeignAccounts does not, and the reverse.

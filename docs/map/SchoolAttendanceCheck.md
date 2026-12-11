@@ -1,6 +1,6 @@
 # SchoolAttendanceCheck.java - 369 lines · 15 methods · 11 constants · harnesses
 
-`ham/citybuildersim/SchoolAttendanceCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SchoolAttendanceCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > Verifies who goes to school by year (EDU3, 2026-12-02; SchoolAttendance): a basic stage teaches the year's share of its age in a city
 > founded the 1900 way, and every child of it in every other. Not part of the game.

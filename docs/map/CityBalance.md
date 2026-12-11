@@ -1,6 +1,6 @@
 # CityBalance.java - 89 lines · 10 methods · 0 constants · model
 
-`ham/citybuildersim/CityBalance.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CityBalance.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The city's own balance sheet, as Finances' hub draws it (UX22, docs/queue/UX22.md 1; mockups 9 and 10): what it
 > owns - its treasury and its fund - against what it owes, the debt book as carried, by line or by holder.

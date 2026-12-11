@@ -1,6 +1,6 @@
 # VaultMoneysCheck.java - 1,239 lines · 27 methods · 8 constants · harnesses
 
-`ham/citybuildersim/VaultMoneysCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/VaultMoneysCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault
 > moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, revalues across the moneys when the

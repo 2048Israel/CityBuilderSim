@@ -1,6 +1,6 @@
 # SectorPictureCheck.java - 1,845 lines · 49 methods · 21 constants · harnesses
 
-`ham/citybuildersim/SectorPictureCheck.java` - generated 2026-12-10 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorPictureCheck.java` - generated 2026-12-11 by CodeMap; line numbers are as of that run.
 
 > The picture every sector without one now gets (UX25: SectorView's figures and SectorPicture's layout of them), checked: its
 > figures held to the model's own reads in two played cities, every sector of Sectors.KEYS in each.
